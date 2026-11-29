@@ -14,7 +14,7 @@ last line, a TOML comment `# sha256: <hex>`, the SHA-256 of the text before it.
 
 ```
 Root {
-  schema: String                // "2.1"
+  schema: String                // "3.0"
   date: Date                    // equals the folder's name
   orders_csv_sha256: Sha256     // of orders.csv as written
   order_contents_sha256: Sha256 // of order-contents.toml as written

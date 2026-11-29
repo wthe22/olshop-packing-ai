@@ -72,5 +72,6 @@
 - The owner is often away and may answer a review in a new session. Whenever the next step is the
   owner's, end with a committed handoff in the status block of `docs/development/plan/README.md`: what
   to review, where to write answers, and what to do with each answer. A new session starts there.
-- Shell is Git Bash on Windows. Every tool is Rust or Node.
+- Shell is Git Bash on Windows. The app is Rust and Node; a simple tool the app does not need (a
+  one-off conversion, a backup cleanup) is a Python script in `tools/`, the owner's preference.
 - The owner decides open choices: ask at once (see the top of this file), never pick silently.

@@ -28,7 +28,7 @@ fixed truths, broken outputs the verifier must catch, coverage not lower. Nothin
 - A file changed outside the program or missing: named, with Accept and Read only (D-APP-40); Read labels
   again comes in J5.
 - Goes: `journal.rs`, `line.rs`, the fold as the date's source, `views/edited.rs`, the `restored` and
-  `recovered` records. The fold stays only where J4's migration reads an old journal.
+  `recovered` records, and the fold with them: the migration is a script (J4).
 - Tests: save, amend, revert, mark and reprint give the files of the design; a stop at each step of a commit
   settles back or forward (table); a file edited by hand is named; two copies, one write each.
 
@@ -48,15 +48,16 @@ fixed truths, broken outputs the verifier must catch, coverage not lower. Nothin
 - Search's index reads every date's `orders.csv` and `order-contents.toml`.
 - Tests: save → reopen → the same Day screen; Search finds what it found before.
 
-## J4 — Update from a date with a journal
+## J4 — A date with a journal, after the script
 
-- A date with `journal.jsonl` (v0.7, and the v0.8 test builds) is a migration
-  ([D-APP-33](../../software-design/decisions/app.md)): its three files are written from the journal's fold,
-  each group's `press_print_time` from the time of its last `print_sent`; the journal moves into the update
-  folder ([D-APP-36](../../software-design/decisions/versions.md)). Areas, weights, the shops of orders saved by v0.4 (none recorded) and an empty courier or tracking ID fill `orders.csv`, read from the
-  stored inputs, as the journal-era Update (`crates/batch/src/migrate.rs`) does now; `jnt` is `jnt-express`.
-- Tests: a v0.7 date and a test-build date give the files the design names, a beta.4 copy left out as
-  `repeat_none_kept` among them; the update folder holds the journal; read-only mode writes nothing.
+- The migration itself is `tools/migrate-journal.py` ([D-APP-45](../../software-design/decisions/date-files.md)),
+  built and tried on a copy of the production data (29 of 29 dates converted, reverted to the same bytes,
+  converted again, a changed `day.toml` left by `revert`). The app reads `day.toml` schema 3.0 as the script
+  writes it, and keeps no journal code: the journal-era Update (`crates/batch/src/migrate.rs`) and the fold go.
+- A date that still has `journal.jsonl` and no schema 3.0 `day.toml` is shown read-only, with one line naming
+  the script; nothing is written to it.
+- Tests: a date the script converted (made from `crates/store/tests/store/expected/`) opens as the views showed
+  it, a `repeat_none_kept` copy among its left-out copies; a date with a journal is read-only.
 
 ## J5 — Read labels again and Check data
 

@@ -12,8 +12,9 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   are the truth of a date, with no history (no *amended*, no record of reverts or marks); Print sets
   `press_print_time`, the tick `is_printed`. The owner's answers to Q-APP-24 to Q-APP-26 are
   [D-APP-40, D-APP-41](../../software-design/decisions/date-files.md) and
-  [D-LABEL-29](../../software-design/decisions/label.md). The owner's data is on the v0.8.0-beta.1 schema, so
-  v0.9 ships one migration from it. A new session takes J1; no build until J6.
+  [D-LABEL-29](../../software-design/decisions/label.md). The owner's data is on the v0.8.0-beta.1 schema; its
+  migration is `tools/migrate-journal.py`, done and tried ([D-APP-45](../../software-design/decisions/date-files.md)),
+  for the owner to run when v0.9 is built. A new session takes J1; no build until J6.
 
 - **Handoff of 2026-11-29 (latest) — v0.8.0-beta.4: read problems all at once, a repeat left out whole,
   *Custom -* names.** Built in `target/portable/`; no migration (beta.1 data reads as it is; a batch saved

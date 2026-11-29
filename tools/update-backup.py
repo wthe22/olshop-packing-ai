@@ -6,8 +6,9 @@ look right. Each date folder keeps `update v{version}\\update.toml` and the copi
 
 `revert` puts each file the Update moved back, deletes each copy and each view it wrote, and puts back each
 file whose content it changed from the copy beside the list. The folder is then renamed
-`update v{version} reverted`. A date whose journal has changed since the Update (a batch saved, a revert, an
-amend after it) is left as it is and named: undoing the Update there would undo that work too. A file the
+`update v{version} reverted`. A date whose journal, or for the v0.9 migration whose `day.toml`, has changed
+since the Update (a batch saved, a revert, an amend after it) is left as it is and named: undoing the Update
+there would undo that work too. A file the
 list names that is not where the Update left it is left and named; the rest of the date is still undone.
 
 `delete` removes, on every date, the whole folder `update v{version}` and `update v{version} reverted` (left
@@ -150,6 +151,10 @@ def revert_date(date_dir: Path, update_dir: Path, run: Run):
     after = log.get("journal_after")
     if after and journal.is_file() and sha256_of(journal) != after:
         run.problems.append((date_dir, "its journal has changed since the Update; the date is left as it is"))
+        return
+    day, day_after = date_dir / "day.toml", log.get("day_after")
+    if day_after and day.is_file() and sha256_of(day) != day_after:
+        run.problems.append((date_dir, "its day.toml has changed since the Update; the date is left as it is"))
         return
     problems = len(run.problems)
     for step in reversed(log.get("step", [])):

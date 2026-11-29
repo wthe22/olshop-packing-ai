@@ -44,3 +44,21 @@ the daily screens.
 
 **Applies to.** [archive](../app/archive.md), [Archive page](../ui/archive.md), [panel](../ui/panel.md),
 [Day](../ui/day.md).
+
+## D-APP-45 — The v0.9 migration is a script the owner runs
+
+**Decision.** A date goes from its journal to the three files of v0.9 by `tools/migrate-journal.py`, which
+the owner runs on the data folder with Packing closed: `convert`, then `revert` or `delete` of the backup
+(`--dry-run` first). It takes a date only when its journal-era views check out as the app checks them (the
+seal, the two hashes, the journal's last `seq`), keeps `orders.csv` and `order-contents.toml` as they are,
+and writes `day.toml` schema 3.0: no `journal_seq`, each group's `press_print_time` from its last
+`print_sent` and `is_printed` from its *Printed* mark. The journal and the old `day.toml` go into
+`update v0.9.0\` with an `update.toml` that `update-backup.py` reads (D-APP-36). A date that does not check
+out is left and named. The v0.9 app reads no journal; a date that still has one is shown read-only, naming
+the script. It replaces J4's migration in the app, for this migration only (D-APP-33 holds for the app).
+
+**Why.** The owner's words (2026-11-29): a simple Python script for what need not be in the app, provided
+the conversion is correct; it needs no PDF read, since the beta.1 Update already wrote what the labels
+give into the journal and its views.
+
+**Applies to.** [files](../data/files.md), [journal removal](../../development/plan/journal-removal.md).
