@@ -20,7 +20,7 @@ use tauri::{AppHandle, Manager, State};
 
 use crate::commands::day::date_of;
 use crate::settings;
-use crate::{APP_VERSION, ARCHIVED, AppState, today};
+use crate::{ARCHIVED, AppState, today};
 
 /// The dates a search covers, both ends included, as `2026-10-07`.
 #[derive(Deserialize)]
@@ -66,10 +66,8 @@ pub struct OrderRow {
     ship_by: Option<String>,
     /// The `Qty Total` the slip prints; none on the Shopee-style slip.
     total_quantity: Option<u16>,
-    /// None: saved before the area was read, and the data folder not updated since.
-    area: Option<AreaView>,
-    /// None: saved before the weight was read, and the data folder not updated since.
-    weight: Option<Weight>,
+    area: AreaView,
+    weight: Weight,
     batch: BatchId,
     /// `<batch>-<code>`.
     group: String,
@@ -197,11 +195,11 @@ fn row(
             .collect(),
         ship_by: saved.ship_by_date.map(|date| date.to_string()),
         total_quantity: saved.total_quantity,
-        area: saved.area.as_ref().map(|area| AreaView {
-            province: area.province.clone(),
-            city: area.city.clone(),
-            district: area.district.clone(),
-        }),
+        area: AreaView {
+            province: saved.area.province.clone(),
+            city: saved.area.city.clone(),
+            district: saved.area.district.clone(),
+        },
         weight: saved.weight,
         batch: order.batch,
         group: format!("{}-{}", order.batch, saved.group),
@@ -271,7 +269,6 @@ pub struct MadeView {
     file: String,
     path: String,
     orders: usize,
-    pages: u16,
 }
 
 pub(crate) fn reprint_orders(
@@ -292,23 +289,20 @@ pub(crate) fn reprint_orders(
                     &ReprintRequest {
                         worker,
                         data_dir: &data_dir,
-                        today: &day.folder,
                         orders: &orders,
-                        app: APP_VERSION,
                     },
-                    &mut day.journal,
+                    &mut day.files,
                 )
             })?
             .map_err(|error| error.to_string())?;
-        state.index().refresh(day.journal.fold());
+        state.index().refresh(day.files.day());
         Ok(match outcome {
             ReprintOutcome::Made(made) => ReprintView {
                 made: Some(MadeView {
                     number: made.number,
                     path: day.folder.dir().join(&made.file).display().to_string(),
                     file: made.file,
-                    orders: made.orders.len(),
-                    pages: made.pages,
+                    orders: made.order_ids.len(),
                 }),
                 errors: Vec::new(),
             },
@@ -339,10 +333,8 @@ pub async fn reprint(app: AppHandle, orders: Vec<ReprintChoice>) -> Result<Repri
 #[derive(Serialize)]
 pub struct ReprintedView {
     order_id: String,
-    /// The date it was saved on.
-    day: String,
-    batch: BatchId,
-    /// None once no live batch holds it (its batch was reverted since).
+    /// The newest live order of that ID on the reprint's date or before; none once no live batch
+    /// holds it (its batch was reverted since).
     found: Option<OrderRow>,
 }
 
@@ -363,12 +355,12 @@ pub(crate) fn reprinted_orders(
     let (_, workflows) = settings::workflows(state.program())?;
     let printed = state.with_data(|data| {
         let open = data.open_day(date)?;
-        open.journal
-            .fold()
+        open.files
+            .day()
             .reprints
             .iter()
-            .find(|reprint| reprint.made.number == number)
-            .map(|reprint| reprint.made.orders.clone())
+            .find(|reprint| reprint.number == number)
+            .map(|reprint| reprint.order_ids.clone())
             .ok_or_else(|| format!("{day} has no reprint {number}."))
     })?;
     let data_dir = data_dir(state)?;
@@ -376,12 +368,10 @@ pub(crate) fn reprinted_orders(
         let archived = index.archived_dates(&data_dir);
         printed
             .iter()
-            .map(|order| ReprintedView {
-                order_id: order.order_id.to_string(),
-                day: order.date.to_string(),
-                batch: order.batch,
-                found: index.find(order.date, &order.order_id).map(|found| {
-                    let archived = archived.contains(&order.date);
+            .map(|order_id| ReprintedView {
+                order_id: order_id.to_string(),
+                found: index.latest(order_id, date).map(|found| {
+                    let archived = archived.contains(&found.date);
                     row(
                         index,
                         found,

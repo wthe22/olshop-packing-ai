@@ -4,9 +4,11 @@
 use std::path::Path;
 
 use crate::StoreError;
+use crate::date::JOURNAL;
 use crate::dates::{date_named, subfolders};
-use crate::flatten::V0_7_FOLDERS;
-use crate::journal::JOURNAL;
+
+/// The subfolders a date folder of v0.7 kept its inputs and outputs in.
+const V0_7_FOLDERS: [&str; 2] = ["input", "output"];
 
 /// What a v0.1 data folder holds at its top.
 const V0_1_NAMES: [&str; 5] = [
@@ -24,8 +26,8 @@ const V0_4_SETTINGS: &str = "settings.toml";
 pub enum OlderVersion {
     V0_1,
     V0_4,
-    /// Date folders the migration has not made flat yet: their journal is read, their files are
-    /// not found.
+    /// Date folders still in v0.7's input and output folders: v0.8.0-beta.4's Update moves them,
+    /// then `tools/migrate-journal.py` converts them.
     V0_7,
 }
 

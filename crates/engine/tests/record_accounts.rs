@@ -4,7 +4,7 @@
 
 use packing_engine::accounts::{Account, NO_ACCOUNT, account_of_shop};
 use packing_engine::ids::OrderId;
-use packing_engine::record::{AccountCount, Finding, FindingKind, account_counts, of_account};
+use packing_engine::record::{AccountCount, SavedFinding, account_counts, of_account};
 use testkit::batch;
 
 fn account(name: &str, shops: &[&str]) -> Account {
@@ -67,9 +67,9 @@ fn count(account: &str, orders: usize, units: u32) -> AccountCount {
 
 #[test]
 fn each_account_counts_its_orders_and_units_most_orders_first() {
-    let mut first = batch(1, false, Vec::new());
+    let mut first = batch(1, Vec::new());
     first.orders[2].shop = Some("Toko Beta Official".into());
-    let mut second = batch(2, false, Vec::new());
+    let mut second = batch(2, Vec::new());
     for order in &mut second.orders {
         order.shop = Some("Toko Beta Official".into());
     }
@@ -96,16 +96,16 @@ fn each_account_counts_its_orders_and_units_most_orders_first() {
 
 #[test]
 fn an_accounts_part_keeps_its_orders_groups_and_findings_and_the_batchs_ledger() {
-    let mut record = batch(1, false, Vec::new());
+    let mut record = batch(1, Vec::new());
     let beta = record.orders.len() - 1;
     record.orders[beta].shop = Some("Toko Beta Official".into());
     let beta_id = record.orders[beta].order_id.clone();
-    let finding = |order_id: Option<OrderId>| Finding {
-        kind: FindingKind::new("courier_unknown"),
+    let finding = |order_id: Option<OrderId>| SavedFinding {
         pdf: None,
-        page: None,
-        order_id,
-        text: "a finding".into(),
+        text: order_id.map_or_else(
+            || "a finding".to_string(),
+            |id| format!("a finding of {id}"),
+        ),
     };
     record.warnings = vec![finding(Some(beta_id.clone())), finding(None)];
     record.errors = vec![finding(Some(record.orders[0].order_id.clone()))];

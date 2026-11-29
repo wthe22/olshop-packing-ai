@@ -6,7 +6,7 @@ import { invoke } from "@tauri-apps/api/core";
 export interface DataChanges {
   // The open date changed: the Day screen reads it again.
   day: boolean;
-  // A date came or went, or a journal changed: the panel reads its list again.
+  // A date came or went, or its day.toml changed: the panel reads its list again.
   panel: boolean;
 }
 

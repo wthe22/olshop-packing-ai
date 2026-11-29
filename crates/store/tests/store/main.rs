@@ -1,13 +1,10 @@
-//! The store on a temporary data folder: the journal and its fold, `.partial/` settled by
-//! the journal, the views, the lock and the inputs.
+//! The store on a temporary data folder: a date's three files written by each change and read
+//! back, `.partial/` settled after a stop, the lock, the inputs and the index.
 
 mod archive;
+mod commit;
 mod common;
 mod dates;
-mod flatten;
+mod files;
 mod index;
-mod journal;
 mod lock_and_files;
-mod migrations;
-mod partial;
-mod views;

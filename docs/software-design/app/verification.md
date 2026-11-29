@@ -41,9 +41,16 @@ has a digest of its own.
 | V5 | Each group PDF has the page count its orders give, and its page *k* has the digest of the source page `orders.csv` puts at *k* | Error: missing (1:0), doubled (1:N), a page of no input, an order split over two files. Warning: every page there once, in another order |
 | V6 | The summary PDF's printed counts (orders, units, pages read, written and left out, each group bar's orders and units), read as text, equal the files'; on an account's summary, those of its orders | Error |
 
-The checks of a **reprint** and a **restore** are V2, V5 and V6 for the files they write
+The checks of a **reprint** and a **missing output written again** are V2, V5 and V6 for the files they write
 ([reprint](reprint.md)); an **account's summary** is checked by V6 against its batch's files, the orders
 whose shop the account lists in `config.toml` (*No account*: those of no listed shop) only ([summary PDF](../labels/summary-pdf.md#one-account)). A finding stops it and nothing is kept.
+
+## What it checks when labels are read again
+
+**Read labels again** ([21](../workflow/05-after-save.md#21-read-labels-again)) writes no output: the group
+PDFs stay. The verifier runs V2 to V5 on every live batch, with the group PDFs in the date folder (not in
+`.partial/`) and the three new files from `.partial/`. A finding stops it: *The labels were not read again:
+the group PDFs do not match. Nothing was written.*, with the findings.
 
 V4 also checks the accounts: no shop name (spaces and case ignored) stands under two accounts in
 `config.toml`.
@@ -59,7 +66,8 @@ once. Either stops the save ([D-APP-18](../decisions/app-features.md)):
 - **Save anyway** commits the batch with the findings in its `errors` and `warnings`; the Day card shows
   them until the batch is reverted or amended.
 
-A reprint or a restore has no *anyway*: a finding stops it and nothing is kept.
+A reprint, a missing output written again or a read again has no *anyway*: a finding stops it and nothing
+is kept.
 
 ## Messages
 

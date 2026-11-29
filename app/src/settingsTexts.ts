@@ -33,5 +33,5 @@ export const settingsTexts = {
   version: "Version",
   built: "Built",
   pdfium: "PDFium",
-  schema: "Journal schema",
+  schema: "Date schema",
 } as const;

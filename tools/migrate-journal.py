@@ -1,5 +1,5 @@
-"""The v0.9 migration (D-APP-45): each date of a data folder goes from its journal to the three files
-that are the date's truth from v0.9 on, `day.toml`, `orders.csv` and `order-contents.toml`.
+"""The v0.8.0-beta.5 migration (D-APP-45): each date of a data folder goes from its journal to the three files
+that are the date's truth from v0.8.0-beta.5 on, `day.toml`, `orders.csv` and `order-contents.toml`.
 
     python migrate-journal.py convert "D:\\Packing\\packing-data" [--dry-run]
     python migrate-journal.py revert  "D:\\Packing\\packing-data" [--dry-run]
@@ -9,14 +9,14 @@ The journal-era app already writes the three files as views of the journal, seal
 SHA-256 of the other two, the journal `seq` it was written at, and on its last line the SHA-256 of its own
 text. `convert` takes a date only when all of that checks out, as the app checks it, so the views say what
 the journal says. Then `orders.csv` and `order-contents.toml` stay as they are, and `day.toml` changes
-only where v0.9 differs: no `journal_seq`; each label group's *Sent* mark becomes `press_print_time`, the
+only where v0.8.0-beta.5 differs: no `journal_seq`; each label group's *Sent* mark becomes `press_print_time`, the
 time of its last `print_sent` in the journal, and *Printed* becomes `is_printed`; schema 3.0; a new seal.
 The new `day.toml` is read back and compared with the old one key by key before it is kept.
 
-The journal moves, and a copy of the old `day.toml` goes, into the date's `update v0.9.0\\` folder with an
+The journal moves, and a copy of the old `day.toml` goes, into the date's `update v0.8.0-beta.5\\` folder with an
 `update.toml` list, the backup of an Update (D-APP-36). `revert` puts the journal and the old `day.toml`
-back; a date whose `day.toml` changed after the migration (a batch saved by v0.9) is left as it is and
-named. `delete` removes the `update v0.9.0\\` folders once the dates look right; there is no way back.
+back; a date whose `day.toml` changed after the migration (a batch saved by v0.8.0-beta.5) is left as it is and
+named. `delete` removes the `update v0.8.0-beta.5\\` folders once the dates look right; there is no way back.
 Both are `update-backup.py`'s, beside this script.
 
 A date that does not check out is left as it is and named, with why: open it once in Packing v0.8 so the
@@ -40,7 +40,7 @@ except ImportError:
     print("This script needs Python 3.11 or later.")
     sys.exit(2)
 
-VERSION = "0.9.0"
+VERSION = "0.8.0-beta.5"
 UPDATE = f"update v{VERSION}"
 DATE_FOLDER = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 JOURNAL = "journal.jsonl"
@@ -134,7 +134,7 @@ def checked(date_dir: Path) -> tuple:
 
 
 def converted(body: str, day: dict, records: list) -> str:
-    """The v0.9 `day.toml` body: line by line, so every other line stays as the app wrote it."""
+    """The v0.8.0-beta.5 `day.toml` body: line by line, so every other line stays as the app wrote it."""
     times = press_times(records)
     groups = [(batch["id"], group) for batch in day.get("label_batches", []) for group in batch["result_groups"]]
     at = -1
@@ -192,7 +192,7 @@ def convert_date(date_dir: Path, dry_run: bool):
     same_but_marks(day, tomllib.loads(new_body), press_times(records))
     if (date_dir / UPDATE).exists():
         raise Refused(f"{UPDATE} is there already")
-    print(f"  move {JOURNAL} and a copy of {DAY} into {UPDATE}, write {DAY} for v0.9")
+    print(f"  move {JOURNAL} and a copy of {DAY} into {UPDATE}, write {DAY} for v0.8.0-beta.5")
     if dry_run:
         return
     old = (date_dir / DAY).read_bytes()

@@ -10,11 +10,10 @@ use std::path::Path;
 use jiff::civil::Date;
 
 use crate::StoreError;
-use crate::date::DateFolder;
+use crate::date::{DateFiles, DateFolder};
 use crate::files::files_in;
 use crate::inputs::live_inputs;
-use crate::journal::Journal;
-use crate::outputs::partial_dir;
+use crate::partial::partial_dir;
 
 /// Whether a date folder holding `live_inputs` (its live batches' input file names) is archived.
 pub fn is_archived(date_dir: &Path, live_inputs: &[String]) -> bool {
@@ -44,7 +43,7 @@ impl fmt::Display for NotArchivable {
             }
             NotArchivable::NoBatch => "it has no saved batch",
             NotArchivable::Archived => "it is archived already",
-            NotArchivable::Damaged => "its journal is damaged",
+            NotArchivable::Damaged => "its files are damaged",
         })
     }
 }
@@ -91,11 +90,11 @@ pub fn plan_archive(folder: &DateFolder, today: Date) -> Result<ArchivePlan, Sto
     if partial_dir(dir).is_dir() {
         return refuse(NotArchivable::Partial);
     }
-    let journal = Journal::open(folder)?;
-    if journal.damage().is_some() {
+    let files = DateFiles::read(folder, false)?;
+    if files.damage().is_some() {
         return refuse(NotArchivable::Damaged);
     }
-    let live_inputs = live_inputs(journal.fold());
+    let live_inputs = live_inputs(files.day());
     if live_inputs.is_empty() {
         return refuse(NotArchivable::NoBatch);
     }

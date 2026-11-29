@@ -1,6 +1,6 @@
 # How a date is saved
 
-Every change to a date — a save, an amend, a revert, a reprint, a restore, a mark — writes the date's
+Every change to a date — a save, an amend, a revert, a reprint, a missing output written again, reading labels again, a mark — writes the date's
 [files](files.md) again whole. Crate `packing-store` owns this.
 
 ## A commit
@@ -22,8 +22,10 @@ half a file, so there is no torn write to repair.
 
 ## When a date opens
 
-No date opens at start until the owner has answered the migration's question, when there is one
-([01 Start](../workflow/01-start-and-open.md#1-start)). Then, in this order (step 1 writes, and runs only
+No date opens at start until the owner has answered the question about dates of an older Packing, when
+there is one ([01 Start](../workflow/01-start-and-open.md#1-start)). A date folder that still holds
+`journal.jsonl` is read-only and shows only the line naming the script that converts it
+([D-APP-45](../decisions/date-files.md)); nothing of it is read or settled. Any other date opens in this order (step 1 writes, and runs only
 while this copy holds the data folder's lock: [data › One writer](README.md#one-writer); in read-only mode it
 is skipped):
 
@@ -41,10 +43,10 @@ is skipped):
    naming the file and line ([Messages](../ui/messages.md)); it can be viewed, nothing is written to it. It is
    never a crash, and the app never repairs it. A file named in step 2 is damage only once accepted.
 4. **Inputs**: every input of a live batch must exist in the date folder with its `hash_sha256`. One that is
-   missing or changed is reported and never used: an amend, reprint or restore that needs it stops with
-   its name.
+   missing or changed is reported and never used: an amend, reprint, read again or missing output that
+   needs it stops with its name.
 5. **Outputs**: every output of a live batch must exist in the date folder. A missing one is shown on its
-   batch card with **Restore** ([reprint](../app/reprint.md#restore)).
+   batch card as *⚠ missing*; **Open** and **Print** write it again ([reprint](../app/reprint.md#a-missing-output)).
 
 A date folder with none of the three files is empty: nothing is read and no file is made until its first
 commit.

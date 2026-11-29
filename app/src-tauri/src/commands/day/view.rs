@@ -1,7 +1,7 @@
-//! The Day screen's data from a date's fold: the live batches, newest first, each with its group
-//! PDFs, accounts, Sent marks, Printed ticks and summary PDF, the copies left out, its warnings and errors;
-//! the outputs the open-time checks found missing, the inputs that cannot be used, and a damaged
-//! journal.
+//! The Day screen's data from a date's files: the live batches, newest first, each with its group
+//! PDFs, accounts, Sent marks, Printed ticks and summary PDF, the copies left out, its warnings and
+//! errors; the outputs the open-time checks found missing, the inputs that cannot be used, and a date
+//! that cannot be written.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -10,12 +10,12 @@ use packing_engine::accounts::Account;
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{BatchSaved, LeftOutReason, OrderContent, account_counts};
 use packing_engine::sorting::{REST_CODE, REST_NAME};
-use packing_store::{InputState, LiveBatch, OlderData, OlderVersion, OutputState};
+use packing_store::{InputState, LiveBatch, OlderData, OlderVersion};
 use serde::Serialize;
 
-use super::edited::EditedNote;
-use super::journal::{journal_notes, journal_problem};
-use crate::{APP_VERSION, OpenDay};
+use super::damage::date_problem;
+use super::edited::FilesNote;
+use crate::OpenDay;
 
 #[derive(Serialize)]
 pub struct GroupPdfView {
@@ -67,8 +67,6 @@ fn content_runs(contents: &[OrderContent], orders: &[u16]) -> Vec<ContentRun> {
 #[serde(rename_all = "snake_case")]
 pub enum FileProblem {
     Missing,
-    /// Its size is not the one its record names.
-    Changed,
 }
 
 /// One copy left out of a batch: where it is, and why.
@@ -109,8 +107,6 @@ pub struct BatchView {
     batch: BatchId,
     /// `HH:MM` of its newest save.
     time: String,
-    /// Saved again by an amend.
-    amended: bool,
     sort_rule: String,
     files: usize,
     orders: usize,
@@ -119,7 +115,6 @@ pub struct BatchView {
     left_out: Vec<LeftOutView>,
     pdfs: Vec<GroupPdfView>,
     summary: String,
-    summary_problem: Option<FileProblem>,
     /// The read's warnings, then the verifier's on a batch saved anyway.
     warnings: Vec<String>,
     /// The verifier's errors: only on a batch saved anyway.
@@ -142,13 +137,13 @@ pub struct DayOverview {
     archived: bool,
     batches: Vec<BatchView>,
     totals: Totals,
-    /// What keeps a part of the date from being used: a damaged journal, an input missing or
-    /// changed.
+    /// What keeps a part of the date from being used: a date still keeping its journal, damage, an
+    /// input missing or changed.
     problems: Vec<String>,
-    /// Quiet notes: what the journal holds that this version does not know, all of it kept.
-    notes: Vec<String>,
-    /// The date's files changed outside the program.
-    edited: EditedNote,
+    /// The date still keeps its journal: only the script converts it.
+    journal: bool,
+    /// The date's files changed outside the program or missing.
+    files: FilesNote,
     /// Data of older versions in the data folder, which is not read.
     older: Vec<OlderView>,
     /// The reprints made on this date.
@@ -158,30 +153,29 @@ pub struct DayOverview {
 #[derive(Serialize)]
 pub struct ReprintRow {
     number: u8,
-    /// `HH:MM` when it was made.
-    time: String,
+    /// `HH:MM` of its file; none when the file is not there.
+    time: Option<String>,
     file: String,
     orders: usize,
-    pages: u16,
     path: String,
 }
 
 pub(super) fn overview(
     day: &OpenDay,
     older: Vec<OlderView>,
-    edited: EditedNote,
+    files: FilesNote,
     accounts: &[Account],
 ) -> DayOverview {
-    let fold = day.journal.fold();
+    let date = day.files.day();
     let output = day.folder.dir();
-    let batches: Vec<BatchView> = fold
+    let batches: Vec<BatchView> = date
         .live
         .iter()
         .rev()
         .map(|(batch, live)| batch_view(day, *batch, live, output, accounts))
         .collect();
     let mut problems = Vec::new();
-    problems.extend(journal_problem(day.journal.damage()));
+    problems.extend(date_problem(day.files.damage(), day.files.has_journal()));
     for input in &day.inputs {
         let state = match input.state {
             InputState::Missing => "is missing",
@@ -193,7 +187,7 @@ pub(super) fn overview(
         ));
     }
     DayOverview {
-        day: fold.date.to_string(),
+        day: date.date.to_string(),
         archived: day.archived,
         totals: Totals {
             batches: batches.len(),
@@ -202,19 +196,21 @@ pub(super) fn overview(
         },
         batches,
         problems,
-        notes: journal_notes(&fold.unknown, APP_VERSION),
-        edited,
+        journal: day.files.has_journal(),
+        files,
         older,
-        reprints: fold
+        reprints: date
             .reprints
             .iter()
-            .map(|reprint| ReprintRow {
-                number: reprint.made.number,
-                time: reprint.create_time.zoned().strftime("%H:%M").to_string(),
-                file: reprint.made.file.clone(),
-                orders: reprint.made.orders.len(),
-                pages: reprint.made.pages,
-                path: output.join(&reprint.made.file).display().to_string(),
+            .map(|reprint| {
+                let path = output.join(&reprint.file);
+                ReprintRow {
+                    number: reprint.number,
+                    time: modify_time(&path),
+                    file: reprint.file.clone(),
+                    orders: reprint.order_ids.len(),
+                    path: path.display().to_string(),
+                }
             })
             .collect(),
     }
@@ -231,11 +227,8 @@ fn batch_view(
     let problem = |file: &str| {
         day.outputs
             .iter()
-            .find(|problem| problem.batch == batch && problem.file == file)
-            .map(|problem| match problem.state {
-                OutputState::Missing => FileProblem::Missing,
-                OutputState::Changed => FileProblem::Changed,
-            })
+            .any(|missing| missing.batch == batch && missing.file == file)
+            .then_some(FileProblem::Missing)
     };
     let pdfs = saved
         .outputs
@@ -283,7 +276,6 @@ fn batch_view(
     BatchView {
         batch,
         time: live.modify_time.zoned().strftime("%H:%M").to_string(),
-        amended: saved.amends,
         sort_rule: saved.sort_rule.name.clone(),
         files: saved.inputs.len(),
         orders: saved.orders.len(),
@@ -296,12 +288,22 @@ fn batch_view(
             .collect(),
         left_out: left_out(saved),
         pdfs,
-        summary_problem: problem(&summary),
         summary,
         warnings: saved.warnings.iter().map(|f| f.text.clone()).collect(),
         errors: saved.errors.iter().map(|f| f.text.clone()).collect(),
         folder: output.display().to_string(),
     }
+}
+
+/// `HH:MM` of the file's last change, in the PC's time zone.
+fn modify_time(path: &Path) -> Option<String> {
+    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+    let at = jiff::Timestamp::try_from(modified).ok()?;
+    Some(
+        at.to_zoned(jiff::tz::TimeZone::system())
+            .strftime("%H:%M")
+            .to_string(),
+    )
 }
 
 fn left_out(saved: &BatchSaved) -> Vec<LeftOutView> {

@@ -14,7 +14,7 @@ each step against what the shop needs; a step that is wrong is a review item
                                                                                                    │
  ┌─────────────────────────────────────────────────────────────────────────────────────────────────┘
  ▼
- 14 Commit ─► 15 Move the rest in ─► 16 Printed · 17 Revert · 18 Amend · 19 Search, reprint · 20 Restore
+ 14 Commit ─► 15 Move the rest in ─► 16 Printed · 17 Revert · 18 Amend · 19 Search, reprint · 20 A missing output · 21 Read labels again
 ```
 
 | Steps | File | In → out |
@@ -23,7 +23,7 @@ each step against what the shop needs; a step that is wrong is a review item
 | 3–6 | [02 Read](02-read.md) | Chosen files → pages → copies → orders, warnings, courier names |
 | 7–10 | [03 Plan](03-plan.md) | Orders → one copy each → label groups → order contents and file names |
 | 11–15 | [04 Save](04-save.md) | Plan → inputs stored, outputs and files written and verified, the commit |
-| 16–21 | [05 After the save](05-after-save.md) | Print marks, revert, amend, search and reprint, restore, read labels again |
+| 16–21 | [05 After the save](05-after-save.md) | Print marks, revert, amend, search and reprint, a missing output, read labels again |
 
 ## What must always hold
 
@@ -53,14 +53,14 @@ writer ([verification](../app/verification.md)); the store's checks re-read what
 | I2 | Engine: guard and repeats (steps 7–8) | Verifier V4: order IDs unique in `orders.csv` and the date's live batches | Every save |
 | I3 | Engine: the plan (step 9) | Verifier V4 and V5: each order in one group, its pages in that group's PDF only | Every save |
 | I4 | Engine and the PDF writer (steps 9, 12) | Verifier V3 and V5: ledger and page digests | Every save |
-| I5 | PDF writer (step 12) | Verifier V5: page digest at every position | Save, reprint, restore |
+| I5 | PDF writer (step 12) | Verifier V5: page digest at every position | Save, reprint, a missing output, read labels again |
 | I6 | Store: the batch takes the next number (step 14) | Store: the read of the three files at every open | Open, save |
 | I7 | Store: commit and move (steps 14–15) | Store: `.partial/` settled by whether it holds `day.toml` | Every open |
 | I8 | Store: the three files written whole in one commit (step 14) | Store: their SHA-256 against `day.toml` at open | Open |
-| I9 | Store: inputs by content (step 11) | Store: SHA-256 at open; verifier V2 | Open, save, reprint |
+| I9 | Store: inputs by content (step 11) | Store: SHA-256 at open; verifier V2 | Open, save, reprint, read labels again |
 | I10 | Store: the index refreshed after every commit (step 15) | Store: the index is rebuilt at every start | Open |
 | I11 | PDF writer (step 19) | Verifier V5 on the reprint | Every reprint |
-| I12 | Summary writer (step 12, and on request) | Verifier V6: the counts read back as text | Save, restore, an account's summary |
+| I12 | Summary writer (step 12, and on request) | Verifier V6: the counts read back as text | Save, a missing output, an account's summary |
 
 What no check can prove — a label missing from the download, a filter that says the wrong thing — is what
 the owner checks on the Plan screen, and what the known-answer tests pin

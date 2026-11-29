@@ -19,18 +19,18 @@ pub(crate) fn summary_of(
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_data(|data| {
-        let fold = data.open_day(date)?.journal.fold();
+        let day = data.open_day(date)?.files.day();
         let (couriers, accounts) = (&workflows.couriers, &workflows.accounts);
         match batch {
             Some(batch) => batch_summary_parts(&BatchSummaryRequest {
-                fold,
+                day,
                 batch,
                 account,
                 couriers,
                 accounts,
                 app: APP_VERSION,
             }),
-            None => day_summary_parts(fold, couriers, accounts, account),
+            None => day_summary_parts(day, couriers, accounts, account),
         }
         .map_err(|error| error.to_string())
     })

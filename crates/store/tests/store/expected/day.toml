@@ -1,6 +1,5 @@
-schema = "2.1"
+schema = "3.0"
 date = "2026-10-07"
-journal_seq = 4
 orders_csv_sha256 = "dc65539dce0d5d9543dea795a345cd8b24eb2ddaeb72604607909434b7435ccf"
 order_contents_sha256 = "ecb3c2245043a5d36176eed1dbcb11cc1511afc5b88c271c86c4fee744b0b133"
 reprints = []
@@ -48,8 +47,8 @@ summary_pdf_path = "1 Summary.pdf"
 [[label_batches.result_groups]]
 code = "A"
 output_path = "1-A Sepatu x2.pdf"
-is_marked_as_sent = true
-is_marked_as_printed = true
+press_print_time = "2026-10-07T09:14:00+07:00"
+is_printed = true
 
 [[label_batches.result_groups.order_contents]]
 content_id = 1
@@ -58,8 +57,7 @@ order_count = 2
 [[label_batches.result_groups]]
 code = "Z"
 output_path = "1-Z Lainnya x1.pdf"
-is_marked_as_sent = false
-is_marked_as_printed = false
+is_printed = false
 
 [[label_batches.result_groups.order_contents]]
 content_id = 2
@@ -85,4 +83,4 @@ reason = "repeat"
 [label_batches.left_out.kept]
 pdf = 1
 page_start = 1
-# sha256: e3195744f5a793b011fe6145a805d330c7eb0ac7f46e6aca4053ede9745006ac
+# sha256: d76ddab810d39608698b167746e9f04c62fa2fa9d5d948e4e52ef34eab6cdbaa

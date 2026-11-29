@@ -1,7 +1,7 @@
 // What the Day screen does with a date's outputs: **Print** (the preview over the app's window; a
 // group PDF is marked *Sent* as it opens), the *Sent* mark's ✕, the **Printed** tick, *Open* in the
-// PC's PDF viewer and **Restore**. An output that is not there any more is written again first,
-// checked like a **Restore**, with the shell's dialog.
+// PC's PDF viewer. An output that is not there any more is written again first and checked, with
+// the shell's dialog.
 
 import * as dayData from "./api/day";
 import type { Shell } from "./shell.svelte";
@@ -67,28 +67,6 @@ export class DayOutputs {
     } catch (e) {
       this.shell.error = String(e);
     }
-  };
-
-  // **Restore** an output found changed: written again from the stored inputs and checked like
-  // the original; a finding keeps nothing and is shown.
-  restore = async (file: string) => {
-    const result = await this.shell.waitFor(texts.day.writingAgain(file), () =>
-      dayData.restoreOutput(this.shell.day, file),
-    );
-    if (!result) return;
-    if (!result.restored) this.shell.error = texts.day.restoreFailed(file, result.errors);
-    await this.shell.refreshOverview();
-  };
-
-  // The owner's answer to the date's files changed outside the program; the Day screen shows the
-  // date again.
-  answerEdited = async (choice: dayData.EditedChoice) => {
-    try {
-      await dayData.answerEdited(this.shell.day, choice);
-    } catch (e) {
-      this.shell.error = String(e);
-    }
-    await this.shell.refreshOverview();
   };
 
   // *Open* on a group PDF or a summary PDF of `day`, in the PC's PDF viewer; a summary PDF written

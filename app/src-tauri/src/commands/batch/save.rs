@@ -16,7 +16,7 @@ pub(super) fn save_draft(
     let (batch, outcome) = state.with_draft(|open| {
         state.write_day(open.date, |day| {
             day.not_archived()?;
-            let batch = open.draft.batch(day.journal.fold());
+            let batch = open.draft.batch(day.files.day());
             // A plan changed for this batch is saved under its own name; the draft keeps the rule
             // it came from for *Save anyway* and the Sort rules screen.
             let from_rule = open.draft.rule_name.clone();
@@ -33,15 +33,15 @@ pub(super) fn save_draft(
                         app: APP_VERSION,
                         progress: on_progress,
                     },
-                    &mut day.journal,
+                    &mut day.files,
                 )
             });
             open.draft.rule_name = from_rule;
             let outcome = outcome?.map_err(|error| error.to_string())?;
             if let SaveOutcome::Saved(saved) = &outcome {
                 day.outputs
-                    .retain(|problem| problem.batch != saved.record.batch);
-                state.index().refresh(day.journal.fold());
+                    .retain(|missing| missing.batch != saved.record.batch);
+                state.index().refresh(day.files.day());
             }
             Ok((batch, outcome))
         })

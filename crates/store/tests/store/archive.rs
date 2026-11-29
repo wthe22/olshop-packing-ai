@@ -6,9 +6,8 @@ use std::path::Path;
 
 use jiff::civil::{Date, date};
 use packing_engine::ids::{BatchId, PdfId};
-use packing_engine::record::{BatchReverted, RecordBody};
 use packing_store::{
-    DateFolder, Journal, NotArchivable, SearchIndex, StoreError, archive, folder_size, input_path,
+    DAY_TOML, DateFolder, NotArchivable, SearchIndex, StoreError, archive, folder_size, input_path,
     is_archived, open_date, plan_archive,
 };
 
@@ -23,15 +22,11 @@ fn input_name(folder: &DateFolder) -> String {
 }
 
 /// Batch 1 saved on 2026-10-07 with its input, its outputs, a reprint, the summaries made on
-/// request, the views, an owner's note and an update folder holding a PDF.
+/// request, an owner's note and an update folder holding a PDF.
 fn saved_date(tag: &str) -> (testkit::TempDir, DateFolder) {
     let (data, folder) = date_folder(tag);
     let dir = folder.dir().to_path_buf();
-    let saved = batch(1, false, outputs(&dir, 1, "first"));
-    Journal::open(&folder)
-        .unwrap()
-        .commit(vec![RecordBody::BatchSaved(saved)], APP)
-        .unwrap();
+    commit_batch(&folder, batch(1, outputs(1)), false, "first");
     for name in [
         input_name(&folder).as_str(),
         "R1 x3.pdf",
@@ -43,7 +38,7 @@ fn saved_date(tag: &str) -> (testkit::TempDir, DateFolder) {
     fs::write(dir.join("notes.txt"), b"the owner's").unwrap();
     fs::create_dir_all(dir.join("update-0.8.0")).unwrap();
     fs::write(dir.join("update-0.8.0").join("1 Summary.pdf"), b"kept").unwrap();
-    open_date(&folder).unwrap();
+    open_date(&folder, false).unwrap();
     (data, folder)
 }
 
@@ -86,7 +81,6 @@ fn archive_deletes_every_pdf_of_the_date_and_keeps_the_rest() {
         names(dir),
         [
             "day.toml",
-            "journal.jsonl",
             "notes.txt",
             "order-contents.toml",
             "orders.csv",
@@ -95,7 +89,7 @@ fn archive_deletes_every_pdf_of_the_date_and_keeps_the_rest() {
     );
     assert!(dir.join("update-0.8.0").join("1 Summary.pdf").is_file());
 
-    let opened = open_date(&folder).unwrap();
+    let opened = open_date(&folder, false).unwrap();
     assert!(opened.archived);
     assert!(
         opened.inputs.is_empty() && opened.outputs.is_empty(),
@@ -139,20 +133,14 @@ fn today_a_partial_date_a_date_without_a_batch_and_a_damaged_one_are_not_archive
     fs::remove_dir_all(&partial).unwrap();
     assert_eq!(refusal(&folder, TODAY), None);
 
-    let reverted = BatchReverted {
-        batch: BatchId::new(1),
-    };
-    Journal::open(&folder)
-        .unwrap()
-        .commit(vec![RecordBody::BatchReverted(reverted)], APP)
-        .unwrap();
+    commit_revert(&folder, 1);
     assert_eq!(refusal(&folder, TODAY), Some(NotArchivable::NoBatch));
 
     let empty = DateFolder::new(folder.dir().parent().unwrap(), date(2026, 10, 8));
     fs::create_dir_all(empty.dir()).unwrap();
     assert_eq!(refusal(&empty, TODAY), Some(NotArchivable::NoBatch));
 
-    write_journal(&empty, &[record(1, started())], b"");
+    fs::write(empty.dir().join(DAY_TOML), b"schema = \"3.0\"\n").unwrap();
     assert_eq!(refusal(&empty, TODAY), Some(NotArchivable::Damaged));
 }
 

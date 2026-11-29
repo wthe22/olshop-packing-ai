@@ -1,18 +1,23 @@
-//! The independent verifier (verification.md): checks a batch's outputs against the record about
-//! to be committed. It reads the record and the journal as JSON into types of its own, takes its
-//! expected side from the inputs and the record, never from the files it checks, and uses no other
-//! crate of the workspace and no PDFium.
+//! The independent verifier (verification.md): checks a change's outputs against the date's files
+//! about to be committed (`day.toml`, `orders.csv`, `order-contents.toml` in `.partial/`). It reads
+//! them, and the date's current files, into types of its own, takes its expected side from the
+//! inputs and those files, never from the files it checks, and uses no other crate of the
+//! workspace and no PDFium.
 
+mod date_files;
 mod digest;
 mod files;
-mod journal;
 mod ledger;
+mod orders_csv;
+mod read_again;
 mod record;
 mod reprint;
 mod restore;
 mod summary;
 
 use std::path::Path;
+
+use date_files::DateFiles;
 
 /// The account of an order whose shop no account lists (accounts.md, *No account*).
 pub const NO_ACCOUNT: &str = "No account";
@@ -25,41 +30,54 @@ pub struct Account {
     pub shops: Vec<String>,
 }
 
-/// What a batch is checked against: the journal as on disk, the lines its commit appends (the
-/// batch's record last), the date folder, which holds the inputs, and the folder that holds the new
-/// outputs, and the accounts of `config.toml`.
+/// What a batch is checked against: the date folder, which holds the inputs and the date's current
+/// files (none on a date's first save), and `.partial/`, which holds the new group PDFs, summary
+/// PDF and the three files as they will be. The batch is a new one (the newest live + 1, or 1) or
+/// an amend of the newest live batch.
 pub struct BatchCheck<'a> {
-    pub journal: &'a [u8],
-    pub append: &'a [u8],
     pub date_dir: &'a Path,
-    pub output_dir: &'a Path,
+    pub partial_dir: &'a Path,
+    pub batch: u8,
     pub accounts: &'a [Account],
 }
 
-/// What a reprint is checked against: today's journal as on disk, the `reprint_made` line its
-/// commit appends, the data folder (each order's input is in its date folder, named by its hash)
-/// and the folder that holds the new file.
+/// What a reprint is checked against: the data folder (each order's date folder is
+/// `data_dir/<date>/`), today's `.partial/` with the reprint file and today's three files as they
+/// will be, the reprint's number there and its orders in printing order.
 pub struct ReprintCheck<'a> {
-    pub journal: &'a [u8],
-    pub append: &'a [u8],
     pub data_dir: &'a Path,
-    pub output_dir: &'a Path,
+    pub partial_dir: &'a Path,
+    pub number: u8,
+    pub orders: &'a [ReprintSource],
 }
 
-/// What a restored output is checked against: the date's journal as on disk, the
-/// `output_restored` line its commit appends, the date folder, which holds the inputs, and the
-/// folder that holds the file written again.
+/// An order reprinted and the date it was saved on (`2026-10-07`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReprintSource {
+    pub order_id: String,
+    pub date: String,
+}
+
+/// What a restored output is checked against: the date folder, which holds the inputs and the
+/// date's current files, `.partial/`, which holds the file written again, and the output's name (a
+/// group PDF's `output_path` or a `summary_pdf_path`).
 pub struct RestoreCheck<'a> {
-    pub journal: &'a [u8],
-    pub append: &'a [u8],
     pub date_dir: &'a Path,
-    pub output_dir: &'a Path,
+    pub partial_dir: &'a Path,
+    pub file: &'a str,
 }
 
-/// What an account's summary of a batch is checked against: the date's journal as on disk, the
-/// live batch, the account, the accounts of `config.toml` and the file written.
+/// What a date's labels read again are checked against: the date folder, which holds the inputs and
+/// the group PDFs as they are, and `.partial/`, which holds the three files as they will be.
+pub struct ReadAgainCheck<'a> {
+    pub date_dir: &'a Path,
+    pub partial_dir: &'a Path,
+}
+
+/// What an account's summary of a batch is checked against: the date folder with its current
+/// files, the live batch, the account, the accounts of `config.toml` and the file written.
 pub struct AccountSummaryCheck<'a> {
-    pub journal: &'a [u8],
+    pub date_dir: &'a Path,
     pub batch: u8,
     pub account: &'a str,
     pub accounts: &'a [Account],
@@ -88,82 +106,95 @@ impl Findings {
     }
 }
 
-/// Run V1 to V6 on a batch before its commit.
+/// Run V2 to V6 on a batch before its commit.
 pub fn verify_batch(check: &BatchCheck<'_>) -> Findings {
     let mut findings = Findings::default();
-    let Some(journal) = journal::read(check.journal, check.append, &mut findings) else {
-        findings.error("the new lines hold no batch record to check".to_string());
+    let Some(new) = read_partial(check.partial_dir, &mut findings) else {
         return findings;
     };
-    let batch = &journal.batch;
-    let inputs = files::check_inputs(batch, check.date_dir, &mut findings);
-    ledger::check_ledger(batch, &mut findings);
-    ledger::check_number(batch, journal.newest, &mut findings);
-    ledger::check_orders(batch, &journal.live, &mut findings);
+    let Some(batch) = new.batch(check.batch) else {
+        findings.error(format!("the new day.toml holds no batch {}", check.batch));
+        return findings;
+    };
+    let mut live = match DateFiles::read(check.date_dir) {
+        Ok(current) => current.map(|current| current.live()).unwrap_or_default(),
+        Err(why) => {
+            findings.error(why);
+            return findings;
+        }
+    };
+    let newest = live.keys().next_back().copied();
+    if newest == Some(batch.id) {
+        live.remove(&batch.id);
+    }
+    let inputs = files::check_inputs(&batch, check.date_dir, &mut findings);
+    ledger::check_ledger(&batch, &mut findings);
+    ledger::check_number(batch.id, newest, &mut findings);
+    ledger::check_orders(&batch, &live, &mut findings);
     ledger::check_accounts(check.accounts, &mut findings);
-    files::check_group_pdfs(batch, &inputs, check.output_dir, &mut findings);
-    summary::check_summary(batch, check.output_dir, &mut findings);
+    files::check_group_pdfs(&batch, &inputs, check.partial_dir, &mut findings);
+    summary::check_summary(&batch, check.partial_dir, &mut findings);
     findings
 }
 
-/// V1, then V6 on an account's summary of a live batch: the account's orders only.
+/// V6 on an account's summary of a live batch: the account's orders only.
 pub fn verify_account_summary(check: &AccountSummaryCheck<'_>) -> Findings {
     let mut findings = Findings::default();
-    if let Some(lines) = journal::read_lines(check.journal, b"", &mut findings) {
-        match lines.live.get(&check.batch) {
-            Some(batch) => {
-                summary::check_account_summary(batch, check, &mut findings);
-            }
+    match DateFiles::read(check.date_dir) {
+        Ok(date) => match date.and_then(|date| date.batch(check.batch)) {
+            Some(batch) => summary::check_account_summary(&batch, check, &mut findings),
             None => findings.error(format!("batch {} is not live", check.batch)),
-        }
+        },
+        Err(why) => findings.error(why),
     }
     findings
 }
 
-/// V1, then V2 and V5 on a reprint before its commit.
+/// V2 and V5 on a reprint before its commit.
 pub fn verify_reprint(check: &ReprintCheck<'_>) -> Findings {
     let mut findings = Findings::default();
-    match appended(check.journal, check.append, "reprint_made", &mut findings) {
-        Some((json, _)) => {
-            reprint::check_reprint(json, check.data_dir, check.output_dir, &mut findings);
-        }
-        None => findings.error("the new lines hold no reprint record to check".to_string()),
+    if let Some(today) = read_partial(check.partial_dir, &mut findings) {
+        reprint::check_reprint(check, &today, &mut findings);
     }
     findings
 }
 
-/// V1, then the checks of the save for the one output a restore writes again.
+/// The checks of the save for the one output a restore writes again.
 pub fn verify_restore(check: &RestoreCheck<'_>) -> Findings {
     let mut findings = Findings::default();
-    match appended(
-        check.journal,
-        check.append,
-        "output_restored",
-        &mut findings,
-    ) {
-        Some((json, live)) => {
-            restore::check_restore(json, &live, check.date_dir, check.output_dir, &mut findings)
-        }
-        None => findings.error("the new lines hold no restore record to check".to_string()),
+    match DateFiles::read(check.date_dir) {
+        Ok(Some(date)) => restore::check_restore(check, &date, &mut findings),
+        Ok(None) => findings.error(format!("{} is not an output of a live batch", check.file)),
+        Err(why) => findings.error(why),
     }
     findings
 }
 
-/// The JSON of the last new line of type `kind`, and the live batches before the new lines.
-fn appended<'a>(
-    journal: &[u8],
-    append: &'a [u8],
-    kind: &str,
-    findings: &mut Findings,
-) -> Option<(&'a [u8], std::collections::BTreeMap<u8, record::Batch>)> {
-    let lines = journal::read_lines(journal, append, findings)?;
-    let json = lines
-        .appended
-        .iter()
-        .rev()
-        .find(|(found, _)| found == kind)
-        .map(|(_, json)| *json)?;
-    Some((json, lines.live))
+/// V2 to V5 on every live batch of a date whose labels were read again, before its commit.
+pub fn verify_read_again(check: &ReadAgainCheck<'_>) -> Findings {
+    let mut findings = Findings::default();
+    if let Some(new) = read_partial(check.partial_dir, &mut findings) {
+        read_again::check_read_again(check, &new, &mut findings);
+    }
+    findings
+}
+
+/// The three files of `.partial/`; a finding when they do not read or are not there.
+fn read_partial(partial_dir: &Path, findings: &mut Findings) -> Option<DateFiles> {
+    match DateFiles::read(partial_dir) {
+        Ok(Some(files)) => Some(files),
+        Ok(None) => {
+            findings.error(format!(
+                "{} was not written",
+                partial_dir.join(date_files::DAY).display()
+            ));
+            None
+        }
+        Err(why) => {
+            findings.error(why);
+            None
+        }
+    }
 }
 
 /// The page digests of a PDF, in page order: what a page draws, however it is stored.

@@ -5,13 +5,12 @@ use std::fs;
 
 use jiff::civil::{Date, date};
 use packing_engine::accounts::Account;
-use packing_engine::ids::{BatchId, OrderId};
-use packing_engine::record::{BatchReverted, RecordBody, ReprintMade, ReprintedOrder};
+use packing_engine::ids::OrderId;
 use packing_engine::rules::parse_filter;
-use packing_store::{DateFolder, Journal, ReprintMark, SearchIndex};
-use testkit::{TempDir, sha};
+use packing_store::{DAY_TOML, DateFolder, ReprintMark, SearchIndex};
+use testkit::TempDir;
 
-use crate::common::{APP, batch};
+use crate::common::{batch, commit_batch, commit_reprint, commit_revert, outputs, second};
 
 /// Toko Alfa, which lists the shop of every order of `batch`.
 fn accounts() -> Vec<Account> {
@@ -21,11 +20,8 @@ fn accounts() -> Vec<Account> {
     }]
 }
 
-fn commit(data: &TempDir, day: i8, bodies: Vec<RecordBody>) -> Journal {
-    let folder = DateFolder::new(data.path(), date(2026, 10, day));
-    let mut journal = Journal::open(&folder).unwrap();
-    journal.commit(bodies, APP).unwrap();
-    journal
+fn october(data: &TempDir, day: i8) -> DateFolder {
+    DateFolder::new(data.path(), date(2026, 10, day))
 }
 
 /// The orders found on the October dates `days` (both ends included), or on every date.
@@ -44,37 +40,21 @@ fn ids(index: &SearchIndex, filter: &str, days: Option<(i8, i8)>) -> Vec<String>
 #[test]
 fn every_live_order_of_the_data_folder_is_found_by_its_fields() {
     let data = TempDir::new("index");
-    commit(
-        &data,
-        7,
-        vec![RecordBody::BatchSaved(batch(1, false, Vec::new()))],
-    );
-    commit(
-        &data,
-        8,
-        vec![RecordBody::BatchSaved(batch(1, false, Vec::new()))],
-    );
-    commit(
-        &data,
-        8,
-        vec![RecordBody::BatchSaved(batch(2, false, Vec::new()))],
-    );
+    commit_batch(&october(&data, 7), batch(1, outputs(1)), false, "seventh");
+    commit_batch(&october(&data, 8), batch(1, outputs(1)), false, "eighth");
+    commit_batch(&october(&data, 8), second(), false, "second");
     let mut index = SearchIndex::build(data.path()).unwrap();
 
     let cases = [
         (
             "order_id equals \"580000000000000002\"",
             None,
-            vec![
-                "7 580000000000000002",
-                "8 580000000000000002",
-                "8 580000000000000002",
-            ],
+            vec!["7 580000000000000002", "8 580000000000000002"],
         ),
         (
             "order_id equals \"580000000000000002\"",
             Some((8, 9)),
-            vec!["8 580000000000000002", "8 580000000000000002"],
+            vec!["8 580000000000000002"],
         ),
         (
             "order_id equals \"580000000000000002\"",
@@ -143,7 +123,7 @@ fn every_live_order_of_the_data_folder_is_found_by_its_fields() {
             found.input.as_str(),
             found.group_name.as_str()
         ),
-        ("", "labels_1.pdf", "Lainnya")
+        ("1-Z Lainnya x1.pdf", "labels_1.pdf", "Lainnya")
     );
     assert_eq!(found.items[0].name, "Spion Beat");
     let pages: Vec<_> = seventh("distinct_items >= 1")
@@ -156,16 +136,8 @@ fn every_live_order_of_the_data_folder_is_found_by_its_fields() {
         "each order's pages in its group PDF follow the orders of its group before it"
     );
 
-    let mut eighth = Journal::open(&DateFolder::new(data.path(), date(2026, 10, 8))).unwrap();
-    eighth
-        .commit(
-            vec![RecordBody::BatchReverted(BatchReverted {
-                batch: BatchId::new(2),
-            })],
-            APP,
-        )
-        .unwrap();
-    index.refresh(eighth.fold());
+    let eighth = commit_revert(&october(&data, 8), 2);
+    index.refresh(eighth.day());
     assert_eq!(
         index.counts().get(&date(2026, 10, 8)),
         Some(&3),
@@ -176,51 +148,25 @@ fn every_live_order_of_the_data_folder_is_found_by_its_fields() {
 #[test]
 fn a_damaged_date_is_left_out_and_named() {
     let data = TempDir::new("index-damaged");
-    commit(
-        &data,
-        7,
-        vec![RecordBody::BatchSaved(batch(1, false, Vec::new()))],
-    );
-    let journal = data.path().join("2026-10-07").join("journal.jsonl");
-    let text = fs::read_to_string(&journal).unwrap();
-    fs::write(&journal, format!("0000000000000000 {{}}\n{text}")).unwrap();
+    let folder = october(&data, 7);
+    commit_batch(&folder, batch(1, outputs(1)), false, "one");
+    let day_toml = folder.dir().join(DAY_TOML);
+    let text = fs::read_to_string(&day_toml).unwrap();
+    fs::write(&day_toml, format!("# a note\n{text}")).unwrap();
     let index = SearchIndex::build(data.path()).unwrap();
     assert!(index.counts().is_empty());
     assert_eq!(
         index.damaged.keys().copied().collect::<Vec<_>>(),
         [date(2026, 10, 7)]
     );
+    assert_eq!(index.damaged[&date(2026, 10, 7)].file, DAY_TOML);
 }
 
 #[test]
 fn an_order_printed_again_carries_each_reprint_and_is_found_by_its_date() {
     let data = TempDir::new("index-reprints");
-    commit(
-        &data,
-        7,
-        vec![RecordBody::BatchSaved(batch(1, false, Vec::new()))],
-    );
-    let printed = |number: u8, ids: &[&str]| {
-        RecordBody::ReprintMade(ReprintMade {
-            number,
-            file: format!("Reprint {number} x{}.pdf", ids.len()),
-            pages: ids.len() as u16,
-            size: 1,
-            sha256: sha('c'),
-            orders: ids
-                .iter()
-                .map(|id| ReprintedOrder {
-                    order_id: OrderId::new(*id),
-                    date: date(2026, 10, 7),
-                    batch: BatchId::new(1),
-                    sha256: sha('a'),
-                    page_start: 1,
-                    page_end: 1,
-                })
-                .collect(),
-        })
-    };
-    commit(&data, 7, vec![printed(1, &["580000000000000001"])]);
+    commit_batch(&october(&data, 7), batch(1, outputs(1)), false, "one");
+    commit_reprint(&october(&data, 7), &["580000000000000001"]);
     let mut index = SearchIndex::build(data.path()).unwrap();
     let marks = |index: &SearchIndex, id: &str| {
         let order = index
@@ -243,12 +189,11 @@ fn an_order_printed_again_carries_each_reprint_and_is_found_by_its_date() {
         "not saved on the 8th"
     );
 
-    let eighth = commit(
-        &data,
-        8,
-        vec![printed(1, &["580000000000000001", "580000000000000002"])],
+    let eighth = commit_reprint(
+        &october(&data, 8),
+        &["580000000000000001", "580000000000000002"],
     );
-    index.refresh(eighth.fold());
+    index.refresh(eighth.day());
     assert_eq!(
         marks(&index, "580000000000000001"),
         [

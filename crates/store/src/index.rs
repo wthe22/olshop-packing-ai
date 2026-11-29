@@ -1,6 +1,6 @@
-//! The search index (reprint.md): every order of the live batches of every date, folded from every
-//! journal of the data folder, with the fields a filter reads and its trace back to the input page,
-//! and every date's reprints. It is only read: every decision is still taken from a date's own fold.
+//! The search index (reprint.md): every order of the live batches of every date, read from every
+//! date's files, with the fields a filter reads and its trace back to the input page, and every
+//! date's reprints. It is only read: every decision is still taken from a date's own files.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::RangeInclusive;
@@ -9,17 +9,16 @@ use std::path::Path;
 use jiff::civil::Date;
 use packing_engine::accounts::{Account, account_of_shop};
 use packing_engine::ids::{BatchId, OrderId};
-use packing_engine::record::{Datetime, ItemPick, ReprintMade, SavedOrder};
+use packing_engine::record::{Datetime, ItemPick, SavedOrder};
 use packing_engine::rules::{Condition, FilterFields, FilterLine, evaluate_filter};
 use packing_engine::workflows::Courier;
 
 use crate::StoreError;
 use crate::archive::is_archived;
-use crate::date::DateFolder;
+use crate::date::{DateFiles, DateFolder};
 use crate::dates::dates;
-use crate::fold::{Damage, Fold, LiveBatch};
+use crate::day::{Damage, Day, LiveBatch, Reprint};
 use crate::inputs::live_inputs;
-use crate::journal::Journal;
 
 /// One saved order as Search finds it.
 #[derive(Clone, Debug, PartialEq)]
@@ -118,62 +117,61 @@ pub struct ReprintMark {
 pub struct SearchIndex {
     dates: BTreeMap<Date, Vec<IndexedOrder>>,
     /// The reprints of each date that has any, in the order they were made.
-    reprints: BTreeMap<Date, Vec<ReprintMade>>,
+    reprints: BTreeMap<Date, Vec<Reprint>>,
     /// The file names of each date's live inputs, which tell an archived date.
     inputs: BTreeMap<Date, Vec<String>>,
-    /// The dates whose journal is damaged: left out, and named in the panel.
+    /// The dates whose files are damaged: left out, and named in the panel.
     pub damaged: BTreeMap<Date, Damage>,
 }
 
 impl SearchIndex {
-    /// Fold every journal of the data folder. Nothing is written: a torn tail or `.partial/` waits
-    /// for the date's own open.
+    /// Read every date of the data folder. Nothing is written: `.partial/` waits for the date's
+    /// own open.
     pub fn build(data_dir: &Path) -> Result<Self, StoreError> {
         let mut index = SearchIndex::default();
         for date in dates(data_dir)? {
-            index.take_in(&Journal::open(&DateFolder::new(data_dir, date))?);
+            index.take_in(&DateFiles::read(&DateFolder::new(data_dir, date), false)?);
         }
         Ok(index)
     }
 
-    /// Take a date in from its journal as read: its fold, or the damage that leaves it out.
-    pub fn take_in(&mut self, journal: &Journal) {
-        match journal.damage() {
+    /// Take a date in from its files as read: its orders, or the damage that leaves it out.
+    pub fn take_in(&mut self, files: &DateFiles) {
+        match files.damage() {
             Some(damage) => {
-                let date = journal.fold().date;
+                let date = files.day().date;
                 self.dates.remove(&date);
                 self.reprints.remove(&date);
                 self.inputs.remove(&date);
                 self.damaged.insert(date, damage.clone());
             }
-            None => self.refresh(journal.fold()),
+            None => self.refresh(files.day()),
         }
     }
 
-    /// Take a date's orders from its fold as it is now: after a commit, or when it opens.
-    pub fn refresh(&mut self, fold: &Fold) {
-        let orders: Vec<IndexedOrder> = fold
+    /// Take a date's orders as they are now: after a commit, or when it opens.
+    pub fn refresh(&mut self, day: &Day) {
+        let orders: Vec<IndexedOrder> = day
             .live
             .iter()
-            .flat_map(|(batch, live)| indexed(fold.date, *batch, live))
+            .flat_map(|(batch, live)| indexed(day.date, *batch, live))
             .collect();
-        self.damaged.remove(&fold.date);
-        let inputs = live_inputs(fold);
+        self.damaged.remove(&day.date);
+        let inputs = live_inputs(day);
         if inputs.is_empty() {
-            self.inputs.remove(&fold.date);
+            self.inputs.remove(&day.date);
         } else {
-            self.inputs.insert(fold.date, inputs);
+            self.inputs.insert(day.date, inputs);
         }
         if orders.is_empty() {
-            self.dates.remove(&fold.date);
+            self.dates.remove(&day.date);
         } else {
-            self.dates.insert(fold.date, orders);
+            self.dates.insert(day.date, orders);
         }
-        if fold.reprints.is_empty() {
-            self.reprints.remove(&fold.date);
+        if day.reprints.is_empty() {
+            self.reprints.remove(&day.date);
         } else {
-            let made = fold.reprints.iter().map(|r| r.made.clone()).collect();
-            self.reprints.insert(fold.date, made);
+            self.reprints.insert(day.date, day.reprints.clone());
         }
     }
 
@@ -185,16 +183,22 @@ impl SearchIndex {
             .find(|order| &order.order.order_id == order_id)
     }
 
+    /// The newest live order saved under `order_id` on `until` or before: the order a reprint of
+    /// that date printed, which names orders by ID only.
+    pub fn latest(&self, order_id: &OrderId, until: Date) -> Option<&IndexedOrder> {
+        self.dates.range(..=until).rev().find_map(|(_, orders)| {
+            orders
+                .iter()
+                .find(|order| &order.order.order_id == order_id)
+        })
+    }
+
     /// Every reprint that printed this order again, oldest first.
     pub fn reprints_of(&self, order: &IndexedOrder) -> Vec<ReprintMark> {
         self.reprints
             .iter()
             .flat_map(|(date, made)| made.iter().map(move |reprint| (*date, reprint)))
-            .filter(|(_, reprint)| {
-                reprint.orders.iter().any(|printed| {
-                    printed.date == order.date && printed.order_id == order.order.order_id
-                })
-            })
+            .filter(|(_, reprint)| reprint.order_ids.contains(&order.order.order_id))
             .map(|(date, reprint)| ReprintMark {
                 date,
                 number: reprint.number,

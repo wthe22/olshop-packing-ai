@@ -41,8 +41,8 @@ test("the result line, a row's items and the fixed texts", () => {
   assert.equal(searchSummary(3, 2), "3 orders in 2 batches");
   assert.equal(itemsText(row("580000000000000042")), "Sepatu ×2, Spion Beat ×1");
   assert.deepEqual(
-    [texts.search.reprint, texts.search.made(1, 2, 2)],
-    ["Reprint", "Reprint 1 written: 2 orders, 2 pages."],
+    [texts.search.reprint, texts.search.made(1, 2)],
+    ["Reprint", "Reprint 1 written: 2 orders."],
   );
   assert.equal(texts.search.noMatch, "No saved order matches.");
   assert.equal(texts.nav.search, "Search");
@@ -74,7 +74,7 @@ test("a search finds rows, ticks choose them and Reprint writes them into today"
     reprint: (args) =>
       refused
         ? { made: null, errors: ["page 2 of the reprint is not the source page."] }
-        : { made: { number: 1, file: "Reprint 1 x2.pdf", path: "C:/r.pdf", orders: args.orders.length, pages: 2 }, errors: [] },
+        : { made: { number: 1, file: "Reprint 1 x2.pdf", path: "C:/r.pdf", orders: args.orders.length, }, errors: [] },
   });
   const search = new Search(() => "2026-10-07", () => "2026-10-27", () => (reprinted += 1));
   const [first] = search.tree.root.children;
@@ -172,7 +172,7 @@ test("one order found is ticked; an order reprinted before is printed again only
   const calls = useBackend({
     tree_to_filter: () => 'tracking_id starts_with "JY0000001234"',
     search_orders: () => ({ loading: false, orders: 1, batches: 1, rows: [before] }),
-    reprint: () => ({ made: { number: 2, file: "Reprint 2 x1.pdf", path: "C:/r.pdf", orders: 1, pages: 1 }, errors: [] }),
+    reprint: () => ({ made: { number: 2, file: "Reprint 2 x1.pdf", path: "C:/r.pdf", orders: 1 }, errors: [] }),
   });
   const search = new Search(() => "2026-10-07", () => "2026-10-27", () => {});
   await search.run();
@@ -253,23 +253,21 @@ test("a card shows the Qty Total only when it says more; its details say what th
   assert.equal(totalLine({ ...row("580000000000000042"), total_quantity: null }), null, "no Qty Total printed");
   assert.equal(totalLine({ ...row("580000000000000042"), total_quantity: 3 }), 3, "several lines");
 
-  const lines = (row) => detailLines(row).map((line) => [line.head, line.text, line.notRead]);
+  const lines = (row) => detailLines(row).map((line) => [line.head, line.text]);
   assert.deepEqual(lines({ ...order, ship_by: "2026-10-08", weight: { grams: 1250 } }), [
-    ["Address", "JAWA BARAT, KOTA CONTOH", false],
-    ["Ship by", "Thu, 8 Oct 2026", false],
-    ["Weight", "1,250 g", false],
-    ["Account", "Toko Alfa", false],
+    ["Address", "JAWA BARAT, KOTA CONTOH"],
+    ["Ship by", "Thu, 8 Oct 2026"],
+    ["Weight", "1,250 g"],
+    ["Account", "Toko Alfa"],
   ]);
   const instant = { ...order, shop: "Toko Alfa", tracking_id: "12AB" };
   assert.deepEqual(
     lines(instant),
-    [["Address", "JAWA BARAT, KOTA CONTOH", false]],
+    [["Address", "JAWA BARAT, KOTA CONTOH"]],
     "what the label does not print is left out, and the account the shop is named after is not said again",
   );
-  assert.deepEqual(lines({ ...order, shop: null, area: null, weight: null }), [
-    ["Address", "not read yet", true],
-    ["Weight", "not read yet", true],
-  ]);
+  const empty = { province: null, city: null, district: null };
+  assert.deepEqual(lines({ ...order, shop: null, area: empty, weight: "not_printed" }), []);
 });
 
 test("Search opens again with the boxes it was left with, the dates from the viewed day; Reset starts over", () => {

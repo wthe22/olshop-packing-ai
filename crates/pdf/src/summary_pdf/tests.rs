@@ -4,7 +4,7 @@ use packing_engine::ids::CourierCode;
 use packing_engine::record::{BatchSaved, OutputFile, of_account};
 use packing_engine::workflows::Courier;
 use pdfium_render::prelude::*;
-use testkit::{TempDir, batch, sha, vendor_dir};
+use testkit::{TempDir, batch, vendor_dir};
 
 use super::content::{ContentRow, Counts, GroupSection, counts, group_sections, picks};
 use super::{SummaryFacts, write_summary};
@@ -35,13 +35,10 @@ fn facts(record: &BatchSaved, whole: &BatchSaved, app: &str, couriers: &[Courier
     super::content::facts(record, whole, &of)
 }
 
-fn output(file: &str, group: Option<&str>, pages: u16) -> OutputFile {
+fn output(file: &str, group: Option<&str>) -> OutputFile {
     OutputFile {
         file: file.to_string(),
         group: group.map(str::to_string),
-        pages,
-        size: 1,
-        sha256: sha('b'),
     }
 }
 
@@ -49,10 +46,9 @@ fn output(file: &str, group: Option<&str>, pages: u16) -> OutputFile {
 fn record() -> BatchSaved {
     batch(
         1,
-        false,
         vec![
-            output("1-A Sepatu x2.pdf", Some("A"), 2),
-            output("1-Z Lainnya x1.pdf", Some("Z"), 1),
+            output("1-A Sepatu x2.pdf", Some("A")),
+            output("1-Z Lainnya x1.pdf", Some("Z")),
         ],
     )
 }

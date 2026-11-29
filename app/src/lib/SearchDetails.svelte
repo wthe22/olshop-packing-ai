@@ -18,7 +18,7 @@
 <dl class="details">
   {#each lines as line (line.head)}
     <dt>{line.head}</dt>
-    <dd class:faint={line.notRead} title={line.notRead ? words.notReadWhy : undefined}>{line.text}</dd>
+    <dd>{line.text}</dd>
   {/each}
   <dt>{heads.input}</dt>
   <dd>
@@ -63,10 +63,6 @@
     gap: 0.2rem 0.6rem;
     margin: 0;
     overflow-wrap: anywhere;
-  }
-
-  .faint {
-    color: var(--text-faint);
   }
 
   .strong {

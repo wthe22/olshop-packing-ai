@@ -55,8 +55,8 @@ shops = ["Toko Beta"]
   that lists that shop in `config.toml` now: not stored, looked up wherever an order is shown, counted,
   filtered or summarised ([files](../data/files.md)).
 - **No account** holds every order whose shop no account lists: a shop taken off its account, a label with
-  no sender. An order saved before shops were kept (v0.4) gets its shop from its label by the Update
-  ([D-APP-33](../decisions/app.md)). It is not in `config.toml`, cannot be made,
+  no sender. An order saved before shops were kept (v0.4) gets its shop from its label by **Read labels again**
+  ([D-APP-41](../decisions/date-files.md)). It is not in `config.toml`, cannot be made,
   renamed or deleted, and no account can take its name; Search, the counts and the summaries show it like
   any account, and only while it has orders.
 - **A sender no account lists** is asked about before the plan, once per name: an account, or **New
@@ -92,6 +92,7 @@ what it found, a line on the Day screen with **Open folder** ([Messages](../ui/m
 
 - **v0.1**: `labels/`, `state.json`, `couriers.toml`, `categories.toml` or `categories/`.
 - **v0.4**: a folder not named as a date that holds a `settings.toml` (a v0.4 workspace).
-- **v0.7**: a date folder that holds `input/` or `output/`. Its inputs and outputs
-  are not found until the migration has moved them ([D-APP-32](../decisions/app.md)); as the program asks
-  for it at its start, the line shows only in read-only mode, and says to start again and choose **Update**.
+- **v0.7**: a date folder that holds `input/` or `output/`. Its inputs and outputs are not found until
+  Packing v0.8.0-beta.4's Update has moved them ([D-APP-32](../decisions/app.md)); the line says: *These dates
+  still keep their files in the input and output folders of Packing v0.7 (`<dates>`). Update them with Packing
+  v0.8.0-beta.4, then run tools/migrate-journal.py.*

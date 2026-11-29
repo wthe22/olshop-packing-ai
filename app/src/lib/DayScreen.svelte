@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Day screen: what has been saved on the date. Batches come from the date's journal, each
+  // The Day screen: what has been saved on the date. Batches come from the date's files, each
   // with its warnings and each group PDF with its *Sent* mark and **Printed** tick (notes), then the
   // date's reprints; *New batch* starts the batch flow; *Day summary* and a batch's *Summary* open the
   // Summary screen.
@@ -7,19 +7,20 @@
   import { formatShortDay } from "../dates";
   import type {
     BatchView,
+    CheckData,
     DayOverview,
-    EditedChoice,
+    FilesChoice,
     GroupPdfView,
     LeftOutView,
   } from "./api/day";
   import type { SentMark } from "./dayOutputs.svelte";
   import GroupPdfRow from "./GroupPdfRow.svelte";
-  import OutputButtons from "./OutputButtons.svelte";
   import ReprintsCard from "./ReprintsCard.svelte";
   import DayTitle from "./DayTitle.svelte";
   import { access } from "./readOnly.svelte";
-  import { updateTexts } from "../updateTexts";
-  import EditedViews from "./EditedViews.svelte";
+  import { startTexts } from "../startTexts";
+  import DateFilesCard from "./DateFilesCard.svelte";
+  import CheckDataCard from "./CheckDataCard.svelte";
 
   let {
     day,
@@ -38,8 +39,10 @@
     onSummary,
     onAmend,
     onRevert,
-    onRestore,
-    onEdited,
+    checked,
+    onFiles,
+    onCheckData,
+    onReadAgain,
   }: {
     // The open date, the screen's title, and today, which it is marked as.
     day: string;
@@ -63,17 +66,19 @@
     // The *Sent* mark's ✕.
     onUnsend: (batch: BatchView, pdf: GroupPdfView) => void;
     // The **Printed** tick of one group PDF: the owner ticks it to note that the file has been
-    // printed; it is written to the date's journal the moment it is clicked.
+    // printed; it is written to `day.toml` the moment it is clicked.
     onSetPrinted: (batch: BatchView, pdf: GroupPdfView, printed: boolean) => void;
     onNewBatch: () => void;
     // The Summary screen of a batch, or of the date when `null`.
     onSummary: (batch: number | null) => void;
     onAmend: (batch: BatchView) => void;
     onRevert: (batch: BatchView) => void;
-    // **Restore** an output the open-time check found changed.
-    onRestore: (file: string) => void;
-    // The owner's answer to the date's files changed outside the program.
-    onEdited: (choice: EditedChoice) => void;
+    // What **Check data** found on this date; `null` until it ran.
+    checked: CheckData | null;
+    // The owner's answer to a file of the date changed outside the program.
+    onFiles: (choice: FilesChoice) => void;
+    onCheckData: () => void;
+    onReadAgain: () => void;
   } = $props();
 
   // The batch numbers whose *Warnings ▸*, *Saved with `<n>` errors ▸* and *Left out ▸* are
@@ -107,6 +112,10 @@
     <button disabled={!overview || overview.batches.length === 0} onclick={() => onSummary(null)}
       >{texts.day.daySummary}</button
     >
+    <button disabled={!overview || overview.batches.length === 0 || overview.files.files.length > 0}
+      onclick={onCheckData}
+      >{texts.day.checkData}</button
+    >
     {#if !access.dateLocked}
       <!-- On a date that is not today the button is muted, and the shell asks before the batch. -->
       {#if !access.archived}
@@ -124,7 +133,7 @@
   {/if}
 
   {#if access.readOnly}
-    <p class="read-only">{updateTexts.dayLine}</p>
+    <p class="read-only">{startTexts.dayLine}</p>
   {/if}
 
   {#if saved}
@@ -132,13 +141,13 @@
   {/if}
 
   {#if overview}
-    <EditedViews note={overview.edited} {onEdited} />
+    <DateFilesCard note={overview.files} onAnswer={onFiles} {onReadAgain} />
     {#each overview.problems as problem}
       <p class="problem">{problem}</p>
     {/each}
-    {#each overview.notes as note}
-      <p class="muted">{note}</p>
-    {/each}
+    {#if checked}
+      <CheckDataCard data={checked} {onReadAgain} />
+    {/if}
     {#each overview.older as older (older.version)}
       <p class="muted">
         {texts.day.older(older.version, older.names)}
@@ -169,7 +178,7 @@
             <span class="facts"
               >{texts.day.batchFacts(batch.time, batch.files, batch.orders)} · {texts.day.batchAccounts(
                 batch.accounts.length,
-              )}{#if batch.amended}{texts.day.amended}{/if}</span
+              )}</span
             >
           </span>
           {#if i === 0 && !access.dateLocked && !access.archived}
@@ -182,7 +191,6 @@
           <GroupPdfRow
             {batch}
             {pdf}
-            {onRestore}
             {onPrint}
             {onOpenOutput}
             {onUnsend}
@@ -192,17 +200,6 @@
         <div class="batch-foot">
           <span class="packing">
             <button onclick={() => onSummary(batch.batch)}>{texts.day.summary}</button>
-            {#if batch.summary_problem === "changed"}
-              <OutputButtons
-                file={batch.summary}
-                problem={batch.summary_problem}
-                mark={null}
-                printable={false}
-                {onRestore}
-                {onPrint}
-                {onOpenOutput}
-              />
-            {/if}
           </span>
           {#if batch.left_out.length > 0}
             <button class="link" onclick={() => (openLeftOut = toggled(openLeftOut, batch.batch))}>

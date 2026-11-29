@@ -40,10 +40,8 @@ export interface SearchRow {
   ship_by: string | null;
   // The `Qty Total` the slip prints; `null` on the Shopee-style slip.
   total_quantity: number | null;
-  // `null`: saved before the area was read, and the data folder not updated since.
-  area: SearchArea | null;
-  // `null`: saved before the weight was read, and the data folder not updated since.
-  weight: SearchWeight | null;
+  area: SearchArea;
+  weight: SearchWeight;
   batch: number;
   // `<batch>-<code>`.
   group: string;
@@ -99,7 +97,6 @@ export interface ReprintMade {
   file: string;
   path: string;
   orders: number;
-  pages: number;
 }
 
 // What **Reprint** did: the file written into today, or the verifier's findings (nothing kept).
@@ -113,10 +110,10 @@ export const reprint = (orders: ReprintChoice[]): Promise<ReprintResult> =>
 
 // One order of a reprint: where it was saved, and the order as Search shows it; `found` is `null`
 // once no saved batch holds it (its batch was reverted since).
+// An order of a reprint: the newest live order of that ID on the reprint's date or before; `null`
+// once no live batch holds it (its batch was reverted since).
 export interface ReprintedOrder {
   order_id: string;
-  day: string;
-  batch: number;
   found: SearchRow | null;
 }
 

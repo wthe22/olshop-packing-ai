@@ -1,5 +1,5 @@
 //! Two copies of the app on one data folder: what one writes, the other's look finds and reads
-//! again; a write waits for the other copy's and decides on the journal as it is on disk; a date
+//! again; a write waits for the other copy's and decides on the date's files as they are on disk; a date
 //! viewed while the other copy writes is opened again after; a date the other copy made is listed.
 
 use std::thread;
@@ -7,13 +7,14 @@ use std::time::Duration;
 
 use jiff::civil::Date;
 use packing_engine::ids::BatchId;
-use packing_engine::record::{OutputFile, PrintedMarked, RecordBody};
+use packing_engine::record::OutputFile;
 use packing_store::DataLock;
-use testkit::{TempDir, batch, sha};
+use testkit::{TempDir, batch};
 
 use super::*;
-use crate::commands::day::{mark_printed, overview};
+use crate::commands::day::{Mark, mark, overview};
 use crate::commands::start::{start_information, use_folder};
+use crate::testing;
 
 const DAY: &str = "2026-10-07";
 
@@ -38,29 +39,21 @@ fn save_batch(state: &AppState) {
     let date: Date = DAY.parse().unwrap();
     state
         .write_day(date, |open| {
-            let pdf = OutputFile {
-                file: "1-A Sepatu x1.pdf".into(),
-                group: Some("A".into()),
-                pages: 1,
-                size: 100,
-                sha256: sha('b'),
+            let pdf = |file: &str, group: &str| OutputFile {
+                file: file.into(),
+                group: Some(group.into()),
             };
-            let saved = RecordBody::BatchSaved(batch(1, false, vec![pdf]));
-            open.journal
-                .commit(vec![saved], "0.3.3")
-                .map(drop)
-                .map_err(|error| error.to_string())
+            let outputs = vec![
+                pdf("1-A Sepatu x2.pdf", "A"),
+                pdf("1-Z Lainnya x1.pdf", "Z"),
+            ];
+            testing::commit(&mut open.files, batch(1, outputs)).map_err(|error| error.to_string())
         })
         .unwrap();
 }
 
 fn printed(state: &AppState) -> Result<(), String> {
-    let mark = PrintedMarked {
-        batch: BatchId::new(1),
-        group: "A".into(),
-        printed: true,
-    };
-    mark_printed(state, DAY, mark)
+    mark(state, DAY, (BatchId::new(1), "A"), Mark::Printed, true)
 }
 
 fn batches(state: &AppState) -> usize {

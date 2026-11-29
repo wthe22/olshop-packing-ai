@@ -1,4 +1,4 @@
-// Read-only mode (start.md, *Read-only*): chosen at start instead of the update; the screens
+// Read-only mode (start.md, *Dates of an older Packing*): chosen at start; the screens
 // offer nothing that writes, and the back end refuses a write. An archived date offers nothing that
 // needs its PDFs.
 

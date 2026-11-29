@@ -1,12 +1,11 @@
 //! The verifier on outputs PDFium wrote: the repeat fixture read, planned and recorded by the v0.2
-//! chain, its group PDF and summary PDF written by `packing-pdf`, its record sealed by `packing-store`. Written
+//! chain, its group PDF and summary PDF written by `packing-pdf`, its files staged by `packing-store`. Written
 //! right, the set passes; with a page doubled, a page missing, two pages swapped or a foreign page,
 //! the verifier says so. Each case fails when its check is removed.
 //!
 //! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
 
 use std::collections::BTreeMap;
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
@@ -15,13 +14,13 @@ use packing_engine::account_questions::assign_accounts;
 use packing_engine::batch_record::{BatchFacts, batch_saved};
 use packing_engine::copies::read_copies;
 use packing_engine::ids::{BatchId, PdfId};
-use packing_engine::record::{BatchSaved, Datetime, InputPdf, OutputFile, RecordBody};
+use packing_engine::record::{BatchSaved, Datetime, InputPdf, OutputFile};
 use packing_engine::repeats::{Choices, sort_out};
 use packing_engine::sorting::{plan_groups, sort_batch};
 use packing_engine::workflows::load_bundled;
 use packing_pdf::summary_pdf::{SummaryFacts, write_summary};
 use packing_pdf::{read, write};
-use packing_store::{DateFolder, Journal, encode_line, input_path, sha256_of, store_input};
+use packing_store::{DateFiles, DateFolder, input_path, partial_dir, store_input};
 use packing_verify::{BatchCheck, Findings, verify_batch};
 use pdfium_render::prelude::Pdfium;
 use testkit::{TempDir, shop_accounts, testdata, vendor_dir};
@@ -81,7 +80,6 @@ fn draft(pdfium: &Pdfium, data: &Path) -> Draft {
         .collect();
     let record = batch_saved(BatchFacts {
         batch: BatchId::new(1),
-        amends: false,
         inputs: &inputs,
         rule_name: &rule.name,
         plan: &plan,
@@ -113,18 +111,15 @@ fn draft(pdfium: &Pdfium, data: &Path) -> Draft {
     }
 }
 
-fn described(path: &Path, group: Option<&str>, pages: u16) -> OutputFile {
+fn described(path: &Path, group: Option<&str>) -> OutputFile {
     OutputFile {
         file: path.file_name().unwrap().to_string_lossy().into_owned(),
         group: group.map(str::to_string),
-        pages,
-        size: fs::metadata(path).unwrap().len(),
-        sha256: sha256_of(path).unwrap(),
     }
 }
 
-/// Write the draft's group PDFs, each with `change` applied to its pages, then its summary; seal
-/// the record as the commit would append it and verify.
+/// Write the draft's group PDFs, each with `change` applied to its pages, then its summary; stage
+/// the date's files as the commit would write them and verify.
 fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>)) -> Findings {
     let data = TempDir::new(tag);
     let Draft {
@@ -132,8 +127,8 @@ fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>))
         mut record,
         pages,
     } = draft(pdfium, data.path());
-    let partial = folder.dir().join(".partial");
-    fs::create_dir_all(&partial).unwrap();
+    let files = DateFiles::read(&folder, false).unwrap();
+    let partial = files.begin().unwrap();
     let mut sources: Vec<PathBuf> = record
         .inputs
         .iter()
@@ -146,15 +141,13 @@ fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>))
         // A name with characters the summary draws in its CID font, whose text lopdf cannot read.
         let out = partial.join(format!("Kaca é × {file}"));
         write::copy_pages(pdfium, &opened, &group_pages, &out).unwrap();
-        record
-            .outputs
-            .push(described(&out, Some("Z"), group_pages.len() as u16));
+        record.outputs.push(described(&out, Some("Z")));
     }
     // The group bar names the group with characters drawn in the CID font too; the verifier reads
     // the bar's counts, not its name.
     record.sort_rule.label_groups[0].name = "Kaca é ×".into();
     let summary_path = partial.join("1 Summary.pdf");
-    let summary_pages = write_summary(
+    write_summary(
         pdfium,
         &summary_path,
         &SummaryFacts {
@@ -168,33 +161,15 @@ fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>))
         "07:00",
     )
     .unwrap();
-    record
-        .outputs
-        .push(described(&summary_path, None, summary_pages as u16));
+    record.outputs.push(described(&summary_path, None));
 
-    let journal = Journal::open(&folder).unwrap();
-    assert_eq!(journal.fold().last_seq, 0);
-    let started = packing_engine::record::Record {
-        seq: 1,
-        time: Datetime::now(),
-        app: "0.3.3".into(),
-        body: RecordBody::Started(packing_engine::record::Started {
-            schema: packing_engine::record::JOURNAL_SCHEMA.to_string(),
-            date: folder.date(),
-        }),
-    };
-    let saved = packing_engine::record::Record {
-        seq: 2,
-        time: Datetime::now(),
-        app: "0.3.3".into(),
-        body: RecordBody::BatchSaved(record),
-    };
-    let append: Vec<u8> = [encode_line(&started), encode_line(&saved)].concat();
+    let mut next = files.day().clone();
+    next.save_batch(record, false, Datetime::now()).unwrap();
+    files.stage(&next).unwrap();
     verify_batch(&BatchCheck {
-        journal: b"",
-        append: &append,
         date_dir: folder.dir(),
-        output_dir: &partial,
+        partial_dir: &partial_dir(folder.dir()),
+        batch: 1,
         accounts: &[],
     })
 }

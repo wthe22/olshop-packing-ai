@@ -9,8 +9,8 @@ use packing_engine::record::Sha256;
 
 use crate::StoreError;
 use crate::date::DateFolder;
+use crate::day::Day;
 use crate::files::sha256_of;
-use crate::fold::Fold;
 
 /// `{batch} Input {pdf} {short hash}.pdf`, the number in two digits, so a file list sorted by name
 /// shows a batch's inputs beside its outputs, in the order they were first read.
@@ -28,8 +28,8 @@ fn input_name(batch: BatchId, pdf: PdfId, sha256: &Sha256) -> String {
 }
 
 /// The file names of the live batches' inputs.
-pub fn live_inputs(fold: &Fold) -> Vec<String> {
-    fold.live
+pub fn live_inputs(day: &Day) -> Vec<String> {
+    day.live
         .iter()
         .flat_map(|(batch, live)| {
             live.saved
@@ -98,9 +98,9 @@ pub struct InputProblem {
 }
 
 /// Every input of a live batch, hashed and compared with its record.
-pub fn check_inputs(folder: &DateFolder, fold: &Fold) -> Result<Vec<InputProblem>, StoreError> {
+pub fn check_inputs(folder: &DateFolder, day: &Day) -> Result<Vec<InputProblem>, StoreError> {
     let mut problems = Vec::new();
-    for (batch, live) in &fold.live {
+    for (batch, live) in &day.live {
         for input in &live.saved.inputs {
             let path = input_path(folder, *batch, input.pdf, &input.sha256);
             let state = if !path.is_file() {

@@ -1,5 +1,5 @@
 //! End-to-end test of `packing-cli prepare/revert/amend` on the made-up testdata: the date folder
-//! with its journal, inputs and outputs, the duplicate guard, the account rules, revert, amend and
+//! with its files, inputs and outputs, the duplicate guard, the account rules, revert, amend and
 //! the no-slip stop.
 //!
 //! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
@@ -10,7 +10,7 @@ use std::process::{Command, Output};
 
 use jiff::civil::date;
 use packing_engine::workflows::BUNDLED_CONFIG;
-use packing_store::{DateFolder, Fold, view_date};
+use packing_store::{DAY_TOML, DateFolder, Day, view_date};
 use testkit::{TempDir, testdata, vendor_dir};
 
 const DAY: &str = "2026-10-08";
@@ -65,13 +65,18 @@ impl Setup {
             .expect("run packing-cli")
     }
 
-    fn fold(&self) -> Fold {
+    fn fold(&self) -> Day {
         let folder = DateFolder::new(&self.data, date(2026, 10, 8));
-        view_date(&folder)
+        view_date(&folder, false)
             .expect("open the date")
-            .journal
-            .fold()
+            .files
+            .day()
             .clone()
+    }
+
+    /// The date's `day.toml` as on disk: a commit writes it again.
+    fn day_text(&self) -> String {
+        std::fs::read_to_string(self.output(DAY_TOML)).unwrap_or_default()
     }
 
     fn output(&self, file: &str) -> PathBuf {
@@ -127,7 +132,7 @@ fn prepare_revert_amend_round_trip() {
 
     let said = succeeded(&run_labels(&setup, "prepare", &REPEAT, &[]));
     assert!(said.contains("saved batch 1"), "{said}");
-    assert!(setup.data.join(DAY).join("journal.jsonl").is_file());
+    assert!(setup.output(DAY_TOML).is_file());
     assert!(setup.output("1-Z Lainnya x4.pdf").is_file());
     assert!(setup.output("1 Summary.pdf").is_file());
     let fold = setup.fold();
@@ -136,13 +141,10 @@ fn prepare_revert_amend_round_trip() {
     assert_eq!(first.orders.len(), 4);
     assert_eq!(first.inputs.len(), 2);
 
+    let written = setup.day_text();
     let said = failed(&run_labels(&setup, "prepare", &REPEAT, &[]));
     assert!(said.contains("already saved"), "{said}");
-    assert_eq!(
-        setup.fold().last_seq,
-        fold.last_seq,
-        "nothing new is written"
-    );
+    assert_eq!(setup.day_text(), written, "nothing new is written");
 
     let said = succeeded(&setup.run("revert", &[]));
     assert!(said.contains("reverted batch 1"), "{said}");
@@ -158,23 +160,18 @@ fn prepare_revert_amend_round_trip() {
     };
     assert_eq!(files(&again), files(&first), "the same files come back");
 
-    let before = setup.fold().last_seq;
     let said = succeeded(&setup.run("amend", &[]));
     assert!(said.contains("saved batch 1"), "{said}");
     let amended = setup.fold();
-    assert!(amended.last_seq > before, "the amend is a record");
     assert_eq!(
         files(&amended.live.values().next().unwrap().saved),
         files(&first)
     );
 
+    let amended_text = setup.day_text();
     let said = failed(&run_labels(&setup, "prepare", &["labels-plain.pdf"], &[]));
     assert!(said.contains("no packing slip"), "{said}");
-    assert_eq!(
-        setup.fold().last_seq,
-        amended.last_seq,
-        "plain labels write nothing"
-    );
+    assert_eq!(setup.day_text(), amended_text, "plain labels write nothing");
 }
 
 #[test]
@@ -192,7 +189,7 @@ fn an_order_of_an_unlisted_shop_stops_unless_an_account_is_given() {
     let said = failed(&run_labels(&setup, "prepare", &REPEAT, &["--quiet-ids"]));
     assert!(said.contains("shops no account lists"), "{said}");
     assert!(!said.contains("Toko Contoh"), "counts only: {said}");
-    assert!(!setup.data.join(DAY).join("journal.jsonl").exists());
+    assert!(!setup.output(DAY_TOML).exists());
 
     let said = succeeded(&run_labels(
         &setup,
@@ -204,11 +201,8 @@ fn an_order_of_an_unlisted_shop_stops_unless_an_account_is_given() {
     let fold = setup.fold();
     let record = &fold.live.values().next().unwrap().saved;
     assert!(
-        record
-            .orders
-            .iter()
-            .all(|order| order.shop.is_some() && order.account_of_2_0.is_none()),
-        "each order keeps its shop and no account"
+        record.orders.iter().all(|order| order.shop.is_some()),
+        "each order keeps its shop"
     );
     assert!(
         !setup.data.join("parser.toml").exists(),

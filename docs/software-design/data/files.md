@@ -137,7 +137,10 @@ ItemPick {
 ```
 
 Two orders with the same content share one ID, and the orders of one content ID in a group PDF are
-consecutive ([groups](../labels/groups.md#a-group-pdf)).
+consecutive ([groups](../labels/groups.md#a-group-pdf)). A batch saved again (an amend, or reading labels again) keeps
+the ID its earlier save gave each same content; an ID is never given to another content. When `orders.csv` is
+missing, its IDs are not known: the date's batches read again take new IDs from `order-contents.toml`'s
+`auto_increment`.
 
 ## The summaries made on request
 

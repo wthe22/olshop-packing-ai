@@ -16,7 +16,7 @@ use packing_engine::repeats::LeftOutBecause;
 
 use packing_engine::workflows::Workflows;
 use packing_pdf::worker::Progress;
-use packing_store::Fold;
+use packing_store::Day;
 
 use crate::settings;
 use crate::{AppState, OpenDraft};
@@ -62,14 +62,14 @@ pub(super) fn read_into_draft(
     let read = state.with_data(|data| {
         let day = data.open_day(reading.date)?;
         day.not_archived()?;
-        let fold = day.journal.fold();
+        let current = day.files.day();
         let (rule, record) = match reading.redo {
             Some(batch) => {
-                let redo = amend(&day.folder, fold, &workflows).map_err(|e| e.to_string())?;
+                let redo = amend(&day.folder, current, &workflows).map_err(|e| e.to_string())?;
                 if redo.batch != batch {
                     return Err("The batch to redo is no longer the newest.".to_string());
                 }
-                (redo.rule, Some(fold.live[&batch].saved.clone()))
+                (redo.rule, Some(current.live[&batch].saved.clone()))
             }
             None => (
                 workflows
@@ -80,7 +80,8 @@ pub(super) fn read_into_draft(
             ),
         };
         state.with_worker(|worker| -> Result<_, ReadStop> {
-            let checked = look_at_files(worker, &reading.paths, &day.folder, fold, reading.redo)?;
+            let checked =
+                look_at_files(worker, &reading.paths, &day.folder, current, reading.redo)?;
             let unreadable: Vec<String> = checked
                 .unreadable
                 .into_iter()
@@ -95,7 +96,7 @@ pub(super) fn read_into_draft(
                 files,
                 workflows: &workflows,
                 rule: &rule,
-                fold,
+                day: current,
                 accounts: &accounts,
                 redo: reading.redo,
                 cancel,
@@ -133,7 +134,7 @@ pub(super) fn read_into_draft(
     open.apply_plan();
     let result = state.with_data(|data| {
         let day = data.open_day(open.date)?;
-        Ok(read_result(&open, day.journal.fold(), &workflows))
+        Ok(read_result(&open, day.files.day(), &workflows))
     })?;
     state.set_draft(open);
     Ok(result)
@@ -141,7 +142,7 @@ pub(super) fn read_into_draft(
 
 /// The read as the screens show it: the counts, the warnings, the logos and shops still to ask
 /// about and the plan.
-pub(super) fn read_result(open: &OpenDraft, fold: &Fold, workflows: &Workflows) -> ReadResult {
+pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) -> ReadResult {
     let draft = &open.draft;
     let order_ids: BTreeSet<&OrderId> = draft.copies.iter().map(|c| &c.order_id).collect();
     let saved_earlier: BTreeSet<&OrderId> = draft
@@ -157,23 +158,23 @@ pub(super) fn read_result(open: &OpenDraft, fold: &Fold, workflows: &Workflows) 
         orders: draft.orders.kept.len(),
         total_orders: order_ids.len(),
         already_saved: saved_earlier.len(),
-        warnings: warnings(draft, fold, saved_earlier.len()),
+        warnings: warnings(draft, day, saved_earlier.len()),
         amend: draft.redo,
         couriers: workflows.couriers.iter().map(|c| c.name.clone()).collect(),
         logos: logo_views(open),
         tags: tag_views(open),
         shops: shop_prompt(draft),
         repeats: repeats_view(draft),
-        plan: plan_view(open, fold, workflows),
+        plan: plan_view(open, day, workflows),
     }
 }
 
 /// Each order's own warnings under the file it is about, in the files' order; then those about no
 /// one file: the orders already saved and the repeats.
-fn warnings(draft: &Draft, fold: &Fold, saved_earlier: usize) -> Vec<ReadWarning> {
-    let inputs = draft.inputs(fold);
+fn warnings(draft: &Draft, day: &Day, saved_earlier: usize) -> Vec<ReadWarning> {
+    let inputs = draft.inputs(day);
     let mut lines: Vec<(usize, ReadWarning)> = draft
-        .findings(fold)
+        .findings(day)
         .into_iter()
         .map(|finding| {
             let at = finding

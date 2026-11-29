@@ -1,0 +1,296 @@
+//! A date as its three files hold it (files.md): the live batches with their marks, every input
+//! stored in the date folder and the reprints. Every decision is taken from it, and each change
+//! makes the next value a commit writes whole.
+
+mod contents_toml;
+mod day_toml;
+mod numbered;
+mod orders_csv;
+mod read;
+mod texts;
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use jiff::civil::Date;
+use packing_engine::ids::{BatchId, OrderId, PdfId};
+use packing_engine::record::{BatchSaved, Datetime, InputPdf, Sha256};
+
+use crate::StoreError;
+
+pub(crate) use contents_toml::auto_increment_of;
+pub use day_toml::{DAY_TOML_SCHEMA, unseal};
+pub use read::{Damage, DateText, read_day};
+pub(crate) use texts::texts;
+
+pub const DAY_TOML: &str = "day.toml";
+pub const ORDERS_CSV: &str = "orders.csv";
+pub const ORDER_CONTENTS_TOML: &str = "order-contents.toml";
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Day {
+    pub date: Date,
+    pub live: BTreeMap<BatchId, LiveBatch>,
+    /// Every input stored in the date folder, live or not.
+    pub inputs: BTreeMap<PdfId, InputPdf>,
+    pub reprints: Vec<Reprint>,
+    /// The next `OrderContentID`: never one given before on the date.
+    next_content: u16,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct LiveBatch {
+    pub saved: BatchSaved,
+    /// Its sort rule's `RuleID`.
+    pub rule_id: u16,
+    /// The `OrderContentID` of each of `saved.contents`, in their order.
+    pub content_ids: Vec<u16>,
+    /// Its first save, and its newest (an amend).
+    pub create_time: Datetime,
+    pub modify_time: Datetime,
+    /// The label groups whose **Print** opened the preview, each with the time it did.
+    pub sent: BTreeMap<String, Datetime>,
+    /// The label groups ticked as printed.
+    pub printed: BTreeSet<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Reprint {
+    pub number: u8,
+    pub file: String,
+    /// In printing order.
+    pub order_ids: Vec<OrderId>,
+}
+
+impl Day {
+    pub fn new(date: Date) -> Self {
+        Self {
+            date,
+            live: BTreeMap::new(),
+            inputs: BTreeMap::new(),
+            reprints: Vec::new(),
+            next_content: 1,
+        }
+    }
+
+    /// No content ID below `next` is given again: a file that was not read named it.
+    pub(crate) fn keep_content_ids_from(&mut self, next: u16) {
+        self.next_content = self.next_content.max(next);
+    }
+
+    pub fn newest_live(&self) -> Option<BatchId> {
+        self.live.keys().next_back().copied()
+    }
+
+    /// The number of a new batch: the highest live + 1.
+    pub fn next_batch(&self) -> BatchId {
+        self.newest_live().map_or(BatchId::FIRST, BatchId::next)
+    }
+
+    /// The number of an input not stored yet: the highest held + 1.
+    pub fn next_pdf(&self) -> PdfId {
+        self.inputs
+            .keys()
+            .next_back()
+            .map_or(PdfId::FIRST, |pdf| pdf.next())
+    }
+
+    /// The input already numbered for this content, if any.
+    pub fn pdf_of(&self, sha256: &Sha256) -> Option<PdfId> {
+        self.inputs
+            .values()
+            .find(|input| input.sha256 == *sha256)
+            .map(|input| input.pdf)
+    }
+
+    /// The batch saved as the next number, or `amends` the newest live batch, at `time`. Its
+    /// inputs join the date's; its sort rule and contents keep the IDs other live batches give
+    /// them, and a new one gets the next.
+    pub fn save_batch(
+        &mut self,
+        saved: BatchSaved,
+        amends: bool,
+        time: Datetime,
+    ) -> Result<(), StoreError> {
+        let due = if amends {
+            self.newest_live()
+        } else {
+            Some(self.next_batch())
+        };
+        if due != Some(saved.batch) {
+            let due = if amends {
+                "the newest live batch"
+            } else {
+                "the next number"
+            };
+            return Err(rejected(format!("batch {} is not {due}", saved.batch)));
+        }
+        for input in &saved.inputs {
+            match self.inputs.get(&input.pdf) {
+                Some(held) if held.sha256 != input.sha256 => {
+                    return Err(rejected(format!(
+                        "input {} names another SHA-256",
+                        input.pdf
+                    )));
+                }
+                Some(_) => {}
+                None if self.pdf_of(&input.sha256).is_some() => {
+                    return Err(rejected(format!(
+                        "the SHA-256 of input {} has another number",
+                        input.pdf
+                    )));
+                }
+                None => {
+                    self.inputs.insert(input.pdf, input.clone());
+                }
+            }
+        }
+        let earlier = self.live.remove(&saved.batch);
+        let others = || self.live.values();
+        let rule_id = others()
+            .find(|live| live.saved.sort_rule == saved.sort_rule)
+            .map_or_else(
+                || others().map(|live| live.rule_id).max().unwrap_or(0) + 1,
+                |live| live.rule_id,
+            );
+        let content_ids = self.content_ids(&saved, earlier.as_ref());
+        let create_time = earlier.map_or_else(|| time.clone(), |earlier| earlier.create_time);
+        self.live.insert(
+            saved.batch,
+            LiveBatch {
+                saved,
+                rule_id,
+                content_ids,
+                create_time,
+                modify_time: time,
+                sent: BTreeMap::new(),
+                printed: BTreeSet::new(),
+            },
+        );
+        Ok(())
+    }
+
+    /// Each content of `saved` by its ID: the one a live batch, or `earlier` (the batch it replaces),
+    /// gave the same content, else the next.
+    fn content_ids(&mut self, saved: &BatchSaved, earlier: Option<&LiveBatch>) -> Vec<u16> {
+        let mut ids = Vec::with_capacity(saved.contents.len());
+        for content in &saved.contents {
+            let held = self.live.values().chain(earlier).find_map(|live| {
+                let at = live.saved.contents.iter().position(|c| c == content)?;
+                Some(live.content_ids[at])
+            });
+            ids.push(held.unwrap_or_else(|| {
+                self.next_content += 1;
+                self.next_content - 1
+            }));
+        }
+        ids
+    }
+
+    /// A live batch's orders read again from its stored inputs (step 21): its inputs, sort rule,
+    /// outputs, times and marks stay.
+    pub fn read_again(&mut self, saved: BatchSaved) -> Result<(), StoreError> {
+        let Some(earlier) = self.live.remove(&saved.batch) else {
+            return Err(rejected(format!("batch {} is not live", saved.batch)));
+        };
+        let same = earlier.saved.inputs == saved.inputs
+            && earlier.saved.sort_rule == saved.sort_rule
+            && earlier.saved.outputs == saved.outputs;
+        if !same {
+            let batch = saved.batch;
+            self.live.insert(batch, earlier);
+            return Err(rejected(format!(
+                "batch {batch} read again names other inputs, sort rule or outputs"
+            )));
+        }
+        let content_ids = self.content_ids(&saved, Some(&earlier));
+        self.live.insert(
+            saved.batch,
+            LiveBatch {
+                saved,
+                content_ids,
+                ..earlier
+            },
+        );
+        Ok(())
+    }
+
+    /// The newest live batch reverted: it is gone from the date.
+    pub fn revert(&mut self, batch: BatchId) -> Result<LiveBatch, StoreError> {
+        if self.newest_live() != Some(batch) {
+            return Err(rejected(format!(
+                "batch {batch} reverted is not the newest live batch"
+            )));
+        }
+        Ok(self.live.remove(&batch).expect("the newest live batch"))
+    }
+
+    /// A label group's *Sent* mark: the time its **Print** opened the preview, or none.
+    pub fn set_sent(
+        &mut self,
+        batch: BatchId,
+        group: &str,
+        time: Option<Datetime>,
+    ) -> Result<(), StoreError> {
+        let live = self.group_batch(batch, group)?;
+        match time {
+            Some(time) => live.sent.insert(group.to_string(), time),
+            None => live.sent.remove(group),
+        };
+        Ok(())
+    }
+
+    /// A label group's printed tick.
+    pub fn set_printed(
+        &mut self,
+        batch: BatchId,
+        group: &str,
+        printed: bool,
+    ) -> Result<(), StoreError> {
+        let live = self.group_batch(batch, group)?;
+        if printed {
+            live.printed.insert(group.to_string());
+        } else {
+            live.printed.remove(group);
+        }
+        Ok(())
+    }
+
+    /// The number the next reprint of the date gets.
+    pub fn next_reprint(&self) -> Option<u8> {
+        u8::try_from(self.reprints.len() + 1).ok()
+    }
+
+    /// The live batch that has label group `group`.
+    fn group_batch(&mut self, batch: BatchId, group: &str) -> Result<&mut LiveBatch, StoreError> {
+        let live = self
+            .live
+            .get_mut(&batch)
+            .ok_or_else(|| rejected(format!("batch {batch} is not live")))?;
+        if !live
+            .saved
+            .outputs
+            .iter()
+            .any(|output| output.group.as_deref() == Some(group))
+        {
+            return Err(rejected(format!(
+                "batch {batch} has no label group {group}"
+            )));
+        }
+        Ok(live)
+    }
+}
+
+impl LiveBatch {
+    /// The file names of its outputs: the group PDFs in group order, then the summary PDF.
+    pub fn output_files(&self) -> Vec<String> {
+        self.saved
+            .outputs
+            .iter()
+            .map(|output| output.file.clone())
+            .collect()
+    }
+}
+
+fn rejected(text: String) -> StoreError {
+    StoreError::Rejected(text)
+}

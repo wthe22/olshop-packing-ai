@@ -35,7 +35,7 @@
   copy (an Order ID, a tracking ID) and leaves the card as it was.
 - The bar at the foot says how many are selected and has **Reprint**: one PDF of their label
   pages, in their original printing order, checked like a save, written into today: "Reprint 1 written:
-  2 orders, 2 pages." with **Open**. When one of them was reprinted before, the app asks first. The
+  2 orders." with **Open**. When one of them was reprinted before, the app asks first. The
   orders stay in their batches; today's Day screen lists it under **Reprints**.
 
 ![The Reprints card with a reprint's orders open](images/08-reprints.png)

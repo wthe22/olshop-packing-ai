@@ -12,7 +12,6 @@ use jiff::civil::Date;
 use packing_engine::accounts::Account;
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::orders::{LogoAnswer, UnseenLogo};
-use packing_engine::record::{PrintSent, PrintedMarked};
 use packing_engine::workflows::{CONFIG_FILE, PARSER_FILE};
 use serde_json::{Value, json};
 use testkit::{PdfiumGuard, TempDir, testdata, vendor_dir};
@@ -24,8 +23,9 @@ use super::save::save_draft;
 use super::shops::answer_shop;
 use super::views::{PlanEdit, PlanView, ReadResult, SaveResultView};
 use super::{amend_start, checked, plan_view, resolve, sort_rules_of};
+use crate::commands::day::read_again::{check_data, read_again};
 use crate::commands::day::{
-    OpenView, mark_printed, mark_sent, output_bytes, overview, ready_to_open, restore_file, revert,
+    Mark, OpenView, mark, output_bytes, overview, ready_to_open, restore_file, revert,
     write_account_summary, write_day_summary,
 };
 use crate::commands::panel::panel;
@@ -172,40 +172,32 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
     assert_eq!(
         day(&again),
         shown,
-        "the journal alone gives the same Day screen"
+        "the date's files alone give the same Day screen"
     );
     drop(guard);
 }
 
 #[test]
-fn sent_printed_amend_and_revert_go_through_the_journal() {
+fn sent_printed_amend_and_revert_commit_the_date() {
     let Some((_program, state, _guard)) = started("app-amend") else {
         return skipped();
     };
     read(&state);
     save(&state);
-    let mark = PrintedMarked {
-        batch: BatchId::new(1),
-        group: "Z".into(),
-        printed: true,
-    };
-    mark_printed(&state, DAY, mark).unwrap();
+    let z = (BatchId::new(1), "Z");
+    mark(&state, DAY, z, Mark::Printed, true).unwrap();
     assert_eq!(day(&state)["batches"][0]["pdfs"][0]["printed"], true);
-    let sent = |sent| PrintSent {
-        batch: BatchId::new(1),
-        group: "Z".into(),
-        sent,
-    };
-    mark_sent(&state, DAY, sent(true)).unwrap();
+    let sent = |on| mark(&state, DAY, z, Mark::Sent, on);
+    sent(true).unwrap();
     let time = day(&state)["batches"][0]["pdfs"][0]["sent"].clone();
     assert!(
         time.as_str()
             .is_some_and(|time| time.len() == 5 && time.as_bytes()[2] == b':'),
         "sent at hh:mm: {time}"
     );
-    mark_sent(&state, DAY, sent(false)).unwrap();
+    sent(false).unwrap();
     assert_eq!(day(&state)["batches"][0]["pdfs"][0]["sent"], Value::Null);
-    mark_sent(&state, DAY, sent(true)).unwrap();
+    sent(true).unwrap();
 
     assert!(
         amend_start(&state, date(), BatchId::new(2), |_| {}).is_err(),
@@ -225,7 +217,6 @@ fn sent_printed_amend_and_revert_go_through_the_journal() {
     );
     assert_eq!(save(&state).batch, BatchId::new(1));
     let amended = day(&state);
-    assert_eq!(amended["batches"][0]["amended"], true);
     assert_eq!(amended["batches"][0]["pdfs"][0]["printed"], false);
     assert_eq!(amended["batches"][0]["pdfs"][0]["sent"], Value::Null);
 
@@ -256,7 +247,7 @@ fn edit(state: &AppState, edits: &[PlanEdit]) -> Result<PlanView, String> {
             let day = data.open_day(open.date)?;
             Ok(plan_view::plan_view(
                 open,
-                day.journal.fold(),
+                day.files.day(),
                 &crate::settings::workflows(state.program())?.1,
             ))
         })
@@ -557,7 +548,7 @@ fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
 }
 
 #[test]
-fn open_writes_a_deleted_summary_again_from_the_journal() {
+fn open_writes_a_deleted_summary_again_from_the_dates_files() {
     let Some((program, state, _guard)) = started("app-open") else {
         return skipped();
     };
@@ -742,7 +733,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
                 let day = data.open_day(open.date)?;
                 Ok(plan_view::plan_view(
                     open,
-                    day.journal.fold(),
+                    day.files.day(),
                     &crate::settings::workflows(state.program())?.1,
                 ))
             })
@@ -776,3 +767,33 @@ mod custom;
 mod shops;
 mod summary;
 mod tags;
+
+#[test]
+fn a_deleted_orders_csv_is_named_and_read_again_from_the_labels() {
+    let Some((program, state, _guard)) = started("app-read-again") else {
+        return skipped();
+    };
+    read(&state);
+    save(&state);
+    let csv = program.path().join("data").join(DAY).join("orders.csv");
+    let written = fs::read(&csv).unwrap();
+    fs::remove_file(&csv).unwrap();
+    assert_eq!(
+        day(&state)["files"]["files"],
+        json!([{ "file": "orders.csv", "missing": true }])
+    );
+    let (steps, _) = std::sync::mpsc::channel();
+    let check = serde_json::to_value(check_data(&state, DAY, steps.clone()).unwrap()).unwrap();
+    assert_eq!(check, json!({ "recoverable": true, "cells": [] }));
+    let done = serde_json::to_value(read_again(&state, DAY, steps).unwrap()).unwrap();
+    assert_eq!(done, json!({ "written": true, "errors": [] }));
+    let lines = |text: &str| text.lines().count();
+    let again = fs::read_to_string(&csv).unwrap();
+    assert_eq!(lines(&again), lines(&String::from_utf8(written).unwrap()));
+    assert!(
+        again.contains(",1000,5,"),
+        "content IDs go on from order-contents.toml: {again}"
+    );
+    assert_eq!(day(&state)["files"]["files"], json!([]));
+    assert_eq!(day(&state)["totals"]["orders"], 4);
+}

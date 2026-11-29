@@ -65,9 +65,7 @@ pub(crate) fn checked(
     state.with_data(|data| {
         let day = data.open_day(date)?;
         let checked = state
-            .with_worker(|worker| {
-                look_at_files(worker, paths, &day.folder, day.journal.fold(), redo)
-            })?
+            .with_worker(|worker| look_at_files(worker, paths, &day.folder, day.files.day(), redo))?
             .map_err(|error| error.to_string())?;
         // In the order chosen, so the list shows a file that does not open where it was put.
         let files: Vec<FileCheckView> = paths
@@ -161,7 +159,7 @@ pub fn choose_rule(state: State<'_, AppState>, name: String) -> Result<PlanView,
         plan_view::choose_rule(open, &workflows, &name)?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(plan_view::plan_view(open, day.journal.fold(), &workflows))
+            Ok(plan_view::plan_view(open, day.files.day(), &workflows))
         })
     })
 }
@@ -237,7 +235,7 @@ pub(crate) fn resolve(state: &AppState, choices: &RepeatChoices) -> Result<ReadR
             .map_err(|error| error.to_string())?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(read_result(open, day.journal.fold(), &workflows))
+            Ok(read_result(open, day.files.day(), &workflows))
         })
     })
 }
@@ -250,7 +248,7 @@ pub fn plan(state: State<'_, AppState>, edits: Vec<PlanEdit>) -> Result<PlanView
         plan_view::apply_edits(open, &edits)?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(plan_view::plan_view(open, day.journal.fold(), &workflows))
+            Ok(plan_view::plan_view(open, day.files.day(), &workflows))
         })
     })
 }
@@ -305,9 +303,9 @@ pub(crate) fn amend_start(
     let files = state.with_data(|data| {
         let open = data.open_day(date)?;
         open.not_archived()?;
-        check_newest(open.journal.fold(), batch)?;
+        check_newest(open.files.day(), batch)?;
         let (_, workflows) = settings::workflows(state.program())?;
-        let redo = packing_batch::amend(&open.folder, open.journal.fold(), &workflows)
+        let redo = packing_batch::amend(&open.folder, open.files.day(), &workflows)
             .map_err(|error| error.to_string())?;
         Ok(redo.files)
     })?;

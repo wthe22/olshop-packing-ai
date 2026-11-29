@@ -87,10 +87,9 @@ pub(crate) fn sections(facts: &DayFacts<'_>, whole: &DayFacts<'_>) -> Vec<Sectio
 fn batch_section(batch: &DayBatch<'_>) -> Section {
     let record = batch.record;
     let counts = batch_counts(record);
-    let amended = if record.amends { " · amended" } else { "" };
     Section {
         heading: format!(
-            "Batch {} · saved {} · {}{amended}",
+            "Batch {} · saved {} · {}",
             record.batch,
             batch.time,
             count(record.inputs.len(), "file", "files")

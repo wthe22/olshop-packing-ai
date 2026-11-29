@@ -6,7 +6,7 @@ look right. Each date folder keeps `update v{version}\\update.toml` and the copi
 
 `revert` puts each file the Update moved back, deletes each copy and each view it wrote, and puts back each
 file whose content it changed from the copy beside the list. The folder is then renamed
-`update v{version} reverted`. A date whose journal, or for the v0.9 migration whose `day.toml`, has changed
+`update v{version} reverted`. A date whose journal, or for the journal migration (migrate-journal.py) whose `day.toml`, has changed
 since the Update (a batch saved, a revert, an amend after it) is left as it is and named: undoing the Update
 there would undo that work too. A file the
 list names that is not where the Update left it is left and named; the rest of the date is still undone.

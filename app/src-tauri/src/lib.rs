@@ -3,8 +3,8 @@
 //!
 //! The data folder is the one `packing-app.toml` beside the program names. Other copies of the
 //! app, on this PC or another, may use the same folder: every write holds its lock, and every read
-//! checks the journal on disk first. The open date (its journal folded) and the open draft are app
-//! state, never stored: the journal is the only truth.
+//! checks the date's `day.toml` on disk first. The open date and the open draft are app state; a
+//! date's three files are its truth.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -17,17 +17,19 @@ use packing_batch::Draft;
 use packing_engine::sorting::PlanGroup;
 use packing_pdf::worker::PdfWorker;
 use packing_store::{
-    DataLock, DateFolder, InputProblem, Journal, OutputProblem, StoreError, open_date, view_date,
+    DataLock, DateFiles, DateFolder, InputProblem, MissingOutput, StoreError, open_date, view_date,
 };
 use tauri::Manager;
 
 pub mod commands;
 mod index;
 mod settings;
+#[cfg(test)]
+mod testing;
 
 pub(crate) use index::Index;
 
-/// The app version the journal's records carry.
+/// The app's version, as Settings › About and the PDFs show it.
 pub(crate) const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// What a write in read-only mode says.
@@ -39,14 +41,15 @@ pub(crate) const DATE_READ_ONLY: &str = "This date is read only until the progra
 /// What a change that needs a date's PDFs says on an archived date.
 pub(crate) const ARCHIVED: &str = "This date is archived: its PDFs were removed, so it can no longer be printed, amended, reverted, reprinted or read again.";
 
-/// The owner's answer to a date whose views were changed outside the program, kept until the
-/// program closes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum EditedChoice {
+/// The owner's answer to a date whose `orders.csv` or `order-contents.toml` was changed outside the
+/// program, kept until the program closes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum FileChoice {
     /// The date is shown and nothing of it is written.
     ReadOnly,
-    /// The date is shown and written as usual; the next write rewrites the views.
-    Ignore,
+    /// The changed files are taken as they are, while they keep these SHA-256 (`orders.csv`,
+    /// `order-contents.toml`); the next write writes them again.
+    Accept([Option<String>; 2]),
 }
 
 /// The data folder in use and its open date.
@@ -57,8 +60,8 @@ pub(crate) struct Data {
     pub day: Option<OpenDay>,
     /// The data folder's dates as the last look for other copies' changes found them.
     pub dates: Vec<Date>,
-    /// The owner's answers to dates with views changed outside the program.
-    pub edited_choices: HashMap<Date, EditedChoice>,
+    /// The owner's answers to dates with a file changed outside the program.
+    pub file_choices: HashMap<Date, FileChoice>,
 }
 
 impl Data {
@@ -71,7 +74,7 @@ impl Data {
             read_only: false,
             day: None,
             dates: Vec::new(),
-            edited_choices: HashMap::new(),
+            file_choices: HashMap::new(),
         })
     }
 
@@ -82,11 +85,11 @@ impl Data {
             read_only: true,
             day: None,
             dates: Vec::new(),
-            edited_choices: HashMap::new(),
+            file_choices: HashMap::new(),
         }
     }
 
-    /// The `date` to read: folded and checked again unless it is the one open and no
+    /// The `date` to read: read and checked again unless it is the one open and no
     /// other copy of the app has written to it since. While another copy writes, it opens for
     /// viewing only and the next read opens it again; read-only, it always opens for viewing.
     pub(crate) fn open_day(&mut self, date: Date) -> Result<&mut OpenDay, String> {
@@ -101,7 +104,7 @@ impl Data {
     }
 
     /// The `date` for a write under `lock`: opened again when another copy wrote to it since, so the
-    /// write decides on the journal as it is on disk.
+    /// write decides on the files as they are on disk.
     pub(crate) fn day_to_write(
         &mut self,
         date: Date,
@@ -116,30 +119,42 @@ impl Data {
         Ok(self.day.as_mut().expect("opened above"))
     }
 
-    /// The owner made `date` read only: its views were changed outside the program.
+    /// The owner made `date` read only: a file of it was changed outside the program.
     pub(crate) fn is_read_only(&self, date: Date) -> bool {
-        self.edited_choices.get(&date) == Some(&EditedChoice::ReadOnly)
+        self.file_choices.get(&date) == Some(&FileChoice::ReadOnly)
+    }
+
+    /// The owner accepted `date`'s changed files as they are.
+    pub(crate) fn is_accepted(&self, date: Date) -> bool {
+        matches!(self.file_choices.get(&date), Some(FileChoice::Accept(_)))
     }
 
     fn is_open(&self, date: Date) -> bool {
         self.day.as_ref().is_some_and(|day| {
             day.folder.date() == date
                 && (day.settled || self.read_only || self.is_read_only(date))
-                && !day.journal.changed_on_disk()
+                && !day.files.changed_on_disk()
         })
     }
 
-    /// Fold and check `date`; holding the lock, `.partial/` is settled and the views written too.
+    /// Read and check `date`; holding the lock, `.partial/` is settled first.
     fn open(&mut self, date: Date, lock: Option<&DataLock>) -> Result<(), String> {
         let folder = DateFolder::new(&self.dir, date);
-        let opened = match lock {
-            Some(_) => open_date(&folder),
-            None => view_date(&folder),
+        let read = |accept| match lock {
+            Some(_) => open_date(&folder, accept),
+            None => view_date(&folder, accept),
+        };
+        let mut opened = read(self.is_accepted(date)).map_err(|error| error.to_string())?;
+        if let Some(FileChoice::Accept(seen)) = self.file_choices.get(&date)
+            && seen != opened.files.seen()
+        {
+            // Changed again since the owner accepted it: asked again.
+            self.file_choices.remove(&date);
+            opened = read(false).map_err(|error| error.to_string())?;
         }
-        .map_err(|error| error.to_string())?;
         self.day = Some(OpenDay {
             folder,
-            journal: opened.journal,
+            files: opened.files,
             archived: opened.archived,
             inputs: opened.inputs,
             outputs: opened.outputs,
@@ -149,14 +164,14 @@ impl Data {
     }
 }
 
-/// A date of the data folder, folded, and what its open-time checks found.
+/// A date of the data folder as its files hold it, and what its open-time checks found.
 pub(crate) struct OpenDay {
     pub folder: DateFolder,
-    pub journal: Journal,
+    pub files: DateFiles,
     /// Its PDFs were removed: nothing that needs one is offered or done.
     pub archived: bool,
     pub inputs: Vec<InputProblem>,
-    pub outputs: Vec<OutputProblem>,
+    pub outputs: Vec<MissingOutput>,
     /// Opened while no other copy of the app wrote: `.partial/` settled and the outputs checked
     /// after that copy's moves.
     pub settled: bool,
@@ -424,16 +439,16 @@ pub fn run() {
             commands::start::set_theme,
             commands::start::open_path,
             commands::start::show_in_folder,
-            commands::migrate::update_data,
-            commands::migrate::read_only,
+            commands::journals::read_only,
+            commands::journals::open_with_journals,
             commands::day::day_overview,
-            commands::day::edited::rebuild_views,
-            commands::day::edited::views_read_only,
-            commands::day::edited::ignore_views,
+            commands::day::edited::accept_files,
+            commands::day::edited::files_read_only,
+            commands::day::read_again::check_date_data,
+            commands::day::read_again::read_labels_again_of,
             commands::day::set_printed,
             commands::day::set_sent,
             commands::day::revert_last,
-            commands::day::restore_output,
             commands::day::open_output,
             commands::day::print_output,
             commands::day::output_pdf,

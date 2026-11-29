@@ -1,20 +1,16 @@
-//! Steps 11–15 (04-save.md): the inputs stored by content, the outputs written into
-//! `.partial/` from the inputs, verified, the record committed, the outputs moved in and the
-//! views written. Nothing of the date changes before the commit; after it the batch is saved,
-//! whatever a later move or view write says.
+//! Steps 11–15 (04-save.md): the inputs stored by content, the outputs and the date's files
+//! written into `.partial/`, verified, then committed. Nothing of the date changes before the
+//! commit; after it the batch is saved, whatever a later move says.
 
 use std::path::PathBuf;
 
 use packing_engine::batch_record::{BatchFacts, batch_saved};
 use packing_engine::ids::BatchId;
-use packing_engine::record::{BatchSaved, Finding, FindingKind, InputPdf, RecordBody};
+use packing_engine::record::{BatchSaved, Datetime, InputPdf, SavedFinding};
 use packing_engine::sorting::{SortedBatch, check_file_names};
 use packing_pdf::summary_pdf::{SummaryFacts, write_summary};
 use packing_pdf::worker::PdfWorker;
-use packing_store::{
-    DateFolder, Fold, Journal, StoreError, discard_partial, input_path, move_aside, move_forward,
-    partial_dir, settle_partial, store_input, write_views,
-};
+use packing_store::{DateFiles, DateFolder, Day, StoreError, input_path, partial_dir, store_input};
 use packing_verify::{BatchCheck, Findings, verify_batch};
 
 use crate::summaries::{delete_account_summaries, for_verifier};
@@ -40,9 +36,9 @@ pub struct SaveRequest<'a> {
     pub worker: &'a PdfWorker,
     pub folder: &'a DateFolder,
     pub draft: &'a Draft,
-    /// *Save anyway*: the verifier's findings go into the record, and the batch is saved.
+    /// *Save anyway*: the verifier's findings go into the batch's files, and it is saved.
     pub save_anyway: bool,
-    /// The app version the records carry.
+    /// The app version the summary PDF prints.
     pub app: &'a str,
     pub progress: &'a dyn Fn(SaveProgress),
 }
@@ -62,12 +58,11 @@ pub struct Saved {
     pub after_commit: Vec<StoreError>,
 }
 
-pub fn save(request: &SaveRequest<'_>, journal: &mut Journal) -> Result<SaveOutcome, BatchError> {
+pub fn save(request: &SaveRequest<'_>, files: &mut DateFiles) -> Result<SaveOutcome, BatchError> {
     let dir = request.folder.dir();
-    let fold = journal.fold().clone();
-    settle_partial(dir, &fold)?;
-    let batch = number(request.draft, &fold)?;
-    request.draft.check_current(&fold)?;
+    let day = files.day().clone();
+    let batch = number(request.draft, &day)?;
+    request.draft.check_current(&day)?;
     let draft = request.draft;
     if let Some(&at) = draft
         .orders
@@ -82,33 +77,38 @@ pub fn save(request: &SaveRequest<'_>, journal: &mut Journal) -> Result<SaveOutc
     let progress = |stage, done, total| (request.progress)(SaveProgress { stage, done, total });
 
     progress(SaveStage::CopyingInputs, 0, request.draft.files.len());
-    let inputs = store_inputs(request.draft, request.folder, batch, &fold)?;
+    let inputs = store_inputs(request.draft, request.folder, batch, &day)?;
     let sorted = request.draft.sorted(batch);
-    let mut files: Vec<String> = sorted.groups.iter().map(|g| g.file.clone()).collect();
-    files.push(sorted.summary_file());
-    check_file_names(&files).map_err(BatchError::FileName)?;
+    let mut names: Vec<String> = sorted.groups.iter().map(|g| g.file.clone()).collect();
+    names.push(sorted.summary_file());
+    check_file_names(&names).map_err(BatchError::FileName)?;
 
-    let written = write_outputs(request, &inputs, &sorted, &fold, &progress);
-    let mut record = match written {
-        Ok(record) => record,
+    files.begin()?;
+    let amends = draft.redo.is_some();
+    let written = write_outputs(request, &inputs, &sorted, &day, &progress).and_then(|record| {
+        let mut next = day.clone();
+        next.save_batch(record.clone(), amends, Datetime::now())?;
+        files.stage(&next)?;
+        Ok((record, next))
+    });
+    let (mut record, mut next) = match written {
+        Ok(written) => written,
         Err(error) => {
-            discard_partial(dir)?;
+            files.discard()?;
             return Err(error);
         }
     };
 
     progress(SaveStage::Verifying, 0, 1);
-    let mut pending = journal.prepare(vec![RecordBody::BatchSaved(record.clone())], request.app)?;
     let findings = verify_batch(&BatchCheck {
-        journal: &journal.bytes()?,
-        append: &pending.bytes,
         date_dir: dir,
-        output_dir: &partial_dir(dir),
+        partial_dir: &partial_dir(dir),
+        batch: batch.get(),
         accounts: &for_verifier(&request.draft.accounts),
     });
     if !findings.is_clean() {
         if !request.save_anyway {
-            discard_partial(dir)?;
+            files.discard()?;
             return Ok(SaveOutcome::Findings(findings));
         }
         record
@@ -117,37 +117,23 @@ pub fn save(request: &SaveRequest<'_>, journal: &mut Journal) -> Result<SaveOutc
         record
             .warnings
             .extend(findings.warnings.iter().map(|text| verifier(text)));
-        pending = journal.prepare(vec![RecordBody::BatchSaved(record.clone())], request.app)?;
-    }
-
-    progress(SaveStage::Saving, 0, 1);
-    if record.amends {
-        let old: Vec<String> = fold.live[&batch]
-            .saved
-            .outputs
-            .iter()
-            .map(|output| output.file.clone())
-            .collect();
-        if let Err(error) = move_aside(dir, &old) {
-            discard_partial(dir)?;
+        next = day.clone();
+        let staged = next
+            .save_batch(record.clone(), amends, Datetime::now())
+            .and_then(|()| files.stage(&next));
+        if let Err(error) = staged {
+            files.discard()?;
             return Err(error.into());
         }
     }
-    if let Err(error) = journal.append_pending(pending) {
-        settle_partial(dir, journal.fold())?;
-        return Err(error.into());
-    }
 
-    let mut after_commit = Vec::new();
-    if let Err(error) = move_forward(dir) {
-        after_commit.push(error);
-    }
-    if let Err(error) = write_views(dir, journal.fold()) {
-        after_commit.push(error);
-    }
-    if record.amends
-        && let Err(error) = delete_account_summaries(dir, batch)
-    {
+    progress(SaveStage::Saving, 0, 1);
+    let replaced = match amends {
+        true => day.live[&batch].output_files(),
+        false => Vec::new(),
+    };
+    let mut after_commit = files.commit(next, &replaced)?;
+    if amends && let Err(error) = delete_account_summaries(dir, batch) {
         after_commit.push(error);
     }
     Ok(SaveOutcome::Saved(Saved {
@@ -157,10 +143,10 @@ pub fn save(request: &SaveRequest<'_>, journal: &mut Journal) -> Result<SaveOutc
 }
 
 /// The draft's number on the date as it is now: an amend's batch must still be the newest.
-fn number(draft: &Draft, fold: &Fold) -> Result<BatchId, BatchError> {
+fn number(draft: &Draft, day: &Day) -> Result<BatchId, BatchError> {
     match draft.redo {
-        Some(batch) if fold.newest_live() != Some(batch) => Err(BatchError::NotNewest),
-        _ => Ok(draft.batch(fold)),
+        Some(batch) if day.newest_live() != Some(batch) => Err(BatchError::NotNewest),
+        _ => Ok(draft.batch(day)),
     }
 }
 
@@ -169,9 +155,9 @@ fn store_inputs(
     draft: &Draft,
     folder: &DateFolder,
     batch: BatchId,
-    fold: &Fold,
+    day: &Day,
 ) -> Result<Vec<InputPdf>, BatchError> {
-    let inputs = draft.inputs(fold);
+    let inputs = draft.inputs(day);
     for (file, input) in draft.files.iter().zip(&inputs) {
         let stored = store_input(folder, batch, input.pdf, &file.path)?;
         if stored.sha256 != input.sha256 || stored.size != input.size {
@@ -189,7 +175,7 @@ fn write_outputs(
     request: &SaveRequest<'_>,
     inputs: &[InputPdf],
     sorted: &SortedBatch,
-    fold: &Fold,
+    day: &Day,
     progress: &dyn Fn(SaveStage, usize, usize),
 ) -> Result<BatchSaved, BatchError> {
     let dir = request.folder.dir();
@@ -213,13 +199,11 @@ fn write_outputs(
             })
             .collect();
         let out = partial.join(&group.file);
-        let count = pages.len();
         copy_pages(request.worker, sources.clone(), pages, out.clone())?;
-        outputs.push(described(&out, Some(&group.code), count)?);
+        outputs.push(described(&out, Some(&group.code)));
     }
     let mut record = batch_saved(BatchFacts {
         batch: sorted.batch,
-        amends: draft.redo.is_some(),
         inputs,
         rule_name: &draft.rule_name,
         plan: &draft.plan,
@@ -232,12 +216,12 @@ fn write_outputs(
     progress(SaveStage::Writing, total - 1, total);
     let out = partial.join(sorted.summary_file());
     let target = out.clone();
-    let (date, app) = (fold.date, request.app.to_string());
+    let (date, app) = (day.date, request.app.to_string());
     let printed = jiff::Zoned::now().strftime("%H:%M").to_string();
     let snapshot = record.clone();
     let couriers = draft.couriers.clone();
     let accounts = draft.accounts.clone();
-    let pages = request.worker.run(move |pdfium| {
+    request.worker.run(move |pdfium| {
         write_summary(
             pdfium,
             &target,
@@ -252,17 +236,14 @@ fn write_outputs(
             &printed,
         )
     })??;
-    record.outputs.push(described(&out, None, pages)?);
+    record.outputs.push(described(&out, None));
     Ok(record)
 }
 
-/// A finding of the verifier as the record keeps it on a batch saved anyway.
-fn verifier(text: &str) -> Finding {
-    Finding {
-        kind: FindingKind::new("verifier"),
+/// A finding of the verifier as the batch keeps it when saved anyway.
+fn verifier(text: &str) -> SavedFinding {
+    SavedFinding {
         pdf: None,
-        page: None,
-        order_id: None,
         text: text.to_string(),
     }
 }

@@ -1,5 +1,5 @@
 //! What the save, a reprint and a restore share: pages copied unchanged from stored inputs into a
-//! file of `.partial/`, and a written file described as its record names it.
+//! file of `.partial/`, and a written file named as its batch names it.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use packing_engine::record::OutputFile;
 use packing_pdf::worker::PdfWorker;
 use packing_pdf::{read, write};
-use packing_store::{StoreError, sha256_of};
+use packing_store::StoreError;
 
 use crate::BatchError;
 
@@ -35,24 +35,12 @@ pub(crate) fn partial(date_dir: &Path) -> Result<PathBuf, BatchError> {
     Ok(partial)
 }
 
-pub(crate) fn described(
-    path: &Path,
-    group: Option<&str>,
-    pages: usize,
-) -> Result<OutputFile, BatchError> {
-    let size = fs::metadata(path)
-        .map_err(|error| StoreError::Io {
-            path: path.to_path_buf(),
-            error,
-        })?
-        .len();
-    Ok(OutputFile {
+/// A file written into `.partial/` as its batch names it.
+pub(crate) fn described(path: &Path, group: Option<&str>) -> OutputFile {
+    OutputFile {
         file: path
             .file_name()
             .map_or_else(String::new, |name| name.to_string_lossy().into_owned()),
         group: group.map(str::to_string),
-        pages: u16::try_from(pages).unwrap_or(u16::MAX),
-        size,
-        sha256: sha256_of(path)?,
-    })
+    }
 }

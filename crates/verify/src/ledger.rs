@@ -1,10 +1,10 @@
 //! V3, the ledger — every page of every input in exactly one written or left-out copy — and V4,
-//! the orders: unique in the record and in the date's other live batches, each left-out copy
+//! the orders: unique in the batch and in the date's other live batches, each left-out copy
 //! naming what it was left out for, no shop under two accounts; and the batch's number.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::record::{Batch, Kept};
+use crate::record::{Batch, Kept, Reason};
 use crate::{Account, Findings, NO_ACCOUNT};
 
 /// The input's file name in a message, by its `PdfID`.
@@ -70,17 +70,12 @@ pub(crate) fn check_ledger(batch: &Batch, findings: &mut Findings) {
 
 /// A new batch is the one after the date's newest live batch (1 on a new date); an amend redoes the
 /// newest.
-pub(crate) fn check_number(batch: &Batch, newest: Option<u8>, findings: &mut Findings) {
-    let want = match (batch.amends, newest) {
-        (true, newest) => newest,
-        (false, Some(newest)) => newest.checked_add(1),
-        (false, None) => Some(1),
-    };
-    if want != Some(batch.batch) {
+pub(crate) fn check_number(batch: u8, newest: Option<u8>, findings: &mut Findings) {
+    let next = newest.map_or(Some(1), |newest| newest.checked_add(1));
+    if Some(batch) != newest && Some(batch) != next {
         let newest = newest.map_or("none".to_string(), |n| format!("batch {n}"));
         findings.error(format!(
-            "batch {} does not follow the date's batches: the newest live one is {newest}",
-            batch.batch
+            "batch {batch} does not follow the date's batches: the newest live one is {newest}"
         ));
     }
 }
@@ -143,8 +138,8 @@ pub(crate) fn check_orders(batch: &Batch, live: &BTreeMap<u8, Batch>, findings: 
         }
     }
     for left in &batch.left_out {
-        match (left.reason.as_str(), &left.kept) {
-            ("repeat", Some(Kept::Copy { pdf, page_start })) => {
+        match (left.reason, &left.kept) {
+            (Reason::Repeat, Some(Kept::Copy { pdf, page_start })) => {
                 let written = batch.orders.iter().any(|order| {
                     order.order_id == left.order_id
                         && order.pdf == *pdf
@@ -158,7 +153,7 @@ pub(crate) fn check_orders(batch: &Batch, live: &BTreeMap<u8, Batch>, findings: 
                     ));
                 }
             }
-            ("repeat_none_kept", None) => {
+            (Reason::RepeatNoneKept, None) => {
                 if batch.orders.iter().any(|o| o.order_id == left.order_id) {
                     findings.error(format!(
                         "order {} is left out whole, but a copy of it is written",
@@ -166,7 +161,7 @@ pub(crate) fn check_orders(batch: &Batch, live: &BTreeMap<u8, Batch>, findings: 
                     ));
                 }
             }
-            ("saved_earlier", Some(Kept::Batch { batch: earlier })) => {
+            (Reason::SavedEarlier, Some(Kept::Batch { batch: earlier })) => {
                 let holds = live
                     .get(earlier)
                     .is_some_and(|other| other.orders.iter().any(|o| o.order_id == left.order_id));

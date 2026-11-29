@@ -4,8 +4,8 @@
 
 | Command | Does | Returns |
 |---|---|---|
-| `start_info()` | The data folder, and what the migration would change in it ([Start](#start)) | The folder, the dates to update with their batches and orders, whether it is open read-only |
-| `update_data()` | **Update**: the migration, date by date, under the lock; then the folder opens. Emits `migration-step` (the label page being read, each date done) | Each date with its batches read and those skipped, with why |
+| `start_info()` | The data folder, and its dates that still hold `journal.jsonl` ([Start](#start)) | The folder, those dates, whether it is open read-only |
+| `open_with_journals()` | **Open** of *Dates of an older Packing*: the folder opens as at start, those dates read-only | — |
 | `read_only()` | **Open read-only**: the folder opens without its lock; every command that writes is refused | — |
 | `dates_list()` | The panel: the dates of the data folder from the search index ([accounts](accounts.md#listing-and-opening-dates)) | Per date its orders, whether it is damaged, its folder; whether today has a group PDF not printed |
 | `day_open(date)` | Open a date: the open-time checks ([save](../data/save.md#when-a-date-opens)) | Its batches, groups, Sent times and printed ticks, reprints, findings; or the damage message |
@@ -23,8 +23,10 @@
 | `print_output(day, file)` | **Print** a group PDF or a reprint: the output made ready, one not there written again first, like `open_output`; the preview is the front end's | Opened, written again, or not kept with the verifier's findings |
 | `output_pdf(day, file)` | The bytes of an output that is there, for the preview | The PDF's bytes |
 | `set_sent(day, batch, group, sent)` | Sets the group's `press_print_time` to now once its preview is open, clears it from the **Sent** mark's ✕ | — |
-| `restore_output(day, file)` | Write a changed output again ([reprint](reprint.md#restore)) | The date, or the verifier's findings |
-| `open_output(day, file)` | **Open** a group PDF or summary PDF; one that is not there is written again first, like `restore_output` | Opened, written again, or not kept with the verifier's findings |
+| `open_output(day, file)` | **Open** a group PDF or summary PDF; one that is not there is written again first and checked ([reprint](reprint.md#a-missing-output)) | Opened, written again, or not kept with the verifier's findings |
+| `accept_files(day)` / `files_read_only(day)` | **Accept** and **Read only** of a changed or missing file ([D-APP-40](../decisions/date-files.md)) | — |
+| `check_date_data(day)` | **Check data**: the labels read again without writing ([D-APP-41](../decisions/date-files.md)) | The empty cells the labels fill, or, when the label PDFs are not all there, the empty cells |
+| `read_labels_again_of(day)` | **Read labels again** ([21](../workflow/05-after-save.md#21-read-labels-again)) on its own thread. Emits `read-again-step` (the batch, the page) | The files written, or why nothing was written |
 | `day_summary(day, account)` | Write the date's [day summary](../labels/day-summary.md), of all accounts (`account` none) or of one, on its own thread, then the window opens it | Its path |
 | `account_summary(day, batch, account)` | Write a batch's [summary of one account](../labels/summary-pdf.md#one-account), check it, then the window opens it | Its path, or the verifier's findings |
 | `accounts_list()` | The [Accounts](../ui/accounts.md) screen: each account with its shops, and per date its orders from the search index | The accounts |
@@ -61,7 +63,7 @@ Packing\
 
 - Copying the folder moves the program and, with a relative `data_dir`, all its data along.
 - **New version**: replace `Packing.exe` and `pdfium.dll`; `packing-app.toml` and the data stay. A version
-  that writes another major schema cannot read the older data, which waits for the migration; a newer minor
+  that writes another major schema cannot read the older data, which waits for its migration; a newer minor
   reads as before ([D-APP-3](../decisions/app.md), [D-APP-34](../decisions/versions.md)).
 - WebView2 keeps its browser cache under `%LOCALAPPDATA%\com.wthe22.olshop-packing\`; it holds no data of
   the app.
@@ -71,10 +73,9 @@ Packing\
 
 1. **The data folder.** Read `packing-app.toml` beside the program. Missing, or its `data_dir`
    missing: the [Start](../ui/start.md) screen asks once and writes the file.
-2. **The migration.** What it would change is found first, reading only; while there is something, the
-   window asks **Update** or **Open read-only** before any date opens
-   ([01 Start](../workflow/01-start-and-open.md#1-start), [D-APP-33](../decisions/app.md)). Read-only, the
-   steps below write nothing: no `.lock`, no rules file.
+2. **Dates of an older Packing.** While a date still holds `journal.jsonl`, the window asks **Open** or
+   **Open read-only** before any date opens ([01 Start](../workflow/01-start-and-open.md#1-start),
+   [D-APP-45](../decisions/date-files.md)). Read-only, the steps below write nothing: no `.lock`, no rules file.
 3. **The data folder can be written**: its `.lock` file opens ([data](../data/README.md#one-writer)).
    Another copy of the app using the folder is no stop.
 4. **The rules.** Read `parser.toml` and `config.toml` of the data folder; a missing one is written from the

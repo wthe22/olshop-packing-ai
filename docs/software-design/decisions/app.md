@@ -20,8 +20,8 @@ written files embed whole fonts (about 1.4 MB); they print the same, and the siz
 version. A copy reads every version of its own major and passes over what it does not know (D-APP-34).
 Data of an older major is not read and not changed (D-APP-27: nor deleted; a separate
 script copies v0.4 dates once), except by a migration the owner starts (D-APP-33). A schema is raised once
-for each release the owner's data moves to, never for a development step between two (R-APP-18): the
-owner's data is at v0.7 (`session.toml` `2.0`), so what v0.8 changes is `day.toml` and `orders.csv` `2.1` and `order-contents.toml` `1.1` (D-APP-35).
+for each release the owner's data moves to, never for a development step between two (R-APP-18):
+`day.toml` is `3.0`, `orders.csv` `2.1` and `order-contents.toml` `1.1` (D-APP-35, [D-APP-45](date-files.md)).
 
 **Why.** The owner's choice: the data is a working set, and the labels can be read again.
 
@@ -98,12 +98,12 @@ output is written again from the inputs and the date's files.
 **Why.** A batch is saved whole or not at all even when the app stops between two steps, and an output is
 reproducible, so losing one costs nothing.
 
-**Applies to.** [04 Save](../workflow/04-save.md), [save](../data/save.md#when-a-date-opens), [reprint](../app/reprint.md#restore).
+**Applies to.** [04 Save](../workflow/04-save.md), [save](../data/save.md#when-a-date-opens), [reprint](../app/reprint.md#a-missing-output).
 
 ## D-APP-12 — An independent verifier checks every output
 
 **Decision.** Crate `packing-verify`, whose only PDF library is `lopdf` and which uses none of the crates that
-read and write, checks every save, reprint and restore by page digest, ledger and counts. It replaces D-APP-2
+read and write, checks every save, reprint, missing output written again and reading of labels again by page digest, ledger and counts. It replaces D-APP-2
 (the read-back with the app's own page reader).
 
 **Why.** Correctness first, with no single point of failure: what checks an output is never the code that made
@@ -120,8 +120,8 @@ and no `output/`. What an operation writes waits in `.partial/` of the date fold
 {pdf} {short hash}.pdf` (D-APP-10), `{batch}-{code} {name} x{count}.pdf`, `{batch} Summary.pdf`,
 `{batch} Summary - {account}.pdf`, `Reprint {n} x{count}.pdf`, `Day Summary.pdf` and `Day Summary -
 {account}.pdf` (R-APP-14, R-APP-15). A name `day.toml` records stays as recorded. A date folder of v0.7
-(one with `input/` or `output/` that no Update has listed flat) is converted by the app's migration
-(D-APP-33): each file of its `input/` and `output/` and each summary made on request is moved up under its
+(one with `input/` or `output/` that no Update has listed flat) is converted by Packing v0.8.0-beta.4's
+Update (D-APP-33): each file of its `input/` and `output/` and each summary made on request is moved up under its
 new name, checked by its hash, and listed in the Update's `update.toml` (a label PDF under the name of every
 batch whose record names its bytes, the outputs unchanged, the summaries renamed, `output/.partial/` as
 `.partial/`; [D-APP-36](versions.md)); an emptied `input/` or `output/` is removed. A `v0.7 backup/` left
@@ -139,31 +139,23 @@ its number. `.partial/` keeps a save whole as before.
 ## D-APP-33 — Migrations ask first; read-only writes nothing
 
 **Decision.** The app never migrates data on its own. A migration is a new version of a stored file (one
-of an older `schema`, or a date that still has a journal) or data filled in from the stored PDFs (a field a newer reader records). When
-the data folder needs one, the app asks at its start: what would change (which dates, how many batches),
-with **Update** and **Open read-only**; choosing another data folder asks the same. Update shows its
-progress: the step, the date and file, and how far (*Reading labels: 2026-11-25, batch 1, page 3 of
-120*). **Read-only** writes nothing at all in the data folder: no migration, no lock file, no rules file
-from the bundled copy, no recovery of a stopped save, no batch, revert, amend, reprint, mark or
-summary; the screens do not offer them, and the back end refuses every write. It lasts until the program
-starts again. Outside read-only mode, recovery that changes no file's version stays automatic:
-settling `.partial/` ([save › When a date opens](../data/save.md#when-a-date-opens)).
-
-The migrations, in this order for each date, after the files they change are copied and the moves listed
-([D-APP-36](versions.md)): a date folder of v0.7 is made flat (D-APP-32); a date with
-`journal.jsonl` (v0.7, and the test builds of v0.8 before D-APP-39) has its three files written from it, with
-each group PDF's last Print time, and the journal moves into the update folder (D-APP-39); the files of
-another `schema` are written again; the receiver's area, the weight and the shop of each order of a live batch saved
-before they were read (the shop: v0.4) are read from the batch's stored label PDFs into `orders.csv`
-(D-LABEL-26, D-LABEL-27, [accounts](../app/accounts.md#the-account-of-an-order)). A batch whose label PDF is missing is not offered (it cannot be read); one whose
-label PDF has changed is skipped and named, and the next start asks again. A damaged journal is named and
-passed over. The program's own settings, kept in `packing-app.toml` beside the program, still change in read-only
-mode: the theme, and **Change** of the data folder, which opens the folder chosen as at start and asks again
-when it would be updated. The accounts, sort rules and logos are the data folder's and do not change.
+of an older `schema`, or a date that still has a journal) or data filled in from the stored PDFs. This
+version runs none: a date that still has a journal is converted by `tools/migrate-journal.py`, which the
+owner runs with Packing closed ([D-APP-45](date-files.md)), and a data folder of v0.7 is first updated by
+Packing v0.8.0-beta.4's **Update**. While a date of the data folder has a journal, the app asks at its start
+with **Open** and **Open read-only**; choosing another data folder asks the same. **Read-only** writes
+nothing at all in the data folder: no lock file, no rules file from the bundled copy, no recovery of a
+stopped save, no batch, revert, amend, reprint, mark, reading labels again or summary; the screens do not
+offer them, and the back end refuses every write. It lasts until the program starts again. Outside
+read-only mode, recovery that changes no file's version stays automatic: settling `.partial/`
+([save › When a date opens](../data/save.md#when-a-date-opens)). The program's own settings, kept in
+`packing-app.toml` beside the program, still change in read-only mode: the theme, and **Change** of the
+data folder, which opens the folder chosen as at start. The accounts, sort rules and logos are the data
+folder's and do not change.
 
 **Why.** The owner's rule: no surprises; a long migration must not look like a frozen program, and the
 owner must be able to look at data without changing it.
 
 **Applies to.** [data](../data/README.md), [save](../data/save.md#when-a-date-opens),
 [01 Start](../workflow/01-start-and-open.md#1-start),
-[Start screen](../ui/start.md#update-the-data-folder).
+[Start screen](../ui/start.md#dates-of-an-older-packing).

@@ -14,6 +14,7 @@ import * as dayData from "./api/day";
 import * as panelData from "./api/panel";
 import * as batch from "./api/batch";
 import { DayOutputs } from "./dayOutputs.svelte";
+import { DayFiles } from "./dayFiles.svelte";
 import { Archiving } from "./archiving.svelte";
 import { texts } from "../texts";
 import { amendOpens } from "./planFlow";
@@ -40,9 +41,9 @@ export class Shell {
   day = $state("");
   exeDir = $state("");
   dataFolder = $state<string | null>(null);
-  // What the migration would change in the data folder: while there is something, the Update
-  // question shows and no date opens.
-  migration = $state<start.MigrationView[]>([]);
+  // The data folder's dates that still keep a journal: while there is one, the question shows and
+  // no date opens.
+  journalDates = $state<string[]>([]);
   // The theme `packing-app.toml` names; `+page.svelte` shows it.
   theme = $state<Theme>("system");
   // The program's shown version, for the title bar's brand text; the OS
@@ -85,6 +86,8 @@ export class Shell {
   writing = $state(false);
   // **Print**, *Sent*, the **Printed** tick, *Open* and **Restore** on the Day screen's outputs.
   readonly outputs = new DayOutputs(this);
+  // A file of the date changed outside the program, **Check data** and **Read labels again**.
+  readonly dateFiles = new DayFiles(this);
   // **Archive** of a date or a range, and the archive at start.
   readonly archiving = new Archiving(this);
 
@@ -102,9 +105,9 @@ export class Shell {
       this.version = info.version;
       this.theme = info.theme;
       this.needsFolder = info.data_folder === null;
-      this.migration = info.migration;
+      this.journalDates = info.journal_dates;
       access.readOnly = info.read_only;
-      if (!this.needsFolder && this.migration.length === 0) await this.afterFolder();
+      if (!this.needsFolder && this.journalDates.length === 0) await this.afterFolder();
     } catch (e) {
       this.error = String(e);
     }
@@ -136,7 +139,7 @@ export class Shell {
   refreshOverview = async () => {
     try {
       this.overview = await dayData.dayOverview(this.day);
-      access.date = this.overview.edited.read_only;
+      access.date = this.overview.files.read_only || this.overview.journal;
       access.archived = this.overview.archived;
     } catch (e) {
       this.error = String(e);
@@ -156,19 +159,13 @@ export class Shell {
     if (this.panel.loading) this.panelTimer = setTimeout(this.refreshPanel, 500);
   };
 
-  // The Update question answered with **Update**, which has opened the folder.
-  updated = async () => {
-    this.migration = [];
-    await this.afterFolder();
-  };
-
-  // The Update question answered with **Open read-only**.
-  openReadOnly = async () => {
+  // The journal question answered: **Open read-only**, or **Open** with those dates read-only.
+  openJournalFolder = async (readOnly: boolean) => {
     this.busy = true;
     try {
-      await start.openReadOnly();
-      access.readOnly = true;
-      this.migration = [];
+      await (readOnly ? start.openReadOnly() : start.openWithJournals());
+      access.readOnly = readOnly;
+      this.journalDates = [];
       await this.afterFolder();
     } catch (e) {
       this.error = String(e);
@@ -176,13 +173,13 @@ export class Shell {
     this.busy = false;
   };
 
-  // A folder chosen: it opens, unless the migration would change it and the question shows.
+  // A folder chosen: it opens, unless a date of it keeps a journal and the question shows.
   private chosen = async (choice: start.FolderChoice) => {
     this.dataFolder = choice.data_folder;
     this.needsFolder = false;
-    this.migration = choice.migration;
+    this.journalDates = choice.journal_dates;
     access.readOnly = choice.read_only;
-    if (this.migration.length === 0) await this.afterFolder();
+    if (this.journalDates.length === 0) await this.afterFolder();
   };
 
   useProgramFolder = async () => {

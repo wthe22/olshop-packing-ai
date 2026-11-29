@@ -1,5 +1,5 @@
 //! The dates of the data folder (accounts.md, *Listing and opening dates*): one folder per date for
-//! every account, and what the panel and New batch read from their journals.
+//! every account, and what the panel and New batch read from their files.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -9,8 +9,8 @@ use jiff::civil::Date;
 use packing_engine::sorting::is_custom_rule_name;
 
 use crate::StoreError;
-use crate::date::DateFolder;
-use crate::journal::{JOURNAL, Journal};
+use crate::date::{DateFiles, DateFolder, read_text};
+use crate::day::{DAY_TOML, unseal};
 
 /// The dates that have a folder, oldest first.
 pub fn dates(data_dir: &Path) -> Result<Vec<Date>, StoreError> {
@@ -29,32 +29,31 @@ pub(crate) fn date_named(name: &str) -> Option<Date> {
         .filter(|date| date.to_string() == name)
 }
 
-/// Each date with its journal's length (0 before its first commit): a date another copy of the app
-/// committed to has a new one, as the journal only grows.
-pub fn journal_lengths(data_dir: &Path) -> Result<BTreeMap<Date, u64>, StoreError> {
-    let mut lengths = BTreeMap::new();
+/// Each date with the seal of its `day.toml` (none before its first commit): a date another copy
+/// of the app committed to has a new one.
+pub fn date_seals(data_dir: &Path) -> Result<BTreeMap<Date, Option<String>>, StoreError> {
+    let mut seals = BTreeMap::new();
     for date in dates(data_dir)? {
-        let journal = DateFolder::new(data_dir, date).dir().join(JOURNAL);
-        let length = match fs::metadata(&journal) {
-            Ok(meta) => meta.len(),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => 0,
-            Err(error) => return Err(StoreError::io(&journal, error)),
-        };
-        lengths.insert(date, length);
+        let path = DateFolder::new(data_dir, date).dir().join(DAY_TOML);
+        let seal = read_text(&path)?
+            .as_deref()
+            .and_then(unseal)
+            .map(|(_, hex)| hex.to_string());
+        seals.insert(date, seal);
     }
-    Ok(lengths)
+    Ok(seals)
 }
 
 /// The sort rule of the newest batch saved under a rule's name (a plan changed for one batch is
-/// not a rule used). A damaged journal is passed over, as Search passes it over.
+/// not a rule used). A damaged date is passed over, as Search passes it over.
 pub fn newest_batch_rule(data_dir: &Path) -> Result<Option<String>, StoreError> {
     for date in dates(data_dir)?.into_iter().rev() {
-        let journal = Journal::open(&DateFolder::new(data_dir, date))?;
-        if journal.damage().is_some() {
+        let files = DateFiles::read(&DateFolder::new(data_dir, date), false)?;
+        if files.damage().is_some() {
             continue;
         }
-        let named = journal
-            .fold()
+        let named = files
+            .day()
             .live
             .values()
             .rev()

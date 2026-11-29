@@ -177,7 +177,7 @@
     <div class="bar">
       {#if search.made}
         <p class="made">
-          {words.made(search.made.number, search.made.orders, search.made.pages)}
+          {words.made(search.made.number, search.made.orders)}
           <button onclick={() => search.made && onOpen(search.made.path)}>{texts.day.open}</button>
         </p>
       {/if}

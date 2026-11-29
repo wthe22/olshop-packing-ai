@@ -1,4 +1,4 @@
-//! V6: the summary PDF's printed counts, read back as text, equal the record's — the orders, units
+//! V6: the summary PDF's printed counts, read back as text, equal the date files' — the orders, units
 //! and groups of its header, the ledger of its facts page, and each group bar's orders and units,
 //! in group order. An account's summary counts that account's orders and the whole batch's ledger.
 
@@ -8,9 +8,8 @@ use std::sync::OnceLock;
 use lopdf::Document;
 use regex::Regex;
 
-use crate::files::sha256_and_size;
 use crate::ledger::account_of;
-use crate::record::{Batch, Order};
+use crate::record::{Batch, Order, pages};
 use crate::{AccountSummaryCheck, Findings};
 
 fn counts_re() -> &'static Regex {
@@ -39,24 +38,15 @@ fn ledger_re() -> &'static Regex {
     })
 }
 
-/// The batch's summary PDF: the file the record names, printing the record's counts.
+/// The batch's summary PDF in `output_dir`, printing the batch's counts.
 pub(crate) fn check_summary(batch: &Batch, output_dir: &Path, findings: &mut Findings) {
-    let Some(summary) = batch.outputs.iter().find(|output| output.group.is_none()) else {
-        findings.error("the record names no summary PDF".to_string());
+    let file = &batch.summary_pdf;
+    let path = output_dir.join(file);
+    if !path.is_file() {
+        findings.error(format!("{file} was not written"));
         return;
-    };
-    let path = output_dir.join(&summary.file);
-    match sha256_and_size(&path) {
-        None => {
-            findings.error(format!("{} was not written", summary.file));
-            return;
-        }
-        Some((sha, size)) if sha != summary.sha256 || size != summary.size => {
-            findings.error(format!("{} is not the file the record names", summary.file));
-        }
-        Some(_) => {}
     }
-    check_counts(batch, batch, &path, &summary.file, findings);
+    check_counts(batch, batch, &path, file, findings);
 }
 
 /// An account's summary of `batch`: its header and group bars count the account's orders and the
@@ -77,12 +67,9 @@ pub(crate) fn check_account_summary(
     let mut mine = batch.clone();
     mine.orders
         .retain(|order| account_of(order.shop.as_deref(), check.accounts) == check.account);
-    mine.outputs.retain(|output| {
-        output
-            .group
-            .as_ref()
-            .is_some_and(|group| mine.orders.iter().any(|order| &order.group == group))
-    });
+    let orders = &mine.orders;
+    mine.groups
+        .retain(|group| orders.iter().any(|order| order.group == group.code));
     check_counts(&mine, batch, path, &file, findings);
 }
 
@@ -98,13 +85,12 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
     };
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
 
-    let groups: Vec<_> = shown.outputs.iter().filter(|o| o.group.is_some()).collect();
+    let groups = &shown.groups;
     let read: u64 = whole
         .inputs
         .iter()
         .map(|input| input.page_count as u64)
         .sum();
-    let pages = |start: u16, end: u16| (end - start + 1) as u64;
     let written: u64 = whole
         .orders
         .iter()
@@ -152,18 +138,18 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
             groups.len()
         ));
     }
-    for (at, output) in groups.iter().enumerate() {
+    for (at, group) in groups.iter().enumerate() {
         let orders: Vec<&Order> = shown
             .orders
             .iter()
-            .filter(|order| Some(&order.group) == output.group.as_ref())
+            .filter(|order| order.group == group.code)
             .collect();
         let want = [orders.len() as u64, units(shown, &orders)];
         let printed = printed.get(at).copied().flatten();
         if printed != Some(want) {
             findings.error(format!(
                 "{file} prints the orders and units {printed:?} for {}, the record says {want:?}",
-                output.file
+                group.file
             ));
         }
     }
@@ -172,7 +158,7 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
 fn units(batch: &Batch, orders: &[&Order]) -> u64 {
     orders
         .iter()
-        .filter_map(|order| batch.contents.get(order.content as usize))
+        .filter_map(|order| batch.contents.get(&order.content))
         .flat_map(|content| &content.items)
         .map(|item| item.quantity as u64)
         .sum()

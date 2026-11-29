@@ -20,7 +20,7 @@ use packing_engine::sorting::{PlanGroup, SortedBatch, plan_groups, sort_batch};
 use packing_engine::workflows::{Courier, SortRule, Workflows};
 use packing_pdf::read;
 use packing_pdf::worker::{PdfWorker, Progress};
-use packing_store::Fold;
+use packing_store::Day;
 
 use crate::{BatchError, ChosenFile};
 
@@ -30,7 +30,7 @@ pub struct ReadRequest<'a> {
     pub files: Vec<ChosenFile>,
     pub workflows: &'a Workflows,
     pub rule: &'a SortRule,
-    pub fold: &'a Fold,
+    pub day: &'a Day,
     /// The accounts of `packing-settings.toml`, which name each label's account.
     pub accounts: &'a [Account],
     /// The batch an amend redoes: its own orders are not saved earlier.
@@ -83,9 +83,9 @@ impl Draft {
         Ok(())
     }
 
-    /// The batch's number on a date whose fold is `fold`: the batch it redoes, or the next one.
-    pub fn batch(&self, fold: &Fold) -> BatchId {
-        self.redo.unwrap_or_else(|| fold.next_batch())
+    /// The batch's number on a date whose day is `day`: the batch it redoes, or the next one.
+    pub fn batch(&self, day: &Day) -> BatchId {
+        self.redo.unwrap_or_else(|| day.next_batch())
     }
 
     pub fn sorted(&self, batch: BatchId) -> SortedBatch {
@@ -98,14 +98,14 @@ impl Draft {
         )
     }
 
-    /// The inputs as a save on `fold`'s date numbers them: bytes the date knows keep their
+    /// The inputs as a save on `day`'s date numbers them: bytes the date knows keep their
     /// number, new ones take the next, in reading order.
-    pub fn inputs(&self, fold: &Fold) -> Vec<InputPdf> {
-        let mut next = fold.next_pdf();
+    pub fn inputs(&self, day: &Day) -> Vec<InputPdf> {
+        let mut next = day.next_pdf();
         self.files
             .iter()
             .map(|file| {
-                let pdf = fold.pdf_of(&file.sha256).unwrap_or_else(|| {
+                let pdf = day.pdf_of(&file.sha256).unwrap_or_else(|| {
                     let pdf = next;
                     next = next.next();
                     pdf
@@ -124,14 +124,14 @@ impl Draft {
     }
 
     /// The read's warnings of the orders kept.
-    pub fn findings(&self, fold: &Fold) -> Vec<Finding> {
-        read_findings(&self.copies, &self.orders.kept, &self.inputs(fold))
+    pub fn findings(&self, day: &Day) -> Vec<Finding> {
+        read_findings(&self.copies, &self.orders.kept, &self.inputs(day))
     }
 
     /// Whether the draft still holds the orders it would hold if read now: another copy of the
     /// app may have saved or reverted a batch of the date since it was read.
-    pub fn check_current(&self, fold: &Fold) -> Result<(), BatchError> {
-        let saved = saved_on(fold, self.redo);
+    pub fn check_current(&self, day: &Day) -> Result<(), BatchError> {
+        let saved = saved_on(day, self.redo);
         if saved == self.saved {
             return Ok(());
         }
@@ -176,7 +176,7 @@ pub fn read_draft(request: ReadRequest<'_>) -> Result<Draft, BatchError> {
     })??;
     let names: Vec<&str> = request.files.iter().map(|f| f.filename.as_str()).collect();
     let read = read_copies(pages.clone(), &names, request.workflows)?;
-    let saved = saved_on(request.fold, request.redo);
+    let saved = saved_on(request.day, request.redo);
     let choices = Choices::default();
     let orders = sort_out(&read.copies, &saved, &choices)?;
     if orders.kept.is_empty() {
@@ -203,9 +203,9 @@ pub fn read_draft(request: ReadRequest<'_>) -> Result<Draft, BatchError> {
 }
 
 /// The orders of the date's live batches other than the one an amend redoes.
-fn saved_on(fold: &Fold, redo: Option<BatchId>) -> BTreeMap<OrderId, BatchId> {
+fn saved_on(day: &Day, redo: Option<BatchId>) -> BTreeMap<OrderId, BatchId> {
     saved_orders(
-        fold.live
+        day.live
             .iter()
             .filter(|(batch, _)| Some(**batch) != redo)
             .map(|(_, live)| &live.saved),

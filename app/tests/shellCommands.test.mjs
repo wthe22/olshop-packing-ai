@@ -18,12 +18,12 @@ test("the data folder: the start prompt, the program folder and a change", async
   let failChoose = false;
   const calls = useBackend({
     ...backend(),
-    start_info: () => ({ today: "2026-10-07", exe_dir: "C:/Packing", data_folder: null, version: "0.1", migration: [], read_only: false }),
+    start_info: () => ({ today: "2026-10-07", exe_dir: "C:/Packing", data_folder: null, version: "0.1", journal_dates: [], read_only: false }),
     "plugin:dialog|open": () => picked,
-    use_program_folder: () => ({ data_folder: "C:/Packing", migration: [], read_only: false }),
+    use_program_folder: () => ({ data_folder: "C:/Packing", journal_dates: [], read_only: false }),
     choose_data_folder: (args) => {
       if (failChoose) throw "the folder cannot be written to";
-      return { data_folder: args.path, migration: [], read_only: false };
+      return { data_folder: args.path, journal_dates: [], read_only: false };
     },
   });
   answerQuestions(() => answer === "Ok");
@@ -89,7 +89,7 @@ test("the file and printed commands reach the back end", async () => {
   const calls = useBackend({
     ...backend(),
     "plugin:dialog|open": () => picked,
-    start_info: () => ({ today: "2026-10-07", exe_dir: "", data_folder: "C:/Data", version: "0.1", migration: [], read_only: false }),
+    start_info: () => ({ today: "2026-10-07", exe_dir: "", data_folder: "C:/Data", version: "0.1", journal_dates: [], read_only: false }),
     open_path: (args) => {
       if (fail === "open_path") throw "the file is gone";
       return { ...args };
@@ -103,12 +103,6 @@ test("the file and printed commands reach the back end", async () => {
     revert_last: (args) => {
       if (fail === "revert_last") throw "nothing to revert";
       return args.saveTo === null ? null : "D:/Kept/2026-10-07 batch 2 reverted 14.05";
-    },
-    restore_output: (args) => {
-      if (fail === "restore_output") throw "the input is gone";
-      return args.file === "2-B Spion x2.pdf"
-        ? { restored: false, errors: ["page 3 of labels_1.pdf is in no output."] }
-        : { restored: true, errors: [] };
     },
   });
   const shell = new Shell();
@@ -127,7 +121,7 @@ test("the file and printed commands reach the back end", async () => {
     { group: "A", name: "Sepatu", file: "2-A Sepatu x2.pdf", orders: 2, contents: 1, printed: false, problem: null },
     { group: "B", name: "Spion", file: "2-B Spion x2.pdf", orders: 2, contents: 1, printed: true, problem: "missing" },
   ];
-  const row = { batch: 2, time: "09:00", amended: false, sort_rule: "default", files: 2, orders: 4, left_out: [], pdfs, summary: "2 summary.pdf", summary_problem: null, warnings: [], errors: [], folder: "C:/Data/Toko Contoh/2026-10-07/output" };
+  const row = { batch: 2, time: "09:00", sort_rule: "default", files: 2, orders: 4, left_out: [], pdfs, summary: "2 summary.pdf", warnings: [], errors: [], folder: "C:/Data/Toko Contoh/2026-10-07/output" };
   await shell.outputs.setPrinted(row, pdfs[0], true);
   assert.deepEqual(pdfs.map((pdf) => pdf.printed), [true, true], "the tick is set");
   await shell.outputs.setPrinted(row, pdfs[1], false);
@@ -136,17 +130,6 @@ test("the file and printed commands reach the back end", async () => {
     { day: "2026-10-07", batch: 2, group: "A", printed: true },
     { day: "2026-10-07", batch: 2, group: "B", printed: false },
   ]);
-
-  // **Restore** writes a lost output again and recounts the day; a finding is shown, nothing kept.
-  const counted = calls.filter((call) => call.command === "day_overview").length;
-  await shell.outputs.restore("2-A Sepatu x2.pdf");
-  assert.deepEqual(calls.find((call) => call.command === "restore_output").args, { day: "2026-10-07", file: "2-A Sepatu x2.pdf" });
-  assert.equal(shell.error, "");
-  assert.equal(calls.filter((call) => call.command === "day_overview").length, counted + 1);
-  await shell.outputs.restore("2-B Spion x2.pdf");
-  assert.equal(shell.error, texts.day.restoreFailed("2-B Spion x2.pdf", ["page 3 of labels_1.pdf is in no output."]));
-  assert.equal(shell.busy, false);
-  shell.error = "";
 
   // *Revert* asks first, then reverts the batch, its PDFs saved into a picked folder or discarded,
   // and recounts the day. Closing the folder picker reverts nothing.
@@ -178,9 +161,8 @@ test("the file and printed commands reach the back end", async () => {
   assert.equal(calls.filter((call) => call.command === "day_overview").length, before + 2, "the day is recounted");
 
   // A failure of any of them shows the error line and keeps the day screen.
-  for (const command of ["open_path", "show_in_folder", "set_printed", "restore_output", "revert_last"]) {
+  for (const command of ["open_path", "show_in_folder", "set_printed", "revert_last"]) {
     fail = command;
-    if (command === "restore_output") await shell.outputs.restore("2-A Sepatu x2.pdf");
     if (command === "open_path") await shell.openFile("C:/gone.pdf");
     if (command === "show_in_folder") await shell.openFolder("C:/gone");
     if (command === "set_printed") await shell.outputs.setPrinted(row, pdfs[0], true);
@@ -210,7 +192,7 @@ test("a command that fails while loading shows the error and still opens the day
   const partial = new Shell();
   useBackend({
     ...backend(),
-    start_info: () => ({ today: "2026-10-07", exe_dir: "", data_folder: "C:/Data", version: "0.1", migration: [], read_only: false }),
+    start_info: () => ({ today: "2026-10-07", exe_dir: "", data_folder: "C:/Data", version: "0.1", journal_dates: [], read_only: false }),
     panel_dates: () => {
       throw "the day folder is unreadable";
     },
@@ -232,7 +214,7 @@ test("a command that fails while loading shows the error and still opens the day
   const stuck = new Shell();
   useBackend({
     ...backend(),
-    start_info: () => ({ today: "2026-10-07", exe_dir: "C:/Packing", data_folder: null, version: "0.1", migration: [], read_only: false }),
+    start_info: () => ({ today: "2026-10-07", exe_dir: "C:/Packing", data_folder: null, version: "0.1", journal_dates: [], read_only: false }),
     use_program_folder: () => {
       throw "the program folder is read only";
     },

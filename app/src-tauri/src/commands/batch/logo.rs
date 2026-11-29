@@ -152,7 +152,7 @@ fn read_again(
     }
     state.with_data(|data| {
         let day = data.open_day(open.date)?;
-        Ok(read_result(open, day.journal.fold(), workflows))
+        Ok(read_result(open, day.files.day(), workflows))
     })
 }
 

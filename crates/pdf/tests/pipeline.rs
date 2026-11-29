@@ -1,5 +1,5 @@
 //! The v0.2 chain on the repeat fixture, read through PDFium: pages → copies, each with the account
-//! of its sender → orders (one copy each, the rest left out) → plan → the `batch_saved` record,
+//! of its sender → orders (one copy each, the rest left out) → plan → the saved batch,
 //! against `expected-repeat.json`.
 
 mod common;
@@ -12,7 +12,7 @@ use packing_engine::account_questions::assign_accounts;
 use packing_engine::batch_record::{BatchFacts, batch_saved, saved_orders};
 use packing_engine::copies::read_copies;
 use packing_engine::ids::{BatchId, PdfId};
-use packing_engine::record::{Datetime, InputPdf, LeftOutReason, Record, RecordBody, Sha256};
+use packing_engine::record::{Datetime, InputPdf, LeftOutReason, Sha256};
 use packing_engine::repeats::{Choices, sort_out};
 use packing_engine::sorting::{plan_groups, sort_batch};
 use packing_engine::workflows::load_bundled;
@@ -111,7 +111,6 @@ fn the_repeat_fixture_reads_plans_and_records_as_its_answer() {
     let inputs = [input(1, names[0], 6), input(2, names[1], 2)];
     let saved = batch_saved(BatchFacts {
         batch: BatchId::new(1),
-        amends: false,
         inputs: &inputs,
         rule_name: &rule.name,
         plan: &plan,
@@ -179,26 +178,18 @@ fn the_repeat_fixture_reads_plans_and_records_as_its_answer() {
             ),
         ]
     );
-    let kinds: Vec<(&str, &str)> = saved
+    let warned: Vec<(Option<u8>, bool)> = saved
         .warnings
         .iter()
-        .map(|f| (f.order_id.as_ref().unwrap().as_str(), f.kind.as_str()))
+        .map(|f| (f.pdf.map(PdfId::get), f.text.starts_with("Courier unknown")))
         .collect();
     assert_eq!(
-        kinds,
-        [("580000000000000103", "courier_unknown")],
+        warned,
+        [(Some(1), true)],
         "SiCepat's form alone names nothing"
     );
 
-    // The record reads back as written, and its orders are the already-saved set of a next batch.
-    let line = Record {
-        seq: 2,
-        time: Datetime::parse("2026-10-08T09:00:00+07:00").unwrap(),
-        app: "0.3.3".into(),
-        body: RecordBody::BatchSaved(saved.clone()),
-    };
-    let json = serde_json::to_string(&line).unwrap();
-    assert_eq!(serde_json::from_str::<Record>(&json).unwrap(), line);
+    // Its orders are the already-saved set of a next batch.
     let guard = saved_orders([&saved]);
     assert_eq!(guard.len(), 4);
     let again = sort_out(&copies, &guard, &Choices::default()).unwrap();

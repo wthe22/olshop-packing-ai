@@ -14,7 +14,7 @@ use crate::AppState;
 pub struct DataChanges {
     /// The open date changed, or was opened while another copy wrote: the Day screen reads it again.
     day: bool,
-    /// A date came or went, or a journal changed: the panel reads its list again.
+    /// A date came or went, or its `day.toml` changed: the panel reads its list again.
     panel: bool,
 }
 
@@ -38,7 +38,7 @@ pub(crate) fn changes(state: &AppState) -> Result<DataChanges, String> {
             day: data
                 .day
                 .as_ref()
-                .is_some_and(|day| !day.settled || day.journal.changed_on_disk()),
+                .is_some_and(|day| !day.settled || day.files.changed_on_disk()),
         })
     })?
     else {

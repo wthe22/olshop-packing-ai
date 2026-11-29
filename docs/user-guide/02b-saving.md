@@ -27,10 +27,10 @@ order the group PDF prints them; then what to take from stock.
 
 - **Left out: 3 ▸** on a card lists each copy left out and why: a repeat (and the copy that stays) or
   an order saved earlier in another batch.
-- **Open** on a file that is gone from `output` writes it again from the stored labels, checks it like
-  the original, then opens it. To see an old batch's summary PDF in the current layout, delete it in
-  Explorer and press **Open**. **⚠ missing** before **Open** says the file was gone when the date opened;
-  **⚠ changed** with **Restore** says it is not as saved, and **Restore** writes it again.
+- **Open** or **Print** on a file that is gone from the date's folder writes it again from the stored
+  labels, checks it like the original, then opens it. To see an old batch's summary PDF in the current
+  layout, delete it in Explorer and press **Open**. **⚠ missing** before **Open** says the file was gone
+  when the date opened.
 
 ## Several batches a day
 

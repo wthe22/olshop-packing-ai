@@ -1,4 +1,4 @@
-//! A batch's `batch_saved` record (records.md) from what the read and the plan decided: its
+//! A batch as its date's files will hold it, from what the read and the plan decided: its
 //! inputs, the plan as used, the distinct contents, the orders in printing order, the copies left
 //! out and the read's findings. The outputs come from whoever wrote them.
 
@@ -6,7 +6,7 @@ use crate::copies::Copy;
 use crate::ids::{BatchId, OrderId};
 use crate::record::{
     BatchSaved, Finding, FindingKind, InputPdf, LeftOutCopy, LeftOutReason, OrderContent,
-    OutputFile, SavedOrder,
+    OutputFile, SavedFinding, SavedOrder,
 };
 use crate::repeats::{LeftOutBecause, Orders};
 use crate::sorting::{PlanGroup, SortedBatch, content_of, plan_snapshot};
@@ -14,7 +14,6 @@ use crate::sorting::{PlanGroup, SortedBatch, content_of, plan_snapshot};
 /// What a batch's record is built from.
 pub struct BatchFacts<'a> {
     pub batch: BatchId,
-    pub amends: bool,
     /// In reading order: a copy's `input` is its index here.
     pub inputs: &'a [InputPdf],
     pub rule_name: &'a str,
@@ -48,18 +47,14 @@ pub fn batch_saved(facts: BatchFacts<'_>) -> BatchSaved {
             order_id: copy.order_id.clone(),
             tracking_id: copy.tracking_id.clone(),
             courier: copy.courier.clone(),
-            courier_clue: copy.courier_clue.clone(),
-            account_of_2_0: None,
             shop,
             content: index as u16,
-            skus: Vec::new(),
             total_quantity: copy
                 .total_quantity
                 .map(|n| u16::try_from(n).unwrap_or(u16::MAX)),
             ship_by_date: copy.ship_by_date,
-            pickup_code: None,
-            area: Some(copy.area.clone()),
-            weight: Some(copy.weight),
+            area: copy.area.clone(),
+            weight: copy.weight,
             pdf: facts.inputs[copy.input].pdf,
             page_start: copy.page_start,
             page_end: copy.page_end,
@@ -91,14 +86,16 @@ pub fn batch_saved(facts: BatchFacts<'_>) -> BatchSaved {
         .collect();
     BatchSaved {
         batch: facts.batch,
-        amends: facts.amends,
         inputs: facts.inputs.to_vec(),
         sort_rule: plan_snapshot(facts.rule_name, facts.plan),
         contents,
         orders,
         left_out,
         outputs: facts.outputs,
-        warnings: read_findings(facts.copies, &facts.orders.kept, facts.inputs),
+        warnings: read_findings(facts.copies, &facts.orders.kept, facts.inputs)
+            .iter()
+            .map(SavedFinding::from)
+            .collect(),
         errors: Vec::new(),
     }
 }
@@ -153,7 +150,7 @@ pub fn read_findings(copies: &[Copy], kept: &[usize], inputs: &[InputPdf]) -> Ve
     findings
 }
 
-/// The orders a fold's live batches saved, for the already-saved guard.
+/// The orders a date's live batches saved, for the already-saved guard.
 pub fn saved_orders<'a>(
     batches: impl IntoIterator<Item = &'a BatchSaved>,
 ) -> std::collections::BTreeMap<OrderId, BatchId> {

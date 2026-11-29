@@ -12,7 +12,6 @@
   let {
     batch,
     pdf,
-    onRestore,
     onPrint,
     onOpenOutput,
     onUnsend,
@@ -20,12 +19,11 @@
   }: {
     batch: BatchView;
     pdf: GroupPdfView;
-    onRestore: (file: string) => void;
     onPrint: (file: string, mark: SentMark | null) => void;
     onOpenOutput: (file: string) => void;
     // The *Sent* mark's ✕.
     onUnsend: (batch: BatchView, pdf: GroupPdfView) => void;
-    // The **Printed** tick: written to the date's journal the moment it is clicked.
+    // The **Printed** tick: written to `day.toml` the moment it is clicked.
     onSetPrinted: (batch: BatchView, pdf: GroupPdfView, printed: boolean) => void;
   } = $props();
 
@@ -65,7 +63,6 @@
     problem={pdf.problem}
     mark={{ batch: batch.batch, group: pdf.group }}
     printable={true}
-    {onRestore}
     {onPrint}
     {onOpenOutput}
   />

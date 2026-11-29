@@ -2,17 +2,17 @@ use std::fs;
 
 use jiff::ToSpan;
 use packing_engine::ids::{BatchId, PdfId};
-use packing_engine::record::{OutputFile, RecordBody};
-use packing_store::{DateFolder, Journal, input_path, sha256_of};
+use packing_engine::record::OutputFile;
+use packing_store::{DateFolder, input_path};
 use serde_json::Value;
 use testkit::{TempDir, batch, sha};
 
 use super::*;
-use crate::ARCHIVED;
 use crate::commands::day::{overview, revert};
 use crate::commands::panel::panel;
 use crate::commands::start::use_folder;
 use crate::settings::{self, DEFAULT_DATA_DIR, Theme};
+use crate::{ARCHIVED, testing};
 
 #[test]
 fn the_dates_older_than_a_number_of_days_are_counted_from_today() {
@@ -44,30 +44,18 @@ fn saved_date(data_dir: &std::path::Path, days_ago: i64) -> Date {
     let date = today().saturating_sub(days_ago.days());
     let folder = DateFolder::new(data_dir, date);
     fs::create_dir_all(folder.dir()).unwrap();
-    let output = |file: &str, group: Option<&str>| {
-        let path = folder.dir().join(file);
-        fs::write(&path, format!("%PDF {file}")).unwrap();
-        OutputFile {
-            file: file.into(),
-            group: group.map(str::to_string),
-            pages: 1,
-            size: fs::metadata(&path).unwrap().len(),
-            sha256: sha256_of(&path).unwrap(),
-        }
+    let output = |file: &str, group: Option<&str>| OutputFile {
+        file: file.into(),
+        group: group.map(str::to_string),
     };
     let outputs = vec![
         output("1-A Sepatu x2.pdf", Some("A")),
+        output("1-Z Lainnya x1.pdf", Some("Z")),
         output("1 Summary.pdf", None),
     ];
     let input = input_path(&folder, BatchId::new(1), PdfId::new(1), &sha('a'));
     fs::write(input, b"%PDF made up").unwrap();
-    Journal::open(&folder)
-        .unwrap()
-        .commit(
-            vec![RecordBody::BatchSaved(batch(1, false, outputs))],
-            "0.3.3",
-        )
-        .unwrap();
+    testing::save(&folder, batch(1, outputs));
     date
 }
 
@@ -135,7 +123,7 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
             &before["orders"],
             &before["archive"]["pdfs"]
         ),
-        (&Value::Bool(false), &Value::from(3), &Value::from(3)),
+        (&Value::Bool(false), &Value::from(3), &Value::from(4)),
         "three orders; the input and two outputs to delete"
     );
     assert_eq!(
@@ -146,7 +134,7 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
 
     let asked = preview(&state, &ArchiveScope::OlderThan { days: 60 }).unwrap();
     assert_eq!(asked.dates, [old.to_string()]);
-    assert_eq!(asked.pdfs, 3);
+    assert_eq!(asked.pdfs, 4);
     let all = preview(&state, &ticked(&[old, recent, today])).unwrap();
     assert_eq!(
         all.dates,

@@ -6,17 +6,27 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
 ## Status (2026-11-29)
 
-- **Next — v0.9 (the owner's split, 2026-11-29): the journal goes, [journal-removal.md](journal-removal.md)
-  J1 to J6**, with the Summary screen reading the three files. The owner's decision
-  [D-APP-39](../../software-design/decisions/app.md): `day.toml`, `orders.csv` and `order-contents.toml`
-  are the truth of a date, with no history (no *amended*, no record of reverts or marks); Print sets
-  `press_print_time`, the tick `is_printed`. The owner's answers to Q-APP-24 to Q-APP-26 are
-  [D-APP-40, D-APP-41](../../software-design/decisions/date-files.md) and
-  [D-LABEL-29](../../software-design/decisions/label.md). The owner's data is on the v0.8.0-beta.1 schema; its
-  migration is `tools/migrate-journal.py`, done and tried ([D-APP-45](../../software-design/decisions/date-files.md)),
-  for the owner to run when v0.9 is built. A new session takes J1; no build until J6.
+- **Handoff of 2026-11-29 (latest) — v0.8.0-beta.5: no journal; a date is its three files.** Every
+  planned v0.8 change is in this build (the owner's choice of 2026-11-29, D-APP-45). Built in
+  `target/portable/`. **First**, with every copy of Packing closed: `python tools\migrate-journal.py convert
+  "<data folder>"` (`--dry-run` first lists what it would do; `revert` puts the journals back, `delete`
+  removes the backups once the dates look right). A date the script leaves is named with why. Production
+  v0.7 data: the Update of v0.8.0-beta.4 first, then the script. What to try:
+  - A date not converted opens read-only with a line naming the script; at start, *Dates of an older
+    Packing* offers **Open read-only** or **Open** (the dates with a journal stay read-only).
+  - Edit `orders.csv` in Excel or delete it: the Day screen names the file. **Accept** takes a changed
+    file that is UTF-8 and agrees with `day.toml`, until it changes again; **Read only** writes nothing to
+    the date; **Read labels again** writes both files from the stored label PDFs, with its progress.
+  - **Check data** names the empty cells (shop, area, weight) the labels fill, with **Read labels again**.
+  - Sent shows the time of the last press of Print; Settings › About shows *Date schema 3.0*; the Day
+    summary PDF is refused while a file is changed and not accepted.
 
-- **Handoff of 2026-11-29 (latest) — v0.8.0-beta.4: read problems all at once, a repeat left out whole,
+  An open choice for the owner: read-only mode can now be reached only from the start question about dates
+  of an older Packing. The default is to keep it so; write an answer into
+  [docs/reviews/app.md](../../reviews/app.md) if the owner wants it reachable another way. Findings go into
+  [docs/reviews/ui.md](../../reviews/ui.md); each becomes a task here and is built at once.
+
+- **Handoff of 2026-11-29 — v0.8.0-beta.4: read problems all at once, a repeat left out whole,
   *Custom -* names.** Built in `target/portable/`; no migration (beta.1 data reads as it is; a batch saved
   with a repeat left out whole stores the new reason `repeat_none_kept`, which beta.3 cannot read). What to try:
   - New batch: add several broken files (plain labels, a packing list, a file that is no PDF) and **Read
@@ -403,7 +413,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
     without *Sent* ([Day](../../software-design/ui/day.md)). The preview does not tell the app whether
     Print or Cancel was pressed.
   - **Update every copy together**: the journal now holds `print_sent` records, and an older copy of the
-    program reads such a date as damaged ([records](../../software-design/data/records.md)).
+    program reads such a date as damaged ([save](../../software-design/data/save.md)).
   - **The owner may test now** with `target/portable.exe`: list the shops of each
     workspace, then read one day's real downloads, a file of another shop among them. Print a group PDF, cancel once (✕ the mark), print again, tick
     Printed. A finding goes into [reviews/app.md](../../reviews/app.md) as R-APP-10, a screen finding into

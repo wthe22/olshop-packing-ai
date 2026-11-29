@@ -1,0 +1,134 @@
+//! Read labels again (step 21) and Check data on the repeat fixture: the files written
+//! again from the stored label PDFs, a group PDF that does not match stopping it, and an empty
+//! shop cell named and filled.
+
+use packing_batch::{
+    Column, ReadAgain, ReadAgainOutcome, ReadAgainRequest, commit_read_again, empty_cells,
+    read_labels_again,
+};
+use packing_store::{DAY_TOML, ORDER_CONTENTS_TOML, ORDERS_CSV};
+
+use super::*;
+
+impl Day {
+    /// The date read from disk again, then its labels read again.
+    fn read_again(&mut self, accept: bool) -> Result<ReadAgain, BatchError> {
+        self.files = DateFiles::read(&self.folder, accept).unwrap();
+        let (progress, _) = mpsc::channel();
+        let request = ReadAgainRequest {
+            worker: &self.worker,
+            workflows: &self.workflows,
+            accounts: &self.accounts,
+            progress,
+        };
+        read_labels_again(&request, &self.files)
+    }
+
+    fn texts(&self) -> [Vec<u8>; 3] {
+        [ORDERS_CSV, ORDER_CONTENTS_TOML, DAY_TOML]
+            .map(|name| fs::read(self.folder.dir().join(name)).unwrap_or_default())
+    }
+}
+
+fn committed(outcome: ReadAgainOutcome) {
+    match outcome {
+        ReadAgainOutcome::Committed { after_commit } => assert!(after_commit.is_empty()),
+        ReadAgainOutcome::Findings(findings) => panic!("the verifier found {findings:?}"),
+    }
+}
+
+#[test]
+fn an_excel_saved_orders_csv_is_written_back_the_same_and_a_deleted_one_with_new_ids() {
+    let Some(mut day) = day("batch-read-again") else {
+        return skipped();
+    };
+    let draft = day.read_inputs().unwrap();
+    saved(day.save(&draft, false));
+    let before = day.texts();
+    let csv = day.folder.dir().join(ORDERS_CSV);
+    let text = String::from_utf8(before[0].clone()).unwrap();
+    fs::write(&csv, format!("\u{feff}{}", text.replace('\n', "\r\n"))).unwrap();
+    let changed = DateFiles::read(&day.folder, false).unwrap();
+    assert!(!changed.changed().is_empty() && !changed.writable());
+    let read = day.read_again(false).unwrap();
+    assert!(read.filled.is_empty(), "nothing was empty");
+    committed(commit_read_again(&mut day.files, read.next).unwrap());
+    assert_eq!(day.texts(), before, "the same files");
+
+    fs::remove_file(&csv).unwrap();
+    let read = day.read_again(false).unwrap();
+    committed(commit_read_again(&mut day.files, read.next).unwrap());
+    assert!(day.files.writable() && !partial_dir(day.folder.dir()).exists());
+    let again = day.texts();
+    let lines = |bytes: &[u8]| String::from_utf8_lossy(bytes).lines().count();
+    assert_eq!(lines(&again[0]), lines(&before[0]));
+    assert_ne!(
+        again[1], before[1],
+        "content IDs go on from order-contents.toml, never given twice"
+    );
+}
+
+#[test]
+fn a_group_pdf_that_does_not_match_stops_it_and_writes_nothing() {
+    let Some(mut day) = day("batch-read-again-stop") else {
+        return skipped();
+    };
+    let draft = day.read_inputs().unwrap();
+    saved(day.save(&draft, false));
+    fs::remove_file(day.folder.dir().join(ORDERS_CSV)).unwrap();
+    fs::copy(testdata(INPUTS[0]), day.output(GROUP_FILE)).unwrap();
+    let before = day.texts();
+    let read = day.read_again(false).unwrap();
+    let ReadAgainOutcome::Findings(findings) =
+        commit_read_again(&mut day.files, read.next).unwrap()
+    else {
+        panic!("a group PDF of other pages is committed");
+    };
+    assert!(!findings.errors.is_empty());
+    assert_eq!(day.texts(), before, "nothing written");
+    assert!(!partial_dir(day.folder.dir()).exists());
+}
+
+#[test]
+fn check_data_names_an_empty_shop_cell_and_reading_again_fills_it() {
+    let Some(mut day) = day("batch-check-data") else {
+        return skipped();
+    };
+    let draft = day.read_inputs().unwrap();
+    saved(day.save(&draft, false));
+    let csv = day.folder.dir().join(ORDERS_CSV);
+    let text = fs::read_to_string(&csv).unwrap();
+    let emptied = text.replacen(",Toko Contoh,", ",,", 1);
+    assert_ne!(emptied, text, "the fixture names Toko Contoh");
+    fs::write(&csv, emptied).unwrap();
+
+    let read = day.read_again(true).unwrap();
+    let empty = empty_cells(day.files.day());
+    assert_eq!(empty.len(), 1, "{empty:?}");
+    assert_eq!(empty[0].column, Column::Shop);
+    assert_eq!(read.filled, empty, "the label fills the cell");
+    committed(commit_read_again(&mut day.files, read.next).unwrap());
+    assert_eq!(fs::read_to_string(&csv).unwrap(), text);
+    assert!(empty_cells(day.files.day()).is_empty());
+}
+
+#[test]
+fn an_input_that_is_gone_stops_it_with_its_name() {
+    let Some(mut day) = day("batch-read-again-input") else {
+        return skipped();
+    };
+    let draft = day.read_inputs().unwrap();
+    let record = saved(day.save(&draft, false)).record;
+    let input = &record.inputs[0];
+    fs::remove_file(input_path(
+        &day.folder,
+        record.batch,
+        input.pdf,
+        &input.sha256,
+    ))
+    .unwrap();
+    let Err(BatchError::InputChanged { file, .. }) = day.read_again(false) else {
+        panic!("a missing input is read");
+    };
+    assert_eq!(file, input.filename);
+}

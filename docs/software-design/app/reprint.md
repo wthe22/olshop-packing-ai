@@ -1,4 +1,4 @@
-# Search, reprint and restore
+# Search, reprint and a missing output
 
 A label is sometimes lost or damaged after printing, and the shop must print it again — never twice by
 mistake. The app finds saved orders, prints their labels again from the stored inputs, and writes a lost
@@ -51,12 +51,11 @@ Orders of an open draft are not searched: they are not saved.
 A reprint changes no batch: the orders stay saved where they were, the already-saved guard is unchanged,
 and no printed mark moves. The Day screen lists the day's reprints with **Open**.
 
-## Restore
+## A missing output
 
 The open-time check lists an output of a live batch that is missing
-([save](../data/save.md#when-a-date-opens)).
-**Restore** on its batch card writes it again; **Open** on a group PDF or summary PDF that is not
-there (missing when the date opened, or deleted since) writes it again first, then opens it:
+([save](../data/save.md#when-a-date-opens)). **Open** or **Print** on a group PDF or summary PDF that is
+not there (missing when the date opened, or deleted since) writes it again first, then opens it:
 
 - a group PDF from the stored inputs and the files — the reprint path, its pages in `orders.csv` order;
 - the summary PDF from the batch's facts in `day.toml`, in the program's current layout: deleting an old batch's

@@ -1,11 +1,9 @@
 //! The batch steps on the repeat fixture (an order printed twice in a row, an order in both
 //! inputs): read → plan → save → verify → reopen, a second read of the same files, revert, the
-//! Printed tick, amend, a finding that stops the save until *Save anyway*, the shop prompt, and
-//! the Update (in `migrate.rs`).
+//! marks, amend, a finding that stops the save until *Save anyway*, reprint, restore and the shop
+//! prompt.
 //!
 //! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
-
-mod migrate;
 
 use std::fs;
 use std::path::PathBuf;
@@ -16,25 +14,22 @@ use std::sync::mpsc;
 use jiff::civil::date;
 use packing_batch::{
     AccountSummaryOutcome, AccountSummaryRequest, BatchError, DaySummaryRequest, Draft,
-    MigrateProgress, MigrateRequest, ReadRequest, ReprintOutcome, ReprintRequest, RestoreOutcome,
-    RestoreRequest, RevertedPdfs, SaveOutcome, SaveRequest, Saved, account_summary,
-    account_summary_file, amend, check_files, day_summary, day_summary_file, migrate_date,
-    read_draft, reprint, restore, revert, save, set_printed, set_sent,
+    ReadRequest, ReprintOutcome, ReprintRequest, RestoreOutcome, RestoreRequest, RevertedPdfs,
+    SaveOutcome, SaveRequest, Saved, account_summary, account_summary_file, amend, check_files,
+    day_summary, day_summary_file, read_draft, reprint, restore, revert, save, set_printed,
+    set_sent,
 };
 use packing_engine::account_questions::ShopQuestion;
 use packing_engine::accounts::{Account, ShopAccount, add_shop};
 use packing_engine::accounts::{NO_ACCOUNT, account_of_shop};
-use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId};
-use packing_engine::record::{
-    BatchSaved, CourierClue, CourierClueKind, PrintSent, PrintedMarked, RecordBody,
-};
+use packing_engine::ids::{BatchId, OrderId, PdfId};
+use packing_engine::record::BatchSaved;
 use packing_engine::workflows::{SortRule, Workflows, load_bundled};
 use packing_pdf::worker::PdfWorker;
-use packing_store::{
-    DateFolder, Journal, Settled, UPDATE_LOG, V0_7_BACKUP, input_path, migrations, open_date,
-    partial_dir, sha256_of,
-};
+use packing_store::{DateFiles, DateFolder, Settled, input_path, open_date, partial_dir};
 use testkit::{PdfiumGuard, TempDir, shop_accounts, testdata, vendor_dir};
+
+mod read_again;
 
 const INPUTS: [&str; 2] = ["labels-repeat-1.pdf", "labels-repeat-2.pdf"];
 const APP: &str = "0.3.3";
@@ -44,7 +39,7 @@ const GROUP_FILE: &str = "1-Z Lainnya x4.pdf";
 /// each shop of the repeat fixture.
 struct Day {
     folder: DateFolder,
-    journal: Journal,
+    files: DateFiles,
     workflows: Workflows,
     accounts: Vec<Account>,
     worker: PdfWorker,
@@ -57,9 +52,9 @@ fn day(tag: &str) -> Option<Day> {
     let guard = testkit::pdfium_lock();
     let data = TempDir::new(tag);
     let folder = DateFolder::new(data.path(), date(2026, 10, 8));
-    let journal = open_date(&folder).unwrap().journal;
+    let files = open_date(&folder, false).unwrap().files;
     Some(Day {
-        journal,
+        files,
         folder,
         workflows: load_bundled(),
         accounts: shop_accounts(&["Toko Contoh", "Toko Lain"]),
@@ -76,14 +71,14 @@ impl Day {
         rule: &SortRule,
         redo: Option<BatchId>,
     ) -> Result<Draft, BatchError> {
-        let files = check_files(&self.worker, paths, &self.folder, self.journal.fold(), redo)?;
+        let files = check_files(&self.worker, paths, &self.folder, self.files.day(), redo)?;
         let (progress, _) = mpsc::channel();
         read_draft(ReadRequest {
             worker: &self.worker,
             files,
             workflows: &self.workflows,
             rule,
-            fold: self.journal.fold(),
+            day: self.files.day(),
             accounts: &self.accounts,
             redo,
             cancel: Arc::new(AtomicBool::new(false)),
@@ -107,7 +102,7 @@ impl Day {
                 app: APP,
                 progress: &|_| {},
             },
-            &mut self.journal,
+            &mut self.files,
         )
     }
 
@@ -132,7 +127,7 @@ fn skipped() {
 }
 
 #[test]
-fn a_batch_is_saved_through_the_journal_and_opens_again() {
+fn a_batch_is_saved_into_the_dates_files_and_opens_again() {
     let Some(mut day) = day("batch-save") else {
         return skipped();
     };
@@ -140,7 +135,7 @@ fn a_batch_is_saved_through_the_journal_and_opens_again() {
     let saved = saved(day.save(&draft, false));
     assert!(saved.after_commit.is_empty(), "{:?}", saved.after_commit);
     let record = saved.record;
-    assert_eq!((record.batch, record.amends), (BatchId::new(1), false));
+    assert_eq!(record.batch, BatchId::new(1));
     assert_eq!((record.orders.len(), record.left_out.len()), (4, 2));
     let files: Vec<&str> = record.outputs.iter().map(|o| o.file.as_str()).collect();
     assert_eq!(files, [GROUP_FILE, "1 Summary.pdf"]);
@@ -156,13 +151,10 @@ fn a_batch_is_saved_through_the_journal_and_opens_again() {
         assert!(input_path(&day.folder, record.batch, input.pdf, &input.sha256).is_file());
     }
 
-    let opened = open_date(&day.folder).unwrap();
-    let fold = opened.journal.fold();
-    assert_eq!(fold.last_seq, 2, "started, then the batch");
-    assert_eq!(fold.live[&BatchId::new(1)].saved, record);
+    let opened = open_date(&day.folder, false).unwrap();
+    assert_eq!(opened.files.day().live[&BatchId::new(1)].saved, record);
     assert!(opened.inputs.is_empty() && opened.outputs.is_empty());
     assert_eq!(opened.settled, Settled::Nothing);
-    assert!(!opened.views_written, "the save wrote the views");
 }
 
 #[test]
@@ -177,13 +169,13 @@ fn saved_orders_are_left_out_until_the_batch_is_reverted() {
         other => panic!("a second read of the same files: {other:?}"),
     }
 
-    let reverted = revert(&day.folder, &mut day.journal, APP, RevertedPdfs::Discard).unwrap();
+    let reverted = revert(&mut day.files, RevertedPdfs::Discard).unwrap();
     assert_eq!((reverted.batch, reverted.saved_to), (BatchId::new(1), None));
-    assert!(day.journal.fold().live.is_empty());
+    assert!(day.files.day().live.is_empty());
     assert!(!day.output(GROUP_FILE).exists() && !day.output("1 Summary.pdf").exists());
     assert!(!partial_dir(day.folder.dir()).exists());
     assert!(matches!(
-        revert(&day.folder, &mut day.journal, APP, RevertedPdfs::Discard),
+        revert(&mut day.files, RevertedPdfs::Discard),
         Err(BatchError::NoBatch)
     ));
 
@@ -191,27 +183,21 @@ fn saved_orders_are_left_out_until_the_batch_is_reverted() {
     let again = saved(day.save(&draft, false)).record;
     assert_eq!(again.batch, BatchId::new(1), "the number is free again");
 
-    let redo = amend(&day.folder, day.journal.fold(), &day.workflows).unwrap();
+    let redo = amend(&day.folder, day.files.day(), &day.workflows).unwrap();
     let paths: Vec<PathBuf> = redo.files.iter().map(|f| f.path.clone()).collect();
     let stale = day.read(&paths, &redo.rule, Some(redo.batch)).unwrap();
     let picked = day.folder.dir().parent().unwrap().join("kept");
-    let fold = day.journal.fold();
-    let newest = fold.newest_live().unwrap();
-    let inputs: Vec<PathBuf> = fold.live[&newest]
+    let newest = day.files.day().newest_live().unwrap();
+    let inputs: Vec<PathBuf> = day.files.day().live[&newest]
         .saved
         .inputs
         .iter()
         .map(|input| input_path(&day.folder, newest, input.pdf, &input.sha256))
         .collect();
-    let kept = revert(
-        &day.folder,
-        &mut day.journal,
-        APP,
-        RevertedPdfs::Save(picked.clone()),
-    )
-    .unwrap()
-    .saved_to
-    .unwrap();
+    let kept = revert(&mut day.files, RevertedPdfs::Save(picked.clone()))
+        .unwrap()
+        .saved_to
+        .unwrap();
     let name = kept.file_name().unwrap().to_string_lossy().to_string();
     assert_eq!(kept.parent(), Some(picked.as_path()));
     assert!(
@@ -276,7 +262,7 @@ fn a_draft_saves_after_another_copys_batch_unless_that_batch_took_its_orders() {
         matches!(refused, Err(BatchError::DateChanged)),
         "its orders were saved after it was read: {refused:?}"
     );
-    assert_eq!(day.journal.fold().live.len(), 2);
+    assert_eq!(day.files.day().live.len(), 2);
     assert!(!partial_dir(day.folder.dir()).exists());
 }
 
@@ -287,23 +273,13 @@ fn an_amend_saves_the_newest_batch_again_under_its_number() {
     };
     let draft = day.read_inputs().unwrap();
     let first = saved(day.save(&draft, false)).record;
-    let mark = PrintedMarked {
-        batch: first.batch,
-        group: "Z".into(),
-        printed: true,
-    };
-    set_printed(&day.folder, &mut day.journal, mark, APP).unwrap();
-    let sent = PrintSent {
-        batch: first.batch,
-        group: "Z".into(),
-        sent: true,
-    };
-    set_sent(&day.folder, &mut day.journal, sent, APP).unwrap();
-    let live = &day.journal.fold().live[&first.batch];
+    set_printed(&mut day.files, first.batch, "Z", true).unwrap();
+    set_sent(&mut day.files, first.batch, "Z", true).unwrap();
+    let live = &day.files.day().live[&first.batch];
     assert!(live.printed.contains("Z"));
     assert!(live.sent.contains_key("Z"));
 
-    let amend = amend(&day.folder, day.journal.fold(), &day.workflows).unwrap();
+    let amend = amend(&day.folder, day.files.day(), &day.workflows).unwrap();
     assert_eq!(amend.batch, first.batch);
     let paths: Vec<PathBuf> = amend.files.iter().map(|f| f.path.clone()).collect();
     assert!(paths.iter().all(|path| path.starts_with(day.folder.dir())));
@@ -312,17 +288,11 @@ fn an_amend_saves_the_newest_batch_again_under_its_number() {
     // The batch's own downloads chosen again: used in batch 1 for a new batch, not for its amend.
     let downloads: Vec<PathBuf> = INPUTS.iter().map(|name| testdata(name)).collect();
     let used_in = |redo| -> Vec<Option<BatchId>> {
-        check_files(
-            &day.worker,
-            &downloads,
-            &day.folder,
-            day.journal.fold(),
-            redo,
-        )
-        .unwrap()
-        .iter()
-        .map(|file| file.used_in)
-        .collect()
+        check_files(&day.worker, &downloads, &day.folder, day.files.day(), redo)
+            .unwrap()
+            .iter()
+            .map(|file| file.used_in)
+            .collect()
     };
     assert_eq!(used_in(None), [Some(first.batch), Some(first.batch)]);
     assert_eq!(used_in(Some(first.batch)), [None, None]);
@@ -330,7 +300,7 @@ fn an_amend_saves_the_newest_batch_again_under_its_number() {
     draft.keep_as_recorded(&first).unwrap();
     let again = saved(day.save(&draft, false)).record;
 
-    assert_eq!((again.batch, again.amends), (first.batch, true));
+    assert_eq!(again.batch, first.batch);
     assert_eq!(again.orders, first.orders, "the same copies kept");
     assert_eq!(again.left_out, first.left_out);
     let names = |record: &BatchSaved| -> Vec<String> {
@@ -345,10 +315,9 @@ fn an_amend_saves_the_newest_batch_again_under_its_number() {
         names(&first),
         "the inputs read again from the date folder keep their download names"
     );
-    let live = &day.journal.fold().live[&first.batch];
+    let live = &day.files.day().live[&first.batch];
     assert!(live.printed.is_empty(), "an amend starts its ticks empty");
     assert!(live.sent.is_empty(), "and its sent marks");
-    assert_eq!(day.journal.fold().last_seq, 5);
     assert!(day.output(GROUP_FILE).is_file());
 }
 
@@ -375,7 +344,7 @@ fn a_finding_stops_the_save_until_save_anyway() {
         SaveOutcome::Saved(_) => panic!("a changed input must be found"),
     };
     assert!(!findings.errors.is_empty(), "{findings:?}");
-    assert_eq!(day.journal.fold().last_seq, 0, "nothing was saved");
+    assert!(day.files.day().live.is_empty(), "nothing was saved");
     assert!(!partial_dir(day.folder.dir()).exists());
     assert!(!day.folder.dir().join(GROUP_FILE).exists());
 
@@ -390,7 +359,7 @@ fn a_finding_stops_the_save_until_save_anyway() {
             .collect::<Vec<_>>()
     );
     assert_eq!(
-        day.journal.fold().live[&record.batch].saved.errors,
+        day.files.day().live[&record.batch].saved.errors,
         record.errors
     );
 }
@@ -412,15 +381,13 @@ fn a_reprint_writes_the_chosen_orders_pages_into_today_in_printing_order() {
         .collect();
 
     let today = DateFolder::new(day._data.path(), date(2026, 10, 9));
-    let mut journal = open_date(&today).unwrap().journal;
+    let mut files = open_date(&today, false).unwrap().files;
     let request = ReprintRequest {
         worker: &day.worker,
         data_dir: day._data.path(),
-        today: &today,
         orders: &chosen,
-        app: APP,
     };
-    let made = match reprint(&request, &mut journal).unwrap() {
+    let made = match reprint(&request, &mut files).unwrap() {
         ReprintOutcome::Made(made) => made,
         ReprintOutcome::Findings(findings) => panic!("the verifier found {findings:?}"),
     };
@@ -434,13 +401,18 @@ fn a_reprint_writes_the_chosen_orders_pages_into_today_in_printing_order() {
         .rev()
         .map(|o| &o.order_id)
         .collect();
-    let reprinted: Vec<&OrderId> = made.orders.iter().map(|o| &o.order_id).collect();
+    let reprinted: Vec<&OrderId> = made.order_ids.iter().collect();
     assert_eq!(reprinted, in_order, "their original printing order");
     assert!(today.dir().join(&made.file).is_file());
-    let reprints = &journal.fold().reprints;
-    assert_eq!((reprints.len(), &reprints[0].made), (1, &made));
+    let reprints = &open_date(&today, false)
+        .unwrap()
+        .files
+        .day()
+        .reprints
+        .clone();
+    assert_eq!(reprints, &[made]);
     assert_eq!(
-        day.journal.fold().live[&record.batch].saved,
+        day.files.day().live[&record.batch].saved,
         record,
         "no batch changes"
     );
@@ -451,7 +423,7 @@ fn a_reprint_writes_the_chosen_orders_pages_into_today_in_printing_order() {
             orders: &unknown,
             ..request
         },
-        &mut journal,
+        &mut files,
     );
     assert!(
         matches!(refused, Err(BatchError::NotSaved { .. })),
@@ -460,7 +432,7 @@ fn a_reprint_writes_the_chosen_orders_pages_into_today_in_printing_order() {
 }
 
 #[test]
-fn a_missing_output_is_restored_and_recorded() {
+fn a_missing_output_is_restored() {
     let Some(mut day) = day("batch-restore") else {
         return skipped();
     };
@@ -470,38 +442,30 @@ fn a_missing_output_is_restored_and_recorded() {
         fs::remove_file(day.output(file)).unwrap();
         let request = RestoreRequest {
             worker: &day.worker,
-            folder: &day.folder,
             file,
             app: APP,
             couriers: &day.workflows.couriers,
             accounts: &day.accounts,
         };
-        let restored = match restore(&request, &mut day.journal).unwrap() {
+        let restored = match restore(&request, &mut day.files).unwrap() {
             RestoreOutcome::Restored(restored) => restored,
             RestoreOutcome::Findings(findings) => panic!("{file}: the verifier found {findings:?}"),
         };
-        assert_eq!(
-            (restored.batch, restored.file.as_str()),
-            (record.batch, file)
-        );
+        assert_eq!(restored, file);
         assert!(day.output(file).is_file());
-        assert_eq!(
-            day.journal.fold().live[&record.batch].restored[file],
-            restored
-        );
+        assert_eq!(day.files.day().live[&record.batch].saved, record);
     }
-    let opened = open_date(&day.folder).unwrap();
+    let opened = open_date(&day.folder, false).unwrap();
     assert!(opened.outputs.is_empty(), "{:?}", opened.outputs);
     let refused = restore(
         &RestoreRequest {
             worker: &day.worker,
-            folder: &day.folder,
             file: "nothing.pdf",
             app: APP,
             couriers: &day.workflows.couriers,
             accounts: &day.accounts,
         },
-        &mut day.journal,
+        &mut day.files,
     );
     assert!(matches!(refused, Err(BatchError::NoOutput { .. })));
 }
@@ -560,7 +524,7 @@ fn a_shop_no_account_lists_waits_for_the_shop_prompt_and_no_sender_is_no_account
 
     // An amend reads the labels again and asks nothing.
     day.accounts = accounts;
-    let redo = amend(&day.folder, day.journal.fold(), &day.workflows).unwrap();
+    let redo = amend(&day.folder, day.files.day(), &day.workflows).unwrap();
     let paths: Vec<PathBuf> = redo.files.iter().map(|f| f.path.clone()).collect();
     let mut draft = day.read(&paths, &redo.rule, Some(redo.batch)).unwrap();
     draft.keep_as_recorded(&first).unwrap();
@@ -579,8 +543,7 @@ fn an_accounts_summary_is_checked_kept_and_dropped_by_an_amend_or_a_revert() {
     let write = |day: &Day, account: &str| {
         account_summary(&AccountSummaryRequest {
             worker: &day.worker,
-            folder: &day.folder,
-            journal: &day.journal,
+            files: &day.files,
             batch: first.batch,
             account,
             couriers: &day.workflows.couriers,
@@ -606,7 +569,7 @@ fn an_accounts_summary_is_checked_kept_and_dropped_by_an_amend_or_a_revert() {
     let whole = day_summary(&DaySummaryRequest {
         worker: &day.worker,
         folder: &day.folder,
-        fold: day.journal.fold(),
+        day: day.files.day(),
         couriers: &day.workflows.couriers,
         accounts: &day.accounts,
         account: Some(&account),
@@ -617,7 +580,7 @@ fn an_accounts_summary_is_checked_kept_and_dropped_by_an_amend_or_a_revert() {
         day.folder.dir().join(day_summary_file(Some(&account)))
     );
 
-    let redo = amend(&day.folder, day.journal.fold(), &day.workflows).unwrap();
+    let redo = amend(&day.folder, day.files.day(), &day.workflows).unwrap();
     let paths: Vec<PathBuf> = redo.files.iter().map(|f| f.path.clone()).collect();
     let mut draft = day.read(&paths, &redo.rule, Some(redo.batch)).unwrap();
     draft.keep_as_recorded(&first).unwrap();
@@ -632,15 +595,10 @@ fn an_accounts_summary_is_checked_kept_and_dropped_by_an_amend_or_a_revert() {
         AccountSummaryOutcome::Written(_)
     ));
     let picked = day.folder.dir().join("kept");
-    let kept = revert(
-        &day.folder,
-        &mut day.journal,
-        APP,
-        RevertedPdfs::Save(picked),
-    )
-    .unwrap()
-    .saved_to
-    .unwrap();
+    let kept = revert(&mut day.files, RevertedPdfs::Save(picked))
+        .unwrap()
+        .saved_to
+        .unwrap();
     assert!(!path.exists(), "and so does a revert");
     assert!(
         !kept.join(path.file_name().unwrap()).exists(),

@@ -15,7 +15,7 @@ Nothing is stored to say so. A date with some inputs missing is not archived: it
 
 - **By hand**: ticked dates on the [Archive](../ui/archive.md) page, asked first.
 - **On its own**: when the Archive page's *Automatic* is on, every date older than its number of days
-  (counted from today) that is not archived yet is archived at each start, after the migration's question
+  (counted from today) that is not archived yet is archived at each start, after the question about dates of an older Packing
   ([01 Start](../workflow/01-start-and-open.md#1-start)), without a question and with the same progress
   dialog. The number is `archive_after_days` of `packing-app.toml` ([data](../data/README.md#the-files));
   missing: off.
@@ -31,7 +31,7 @@ Nothing is stored to say so. A date with some inputs missing is not archived: it
 - **Panel**: its row is muted with the archive mark ([panel](../ui/panel.md)).
 - **Day screen**: a muted line *Archived: the PDFs of this date were removed.* Each batch card keeps its
   groups, counts, order contents, Sent times, printed ticks, warnings and **Left out**; **Print**, **Open**,
-  **Restore**, the missing marks, **Amend**, **Revert** and **+ New batch** are not shown. **Day summary** and
+  the missing marks, **Read labels again**, **Amend**, **Revert** and **+ New batch** are not shown. **Day summary** and
   the summaries still work: they are read from the date's files.
 - **Search**: its orders are found and shown; the archive icon stands in place of their tick for
   **Reprint**, and they have no **Open**; the trace names the input and pages they came from.

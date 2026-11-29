@@ -3,8 +3,8 @@
 Binding for all code in this repository, written by the owner, an agent or a subagent: Rust, Svelte and
 TypeScript. The project is in heavy development: build for what is decided now, add no compatibility layer
 or option for a change that might come. Stored user data is the exception: a change to its shape is a
-migration, which the app runs only when the owner chooses it, with its progress shown; read-only mode
-writes nothing ([D-APP-33](../software-design/decisions/app.md)).
+migration, which runs only when the owner chooses it, with its progress shown; read-only mode writes
+nothing ([D-APP-33](../software-design/decisions/app.md)).
 
 Every rule states its reason. An exception to a rule is allowed only with a one-line reason in the commit
 message that makes it.
@@ -54,7 +54,7 @@ or flag with a fixed set of values is an enum. A parse of an error's text to bra
 error is. `packing-verify` never imports a type of the crates it checks
 ([architecture](../software-design/app/architecture.md#who-may-use-whom)).
 
-**Naming.** One word per concept, from the glossary below. A stored name (a field of the journal or of a
+**Naming.** One word per concept, from the glossary below. A stored name (a field of a date's files or of a
 TOML file) is the design's word; the code maps it with `serde(rename)` where they differ. Code that still
 uses a v0.1 word takes the new one when it is rewritten.
 
@@ -62,9 +62,9 @@ uses a v0.1 word takes the new one when it is rewritten.
 |---|---|---|
 | One shop owner's named list of shops | `Account` | workspace, namespace, owner |
 | A name an account lists, as a label's sender prints it | `Shop` | sender, store |
-| One date of the data folder, its journal folded | `Day` | session, date folder |
-| The one truth of a day | `Journal`, one `Record` per line | log, state |
-| A file the app writes from the journal | `View` | cache, export |
+| One date of the data folder, read from the date's three files | `Day` | session, date folder |
+| The date's three files as read, with the seal of `day.toml` | `DateFiles` | journal, state |
+| A change written whole into `.partial/` and committed by the rename of `day.toml` | `commit` (after `stage`) | transaction, save point |
 | A named list of label groups | `SortRule` | grouping, set |
 | One entry of a sort rule | `LabelGroupRule`; its result in a batch `LabelGroup` | category, pick |
 | The output PDF of one label group | `GroupPdf` | saved PDF, output |

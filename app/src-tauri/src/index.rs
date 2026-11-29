@@ -1,14 +1,14 @@
 //! The search index of the data folder (reprint.md): built on its own thread when the data folder
-//! opens, so the window never waits for it; each commit's date is taken in again from its fold. A
-//! fold that arrives while the build runs is applied when the build ends, so no commit is lost.
-//! A date another copy of the app committed to is found by its journal's length and taken in again.
+//! opens, so the window never waits for it; each commit's date is taken in again. A date committed
+//! while the build runs is applied when the build ends, so no commit is lost. A date another copy of
+//! the app committed to is found by the seal on the last line of its `day.toml` and taken in again.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use jiff::civil::Date;
-use packing_store::{DateFolder, Fold, Journal, SearchIndex, StoreError, journal_lengths};
+use packing_store::{DateFiles, DateFolder, Day, SearchIndex, StoreError, date_seals};
 
 #[derive(Default)]
 enum Built {
@@ -23,17 +23,17 @@ struct Holder {
     /// The data folder it is built from.
     data_dir: Option<PathBuf>,
     built: Built,
-    /// The folds committed while the build ran.
-    pending: Vec<Fold>,
-    /// Each journal's length when the index last read it.
-    lengths: BTreeMap<Date, u64>,
+    /// The dates committed while the build ran.
+    pending: Vec<Day>,
+    /// Each date's seal when the index last read it.
+    seals: BTreeMap<Date, Option<String>>,
 }
 
 #[derive(Clone, Default)]
 pub(crate) struct Index(Arc<Mutex<Holder>>);
 
 impl Index {
-    /// Fold every journal of `data_dir` on a thread of its own; the index of the folder used before
+    /// Read every date of `data_dir` on a thread of its own; the index of the folder used before
     /// is dropped at once.
     pub(crate) fn rebuild(&self, data_dir: PathBuf) {
         *self.0.lock().unwrap() = Holder {
@@ -42,18 +42,18 @@ impl Index {
         };
         let holder = self.0.clone();
         std::thread::spawn(move || {
-            let built = journal_lengths(&data_dir)
-                .and_then(|lengths| SearchIndex::build(&data_dir).map(|index| (index, lengths)));
+            let built = date_seals(&data_dir)
+                .and_then(|seals| SearchIndex::build(&data_dir).map(|index| (index, seals)));
             let mut holder = holder.lock().unwrap();
             if holder.data_dir.as_ref() != Some(&data_dir) {
                 return;
             }
             holder.built = match built {
-                Ok((mut index, lengths)) => {
-                    for fold in holder.pending.drain(..) {
-                        index.refresh(&fold);
+                Ok((mut index, seals)) => {
+                    for day in holder.pending.drain(..) {
+                        index.refresh(&day);
                     }
-                    holder.lengths = lengths;
+                    holder.seals = seals;
                     Built::Ready(index)
                 }
                 Err(error) => Built::Failed(error.to_string()),
@@ -62,37 +62,37 @@ impl Index {
     }
 
     /// Take a committed date in again.
-    pub(crate) fn refresh(&self, fold: &Fold) {
+    pub(crate) fn refresh(&self, day: &Day) {
         let mut holder = self.0.lock().unwrap();
         match &mut holder.built {
-            Built::Ready(index) => index.refresh(fold),
-            Built::Loading => holder.pending.push(fold.clone()),
+            Built::Ready(index) => index.refresh(day),
+            Built::Loading => holder.pending.push(day.clone()),
             Built::Failed(_) => {}
         }
     }
 
-    /// Take in again each date whose journal changed since the index last read it, this copy's
+    /// Take in again each date whose `day.toml` changed since the index last read it, this copy's
     /// commits included; whether a date came, went or changed. Nothing while the index is built.
     pub(crate) fn take_in_changes(&self, data_dir: &Path) -> Result<bool, StoreError> {
         let mut holder = self.0.lock().unwrap();
         let Holder {
             built: Built::Ready(index),
-            lengths,
+            seals,
             ..
         } = &mut *holder
         else {
             return Ok(false);
         };
-        let now = journal_lengths(data_dir)?;
-        if now == *lengths {
+        let now = date_seals(data_dir)?;
+        if now == *seals {
             return Ok(false);
         }
-        for (date, length) in &now {
-            if lengths.get(date) != Some(length) {
-                index.take_in(&Journal::open(&DateFolder::new(data_dir, *date))?);
+        for (date, seal) in &now {
+            if seals.get(date) != Some(seal) {
+                index.take_in(&DateFiles::read(&DateFolder::new(data_dir, *date), false)?);
             }
         }
-        *lengths = now;
+        *seals = now;
         Ok(true)
     }
 

@@ -5,7 +5,7 @@ app, then print.
 
 ## The window
 
-The title bar has the panel button at the left, the program and its version (**Packing v0.8.0-beta.4**), and at
+The title bar has the panel button at the left, the program and its version (**Packing v0.8.0-beta.5**), and at
 the right **Search** ([finding a saved order](05-search.md)), **Accounts** ([Accounts](03-changes.md#accounts)),
 **Sort rules** and **Settings**. `Esc` closes each of them.
 
@@ -45,11 +45,15 @@ The **Day** screen shows what has been saved on the open date and is the way to 
   batch's summary PDF (print it from the PDF viewer), or, with one account chosen, writes the summary of
   that account's orders in the batch and opens it.
 - **Reprints**, under the batches, lists each reprint made on the date: `R1`, when it was made, its
-  orders and pages, **Open**, and **Orders ▸** for the orders in it.
+  orders, **Print**, **Open**, and **Orders ▸** for the orders in it. An order whose batch was undone since
+  shows its Order ID and *no longer saved*.
 - The tick beside **Open** notes that you have printed that group PDF. It is only a note — nothing is
   blocked — and it is saved the moment you click it. A batch you amend starts with its ticks cleared.
 - **Open folder** opens the date's folder in Explorer.
 - On the newest batch only: **Amend** and **Revert** ([Changes](03-changes.md)).
+- **Check data**, beside **Day summary**, looks for empty cells the labels could fill, and a yellow card
+  says when `orders.csv` was changed outside the program ([Checking a date's
+  data](03-changes.md#checking-a-dates-data)).
 - A date with nothing saved shows "Nothing saved on this date yet."
 
 ### New batch

@@ -89,12 +89,9 @@ export const searchTexts = {
   // "1,250 g".
   grams: (grams: number) => `${grams.toLocaleString("en-US")} g`,
   // An order saved before the area or the weight was read, its data folder not updated since.
-  notRead: "not read yet",
-  notReadWhy: "Saved before this was read. Start the program again and choose Update.",
   batch: (n: number) => `Batch ${n}`,
   reprint: "Reprint",
   // "Reprint 1 written: 2 orders, 2 pages."
-  made: (n: number, orders: number, pages: number) =>
-    `Reprint ${n} written: ${count(orders, "order", "orders")}, ${count(pages, "page", "pages")}.`,
+  made: (n: number, orders: number) => `Reprint ${n} written: ${count(orders, "order", "orders")}.`,
   notKept: "The reprint was not kept: the written file did not match its sources.",
 } as const;

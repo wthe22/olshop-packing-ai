@@ -256,12 +256,10 @@ export function totalLine(row: api.SearchRow): number | null {
   return row.items.length > 1 || sum !== total ? total : null;
 }
 
-// One line of a card's details above its input file and group: its head and its value; `notRead`
-// when the order was saved before it was read and the data folder not updated since.
+// One line of a card's details above its input file and group: its head and its value.
 export interface DetailLine {
   head: string;
   text: string;
-  notRead: boolean;
 }
 
 // The details' lines above the input file and group, each only when the label prints it: the
@@ -271,16 +269,11 @@ export function detailLines(row: api.SearchRow): DetailLine[] {
   const words = texts.search;
   const heads = words.details;
   const lines: DetailLine[] = [];
-  const add = (head: string, text: string) => lines.push({ head, text, notRead: false });
-  const notRead = (head: string) => lines.push({ head, text: words.notRead, notRead: true });
-  if (row.area === null) notRead(heads.address);
-  else {
-    const area = [row.area.province, row.area.city, row.area.district].filter((part) => part).join(", ");
-    if (area) add(heads.address, area);
-  }
+  const add = (head: string, text: string) => lines.push({ head, text });
+  const area = [row.area.province, row.area.city, row.area.district].filter((part) => part).join(", ");
+  if (area) add(heads.address, area);
   if (row.ship_by) add(heads.shipBy, formatDay(row.ship_by));
-  if (row.weight === null) notRead(heads.weight);
-  else if (row.weight !== "not_printed") add(heads.weight, words.grams(row.weight.grams));
+  if (row.weight !== "not_printed") add(heads.weight, words.grams(row.weight.grams));
   if (row.shop !== null && row.shop !== row.account) add(heads.account, row.account);
   return lines;
 }

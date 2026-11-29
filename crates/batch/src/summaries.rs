@@ -1,7 +1,8 @@
 //! The summaries made on request (views.md): the day summary of all accounts or of one
 //! (day-summary.md) and one account's summary of a batch (summary-pdf.md, *One account*), written
-//! into the date's folder through a `.partial` file renamed over the old one. Views of the journal:
-//! no record. An account's batch summary is checked by the verifier (V6) before it is kept.
+//! into the date's folder through a `.partial` file renamed over the old one. Read from the date's
+//! files; they change nothing in them. An account's batch summary is checked by the verifier (V6)
+//! before it is kept.
 
 use std::fs;
 use std::io::ErrorKind;
@@ -16,7 +17,7 @@ use packing_pdf::day_summary::{DayBatch, DayFacts, day_summary_view, write_day_s
 use packing_pdf::summary_pdf::{SummaryFacts, summary_view, write_summary};
 use packing_pdf::summary_view::SummaryView;
 use packing_pdf::worker::PdfWorker;
-use packing_store::{DateFolder, Fold, Journal, StoreError};
+use packing_store::{DateFiles, DateFolder, Day, StoreError};
 use packing_verify::{AccountSummaryCheck, Findings, verify_account_summary};
 
 use crate::BatchError;
@@ -55,12 +56,12 @@ pub fn account_summary_file(batch: BatchId, account: &str) -> String {
     format!("{batch} Summary - {account}.pdf")
 }
 
-/// What a day summary is made from: the date's fold, the couriers that name its codes, the accounts
+/// What a day summary is made from: the date's day, the couriers that name its codes, the accounts
 /// that give each order its account, and the account it is of (none: all accounts).
 pub struct DaySummaryRequest<'a> {
     pub worker: &'a PdfWorker,
     pub folder: &'a DateFolder,
-    pub fold: &'a Fold,
+    pub day: &'a Day,
     pub couriers: &'a [Courier],
     pub accounts: &'a [Account],
     pub account: Option<&'a str>,
@@ -72,20 +73,20 @@ pub fn day_summary(request: &DaySummaryRequest<'_>) -> Result<PathBuf, BatchErro
     let DaySummaryRequest {
         worker,
         folder,
-        fold,
+        day,
         couriers,
         accounts,
         account,
     } = *request;
-    has_day_summary(fold, accounts, account)?;
+    has_day_summary(day, accounts, account)?;
     let target = folder.dir().join(day_summary_file(account));
     let partial = partial_of(&target);
-    let (fold, out, couriers) = (fold.clone(), partial.clone(), couriers.to_vec());
+    let (day, out, couriers) = (day.clone(), partial.clone(), couriers.to_vec());
     let accounts = accounts.to_vec();
     let account = account.map(str::to_string);
     let printed = now();
     let written = worker.run(move |pdfium| {
-        let facts = day_facts(&fold, &couriers, &accounts, account.as_deref());
+        let facts = day_facts(&day, &couriers, &accounts, account.as_deref());
         write_day_summary(pdfium, &out, &facts, &printed)
     });
     flatten(written, &partial)?;
@@ -96,21 +97,21 @@ pub fn day_summary(request: &DaySummaryRequest<'_>) -> Result<PathBuf, BatchErro
 /// The date's day summary of all accounts or of `account` as its parts, for the Summary screen:
 /// nothing is written.
 pub fn day_summary_parts(
-    fold: &Fold,
+    day: &Day,
     couriers: &[Courier],
     accounts: &[Account],
     account: Option<&str>,
 ) -> Result<SummaryView, BatchError> {
-    has_day_summary(fold, accounts, account)?;
+    has_day_summary(day, accounts, account)?;
     Ok(day_summary_view(&day_facts(
-        fold, couriers, accounts, account,
+        day, couriers, accounts, account,
     )))
 }
 
-/// What a batch's summary is read from: the date's fold, the batch, the account it is of (none:
+/// What a batch's summary is read from: the date's day, the batch, the account it is of (none:
 /// all accounts), the couriers and accounts of the settings, and the app version it names.
 pub struct BatchSummaryRequest<'a> {
-    pub fold: &'a Fold,
+    pub day: &'a Day,
     pub batch: BatchId,
     pub account: Option<&'a str>,
     pub couriers: &'a [Courier],
@@ -122,19 +123,19 @@ pub struct BatchSummaryRequest<'a> {
 /// screen: nothing is written.
 pub fn batch_summary_parts(request: &BatchSummaryRequest<'_>) -> Result<SummaryView, BatchError> {
     let BatchSummaryRequest {
-        fold,
+        day,
         batch,
         account,
         couriers,
         accounts,
         app,
     } = *request;
-    let live = fold.live.get(&batch).ok_or(BatchError::NoBatch)?;
+    let live = day.live.get(&batch).ok_or(BatchError::NoBatch)?;
     if account.is_some_and(|account| !holds_account(&live.saved, account, accounts)) {
         return Err(BatchError::NoBatch);
     }
     Ok(summary_view(&SummaryFacts {
-        date: fold.date,
+        date: day.date,
         record: &live.saved,
         account,
         app,
@@ -146,16 +147,16 @@ pub fn batch_summary_parts(request: &BatchSummaryRequest<'_>) -> Result<SummaryV
 /// A day summary needs a live batch, and one holding an order of `account` when it is one
 /// account's.
 fn has_day_summary(
-    fold: &Fold,
+    day: &Day,
     accounts: &[Account],
     account: Option<&str>,
 ) -> Result<(), BatchError> {
     let holds = |account: &str| {
-        fold.live
+        day.live
             .values()
             .any(|live| holds_account(&live.saved, account, accounts))
     };
-    match fold.live.is_empty() || account.is_some_and(|account| !holds(account)) {
+    match day.live.is_empty() || account.is_some_and(|account| !holds(account)) {
         true => Err(BatchError::NoBatch),
         false => Ok(()),
     }
@@ -163,14 +164,14 @@ fn has_day_summary(
 
 /// The date's live batches, newest first, as the day summary takes them.
 fn day_facts<'a>(
-    fold: &'a Fold,
+    day: &'a Day,
     couriers: &'a [Courier],
     accounts: &'a [Account],
     account: Option<&'a str>,
 ) -> DayFacts<'a> {
     DayFacts {
-        date: fold.date,
-        batches: fold
+        date: day.date,
+        batches: day
             .live
             .values()
             .rev()
@@ -196,8 +197,7 @@ pub enum AccountSummaryOutcome {
 /// What an account's summary of a batch is made from.
 pub struct AccountSummaryRequest<'a> {
     pub worker: &'a PdfWorker,
-    pub folder: &'a DateFolder,
-    pub journal: &'a Journal,
+    pub files: &'a DateFiles,
     pub batch: BatchId,
     pub account: &'a str,
     pub couriers: &'a [Courier],
@@ -211,13 +211,14 @@ pub struct AccountSummaryRequest<'a> {
 pub fn account_summary(
     request: &AccountSummaryRequest<'_>,
 ) -> Result<AccountSummaryOutcome, BatchError> {
-    let fold = request.journal.fold();
-    let live = fold.live.get(&request.batch).ok_or(BatchError::NoBatch)?;
+    let day = request.files.day();
+    let live = day.live.get(&request.batch).ok_or(BatchError::NoBatch)?;
     if !holds_account(&live.saved, request.account, request.accounts) {
         return Err(BatchError::NoBatch);
     }
     let target = request
-        .folder
+        .files
+        .folder()
         .dir()
         .join(account_summary_file(request.batch, request.account));
     let partial = partial_of(&target);
@@ -228,7 +229,7 @@ pub fn account_summary(
     );
     let accounts = request.accounts.to_vec();
     let (date, account, app, printed) = (
-        fold.date,
+        day.date,
         request.account.to_string(),
         request.app.to_string(),
         now(),
@@ -246,7 +247,7 @@ pub fn account_summary(
     });
     flatten(written, &partial)?;
     let findings = verify_account_summary(&AccountSummaryCheck {
-        journal: &request.journal.bytes()?,
+        date_dir: request.files.folder().dir(),
         batch: request.batch.get(),
         account: request.account,
         accounts: &for_verifier(request.accounts),

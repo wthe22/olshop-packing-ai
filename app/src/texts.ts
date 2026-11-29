@@ -9,6 +9,7 @@ import { settingsTexts } from "./settingsTexts";
 import { accountsTexts } from "./accountsTexts";
 import { archiveTexts } from "./archiveTexts";
 import { readTexts } from "./readTexts";
+import { dayFilesTexts } from "./dayFilesTexts";
 
 // "1", "1 and 3", "1, 2 and 3".
 function listed(numbers: number[]): string {
@@ -117,49 +118,31 @@ export const texts = {
     // "labels_3.pdf p. 12–13".
     pages: (input: string, start: number, end: number) =>
       start === end ? `${input} p. ${start}` : `${input} p. ${start}–${end}`,
-    // An output found missing or changed when the date opened; **Restore** writes it again.
-    problem: (kind: "missing" | "changed") => `⚠ ${kind}`,
-    restore: "Restore",
-    // A file of the date changed outside the program: named with the lines that differ
-    // from the journal, and three answers, each with what it does.
-    edited: (files: string[]) =>
-      `${files.join(", ")} ${files.length === 1 ? "was" : "were"} changed outside the program`,
-    editedLine: (number: number, column: string | null) =>
-      column === null ? `Line ${number}` : `Line ${number} · ${column}`,
-    editedJournal: "Journal",
-    editedFile: "File",
-    editedMore: (n: number) => `${n} more ${n === 1 ? "change" : "changes"}`,
-    rebuild: "Rebuild",
-    rebuildTitle: "Write the files again from the journal now: the change is lost",
-    readOnly: "Read only",
-    readOnlyTitle: "Show the files as they are and save nothing to this date until the program starts again",
-    ignore: "Ignore",
-    ignoreTitle: "Show the files as they are; the next save to this date writes them again from the journal",
-    editedReadOnly: "Read only until the program starts again: nothing of this date is saved.",
+    // An output found missing when the date opened; *Open* and **Print** write it again.
+    problem: (kind: "missing") => `⚠ ${kind}`,
+    ...dayFilesTexts,
     restoreFailed: (file: string, errors: string[]) =>
       `${file} was not restored: the written file did not pass the check. ${errors.join(" ")}`,
     // The Reprints card: "Reprints · 2 files · 5 orders", then one row per reprint,
-    // "R1   made 09:40   3 orders  3 pages", and its orders under *Orders ▸*.
+    // "R1   made 09:40   3 orders", and its orders under *Orders ▸*.
     reprints: (files: number, orders: number) =>
       `Reprints · ${count(files, "file", "files")} · ${count(orders, "order", "orders")}`,
     reprintCode: (n: number) => `R${n}`,
     reprintMade: (time: string) => `made ${time}`,
     reprintOrders: "Orders",
-    // An order of a reprint whose batch was reverted since: only the record's facts are left.
-    savedIn: (day: string, batch: number) => `saved ${day} in batch ${batch}`,
+    // An order of a reprint whose batch was reverted since: only its Order ID is left.
+    notSaved: "no longer saved",
     daySummary: "Day summary",
     writingAccountSummary: (account: string) => `Writing the summary of ${account}`,
     // The dialog while a file is written that the owner waits for: the day summary, or an output
     // that *Open* found missing.
     writingDaySummary: "Writing the day summary",
     writingAgain: (file: string) => `Writing ${file} again`,
-    amended: " · amended",
     // The data folder also holds data of an older version, which is not read; dates of v0.7 are
-    // read, but their files are not found until the Update at the start has moved them (shown only
-    // in read-only mode, as the start asks first).
+    // read-only until Packing v0.8.0-beta.4's Update and the script convert them.
     older: (version: string, names: string[]) =>
       version === "v0.7"
-        ? `These dates still keep their files in the input and output folders of Packing v0.7 (${names.join(", ")}). Start the program again and choose Update to move them.`
+        ? `These dates still keep their files in the input and output folders of Packing v0.7 (${names.join(", ")}). Update them with Packing v0.8.0-beta.4, then run tools/migrate-journal.py.`
         : `This folder also holds data of Packing ${version} (${names.join(", ")}). It is not read.`,
     // The batch's stored warnings, expanding to the texts.
     warnings: (n: number) => `Warnings: ${n} ▸`,

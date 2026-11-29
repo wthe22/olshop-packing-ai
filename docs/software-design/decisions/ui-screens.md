@@ -50,13 +50,13 @@ PDFs are gone ([archive](../app/archive.md)) must still show what it holds.
 
 ## D-UI-20 — A screen says what the owner needs now, in a line or two
 
-**Decision.** A question or a progress card says what will happen and how much in one or two lines (*29
-dates were saved by an older Packing*), never a list of every item it touches; progress is one line and a
+**Decision.** A question or a progress card says what will happen and how much in one or two lines (*3
+dates are in the format of v0.8.0-beta.4 and older*), never a list of every item it touches; progress is one line and a
 bar. A daily screen shows only what the daily work needs: storage, sizes and other upkeep live on their own
 page ([Archive](../ui/archive.md)).
 
 **Why.** The owner's words (2026-11-27): the owner does not read walls of text, nor needs a folder's size
 after every operation.
 
-**Applies to.** [Start › Update the data folder?](../ui/start.md#update-the-data-folder), [Archive](../ui/archive.md),
+**Applies to.** [Start › Dates of an older Packing](../ui/start.md#dates-of-an-older-packing), [Archive](../ui/archive.md),
 [panel](../ui/panel.md).

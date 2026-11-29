@@ -2,7 +2,7 @@ use std::fmt;
 
 use jiff::civil::Date;
 use packing_engine::copies::CopiesStop;
-use packing_engine::ids::OrderId;
+use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::repeats::ChoiceError;
 use packing_engine::rules::RulesError;
 use packing_engine::sorting::FileNameError;
@@ -43,12 +43,12 @@ pub enum BatchError {
         order_id: OrderId,
         date: Date,
     },
-    /// An input a reprint needs is missing or not the bytes the journal names.
+    /// An input a reprint needs is missing or not the bytes the date's files name.
     InputUnusable {
         file: String,
         date: Date,
     },
-    /// An input the migration reads is missing or not the bytes the journal names.
+    /// An input Read labels again reads is missing or not the bytes the date's files name.
     InputChanged {
         file: String,
         date: Date,
@@ -61,6 +61,11 @@ pub enum BatchError {
     /// An order of the batch has no account yet: the shop prompt is not answered.
     NoAccount {
         order_id: OrderId,
+    },
+    /// A batch whose labels, read again, do not give back its group PDFs as they are.
+    NotReadAgain {
+        batch: BatchId,
+        why: String,
     },
 }
 
@@ -109,6 +114,9 @@ impl fmt::Display for BatchError {
             BatchError::TooManyReprints => f.write_str("This date has too many reprints."),
             BatchError::NoAccount { order_id } => {
                 write!(f, "Order {order_id} has no account yet: answer which account its shop belongs to.")
+            }
+            BatchError::NotReadAgain { batch, why } => {
+                write!(f, "Batch {batch} cannot be read again: {why}. Nothing was written.")
             }
         }
     }

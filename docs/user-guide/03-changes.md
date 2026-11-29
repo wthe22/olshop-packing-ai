@@ -1,4 +1,4 @@
-# Changing the last batch, the sort rules or the accounts
+# Changing the last batch, a date's data, the sort rules or the accounts
 
 ## Revert and amend the last batch
 
@@ -22,6 +22,26 @@ Only the newest batch of a date can be changed — a later batch depends on the 
     **Read labels** again.
   - **Cancel amend** or **Cancel** on the file list leaves the batch as it was, and asks nothing.
   - The batch written again starts with its printed ticks cleared.
+
+## Checking a date's data
+
+A date's orders live in `orders.csv` and `order-contents.toml` beside its `day.toml`. The labels are
+stored too, so the app can always read them again.
+
+- **Check data**, beside **Day summary**, reads the date's labels again without changing anything and names
+  each empty cell (shop, area, weight) the labels would fill: "2 empty cells the labels fill ▸", with
+  **Read labels again**. When nothing is missing: "Every order has what its label holds." When the date's
+  label PDFs are not all there (archived, or one deleted), the empty cells are listed as not recoverable.
+- **A yellow card** says when `orders.csv` (or `order-contents.toml`) was changed outside the program, for
+  example saved by Excel, or is missing. **Read labels again** writes it again from the labels;
+  **Accept** (a changed file only) keeps your change, if it still agrees with the rest of the date;
+  **Read only** shows the date as it is and changes nothing in it until Packing starts again.
+- **Read labels again** asks first: "Read labels again? Every batch of this date is read again from its
+  stored label PDFs, and orders.csv and order-contents.toml are written again. The group PDFs, Sent marks
+  and Printed ticks stay." [Read]. A window shows how far it is ("Reading labels: batch 1 (1 of 2), page 3
+  of 24"). It writes nothing when the labels no longer give the group PDFs already printed ("The labels
+  were not read again: the group PDFs do not match. Nothing was written."), when a label file is missing
+  or changed, or when a batch now reads differently ("Batch 2 cannot be read again", with why).
 
 ## Sort rules
 

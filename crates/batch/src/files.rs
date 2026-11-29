@@ -13,7 +13,7 @@ use packing_engine::ids::BatchId;
 use packing_engine::record::{Datetime, Sha256};
 use packing_pdf::worker::PdfWorker;
 use packing_pdf::{PdfError, read};
-use packing_store::{DateFolder, Fold, StoreError, input_path, sha256_of};
+use packing_store::{DateFolder, Day, StoreError, input_path, sha256_of};
 
 use crate::BatchError;
 
@@ -55,16 +55,16 @@ impl CheckedFiles {
     }
 }
 
-/// The files at `paths` for a batch on `fold`'s date, kept in `folder`; `redo` is the batch an
+/// The files at `paths` for a batch on `day`'s date, kept in `folder`; `redo` is the batch an
 /// amend redoes. Every file that does not open as a PDF stops it.
 pub fn check_files(
     worker: &PdfWorker,
     paths: &[PathBuf],
     folder: &DateFolder,
-    fold: &Fold,
+    day: &Day,
     redo: Option<BatchId>,
 ) -> Result<Vec<ChosenFile>, BatchError> {
-    look_at_files(worker, paths, folder, fold, redo)?.to_read()
+    look_at_files(worker, paths, folder, day, redo)?.to_read()
 }
 
 /// As [`check_files`], with the files that do not open as a PDF listed apart.
@@ -72,7 +72,7 @@ pub fn look_at_files(
     worker: &PdfWorker,
     paths: &[PathBuf],
     folder: &DateFolder,
-    fold: &Fold,
+    day: &Day,
     redo: Option<BatchId>,
 ) -> Result<CheckedFiles, BatchError> {
     let mut files: Vec<ChosenFile> = Vec::new();
@@ -85,14 +85,14 @@ pub fn look_at_files(
             path: path.clone(),
             error,
         })?;
-        let recorded = recorded_name(fold, folder, path, &sha256);
+        let recorded = recorded_name(day, folder, path, &sha256);
         files.push(ChosenFile {
             path: path.clone(),
             filename: recorded.unwrap_or_else(|| {
                 path.file_name()
                     .map_or_else(String::new, |name| name.to_string_lossy().into_owned())
             }),
-            used_in: used_in(fold, &sha256, redo),
+            used_in: used_in(day, &sha256, redo),
             sha256,
             size: meta.len(),
             page_count: 0,
@@ -128,8 +128,8 @@ pub fn look_at_files(
 }
 
 /// The name a live batch's record gives the bytes `sha256` when `path` is that batch's stored input.
-fn recorded_name(fold: &Fold, folder: &DateFolder, path: &Path, sha256: &Sha256) -> Option<String> {
-    fold.live.iter().find_map(|(batch, live)| {
+fn recorded_name(day: &Day, folder: &DateFolder, path: &Path, sha256: &Sha256) -> Option<String> {
+    day.live.iter().find_map(|(batch, live)| {
         live.saved
             .inputs
             .iter()
@@ -141,8 +141,8 @@ fn recorded_name(fold: &Fold, folder: &DateFolder, path: &Path, sha256: &Sha256)
 }
 
 /// The live batch other than `redo` whose inputs hold these bytes.
-pub(crate) fn used_in(fold: &Fold, sha256: &Sha256, redo: Option<BatchId>) -> Option<BatchId> {
-    fold.live
+pub(crate) fn used_in(day: &Day, sha256: &Sha256, redo: Option<BatchId>) -> Option<BatchId> {
+    day.live
         .iter()
         .filter(|(batch, _)| Some(**batch) != redo)
         .find(|(_, live)| live.saved.inputs.iter().any(|i| i.sha256 == *sha256))

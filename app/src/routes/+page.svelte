@@ -11,7 +11,7 @@
   import Frame from "../lib/Frame.svelte";
   import Panel from "../lib/Panel.svelte";
   import StartPrompt from "../lib/StartPrompt.svelte";
-  import UpdatePrompt from "../lib/UpdatePrompt.svelte";
+  import JournalPrompt from "../lib/JournalPrompt.svelte";
   import DayScreen from "../lib/DayScreen.svelte";
   import SummaryScreen from "../lib/SummaryScreen.svelte";
   import NewBatchScreen from "../lib/NewBatchScreen.svelte";
@@ -62,13 +62,13 @@
     onUse={shell.useProgramFolder}
     onChoose={shell.chooseFolder}
   />
-{:else if shell.migration.length > 0}
-  <UpdatePrompt
+{:else if shell.journalDates.length > 0}
+  <JournalPrompt
     version={shell.version}
-    dates={shell.migration}
+    dates={shell.journalDates}
+    busy={shell.busy}
     error={shell.error}
-    onDone={shell.updated}
-    onReadOnly={shell.openReadOnly}
+    onOpen={shell.openJournalFolder}
   />
 {:else}
   <div class="window">
@@ -111,8 +111,10 @@
             onSummary={shell.openSummary}
             onAmend={shell.amend}
             onRevert={shell.revert}
-            onRestore={shell.outputs.restore}
-            onEdited={shell.outputs.answerEdited}
+            checked={shell.dateFiles.checked?.day === shell.day ? shell.dateFiles.checked.data : null}
+            onFiles={shell.dateFiles.answer}
+            onCheckData={shell.dateFiles.check}
+            onReadAgain={shell.dateFiles.readAgain}
           />
         {:else if shell.screen === "summary" && shell.overview}
           <SummaryScreen

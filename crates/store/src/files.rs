@@ -1,8 +1,7 @@
-//! File helpers the store shares: a file's SHA-256, a write that a crash cannot leave half done,
-//! a move that names a file Windows refuses to move, and a folder's size.
+//! File helpers the store shares: a file's SHA-256, a move that names a file Windows refuses to move, and a folder's size.
 
 use std::fs;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::Path;
 
 use packing_engine::record::Sha256;
@@ -37,17 +36,6 @@ fn digest(hasher: Hasher) -> Sha256 {
     Sha256::try_from(hex).expect("a SHA-256 digest is 64 hex characters")
 }
 
-/// Write `bytes` to a temporary file beside `path`, sync it and rename it into place.
-pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
-    let temp = path.with_extension("tmp");
-    let mut file = fs::File::create(&temp).map_err(|e| StoreError::io(&temp, e))?;
-    file.write_all(bytes)
-        .map_err(|e| StoreError::io(&temp, e))?;
-    file.sync_all().map_err(|e| StoreError::io(&temp, e))?;
-    drop(file);
-    fs::rename(&temp, path).map_err(|e| StoreError::io(path, e))
-}
-
 /// Move `from` to `to`, replacing a file there. A move Windows refuses because the file is open
 /// is `FileInUse`, naming the file the owner must close.
 pub(crate) fn move_file(from: &Path, to: &Path) -> Result<(), StoreError> {
@@ -61,29 +49,6 @@ pub(crate) fn move_file(from: &Path, to: &Path) -> Result<(), StoreError> {
             StoreError::io(from, error)
         }
     })
-}
-
-/// Copy `source` to `target` through `{name}.partial`, synced and hashed again, then renamed.
-pub(crate) fn copy_checked(
-    source: &Path,
-    target: &Path,
-    sha256: &Sha256,
-) -> Result<(), StoreError> {
-    let name = target.file_name().unwrap_or_default().to_string_lossy();
-    let partial = target.with_file_name(format!("{name}.partial"));
-    let mut from = fs::File::open(source).map_err(|e| StoreError::io(source, e))?;
-    let mut copy = fs::File::create(&partial).map_err(|e| StoreError::io(&partial, e))?;
-    std::io::copy(&mut from, &mut copy)
-        .and_then(|_| copy.sync_all())
-        .map_err(|e| StoreError::io(&partial, e))?;
-    drop(copy);
-    if sha256_of(&partial)? != *sha256 {
-        let _ = fs::remove_file(&partial);
-        return Err(StoreError::InputChanged {
-            path: source.to_path_buf(),
-        });
-    }
-    move_file(&partial, target)
 }
 
 /// The files directly inside `dir`, sorted by name; none when `dir` does not exist.

@@ -6,7 +6,7 @@ use packing_engine::ids::BatchId;
 use packing_engine::record::{BatchSaved, LabelSortRule, LeftOutReason};
 use packing_engine::rules::parse_filter;
 use packing_engine::workflows::{Filter, GroupRule, SortRule, Workflows};
-use packing_store::{DateFolder, Fold, input_path};
+use packing_store::{DateFolder, Day, input_path};
 
 use crate::files::used_in;
 use crate::{BatchError, ChosenFile, Draft};
@@ -18,10 +18,21 @@ pub struct Amend {
     pub rule: SortRule,
 }
 
-pub fn amend(folder: &DateFolder, fold: &Fold, workflows: &Workflows) -> Result<Amend, BatchError> {
-    let batch = fold.newest_live().ok_or(BatchError::NoBatch)?;
-    let saved = &fold.live[&batch].saved;
-    let files = saved
+pub fn amend(folder: &DateFolder, day: &Day, workflows: &Workflows) -> Result<Amend, BatchError> {
+    let batch = day.newest_live().ok_or(BatchError::NoBatch)?;
+    let saved = &day.live[&batch].saved;
+    let files = stored_files(folder, day, batch);
+    let rule = match workflows.sort_rule(&saved.sort_rule.name) {
+        Some(rule) => rule.clone(),
+        None => snapshot_rule(&saved.sort_rule)?,
+    };
+    Ok(Amend { batch, files, rule })
+}
+
+/// A live batch's stored inputs in the date folder, in reading order.
+pub(crate) fn stored_files(folder: &DateFolder, day: &Day, batch: BatchId) -> Vec<ChosenFile> {
+    day.live[&batch]
+        .saved
         .inputs
         .iter()
         .map(|input| ChosenFile {
@@ -32,17 +43,13 @@ pub fn amend(folder: &DateFolder, fold: &Fold, workflows: &Workflows) -> Result<
             page_count: input.page_count,
             create_time: input.create_time.clone(),
             modify_time: input.modify_time.clone(),
-            used_in: used_in(fold, &input.sha256, Some(batch)),
+            used_in: used_in(day, &input.sha256, Some(batch)),
         })
-        .collect();
-    let rule = match workflows.sort_rule(&saved.sort_rule.name) {
-        Some(rule) => rule.clone(),
-        None => snapshot_rule(&saved.sort_rule)?,
-    };
-    Ok(Amend { batch, files, rule })
+        .collect()
 }
 
-fn snapshot_rule(snapshot: &LabelSortRule) -> Result<SortRule, BatchError> {
+/// The sort rule a batch was saved with, from its snapshot in the date's files.
+pub(crate) fn snapshot_rule(snapshot: &LabelSortRule) -> Result<SortRule, BatchError> {
     let groups = snapshot
         .label_groups
         .iter()

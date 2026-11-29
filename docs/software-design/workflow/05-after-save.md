@@ -1,4 +1,4 @@
-# Steps 16–20: after the save
+# Steps 16–21: after the save
 
 The [Day](../ui/day.md) screen shows the live batches of the open date, newest first: each
 group PDF with **Open** and its printed tick, the summary PDF, and *Left out ▸*, *Warnings ▸* and *Saved
@@ -48,7 +48,7 @@ For "a filter was wrong, do the last batch again":
 3. **Save batch** runs steps 11–15 with `amends: true` and the same number; step 14 moves the old
    outputs aside first. **Cancel amend** writes nothing.
 
-**Check:** printed labels may no longer match the amended files; the batch's Sent time and printed tick start empty.
+**Check:** printed labels may no longer match the batch written again; its Sent time and printed tick start empty.
 
 ## 19. Search and reprint
 
@@ -60,28 +60,34 @@ For "a filter was wrong, do the last batch again":
 
 **Keeps:** I11. A reprint changes no batch and not the already-saved guard.
 
-## 20. Restore
+## 20. A missing output
 
-An output of a live batch found missing when the date opened is written again on **Restore**, and one that
-is not there is written again by **Open**: a group PDF from the stored inputs by the files, the summary PDF from them
-in today's layout; verified (V2, V5 or V6), committed, moved into the date folder
-([reprint](../app/reprint.md#restore)).
+An output of a live batch that is not there (found missing when the date opened, or deleted since) is
+written again by **Open** or **Print**: a group PDF from the stored inputs by the files, the summary PDF from
+them in today's layout; verified (V2, V5 or V6), committed, moved into the date folder
+([reprint](../app/reprint.md#a-missing-output)).
 
-**Keeps:** I5, I12 — a restored file is checked like the original.
+**Keeps:** I5, I12 — the file written again is checked like the original.
 
 ## 21. Read labels again
 
 Offered by a changed or missing `orders.csv` or `order-contents.toml` ([D-APP-40](../decisions/date-files.md))
-and by **Check data** ([D-APP-41](../decisions/date-files.md)). Asked first; the question names what will
-change. It shows its progress (*Reading labels: batch 1, page 3 of 120*).
+and by **Check data** ([D-APP-41](../decisions/date-files.md)). Asked first (*Read labels again?*, the
+question in [Day](../ui/day.md#check-data-and-read-labels-again)). It shows its progress (*Reading labels:
+batch 1 (1 of 2), page 3 of 24*). Read-only mode does not offer it.
 
 1. For each live batch, oldest first: read its stored inputs in `day.toml`'s order with today's
    `parser.toml`, then plan with the batch's own sort rule from `day.toml` and its left-out copies as chosen.
-2. Verify the batch's group PDFs against the orders read (V2, V5): the PDFs stay as they are, so the reading
-   must name their pages. A batch that does not match, or an input that is missing or changed, stops the
-   step with its name, and nothing is written.
-3. Commit `orders.csv`, `order-contents.toml` and `day.toml` (its content counts and picking lists); the
-   Sent times, printed ticks and reprints stay.
+2. A batch whose labels now give other group PDF names, an unknown logo or tag, or a shop in no account
+   stops the step: *Batch 2 cannot be read again: `<why>`. Nothing was written.* So does an input that is
+   missing or changed, with the file named.
+3. Write the three files into `.partial/`; each content keeps the `OrderContentID` its batch's save gave it
+   ([files](../data/files.md#order-contentstoml)).
+4. Verify every live batch (V2–V5) against its group PDFs in the date folder, which stay as they are
+   ([verification](../app/verification.md#what-it-checks-when-labels-are-read-again)). A finding stops the
+   step and nothing is written.
+5. Commit `orders.csv`, `order-contents.toml` and `day.toml` (its content counts and picking lists); the
+   group PDFs, Sent times, printed ticks and reprints stay.
 
 **Keeps:** I8, I12 — every value comes from its label page, checked against what was printed.
 

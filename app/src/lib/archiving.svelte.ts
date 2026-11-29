@@ -48,7 +48,7 @@ export class Archiving {
     return outcome;
   };
 
-  // At start, after the migration's question: the dates older than *Automatic*'s
+  // At start, after the journal question: the dates older than *Automatic*'s
   // number, when it is on. Read-only, nothing.
   atStart = async () => {
     if (access.readOnly) return;

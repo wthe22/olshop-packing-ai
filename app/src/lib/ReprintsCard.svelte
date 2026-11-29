@@ -34,9 +34,8 @@
   {#each reprints as reprint (reprint.number)}
     <div class="row">
       <span class="code">{texts.day.reprintCode(reprint.number)}</span>
-      <span class="time">{texts.day.reprintMade(reprint.time)}</span>
+      <span class="time">{reprint.time === null ? "" : texts.day.reprintMade(reprint.time)}</span>
       <Count n={reprint.orders} word={texts.day.orderWord(reprint.orders)} />
-      <Count n={reprint.pages} word={texts.day.pageWord(reprint.pages)} />
       <span class="grow"></span>
       <button
         class="link"
@@ -60,18 +59,16 @@
       {:else}
         <table class="orders">
           <tbody>
-            {#each printed as order (order.day + order.order_id)}
+            {#each printed as order (order.order_id)}
               <tr>
                 <td class="id">{order.order_id}</td>
                 {#if order.found}
                   <td class="id">{order.found.tracking_id ?? ""}</td>
                   <td class="muted">{order.found.courier ?? ""}</td>
                   <td class="muted">{itemsText(order.found)}</td>
-                  <td class="muted where">{formatShortDay(order.day)} · {order.found.group}</td>
+                  <td class="muted where">{formatShortDay(order.found.day)} · {order.found.group}</td>
                 {:else}
-                  <td class="muted" colspan="4">
-                    {texts.day.savedIn(formatShortDay(order.day), order.batch)}
-                  </td>
+                  <td class="muted" colspan="4">{texts.day.notSaved}</td>
                 {/if}
               </tr>
             {/each}

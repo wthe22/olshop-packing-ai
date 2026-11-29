@@ -6,7 +6,7 @@
   import Icon, { type IconName } from "./Icon.svelte";
   import Logo from "./Logo.svelte";
   import { access } from "./readOnly.svelte";
-  import { updateTexts } from "../updateTexts";
+  import { startTexts } from "../startTexts";
 
   let {
     overlay,
@@ -39,7 +39,7 @@
   >
   <span class="brand"
     ><Logo size={22} />{texts.title}<span class="version">{version}</span
-    >{#if access.readOnly}<span class="read-only">{updateTexts.pill}</span>{/if}</span
+    >{#if access.readOnly}<span class="read-only">{startTexts.pill}</span>{/if}</span
   >
   <span class="grow"></span>
 

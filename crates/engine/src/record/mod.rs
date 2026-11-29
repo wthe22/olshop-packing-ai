@@ -1,7 +1,6 @@
-//! The records of the journal (records.md): what one line of `journal.jsonl` says. The engine
-//! builds a batch's record from its plan; `packing-store` seals, appends and folds them. A field
-//! or a record type an older copy may pass over is added without a new major version; a field that
-//! changes meaning is not.
+//! A saved batch as a date's files hold it (data/files.md): the engine builds it from the plan,
+//! `packing-store` writes it into `day.toml`, `orders.csv` and `order-contents.toml` and reads it
+//! back.
 
 mod accounts;
 mod time;
@@ -17,93 +16,15 @@ use crate::schema::Schema;
 pub use self::accounts::{AccountCount, account_counts, of_account, order_units};
 pub use self::time::Datetime;
 
-/// The schema version of a date's journal (its `started` record): one date for every account.
-/// 2.1: an item carries its `sku`; a saved order no longer writes its SKUs or its pickup code (its
-/// tracking ID is the pickup code).
-pub const JOURNAL_SCHEMA: Schema = Schema::new(2, 1);
-
 /// The schema version of the TOML files beside the program.
 pub const SCHEMA: Schema = Schema::new(1, 0);
 
 /// The schema version of `order-contents.toml`. 1.1: an item has its `sku`.
 pub const ORDER_CONTENTS_SCHEMA: Schema = Schema::new(1, 1);
 
-/// One line of the journal: the numbering every record carries, then its own fields.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Record {
-    pub seq: u32,
-    pub time: Datetime,
-    /// The version of the app that wrote the line.
-    pub app: String,
-    #[serde(flatten)]
-    pub body: RecordBody,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
-pub enum RecordBody {
-    Started(Started),
-    BatchSaved(BatchSaved),
-    BatchReverted(BatchReverted),
-    PrintedMarked(PrintedMarked),
-    PrintSent(PrintSent),
-    OutputRestored(OutputRestored),
-    ReprintMade(ReprintMade),
-    AreasFilled(AreasFilled),
-    WeightsFilled(WeightsFilled),
-    ShopsFilled(ShopsFilled),
-    CouriersFilled(CouriersFilled),
-    Recovered(Recovered),
-}
-
-impl RecordBody {
-    /// Every `type` this copy reads; a line of another type is a newer copy's, passed over.
-    pub const KINDS: [&'static str; 12] = [
-        "started",
-        "batch_saved",
-        "batch_reverted",
-        "printed_marked",
-        "print_sent",
-        "output_restored",
-        "reprint_made",
-        "areas_filled",
-        "weights_filled",
-        "shops_filled",
-        "couriers_filled",
-        "recovered",
-    ];
-
-    /// The record's `type`, as the line writes it.
-    pub fn kind(&self) -> &'static str {
-        match self {
-            RecordBody::Started(_) => "started",
-            RecordBody::BatchSaved(_) => "batch_saved",
-            RecordBody::BatchReverted(_) => "batch_reverted",
-            RecordBody::PrintedMarked(_) => "printed_marked",
-            RecordBody::PrintSent(_) => "print_sent",
-            RecordBody::OutputRestored(_) => "output_restored",
-            RecordBody::ReprintMade(_) => "reprint_made",
-            RecordBody::AreasFilled(_) => "areas_filled",
-            RecordBody::WeightsFilled(_) => "weights_filled",
-            RecordBody::ShopsFilled(_) => "shops_filled",
-            RecordBody::CouriersFilled(_) => "couriers_filled",
-            RecordBody::Recovered(_) => "recovered",
-        }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Started {
-    pub schema: String,
-    /// Equals the date folder's name.
-    pub date: Date,
-}
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct BatchSaved {
     pub batch: BatchId,
-    /// True: replaces the newest live batch under the same number.
-    pub amends: bool,
     /// In reading order.
     pub inputs: Vec<InputPdf>,
     /// The rule used, as it was.
@@ -115,9 +36,9 @@ pub struct BatchSaved {
     pub left_out: Vec<LeftOutCopy>,
     /// The group PDFs in group order, then the summary PDF.
     pub outputs: Vec<OutputFile>,
-    pub warnings: Vec<Finding>,
+    pub warnings: Vec<SavedFinding>,
     /// The verifier's errors; only on a batch saved anyway.
-    pub errors: Vec<Finding>,
+    pub errors: Vec<SavedFinding>,
 }
 
 /// A label download, stored in the date folder as `{batch} Input {pdf} {short hash}.pdf`.
@@ -182,35 +103,21 @@ pub struct ItemPick {
     pub sku: Option<String>,
 }
 
+/// An order as `orders.csv` holds it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SavedOrder {
     pub order_id: OrderId,
     pub tracking_id: Option<TrackingId>,
     pub courier: Option<CourierCode>,
-    pub courier_clue: CourierClue,
-    /// Written by 2.0 only and never read: an order's account is the account that lists its shop now
-    /// (accounts.md). Kept, and written back only as read, so the field is not named as unknown.
-    #[serde(rename = "account", default, skip_serializing_if = "Option::is_none")]
-    pub account_of_2_0: Option<String>,
     /// The listed shop found on its label, as the account listed it; none: no sender.
     pub shop: Option<String>,
     /// Index into the batch's `contents`.
     pub content: u16,
-    /// Written by 2.0 only: the Seller SKU of each of its content's items, in their order.
-    /// The fold moves them into the content's items; a saved order of 2.1 never writes them.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub skus: Vec<Option<String>>,
     /// The `Qty Total` the slip prints; none on the Shopee-style slip.
     pub total_quantity: Option<u16>,
     pub ship_by_date: Option<Date>,
-    /// Written by 2.0 only: the instant-service label's pickup code, read to give an order with no
-    /// tracking ID its tracking ID. A saved order of 2.1 never writes it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub pickup_code: Option<String>,
-    /// None: saved before the area was read, until an `areas_filled` record names the order.
-    pub area: Option<Area>,
-    /// None: saved before the weight was read, until a `weights_filled` record names the order.
-    pub weight: Option<Weight>,
+    pub area: Area,
+    pub weight: Weight,
     /// The input that holds the copy written.
     pub pdf: PdfId,
     pub page_start: u16,
@@ -297,9 +204,6 @@ pub struct OutputFile {
     pub file: String,
     /// The label group's code; none for the summary PDF.
     pub group: Option<String>,
-    pub pages: u16,
-    pub size: u64,
-    pub sha256: Sha256,
 }
 
 /// A warning or an error, as shown, with what it names.
@@ -328,142 +232,20 @@ impl FindingKind {
     }
 }
 
+/// A finding as a saved batch keeps it: its words, and the input it names, if any.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct BatchReverted {
-    pub batch: BatchId,
+pub struct SavedFinding {
+    pub pdf: Option<PdfId>,
+    pub text: String,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PrintedMarked {
-    pub batch: BatchId,
-    pub group: String,
-    pub printed: bool,
-}
-
-/// **Print** opened the preview of a group PDF (`sent: true`), or its *Sent* mark was taken back.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PrintSent {
-    pub batch: BatchId,
-    pub group: String,
-    pub sent: bool,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct OutputRestored {
-    pub batch: BatchId,
-    pub file: String,
-    pub pages: u16,
-    pub size: u64,
-    pub sha256: Sha256,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct ReprintMade {
-    /// 1, 2, … within the date.
-    pub number: u8,
-    pub file: String,
-    pub pages: u16,
-    pub size: u64,
-    pub sha256: Sha256,
-    /// In printing order.
-    pub orders: Vec<ReprintedOrder>,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct ReprintedOrder {
-    pub order_id: OrderId,
-    /// The date the order was saved.
-    pub date: Date,
-    pub batch: BatchId,
-    /// Its input, in the date folder: the bytes of this hash.
-    pub sha256: Sha256,
-    pub page_start: u16,
-    pub page_end: u16,
-}
-
-impl SavedOrder {
-    /// Saved by v0.4, which kept the account and not the shop, until a `shops_filled` record names it.
-    pub fn shop_unread(&self) -> bool {
-        self.shop.is_none() && self.account_of_2_0.is_some()
+impl From<&Finding> for SavedFinding {
+    fn from(finding: &Finding) -> Self {
+        Self {
+            pdf: finding.pdf,
+            text: finding.text.clone(),
+        }
     }
-
-    /// Saved before its area, its weight or its shop was read from its label.
-    pub fn unread(&self) -> bool {
-        self.area.is_none() || self.weight.is_none() || self.shop_unread()
-    }
-}
-
-/// The area of every order of a batch saved before the area was read, read from its stored inputs.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct AreasFilled {
-    pub batch: BatchId,
-    /// In the batch's printing order.
-    pub orders: Vec<OrderArea>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct OrderArea {
-    pub order_id: OrderId,
-    #[serde(flatten)]
-    pub area: Area,
-}
-
-/// The weight of every order of a batch saved before the weight was read, read from its stored
-/// inputs.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct WeightsFilled {
-    pub batch: BatchId,
-    /// In the batch's printing order.
-    pub orders: Vec<OrderWeight>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct OrderWeight {
-    pub order_id: OrderId,
-    pub weight: Weight,
-}
-
-/// The shop of every order of a batch saved by v0.4, which kept the account only, read from its
-/// stored inputs.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ShopsFilled {
-    pub batch: BatchId,
-    /// In the batch's printing order.
-    pub orders: Vec<OrderShop>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct OrderShop {
-    pub order_id: OrderId,
-    /// The listed shop the label shows, else its sender as printed; none: no sender.
-    pub shop: Option<String>,
-}
-
-/// The tracking ID or the courier of orders saved without one, read again from the batch's stored
-/// inputs when the Update reads them: what the label gives now, where the order had none.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CouriersFilled {
-    pub batch: BatchId,
-    /// In the batch's printing order.
-    pub orders: Vec<OrderCourier>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct OrderCourier {
-    pub order_id: OrderId,
-    /// Given only to an order that had none.
-    pub tracking_id: Option<TrackingId>,
-    /// Given, with its clue, only to an order that had none.
-    pub courier: Option<CourierCode>,
-    pub courier_clue: CourierClue,
-}
-
-/// The cut-off tail of an append that did not finish.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Recovered {
-    pub dropped_bytes: u64,
-    /// The bytes as UTF-8, invalid ones replaced.
-    pub dropped_text: String,
 }
 
 /// A file's SHA-256 as 64 lower-case hex characters: an input's or an output's name and proof.

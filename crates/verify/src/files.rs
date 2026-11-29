@@ -1,5 +1,5 @@
-//! V2, the inputs as the record names them, and V5, each group PDF page by page: its page *k* must
-//! have the digest of the source page the record puts at *k*.
+//! V2, the inputs as `day.toml` names them, and V5, each group PDF page by page: its page *k* must
+//! have the digest of the source page `orders.csv` puts at *k*.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -11,29 +11,27 @@ use sha2::{Digest, Sha256};
 
 use crate::Findings;
 use crate::digest::Digester;
-use crate::record::{Batch, Output};
+use crate::record::Batch;
 
-/// A file's SHA-256 in lower-case hex, and its size.
-pub(crate) fn sha256_and_size(path: &Path) -> Option<(String, u64)> {
+/// A file's SHA-256 in lower-case hex.
+fn sha256(path: &Path) -> Option<String> {
     let mut file = fs::File::open(path).ok()?;
     let mut hasher = Sha256::new();
     let mut buffer = vec![0u8; 1 << 16];
-    let mut size = 0u64;
     loop {
         let read = file.read(&mut buffer).ok()?;
         if read == 0 {
             break;
         }
-        size += read as u64;
         hasher.update(&buffer[..read]);
     }
-    Some((format!("{:x}", hasher.finalize()), size))
+    Some(format!("{:x}", hasher.finalize()))
 }
 
 /// The input of `date_dir` whose name holds ` Input ` and ends in a space and the first 12 characters
 /// of `sha256`: how the store names an input past its batch and number. The bytes are what V2
 /// checks, not the name.
-pub(crate) fn input_file(date_dir: &Path, sha256: &str) -> Option<PathBuf> {
+fn input_file(date_dir: &Path, sha256: &str) -> Option<PathBuf> {
     let end = format!(" {}.pdf", sha256.get(..12)?);
     let mut found: Vec<PathBuf> = fs::read_dir(date_dir)
         .ok()?
@@ -48,7 +46,26 @@ pub(crate) fn input_file(date_dir: &Path, sha256: &str) -> Option<PathBuf> {
     found.into_iter().next()
 }
 
-/// The page digests of each input the record names, by `PdfID`, after V2.
+/// Why an input's pages cannot be taken.
+pub(crate) enum InputProblem {
+    Missing,
+    Changed,
+    NotPdf,
+}
+
+/// The page digests of the input of `date_dir` whose bytes have `sha256` (V2).
+pub(crate) fn input_pages(date_dir: &Path, sha256: &str) -> Result<Vec<u64>, InputProblem> {
+    let path = input_file(date_dir, sha256).ok_or(InputProblem::Missing)?;
+    match self::sha256(&path) {
+        None => return Err(InputProblem::Missing),
+        Some(sha) if sha != sha256 => return Err(InputProblem::Changed),
+        Some(_) => {}
+    }
+    let doc = Document::load(&path).map_err(|_| InputProblem::NotPdf)?;
+    Ok(Digester::new(&doc).pages())
+}
+
+/// The page digests of each input of the batch, by `PdfID`, after V2.
 pub(crate) fn check_inputs(
     batch: &Batch,
     date_dir: &Path,
@@ -59,26 +76,21 @@ pub(crate) fn check_inputs(
         let changed = |findings: &mut Findings, why: &str| {
             findings.error(format!("{}, an input of the batch, {why}", input.filename))
         };
-        let Some(path) = input_file(date_dir, &input.sha256) else {
-            changed(findings, "is not in the date's inputs");
-            continue;
-        };
-        match sha256_and_size(&path) {
-            None => {
+        let pages = match input_pages(date_dir, &input.sha256) {
+            Ok(pages) => pages,
+            Err(InputProblem::Missing) => {
                 changed(findings, "is not in the date's inputs");
                 continue;
             }
-            Some((sha, _)) if sha != input.sha256 => {
+            Err(InputProblem::Changed) => {
                 changed(findings, "has changed");
                 continue;
             }
-            Some(_) => {}
-        }
-        let Ok(doc) = Document::load(&path) else {
-            changed(findings, "cannot be read as a PDF");
-            continue;
+            Err(InputProblem::NotPdf) => {
+                changed(findings, "cannot be read as a PDF");
+                continue;
+            }
         };
-        let pages = Digester::new(&doc).pages();
         if pages.len() != input.page_count as usize {
             changed(
                 findings,
@@ -94,7 +106,7 @@ pub(crate) fn check_inputs(
     digests
 }
 
-/// A source page the record puts in an output.
+/// A source page `orders.csv` puts in a group PDF.
 struct Due {
     output: usize,
     position: usize,
@@ -109,20 +121,24 @@ pub(crate) fn check_group_pdfs(
     output_dir: &Path,
     findings: &mut Findings,
 ) {
-    let groups: Vec<&Output> = batch.outputs.iter().filter(|o| o.group.is_some()).collect();
+    let groups = &batch.groups;
+    for order in &batch.orders {
+        if !groups.iter().any(|group| group.code == order.group) {
+            findings.error(format!(
+                "order {} is in group {}, which has no group PDF",
+                order.order_id, order.group
+            ));
+        }
+    }
     let mut due: BTreeMap<u64, Vec<Due>> = BTreeMap::new();
     let mut found: BTreeMap<u64, Vec<(usize, usize)>> = BTreeMap::new();
-    for (index, output) in groups.iter().enumerate() {
+    for (index, group) in groups.iter().enumerate() {
         let mut position = 0;
-        for order in batch
-            .orders
-            .iter()
-            .filter(|o| Some(&o.group) == output.group.as_ref())
-        {
+        for order in batch.orders.iter().filter(|o| o.group == group.code) {
             for page in order.page_start..=order.page_end {
                 let digest = inputs
                     .get(&order.pdf)
-                    .and_then(|pages| pages.get(page as usize - 1));
+                    .and_then(|pages| pages.get((page as usize).checked_sub(1)?));
                 if let Some(digest) = digest {
                     due.entry(*digest).or_default().push(Due {
                         output: index,
@@ -135,7 +151,7 @@ pub(crate) fn check_group_pdfs(
                 position += 1;
             }
         }
-        for (position, digest) in output_pages(output, output_dir, findings)
+        for (position, digest) in output_pages(&group.file, position, output_dir, findings)
             .into_iter()
             .enumerate()
         {
@@ -220,31 +236,28 @@ pub(crate) fn check_group_pdfs(
     }
 }
 
-/// The digests of an output's pages, after its SHA-256, size and page count are checked.
+/// The digests of an output's pages, after its page count is checked against `due`, the pages its
+/// orders give.
 pub(crate) fn output_pages(
-    output: &Output,
+    file: &str,
+    due: usize,
     output_dir: &Path,
     findings: &mut Findings,
 ) -> Vec<u64> {
-    let path = output_dir.join(&output.file);
-    let Some((sha, size)) = sha256_and_size(&path) else {
-        findings.error(format!("{} was not written", output.file));
+    let path = output_dir.join(file);
+    if !path.is_file() {
+        findings.error(format!("{file} was not written"));
         return Vec::new();
-    };
-    if sha != output.sha256 || size != output.size {
-        findings.error(format!("{} is not the file the record names", output.file));
     }
     let Ok(doc) = Document::load(&path) else {
-        findings.error(format!("{} cannot be read as a PDF", output.file));
+        findings.error(format!("{file} cannot be read as a PDF"));
         return Vec::new();
     };
     let pages = Digester::new(&doc).pages();
-    if pages.len() != output.pages as usize {
+    if pages.len() != due {
         findings.error(format!(
-            "{} has {} pages, the record says {}",
-            output.file,
-            pages.len(),
-            output.pages
+            "{file} has {} pages, its orders give {due}",
+            pages.len()
         ));
     }
     pages

@@ -1,26 +1,21 @@
-//! Step 20 (reprint.md, *Restore*): an output of a live batch that is missing or changed, written
-//! again from the inputs and the batch's record — a group PDF by the reprint path, the summary PDF as
-//! at the save — verified, then recorded as `output_restored` with its new size and SHA-256.
+//! Step 20 (reprint.md, *Restore*): an output of a live batch that is missing, written again from the
+//! inputs and the date's files — a group PDF by the reprint path, the summary PDF as at the save —
+//! verified, then committed with the date's files unchanged.
 
 use std::path::PathBuf;
 
 use packing_engine::accounts::Account;
-use packing_engine::record::{OutputRestored, RecordBody};
 use packing_engine::workflows::Courier;
 use packing_pdf::summary_pdf::{SummaryFacts, write_summary};
 use packing_pdf::worker::PdfWorker;
-use packing_store::{
-    DateFolder, Journal, discard_partial, input_path, move_forward, partial_dir, settle_partial,
-    write_views,
-};
+use packing_store::{DateFiles, input_path, partial_dir};
 use packing_verify::{Findings, RestoreCheck, verify_restore};
 
 use crate::BatchError;
-use crate::written::{copy_pages, described, partial};
+use crate::written::copy_pages;
 
 pub struct RestoreRequest<'a> {
     pub worker: &'a PdfWorker,
-    pub folder: &'a DateFolder,
     /// The output's name in the date folder.
     pub file: &'a str,
     pub app: &'a str,
@@ -32,17 +27,19 @@ pub struct RestoreRequest<'a> {
 
 #[derive(Debug)]
 pub enum RestoreOutcome {
-    Restored(OutputRestored),
+    /// The file written again.
+    Restored(String),
     /// The verifier found something: nothing was kept.
     Findings(Findings),
 }
 
 pub fn restore(
     request: &RestoreRequest<'_>,
-    journal: &mut Journal,
+    files: &mut DateFiles,
 ) -> Result<RestoreOutcome, BatchError> {
-    let fold = journal.fold().clone();
-    let (batch, live) = fold
+    let day = files.day().clone();
+    let folder = files.folder().clone();
+    let (batch, live) = day
         .live
         .iter()
         .find(|(_, live)| live.saved.outputs.iter().any(|o| o.file == request.file))
@@ -55,16 +52,15 @@ pub fn restore(
         .iter()
         .find(|o| o.file == request.file)
         .expect("found above");
-    let dir = request.folder.dir();
-    settle_partial(dir, &fold)?;
-    let out = partial(dir)?.join(request.file);
+    let dir = folder.dir();
+    let out = files.begin()?.join(request.file);
 
     let written = match &output.group {
         Some(group) => {
             let sources: Vec<PathBuf> = saved
                 .inputs
                 .iter()
-                .map(|input| input_path(request.folder, *batch, input.pdf, &input.sha256))
+                .map(|input| input_path(&folder, *batch, input.pdf, &input.sha256))
                 .collect();
             let pages: Vec<(usize, usize)> = saved
                 .orders
@@ -80,7 +76,7 @@ pub fn restore(
             copy_pages(request.worker, sources, pages, out.clone()).map(|()| count)
         }
         None => {
-            let (date, app) = (fold.date, request.app.to_string());
+            let (date, app) = (day.date, request.app.to_string());
             let printed = jiff::Zoned::now().strftime("%H:%M").to_string();
             let (record, target) = (saved.clone(), out.clone());
             let couriers = request.couriers.to_vec();
@@ -106,41 +102,19 @@ pub fn restore(
                 .and_then(|pages| pages.map_err(BatchError::from))
         }
     };
-    let pages = match written {
-        Ok(pages) => pages,
-        Err(error) => {
-            discard_partial(dir)?;
-            return Err(error);
-        }
-    };
-    let file = described(&out, output.group.as_deref(), pages)?;
-    let restored = OutputRestored {
-        batch: *batch,
-        file: file.file,
-        pages: file.pages,
-        size: file.size,
-        sha256: file.sha256,
-    };
-
-    let pending = journal.prepare(
-        vec![RecordBody::OutputRestored(restored.clone())],
-        request.app,
-    )?;
+    if let Err(error) = written.and_then(|_| Ok(files.stage(&day)?)) {
+        files.discard()?;
+        return Err(error);
+    }
     let findings = verify_restore(&RestoreCheck {
-        journal: &journal.bytes()?,
-        append: &pending.bytes,
         date_dir: dir,
-        output_dir: &partial_dir(dir),
+        partial_dir: &partial_dir(dir),
+        file: request.file,
     });
     if !findings.is_clean() {
-        discard_partial(dir)?;
+        files.discard()?;
         return Ok(RestoreOutcome::Findings(findings));
     }
-    if let Err(error) = journal.append_pending(pending) {
-        settle_partial(dir, journal.fold())?;
-        return Err(error.into());
-    }
-    move_forward(dir)?;
-    write_views(dir, journal.fold())?;
-    Ok(RestoreOutcome::Restored(restored))
+    files.commit(day.clone(), &[request.file.to_string()])?;
+    Ok(RestoreOutcome::Restored(request.file.to_string()))
 }

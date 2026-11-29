@@ -2,7 +2,7 @@
 //! each account, and the part of a batch one account's summary shows. An order's account is the
 //! account that lists its shop in `accounts`.
 
-use super::{BatchSaved, Finding, SavedOrder};
+use super::{BatchSaved, SavedFinding, SavedOrder};
 use crate::accounts::{Account, account_of_shop};
 
 /// An account's orders and units, as the Accounts sections and `session.toml` count them.
@@ -61,13 +61,22 @@ pub fn of_account(record: &BatchSaved, account: &str, accounts: &[Account]) -> B
         Some(group) => mine.orders.iter().any(|order| &order.group == group),
         None => true,
     });
-    let names_mine = |finding: &Finding| {
-        finding
-            .order_id
-            .as_ref()
-            .is_some_and(|id| mine.orders.iter().any(|order| &order.order_id == id))
+    let names_mine = |finding: &SavedFinding| {
+        mine.orders
+            .iter()
+            .any(|order| names_order(&finding.text, order))
     };
     mine.warnings.retain(&names_mine);
     mine.errors.retain(&names_mine);
     mine
+}
+
+/// Whether a finding's words name the order, by its Order ID or its tracking ID: a saved finding
+/// keeps its words only.
+fn names_order(text: &str, order: &SavedOrder) -> bool {
+    text.contains(order.order_id.as_str())
+        || order
+            .tracking_id
+            .as_ref()
+            .is_some_and(|tracking| text.contains(tracking.as_str()))
 }

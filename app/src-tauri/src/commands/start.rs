@@ -8,7 +8,7 @@ use packing_pdf::PDFIUM_VERSION;
 use serde::Serialize;
 use tauri::State;
 
-use crate::commands::migrate::{MigrationView, pending};
+use crate::commands::journals::journal_dates;
 use crate::settings::{self, DEFAULT_DATA_DIR, Theme};
 use crate::{AppState, Data, today};
 
@@ -37,9 +37,9 @@ pub struct StartInfo {
     exe_dir: String,
     /// The data folder in use; none until `packing-app.toml` names one.
     data_folder: Option<String>,
-    /// What the migration would change in it: while there is something, no date opens until the
-    /// owner answers.
-    pub(crate) migration: Vec<MigrationView>,
+    /// Its dates that still hold a journal: while there is one, no date opens until the owner
+    /// answers.
+    pub(crate) journal_dates: Vec<String>,
     /// The owner chose to look at the data folder without changing it.
     pub(crate) read_only: bool,
 
@@ -52,16 +52,16 @@ pub struct StartInfo {
 }
 
 /// Open the data folder `packing-app.toml` names, as at start: the lock taken, the rules of its
-/// two files checked, the search index built. A folder the migration would change is not opened:
-/// the owner answers first.
+/// two files checked, the search index built. A folder with a date that still holds a journal is
+/// not opened: the owner answers first.
 pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
     let program = state.program();
-    let mut migration = Vec::new();
+    let mut journals = Vec::new();
     if !state.has_data()
         && let Some(dir) = settings::data_dir(program)?
     {
-        migration = pending(&dir)?;
-        if migration.is_empty() {
+        journals = journal_dates(&dir)?;
+        if journals.is_empty() {
             open_data(state, dir)?;
         }
     }
@@ -72,7 +72,7 @@ pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
     Ok(StartInfo {
         exe_dir: program.display().to_string(),
         data_folder: data_folder.map(|dir| dir.display().to_string()),
-        migration,
+        journal_dates: journals,
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
         pdfium_ready: state.ensure_worker(),
         today: today().to_string(),
@@ -92,32 +92,32 @@ pub(crate) fn open_data(state: &AppState, dir: PathBuf) -> Result<(), String> {
     Ok(())
 }
 
-/// The data folder chosen, and what the migration would change in it.
+/// The data folder chosen, and its dates that still hold a journal.
 #[derive(Debug, Serialize)]
 pub struct FolderChoice {
     pub(crate) data_folder: String,
-    /// While there is something, the folder is not opened: the window asks first, as at start.
-    pub(crate) migration: Vec<MigrationView>,
+    /// While there is one, the folder is not opened: the window asks first, as at start.
+    pub(crate) journal_dates: Vec<String>,
     /// The folder in use was chosen again and stays read-only.
     pub(crate) read_only: bool,
 }
 
-/// Write `packing-app.toml` naming `dir` and open it, unless the migration would change it. The
+/// Write `packing-app.toml` naming `dir` and open it, unless a date of it holds a journal. The
 /// folder in use is kept as it is.
 pub(crate) fn use_folder(state: &AppState, dir: &Path) -> Result<FolderChoice, String> {
     let dir = settings::set_data_dir(state.program(), dir)?;
     let in_use = state.with_data(|data| Ok(data.dir == dir)).unwrap_or(false);
-    let mut migration = Vec::new();
+    let mut journals = Vec::new();
     if !in_use {
-        migration = pending(&dir)?;
-        match migration.is_empty() {
+        journals = journal_dates(&dir)?;
+        match journals.is_empty() {
             true => open_data(state, dir.clone())?,
             false => state.clear_data(),
         }
     }
     Ok(FolderChoice {
         data_folder: dir.display().to_string(),
-        migration,
+        journal_dates: journals,
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
     })
 }
@@ -181,7 +181,7 @@ pub fn about() -> About {
         version: version_text(),
         built: BUILT.to_string(),
         pdfium: PDFIUM_VERSION.to_string(),
-        schema: packing_engine::record::JOURNAL_SCHEMA.to_string(),
+        schema: packing_store::DAY_TOML_SCHEMA.to_string(),
     }
 }
 

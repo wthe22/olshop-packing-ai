@@ -5,15 +5,15 @@
 use packing_engine::rules::parse_filter;
 use packing_engine::sorting::{PlanGroup, REST_CODE, SortedGroup, custom_rule_name, plan_groups};
 use packing_engine::workflows::{Filter, Workflows};
-use packing_store::Fold;
+use packing_store::Day;
 
 use crate::{OpenDraft, PlanEntry};
 
 use super::views::{PlanEdit, PlanRow, PlanRowKind, PlanView, RunView};
 
-pub(super) fn plan_view(open: &OpenDraft, fold: &Fold, workflows: &Workflows) -> PlanView {
+pub(super) fn plan_view(open: &OpenDraft, day: &Day, workflows: &Workflows) -> PlanView {
     let draft = &open.draft;
-    let batch = draft.batch(fold);
+    let batch = draft.batch(day);
     let sorted = draft.sorted(batch);
     let entries = &open.entries;
     let movable = movable(entries);

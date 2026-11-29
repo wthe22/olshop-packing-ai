@@ -36,7 +36,7 @@ pub struct SummaryFacts<'a> {
     pub record: &'a BatchSaved,
     /// The account whose summary this is (summary-pdf.md, *One account*); none: all accounts.
     pub account: Option<&'a str>,
-    /// The app version the journal's records carry.
+    /// The app version the PDF prints.
     pub app: &'a str,
     /// The couriers of `packing-workflows.toml`, which name the record's courier codes.
     pub couriers: &'a [Courier],

@@ -44,10 +44,9 @@ What to build is in [../software-design/](../software-design/README.md); what th
 - A design change found while coding is written into `software-design/` in the same commit. An open choice for
   the owner is asked at once; it is never picked silently.
 - **Version numbers** follow semantic versioning. Before a version is released, every build is a pre-release
-  of it: now `0.8.0-beta.4`, then `0.8.0-beta.5`; only the number after `beta.` goes up, never the patch or
+  of it: now `0.8.0-beta.5`, then `0.8.0-beta.6`; only the number after `beta.` goes up, never the patch or
   minor number (`0.8.10-beta` is wrong). The release is `0.8.0`. The version is set in `Cargo.toml` and
-  `app/package.json`, and the docs that show it follow. Journals record it in `app`, compared by
-  `newer_app` in semantic version order.
+  `app/package.json`, and the docs that show it follow.
 - Documents describe the current state only (no change history; git has that).
 - When the next step is the owner's, end the session with a committed handoff in the status block of
   [plan/README.md](plan/README.md): what to review, where the owner writes answers, and what to do with
@@ -60,7 +59,7 @@ Cargo.toml, Cargo.lock     Rust workspace
 crates/engine/             rules, labels and slips → orders, plan, runs, day state (no PDF code)
 crates/pdf/                PDFium: read text, copy pages, packing lists, the batch steps
 crates/cli/                developer command line (tests, sample runs, the samples baseline)
-crates/store/              the data folder: lock, journal and fold, inputs and outputs, views
+crates/store/              the data folder: lock, a date's three files and their commit, inputs and outputs, the search index
 crates/batch/              the batch steps over the crates above: read, save, revert, amend, Printed
 crates/verify/             the independent verifier: lopdf only, page digests, the checks of a batch
 crates/fixtures/           writes the made-up label PDFs of testdata/ and their answer (lopdf only)
@@ -72,8 +71,8 @@ tools/make-portable.bat    the same, for Explorer or cmd (runs the .sh through G
 tools/dev.bat            run the app as a debug build with the Vite dev server (no release build)
 tools/guide-pictures.mjs   the user guide's pictures from the built program on testdata/ (WebView2 DevTools)
 tools/update-backup.py     the owner's `revert` of an Update of one version on every date, or `delete` of its backup folders (D-APP-36); --dry-run lists (Python 3.11)
-tools/migrate-journal.py   the owner's v0.9 migration: `convert` each date's journal-era views to the v0.9 files, `revert`, `delete` the backup (D-APP-45); --dry-run lists (Python 3.11)
-tools/remove-v07-backup.py the owner's removal of the v0.7 backups the app's migration keeps, each once every file of it is in its date folder; --dry-run lists (Python, as asked)
+tools/migrate-journal.py   the owner's v0.8.0-beta.5 migration: `convert` each date's journal-era files to the three files of v0.8.0-beta.5, `revert`, `delete` the backup (D-APP-45); --dry-run lists (Python 3.11)
+tools/remove-v07-backup.py the owner's removal of the v0.7 backups Packing v0.8.0-alpha.8 and older kept, each once every file of it is in its date folder; --dry-run lists (Python, as asked)
 tools/check.sh, *.mjs      the gates of code-rules.md
 testdata/                  made-up fixtures for the tests
 categories.toml            an example picks file: the grouping `default` (a data folder without one uses the one catch-all pick)

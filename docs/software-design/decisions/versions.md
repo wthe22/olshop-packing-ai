@@ -13,8 +13,8 @@ type or meaning, a field it needs removed), raises X.
 
 - A file of a **higher X** is not read: the copy says it is of a newer format and asks for this copy to be
   updated. A date whose files are of a newer X opens with *This date was saved by a newer Packing (v0.9.0,
-  schema 3.0); this copy reads 2.x. Update this copy to work on it.* and nothing is written to it.
-- A file of a **lower X** is read only by the migration the owner starts ([D-APP-33](app.md)).
+  schema 4.0); this copy reads 3.x. Update this copy to work on it.* and nothing is written to it.
+- A file of a **lower X** is not read by the app; the owner's migration converts it ([D-APP-33](app.md), [D-APP-45](date-files.md)).
 - A key or column a newer copy wrote in a date's files is **passed over** when it reads. A copy writes no date
   whose files hold one, nor any file of a newer Y: the date opens for viewing only, and the Day screen notes
   *This date holds data of a newer Packing (v0.9.0) that this copy does not know. Update this copy to work on it.*
@@ -26,7 +26,8 @@ type or meaning, a field it needs removed), raises X.
   a key of the three TOML files in Settings › *Data* (*Kept, not read*: the file, the line, the key); a key or
   column of a date's files as a muted note on the Day screen (*day.toml line 12: label_batches[].colour is not
   known to this version; this date opens for viewing only.*). Data of a newer version is expected to hold such keys and is not named.
-- A date with `journal.jsonl` is of v0.7 or older: only the migration the owner starts reads it (D-APP-33).
+- A date with `journal.jsonl` is of v0.8.0-beta.4 or older: the app shows it read-only and reads nothing of it;
+  `tools/migrate-journal.py` converts it ([D-APP-45](date-files.md)).
 
 **Why.** The owner's rules: copies of different versions share a data folder, and data stays readable by every
 copy that can read it safely; a copy that cannot says so instead of calling sound data damaged. The program
@@ -38,9 +39,9 @@ never drops data silently; what it does not expect, it names without getting in 
 ## D-APP-35 — `day.toml`, and `orders.csv` names its version in its last column
 
 **Decision.** A date's batches are in `day.toml`, the glossary's word for one date, not `session.toml`.
-**Update** writes it for a date that still has `session.toml` and deletes the old file.
+Packing v0.8.0-beta.4's **Update** writes it for a date that still has `session.toml` and deletes the old file.
 `orders.csv` carries its schema as its last column: the header `schema:2.1`, every cell of it empty. A reader
-finds the columns by their headers and passes over that one; a new column goes before it. Each file has its own version and changes it only when its own shape changes: `day.toml` is `2.1`,
+finds the columns by their headers and passes over that one; a new column goes before it. Each file has its own version and changes it only when its own shape changes: `day.toml` is `3.0`,
 `orders.csv` is `2.1` (no `account`, `courier_clue` or `seller_skus` column), and `order-contents.toml` is `1.1` (an item has its `sku`).
 
 **Why.** The owner's choice: *session* is a word of v0.1; the CSV tells its version alone and still opens in
@@ -50,7 +51,8 @@ Excel as before, the version out of the way at the end.
 
 ## D-APP-36 — Update lists what it moves and keeps a copy of what it changes
 
-**Decision.** Before **Update** changes a date, it starts `update v{version}/` in the date folder
+**Decision.** **Update** is that of Packing v0.8.0-beta.4 and older; this version runs none, and
+`tools/migrate-journal.py` keeps its backup in the same form ([D-APP-45](date-files.md)). Before **Update** changes a date, it starts `update v{version}/` in the date folder
 (`update v0.8.0-alpha.11/`): `update.toml`, the list of what it does, and copies of files.
 
 - A file Update only **moves or renames** (a label PDF, output or summary of v0.7, `output/.partial/`) is not
@@ -74,4 +76,4 @@ Excel as before, the version out of the way at the end.
 move without a second copy of every PDF; a converted file comes back only from its copy.
 
 **Applies to.** [D-APP-32, D-APP-33](app.md), [01 Start](../workflow/01-start-and-open.md),
-[Start](../ui/start.md#update-the-data-folder), [development](../../development/README.md).
+[Start](../ui/start.md#dates-of-an-older-packing), [development](../../development/README.md).

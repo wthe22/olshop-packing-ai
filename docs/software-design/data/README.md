@@ -53,7 +53,7 @@ run through a date. A date folder has no subfolder but `.partial/` ([D-APP-32](.
 | File | Kind | Written | Read for |
 |---|---|---|---|
 | `day.toml`, `orders.csv`, `order-contents.toml` | **Truth** | Whole, at every commit ([save](save.md)) | Every decision, the screens, the owner and other programs |
-| `{batch} Input {pdf} {short hash}.pdf` | Inputs | At save, before the commit | Reading, amend, reprint, restore, the verifier |
+| `{batch} Input {pdf} {short hash}.pdf` | Inputs | At save, before the commit | Reading, amend, reprint, reading labels again, a missing output, the verifier |
 | The group PDFs, `{batch} Summary.pdf`, `Reprint {n} x{count}.pdf` | Outputs | Written into `.partial/`, verified, moved in after the commit | Printing |
 | The summaries made on request | Outputs | **PDF** on the Summary screen | Reading and printing |
 | `parser.toml` | The owner's parser rules | The owner, the logo prompt | Reading labels; a saved batch keeps what it used |
@@ -75,8 +75,9 @@ it moves, opening a date that settles `.partial/`, a summary made on request, a 
 (Windows refuses to read a locked file, so the holder is written beside it). Another copy's write waits for
 the lock, a minute at most, then names the holder ([Messages](../ui/messages.md)).
 
-Reading needs no lock. A copy finds another's commit by the last-line hash of `day.toml` and reads the date
-again; a write reads it again under the lock before it decides. A date opened while another copy holds the
+Reading needs no lock. A copy finds another's commit by the seal on `day.toml`'s last line and reads the
+date again, and a hand edit of `orders.csv` or `order-contents.toml` by its SHA-256 differing from what it
+read; a write reads it again under the lock before it decides. A date opened while another copy holds the
 lock is opened for viewing only — `.partial/` is that copy's — and opened again once the lock is free.
 
 ## Types, versions and names
@@ -86,13 +87,14 @@ lock is opened for viewing only — `.partial/` is that copy's — and opened ag
 - `PdfID: u8` (an input of the date), `BatchID: u8` (1, 2, 3, … within the date),
   `OrderContentID: u16` and `RuleID: u8`. `CourierCode` is `Courier.code` of `parser.toml`.
 - Every TOML file and `orders.csv` (its last column's header, `schema:2.1`) carry `schema` as an `X.Y`
-  version, starting at `1.0`. The schema version is not the app version: `day.toml` and `orders.csv` `2.1`
+  version, starting at `1.0`. The schema version is not the app version: `day.toml` `3.0`, `orders.csv` `2.1`
   (a date for all accounts), `packing-app.toml`, `parser.toml`, `config.toml` and `order-contents.toml`
   `1.1` ([D-APP-3](../decisions/app.md)).
 - **A copy reads every version of its own X** and passes over what it does not know: a key, a field, a
   column. A change an older copy of the same X can pass over keeps X; one that needs another way of reading
   or changes what data means raises X. A file of a higher X is not read: the copy says it is of a newer
-  format. A file of a lower X is read only by the migration the owner starts.
+  format. A file of a lower X is not read by the app: a date that still holds `journal.jsonl` is converted
+  by the owner's script ([D-APP-45](../decisions/date-files.md)).
 - **Nothing is lost** but by an action meant to remove it: a copy writes no date whose files hold a key or a
   column it does not know, nor any file of a newer Y; such a date opens for viewing only, and the Day screen
   says why ([D-APP-34](../decisions/versions.md)).

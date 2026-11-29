@@ -134,7 +134,6 @@ fn an_amend_records_the_copies_saved_earlier_and_its_contents_once() {
     let inputs = [input(1)];
     let record = batch_saved(BatchFacts {
         batch: BatchId::new(2),
-        amends: true,
         inputs: &inputs,
         rule_name: "default",
         plan: &plan,
@@ -143,7 +142,6 @@ fn an_amend_records_the_copies_saved_earlier_and_its_contents_once() {
         sorted: &sorted,
         outputs: Vec::new(),
     });
-    assert!(record.amends);
     assert_eq!(
         record.contents.len(),
         2,

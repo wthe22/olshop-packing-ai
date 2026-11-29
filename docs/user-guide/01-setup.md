@@ -53,38 +53,48 @@ A data folder used by version 0.1 (with `labels\`, `state.json`, `categories.tom
 (one folder per shop owner) is not read by this version and never deleted: the Day screen says so with
 **Open folder**.
 
-### When a new version asks to update the data folder
+### Dates of an older Packing
 
-A new version may keep its files another way, or more of each order, than the one before: from version 0.8
-every file of a date sits directly in its date folder, and each order keeps the receiver's province, city
-and district and the parcel's weight. Then, before any date opens, it asks **Update the data folder?**: *29 dates
-were saved by an older Packing. Updating takes a few minutes and keeps a copy of every file it changes.*
+Version 0.8.0-beta.5 keeps each date in three files: `day.toml`, `orders.csv` and `order-contents.toml`.
+A date saved by version 0.8.0-beta.4 or older still holds a `journal.jsonl` until it is converted. Packing
+does not convert it: before any date opens, the card *Dates of an older Packing* says *3 dates are in the
+format of v0.8.0-beta.4 and older. Close Packing and run tools/migrate-journal.py convert on the data folder;
+until then they are read-only.*
 
-- **Update** moves the files of a date of version 0.7 out of its `input` and `output` folders into the date
-  folder, reads the addresses and the weights of the batches saved before from their label PDFs, and writes
-  each date's lists again. One line and a bar show how far it is (*Updating 2026-11-24, 3 of 29*), and under
-  it the step (*Reading labels: page 3 of 120*). No batch, label or PDF is changed or deleted. When it is done
-  the Day screen opens. Each date it changes gets a folder `update v0.8.0-alpha.11` (the version's number): `update.toml` lists every file
-  it moved, from where to where, and the folder keeps a copy of each file whose content it changed (the
-  journal, `day.toml` or `session.toml`, `orders.csv`, `order-contents.toml`). Those three lists are the
-  program's: every save writes them whole, so a column added to `orders.csv` by hand is not kept; edit a
-  copy.
+- **Open** opens the data folder as usual. Each of those dates shows only one line naming the script, and
+  nothing of it is shown until it is converted.
 - **Open read-only** shows the data as it is and changes nothing in the data folder. The title bar says
   *Read-only*, and what would change something is not shown: **+ New batch**, **Amend**, **Revert**,
-  **Print**, the **Printed** tick, **Reprint**, and the changes on the Accounts and Sort rules screens.
-  Starting the program again asks again.
+  **Print**, the **Printed** tick, **Read labels again**, **Reprint**, and the changes on the Accounts and
+  Sort rules screens. It lasts until Packing starts again.
 
-A batch whose label PDF in the date folder has changed is not read; when one is skipped, a line says so
-(*1 batch not read: 2026-11-24 batch 2, its label PDF has changed.*) and **Continue** opens the Day screen. The
-other batches are updated, and the next start asks about it again. The same question comes when another data folder is chosen
-that needs it.
+The same card comes when another data folder is chosen that has such dates. To convert them, close every copy
+of Packing that uses the data folder, then run (Python 3.11 or later):
 
-If something looks wrong after an Update, close Packing and run
-`python tools\update-backup.py revert "<data folder>"` (`--dry-run` first lists what it would do; Python 3.11
-or later). It moves every file back, deletes what the Update copied or wrote, and puts back each changed file; the
-folder becomes `update v0.8.0-alpha.11 reverted`. A date saved to after the Update is left as it is and named. Once the
-dates look right, `python tools\update-backup.py delete "<data folder>"` deletes the update folders (`--dry-run`
-first lists them with their sizes). Started with a double-click, the script asks what to do.
+```
+python tools\migrate-journal.py convert "D:\Packing\packing-data" --dry-run
+python tools\migrate-journal.py convert "D:\Packing\packing-data"
+```
+
+`--dry-run` lists what would happen and changes nothing. Started with a double-click, the script asks for the
+folder and what to do. Each date it converts keeps `orders.csv` and `order-contents.toml` as they are and gets
+a new `day.toml`; its journal and its old `day.toml` go into a folder `update v0.8.0-beta.5` in the date
+folder. A date that does not check out is left as it is and named, with why: open it once in the older
+Packing, then run the script again. Those three files are the program's: every save writes them whole, so a
+column added to `orders.csv` by hand is not kept; edit a copy.
+
+If something looks wrong after converting, close Packing and run
+`python tools\migrate-journal.py revert "<data folder>"`: it puts each journal and old `day.toml` back. A
+date saved to after the conversion is left as it is and named. Once the dates look right,
+`python tools\migrate-journal.py delete "<data folder>"` deletes the `update v0.8.0-beta.5` folders; there is
+no way back after that. Both take `--dry-run` first.
+
+A data folder of version 0.7 (dates with `input` and `output` folders) is first updated by Packing
+v0.8.0-beta.4's **Update**, then converted by the script; until then the Day screen says *These dates still
+keep their files in the input and output folders of Packing v0.7 (the dates). Update them with Packing
+v0.8.0-beta.4, then run tools/migrate-journal.py.* An Update of an older version is reverted by
+`python tools\update-backup.py revert "<data folder>"` and its folders deleted by
+`python tools\update-backup.py delete "<data folder>"` (`--dry-run` first lists what each would do).
 
 A date converted by version 0.8.0-alpha.8 or older keeps its old folders in `v0.7 backup`. Close Packing, then run
 `python tools\remove-v07-backup.py "<data folder>"` (`--dry-run` first lists what it would remove). It deletes

@@ -10,7 +10,7 @@ export interface DateRow {
   // Its saved orders of every account, from the search index; `null` while the index is being
   // built.
   orders: number | null;
-  // Its journal is damaged: it opens for viewing only.
+  // Its files are damaged, or it still keeps a journal: it opens for viewing only.
   damaged: boolean;
   // The date's folder, for *Open folder*; `null` before its first commit.
   folder: string | null;

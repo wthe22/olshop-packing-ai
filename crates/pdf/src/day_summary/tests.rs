@@ -5,7 +5,7 @@ use packing_engine::accounts::Account;
 use packing_engine::ids::CourierCode;
 use packing_engine::record::{BatchSaved, ItemPick, OrderContent, OutputFile};
 use packing_engine::workflows::Courier;
-use testkit::{TempDir, batch, sha, vendor_dir};
+use testkit::{TempDir, batch, vendor_dir};
 
 use super::content::{contents_counts, header_counts, order_contents, picks, sections};
 use super::{DayBatch, DayFacts, write_day_summary};
@@ -13,27 +13,24 @@ use crate::facts::Row;
 use crate::summary_pdf::content::ContentRow;
 use crate::summary_view::Part;
 
-fn output(file: &str, group: Option<&str>, pages: u16) -> OutputFile {
+fn output(file: &str, group: Option<&str>) -> OutputFile {
     OutputFile {
         file: file.to_string(),
         group: group.map(str::to_string),
-        pages,
-        size: 1,
-        sha256: sha('b'),
     }
 }
 
-/// Two made-up batches of three orders each; batch 2 amended, one of its orders with no courier.
+/// Two made-up batches of three orders each; one of its orders with no courier.
 fn records() -> (BatchSaved, BatchSaved) {
     let groups = |n: u8| {
         vec![
-            output(&format!("{n}-A Sepatu x2.pdf"), Some("A"), 2),
-            output(&format!("{n}-Z Lainnya x1.pdf"), Some("Z"), 1),
-            output(&format!("{n} summary.pdf"), None, 3),
+            output(&format!("{n}-A Sepatu x2.pdf"), Some("A")),
+            output(&format!("{n}-Z Lainnya x1.pdf"), Some("Z")),
+            output(&format!("{n} summary.pdf"), None),
         ]
     };
-    let first = batch(1, false, groups(1));
-    let mut second = batch(2, true, groups(2));
+    let first = batch(1, groups(1));
+    let mut second = batch(2, groups(2));
     second.orders[2].courier = None;
     (first, second)
 }
@@ -102,10 +99,7 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
     assert_eq!(
         bars,
         [
-            (
-                "Batch 2 · saved 09:12 · 1 file · amended",
-                Some("3 orders · 4 units")
-            ),
+            ("Batch 2 · saved 09:12 · 1 file", Some("3 orders · 4 units")),
             ("Batch 1 · saved 07:40 · 1 file", Some("3 orders · 4 units")),
             ("Accounts", None),
             ("Couriers", None),

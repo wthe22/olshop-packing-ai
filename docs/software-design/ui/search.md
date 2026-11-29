@@ -98,9 +98,7 @@ Where the results are 72 rem wide or more, the label column also holds the group
   name; *INPUT FILE*, the input PDF it was read from (its file name in a box with a file icon, in
   monospace), its pages there and its short hash named by its algorithm (*SHA256: e731bbe96035*, the one its
   file name carries); and, where the card's head has no room for them, *GROUP*: the group's code, its name
-  and the page. A line the label does not print is left out. For an order saved before the address or the
-  weight was read, in a data folder not updated since, *not read yet* stands in its place, grey, and its
-  tooltip says to start the program again and choose **Update**. How the courier was named is not shown
+  and the page. A line the label does not print is left out. How the courier was named is not shown
   (it is not stored: [D-LABEL-29](../decisions/label.md)).
 - **Reprinted**: an order printed again before carries the mark *Reprinted* left of **Open** (*Reprinted 2×* for more);
   its tooltip names each reprint and its date.
@@ -122,6 +120,6 @@ Where the results are 72 rem wide or more, the label column also holds the group
   into today's date: `Reprint 1 x2.pdf` ([reprint](../app/reprint.md#reprint)). It is verified before it is
   kept; a finding stops it and nothing is kept.
 - When it is written, a green note at the bar's left, in the bar's line while both fit, says "Reprint 1
-  written: 2 orders, 2 pages." with **Open**; the orders are searched again, so the orders just printed
+  written: 2 orders." with **Open**; the orders are searched again, so the orders just printed
   carry *Reprinted*, and the Day screen of today lists it under **Reprints**.
 - A reprint changes nothing else: the orders stay saved in their batches and their printed ticks stay.

@@ -1,56 +1,46 @@
-//! A reprint (reprint.md): V2 for every input it copies from, in its own date's folder, and V5 for
-//! its file — page *k* has the digest of the source page the record puts at *k*, and the page
-//! count adds up.
+//! A reprint (reprint.md): the new `day.toml` names exactly its orders, in printing order; V2 for
+//! every input it copies from, in its own date's folder; and V5 for its file — page *k* has the
+//! digest of the source page its orders put at *k*, and the page count adds up.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use lopdf::Document;
-use serde::Deserialize;
+use crate::date_files::DateFiles;
+use crate::files::{InputProblem, input_pages, output_pages};
+use crate::{Findings, ReprintCheck, ReprintSource};
 
-use crate::Findings;
-use crate::digest::Digester;
-use crate::files::{input_file, output_pages, sha256_and_size};
-use crate::record::Output;
-
-#[derive(Deserialize)]
-struct Reprint {
-    file: String,
-    pages: u16,
-    size: u64,
-    sha256: String,
-    orders: Vec<Reprinted>,
-}
-
-#[derive(Deserialize)]
-struct Reprinted {
-    order_id: String,
-    date: String,
-    sha256: String,
-    page_start: u16,
-    page_end: u16,
-}
-
-pub(crate) fn check_reprint(
-    json: &[u8],
-    data_dir: &Path,
-    output_dir: &Path,
-    findings: &mut Findings,
-) {
-    let Ok(reprint) = serde_json::from_slice::<Reprint>(json) else {
-        findings.error("the reprint's record cannot be read".to_string());
+pub(crate) fn check_reprint(check: &ReprintCheck<'_>, today: &DateFiles, findings: &mut Findings) {
+    let Some(reprint) = today.reprints.iter().find(|r| r.number == check.number) else {
+        findings.error(format!(
+            "the new day.toml holds no reprint {}",
+            check.number
+        ));
         return;
     };
-    let mut inputs: BTreeMap<(&str, &str), Option<Vec<u64>>> = BTreeMap::new();
+    let ids: Vec<&str> = check.orders.iter().map(|o| o.order_id.as_str()).collect();
+    if reprint.order_ids != ids {
+        findings.error(format!(
+            "the new day.toml names the orders {:?} for reprint {}, it is of {ids:?}",
+            reprint.order_ids, check.number
+        ));
+    }
+    let mut dates: BTreeMap<&str, Option<DateFiles>> = BTreeMap::new();
+    let mut inputs: BTreeMap<(&str, String), Option<Vec<u64>>> = BTreeMap::new();
     let mut due: Vec<(Option<u64>, String)> = Vec::new();
-    for order in &reprint.orders {
+    for order in check.orders {
+        let date = dates
+            .entry(order.date.as_str())
+            .or_insert_with(|| date_files(check.data_dir, &order.date, findings));
+        let Some(source) = date.as_ref().and_then(|date| source(date, order, findings)) else {
+            continue;
+        };
         let pages = inputs
-            .entry((order.date.as_str(), order.sha256.as_str()))
-            .or_insert_with(|| input_pages(data_dir, order, findings));
-        for page in order.page_start..=order.page_end {
+            .entry((order.date.as_str(), source.sha256.clone()))
+            .or_insert_with(|| order_input(check.data_dir, order, &source.sha256, findings));
+        for page in source.page_start..=source.page_end {
             let digest = pages
                 .as_ref()
-                .and_then(|pages| pages.get(page as usize - 1))
+                .and_then(|pages| pages.get((page as usize).checked_sub(1)?))
                 .copied();
             let what = format!(
                 "page {page} of the input of order {} ({})",
@@ -59,54 +49,86 @@ pub(crate) fn check_reprint(
             due.push((digest, what));
         }
     }
-    if due.len() != reprint.pages as usize {
-        findings.error(format!(
-            "the reprint's orders have {} pages, its record says {}",
-            due.len(),
-            reprint.pages
-        ));
-    }
-    let output = Output {
-        file: reprint.file.clone(),
-        group: None,
-        pages: reprint.pages,
-        size: reprint.size,
-        sha256: reprint.sha256.clone(),
-    };
-    let found = output_pages(&output, output_dir, findings);
+    let file = &reprint.output_path;
+    let found = output_pages(file, due.len(), check.partial_dir, findings);
     for (at, (digest, what)) in due.iter().enumerate() {
         match (digest, found.get(at)) {
             (None, _) => {}
-            (Some(_), None) => findings.error(format!("{what} is not in {}", reprint.file)),
+            (Some(_), None) => findings.error(format!("{what} is not in {file}")),
             (Some(due), Some(found)) if due == found => {}
             (Some(_), Some(_)) => {
-                findings.error(format!("page {} of {} is not {what}", at + 1, reprint.file))
+                findings.error(format!("page {} of {file} is not {what}", at + 1))
             }
         }
     }
 }
 
-/// The page digests of an order's input, after V2.
-fn input_pages(data_dir: &Path, order: &Reprinted, findings: &mut Findings) -> Option<Vec<u64>> {
-    let input = format!("the input of order {} ({})", order.order_id, order.date);
-    let Some(path) = input_file(&data_dir.join(&order.date), &order.sha256) else {
-        findings.error(format!("{input} is not in its date's inputs"));
-        return None;
-    };
-    match sha256_and_size(&path) {
-        None => {
-            findings.error(format!("{input} is not in its date's inputs"));
-            return None;
+/// Where an order's pages are: its input's SHA-256 and its page range.
+struct Source {
+    sha256: String,
+    page_start: u16,
+    page_end: u16,
+}
+
+fn date_files(data_dir: &Path, date: &str, findings: &mut Findings) -> Option<DateFiles> {
+    match DateFiles::read(&data_dir.join(date)) {
+        Ok(Some(files)) => Some(files),
+        Ok(None) => {
+            findings.error(format!("{date} has no saved batch"));
+            None
         }
-        Some((sha, _)) if sha != order.sha256 => {
-            findings.error(format!("{input} has changed"));
-            return None;
+        Err(why) => {
+            findings.error(why);
+            None
         }
-        Some(_) => {}
     }
-    let Ok(doc) = Document::load(&path) else {
-        findings.error(format!("{input} cannot be read as a PDF"));
+}
+
+/// The order's row in its date's `orders.csv` and its input in that date's `day.toml`.
+fn source(date: &DateFiles, order: &ReprintSource, findings: &mut Findings) -> Option<Source> {
+    let Some(row) = date
+        .orders
+        .iter()
+        .find(|row| row.order_id == order.order_id)
+    else {
+        findings.error(format!(
+            "order {} is not in the orders of {}",
+            order.order_id, order.date
+        ));
         return None;
     };
-    Some(Digester::new(&doc).pages())
+    let Some(input) = date.inputs.get(&row.pdf) else {
+        findings.error(format!(
+            "order {} names input {} of {}, which its day.toml does not hold",
+            order.order_id, row.pdf, order.date
+        ));
+        return None;
+    };
+    Some(Source {
+        sha256: input.sha256.clone(),
+        page_start: row.page_start,
+        page_end: row.page_end,
+    })
+}
+
+/// The page digests of an order's input, after V2.
+fn order_input(
+    data_dir: &Path,
+    order: &ReprintSource,
+    sha256: &str,
+    findings: &mut Findings,
+) -> Option<Vec<u64>> {
+    let input = format!("the input of order {} ({})", order.order_id, order.date);
+    match input_pages(&data_dir.join(&order.date), sha256) {
+        Ok(pages) => Some(pages),
+        Err(problem) => {
+            let why = match problem {
+                InputProblem::Missing => "is not in its date's inputs",
+                InputProblem::Changed => "has changed",
+                InputProblem::NotPdf => "cannot be read as a PDF",
+            };
+            findings.error(format!("{input} {why}"));
+            None
+        }
+    }
 }

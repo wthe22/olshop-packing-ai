@@ -1,9 +1,10 @@
-//! The Day screen (05-after-save.md): the open date from its fold, and what changes it —
-//! the Sent mark, the Printed tick, revert and restore — each one append through `packing-batch`; the day
-//! summary, a view written from the fold; and *Open* on an output, which writes a missing one again.
+//! The Day screen (05-after-save.md): the open date from its files, and what changes it — the Sent
+//! mark, the Printed tick, revert and restore — each one commit through `packing-batch`; the day
+//! summary, written from the date; and *Open* on an output, which writes a missing one again.
 
+mod damage;
 pub mod edited;
-mod journal;
+pub mod read_again;
 pub mod summary;
 mod view;
 
@@ -15,8 +16,7 @@ use packing_batch::{
     RestoreRequest, RevertedPdfs, account_summary, restore,
 };
 use packing_engine::ids::BatchId;
-use packing_engine::record::{PrintSent, PrintedMarked};
-use packing_store::{Fold, older_data};
+use packing_store::{Day, older_data};
 use serde::Serialize;
 use tauri::ipc::Response;
 use tauri::{AppHandle, Manager, State};
@@ -24,7 +24,7 @@ use tauri::{AppHandle, Manager, State};
 use crate::commands::start::open_with_explorer;
 use crate::{APP_VERSION, AppState, settings};
 
-pub use self::edited::EditedNote;
+pub use self::edited::FilesNote;
 pub use self::view::{BatchView, DayOverview, GroupPdfView, Totals};
 
 pub(crate) fn date_of(day: &str) -> Result<Date, String> {
@@ -32,24 +32,25 @@ pub(crate) fn date_of(day: &str) -> Result<Date, String> {
         .map_err(|_| format!("{day} is not a date (YYYY-MM-DD)."))
 }
 
-/// Open `day` (folded and checked unless it is open) and describe it.
+/// Open `day` (read and checked unless it is open) and describe it.
 pub(crate) fn overview(state: &AppState, day: &str) -> Result<DayOverview, String> {
     let date = date_of(day)?;
     let accounts = settings::accounts(state.program())?;
     state.with_data(|data| {
         let older = older_data(&data.dir).map_err(|error| error.to_string())?;
         let older = view::older_views(&data.dir, &older);
-        let choice = data.edited_choices.get(&date).copied();
+        data.open_day(date)?;
+        let choice = data.file_choices.get(&date).cloned();
         let open = data.open_day(date)?;
-        let edited = edited::note(open, choice);
-        Ok(view::overview(open, older, edited, &accounts))
+        let files = edited::note(open, choice.as_ref());
+        Ok(view::overview(open, older, files, &accounts))
     })
 }
 
 /// `batch` must still be the date's newest: another copy of the app may have saved one since the
 /// Day screen showed it.
-pub(crate) fn check_newest(fold: &Fold, batch: BatchId) -> Result<(), String> {
-    if fold.newest_live() == Some(batch) {
+pub(crate) fn check_newest(day: &Day, batch: BatchId) -> Result<(), String> {
+    if day.newest_live() == Some(batch) {
         return Ok(());
     }
     Err(format!(
@@ -57,24 +58,31 @@ pub(crate) fn check_newest(fold: &Fold, batch: BatchId) -> Result<(), String> {
     ))
 }
 
-pub(crate) fn mark_printed(state: &AppState, day: &str, mark: PrintedMarked) -> Result<(), String> {
+/// A group PDF's mark: the **Printed** tick or the *Sent* mark, each a note only.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Mark {
+    Printed,
+    Sent,
+}
+
+pub(crate) fn mark(
+    state: &AppState,
+    day: &str,
+    (batch, group): (BatchId, &str),
+    mark: Mark,
+    on: bool,
+) -> Result<(), String> {
     let date = date_of(day)?;
     state.write_day(date, |open| {
-        packing_batch::set_printed(&open.folder, &mut open.journal, mark, APP_VERSION)
-            .map_err(|error| error.to_string())
+        match mark {
+            Mark::Printed => packing_batch::set_printed(&mut open.files, batch, group, on),
+            Mark::Sent => packing_batch::set_sent(&mut open.files, batch, group, on),
+        }
+        .map_err(|error| error.to_string())
     })
 }
 
-pub(crate) fn mark_sent(state: &AppState, day: &str, mark: PrintSent) -> Result<(), String> {
-    let date = date_of(day)?;
-    state.write_day(date, |open| {
-        packing_batch::set_sent(&open.folder, &mut open.journal, mark, APP_VERSION)
-            .map_err(|error| error.to_string())
-    })
-}
-
-/// Write the date's day summary of all accounts or of `account` from its journal and return its
-/// path.
+/// Write the date's day summary of all accounts or of `account` and return its path.
 pub(crate) fn write_day_summary(
     state: &AppState,
     day: &str,
@@ -83,12 +91,15 @@ pub(crate) fn write_day_summary(
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
     state.write_day(date, |open| {
+        open.files
+            .check_writable()
+            .map_err(|error| error.to_string())?;
         let path = state
             .with_worker(|worker| {
                 packing_batch::day_summary(&DaySummaryRequest {
                     worker,
                     folder: &open.folder,
-                    fold: open.journal.fold(),
+                    day: open.files.day(),
                     couriers: &workflows.couriers,
                     accounts: &workflows.accounts,
                     account,
@@ -115,12 +126,14 @@ pub(crate) fn write_account_summary(
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
     state.write_day(date, |open| {
+        open.files
+            .check_writable()
+            .map_err(|error| error.to_string())?;
         let outcome = state
             .with_worker(|worker| {
                 account_summary(&AccountSummaryRequest {
                     worker,
-                    folder: &open.folder,
-                    journal: &open.journal,
+                    files: &open.files,
                     batch,
                     account,
                     couriers: &workflows.couriers,
@@ -158,11 +171,11 @@ pub(crate) fn revert(
     let pdfs = save_to.map_or(RevertedPdfs::Discard, RevertedPdfs::Save);
     state.write_day(date, |open| {
         open.not_archived()?;
-        check_newest(open.journal.fold(), batch)?;
-        let reverted = packing_batch::revert(&open.folder, &mut open.journal, APP_VERSION, pdfs)
-            .map_err(|error| error.to_string())?;
-        open.outputs.retain(|problem| problem.batch != batch);
-        state.index().refresh(open.journal.fold());
+        check_newest(open.files.day(), batch)?;
+        let reverted =
+            packing_batch::revert(&mut open.files, pdfs).map_err(|error| error.to_string())?;
+        open.outputs.retain(|missing| missing.batch != batch);
+        state.index().refresh(open.files.day());
         Ok(reverted.saved_to.map(|folder| folder.display().to_string()))
     })
 }
@@ -184,19 +197,18 @@ pub(crate) fn restore_file(state: &AppState, day: &str, file: &str) -> Result<Re
                 restore(
                     &RestoreRequest {
                         worker,
-                        folder: &open.folder,
                         file,
                         app: APP_VERSION,
                         couriers: &workflows.couriers,
                         accounts: &workflows.accounts,
                     },
-                    &mut open.journal,
+                    &mut open.files,
                 )
             })?
             .map_err(|error| error.to_string())?;
         Ok(match outcome {
             RestoreOutcome::Restored(_) => {
-                open.outputs.retain(|problem| problem.file != file);
+                open.outputs.retain(|missing| missing.file != file);
                 RestoreView {
                     restored: true,
                     errors: Vec::new(),
@@ -279,14 +291,12 @@ pub async fn set_printed(
     group: String,
     printed: bool,
 ) -> Result<(), String> {
-    let mark = PrintedMarked {
-        batch,
-        group,
-        printed,
-    };
-    tauri::async_runtime::spawn_blocking(move || mark_printed(&app.state::<AppState>(), &day, mark))
-        .await
-        .map_err(|error| format!("the Printed task stopped: {error}"))?
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        mark(&state, &day, (batch, &group), Mark::Printed, printed)
+    })
+    .await
+    .map_err(|error| format!("the Printed task stopped: {error}"))?
 }
 
 /// *Revert* `batch`, which must still be the newest, its PDFs saved into a folder the owner picked or
@@ -352,21 +362,6 @@ pub async fn open_output(app: AppHandle, day: String, file: String) -> Result<Op
     .map_err(|error| format!("the open task stopped: {error}"))?
 }
 
-/// **Restore** a group PDF or summary PDF found missing or changed, on its own thread.
-#[tauri::command]
-pub async fn restore_output(
-    app: AppHandle,
-    day: String,
-    file: String,
-) -> Result<RestoreView, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        restore_file(&state, &day, &file)
-    })
-    .await
-    .map_err(|error| format!("the restore task stopped: {error}"))?
-}
-
 /// **Print** a group PDF, summary PDF or reprint, on its own thread: one that is not there any more
 /// is written again first. The print preview is the front end's, over its PDF bytes.
 #[tauri::command]
@@ -398,8 +393,10 @@ pub async fn set_sent(
     group: String,
     sent: bool,
 ) -> Result<(), String> {
-    let mark = PrintSent { batch, group, sent };
-    tauri::async_runtime::spawn_blocking(move || mark_sent(&app.state::<AppState>(), &day, mark))
-        .await
-        .map_err(|error| format!("the Sent task stopped: {error}"))?
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        mark(&state, &day, (batch, &group), Mark::Sent, sent)
+    })
+    .await
+    .map_err(|error| format!("the Sent task stopped: {error}"))?
 }
