@@ -29,8 +29,8 @@ Nothing the owner did not approve (AGENTS.md).
 
 - [Plan › The sort rule](../../software-design/ui/plan.md#the-sort-rule): the list in the Plan header, the rule
   used last preselected, another rule builds the plan again; New batch has no rule list.
-- A tick, a move or **Add Group** makes the plan *Custom (from default)*; saved with its groups under the
-  name *Custom*; *Also add to the sort rule* goes; the Sort rules screen refuses the name *Custom*.
+- A tick, a move or **Add Group** makes the plan *Custom - Batch n*; saved with its groups under that
+  name; *Also add to the sort rule* goes; the Sort rules screen refuses a name starting with *Custom*.
 - Amend: the rule of the batch's name, or its saved groups when *Custom* or gone.
 - Tests: a table of preselection (last rule, off, gone, *Custom*); a *Custom* batch saves its groups and leaves
   `config.toml` unchanged; its amend plans as saved.

@@ -2,19 +2,20 @@
 
 Where a record names a former question (`Q-…`), the owner accepted its default.
 
-## D-RULES-7 — The sort rule is chosen after reading; a plan changed for one batch is *Custom*
+## D-RULES-7 — The sort rule is chosen after reading; a plan changed for one batch is *Custom - Batch n*
 
 **Decision.** The sort rule is chosen on the Plan screen, after the labels are read; choosing another one
 builds the plan again. The rule of the data folder's newest batch is preselected, on whichever date it was
 saved; a rule that is off is never preselected (D-RULES-5). A tick, a move or **Add Group** on the Plan
-screen makes the plan *Custom (from <rule>)*: it never changes `config.toml`, and the batch is saved with its
-groups as they are under the name *Custom*, which no rule may take. A *Custom* batch preselects the rule it
-came from. It replaces D-RULES-1 (chosen on New batch, before reading) and the Plan screen's *Also add to the
+screen makes the plan *Custom - Batch 3* (the batch's number): it never changes `config.toml`, and the batch
+is saved with its groups as they are under that name. No rule may take a name that starts with *Custom*. A
+*Custom* batch is not a rule used: the next batch preselects the rule of the newest batch saved under a rule's
+name. It replaces D-RULES-1 (chosen on New batch, before reading) and the Plan screen's *Also add to the
 sort rule*.
 
 **Why.** The owner's words (2026-11-27): a rule chosen before reading cannot be changed once the counts show,
 which makes no sense; a group changed for one batch must not edit the rule. Nothing new is stored to remember
-the last choice: the newest batch already says it.
+the last choice: the newest batch already says it. The name *Custom - Batch n* is the owner's (2026-11-29).
 
 **Applies to.** [Plan › The sort rule](../ui/plan.md#the-sort-rule), [Sort rules](../ui/sort-rules.md).
 

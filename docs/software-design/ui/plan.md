@@ -56,15 +56,15 @@ on a normal day the owner checks the counts and presses **Save batch**.
 
 **Sort rule** lists the rules of `config.toml` that are on ([rules file](../rules-file/README.md); a rule
 switched off on the Sort rules screen is not listed, [D-RULES-5](../decisions/rules.md)). The rule of the
-data folder's newest batch is preselected, on whichever date it was saved, so an owner who always uses one
-rule never touches it. A rule that is off, gone, or *Custom* is never preselected: the rule it came from is,
-else the first rule that is on ([D-RULES-7](../decisions/rules.md)). Choosing another rule builds the plan
+data folder's newest batch saved under a rule's name (not *Custom*) is preselected, on whichever date it was
+saved, so an owner who always uses one rule never touches it. A rule that is off or gone is never
+preselected: the first rule that is on is ([D-RULES-7](../decisions/rules.md)). Choosing another rule builds the plan
 again from it; changes made on this screen go.
 
 A tick, a move or **Add Group** makes the plan **Custom** ([D-RULES-7](../decisions/rules.md)): the list
-reads *Custom (from default)*. It never changes a rule of `config.toml`; `day.toml` keeps the batch's groups
-as saved, under the name *Custom*. An amend preselects the rule of the batch's name, or its groups as saved
-when it was *Custom* or no rule has that name any more ([D-RULES-2](../decisions/rules.md)).
+reads *Custom - Batch 3*. It never changes a rule of `config.toml`; `day.toml` keeps the batch's groups as
+saved, under that name. An amend preselects the rule of the batch's name, or its groups as saved when it was
+*Custom* or no rule has that name any more ([D-RULES-2](../decisions/rules.md)).
 
 ## Saving
 

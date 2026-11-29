@@ -35,8 +35,8 @@ filter language: each filter is made from boxes. A text view is there for typing
   choice; the rule shown is raised. The rule of the data folder's newest batch carries *last used*; a rule
   that is switched off carries *off* and its name is faint. **+ New rule** asks for a name in a line
   under the tabs and adds a rule with one group `Z Lainnya` and no filter, or *a copy of* the rule shown;
-  a new rule and a copy start on. A name equal to another rule's, or *Custom* (the name of a plan changed
-  for one batch, [D-RULES-7](../decisions/rules.md)), is refused under the line; upper and lower case
+  a new rule and a copy start on. A name equal to another rule's, or one that starts with *Custom* (the name of a
+  plan changed for one batch, [D-RULES-7](../decisions/rules.md)), is refused under the line; upper and lower case
   count as the same.
 - **Opened with a batch** (the Plan screen's **Edit sort rule**) the screen shows the batch's rule and the
   counts are its counts. Opened from the title bar it shows the rule the next batch preselects.
