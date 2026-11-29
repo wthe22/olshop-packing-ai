@@ -138,6 +138,8 @@ try {
   await click("Save batch");
   await until(shows("Batch 1 saved"));
   await click("Left out: ");
+  await run(`document.querySelector(".row > button.expand").click()`);
+  await wait(300);
   await picture("05-day.png");
 
   await click("Search");

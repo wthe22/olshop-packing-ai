@@ -150,12 +150,14 @@
     border-radius: var(--radius);
   }
 
+  /* As on Search: down while closed, up while open. */
   button.expand :global(svg) {
+    transform: rotate(90deg);
     transition: transform 0.1s;
   }
 
   button.expand.open :global(svg) {
-    transform: rotate(90deg);
+    transform: rotate(-90deg);
   }
 
   /* The order contents under the row, as on the Plan screen: the items, and the orders at the right. */

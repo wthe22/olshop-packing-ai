@@ -16,7 +16,8 @@ Only the newest batch of a date can be changed — a later batch depends on the 
   read again from the date's folder, with the sort rule of that name as it is now (or as it was
   saved, when no rule has that name any more), the same copies of repeated orders kept, and the **Plan**
   screen opens titled *Redo batch 2*; **Save batch** writes it again. Print it again after saving.
-  - **Back** (top) shows the batch's files, its rule fixed ("Sort rule: default (as now)"); add files
+  - A *Custom - Batch 2* batch is read again with the groups it was saved with.
+  - **Back** (top) shows the batch's files; add files
     with **Add files**, take one off with **×** (its orders stay unsaved for a later batch), then
     **Read labels** again.
   - **Cancel amend** or **Cancel** on the file list leaves the batch as it was, and asks nothing.
@@ -32,8 +33,9 @@ order goes to the first group whose filter matches; the last group has no filter
 
 - **The tabs** at the top are your rules; click one to show it (from the Plan screen it opens on the
   batch's rule). *last used* marks the rule of your newest batch, the one **New batch** starts on; *off*
-  marks a rule that is switched off. **+ New rule** asks for a name and starts with one group
-  *Z Lainnya*, or as *a copy of* the rule shown.
+  marks a rule that is switched off. **+ New rule** asks for a name (not one starting with *Custom*, which
+  is kept for a plan changed for one batch) and starts with one group *Z Lainnya*, or as *a copy of* the
+  rule shown.
 - **The switch** at the top of the rule: **On**, New batch offers the rule; **Off**, the rule is kept as
   it is but New batch does not list it. Switch it on again whenever it is needed; a batch saved with it
   can still be amended. One rule always stays on.
@@ -43,6 +45,8 @@ order goes to the first group whose filter matches; the last group has no filter
   **All of these** (*and*) or **Any of these** (*or*) and holds rows of *field · operator · value* and
   boxes inside; **not** reverses a row or a box. **Courier · equals** lists the couriers by name;
   **Courier · contains** takes typed text and matches the names (`J&T` takes J&T Express and J&T Cargo).
+  The product name and the Seller SKU are compared without spaces, so `Standar | Penyangga` also takes
+  the name an instant label printed as `Standar |Penyangga`.
 - **Courier · is unknown** takes the orders whose courier the app could not name, and **Tracking ID · is
   unknown** those whose tracking ID could not be read (an instant-service label's is its pickup code); with **not**,
   the others. *Is empty* does

@@ -4,31 +4,33 @@ Only the unfinished work. A finished task is deleted from this folder in the com
 finished phase moves to `archive/`. Phase and task numbers live only here. The code rules apply to every
 task: a task report states *size gate passed, no new lint suppression, coverage not lower*.
 
-## Status (2026-11-28)
+## Status (2026-11-29)
 
-- **Now — v0.8 (the owner's split, 2026-11-29)**: [batch-screens.md](batch-screens.md) U1 to U3, U4's **▸** on a
-  group row, V1 (filters ignore spaces in a name, D-LABEL-30) and V2 (an unknown instant tag asked about,
-  D-LABEL-21), then U5. Built at once, one build at the end.
-- **v0.9 (the owner's split)**: the journal removal, [journal-removal.md](journal-removal.md) J1 to J6, with the
-  Summary screen reading the three files (U4's first point).
+- **Next — v0.9 (the owner's split, 2026-11-29): the journal goes, [journal-removal.md](journal-removal.md)
+  J1 to J6**, with the Summary screen reading the three files. The owner's decision
+  [D-APP-39](../../software-design/decisions/app.md): `day.toml`, `orders.csv` and `order-contents.toml`
+  are the truth of a date, with no history (no *amended*, no record of reverts or marks); Print sets
+  `press_print_time`, the tick `is_printed`. The owner's answers to Q-APP-24 to Q-APP-26 are
+  [D-APP-40, D-APP-41](../../software-design/decisions/date-files.md) and
+  [D-LABEL-29](../../software-design/decisions/label.md). The owner's data is on the v0.8.0-beta.1 schema, so
+  v0.9 ships one migration from it. A new session takes J1; no build until J6.
 
-- **Next (2026-11-27) — the journal goes, [journal-removal.md](journal-removal.md) J1 to J6.** The owner's
-  decision [D-APP-39](../../software-design/decisions/app.md): `day.toml`, `orders.csv` and
-  `order-contents.toml` are the truth of a date, with no history (no *amended*, no record of reverts or
-  marks); Print sets `press_print_time`, the tick `is_printed`. The design is written; the code still has the
-  journal. It replaces the data rework's T3 and T4 (T1 and T2 are in the code). The owner's answers to Q-APP-24 to
-  Q-APP-26 are [D-APP-40, D-APP-41](../../software-design/decisions/date-files.md) (Read labels again for a
-  changed or missing file and for Check data) and [D-LABEL-29](../../software-design/decisions/label.md) (no
-  courier clue). A new session
-  takes the first task left in journal-removal.md (J1). No build until J6.
+- **Handoff of 2026-11-29 (latest) — v0.8.0-beta.3: the batch screens, filters without spaces, the tag
+  prompt.** Built in `target/portable/`; no migration (the data format is that of beta.1). What to try:
+  - New batch: no sort rule list; reading shows its progress under the file list; a file that stops the
+    read is marked red with the reason under it, and the files stay.
+  - Plan: **Sort rule** in the header (the rule used last; another builds the plan again); a tick, a move
+    or **Add Group** makes the plan *Custom - Batch n*, saved with its groups, the sort rules unchanged,
+    and the next batch starts again from the rule used last. **Warnings ▸** under each file's name.
+    The Sort rules screen refuses a name starting with *Custom*.
+  - Day: a group row's **▸** lists its order contents in printing order.
+  - Filters compare the product name and the Seller SKU without spaces (D-LABEL-30).
+  - An instant label whose tag no courier holds is asked in the logo prompt (D-LABEL-21).
+  - No example text in any box; *Add Group*.
 
-- **Then — the batch screens, [batch-screens.md](batch-screens.md) U1 to U5**, after the journal removal. The
-  owner's findings (2026-11-27): no examples in boxes, reading stays on New batch with each stop under its
-  file, the sort rule chosen on the Plan screen with *Custom* for a plan changed for one batch, **Add Group**,
-  and a Summary screen read in the app ([D-UI-17 to D-UI-19](../../software-design/decisions/ui-screens.md),
-  [D-RULES-7](../../software-design/decisions/rules.md)).
+  Findings go into [docs/reviews/ui.md](../../reviews/ui.md); each becomes a task here and is built at once.
 
-- **Handoff of 2026-11-28 (latest) — v0.8.0-beta.2: Search sorts by date.** Built in `target/portable/`.
+- **Handoff of 2026-11-28 — v0.8.0-beta.2: Search sorts by date.** Built in `target/portable/`.
   Search's *Saved* head turns the cards newest first and back (oldest first at the start); an archived
   date's order shows the archive icon in its tick's place, without the word *archived*. Findings go into
   [docs/reviews/ui.md](../../reviews/ui.md).
