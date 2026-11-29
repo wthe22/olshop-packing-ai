@@ -20,6 +20,23 @@ fn text_match(field_value: &str, op: TextOp, literal: &str) -> bool {
     }
 }
 
+/// The product name and the Seller SKU: the Shopee-style instant label breaks them at any character,
+/// dropping a space the break fell on, so a filter compares them with every space taken out of both
+/// sides.
+const SPACELESS_FIELDS: [&str; 2] = ["name", "seller_sku"];
+
+fn field_text_match(field: &str, field_value: &str, op: TextOp, literal: &str) -> bool {
+    if !SPACELESS_FIELDS.contains(&field) {
+        return text_match(field_value, op, literal);
+    }
+    let spaceless = |text: &str| {
+        text.chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>()
+    };
+    text_match(&spaceless(field_value), op, &spaceless(literal))
+}
+
 fn number_match(field_value: i64, op: NumberOp, literal: i64) -> bool {
     match op {
         NumberOp::Eq => field_value == literal,
@@ -105,7 +122,7 @@ fn item_text(order: &crate::orders::Order, field: &str, op: TextOp, literal: &st
             "seller_sku" => &line.seller_sku,
             _ => return false,
         };
-        text_match(value, op, literal)
+        field_text_match(field, value, op, literal)
     })
 }
 
@@ -226,9 +243,9 @@ pub fn evaluate_filter(cond: &Condition, order: &dyn FilterFields, couriers: &[C
             let code = order.courier();
             !code.is_empty() && text_match(courier_name(couriers, code), *op, value)
         }
-        Condition::Text { field, op, value } => {
-            filter_text(order, field, |text| text_match(text, *op, value))
-        }
+        Condition::Text { field, op, value } => filter_text(order, field, |text| {
+            field_text_match(field, text, *op, value)
+        }),
         Condition::Empty { field } => filter_text(order, field, |text| text.trim().is_empty()),
         Condition::Number { field, op, value } => match field.as_str() {
             "line_quantity" => order

@@ -10,12 +10,6 @@ proper types). Tests: known-answer fixtures through read → plan → save → v
 fixed truths, coverage not lower; the screens are screenshot-checked at 125 % against Day, Plan and Settings.
 Nothing the owner did not approve (AGENTS.md).
 
-## V1 — Filters ignore spaces in a name
-
-- [D-LABEL-30](../../software-design/decisions/label.md): every filter compares the product name and the Seller
-  SKU with every space taken out of both sides ([conditions](../../software-design/rules-file/conditions.md)).
-- Tests: a table of names and filters (`Standar |Penyangga` matches `contains "Standar | Penyangga"`).
-
 ## V2 — An unknown instant tag is asked about
 
 - [D-LABEL-21](../../software-design/decisions/label.md), [courier](../../software-design/labels/courier.md)

@@ -111,6 +111,27 @@
       "paid_time": null,
       "rts_time": "2026-10-06T10:00:30",
       "ship_by": "2026-10-08T09:00:00"
+    },
+    "o5": {
+      "order_id": "580000000000000005",
+      "tracking_id": "SPXID000000000001A",
+      "courier": "Grab",
+      "channel": "Shopee",
+      "lines": [
+        {
+          "sku_id": "1730000000000000007",
+          "quantity": 1,
+          "name": "Sepatu Standar Samping Motor Standar |Penyangga",
+          "variation": "Hitam Polos",
+          "seller_sku": "SEPATU-HITAM",
+          "product_category": "Sepeda Motor",
+          "display_name": "Sepatu Standar Samping Motor Standar — Hitam Polos"
+        }
+      ],
+      "created_time": "2026-10-06T08:00:00",
+      "paid_time": "2026-10-06T09:00:00",
+      "rts_time": "2026-10-06T10:00:00",
+      "ship_by": "2026-10-07T14:00:00"
     }
   },
   "cases": [
@@ -1391,6 +1412,67 @@
       "text": "ship_by contains \"x\"",
       "error": "line 1, col 9: expected a number operator (=, !=, <, <=, >, >=) after \"ship_by\"",
       "app_fields": false
+    },
+    {
+      "text": "name contains \"Standar | Penyangga\"",
+      "canonical": "name contains \"Standar | Penyangga\"",
+      "app_fields": false,
+      "values": {
+        "o1": false,
+        "o5": true
+      }
+    },
+    {
+      "text": "name contains \"samping motorstandar\"",
+      "canonical": "name contains \"samping motorstandar\"",
+      "app_fields": false,
+      "values": {
+        "o1": false,
+        "o5": true
+      }
+    },
+    {
+      "text": "name equals \"sepatu standar samping motor standar | penyangga\"",
+      "canonical": "name equals \"sepatu standar samping motor standar | penyangga\"",
+      "app_fields": false,
+      "values": {
+        "o5": true
+      }
+    },
+    {
+      "text": "seller_sku equals \"SEPATU - HITAM\"",
+      "canonical": "seller_sku equals \"SEPATU - HITAM\"",
+      "app_fields": false,
+      "values": {
+        "o1": false,
+        "o5": true
+      }
+    },
+    {
+      "text": "name contains \"spionbeat\"",
+      "canonical": "name contains \"spionbeat\"",
+      "app_fields": false,
+      "values": {
+        "o1": true,
+        "o2": false,
+        "o5": false
+      }
+    },
+    {
+      "text": "variation equals \"hitampolos\"",
+      "canonical": "variation equals \"hitampolos\"",
+      "app_fields": false,
+      "values": {
+        "o5": false
+      }
+    },
+    {
+      "text": "variation equals \"hitam polos\"",
+      "canonical": "variation equals \"hitam polos\"",
+      "app_fields": false,
+      "values": {
+        "o5": true
+      }
     }
   ]
 }
