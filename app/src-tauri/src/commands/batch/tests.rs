@@ -123,12 +123,18 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
         read.warnings
     );
     assert_eq!(read.plan.rows[0].file_name, GROUP_FILE);
+    let planned = serde_json::to_value(&read.plan.rows[0].runs).unwrap();
 
     let saved = save(&state);
     assert_eq!((saved.batch, saved.pdfs), (BatchId::new(1), 1));
     let shown = day(&state);
     let batch = &shown["batches"][0];
     assert_eq!(batch["pdfs"][0]["file"], GROUP_FILE);
+    assert_eq!(
+        batch["pdfs"][0]["runs"], planned,
+        "the row's ▸ lists the Plan screen's contents"
+    );
+    assert!(!planned.as_array().unwrap().is_empty());
     assert_eq!(batch["summary"], "1 Summary.pdf");
     assert_eq!(batch["orders"], 4);
     let left_out = batch["left_out"].as_array().unwrap();

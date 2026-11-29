@@ -156,6 +156,20 @@ pub struct OrderContent {
     pub items: Vec<ItemPick>,
 }
 
+/// As the Plan screen and a Day group row print it: `Sepatu Standar ×1, Kaos (Merah) ×2`.
+impl fmt::Display for OrderContent {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for (at, item) in self.items.iter().enumerate() {
+            if at > 0 {
+                f.write_str(", ")?;
+            }
+            let name = crate::orders::display_name(&item.name, &item.variant);
+            write!(f, "{name} ×{}", item.quantity)?;
+        }
+        Ok(())
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct ItemPick {
     pub name: String,

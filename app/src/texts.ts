@@ -57,6 +57,8 @@ export const texts = {
   },
 
   day: {
+    // A group row's **▸**: the orders of one order content.
+    runOrders: (n: number) => count(n, "order", "orders"),
     // The title is the date, "Wed, 7 Oct 2026", marked *today* when it is; its counts stand beside
     // it, "2 batches  729 orders  5 group PDFs  1 reprint"; a day with no reprint shows no count of them.
     today: "today",

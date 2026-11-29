@@ -1,6 +1,6 @@
 <script lang="ts">
   // One group PDF of a batch card: its code, name and counts, the *Sent* mark, the **Printed** tick
-  // and its buttons.
+  // and its buttons; **▸** lists its order contents in printing order under the row.
   import { texts } from "../texts";
   import type { BatchView, GroupPdfView } from "./api/day";
   import type { SentMark } from "./dayOutputs.svelte";
@@ -28,6 +28,8 @@
     // The **Printed** tick: written to the date's journal the moment it is clicked.
     onSetPrinted: (batch: BatchView, pdf: GroupPdfView, printed: boolean) => void;
   } = $props();
+
+  let open = $state(false);
 </script>
 
 <div class="row">
@@ -67,7 +69,25 @@
     {onPrint}
     {onOpenOutput}
   />
+  <button
+    class="icon expand"
+    class:open
+    title={texts.plan.expand}
+    aria-label={texts.plan.expand}
+    aria-expanded={open}
+    onclick={() => (open = !open)}><Icon name="chevron" size={16} /></button
+  >
 </div>
+{#if open}
+  <ul class="runs">
+    {#each pdf.runs as run, i (i)}
+      <li>
+        <span class="run-contents">{run.contents}</span>
+        <span class="run-orders">{texts.day.runOrders(run.orders)}</span>
+      </li>
+    {/each}
+  </ul>
+{/if}
 
 <style>
   .row {
@@ -128,6 +148,41 @@
   .printed input {
     width: var(--control-height);
     border-radius: var(--radius);
+  }
+
+  button.expand :global(svg) {
+    transition: transform 0.1s;
+  }
+
+  button.expand.open :global(svg) {
+    transform: rotate(90deg);
+  }
+
+  /* The order contents under the row, as on the Plan screen: the items, and the orders at the right. */
+  .runs {
+    margin: 0;
+    padding: 0.3rem 0.75rem 0.5rem 4.75rem;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--surface-2);
+    font-size: 0.9rem;
+    list-style: none;
+  }
+
+  .runs li {
+    display: flex;
+    gap: 1rem;
+    padding: 0.15rem 0;
+  }
+
+  .run-contents {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .run-orders {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .printed input:checked {

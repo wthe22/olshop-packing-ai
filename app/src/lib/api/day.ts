@@ -10,6 +10,8 @@ export interface GroupPdfView {
   file: string;
   orders: number;
   contents: number;
+  // Its order contents in printing order, each with its orders: the row's **▸**.
+  runs: { contents: string; orders: number }[];
   // When **Print** opened its preview, "09:14"; `null` once the mark is taken back.
   sent: string | null;
   printed: boolean;

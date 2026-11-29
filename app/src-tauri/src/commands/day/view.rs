@@ -8,7 +8,7 @@ use std::path::Path;
 
 use packing_engine::accounts::Account;
 use packing_engine::ids::{BatchId, PdfId};
-use packing_engine::record::{BatchSaved, LeftOutReason, account_counts};
+use packing_engine::record::{BatchSaved, LeftOutReason, OrderContent, account_counts};
 use packing_engine::sorting::{REST_CODE, REST_NAME};
 use packing_store::{InputState, LiveBatch, OlderData, OlderVersion, OutputState};
 use serde::Serialize;
@@ -25,10 +25,41 @@ pub struct GroupPdfView {
     file: String,
     orders: usize,
     contents: usize,
+    /// Its order contents in printing order, each with its orders: the row's **▸**.
+    runs: Vec<ContentRun>,
     /// When **Print** opened its preview, `hh:mm`; none once the mark is taken back.
     sent: Option<String>,
     printed: bool,
     problem: Option<FileProblem>,
+}
+
+/// One order content of a group PDF and how many orders in a row carry it:
+/// `Sepatu Standar Samping Motor ×1`, 80.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct ContentRun {
+    contents: String,
+    orders: usize,
+}
+
+/// The runs of order contents in printing order: an order of the same content as the one before it
+/// joins its run.
+fn content_runs(contents: &[OrderContent], orders: &[u16]) -> Vec<ContentRun> {
+    let mut runs: Vec<(u16, usize)> = Vec::new();
+    for &content in orders {
+        match runs.last_mut() {
+            Some((last, count)) if *last == content => *count += 1,
+            _ => runs.push((content, 1)),
+        }
+    }
+    runs.into_iter()
+        .map(|(content, orders)| ContentRun {
+            contents: contents
+                .get(usize::from(content))
+                .map(OrderContent::to_string)
+                .unwrap_or_default(),
+            orders,
+        })
+        .collect()
 }
 
 /// What the open-time check found of an output: its card offers **Restore**.
@@ -232,6 +263,7 @@ fn batch_view(
                 file: file.file.clone(),
                 orders: orders.len(),
                 contents: contents.len(),
+                runs: content_runs(&saved.contents, &orders),
                 sent: live
                     .sent
                     .get(group)

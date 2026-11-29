@@ -2,7 +2,6 @@
 //! order contents and file names, and the owner's edits for this batch only — skip, move, add a
 //! one-off group, rename a file. Every edit sorts the whole batch again.
 
-use packing_engine::orders::display_name;
 use packing_engine::rules::parse_filter;
 use packing_engine::sorting::{PlanGroup, REST_CODE, SortedGroup, custom_rule_name, plan_groups};
 use packing_engine::workflows::{Filter, Workflows};
@@ -89,19 +88,7 @@ fn row(
                 .contents
                 .iter()
                 .map(|block| RunView {
-                    contents: block
-                        .content
-                        .items
-                        .iter()
-                        .map(|item| {
-                            format!(
-                                "{} ×{}",
-                                display_name(&item.name, &item.variant),
-                                item.quantity
-                            )
-                        })
-                        .collect::<Vec<_>>()
-                        .join(", "),
+                    contents: block.content.to_string(),
                     orders: block.orders.len(),
                 })
                 .collect()

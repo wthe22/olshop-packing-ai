@@ -10,12 +10,6 @@ proper types). Tests: known-answer fixtures through read → plan → save → v
 fixed truths, coverage not lower; the screens are screenshot-checked at 125 % against Day, Plan and Settings.
 Nothing the owner did not approve (AGENTS.md).
 
-## U4 — The Summary screen
-
-- A group row's **▸** on the Day screen lists its order contents.
-- Tests: the row's order contents equal the Plan screen's for the known-answer fixtures. (The Summary screen
-  reading the three files is v0.9, with J3.)
-
 ## V1 — Filters ignore spaces in a name
 
 - [D-LABEL-30](../../software-design/decisions/label.md): every filter compares the product name and the Seller
