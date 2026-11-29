@@ -10,9 +10,9 @@ import assert from "node:assert/strict";
 import { LogoPrompt, needsLogoPrompt } from "../src/lib/logoPrompt.ts";
 import { texts } from "../src/texts.ts";
 
-// One read result with `count` unseen logos (`hash-1` …), 4 pages and 4 orders each, as the
-// window receives it from `read_labels`.
-function read(count) {
+// One read result with `count` unseen logos (`hash-1` …) and the instant tags `tags`, 4 pages and
+// 4 orders each, as the window receives it from `read_labels`.
+function read(count, tags = []) {
   return {
     files: 1,
     pages: 4,
@@ -28,6 +28,7 @@ function read(count) {
       orders: 4,
       picture: `data:image/png;base64,logo${index + 1}`,
     })),
+    tags: tags.map((tag) => ({ tag, pages: 4, orders: 4 })),
     plan: { rows: [], has_duplicate_names: false, add_at: 0 },
   };
 }
@@ -42,7 +43,12 @@ function backend(initial) {
     result = { ...result, logos: result.logos.filter((logo) => logo.hash !== hash) };
     return result;
   };
-  return { calls, answerLogo };
+  const answerTag = async (tag, answer) => {
+    calls.push({ tag, answer });
+    result = { ...result, tags: result.tags.filter((known) => known.tag !== tag) };
+    return result;
+  };
+  return { calls, answerLogo, answerTag };
 }
 
 test("the prompt's words are the designed words, and its counts read singular where they should", () => {
@@ -151,4 +157,27 @@ test("Skip all stops the prompts, sending nothing and keeping what was answered"
   await guarded.answer({ kind: "skip" });
   assert.equal(looping.length, 1);
   assert.equal(guarded.current, null);
+});
+
+test("an unknown instant tag is asked after the logos, with its own question", async () => {
+  assert.equal(
+    texts.logo.tagTitle("GRB"),
+    "Which courier serves instant labels tagged GRB?",
+  );
+  assert.equal(needsLogoPrompt(read(0, ["GRB"])), true);
+  const first = read(1, ["GRB", "BLZ"]);
+  const { calls, answerLogo, answerTag } = backend(first);
+  const prompt = new LogoPrompt(first, answerLogo, answerTag);
+  assert.equal(prompt.current.hash, "hash-1");
+  await prompt.answer({ kind: "skip" });
+  assert.equal(prompt.current.tag, "GRB");
+  await prompt.answer({ kind: "courier", name: "Grab" });
+  assert.equal(prompt.current.tag, "BLZ");
+  await prompt.answer({ kind: "skip" });
+  assert.equal(prompt.current, null);
+  assert.deepEqual(calls, [
+    { hash: "hash-1", answer: { kind: "skip" } },
+    { tag: "GRB", answer: { kind: "courier", name: "Grab" } },
+    { tag: "BLZ", answer: { kind: "skip" } },
+  ]);
 });

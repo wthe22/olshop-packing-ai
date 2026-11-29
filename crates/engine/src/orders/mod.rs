@@ -8,7 +8,7 @@ use crate::text::PageText;
 
 mod report;
 
-pub use self::report::{LogoAnswer, NoSlip, NoSlipFile, UnseenLogo};
+pub use self::report::{LogoAnswer, NoSlip, NoSlipFile, UnseenLogo, UnseenTag};
 
 /// The slip's placeholder for a product without variants.
 pub const DEFAULT_VARIATION: &str = "Default";

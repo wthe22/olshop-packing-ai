@@ -2,11 +2,14 @@
 //! the clue that named its courier, and the pages that stop the batch.
 
 use packing_engine::copies::{CopiesStop, page_fingerprint, read_copies};
+use packing_engine::ids::CourierCode;
 use packing_engine::ids::OrderId;
 use packing_engine::orders::PageItem;
 use packing_engine::record::CourierClueKind;
 use packing_engine::text::{LogoImage, PageText, Run};
-use packing_engine::workflows::{Workflows, load_bundled};
+use packing_engine::workflows::{
+    BUNDLED_CONFIG, BUNDLED_PARSER, Workflows, load_bundled, remember_tag,
+};
 
 const JNT_LOGO: &str = "39b9b7b9f61d0e7f";
 const SICEPAT_LOGO: &str = "cf33ed60daa291b1";
@@ -448,6 +451,47 @@ fn an_instant_label_is_named_by_its_tag_and_its_pickup_code_is_its_tracking_id()
             "{tag}: an instant label's header image is a channel strip, never asked about"
         );
     }
+}
+
+#[test]
+fn an_unknown_instant_tag_is_asked_once_and_its_answer_names_every_order_with_it() {
+    // The tag is the header band's rightmost word; the Order ID printed left of it in the band is
+    // not.
+    let instant = |order: &str, tag: &str| {
+        let mut runs = label(
+            order,
+            None,
+            &["Kode Pengambilan"],
+            slip("Sepatu", 1, Some(1)),
+        );
+        runs.push(run(146.3, 347.0, "WX1234"));
+        runs.push(run(250.0, 405.0, tag));
+        page(runs, &[(TIKTOK_STRIP, None)])
+    };
+    let batch = || {
+        pages(vec![
+            vec![instant("1", "GRB"), instant("2", "GRB")],
+            vec![instant("3", "GKS")],
+        ])
+    };
+    let read = read_copies(batch(), &["a.pdf", "b.pdf"], &workflows()).unwrap();
+    assert_eq!(read.unseen_tags.len(), 1, "asked once per batch");
+    let unseen = &read.unseen_tags[0];
+    assert_eq!((unseen.tag.as_str(), unseen.pages), ("GRB", 2));
+    let ids: Vec<&str> = unseen.order_ids.iter().map(|id| id.as_str()).collect();
+    assert_eq!(ids, ["580000000000000001", "580000000000000002"]);
+    assert!(read.unseen_logos.is_empty());
+
+    let grab = CourierCode::new("grab");
+    let (_, rules) = remember_tag(BUNDLED_PARSER, BUNDLED_CONFIG, "GRB", &grab).unwrap();
+    let read = read_copies(batch(), &["a.pdf", "b.pdf"], &rules).unwrap();
+    assert!(read.unseen_tags.is_empty());
+    let couriers: Vec<Option<&str>> = read
+        .copies
+        .iter()
+        .map(|copy| copy.courier.as_ref().map(|c| c.as_str()))
+        .collect();
+    assert_eq!(couriers, [Some("grab"), Some("grab"), Some("gojek")]);
 }
 
 #[test]

@@ -257,6 +257,7 @@ export const texts = {
 
   logo: {
     title: "Which courier is this logo?",
+    tagTitle: (tag: string) => `Which courier serves instant labels tagged ${tag}?`,
     // The doc's counts line: "4 pages · 4 orders".
     counts: (pages: number, orders: number) =>
       `${count(pages, "page", "pages")} · ${count(orders, "order", "orders")}`,

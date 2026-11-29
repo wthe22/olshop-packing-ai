@@ -86,6 +86,13 @@ export interface LogoView {
   picture: string | null;
 }
 
+// One instant label's service tag no courier holds, as the logo prompt asks about it.
+export interface TagView {
+  tag: string;
+  pages: number;
+  orders: number;
+}
+
 // What reading ends with.
 export interface ReadResult {
   files: number;
@@ -101,6 +108,8 @@ export interface ReadResult {
   // The header-band images the courier data does not know; empty when every logo is
   // known and no prompt is needed.
   logos: LogoView[];
+  // The instant tags no courier holds, asked after the logos.
+  tags: TagView[];
   // The account question, asked after the logos; no rows when every order has an account.
   shops: ShopPromptView;
   // The orders that appear more than once; `null` when every order has one copy.
@@ -269,6 +278,10 @@ export const cancelRead = (): Promise<void> => invoke("cancel_read");
 // applies it to the open draft and returns the refreshed read result.
 export const answerLogo = (hash: string, answer: LogoAnswer): Promise<ReadResult> =>
   invoke("answer_logo", { hash, answer });
+
+// Answer the logo prompt about one instant tag: *Not a courier* is refused.
+export const answerTag = (tag: string, answer: LogoAnswer): Promise<ReadResult> =>
+  invoke("answer_tag", { tag, answer });
 
 // *Continue* on the shop prompt: the shops are written into the accounts and the draft's orders
 // get their accounts; the refreshed read result.

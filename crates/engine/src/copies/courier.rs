@@ -168,6 +168,18 @@ pub(super) fn pickup_code(page: &PageText) -> Option<String> {
         .map(|run| run.text.trim().to_string())
 }
 
+/// An instant label's service tag, printed top right: the last word of the header band's
+/// rightmost run.
+pub(super) fn instant_tag(page: &PageText) -> Option<String> {
+    let band = page.height - BAND_POINTS;
+    page.runs
+        .iter()
+        .filter(|run| run.y >= band && !run.text.trim().is_empty())
+        .max_by(|a, b| a.x.total_cmp(&b.x))
+        .and_then(|run| run.text.split_whitespace().last())
+        .map(str::to_string)
+}
+
 /// The courier whose `instant_tags` hold a word of the page's header band.
 fn instant_courier(
     workflows: &Workflows,

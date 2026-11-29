@@ -129,6 +129,8 @@ pub struct ReadResult {
     pub(super) couriers: Vec<String>,
     /// The header images the rules do not know and the owner has not passed over.
     pub(super) logos: Vec<LogoView>,
+    /// The instant tags no courier holds and the owner has not passed over, asked after the logos.
+    pub(super) tags: Vec<TagView>,
     /// The shop prompt, asked after the logos.
     pub(super) shops: ShopPromptView,
 
@@ -153,6 +155,14 @@ pub struct LogoView {
     pub(super) pages: usize,
     pub(super) orders: usize,
     pub(super) picture: Option<String>,
+}
+
+/// One unseen instant tag as the prompt shows it.
+#[derive(Serialize)]
+pub struct TagView {
+    pub(super) tag: String,
+    pub(super) pages: usize,
+    pub(super) orders: usize,
 }
 
 /// The Plan screen's data.

@@ -39,7 +39,8 @@ The **Day** screen shows what has been saved on the open date and is the way to 
   returns to the day. A day summary still open in a PDF viewer may have to be closed first.
 - Each batch is a card: "Batch 2", "saved 09:12 · 2 files · 129 orders · 2 accounts" (how many accounts
   the batch's orders are of), one line per group PDF (`2-A`, its name,
-  "88 orders", "3 contents") with **Print** and **Open**, and **Summary**, which shows the batch's summary in
+  "88 orders", "3 contents") with **Print** and **Open**; its **▸** lists the group's order contents in
+  printing order ("Sepatu Standar ×1 · 80 orders"). **Summary** which shows the batch's summary in
   the app the same way: its facts, each group with its order contents, the picks. There **PDF** opens the
   batch's summary PDF (print it from the PDF viewer), or, with one account chosen, writes the summary of
   that account's orders in the batch and opens it.
@@ -57,17 +58,16 @@ The **Day** screen shows what has been saved on the open date and is the way to 
 
 1. Click **+ New batch**. The date the batch is saved into stands at the top of every screen of the batch,
    with *today*, or *not today* in amber.
-2. **Sort rule** is already set to the rule you used last, also on a new day; change it only for a batch
-   that is sorted another way ([Sort rules](03-changes.md#sort-rules)). Only the rules that are on are
-   listed.
-3. Add the label files: **Add files** and choose the *Shipping label + Packing slip* PDFs of this
+2. Add the label files: **Add files** and choose the *Shipping label + Packing slip* PDFs of this
    download, or drop them onto the window. Add the files of every shop at once: the account of each order
    is found from the shop name printed on its label.
    - Each file shows its page count and time. A file read in an earlier batch of this date shows
      *used in batch n* in orange: its orders are found as already saved.
    - **×** takes a file off the list.
-4. Click **Read labels**. "Reading labels …  page 143 of 257 (file 1 of 2)" with a progress bar;
-   **Cancel** stops and writes nothing.
+3. Click **Read labels**. "Reading labels: page 143 of 257 (file 1 of 2)" and a progress bar stand under
+   the list; **Cancel** stops and writes nothing. A file that stops the read is marked red with the
+   reason under it, and the files stay listed: take it off or add the missing one, then **Read labels**
+   again.
 
 ### The logo prompt
 
@@ -80,7 +80,9 @@ courier, **Not a courier**, **I don't know** and **Skip all**.
   data folder.
 - **Not a courier** is for a buying channel's strip (`TikTok Shop`, `Shopee`, …); it is remembered too.
   The known strips are already in the file. An instant (same-day) label is named by its tag (`GKS`
-  Gojek, `Sameday` or `Same-day` Grab), so its strip is never asked about.
+  Gojek, `Sameday` or `Same-day` Grab), so its strip is never asked about. A tag the app does not know
+  is asked after the logos: **Which courier serves instant labels tagged GRB?**, without **Not a
+  courier**; the answer is remembered in `parser.toml`.
 - **I don't know** (or **Esc**) writes nothing: the orders save without a courier and the logo is asked
   about again next batch. **Skip all** does that for the rest of the batch.
 
@@ -121,14 +123,17 @@ When an order is in the files more than once — two downloads that overlap, or 
 Which orders go into which group PDF. It opens with the sort rule applied in order; on a normal day you
 check the counts and press **Save batch**.
 
-- The header: "Batch 3 · sort rule default · 2 files · 257 pages · 256 orders · 0 already saved". When
-  copies were left out: "14 copies left out ▸" lists them, **Change** returns to Repeated orders.
+- The header: "Batch 3 · Sort rule: default · 2 files · 257 pages · 256 orders · 0 already saved". The
+  **Sort rule** is the rule you used last; another one from the list builds the plan again (changes made
+  here go). Only the rules that are on are listed. When copies were left out: "14 copies left out ▸" lists them, **Change** returns to Repeated orders.
 - **Rows** are the groups of the sort rule, in order; each takes its orders from what the rows above
   left. **Use** unticked skips a group for this batch only. **↑ ↓** move a group for this batch.
 - **▸** lists a group's order contents: "Sepatu Standar ×1 · 96 orders".
 - **File name** is suggested as `3-A Sepatu x130`; you can change it. Two group PDFs of a batch cannot
   share a name.
-- **+ Add a group for this batch** adds a one-off group. **Edit sort rule** opens the
+- **Add Group** adds a one-off group. A tick, a move or **Add Group** makes the plan *Custom - Batch 3*:
+  it is saved with its groups under that name, the sort rules stay as they are, and the next batch
+  starts again from the rule you used last. **Edit sort rule** opens the
   [Sort rules](03-changes.md#sort-rules) screen on this batch's rule; a save there rebuilds the plan.
 - When the sort rule has no groups yet: **No groups yet: all orders go into one PDF**.
 - **Back** returns to the file list with the files still there; only **Cancel** there throws the batch

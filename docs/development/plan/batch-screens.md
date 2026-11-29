@@ -10,13 +10,6 @@ proper types). Tests: known-answer fixtures through read → plan → save → v
 fixed truths, coverage not lower; the screens are screenshot-checked at 125 % against Day, Plan and Settings.
 Nothing the owner did not approve (AGENTS.md).
 
-## V2 — An unknown instant tag is asked about
-
-- [D-LABEL-21](../../software-design/decisions/label.md), [courier](../../software-design/labels/courier.md)
-  item 7: the logo prompt asks *Which courier is this tag?* for an instant label's header word no
-  `instant_tags` holds; the answer goes into `instant_tags`.
-- Tests: an unknown tag is asked once per batch; the answer names the courier of every order with it.
-
 ## U5 — Finish
 
 - The user guide and its pictures; `bash tools/check.sh --coverage`; `bash tools/make-portable.sh`; the

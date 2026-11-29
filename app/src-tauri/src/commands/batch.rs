@@ -181,6 +181,16 @@ pub fn answer_logo(
     logo::answer_logo(&state, &hash, &answer)
 }
 
+/// The logo prompt's answer about one unseen instant tag; the read as it now is.
+#[tauri::command]
+pub fn answer_tag(
+    state: State<'_, AppState>,
+    tag: String,
+    answer: LogoAnswer,
+) -> Result<ReadResult, String> {
+    logo::answer_tag(&state, &tag, &answer)
+}
+
 /// The shop prompt's *Continue*: the shops written into `config.toml` and every order
 /// given its account; the read as it now is.
 #[tauri::command]

@@ -1,8 +1,10 @@
 <script lang="ts">
   // The logo prompt: one unseen logo of the batch, the
-  // logo as printed, how many pages and orders carry it, and the answers. Only the view lives
+  // logo as printed, how many pages and orders carry it, and the answers; or one instant tag no
+  // courier holds, asked without *Not a courier*. Only the view lives
   // here; the flow is in `logoPrompt.ts` and nothing is written by this component.
-  import type { LogoAnswer, LogoView } from "./api/batch";
+  import type { LogoAnswer } from "./api/batch";
+  import type { Asked } from "./logoPrompt";
   import { texts } from "../texts";
   import Dialog from "./Dialog.svelte";
 
@@ -13,7 +15,7 @@
     onAnswer,
     onSkipAll,
   }: {
-    logo: LogoView;
+    logo: Asked;
     // The courier names of `parser.toml`, in file order: one button each.
     couriers: string[];
     // An answer is on its way; the buttons wait.
@@ -23,10 +25,11 @@
   } = $props();
 </script>
 
-<Dialog title={texts.logo.title} width="46rem">
-
+<Dialog title={"hash" in logo ? texts.logo.title : texts.logo.tagTitle(logo.tag)} width="46rem">
   <div class="logo">
-    {#if logo.picture}
+    {#if !("hash" in logo)}
+      <code class="hash">{logo.tag}</code>
+    {:else if logo.picture}
       <img src={logo.picture} alt="" />
     {:else}
       <!-- No page carried the image: the hash is what can still be recognised. -->
@@ -40,9 +43,11 @@
       <button disabled={busy} onclick={() => onAnswer({ kind: "courier", name })}>{name}</button>
     {/each}
     <span class="grow"></span>
-    <button disabled={busy} onclick={() => onAnswer({ kind: "not_courier" })}>
-      {texts.logo.notCourier}
-    </button>
+    {#if "hash" in logo}
+      <button disabled={busy} onclick={() => onAnswer({ kind: "not_courier" })}>
+        {texts.logo.notCourier}
+      </button>
+    {/if}
     <button disabled={busy} onclick={() => onAnswer({ kind: "skip" })}>
       {texts.logo.dontKnow}
     </button>

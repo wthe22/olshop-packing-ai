@@ -1,8 +1,10 @@
-//! The logo prompt's answers written into `parser.toml`: the hash lands where the rules
-//! read it, the owner's comments stay, a hash already there changes nothing.
+//! The logo prompt's answers written into `parser.toml`: the hash or the instant tag lands where
+//! the rules read it, the owner's comments stay, one already there changes nothing.
 
 use packing_engine::ids::CourierCode;
-use packing_engine::workflows::{BUNDLED_CONFIG, BUNDLED_PARSER, LogoIs, remember_logo};
+use packing_engine::workflows::{
+    BUNDLED_CONFIG, BUNDLED_PARSER, LogoIs, remember_logo, remember_tag,
+};
 
 const HASH: &str = "0123456789abcdef";
 
@@ -50,6 +52,23 @@ name = \"JNE\"
     )
     .unwrap();
     assert_eq!(rules.not_courier_logos, ["fedcba9876543210"]);
+}
+
+#[test]
+fn an_instant_tag_goes_into_its_couriers_instant_tags() {
+    let gojek = CourierCode::new("gojek");
+    let (text, rules) = remember_tag(BUNDLED_PARSER, BUNDLED_CONFIG, "GKX", &gojek).unwrap();
+    let classifier = rules
+        .classifiers
+        .iter()
+        .find(|c| c.courier == gojek)
+        .unwrap();
+    assert_eq!(classifier.instant_tags, ["GKS", "GKX"]);
+    assert_eq!(text.lines().count(), BUNDLED_PARSER.lines().count());
+    let (again, _) = remember_tag(&text, BUNDLED_CONFIG, "GKX", &gojek).unwrap();
+    assert_eq!(again, text, "a tag already remembered changes nothing");
+    let nobody = CourierCode::new("nobody");
+    assert!(remember_tag(BUNDLED_PARSER, BUNDLED_CONFIG, "GKX", &nobody).is_err());
 }
 
 #[test]

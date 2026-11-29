@@ -21,7 +21,7 @@ use packing_store::Fold;
 use crate::settings;
 use crate::{AppState, OpenDraft};
 
-use super::logo::{logo_views, read_pictures};
+use super::logo::{logo_views, read_pictures, tag_views};
 use super::plan_view::{entries_of, plan_view};
 use super::repeats::repeats_view;
 use super::shops::shop_prompt;
@@ -108,6 +108,7 @@ pub(super) fn read_into_draft(
         draft,
         logo_pictures,
         skipped_logos: Vec::new(),
+        skipped_tags: Vec::new(),
         custom: false,
     };
     open.apply_plan();
@@ -141,6 +142,7 @@ pub(super) fn read_result(open: &OpenDraft, fold: &Fold, workflows: &Workflows) 
         amend: draft.redo,
         couriers: workflows.couriers.iter().map(|c| c.name.clone()).collect(),
         logos: logo_views(open),
+        tags: tag_views(open),
         shops: shop_prompt(draft),
         repeats: repeats_view(draft),
         plan: plan_view(open, fold, workflows),

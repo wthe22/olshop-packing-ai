@@ -25,7 +25,7 @@ pub use self::edit::{
     write_groups,
 };
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
-pub use self::remember::{LogoIs, remember_logo};
+pub use self::remember::{LogoIs, remember_logo, remember_tag};
 
 pub const PARSER_FILE: &str = "parser.toml";
 pub const CONFIG_FILE: &str = "config.toml";

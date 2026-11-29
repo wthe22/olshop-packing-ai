@@ -13,7 +13,7 @@ use packing_engine::accounts::Account;
 use packing_engine::batch_record::{read_findings, saved_orders};
 use packing_engine::copies::{Copy, read_copies};
 use packing_engine::ids::{BatchId, OrderId};
-use packing_engine::orders::{PageItem, UnseenLogo};
+use packing_engine::orders::{PageItem, UnseenLogo, UnseenTag};
 use packing_engine::record::{Finding, InputPdf};
 use packing_engine::repeats::{Choices, Orders, sort_out};
 use packing_engine::sorting::{PlanGroup, SortedBatch, plan_groups, sort_batch};
@@ -46,6 +46,7 @@ pub struct Draft {
     pub pages: Vec<PageItem>,
     pub copies: Vec<Copy>,
     pub unseen_logos: Vec<UnseenLogo>,
+    pub unseen_tags: Vec<UnseenTag>,
     /// The orders of the date's other live batches.
     pub saved: BTreeMap<OrderId, BatchId>,
     pub choices: Choices,
@@ -140,7 +141,7 @@ impl Draft {
         }
     }
 
-    /// Read the copies again with `workflows` (a logo answered): the owner's choices stay where
+    /// Read the copies again with `workflows` (a logo or a tag answered): the owner's choices stay where
     /// they still apply.
     pub fn reclassify(&mut self, workflows: &Workflows) -> Result<(), BatchError> {
         let names: Vec<&str> = self.files.iter().map(|f| f.filename.as_str()).collect();
@@ -148,6 +149,7 @@ impl Draft {
         self.copies = read.copies;
         self.assign_accounts();
         self.unseen_logos = read.unseen_logos;
+        self.unseen_tags = read.unseen_tags;
         self.couriers = workflows.couriers.clone();
         self.orders = match sort_out(&self.copies, &self.saved, &self.choices) {
             Ok(orders) => orders,
@@ -186,6 +188,7 @@ pub fn read_draft(request: ReadRequest<'_>) -> Result<Draft, BatchError> {
         pages,
         copies: read.copies,
         unseen_logos: read.unseen_logos,
+        unseen_tags: read.unseen_tags,
         saved,
         choices,
         orders,

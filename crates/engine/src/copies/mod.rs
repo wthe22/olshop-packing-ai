@@ -16,8 +16,8 @@ use crate::label::{
     Form, Sender, find_area, find_order_id, find_sender, find_ship_by, find_tracking_id,
     find_weight,
 };
-use crate::orders::{NoSlip, NoSlipFile, PageItem, UnseenLogo};
-use crate::record::{Area, CourierClue, Weight};
+use crate::orders::{NoSlip, NoSlipFile, PageItem, UnseenLogo, UnseenTag};
+use crate::record::{Area, CourierClue, CourierClueKind, Weight};
 use crate::rules::{FilterFields, FilterLine};
 use crate::slip::{SlipLine, read_slip};
 use crate::text::PageText;
@@ -69,6 +69,7 @@ impl Copy {
 pub struct Copies {
     pub copies: Vec<Copy>,
     pub unseen_logos: Vec<UnseenLogo>,
+    pub unseen_tags: Vec<UnseenTag>,
     pub pages: usize,
 }
 
@@ -182,6 +183,7 @@ where
     };
     let mut copies: Vec<Copy> = Vec::new();
     let mut unseen: Vec<UnseenLogo> = Vec::new();
+    let mut unseen_tags: Vec<UnseenTag> = Vec::new();
     let mut no_slip: Vec<(usize, usize)> = Vec::new();
     let mut current: Option<usize> = None;
     let mut pages_read = 0usize;
@@ -219,6 +221,10 @@ where
             // the courier, and a strip named as a courier would unname every such label.
             if tracking_id.is_some() || !crate::label::is_instant(&page.text) {
                 note_unseen(&mut unseen, workflows, &page, &order_id);
+            } else if courier_clue.kind != CourierClueKind::Tag
+                && let Some(tag) = courier::instant_tag(&page)
+            {
+                note_unseen_tag(&mut unseen_tags, tag, &order_id);
             }
             let pickup_code = courier::pickup_code(&page);
             // An instant label prints no tracking ID: its pickup code is the one the courier uses.
@@ -284,6 +290,7 @@ where
     Ok(Copies {
         copies,
         unseen_logos: unseen,
+        unseen_tags,
         pages: pages_read,
     })
 }
@@ -344,6 +351,23 @@ fn note_unseen(
                 order_ids: vec![order_id.clone()],
             }),
         }
+    }
+}
+
+/// Count an instant tag no courier's `instant_tags` hold, for the logo prompt.
+fn note_unseen_tag(unseen: &mut Vec<UnseenTag>, tag: String, order_id: &OrderId) {
+    match unseen.iter_mut().find(|entry| entry.tag == tag) {
+        Some(entry) => {
+            entry.pages += 1;
+            if !entry.order_ids.contains(order_id) {
+                entry.order_ids.push(order_id.clone());
+            }
+        }
+        None => unseen.push(UnseenTag {
+            tag,
+            pages: 1,
+            order_ids: vec![order_id.clone()],
+        }),
     }
 }
 

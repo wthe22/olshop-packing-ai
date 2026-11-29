@@ -740,3 +740,4 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
 mod custom;
 mod shops;
 mod summary;
+mod tags;

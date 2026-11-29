@@ -1,5 +1,5 @@
-//! What a read reports besides the copies: the no-slip stop, and the unseen logos with the
-//! owner's answers.
+//! What a read reports besides the copies: the no-slip stop, and the unseen logos and instant
+//! tags with the owner's answers.
 
 use std::fmt;
 
@@ -26,6 +26,17 @@ impl UnseenLogo {
     pub fn orders(&self) -> usize {
         self.order_ids.len()
     }
+}
+
+/// An instant label's service tag no courier's `instant_tags` hold. The logo prompt asks the
+/// owner about each one once; the answer is remembered in `parser.toml`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnseenTag {
+    pub tag: String,
+    /// The pages carrying the tag.
+    pub pages: usize,
+    /// The orders carrying it, in download order.
+    pub order_ids: Vec<OrderId>,
 }
 
 /// The owner's answer about one unseen logo (the logo prompt): the shape the window sends, tagged

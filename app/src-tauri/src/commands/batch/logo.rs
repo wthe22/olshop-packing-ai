@@ -1,12 +1,13 @@
 //! The logo prompt (new-batch.md): the header images the rules do not know, each with the logo as
-//! printed, and the owner's answer written into `parser.toml`, after which the draft's
-//! copies are read again with the rules it now holds.
+//! printed, then the instant tags no courier holds, and the owner's answer written into
+//! `parser.toml`, after which the draft's copies are read again with the rules it now holds.
 
 use std::collections::HashMap;
 
 use packing_batch::Draft;
+use packing_engine::ids::CourierCode;
 use packing_engine::orders::LogoAnswer;
-use packing_engine::workflows::{LogoIs, remember_logo};
+use packing_engine::workflows::{LogoIs, Workflows, remember_logo, remember_tag};
 use packing_pdf::read;
 use packing_pdf::worker::PdfWorker;
 
@@ -14,7 +15,7 @@ use crate::settings;
 use crate::{AppState, OpenDraft};
 
 use super::read::read_result;
-use super::views::{LogoView, ReadResult};
+use super::views::{LogoView, ReadResult, TagView};
 
 /// The unseen logos the owner has not passed over, in first-seen order.
 pub(super) fn logo_views(open: &OpenDraft) -> Vec<LogoView> {
@@ -27,6 +28,20 @@ pub(super) fn logo_views(open: &OpenDraft) -> Vec<LogoView> {
             pages: logo.pages,
             orders: logo.orders(),
             picture: open.logo_pictures.get(&logo.hash).cloned().flatten(),
+        })
+        .collect()
+}
+
+/// The unseen instant tags the owner has not passed over, in first-seen order.
+pub(super) fn tag_views(open: &OpenDraft) -> Vec<TagView> {
+    open.draft
+        .unseen_tags
+        .iter()
+        .filter(|tag| !open.skipped_tags.contains(&tag.tag))
+        .map(|tag| TagView {
+            tag: tag.tag.clone(),
+            pages: tag.pages,
+            orders: tag.order_ids.len(),
         })
         .collect()
 }
@@ -64,14 +79,7 @@ pub(super) fn answer_logo(
     let program = state.program();
     let (_, mut workflows) = settings::workflows(program)?;
     let logo = match answer {
-        LogoAnswer::Courier { name } => Some(LogoIs::Courier(
-            workflows
-                .couriers
-                .iter()
-                .find(|courier| &courier.name == name)
-                .map(|courier| courier.code.clone())
-                .ok_or_else(|| format!("There is no courier \"{name}\"."))?,
-        )),
+        LogoAnswer::Courier { name } => Some(LogoIs::Courier(courier_code(&workflows, name)?)),
         LogoAnswer::NotCourier => Some(LogoIs::NotCourier),
         LogoAnswer::Skip => None,
     };
@@ -82,18 +90,69 @@ pub(super) fn answer_logo(
             })
         })?;
     }
+    let remembered = logo.is_some();
     state.with_draft(|open| {
-        match logo {
-            Some(_) => open
-                .draft
-                .reclassify(&workflows)
-                .map_err(|error| error.to_string())?,
-            None => open.skipped_logos.push(hash.to_string()),
+        if !remembered {
+            open.skipped_logos.push(hash.to_string());
         }
-        state.with_data(|data| {
-            let day = data.open_day(open.date)?;
-            Ok(read_result(open, day.journal.fold(), &workflows))
-        })
+        read_again(state, open, &workflows, remembered)
+    })
+}
+
+/// Apply the owner's answer about the instant tag `tag` and return the read as it now is. A tag
+/// is always a courier's: *Not a courier* is refused.
+pub(super) fn answer_tag(
+    state: &AppState,
+    tag: &str,
+    answer: &LogoAnswer,
+) -> Result<ReadResult, String> {
+    let program = state.program();
+    let (_, mut workflows) = settings::workflows(program)?;
+    let courier = match answer {
+        LogoAnswer::Courier { name } => Some(courier_code(&workflows, name)?),
+        LogoAnswer::NotCourier => return Err("An instant label's tag names its courier.".into()),
+        LogoAnswer::Skip => None,
+    };
+    if let Some(courier) = &courier {
+        workflows = state.write_data(|_, _| {
+            settings::change_parser(program, |parser, config| {
+                remember_tag(parser, config, tag, courier).map_err(|error| error.to_string())
+            })
+        })?;
+    }
+    let remembered = courier.is_some();
+    state.with_draft(|open| {
+        if !remembered {
+            open.skipped_tags.push(tag.to_string());
+        }
+        read_again(state, open, &workflows, remembered)
+    })
+}
+
+fn courier_code(workflows: &Workflows, name: &str) -> Result<CourierCode, String> {
+    workflows
+        .couriers
+        .iter()
+        .find(|courier| courier.name == name)
+        .map(|courier| courier.code.clone())
+        .ok_or_else(|| format!("There is no courier \"{name}\"."))
+}
+
+/// The read after an answer: the copies read again with the rules when they changed.
+fn read_again(
+    state: &AppState,
+    open: &mut OpenDraft,
+    workflows: &Workflows,
+    changed: bool,
+) -> Result<ReadResult, String> {
+    if changed {
+        open.draft
+            .reclassify(workflows)
+            .map_err(|error| error.to_string())?;
+    }
+    state.with_data(|data| {
+        let day = data.open_day(open.date)?;
+        Ok(read_result(open, day.journal.fold(), workflows))
     })
 }
 

@@ -14,7 +14,7 @@
   import { listen } from "@tauri-apps/api/event";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import * as batch from "../lib/api/batch";
-  import { LogoPrompt, needsLogoPrompt } from "../lib/logoPrompt";
+  import { type Asked, LogoPrompt, needsLogoPrompt } from "../lib/logoPrompt";
   import LogoPromptDialog from "./LogoPrompt.svelte";
   import ShopPrompt from "./ShopPrompt.svelte";
   import { needsShopPrompt } from "./shopPrompt";
@@ -67,9 +67,10 @@
   let cancelling = false;
 
   // The logo prompt: after a read, before the Plan screen, each unseen
-  // logo is asked about once. `asking` is the logo shown now; the flow itself is in logoPrompt.ts.
+  // logo, then each unknown instant tag, is asked about once. `asking` is the one shown now; the
+  // flow itself is in logoPrompt.ts.
   let prompt = $state<LogoPrompt | null>(null);
-  let asking = $state<batch.LogoView | null>(null);
+  let asking = $state<Asked | null>(null);
   let couriers = $state<string[]>([]);
   let answering = $state(false);
 
@@ -181,7 +182,7 @@
       toPlan(result);
       return;
     }
-    prompt = new LogoPrompt(result, batch.answerLogo);
+    prompt = new LogoPrompt(result, batch.answerLogo, batch.answerTag);
     couriers = result.couriers;
     asking = prompt.current;
   }
