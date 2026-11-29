@@ -85,7 +85,7 @@ fn read_with(state: &AppState, rule: &str) -> Result<ReadResult, String> {
         redo: None,
         date: date(),
     };
-    read_into_draft(state, reading, |_| {})
+    read_into_draft(state, reading, |_| {}).map_err(|stop| stop.message)
 }
 
 fn read(state: &AppState) -> ReadResult {
@@ -116,7 +116,9 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
     assert_eq!((read.orders, read.total_orders, read.files), (4, 4, 2));
     assert!(read.logos.is_empty());
     assert!(
-        read.warnings[0].contains("more than once"),
+        read.warnings
+            .last()
+            .is_some_and(|last| last.file.is_none() && last.text.contains("more than once")),
         "{:?}",
         read.warnings
     );
@@ -246,7 +248,11 @@ fn edit(state: &AppState, edits: &[PlanEdit]) -> Result<PlanView, String> {
         super::plan_view::apply_edits(open, edits)?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(plan_view::plan_view(open, day.journal.fold()))
+            Ok(plan_view::plan_view(
+                open,
+                day.journal.fold(),
+                &crate::settings::workflows(state.program())?.1,
+            ))
         })
     })
 }
@@ -693,7 +699,11 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
         state.with_draft(|open| {
             state.with_data(|data| {
                 let day = data.open_day(open.date)?;
-                Ok(plan_view::plan_view(open, day.journal.fold()))
+                Ok(plan_view::plan_view(
+                    open,
+                    day.journal.fold(),
+                    &crate::settings::workflows(state.program())?.1,
+                ))
             })
         })
     };
@@ -721,71 +731,6 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
     assert_eq!(rule_groups(&state, "harian").unwrap().len(), 2);
 }
 
-#[test]
-fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account() {
-    let Some((program, state, _guard)) = started("app-shops") else {
-        return skipped();
-    };
-    let listed = |accounts: Vec<Account>| {
-        settings::change_accounts(program.path(), |now| {
-            *now = accounts;
-            Ok(())
-        })
-        .unwrap();
-    };
-    let contoh = || account("Toko Contoh", &["Toko Contoh"]);
-    listed(vec![contoh()]);
-    let shown = serde_json::to_value(read(&state)).unwrap();
-    let prompt = json!({
-        "accounts": ["Toko Contoh"],
-        "shops": [{"name": "Toko Lain", "orders": 1}],
-    });
-    assert_eq!(shown["shops"], prompt);
-    let refused = save_draft(&state, false, &|_| {}).err().unwrap();
-    assert!(refused.contains("has no account yet"), "{refused}");
-
-    let answer = |account: Value| {
-        let answer = json!({
-            "shops": [{"read": "Toko Lain", "account": account}],
-        });
-        answer_shop(&state, &serde_json::from_value(answer).unwrap())
-    };
-    let to_contoh = json!({"listed": "Toko Contoh"});
-    let refusals = [
-        answer(json!({"new": "toko contoh"})),
-        answer(json!({"new": "No Account"})),
-        answer(json!({"listed": "Toko Tiada"})),
-    ];
-    let refusals: Vec<String> = refusals.into_iter().map(|r| r.err().unwrap()).collect();
-    assert_eq!(
-        refusals,
-        [
-            "Toko Lain: another account has that name.",
-            "Toko Lain: another account has that name.",
-            "Toko Lain: there is no account by that name.",
-        ]
-    );
-    assert_eq!(settings::accounts(program.path()).unwrap(), [contoh()]);
-
-    // Another copy of the app lists the shop meanwhile: its account stands.
-    let lain = account("Toko Lain", &["Toko Lain"]);
-    listed(vec![contoh(), lain.clone()]);
-    let shown = serde_json::to_value(answer(to_contoh.clone()).unwrap()).unwrap();
-    assert_eq!(shown["shops"]["shops"], json!([]));
-    assert_eq!(
-        settings::accounts(program.path()).unwrap(),
-        [contoh(), lain]
-    );
-
-    listed(vec![contoh()]);
-    read(&state);
-    let shown = serde_json::to_value(answer(to_contoh).unwrap()).unwrap();
-    assert_eq!(shown["shops"]["shops"], json!([]));
-    let written = account("Toko Contoh", &["Toko Contoh", "Toko Lain"]);
-    assert_eq!(settings::accounts(program.path()).unwrap(), [written]);
-    let text = fs::read_to_string(program.path().join("data").join(CONFIG_FILE)).unwrap();
-    assert!(text.contains("[[accounts]]"), "{text}");
-    save(&state);
-}
-
+mod custom;
+mod shops;
 mod summary;

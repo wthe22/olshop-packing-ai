@@ -1,7 +1,7 @@
 //! What the New batch, Plan and save screens are sent, and the edits they send back. The
 //! TypeScript interfaces in `app/src/lib/api/batch.ts` mirror these by hand.
 
-use packing_batch::{ChosenFile, SaveProgress, SaveStage};
+use packing_batch::{BatchError, ChosenFile, SaveProgress, SaveStage};
 use packing_engine::ids::BatchId;
 use packing_engine::record::Sha256;
 use serde::{Deserialize, Serialize};
@@ -33,6 +33,44 @@ pub(super) fn file_view(file: &ChosenFile) -> FileCheckView {
         time: file.modify_time.zoned().strftime("%H:%M").to_string(),
         pages: file.page_count,
         used_in_batch: file.used_in,
+    }
+}
+
+/// One warning of a read, and the chosen file it is about by name; none when it is about no one
+/// file.
+#[derive(Debug, Serialize)]
+pub struct ReadWarning {
+    pub(super) file: Option<String>,
+    pub(super) text: String,
+}
+
+/// A read that stopped: its message, and the chosen files it is about by name, under which the
+/// file list shows it; none when it is about no one file.
+#[derive(Debug, Serialize)]
+pub struct ReadStop {
+    pub(super) message: String,
+    pub(super) files: Vec<String>,
+}
+
+impl From<String> for ReadStop {
+    fn from(message: String) -> Self {
+        Self {
+            message,
+            files: Vec::new(),
+        }
+    }
+}
+
+impl From<BatchError> for ReadStop {
+    fn from(error: BatchError) -> Self {
+        let files = match &error {
+            BatchError::Stop(stop) => stop.inputs().into_iter().map(str::to_string).collect(),
+            _ => Vec::new(),
+        };
+        Self {
+            message: error.to_string(),
+            files,
+        }
     }
 }
 
@@ -84,7 +122,7 @@ pub struct ReadResult {
     /// The orders read, those saved earlier included.
     pub(super) total_orders: usize,
     pub(super) already_saved: usize,
-    pub(super) warnings: Vec<String>,
+    pub(super) warnings: Vec<ReadWarning>,
     /// The batch an amend redoes: the Plan screen is titled *Redo batch `<b>`*.
     pub(super) amend: Option<BatchId>,
     /// The courier names the logo prompt's buttons show, in file order.
@@ -123,12 +161,18 @@ pub struct PlanView {
     pub(super) rows: Vec<PlanRow>,
     /// Two outputs of the batch share a name: *Save batch* waits.
     pub(super) has_duplicate_names: bool,
-    /// Where *+ Add a group for this batch* inserts, above the rest row.
+    /// Where **Add Group** inserts, above the rest row.
     pub(super) add_at: usize,
     /// The sort rule is one group that takes every order: one group PDF.
     pub(super) no_groups: bool,
-    /// The sort rule's name.
+    /// The name the plan is saved under: the sort rule's, or `Custom - Batch n` once changed for
+    /// this batch, or an amended batch's own.
     pub(super) sort_rule: String,
+    /// The rule of `config.toml` the plan was built from, for *Edit sort rule*; none for an amend
+    /// whose rule is not there any more.
+    pub(super) from_rule: Option<String>,
+    /// The sort rules that are on, to choose from.
+    pub(super) rules: Vec<String>,
 }
 
 /// One row of the Plan screen: a group of the plan, its last group taking the rest, or the

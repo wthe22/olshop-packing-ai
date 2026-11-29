@@ -10,31 +10,6 @@ proper types). Tests: known-answer fixtures through read → plan → save → v
 fixed truths, coverage not lower; the screens are screenshot-checked at 125 % against Day, Plan and Settings.
 Nothing the owner did not approve (AGENTS.md).
 
-## U1 — Boxes and words
-
-- No example in any box (D-UI-17): `namePlaceholder` is *Account name*; the boxes editor's date box shows
-  `yyyy-mm-dd`; look through every `placeholder` of `app/src`.
-- *+ Add a group for this batch* is **Add Group**.
-
-## U2 — Reading stays on New batch
-
-- [New batch › Reading](../../software-design/ui/new-batch.md#reading): the progress bar under the file list,
-  the list and drop area in place; a stop under its file with the row marked red, the files kept; **Read
-  labels** again after a change. A stop names its file and pages in the back end's own type, not in a text.
-- The Plan screen's **Warnings ▸** under the name of each file.
-- Tests: a file with no packing slip stops with the message under that file; taking it off and reading again
-  opens the Plan screen.
-
-## U3 — The sort rule on the Plan screen, and *Custom*
-
-- [Plan › The sort rule](../../software-design/ui/plan.md#the-sort-rule): the list in the Plan header, the rule
-  used last preselected, another rule builds the plan again; New batch has no rule list.
-- A tick, a move or **Add Group** makes the plan *Custom - Batch n*; saved with its groups under that
-  name; *Also add to the sort rule* goes; the Sort rules screen refuses a name starting with *Custom*.
-- Amend: the rule of the batch's name, or its saved groups when *Custom* or gone.
-- Tests: a table of preselection (last rule, off, gone, *Custom*); a *Custom* batch saves its groups and leaves
-  `config.toml` unchanged; its amend plans as saved.
-
 ## U4 — The Summary screen
 
 - A group row's **▸** on the Day screen lists its order contents.

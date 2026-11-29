@@ -2,6 +2,32 @@
 
 import { texts } from "../texts";
 
+// The read warnings under the name of the file each is about, in the files' order; those about no
+// one file come last, under no name.
+export interface FileWarnings {
+  file: string | null;
+  lines: string[];
+}
+
+export function warningsByFile(warnings: { file: string | null; text: string }[]): FileWarnings[] {
+  const groups: FileWarnings[] = [];
+  for (const warning of warnings) {
+    let group = groups.find((known) => known.file === warning.file);
+    if (!group) {
+      group = { file: warning.file, lines: [] };
+      groups.push(group);
+    }
+    group.lines.push(warning.text);
+  }
+  return [...groups.filter((group) => group.file !== null), ...groups.filter((group) => group.file === null)];
+}
+
+// The Plan screen's **Sort rule** list: the rules that are on, and first the name the plan is saved
+// under when no rule has it (`Custom - Batch 3`, or an amended batch's own).
+export function ruleChoices(view: { sort_rule: string; rules: string[] }): string[] {
+  return view.rules.includes(view.sort_rule) ? view.rules : [view.sort_rule, ...view.rules];
+}
+
 // The Plan screen's two ways out, from the kind of batch. The top button is
 // *Back* on both — it returns to the PDF selection page the batch came from, with the files still
 // listed, and is not a discard; the bottom discard button beside *Save batch* exists on an amend

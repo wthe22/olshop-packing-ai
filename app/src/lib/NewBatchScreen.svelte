@@ -1,8 +1,9 @@
 <script lang="ts">
   // New batch: choose the label PDFs — the shell
   // keeps the list, so the Plan screen's *Back* shows it again with the files still there — read
-  // them with a progress bar and Cancel, and open the Plan screen; the top *Cancel* discards the
-  // draft. Or show a stop message.
+  // them with a progress bar under the list and Cancel, and open the Plan screen; the top *Cancel*
+  // discards the draft. A stop stands under the file it is about, and the files stay listed. The
+  // sort rule is chosen on the Plan screen.
   //
   // The same screen is the amend's selection page, reached
   // from the amend's Plan screen's *Back*: titled *Redo batch `<b>`*, with the current selection
@@ -13,15 +14,12 @@
   import { listen } from "@tauri-apps/api/event";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import * as batch from "../lib/api/batch";
-  import { sortRules } from "./api/rules";
-  import { preselectRule } from "./sortRules";
   import { LogoPrompt, needsLogoPrompt } from "../lib/logoPrompt";
   import LogoPromptDialog from "./LogoPrompt.svelte";
   import ShopPrompt from "./ShopPrompt.svelte";
   import { needsShopPrompt } from "./shopPrompt";
   import BatchFiles from "./BatchFiles.svelte";
   import { fileChips } from "./repeats";
-  import SortRuleControl from "./SortRuleControl.svelte";
   import DayTitle from "./DayTitle.svelte";
   import { texts } from "../texts";
 
@@ -30,7 +28,6 @@
     today,
     batchNumber,
     amend,
-    amendRule,
     files,
     onFiles,
     repeats,
@@ -46,9 +43,6 @@
     // or `null` for a new batch's file list. Decides the title, the order the files are listed
     // and read in, and that *Read labels* reads an amend.
     amend: number | null;
-    // The batch's own sort rule on the amend's selection page, shown fixed; `null` for a new
-    // batch's file list, where the rule is chosen.
-    amendRule: string | null;
     // The chosen files. The shell keeps them, so *Back* on the Plan screen shows this list again
     // with the files still there.
     files: batch.FileCheck[];
@@ -65,17 +59,12 @@
   let busy = $state(false);
   let reading = $state(false);
   let progress = $state<{ page: number; pages: number } | null>(null);
-  let stop = $state("");
+  let stop = $state<batch.ReadStop | null>(null);
   let error = $state("");
   // The files of the last *Add files* or drop already listed by their bytes.
   let note = $state("");
   // Set while *Cancel* is pressed: the read then returns to the file list, not to a stop message.
   let cancelling = false;
-
-  // The sort rules that are on, the one used last preselected (on whichever date), so an owner who
-  // always uses one rule never touches the choice.
-  let rules = $state<string[]>([]);
-  let chosenRule = $state("");
 
   // The logo prompt: after a read, before the Plan screen, each unseen
   // logo is asked about once. `asking` is the logo shown now; the flow itself is in logoPrompt.ts.
@@ -135,7 +124,10 @@
         }
       }
       note = same.join(" ");
-      if (added.length > 0) onFiles([...files, ...added]);
+      if (added.length > 0) {
+        stop = null;
+        onFiles([...files, ...added]);
+      }
     } catch (e) {
       error = String(e);
     }
@@ -152,6 +144,7 @@
   }
 
   function remove(path: string) {
+    stop = null;
     onFiles(files.filter((file) => file.path !== path));
   }
 
@@ -160,7 +153,7 @@
     reading = true;
     cancelling = false;
     progress = null;
-    stop = "";
+    stop = null;
     error = "";
     const unlisten = await listen<batch.ReadProgress>("read-progress", (event) => {
       progress = event.payload;
@@ -169,12 +162,11 @@
     try {
       result = await batch.readLabels(
         listed.map((file) => file.path),
-        chosenRule,
         amend,
       );
     } catch (e) {
-      // *Cancel* returns to the file list; any other stop shows its message with Back.
-      if (!cancelling) stop = String(e);
+      // *Cancel* returns to the file list; any other stop stands under its file.
+      if (!cancelling) stop = batch.readStopOf(e);
     }
     unlisten();
     reading = false;
@@ -253,15 +245,6 @@
   }
 
   onMount(() => {
-    // Only a new batch's file list chooses a rule; the amend's selection page shows the batch's.
-    if (amend === null) {
-      sortRules()
-        .then((list) => {
-          rules = list.rules;
-          chosenRule = preselectRule(list.rules, list.preselected);
-        })
-        .catch((e) => (error = String(e)));
-    }
     // Dropping PDFs on the window does the same as *Add files*.
     let unlisten: (() => void) | undefined;
     getCurrentWebview()
@@ -295,23 +278,11 @@
   <DayTitle {day} {today} inBatch />
   <div class="bar">
     <h2>{amend === null ? texts.newBatch.title(batchNumber) : texts.newBatch.amendTitle(amend)}</h2>
-    <SortRuleControl
-      {amend}
-      {amendRule}
-      {rules}
-      chosen={chosenRule}
-      onChosen={(value) => (chosenRule = value)}
-    />
     <span class="grow"></span>
     <button onclick={cancel}>{texts.newBatch.cancel}</button>
   </div>
 
-  {#if stop}
-    <div class="stop">
-      <p>{stop}</p>
-      <button onclick={() => (stop = "")}>{texts.newBatch.back}</button>
-    </div>
-  {:else if reading}
+  {#snippet readingProgress()}
     <div class="reading">
       <p class="muted">
         {texts.newBatch.reading(
@@ -321,27 +292,31 @@
           readingFile.files,
         )}
       </p>
-      <progress max={progress?.pages ?? totalPages} value={progress?.page ?? 0}></progress>
-      <button onclick={cancel}>{texts.newBatch.cancel}</button>
+      <div class="bar-line">
+        <progress max={progress?.pages ?? totalPages} value={progress?.page ?? 0}></progress>
+        <button onclick={cancel}>{texts.newBatch.cancel}</button>
+      </div>
     </div>
-  {:else}
-    {#if repeats}
-      <p class="repeats">
-        <button onclick={onReviewRepeats}>{texts.repeats.review}</button>
-      </p>
-    {/if}
-    <BatchFiles
-      {listed}
-      {totalPages}
-      {busy}
-      {error}
-      {note}
-      {chips}
-      onAdd={pickFiles}
-      onRemove={remove}
-      onRead={read}
-    />
+  {/snippet}
+
+  {#if repeats && !reading}
+    <p class="repeats">
+      <button onclick={onReviewRepeats}>{texts.repeats.review}</button>
+    </p>
   {/if}
+  <BatchFiles
+    {listed}
+    {totalPages}
+    {busy}
+    {error}
+    {note}
+    {chips}
+    {stop}
+    reading={reading ? readingProgress : null}
+    onAdd={pickFiles}
+    onRemove={remove}
+    onRead={read}
+  />
 
   {#if asking}
     <LogoPromptDialog
@@ -386,29 +361,23 @@
     flex: 1;
   }
 
+  /* The progress under the file list, in its foot's place. */
   .reading {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 1rem 0;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
   }
 
-  .reading progress {
-    width: 100%;
+  .bar-line {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .bar-line progress {
+    flex: 1;
     height: 1.1rem;
-  }
-
-  .stop {
-    padding: 1rem;
-    border: 1px solid var(--danger-border);
-    border-radius: var(--radius-lg);
-    background: var(--danger-bg);
-    color: var(--danger);
-  }
-
-  .stop p {
-    margin: 0 0 0.75rem;
-    white-space: pre-wrap;
   }
 
   .muted {

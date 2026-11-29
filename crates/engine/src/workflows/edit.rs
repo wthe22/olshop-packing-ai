@@ -10,6 +10,7 @@ use std::str::FromStr;
 use toml_edit::{ArrayOfTables, DocumentMut, Item, Table, Value};
 
 use super::{BUILT_IN_RULE, Workflows, WorkflowsError, load_workflows};
+use crate::sorting::is_custom_rule_name;
 
 /// One label group as the screen sends it back. `origin` is its place in the rule as loaded, so
 /// its comments and an unchanged filter's text are kept; none for a group added on the screen.
@@ -75,6 +76,7 @@ pub fn add_rule(
     name: &str,
     from: NewRule<'_>,
 ) -> Result<(String, Workflows), EditError> {
+    refuse_custom(name)?;
     edit(parser, text, |rules| {
         let mut table = match from {
             NewRule::CopyOf(rule) => {
@@ -98,10 +100,19 @@ pub fn rename_rule(
     rule: &str,
     name: &str,
 ) -> Result<(String, Workflows), EditError> {
+    refuse_custom(name)?;
     edit(parser, text, |rules| {
         set_text(rule_table(rules, rule)?, "name", name);
         Ok(())
     })
+}
+
+/// A name that starts with *Custom* is kept for a plan changed for one batch.
+fn refuse_custom(name: &str) -> Result<(), EditError> {
+    match is_custom_rule_name(name) {
+        true => Err(EditError::CustomName),
+        false => Ok(()),
+    }
 }
 
 /// The file with rule `rule` offered on New batch or not. On is the default, so it is written as
@@ -264,6 +275,8 @@ pub enum EditError {
     LastRule,
     /// The rule is the only one that is on: New batch would have none to offer.
     LastOn,
+    /// A name that starts with *Custom*.
+    CustomName,
 }
 
 impl From<WorkflowsError> for EditError {
@@ -280,6 +293,9 @@ impl fmt::Display for EditError {
             EditError::LastRule => f.write_str("The last sort rule cannot be deleted."),
             EditError::LastOn => f.write_str(
                 "A new batch needs a sort rule that is on: switch another one on first.",
+            ),
+            EditError::CustomName => f.write_str(
+                "A name that starts with Custom is kept for a plan changed for one batch.",
             ),
         }
     }

@@ -174,7 +174,7 @@
         class="value"
         type={valueType(row.field)}
         value={row.value}
-        placeholder={fieldType(row.field) === "time" ? "2026-10-07" : ""}
+        placeholder={fieldType(row.field) === "time" ? "yyyy-mm-dd" : ""}
         oninput={(event) => {
           row.value = event.currentTarget.value;
           onEdit();

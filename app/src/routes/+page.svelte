@@ -130,7 +130,6 @@
             today={shell.today}
             batchNumber={shell.nextBatch}
             amend={shell.amendBatch}
-            amendRule={shell.amendRule}
             files={shell.files}
             onFiles={(next) => (shell.files = next)}
             repeats={shell.draftOpen ? (shell.readResult?.repeats ?? null) : null}

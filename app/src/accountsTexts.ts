@@ -9,7 +9,7 @@ export const accountsTexts = {
   none: "No accounts yet. The first read of labels asks which account each shop belongs to.",
   newAccount: "New account",
   nameLabel: "Account name",
-  namePlaceholder: "Account name, e.g. Toko Alfa",
+  namePlaceholder: "Account name",
   create: "Create",
   cancel: "Cancel",
   save: "Save",

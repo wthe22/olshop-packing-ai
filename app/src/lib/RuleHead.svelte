@@ -49,7 +49,7 @@
     const others = rules.map((rule) => rule.name).filter((rule) => rule !== current);
     const problem = ruleNameProblem(name, others);
     if (problem !== null) {
-      error = problem === "empty" ? texts.sortRules.ruleNeedsName : texts.sortRules.ruleNameTaken;
+      error = texts.sortRules.ruleNameProblems[problem];
       return;
     }
     await run(async () => {

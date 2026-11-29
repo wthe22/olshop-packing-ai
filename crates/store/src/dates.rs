@@ -6,6 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use jiff::civil::Date;
+use packing_engine::sorting::is_custom_rule_name;
 
 use crate::StoreError;
 use crate::date::DateFolder;
@@ -44,16 +45,23 @@ pub fn journal_lengths(data_dir: &Path) -> Result<BTreeMap<Date, u64>, StoreErro
     Ok(lengths)
 }
 
-/// The sort rule of the newest batch: the newest live batch of the newest date that has one. A
-/// damaged journal is passed over, as Search passes it over.
+/// The sort rule of the newest batch saved under a rule's name (a plan changed for one batch is
+/// not a rule used). A damaged journal is passed over, as Search passes it over.
 pub fn newest_batch_rule(data_dir: &Path) -> Result<Option<String>, StoreError> {
     for date in dates(data_dir)?.into_iter().rev() {
         let journal = Journal::open(&DateFolder::new(data_dir, date))?;
         if journal.damage().is_some() {
             continue;
         }
-        if let Some(live) = journal.fold().live.values().next_back() {
-            return Ok(Some(live.saved.sort_rule.name.clone()));
+        let named = journal
+            .fold()
+            .live
+            .values()
+            .rev()
+            .map(|live| &live.saved.sort_rule.name)
+            .find(|name| !is_custom_rule_name(name));
+        if let Some(name) = named {
+            return Ok(Some(name.clone()));
         }
     }
     Ok(None)

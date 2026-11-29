@@ -1,0 +1,134 @@
+//! The sort rule chosen on the Plan screen and a plan changed for one batch, and a
+//! read's stop named under its file.
+
+use std::fs;
+
+use packing_engine::ids::BatchId;
+use packing_engine::workflows::CONFIG_FILE;
+use testkit::testdata;
+
+use super::super::plan_view::choose_rule;
+use super::super::read::{Reading, read_into_draft};
+use super::super::views::PlanEdit;
+use super::{date, edit, read, save, skipped, started};
+use crate::commands::batch::{amend_start, sort_rules_of};
+use crate::settings;
+
+const SECOND_RULE: &str = "
+[[label_sort_rules]]
+name = \"default\"
+
+[[label_sort_rules.label_groups]]
+code = \"Z\"
+name = \"Lainnya\"
+
+[[label_sort_rules]]
+name = \"harian\"
+
+[[label_sort_rules.label_groups]]
+code = \"H\"
+name = \"Harian\"
+";
+
+#[test]
+fn a_changed_plan_is_saved_as_custom_and_is_not_the_rule_used_last() {
+    let Some((program, state, _guard)) = started("app-custom") else {
+        return skipped();
+    };
+    let config = program.path().join("data").join(CONFIG_FILE);
+    let text = fs::read_to_string(&config).unwrap();
+    fs::write(&config, format!("{text}{SECOND_RULE}")).unwrap();
+    let before = fs::read_to_string(&config).unwrap();
+
+    let first = read(&state);
+    assert_eq!(first.plan.sort_rule, "default");
+    assert_eq!(first.plan.rules, ["default", "harian"]);
+
+    let chosen = state
+        .with_draft(|open| {
+            let (_, workflows) = settings::workflows(state.program())?;
+            choose_rule(open, &workflows, "harian")?;
+            assert!(choose_rule(open, &workflows, "nobody").is_err());
+            Ok(open
+                .draft
+                .plan
+                .iter()
+                .map(|group| group.code.clone())
+                .collect::<Vec<_>>())
+        })
+        .unwrap();
+    assert_eq!(
+        chosen,
+        ["H"],
+        "the plan is built again from the chosen rule"
+    );
+
+    let renamed = edit(
+        &state,
+        &[PlanEdit::Rename {
+            index: 0,
+            name: "Semua.pdf".into(),
+        }],
+    )
+    .unwrap();
+    assert_eq!(
+        renamed.sort_rule, "harian",
+        "a file name is not a change of the plan"
+    );
+    let moved = edit(&state, &[PlanEdit::MoveUp { index: 0 }]).unwrap();
+    assert_eq!(moved.sort_rule, "harian", "a move that moves nothing");
+    let ticked = edit(
+        &state,
+        &[PlanEdit::Add {
+            at: 0,
+            code: "S".into(),
+            name: "Spion".into(),
+            condition: "name contains \"spion\"".into(),
+        }],
+    )
+    .unwrap();
+    assert_eq!(ticked.sort_rule, "Custom - Batch 1");
+    assert_eq!(ticked.from_rule.as_deref(), Some("harian"));
+
+    save(&state);
+    assert_eq!(
+        fs::read_to_string(&config).unwrap(),
+        before,
+        "config.toml unchanged"
+    );
+    let after = sort_rules_of(&state).unwrap();
+    assert_eq!(after.last_used, None, "a Custom batch is not a rule used");
+    assert_eq!(after.preselected, "default");
+
+    let amend = amend_start(&state, date(), BatchId::new(1), |_| {}).unwrap();
+    assert_eq!(amend.read.plan.sort_rule, "Custom - Batch 1");
+    let codes: Vec<&str> = amend
+        .read
+        .plan
+        .rows
+        .iter()
+        .map(|row| row.code.as_str())
+        .collect();
+    assert_eq!(
+        codes,
+        ["S", "H"],
+        "the amend plans with the groups as saved"
+    );
+}
+
+#[test]
+fn a_stop_names_the_file_it_is_about() {
+    let Some((_program, state, _guard)) = started("app-stop") else {
+        return skipped();
+    };
+    let reading = Reading {
+        paths: vec![testdata("labels-plain.pdf")],
+        rule: "default".into(),
+        redo: None,
+        date: date(),
+    };
+    let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
+        panic!("a file of plain labels reads");
+    };
+    assert_eq!(stop.files, ["labels-plain.pdf"], "{}", stop.message);
+}

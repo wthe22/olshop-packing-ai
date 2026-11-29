@@ -90,11 +90,6 @@ export class Shell {
 
   // The batch number the next save will get (continuing the day).
   nextBatch = $derived((this.overview?.totals.batches ?? 0) + 1);
-  // The batch's own sort rule, for the amend's selection page's fixed line;
-  // `null` for a new batch's file list.
-  amendRule = $derived(
-    this.amendBatch !== null && this.readResult !== null ? this.readResult.plan.sort_rule : null,
-  );
 
   // Start the shell: the data folder, today's date and About.
   load = async () => {

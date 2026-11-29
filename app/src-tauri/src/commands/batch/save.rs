@@ -2,6 +2,7 @@
 //! forgotten; stopped by the verifier, the draft stays for *Save anyway* or *Cancel*.
 
 use packing_batch::{SaveOutcome, SaveProgress, SaveRequest, save};
+use packing_engine::sorting::custom_rule_name;
 
 use crate::{APP_VERSION, AppState};
 
@@ -16,21 +17,27 @@ pub(super) fn save_draft(
         state.write_day(open.date, |day| {
             day.not_archived()?;
             let batch = open.draft.batch(day.journal.fold());
-            let outcome = state
-                .with_worker(|worker| {
-                    save(
-                        &SaveRequest {
-                            worker,
-                            folder: &day.folder,
-                            draft: &open.draft,
-                            save_anyway,
-                            app: APP_VERSION,
-                            progress: on_progress,
-                        },
-                        &mut day.journal,
-                    )
-                })?
-                .map_err(|error| error.to_string())?;
+            // A plan changed for this batch is saved under its own name; the draft keeps the rule
+            // it came from for *Save anyway* and the Sort rules screen.
+            let from_rule = open.draft.rule_name.clone();
+            if open.custom {
+                open.draft.rule_name = custom_rule_name(batch);
+            }
+            let outcome = state.with_worker(|worker| {
+                save(
+                    &SaveRequest {
+                        worker,
+                        folder: &day.folder,
+                        draft: &open.draft,
+                        save_anyway,
+                        app: APP_VERSION,
+                        progress: on_progress,
+                    },
+                    &mut day.journal,
+                )
+            });
+            open.draft.rule_name = from_rule;
+            let outcome = outcome?.map_err(|error| error.to_string())?;
             if let SaveOutcome::Saved(saved) = &outcome {
                 day.outputs
                     .retain(|problem| problem.batch != saved.record.batch);

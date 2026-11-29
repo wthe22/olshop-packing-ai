@@ -208,10 +208,6 @@ export const texts = {
     cancel: "Cancel",
     dropHint: "Drop label PDFs here, or",
     addFiles: "Add files",
-    // The sort rule before *Read labels*; on the amend's selection page the batch's own rule is
-    // shown, not chosen.
-    sortRule: "Sort rule",
-    sortRuleFixed: (name: string) => `${name} (as now)`,
     pages: (n: number) => `${count(n, "page", "pages")}`,
     // A file's modify time, which is when it was downloaded: "downloaded 11:02".
     downloaded: (time: string) => `downloaded ${time}`,
@@ -226,7 +222,6 @@ export const texts = {
     // "Reading labels: page 143 of 257 (file 1 of 2)".
     reading: (page: number, pages: number, file: number, files: number) =>
       `Reading labels: page ${page} of ${pages} (file ${file} of ${files})`,
-    back: "Back",
   },
 
   // One unseen logo of the batch, asked about before the
@@ -271,15 +266,13 @@ export const texts = {
   plan: {
     // The batch names the set it is packed with:
     // "Batch 3 · set default · 2 files · 257 pages · 256 orders · 0 already saved".
-    header: (
-      batch: number,
-      sortRule: string,
-      files: number,
-      pages: number,
-      orders: number,
-      alreadySaved: number,
-    ) =>
-      `Batch ${batch} · sort rule ${sortRule} · ${count(files, "file", "files")} · ${count(pages, "page", "pages")} · ${count(orders, "order", "orders")} · ${alreadySaved} already saved`,
+    // The header around the **Sort rule** list: "Batch 3", then "2 files · 257 pages · …".
+    batch: (batch: number) => `Batch ${batch}`,
+    sortRule: "Sort rule",
+    counts: (files: number, pages: number, orders: number, alreadySaved: number) =>
+      `${count(files, "file", "files")} · ${count(pages, "page", "pages")} · ${count(orders, "order", "orders")} · ${alreadySaved} already saved`,
+    // Under **Warnings ▸**, the warnings about no one file.
+    otherWarnings: "Other",
     // After the header when the batch held repeats: "14 copies left out ▸".
     leftOut: (n: number) => `${count(n, "copy", "copies")} left out ▸`,
     changeRepeats: "Change",
@@ -298,7 +291,7 @@ export const texts = {
     moveDown: "Move down",
     expand: "Order contents",
     collapse: "Hide order contents",
-    addGroup: "+ Add a group for this batch",
+    addGroup: "Add Group",
     editRule: "Edit sort rule",
     addCode: "Code",
     addName: "Name",
@@ -414,8 +407,12 @@ export const texts = {
     copyOf: (rule: string) => `a copy of ${rule}`,
     create: "Create",
     renameTo: "Rename",
-    ruleNeedsName: "A rule needs a name.",
-    ruleNameTaken: "A rule with that name is already there.",
+    // Why a rule name is refused, by `ruleNameProblem`.
+    ruleNameProblems: {
+      empty: "A rule needs a name.",
+      exists: "A rule with that name is already there.",
+      custom: "A name that starts with Custom is kept for a plan changed for one batch.",
+    },
     askDeleteRule: (rule: string): Question => ({
       title: `Delete the sort rule ${rule}?`,
       body: "Saved batches keep the rule they were saved with.",

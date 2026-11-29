@@ -53,9 +53,27 @@ export interface PlanView {
   add_at: number;
   // The sort rule is one group that takes every order: one group PDF.
   no_groups: boolean;
-  // The sort rule's name: the one chosen on the New batch screen, or the batch's own for an
-  // amend.
+  // The name the plan is saved under: the chosen sort rule's, `Custom - Batch 3` once changed for
+  // this batch, or an amended batch's own.
   sort_rule: string;
+  // The rule of `config.toml` the plan was built from, which *Edit sort rule* opens; `null` for an
+  // amend whose rule is not there any more.
+  from_rule: string | null;
+  // The sort rules that are on, to choose from.
+  rules: string[];
+}
+
+// One read warning and the chosen file it is about, by name; `null` when about no one file.
+export interface ReadWarning {
+  file: string | null;
+  text: string;
+}
+
+// A read that stopped: its message and the chosen files it is about, under which the file list
+// shows it; none when it is about no one file.
+export interface ReadStop {
+  message: string;
+  files: string[];
 }
 
 // One unseen logo as the logo prompt shows it: the
@@ -75,7 +93,7 @@ export interface ReadResult {
   orders: number;
   total_orders: number;
   already_saved: number;
-  warnings: string[];
+  warnings: ReadWarning[];
   // The batch being redone when this read is an amend; `null` for a new batch.
   amend: number | null;
   // The courier names the prompt's buttons show, in `parser.toml` order.
@@ -224,16 +242,26 @@ export type PlanEdit =
 export const checkFiles = (paths: string[], redo: number | null): Promise<FileCheck[]> =>
   invoke("check_files", { paths, redo });
 
-// *Read labels*: read the chosen files and open the Plan screen. `sortRule` is the rule chosen on
-// the file list; `redo` is the batch being redone when the read comes from the amend's selection
-// page, `null` for a new batch — an amend reads with that batch's rule, whatever `sortRule` says.
+// *Read labels*: read the chosen files and open the Plan screen. A new batch reads with the
+// preselected sort rule (the Plan screen chooses another); `redo` is the batch being redone when the
+// read comes from the amend's selection page, which reads with that batch's rule. A stop rejects with
+// a `ReadStop`.
 // The selection is read exactly as it stands: the batch's own inputs in their recorded order, an
 // added file where the owner put it, a file taken off the list not read at all.
-export const readLabels = (
-  paths: string[],
-  sortRule = "default",
-  redo: number | null = null,
-): Promise<ReadResult> => invoke("read_labels", { paths, sortRule, redo });
+export const readLabels = (paths: string[], redo: number | null = null): Promise<ReadResult> =>
+  invoke("read_labels", { paths, redo });
+
+// What a rejected read carries: the back end's `ReadStop`, or any other failure as a stop about no
+// one file.
+export function readStopOf(error: unknown): ReadStop {
+  if (typeof error === "object" && error !== null && "message" in error && "files" in error) {
+    return error as ReadStop;
+  }
+  return { message: String(error), files: [] };
+}
+
+// The Plan screen's **Sort rule**: the plan built again from another rule.
+export const chooseRule = (name: string): Promise<PlanView> => invoke("choose_rule", { name });
 
 export const cancelRead = (): Promise<void> => invoke("cancel_read");
 

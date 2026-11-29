@@ -10,7 +10,7 @@
   import * as batch from "../lib/api/batch";
   import { listen } from "@tauri-apps/api/event";
   import { texts } from "../texts";
-  import { planButtons } from "./planFlow";
+  import { planButtons, ruleChoices, warningsByFile } from "./planFlow";
   import AddGroupForm from "./AddGroupForm.svelte";
   import PlanRow from "./PlanRow.svelte";
   import SaveProgress from "./SaveProgress.svelte";
@@ -62,6 +62,7 @@
   let showWarnings = $state(false);
   let showLeftOut = $state(false);
   const leftOut = $derived(read.repeats ? leftOutLines(read.repeats) : []);
+  const warningGroups = $derived(warningsByFile(read.warnings));
   let expanded = $state<string[]>([]);
   let error = $state("");
 
@@ -78,6 +79,16 @@
     error = "";
     try {
       view = await batch.plan(edits);
+    } catch (e) {
+      error = String(e);
+    }
+  }
+
+  // **Sort rule**: the plan built again from another rule; the changes made here go.
+  async function chooseRule(name: string) {
+    error = "";
+    try {
+      view = await batch.chooseRule(name);
     } catch (e) {
       error = String(e);
     }
@@ -160,32 +171,17 @@
 <main>
   <DayTitle {day} {today} inBatch />
   <div class="bar">
-    <h2>
-      {#if amending}
-        {texts.plan.amendTitle(batchNo)}
-      {:else}
-        {texts.plan.header(
-          batchNo,
-          read.plan.sort_rule,
-          read.files,
-          read.pages,
-          read.orders,
-          read.already_saved,
-        )}
-      {/if}
-    </h2>
-    {#if amending}
-      <span class="sub">
-        {texts.plan.header(
-          batchNo,
-          read.plan.sort_rule,
-          read.files,
-          read.pages,
-          read.orders,
-          read.already_saved,
-        )}
-      </span>
-    {/if}
+    <h2>{amending ? texts.plan.amendTitle(batchNo) : texts.plan.batch(batchNo)}</h2>
+    <span class="sub">·</span>
+    <label class="rule">
+      {texts.plan.sortRule}:
+      <select value={view.sort_rule} onchange={(event) => chooseRule(event.currentTarget.value)}>
+        {#each ruleChoices(view) as rule (rule)}
+          <option value={rule}>{rule}</option>
+        {/each}
+      </select>
+    </label>
+    <span class="sub">· {texts.plan.counts(read.files, read.pages, read.orders, read.already_saved)}</span>
     <span class="grow"></span>
     <button onclick={back}>{buttons.top}</button>
   </div>
@@ -214,11 +210,14 @@
         {texts.plan.warnings(read.warnings.length)}
       </button>
       {#if showWarnings}
-        <ul>
-          {#each read.warnings as warning}
-            <li>{warning}</li>
-          {/each}
-        </ul>
+        {#each warningGroups as group (group.file)}
+          <p class="warning-file">{group.file ?? texts.plan.otherWarnings}</p>
+          <ul>
+            {#each group.lines as line}
+              <li>{line}</li>
+            {/each}
+          </ul>
+        {/each}
       {/if}
     {/if}
   </div>
@@ -317,8 +316,23 @@
   }
 
   .warnings ul {
-    margin: 0.35rem 0 0;
+    margin: 0.2rem 0 0;
     padding-left: 1.2rem;
+  }
+
+  /* The name of the file the warnings under it are about. */
+  .warning-file {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .rule {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0.5rem;
   }
 
   /*: the plan is the one catch-all entry, so every order goes into one PDF set. */

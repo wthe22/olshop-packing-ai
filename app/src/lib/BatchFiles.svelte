@@ -1,9 +1,12 @@
 <script lang="ts">
   // A batch's file list: the drop hint with *Add files*, the chosen label
   // PDFs with their pages, download time and used-in-batch lines and *Remove*, and the foot with
-  // the selection summary and *Read labels*. The screen keeps the list and runs the commands;
-  // nothing is read or written here.
-  import type { FileCheck } from "../lib/api/batch";
+  // the selection summary and *Read labels*. While the labels are read the list stays and the
+  // screen's progress stands in the foot's place. A stop stands under the last file it is about,
+  // whose rows are marked red, or under the list when it is about no one file. The screen keeps the
+  // list and runs the commands; nothing is read or written here.
+  import type { Snippet } from "svelte";
+  import type { FileCheck, ReadStop } from "../lib/api/batch";
   import { texts } from "../texts";
 
   let {
@@ -13,6 +16,8 @@
     error,
     note,
     chips,
+    stop,
+    reading,
     onAdd,
     onRemove,
     onRead,
@@ -25,15 +30,22 @@
     note: string;
     // A file's group chip and line when it holds a repeat, by its number in the list (from 1).
     chips: Map<number, { chip: string; line: string }>;
+    stop: ReadStop | null;
+    // The progress while the labels are read, in the foot's place; `null` when not reading.
+    reading: Snippet | null;
     onAdd: () => void;
     onRemove: (path: string) => void;
     onRead: () => void;
   } = $props();
+
+  const stopped = (file: FileCheck) => stop?.files.includes(file.name) ?? false;
+  // The row the stop's message stands under: the last listed file it is about.
+  const stopAt = $derived(stop ? listed.findLastIndex(stopped) : -1);
 </script>
 
 <div class="drop">
   <span>{texts.newBatch.dropHint}</span>
-  <button disabled={busy} onclick={onAdd}>{texts.newBatch.addFiles}</button>
+  <button disabled={busy || reading !== null} onclick={onAdd}>{texts.newBatch.addFiles}</button>
 </div>
 
 {#if error}
@@ -47,7 +59,7 @@
   <ul class="files">
     {#each listed as file, i (file.path)}
       {@const chip = chips.get(i + 1)}
-      <li>
+      <li class:stopped={stopped(file)}>
         {#if chip}<span class="chip">▌{chip.chip}</span>{/if}
         <span class="name">{file.name}</span>
         <span class="pages">{texts.newBatch.pages(file.pages)}</span>
@@ -56,24 +68,38 @@
           <span class="used">{texts.newBatch.usedInBatch(file.used_in_batch)}</span>
         {/if}
         {#if chip}<span class="used">{chip.line}</span>{/if}
-        <button class="remove" title={texts.newBatch.removeTitle} onclick={() => onRemove(file.path)}
-          >{texts.newBatch.remove}</button
+        <button
+          class="remove"
+          title={texts.newBatch.removeTitle}
+          disabled={reading !== null}
+          onclick={() => onRemove(file.path)}>{texts.newBatch.remove}</button
         >
       </li>
+      {#if stop && i === stopAt}
+        <li class="stopped stop-line">{stop.message}</li>
+      {/if}
     {/each}
   </ul>
 {/if}
 
-<div class="foot">
-  <span class="selected">
-    {#if listed.length > 0}
-      {texts.newBatch.selected(listed.length, totalPages)}
-    {/if}
-  </span>
-  <button class="primary" disabled={listed.length === 0} onclick={onRead}>
-    {texts.newBatch.read}
-  </button>
-</div>
+{#if stop && stopAt === -1}
+  <p class="stop-line unfiled">{stop.message}</p>
+{/if}
+
+{#if reading}
+  {@render reading()}
+{:else}
+  <div class="foot">
+    <span class="selected">
+      {#if listed.length > 0}
+        {texts.newBatch.selected(listed.length, totalPages)}
+      {/if}
+    </span>
+    <button class="primary" disabled={listed.length === 0} onclick={onRead}>
+      {texts.newBatch.read}
+    </button>
+  </div>
+{/if}
 
 <style>
   .note {
@@ -146,6 +172,28 @@
 
   .remove {
     padding: 0.1rem 0.5rem;
+  }
+
+  /* A file a stop is about: a red bar at its left; the message under it in red. */
+  .files li.stopped {
+    box-shadow: inset 4px 0 0 var(--danger);
+  }
+
+  .stop-line {
+    color: var(--danger);
+    white-space: pre-wrap;
+  }
+
+  .files li.stop-line {
+    background: var(--danger-bg);
+  }
+
+  .unfiled {
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-lg);
+    background: var(--danger-bg);
   }
 
   .foot {

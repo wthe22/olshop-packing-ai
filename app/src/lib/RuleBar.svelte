@@ -46,7 +46,7 @@
   async function submit() {
     const problem = ruleNameProblem(name, rules.map((rule) => rule.name));
     if (problem !== null) {
-      error = problem === "empty" ? texts.sortRules.ruleNeedsName : texts.sortRules.ruleNameTaken;
+      error = texts.sortRules.ruleNameProblems[problem];
       return;
     }
     error = "";

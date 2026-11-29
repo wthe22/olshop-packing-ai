@@ -4,17 +4,18 @@
 
 use packing_engine::orders::display_name;
 use packing_engine::rules::parse_filter;
-use packing_engine::sorting::{PlanGroup, REST_CODE, SortedGroup};
-use packing_engine::workflows::Filter;
+use packing_engine::sorting::{PlanGroup, REST_CODE, SortedGroup, custom_rule_name, plan_groups};
+use packing_engine::workflows::{Filter, Workflows};
 use packing_store::Fold;
 
 use crate::{OpenDraft, PlanEntry};
 
 use super::views::{PlanEdit, PlanRow, PlanRowKind, PlanView, RunView};
 
-pub(super) fn plan_view(open: &OpenDraft, fold: &Fold) -> PlanView {
+pub(super) fn plan_view(open: &OpenDraft, fold: &Fold, workflows: &Workflows) -> PlanView {
     let draft = &open.draft;
-    let sorted = draft.sorted(draft.batch(fold));
+    let batch = draft.batch(fold);
+    let sorted = draft.sorted(batch);
     let entries = &open.entries;
     let movable = movable(entries);
     let mut taken = sorted.groups.iter().peekable();
@@ -51,7 +52,19 @@ pub(super) fn plan_view(open: &OpenDraft, fold: &Fold) -> PlanView {
         rows,
         add_at: movable,
         no_groups: entries.len() == 1 && entries[0].group.filter.is_none(),
-        sort_rule: draft.rule_name.clone(),
+        sort_rule: match open.custom {
+            true => custom_rule_name(batch),
+            false => draft.rule_name.clone(),
+        },
+        from_rule: workflows
+            .sort_rule(&draft.rule_name)
+            .map(|rule| rule.name.clone()),
+        rules: workflows
+            .sort_rules
+            .iter()
+            .filter(|rule| rule.enabled)
+            .map(|rule| rule.name.clone())
+            .collect(),
     }
 }
 
@@ -136,16 +149,23 @@ fn mark_duplicates(rows: &mut [PlanRow]) {
 /// filter that does not parse, stops with its message and the plan as before.
 pub(super) fn apply_edits(open: &mut OpenDraft, edits: &[PlanEdit]) -> Result<(), String> {
     let mut entries = open.entries.clone();
+    let mut custom = open.custom;
     for edit in edits {
         let movable = movable(&entries);
         match edit {
             PlanEdit::SetSkipped { index, skipped } => {
-                entry(&mut entries, *index)?.skipped = *skipped
+                let entry = entry(&mut entries, *index)?;
+                custom |= entry.skipped != *skipped;
+                entry.skipped = *skipped;
             }
             PlanEdit::MoveUp { index } if *index > 0 && *index < movable => {
                 entries.swap(index - 1, *index);
+                custom = true;
             }
-            PlanEdit::MoveDown { index } if index + 1 < movable => entries.swap(*index, index + 1),
+            PlanEdit::MoveDown { index } if index + 1 < movable => {
+                entries.swap(*index, index + 1);
+                custom = true;
+            }
             PlanEdit::MoveUp { .. } | PlanEdit::MoveDown { .. } => {}
             PlanEdit::Add {
                 at,
@@ -168,6 +188,7 @@ pub(super) fn apply_edits(open: &mut OpenDraft, edits: &[PlanEdit]) -> Result<()
                     skipped: false,
                 };
                 entries.insert((*at).min(movable), entry);
+                custom = true;
             }
             PlanEdit::Rename { index, name } => {
                 let stem = name.trim().trim_end_matches(".pdf").to_string();
@@ -176,6 +197,26 @@ pub(super) fn apply_edits(open: &mut OpenDraft, edits: &[PlanEdit]) -> Result<()
         }
     }
     open.entries = entries;
+    open.custom = custom;
+    open.apply_plan();
+    Ok(())
+}
+
+/// Another sort rule chosen on the Plan screen: the plan built again from it, the changes made for
+/// this batch gone.
+pub(super) fn choose_rule(
+    open: &mut OpenDraft,
+    workflows: &Workflows,
+    name: &str,
+) -> Result<(), String> {
+    let rule = workflows
+        .sort_rules
+        .iter()
+        .find(|rule| rule.enabled && rule.name == name)
+        .ok_or_else(|| format!("There is no sort rule \"{name}\" that is on."))?;
+    open.draft.rule_name = rule.name.clone();
+    open.entries = entries_of(&plan_groups(rule));
+    open.custom = false;
     open.apply_plan();
     Ok(())
 }

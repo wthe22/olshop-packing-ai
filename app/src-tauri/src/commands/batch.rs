@@ -30,8 +30,8 @@ use self::read::{Reading, read_into_draft, read_result};
 use self::repeats::RepeatChoices;
 use self::shops::ShopAnswer;
 use self::views::{
-    AmendStart, FileCheckView, PlanEdit, PlanView, ReadProgress, ReadResult, SaveProgressEvent,
-    SaveResultView, file_view,
+    AmendStart, FileCheckView, PlanEdit, PlanView, ReadProgress, ReadResult, ReadStop,
+    SaveProgressEvent, SaveResultView, file_view,
 };
 
 /// The date a new batch is for: the one the Day screen has open.
@@ -117,28 +117,40 @@ pub(crate) fn sort_rules_of(state: &AppState) -> Result<SortRulesView, String> {
 }
 
 /// *Read labels*: read on a blocking thread, emitting `read-progress {page, pages}`. A read
-/// replaces any open draft. `sort_rule` names the sort rule; `redo` is the batch an amend redoes,
-/// which reads with that batch's rule.
+/// replaces any open draft. A new batch reads with the preselected sort rule (the Plan screen
+/// chooses another); `redo` is the batch an amend redoes, which reads with that batch's rule.
 #[tauri::command]
 pub async fn read_labels(
     app: AppHandle,
     paths: Vec<String>,
-    sort_rule: String,
     redo: Option<BatchId>,
-) -> Result<ReadResult, String> {
+) -> Result<ReadResult, ReadStop> {
     let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let reading = Reading {
             paths,
-            rule: sort_rule,
+            rule: sort_rules_of(&state)?.preselected,
             redo,
             date: open_date(&state)?,
         };
         read_into_draft(&state, reading, progress_to(app.clone()))
     })
     .await
-    .map_err(|error| format!("the reading task stopped: {error}"))?
+    .map_err(|error| ReadStop::from(format!("the reading task stopped: {error}")))?
+}
+
+/// The Plan screen's **Sort rule**: the plan built again from another rule.
+#[tauri::command]
+pub fn choose_rule(state: State<'_, AppState>, name: String) -> Result<PlanView, String> {
+    let (_, workflows) = settings::workflows(state.program())?;
+    state.with_draft(|open| {
+        plan_view::choose_rule(open, &workflows, &name)?;
+        state.with_data(|data| {
+            let day = data.open_day(open.date)?;
+            Ok(plan_view::plan_view(open, day.journal.fold(), &workflows))
+        })
+    })
 }
 
 fn progress_to(app: AppHandle) -> impl Fn(Progress) + Send + 'static {
@@ -210,11 +222,12 @@ pub(crate) fn resolve(state: &AppState, choices: &RepeatChoices) -> Result<ReadR
 /// Apply the plan edits and sort again.
 #[tauri::command]
 pub fn plan(state: State<'_, AppState>, edits: Vec<PlanEdit>) -> Result<PlanView, String> {
+    let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
         plan_view::apply_edits(open, &edits)?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(plan_view::plan_view(open, day.journal.fold()))
+            Ok(plan_view::plan_view(open, day.journal.fold(), &workflows))
         })
     })
 }
@@ -281,7 +294,7 @@ pub(crate) fn amend_start(
         redo: Some(batch),
         date,
     };
-    let read = read_into_draft(state, reading, on_progress)?;
+    let read = read_into_draft(state, reading, on_progress).map_err(|stop| stop.message)?;
     Ok(AmendStart {
         batch,
         files: files.iter().map(file_view).collect(),

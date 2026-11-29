@@ -144,6 +144,15 @@ fn a_rule_is_added_renamed_and_deleted_and_the_last_one_stays() {
         rename_rule(BUNDLED_PARSER, &text, "minggu", "x").unwrap_err(),
         EditError::NoRule("minggu".into())
     );
+    assert_eq!(
+        add_rule(BUNDLED_PARSER, &text, "Custom - Batch 3", NewRule::Empty).unwrap_err(),
+        EditError::CustomName,
+        "the name of a plan changed for one batch"
+    );
+    assert_eq!(
+        rename_rule(BUNDLED_PARSER, &text, "harian", "custom harian").unwrap_err(),
+        EditError::CustomName
+    );
     match add_rule(BUNDLED_PARSER, &text, "harian", NewRule::Empty).unwrap_err() {
         EditError::Check(error) => assert!(error.message.contains("a name of its own"), "{error}"),
         other => panic!("{other:?}"),

@@ -21,14 +21,11 @@ import { texts } from "../src/texts.ts";
 const rules = ["default", "harian", "ramadhan"];
 
 test("the sort rule's words are the designed words", () => {
-  assert.equal(texts.newBatch.sortRule, "Sort rule");
-  assert.equal(texts.newBatch.sortRuleFixed("default"), "default (as now)");
+  assert.equal(texts.plan.sortRule, "Sort rule");
   assert.equal(texts.sortRules.copyOf("default"), "a copy of default");
   assert.equal(texts.noGroups, "No groups yet: all orders go into one PDF");
-  assert.equal(
-    texts.plan.header(3, "default", 2, 257, 256, 0),
-    "Batch 3 · sort rule default · 2 files · 257 pages · 256 orders · 0 already saved",
-  );
+  assert.equal(texts.plan.batch(3), "Batch 3");
+  assert.equal(texts.plan.counts(2, 257, 256, 0), "2 files · 257 pages · 256 orders · 0 already saved");
 });
 
 test("the Amend question names the batch's sort rule, in the words the guide quotes", () => {
@@ -77,10 +74,12 @@ test("the Sort rules screen opens on the open batch's rule, else the preselected
   assert.equal(openingRule(rules, "lebaran", "harian"), "harian", "a rule that is gone");
 });
 
-test("a rule's name is refused when blank or taken, upper and lower case alike", () => {
+test("a rule's name is refused when blank, taken or starting with Custom, upper and lower case alike", () => {
   assert.equal(ruleNameProblem("  ", rules), "empty");
   assert.equal(ruleNameProblem("Harian", rules), "exists");
   assert.equal(ruleNameProblem(" lebaran ", rules), null);
+  assert.equal(ruleNameProblem("Custom - Batch 3", rules), "custom");
+  assert.equal(ruleNameProblem(" custom harian", rules), "custom");
 });
 
 test("the only rule that is on stays on, and the last rule stays", () => {

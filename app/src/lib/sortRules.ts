@@ -16,13 +16,14 @@ export function openingRule(rules: string[], draftRule: string | null, preselect
   return draftRule !== null && rules.includes(draftRule) ? draftRule : preselectRule(rules, preselected);
 }
 
-// Why a rule name cannot be used, or `null` when it can: blank, or already a rule's (upper and
-// lower case count as the same).
-export type RuleNameProblem = "empty" | "exists";
+// Why a rule name cannot be used, or `null` when it can: blank, already a rule's (upper and lower
+// case count as the same), or starting with *Custom*, the name of a plan changed for one batch.
+export type RuleNameProblem = "empty" | "exists" | "custom";
 
 export function ruleNameProblem(name: string, rules: string[]): RuleNameProblem | null {
   const trimmed = name.trim();
   if (trimmed === "") return "empty";
+  if (trimmed.toLowerCase().startsWith("custom")) return "custom";
   if (rules.some((rule) => rule.toLowerCase() === trimmed.toLowerCase())) return "exists";
   return null;
 }

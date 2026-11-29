@@ -10,7 +10,7 @@ use std::sync::mpsc;
 use std::thread;
 
 use jiff::civil::Date;
-use packing_batch::{Draft, ReadRequest, amend, check_files, read_draft};
+use packing_batch::{BatchError, Draft, ReadRequest, amend, check_files, read_draft};
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::repeats::LeftOutBecause;
 
@@ -26,7 +26,7 @@ use super::plan_view::{entries_of, plan_view};
 use super::repeats::repeats_view;
 use super::shops::shop_prompt;
 
-use super::views::ReadResult;
+use super::views::{ReadResult, ReadStop, ReadWarning};
 
 /// What to read: the files in reading order, the sort rule's name, the batch an amend redoes,
 /// and the date the batch is for.
@@ -37,15 +37,15 @@ pub(super) struct Reading {
     pub date: Date,
 }
 
-/// Read into a new open draft, replacing any earlier one. A stop returns its message and keeps
-/// nothing.
+/// Read into a new open draft, replacing any earlier one. A stop returns its message and the
+/// files it is about, and keeps nothing.
 pub(super) fn read_into_draft(
     state: &AppState,
     reading: Reading,
     on_progress: impl Fn(Progress) + Send + 'static,
-) -> Result<ReadResult, String> {
+) -> Result<ReadResult, ReadStop> {
     if reading.paths.is_empty() {
-        return Err("Choose at least one label file first.".to_string());
+        return Err("Choose at least one label file first.".to_string().into());
     }
     let (_, workflows) = settings::workflows(state.program())?;
     let accounts = settings::accounts(state.program())?;
@@ -78,31 +78,29 @@ pub(super) fn read_into_draft(
                 None,
             ),
         };
-        state
-            .with_worker(|worker| {
-                let files = check_files(worker, &reading.paths, &day.folder, fold, reading.redo)?;
-                let mut draft = read_draft(ReadRequest {
-                    worker,
-                    files,
-                    workflows: &workflows,
-                    rule: &rule,
-                    fold,
-                    accounts: &accounts,
-                    redo: reading.redo,
-                    cancel,
-                    progress,
-                })?;
-                if let Some(record) = &record {
-                    draft.keep_as_recorded(record)?;
-                }
-                let pictures = read_pictures(worker, &draft);
-                Ok((draft, pictures))
-            })?
-            .map_err(|error: packing_batch::BatchError| error.to_string())
+        state.with_worker(|worker| -> Result<_, BatchError> {
+            let files = check_files(worker, &reading.paths, &day.folder, fold, reading.redo)?;
+            let mut draft = read_draft(ReadRequest {
+                worker,
+                files,
+                workflows: &workflows,
+                rule: &rule,
+                fold,
+                accounts: &accounts,
+                redo: reading.redo,
+                cancel,
+                progress,
+            })?;
+            if let Some(record) = &record {
+                draft.keep_as_recorded(record)?;
+            }
+            let pictures = read_pictures(worker, &draft);
+            Ok((draft, pictures))
+        })
     });
     state.clear_cancel();
     let _ = forwarder.join();
-    let (draft, logo_pictures) = read?;
+    let (draft, logo_pictures) = read??;
 
     let mut open = OpenDraft {
         date: reading.date,
@@ -110,6 +108,7 @@ pub(super) fn read_into_draft(
         draft,
         logo_pictures,
         skipped_logos: Vec::new(),
+        custom: false,
     };
     open.apply_plan();
     let result = state.with_data(|data| {
@@ -144,25 +143,46 @@ pub(super) fn read_result(open: &OpenDraft, fold: &Fold, workflows: &Workflows) 
         logos: logo_views(open),
         shops: shop_prompt(draft),
         repeats: repeats_view(draft),
-        plan: plan_view(open, fold),
+        plan: plan_view(open, fold, workflows),
     }
 }
 
-/// The orders already saved, the repeats, then each order's own warnings.
-fn warnings(draft: &Draft, fold: &Fold, saved_earlier: usize) -> Vec<String> {
-    let mut lines = Vec::new();
+/// Each order's own warnings under the file it is about, in the files' order; then those about no
+/// one file: the orders already saved and the repeats.
+fn warnings(draft: &Draft, fold: &Fold, saved_earlier: usize) -> Vec<ReadWarning> {
+    let inputs = draft.inputs(fold);
+    let mut lines: Vec<(usize, ReadWarning)> = draft
+        .findings(fold)
+        .into_iter()
+        .map(|finding| {
+            let at = finding
+                .pdf
+                .and_then(|pdf| inputs.iter().position(|input| input.pdf == pdf))
+                .unwrap_or(inputs.len());
+            let file = inputs.get(at).map(|input| input.filename.clone());
+            (
+                at,
+                ReadWarning {
+                    file,
+                    text: finding.text,
+                },
+            )
+        })
+        .collect();
+    lines.sort_by_key(|(at, _)| *at);
+    let mut lines: Vec<ReadWarning> = lines.into_iter().map(|(_, line)| line).collect();
+    let unfiled = |text: String| ReadWarning { file: None, text };
     if saved_earlier > 0 {
-        lines.push(format!(
+        lines.push(unfiled(format!(
             "{saved_earlier} orders were already saved today and are left out."
-        ));
+        )));
     }
     let (repeats, extra, pages) = draft.orders.repeat_counts(&draft.copies);
     if repeats > 0 {
-        lines.push(format!(
+        lines.push(unfiled(format!(
             "{repeats} orders are in the files more than once: {extra} extra copies \
              ({pages} pages) are left out, one copy of each order is kept."
-        ));
+        )));
     }
-    lines.extend(draft.findings(fold).into_iter().map(|finding| finding.text));
     lines
 }

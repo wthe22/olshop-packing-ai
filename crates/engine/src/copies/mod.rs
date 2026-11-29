@@ -92,6 +92,23 @@ pub enum CopiesStop {
     NotLabel { input: String, page: u16 },
 }
 
+impl CopiesStop {
+    /// The inputs the stop is about, by name.
+    pub fn inputs(&self) -> Vec<&str> {
+        match self {
+            CopiesStop::NoOrderId { input, .. }
+            | CopiesStop::ContinuesNothing { input, .. }
+            | CopiesStop::ContinuesAnother { input, .. }
+            | CopiesStop::NotLabel { input, .. } => vec![input.as_str()],
+            CopiesStop::NoSlip(no_slip) => no_slip
+                .files
+                .iter()
+                .map(|file| file.name.as_str())
+                .collect(),
+        }
+    }
+}
+
 impl fmt::Display for CopiesStop {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {

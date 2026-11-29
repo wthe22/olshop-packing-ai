@@ -31,6 +31,22 @@ pub struct PlanGroup {
     pub file_name: Option<String>,
 }
 
+/// The start of the name a plan changed for one batch is saved under; no sort rule may take a name
+/// that starts with it.
+pub const CUSTOM_PREFIX: &str = "Custom";
+
+/// The name a plan changed for `batch` is saved under: `Custom - Batch 3`.
+pub fn custom_rule_name(batch: BatchId) -> String {
+    format!("{CUSTOM_PREFIX} - Batch {batch}")
+}
+
+/// A name a plan changed for one batch was saved under, not a sort rule's.
+pub fn is_custom_rule_name(name: &str) -> bool {
+    name.trim()
+        .to_lowercase()
+        .starts_with(&CUSTOM_PREFIX.to_lowercase())
+}
+
 /// The plan as a saved batch keeps it: the rule's name and the groups as used.
 pub fn plan_snapshot(rule_name: &str, plan: &[PlanGroup]) -> LabelSortRule {
     LabelSortRule {
