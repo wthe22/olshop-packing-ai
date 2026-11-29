@@ -3,6 +3,7 @@ look right. Each date folder keeps `update v{version}\\update.toml` and the copi
 
     python update-backup.py revert "D:\\Packing\\packing-data" [v0.8.0-alpha.11] [--dry-run]
     python update-backup.py delete "D:\\Packing\\packing-data" [v0.8.0-alpha.11] [--dry-run]
+    python update-backup.py --help
 
 `revert` puts each file the Update moved back, deletes each copy and each view it wrote, and puts back each
 file whose content it changed from the copy beside the list. The folder is then renamed
@@ -17,8 +18,7 @@ Windows refuses (in use) is named and left; the rest go on. There is no way back
 wrong.
 
 `--dry-run` lists what would happen and changes nothing. When the data folder holds Updates of more than one
-version, the version is given after the folder. Started with nothing (a double-click), the script asks for
-the folder, revert or delete, the version only when there is more than one, and once more before a delete.
+version, the version is given after the folder. With no arguments (a double-click) it prints this text and changes nothing.
 
 Close every copy of Packing that uses the data folder first. Needs Python 3.11 or later.
 """
@@ -43,6 +43,7 @@ LOG = "update.toml"
 JOURNAL = "journal.jsonl"
 RETRIES = 5
 MEGABYTE = 1024 * 1024
+HELP_FLAGS = {"-h", "--help"}
 
 
 def sha256_of(path: Path) -> str:
@@ -245,8 +246,8 @@ def versions_found(data_dir: Path, command: str):
     return sorted(found, key=by_number)
 
 
-def choose_version(data_dir: Path, command: str, given, asked: bool):
-    """The version named, the only one there, or the one the owner picks; None to stop."""
+def choose_version(data_dir: Path, command: str, given):
+    """The version named or the only one there; None to stop."""
     if given:
         version = VERSION.match(given)
         if not version:
@@ -260,32 +261,16 @@ def choose_version(data_dir: Path, command: str, given, asked: bool):
         print(f"Working on the Update of v{found[0]}.\n")
         return found[0]
     print("More than one Update is there: " + ", ".join(f"v{version}" for version in found) + ".")
-    if not asked:
-        print(f'Name one: python update-backup.py {command} "{data_dir}" v{found[-1]}')
-        return None
-    picked = VERSION.match(input("Which one: ").strip())
-    if not picked or picked.group(1) not in found:
-        print("That is not one of them.")
-        return None
-    return picked.group(1)
+    print(f'Name one: python update-backup.py {command} "{data_dir}" v{found[-1]}')
+    return None
 
 
-def confirmed_delete(plan: list, version: str) -> bool:
-    size = sum(folder_size(folder) for _, folders in plan for folder in folders)
-    count = sum(len(folders) for _, folders in plan)
-    answer = input(f"Delete {count} update folder(s) of v{version} ({megabytes(size)})? (y/n): ")
-    return answer.strip().lower() == "y"
-
-
-def work(command: str, data_dir: Path, given, asked: bool, dry_run: bool) -> int:
-    version = choose_version(data_dir, command, given, asked)
+def work(command: str, data_dir: Path, given, dry_run: bool) -> int:
+    version = choose_version(data_dir, command, given)
     if version is None:
         return 2
     targets, handle = COMMANDS[command]
     plan = [(date_dir, found) for date_dir in date_dirs(data_dir) if (found := targets(date_dir, version))]
-    if command == "delete" and asked and not dry_run and plan and not confirmed_delete(plan, version):
-        print("Nothing deleted.")
-        return 2
     run = Run(dry_run)
     try:
         for date_dir, found in plan:
@@ -296,37 +281,25 @@ def work(command: str, data_dir: Path, given, asked: bool, dry_run: bool) -> int
     return report(command, run)
 
 
-def ask_command() -> str:
-    answer = input("Revert or delete the backup of the Update? (r/d): ").strip().lower()
-    return {"r": "revert", "d": "delete"}.get(answer[:1], "")
-
-
 def main(argv) -> int:
+    if not argv or any(arg in HELP_FLAGS for arg in argv):
+        print(__doc__)
+        return 0 if argv else 2
     words = [arg for arg in argv if arg != "--dry-run"]
-    unknown = [arg for arg in words if arg.startswith("--")]
+    unknown = [arg for arg in words if arg.startswith("-")]
     if unknown:
-        print(f"Unknown option {unknown[0]}; the option is --dry-run.")
+        print(f"Unknown option {unknown[0]}; run with --help to see the options.")
         return 2
-    asked = not words
-    if asked:
-        data_dir = Path(input("Data folder: ").strip().strip('"'))
-        command = ask_command()
-        given = None
-    else:
-        command = words[0]
-        data_dir = Path(words[1]) if len(words) > 1 else Path()
-        given = words[2] if len(words) > 2 else None
-    if command not in COMMANDS or (not asked and len(words) < 2):
-        print('Usage: python update-backup.py revert|delete "<data folder>" [v<version>] [--dry-run]')
-        code = 2
-    elif not data_dir.is_dir():
+    command = words[0] if words else ""
+    if command not in COMMANDS or len(words) not in (2, 3):
+        print('Usage: python update-backup.py revert|delete "<data folder>" [v<version>] [--dry-run]  (--help shows more)')
+        return 2
+    data_dir = Path(words[1])
+    if not data_dir.is_dir():
         print(f"{data_dir} is not a folder.")
-        code = 2
-    else:
-        code = work(command, data_dir, given, asked, "--dry-run" in argv)
-    if asked:
-        input("\nPress Enter to close.")
-    return code
+        return 2
+    given = words[2] if len(words) == 3 else None
+    return work(command, data_dir, given, "--dry-run" in argv)
 
 
 if __name__ == "__main__":

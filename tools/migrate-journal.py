@@ -4,6 +4,7 @@ that are the date's truth from v0.8.0-beta.5 on, `day.toml`, `orders.csv` and `o
     python migrate-journal.py convert "D:\\Packing\\packing-data" [--dry-run]
     python migrate-journal.py revert  "D:\\Packing\\packing-data" [--dry-run]
     python migrate-journal.py delete  "D:\\Packing\\packing-data" [--dry-run]
+    python migrate-journal.py --help
 
 The journal-era app already writes the three files as views of the journal, sealed: `day.toml` holds the
 SHA-256 of the other two, the journal `seq` it was written at, and on its last line the SHA-256 of its own
@@ -21,7 +22,7 @@ Both are `update-backup.py`'s, beside this script.
 
 A date that does not check out is left as it is and named, with why: open it once in Packing v0.8 so the
 app writes its views again, then run the script again. `--dry-run` lists what would happen and changes
-nothing. Started with nothing (a double-click), the script asks for the folder and the command.
+nothing. With no arguments (a double-click) it prints this text and changes nothing.
 
 Close every copy of Packing that uses the data folder first. Needs Python 3.11 or later.
 """
@@ -50,6 +51,7 @@ CONTENTS = "order-contents.toml"
 SEAL = "# sha256: "
 OLD_SCHEMA = "2.1"
 NEW_SCHEMA = "3.0"
+HELP_FLAGS = {"-h", "--help"}
 
 
 class Refused(Exception):
@@ -239,29 +241,22 @@ def update_backup():
 
 
 def main(argv) -> int:
+    if not argv or any(arg in HELP_FLAGS for arg in argv):
+        print(__doc__)
+        return 0 if argv else 2
     words = [arg for arg in argv if arg != "--dry-run"]
     dry_run = "--dry-run" in argv
-    asked = not words
-    if asked:
-        data_dir = Path(input("Data folder: ").strip().strip('"'))
-        answer = input("Convert, revert or delete the backup? (c/r/d): ").strip().lower()[:1]
-        command = {"c": "convert", "r": "revert", "d": "delete"}.get(answer, "")
-    else:
-        command = words[0]
-        data_dir = Path(words[1]) if len(words) > 1 else Path()
-    if command not in ("convert", "revert", "delete") or (not asked and len(words) != 2):
-        print('Usage: python migrate-journal.py convert|revert|delete "<data folder>" [--dry-run]')
-        code = 2
-    elif not data_dir.is_dir():
+    command = words[0] if words else ""
+    if command not in ("convert", "revert", "delete") or len(words) != 2:
+        print('Usage: python migrate-journal.py convert|revert|delete "<data folder>" [--dry-run]  (--help shows more)')
+        return 2
+    data_dir = Path(words[1])
+    if not data_dir.is_dir():
         print(f"{data_dir} is not a folder.")
-        code = 2
-    elif command == "convert":
-        code = convert(data_dir, dry_run)
-    else:
-        code = update_backup().work(command, data_dir, f"v{VERSION}", asked, dry_run)
-    if asked:
-        input("\nPress Enter to close.")
-    return code
+        return 2
+    if command == "convert":
+        return convert(data_dir, dry_run)
+    return update_backup().work(command, data_dir, f"v{VERSION}", dry_run)
 
 
 if __name__ == "__main__":

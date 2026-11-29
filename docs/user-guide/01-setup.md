@@ -76,8 +76,8 @@ python tools\migrate-journal.py convert "D:\Packing\packing-data" --dry-run
 python tools\migrate-journal.py convert "D:\Packing\packing-data"
 ```
 
-`--dry-run` lists what would happen and changes nothing. Started with a double-click, the script asks for the
-folder and what to do. Each date it converts keeps `orders.csv` and `order-contents.toml` as they are and gets
+`--dry-run` lists what would happen and changes nothing. `--help` prints the script's usage; a double-click
+prints it too and changes nothing. Each date it converts keeps `orders.csv` and `order-contents.toml` as they are and gets
 a new `day.toml`; its journal and its old `day.toml` go into a folder `update v0.8.0-beta.5` in the date
 folder. A date that does not check out is left as it is and named, with why: open it once in the older
 Packing, then run the script again. Those three files are the program's: every save writes them whole, so a

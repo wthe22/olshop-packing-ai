@@ -72,7 +72,7 @@ tools/dev.bat            run the app as a debug build with the Vite dev server (
 tools/guide-pictures.mjs   the user guide's pictures from the built program on testdata/ (WebView2 DevTools)
 tools/update-backup.py     the owner's `revert` of an Update of one version on every date, or `delete` of its backup folders (D-APP-36); --dry-run lists (Python 3.11)
 tools/migrate-journal.py   the owner's v0.8.0-beta.5 migration: `convert` each date's journal-era files to the three files of v0.8.0-beta.5, `revert`, `delete` the backup (D-APP-45); --dry-run lists (Python 3.11)
-tools/remove-v07-backup.py the owner's removal of the v0.7 backups Packing v0.8.0-alpha.8 and older kept, each once every file of it is in its date folder; --dry-run lists (Python, as asked)
+tools/remove-v07-backup.py the owner's removal of the v0.7 backups Packing v0.8.0-alpha.8 and older kept, each once every file of it is in its date folder; --dry-run lists (Python)
 tools/check.sh, *.mjs      the gates of code-rules.md
 testdata/                  made-up fixtures for the tests
 categories.toml            an example picks file: the grouping `default` (a data folder without one uses the one catch-all pick)

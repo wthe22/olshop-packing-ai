@@ -3,8 +3,9 @@ flat date folders of v0.8. A date's backup is deleted only when every file in it
 
     python remove-v07-backup.py "D:\\Packing\\packing-data"             remove each backup that checks out
     python remove-v07-backup.py "D:\\Packing\\packing-data" --dry-run   list what would happen, changing nothing
+    python remove-v07-backup.py --help                                  this text
 
-Started with no data folder (a double-click), it asks for the folder.
+With no arguments (a double-click) it prints this text and changes nothing.
 
 A backup checks out when its date was converted to the end (the backup holds `backup complete.txt`, and
 the date folder has no input\\ or output\\ left) and each file of it is in the date folder with the same
@@ -32,6 +33,7 @@ ACCOUNT_SUMMARY = re.compile(r"^(\d+) summary (.+)\.pdf$")
 BACKUP = "v0.7 backup"
 COMPLETE = "backup complete.txt"
 RETRIES = 5
+HELP_FLAGS = {"-h", "--help"}
 
 
 class Journal:
@@ -187,14 +189,18 @@ def report(run: Run) -> int:
 
 
 def main(argv) -> int:
-    flags = {"--dry-run"}
-    folders = [arg for arg in argv if arg not in flags]
-    unknown = [arg for arg in folders if arg.startswith("--")]
+    if not argv or any(arg in HELP_FLAGS for arg in argv):
+        print(__doc__)
+        return 0 if argv else 2
+    folders = [arg for arg in argv if arg != "--dry-run"]
+    unknown = [arg for arg in folders if arg.startswith("-")]
     if unknown:
-        print(f"Unknown option {unknown[0]}; the option is --dry-run.")
+        print(f"Unknown option {unknown[0]}; run with --help to see the options.")
         return 2
-    asked = not folders
-    data_dir = Path(folders[0] if folders else input("Data folder: ").strip().strip('"'))
+    if not folders:
+        print('Usage: python remove-v07-backup.py "<data folder>" [--dry-run]  (--help shows more)')
+        return 2
+    data_dir = Path(folders[0])
     if not data_dir.is_dir():
         print(f"{data_dir} is not a folder.")
         return 2
@@ -205,10 +211,7 @@ def main(argv) -> int:
     except KeyboardInterrupt:
         print("\nStopped. Run the script again to continue.")
         return 130
-    code = report(run)
-    if asked:
-        input("\nPress Enter to close.")
-    return code
+    return report(run)
 
 
 if __name__ == "__main__":
