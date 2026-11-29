@@ -73,10 +73,11 @@ pub fn batch_saved(facts: BatchFacts<'_>) -> BatchSaved {
         .map(|left| {
             let copy = &facts.copies[left.copy];
             let reason = match left.because {
-                LeftOutBecause::Repeat { kept } => LeftOutReason::Repeat {
+                LeftOutBecause::Repeat { kept: Some(kept) } => LeftOutReason::Repeat {
                     pdf: facts.inputs[facts.copies[kept].input].pdf,
                     page_start: facts.copies[kept].page_start,
                 },
+                LeftOutBecause::Repeat { kept: None } => LeftOutReason::RepeatNoneKept,
                 LeftOutBecause::SavedEarlier { batch } => LeftOutReason::SavedEarlier { batch },
             };
             LeftOutCopy {

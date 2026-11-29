@@ -11,7 +11,7 @@ use super::super::plan_view::choose_rule;
 use super::super::read::{Reading, read_into_draft};
 use super::super::views::PlanEdit;
 use super::{date, edit, read, save, skipped, started};
-use crate::commands::batch::{amend_start, sort_rules_of};
+use crate::commands::batch::{amend_start, checked, sort_rules_of};
 use crate::settings;
 
 const SECOND_RULE: &str = "
@@ -117,12 +117,23 @@ fn a_changed_plan_is_saved_as_custom_and_is_not_the_rule_used_last() {
 }
 
 #[test]
-fn a_stop_names_the_file_it_is_about() {
-    let Some((_program, state, _guard)) = started("app-stop") else {
+fn a_stop_names_every_problem_of_every_file_at_once() {
+    let Some((program, state, _guard)) = started("app-stop") else {
         return skipped();
     };
+    let broken = program.path().join("broken.pdf");
+    std::fs::write(&broken, b"not a PDF").unwrap();
+    let paths = vec![testdata("labels-plain.pdf"), broken];
+    let listed = checked(&state, &paths, None).unwrap();
+    let pages: Vec<Option<u16>> = listed.iter().map(|file| file.pages).collect();
+    assert_eq!(
+        pages,
+        [Some(3), None],
+        "a file that does not open is listed without pages"
+    );
+
     let reading = Reading {
-        paths: vec![testdata("labels-plain.pdf")],
+        paths,
         rule: "default".into(),
         redo: None,
         date: date(),
@@ -130,5 +141,14 @@ fn a_stop_names_the_file_it_is_about() {
     let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
         panic!("a file of plain labels reads");
     };
-    assert_eq!(stop.files, ["labels-plain.pdf"], "{}", stop.message);
+    let shown = serde_json::to_value(&stop).unwrap();
+    assert_eq!(
+        shown["problems"],
+        serde_json::json!([
+            { "file": "broken.pdf", "pages": [], "kind": "not_pdf" },
+            { "file": "labels-plain.pdf", "pages": [1, 2, 3], "kind": "no_slip" },
+        ]),
+        "{}",
+        stop.message
+    );
 }

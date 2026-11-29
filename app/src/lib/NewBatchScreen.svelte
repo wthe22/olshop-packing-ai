@@ -78,7 +78,7 @@
   // goes back to the file list.
   let shopCheck = $state<batch.ReadResult | null>(null);
 
-  const totalPages = $derived(files.reduce((sum, file) => sum + file.pages, 0));
+  const totalPages = $derived(files.reduce((sum, file) => sum + (file.pages ?? 0), 0));
   // A new batch lists (and reads) its files by name = download time and part number; an amend
   // keeps the list's order, which is the batch's `download/` copy in the `state.json` order.
   //
@@ -92,7 +92,7 @@
     if (!progress) return { file: 1, files: listed.length };
     let done = 0;
     for (let i = 0; i < listed.length; i += 1) {
-      done += listed[i].pages;
+      done += listed[i].pages ?? 0;
       if (progress.page <= done) return { file: i + 1, files: listed.length };
     }
     return { file: listed.length, files: listed.length };

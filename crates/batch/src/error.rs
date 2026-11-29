@@ -20,6 +20,10 @@ pub enum BatchError {
     AllSavedEarlier {
         orders: usize,
     },
+    /// Chosen files that do not open as a PDF, by name.
+    Unreadable {
+        files: Vec<String>,
+    },
     /// A chosen file's bytes are not the ones that were read.
     FileChanged {
         file: String,
@@ -70,6 +74,11 @@ impl fmt::Display for BatchError {
             BatchError::AllSavedEarlier { orders } => {
                 write!(f, "All {orders} orders were already saved today.")
             }
+            BatchError::Unreadable { files } => write!(
+                f,
+                "{} cannot be read as a PDF. It may be damaged or still downloading. Download it again.",
+                files.join(", ")
+            ),
             BatchError::FileChanged { file } => write!(
                 f,
                 "{file} changed after it was read. Read the labels again."

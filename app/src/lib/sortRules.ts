@@ -17,13 +17,14 @@ export function openingRule(rules: string[], draftRule: string | null, preselect
 }
 
 // Why a rule name cannot be used, or `null` when it can: blank, already a rule's (upper and lower
-// case count as the same), or starting with *Custom*, the name of a plan changed for one batch.
+// case count as the same), or *Custom* then a dash (`Custom - Batch 3`, `custom-x`), the name of a
+// plan changed for one batch; `Custom Parts` is free.
 export type RuleNameProblem = "empty" | "exists" | "custom";
 
 export function ruleNameProblem(name: string, rules: string[]): RuleNameProblem | null {
   const trimmed = name.trim();
   if (trimmed === "") return "empty";
-  if (trimmed.toLowerCase().startsWith("custom")) return "custom";
+  if (/^custom\s*-/i.test(trimmed)) return "custom";
   if (rules.some((rule) => rule.toLowerCase() === trimmed.toLowerCase())) return "exists";
   return null;
 }

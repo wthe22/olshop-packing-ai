@@ -1,7 +1,7 @@
 //! Pages → copies (02-read.md step 5, duplicates.md): the label-part rule, a copy's values and
 //! the clue that named its courier, and the pages that stop the batch.
 
-use packing_engine::copies::{CopiesStop, page_fingerprint, read_copies};
+use packing_engine::copies::{CopiesStop, PageFault, page_fingerprint, page_list, read_copies};
 use packing_engine::ids::CourierCode;
 use packing_engine::ids::OrderId;
 use packing_engine::orders::PageItem;
@@ -199,7 +199,7 @@ fn a_split_label_takes_its_slip_and_deadline_from_the_next_page() {
         &workflows(),
     );
     assert!(
-        matches!(other, Err(CopiesStop::NoSlip(_))),
+        matches!(&other, Err(stop) if stop.problems[0].fault == PageFault::NoSlip),
         "a page with another tracking ID starts its own copy: {other:?}"
     );
 }
@@ -242,7 +242,7 @@ fn a_page_that_cannot_be_placed_stops_the_batch() {
                 vec![good()],
                 vec![page(continuation("1", "Sepatu", 1, None), &[])],
             ],
-            "Page 1 of b.pdf carries no label",
+            "b.pdf, page 1: no label, and no label before it",
         ),
         (
             "a continuation of another order",
@@ -250,22 +250,22 @@ fn a_page_that_cannot_be_placed_stops_the_batch() {
                 good(),
                 page(continuation("2", "Sepatu", 1, None), &[]),
             ]],
-            "Page 2 of a.pdf is order 580000000000000002",
+            "a.pdf, page 2: order 580000000000000002, but follows the label of order",
         ),
         (
             "a packing list after a label of its own order",
             vec![vec![good(), page(packing_list("1", "Sepatu"), &[])]],
-            "Page 2 of a.pdf is a packing list, not a shipping label",
+            "a.pdf, page 2: a packing list, not a shipping label",
         ),
         (
             "a packing list alone",
             vec![vec![page(packing_list("1", "Sepatu"), &[])]],
-            "Page 1 of a.pdf is a packing list, not a shipping label",
+            "a.pdf, page 1: a packing list, not a shipping label",
         ),
         (
             "a label part without an Order ID",
             vec![vec![page(vec![run(5.8, 380.0, "JY0000000001")], &[])]],
-            "Page 1 of a.pdf has no Order ID",
+            "a.pdf, page 1: no Order ID",
         ),
         (
             "plain labels",
@@ -273,16 +273,55 @@ fn a_page_that_cannot_be_placed_stops_the_batch() {
                 page(label("2", Some("JY0000000002"), &[], Vec::new()), &[]),
                 good(),
             ]],
-            "1 of 2 pages are plain shipping labels",
+            "a.pdf, page 1: no packing slip",
         ),
     ];
     for (what, inputs, message) in cases {
         let stop = read_copies(pages(inputs), &["a.pdf", "b.pdf"], &workflows()).expect_err(what);
         assert!(stop.to_string().contains(message), "{what}: {stop}");
-        if what == "plain labels" {
-            assert!(matches!(stop, CopiesStop::NoSlip(_)));
-        }
+        assert_eq!(stop.problems.len(), 1, "{what}: {stop}");
     }
+}
+
+#[test]
+fn every_page_that_cannot_be_placed_is_named_at_once() {
+    let plain = |order: &str| page(label(order, Some("JY0000000001"), &[], Vec::new()), &[]);
+    let inputs = vec![
+        vec![plain("1"), plain("2"), plain("3"), plain("4")],
+        vec![
+            page(packing_list("5", "Sepatu"), &[]),
+            page(continuation("5", "Sepatu", 1, None), &[]),
+            page(vec![run(5.8, 380.0, "JY0000000006")], &[]),
+        ],
+    ];
+    let stop: CopiesStop =
+        read_copies(pages(inputs), &["a.pdf", "b.pdf"], &workflows()).expect_err("three faults");
+    let found: Vec<(&str, &PageFault, &[u16])> = stop
+        .problems
+        .iter()
+        .map(|p| (p.name.as_str(), &p.fault, p.pages.as_slice()))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("a.pdf", &PageFault::NoSlip, &[1, 2, 3, 4][..]),
+            ("b.pdf", &PageFault::PackingList, &[1][..]),
+            ("b.pdf", &PageFault::NoOrderId, &[3][..]),
+        ],
+        "the page after the packing list continues it and is not named"
+    );
+    assert_eq!(stop.inputs(), ["a.pdf", "b.pdf"]);
+    assert!(
+        stop.to_string()
+            .starts_with("a.pdf, pages 1–4: no packing slip"),
+        "{stop}"
+    );
+}
+
+#[test]
+fn a_page_list_writes_a_run_of_three_or_more_as_its_ends() {
+    assert_eq!(page_list(&[1, 2, 3, 7, 9, 10]), "1–3, 7, 9, 10");
+    assert_eq!(page_list(&[4]), "4");
 }
 
 #[test]

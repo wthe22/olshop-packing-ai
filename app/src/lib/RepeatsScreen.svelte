@@ -45,8 +45,9 @@
 
   const choose = (group: number, choice: batch.ChoiceView) =>
     view && send(withGroupChoice(view, group, choice));
-  const pick = (orderId: string, copy: number) => view && send(withCopy(view, orderId, copy));
+  const pick = (orderId: string, copy: number | null) => view && send(withCopy(view, orderId, copy));
   const keeps: batch.ChoiceView[] = [{ kind: "keep_first" }, { kind: "keep_last" }];
+  const leaveOutAll: batch.ChoiceView = { kind: "leave_out_all" };
 </script>
 
 <main>
@@ -117,6 +118,16 @@
               </label>
             {/each}
           {/if}
+          <label>
+            <input
+              type="radio"
+              name="group-{group.number}"
+              disabled={busy}
+              checked={!group.by_hand && sameChoice(group.choice, leaveOutAll)}
+              onchange={() => choose(group.number, leaveOutAll)}
+            />
+            {texts.repeats.leaveOutAll}
+          </label>
           {#if group.by_hand}<span class="muted">{texts.repeats.byHand}</span>{/if}
         </div>
         {#each group.take_out.filter((option) => option.only_here > 0) as option (option.file)}
@@ -155,6 +166,18 @@
                       </label>
                     </td>
                   {/each}
+                  <td>
+                    <label>
+                      <input
+                        type="radio"
+                        name="order-{order.order_id}"
+                        disabled={busy}
+                        checked={order.kept === null}
+                        onchange={() => pick(order.order_id, null)}
+                      />
+                      {texts.repeats.none}
+                    </label>
+                  </td>
                 </tr>
               {/each}
             </tbody>

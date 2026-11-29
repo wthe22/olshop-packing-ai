@@ -1,16 +1,19 @@
 # Messages
 
-Every message says what happened and what to do. A **stop** ends the step with nothing written; a
+Every message says what happened and what to do. A read's stops are all named at once, each under its file:
+the bold words on the row, the rest when the row is opened ([D-UI-21](../decisions/ui-screens.md)). A **stop** ends the step with nothing written; a
 **warning** is listed and the batch can still be saved.
 
 ## Reading a batch
 
 | Kind | When | Message |
 |---|---|---|
-| Stop | Pages without a packing slip | **These labels have no packing slip.** `<n>` of `<m>` pages are plain shipping labels (`<file>`, pages `<list>`). In the seller centre, download the labels again with **Shipping label + Packing slip**. |
-| Stop | First page of a file with no Order ID and no copy to continue | **Page `<p>` of `<file>` has no Order ID.** This does not look like a label download. Check the file. |
-| Stop | A continuation page away from its label | **Page `<p>` of `<file>` continues order `<id>`, whose label is not right before it.** The pages of one order must be together. Download the labels again. |
-| Stop | A file cannot be opened | **`<file>` cannot be read as a PDF.** It may be damaged or still downloading. Download it again. |
+| Stop | Pages without a packing slip | **No packing slip** · `<file>`, pages `<list>`. In the seller centre, download the labels again with Shipping label + Packing slip. |
+| Stop | A label part without an Order ID | **No Order ID** · `<file>`, pages `<list>`. It does not look like a label download the app knows. Check the file. |
+| Stop | A page with no label and no label before it in its file | **Page without a label** · `<file>`, pages `<list>`. It carries no label and continues none. Download the labels again. |
+| Stop | A continuation page of another order than the label before it | **Order mixed up** · `<file>`, page `<p>`. Order `<id>` follows the label of order `<id>`. Download the labels again. |
+| Stop | A page headed *Packing List* | **Packing list, not a label** · `<file>`, pages `<list>`. The shop's list is no shipping label. Remove it from the file and read again. |
+| Stop | A file cannot be opened | **Not a readable PDF** · `<file>`. It may be damaged or still downloading. Download it again. |
 | Stop | Every order already saved on this date | **All `<n>` orders were already saved today** (batch `<b>`). These labels were prepared before; nothing to do. |
 | Warning | Orders already saved on this date | **`<n>` orders were already saved today** and are left out: `<tracking ID>` (batch `<b>`, `<b>-<code>`, `<time>`), … |
 | Warning | Orders that appear more than once | **`<n>` orders appear more than once in this batch:** `<m>` copies are left out (`<file>` page `<p>`, kept: `<file>` page `<p>`), … |

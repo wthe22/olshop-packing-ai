@@ -5,7 +5,7 @@ app, then print.
 
 ## The window
 
-The title bar has the panel button at the left, the program and its version (**Packing v0.8.0-beta.3**), and at
+The title bar has the panel button at the left, the program and its version (**Packing v0.8.0-beta.4**), and at
 the right **Search** ([finding a saved order](05-search.md)), **Accounts** ([Accounts](03-changes.md#accounts)),
 **Sort rules** and **Settings**. `Esc` closes each of them.
 
@@ -65,9 +65,10 @@ The **Day** screen shows what has been saved on the open date and is the way to 
      *used in batch n* in orange: its orders are found as already saved.
    - **×** takes a file off the list.
 3. Click **Read labels**. "Reading labels: page 143 of 257 (file 1 of 2)" and a progress bar stand under
-   the list; **Cancel** stops and writes nothing. A file that stops the read is marked red with the
-   reason under it, and the files stay listed: take it off or add the missing one, then **Read labels**
-   again.
+   the list; **Cancel** stops and writes nothing. Every file with a problem is marked red, with a short
+   word after its name (*No packing slip*, *Not a readable PDF*, *2 problems*); click it, or **Details**
+   under the list for all of them, to see the pages and what to do. The files stay listed: take one off
+   or add the right one, then **Read labels** again.
 
 ### The logo prompt
 
@@ -111,9 +112,11 @@ When an order is in the files more than once — two downloads that overlap, or 
 - One card per group of files that repeat each other, with each file's copies kept and left out.
 - **Keep the first copies** is chosen already; **Keep the last copies** and **Take file 3 out** are the
   other choices. A file that also holds orders of its own cannot be taken out, and the card says so.
+  **Leave out every copy** writes none of them: for orders to look at, or check on the platform, first.
+  They are not saved, so a later batch with their labels takes them.
 - **▸ 10 orders** lists the repeated orders, *same* or *differs: the tracking ID*, with one choice per
-  copy; a choice there overrides the card for that order (*Chosen by hand*).
-- **Continue to the plan** keeps exactly one copy of each order. **Back** returns to the file list,
+  copy and *none*; a choice there overrides the card for that order (*Chosen by hand*).
+- **Continue to the plan** keeps one copy of each order, or none where so chosen. **Back** returns to the file list,
   where each file with a repeat shows its group (▌G1) and **Review the repeats**.
 
 ### Plan

@@ -2,7 +2,8 @@
 //! TypeScript interfaces in `app/src/lib/api/batch.ts` mirror these by hand.
 
 use packing_batch::{BatchError, ChosenFile, SaveProgress, SaveStage};
-use packing_engine::ids::BatchId;
+use packing_engine::copies::PageFault;
+use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::record::Sha256;
 use serde::{Deserialize, Serialize};
 
@@ -19,19 +20,20 @@ pub struct FileCheckView {
     pub(super) size: u64,
     /// `HH:MM` of the file's modify time.
     pub(super) time: String,
-    pub(super) pages: u16,
+    /// None: the file does not open as a PDF.
+    pub(super) pages: Option<u16>,
     /// *used in batch n*: a live batch of the date read the same bytes.
     pub(super) used_in_batch: Option<BatchId>,
 }
 
-pub(super) fn file_view(file: &ChosenFile) -> FileCheckView {
+pub(super) fn file_view(file: &ChosenFile, readable: bool) -> FileCheckView {
     FileCheckView {
         path: file.path.display().to_string(),
         name: file.filename.clone(),
         sha256: file.sha256.clone(),
         size: file.size,
         time: file.modify_time.zoned().strftime("%H:%M").to_string(),
-        pages: file.page_count,
+        pages: readable.then_some(file.page_count),
         used_in_batch: file.used_in,
     }
 }
@@ -44,33 +46,103 @@ pub struct ReadWarning {
     pub(super) text: String,
 }
 
-/// A read that stopped: its message, and the chosen files it is about by name, under which the
-/// file list shows it; none when it is about no one file.
+/// A read that stopped, with every problem it found; the file list shows each under its file.
 #[derive(Debug, Serialize)]
 pub struct ReadStop {
+    pub(super) problems: Vec<ReadProblem>,
+    /// The whole stop in the back end's words, for a caller that shows one line.
+    #[serde(skip)]
     pub(super) message: String,
-    pub(super) files: Vec<String>,
+}
+
+/// One problem of a stopped read: the chosen file it is about by name (none when it is about no
+/// one file), its pages counted from 1, and what is wrong.
+#[derive(Debug, Serialize)]
+pub struct ReadProblem {
+    pub(super) file: Option<String>,
+    pub(super) pages: Vec<u16>,
+    #[serde(flatten)]
+    pub(super) kind: ProblemKind,
+}
+
+/// What is wrong, tagged by `kind`; the screen words each kind.
+#[derive(Debug, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ProblemKind {
+    NotPdf,
+    NoOrderId,
+    ContinuesNothing,
+    ContinuesAnother {
+        order_id: OrderId,
+        copy_of: OrderId,
+    },
+    NoSlip,
+    PackingList,
+    /// Any other stop, in the back end's words.
+    Other {
+        message: String,
+    },
+}
+
+impl ReadStop {
+    /// The problems of `other` after these.
+    pub(super) fn add(&mut self, other: ReadStop) {
+        self.problems.extend(other.problems);
+        self.message = format!(
+            "{}
+{}",
+            self.message, other.message
+        );
+    }
 }
 
 impl From<String> for ReadStop {
     fn from(message: String) -> Self {
         Self {
+            problems: vec![ReadProblem {
+                file: None,
+                pages: Vec::new(),
+                kind: ProblemKind::Other {
+                    message: message.clone(),
+                },
+            }],
             message,
-            files: Vec::new(),
         }
     }
 }
 
 impl From<BatchError> for ReadStop {
     fn from(error: BatchError) -> Self {
-        let files = match &error {
-            BatchError::Stop(stop) => stop.inputs().into_iter().map(str::to_string).collect(),
-            _ => Vec::new(),
+        let message = error.to_string();
+        let problems = match error {
+            BatchError::Stop(stop) => stop
+                .problems
+                .into_iter()
+                .map(|problem| ReadProblem {
+                    file: Some(problem.name),
+                    pages: problem.pages,
+                    kind: match problem.fault {
+                        PageFault::NoOrderId => ProblemKind::NoOrderId,
+                        PageFault::ContinuesNothing => ProblemKind::ContinuesNothing,
+                        PageFault::ContinuesAnother { order_id, copy_of } => {
+                            ProblemKind::ContinuesAnother { order_id, copy_of }
+                        }
+                        PageFault::NoSlip => ProblemKind::NoSlip,
+                        PageFault::PackingList => ProblemKind::PackingList,
+                    },
+                })
+                .collect(),
+            BatchError::Unreadable { files } => files
+                .into_iter()
+                .map(|file| ReadProblem {
+                    file: Some(file),
+                    pages: Vec::new(),
+                    kind: ProblemKind::NotPdf,
+                })
+                .collect(),
+            _ => return Self::from(message),
         };
-        Self {
-            message: error.to_string(),
-            files,
-        }
+        Self { problems, message }
     }
 }
 

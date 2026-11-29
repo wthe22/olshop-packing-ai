@@ -5,8 +5,7 @@
 
 mod courier;
 mod fingerprint;
-
-use std::fmt;
+mod stop;
 
 use jiff::civil::Date;
 
@@ -16,7 +15,7 @@ use crate::label::{
     Form, Sender, find_area, find_order_id, find_sender, find_ship_by, find_tracking_id,
     find_weight,
 };
-use crate::orders::{NoSlip, NoSlipFile, PageItem, UnseenLogo, UnseenTag};
+use crate::orders::{PageItem, UnseenLogo, UnseenTag};
 use crate::record::{Area, CourierClue, CourierClueKind, Weight};
 use crate::rules::{FilterFields, FilterLine};
 use crate::slip::{SlipLine, read_slip};
@@ -24,6 +23,7 @@ use crate::text::PageText;
 use crate::workflows::Workflows;
 
 pub use self::fingerprint::page_fingerprint;
+pub use self::stop::{CopiesStop, PageFault, PageProblem, page_list};
 
 /// One appearance of an order's label: its first page and the continuation pages right after it.
 #[derive(Clone, Debug, PartialEq)]
@@ -73,76 +73,6 @@ pub struct Copies {
     pub pages: usize,
 }
 
-/// A page that cannot be placed stops the batch, naming the input and the page.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum CopiesStop {
-    /// A label part, but no Order ID by any of the three searches.
-    NoOrderId { input: String, page: u16 },
-    /// The first page of an input carries no label part, so it continues nothing.
-    ContinuesNothing { input: String, page: u16 },
-    /// A continuation page names another order than the copy it follows.
-    ContinuesAnother {
-        input: String,
-        page: u16,
-        order_id: OrderId,
-        copy_of: OrderId,
-    },
-    /// Pages that start a copy and carry no packing slip.
-    NoSlip(NoSlip),
-    /// A page headed `Packing List`: the shop's list, not a shipping label.
-    NotLabel { input: String, page: u16 },
-}
-
-impl CopiesStop {
-    /// The inputs the stop is about, by name.
-    pub fn inputs(&self) -> Vec<&str> {
-        match self {
-            CopiesStop::NoOrderId { input, .. }
-            | CopiesStop::ContinuesNothing { input, .. }
-            | CopiesStop::ContinuesAnother { input, .. }
-            | CopiesStop::NotLabel { input, .. } => vec![input.as_str()],
-            CopiesStop::NoSlip(no_slip) => no_slip
-                .files
-                .iter()
-                .map(|file| file.name.as_str())
-                .collect(),
-        }
-    }
-}
-
-impl fmt::Display for CopiesStop {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            CopiesStop::NoOrderId { input, page } => write!(
-                f,
-                "Page {page} of {input} has no Order ID. This does not look like a label \
-                 download the app knows. Check the file."
-            ),
-            CopiesStop::ContinuesNothing { input, page } => write!(
-                f,
-                "Page {page} of {input} carries no label and continues no label before it. \
-                 Download the labels again."
-            ),
-            CopiesStop::ContinuesAnother {
-                input,
-                page,
-                order_id,
-                copy_of,
-            } => write!(
-                f,
-                "Page {page} of {input} is order {order_id} but follows the label of order \
-                 {copy_of}. Download the labels again."
-            ),
-            CopiesStop::NoSlip(no_slip) => no_slip.fmt(f),
-            CopiesStop::NotLabel { input, page } => write!(
-                f,
-                "Page {page} of {input} is a packing list, not a shipping label. Remove it from \
-                 the input and read again."
-            ),
-        }
-    }
-}
-
 /// The tracking ID forms of the rules' classifiers.
 fn forms(workflows: &Workflows) -> Vec<Form<'_>> {
     workflows
@@ -167,6 +97,8 @@ pub fn label_courier(
 }
 
 /// Read a batch's pages into copies. `pages` come in reading order; `inputs` names each input.
+/// A page that cannot be placed is noted and passed over, with the pages that continue it, so the
+/// stop names every such page.
 pub fn read_copies<P>(
     pages: P,
     inputs: &[&str],
@@ -186,15 +118,17 @@ where
     let mut unseen_tags: Vec<UnseenTag> = Vec::new();
     let mut no_slip: Vec<(usize, usize)> = Vec::new();
     let mut current: Option<usize> = None;
+    let mut stop = CopiesStop::default();
+    // The input whose pages without a label part continue a page that was not placed.
+    let mut passing: Option<usize> = None;
     let mut pages_read = 0usize;
     for (input, index, page) in pages {
         pages_read += 1;
         let number = index as u16 + 1;
         if is_packing_list(&page) {
-            return Err(CopiesStop::NotLabel {
-                input: name(input),
-                page: number,
-            });
+            stop.note(input, name(input), PageFault::PackingList, number);
+            (current, passing) = (None, Some(input));
+            continue;
         }
         let order_id = find_order_id(&page.text);
         let no_id = OrderId::new("");
@@ -207,11 +141,11 @@ where
         let has_label_part = (tracking_id.is_some() || !page.logos.is_empty()) && !split_slip;
         if has_label_part {
             let Some(order_id) = order_id else {
-                return Err(CopiesStop::NoOrderId {
-                    input: name(input),
-                    page: number,
-                });
+                stop.note(input, name(input), PageFault::NoOrderId, number);
+                (current, passing) = (None, Some(input));
+                continue;
             };
+            passing = None;
             if slip.is_none() {
                 no_slip.push((input, index));
             }
@@ -252,21 +186,21 @@ where
         }
         let open = current.filter(|&at| copies[at].input == input);
         let Some(at) = open else {
-            return Err(CopiesStop::ContinuesNothing {
-                input: name(input),
-                page: number,
-            });
+            if passing != Some(input) {
+                stop.note(input, name(input), PageFault::ContinuesNothing, number);
+            }
+            continue;
         };
         let copy = &mut copies[at];
         if let Some(order_id) = order_id
             && order_id != copy.order_id
         {
-            return Err(CopiesStop::ContinuesAnother {
-                input: name(input),
-                page: number,
+            let fault = PageFault::ContinuesAnother {
                 order_id,
                 copy_of: copy.order_id.clone(),
-            });
+            };
+            stop.note(input, name(input), fault, number);
+            continue;
         }
         copy.page_end = number;
         copy.fingerprints.push(page_fingerprint(&page));
@@ -282,12 +216,10 @@ where
             }
         }
     }
-    if !no_slip.is_empty() {
-        return Err(CopiesStop::NoSlip(no_slip_stop(
-            &no_slip, pages_read, &name,
-        )));
+    for &(input, index) in &no_slip {
+        stop.note(input, name(input), PageFault::NoSlip, index as u16 + 1);
     }
-    Ok(Copies {
+    stop.into_result(Copies {
         copies,
         unseen_logos: unseen,
         unseen_tags,
@@ -368,25 +300,6 @@ fn note_unseen_tag(unseen: &mut Vec<UnseenTag>, tag: String, order_id: &OrderId)
             pages: 1,
             order_ids: vec![order_id.clone()],
         }),
-    }
-}
-
-fn no_slip_stop(pages: &[(usize, usize)], total: usize, name: &dyn Fn(usize) -> String) -> NoSlip {
-    let mut files: Vec<NoSlipFile> = Vec::new();
-    for &(input, page) in pages {
-        match files.iter_mut().find(|file| file.file == input) {
-            Some(file) => file.pages.push(page),
-            None => files.push(NoSlipFile {
-                file: input,
-                name: name(input),
-                pages: vec![page],
-            }),
-        }
-    }
-    NoSlip {
-        files,
-        plain_pages: pages.len(),
-        total_pages: total,
     }
 }
 

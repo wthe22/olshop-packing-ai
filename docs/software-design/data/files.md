@@ -72,8 +72,9 @@ LeftOutCopy {                   // a copy of an order not written
   pdf: PdfID
   page_start: u16
   page_end: u16
-  reason: LeftOutReason         // repeat | saved_earlier
-  kept: Kept                    // repeat: { pdf, page_start } of the copy written; saved_earlier: { batch }
+  reason: LeftOutReason         // repeat | repeat_none_kept | saved_earlier
+  kept: Option<Kept>            // repeat: { pdf, page_start } of the copy written; saved_earlier: { batch };
+                                // none for repeat_none_kept: no copy of the order was written
 }
 
 Reprint {

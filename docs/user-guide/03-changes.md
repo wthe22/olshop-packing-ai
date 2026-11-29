@@ -33,8 +33,8 @@ order goes to the first group whose filter matches; the last group has no filter
 
 - **The tabs** at the top are your rules; click one to show it (from the Plan screen it opens on the
   batch's rule). *last used* marks the rule of your newest batch, the one **New batch** starts on; *off*
-  marks a rule that is switched off. **+ New rule** asks for a name (not one starting with *Custom*, which
-  is kept for a plan changed for one batch) and starts with one group *Z Lainnya*, or as *a copy of* the
+  marks a rule that is switched off. **+ New rule** asks for a name (not one starting with *Custom -*,
+  which is kept for a plan changed for one batch; *Custom Parts* is fine) and starts with one group *Z Lainnya*, or as *a copy of* the
   rule shown.
 - **The switch** at the top of the rule: **On**, New batch offers the rule; **Off**, the rule is kept as
   it is but New batch does not list it. Switch it on again whenever it is needed; a batch saved with it

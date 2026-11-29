@@ -24,6 +24,19 @@ it hard to see which file is wrong and what to do.
 
 **Applies to.** [New batch › Reading](../ui/new-batch.md#reading), [Plan](../ui/plan.md).
 
+## D-UI-21 — A stopped read names every problem at once, short until opened
+
+**Decision.** A read that stops names every problem of every file together: each file's pages that cannot be
+placed and each file that does not open as a PDF (the other files are still read for theirs). A row shows
+only a short name after the file's name (*No packing slip*, *2 problems*); its chevron, or **Details** under
+the list for all rows, opens one line per problem: the name, the pages and what to do. The row's name, pages,
+time and **×** keep their columns; the marks use the room after the name.
+
+**Why.** The owner's words (2026-11-29): many bad files made a wall of messages, and only one showed at a
+time though every file is read; the mark before the file's name moved the row.
+
+**Applies to.** [New batch › Reading](../ui/new-batch.md#reading).
+
 ## D-UI-19 — A summary is read in the app, without a PDF
 
 **Decision.** **Summary** on a batch card and **Day summary** open the [Summary](../ui/summary.md) screen:

@@ -21,14 +21,15 @@ only when the batch holds a repeat → [Plan](plan.md).
 │  │ File                       Pages   Copies   Kept   Left out                      │  │
 │  │ 1  labels_1.pdf              200       10     10          0                      │  │
 │  │ 3  labels_3.pdf              198       10      0         10                      │  │
-│  │ (•) Keep the first copies   ( ) Keep the last copies   ( ) Take file 3 out       │  │
-│  │ ▾ 10 orders                                              file 1  file 3          │  │
-│  │   580000000000000042  JY0000001234  same on both             (•)   ( )           │  │
-│  │ ⚠ 580000000000000099  JY0000001400  differs: JY…999 in 3     (•)   ( )           │  │
+│  │ (•) Keep the first copies ( ) Keep the last copies ( ) Take file 3 out           │  │
+│  │ ( ) Leave out every copy                                                         │  │
+│  │ ▾ 10 orders                                         file 1  file 3   none        │  │
+│  │   580000000000000042  JY0000001234  same on both      (•)    ( )     ( )         │  │
+│  │ ⚠ 580000000000000099  JY0000001400  differs: JY…999   (•)    ( )     ( )         │  │
 │  │   … 8 more                                                                       │  │
 │  └──────────────────────────────────────────────────────────────────────────────────┘  │
 │  ┌ Group 2 · file 2 only · 4 orders ────────────────────────────────────────────────┐  │
-│  │ (•) Keep the first copies   ( ) Keep the last copies                             │  │
+│  │ (•) Keep the first copies ( ) Keep the last copies ( ) Leave out every copy      │  │
 │  │ ▸ 4 orders, each twice in this file                                              │  │
 │  └──────────────────────────────────────────────────────────────────────────────────┘  │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
@@ -43,10 +44,11 @@ only when the batch holds a repeat → [Plan](plan.md).
 - **The choice**: *Keep the first copies* (the default: the first in reading order), *Keep the last copies*,
   or *Take file 3 out*, offered for each file whose repeated orders all have a copy in another file. A file
   that also holds orders found nowhere else shows it disabled: "File 3 also holds 12 orders that are in no
-  other file."
-- **▾ orders** lists the repeated orders: Order ID, tracking ID, *same* or *differs*, and one radio per copy.
-  A radio set by hand overrides the card's choice for that order (the card then reads *Chosen by hand*). A
-  **⚠ differs** row names what differs; exactly one copy stays, there is no *keep both*
+  other file." *Leave out every copy* writes none of the group's repeated orders, for orders the owner
+  wants to check first ([D-APP-44](../decisions/app-features.md)).
+- **▾ orders** lists the repeated orders: Order ID, tracking ID, *same* or *differs*, one radio per copy and
+  *none*. A radio set by hand overrides the card's choice for that order (the card then reads *Chosen by
+  hand*). A **⚠ differs** row names what differs; at most one copy stays, there is no *keep both*
   ([D-APP-23](../decisions/app-features.md)).
 - **Continue to the plan** applies every card's choice. The cards start on their defaults, so it works at
   once ([D-APP-22](../decisions/app-features.md)).

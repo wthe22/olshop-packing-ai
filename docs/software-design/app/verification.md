@@ -37,7 +37,7 @@ has a digest of its own.
 |---|---|---|
 | V2 | Every input file in the date folder has the `hash_sha256` and `page_count` of `day.toml`; the verifier finds it by its name, ` Input ` in it and a space and the first 12 characters of the SHA-256 at its end, and checks the bytes | Error: an input changed |
 | V3 | **The ledger**: every page of every input lies in exactly one written copy or one left-out copy; *pages read = written + left out* | Error: a page in no copy (1:0), a page in two (1:N) |
-| V4 | Order IDs are unique in `orders.csv` and in no other live batch of the date; each `repeat` names a kept copy that is written; each `saved_earlier` names a live batch that holds the order | Error |
+| V4 | Order IDs are unique in `orders.csv` and in no other live batch of the date; each `repeat` names a kept copy that is written; a `repeat_none_kept` order has no copy written; each `saved_earlier` names a live batch that holds the order | Error |
 | V5 | Each group PDF has the page count its orders give, and its page *k* has the digest of the source page `orders.csv` puts at *k* | Error: missing (1:0), doubled (1:N), a page of no input, an order split over two files. Warning: every page there once, in another order |
 | V6 | The summary PDF's printed counts (orders, units, pages read, written and left out, each group bar's orders and units), read as text, equal the files'; on an account's summary, those of its orders | Error |
 

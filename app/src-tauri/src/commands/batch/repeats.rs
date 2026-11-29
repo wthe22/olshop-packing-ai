@@ -59,8 +59,8 @@ pub struct OrderView {
     /// None: every page of every copy prints the same.
     difference: Option<DifferenceView>,
     copies: Vec<CopyView>,
-    /// The copy that stays, by its `copy`.
-    kept: usize,
+    /// The copy that stays, by its `copy`; none when every copy is left out.
+    kept: Option<usize>,
     by_hand: bool,
 }
 
@@ -88,6 +88,7 @@ pub enum ChoiceView {
     KeepFirst,
     KeepLast,
     TakeOut { file: usize },
+    LeaveOutAll,
 }
 
 /// The owner's choices: one per group, and the orders chosen by hand.
@@ -106,7 +107,8 @@ pub struct GroupChoiceInput {
 #[derive(Debug, Deserialize)]
 pub struct ByHand {
     order_id: String,
-    copy: usize,
+    /// None: every copy of the order is left out.
+    copy: Option<usize>,
 }
 
 impl RepeatChoices {
@@ -122,6 +124,7 @@ impl RepeatChoices {
                         ChoiceView::TakeOut { file } => {
                             GroupChoice::TakeOut(file.saturating_sub(1))
                         }
+                        ChoiceView::LeaveOutAll => GroupChoice::LeaveOutAll,
                     };
                     (group.group, choice)
                 })
@@ -210,12 +213,7 @@ fn group_view(draft: &Draft, group: &RepeatGroup) -> GroupView {
     let orders: Vec<OrderView> = repeats
         .iter()
         .map(|repeat| {
-            let kept = repeat
-                .copies
-                .iter()
-                .copied()
-                .find(|c| !left.contains(c))
-                .unwrap_or(repeat.copies[0]);
+            let kept = repeat.copies.iter().copied().find(|c| !left.contains(c));
             OrderView {
                 order_id: repeat.order_id.to_string(),
                 tracking_id: copies[repeat.copies[0]]
@@ -252,6 +250,7 @@ fn group_view(draft: &Draft, group: &RepeatGroup) -> GroupView {
         GroupChoice::KeepFirst => ChoiceView::KeepFirst,
         GroupChoice::KeepLast => ChoiceView::KeepLast,
         GroupChoice::TakeOut(input) => ChoiceView::TakeOut { file: input + 1 },
+        GroupChoice::LeaveOutAll => ChoiceView::LeaveOutAll,
     };
     GroupView {
         number: group.number,

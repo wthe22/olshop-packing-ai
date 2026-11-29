@@ -1,7 +1,5 @@
-//! What a read reports besides the copies: the no-slip stop, and the unseen logos and instant
-//! tags with the owner's answers.
-
-use std::fmt;
+//! What a read reports besides the copies: the unseen logos and instant tags with the owner's
+//! answers.
 
 use serde::Deserialize;
 
@@ -50,48 +48,4 @@ pub enum LogoAnswer {
     NotCourier,
     /// Say nothing about it; the orders stay unknown.
     Skip,
-}
-
-/// One file's pages without a packing slip (0-based page indices; the message prints page + 1).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct NoSlipFile {
-    /// The file index in the batch.
-    pub file: usize,
-    pub name: String,
-    pub pages: Vec<usize>,
-}
-
-/// The no-slip stop.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct NoSlip {
-    pub files: Vec<NoSlipFile>,
-    pub plain_pages: usize,
-    pub total_pages: usize,
-}
-
-impl fmt::Display for NoSlip {
-    // The warning texts: the file and page list only when some pages carry a slip.
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "These labels have no packing slip. {} of {} pages are plain shipping labels",
-            self.plain_pages, self.total_pages
-        )?;
-        if self.plain_pages != self.total_pages {
-            let files: Vec<String> = self
-                .files
-                .iter()
-                .map(|file| {
-                    let pages: Vec<String> =
-                        file.pages.iter().map(|p| (p + 1).to_string()).collect();
-                    format!("{}, pages {}", file.name, pages.join(", "))
-                })
-                .collect();
-            write!(f, " ({})", files.join("; "))?;
-        }
-        write!(
-            f,
-            ". In the seller centre, download the labels again with Shipping label + Packing slip."
-        )
-    }
 }

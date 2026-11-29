@@ -107,7 +107,7 @@ pub fn rename_rule(
     })
 }
 
-/// A name that starts with *Custom* is kept for a plan changed for one batch.
+/// A name that starts with *Custom -* is kept for a plan changed for one batch.
 fn refuse_custom(name: &str) -> Result<(), EditError> {
     match is_custom_rule_name(name) {
         true => Err(EditError::CustomName),
@@ -295,7 +295,7 @@ impl fmt::Display for EditError {
                 "A new batch needs a sort rule that is on: switch another one on first.",
             ),
             EditError::CustomName => f.write_str(
-                "A name that starts with Custom is kept for a plan changed for one batch.",
+                "A name that starts with Custom - is kept for a plan changed for one batch.",
             ),
         }
     }

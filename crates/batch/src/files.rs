@@ -11,8 +11,8 @@ use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use packing_engine::ids::BatchId;
 use packing_engine::record::{Datetime, Sha256};
-use packing_pdf::read;
 use packing_pdf::worker::PdfWorker;
+use packing_pdf::{PdfError, read};
 use packing_store::{DateFolder, Fold, StoreError, input_path, sha256_of};
 
 use crate::BatchError;
@@ -31,8 +31,32 @@ pub struct ChosenFile {
     pub used_in: Option<BatchId>,
 }
 
+/// The chosen files split by whether they open as a PDF, each list in the order chosen. A file that
+/// does not open has no page count: its `page_count` is 0 and is never read.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CheckedFiles {
+    pub readable: Vec<ChosenFile>,
+    pub unreadable: Vec<ChosenFile>,
+}
+
+impl CheckedFiles {
+    /// The files to read, or the stop naming every file that does not open.
+    pub fn to_read(self) -> Result<Vec<ChosenFile>, BatchError> {
+        if self.unreadable.is_empty() {
+            return Ok(self.readable);
+        }
+        Err(BatchError::Unreadable {
+            files: self
+                .unreadable
+                .into_iter()
+                .map(|file| file.filename)
+                .collect(),
+        })
+    }
+}
+
 /// The files at `paths` for a batch on `fold`'s date, kept in `folder`; `redo` is the batch an
-/// amend redoes.
+/// amend redoes. Every file that does not open as a PDF stops it.
 pub fn check_files(
     worker: &PdfWorker,
     paths: &[PathBuf],
@@ -40,6 +64,17 @@ pub fn check_files(
     fold: &Fold,
     redo: Option<BatchId>,
 ) -> Result<Vec<ChosenFile>, BatchError> {
+    look_at_files(worker, paths, folder, fold, redo)?.to_read()
+}
+
+/// As [`check_files`], with the files that do not open as a PDF listed apart.
+pub fn look_at_files(
+    worker: &PdfWorker,
+    paths: &[PathBuf],
+    folder: &DateFolder,
+    fold: &Fold,
+    redo: Option<BatchId>,
+) -> Result<CheckedFiles, BatchError> {
     let mut files: Vec<ChosenFile> = Vec::new();
     for path in paths {
         let sha256 = sha256_of(path)?;
@@ -67,13 +102,29 @@ pub fn check_files(
     }
     let paths: Vec<PathBuf> = files.iter().map(|file| file.path.clone()).collect();
     let counts = worker.run(move |pdfium| {
-        read::open_all(pdfium, &paths)
-            .map(|opened| opened.iter().map(|file| file.pages).collect::<Vec<_>>())
+        paths
+            .iter()
+            .map(|path| match read::open(pdfium, path) {
+                Ok(opened) => Ok(Some(opened.pages)),
+                Err(PdfError::Open { .. }) => Ok(None),
+                Err(error) => Err(error),
+            })
+            .collect::<Result<Vec<_>, PdfError>>()
     })??;
-    for (file, pages) in files.iter_mut().zip(counts) {
-        file.page_count = u16::try_from(pages).unwrap_or(u16::MAX);
+    let mut checked = CheckedFiles {
+        readable: Vec::new(),
+        unreadable: Vec::new(),
+    };
+    for (mut file, pages) in files.into_iter().zip(counts) {
+        match pages {
+            Some(pages) => {
+                file.page_count = u16::try_from(pages).unwrap_or(u16::MAX);
+                checked.readable.push(file);
+            }
+            None => checked.unreadable.push(file),
+        }
     }
-    Ok(files)
+    Ok(checked)
 }
 
 /// The name a live batch's record gives the bytes `sha256` when `path` is that batch's stored input.

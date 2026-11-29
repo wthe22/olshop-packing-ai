@@ -73,6 +73,20 @@ test("the Plan's list of copies left out and the file list's chips", () => {
   assert.equal(texts.repeats.alsoIn(4, []), "4 orders twice in this file");
 });
 
+test("an order left out whole is sent with no copy and listed with none kept", () => {
+  assert.deepEqual(withCopy(view, "580000000000000102", null).by_hand.at(-1), {
+    order_id: "580000000000000102",
+    copy: null,
+  });
+  assert.equal(sameChoice({ kind: "leave_out_all" }, { kind: "leave_out_all" }), true);
+  const none = structuredClone(view);
+  none.groups[0].orders[0].kept = null;
+  assert.deepEqual(leftOutLines(none).slice(0, 2), [
+    "580000000000000102 · file 1 p. 2 · every copy left out",
+    "580000000000000102 · file 1 p. 4 · every copy left out",
+  ]);
+});
+
 test("the screen's lines are the designed words", () => {
   assert.equal(
     texts.repeats.summary(14, 14, 14, 3, 5),

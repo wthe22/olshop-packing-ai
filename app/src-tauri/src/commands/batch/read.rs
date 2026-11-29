@@ -10,7 +10,7 @@ use std::sync::mpsc;
 use std::thread;
 
 use jiff::civil::Date;
-use packing_batch::{BatchError, Draft, ReadRequest, amend, check_files, read_draft};
+use packing_batch::{BatchError, Draft, ReadRequest, amend, look_at_files, read_draft};
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::repeats::LeftOutBecause;
 
@@ -37,8 +37,9 @@ pub(super) struct Reading {
     pub date: Date,
 }
 
-/// Read into a new open draft, replacing any earlier one. A stop returns its message and the
-/// files it is about, and keeps nothing.
+/// Read into a new open draft, replacing any earlier one. A stop returns every problem found and
+/// keeps nothing: a file that does not open as a PDF stops the read, and the other files are read
+/// all the same for the problems of their pages.
 pub(super) fn read_into_draft(
     state: &AppState,
     reading: Reading,
@@ -78,9 +79,18 @@ pub(super) fn read_into_draft(
                 None,
             ),
         };
-        state.with_worker(|worker| -> Result<_, BatchError> {
-            let files = check_files(worker, &reading.paths, &day.folder, fold, reading.redo)?;
-            let mut draft = read_draft(ReadRequest {
+        state.with_worker(|worker| -> Result<_, ReadStop> {
+            let checked = look_at_files(worker, &reading.paths, &day.folder, fold, reading.redo)?;
+            let unreadable: Vec<String> = checked
+                .unreadable
+                .into_iter()
+                .map(|file| file.filename)
+                .collect();
+            let files = checked.readable;
+            if !unreadable.is_empty() && files.is_empty() {
+                return Err(BatchError::Unreadable { files: unreadable }.into());
+            }
+            let read = read_draft(ReadRequest {
                 worker,
                 files,
                 workflows: &workflows,
@@ -90,7 +100,16 @@ pub(super) fn read_into_draft(
                 redo: reading.redo,
                 cancel,
                 progress,
-            })?;
+            });
+            let mut draft = match (unreadable.is_empty(), read) {
+                (true, read) => read?,
+                (false, Err(BatchError::Stop(stop))) => {
+                    let mut both = ReadStop::from(BatchError::Unreadable { files: unreadable });
+                    both.add(ReadStop::from(BatchError::Stop(stop)));
+                    return Err(both);
+                }
+                (false, _) => return Err(BatchError::Unreadable { files: unreadable }.into()),
+            };
             if let Some(record) = &record {
                 draft.keep_as_recorded(record)?;
             }

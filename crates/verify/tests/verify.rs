@@ -265,7 +265,7 @@ fn a_wrong_page_of_a_group_pdf_is_found() {
 #[test]
 fn a_record_that_does_not_add_up_is_found() {
     type Tamper = fn(&mut Value);
-    let cases: [(&str, Tamper, &str); 8] = [
+    let cases: [(&str, Tamper, &str); 9] = [
         (
             "a page in no copy",
             |b| b["left_out"] = json!([]),
@@ -285,6 +285,14 @@ fn a_record_that_does_not_add_up_is_found() {
             "a repeat kept nowhere",
             |b| b["left_out"][0]["kept"] = json!({"pdf": 1, "page_start": 4}),
             "not written",
+        ),
+        (
+            "a repeat left out whole but written",
+            |b| {
+                b["left_out"][0]["reason"] = json!("repeat_none_kept");
+                b["left_out"][0].as_object_mut().unwrap().remove("kept");
+            },
+            "left out whole, but a copy of it is written",
         ),
         (
             "an input changed",

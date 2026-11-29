@@ -363,7 +363,7 @@ name = \"Harian\"
             .iter()
             .all(|file| file.used_in_batch == Some(BatchId::new(1)))
     );
-    assert_eq!(files[0].pages, 6);
+    assert_eq!(files[0].pages, Some(6));
 
     overview(&state, "2026-10-09").unwrap();
     let next_day = sort_rules_of(&state).unwrap();
@@ -663,6 +663,41 @@ fn the_last_copies_are_kept_when_chosen_and_the_batch_saves() {
         (spion["page_start"].clone(), spion["kept_page"].clone()),
         (2.into(), 4.into()),
         "the first copy left out, the last kept"
+    );
+}
+
+#[test]
+fn a_repeat_left_out_whole_saves_with_none_of_its_copies() {
+    let Some((_program, state, _guard)) = started("app-repeats-none") else {
+        return skipped();
+    };
+    read(&state);
+    let none: RepeatChoices = serde_json::from_value(serde_json::json!({
+        "groups": [],
+        "by_hand": [{ "order_id": "580000000000000102", "copy": null }]
+    }))
+    .unwrap();
+    let resolved = serde_json::to_value(resolve(&state, &none).unwrap()).unwrap();
+    let orders = resolved["repeats"]["groups"][0]["orders"]
+        .as_array()
+        .unwrap();
+    let left = orders
+        .iter()
+        .find(|order| order["order_id"] == "580000000000000102")
+        .unwrap();
+    assert_eq!(left["kept"], Value::Null);
+    save(&state);
+    let shown = day(&state);
+    let left_out = shown["batches"][0]["left_out"].as_array().unwrap();
+    let copies: Vec<&Value> = left_out
+        .iter()
+        .filter(|copy| copy["order_id"] == "580000000000000102")
+        .collect();
+    assert_eq!(copies.len(), 2, "both copies left out");
+    assert!(
+        copies
+            .iter()
+            .all(|copy| copy["reason"] == "repeat_none_kept")
     );
 }
 

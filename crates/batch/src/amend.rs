@@ -80,17 +80,21 @@ impl Draft {
         };
         let mut choices = self.choices.clone();
         for left in &record.left_out {
-            let LeftOutReason::Repeat { pdf, page_start } = left.reason else {
-                continue;
+            let kept = match left.reason {
+                LeftOutReason::Repeat { pdf, page_start } => {
+                    match self.copies.iter().position(|copy| {
+                        copy.order_id == left.order_id
+                            && copy.page_start == page_start
+                            && pdf_of(copy.input) == Some(pdf)
+                    }) {
+                        Some(kept) => Some(kept),
+                        None => continue,
+                    }
+                }
+                LeftOutReason::RepeatNoneKept => None,
+                LeftOutReason::SavedEarlier { .. } => continue,
             };
-            let kept = self.copies.iter().position(|copy| {
-                copy.order_id == left.order_id
-                    && copy.page_start == page_start
-                    && pdf_of(copy.input) == Some(pdf)
-            });
-            if let Some(kept) = kept {
-                choices.by_hand.insert(left.order_id.clone(), kept);
-            }
+            choices.by_hand.insert(left.order_id.clone(), kept);
         }
         self.choose(choices)
     }

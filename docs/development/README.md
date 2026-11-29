@@ -44,7 +44,7 @@ What to build is in [../software-design/](../software-design/README.md); what th
 - A design change found while coding is written into `software-design/` in the same commit. An open choice for
   the owner is asked at once; it is never picked silently.
 - **Version numbers** follow semantic versioning. Before a version is released, every build is a pre-release
-  of it: now `0.8.0-beta.3`, then `0.8.0-beta.4`; only the number after `beta.` goes up, never the patch or
+  of it: now `0.8.0-beta.4`, then `0.8.0-beta.5`; only the number after `beta.` goes up, never the patch or
   minor number (`0.8.10-beta` is wrong). The release is `0.8.0`. The version is set in `Cargo.toml` and
   `app/package.json`, and the docs that show it follow. Journals record it in `app`, compared by
   `newer_app` in semantic version order.

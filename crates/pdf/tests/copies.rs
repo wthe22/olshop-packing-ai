@@ -9,7 +9,7 @@ use std::sync::atomic::AtomicBool;
 
 use packing_engine::account_questions::{ShopQuestion, account_questions, assign_accounts};
 
-use packing_engine::copies::{CopiesStop, read_copies};
+use packing_engine::copies::{PageFault, read_copies};
 use packing_engine::record::{CourierClueKind, Weight};
 
 use packing_engine::workflows::load_bundled;
@@ -120,7 +120,11 @@ fn the_plain_fixture_stops_with_no_slip() {
     )
     .expect("read labels-plain.pdf");
     match read_copies(pages, &["labels-plain.pdf"], &workflows) {
-        Err(CopiesStop::NoSlip(no_slip)) => assert_eq!(no_slip.plain_pages, 3),
+        Err(stop) => {
+            assert_eq!(stop.problems.len(), 1);
+            assert_eq!(stop.problems[0].fault, PageFault::NoSlip);
+            assert_eq!(stop.problems[0].pages.len(), 3);
+        }
         other => panic!("expected the no-slip stop, got {other:?}"),
     }
 }

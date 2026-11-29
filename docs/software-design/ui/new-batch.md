@@ -56,17 +56,25 @@ area and the file list stay in place, and the progress bar stands under the list
 │  ███████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░         [Cancel]    │
 ```
 
-**Cancel** stops reading; nothing is written. A stop ([Messages](messages.md)) ends the reading: the bar
-goes, and the message stands under the file it is about, whose row is marked red; a stop about no one file
-(every order saved already) stands under the list. The files stay listed, so one can be taken off or added
-and **Read labels** pressed again.
+**Cancel** stops reading; nothing is written. A stop ([Messages](messages.md)) ends the reading and names
+every problem of every file at once ([D-UI-21](../decisions/ui-screens.md)). Every row keeps its name, pages,
+download time and **×** in the same columns; its marks stand after the name, in the room the name leaves: a
+repeat's group chip, *used in batch n*, and a problem's short name in red (*No packing slip*, or *2 problems*)
+with a chevron. A row with a problem has a red bar at its left. The chevron opens the row's problems under
+it, one line each: the short name, its pages (*pages 1–41*) and what to do. Under the list one line counts
+them, *Not read: 3 problems in 2 files*, with **Details ▸**, which opens every row; a stop about no one file
+(every order saved already) stands under that line. A file that does not open as a PDF is marked *Not a
+readable PDF* as soon as it is added, with no page count. The files stay listed, so one can be taken off or
+added and **Read labels** pressed again.
 
 ```
-│  1  10-07_11-02-10_Shipping label+Packing slip_1.pdf 200 pages downloaded 11:02    [×] │
-│  2▌ labels (3).pdf                                     41 pages downloaded 09:05    [×] │
-│   ▌ These labels have no packing slip: pages 1 to 41 are plain shipping labels.        │
-│   ▌ Download them again with Shipping label + Packing slip.                            │
-│  Selected: 2 files · 241 pages                                         [ Read labels ] │
+│  10-07_11-02-10_Shipping label+Packing slip_1.pdf             200 pages  downloaded 11:02  [×] │
+│▌ labels (3).pdf  No packing slip ▾                              41 pages  downloaded 09:05  [×] │
+│▌   No packing slip  pages 1–41   In the seller centre, download the labels again with      │
+│▌                                 Shipping label + Packing slip.                            │
+│▌ broken.pdf  Not a readable PDF ▸                                         downloaded 09:06  [×] │
+│  Not read: 2 problems in 2 files.  Details ▸                                                │
+│  Selected: 3 files · 241 pages                                              [ Read labels ] │
 ```
 
 ## The logo prompt

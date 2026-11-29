@@ -272,7 +272,9 @@ fn ledger(record: &BatchSaved) -> String {
     let (mut repeats, mut earlier) = (0, 0);
     for left in &record.left_out {
         match left.reason {
-            LeftOutReason::Repeat { .. } => repeats += pages(left.page_start, left.page_end),
+            LeftOutReason::Repeat { .. } | LeftOutReason::RepeatNoneKept => {
+                repeats += pages(left.page_start, left.page_end);
+            }
             LeftOutReason::SavedEarlier { .. } => earlier += pages(left.page_start, left.page_end),
         }
     }

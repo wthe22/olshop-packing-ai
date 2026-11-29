@@ -13,7 +13,8 @@ export interface FileCheck {
   size: number;
   // `HH:MM` of the file's modified time (its download time).
   time: string;
-  pages: number;
+  // `null`: the file does not open as a PDF.
+  pages: number | null;
   used_in_batch: number | null;
 }
 
@@ -69,12 +70,18 @@ export interface ReadWarning {
   text: string;
 }
 
-// A read that stopped: its message and the chosen files it is about, under which the file list
-// shows it; none when it is about no one file.
+// A read that stopped, with every problem it found.
 export interface ReadStop {
-  message: string;
-  files: string[];
+  problems: ReadProblem[];
 }
+
+// One problem of a stopped read: the chosen file it is about by name (`null` when about no one
+// file), its pages counted from 1, and what is wrong; the screen words each kind.
+export type ReadProblem = { file: string | null; pages: number[] } & (
+  | { kind: "not_pdf" | "no_order_id" | "continues_nothing" | "no_slip" | "packing_list" }
+  | { kind: "continues_another"; order_id: string; copy_of: string }
+  | { kind: "other"; message: string }
+);
 
 // One unseen logo as the logo prompt shows it: the
 // image's hash, how many pages and orders carry it, and the logo as printed — a PNG data URL,
@@ -177,20 +184,22 @@ export interface RepeatOrderView {
   // `null`: every page of every copy prints the same.
   difference: "tracking_id" | "line_count" | "page_count" | "pages" | null;
   copies: { copy: number; file: number; page_start: number }[];
-  // The copy that stays, by its `copy`.
-  kept: number;
+  // The copy that stays, by its `copy`; `null` when every copy is left out.
+  kept: number | null;
   by_hand: boolean;
 }
 
 export type ChoiceView =
   | { kind: "keep_first" }
   | { kind: "keep_last" }
-  | { kind: "take_out"; file: number };
+  | { kind: "take_out"; file: number }
+  | { kind: "leave_out_all" };
 
 // The owner's choices: one per group, and the orders chosen by hand.
 export interface RepeatChoices {
   groups: { group: number; choice: ChoiceView }[];
-  by_hand: { order_id: string; copy: number }[];
+  // `copy` is `null` for an order left out whole.
+  by_hand: { order_id: string; copy: number | null }[];
 }
 
 // What *Amend* opens with: the batch being redone, its `download/`
@@ -263,10 +272,10 @@ export const readLabels = (paths: string[], redo: number | null = null): Promise
 // What a rejected read carries: the back end's `ReadStop`, or any other failure as a stop about no
 // one file.
 export function readStopOf(error: unknown): ReadStop {
-  if (typeof error === "object" && error !== null && "message" in error && "files" in error) {
+  if (typeof error === "object" && error !== null && "problems" in error) {
     return error as ReadStop;
   }
-  return { message: String(error), files: [] };
+  return { problems: [{ file: null, pages: [], kind: "other", message: String(error) }] };
 }
 
 // The Plan screen's **Sort rule**: the plan built again from another rule.

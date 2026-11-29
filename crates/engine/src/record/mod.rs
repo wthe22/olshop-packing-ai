@@ -281,11 +281,13 @@ pub struct LeftOutCopy {
     pub reason: LeftOutReason,
 }
 
-/// Stored as `reason` and `kept`: the copy written for a repeat, the batch that saved it earlier.
+/// Stored as `reason` and `kept`: the copy written for a repeat, the batch that saved it earlier;
+/// no `kept` for a repeat the owner left out whole.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "reason", content = "kept", rename_all = "snake_case")]
 pub enum LeftOutReason {
     Repeat { pdf: PdfId, page_start: u16 },
+    RepeatNoneKept,
     SavedEarlier { batch: BatchId },
 }
 

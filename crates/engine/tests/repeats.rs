@@ -31,7 +31,7 @@ fn copy(order: u32, input: usize, page: u16, print: u64) -> Copy {
 fn repeat_left_out(copy: usize, kept: usize) -> LeftOut {
     LeftOut {
         copy,
-        because: LeftOutBecause::Repeat { kept },
+        because: LeftOutBecause::Repeat { kept: Some(kept) },
     }
 }
 
@@ -81,7 +81,7 @@ fn each_choice_keeps_one_copy_and_leaves_out_the_others() {
             "by hand over the group's choice",
             Choices {
                 groups: BTreeMap::from([(1, GroupChoice::KeepFirst)]),
-                by_hand: BTreeMap::from([(id(2), 2)]),
+                by_hand: BTreeMap::from([(id(2), Some(2))]),
             },
             2,
             1,
@@ -98,6 +98,49 @@ fn each_choice_keeps_one_copy_and_leaves_out_the_others() {
 }
 
 #[test]
+fn a_repeat_left_out_whole_keeps_none_of_its_copies() {
+    let copies = across_two_inputs();
+    let none_kept = |copy| LeftOut {
+        copy,
+        because: LeftOutBecause::Repeat { kept: None },
+    };
+    let cases = [
+        (
+            "the group's choice",
+            Choices {
+                groups: BTreeMap::from([(1, GroupChoice::LeaveOutAll)]),
+                by_hand: BTreeMap::new(),
+            },
+        ),
+        (
+            "by hand",
+            Choices {
+                groups: BTreeMap::new(),
+                by_hand: BTreeMap::from([(id(2), None)]),
+            },
+        ),
+    ];
+    for (what, choices) in cases {
+        let orders = sort_out(&copies, &BTreeMap::new(), &choices).expect(what);
+        assert_eq!(orders.kept, [0, 3], "{what}");
+        assert_eq!(orders.left_out, [none_kept(1), none_kept(2)], "{what}");
+        assert_eq!(orders.repeat_counts(&copies), (1, 2, 2), "{what}");
+    }
+}
+
+#[test]
+fn a_choice_that_leaves_out_every_order_is_refused() {
+    let copies = [copy(1, 0, 1, 10), copy(1, 1, 1, 10)];
+    let choices = Choices {
+        groups: BTreeMap::from([(1, GroupChoice::LeaveOutAll)]),
+        by_hand: BTreeMap::new(),
+    };
+    let error = sort_out(&copies, &BTreeMap::new(), &choices).unwrap_err();
+    assert_eq!(error, ChoiceError::NothingKept);
+    assert!(error.to_string().contains("Every order"));
+}
+
+#[test]
 fn a_choice_that_cannot_apply_is_refused() {
     let copies = [copy(1, 0, 1, 10), copy(1, 0, 2, 10), copy(2, 1, 1, 20)];
     let take_out = Choices {
@@ -110,7 +153,7 @@ fn a_choice_that_cannot_apply_is_refused() {
     );
     let not_a_copy = Choices {
         groups: BTreeMap::new(),
-        by_hand: BTreeMap::from([(id(1), 2)]),
+        by_hand: BTreeMap::from([(id(1), Some(2))]),
     };
     let error = sort_out(&copies, &BTreeMap::new(), &not_a_copy).unwrap_err();
     assert_eq!(

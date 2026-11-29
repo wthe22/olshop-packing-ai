@@ -150,8 +150,14 @@ fn a_rule_is_added_renamed_and_deleted_and_the_last_one_stays() {
         "the name of a plan changed for one batch"
     );
     assert_eq!(
-        rename_rule(BUNDLED_PARSER, &text, "harian", "custom harian").unwrap_err(),
+        rename_rule(BUNDLED_PARSER, &text, "harian", " custom-harian").unwrap_err(),
         EditError::CustomName
+    );
+    let (renamed_custom, _) =
+        rename_rule(BUNDLED_PARSER, &text, "harian", "Custom Parts - Lebaran").unwrap();
+    assert!(
+        renamed_custom.contains("Custom Parts - Lebaran"),
+        "Custom without a dash is a name"
     );
     match add_rule(BUNDLED_PARSER, &text, "harian", NewRule::Empty).unwrap_err() {
         EditError::Check(error) => assert!(error.message.contains("a name of its own"), "{error}"),

@@ -15,7 +15,20 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   [D-LABEL-29](../../software-design/decisions/label.md). The owner's data is on the v0.8.0-beta.1 schema, so
   v0.9 ships one migration from it. A new session takes J1; no build until J6.
 
-- **Handoff of 2026-11-29 (latest) — v0.8.0-beta.3: the batch screens, filters without spaces, the tag
+- **Handoff of 2026-11-29 (latest) — v0.8.0-beta.4: read problems all at once, a repeat left out whole,
+  *Custom -* names.** Built in `target/portable/`; no migration (beta.1 data reads as it is; a batch saved
+  with a repeat left out whole stores the new reason `repeat_none_kept`, which beta.3 cannot read). What to try:
+  - New batch: add several broken files (plain labels, a packing list, a file that is no PDF) and **Read
+    labels**: every problem of every file at once, a short red word after each name, the row's chevron or
+    **Details** under the list opens the pages and what to do; the columns stay put; a file that is no PDF
+    is marked as soon as it is added ([D-UI-21](../../software-design/decisions/ui-screens.md)).
+  - Repeated orders: **Leave out every copy** on a card, *none* on an order's row; the Plan and the Day
+    card list those copies as *every copy left out* ([D-APP-44](../../software-design/decisions/app-features.md)).
+  - Sort rules: only *Custom -* / *Custom-* names are refused; *Custom Parts* is a name.
+
+  Findings go into [docs/reviews/ui.md](../../reviews/ui.md); each becomes a task here and is built at once.
+
+- **Handoff of 2026-11-29 — v0.8.0-beta.3: the batch screens, filters without spaces, the tag
   prompt.** Built in `target/portable/`; no migration (the data format is that of beta.1). What to try:
   - New batch: no sort rule list; reading shows its progress under the file list; a file that stops the
     read is marked red with the reason under it, and the files stay.

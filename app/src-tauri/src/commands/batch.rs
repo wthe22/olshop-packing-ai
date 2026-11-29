@@ -5,7 +5,7 @@
 use std::path::PathBuf;
 
 use jiff::civil::Date;
-use packing_batch::check_files as check;
+use packing_batch::{ChosenFile, look_at_files};
 use packing_engine::ids::BatchId;
 use packing_engine::orders::LogoAnswer;
 use packing_engine::rules::parse_filter;
@@ -64,10 +64,23 @@ pub(crate) fn checked(
     let date = open_date(state)?;
     state.with_data(|data| {
         let day = data.open_day(date)?;
-        let files = state
-            .with_worker(|worker| check(worker, paths, &day.folder, day.journal.fold(), redo))?
+        let checked = state
+            .with_worker(|worker| {
+                look_at_files(worker, paths, &day.folder, day.journal.fold(), redo)
+            })?
             .map_err(|error| error.to_string())?;
-        Ok(files.iter().map(file_view).collect())
+        // In the order chosen, so the list shows a file that does not open where it was put.
+        let files: Vec<FileCheckView> = paths
+            .iter()
+            .filter_map(|path| {
+                let found =
+                    |list: &[ChosenFile]| list.iter().find(|file| &file.path == path).cloned();
+                found(&checked.readable)
+                    .map(|file| file_view(&file, true))
+                    .or_else(|| found(&checked.unreadable).map(|file| file_view(&file, false)))
+            })
+            .collect();
+        Ok(files)
     })
 }
 
@@ -307,7 +320,7 @@ pub(crate) fn amend_start(
     let read = read_into_draft(state, reading, on_progress).map_err(|stop| stop.message)?;
     Ok(AmendStart {
         batch,
-        files: files.iter().map(file_view).collect(),
+        files: files.iter().map(|file| file_view(file, true)).collect(),
         read,
     })
 }

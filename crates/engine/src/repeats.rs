@@ -1,7 +1,8 @@
 //! Steps 7 and 8 of the workflow (03-plan.md, duplicates.md): the copies of a batch become its
 //! orders. An order saved in a live batch of the date loses every copy; an order with two or more
-//! copies is a repeat, and exactly one of its copies stays — by the owner's choice per group of
-//! inputs, the first by default. Every other copy is left out, and why is kept.
+//! copies is a repeat, and one of its copies stays — by the owner's choice per group of inputs,
+//! the first by default — or none, while the owner checks the order first. Every other copy is
+//! left out, and why is kept.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -45,20 +46,22 @@ pub enum GroupChoice {
     KeepLast,
     /// Leave out the copies of the group's repeated orders that lie in this input.
     TakeOut(usize),
+    /// Leave out every copy of the group's repeated orders.
+    LeaveOutAll,
 }
 
 /// The choices of a batch: one per group (by number), and an order's copy chosen by hand, which
-/// overrides its group's choice.
+/// overrides its group's choice; `None` there leaves out every copy of the order.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Choices {
     pub groups: BTreeMap<usize, GroupChoice>,
-    pub by_hand: BTreeMap<OrderId, usize>,
+    pub by_hand: BTreeMap<OrderId, Option<usize>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LeftOutBecause {
-    /// A copy of a repeat; the copy kept instead.
-    Repeat { kept: usize },
+    /// A copy of a repeat; the copy kept instead, none when every copy is left out.
+    Repeat { kept: Option<usize> },
     /// The order is in this live batch of the date already.
     SavedEarlier { batch: BatchId },
 }
@@ -105,6 +108,8 @@ pub enum ChoiceError {
     CannotTakeOut { group: usize, input: usize },
     /// The copy chosen by hand is not a copy of that order.
     NotACopy { order_id: OrderId, copy: usize },
+    /// The choices leave out every order of the batch.
+    NothingKept,
 }
 
 impl fmt::Display for ChoiceError {
@@ -118,6 +123,10 @@ impl fmt::Display for ChoiceError {
             ChoiceError::NotACopy { order_id, copy } => {
                 write!(f, "copy {copy} is not a copy of order {order_id}")
             }
+            ChoiceError::NothingKept => write!(
+                f,
+                "Every order of the batch would be left out. Keep a copy of at least one order."
+            ),
         }
     }
 }
@@ -165,8 +174,9 @@ pub fn sort_out(
         for &at in &group.repeats {
             let repeat = &repeats[at];
             let keep = match choices.by_hand.get(&repeat.order_id) {
-                Some(&copy) if repeat.copies.contains(&copy) => copy,
-                Some(&copy) => {
+                Some(&None) => None,
+                Some(&Some(copy)) if repeat.copies.contains(&copy) => Some(copy),
+                Some(&Some(copy)) => {
                     return Err(ChoiceError::NotACopy {
                         order_id: repeat.order_id.clone(),
                         copy,
@@ -174,18 +184,21 @@ pub fn sort_out(
                 }
                 None => chosen(copies, repeat, group, choice)?,
             };
-            kept.push(keep);
+            kept.extend(keep);
             left_out.extend(
                 repeat
                     .copies
                     .iter()
-                    .filter(|&&copy| copy != keep)
+                    .filter(|&&copy| Some(copy) != keep)
                     .map(|&copy| LeftOut {
                         copy,
                         because: LeftOutBecause::Repeat { kept: keep },
                     }),
             );
         }
+    }
+    if kept.is_empty() && !repeats.is_empty() {
+        return Err(ChoiceError::NothingKept);
     }
     kept.sort_unstable();
     left_out.sort_by_key(|left| left.copy);
@@ -202,19 +215,21 @@ fn chosen(
     repeat: &Repeat,
     group: &RepeatGroup,
     choice: GroupChoice,
-) -> Result<usize, ChoiceError> {
+) -> Result<Option<usize>, ChoiceError> {
     match choice {
-        GroupChoice::KeepFirst => Ok(repeat.copies[0]),
-        GroupChoice::KeepLast => Ok(*repeat.copies.last().expect("a repeat has copies")),
+        GroupChoice::KeepFirst => Ok(Some(repeat.copies[0])),
+        GroupChoice::KeepLast => Ok(repeat.copies.last().copied()),
         GroupChoice::TakeOut(input) => repeat
             .copies
             .iter()
             .copied()
             .find(|&copy| copies[copy].input != input)
+            .map(Some)
             .ok_or(ChoiceError::CannotTakeOut {
                 group: group.number,
                 input,
             }),
+        GroupChoice::LeaveOutAll => Ok(None),
     }
 }
 

@@ -22,7 +22,9 @@ band (a courier's logo or a channel strip). A slip's continuation page carries n
 - A page with no label part **continues** the copy of the page right before it, in the same input. Its
   Order ID, when it has one, must be that copy's.
 - A first page of an input that would continue a copy, or a continuation page whose Order ID is another
-  order's, stops the batch with the input and the page: a copy's pages are always together.
+  order's, stops the batch with the input and the page: a copy's pages are always together. The reader goes
+  on past such a page (and the pages that continue it), so the stop names every page that cannot be placed,
+  in every input, at once.
 
 So a second copy right after the first (`A A`) is a repeat, and every page belongs to exactly one copy
 (I1, [workflow](../workflow/README.md#what-must-always-hold)).
@@ -55,10 +57,11 @@ be solved one by one.
 | **Keep the first copies** (default) | For every order of the group, every copy but the first in reading order |
 | **Keep the last copies** | Every copy but the last |
 | **Take input *f* out** | Every copy of the group's repeated orders that lies in input *f*; an order whose only copy is in *f* stays. Offered only when each repeated order of *f* has a copy in another input of the group |
-| **By hand** (an order's radio) | For that order, every copy but the chosen one |
+| **Leave out every copy** | Every copy of the group's repeated orders: none is written ([D-APP-44](../decisions/app-features.md)) |
+| **By hand** (an order's radio) | For that order, every copy but the chosen one; *none* leaves out every copy |
 
-Exactly one copy of each repeated order stays; the app never writes two and never merges them
-([D-APP-23](../decisions/app-features.md)). The screen opens with every group on its default, so **Continue** works
+At most one copy of each repeated order stays; the app never writes two and never merges them
+([D-APP-23](../decisions/app-features.md)). A choice that leaves out every order of the batch is refused. The screen opens with every group on its default, so **Continue** works
 at once ([D-APP-22](../decisions/app-features.md)).
 
 ## What the plan receives, and what is stored
@@ -68,7 +71,8 @@ copy. The plan, the order contents and the numbers see the orders as if the repe
 inputs.
 
 Every copy left out is a `LeftOutCopy` of the batch in `day.toml` ([files](../data/files.md)): the order,
-where the copy is, the reason, and the copy kept (`repeat`) or the batch that saved it (`saved_earlier`).
+where the copy is, the reason, and the copy kept (`repeat`), none (`repeat_none_kept`) or the batch that saved
+it (`saved_earlier`).
 The Day card lists them (**Left out ▸**), the verifier counts them in the ledger
 ([verification](verification.md)), and an amend preselects each repeat's kept copy, so the owner's choices
 come back.

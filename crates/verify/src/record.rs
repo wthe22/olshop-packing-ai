@@ -60,7 +60,8 @@ pub(crate) struct LeftOut {
     pub page_start: u16,
     pub page_end: u16,
     pub reason: String,
-    pub kept: Kept,
+    /// None for a repeat left out whole.
+    pub kept: Option<Kept>,
 }
 
 #[derive(Clone, Debug, Deserialize)]

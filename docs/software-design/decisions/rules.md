@@ -8,14 +8,16 @@ Where a record names a former question (`Q-…`), the owner accepted its default
 builds the plan again. The rule of the data folder's newest batch is preselected, on whichever date it was
 saved; a rule that is off is never preselected (D-RULES-5). A tick, a move or **Add Group** on the Plan
 screen makes the plan *Custom - Batch 3* (the batch's number): it never changes `config.toml`, and the batch
-is saved with its groups as they are under that name. No rule may take a name that starts with *Custom*. A
+is saved with its groups as they are under that name. No rule may take a name that starts with *Custom* and a
+dash (*Custom - …*, *Custom-…*, spaces or not); *Custom Parts* or *Custom XXX - YYY* is a rule's name. A
 *Custom* batch is not a rule used: the next batch preselects the rule of the newest batch saved under a rule's
 name. It replaces D-RULES-1 (chosen on New batch, before reading) and the Plan screen's *Also add to the
 sort rule*.
 
 **Why.** The owner's words (2026-11-27): a rule chosen before reading cannot be changed once the counts show,
 which makes no sense; a group changed for one batch must not edit the rule. Nothing new is stored to remember
-the last choice: the newest batch already says it. The name *Custom - Batch n* is the owner's (2026-11-29).
+the last choice: the newest batch already says it. The name *Custom - Batch n* is the owner's (2026-11-29), and
+so is keeping only *Custom* with a dash for it (2026-11-29).
 
 **Applies to.** [Plan › The sort rule](../ui/plan.md#the-sort-rule), [Sort rules](../ui/sort-rules.md).
 

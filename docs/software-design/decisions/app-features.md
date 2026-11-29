@@ -118,13 +118,26 @@ optional time).
 
 **Applies to.** [duplicates](../app/duplicates.md#choosing), [Repeated orders](../ui/duplicates.md).
 
-## D-APP-23 — One copy of a repeated order stays
+## D-APP-23 — At most one copy of a repeated order stays
 
-**Decision.** Exactly one copy of each repeated order is written; there is no *keep both* (Q-APP-7).
+**Decision.** At most one copy of each repeated order is written; there is no *keep both* (Q-APP-7). The
+owner may leave every copy out (D-APP-44).
 
 **Why.** A repeat is one order to pack once; a second label is printed by a reprint.
 
 **Applies to.** [duplicates](../app/duplicates.md#choosing).
+
+## D-APP-44 — A repeated order can be left out whole
+
+**Decision.** Besides keeping one copy, a group card offers *Leave out every copy*, and an order's row a
+*none* radio: no copy of the order is written, and each is stored as left out with the reason
+`repeat_none_kept`. The order is not saved, so a later batch that reads it again keeps it. A choice that
+would leave out every order of the batch is refused.
+
+**Why.** The owner's words (2026-11-29): an order in the files twice may need a look at its pages or at the
+platform before deciding which copy is right.
+
+**Applies to.** [duplicates](../app/duplicates.md#choosing), [Repeated orders](../ui/duplicates.md).
 
 ## D-APP-26 — Print in the app; a group PDF is marked Sent, then Printed
 

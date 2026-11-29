@@ -87,9 +87,9 @@
 
   function leftOutLine(copy: LeftOutView): string {
     const where = texts.day.pages(copy.input, copy.page_start, copy.page_end);
-    return copy.reason === "repeat"
-      ? texts.day.leftOutRepeat(copy.order_id, where, copy.kept_input, copy.kept_page)
-      : texts.day.leftOutSaved(copy.order_id, where, copy.batch);
+    if (copy.reason === "repeat") return texts.day.leftOutRepeat(copy.order_id, where, copy.kept_input, copy.kept_page);
+    if (copy.reason === "repeat_none_kept") return texts.day.leftOutNone(copy.order_id, where);
+    return texts.day.leftOutSaved(copy.order_id, where, copy.batch);
   }
 </script>
 

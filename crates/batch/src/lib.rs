@@ -20,7 +20,7 @@ pub use after::{Reverted, revert, set_printed, set_sent};
 pub use amend::{Amend, amend};
 pub use draft::{Draft, ReadRequest, read_draft};
 pub use error::BatchError;
-pub use files::{ChosenFile, check_files};
+pub use files::{CheckedFiles, ChosenFile, check_files, look_at_files};
 pub use migrate::{DateMigrated, MigrateProgress, MigrateRequest, SkippedBatch, migrate_date};
 pub use reprint::{ReprintOutcome, ReprintRequest, reprint};
 pub use restore::{RestoreOutcome, RestoreRequest, restore};

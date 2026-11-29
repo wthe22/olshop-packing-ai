@@ -144,7 +144,7 @@ pub(crate) fn check_orders(batch: &Batch, live: &BTreeMap<u8, Batch>, findings: 
     }
     for left in &batch.left_out {
         match (left.reason.as_str(), &left.kept) {
-            ("repeat", Kept::Copy { pdf, page_start }) => {
+            ("repeat", Some(Kept::Copy { pdf, page_start })) => {
                 let written = batch.orders.iter().any(|order| {
                     order.order_id == left.order_id
                         && order.pdf == *pdf
@@ -158,7 +158,15 @@ pub(crate) fn check_orders(batch: &Batch, live: &BTreeMap<u8, Batch>, findings: 
                     ));
                 }
             }
-            ("saved_earlier", Kept::Batch { batch: earlier }) => {
+            ("repeat_none_kept", None) => {
+                if batch.orders.iter().any(|o| o.order_id == left.order_id) {
+                    findings.error(format!(
+                        "order {} is left out whole, but a copy of it is written",
+                        left.order_id
+                    ));
+                }
+            }
+            ("saved_earlier", Some(Kept::Batch { batch: earlier })) => {
                 let holds = live
                     .get(earlier)
                     .is_some_and(|other| other.orders.iter().any(|o| o.order_id == left.order_id));

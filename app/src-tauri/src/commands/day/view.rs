@@ -90,6 +90,8 @@ pub enum LeftOutBecause {
         kept_input: String,
         kept_page: u16,
     },
+    /// A repeat the owner left out whole: no copy was written.
+    RepeatNoneKept,
     SavedEarlier {
         batch: BatchId,
     },
@@ -323,6 +325,7 @@ fn left_out(saved: &BatchSaved) -> Vec<LeftOutView> {
                     kept_input: input(pdf),
                     kept_page: *page_start,
                 },
+                LeftOutReason::RepeatNoneKept => LeftOutBecause::RepeatNoneKept,
                 LeftOutReason::SavedEarlier { batch } => {
                     LeftOutBecause::SavedEarlier { batch: *batch }
                 }

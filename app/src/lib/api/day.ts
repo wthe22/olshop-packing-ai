@@ -30,6 +30,7 @@ export type LeftOutView = {
   page_end: number;
 } & (
   | { reason: "repeat"; kept_input: string; kept_page: number }
+  | { reason: "repeat_none_kept" }
   | { reason: "saved_earlier"; batch: number }
 );
 

@@ -21,12 +21,9 @@ An item is identified by its product name and variation ([D-APP-20](../decisions
 ## Every page must carry a packing slip
 
 The slip is the only source of item data. A page that starts a copy and has no slip table stops the batch,
-and nothing is written:
-
-> **These labels have no packing slip.** 200 of 200 pages are plain shipping labels. In the seller centre,
-> download the labels again with **Shipping label + Packing slip**.
-
-If only some pages lack the slip, the message names the input and the pages.
+and nothing is written. The stop names each input and its pages without a slip, with what to do: in the
+seller centre, download the labels again with **Shipping label + Packing slip**
+([Messages](../ui/messages.md#reading-a-batch)).
 
 ## Order ID from the label
 

@@ -24,7 +24,7 @@ export function withGroupChoice(view: RepeatsView, number: number, choice: Choic
   };
 }
 
-export function withCopy(view: RepeatsView, orderId: string, copy: number): RepeatChoices {
+export function withCopy(view: RepeatsView, orderId: string, copy: number | null): RepeatChoices {
   const now = choicesOf(view);
   return {
     groups: now.groups,
@@ -40,11 +40,13 @@ export function sameChoice(a: ChoiceView, b: ChoiceView): boolean {
 export function leftOutLines(view: RepeatsView): string[] {
   return view.groups.flatMap((group) =>
     group.orders.flatMap((order) => {
-      const kept = order.copies.find((copy) => copy.copy === order.kept) ?? order.copies[0];
+      const kept = order.copies.find((copy) => copy.copy === order.kept);
       return order.copies
         .filter((copy) => copy.copy !== order.kept)
         .map((copy) =>
-          texts.repeats.leftOutLine(order.order_id, copy.file, copy.page_start, kept.file, kept.page_start),
+          kept
+            ? texts.repeats.leftOutLine(order.order_id, copy.file, copy.page_start, kept.file, kept.page_start)
+            : texts.repeats.leftOutNone(order.order_id, copy.file, copy.page_start),
         );
     }),
   );

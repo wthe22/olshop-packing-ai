@@ -74,12 +74,15 @@ test("the Sort rules screen opens on the open batch's rule, else the preselected
   assert.equal(openingRule(rules, "lebaran", "harian"), "harian", "a rule that is gone");
 });
 
-test("a rule's name is refused when blank, taken or starting with Custom, upper and lower case alike", () => {
+test("a rule's name is refused when blank, taken or starting with Custom and a dash, upper and lower case alike", () => {
   assert.equal(ruleNameProblem("  ", rules), "empty");
   assert.equal(ruleNameProblem("Harian", rules), "exists");
   assert.equal(ruleNameProblem(" lebaran ", rules), null);
   assert.equal(ruleNameProblem("Custom - Batch 3", rules), "custom");
-  assert.equal(ruleNameProblem(" custom harian", rules), "custom");
+  assert.equal(ruleNameProblem(" custom-harian", rules), "custom");
+  assert.equal(ruleNameProblem("CUSTOM  -x", rules), "custom");
+  assert.equal(ruleNameProblem("Custom Parts", rules), null);
+  assert.equal(ruleNameProblem("Custom XXX - YYY", rules), null);
 });
 
 test("the only rule that is on stays on, and the last rule stays", () => {

@@ -89,7 +89,9 @@ test("the Sort rule list offers the rules that are on, and a Custom plan's name 
 
 test("a read's stop names its files; any other failure is a stop about no one file", async () => {
   const { readStopOf } = await import("../src/lib/api/batch.ts");
-  const stop = { message: "These labels have no packing slip.", files: ["labels (3).pdf"] };
+  const stop = { problems: [{ file: "labels (3).pdf", pages: [1, 2], kind: "no_slip" }] };
   assert.deepEqual(readStopOf(stop), stop);
-  assert.deepEqual(readStopOf("the reading task stopped"), { message: "the reading task stopped", files: [] });
+  assert.deepEqual(readStopOf("the reading task stopped"), {
+    problems: [{ file: null, pages: [], kind: "other", message: "the reading task stopped" }],
+  });
 });

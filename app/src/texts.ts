@@ -8,6 +8,7 @@ import { searchTexts } from "./searchTexts";
 import { settingsTexts } from "./settingsTexts";
 import { accountsTexts } from "./accountsTexts";
 import { archiveTexts } from "./archiveTexts";
+import { readTexts } from "./readTexts";
 
 // "1", "1 and 3", "1, 2 and 3".
 function listed(numbers: number[]): string {
@@ -110,6 +111,7 @@ export const texts = {
     // "580000000000000042 · labels_3.pdf p. 12–13 · repeat in this batch: the copy in labels_1.pdf p. 4 stays".
     leftOutRepeat: (order: string, where: string, keptInput: string, keptPage: number) =>
       `${order} · ${where} · repeat in this batch: the copy in ${keptInput} p. ${keptPage} stays`,
+    leftOutNone: (order: string, where: string) => `${order} · ${where} · repeat in this batch: every copy left out`,
     leftOutSaved: (order: string, where: string, batch: number) =>
       `${order} · ${where} · saved earlier in batch ${batch}`,
     // "labels_3.pdf p. 12–13".
@@ -347,6 +349,10 @@ export const texts = {
     keepFirst: "Keep the first copies",
     keepLast: "Keep the last copies",
     takeOut: (file: number) => `Take file ${file} out`,
+    // Every copy of the group's orders left out, while the owner checks them first.
+    leaveOutAll: "Leave out every copy",
+    // An order's own radio that keeps none of its copies.
+    none: "none",
     onlyHere: (file: number, orders: number) =>
       `File ${file} also holds ${count(orders, "order that is", "orders that are")} in no other file.`,
     byHand: "Chosen by hand",
@@ -363,6 +369,7 @@ export const texts = {
     // A copy left out, on the Plan screen's list.
     leftOutLine: (order: string, file: number, page: number, keptFile: number, keptPage: number) =>
       `${order} · file ${file} p. ${page} · the copy in file ${keptFile} p. ${keptPage} stays`,
+    leftOutNone: (order: string, file: number, page: number) => `${order} · file ${file} p. ${page} · every copy left out`,
     // The file list's chip and line beside a file that holds a repeat.
     chip: (group: number) => `G${group}`,
     alsoIn: (orders: number, others: number[]) =>
@@ -375,6 +382,7 @@ export const texts = {
   settings: settingsTexts,
   accounts: accountsTexts,
   archive: archiveTexts,
+  readProblems: readTexts,
 
   // The Sort rules screen: the rule row, the label groups with their boxes, and the file editor.
   sortRules: {
@@ -414,7 +422,7 @@ export const texts = {
     ruleNameProblems: {
       empty: "A rule needs a name.",
       exists: "A rule with that name is already there.",
-      custom: "A name that starts with Custom is kept for a plan changed for one batch.",
+      custom: "A name that starts with Custom - is kept for a plan changed for one batch.",
     },
     askDeleteRule: (rule: string): Question => ({
       title: `Delete the sort rule ${rule}?`,
