@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Build the portable program: Packing.exe and pdfium.dll in target/portable/, no installer. The owner
+# Build the portable program: Packing.exe and pdfium.dll in var/portable/, no installer. The owner
 # copies the two files to e.g. D:\Packing\ and starts Packing.exe from a shortcut; at the first start
 # the program writes packing-app.toml beside itself, and the data folder (by default packing-data\) with
 # parser.toml and config.toml is there too. A rebuild replaces only the two program files, so those stay.
 #
 # Steps:
 #   1. build the release binary without bundling (npm run tauri build -- --no-bundle)
-#   2. copy the binary (renamed Packing.exe) and pdfium.dll into target/portable/, replacing the two
+#   2. copy the binary (renamed Packing.exe) and pdfium.dll into var/portable/, replacing the two
 #      and nothing else
 #
 # Run from anywhere:  bash tools/make-portable.sh
@@ -19,7 +19,7 @@ app="$root/app"
 vendor="$root/vendor"
 target="$root/target"
 release="$target/release"
-out="$target/portable"
+out="$root/var/portable"
 
 # pdfium.dll is git-ignored; fetch it once with get-pdfium.sh (docs/development/setup.md).
 if [ ! -f "$vendor/pdfium.dll" ]; then

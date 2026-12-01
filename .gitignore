@@ -1,4 +1,4 @@
-# Confidential real data — never commit
+# Confidential real data — never commit (var/portable/ is the built program with its data)
 samples/
 tmp/
 var/
