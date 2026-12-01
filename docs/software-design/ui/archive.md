@@ -22,6 +22,8 @@ shows on the daily screens.
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+- **While it reads** each date's files, before the dates show: *Reading dates: 120 of 365* with a bar
+  ([D-APP-48](../decisions/app.md)).
 - **Dates**: every date of the data folder, newest first, under month heads that fold as on the panel; each
   with its orders and its size (every file of its folder; `KB`, `MB` or `GB`, one decimal under 10). The total
   stands at the right of the group's head. An archived date says *Archived* in grey.

@@ -18,7 +18,7 @@ mod outputs;
 mod partial;
 
 pub use archive::{
-    ArchivePlan, Archived, NotArchivable, PdfFile, archive, is_archived, plan_archive,
+    ArchivePlan, Archived, NotArchivable, PdfFile, archive, holds_pdf, is_archived, plan_archive,
 };
 pub use date::{ChangedFile, DateFiles, DateFolder, OpenedDate, open_date, view_date};
 pub use dates::{date_seals, dates, newest_batch_rule};

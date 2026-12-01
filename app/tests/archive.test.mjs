@@ -217,3 +217,22 @@ test("read-only, nothing is ticked; a page read while the index is built is read
   loading.close();
   assert.equal(calls.filter((call) => call.command === "archive_page").length, 2);
 });
+
+test("the page tells the dates it has read until it first shows", async () => {
+  const { shell } = archiving();
+  let answer;
+  useBackend({ ...backend(), archive_page: () => new Promise((resolve) => (answer = resolve)) });
+  const page = new ArchivePage(shell.archiving);
+  const loading = page.load();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(page.progress, null, "a moving bar until the first date is read");
+  emitEvent("archive-page-progress", { done: 120, all: 365 });
+  assert.deepEqual(page.progress, { done: 120, all: 365 });
+  assert.equal(texts.archive.readingOf(120, 365), "Reading dates: 120 of 365");
+  answer(PAGE);
+  await loading;
+  assert.equal(page.progress, null);
+  emitEvent("archive-page-progress", { done: 1, all: 365 });
+  assert.equal(page.progress, null, "a read again keeps the page shown");
+  page.close();
+});

@@ -79,6 +79,14 @@ pub struct Archived {
     pub archived: bool,
 }
 
+/// The folder holds a PDF: without one, nothing of it can be archived. A cheap look before
+/// [`plan_archive`] reads the date's files, as an archived date stays without its PDFs.
+pub fn holds_pdf(dir: &Path) -> Result<bool, StoreError> {
+    Ok(files_in(dir)?
+        .iter()
+        .any(|name| name.to_lowercase().ends_with(".pdf")))
+}
+
 /// What archiving `folder`'s date on `today` would delete; a date that is not archived is refused
 /// with the reason.
 pub fn plan_archive(folder: &DateFolder, today: Date) -> Result<ArchivePlan, StoreError> {

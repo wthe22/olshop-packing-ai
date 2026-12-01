@@ -1,7 +1,9 @@
 // The Archive page's state (ui/archive.md): every date with its size, the ticked dates and what
 // archiving them deletes. **Archive** asks first. Read-only, nothing is ticked or written. The markup is `ArchiveScreen.svelte`.
 
+import { listen } from "@tauri-apps/api/event";
 import * as api from "./api/archive";
+import type { Progress } from "./api/progress";
 import type { Archiving } from "./archiving.svelte";
 import { access } from "./readOnly.svelte";
 
@@ -10,6 +12,8 @@ const LOADING_RETRY_MS = 500;
 
 export class ArchivePage {
   view = $state<api.ArchivePage | null>(null);
+  // The dates read before the page first shows; `null` until the first is told.
+  progress = $state<Progress | null>(null);
   ticked = $state<string[]>([]);
   error = $state("");
   // The date last ticked or cleared by a click without Shift: where a Shift+click's range starts.
@@ -34,8 +38,17 @@ export class ArchivePage {
   // The dates as the data folder is now; a ticked date that can no longer be archived is cleared.
   private reread = async () => {
     if (this.closed) return;
-    const view = await api.archivePage();
+    const unlisten = await listen<Progress>("archive-page-progress", (event) => {
+      if (this.view === null) this.progress = event.payload;
+    });
+    let view: api.ArchivePage;
+    try {
+      view = await api.archivePage();
+    } finally {
+      unlisten();
+    }
     this.view = view;
+    this.progress = null;
     this.ticked = this.ticked.filter((date) => this.canTick(date));
     if (view.loading) setTimeout(() => void this.attempt(this.reread), LOADING_RETRY_MS);
   };

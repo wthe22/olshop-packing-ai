@@ -6,7 +6,7 @@ use packing_engine::accounts::{
     Account, create_account, delete_account, rename_account, set_shops,
 };
 use serde::Serialize;
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 
 use crate::{AppState, settings, today};
 
@@ -70,12 +70,14 @@ pub fn accounts_list(state: State<'_, AppState>) -> Result<Vec<Account>, String>
     settings::accounts(state.program())
 }
 
+/// An account's dates, on its own thread: it looks at every saved order.
 #[tauri::command]
-pub fn account_dates(
-    state: State<'_, AppState>,
-    account: String,
-) -> Result<AccountDatesView, String> {
-    account_dates_of(&state, &account)
+pub async fn account_dates(app: AppHandle, account: String) -> Result<AccountDatesView, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        account_dates_of(&app.state::<AppState>(), &account)
+    })
+    .await
+    .map_err(|error| format!("the account's dates stopped: {error}"))?
 }
 
 /// **+ New account**: an account with no shop.

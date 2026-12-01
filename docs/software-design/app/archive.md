@@ -17,7 +17,8 @@ Nothing is stored to say so. A date with some inputs missing is not archived: it
   (counted from today) that is not archived yet is archived at each start
   ([01 Start](../workflow/01-start-and-open.md#1-start)), without a question and with the same progress
   dialog. The number is `archive_after_days` of `packing-app.toml` ([data](../data/README.md#the-files));
-  missing: off.
+  missing: off. A date folder that holds no PDF is passed over without reading its files: nothing of it
+  can be archived ([D-APP-48](../decisions/app.md)).
 - **How**: under the data folder's lock ([One writer](../data/README.md#one-writer)), date by date, oldest
   first: the outputs first, the inputs last, so a date that stops half way is not archived and can be archived
   again. A file Windows refuses to delete (open in a viewer) is left and named; the rest go on. More than one

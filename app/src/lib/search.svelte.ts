@@ -42,15 +42,17 @@ export class Search {
   // A filter that does not parse, or a failed command.
   error = $state("");
   // The last search's rows; `null` before the first and after any change, so the rows on screen
-  // always match the boxes and the scope shown.
-  result = $state<api.SearchResults | null>(null);
-  ticked = $state<string[]>([]);
+  // always match the boxes and the scope shown. Raw: a search of every date returns hundreds of
+  // thousands of rows, never changed in place.
+  result = $state.raw<api.SearchResults | null>(null);
+  // The ticked rows by `key`: a set, as **Select all** may tick hundreds of thousands.
+  ticked = $state.raw(new Set<string>());
   // The rows newest first; oldest first as the index gives them by default. Changing it keeps the rows.
   newestFirst = $state(false);
   // How many of the rows have a card.
   shown = $state(CARDS_AT_ONCE);
   // The rows whose details are open.
-  traced = $state<string[]>([]);
+  traced = $state.raw(new Set<string>());
   made = $state<api.ReprintMade | null>(null);
   // The file the last **Export** wrote, until the next search.
   exported = $state<string | null>(null);
@@ -61,6 +63,8 @@ export class Search {
   accounts = $state<string[]>([]);
   // The row a single click just ticked or unticked, so the double click it starts can undo it.
   private clicked: string | null = null;
+  // The rows in the order shown, sorted once for each result and order.
+  private sorted: { from: api.SearchRow[]; newestFirst: boolean; rows: api.SearchRow[] } | null = null;
   // Counts the searches started, so the answer of one cancelled or replaced is dropped.
   private runs = 0;
   // The next ask while the index is being built.
@@ -101,8 +105,8 @@ export class Search {
     this.error = "";
     this.result = null;
     this.exported = null;
-    this.ticked = [];
-    this.traced = [];
+    this.ticked = new Set();
+    this.traced = new Set();
     this.shown = CARDS_AT_ONCE;
   };
 
@@ -173,7 +177,7 @@ export class Search {
       return true;
     }
     this.result = result;
-    if (result.rows.length === 1 && !result.rows[0].archived) this.ticked = [key(result.rows[0])];
+    if (result.rows.length === 1 && !result.rows[0].archived) this.ticked = new Set([key(result.rows[0])]);
     return false;
   };
 
@@ -196,7 +200,13 @@ export class Search {
   };
 
   // The last search's rows in the order chosen at the *Saved* head.
-  rows = () => sortedRows(this.result?.rows ?? [], this.newestFirst);
+  rows = () => {
+    const from = this.result?.rows ?? [];
+    if (this.sorted?.from !== from || this.sorted.newestFirst !== this.newestFirst) {
+      this.sorted = { from, newestFirst: this.newestFirst, rows: sortedRows(from, this.newestFirst) };
+    }
+    return this.sorted.rows;
+  };
 
   // The rows that have a card; the rest come as the list is scrolled.
   shownRows = () => this.rows().slice(0, this.shown);
@@ -229,8 +239,8 @@ export class Search {
     this.newestFirst = !this.newestFirst;
   };
 
-  isTicked = (row: api.SearchRow) => this.ticked.includes(key(row));
-  isTraced = (row: api.SearchRow) => this.traced.includes(key(row));
+  isTicked = (row: api.SearchRow) => this.ticked.has(key(row));
+  isTraced = (row: api.SearchRow) => this.traced.has(key(row));
 
   toggle = (row: api.SearchRow) => {
     this.ticked = flip(this.ticked, key(row));
@@ -258,17 +268,20 @@ export class Search {
 
   // **Select all**: every row the filter found that can be ticked, or none.
   selectAll = (all: boolean) => {
-    this.ticked = all ? this.tickable().map(key) : [];
+    this.ticked = new Set(all ? this.tickable().map(key) : []);
   };
 
   clear = () => {
-    this.ticked = [];
+    this.ticked = new Set();
   };
 
-  allTicked = () => this.tickable().length > 0 && this.ticked.length === this.tickable().length;
+  allTicked = () => {
+    const tickable = this.tickable().length;
+    return tickable > 0 && this.ticked.size === tickable;
+  };
 
   // Some rows ticked, not all: the head row's tick shows a dash.
-  someTicked = () => this.ticked.length > 0 && !this.allTicked();
+  someTicked = () => this.ticked.size > 0 && !this.allTicked();
 
   tickedRows = () => this.result?.rows.filter(this.isTicked) ?? [];
 
@@ -295,7 +308,7 @@ export class Search {
       if (result.made) {
         this.onReprinted();
         await this.find();
-        this.ticked = [];
+        this.ticked = new Set();
       }
     } catch (e) {
       this.error = String(e);
@@ -322,8 +335,10 @@ export function sortedRows(rows: api.SearchRow[], newestFirst: boolean): api.Sea
   return [...rows].sort((a, b) => direction * saved(a, b));
 }
 
-function flip(list: string[], item: string): string[] {
-  return list.includes(item) ? list.filter((known) => known !== item) : [...list, item];
+function flip(set: Set<string>, item: string): Set<string> {
+  const flipped = new Set(set);
+  if (!flipped.delete(item)) flipped.add(item);
+  return flipped;
 }
 
 // One row's items: "Sepatu ×2, Spion Beat ×1".

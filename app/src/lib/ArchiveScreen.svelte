@@ -12,6 +12,7 @@
   import { formatMonth, formatShortDay } from "../dates";
   import { formatSize } from "../size";
   import Icon from "./Icon.svelte";
+  import ProgressLine from "./ProgressLine.svelte";
 
   let { archiving, today }: { archiving: Archiving; today: string } = $props();
 
@@ -41,6 +42,16 @@
       </div>
       {#if shown.error}
         <p class="problem">{shown.error}</p>
+      {:else if !shown.view}
+        {#if shown.progress}
+          <ProgressLine
+            text={words.readingOf(shown.progress.done, shown.progress.all)}
+            done={shown.progress.done}
+            all={shown.progress.all}
+          />
+        {:else}
+          <ProgressLine text={words.reading} />
+        {/if}
       {/if}
       <div class="group">
         <table>

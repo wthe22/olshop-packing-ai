@@ -89,7 +89,7 @@ fn ticked(dates: &[Date]) -> ArchiveScope {
 
 /// The Archive page's row of `date`.
 fn page_row(state: &AppState, date: Date) -> Value {
-    let shown = serde_json::to_value(page(state).unwrap()).unwrap();
+    let shown = serde_json::to_value(page(state, |_| {}).unwrap()).unwrap();
     shown["dates"]
         .as_array()
         .unwrap()
@@ -103,7 +103,14 @@ fn page_row(state: &AppState, date: Date) -> Value {
 fn an_old_date_is_archived_and_shown_without_its_pdfs() {
     let (_program, state, [old, recent, today]) = three_dates("app-archive");
     overview(&state, &old.to_string()).unwrap();
-    let shown = serde_json::to_value(page(&state).unwrap()).unwrap();
+    let mut read = Vec::new();
+    let shown =
+        serde_json::to_value(page(&state, |progress| read.push(progress)).unwrap()).unwrap();
+    assert_eq!(
+        read.last(),
+        Some(&Progress { done: 3, all: 3 }),
+        "each date read is told"
+    );
     let listed: Vec<&str> = shown["dates"]
         .as_array()
         .unwrap()

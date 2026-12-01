@@ -66,8 +66,9 @@ Where the results are 72 rem wide or more, the label column also holds the group
   there makes the range the owner's own (*Custom range*). *All days* hides them. Results come from the search
   index ([reprint](../app/reprint.md#the-search-index)).
 - **While it searches** ([D-UI-24](../decisions/ui-screens.md)): a line and a bar under the box, *Loading
-  the search index: date 3 of 31* until the index is built, then *Searching: date 12 of 31*; a moving bar
-  before the first date is told. **Cancel** stands in **Search**'s place and stops it: nothing is shown,
+  the search index: date 3 of 31* until the index is built, then *Searching: date 12 of 31*, then
+  *Showing the orders found* while the window takes them in; a moving bar before the first date is
+  told. **Cancel** stands in **Search**'s place and stops it: nothing is shown,
   and the boxes stay. Changing a box or the dates stops it too, so the rows always match what is shown.
 - **A large result** ([D-UI-24](../decisions/ui-screens.md)): cards for the first 100 orders; when the list
   is scrolled near its end, 100 more, with *100 of 21710 shown* under the cards until all have one.

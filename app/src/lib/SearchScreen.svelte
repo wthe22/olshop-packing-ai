@@ -42,7 +42,7 @@
 
   let filters: HTMLDivElement;
 
-  const tickedCount = $derived(search.ticked.length);
+  const tickedCount = $derived(search.ticked.size);
   const words = texts.search;
 
   onMount(() => {

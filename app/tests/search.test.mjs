@@ -102,7 +102,7 @@ test("a search finds rows, ticks choose them and Reprint writes them into today"
   ]);
   assert.equal(search.made.orders, 2);
   assert.equal(reprinted, 1, "the Day screen and the panel recount");
-  assert.deepEqual(search.ticked, [], "the ticks clear once written");
+  assert.equal(search.ticked.size, 0, "the ticks clear once written");
   assert.equal(
     calls.filter((call) => !call.command.startsWith("plugin:event")).at(-1).command,
     "search_orders",
@@ -185,6 +185,15 @@ test("a search tells the dates searched; Cancel stops it and its answer is dropp
   assert.equal(search.progress, null, "a moving bar until the first date is told");
   emitEvent("search-progress", { done: 2, all: 31 });
   assert.deepEqual(search.progress, { stage: "searching", done: 2, all: 31 });
+  assert.deepEqual(
+    [texts.search.progress("loading", 0, 0), texts.search.progress("loading", 3, 31)],
+    ["Loading the search index", "Loading the search index: date 3 of 31"],
+  );
+  assert.deepEqual(
+    [texts.search.progress("searching", 2, 31), texts.search.progress("searching", 31, 31)],
+    ["Searching: date 2 of 31", "Showing the orders found"],
+    "the window takes in the rows once every date is searched",
+  );
 
   await search.cancel();
   assert.equal(calls.filter((call) => call.command === "search_cancel").length, 1);
@@ -242,7 +251,7 @@ test("one order found is ticked; an order reprinted before is printed again only
 
   search.selectAll(true);
   search.clear();
-  assert.deepEqual(search.ticked, []);
+  assert.equal(search.ticked.size, 0);
 });
 
 test("a click on a card opens its details and ticks nothing; a drag or a double click selects its text", async () => {
@@ -346,13 +355,13 @@ test("an order of an archived date takes no tick: Select all passes it over, one
   const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
   await search.run();
   search.selectAll(true);
-  assert.equal(search.ticked.length, 2);
+  assert.equal(search.ticked.size, 2);
   assert.equal(search.isTicked(archived), false);
   assert.equal(search.allTicked(), true, "every row that can be ticked is");
 
   useBackend({ tree_to_filter: () => "", search_orders: () => ({ ...found, orders: 1, rows: [archived] }) });
   await search.run();
-  assert.deepEqual(search.ticked, []);
+  assert.equal(search.ticked.size, 0);
 });
 
 test("the Saved head sorts the rows oldest or newest first; a batch keeps its printing order; ticks stay", async () => {
@@ -389,7 +398,7 @@ test("a large result has cards for 100 rows at first and 100 more each time the 
   search.showMore();
   assert.equal(search.shown, 250, "no further than the rows found");
   search.selectAll(true);
-  assert.equal(search.ticked.length, 250, "Select all takes every row found, with a card or not");
+  assert.equal(search.ticked.size, 250, "Select all takes every row found, with a card or not");
   assert.equal(search.rows().length, 250, "Export takes every row found");
   await search.run();
   assert.equal(search.shownRows().length, 100, "a new search starts at 100 again");

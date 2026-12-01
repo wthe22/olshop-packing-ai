@@ -76,5 +76,6 @@ export function emitEvent(event, payload) {
 // A `$derived` value is taken once, at construction, and does not follow a later change.
 export function useRunes() {
   globalThis.$state = (value) => value;
+  globalThis.$state.raw = (value) => value;
   globalThis.$derived = (value) => value;
 }

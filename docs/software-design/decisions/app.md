@@ -163,3 +163,20 @@ again is very unlikely to help, so the card offers read-only alone.
 
 **Applies to.** [Start](../ui/start.md#a-data-folder-that-does-not-open), [program › Start](../app/program.md#start),
 [01 Start](../workflow/01-start-and-open.md#1-start).
+
+## D-APP-48 — Years of dates never hold the window
+
+**Decision.** The app runs on a slow PC (a 2nd-generation i3 with an SSD) for years. Work that grows with
+the number of dates runs off the window's thread, and what can take seconds shows its progress: the
+search ([D-UI-24](ui-screens.md)), the Archive page (*Reading dates: 120 of 365*), its preview and an
+account's dates. A long list is drawn in steps. Planning an archive passes over a date folder that holds
+no PDF without reading its files, so *Automatic* at start costs little once the old dates are archived.
+A search of every date may take long, but it shows how far it is and can be cancelled.
+
+**Why.** The owner's words (2026-12-01): the app will be used for the long term on an old PC, and no flow
+should freeze after a year of use. Measured on a year of dates (365, 257,230 orders) with the window's
+CPU slowed 4×: Select all had hung, the Archive page was blank for seconds and re-read every date while
+the index was built.
+
+**Applies to.** [Search](../ui/search.md), [Archive](../ui/archive.md), [archive](../app/archive.md),
+[Accounts](../ui/accounts.md).

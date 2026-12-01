@@ -7,8 +7,8 @@ use std::path::Path;
 use jiff::civil::{Date, date};
 use packing_engine::ids::{BatchId, PdfId};
 use packing_store::{
-    DAY_TOML, DateFolder, NotArchivable, SearchIndex, StoreError, archive, folder_size, input_path,
-    is_archived, open_date, plan_archive,
+    DAY_TOML, DateFolder, NotArchivable, SearchIndex, StoreError, archive, folder_size, holds_pdf,
+    input_path, is_archived, open_date, plan_archive,
 };
 
 use crate::common::*;
@@ -191,4 +191,22 @@ fn a_folders_size_is_every_file_in_it_and_its_subfolders() {
     fs::write(dir.join("sub").join("b.toml"), [0u8; 20]).unwrap();
     fs::write(dir.join("sub").join("deeper").join("c"), [0u8; 3]).unwrap();
     assert_eq!(folder_size(dir).unwrap(), 123);
+}
+
+#[test]
+fn a_folder_holds_a_pdf_whatever_the_case_of_its_extension() {
+    let dir = testkit::TempDir::new("holds-pdf");
+    assert!(
+        !holds_pdf(&dir.path().join("missing")).unwrap(),
+        "no folder"
+    );
+    assert!(!holds_pdf(dir.path()).unwrap(), "an empty folder");
+    fs::write(dir.path().join("day.toml"), "").unwrap();
+    fs::create_dir(dir.path().join("notes.pdf")).unwrap();
+    assert!(
+        !holds_pdf(dir.path()).unwrap(),
+        "a folder named like a PDF is not one"
+    );
+    fs::write(dir.path().join("1 Input 01 E731BBE96035.PDF"), "").unwrap();
+    assert!(holds_pdf(dir.path()).unwrap());
 }

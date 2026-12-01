@@ -35,6 +35,9 @@ export const archiveTexts = {
   dates: "Dates",
   // At the right of the Dates head: "3.2 GB in all".
   total: (size: string) => `${size} in all`,
+  // While the page reads each date's files, before it shows.
+  reading: "Reading dates",
+  readingOf: (done: number, all: number) => `Reading dates: ${done} of ${all}`,
   dateHead: "Date",
   ordersHead: "Orders",
   sizeHead: "Size",

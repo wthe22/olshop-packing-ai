@@ -33,7 +33,9 @@ export const searchTexts = {
   searching: "Searching",
   progress: (stage: "loading" | "searching", done: number, all: number) =>
     stage === "searching"
-      ? `Searching: date ${done} of ${all}`
+      ? done === all
+        ? "Showing the orders found"
+        : `Searching: date ${done} of ${all}`
       : all === 0
         ? "Loading the search index"
         : `Loading the search index: date ${done} of ${all}`,

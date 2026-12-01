@@ -7,13 +7,18 @@ use std::path::Path;
 use jiff::ToSpan;
 use jiff::civil::Date;
 use packing_store::{
-    ArchivePlan, DateFolder, NotArchivable, StoreError, archive, dates, folder_size, plan_archive,
+    ArchivePlan, DateFolder, NotArchivable, StoreError, archive, dates, folder_size, holds_pdf,
+    plan_archive,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::commands::day::date_of;
+use crate::index::Progress;
 use crate::{AppState, settings, today};
+
+/// The event that tells how many dates the Archive page has read.
+const PAGE_PROGRESS: &str = "archive-page-progress";
 
 /// The dates an archive is asked for.
 #[derive(Debug, Deserialize)]
@@ -89,7 +94,11 @@ fn plans(dir: &Path, scope: &ArchiveScope) -> Result<Vec<ArchivePlan>, String> {
     let all = dates(dir).map_err(|error| error.to_string())?;
     let mut plans = Vec::new();
     for date in scope.dates(&all, today)? {
-        match plan_archive(&DateFolder::new(dir, date), today) {
+        let folder = DateFolder::new(dir, date);
+        if !holds_pdf(folder.dir()).map_err(|error| error.to_string())? {
+            continue;
+        }
+        match plan_archive(&folder, today) {
             Ok(plan) => plans.push(plan),
             Err(StoreError::NotArchivable(_)) => {}
             Err(error) => return Err(error.to_string()),
@@ -186,16 +195,17 @@ pub struct ArchivePage {
     dates: Vec<ArchiveRow>,
 }
 
-pub(crate) fn page(state: &AppState) -> Result<ArchivePage, String> {
+/// The page, reading each date's files; `read` is told after each date.
+pub(crate) fn page(
+    state: &AppState,
+    mut read: impl FnMut(Progress),
+) -> Result<ArchivePage, String> {
     let dir = state.with_data(|data| Ok(data.dir.clone()))?;
     let counts = state.index().with(|index| index.counts())?;
     let today = today();
+    let all = dates(&dir).map_err(|error| error.to_string())?;
     let mut rows = Vec::new();
-    for date in dates(&dir)
-        .map_err(|error| error.to_string())?
-        .into_iter()
-        .rev()
-    {
+    for (done, date) in all.iter().copied().rev().enumerate() {
         let folder = DateFolder::new(&dir, date);
         let (archived, archive) = match plan_archive(&folder, today) {
             Ok(plan) => (
@@ -218,6 +228,10 @@ pub(crate) fn page(state: &AppState) -> Result<ArchivePage, String> {
             archived,
             archive,
         });
+        read(Progress {
+            done: done + 1,
+            all: all.len(),
+        });
     }
     Ok(ArchivePage {
         loading: counts.is_none(),
@@ -226,12 +240,15 @@ pub(crate) fn page(state: &AppState) -> Result<ArchivePage, String> {
     })
 }
 
+/// What archiving `scope` would delete, on its own thread: it reads each date's files.
 #[tauri::command]
-pub fn archive_preview(
-    state: State<'_, AppState>,
+pub async fn archive_preview(
+    app: AppHandle,
     scope: ArchiveScope,
 ) -> Result<ArchivePreview, String> {
-    preview(&state, &scope)
+    tauri::async_runtime::spawn_blocking(move || preview(&app.state::<AppState>(), &scope))
+        .await
+        .map_err(|error| format!("the archive preview stopped: {error}"))?
 }
 
 /// **Archive**, on its own thread; each date is sent as an `archive-step` event as it starts.
@@ -248,9 +265,16 @@ pub async fn archive_scope(app: AppHandle, scope: ArchiveScope) -> Result<Archiv
     .map_err(|error| format!("the archive task stopped: {error}"))?
 }
 
+/// The Archive page, on its own thread; each date read is told as an `archive-page-progress` event.
 #[tauri::command]
-pub fn archive_page(state: State<'_, AppState>) -> Result<ArchivePage, String> {
-    page(&state)
+pub async fn archive_page(app: AppHandle) -> Result<ArchivePage, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        page(&app.state::<AppState>(), |progress| {
+            let _ = app.emit(PAGE_PROGRESS, progress);
+        })
+    })
+    .await
+    .map_err(|error| format!("the Archive page stopped: {error}"))?
 }
 
 /// The Archive page's *Automatic*: its number of days; none: off.

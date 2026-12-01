@@ -6,7 +6,16 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
 ## Status (2026-12-01)
 
-- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.9: a long search shows its progress and can be
+- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.10: a year of dates on a slow PC.** The owner's words
+  of 2026-12-01 (D-APP-48): the app runs for years on a 2nd-generation i3. Measured on a made-up year
+  (365 dates, 257,230 orders) with the window's CPU slowed 4×. Built in `var/`; no migration. What to try:
+  - **Archive**: *Reading dates: n of 365* with a bar until the dates show (it was blank, and other
+    commands waited).
+  - **Search** of *All days*, then **Select all**: instant now (it hung on a year of orders). The last
+    step of a large search says *Showing the orders found* while the window takes them in.
+  - With *Automatic* archiving on, a start no longer reads the files of dates archived before.
+
+- **Handoff of 2026-12-01 — v0.8.0-beta.9: a long search shows its progress and can be
   cancelled; Search's export reworked.** The owner's words of 2026-12-01 (D-UI-24, D-UI-22); beta.9 holds
   beta.8 to beta.6 below too. Built in `var/`; no migration. What to try:
   - **Search** with *All days*: under the box *Loading the search index: date 3 of 31* (right after start),

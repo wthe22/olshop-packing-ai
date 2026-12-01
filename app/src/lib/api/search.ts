@@ -3,6 +3,9 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type { DateRange } from "../searchRange";
+import type { Progress } from "./progress";
+
+export type { Progress };
 
 // One item of a saved order: the product name, its variation (empty for none), its quantity and the
 // Seller SKU the slip prints for it.
@@ -71,12 +74,6 @@ export interface ReprintMark {
   // The date the reprint was made on.
   day: string;
   number: number;
-}
-
-// How far a long run has come: `done` of `all` dates.
-export interface Progress {
-  done: number;
-  all: number;
 }
 
 export interface SearchResults {
