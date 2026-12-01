@@ -3,7 +3,7 @@ rem Run the app as a dev build: a debug build that compiles much faster than the
 rem make-portable builds, with the front end on the Vite dev server (changes show without a rebuild).
 rem pdfium.dll is taken from vendor\ (tools\get-pdfium.sh). Close the window to stop.
 rem
-rem Double-click it, or from cmd:  tools\dev.bat
+rem Double-click it, or from cmd:  tools\run-dev.bat
 setlocal
 cd /d "%~dp0..\app"
 call npm run tauri dev

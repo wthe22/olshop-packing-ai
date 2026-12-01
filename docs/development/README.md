@@ -68,7 +68,7 @@ app/                       Tauri app: Svelte screens (src/), Rust commands (src-
 tools/get-pdfium.sh        downloads the pinned pdfium.dll into vendor/ (git-ignored)
 tools/make-portable.sh     builds Packing.exe and pdfium.dll into var/
 tools/make-portable.bat    the same, for Explorer or cmd (runs the .sh through Git's bash)
-tools/dev.bat            run the app as a debug build with the Vite dev server (no release build)
+tools/run-dev.bat          run the app as a debug build with the Vite dev server (no release build)
 tools/guide-pictures.mjs   the user guide's pictures from the built program on testdata/ (WebView2 DevTools)
 tools/update-backup.py     the owner's `revert` of an Update of one version on every date, or `delete` of its backup folders (D-APP-36); --dry-run lists (Python 3.11)
 tools/migrate-journal.py   the owner's v0.8.0-beta.5 migration: `convert` each date's journal-era files to the three files of v0.8.0-beta.5, `revert`, `delete` the backup (D-APP-45); --dry-run lists (Python 3.11)
