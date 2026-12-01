@@ -6,7 +6,13 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
 ## Status (2026-12-01)
 
-- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.7: the Summary screen sorts and saves where chosen.**
+- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.8: Search's export, fewer columns.** The owner's
+  words of 2026-12-01 (D-UI-22); beta.8 holds beta.7 and beta.6 below too. Built in `var/`; no migration.
+  What to try: **Search › Export** writes *Read date* (the date folder), *Read time* (the batch's last
+  save), shop, the IDs, the area, ship by, weight, Qty Total, *Input hash* (the label PDF's short hash)
+  and *Input pages*, times reprinted, then the item columns. No account, batch, group or group-PDF page.
+
+- **Handoff of 2026-12-01 — v0.8.0-beta.7: the Summary screen sorts and saves where chosen.**
   The owner's requests of 2026-12-01 on the Summary screen, all built (D-UI-23); beta.7 holds beta.6
   below too. Built in `var/`; no migration (the data format is that of beta.5). What to try, on
   **Day summary** and a batch's **Summary**:
@@ -31,7 +37,8 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   - **Search › Address**: *Address contains* a city or district finds its orders (province, city and
     district as printed; the street is not read). Sort rules can use it too.
   - **Search › Export** at the right of "N orders in M batches": a Save dialog, then a CSV that Excel
-    opens, one line per item line, the order's columns on its first line only.
+    opens, one line per item line, the order's columns on its first line only: read date and time, shop,
+    the IDs, the area, ship by, weight, Qty Total, the input hash and pages, times reprinted.
   - **Settings › About**: one row per stored file's schema (`day.toml` 3.0, `orders.csv` 2.1,
     `order-contents.toml` 1.1, `parser.toml`, `config.toml`, `packing-app.toml` 1.0).
   - Gone: the start question about dates of an older Packing, the v0.7 line on the Day screen, and

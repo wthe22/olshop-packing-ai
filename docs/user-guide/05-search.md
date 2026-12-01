@@ -33,8 +33,8 @@
   `J&T` finds J&T Express and J&T Cargo.
 - **Export**, at the right of "3 orders in 2 batches", saves the orders found, in the order shown, as a
   CSV file for Excel: you name the file (*Search* and today's date to begin with). Each item line of an order
-  is one line of the file; the order's own columns (date, account, Order ID, courier, tracking ID, batch,
-  group, address, ship by, weight, …) are filled on its first line only. It works in read-only mode too.
+  is one line of the file; the order's own columns (read date and time, shop, Order ID, courier, tracking
+  ID, address, ship by, weight, the label file's short hash and page, …) are filled on its first line only. It works in read-only mode too.
 - An order printed again before carries **Reprinted** beside **Open**; point at it to see which reprint and when.
 - Tick the orders to print again with their ticks; the tick in the heads' row (**Select all**) ticks every
   order or none. A search that finds one order ticks it. A double click or a drag on a card selects text to

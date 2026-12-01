@@ -65,13 +65,14 @@ after every operation.
 
 **Decision.** **Export** beside the result count saves the found orders, in the order shown, into a CSV file
 the owner names (*Search 2026-12-01.csv* to begin with): UTF-8 with a byte-order mark, one line per item
-line. The order's columns are on its first line and blank on the rest: date, saved time, account, shop,
-Order ID, courier, tracking ID, batch, group, group name, pages, province, city, district, ship by, weight,
-Qty Total, input file, input pages and times reprinted; then quantity, product name, variation and Seller
-SKU. It writes only the file chosen, so it works in read-only mode too.
+line. The order's columns are on its first line and blank on the rest: read date (the date folder), read
+time (the batch's last save), shop, Order ID, courier, tracking ID, province, city, district, ship by,
+weight, Qty Total, input hash (the short hash of the label PDF it was read from), input pages and times
+reprinted; then quantity, product name, variation and Seller SKU. No account, batch, group or group-PDF
+page. It writes only the file chosen, so it works in read-only mode too.
 
-**Why.** The owner's choice (2026-12-01): everything Search shows, readable in Excel, with each order's
-facts once.
+**Why.** The owner's choice (2026-12-01): readable in Excel with each order's facts once; the input hash and
+its pages find the label it was read from, and the batch and group are not needed.
 
 **Applies to.** [Search](../ui/search.md#export).
 

@@ -115,7 +115,7 @@ the rest:
 
 | Order columns (first line only) | Item columns (every line) |
 |---|---|
-| Date, Saved (`09:12`), Account, Shop, Order ID, Courier (its name), Tracking ID, Batch, Group (`2-B`), Group name, Pages (`14-15`), Province, City, District, Ship by, Weight (g), Qty Total, Input file, Input pages, Reprinted (how many times) | Quantity, Product name, Variation, Seller SKU |
+| Read date (the date folder), Read time (the batch's last save, `09:12`), Shop, Order ID, Courier (its name), Tracking ID, Province, City, District, Ship by, Weight (g), Qty Total, Input hash (the short hash of the label PDF it was read from, `e731bbe96035`), Input pages (`3`, `4-5`), Reprinted (how many times) | Quantity, Product name, Variation, Seller SKU |
 
 A value the label does not print is an empty cell. Afterwards *Exported to Search 2026-12-01.csv* stands
 left of **Export** until the next search. It writes only the file chosen, so it works in read-only mode too.

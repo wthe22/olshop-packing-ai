@@ -40,8 +40,8 @@ const row = (order_id, items) => ({
 });
 
 const head =
-  "Date,Saved,Account,Shop,Order ID,Courier,Tracking ID,Batch,Group,Group name,Pages,Province,City,District," +
-  "Ship by,Weight (g),Qty Total,Input file,Input pages,Reprinted,Quantity,Product name,Variation,Seller SKU";
+  "Read date,Read time,Shop,Order ID,Courier,Tracking ID,Province,City,District," +
+  "Ship by,Weight (g),Qty Total,Input hash,Input pages,Reprinted,Quantity,Product name,Variation,Seller SKU";
 
 test("one line per item line; the order's columns on its first line only", () => {
   const two = row("580000000000000042", [
@@ -56,18 +56,18 @@ test("one line per item line; the order's columns on its first line only", () =>
     ship_by: null,
     total_quantity: null,
     weight: "not_printed",
-    first_page: 3,
-    last_page: 3,
+    input_first_page: 4,
+    input_last_page: 5,
     reprints: [],
   };
-  const blank = ",".repeat(19);
+  const blank = ",".repeat(14);
   assert.equal(
     searchCsv([two, bare]),
     [
       head,
-      '2026-10-07,09:12,Toko Alfa,Toko Alfa,580000000000000042,J&T Express,JY0000001234,2,2-B,Sepatu,14-15,JAWA BARAT,KOTA CONTOH,,2026-10-08,490,3,labels pagi.pdf,3,1,2,"Sepatu Standar, Samping",Hitam,SST-01',
+      '2026-10-07,09:12,Toko Alfa,580000000000000042,J&T Express,JY0000001234,JAWA BARAT,KOTA CONTOH,,2026-10-08,490,3,e731bbe96035,3,1,2,"Sepatu Standar, Samping",Hitam,SST-01',
       `${blank},1,"Spion ""Beat""",,`,
-      "2026-10-07,09:12,Toko Alfa,,580000000000000057,,,2,2-B,Sepatu,3,JAWA BARAT,KOTA CONTOH,,,,,labels pagi.pdf,3,0,1,Jok,Merah,JOK-01",
+      "2026-10-07,09:12,,580000000000000057,,,JAWA BARAT,KOTA CONTOH,,,,,e731bbe96035,4-5,0,1,Jok,Merah,JOK-01",
       "",
     ].join("\r\n"),
   );
