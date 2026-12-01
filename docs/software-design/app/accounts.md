@@ -91,8 +91,8 @@ deletes anything else in the data folder. It says
 what it found, a line on the Day screen with **Open folder** ([Messages](../ui/messages.md)):
 
 - **v0.1**: `labels/`, `state.json`, `couriers.toml`, `categories.toml` or `categories/`.
-- **v0.4**: a folder not named as a date that holds a `settings.toml` (a v0.4 workspace).
-- **v0.7**: a date folder that holds `input/` or `output/`. Its inputs and outputs are not found until
-  Packing v0.8.0-beta.4's Update has moved them ([D-APP-32](../decisions/app.md)); the line says: *These dates
-  still keep their files in the input and output folders of Packing v0.7 (`<dates>`). Update them with Packing
-  v0.8.0-beta.4, then run tools/migrate-journal.py.*
+- **v0.4**: a folder not named as a date that holds a `settings.toml` or a date folder with
+  `journal.jsonl` (a v0.4 workspace).
+
+Data of v0.7 and of v0.8.0-beta.4 and older (`input/` and `output/` in a date folder, `journal.jsonl`) is
+neither read nor named ([D-APP-46](../decisions/versions.md)).

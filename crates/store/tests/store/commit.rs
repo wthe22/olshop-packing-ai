@@ -1,6 +1,6 @@
 //! A commit and the open of a date (save.md): a change stopped at each step settles back or
-//! forward, a file changed or deleted outside the program, damage, two copies of the app, a date
-//! still holding its journal, and a date as `tools/migrate-journal.py` writes it.
+//! forward, a file changed or deleted outside the program, damage, two copies of the app, and a
+//! date written as files.md shows it.
 
 use std::fs;
 use std::path::Path;
@@ -251,42 +251,7 @@ fn a_copy_that_read_the_date_before_another_committed_is_refused() {
     again.discard().unwrap();
 }
 
-fn names(dir: &Path) -> Vec<String> {
-    let mut names: Vec<String> = fs::read_dir(dir)
-        .unwrap()
-        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
-        .collect();
-    names.sort();
-    names
-}
-
-#[test]
-fn a_date_still_holding_its_journal_is_named_and_left_as_it_is() {
-    let (_data, folder) = date_folder("journal");
-    let partial = partial_dir(folder.dir());
-    fs::create_dir_all(&partial).unwrap();
-    fs::write(partial.join(DAY_TOML), b"made up").unwrap();
-    fs::write(folder.dir().join(packing_store::JOURNAL), b"{}\n").unwrap();
-    let before = names(folder.dir());
-
-    let opened = open_date(&folder, false).unwrap();
-    assert_eq!(opened.settled, Settled::Nothing);
-    let files = &opened.files;
-    assert!(files.has_journal() && !files.writable());
-    let damage = files.damage().unwrap();
-    assert!(
-        damage.reason.contains("tools/migrate-journal.py"),
-        "{damage}"
-    );
-    assert!(matches!(files.begin(), Err(StoreError::Damaged(_))));
-    assert_eq!(names(folder.dir()), before);
-    assert!(
-        partial.join(DAY_TOML).is_file(),
-        "the .partial is not settled"
-    );
-}
-
-/// A design file as the script writes it: LF line ends.
+/// A design file as files.md shows it: LF line ends.
 fn expected(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/store/expected")
@@ -300,7 +265,7 @@ fn sealed(body: &str) -> String {
 }
 
 #[test]
-fn a_date_converted_by_the_script_opens_as_its_files_show_it() {
+fn a_date_as_files_md_shows_it_opens_as_its_files_show_it() {
     let (_data, folder) = date_folder("converted");
     fs::create_dir_all(folder.dir()).unwrap();
     for name in [ORDERS_CSV, ORDER_CONTENTS_TOML] {

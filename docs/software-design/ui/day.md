@@ -4,7 +4,7 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing v0.8.0-beta.5                    [Search] [Accounts] [Sort rules] [Settings]│
+│ [☰] Packing v0.8.0-beta.6                    [Search] [Accounts] [Sort rules] [Settings]│
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Check data] [Day summary] [+ New batch]│
 │                                                                                        │
@@ -99,9 +99,6 @@ The start screen: what has been saved on the open date, for every account, and t
 - **An archived date** ([archive](../app/archive.md#an-archived-date)) shows the muted line *Archived: the PDFs
   of this date were removed.* under its title; its cards keep their groups, counts, marks and lists, without
   **Print**, **Open**, the missing marks, **Amend**, **Revert** and **+ New batch**.
-- **A date that still holds `journal.jsonl`** shows nothing but one line: *This date is still in the format
-  of v0.8.0-beta.4 and older: close Packing and run tools/migrate-journal.py convert on the data folder.
-  Nothing of it is shown.* The app never converts it ([D-APP-45](../decisions/date-files.md)).
 - A date with nothing saved shows "Nothing saved on this date yet." and **New batch**.
 - **+ New batch** saves into the open date. On a date that is not today it is muted (its tooltip says
   why) and asks first: "Add a batch to Wed, 7 Oct 2026?" — "It is not today: today is Mon, 23 Nov 2026."

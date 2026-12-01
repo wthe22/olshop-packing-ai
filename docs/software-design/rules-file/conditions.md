@@ -75,6 +75,7 @@ date       = '"' digit digit digit digit "-" digit digit "-" digit digit '"'
 | `shop` | text | order | label | The listed shop name found on the label; empty when it printed no sender |
 | `tracking_id` | text | order | label | The tracking ID (also the barcode and QR value) |
 | `ship_by` | date | order | label | `ship_by_date` ([reading](../labels/reading.md)) |
+| `address` | text | order | label | The receiver's province, city and district as printed, joined by `, ` (`JAWA BARAT, KOTA CONTOH`); empty when none is printed ([D-RULES-8](../decisions/rules.md)) |
 
 A field not in this table is an error with line and column.
 

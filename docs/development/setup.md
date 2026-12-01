@@ -72,8 +72,3 @@ scripts, e.g. from another `.bat`).
 
 Copy `Packing.exe` and `pdfium.dll` from `var/` to the PC (e.g. `D:\Packing\`) and start `Packing.exe` from a
 shortcut. To update, close the app and replace `Packing.exe` and `pdfium.dll`; the data stays.
-
-A data folder whose dates still hold `journal.jsonl` (Packing v0.8.0-beta.4 and older) is converted by
-`python tools/migrate-journal.py convert "<data folder>"` with every copy of Packing closed (`--dry-run` first;
-Python 3.11 or later; [D-APP-45](../software-design/decisions/date-files.md)). A data folder of v0.7 is first
-updated by Packing v0.8.0-beta.4's Update.

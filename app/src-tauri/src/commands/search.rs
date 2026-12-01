@@ -4,6 +4,7 @@
 //! shows them.
 
 use std::collections::BTreeSet;
+use std::fs;
 use std::ops::RangeInclusive;
 use std::path::Path;
 
@@ -240,6 +241,18 @@ fn refuse_archived(
     }
 }
 
+/// **Export**: the CSV text the window made of the results, written to the file the owner chose,
+/// after a byte-order mark so Excel reads it as UTF-8.
+pub(crate) fn write_export(path: &Path, text: &str) -> Result<(), String> {
+    let bytes = [b"\xEF\xBB\xBF".as_slice(), text.as_bytes()].concat();
+    fs::write(path, bytes).map_err(|error| format!("Cannot write {}: {error}.", path.display()))
+}
+
+#[tauri::command]
+pub fn search_export(path: String, text: String) -> Result<(), String> {
+    write_export(Path::new(&path), &text)
+}
+
 #[tauri::command]
 pub fn search_orders(
     state: State<'_, AppState>,
@@ -403,4 +416,25 @@ pub fn reprint_orders_of(
     number: u8,
 ) -> Result<ReprintedOrdersView, String> {
     reprinted_orders(&state, &day, number)
+}
+
+#[cfg(test)]
+mod tests {
+    use testkit::TempDir;
+
+    use super::*;
+
+    #[test]
+    fn an_export_starts_with_the_byte_order_mark() {
+        let dir = TempDir::new("app-export");
+        let path = dir.path().join("Search.csv");
+        write_export(&path, "Date\r\n2026-10-07\r\n").unwrap();
+        assert_eq!(
+            fs::read(&path).unwrap(),
+            b"\xEF\xBB\xBFDate\r\n2026-10-07\r\n"
+        );
+        let missing = dir.path().join("no folder").join("Search.csv");
+        let error = write_export(&missing, "").unwrap_err();
+        assert!(error.starts_with("Cannot write "), "{error}");
+    }
 }

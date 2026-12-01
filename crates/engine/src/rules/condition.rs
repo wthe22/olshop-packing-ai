@@ -140,6 +140,7 @@ pub(super) const FIELDS: &[(&str, FieldType, Level)] = &[
     ("tracking_id", FieldType::Text, Level::Order),
     ("account", FieldType::Text, Level::Order),
     ("shop", FieldType::Text, Level::Order),
+    ("address", FieldType::Text, Level::Order),
     ("ship_by", FieldType::Time, Level::Order),
     ("paid_time", FieldType::Time, Level::Order),
     ("rts_time", FieldType::Time, Level::Order),

@@ -8,7 +8,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.8.0-beta.5                                                               │
+│  ◈ Packing v0.8.0-beta.6                                                               │
 │  Where should Packing keep its data?                                                   │
 │  The labels, group PDFs and summary PDFs are kept there, one folder per date.          │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
@@ -27,26 +27,25 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
   missing: the couriers and their clues in `parser.toml`, and a `config.toml` with no account and no sort rule (a
   batch then uses the built-in `default`, one group that takes every order) ([rules files](../rules-file/README.md)). A data folder that has them keeps them.
 
-## Dates of an older Packing
+## A data folder that does not open
 
-When a date of the data folder still holds `journal.jsonl` (the format of v0.8.0-beta.4 and older), before
-any date opens. The app converts nothing: the owner runs `tools/migrate-journal.py convert` with Packing
-closed ([D-APP-45](../decisions/date-files.md)). Choosing another data folder (the start's **Choose a
-folder**, Settings › **Change**) asks the same about that folder.
+When the data folder cannot be opened as usual: it cannot be written (its `.lock` file does not open), or
+`parser.toml` or `config.toml` does not load or cannot be written from its bundled copy
+([D-APP-47](../decisions/app.md)). Choosing another data folder (the start's **Choose a folder**, Settings ›
+**Change**) does the same for that folder.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.8.0-beta.5                                                               │
-│  Dates of an older Packing                                                             │
-│  3 dates are in the format of v0.8.0-beta.4 and older. Close Packing and run           │
-│  tools/migrate-journal.py convert on the data folder; until then they are read-only.   │
-│                                                       [ Open read-only ]  [ Open ]     │
+│  ◈ Packing v0.8.0-beta.6                                                               │
+│  The data folder cannot be opened                                                      │
+│  config.toml: line 3, col 1: expected a table name                                     │
+│  It can be opened read-only: everything can be looked at, and nothing is written.      │
+│                                                                  [ Open read-only ]    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Open** opens the data folder as usual; each of those dates is read-only and its Day screen shows one
-  line naming the script ([messages › Opening](messages.md)).
-- **Open read-only** opens the Day screen in read-only mode. It is the only way into it.
+**Open read-only** opens the Day screen in read-only mode; it is the only way into it. A screen that needs the
+rules (the Day screen, Search) names the file that does not load in its error line.
 
 ## Read-only
 
@@ -69,7 +68,6 @@ the [Accounts](accounts.md) screen.
 
 ## The rules files
 
-A `parser.toml` or `config.toml` that does not parse stops here with its file, line and column and
-**Open folder**. A
+A `parser.toml` or `config.toml` that does not parse is [a data folder that does not open](#a-data-folder-that-does-not-open). A
 sort rule whose filter has an error opens the [Sort rules](sort-rules.md) screen on that rule before the Day
 screen.

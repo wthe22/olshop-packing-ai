@@ -3,7 +3,9 @@
 // reprint. Searching changes nothing; only **Reprint** writes a file, and it asks first when a
 // ticked order was printed again before. The markup is `SearchScreen.svelte`.
 
+import { save } from "@tauri-apps/plugin-dialog";
 import * as api from "./api/search";
+import { searchCsv } from "./searchCsv";
 import { rulesList, treeToFilter, type Courier } from "./api/rules";
 import { accountsList } from "./api/accounts";
 import { newRow, newTree, toRustTree, type UiTree } from "./conditions";
@@ -39,6 +41,8 @@ export class Search {
   // The rows whose details are open.
   traced = $state<string[]>([]);
   made = $state<api.ReprintMade | null>(null);
+  // The file the last **Export** wrote, until the next search.
+  exported = $state<string | null>(null);
   // The verifier's findings of a reprint that was not kept.
   findings = $state<string[]>([]);
   // For the Courier and Account boxes' lists.
@@ -81,6 +85,7 @@ export class Search {
   invalidate = () => {
     this.error = "";
     this.result = null;
+    this.exported = null;
     this.ticked = [];
     this.traced = [];
   };
@@ -137,6 +142,24 @@ export class Search {
 
   // The last search's rows in the order chosen at the *Saved* head.
   rows = () => sortedRows(this.result?.rows ?? [], this.newestFirst);
+
+  // **Export**: the rows as shown, into a CSV file the owner names.
+  exportCsv = async () => {
+    const rows = this.rows();
+    if (rows.length === 0) return;
+    this.error = "";
+    try {
+      const path = await save({
+        defaultPath: texts.search.exportName(this.today()),
+        filters: [{ name: "CSV", extensions: ["csv"] }],
+      });
+      if (!path) return;
+      await api.exportCsv(path, searchCsv(rows));
+      this.exported = path.split(/[\\/]/).pop() ?? path;
+    } catch (e) {
+      this.error = String(e);
+    }
+  };
 
   // The *Saved* head: oldest first, or newest first.
   toggleOrder = () => {

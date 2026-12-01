@@ -58,5 +58,19 @@ page ([Archive](../ui/archive.md)).
 **Why.** The owner's words (2026-11-27): the owner does not read walls of text, nor needs a folder's size
 after every operation.
 
-**Applies to.** [Start › Dates of an older Packing](../ui/start.md#dates-of-an-older-packing), [Archive](../ui/archive.md),
+**Applies to.** [Start](../ui/start.md), [Archive](../ui/archive.md),
 [panel](../ui/panel.md).
+
+## D-UI-22 — Search exports its results as CSV, one line per item
+
+**Decision.** **Export** beside the result count saves the found orders, in the order shown, into a CSV file
+the owner names (*Search 2026-12-01.csv* to begin with): UTF-8 with a byte-order mark, one line per item
+line. The order's columns are on its first line and blank on the rest: date, saved time, account, shop,
+Order ID, courier, tracking ID, batch, group, group name, pages, province, city, district, ship by, weight,
+Qty Total, input file, input pages and times reprinted; then quantity, product name, variation and Seller
+SKU. It writes only the file chosen, so it works in read-only mode too.
+
+**Why.** The owner's choice (2026-12-01): everything Search shows, readable in Excel, with each order's
+facts once.
+
+**Applies to.** [Search](../ui/search.md#export).

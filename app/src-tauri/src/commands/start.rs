@@ -3,13 +3,17 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use packing_engine::record::{ORDER_CONTENTS_SCHEMA, SCHEMA};
+use packing_engine::workflows::{CONFIG_FILE, PARSER_FILE};
 use packing_pdf::PDFIUM_VERSION;
+use packing_store::{
+    DAY_TOML, DAY_TOML_SCHEMA, ORDER_CONTENTS_TOML, ORDERS_CSV, ORDERS_CSV_SCHEMA,
+};
 
 use serde::Serialize;
 use tauri::State;
 
-use crate::commands::journals::journal_dates;
-use crate::settings::{self, DEFAULT_DATA_DIR, Theme};
+use crate::settings::{self, APP_FILE, DEFAULT_DATA_DIR, Theme};
 use crate::{AppState, Data, today};
 
 /// The program's name as the window title and the title bar show it.
@@ -37,9 +41,8 @@ pub struct StartInfo {
     exe_dir: String,
     /// The data folder in use; none until `packing-app.toml` names one.
     data_folder: Option<String>,
-    /// Its dates that still hold a journal: while there is one, no date opens until the owner
-    /// answers.
-    pub(crate) journal_dates: Vec<String>,
+    /// Why the data folder could not be opened as usual: the window offers **Open read-only**.
+    pub(crate) problem: Option<String>,
     /// The owner chose to look at the data folder without changing it.
     pub(crate) read_only: bool,
 
@@ -52,18 +55,14 @@ pub struct StartInfo {
 }
 
 /// Open the data folder `packing-app.toml` names, as at start: the lock taken, the rules of its
-/// two files checked, the search index built. A folder with a date that still holds a journal is
-/// not opened: the owner answers first.
+/// two files checked, the search index built. A folder that does not open names why.
 pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
     let program = state.program();
-    let mut journals = Vec::new();
+    let mut problem = None;
     if !state.has_data()
         && let Some(dir) = settings::data_dir(program)?
     {
-        journals = journal_dates(&dir)?;
-        if journals.is_empty() {
-            open_data(state, dir)?;
-        }
+        problem = open_data(state, dir).err();
     }
     let data_folder = match state.with_data(|data| Ok(data.dir.clone())) {
         Ok(dir) => Some(dir),
@@ -72,7 +71,7 @@ pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
     Ok(StartInfo {
         exe_dir: program.display().to_string(),
         data_folder: data_folder.map(|dir| dir.display().to_string()),
-        journal_dates: journals,
+        problem,
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
         pdfium_ready: state.ensure_worker(),
         today: today().to_string(),
@@ -92,32 +91,30 @@ pub(crate) fn open_data(state: &AppState, dir: PathBuf) -> Result<(), String> {
     Ok(())
 }
 
-/// The data folder chosen, and its dates that still hold a journal.
+/// The data folder chosen, and why it could not be opened as usual.
 #[derive(Debug, Serialize)]
 pub struct FolderChoice {
     pub(crate) data_folder: String,
-    /// While there is one, the folder is not opened: the window asks first, as at start.
-    pub(crate) journal_dates: Vec<String>,
+    /// The window offers **Open read-only**, as at start.
+    pub(crate) problem: Option<String>,
     /// The folder in use was chosen again and stays read-only.
     pub(crate) read_only: bool,
 }
 
-/// Write `packing-app.toml` naming `dir` and open it, unless a date of it holds a journal. The
-/// folder in use is kept as it is.
+/// Write `packing-app.toml` naming `dir` and open it. The folder in use is kept as it is.
 pub(crate) fn use_folder(state: &AppState, dir: &Path) -> Result<FolderChoice, String> {
     let dir = settings::set_data_dir(state.program(), dir)?;
     let in_use = state.with_data(|data| Ok(data.dir == dir)).unwrap_or(false);
-    let mut journals = Vec::new();
+    let mut problem = None;
     if !in_use {
-        journals = journal_dates(&dir)?;
-        match journals.is_empty() {
-            true => open_data(state, dir.clone())?,
-            false => state.clear_data(),
+        problem = open_data(state, dir.clone()).err();
+        if problem.is_some() {
+            state.clear_data();
         }
     }
     Ok(FolderChoice {
         data_folder: dir.display().to_string(),
-        journal_dates: journals,
+        problem,
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
     })
 }
@@ -172,16 +169,38 @@ pub struct About {
     version: String,
     built: String,
     pdfium: String,
+    /// The schema this copy writes, of each stored file: a date's three, then the data folder's two
+    /// and `packing-app.toml`.
+    schemas: Vec<FileSchema>,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+pub struct FileSchema {
+    file: &'static str,
     schema: String,
 }
 
 #[tauri::command]
 pub fn about() -> About {
+    let schemas = [
+        (DAY_TOML, DAY_TOML_SCHEMA),
+        (ORDERS_CSV, ORDERS_CSV_SCHEMA),
+        (ORDER_CONTENTS_TOML, ORDER_CONTENTS_SCHEMA),
+        (PARSER_FILE, SCHEMA),
+        (CONFIG_FILE, SCHEMA),
+        (APP_FILE, SCHEMA),
+    ];
     About {
         version: version_text(),
         built: BUILT.to_string(),
         pdfium: PDFIUM_VERSION.to_string(),
-        schema: packing_store::DAY_TOML_SCHEMA.to_string(),
+        schemas: schemas
+            .into_iter()
+            .map(|(file, schema)| FileSchema {
+                file,
+                schema: schema.to_string(),
+            })
+            .collect(),
     }
 }
 

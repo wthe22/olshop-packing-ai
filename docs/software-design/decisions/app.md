@@ -21,7 +21,7 @@ version. A copy reads every version of its own major and passes over what it doe
 Data of an older major is not read and not changed (D-APP-27: nor deleted; a separate
 script copies v0.4 dates once), except by a migration the owner starts (D-APP-33). A schema is raised once
 for each release the owner's data moves to, never for a development step between two (R-APP-18):
-`day.toml` is `3.0`, `orders.csv` `2.1` and `order-contents.toml` `1.1` (D-APP-35, [D-APP-45](date-files.md)).
+`day.toml` is `3.0`, `orders.csv` `2.1` and `order-contents.toml` `1.1` (D-APP-35, [D-APP-46](versions.md)).
 
 **Why.** The owner's choice: the data is a working set, and the labels can be read again.
 
@@ -119,15 +119,8 @@ and no `output/`. What an operation writes waits in `.partial/` of the date fold
 (D-APP-11); an input is copied to `{name}.partial` beside its name and renamed. The names: `{batch} Input
 {pdf} {short hash}.pdf` (D-APP-10), `{batch}-{code} {name} x{count}.pdf`, `{batch} Summary.pdf`,
 `{batch} Summary - {account}.pdf`, `Reprint {n} x{count}.pdf`, `Day Summary.pdf` and `Day Summary -
-{account}.pdf` (R-APP-14, R-APP-15). A name `day.toml` records stays as recorded. A date folder of v0.7
-(one with `input/` or `output/` that no Update has listed flat) is converted by Packing v0.8.0-beta.4's
-Update (D-APP-33): each file of its `input/` and `output/` and each summary made on request is moved up under its
-new name, checked by its hash, and listed in the Update's `update.toml` (a label PDF under the name of every
-batch whose record names its bytes, the outputs unchanged, the summaries renamed, `output/.partial/` as
-`.partial/`; [D-APP-36](versions.md)); an emptied `input/` or `output/` is removed. A `v0.7 backup/` left
-by v0.8.0-alpha.8 or older without `backup complete.txt` is converted from there the same way; one with it is the
-owner's, and `tools/remove-v07-backup.py` deletes it once every file of it is in the date folder
-([development](../../development/README.md)). In read-only mode the Day screen names each date not yet flat.
+{account}.pdf` (R-APP-14, R-APP-15). A name `day.toml` records stays as recorded. The folders of v0.7
+are not read ([D-APP-46](versions.md)).
 
 **Why.** The owner's choice: one Explorer window shows a date's whole work, a batch's files side by side by
 its number. `.partial/` keeps a save whole as before.
@@ -139,11 +132,9 @@ its number. `.partial/` keeps a save whole as before.
 ## D-APP-33 — Migrations ask first; read-only writes nothing
 
 **Decision.** The app never migrates data on its own. A migration is a new version of a stored file (one
-of an older `schema`, or a date that still has a journal) or data filled in from the stored PDFs. This
-version runs none: a date that still has a journal is converted by `tools/migrate-journal.py`, which the
-owner runs with Packing closed ([D-APP-45](date-files.md)), and a data folder of v0.7 is first updated by
-Packing v0.8.0-beta.4's **Update**. While a date of the data folder has a journal, the app asks at its start
-with **Open** and **Open read-only**; choosing another data folder asks the same. **Read-only** writes
+of an older `schema`) or data filled in from the stored PDFs. This version runs none
+([D-APP-46](versions.md)). **Read-only** is offered when the data folder does not open
+([D-APP-47](#d-app-47--read-only-is-offered-when-the-data-folder-does-not-open)), and writes
 nothing at all in the data folder: no lock file, no rules file from the bundled copy, no recovery of a
 stopped save, no batch, revert, amend, reprint, mark, reading labels again or summary; the screens do not
 offer them, and the back end refuses every write. It lasts until the program starts again. Outside
@@ -158,4 +149,17 @@ owner must be able to look at data without changing it.
 
 **Applies to.** [data](../data/README.md), [save](../data/save.md#when-a-date-opens),
 [01 Start](../workflow/01-start-and-open.md#1-start),
-[Start screen](../ui/start.md#dates-of-an-older-packing).
+[Start screen](../ui/start.md#read-only).
+
+## D-APP-47 — Read-only is offered when the data folder does not open
+
+**Decision.** When the data folder cannot be opened as usual — it cannot be written, or `parser.toml` or
+`config.toml` does not load — the start (and a data folder chosen later) names why and offers one button,
+**Open read-only**; there is no *Try again*. Read-only is as D-APP-33 says. A screen that needs the rules
+names the file that does not load. A single damaged date stays as it is: viewable, nothing written to it.
+
+**Why.** The owner's words (2026-12-01): read-only mode stays for when some data cannot be read; trying
+again is very unlikely to help, so the card offers read-only alone.
+
+**Applies to.** [Start](../ui/start.md#a-data-folder-that-does-not-open), [program › Start](../app/program.md#start),
+[01 Start](../workflow/01-start-and-open.md#1-start).

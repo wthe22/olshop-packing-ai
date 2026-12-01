@@ -22,10 +22,7 @@ half a file, so there is no torn write to repair.
 
 ## When a date opens
 
-No date opens at start until the owner has answered the question about dates of an older Packing, when
-there is one ([01 Start](../workflow/01-start-and-open.md#1-start)). A date folder that still holds
-`journal.jsonl` is read-only and shows only the line naming the script that converts it
-([D-APP-45](../decisions/date-files.md)); nothing of it is read or settled. Any other date opens in this order (step 1 writes, and runs only
+A date opens in this order (step 1 writes, and runs only
 while this copy holds the data folder's lock: [data › One writer](README.md#one-writer); in read-only mode it
 is skipped):
 

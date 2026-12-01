@@ -20,11 +20,11 @@ mod partial;
 pub use archive::{
     ArchivePlan, Archived, NotArchivable, PdfFile, archive, is_archived, plan_archive,
 };
-pub use date::{ChangedFile, DateFiles, DateFolder, JOURNAL, OpenedDate, open_date, view_date};
+pub use date::{ChangedFile, DateFiles, DateFolder, OpenedDate, open_date, view_date};
 pub use dates::{date_seals, dates, newest_batch_rule};
 pub use day::{
-    DAY_TOML, DAY_TOML_SCHEMA, Damage, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV, Reprint,
-    unseal,
+    DAY_TOML, DAY_TOML_SCHEMA, Damage, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV,
+    ORDERS_CSV_SCHEMA, Reprint, unseal,
 };
 pub use error::StoreError;
 pub use files::{folder_size, sha256_of};

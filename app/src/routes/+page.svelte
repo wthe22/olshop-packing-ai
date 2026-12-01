@@ -11,7 +11,7 @@
   import Frame from "../lib/Frame.svelte";
   import Panel from "../lib/Panel.svelte";
   import StartPrompt from "../lib/StartPrompt.svelte";
-  import JournalPrompt from "../lib/JournalPrompt.svelte";
+  import ReadOnlyPrompt from "../lib/ReadOnlyPrompt.svelte";
   import DayScreen from "../lib/DayScreen.svelte";
   import SummaryScreen from "../lib/SummaryScreen.svelte";
   import NewBatchScreen from "../lib/NewBatchScreen.svelte";
@@ -62,13 +62,13 @@
     onUse={shell.useProgramFolder}
     onChoose={shell.chooseFolder}
   />
-{:else if shell.journalDates.length > 0}
-  <JournalPrompt
+{:else if shell.openProblem !== null}
+  <ReadOnlyPrompt
     version={shell.version}
-    dates={shell.journalDates}
+    problem={shell.openProblem}
     busy={shell.busy}
     error={shell.error}
-    onOpen={shell.openJournalFolder}
+    onOpen={shell.openReadOnly}
   />
 {:else}
   <div class="window">

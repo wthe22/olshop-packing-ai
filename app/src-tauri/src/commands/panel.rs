@@ -22,7 +22,7 @@ pub struct DateRow {
     today: bool,
     /// Its saved orders, from the search index.
     orders: Option<usize>,
-    /// Its files are damaged, or it still keeps a journal: it opens for viewing only.
+    /// Its files are damaged: it opens for viewing only.
     damaged: bool,
     /// The date's folder, for *Open folder*; none before its first commit.
     folder: Option<String>,

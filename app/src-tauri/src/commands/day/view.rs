@@ -137,11 +137,8 @@ pub struct DayOverview {
     archived: bool,
     batches: Vec<BatchView>,
     totals: Totals,
-    /// What keeps a part of the date from being used: a date still keeping its journal, damage, an
-    /// input missing or changed.
+    /// What keeps a part of the date from being used: damage, an input missing or changed.
     problems: Vec<String>,
-    /// The date still keeps its journal: only the script converts it.
-    journal: bool,
     /// The date's files changed outside the program or missing.
     files: FilesNote,
     /// Data of older versions in the data folder, which is not read.
@@ -175,7 +172,7 @@ pub(super) fn overview(
         .map(|(batch, live)| batch_view(day, *batch, live, output, accounts))
         .collect();
     let mut problems = Vec::new();
-    problems.extend(date_problem(day.files.damage(), day.files.has_journal()));
+    problems.extend(date_problem(day.files.damage()));
     for input in &day.inputs {
         let state = match input.state {
             InputState::Missing => "is missing",
@@ -196,7 +193,6 @@ pub(super) fn overview(
         },
         batches,
         problems,
-        journal: day.files.has_journal(),
         files,
         older,
         reprints: date
@@ -339,7 +335,7 @@ fn left_out(saved: &BatchSaved) -> Vec<LeftOutView> {
 /// One older version's data as the Day screen's note names it.
 #[derive(Serialize)]
 pub struct OlderView {
-    /// `v0.1`, `v0.4` or `v0.7`.
+    /// `v0.1` or `v0.4`.
     version: &'static str,
     /// The files and folders that show it; a folder's name ends in `\`.
     names: Vec<String>,
@@ -352,7 +348,6 @@ pub(super) fn older_views(data_dir: &Path, older: &[OlderData]) -> Vec<OlderView
             version: match found.version {
                 OlderVersion::V0_1 => "v0.1",
                 OlderVersion::V0_4 => "v0.4",
-                OlderVersion::V0_7 => "v0.7",
             },
             names: found
                 .names

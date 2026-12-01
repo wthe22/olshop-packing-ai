@@ -4,8 +4,7 @@
 
 | Command | Does | Returns |
 |---|---|---|
-| `start_info()` | The data folder, and its dates that still hold `journal.jsonl` ([Start](#start)) | The folder, those dates, whether it is open read-only |
-| `open_with_journals()` | **Open** of *Dates of an older Packing*: the folder opens as at start, those dates read-only | — |
+| `start_info()` | The data folder, opened as at [Start](#start) | The folder, why it did not open (then **Open read-only** is offered), whether it is open read-only |
 | `read_only()` | **Open read-only**: the folder opens without its lock; every command that writes is refused | — |
 | `dates_list()` | The panel: the dates of the data folder from the search index ([accounts](accounts.md#listing-and-opening-dates)) | Per date its orders, whether it is damaged, its folder; whether today has a group PDF not printed |
 | `day_open(date)` | Open a date: the open-time checks ([save](../data/save.md#when-a-date-opens)) | Its batches, groups, Sent times and printed ticks, reprints, findings; or the damage message |
@@ -73,9 +72,9 @@ Packing\
 
 1. **The data folder.** Read `packing-app.toml` beside the program. Missing, or its `data_dir`
    missing: the [Start](../ui/start.md) screen asks once and writes the file.
-2. **Dates of an older Packing.** While a date still holds `journal.jsonl`, the window asks **Open** or
-   **Open read-only** before any date opens ([01 Start](../workflow/01-start-and-open.md#1-start),
-   [D-APP-45](../decisions/date-files.md)). Read-only, the steps below write nothing: no `.lock`, no rules file.
+2. **Read-only.** When step 3 or 4 fails, the window names why and offers **Open read-only**
+   ([Start](../ui/start.md#a-data-folder-that-does-not-open), [D-APP-47](../decisions/app.md)). Read-only, the
+   steps below write nothing: no `.lock`, no rules file.
 3. **The data folder can be written**: its `.lock` file opens ([data](../data/README.md#one-writer)).
    Another copy of the app using the folder is no stop.
 4. **The rules.** Read `parser.toml` and `config.toml` of the data folder; a missing one is written from the

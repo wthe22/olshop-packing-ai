@@ -41,9 +41,9 @@ export class Shell {
   day = $state("");
   exeDir = $state("");
   dataFolder = $state<string | null>(null);
-  // The data folder's dates that still keep a journal: while there is one, the question shows and
-  // no date opens.
-  journalDates = $state<string[]>([]);
+  // Why the data folder could not be opened as usual: while there is one, **Open read-only** is
+  // offered and no date opens.
+  openProblem = $state<string | null>(null);
   // The theme `packing-app.toml` names; `+page.svelte` shows it.
   theme = $state<Theme>("system");
   // The program's shown version, for the title bar's brand text; the OS
@@ -105,9 +105,9 @@ export class Shell {
       this.version = info.version;
       this.theme = info.theme;
       this.needsFolder = info.data_folder === null;
-      this.journalDates = info.journal_dates;
+      this.openProblem = info.problem;
       access.readOnly = info.read_only;
-      if (!this.needsFolder && this.journalDates.length === 0) await this.afterFolder();
+      if (!this.needsFolder && this.openProblem === null) await this.afterFolder();
     } catch (e) {
       this.error = String(e);
     }
@@ -139,7 +139,7 @@ export class Shell {
   refreshOverview = async () => {
     try {
       this.overview = await dayData.dayOverview(this.day);
-      access.date = this.overview.files.read_only || this.overview.journal;
+      access.date = this.overview.files.read_only;
       access.archived = this.overview.archived;
     } catch (e) {
       this.error = String(e);
@@ -159,13 +159,13 @@ export class Shell {
     if (this.panel.loading) this.panelTimer = setTimeout(this.refreshPanel, 500);
   };
 
-  // The journal question answered: **Open read-only**, or **Open** with those dates read-only.
-  openJournalFolder = async (readOnly: boolean) => {
+  // **Open read-only**, for a data folder that cannot be opened as usual.
+  openReadOnly = async () => {
     this.busy = true;
     try {
-      await (readOnly ? start.openReadOnly() : start.openWithJournals());
-      access.readOnly = readOnly;
-      this.journalDates = [];
+      await start.openReadOnly();
+      access.readOnly = true;
+      this.openProblem = null;
       await this.afterFolder();
     } catch (e) {
       this.error = String(e);
@@ -173,13 +173,13 @@ export class Shell {
     this.busy = false;
   };
 
-  // A folder chosen: it opens, unless a date of it keeps a journal and the question shows.
+  // A folder chosen: it opens, or names why it cannot and offers **Open read-only**.
   private chosen = async (choice: start.FolderChoice) => {
     this.dataFolder = choice.data_folder;
     this.needsFolder = false;
-    this.journalDates = choice.journal_dates;
+    this.openProblem = choice.problem;
     access.readOnly = choice.read_only;
-    if (this.journalDates.length === 0) await this.afterFolder();
+    if (this.openProblem === null) await this.afterFolder();
   };
 
   useProgramFolder = async () => {

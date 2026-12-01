@@ -96,12 +96,8 @@ fn data_of_older_versions_is_named_and_left_as_it_is() {
                 version: OlderVersion::V0_4,
                 names: vec!["Toko Alfa".into(), "Toko Beta".into()],
             },
-            OlderData {
-                version: OlderVersion::V0_7,
-                names: vec!["2026-10-07".into()],
-            },
         ],
-        "a folder with neither settings nor a journal is no workspace; a date with output/ is of v0.7"
+        "a folder with neither settings nor a journal is no workspace; a date with output/ is no older data"
     );
     assert_eq!(dates(data.path()).unwrap(), [date(2026, 10, 7)]);
 }

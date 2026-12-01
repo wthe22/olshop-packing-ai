@@ -33,5 +33,6 @@ export const settingsTexts = {
   version: "Version",
   built: "Built",
   pdfium: "PDFium",
-  schema: "Date schema",
+  // One line per stored file: "day.toml schema".
+  schema: (file: string) => `${file} schema`,
 } as const;

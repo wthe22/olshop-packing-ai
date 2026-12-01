@@ -17,7 +17,6 @@ export const overview = (batches = 2) => ({
   batches: [],
   days: [],
   files: { files: [], read_only: false },
-  journal: false,
 });
 
 // A read result, clean unless the caller says otherwise.
@@ -46,7 +45,7 @@ export function backend(extra = {}) {
   return {
     panel_dates: () => ({ dates: [{ date: "2026-10-07" }] }),
     day_overview: () => overview(),
-    about: () => ({ version: "0.2", pdfium: "140.0", schema: "1.0" }),
+    about: () => ({ version: "0.2", pdfium: "140.0", schemas: [{ file: "day.toml", schema: "3.0" }] }),
     archive_after_days: () => null,
     "plugin:event|listen": () => 1,
     "plugin:event|unlisten": () => undefined,

@@ -73,7 +73,7 @@ test("check data keeps what it found for its date; read labels again asks first 
   assert.equal(shell.error, texts.day.readAgainFailed(["page 3 is in no output."]));
 });
 
-test("the words of Check data and of the dates of an older Packing", () => {
+test("the words of Check data and of read-only mode", () => {
   const day = texts.day;
   for (const [said, want] of [
     [day.fileChanged("orders.csv", true), "orders.csv is missing"],
@@ -88,6 +88,5 @@ test("the words of Check data and of the dates of an older Packing", () => {
   ]) {
     assert.equal(said, want);
   }
-  assert.match(startTexts.explain(1), /^1 date is in the format of v0\.8\.0-beta\.4 and older\. .* it is read-only\.$/);
-  assert.match(startTexts.explain(3), /^3 dates are .* they are read-only\.$/);
+  assert.match(startTexts.explain, /read-only.*nothing is written/);
 });

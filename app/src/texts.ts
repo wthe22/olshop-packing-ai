@@ -138,12 +138,9 @@ export const texts = {
     // that *Open* found missing.
     writingDaySummary: "Writing the day summary",
     writingAgain: (file: string) => `Writing ${file} again`,
-    // The data folder also holds data of an older version, which is not read; dates of v0.7 are
-    // read-only until Packing v0.8.0-beta.4's Update and the script convert them.
+    // The data folder also holds data of an older version, which is not read.
     older: (version: string, names: string[]) =>
-      version === "v0.7"
-        ? `These dates still keep their files in the input and output folders of Packing v0.7 (${names.join(", ")}). Update them with Packing v0.8.0-beta.4, then run tools/migrate-journal.py.`
-        : `This folder also holds data of Packing ${version} (${names.join(", ")}). It is not read.`,
+      `This folder also holds data of Packing ${version} (${names.join(", ")}). It is not read.`,
     // The batch's stored warnings, expanding to the texts.
     warnings: (n: number) => `Warnings: ${n} ▸`,
     warningsNone: "Warnings: none",

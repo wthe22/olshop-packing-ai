@@ -15,6 +15,27 @@ fn the_shown_version_comes_from_one_place() {
 }
 
 #[test]
+fn about_names_the_schema_of_every_stored_file() {
+    let schemas: Vec<(&str, String)> = about()
+        .schemas
+        .into_iter()
+        .map(|row| (row.file, row.schema))
+        .collect();
+    let want = [
+        ("day.toml", "3.0"),
+        ("orders.csv", "2.1"),
+        ("order-contents.toml", "1.1"),
+        ("parser.toml", "1.0"),
+        ("config.toml", "1.0"),
+        ("packing-app.toml", "1.0"),
+    ];
+    assert_eq!(
+        schemas,
+        want.map(|(file, schema)| (file, schema.to_string()))
+    );
+}
+
+#[test]
 fn the_build_time_is_a_local_date_and_minute() {
     let built = about().built;
     assert!(

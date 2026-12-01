@@ -80,3 +80,14 @@ screens; `shop is_empty` takes the orders whose label printed no sender.
 would be more code for less.
 
 **Applies to.** [filter language](../rules-file/conditions.md#fields), [Search](../ui/search.md).
+
+## D-RULES-8 — `address` is a field of the filter language
+
+**Decision.** `address` is an order-level text field: the receiver's province, city and district as the label
+prints them, joined by `, `. Search finds orders by it, and a sort rule may use it like any other field.
+The street address is not read or stored.
+
+**Why.** The owner's choice (2026-12-01): searching by address with the area already stored needs no new
+data and no migration.
+
+**Applies to.** [filter language](../rules-file/conditions.md#fields), [Search](../ui/search.md).

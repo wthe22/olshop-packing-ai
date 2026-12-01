@@ -2,8 +2,7 @@
 
 A date kept with as little storage as possible ([D-APP-43](../decisions/date-files.md)). **Archive** deletes
 every PDF of the date folder: the label PDFs (inputs), the group PDFs, the summary PDFs, the reprints and the
-summaries made on request. Every other file stays: `day.toml`, `orders.csv`, `order-contents.toml`, and an
-update folder ([D-APP-36](../decisions/versions.md)).
+summaries made on request. Every other file stays: `day.toml`, `orders.csv` and `order-contents.toml`.
 
 ## Which date is archived
 
@@ -15,7 +14,7 @@ Nothing is stored to say so. A date with some inputs missing is not archived: it
 
 - **By hand**: ticked dates on the [Archive](../ui/archive.md) page, asked first.
 - **On its own**: when the Archive page's *Automatic* is on, every date older than its number of days
-  (counted from today) that is not archived yet is archived at each start, after the question about dates of an older Packing
+  (counted from today) that is not archived yet is archived at each start
   ([01 Start](../workflow/01-start-and-open.md#1-start)), without a question and with the same progress
   dialog. The number is `archive_after_days` of `packing-app.toml` ([data](../data/README.md#the-files));
   missing: off.

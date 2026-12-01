@@ -4,9 +4,28 @@ Only the unfinished work. A finished task is deleted from this folder in the com
 finished phase moves to `archive/`. Phase and task numbers live only here. The code rules apply to every
 task: a task report states *size gate passed, no new lint suppression, coverage not lower*.
 
-## Status (2026-11-29)
+## Status (2026-12-01)
 
-- **Handoff of 2026-11-29 (latest) — v0.8.0-beta.5: no journal; a date is its three files.** Every
+- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.6: read-only when the data folder does not open,
+  Search by address and its CSV export, every schema in About; the Python scripts gone.** The owner's
+  requests of 2026-12-01, all built (D-APP-46, D-APP-47, D-RULES-8, D-UI-22). Built in `var/`; no
+  migration (the data format is that of beta.5). What to try:
+  - **Read-only**: break `config.toml` by hand (e.g. delete a `]`) and start: the card *The data folder
+    cannot be opened* names the file, line and column, with **Open read-only** alone. The Day screen and
+    Search then name the file too; fix it and start again.
+  - **Search › Address**: *Address contains* a city or district finds its orders (province, city and
+    district as printed; the street is not read). Sort rules can use it too.
+  - **Search › Export** at the right of "N orders in M batches": a Save dialog, then a CSV that Excel
+    opens, one line per item line, the order's columns on its first line only.
+  - **Settings › About**: one row per stored file's schema (`day.toml` 3.0, `orders.csv` 2.1,
+    `order-contents.toml` 1.1, `parser.toml`, `config.toml`, `packing-app.toml` 1.0).
+  - Gone: the start question about dates of an older Packing, the v0.7 line on the Day screen, and
+    `tools/migrate-journal.py`, `update-backup.py`, `remove-v07-backup.py`. The program folder is now
+    `var/` (was `target/portable/`); `tools/dev.bat` is `tools/run-dev.bat`.
+
+  Findings go into [docs/reviews/ui.md](../../reviews/ui.md); each becomes a task here and is built at once.
+
+- **Handoff of 2026-11-29 — v0.8.0-beta.5: no journal; a date is its three files.** Every
   planned v0.8 change is in this build (the owner's choice of 2026-11-29, D-APP-45). Built in
   `var/`. **First**, with every copy of Packing closed: `python tools\migrate-journal.py convert
   "<data folder>"` (`--dry-run` first lists what it would do; `revert` puts the journals back, `delete`
@@ -21,10 +40,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   - Sent shows the time of the last press of Print; Settings › About shows *Date schema 3.0*; the Day
     summary PDF is refused while a file is changed and not accepted.
 
-  An open choice for the owner: read-only mode can now be reached only from the start question about dates
-  of an older Packing. The default is to keep it so; write an answer into
-  [docs/reviews/app.md](../../reviews/app.md) if the owner wants it reachable another way. Findings go into
-  [docs/reviews/ui.md](../../reviews/ui.md); each becomes a task here and is built at once.
+  The open choice about read-only mode is answered by D-APP-47 (2026-12-01).
 
 - **Handoff of 2026-11-29 — v0.8.0-beta.4: read problems all at once, a repeat left out whole,
   *Custom -* names.** Built in `var/`; no migration (beta.1 data reads as it is; a batch saved

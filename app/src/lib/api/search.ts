@@ -105,6 +105,10 @@ export interface ReprintResult {
   errors: string[];
 }
 
+// **Export**: the CSV text written to `path`.
+export const exportCsv = (path: string, text: string): Promise<void> =>
+  invoke("search_export", { path, text });
+
 export const reprint = (orders: ReprintChoice[]): Promise<ReprintResult> =>
   invoke("reprint", { orders });
 

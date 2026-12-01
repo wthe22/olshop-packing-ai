@@ -194,6 +194,8 @@ pub trait FilterFields {
     fn account(&self) -> &str;
     /// The listed shop found on its label; empty when it printed no sender.
     fn shop(&self) -> &str;
+    /// The receiver's province, city and district as the label prints them, joined by `, `.
+    fn address(&self) -> String;
 }
 
 /// One item line as a filter reads it.
@@ -207,6 +209,9 @@ pub struct FilterLine<'a> {
 /// Whether a text field passes `test`: an order-level field, or an item field on one line. The
 /// courier is its code; [`evaluate_filter`] gives `contains` and `starts_with` its name.
 fn filter_text(order: &dyn FilterFields, field: &str, test: impl Fn(&str) -> bool) -> bool {
+    if field == "address" {
+        return test(&order.address());
+    }
     let single = match field {
         "courier" => Some(order.courier()),
         "order_id" => Some(order.order_id()),

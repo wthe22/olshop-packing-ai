@@ -4,11 +4,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Theme } from "../theme";
 
-// The data folder chosen, and its dates that still keep a journal (start.md, *Dates with a
-// journal*): while there is one, the folder is not opened until the owner answers.
+// The data folder chosen, and why it could not be opened as usual (start.md, *Read-only*): then
+// the window offers **Open read-only**.
 export interface FolderChoice {
   data_folder: string;
-  journal_dates: string[];
+  problem: string | null;
   // The folder in use was chosen again and stays read-only.
   read_only: boolean;
 }
@@ -17,8 +17,8 @@ export interface StartInfo {
   exe_dir: string;
   // The data folder `packing-app.toml` names; null until one is chosen.
   data_folder: string | null;
-  // Its dates that still keep a journal; no date opens until the owner answers.
-  journal_dates: string[];
+  // Why the data folder could not be opened as usual; no date opens until the owner answers.
+  problem: string | null;
   // The owner chose to look at the data folder without changing it.
   read_only: boolean;
   pdfium_ready: boolean;
@@ -35,7 +35,8 @@ export interface About {
   version: string;
   built: string;
   pdfium: string;
-  schema: string;
+  // The schema this copy writes, of each stored file.
+  schemas: { file: string; schema: string }[];
 }
 
 export const startInfo = (): Promise<StartInfo> => invoke("start_info");
@@ -47,9 +48,6 @@ export const chooseDataFolder = (path: string): Promise<FolderChoice> =>
 
 // **Open read-only**.
 export const openReadOnly = (): Promise<void> => invoke("read_only");
-
-// **Open**: the folder opens; each date that keeps a journal stays read-only.
-export const openWithJournals = (): Promise<void> => invoke("open_with_journals");
 
 export const openPath = (path: string): Promise<void> =>
   invoke("open_path", { path });

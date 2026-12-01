@@ -120,7 +120,13 @@
     {#if search.result.orders === 0}
       <p class="empty">{words.noMatch}</p>
     {:else}
-      <p class="summary">{searchSummary(search.result.orders, search.result.batches)}</p>
+      <div class="summary-line">
+        <p class="summary">{searchSummary(search.result.orders, search.result.batches)}</p>
+        {#if search.exported}
+          <span class="exported">{words.exported(search.exported)}</span>
+        {/if}
+        <button title={words.exportTitle} disabled={search.busy} onclick={search.exportCsv}>{words.export}</button>
+      </div>
       <div class="results">
         <div class="cards">
           <div class="head">
@@ -297,6 +303,30 @@
     .go {
       padding-inline: 1.5rem;
     }
+  }
+
+  .summary-line {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0.8rem 0 0.5rem;
+  }
+
+  .summary-line .exported {
+    margin-left: auto;
+    color: var(--text-muted);
+  }
+
+  .summary-line .summary {
+    margin: 0;
+  }
+
+  .summary-line button {
+    margin-left: auto;
+  }
+
+  .summary-line .exported + button {
+    margin-left: 0;
   }
 
   .summary {

@@ -45,7 +45,7 @@ test("**Print** shows a group PDF's preview, then marks it Sent and recounts the
   await shell.outputs.print("2026-10-07", "1-A Sepatu x2.pdf", { batch: 1, group: "A" });
   assert.deepEqual(previews, [BYTES]);
   assert.deepEqual(sent(), [{ day: "2026-10-07", batch: 1, group: "A", sent: true }]);
-  assert.equal(recounts(), 1, "the Sent time comes from the journal");
+  assert.equal(recounts(), 1, "the Sent time comes from day.toml");
   assert.equal(shell.error, "");
 });
 

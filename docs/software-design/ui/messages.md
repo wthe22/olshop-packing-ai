@@ -40,10 +40,9 @@ the bold words on the row, the rest when the row is opened ([D-UI-21](../decisio
 
 | Kind | When | Message |
 |---|---|---|
-| Stop | `parser.toml` or `config.toml` does not parse | **A rules file has an error:** `<file, line, col: message>`. Fix that file in the data folder. [Open folder] |
+| Stop | `parser.toml` or `config.toml` does not parse, or the data folder cannot be written | The [Start](start.md#a-data-folder-that-does-not-open) card: **The data folder cannot be opened**, the reason (`<file, line, col: message>`), and **Open read-only**. |
 | Stop | A sort rule's filter has an error | **Sort rule `<name>` has an error:** `<line, col: message>`. The Sort rules screen opens on it. |
 | Damage | A file of a date is damaged, or names another date or an older schema, or the three files do not agree | **`<date>` cannot be changed:** line `<n>` of `<file>` `<is damaged / names another date / is of schema x.y / names an order the other files lack>`. It can be viewed; nothing is written to it. |
-| Journal | A date folder still holds `journal.jsonl` | The only line of its Day screen: **This date is still in the format of v0.8.0-beta.4 and older: close Packing and run tools/migrate-journal.py convert on the data folder. Nothing of it is shown.** The app never converts it ([D-APP-45](../decisions/date-files.md)). |
 | Changed | `orders.csv` or `order-contents.toml` changed outside the program or missing | The yellow card of [Day › A changed or missing file](day.md). |
 | Newer | A file of a date is of a newer major schema | **This date was saved by a newer Packing (v`<app>`, schema `<x.y>`); this copy reads `<3.x>`. Update this copy to work on it.** Nothing of it is shown or written. |
 | Note | A date's files hold a key or column a newer copy wrote, or a file of a newer Y | Muted on the Day screen: *This date holds data of a newer Packing (v`<app>`) that this copy does not know. Update this copy to work on it.* The date opens for viewing only. |

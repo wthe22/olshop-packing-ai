@@ -102,6 +102,10 @@ impl FilterFields for Filtered<'_> {
     fn shop(&self) -> &str {
         self.order.order.shop.as_deref().unwrap_or_default()
     }
+
+    fn address(&self) -> String {
+        self.order.order.area.joined()
+    }
 }
 
 /// A reprint that printed an order again.

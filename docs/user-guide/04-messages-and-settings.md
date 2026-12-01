@@ -16,11 +16,11 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Courier unknown** for some orders | A warning: they are sorted normally; only a filter on the courier cannot see them. |
 | **Slip total differs** | A warning: check that order's packing slip when you pack it. |
 | **`<file>` is open in another program.** | Close the PDF viewer, then press the button again. |
-| **A rules file has an error:** `<file, line, col: message>` | Fix that file (`parser.toml` or `config.toml`) in the data folder, or the rule in **Sort rules**. |
+| **The data folder cannot be opened** | It cannot be written, or `parser.toml` or `config.toml` has an error (its line and column are named). **Open read-only** to look at the data; fix the cause, then start Packing again ([When the data folder cannot be opened](01-setup.md#when-the-data-folder-cannot-be-opened)). |
+| **Sort rule `<name>` has an error** | Fix the rule in **Sort rules**. |
 | **Another copy of the app is still writing to the data folder** | Another PC is saving a big batch: try again in a moment. |
 | **Another copy of the app saved or reverted a batch of this date after these labels were read** | Someone else saved some of the same orders: read the labels again. |
 | **This folder also holds data of Packing v0.1** | The data of the old version stays where it is and is not read. |
-| **This date is still in the format of v0.8.0-beta.4 and older** | Close Packing and convert the data folder with the script ([Dates of an older Packing](01-setup.md#dates-of-an-older-packing)). |
 | **orders.csv was changed outside the program** / **is missing** | **Read labels again**, **Accept** or **Read only** ([Checking a date's data](03-changes.md#checking-a-dates-data)). |
 
 When the checker finds something while saving, a dialog lists the errors and the warnings apart, with
@@ -42,11 +42,12 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
   version does not know (a typing slip such as `enabeld`, say): the file, the line and the key. The key stays
   in the file and does nothing; fix or delete it in the file if it was a slip.
 - **Archive dates older than** a number of days (60 to begin with) and **Off** / **On**. When on, those
-  dates are archived at each start, after the question to update the data folder. Turning it on, or a lower
+  dates are archived at each start. Turning it on, or a lower
   number, asks first when it would archive a date at once ([Archiving old dates](#archiving-old-dates)).
 - The accounts and their shops are on the **Accounts** screen ([Accounts](03-changes.md#accounts)), not here.
-- **About** — what the program does, its version (**v0.8.0-beta.5**), the time it was built, the PDFium version
-  and the date schema version.
+- **About** — what the program does, its version (**v0.8.0-beta.6**), the time it was built, the PDFium version
+  and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,
+  `parser.toml`, `config.toml` and `packing-app.toml`.
 
 There are no other settings but the Archive page's: the sort rule you used last is preselected, the summary PDF is
 always written, and the couriers live in `parser.toml` and the sort rules in `config.toml`, both in the data folder.

@@ -92,10 +92,12 @@ const FILTER_FIELDS: &[&str] = &[
     "ship_by",
     "account",
     "shop",
+    "address",
 ];
 
-/// The fields read from the label's sender, which `categories.toml`'s conditions never had.
-const LABEL_FIELDS: &[&str] = &["account", "shop"];
+/// The fields read from the label's sender and receiver, which `categories.toml`'s conditions never
+/// had.
+const LABEL_FIELDS: &[&str] = &["account", "shop", "address"];
 
 /// Which language a text is parsed as: `categories.toml`'s conditions, or the filters of
 /// `packing-workflows.toml`, a one-off group and a search.

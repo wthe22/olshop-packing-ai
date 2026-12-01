@@ -31,6 +31,11 @@ export const searchTexts = {
   // One line of an order's items, "name × quantity".
   item: (name: string, quantity: number) => `${name} ×${quantity}`,
   noMatch: "No saved order matches.",
+  // **Export**: the results as a CSV file, in the order shown.
+  export: "Export",
+  exportTitle: "Save these orders as a CSV file, one line per item",
+  exportName: (today: string) => `Search ${today}.csv`,
+  exported: (file: string) => `Exported to ${file}`,
   // The heads over the cards' columns: the shop and the Order ID, the courier and the tracking ID,
   // the batch's date and save time, the batch and group the label is in.
   columns: {

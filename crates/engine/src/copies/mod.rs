@@ -342,4 +342,8 @@ impl FilterFields for Copy {
             .and_then(|found| found.shop.as_deref())
             .unwrap_or_default()
     }
+
+    fn address(&self) -> String {
+        self.area.joined()
+    }
 }

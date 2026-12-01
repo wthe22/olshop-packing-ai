@@ -27,8 +27,14 @@
   already.
 - **Account** and **Shop**: *Account equals* picks one account from the list and narrows the search to its
   orders; *Shop* does the same for a shop name. Without them every account is searched.
+- **Address**: the receiver's province, city and district as the label prints them, e.g. *Address contains
+  kota contoh*. The street is not read from the labels, so it cannot be searched.
 - **Courier**: *equals* picks one courier from the list; *contains* or *starts with* takes typed text, so
   `J&T` finds J&T Express and J&T Cargo.
+- **Export**, at the right of "3 orders in 2 batches", saves the orders found, in the order shown, as a
+  CSV file for Excel: you name the file (*Search* and today's date to begin with). Each item line of an order
+  is one line of the file; the order's own columns (date, account, Order ID, courier, tracking ID, batch,
+  group, address, ship by, weight, …) are filled on its first line only. It works in read-only mode too.
 - An order printed again before carries **Reprinted** beside **Open**; point at it to see which reprint and when.
 - Tick the orders to print again with their ticks; the tick in the heads' row (**Select all**) ticks every
   order or none. A search that finds one order ticks it. A double click or a drag on a card selects text to

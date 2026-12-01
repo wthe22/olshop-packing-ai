@@ -93,8 +93,7 @@ lock is opened for viewing only — `.partial/` is that copy's — and opened ag
 - **A copy reads every version of its own X** and passes over what it does not know: a key, a field, a
   column. A change an older copy of the same X can pass over keeps X; one that needs another way of reading
   or changes what data means raises X. A file of a higher X is not read: the copy says it is of a newer
-  format. A file of a lower X is not read by the app: a date that still holds `journal.jsonl` is converted
-  by the owner's script ([D-APP-45](../decisions/date-files.md)).
+  format. A file of a lower X is not read by the app ([D-APP-46](../decisions/versions.md)).
 - **Nothing is lost** but by an action meant to remove it: a copy writes no date whose files hold a key or a
   column it does not know, nor any file of a newer Y; such a date opens for viewing only, and the Day screen
   says why ([D-APP-34](../decisions/versions.md)).

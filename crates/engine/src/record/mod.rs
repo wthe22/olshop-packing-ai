@@ -134,6 +134,18 @@ pub struct Area {
     pub district: Option<String>,
 }
 
+impl Area {
+    /// The parts the label prints, joined by `, ` as Search shows them; empty when none is.
+    pub fn joined(&self) -> String {
+        [&self.province, &self.city, &self.district]
+            .into_iter()
+            .flatten()
+            .map(String::as_str)
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+}
+
 /// The parcel's weight as the label prints it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

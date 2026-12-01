@@ -11,7 +11,7 @@ the current screen; **Close** returns to it. Searching changes nothing; **Reprin
 │ │ [Tracking ID ▾] [contains ▾] [00000012                    ] [ ] not [×]           │ [21/10/2026] to [27/10/2026]     │ │
 │ │ [+ condition] [+ group]                                                           │ [Reset] [       Search       ]   │ │
 │ └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ │
-│ 3 orders in 2 batches                                                                                                    │
+│ 3 orders in 2 batches                                                                                         [Export]   │
 │   [–] Order                         Tracking                        Saved ↑            Label                             │
 │ ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │ [✓] Toko Alfa 580000000000000042  (J&T Express) JY0000001234      Wed, 7 Oct 09:12   Batch 2 (2-B)  Reprinted [Open] │ │
@@ -67,7 +67,7 @@ Where the results are 72 rem wide or more, the label column also holds the group
   index ([reprint](../app/reprint.md#the-search-index)); until it is built the screen says *Loading*.
 - **Enter** in a box searches, so a scanned Order ID finds its order at once; the first box has the
   focus when Search opens.
-- **Results**: the number of orders and batches, then the **heads** (*Order*, *Tracking*, *Saved*, *Label*,
+- **Results**: the number of orders and batches, with **Export** at the right ([Export](#export)), then the **heads** (*Order*, *Tracking*, *Saved*, *Label*,
   with **Select all** as the tick at their left) and one **card** per order under them, oldest first
   ([D-UI-16](../decisions/ui.md), R-UI-58). The card's **head** is one row on the heads' columns, each as
   wide as its longest entry: its tick; its **shop** in grey (*No account* in grey italics when the
@@ -104,6 +104,21 @@ Where the results are 72 rem wide or more, the label column also holds the group
   its tooltip names each reprint and its date.
 - **Saved orders only**: an open draft's orders have no file yet and are not searched.
 - **No match**: "No saved order matches."
+
+## Export
+
+**Export** saves the found orders, in the order shown, into a CSV file the owner names in Windows' Save
+dialog (*Search 2026-12-01.csv*, today's date, to begin with); **Cancel** writes nothing
+([D-UI-22](../decisions/ui-screens.md)). The file is UTF-8 with a byte-order mark, so Excel opens it as it
+is. There is one line per item line of an order; the order's own columns are on its first line and blank on
+the rest:
+
+| Order columns (first line only) | Item columns (every line) |
+|---|---|
+| Date, Saved (`09:12`), Account, Shop, Order ID, Courier (its name), Tracking ID, Batch, Group (`2-B`), Group name, Pages (`14-15`), Province, City, District, Ship by, Weight (g), Qty Total, Input file, Input pages, Reprinted (how many times) | Quantity, Product name, Variation, Seller SKU |
+
+A value the label does not print is an empty cell. Afterwards *Exported to Search 2026-12-01.csv* stands
+left of **Export** until the next search. It writes only the file chosen, so it works in read-only mode too.
 
 ## Reprint
 

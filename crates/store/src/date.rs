@@ -19,10 +19,6 @@ use crate::inputs::{InputProblem, check_inputs, live_inputs};
 use crate::outputs::{MissingOutput, missing_outputs};
 use crate::partial::{Settled, settle_partial};
 
-/// Where the dates of v0.8.0-beta.4 and older kept their history; `tools/migrate-journal.py`
-/// moves it out when it converts the date.
-pub const JOURNAL: &str = "journal.jsonl";
-
 /// `{data_dir}/{date}/`: the work of one date for every account.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DateFolder {
@@ -86,16 +82,6 @@ impl DateFiles {
             accepted: accept,
         };
         let dir = folder.dir();
-        if dir.join(JOURNAL).is_file() {
-            files.damage = Some(Damage {
-                file: JOURNAL,
-                line: None,
-                reason: "this date is still in the format of v0.8.0-beta.4 and older; close \
-                         Packing and run tools/migrate-journal.py convert on the data folder"
-                    .into(),
-            });
-            return Ok(files);
-        }
         let Some(day_text) = read_text(&dir.join(DAY_TOML))? else {
             if [ORDERS_CSV, ORDER_CONTENTS_TOML]
                 .iter()
@@ -158,11 +144,6 @@ impl DateFiles {
 
     pub fn damage(&self) -> Option<&Damage> {
         self.damage.as_ref()
-    }
-
-    /// The date still keeps its journal: only `tools/migrate-journal.py` reads it.
-    pub fn has_journal(&self) -> bool {
-        self.damage.as_ref().is_some_and(|d| d.file == JOURNAL)
     }
 
     /// The files changed outside the program or missing, until a commit writes them again.
@@ -234,7 +215,7 @@ pub fn view_date(folder: &DateFolder, accept: bool) -> Result<OpenedDate, StoreE
 
 fn open(folder: &DateFolder, accept: bool, may_write: bool) -> Result<OpenedDate, StoreError> {
     let dir = folder.dir();
-    let settled = if may_write && !dir.join(JOURNAL).is_file() {
+    let settled = if may_write {
         settle_partial(dir)?
     } else {
         Settled::Nothing

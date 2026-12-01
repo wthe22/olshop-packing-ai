@@ -4,11 +4,7 @@
 use std::path::Path;
 
 use crate::StoreError;
-use crate::date::JOURNAL;
 use crate::dates::{date_named, subfolders};
-
-/// The subfolders a date folder of v0.7 kept its inputs and outputs in.
-const V0_7_FOLDERS: [&str; 2] = ["input", "output"];
 
 /// What a v0.1 data folder holds at its top.
 const V0_1_NAMES: [&str; 5] = [
@@ -22,13 +18,13 @@ const V0_1_NAMES: [&str; 5] = [
 /// What a v0.4 workspace folder holds besides its dates.
 const V0_4_SETTINGS: &str = "settings.toml";
 
+/// What a date folder of a v0.4 workspace kept its history in.
+const V0_4_JOURNAL: &str = "journal.jsonl";
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OlderVersion {
     V0_1,
     V0_4,
-    /// Date folders still in v0.7's input and output folders: v0.8.0-beta.4's Update moves them,
-    /// then `tools/migrate-journal.py` converts them.
-    V0_7,
 }
 
 /// One older version's data, by the files and folders of the data folder that show it.
@@ -69,21 +65,6 @@ pub fn older_data(data_dir: &Path) -> Result<Vec<OlderData>, StoreError> {
             names: v0_4,
         });
     }
-    let v0_7: Vec<String> = subfolders(data_dir)?
-        .into_iter()
-        .filter(|name| {
-            date_named(name).is_some()
-                && V0_7_FOLDERS
-                    .iter()
-                    .any(|folder| data_dir.join(name).join(folder).is_dir())
-        })
-        .collect();
-    if !v0_7.is_empty() {
-        found.push(OlderData {
-            version: OlderVersion::V0_7,
-            names: v0_7,
-        });
-    }
     Ok(found)
 }
 
@@ -94,5 +75,5 @@ fn is_workspace(dir: &Path) -> Result<bool, StoreError> {
     }
     Ok(subfolders(dir)?
         .iter()
-        .any(|name| date_named(name).is_some() && dir.join(name).join(JOURNAL).is_file()))
+        .any(|name| date_named(name).is_some() && dir.join(name).join(V0_4_JOURNAL).is_file()))
 }

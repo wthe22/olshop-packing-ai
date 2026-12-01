@@ -292,6 +292,11 @@ fn each_filter_field_reads_its_value_of_the_order() {
     order.tracking_id = Some(TrackingId::new("JY0000001234"));
     order.total_quantity = Some(3);
     order.ship_by_date = Some(date(2026, 10, 8));
+    order.area = packing_engine::record::Area {
+        province: Some("JAWA BARAT".into()),
+        city: Some("KOTA CONTOH".into()),
+        district: None,
+    };
     let mut bare = copy("580000000000000043", 0, 2, vec![line("Jok", "", "", 1)]);
     bare.account = Some(packing_engine::accounts::OrderAccount {
         account: "Toko Beta".into(),
@@ -326,6 +331,9 @@ fn each_filter_field_reads_its_value_of_the_order() {
         ("account starts_with \"Toko\"", true, true),
         ("shop contains \"alfa\"", true, false),
         ("shop is_empty", false, true),
+        ("address contains \"kota contoh\"", true, false),
+        ("address equals \"jawa barat, kota contoh\"", true, false),
+        ("address is_empty", false, true),
     ];
     for (text, on_order, on_bare) in cases {
         let filter = parse_filter(text).expect(text);

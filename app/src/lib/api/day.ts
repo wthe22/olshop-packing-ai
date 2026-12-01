@@ -70,10 +70,8 @@ export interface DayOverview {
   archived: boolean;
   batches: BatchView[];
   totals: Totals;
-  // A date still keeping its journal, damage, an input missing or changed.
+  // Damage, an input missing or changed.
   problems: string[];
-  // The date still keeps its journal: read-only until the script converts it.
-  journal: boolean;
   // Data of older versions in the data folder, which is not read.
   older: OlderData[];
   reprints: ReprintRow[];
@@ -129,7 +127,7 @@ export const onReadAgainStep = (handler: (step: ReadAgainStep) => void): Promise
 
 // One older version's data as the Day screen's note names it.
 export interface OlderData {
-  // `v0.1`, `v0.4` or `v0.7`.
+  // `v0.1` or `v0.4`.
   version: string;
   // The files and folders that show it; a folder's name ends in `\`.
   names: string[];
