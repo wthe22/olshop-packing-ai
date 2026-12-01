@@ -9,7 +9,7 @@ plus one summary PDF to print. No terminal is needed.
 The app is two files, not an installed program.
 
 1. Make a folder `Packing` in a place you can write to, for example `D:\Packing\`, and copy into it
-   `Packing.exe` and `pdfium.dll` (the output of `tools/make-portable.sh`, found in `var/portable/`,
+   `Packing.exe` and `pdfium.dll` (the output of `tools/make-portable.sh`, found in `var/`,
    or the files you were given). **Do not** put them under `C:\Program Files` — Windows does not let the app
    write there.
 2. The folder must contain `Packing.exe` (the program) and `pdfium.dll` (the PDF reader it uses).

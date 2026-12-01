@@ -8,7 +8,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
 - **Handoff of 2026-11-29 (latest) — v0.8.0-beta.5: no journal; a date is its three files.** Every
   planned v0.8 change is in this build (the owner's choice of 2026-11-29, D-APP-45). Built in
-  `var/portable/`. **First**, with every copy of Packing closed: `python tools\migrate-journal.py convert
+  `var/`. **First**, with every copy of Packing closed: `python tools\migrate-journal.py convert
   "<data folder>"` (`--dry-run` first lists what it would do; `revert` puts the journals back, `delete`
   removes the backups once the dates look right). A date the script leaves is named with why. Production
   v0.7 data: the Update of v0.8.0-beta.4 first, then the script. What to try:
@@ -27,7 +27,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   [docs/reviews/ui.md](../../reviews/ui.md); each becomes a task here and is built at once.
 
 - **Handoff of 2026-11-29 — v0.8.0-beta.4: read problems all at once, a repeat left out whole,
-  *Custom -* names.** Built in `var/portable/`; no migration (beta.1 data reads as it is; a batch saved
+  *Custom -* names.** Built in `var/`; no migration (beta.1 data reads as it is; a batch saved
   with a repeat left out whole stores the new reason `repeat_none_kept`, which beta.3 cannot read). What to try:
   - New batch: add several broken files (plain labels, a packing list, a file that is no PDF) and **Read
     labels**: every problem of every file at once, a short red word after each name, the row's chevron or
@@ -40,7 +40,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   Findings go into [docs/reviews/ui.md](../../reviews/ui.md); each becomes a task here and is built at once.
 
 - **Handoff of 2026-11-29 — v0.8.0-beta.3: the batch screens, filters without spaces, the tag
-  prompt.** Built in `var/portable/`; no migration (the data format is that of beta.1). What to try:
+  prompt.** Built in `var/`; no migration (the data format is that of beta.1). What to try:
   - New batch: no sort rule list; reading shows its progress under the file list; a file that stops the
     read is marked red with the reason under it, and the files stay.
   - Plan: **Sort rule** in the header (the rule used last; another builds the plan again); a tick, a move
@@ -54,20 +54,20 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
   Findings go into [docs/reviews/ui.md](../../reviews/ui.md); each becomes a task here and is built at once.
 
-- **Handoff of 2026-11-28 — v0.8.0-beta.2: Search sorts by date.** Built in `var/portable/`.
+- **Handoff of 2026-11-28 — v0.8.0-beta.2: Search sorts by date.** Built in `var/`.
   Search's *Saved* head turns the cards newest first and back (oldest first at the start); an archived
   date's order shows the archive icon in its tick's place, without the word *archived*. Findings go into
   [docs/reviews/ui.md](../../reviews/ui.md).
 
 - **Handoff of 2026-11-28 — v0.8.0-beta.1: summaries read in the app.** Built in
-  `var/portable/`. **Day summary** and a batch's **Summary** open the Summary screen
+  `var/`. **Day summary** and a batch's **Summary** open the Summary screen
   ([D-UI-19](../../software-design/decisions/ui-screens.md)): the summary as its PDF prints it, an account
   list, **PDF** (writes and opens it) and **Back**. Nothing is written until **PDF**, so it also works
   read-only and on an archived date. Search's tick is absent only on an archived date's orders (as
   designed). Findings go into [docs/reviews/ui.md](../../reviews/ui.md); the next dev task stays J1.
 
 - **Handoff of 2026-11-28 — v0.8.0-alpha.12: a full Update; Archive beside Dates; Search items.**
-  Built in `var/portable/`. For the owner to try and review:
+  Built in `var/`. For the owner to try and review:
   - **The Update reads what an old batch lacks** from its label PDFs: the area and the weight, the shop of the
     orders v0.4 saved (each order is under its account again), and a courier or tracking ID left empty; J&T
     Express saved as `jnt` reads as `jnt-express`. The reader now reads a SiCepat area under a long name, a J&T
@@ -140,7 +140,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
     `orders.csv` opens in Excel with the empty *schema:2.1* column at the right.
 
 - **Handoff of 2026-11-26 — v0.8.0-alpha.6: Search's cards under heads, one row each.** Built,
-  checked and pushed; `var/portable/` is rebuilt. No dev task is left.
+  checked and pushed; `var/` is rebuilt. No dev task is left.
   - **R-UI-58** ([D-UI-16](../../software-design/decisions/ui.md),
     [ui/search.md](../../software-design/ui/search.md)): the heads *Order*, *Tracking*, *Saved*, *Label* are
     back over the cards, with **Select all** as their tick. A card's head is one row: the shop and Order ID,
@@ -225,7 +225,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
     `python tools\remove-v07-backup.py "<data folder>" --dry-run`, then without `--dry-run`.
 
 - **Handoff of 2026-11-26 — v0.8.0-alpha.2: the receiver's area, migrations that ask, read-only.** Built,
-  checked and pushed; `var/portable/` is rebuilt.
+  checked and pushed; `var/` is rebuilt.
   - **R-LABEL-17**: each order records the receiver's province, city and district as the label prints them
     (the standard, boxed, instant and Shopee-style layouts; empty where a layout prints none), in the
     journal and as three columns of `orders.csv` after `shop` ([D-LABEL-26](../../software-design/decisions/label.md)).
@@ -247,7 +247,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
     **Update**. Then a date's `orders.csv` shows the three columns.
 
 - **Handoff of 2026-11-25 (evening) — v0.8.0-alpha: one flat folder per date; the split and Sameday labels
-  read.** Built, checked and pushed; `var/portable/` is rebuilt.
+  read.** Built, checked and pushed; `var/` is rebuilt.
   - **The conversion of the data folder** is the program's own since v0.8.0-alpha.3 (above); no script runs first.
   - **R-APP-12 to R-APP-15** ([D-APP-32](../../software-design/decisions/app.md)): every file of a date sits
     in its date folder; what a save writes waits in `.partial\` of the date folder until its commit.
@@ -283,8 +283,8 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   built and pushed: **Save** on a revert copies the batch's input files of `{date}\input\` (its label PDFs)
   into the new folder `{date} batch {n} reverted {hh.mm}`; the group PDFs, summary PDF and account summaries
   are no longer copied ([D-APP-31](../../software-design/decisions/app-features.md)). The question and the
-  green line say *label PDFs*. `var/portable/` is rebuilt.
-  - **The program is no longer in a subfolder**: `var/portable/Packing.exe` and `pdfium.dll` sit directly
+  green line say *label PDFs*. `var/` is rebuilt.
+  - **The program is no longer in a subfolder**: `var/Packing.exe` and `pdfium.dll` sit directly
     in `target/portable/` (was `target/portable/Packing/`); `tools/make-portable.sh` writes there.
   - **The owner may test now**: Revert on the newest batch, **Save**, pick a folder: the folder holds the
     batch's `…_NN_<hash>.pdf` files and nothing else; the input files stay in `input\`.
@@ -334,11 +334,11 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   - **What changes for the owner**: the accounts, the sort rules and the learned logos are in the data
     folder now, so they follow it to another PC and are shared by copies on one data folder; choosing another
     data folder in Settings switches them too (a folder without the files is given the bundled copies).
-  - **To try** in `var/portable/`: start it; the accounts and sort rules are as before; open
+  - **To try** in `var/`: start it; the accounts and sort rules are as before; open
     `label-data\config.toml` and `parser.toml`; add an account on the Accounts
     screen and see it in `config.toml`; answer a logo and see it in `parser.toml`.
   - **Where to answer**: findings into [reviews/ui.md](../../reviews/ui.md) as the next `R-UI-<n>`.
-  - Version 0.6.0. The sample data in `var/portable/` was cleared; the bundled courier code of J&T Express is `jnt-express`.
+  - Version 0.6.0. The sample data in `var/` was cleared; the bundled courier code of J&T Express is `jnt-express`.
 
 - **Handoff of 2026-11-12 (second) — the owner's eight screen findings and the Grab Express label;
   version 0.5.0 rebuilt.** The owner's words in chat, built and pushed:
@@ -364,7 +364,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   - **Open question**: **Q-LABEL-13** ([questions/label.md](../../software-design/questions/label.md)):
     this label breaks a product name inside a word, so its lines are joined with nothing between (default
     A: *Samping*, *SEPATU-HITAM*, but a break on a space glues two words, `Standar |Penyangga`).
-  - **The owner may test now** in `var/portable/`: Search a saved order and open its details;
+  - **The owner may test now** in `var/`: Search a saved order and open its details;
     New account; a batch of two accounts on the Day screen; read the 2026-11-11 file after the step above.
   - **Where to answer**: a screen finding into [reviews/ui.md](../../reviews/ui.md) as `R-UI-48`, a label
     finding into [reviews/label.md](../../reviews/label.md) as `R-LABEL-15`, Q-LABEL-13 in its question.
@@ -373,7 +373,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   checked and pushed; no task is open. The design is in [software-design/](../../software-design/README.md)
   (start with [accounts](../../software-design/app/accounts.md)); the finished plan is in the archive
   (`v0.5-accounts.md`).
-  - **What to try** in `var/portable/` (version 0.5.0), with a copy of real downloads of two
+  - **What to try** in `var/` (version 0.5.0), with a copy of real downloads of two
     shops: New batch reads both; the first read asks *Which account?* for each shop; the Day screen names
     each batch's accounts, with a summary button per account and **Day summary** as a menu; **Accounts** in
     the title bar shows each account's shops and dates; Search finds an order by its shop (the *Shop* and
@@ -395,7 +395,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
     today have a group PDF not marked **Printed** ([panel](../../software-design/ui/panel.md)). The mark is
     read from each workspace's journal when the panel is read, so it clears on the next read after a tick.
   - Not in this change: the dates list of the open workspace has no mark, and a summary PDF does not count.
-  - `var/portable/` is rebuilt. **The owner may test now**: tick Printed on every group PDF of
+  - `var/` is rebuilt. **The owner may test now**: tick Printed on every group PDF of
     today in one workspace, then open the workspace list; the mark goes when no group is left. A finding goes
     into [reviews/ui.md](../../reviews/ui.md) as the next `R-UI-<n>`.
 
@@ -458,7 +458,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
     orders of 2 go to *Sepatu Hitam x2*, and each tracking ID ends in its letter. A batch already saved
     keeps what it read until it is amended. A finding goes into [reviews/label.md](../../reviews/label.md)
     or [reviews/rules.md](../../reviews/rules.md) as R-LABEL-13 or R-RULES-8.
-  - `var/portable/` is built from the working tree, which also holds another session's
+  - `var/` is built from the working tree, which also holds another session's
     uncommitted work (as the build of 2026-11-01 did); that work stays uncommitted.
 
 - **Handoff of 2026-10-30 — Search's dates and rows, the date as the Day screen's title.** The owner's
@@ -512,7 +512,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
     (`page/fonts.rs`), and the verifier reads the header's `·` line as text, so a fix touches both.
   - Checked on screenshots of the built program at 1536 × 800, 1093 × 580 (the owner's two screens at
     125 %) and at 960, 768 and 600 points wide, in both themes, with long made-up product names.
-  - `var/portable/` is rebuilt. **The owner may test now**: Search on the small screen and in a
+  - `var/` is rebuilt. **The owner may test now**: Search on the small screen and in a
     window less than full width (a long product name, ticking rows, **Select all**, **Reprint**), and
     **Day summary**'s first and last pages; then [R8-checklist.md](R8-checklist.md) items 9 and 11 if not
     tried.
@@ -560,7 +560,7 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
   screens (R8) whether the word fits; a finding goes into [reviews/ui.md](../../reviews/ui.md).
 - **Kept for the rework**: [workflow-audit.md](workflow-audit.md), where the built program differs from the
   design; the v0.2 crates close its rows, and the program follows when R5 and R6 put them to use.
-- The program folder `var/portable/` is rebuilt after each task; a rebuild replaces only
+- The program folder `var/` is rebuilt after each task; a rebuild replaces only
   `Packing.exe` and `pdfium.dll`, so the owner's settings, rules and data there stay.
   The owner's checklist for v0.2 is [R8-checklist.md](R8-checklist.md).
 
