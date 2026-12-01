@@ -1,7 +1,7 @@
 // Typed wrappers around the Tauri commands for the Search screen. The Rust side sends snake_case
 // fields; the interfaces here match it.
 
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import type { DateRange } from "../searchRange";
 import type { Progress } from "./progress";
 
@@ -76,27 +76,73 @@ export interface ReprintMark {
   number: number;
 }
 
-export interface SearchResults {
-  // The search index is still being built, this far: no rows yet. `null` once it is built.
-  loading: Progress | null;
-  orders: number;
-  batches: number;
+// How far a page has come: the dates read of all, and the orders it adds to the list.
+export interface SearchNews {
+  done: number;
+  all: number;
   rows: SearchRow[];
 }
 
-// The saved orders the filter matches on the dates of `range`, both ends included; `null` searches
-// every date. The `search-progress` event tells the dates searched so far.
-export const searchOrders = (filter: string, range: DateRange | null): Promise<SearchResults> =>
-  invoke("search_orders", { filter, range });
+// Where a search stands after a page.
+export interface SearchPage {
+  // The dates' summaries are still being read, this far: nothing is searched yet.
+  loading: Progress | null;
+  // The orders found so far, the ones a tick can take among them, and their batches.
+  found: number;
+  tickable: number;
+  batches: number;
+  // Every date is read: `found` is the whole result.
+  finished: boolean;
+  // More orders come as the list is scrolled.
+  more: boolean;
+}
 
-// **Cancel**: the running search stops.
+function channel<T>(onMessage: (message: T) => void): Channel<T> {
+  const made = new Channel<T>();
+  made.onmessage = onMessage;
+  return made;
+}
+
+// A new search of the orders the filter matches on the dates of `range`, both ends included; `null`
+// searches every date. The rows of its first page come on `onNews` as each date is read.
+export const searchOrders = (
+  filter: string,
+  range: DateRange | null,
+  newestFirst: boolean,
+  onNews: (news: SearchNews) => void,
+): Promise<SearchPage> => invoke("search_orders", { filter, range, newestFirst, news: channel(onNews) });
+
+// The next page of the search shown.
+export const searchMore = (onNews: (news: SearchNews) => void): Promise<SearchPage> =>
+  invoke("search_more", { news: channel(onNews) });
+
+// **Cancel**: the running search, export or reprint stops.
 export const cancelSearch = (): Promise<void> => invoke("search_cancel");
+
+// Search closed: the back end drops its search.
+export const closeSearch = (): Promise<void> => invoke("search_close");
 
 // One ticked row: the order and the date it was saved on.
 export interface ReprintChoice {
   day: string;
   order_id: string;
 }
+
+// The orders a reprint prints: the ones ticked, or under **Select all** every order the search finds
+// that a tick can take, but the ones unticked.
+export type Selection = { kind: "orders"; orders: ReprintChoice[] } | { kind: "all"; except: ReprintChoice[] };
+
+// How many orders **Select all** takes, and how many of them were printed again before.
+export interface SelectionCount {
+  orders: number;
+  reprinted_before: number;
+}
+
+// **Select all**'s count before a reprint; `onProgress` is told each date read.
+export const searchSelection = (
+  except: ReprintChoice[],
+  onProgress: (progress: Progress) => void,
+): Promise<SelectionCount> => invoke("search_selection", { except, progress: channel(onProgress) });
 
 export interface ReprintMade {
   number: number;
@@ -111,15 +157,13 @@ export interface ReprintResult {
   errors: string[];
 }
 
-// **Export**: the CSV text written to `path`.
-export const exportCsv = (path: string, text: string): Promise<void> =>
-  invoke("search_export", { path, text });
+// **Export**: every order the search finds, written into `path`; `onProgress` is told each date.
+export const exportCsv = (path: string, onProgress: (progress: Progress) => void): Promise<void> =>
+  invoke("search_export", { path, progress: channel(onProgress) });
 
-export const reprint = (orders: ReprintChoice[]): Promise<ReprintResult> =>
-  invoke("reprint", { orders });
+export const reprint = (selection: Selection, onProgress: (progress: Progress) => void): Promise<ReprintResult> =>
+  invoke("reprint", { selection, progress: channel(onProgress) });
 
-// One order of a reprint: where it was saved, and the order as Search shows it; `found` is `null`
-// once no saved batch holds it (its batch was reverted since).
 // An order of a reprint: the newest live order of that ID on the reprint's date or before; `null`
 // once no live batch holds it (its batch was reverted since).
 export interface ReprintedOrder {
@@ -128,7 +172,7 @@ export interface ReprintedOrder {
 }
 
 export interface ReprintedOrders {
-  // The search index is still being built: no orders yet.
+  // The dates' summaries are still being read: no orders yet.
   loading: boolean;
   orders: ReprintedOrder[];
 }

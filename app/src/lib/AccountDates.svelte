@@ -3,6 +3,8 @@
   // as in the panel, with the orders and the batches that hold them as count columns. A click opens
   // the date; what that asks and closes is the shell's.
   import type { AccountDates } from "./api/accounts";
+  import type { Progress } from "./api/progress";
+  import ProgressLine from "./ProgressLine.svelte";
   import { months } from "./panel";
   import { Folds } from "./folds.svelte";
   import { texts } from "../texts";
@@ -11,10 +13,13 @@
 
   let {
     dates,
+    progress,
     today,
     onOpenDate,
   }: {
+    // `null` while they are read, `progress` saying how far.
     dates: AccountDates | null;
+    progress: Progress | null;
     today: string;
     onOpenDate: (date: string) => void;
   } = $props();
@@ -34,8 +39,12 @@
     <span class="head">{words.batches}</span>
     <span class="chevron-room"></span>
   </div>
-  {#if !dates || dates.loading}
-    <p class="note">{words.loading}</p>
+  {#if !dates}
+    {#if progress}
+      <ProgressLine text={words.readingOf(progress.done, progress.all)} done={progress.done} all={progress.all} />
+    {:else}
+      <ProgressLine text={words.reading} />
+    {/if}
   {:else if list.length === 0}
     <p class="note">{words.noDates}</p>
   {/if}

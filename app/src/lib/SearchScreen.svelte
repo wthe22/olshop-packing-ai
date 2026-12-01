@@ -3,15 +3,18 @@
   // Each order is a card (`SearchRow`) that opens its group PDF and its details and carries its
   // *Reprinted* mark; the *Saved* head sorts them oldest or newest first; the ticked cards are
   // reprinted into one PDF from the bar at the foot. Enter in a box searches, so a scanned tracking
-  // ID finds its order at once; a long search shows its progress, and **Cancel** in **Search**'s place
-  // stops it. The state and the commands are `search.svelte.ts`.
-  import { onMount } from "svelte";
+  // ID finds its order at once. The cards come a page at a time as the list is scrolled; a long
+  // search, export or reprint shows its progress, and **Cancel** in **Search**'s place stops it. The
+  // state and the commands are `search.svelte.ts`.
+  import { onDestroy, onMount } from "svelte";
+  import { closeSearch } from "./api/search";
   import { Search } from "./search.svelte";
   import type { RangePreset } from "./searchRange";
   import { searchSummary, texts } from "../texts";
   import { conditionFields } from "../fields";
   import BoxesEditor from "./BoxesEditor.svelte";
   import Icon from "./Icon.svelte";
+  import SearchBar from "./SearchBar.svelte";
   import SearchRow from "./SearchRow.svelte";
   import ProgressLine from "./ProgressLine.svelte";
   import { access } from "./readOnly.svelte";
@@ -42,7 +45,6 @@
 
   let filters: HTMLDivElement;
 
-  const tickedCount = $derived(search.ticked.size);
   const words = texts.search;
 
   onMount(() => {
@@ -50,7 +52,20 @@
     search.loadCouriers();
   });
 
-  // Calls `onNear` when the node comes near the bottom of the scrolled list, to draw more cards.
+  // The back end drops its search when Search closes.
+  onDestroy(() => {
+    if (search.running) void search.cancel();
+    void closeSearch().catch(() => {});
+  });
+
+  // The line above the cards: the orders and batches found once every date is read, or how many so
+  // far.
+  function summary(page: NonNullable<typeof search.page>): string {
+    if (page.finished) return searchSummary(page.found, page.batches);
+    return search.cancelled ? words.cancelledAfter(page.found) : words.foundSoFar(page.found);
+  }
+
+  // Calls `onNear` when the node comes near the bottom of the scrolled list, to ask for more cards.
   function nearEnd(node: HTMLElement, onNear: () => void) {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -65,7 +80,7 @@
   function onKey(event: KeyboardEvent) {
     const target = event.target;
     if (event.key !== "Enter" || !(target instanceof HTMLInputElement)) return;
-    if (!target.classList.contains("value") || !filters.contains(target) || search.busy) return;
+    if (!target.classList.contains("value") || !filters.contains(target) || (search.busy && search.running !== "more")) return;
     event.preventDefault();
     search.run();
   }
@@ -115,13 +130,14 @@
         </div>
       {/if}
       <div class="run">
-        <button title={words.resetTitle} disabled={search.busy} onclick={search.reset}>{words.reset}</button>
-        {#if search.searching}
+        <!-- The next page is asked for as the list is scrolled: it holds back neither button. -->
+        <button title={words.resetTitle} disabled={search.busy && search.running !== "more"} onclick={search.reset}
+          >{words.reset}</button
+        >
+        {#if search.running && search.running !== "more"}
           <button class="go" onclick={search.cancel}>{words.cancel}</button>
         {:else}
-          <button class="primary go" disabled={search.busy} onclick={search.run}
-            ><Icon name="search" size={16} />{words.search}</button
-          >
+          <button class="primary go" onclick={search.run}><Icon name="search" size={16} />{words.search}</button>
         {/if}
       </div>
     </div>
@@ -130,7 +146,7 @@
   {#if search.error}
     <p class="error">{search.error}</p>
   {/if}
-  {#if search.searching}
+  {#if search.running && search.running !== "more"}
     {#if search.progress}
       <ProgressLine
         text={words.progress(search.progress.stage, search.progress.done, search.progress.all)}
@@ -138,16 +154,16 @@
         all={search.progress.all}
       />
     {:else}
-      <ProgressLine text={words.searching} />
+      <ProgressLine text={words.working[search.running]} />
     {/if}
   {/if}
 
-  {#if search.result}
-    {#if search.result.orders === 0}
+  {#if search.page}
+    {#if search.page.found === 0}
       <p class="empty">{words.noMatch}</p>
     {:else}
       <div class="summary-line">
-        <p class="summary">{searchSummary(search.result.orders, search.result.batches)}</p>
+        <p class="summary">{summary(search.page)}</p>
         {#if search.exported}
           <span class="exported">{words.exported(search.exported)}</span>
         {/if}
@@ -179,7 +195,7 @@
             <span>{words.columns.label}</span>
             <span></span>
           </div>
-          {#each search.shownRows() as row (row.day + row.order_id)}
+          {#each search.rows as row (row.day + row.order_id)}
             <SearchRow
               {row}
               ticked={search.isTicked(row)}
@@ -191,8 +207,14 @@
             />
           {/each}
         </div>
-        {#if search.shown < search.result.orders}
-          <p class="more" use:nearEnd={search.showMore}>{words.shown(search.shown, search.result.orders)}</p>
+        {#if search.page.more}
+          {#key search.rows.length}
+            <p class="more" use:nearEnd={search.showMore}>
+              {search.progress && search.running === "more"
+                ? words.progress("more", search.progress.done, search.progress.all)
+                : words.working.more}
+            </p>
+          {/key}
         {/if}
       </div>
       {#if search.findings.length > 0}
@@ -208,31 +230,7 @@
     {/if}
   {/if}
 
-  {#if search.made || (search.result && search.result.orders > 0 && !access.readOnly)}
-    <div class="bar">
-      {#if search.made}
-        <p class="made">
-          {words.made(search.made.number, search.made.orders)}
-          <button onclick={() => search.made && onOpen(search.made.path)}>{texts.day.open}</button>
-        </p>
-      {/if}
-      {#if search.result && search.result.orders > 0 && !access.readOnly}
-        <div class="actions">
-          <span>{words.selected(tickedCount, search.result.orders)}</span>
-          {#if search.reprintedBefore() > 0}
-            <span class="warn">{words.reprintedBefore(search.reprintedBefore())}</span>
-          {/if}
-          <span class="grow"></span>
-          <button class="ghost" disabled={tickedCount === 0} onclick={search.clear}
-            >{words.clear}</button
-          >
-          <button class="primary" disabled={search.busy || tickedCount === 0} onclick={search.reprint}
-            >{words.reprint}</button
-          >
-        </div>
-      {/if}
-    </div>
-  {/if}
+  <SearchBar {search} {onOpen} />
 </div>
 
 <style>
@@ -370,10 +368,6 @@
     text-align: center;
   }
 
-  .grow {
-    flex: 1;
-  }
-
   /* Under the cards while more are to come as the list is scrolled. */
   .more {
     margin: 0.75rem 0;
@@ -434,49 +428,5 @@
 
   .head button.sort:hover {
     color: var(--text);
-  }
-
-  /* The reprint bar stays at the foot of the overlay while the rows scroll under it: the reprint
-     just written at its left, the selection and **Reprint** at its right, one line while they fit. */
-  .bar {
-    position: sticky;
-    bottom: -1rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.25rem;
-    margin: auto -1.25rem -1rem;
-    padding: 0.55rem 1.25rem 0.65rem;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-    box-shadow: 0 -6px 16px var(--bar-shadow);
-  }
-
-  .actions {
-    display: flex;
-    flex: 1 1 24rem;
-    align-items: center;
-    gap: 0.8rem;
-  }
-
-  .warn {
-    color: var(--warn);
-  }
-
-  .made {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0;
-    padding: 0.2rem 0.25rem 0.2rem 0.75rem;
-    border: 1px solid var(--ok-border);
-    border-radius: var(--radius);
-    background: var(--ok-bg);
-    color: var(--ok);
-  }
-
-  .made button {
-    padding: 0.05rem 0.6rem;
-    font-size: 0.88rem;
   }
 </style>

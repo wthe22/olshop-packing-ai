@@ -94,17 +94,22 @@ screen's order, and saving in read-only mode like Search's export.
 **Applies to.** [Summary](../ui/summary.md), [summary PDF](../labels/summary-pdf.md),
 [day summary](../labels/day-summary.md), [files](../data/files.md#the-summaries-made-on-request).
 
-## D-UI-24 — A long search shows its progress, can be cancelled, and draws its cards as scrolled
+## D-UI-24 — A search comes a page at a time, shows its progress and can be cancelled
 
-**Decision.** A search runs off the window's thread, one date at a time. While it runs, a line and a bar
-under the box say how far it is (*Loading the search index: date 3 of 31* while the index is built, then
-*Searching: date 12 of 31*), and **Cancel** stands in **Search**'s place: it stops the search and shows
-nothing. A change of a box or the dates stops it too; a new search stops the one before. The result has
-cards for its first 100 orders, and 100 more each time the list is scrolled near its end.
+**Decision.** The back end reads the dates of a search one at a time and hands over 100 orders, keeping the
+next 100 ready; more come as the list is scrolled near its end. While it reads, a line and a bar say how
+far it is (*Searching: date 12 of 31*), and **Cancel** stands in **Search**'s place: the cards shown stay
+and no more come. Until every date is read the count line says *200+ orders found*. **Select all** ticks
+every order the search finds, those not handed over yet too; **Reprint** under it counts them over every
+date and asks with the number. **Export** writes every order found, date by date. A change of a box or the
+dates stops a search; a new search stops the one before.
 
 **Why.** The owner's words (2026-12-01): a search can take very long, and the owner wants to cancel it and
-see its progress. Measured on 31 dates: finding 21,710 orders took 0.4 s, drawing their cards 31 s with the
-window held; the owner chose cards that come as the list is scrolled, 100 at a time so each step stays
-short on the slowest PC it runs on (a 2nd-generation i3), to be adjusted if it feels wrong.
+see its progress. Drawing 21,710 cards held the window 31 s, and a whole year's result sent to the window
+held it seconds and took 200 MB. The owner chose a search that walks the dates like an export and pauses
+once a page is ready, 100 cards at a time with the next 100 ready so it never feels slow (to be adjusted
+if it feels wrong on the slowest PC, a 2nd-generation i3), *100+ orders found* in place of a total not
+known yet, and **Select all** as every order found: the reprint processes them and only the screen lags
+behind.
 
-**Applies to.** [Search](../ui/search.md), [search index](../app/reprint.md#the-search-index).
+**Applies to.** [Search](../ui/search.md), [reading the dates](../app/reprint.md#reading-the-dates).

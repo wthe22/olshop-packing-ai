@@ -51,5 +51,5 @@ commit.
 ## Size
 
 `orders.csv` takes about 150 bytes an order: a date of three batches and 600 orders is about 90 KB. The
-search index reads every date's `orders.csv` and `order-contents.toml` at start
-([reprint](../app/reprint.md#the-search-index)).
+start reads only each date's `day.toml`; a search reads the `orders.csv` and `order-contents.toml` of the
+dates it covers ([reprint](../app/reprint.md#reading-the-dates)).

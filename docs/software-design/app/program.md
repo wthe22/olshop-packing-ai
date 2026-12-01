@@ -6,7 +6,7 @@
 |---|---|---|
 | `start_info()` | The data folder, opened as at [Start](#start) | The folder, why it did not open (then **Open read-only** is offered), whether it is open read-only |
 | `read_only()` | **Open read-only**: the folder opens without its lock; every command that writes is refused | — |
-| `dates_list()` | The panel: the dates of the data folder from the search index ([accounts](accounts.md#listing-and-opening-dates)) | Per date its orders, whether it is damaged, its folder; whether today has a group PDF not printed |
+| `dates_list()` | The panel: the dates of the data folder from their summaries ([reprint](reprint.md#reading-the-dates)) | Per date its orders, whether it is damaged, its folder; whether today has a group PDF not printed |
 | `day_open(date)` | Open a date: the open-time checks ([save](../data/save.md#when-a-date-opens)) | Its batches, groups, Sent times and printed ticks, reprints, findings; or the damage message |
 | `check_files(paths)` | SHA-256 and page count of each chosen file; *used in batch n*; one file chosen twice is listed once | The file list |
 | `read_labels(paths, sort_rule, redo)` | Read on the worker thread with the chosen sort rule; `redo` is the batch an amend redoes. Emits `read-progress {page, pages}` | Orders, warnings, unseen logos, the senders and files to ask an account for, repeats, the plan; or the stop |
@@ -28,14 +28,18 @@
 | `read_labels_again_of(day)` | **Read labels again** ([21](../workflow/05-after-save.md#21-read-labels-again)) on its own thread. Emits `read-again-step` (the batch, the page) | The files written, or why nothing was written |
 | `day_summary(day, account)` | Write the date's [day summary](../labels/day-summary.md), of all accounts (`account` none) or of one, on its own thread, then the window opens it | Its path |
 | `account_summary(day, batch, account)` | Write a batch's [summary of one account](../labels/summary-pdf.md#one-account), check it, then the window opens it | Its path, or the verifier's findings |
-| `accounts_list()` | The [Accounts](../ui/accounts.md) screen: each account with its shops, and per date its orders from the search index | The accounts |
+| `accounts_list()` | The [Accounts](../ui/accounts.md) screen: each account with its shops | The accounts |
+| `account_dates(name)` / `account_dates_stop()` | An account's dates, every date's files read on its own thread, newest first; another account asked for, or the screen closed, stops it. Emits `account-dates-progress {done, all}` | Per date its orders and batches |
 | `account_new(name)` / `account_rename(name, new_name)` / `account_delete(name)` / `account_set_shops(name, shops)` | **+ New account**, **Rename**, **Delete**, **Save** of its shops: `config.toml` read again and written under the lock ([accounts](accounts.md#names)) | The accounts as written, or why it is refused |
 | `rules_list()` / `rules_load(rule)` / `rules_check(rule, groups)` / `rules_save(rule, groups)` | The Sort rules screen ([rules file](../rules-file/README.md)); a save rebuilds the open draft's plan | Rules on or off, the file and the couriers; groups; errors with line and column; live counts on the open draft |
 | `rules_check_text(text)` / `rules_save_text(text)` | *Edit file as text* | The first check that fails, with its line and column |
 | `rule_new(name, copy_from)` / `rule_rename(rule, name)` / `rule_enable(rule, enabled)` / `rule_delete(rule)` | **+ New rule**, **Rename**, the rule's switch (the draft's plan stays as it is), **Delete** | — |
 | `filter_to_tree(text)` / `tree_to_filter(tree)` | The boxes editor: the engine's parser and printer, so the window has no second parser | Tree, or an error with line and column / the text |
-| `search_orders(filter, range)` | Search the index ([reprint](reprint.md#search)) on the dates `from`–`to`, both included; no range searches every date | One row per order with its group file and its trace in pieces (a hash or form as code) |
-| `reprint(orders)` | One PDF of the chosen orders' pages, verified, committed ([reprint](reprint.md#reprint)) | The file, or the verifier's findings |
+| `search_orders(filter, range, newest_first, news)` / `search_more(news)` | A new search on the dates `from`–`to`, both included (no range: every date), or its next page; the dates read one at a time on its own thread ([reprint](reprint.md#reading-the-dates)), each date's rows sent on `news` | Where it stands: the orders found so far, their batches, every date read or not, more to come or not |
+| `search_cancel()` / `search_close()` | **Cancel** the running search, export or reprint / Search closed: its search dropped | — |
+| `search_export(path, progress)` | **Export**: every order found, written into `path` date by date | — |
+| `search_selection(except, progress)` | **Select all**'s count: every order found that a tick can take, but `except` | The orders, and how many were reprinted before |
+| `reprint(selection, progress)` | One PDF of the ticked orders' pages (or under **Select all** every order found but the unticked), verified, committed ([reprint](reprint.md#reprint)) | The file, or the verifier's findings |
 | `open_path(path)` / `show_in_folder(path)` | `explorer.exe "<path>"`, the path the only argument; a path that is not there is refused, since Explorer would open its home page | — |
 | `settings_get()` / `settings_set(data_dir)` | Settings ([settings](../ui/settings.md)) | — |
 | `about()` | The app version, the build time and the PDFium version | — |
@@ -81,7 +85,7 @@ Packing\
    bundled copy. A file that does not parse stops the app with its name, line and column; a filter error
    opens the Sort rules screen on that rule.
 5. **The accounts** of `config.toml` ([accounts](accounts.md#the-accounts-file)); none yet is no stop.
-6. **Today's date**, opened as in `day_open`; the search index of every date is built beside it.
+6. **Today's date**, opened as in `day_open`; every date's summary is read beside it.
 
 ## Several copies
 
@@ -96,7 +100,8 @@ Several copies of the app — on one PC, or on several PCs that share the data f
 - **Revert** and **Amend** name the batch the Day screen showed; one that is no longer the newest is refused.
 - **The window looks** each time it gets the focus (`data_changes`): the Day screen reads its date again when
   `day.toml` changed, or when it was opened while another copy wrote; the panel reads its list again when a
-  date came or went or its `day.toml` changed, and the search index takes each such date in again.
+  date came or went or its `day.toml` changed, and each such date's summary is read again (only each
+  `day.toml`'s last line, its seal, is read to tell).
 - `parser.toml` and `config.toml` are in the data folder: every copy that uses the folder, on one PC or
   several, shares the accounts, the sort rules and what the app has learned of labels. Every write of
   them holds the data folder's lock and reads the file again first, so another copy's change to another

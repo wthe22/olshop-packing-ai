@@ -20,8 +20,6 @@ export interface AccountDate {
 export interface AccountDates {
   // Newest first.
   dates: AccountDate[];
-  // The search index is still being built: no dates yet.
-  loading: boolean;
 }
 
 // The accounts, in the order they were made.
@@ -29,6 +27,9 @@ export const accountsList = (): Promise<Account[]> => invoke("accounts_list");
 
 export const accountDates = (account: string): Promise<AccountDates> =>
   invoke("account_dates", { account });
+
+// The Accounts screen closed: the dates being read stop.
+export const stopAccountDates = (): Promise<void> => invoke("account_dates_stop");
 
 export const accountNew = (name: string): Promise<Account[]> => invoke("account_new", { name });
 

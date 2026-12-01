@@ -16,7 +16,7 @@ fn started(tag: &str) -> (TempDir, AppState) {
 #[test]
 fn accounts_are_made_renamed_given_shops_and_deleted_in_the_settings_file() {
     let _guard = testkit::pdfium_lock();
-    let (_program, state) = started("app-accounts");
+    let (program, state) = started("app-accounts");
     change(&state, |accounts| {
         create_account(accounts, "Toko Alfa").map_err(told)
     })
@@ -47,7 +47,17 @@ fn accounts_are_made_renamed_given_shops_and_deleted_in_the_settings_file() {
     assert_eq!(written.len(), 1);
     assert_eq!(written[0].shops, shops);
 
-    state.index().wait();
-    let view = account_dates_of(&state, "Toko Alfa").unwrap();
-    assert!(!view.loading && view.dates.is_empty(), "{view:?}");
+    let data = program.path().join(DEFAULT_DATA_DIR);
+    std::fs::create_dir_all(data.join("2026-10-07")).unwrap();
+    let mut read = Vec::new();
+    let go = AtomicBool::new(false);
+    let view = account_dates_of(&state, "Toko Alfa", &go, |progress| read.push(progress)).unwrap();
+    assert!(view.dates.is_empty(), "{view:?}");
+    assert_eq!(
+        read,
+        [Progress { done: 1, all: 1 }],
+        "each date read is told"
+    );
+    let stopped = account_dates_of(&state, "Toko Alfa", &AtomicBool::new(true), |_| {});
+    assert_eq!(stopped.err().as_deref(), Some(STOPPED));
 }

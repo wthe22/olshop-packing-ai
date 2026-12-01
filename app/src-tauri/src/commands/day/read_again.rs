@@ -147,7 +147,7 @@ pub(crate) fn read_again(
             },
         };
         if view.written {
-            state.index().refresh(open.files.day());
+            state.summaries().refresh(open.files.day());
             data.file_choices.remove(&date);
         }
         Ok(view)

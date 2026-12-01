@@ -7,7 +7,7 @@ use std::path::Path;
 use jiff::civil::{Date, date};
 use packing_engine::ids::{BatchId, PdfId};
 use packing_store::{
-    DAY_TOML, DateFolder, NotArchivable, SearchIndex, StoreError, archive, folder_size, holds_pdf,
+    DAY_TOML, DateFolder, NotArchivable, StoreError, Summaries, archive, folder_size, holds_pdf,
     input_path, is_archived, open_date, plan_archive,
 };
 
@@ -167,13 +167,13 @@ fn a_date_is_archived_when_none_of_its_live_inputs_is_there() {
 }
 
 #[test]
-fn the_index_tells_the_archived_dates_from_their_folders() {
-    let (data, folder) = saved_date("archive-index");
-    let index = SearchIndex::build(data.path(), |_, _| {}).unwrap();
-    assert!(index.archived_dates(data.path()).is_empty());
+fn the_summaries_tell_the_archived_dates_from_their_folders() {
+    let (data, folder) = saved_date("archive-summaries");
+    let summaries = Summaries::build(data.path(), |_, _| {}).unwrap();
+    assert!(summaries.archived_dates(data.path()).is_empty());
     archive(plan_archive(&folder, TODAY).unwrap());
     assert_eq!(
-        index
+        summaries
             .archived_dates(data.path())
             .into_iter()
             .collect::<Vec<_>>(),

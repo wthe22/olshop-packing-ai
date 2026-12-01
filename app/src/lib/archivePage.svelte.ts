@@ -7,7 +7,7 @@ import type { Progress } from "./api/progress";
 import type { Archiving } from "./archiving.svelte";
 import { access } from "./readOnly.svelte";
 
-// While the search index is being built the page is read again after this many milliseconds.
+// While the dates' summaries are being read the page is read again after this many milliseconds.
 const LOADING_RETRY_MS = 500;
 
 export class ArchivePage {
@@ -30,7 +30,7 @@ export class ArchivePage {
     await this.attempt(this.reread);
   };
 
-  // The page stopped showing: no more reads while the index is built.
+  // The page stopped showing: no more reads while the summaries are read.
   close = () => {
     this.closed = true;
   };

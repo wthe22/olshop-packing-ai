@@ -1,6 +1,6 @@
 //! What other copies of the app wrote to the data folder since the window last looked
 //! (program.md, *Several copies*): the window looks each time it gets the focus and reads again what changed.
-//! Every changed date is taken into the search index.
+//! Every changed date's summary is read again.
 
 use std::path::PathBuf;
 
@@ -45,7 +45,7 @@ pub(crate) fn changes(state: &AppState) -> Result<DataChanges, String> {
         return Ok(DataChanges::default());
     };
     let journals = state
-        .index()
+        .summaries()
         .take_in_changes(&looked.dir)
         .map_err(|error| error.to_string())?;
     Ok(DataChanges {

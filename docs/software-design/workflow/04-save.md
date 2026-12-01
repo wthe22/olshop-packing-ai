@@ -57,7 +57,7 @@ and the outputs there: V2–V6 of [verification](../app/verification.md).
 1. Move every other file of `.partial/` (the outputs, `orders.csv`, `order-contents.toml`) into the date
    folder, replacing a file of the same name; delete `.partial/` with `replaced/`. A move Windows refuses
    leaves the batch saved: the message names the file, and the next open moves it forward.
-2. Refresh the date in the search index. The Day screen shows the batch on top.
+2. Take the date's summary from the files written. The Day screen shows the batch on top.
 
 **Keeps:** I10.
 

@@ -53,14 +53,18 @@ mistake must be avoidable and traceable.
 
 **Applies to.** [reprint](../app/reprint.md#reprint), [Search](../ui/search.md).
 
-## D-APP-15 — Search runs on an in-memory index of the date files
+## D-APP-15 — Search reads the dates from disk; only each date's summary is kept
 
-**Decision.** The index is built from every date's `orders.csv` and `order-contents.toml` at start and refreshed after each commit. It
-is only read; every write decision reads the date's files.
+**Decision.** No index of the orders is kept. When the data folder opens, each date's `day.toml` alone is
+read for its summary: its number of orders, its live inputs and its reprints. Search, an account's dates
+and a reprint's orders read the dates' files when asked, one date at a time; Search hands the window 100
+orders and keeps the next 100 ready. Every decision still reads the date's files.
 
-**Why.** Fast search over every date, and still one truth.
+**Why.** The owner's words (2026-12-01): the owner reads one date at a time, and an index of every order of
+every date is a mistake. On a year of dates (257,230 orders) it held about 300 MB from the start, growing
+with every month, on an old PC.
 
-**Applies to.** [reprint › The search index](../app/reprint.md#the-search-index).
+**Applies to.** [reprint › Reading the dates](../app/reprint.md#reading-the-dates).
 
 ## D-APP-16 — One summary PDF per batch, and no output options
 

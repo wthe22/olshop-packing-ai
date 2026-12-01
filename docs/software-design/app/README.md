@@ -40,4 +40,4 @@ in [workflow/](../workflow/README.md).
 - [accounts.md](accounts.md) — accounts and their shops, an order's account, dates, data of older versions
 - [duplicates.md](duplicates.md) — an order that appears more than once in a batch: copies, repeats, the choice
 - [verification.md](verification.md) — the verifier: the page digest, its checks, the two severities
-- [reprint.md](reprint.md) — the search index, search, reprint and a missing output written again
+- [reprint.md](reprint.md) — reading the dates, search, reprint and a missing output written again

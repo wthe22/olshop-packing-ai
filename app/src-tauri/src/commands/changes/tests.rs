@@ -28,7 +28,7 @@ fn two_copies(tag: &str) -> (TempDir, AppState, AppState) {
     let second = AppState::new(program.path().to_path_buf());
     start_information(&second).expect("the second copy opens the folder the first uses");
     for state in [&first, &second] {
-        state.index().wait();
+        state.summaries().wait();
         overview(state, DAY).unwrap();
         changes(state).unwrap();
     }

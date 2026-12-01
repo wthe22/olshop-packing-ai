@@ -1,5 +1,5 @@
 //! The side panel (panel.md): the dates of the data folder with their orders of every account, from
-//! the search index, and whether each is archived.
+//! the dates' summaries, and whether each is archived.
 
 use jiff::civil::Date;
 use packing_store::dates;
@@ -12,7 +12,7 @@ use crate::{AppState, today};
 pub struct PanelView {
     /// Newest first; today is always listed.
     dates: Vec<DateRow>,
-    /// The search index is still being built: no counts yet.
+    /// The dates' summaries are still being read: no counts yet.
     loading: bool,
 }
 
@@ -20,7 +20,7 @@ pub struct PanelView {
 pub struct DateRow {
     date: String,
     today: bool,
-    /// Its saved orders, from the search index.
+    /// Its saved orders, from its summary.
     orders: Option<usize>,
     /// Its files are damaged: it opens for viewing only.
     damaged: bool,
@@ -41,15 +41,15 @@ pub(crate) fn panel(state: &AppState) -> Result<PanelView, String> {
         folders.push(today);
     }
     folders.sort_unstable_by(|a, b| b.cmp(a));
-    let counts = state.index().with(|index| {
+    let counts = state.summaries().with(|summaries| {
         (
-            index.counts(),
-            index.damaged.keys().copied().collect::<Vec<Date>>(),
+            summaries.counts(),
+            summaries.damaged.keys().copied().collect::<Vec<Date>>(),
         )
     })?;
     let archived = state
-        .index()
-        .with(|index| index.archived_dates(&data_dir))?
+        .summaries()
+        .with(|summaries| summaries.archived_dates(&data_dir))?
         .unwrap_or_default();
     let loading = counts.is_none();
     let dates = folders

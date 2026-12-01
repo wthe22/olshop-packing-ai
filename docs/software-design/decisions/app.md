@@ -175,8 +175,7 @@ A search of every date may take long, but it shows how far it is and can be canc
 
 **Why.** The owner's words (2026-12-01): the app will be used for the long term on an old PC, and no flow
 should freeze after a year of use. Measured on a year of dates (365, 257,230 orders) with the window's
-CPU slowed 4×: Select all had hung, the Archive page was blank for seconds and re-read every date while
-the index was built.
+CPU slowed 4×: Select all had hung, and the Archive page was blank for seconds and re-read every date.
 
 **Applies to.** [Search](../ui/search.md), [Archive](../ui/archive.md), [archive](../app/archive.md),
 [Accounts](../ui/accounts.md).

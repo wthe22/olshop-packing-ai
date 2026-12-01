@@ -41,7 +41,7 @@ pub(super) fn save_draft(
             if let SaveOutcome::Saved(saved) = &outcome {
                 day.outputs
                     .retain(|missing| missing.batch != saved.record.batch);
-                state.index().refresh(day.files.day());
+                state.summaries().refresh(day.files.day());
             }
             Ok((batch, outcome))
         })

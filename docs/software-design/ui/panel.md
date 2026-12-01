@@ -22,7 +22,7 @@ or hides it.
 
 - **Archive** beside the *Dates* head opens the [Archive](archive.md) page.
 - **Dates** of the data folder, newest first (*Wed, 21 Oct*), each with its number of orders of every
-  account, from the search index. Today is always listed, with *· today*, even before it has a folder. The
+  account, from the date's summary ([reprint](../app/reprint.md#reading-the-dates)). Today is always listed, with *· today*, even before it has a folder. The
   open date is marked ▌ and shaded. One account's orders per date are on the [Accounts](accounts.md) screen.
 - A date's row shows only the date and its orders: whether its group PDFs are printed is on the
   [Day](day.md) screen, its size on the [Archive](archive.md) page.

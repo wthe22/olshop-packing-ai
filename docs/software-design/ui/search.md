@@ -63,19 +63,22 @@ Where the results are 72 rem wide or more, the label column also holds the group
   *Today*, *Yesterday*, *Last 7 days* and *Last 30 days* (today and the dates before it), *Custom range* or
   *All days* ([D-UI-3](../decisions/ui.md)). Every account is searched unless the filter names one.
   The range's first and last date stand beside the list, so each choice shows what it covers; picking a date
-  there makes the range the owner's own (*Custom range*). *All days* hides them. Results come from the search
-  index ([reprint](../app/reprint.md#the-search-index)).
-- **While it searches** ([D-UI-24](../decisions/ui-screens.md)): a line and a bar under the box, *Loading
-  the search index: date 3 of 31* until the index is built, then *Searching: date 12 of 31*, then
-  *Showing the orders found* while the window takes them in; a moving bar before the first date is
-  told. **Cancel** stands in **Search**'s place and stops it: nothing is shown,
-  and the boxes stay. Changing a box or the dates stops it too, so the rows always match what is shown.
-- **A large result** ([D-UI-24](../decisions/ui-screens.md)): cards for the first 100 orders; when the list
-  is scrolled near its end, 100 more, with *100 of 21710 shown* under the cards until all have one.
-  **Select all**, **Export** and **Reprint** take every order found, with a card or not.
+  there makes the range the owner's own (*Custom range*). *All days* hides them. The back end reads the
+  dates of the range one at a time ([reprint](../app/reprint.md#reading-the-dates)).
+- **A page at a time** ([D-UI-24](../decisions/ui-screens.md)): the cards come 100 at a time, the next 100
+  kept ready by the back end; when the list is scrolled near its end the next 100 come, and the back end
+  reads on until 100 more are ready. Cards of a date show as soon as it is read, so one order found on an
+  early date shows while the rest are still read.
+- **While it searches**: a line and a bar under the box, *Searching: date 12 of 31* (*Reading the dates:
+  date 3 of 31* first, just after the program starts); a moving bar before the first date is told. While
+  the next page is read, *Searching: date 40 of 365* stands under the cards. **Cancel** stands in
+  **Search**'s place and stops it: the cards shown stay and no more come. Changing a box or the dates
+  stops it too, so the rows always match what is shown; a new search stops the one before.
 - **Enter** in a box searches, so a scanned Order ID finds its order at once; the first box has the
   focus when Search opens.
-- **Results**: the number of orders and batches, with **Export** at the right ([Export](#export)), then the **heads** (*Order*, *Tracking*, *Saved*, *Label*,
+- **Results**: the count line, with **Export** at the right ([Export](#export)): *3 orders in 2 batches*
+  once every date of the range is read; while more are to be read, the orders found so far, *200+ orders
+  found*; after **Cancel**, *Search cancelled: 37 orders found*. Then the **heads** (*Order*, *Tracking*, *Saved*, *Label*,
   with **Select all** as the tick at their left) and one **card** per order under them, oldest first
   ([D-UI-16](../decisions/ui.md), R-UI-58). The card's **head** is one row on the heads' columns, each as
   wide as its longest entry: its tick; its **shop** in grey (*No account* in grey italics when the
@@ -95,9 +98,9 @@ Where the results are 72 rem wide or more, the label column also holds the group
   there any more (as on the [Day](day.md) screen).
 - **An order of an archived date** ([archive](../app/archive.md)) has the archive icon in grey in place of
   its tick (its tooltip: *Archived: the PDFs were removed.*) and no **Open**; **Select all** passes it over.
-- **Order**: *Saved* is a head with an arrow: a click turns the cards newest first (arrow down) and back to
-  oldest first (arrow up), by the date and batch they were saved in; the orders of one batch keep their
-  printing order. It changes nothing else: the ticks and open details stay. Each Search opens oldest first.
+- **Order**: *Saved* is a head with an arrow: a click searches again newest first (arrow down) or oldest
+  first (arrow up), by the date and batch the orders were saved in; the orders of one batch keep their
+  printing order. Each Search opens oldest first.
 - **Details**: a click on the card (not on its tick or **Open**), or on the chevron, opens the card's details
   under its items, one line per head; a click there again
   closes them, and a click inside the open details changes nothing, so their text can be selected. The
@@ -115,9 +118,11 @@ Where the results are 72 rem wide or more, the label column also holds the group
 
 ## Export
 
-**Export** saves the found orders, in the order shown, into a CSV file the owner names in Windows' Save
-dialog (*Search 2026-12-01.csv*, today's date, to begin with); **Cancel** writes nothing
-([D-UI-22](../decisions/ui-screens.md)). The file is UTF-8 with a byte-order mark, so Excel opens it as it
+**Export** saves every order the search finds, those without a card too, in the order shown, into a CSV
+file the owner names in Windows' Save dialog (*Search 2026-12-01.csv*, today's date, to begin with); the
+dialog's **Cancel** writes nothing ([D-UI-22](../decisions/ui-screens.md)). The back end reads the dates
+again and writes each one's orders as it goes, with *Exporting: date 12 of 31* and **Cancel**, which
+leaves no file. The file is UTF-8 with a byte-order mark, so Excel opens it as it
 is. There is one line per item line of an order; the order's own columns are on its first line and blank on
 the rest:
 
@@ -139,12 +144,18 @@ left of **Export** until the next search. It writes only the file chosen, so it 
 - A tick at the left of each card; only the tick ticks it (a click on the card opens its details), and a
   ticked card has a tinted ground, an accent border and an accent bar at its left. A drag or a double click
   on the card selects text instead (to copy an Order ID or a tracking ID) and leaves it as it was.
-  **Select all**, the tick in the heads' row, ticks every order the filter found or none; it shows a dash
-  when only some are ticked. A search that finds one order ticks it.
-- **The reprint bar** stays at the foot of the screen while the cards scroll: `<n> of <m> selected`,
-  **Clear**, and **Reprint `<n>` orders**. When a ticked order was reprinted before, the bar says how many,
-  and **Reprint** asks first: "Reprint 3 orders?" — "2 of them were reprinted before." [Reprint]
-  [Cancel].
+  **Select all**, the tick in the heads' row, ticks every order the search finds, those without a card
+  yet too, or none; a card unticked after it is left out. It shows a dash when only some are ticked. After
+  **Cancel** it ticks the cards shown. A search that finds one order ticks it.
+- **The reprint bar** stays at the foot of the screen while the cards scroll: `2 of 40 selected` (`2 of
+  200+ selected` while more dates are to be read; under **Select all** *All selected* or *All but 2
+  selected* until they are), **Clear**, and **Reprint**. When a ticked card was reprinted before, the bar
+  says how many, and **Reprint** asks first: "Reprint 3 orders?" — "2 of them were reprinted before."
+  [Reprint] [Cancel]. Under **Select all**, **Reprint** first counts the orders over every date
+  (*Counting the orders: date 12 of 31*) and always asks with the number: "Reprint 1,199 orders?" —
+  "Every order found is printed again; 3 of them were reprinted before." Then it gathers them again
+  (*Gathering the orders: date 12 of 31*) and writes the reprint; **Cancel** stops either and writes
+  nothing.
 - **Reprint `<n>` orders** writes one PDF of their label pages, unchanged, in their original printing order,
   into today's date: `Reprint 1 x2.pdf` ([reprint](../app/reprint.md#reprint)). It is verified before it is
   kept; a finding stops it and nothing is kept.

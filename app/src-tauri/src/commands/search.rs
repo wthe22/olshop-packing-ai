@@ -1,33 +1,42 @@
-//! Search and Reprint (search.md, reprint.md): saved orders of every date found by a
-//! filter on the search index, each with where it came from and the reprints that printed it again;
-//! one PDF of the chosen orders' pages written into today's date; and a reprint's orders as Search
-//! shows them.
+//! Search (search.md): saved orders found by a filter, read date by date from disk and handed to the
+//! window a page at a time, each with where it came from and the reprints that printed it again;
+//! every order found exported into a CSV file. Reprint is [`reprint`].
 
-use std::collections::BTreeSet;
-use std::fs;
+mod export;
+pub mod reprint;
+mod walk;
+
 use std::ops::RangeInclusive;
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex};
 
 use jiff::civil::Date;
-use packing_batch::{ReprintOutcome, ReprintRequest, reprint as write_reprint};
 use packing_engine::accounts::Account;
-use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::ids::BatchId;
 use packing_engine::record::Weight;
 use packing_engine::rules::parse_filter;
 use packing_engine::workflows::{Courier, courier_name};
-use packing_store::{IndexedOrder, SearchIndex};
+use packing_store::{FoundOrder, ReprintMark};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::ipc::Channel;
+use tauri::{AppHandle, Manager, State};
 
 use crate::commands::day::date_of;
-use crate::index::Progress;
 use crate::settings;
-use crate::{ARCHIVED, AppState, today};
+use crate::summaries::Progress;
+use crate::{AppState, Stops};
 
-/// The event that tells how many of the dates searched are done.
-const SEARCH_PROGRESS: &str = "search-progress";
-/// What a search stopped by **Cancel**, or by a newer search, returns; the window drops it.
+#[cfg(test)]
+pub(crate) use export::export as export_csv;
+#[cfg(test)]
+pub(crate) use reprint::{
+    ReprintChoice, Selection, reprint_orders, reprinted_orders, selected, selection,
+};
+pub(crate) use walk::{DateFound, Query, Walk};
+pub use walk::{News, PageView};
+
+/// What a search stopped by **Cancel**, or by a newer search, returns.
 pub(crate) const STOPPED: &str = "The search was stopped.";
 
 /// The dates a search covers, both ends included, as `2026-10-07`.
@@ -50,13 +59,12 @@ impl DateRange {
     }
 }
 
-#[derive(Serialize)]
-pub struct SearchView {
-    /// The search index is still being built, this far: no rows yet. None once it is built.
-    loading: Option<Progress>,
-    orders: usize,
-    batches: usize,
-    rows: Vec<OrderRow>,
+/// What the owner asked a search for: the filter as written, the dates (every date when none) and
+/// the way they are walked.
+pub(crate) struct Asked<'a> {
+    pub(crate) filter: &'a str,
+    pub(crate) range: Option<&'a DateRange>,
+    pub(crate) newest_first: bool,
 }
 
 #[derive(Serialize)]
@@ -124,75 +132,13 @@ pub struct AreaView {
     district: Option<String>,
 }
 
-/// The saved orders `filter` matches on the dates of `range`; none searches every date. One date at a
-/// time: `searched` is told after each, and the search ends with an error once `stop` is set.
-pub(crate) fn search(
-    state: &AppState,
-    filter: &str,
-    range: Option<&DateRange>,
-    stop: &AtomicBool,
-    mut searched: impl FnMut(Progress),
-) -> Result<SearchView, String> {
-    let filter = parse_filter(filter).map_err(|error| error.to_string())?;
-    let (_, workflows) = settings::workflows(state.program())?;
-    let (couriers, accounts) = (&workflows.couriers, &workflows.accounts);
-    let dates = match range {
-        Some(range) => range.dates()?,
-        None => Date::MIN..=Date::MAX,
-    };
-    let data_dir = data_dir(state)?;
-    let rows = state.index().with(|index| {
-        let archived = index.archived_dates(&data_dir);
-        let wanted: Vec<Date> = index.counts().range(dates).map(|(date, _)| *date).collect();
-        let mut rows = Vec::new();
-        for (done, date) in wanted.iter().enumerate() {
-            if stop.load(Ordering::Relaxed) {
-                return Err(STOPPED.to_string());
-            }
-            rows.extend(
-                index
-                    .search(&filter, *date..=*date, couriers, accounts)
-                    .into_iter()
-                    .map(|order| {
-                        let archived = archived.contains(&order.date);
-                        row(index, order, couriers, accounts, archived)
-                    }),
-            );
-            searched(Progress {
-                done: done + 1,
-                all: wanted.len(),
-            });
-        }
-        Ok(rows)
-    })?;
-    let Some(rows) = rows else {
-        return Ok(SearchView {
-            loading: Some(state.index().building().unwrap_or_default()),
-            orders: 0,
-            batches: 0,
-            rows: Vec::new(),
-        });
-    };
-    let rows = rows?;
-    let batches: BTreeSet<(&str, BatchId)> = rows
-        .iter()
-        .map(|row| (row.day.as_str(), row.batch))
-        .collect();
-    Ok(SearchView {
-        loading: None,
-        orders: rows.len(),
-        batches: batches.len(),
-        rows,
-    })
-}
-
 fn data_dir(state: &AppState) -> Result<std::path::PathBuf, String> {
     state.with_data(|data| Ok(data.dir.clone()))
 }
 
-fn row(
-    index: &SearchIndex,
-    order: &IndexedOrder,
+pub(crate) fn row(
+    order: &FoundOrder,
+    marks: Vec<ReprintMark>,
     couriers: &[Courier],
     accounts: &[Account],
     archived: bool,
@@ -237,8 +183,7 @@ fn row(
         input_hash: order.input_hash.clone(),
         input_first_page: saved.page_start,
         input_last_page: saved.page_end,
-        reprints: index
-            .reprints_of(order)
+        reprints: marks
             .into_iter()
             .map(|mark| ReprintMarkView {
                 day: mark.date.to_string(),
@@ -249,244 +194,199 @@ fn row(
     }
 }
 
-/// Refuse a reprint of an order of an archived date: its input is gone.
-fn refuse_archived(
+/// The reprints that printed each of `orders` again; none while the dates are being read.
+pub(crate) fn marks_of(state: &AppState, orders: &[FoundOrder]) -> Vec<Vec<ReprintMark>> {
+    let marks = state.summaries().with(|summaries| {
+        orders
+            .iter()
+            .map(|order| summaries.reprints_of(&order.order.order_id))
+            .collect()
+    });
+    marks
+        .ok()
+        .flatten()
+        .unwrap_or_else(|| vec![Vec::new(); orders.len()])
+}
+
+/// The rows of the orders a query found on one date.
+fn rows_of(state: &AppState, query: &Query, found: &DateFound) -> Vec<OrderRow> {
+    let marks = marks_of(state, &found.orders);
+    found
+        .orders
+        .iter()
+        .zip(marks)
+        .map(|(order, marks)| {
+            row(
+                order,
+                marks,
+                &query.couriers,
+                &query.accounts,
+                found.archived,
+            )
+        })
+        .collect()
+}
+
+/// A new search: its first page. Nothing while the dates' summaries are being read.
+pub(crate) fn search(
     state: &AppState,
-    data_dir: &Path,
-    orders: &[(Date, OrderId)],
-) -> Result<(), String> {
-    let archived = state
-        .index()
-        .with(|index| index.archived_dates(data_dir))?
-        .unwrap_or_default();
-    match orders.iter().any(|(date, _)| archived.contains(date)) {
-        true => Err(ARCHIVED.to_string()),
-        false => Ok(()),
+    asked: &Asked,
+    stop: &AtomicBool,
+    news: impl FnMut(News),
+) -> Result<PageView, String> {
+    let filter = parse_filter(asked.filter).map_err(|error| error.to_string())?;
+    let (_, workflows) = settings::workflows(state.program())?;
+    let range = asked.range.map(DateRange::dates).transpose()?;
+    if let Some(progress) = state.summaries().building() {
+        return Ok(PageView::loading(progress));
     }
+    let query = Query::new(
+        filter,
+        range,
+        asked.newest_first,
+        &workflows,
+        &data_dir(state)?,
+    )?;
+    let walk = Arc::new(Mutex::new(walk_of(query)));
+    *state.search().lock().unwrap() = Some(walk.clone());
+    page_of(state, &walk, stop, news)
 }
 
-/// **Export**: the CSV text the window made of the results, written to the file the owner chose,
-/// after a byte-order mark so Excel reads it as UTF-8.
-pub(crate) fn write_export(path: &Path, text: &str) -> Result<(), String> {
-    let bytes = [b"\xEF\xBB\xBF".as_slice(), text.as_bytes()].concat();
-    fs::write(path, bytes).map_err(|error| format!("Cannot write {}: {error}.", path.display()))
+#[cfg(not(test))]
+fn walk_of(query: Query) -> Walk {
+    Walk::new(query)
 }
 
-#[tauri::command]
-pub fn search_export(path: String, text: String) -> Result<(), String> {
-    write_export(Path::new(&path), &text)
+/// The tests' pages hold two orders, so a few saved orders make several pages.
+#[cfg(test)]
+fn walk_of(query: Query) -> Walk {
+    Walk::sized(query, 2)
 }
 
-/// **Search**, on its own thread so the window can show its progress and **Cancel** it.
-#[tauri::command]
-pub async fn search_orders(
+/// The next page of the search shown.
+pub(crate) fn more(
+    state: &AppState,
+    stop: &AtomicBool,
+    news: impl FnMut(News),
+) -> Result<PageView, String> {
+    let walk = shown(state)?;
+    page_of(state, &walk, stop, news)
+}
+
+fn shown(state: &AppState) -> Result<Arc<Mutex<Walk>>, String> {
+    let shown = state.search().lock().unwrap().clone();
+    shown.ok_or_else(|| "No search is shown; search again.".to_string())
+}
+
+/// What the search shown looks for.
+pub(crate) fn shown_query(state: &AppState) -> Result<Arc<Query>, String> {
+    Ok(shown(state)?.lock().unwrap().query())
+}
+
+fn page_of(
+    state: &AppState,
+    walk: &Mutex<Walk>,
+    stop: &AtomicBool,
+    news: impl FnMut(News),
+) -> Result<PageView, String> {
+    let mut walk = walk.lock().unwrap();
+    let query = walk.query();
+    walk.page(stop, |found| rows_of(state, &query, found), news)
+}
+
+/// Run `work` on a thread of its own with a new stop flag of `stops`, so the window can show its
+/// progress and **Cancel** it.
+async fn on_thread<R: Send + 'static>(
     app: AppHandle,
-    filter: String,
-    range: Option<DateRange>,
-) -> Result<SearchView, String> {
+    stops: fn(&AppState) -> &Stops,
+    work: impl FnOnce(&AppState, &AtomicBool) -> Result<R, String> + Send + 'static,
+) -> Result<R, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
-        let stop = state.start_search();
-        search(&state, &filter, range.as_ref(), &stop, |progress| {
-            let _ = app.emit(SEARCH_PROGRESS, progress);
-        })
+        let stop = stops(&state).start();
+        work(&state, &stop)
     })
     .await
     .map_err(|error| format!("the search task stopped: {error}"))?
 }
 
-/// **Cancel** while searching.
+/// **Search**: the first page, each date's orders sent on `news` as it is read.
 #[tauri::command]
-pub fn search_cancel(state: State<'_, AppState>) {
-    state.stop_search();
-}
-
-/// One ticked row: the order and the date it was saved on.
-#[derive(Deserialize)]
-pub struct ReprintChoice {
-    pub(crate) day: String,
-    pub(crate) order_id: String,
-}
-
-#[derive(Serialize)]
-pub struct ReprintView {
-    made: Option<MadeView>,
-    /// The verifier's findings: nothing was kept.
-    errors: Vec<String>,
-}
-
-#[derive(Serialize)]
-pub struct MadeView {
-    number: u8,
-    file: String,
-    path: String,
-    orders: usize,
-}
-
-pub(crate) fn reprint_orders(
-    state: &AppState,
-    choices: &[ReprintChoice],
-) -> Result<ReprintView, String> {
-    let orders = choices
-        .iter()
-        .map(|choice| Ok((date_of(&choice.day)?, OrderId::new(&choice.order_id))))
-        .collect::<Result<Vec<_>, String>>()?;
-    state.write_data(|data, lock| {
-        let data_dir = data.dir.clone();
-        refuse_archived(state, &data_dir, &orders)?;
-        let day = data.day_to_write(today(), lock)?;
-        let outcome = state
-            .with_worker(|worker| {
-                write_reprint(
-                    &ReprintRequest {
-                        worker,
-                        data_dir: &data_dir,
-                        orders: &orders,
-                    },
-                    &mut day.files,
-                )
-            })?
-            .map_err(|error| error.to_string())?;
-        state.index().refresh(day.files.day());
-        Ok(match outcome {
-            ReprintOutcome::Made(made) => ReprintView {
-                made: Some(MadeView {
-                    number: made.number,
-                    path: day.folder.dir().join(&made.file).display().to_string(),
-                    file: made.file,
-                    orders: made.order_ids.len(),
-                }),
-                errors: Vec::new(),
-            },
-            ReprintOutcome::Findings(findings) => ReprintView {
-                made: None,
-                errors: findings
-                    .errors
-                    .into_iter()
-                    .chain(findings.warnings)
-                    .collect(),
-            },
+pub async fn search_orders(
+    app: AppHandle,
+    filter: String,
+    range: Option<DateRange>,
+    newest_first: bool,
+    news: Channel<News>,
+) -> Result<PageView, String> {
+    on_thread(app, AppState::search_stop, move |state, stop| {
+        let asked = Asked {
+            filter: &filter,
+            range: range.as_ref(),
+            newest_first,
+        };
+        search(state, &asked, stop, |told| {
+            let _ = news.send(told);
         })
     })
+    .await
 }
 
-/// **Reprint `<n>` orders**, on its own thread.
+/// The list scrolled near its end: the next page.
 #[tauri::command]
-pub async fn reprint(app: AppHandle, orders: Vec<ReprintChoice>) -> Result<ReprintView, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        reprint_orders(&state, &orders)
+pub async fn search_more(app: AppHandle, news: Channel<News>) -> Result<PageView, String> {
+    on_thread(app, AppState::search_stop, move |state, stop| {
+        more(state, stop, |told| {
+            let _ = news.send(told);
+        })
     })
     .await
-    .map_err(|error| format!("the reprint task stopped: {error}"))?
 }
 
-/// One order of a reprint: where it was saved, and the order as Search shows it.
-#[derive(Serialize)]
-pub struct ReprintedView {
-    order_id: String,
-    /// The newest live order of that ID on the reprint's date or before; none once no live batch
-    /// holds it (its batch was reverted since).
-    found: Option<OrderRow>,
-}
-
-#[derive(Serialize)]
-pub struct ReprintedOrdersView {
-    /// The search index is still being built: no orders yet.
-    loading: bool,
-    /// In printing order.
-    orders: Vec<ReprintedView>,
-}
-
-pub(crate) fn reprinted_orders(
-    state: &AppState,
-    day: &str,
-    number: u8,
-) -> Result<ReprintedOrdersView, String> {
-    let date = date_of(day)?;
-    let (_, workflows) = settings::workflows(state.program())?;
-    let printed = state.with_data(|data| {
-        let open = data.open_day(date)?;
-        open.files
-            .day()
-            .reprints
-            .iter()
-            .find(|reprint| reprint.number == number)
-            .map(|reprint| reprint.order_ids.clone())
-            .ok_or_else(|| format!("{day} has no reprint {number}."))
-    })?;
-    let data_dir = data_dir(state)?;
-    let orders = state.index().with(|index| {
-        let archived = index.archived_dates(&data_dir);
-        printed
-            .iter()
-            .map(|order_id| ReprintedView {
-                order_id: order_id.to_string(),
-                found: index.latest(order_id, date).map(|found| {
-                    let archived = archived.contains(&found.date);
-                    row(
-                        index,
-                        found,
-                        &workflows.couriers,
-                        &workflows.accounts,
-                        archived,
-                    )
-                }),
-            })
-            .collect()
-    })?;
-    Ok(match orders {
-        Some(orders) => ReprintedOrdersView {
-            loading: false,
-            orders,
-        },
-        None => ReprintedOrdersView {
-            loading: true,
-            orders: Vec::new(),
-        },
-    })
-}
-
-/// The orders of reprint `number` of `day`, for the Day screen's *Orders ▸*.
+/// **Cancel** while searching, exporting or gathering a reprint.
 #[tauri::command]
-pub fn reprint_orders_of(
-    state: State<'_, AppState>,
-    day: String,
-    number: u8,
-) -> Result<ReprintedOrdersView, String> {
-    reprinted_orders(&state, &day, number)
+pub fn search_cancel(state: State<'_, AppState>) {
+    state.search_stop().stop();
+}
+
+/// Search closed: its walk is dropped.
+#[tauri::command]
+pub fn search_close(state: State<'_, AppState>) {
+    state.search_stop().stop();
+    *state.search().lock().unwrap() = None;
+}
+
+/// **Export**: every order the search shown finds, into `path`.
+#[tauri::command]
+pub async fn search_export(
+    app: AppHandle,
+    path: String,
+    progress: Channel<Progress>,
+) -> Result<(), String> {
+    on_thread(app, AppState::search_stop, move |state, stop| {
+        let query = shown_query(state)?;
+        export::export(&query, Path::new(&path), stop, |told| {
+            let _ = progress.send(told);
+        })
+    })
+    .await
 }
 
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
-
-    use testkit::TempDir;
+    use std::sync::atomic::Ordering;
 
     use super::*;
 
     #[test]
     fn a_new_search_stops_the_one_before_and_cancel_stops_the_last() {
         let state = AppState::new(PathBuf::new());
-        let first = state.start_search();
-        let second = state.start_search();
+        let first = state.search_stop().start();
+        let second = state.search_stop().start();
         assert!(first.load(Ordering::Relaxed));
         assert!(!second.load(Ordering::Relaxed));
-        state.stop_search();
+        state.search_stop().stop();
         assert!(second.load(Ordering::Relaxed));
-    }
-
-    #[test]
-    fn an_export_starts_with_the_byte_order_mark() {
-        let dir = TempDir::new("app-export");
-        let path = dir.path().join("Search.csv");
-        write_export(&path, "Date\r\n2026-10-07\r\n").unwrap();
-        assert_eq!(
-            fs::read(&path).unwrap(),
-            b"\xEF\xBB\xBFDate\r\n2026-10-07\r\n"
-        );
-        let missing = dir.path().join("no folder").join("Search.csv");
-        let error = write_export(&missing, "").unwrap_err();
-        assert!(error.starts_with("Cannot write "), "{error}");
     }
 }

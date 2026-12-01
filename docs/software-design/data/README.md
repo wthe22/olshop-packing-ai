@@ -61,7 +61,7 @@ run through a date. A date folder has no subfolder but `.partial/` ([D-APP-32](.
 `parser.toml` and `config.toml` are inputs to a read, like the label files: nothing saved is decided by
 them after the save.
 
-Every saved fact has one home in the three files; the search index is built from them and only read. An
+Every saved fact has one home in the three files; nothing else holds a copy of them. An
 output is reproducible from the inputs and the three files ([reprint](../app/reprint.md)).
 
 ## One writer

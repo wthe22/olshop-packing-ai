@@ -6,7 +6,27 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
 ## Status (2026-12-01)
 
-- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.10: a year of dates on a slow PC.** The owner's words
+- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.11: no search index; Search reads the dates a page at
+  a time.** The owner's words of 2026-12-01 (D-APP-15, D-UI-24): an index of every order is a mistake;
+  search like an export to the screen, pausing once a page is found. This replaces the search parts of
+  beta.9 and beta.10 below. Built in `var/`; no migration. What to try:
+  - **Search** of *All days*: the first 100 cards come as soon as 100 are found; the count says
+    *200+ orders found* (the next 100 are kept ready) until every date is read, then the full count.
+    Scrolling near the end brings the next 100 at once. **Cancel** keeps the cards shown.
+  - A click on **Saved** searches again newest first.
+  - **Select all** ticks every order found, those without a card too (*All selected*; untick a card for
+    *All but 1 selected*). **Reprint** then counts them over every date and always asks with the number.
+  - **Export** writes every order found date by date, with a bar and **Cancel** (no file left then).
+  - **Accounts**: an account's dates show *Reading dates: n of 365* with a bar until read.
+  - Answers go into `docs/reviews/ui.md`; a wrong page size (100) or a missing total that bothers the
+    owner is changed in the next build.
+  - Measured on the made-up year (365 dates, 257,230 orders), window CPU slowed 4×, on the development
+    PC: the program holds about 35 MB (the index held about 300 MB); every date's summary is read 4.5 s
+    after launch; *All days* shows its first 100 cards in 0.5 s, the next 100 in 0.4 s, Select all
+    0.1 s; a search that matches nothing reads the whole year in 10 s with its bar (expect 3–4× on the
+    i3); the window never held longer than 0.5 s.
+
+- **Handoff of 2026-12-01 — v0.8.0-beta.10: a year of dates on a slow PC.** The owner's words
   of 2026-12-01 (D-APP-48): the app runs for years on a 2nd-generation i3. Measured on a made-up year
   (365 dates, 257,230 orders) with the window's CPU slowed 4×. Built in `var/`; no migration. What to try:
   - **Archive**: *Reading dates: n of 365* with a bar until the dates show (it was blank, and other

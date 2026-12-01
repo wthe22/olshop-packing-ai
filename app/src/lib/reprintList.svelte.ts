@@ -1,10 +1,10 @@
-// The Day screen's Reprints card: which reprints show their orders, and those orders, asked from
-// the search index the first time a reprint opens (again after a moment while the index is being
-// built). The markup is `ReprintsCard.svelte`.
+// The Day screen's Reprints card: which reprints show their orders, and those orders, asked the
+// first time a reprint opens (again after a moment while the dates' summaries are being read). The
+// markup is `ReprintsCard.svelte`.
 
 import * as api from "./api/search";
 
-// While the index is being built the orders are asked again after this many milliseconds.
+// While the dates' summaries are being read the orders are asked again after this many milliseconds.
 const LOADING_RETRY_MS = 500;
 
 export class ReprintList {

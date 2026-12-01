@@ -27,7 +27,7 @@ export interface Pdfs {
 export interface ArchiveRow {
   date: string;
   today: boolean;
-  // Its saved orders; `null` while the search index is being built.
+  // Its saved orders; `null` while the dates' summaries are being read.
   orders: number | null;
   // Every file of its folder together, in bytes.
   size_bytes: number;
@@ -37,7 +37,7 @@ export interface ArchiveRow {
 }
 
 export interface ArchivePage {
-  // The search index is still being built: no orders yet.
+  // The dates' summaries are still being read: no orders yet.
   loading: boolean;
   // The data folder's size.
   total_bytes: number;

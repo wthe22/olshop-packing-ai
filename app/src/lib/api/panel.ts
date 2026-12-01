@@ -7,8 +7,8 @@ import { invoke } from "@tauri-apps/api/core";
 export interface DateRow {
   date: string;
   today: boolean;
-  // Its saved orders of every account, from the search index; `null` while the index is being
-  // built.
+  // Its saved orders of every account, from its summary; `null` while the dates' summaries are
+  // being read.
   orders: number | null;
   // Its files are damaged: it opens for viewing only.
   damaged: boolean;
@@ -21,7 +21,7 @@ export interface DateRow {
 export interface PanelView {
   // Newest first; today is always listed.
   dates: DateRow[];
-  // The search index is still being built: no counts yet.
+  // The dates' summaries are still being read: no counts yet.
   loading: boolean;
 }
 

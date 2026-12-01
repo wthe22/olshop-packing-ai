@@ -22,7 +22,7 @@
   const words = texts.accounts;
 
   onMount(screen.load);
-  onDestroy(screen.stop);
+  onDestroy(screen.close);
 </script>
 
 <div class="accounts">
@@ -47,7 +47,7 @@
         onAdd={screen.addShop}
         onRemove={screen.removeShop}
       />
-      <AccountDates dates={screen.dates} {today} {onOpenDate} />
+      <AccountDates dates={screen.dates} progress={screen.progress} {today} {onOpenDate} />
     </section>
   {/if}
 

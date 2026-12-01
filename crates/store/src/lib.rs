@@ -10,12 +10,13 @@ mod dates;
 mod day;
 mod error;
 mod files;
-mod index;
+mod found;
 mod inputs;
 mod lock;
 mod older;
 mod outputs;
 mod partial;
+mod summary;
 
 pub use archive::{
     ArchivePlan, Archived, NotArchivable, PdfFile, archive, holds_pdf, is_archived, plan_archive,
@@ -24,11 +25,11 @@ pub use date::{ChangedFile, DateFiles, DateFolder, OpenedDate, open_date, view_d
 pub use dates::{date_seals, dates, newest_batch_rule};
 pub use day::{
     DAY_TOML, DAY_TOML_SCHEMA, Damage, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV,
-    ORDERS_CSV_SCHEMA, Reprint, unseal,
+    ORDERS_CSV_SCHEMA, Reprint, read_day_head, unseal,
 };
 pub use error::StoreError;
 pub use files::{folder_size, sha256_of};
-pub use index::{AccountDate, IndexedOrder, ReprintMark, SearchIndex};
+pub use found::{AccountDate, FoundOrder, account_date, find, matching, orders_of};
 pub use inputs::{
     InputProblem, InputState, StoredInput, check_inputs, input_path, live_inputs, store_input,
 };
@@ -36,3 +37,4 @@ pub use lock::DataLock;
 pub use older::{OlderData, OlderVersion, older_data};
 pub use outputs::{MissingOutput, missing_outputs};
 pub use partial::{Settled, partial_dir};
+pub use summary::{ReprintMark, Summaries};

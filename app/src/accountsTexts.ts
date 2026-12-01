@@ -52,7 +52,9 @@ export const accountsTexts = {
   orderWord: (n: number) => (n === 1 ? "order" : "orders"),
   batchWord: (n: number) => (n === 1 ? "batch" : "batches"),
   noDates: "No orders saved under this name yet.",
-  loading: "Loading",
+  // While each date's files are read for the account's orders.
+  reading: "Reading dates",
+  readingOf: (done: number, all: number) => `Reading dates: ${done} of ${all}`,
   today: "today",
   unsaved: "Unsaved changes",
   monthOrders: (n: number) => count(n, "order", "orders"),

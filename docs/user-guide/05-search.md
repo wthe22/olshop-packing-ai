@@ -13,16 +13,17 @@
 - **Dates**: **Viewed day** (the date the Day screen shows, the default; not listed when that is today),
   **Today**, **Yesterday**, **Last 7 days**, **Last 30 days**, **Custom range** (pick the first and last
   date) or **All days**, of every account, then **Search**: "3 orders in 2 batches" and one card per order.
-- A long search shows how far it is under the box (*Searching: date 12 of 31*) with a bar; **Cancel**, in
-  **Search**'s place, stops it. Changing a box or the dates stops it too. A large result shows its first
-  100 orders; scroll down for more. **Select all** and **Export** still take every order found.
+- The orders come 100 at a time: scroll down near the end for the next 100. While dates are still to be
+  read the count says *200+ orders found*, and the full count comes once every date is read. A long search
+  shows how far it is under the box (*Searching: date 12 of 31*) with a bar; **Cancel**, in **Search**'s
+  place, stops it and keeps the cards shown. Changing a box or the dates stops it too.
 - Each card's first row is under the heads **Order**, **Tracking**, **Saved** and **Label**: the shop (the
   account's name when the label printed none) and the Order ID; the courier and the tracking ID; the date
   and time the batch was saved; the batch and the group's code, and, in a wide enough window, the group's
   name and the **page** the label is on in the group PDF (to find the printed label in its stack).
   **Open** opens that group PDF. Under it the items, one line each: the quantity, the name, the variation
   and the Seller SKU; the slip's Qty Total under them when there are several lines.
-- The cards come oldest first; a click on **Saved** turns them newest first, and another click back.
+- The cards come oldest first; a click on **Saved** searches again newest first, and another click back.
 - A click on a card (or on the arrow under its items) opens the rest; another click closes it. The rest:
   the receiver's address, the ship-by date, the parcel's weight, the label file it was read from with its
   page and hash (*SHA256: …*), and, when the window had no room for them in the first row, the group's
@@ -34,15 +35,16 @@
   kota contoh*. The street is not read from the labels, so it cannot be searched.
 - **Courier**: *equals* picks one courier from the list; *contains* or *starts with* takes typed text, so
   `J&T` finds J&T Express and J&T Cargo.
-- **Export**, at the right of "3 orders in 2 batches", saves the orders found, in the order shown, as a
-  CSV file for Excel: you name the file (*Search* and today's date to begin with). Each item line of an order
+- **Export**, at the right of "3 orders in 2 batches", saves every order found (those not shown yet too),
+  in the order shown, as a CSV file for Excel, with a bar and **Cancel** while it writes: you name the file (*Search* and today's date to begin with). Each item line of an order
   is one line of the file, with its Qty, Product Name, Variant and SKU; the order's own columns (Read Time,
   Batch, Input Hash, Input Page, Shop, Order ID, Courier, Tracking ID, Weight, Ship By, Province, City,
   District) are filled on its first line only. An order of two label pages has Input Page `4..5`. It works
   in read-only mode too.
 - An order printed again before carries **Reprinted** beside **Open**; point at it to see which reprint and when.
 - Tick the orders to print again with their ticks; the tick in the heads' row (**Select all**) ticks every
-  order or none. A search that finds one order ticks it. A double click or a drag on a card selects text to
+  order found, those not shown yet too, or none; untick a card to leave it out. A search that finds one
+  order ticks it. Under **Select all**, **Reprint** first counts the orders and asks with the number. A double click or a drag on a card selects text to
   copy (an Order ID, a tracking ID) and leaves the card as it was.
 - The bar at the foot says how many are selected and has **Reprint**: one PDF of their label
   pages, in their original printing order, checked like a save, written into today: "Reprint 1 written:

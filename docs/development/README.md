@@ -44,7 +44,7 @@ What to build is in [../software-design/](../software-design/README.md); what th
 - A design change found while coding is written into `software-design/` in the same commit. An open choice for
   the owner is asked at once; it is never picked silently.
 - **Version numbers** follow semantic versioning. Before a version is released, every build is a pre-release
-  of it: now `0.8.0-beta.10`, then `0.8.0-beta.11`; only the number after `beta.` goes up, never the patch or
+  of it: now `0.8.0-beta.11`, then `0.8.0-beta.12`; only the number after `beta.` goes up, never the patch or
   minor number (`0.8.10-beta` is wrong). The release is `0.8.0`. The version is set in `Cargo.toml` and
   `app/package.json`, and the docs that show it follow.
 - Documents describe the current state only (no change history; git has that).
@@ -59,7 +59,7 @@ Cargo.toml, Cargo.lock     Rust workspace
 crates/engine/             rules, labels and slips → orders, plan, runs, day state (no PDF code)
 crates/pdf/                PDFium: read text, copy pages, packing lists, the batch steps
 crates/cli/                developer command line (tests, sample runs, the samples baseline)
-crates/store/              the data folder: lock, a date's three files and their commit, inputs and outputs, the search index
+crates/store/              the data folder: lock, a date's three files and their commit, inputs and outputs, each date's summary, the orders of a date as Search finds them
 crates/batch/              the batch steps over the crates above: read, save, revert, amend, Printed
 crates/verify/             the independent verifier: lopdf only, page digests, the checks of a batch
 crates/fixtures/           writes the made-up label PDFs of testdata/ and their answer (lopdf only)

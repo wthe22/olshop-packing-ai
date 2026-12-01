@@ -16,7 +16,7 @@
 5. **Older data.** If the data folder holds data of v0.1 or v0.4, the Day screen will say so; nothing of it is read, changed or deleted ([accounts](../app/accounts.md#data-of-older-versions)).
 6. **Accounts.** Read `accounts` of `config.toml` ([accounts](../app/accounts.md#the-accounts-file));
    none is no stop: the first read asks.
-7. **Search index.** Read the `orders.csv` and `order-contents.toml` of every date on its own thread ([reprint](../app/reprint.md#the-search-index)).
+7. **Each date's summary.** Read every date's `day.toml` alone on its own thread ([reprint](../app/reprint.md#reading-the-dates)).
 
 **Stops:** `parser.toml` or `config.toml` that does not parse (its name, line and column); a data folder that cannot be
 written. Each offers **Open read-only** (step 2).

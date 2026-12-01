@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::commands::day::date_of;
-use crate::index::Progress;
+use crate::summaries::Progress;
 use crate::{AppState, settings, today};
 
 /// The event that tells how many dates the Archive page has read.
@@ -175,7 +175,7 @@ pub struct PdfsView {
 pub struct ArchiveRow {
     date: String,
     today: bool,
-    /// Its saved orders, from the search index; none while it is being built.
+    /// Its saved orders, from its summary; none while the summaries are being read.
     orders: Option<usize>,
     /// Every file of its folder together.
     size_bytes: u64,
@@ -187,7 +187,7 @@ pub struct ArchiveRow {
 
 #[derive(Debug, Serialize)]
 pub struct ArchivePage {
-    /// The search index is still being built: no orders yet.
+    /// The dates' summaries are still being read: no orders yet.
     loading: bool,
     /// The data folder's size.
     total_bytes: u64,
@@ -201,7 +201,7 @@ pub(crate) fn page(
     mut read: impl FnMut(Progress),
 ) -> Result<ArchivePage, String> {
     let dir = state.with_data(|data| Ok(data.dir.clone()))?;
-    let counts = state.index().with(|index| index.counts())?;
+    let counts = state.summaries().with(|summaries| summaries.counts())?;
     let today = today();
     let all = dates(&dir).map_err(|error| error.to_string())?;
     let mut rows = Vec::new();

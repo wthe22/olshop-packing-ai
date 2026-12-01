@@ -1,0 +1,204 @@
+//! The orders of one date as Search finds them (reprint.md): each order of a live batch with the
+//! fields a filter reads, where it is in its group PDF and its trace back to the input page. Search,
+//! an account's dates and a reprint's orders read a date's files when asked; nothing of them is kept.
+
+use std::collections::BTreeMap;
+use std::ops::RangeInclusive;
+
+use jiff::civil::Date;
+use packing_engine::accounts::{Account, account_of_shop};
+use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::record::{Datetime, ItemPick, SavedOrder};
+use packing_engine::rules::{Condition, FilterFields, FilterLine, evaluate_filter};
+use packing_engine::workflows::Courier;
+
+use crate::day::{Day, LiveBatch};
+
+/// One saved order as Search finds it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FoundOrder {
+    pub date: Date,
+    pub batch: BatchId,
+    /// Its batch's last save, as the Day screen's *saved 09:12*.
+    pub batch_time: Datetime,
+    pub order: SavedOrder,
+    /// Its content's items, in their order.
+    pub items: Vec<ItemPick>,
+    /// Its group's name in the batch's sort rule.
+    pub group_name: String,
+    /// The group PDF that holds it.
+    pub file: String,
+    /// The pages it fills in that group PDF, counted from 1.
+    pub file_pages: RangeInclusive<u16>,
+    /// The name its input had when it was chosen.
+    pub input: String,
+    /// The short hash of that input, the one its file name carries.
+    pub input_hash: String,
+}
+
+impl FoundOrder {
+    /// The account that lists its shop in `accounts` now.
+    pub fn account<'a>(&self, accounts: &'a [Account]) -> &'a str {
+        account_of_shop(self.order.shop.as_deref(), accounts)
+    }
+}
+
+/// A date's orders of one account: how many, and in how many batches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AccountDate {
+    pub date: Date,
+    pub orders: usize,
+    pub batches: usize,
+}
+
+/// An indexed order with the account its shop has now, as a filter reads it.
+struct Filtered<'a> {
+    order: &'a FoundOrder,
+    account: &'a str,
+}
+
+impl FilterFields for Filtered<'_> {
+    fn lines(&self) -> Vec<FilterLine<'_>> {
+        self.order
+            .items
+            .iter()
+            .map(|item| FilterLine {
+                name: &item.name,
+                variation: &item.variant,
+                seller_sku: item.sku.as_deref().unwrap_or_default(),
+                quantity: i64::from(item.quantity),
+            })
+            .collect()
+    }
+
+    fn courier(&self) -> &str {
+        let order = &self.order.order;
+        order.courier.as_ref().map_or("", |code| code.as_str())
+    }
+
+    fn order_id(&self) -> &str {
+        self.order.order.order_id.as_str()
+    }
+
+    fn tracking_id(&self) -> &str {
+        let order = &self.order.order;
+        order.tracking_id.as_ref().map_or("", |id| id.as_str())
+    }
+
+    fn ship_by(&self) -> Option<Date> {
+        self.order.order.ship_by_date
+    }
+
+    fn account(&self) -> &str {
+        self.account
+    }
+
+    fn shop(&self) -> &str {
+        self.order.order.shop.as_deref().unwrap_or_default()
+    }
+
+    fn address(&self) -> String {
+        self.order.order.area.joined()
+    }
+}
+
+/// The orders of a date's live batches, batch by batch in printing order.
+pub fn orders_of(day: &Day) -> Vec<FoundOrder> {
+    day.live
+        .iter()
+        .flat_map(|(batch, live)| found(day.date, *batch, live))
+        .collect()
+}
+
+/// The orders of a date that `filter` matches, in printing order. `couriers` name the couriers the
+/// filter compares, `accounts` each order's account.
+pub fn matching(
+    day: &Day,
+    filter: &Condition,
+    couriers: &[Courier],
+    accounts: &[Account],
+) -> Vec<FoundOrder> {
+    orders_of(day)
+        .into_iter()
+        .filter(|order| {
+            let account = order.account(accounts);
+            evaluate_filter(filter, &Filtered { order, account }, couriers)
+        })
+        .collect()
+}
+
+/// The order of a date saved under `order_id`, while a live batch holds it.
+pub fn find(day: &Day, order_id: &OrderId) -> Option<FoundOrder> {
+    orders_of(day)
+        .into_iter()
+        .find(|order| &order.order.order_id == order_id)
+}
+
+/// A date's orders of `account`, none when it has none.
+pub fn account_date(day: &Day, account: &str, accounts: &[Account]) -> Option<AccountDate> {
+    let mut orders = 0;
+    let mut batches: Vec<BatchId> = Vec::new();
+    for found in orders_of(day) {
+        if found.account(accounts) == account {
+            orders += 1;
+            if batches.last() != Some(&found.batch) {
+                batches.push(found.batch);
+            }
+        }
+    }
+    (orders > 0).then_some(AccountDate {
+        date: day.date,
+        orders,
+        batches: batches.len(),
+    })
+}
+
+/// The orders of a batch; they are in printing order, so each one's pages in its group PDF follow
+/// the pages of the orders of its group before it.
+fn found(date: Date, batch: BatchId, live: &LiveBatch) -> Vec<FoundOrder> {
+    let saved = &live.saved;
+    let mut written: BTreeMap<&str, u16> = BTreeMap::new();
+    saved
+        .orders
+        .iter()
+        .map(|order| {
+            let before = written.entry(order.group.as_str()).or_default();
+            let first = *before + 1;
+            *before += order.page_end - order.page_start + 1;
+            (order, first..=*before)
+        })
+        .map(|(order, file_pages)| FoundOrder {
+            date,
+            batch,
+            batch_time: live.modify_time.clone(),
+            items: saved
+                .contents
+                .get(order.content as usize)
+                .map(|content| content.items.clone())
+                .unwrap_or_default(),
+            group_name: saved
+                .sort_rule
+                .label_groups
+                .iter()
+                .find(|group| group.code == order.group)
+                .map_or_else(String::new, |group| group.name.clone()),
+            file: saved
+                .outputs
+                .iter()
+                .find(|output| output.group.as_deref() == Some(order.group.as_str()))
+                .map_or_else(String::new, |output| output.file.clone()),
+            file_pages,
+            input: saved
+                .inputs
+                .iter()
+                .find(|input| input.pdf == order.pdf)
+                .map_or_else(String::new, |input| input.filename.clone()),
+            input_hash: saved
+                .inputs
+                .iter()
+                .find(|input| input.pdf == order.pdf)
+                .map_or_else(String::new, |input| input.sha256.short().to_string()),
+            order: order.clone(),
+        })
+        .collect()
+}

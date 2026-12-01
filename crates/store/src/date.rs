@@ -83,16 +83,7 @@ impl DateFiles {
         };
         let dir = folder.dir();
         let Some(day_text) = read_text(&dir.join(DAY_TOML))? else {
-            if [ORDERS_CSV, ORDER_CONTENTS_TOML]
-                .iter()
-                .any(|f| dir.join(f).exists())
-            {
-                files.damage = Some(Damage {
-                    file: DAY_TOML,
-                    line: None,
-                    reason: "it is missing beside orders.csv and order-contents.toml".into(),
-                });
-            }
+            files.damage = missing_day_toml(dir);
             return Ok(files);
         };
         files.seal = unseal(&day_text).map(|(_, hex)| hex.to_string());
@@ -300,6 +291,18 @@ fn changed(day: &str, [orders, contents]: [&Option<DataFile>; 2]) -> Vec<Changed
 }
 
 /// A file's text; none when it is not there.
+/// The damage of a date folder without `day.toml`: none unless its other files are there.
+pub(crate) fn missing_day_toml(dir: &Path) -> Option<Damage> {
+    [ORDERS_CSV, ORDER_CONTENTS_TOML]
+        .iter()
+        .any(|f| dir.join(f).exists())
+        .then(|| Damage {
+            file: DAY_TOML,
+            line: None,
+            reason: "it is missing beside orders.csv and order-contents.toml".into(),
+        })
+}
+
 pub(crate) fn read_text(path: &Path) -> Result<Option<String>, StoreError> {
     match fs::read(path) {
         Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),

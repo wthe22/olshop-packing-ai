@@ -4,20 +4,28 @@ A label is sometimes lost or damaged after printing, and the shop must print it 
 mistake. The app finds saved orders, prints their labels again from the stored inputs, and writes a lost
 output again ([D-APP-14](../decisions/app-features.md), [D-APP-15](../decisions/app-features.md)).
 
-## The search index
+## Reading the dates
 
-- Built in memory at start, on its own thread, by reading the `orders.csv` and `order-contents.toml` of every date of the data folder
-  ([files](../data/files.md)); after each commit its date is read again. A year of dates
-  reads in about a second; Search shows how many dates it has read until it is ready.
-- One entry per order of a live batch: the fields a filter can use, its account and shop among them
+No index of the orders is kept ([D-APP-15](../decisions/app-features.md)); what needs a date's orders
+reads its files when asked.
+
+- **Each date's summary.** When the data folder opens, on a thread of its own, every date's `day.toml`
+  alone is read ([files](../data/files.md)), and only its number of orders, its live inputs (which tell an
+  archived date) and its reprints (which orders, by Order ID, each printed) are kept. The panel's and the
+  Archive page's counts and Search's *Reprinted* mark come from them. After each commit its date's summary
+  is taken from the files written; a date another copy of the app changed is read again. A date whose
+  `day.toml` is damaged is named in the panel. Search waits until every summary is read.
+- **Search** reads the dates of its range one at a time, oldest or newest first, each from its three
+  files, and keeps the orders the filter matches: it hands the window 100, keeps the next 100 ready and
+  stops there until the list is scrolled. Nothing else of a date is kept. A damaged date is passed over.
+  Each order found has the fields a filter can use, its account and shop among them
   ([conditions](../rules-file/conditions.md#fields)), its date, batch and label group, the output file and
   the pages it fills there (the pages of the orders of its group before it, in printing order, plus one),
-  and its **trace**: the input's file name and pages. The courier's clue is not stored: the page is read again
-  to trace it ([D-LABEL-29](../decisions/label.md)).
-- Each date's reprints: which orders (by their Order ID) each reprint
-  printed. Search marks those orders *Reprinted*, and the Day screen lists a reprint's orders from the
-  index. A reprint's commit refreshes its date in the index like any other commit.
-- The index is only read. A date whose files are damaged is left out and named in the panel.
+  and its **trace**: the input's file name and pages. The courier's clue is not stored: the page is read
+  again to trace it ([D-LABEL-29](../decisions/label.md)). **Export**, and **Reprint** under **Select
+  all**, read the range again the same way, date by date.
+- **An account's dates** read every date, newest first, when the account is shown. **A reprint's orders**
+  read the dates on or before the reprint, newest first, until each of its orders is found.
 
 ## Search
 
@@ -37,7 +45,7 @@ Orders of an open draft are not searched: they are not saved.
 
 **Reprint** writes one PDF of the ticked orders' label pages.
 
-1. **Sources.** For each chosen order, read its date's files (not the index) and take the copy its live
+1. **Sources.** For each chosen order, read its date's files and take the copy its live
    batch wrote: the input and the page range. An input that is missing or changed stops the
    reprint with its name.
 2. **Order.** The orders in their original printing order: by date, batch, then their place in

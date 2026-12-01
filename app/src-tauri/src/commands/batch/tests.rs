@@ -1,13 +1,12 @@
 //! The app over `packing-batch` on the repeat fixture: a batch read and saved shows the same Day
 //! screen to a second copy of the app, and writes its day summary; Printed, amend and revert through the commands; the plan's
 //! edits for this batch; the sort rule preselected and *used in batch n*; the logo prompt's answers;
-//! the Repeated orders choices; the shop prompt; search, reprint, restore and the panel.
+//! the Repeated orders choices; the shop prompt; restore and the panel. Search is [`search`].
 //!
 //! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
 
 use jiff::civil::Date;
 use packing_engine::accounts::Account;
@@ -25,24 +24,16 @@ use super::shops::answer_shop;
 use super::views::{PlanEdit, PlanView, ReadResult, SaveResultView};
 use super::{amend_start, checked, plan_view, resolve, sort_rules_of};
 use crate::commands::day::read_again::{check_data, read_again};
-use crate::commands::day::{
-    Mark, OpenView, mark, output_bytes, overview, ready_to_open, restore_file, revert,
-};
+use crate::commands::day::{Mark, OpenView, mark, output_bytes, overview, ready_to_open, revert};
 use crate::commands::panel::panel;
 use crate::commands::rules::{
     GroupInput, check, new_rule, renamed, rule_groups, rules_view, save_groups, switched,
 };
-use crate::commands::search::{
-    DateRange, ReprintChoice, STOPPED, SearchView, reprint_orders, reprinted_orders, search,
-};
 use crate::commands::start::{start_information, use_folder};
-use crate::index::Progress;
 use crate::{AppState, settings};
 
 const DAY: &str = "2026-10-08";
 const GROUP_FILE: &str = "1-Z Lainnya x4.pdf";
-/// A filter every order matches.
-const ALL: &str = "name contains \"\"";
 
 /// A program folder whose first start chose its `data` folder, with an account for each shop of the
 /// repeat fixture; the guard keeps this test the only one using PDFium.
@@ -433,119 +424,6 @@ fn a_logo_answer_is_remembered_in_the_rules_and_the_prompt_moves_on() {
     assert!(rules.contains("fedcba9876543210"));
 }
 
-/// What a row's details show of the first order the search finds in the saved fixtures.
-fn assert_details(row: &Value) {
-    let wanted = json!({
-        "items": [{"name": "Jok Kulit Vario | Custom", "variant": "", "quantity": 1, "sku": "SELL-JOK-01"}],
-        "area": {"province": "DKI JAKARTA", "city": "KOTA CONTOH BARAT", "district": "KEBON CONTOH"},
-        "ship_by": DAY, "total_quantity": 1, "pickup_code": null, "weight": {"grams": 1000},
-    });
-    for (key, value) in wanted.as_object().unwrap() {
-        assert_eq!(&row[key], value, "{key}");
-    }
-}
-
-/// A search that is not stopped and whose progress is not looked at.
-fn find(state: &AppState, filter: &str, range: Option<&DateRange>) -> Result<SearchView, String> {
-    search(state, filter, range, &AtomicBool::new(false), |_| {})
-}
-
-/// A search tells each date it has searched, and a stopped one ends with no rows.
-fn assert_told_and_stopped(state: &AppState) {
-    let mut told = Vec::new();
-    search(state, ALL, None, &AtomicBool::new(false), |progress| {
-        told.push(progress)
-    })
-    .unwrap();
-    assert_eq!(told, [Progress { done: 1, all: 1 }]);
-    let stopped = search(state, ALL, None, &AtomicBool::new(true), |_| {});
-    assert_eq!(stopped.err().as_deref(), Some(STOPPED));
-}
-
-#[test]
-fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
-    let Some((program, state, _guard)) = started("app-search") else {
-        return skipped();
-    };
-    read(&state);
-    save(&state);
-    state.index().wait();
-    let found = serde_json::to_value(find(&state, ALL, None).unwrap()).unwrap();
-    assert_eq!(
-        (found["orders"].clone(), found["batches"].clone()),
-        (4.into(), 1.into())
-    );
-    let row = &found["rows"][0];
-    assert_eq!([&row["group"], &row["group_name"]], ["1-Z", "Lainnya"]);
-    assert_eq!(row["file"], GROUP_FILE);
-    assert_eq!(row["input"], "labels-repeat-1.pdf");
-    assert!(row["input_first_page"].as_u64().unwrap() >= 1);
-    let time = row["batch_time"].as_str().unwrap();
-    assert!(time.len() == 5 && time.as_bytes()[2] == b':', "{time}");
-    assert_details(&found["rows"][0]);
-    let range = |from: &str, to: &str| DateRange {
-        from: from.into(),
-        to: to.into(),
-    };
-    let orders_in = |from: &str, to: &str| {
-        let found = find(&state, ALL, Some(&range(from, to))).unwrap();
-        serde_json::to_value(found).unwrap()["orders"].clone()
-    };
-    assert_eq!(orders_in(DAY, DAY), 4);
-    assert_eq!(
-        orders_in("2026-10-01", DAY),
-        4,
-        "a range that ends on the date"
-    );
-    assert_eq!(orders_in("2026-10-09", "2026-10-15"), 0, "a range after it");
-    assert!(
-        find(&state, ALL, Some(&range("2026-10-09", DAY))).is_err(),
-        "dates that run backwards"
-    );
-    assert!(find(&state, "name has \"x\"", None).is_err());
-    assert_told_and_stopped(&state);
-
-    let choices: Vec<ReprintChoice> = found["rows"].as_array().unwrap()[..2]
-        .iter()
-        .map(|row| ReprintChoice {
-            day: DAY.into(),
-            order_id: row["order_id"].as_str().unwrap().into(),
-        })
-        .collect();
-    let made = serde_json::to_value(reprint_orders(&state, &choices).unwrap()).unwrap();
-    assert_eq!(made["errors"], Value::Array(Vec::new()));
-    assert_eq!(made["made"]["file"], "Reprint 1 x2.pdf");
-    assert!(Path::new(made["made"]["path"].as_str().unwrap()).is_file());
-    let today = crate::today().to_string();
-    let shown = serde_json::to_value(overview(&state, &today).unwrap()).unwrap();
-    assert_eq!(shown["reprints"][0]["orders"], 2);
-    let again = serde_json::to_value(find(&state, "name contains \"\"", None).unwrap()).unwrap();
-    assert_eq!(
-        again["rows"][0]["reprints"][0]["number"], 1,
-        "the order printed again is marked"
-    );
-    assert_eq!(again["rows"][3]["reprints"], Value::Array(Vec::new()));
-    let listed = serde_json::to_value(reprinted_orders(&state, &today, 1).unwrap()).unwrap();
-    assert_eq!(listed["loading"], false);
-    assert_eq!(
-        listed["orders"][0]["order_id"],
-        choices[0].order_id.as_str()
-    );
-    assert_eq!(listed["orders"][1]["found"]["group"], "1-Z");
-    assert!(reprinted_orders(&state, &today, 2).is_err(), "no reprint 2");
-
-    let output = program.path().join("data").join(DAY);
-    fs::remove_file(output.join(GROUP_FILE)).unwrap();
-    let missing = day(&state);
-    assert_eq!(
-        missing["batches"][0]["pdfs"][0]["problem"], "missing",
-        "the reprint opened today, so the date is checked again when it opens"
-    );
-    let restored = serde_json::to_value(restore_file(&state, DAY, GROUP_FILE).unwrap()).unwrap();
-    assert_eq!(restored["restored"], true, "{restored}");
-    assert!(output.join(GROUP_FILE).is_file());
-}
-
 #[test]
 fn open_writes_a_deleted_summary_again_from_the_dates_files() {
     let Some((program, state, _guard)) = started("app-open") else {
@@ -586,7 +464,7 @@ fn the_panel_lists_the_dates_with_their_orders() {
     };
     read(&state);
     save(&state);
-    state.index().wait();
+    state.summaries().wait();
     let shown = serde_json::to_value(panel(&state).unwrap()).unwrap();
     let dates = shown["dates"].as_array().unwrap();
     assert!(dates.iter().any(|row| row["today"] == true));
@@ -763,6 +641,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
 }
 
 mod custom;
+mod search;
 mod shops;
 mod summary;
 mod tags;

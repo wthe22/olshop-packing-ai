@@ -149,7 +149,7 @@ export class Shell {
   };
 
   // The panel's list, read again after each change and when the window regains focus. While the
-  // search index is being built it has no counts yet, so it is asked again shortly.
+  // dates' summaries are being read it has no counts yet, so it is asked again shortly.
   refreshPanel = async () => {
     clearTimeout(this.panelTimer);
     try {

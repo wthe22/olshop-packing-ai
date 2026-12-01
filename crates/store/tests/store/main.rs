@@ -6,5 +6,5 @@ mod commit;
 mod common;
 mod dates;
 mod files;
-mod index;
+mod found;
 mod lock_and_files;

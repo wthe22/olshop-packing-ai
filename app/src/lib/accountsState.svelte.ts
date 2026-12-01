@@ -2,13 +2,12 @@
 // and the commands of the screen (new, rename, delete, save). A refusal of a name or of the shops
 // comes back as text for the line under its field; any other failure is `error`.
 
+import { listen } from "@tauri-apps/api/event";
 import * as api from "./api/accounts";
+import type { Progress } from "./api/progress";
 import { confirmBox } from "./confirm.svelte";
 import { listedElsewhere, shopProblems, shopsChanged } from "./shops";
 import { texts } from "../texts";
-
-// How soon the dates are asked for again while the search index is still being built.
-const RELOAD_MS = 500;
 
 export class AccountsState {
   accounts = $state<api.Account[]>([]);
@@ -16,13 +15,14 @@ export class AccountsState {
   current = $state<string | null>(null);
   // The shop fields as edited.
   names = $state<string[]>([]);
+  // The account's dates; `null` while they are read, `progress` saying how far.
   dates = $state<api.AccountDates | null>(null);
+  progress = $state<Progress | null>(null);
   // A failed command that is not a refused name.
   error = $state("");
   // Why the shops were refused on Save, shown under the list.
   refused = $state("");
   saving = $state(false);
-  private timer: ReturnType<typeof setTimeout> | undefined;
 
   get account(): api.Account | null {
     return this.accounts.find((account) => account.name === this.current) ?? null;
@@ -51,8 +51,6 @@ export class AccountsState {
     }
   };
 
-  stop = () => clearTimeout(this.timer);
-
   private show = async (name: string | null) => {
     this.current = name;
     this.refused = "";
@@ -60,20 +58,29 @@ export class AccountsState {
     await this.loadDates();
   };
 
+  // The screen closed: the dates being read are not needed.
+  close = () => {
+    this.current = null;
+    void api.stopAccountDates().catch(() => {});
+  };
+
+  // The account's dates, each date's files read in turn; asking for another account's stops it.
   private loadDates = async () => {
-    clearTimeout(this.timer);
     const shown = this.current;
-    if (shown === null) {
-      this.dates = null;
-      return;
-    }
+    this.dates = null;
+    this.progress = null;
+    if (shown === null) return;
+    const unlisten = await listen<Progress>("account-dates-progress", (event) => {
+      if (shown === this.current) this.progress = event.payload;
+    });
     try {
       const found = await api.accountDates(shown);
-      if (shown !== this.current) return;
-      this.dates = found;
-      if (found.loading) this.timer = setTimeout(this.loadDates, RELOAD_MS);
+      if (shown === this.current) this.dates = found;
     } catch (e) {
-      this.error = String(e);
+      if (shown === this.current) this.error = String(e);
+    } finally {
+      unlisten();
+      if (shown === this.current) this.progress = null;
     }
   };
 

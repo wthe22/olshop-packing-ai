@@ -1,13 +1,17 @@
 // The Search screen's texts, part of `texts` (`texts.search`).
 
 import type { Question } from "./lib/confirm.svelte";
+import type { Job } from "./lib/search.svelte";
 import { count } from "./count";
 
 export const searchTexts = {
   title: "Search",
-  // The line above the rows, "N orders in M batches".
+  // The line above the rows once every date is read, "N orders in M batches"; while more dates are
+  // to be read, "100+ orders found"; after **Cancel**, what was found until then.
   summary: (orders: number, batches: number) =>
     `${count(orders, "order", "orders")} in ${count(batches, "batch", "batches")}`,
+  foundSoFar: (orders: number) => `${orders.toLocaleString("en-US")}+ orders found`,
+  cancelledAfter: (orders: number) => `Search cancelled: ${count(orders, "order", "orders")} found`,
   // The dates searched: the date the Day screen shows (the default), ranges that end today, a range
   // of the owner's own, or every date. The range's two dates show beside each choice but *All days*.
   dates: "Dates",
@@ -26,19 +30,26 @@ export const searchTexts = {
   search: "Search",
   reset: "Reset",
   resetTitle: "Empty the boxes and set the dates back to the viewed day",
-  // A running search: the search index read first, while it is being built, then the dates searched.
+  // Running work and how far it has come: the dates' summaries read first after the program starts,
+  // then the dates read by the search (at the top, or under the cards for the next page), the
+  // export, Select all's count, or the reprint's gathering of every order.
   cancel: "Cancel",
-  // Under the cards while more of a large result are to come as the list is scrolled.
-  shown: (shown: number, all: number) => `${shown} of ${all} shown`,
-  searching: "Searching",
-  progress: (stage: "loading" | "searching", done: number, all: number) =>
-    stage === "searching"
+  working: {
+    loading: "Reading the dates",
+    search: "Searching",
+    more: "Searching",
+    export: "Exporting",
+    count: "Counting the orders",
+    reprint: "Writing the reprint",
+  } satisfies Record<Job | "loading", string>,
+  progress: (stage: Job | "loading", done: number, all: number): string =>
+    stage === "reprint"
       ? done === all
-        ? "Showing the orders found"
-        : `Searching: date ${done} of ${all}`
+        ? "Writing the reprint"
+        : `Gathering the orders: date ${done} of ${all}`
       : all === 0
-        ? "Loading the search index"
-        : `Loading the search index: date ${done} of ${all}`,
+        ? searchTexts.working[stage]
+        : `${searchTexts.working[stage]}: date ${done} of ${all}`,
   // One line of an order's items, "name × quantity".
   item: (name: string, quantity: number) => `${name} ×${quantity}`,
   noMatch: "No saved order matches.",
@@ -74,8 +85,12 @@ export const searchTexts = {
   // An order printed again before, and its tooltip, one line per reprint.
   reprinted: (n: number) => (n === 1 ? "Reprinted" : `Reprinted ${n}×`),
   reprintOn: (n: number, day: string) => `Reprint ${n} on ${day}`,
-  // The reprint bar at the foot of the screen.
-  selected: (n: number, all: number) => `${n} of ${all} selected`,
+  // The reprint bar at the foot of the screen: "2 of 40 selected", "2 of 200+ selected" while more
+  // dates are to be read, and under Select all until they are, "All selected" or "All but 2 selected".
+  selected: (n: number, all: number, finished: boolean) =>
+    `${n.toLocaleString("en-US")} of ${all.toLocaleString("en-US")}${finished ? "" : "+"} selected`,
+  allSelected: (unticked: number) =>
+    unticked === 0 ? "All selected" : `All but ${unticked.toLocaleString("en-US")} selected`,
   clear: "Clear",
   reprintedBefore: (n: number) => `${n} of them ${n === 1 ? "was" : "were"} reprinted before`,
   // Asked before printing again an order that was reprinted before.
@@ -85,6 +100,15 @@ export const searchTexts = {
       all === 1
         ? "It was reprinted before."
         : `${before} of them ${before === 1 ? "was" : "were"} reprinted before.`,
+    ok: "Reprint",
+  }),
+  // Asked before a reprint of every order found, with their number counted over every date.
+  askAll: (all: number, before: number): Question => ({
+    title: `Reprint ${count(all, "order", "orders")}?`,
+    body:
+      before === 0
+        ? "Every order found is printed again."
+        : `Every order found is printed again; ${before} of them ${before === 1 ? "was" : "were"} reprinted before.`,
     ok: "Reprint",
   }),
   // A card's **Open**, named for its group PDF.

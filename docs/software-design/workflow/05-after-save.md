@@ -28,7 +28,7 @@ nothing.
    the files moved go back, the copies of step 1 are taken away, and the message names the file to close.
 3. Write the three files without the batch into `.partial/` and rename `.partial/day.toml` over `day.toml`
    ([save](../data/save.md#a-commit)); a failure takes the copies away.
-4. Move the other files in and delete `.partial/`; delete the batch's account summaries; refresh the search index.
+4. Move the other files in and delete `.partial/`; delete the batch's account summaries; take the date's summary from the files written.
 
 The batch's orders count as unsaved again, and the next batch takes its number. Its inputs stay in the date folder.
 The copies are the owner's: nothing reads them again.
@@ -52,8 +52,8 @@ For "a filter was wrong, do the last batch again":
 
 ## 19. Search and reprint
 
-- **Search** filters the in-memory index of every date over a range of dates or all of them, and shows
-  each order with its trace ([reprint](../app/reprint.md#search)).
+- **Search** reads the dates of a range or all of them one at a time, a page of orders at a time, and
+  shows each order with its trace ([reprint](../app/reprint.md#reading-the-dates)).
 - **Reprint** writes one PDF of the ticked orders' pages: the sources read from each order's date files, the pages unchanged from the stored inputs in the original printing order, written through
   `.partial/` of today's date, verified (V2, V5), committed with the reprint added to today's `day.toml`,
   then moved into today's folder ([reprint](../app/reprint.md#reprint)). A finding stops it; nothing is kept.

@@ -22,12 +22,15 @@ use packing_store::{
 use tauri::Manager;
 
 pub mod commands;
-mod index;
 mod settings;
+mod stops;
+mod summaries;
 #[cfg(test)]
 mod testing;
 
-pub(crate) use index::Index;
+use commands::search::Walk;
+pub(crate) use stops::Stops;
+pub(crate) use summaries::DateSummaries;
 
 /// The app's version, as Settings › About and the PDFs show it.
 pub(crate) const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -231,9 +234,12 @@ pub struct AppState {
     worker: Mutex<Option<PdfWorker>>,
     draft: Mutex<Option<OpenDraft>>,
     cancel: Mutex<Option<Arc<AtomicBool>>>,
-    /// The running search's stop flag.
-    search_stop: Mutex<Arc<AtomicBool>>,
-    index: Index,
+    /// The search shown, while Search is open.
+    search: Mutex<Option<Arc<Mutex<Walk>>>>,
+    /// The stop flags of the running search, and of an account's dates being read.
+    search_stop: Stops,
+    account_stop: Stops,
+    summaries: DateSummaries,
 }
 
 impl AppState {
@@ -244,8 +250,10 @@ impl AppState {
             worker: Mutex::new(None),
             draft: Mutex::new(None),
             cancel: Mutex::new(None),
-            search_stop: Mutex::default(),
-            index: Index::default(),
+            search: Mutex::default(),
+            search_stop: Stops::default(),
+            account_stop: Stops::default(),
+            summaries: DateSummaries::default(),
         }
     }
 
@@ -371,25 +379,24 @@ impl AppState {
         *self.cancel.lock().unwrap() = None;
     }
 
-    /// The search index of the data folder.
-    pub(crate) fn index(&self) -> &Index {
-        &self.index
+    /// Each date's summary.
+    pub(crate) fn summaries(&self) -> &DateSummaries {
+        &self.summaries
     }
 
-    /// A new search's stop flag; the search before it stops.
-    pub(crate) fn start_search(&self) -> Arc<AtomicBool> {
-        let flag = Arc::new(AtomicBool::new(false));
-        let before = std::mem::replace(&mut *self.search_stop.lock().unwrap(), flag.clone());
-        before.store(true, Ordering::Relaxed);
-        flag
+    /// The search shown, while Search is open.
+    pub(crate) fn search(&self) -> &Mutex<Option<Arc<Mutex<Walk>>>> {
+        &self.search
     }
 
-    /// Stop the running search.
-    pub(crate) fn stop_search(&self) {
-        self.search_stop
-            .lock()
-            .unwrap()
-            .store(true, Ordering::Relaxed);
+    /// The stop flag of the running search, its export or its reprint.
+    pub(crate) fn search_stop(&self) -> &Stops {
+        &self.search_stop
+    }
+
+    /// The stop flag of the account's dates being read.
+    pub(crate) fn account_stop(&self) -> &Stops {
+        &self.account_stop
     }
 
     /// Stop the running read; nothing is written.
@@ -480,16 +487,20 @@ pub fn run() {
             commands::archive::set_archive_after_days,
             commands::accounts::accounts_list,
             commands::accounts::account_dates,
+            commands::accounts::account_dates_stop,
             commands::accounts::account_new,
             commands::accounts::account_rename,
             commands::accounts::account_set_shops,
             commands::accounts::account_delete,
             commands::changes::data_changes,
             commands::search::search_orders,
+            commands::search::search_more,
             commands::search::search_cancel,
+            commands::search::search_close,
             commands::search::search_export,
-            commands::search::reprint,
-            commands::search::reprint_orders_of,
+            commands::search::reprint::search_selection,
+            commands::search::reprint::reprint,
+            commands::search::reprint::reprint_orders_of,
             commands::batch::check_files,
             commands::batch::sort_rules,
             commands::batch::read_labels,

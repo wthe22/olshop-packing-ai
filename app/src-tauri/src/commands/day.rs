@@ -96,7 +96,7 @@ pub(crate) fn revert(
         let reverted =
             packing_batch::revert(&mut open.files, pdfs).map_err(|error| error.to_string())?;
         open.outputs.retain(|missing| missing.batch != batch);
-        state.index().refresh(open.files.day());
+        state.summaries().refresh(open.files.day());
         Ok(reverted.saved_to.map(|folder| folder.display().to_string()))
     })
 }

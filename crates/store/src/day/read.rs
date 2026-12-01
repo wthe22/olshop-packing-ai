@@ -69,6 +69,24 @@ pub fn read_day(date: Date, text: &DateText<'_>) -> Result<Day, Damage> {
     )
 }
 
+/// `day.toml` alone: the date's batches without their orders, and how many orders they hold.
+pub fn read_day_head(date: Date, day: &str) -> Result<(Day, usize), Damage> {
+    let root = read_day_toml(date, day)?;
+    let orders = root
+        .label_batches
+        .iter()
+        .map(|batch| usize::from(batch.order_count))
+        .sum();
+    let files = Files {
+        root,
+        rows: Vec::new(),
+        contents: Numbered::default(),
+        auto_increment: 1,
+        with_orders: false,
+    };
+    Ok((assemble(date, files)?, orders))
+}
+
 /// The three files as read, before they are checked against each other.
 struct Files {
     root: Root,

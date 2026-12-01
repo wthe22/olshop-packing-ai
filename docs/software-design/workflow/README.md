@@ -38,7 +38,7 @@ each step against what the shop needs; a step that is wrong is a review item
 | **I7** | A batch is saved whole or not at all: renaming `.partial/day.toml` over `day.toml` is the only commit, and the other files follow it |
 | **I8** | The date's three files hold every saved fact once; nothing else decides |
 | **I9** | An input is used only while its bytes have the SHA-256 `day.toml` names |
-| **I10** | The search index says what the date files say |
+| **I10** | Each date's summary says what its `day.toml` says |
 | **I11** | A reprint holds exactly the chosen orders' pages, unchanged, in their original printing order |
 | **I12** | A summary PDF's printed counts are the files', of all its accounts or of the one it names |
 
@@ -58,7 +58,7 @@ writer ([verification](../app/verification.md)); the store's checks re-read what
 | I7 | Store: commit and move (steps 14–15) | Store: `.partial/` settled by whether it holds `day.toml` | Every open |
 | I8 | Store: the three files written whole in one commit (step 14) | Store: their SHA-256 against `day.toml` at open | Open |
 | I9 | Store: inputs by content (step 11) | Store: SHA-256 at open; verifier V2 | Open, save, reprint, read labels again |
-| I10 | Store: the index refreshed after every commit (step 15) | Store: the index is rebuilt at every start | Open |
+| I10 | Store: the summary taken after every commit (step 15) | Store: every summary read at every start; a changed seal read again | Open, focus |
 | I11 | PDF writer (step 19) | Verifier V5 on the reprint | Every reprint |
 | I12 | Summary writer (step 12, and on request) | Verifier V6: the counts read back as text | Save, a missing output, a batch's summary saved on request |
 

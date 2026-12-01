@@ -66,7 +66,7 @@ fn three_dates(tag: &str) -> (TempDir, AppState, [Date; 3]) {
     let dates = [100, 10, 0].map(|days_ago| saved_date(&data_dir, days_ago));
     let state = AppState::new(program.path().to_path_buf());
     use_folder(&state, &data_dir).unwrap();
-    state.index().wait();
+    state.summaries().wait();
     (program, state, dates)
 }
 
