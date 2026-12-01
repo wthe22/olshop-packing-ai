@@ -6,7 +6,13 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
 ## Status (2026-12-01)
 
-- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.11: no search index; Search reads the dates a page at
+- **Handoff of 2026-12-01 (latest) — v0.8.0 released.** The owner's words of 2026-12-01: no schema change
+  since v0.8.0-beta.5, so beta.11 is released as v0.8.0, tagged `v0.8.0`. The six stored schemas are those
+  of beta.5 (`day.toml` 3.0, `orders.csv` 2.1, `order-contents.toml` 1.1, `parser.toml`, `config.toml` and
+  `packing-app.toml` 1.0); data saved by beta.5 to beta.11 opens as it is. Built in `var/`. What to try:
+  Settings › About says *v0.8.0*; the rest is beta.11 below.
+
+- **Handoff of 2026-12-01 — v0.8.0-beta.11: no search index; Search reads the dates a page at
   a time.** The owner's words of 2026-12-01 (D-APP-15, D-UI-24): an index of every order is a mistake;
   search like an export to the screen, pausing once a page is found. This replaces the search parts of
   beta.9 and beta.10 below. Built in `var/`; no migration. What to try:

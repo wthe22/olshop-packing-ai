@@ -43,10 +43,10 @@ What to build is in [../software-design/](../software-design/README.md); what th
   `R-<SCOPE>-n`; the session that reads them builds each at once and asks the owner at once about each choice.
 - A design change found while coding is written into `software-design/` in the same commit. An open choice for
   the owner is asked at once; it is never picked silently.
-- **Version numbers** follow semantic versioning. Before a version is released, every build is a pre-release
-  of it: now `0.8.0-beta.11`, then `0.8.0-beta.12`; only the number after `beta.` goes up, never the patch or
-  minor number (`0.8.10-beta` is wrong). The release is `0.8.0`. The version is set in `Cargo.toml` and
-  `app/package.json`, and the docs that show it follow.
+- **Version numbers** follow semantic versioning: now `0.8.0`, released. Before a version is released, every
+  build is a pre-release of it (`-beta.1`, `-beta.2`); only the number after `beta.` goes up, never the patch
+  or minor number (`0.8.10-beta` is wrong). The version is set in `Cargo.toml` and `app/package.json`, and
+  the docs that show it follow; a release is tagged `v<version>`.
 - Documents describe the current state only (no change history; git has that).
 - When the next step is the owner's, end the session with a committed handoff in the status block of
   [plan/README.md](plan/README.md): what to review, where the owner writes answers, and what to do with

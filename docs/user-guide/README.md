@@ -12,6 +12,6 @@ the label downloads, check the plan, save and print. Plain words, not for a deve
 | [04-messages-and-settings.md](04-messages-and-settings.md) | The messages and what to do; the settings; archiving old dates | a message appears, or a setting is changed |
 | [05-search.md](05-search.md) | Finding a saved order and printing its label again | a label is lost or damaged, or an order is to be looked up |
 
-This guide matches the screens of the current app (version 0.8.0-beta.6). The pictures in [`images/`](images/) are
+This guide matches the screens of the current app (version 0.8.0). The pictures in [`images/`](images/) are
 the real program on the made-up `testdata/` labels, so no real order data appears; `node
 tools/guide-pictures.mjs` takes them again after `bash tools/make-portable.sh`.
