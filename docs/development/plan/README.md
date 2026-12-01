@@ -6,7 +6,23 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
 ## Status (2026-12-01)
 
-- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.8: Search's export, fewer columns.** The owner's
+- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.9: a long search shows its progress and can be
+  cancelled; Search's export reworked.** The owner's words of 2026-12-01 (D-UI-24, D-UI-22); beta.9 holds
+  beta.8 to beta.6 below too. Built in `var/`; no migration. What to try:
+  - **Search** with *All days*: under the box *Loading the search index: date 3 of 31* (right after start),
+    then *Searching: date 12 of 31* with a bar; **Cancel** in **Search**'s place stops it and shows
+    nothing. Changing a box or the dates while it runs stops it too. The window stays usable meanwhile.
+  - A large result (e.g. *All days* with the Order ID box empty) shows cards for its first 100 orders
+    at once; scrolling near the end adds 100 more (*100 of 21710 shown* under them). 100 is sized for the
+    2nd-generation i3; if scrolling feels wrong there, say so and the step is changed. Drawing all 21,710
+    cards at once held the window for 31 s; finding them takes under a second. **Select all** and
+    **Export** take every order found.
+  - **Export**: the heads in title case, in this order: *Read Time* (`2026-10-07 09:12`), *Batch*,
+    *Input Hash*, *Input Page*, *Shop*, *Order ID*, *Courier*, *Tracking ID*, *Qty*, *Product Name*,
+    *Variant*, *SKU*, *Weight (g)*, *Ship By*, *Province*, *City*, *District*. No Qty Total and no
+    Reprinted. An order of two label pages is `4..5` (Excel keeps it as text; `4-5` became a date).
+
+- **Handoff of 2026-12-01 — v0.8.0-beta.8: Search's export, fewer columns.** The owner's
   words of 2026-12-01 (D-UI-22); beta.8 holds beta.7 and beta.6 below too. Built in `var/`; no migration.
   What to try: **Search › Export** writes *Read date* (the date folder), *Read time* (the batch's last
   save), shop, the IDs, the area, ship by, weight, Qty Total, *Input hash* (the label PDF's short hash)

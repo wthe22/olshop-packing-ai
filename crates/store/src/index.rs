@@ -129,12 +129,14 @@ pub struct SearchIndex {
 }
 
 impl SearchIndex {
-    /// Read every date of the data folder. Nothing is written: `.partial/` waits for the date's
-    /// own open.
-    pub fn build(data_dir: &Path) -> Result<Self, StoreError> {
+    /// Read every date of the data folder, telling `read` how many of how many dates are read after
+    /// each. Nothing is written: `.partial/` waits for the date's own open.
+    pub fn build(data_dir: &Path, mut read: impl FnMut(usize, usize)) -> Result<Self, StoreError> {
         let mut index = SearchIndex::default();
-        for date in dates(data_dir)? {
-            index.take_in(&DateFiles::read(&DateFolder::new(data_dir, date), false)?);
+        let all = dates(data_dir)?;
+        for (done, date) in all.iter().enumerate() {
+            index.take_in(&DateFiles::read(&DateFolder::new(data_dir, *date), false)?);
+            read(done + 1, all.len());
         }
         Ok(index)
     }

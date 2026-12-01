@@ -73,18 +73,27 @@ export interface ReprintMark {
   number: number;
 }
 
+// How far a long run has come: `done` of `all` dates.
+export interface Progress {
+  done: number;
+  all: number;
+}
+
 export interface SearchResults {
-  // The search index is still being built: no rows yet.
-  loading: boolean;
+  // The search index is still being built, this far: no rows yet. `null` once it is built.
+  loading: Progress | null;
   orders: number;
   batches: number;
   rows: SearchRow[];
 }
 
 // The saved orders the filter matches on the dates of `range`, both ends included; `null` searches
-// every date.
+// every date. The `search-progress` event tells the dates searched so far.
 export const searchOrders = (filter: string, range: DateRange | null): Promise<SearchResults> =>
   invoke("search_orders", { filter, range });
+
+// **Cancel**: the running search stops.
+export const cancelSearch = (): Promise<void> => invoke("search_cancel");
 
 // One ticked row: the order and the date it was saved on.
 export interface ReprintChoice {

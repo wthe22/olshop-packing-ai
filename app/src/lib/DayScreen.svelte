@@ -21,6 +21,7 @@
   import { startTexts } from "../startTexts";
   import DateFilesCard from "./DateFilesCard.svelte";
   import CheckDataCard from "./CheckDataCard.svelte";
+  import ProgressLine from "./ProgressLine.svelte";
 
   let {
     day,
@@ -160,8 +161,7 @@
 
   {#if reading}
     <div class="reading">
-      <p class="muted">{texts.day.amendReading(reading.page, reading.pages)}</p>
-      <progress max={reading.pages} value={reading.page}></progress>
+      <ProgressLine text={texts.day.amendReading(reading.page, reading.pages)} done={reading.page} all={reading.pages} />
     </div>
   {/if}
 
@@ -330,19 +330,7 @@
   /* *Amend*'s read of the batch's own files, shown with a progress bar
      until the Plan screen opens. */
   .reading {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
     margin: 0 0 0.75rem;
-  }
-
-  .reading progress {
-    width: 100%;
-    height: 1.1rem;
-  }
-
-  .reading .muted {
-    margin: 0;
   }
 
   .link {

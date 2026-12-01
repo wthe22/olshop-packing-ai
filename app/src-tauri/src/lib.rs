@@ -231,6 +231,8 @@ pub struct AppState {
     worker: Mutex<Option<PdfWorker>>,
     draft: Mutex<Option<OpenDraft>>,
     cancel: Mutex<Option<Arc<AtomicBool>>>,
+    /// The running search's stop flag.
+    search_stop: Mutex<Arc<AtomicBool>>,
     index: Index,
 }
 
@@ -242,6 +244,7 @@ impl AppState {
             worker: Mutex::new(None),
             draft: Mutex::new(None),
             cancel: Mutex::new(None),
+            search_stop: Mutex::default(),
             index: Index::default(),
         }
     }
@@ -373,6 +376,22 @@ impl AppState {
         &self.index
     }
 
+    /// A new search's stop flag; the search before it stops.
+    pub(crate) fn start_search(&self) -> Arc<AtomicBool> {
+        let flag = Arc::new(AtomicBool::new(false));
+        let before = std::mem::replace(&mut *self.search_stop.lock().unwrap(), flag.clone());
+        before.store(true, Ordering::Relaxed);
+        flag
+    }
+
+    /// Stop the running search.
+    pub(crate) fn stop_search(&self) {
+        self.search_stop
+            .lock()
+            .unwrap()
+            .store(true, Ordering::Relaxed);
+    }
+
     /// Stop the running read; nothing is written.
     pub(crate) fn request_cancel(&self) {
         if let Some(flag) = self.cancel.lock().unwrap().as_ref() {
@@ -467,6 +486,7 @@ pub fn run() {
             commands::accounts::account_delete,
             commands::changes::data_changes,
             commands::search::search_orders,
+            commands::search::search_cancel,
             commands::search::search_export,
             commands::search::reprint,
             commands::search::reprint_orders_of,

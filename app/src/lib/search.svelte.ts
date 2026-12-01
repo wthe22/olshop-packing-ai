@@ -1,8 +1,10 @@
 // The Search screen's state and commands: the filter boxes turned into filter text by the engine's
 // printer, the search on the index over a range of dates or all of them, the ticked rows and their
 // reprint. Searching changes nothing; only **Reprint** writes a file, and it asks first when a
-// ticked order was printed again before. The markup is `SearchScreen.svelte`.
+// ticked order was printed again before. A search shows how far it has come and **Cancel** stops it.
+// The markup is `SearchScreen.svelte`.
 
+import { listen } from "@tauri-apps/api/event";
 import { save } from "@tauri-apps/plugin-dialog";
 import * as api from "./api/search";
 import { searchCsv } from "./searchCsv";
@@ -16,6 +18,9 @@ import { presetRange, rangePresets, type DateRange, type RangePreset } from "./s
 
 // While the index is being built the search is asked again after this many milliseconds.
 const LOADING_RETRY_MS = 500;
+// The cards drawn at first, and added each time the list is scrolled near its end: drawing every card
+// of a large result at once holds the window for many seconds. Sized for a slow PC (about 5 ms a card).
+export const CARDS_AT_ONCE = 100;
 
 const key = (row: { day: string; order_id: string }) => `${row.day} ${row.order_id}`;
 
@@ -29,7 +34,11 @@ export class Search {
   // The range's two dates as shown; kept under *All days*, so *Custom range* finds them again.
   range = $state<DateRange>({ from: "", to: "" });
   busy = $state(false);
-  loading = $state(false);
+  // A search runs: **Cancel** stands in **Search**'s place.
+  searching = $state(false);
+  // How far the running search has come: the index being built, then the dates searched; `null`
+  // until the first is told.
+  progress = $state<SearchProgress | null>(null);
   // A filter that does not parse, or a failed command.
   error = $state("");
   // The last search's rows; `null` before the first and after any change, so the rows on screen
@@ -38,6 +47,8 @@ export class Search {
   ticked = $state<string[]>([]);
   // The rows newest first; oldest first as the index gives them by default. Changing it keeps the rows.
   newestFirst = $state(false);
+  // How many of the rows have a card.
+  shown = $state(CARDS_AT_ONCE);
   // The rows whose details are open.
   traced = $state<string[]>([]);
   made = $state<api.ReprintMade | null>(null);
@@ -50,6 +61,10 @@ export class Search {
   accounts = $state<string[]>([]);
   // The row a single click just ticked or unticked, so the double click it starts can undo it.
   private clicked: string | null = null;
+  // Counts the searches started, so the answer of one cancelled or replaced is dropped.
+  private runs = 0;
+  // The next ask while the index is being built.
+  private retry: ReturnType<typeof setTimeout> | undefined;
 
   // The viewed date and today, which the choices of dates count from; and what lets the Day screen
   // and the panel recount after a reprint.
@@ -88,19 +103,26 @@ export class Search {
     this.exported = null;
     this.ticked = [];
     this.traced = [];
+    this.shown = CARDS_AT_ONCE;
+  };
+
+  // A box or the dates changed: a running search no longer matches them and stops.
+  edited = () => {
+    if (this.searching) this.cancel();
+    this.invalidate();
   };
 
   setPreset = (preset: RangePreset) => {
     this.preset = preset;
     this.range = presetRange(preset, this.day(), this.today(), this.range) ?? this.range;
-    this.invalidate();
+    this.edited();
   };
 
   // A date typed or picked: the range is the owner's own from then on.
   setRange = (range: DateRange) => {
     this.preset = "custom";
     this.range = range;
-    this.invalidate();
+    this.edited();
   };
 
   // **Reset**: the boxes and the dates as Search first opens them.
@@ -120,28 +142,69 @@ export class Search {
     await this.find();
   };
 
-  // The rows for the boxes and scope shown. A search that finds one order ticks it, so a scanned
-  // tracking ID is one click from its reprint.
+  // The rows for the boxes and scope shown; asked again while the index is being built.
   private find = async () => {
+    const run = ++this.runs;
     this.busy = true;
+    this.searching = true;
     this.invalidate();
+    const unlisten = await listen<api.Progress>("search-progress", (event) => {
+      if (run === this.runs) this.progress = { stage: "searching", ...event.payload };
+    });
+    let again = false;
     try {
       const filter = await treeToFilter(toRustTree(this.tree));
       const result = await api.searchOrders(filter, this.preset === "all" ? null : this.range);
-      this.loading = result.loading;
-      if (result.loading) setTimeout(this.find, LOADING_RETRY_MS);
-      else {
-        this.result = result;
-        if (result.rows.length === 1 && !result.rows[0].archived) this.ticked = [key(result.rows[0])];
-      }
+      if (run === this.runs) again = this.take(result);
+    } catch (e) {
+      if (run === this.runs) this.error = String(e);
+    }
+    unlisten();
+    if (run !== this.runs) return;
+    if (again) this.retry = setTimeout(this.find, LOADING_RETRY_MS);
+    else this.stopped();
+  };
+
+  // A search's answer: the index still being built (true: ask again), or the rows. A search that
+  // finds one order ticks it, so a scanned tracking ID is one click from its reprint.
+  private take = (result: api.SearchResults): boolean => {
+    if (result.loading) {
+      this.progress = { stage: "loading", ...result.loading };
+      return true;
+    }
+    this.result = result;
+    if (result.rows.length === 1 && !result.rows[0].archived) this.ticked = [key(result.rows[0])];
+    return false;
+  };
+
+  private stopped = () => {
+    this.busy = false;
+    this.searching = false;
+    this.progress = null;
+  };
+
+  // **Cancel**: the running search stops and shows nothing.
+  cancel = async () => {
+    this.runs += 1;
+    clearTimeout(this.retry);
+    this.stopped();
+    try {
+      await api.cancelSearch();
     } catch (e) {
       this.error = String(e);
     }
-    this.busy = false;
   };
 
   // The last search's rows in the order chosen at the *Saved* head.
   rows = () => sortedRows(this.result?.rows ?? [], this.newestFirst);
+
+  // The rows that have a card; the rest come as the list is scrolled.
+  shownRows = () => this.rows().slice(0, this.shown);
+
+  // The list was scrolled near its end: cards for the next rows.
+  showMore = () => {
+    this.shown = Math.min(this.shown + CARDS_AT_ONCE, this.result?.rows.length ?? 0);
+  };
 
   // **Export**: the rows as shown, into a CSV file the owner names.
   exportCsv = async () => {
@@ -240,6 +303,9 @@ export class Search {
     this.busy = false;
   };
 }
+
+// How far a search has come: the dates the index has read while it is built, then the dates searched.
+export type SearchProgress = api.Progress & { stage: "loading" | "searching" };
 
 // One row: the Order ID, the box the owner fills first; *contains*, so part of an ID finds it.
 function firstTree(): UiTree {

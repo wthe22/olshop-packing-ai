@@ -37,7 +37,7 @@ export function useBackend(commands) {
     __TAURI_INTERNALS__: {
       async invoke(command, args) {
         calls.push({ command, args });
-        const answer = commands[command];
+        const answer = commands[command] ?? eventPlugin[command];
         if (!answer) throw new Error(`the test faked no ${command} command`);
         if (command === "plugin:event|listen") {
           const handler = callbacks.get(args.handler);
@@ -57,6 +57,12 @@ export function useBackend(commands) {
   };
   return calls;
 }
+
+// The event plugin's commands, answered for every test that does not fake them itself.
+const eventPlugin = {
+  "plugin:event|listen": () => 1,
+  "plugin:event|unlisten": () => undefined,
+};
 
 // The listeners the faked `listen` registered, by event name.
 const emitters = new Map();

@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::ops::RangeInclusive;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use jiff::civil::Date;
 use packing_batch::{ReprintOutcome, ReprintRequest, reprint as write_reprint};
@@ -17,11 +18,17 @@ use packing_engine::rules::parse_filter;
 use packing_engine::workflows::{Courier, courier_name};
 use packing_store::{IndexedOrder, SearchIndex};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::commands::day::date_of;
+use crate::index::Progress;
 use crate::settings;
 use crate::{ARCHIVED, AppState, today};
+
+/// The event that tells how many of the dates searched are done.
+const SEARCH_PROGRESS: &str = "search-progress";
+/// What a search stopped by **Cancel**, or by a newer search, returns; the window drops it.
+pub(crate) const STOPPED: &str = "The search was stopped.";
 
 /// The dates a search covers, both ends included, as `2026-10-07`.
 #[derive(Deserialize)]
@@ -45,8 +52,8 @@ impl DateRange {
 
 #[derive(Serialize)]
 pub struct SearchView {
-    /// The search index is still being built: no rows yet.
-    loading: bool,
+    /// The search index is still being built, this far: no rows yet. None once it is built.
+    loading: Option<Progress>,
     orders: usize,
     batches: usize,
     rows: Vec<OrderRow>,
@@ -117,11 +124,14 @@ pub struct AreaView {
     district: Option<String>,
 }
 
-/// The saved orders `filter` matches on the dates of `range`; none searches every date.
+/// The saved orders `filter` matches on the dates of `range`; none searches every date. One date at a
+/// time: `searched` is told after each, and the search ends with an error once `stop` is set.
 pub(crate) fn search(
     state: &AppState,
     filter: &str,
     range: Option<&DateRange>,
+    stop: &AtomicBool,
+    mut searched: impl FnMut(Progress),
 ) -> Result<SearchView, String> {
     let filter = parse_filter(filter).map_err(|error| error.to_string())?;
     let (_, workflows) = settings::workflows(state.program())?;
@@ -133,29 +143,43 @@ pub(crate) fn search(
     let data_dir = data_dir(state)?;
     let rows = state.index().with(|index| {
         let archived = index.archived_dates(&data_dir);
-        index
-            .search(&filter, dates, couriers, accounts)
-            .into_iter()
-            .map(|order| {
-                let archived = archived.contains(&order.date);
-                row(index, order, couriers, accounts, archived)
-            })
-            .collect::<Vec<_>>()
+        let wanted: Vec<Date> = index.counts().range(dates).map(|(date, _)| *date).collect();
+        let mut rows = Vec::new();
+        for (done, date) in wanted.iter().enumerate() {
+            if stop.load(Ordering::Relaxed) {
+                return Err(STOPPED.to_string());
+            }
+            rows.extend(
+                index
+                    .search(&filter, *date..=*date, couriers, accounts)
+                    .into_iter()
+                    .map(|order| {
+                        let archived = archived.contains(&order.date);
+                        row(index, order, couriers, accounts, archived)
+                    }),
+            );
+            searched(Progress {
+                done: done + 1,
+                all: wanted.len(),
+            });
+        }
+        Ok(rows)
     })?;
     let Some(rows) = rows else {
         return Ok(SearchView {
-            loading: true,
+            loading: Some(state.index().building().unwrap_or_default()),
             orders: 0,
             batches: 0,
             rows: Vec::new(),
         });
     };
+    let rows = rows?;
     let batches: BTreeSet<(&str, BatchId)> = rows
         .iter()
         .map(|row| (row.day.as_str(), row.batch))
         .collect();
     Ok(SearchView {
-        loading: false,
+        loading: None,
         orders: rows.len(),
         batches: batches.len(),
         rows,
@@ -253,13 +277,28 @@ pub fn search_export(path: String, text: String) -> Result<(), String> {
     write_export(Path::new(&path), &text)
 }
 
+/// **Search**, on its own thread so the window can show its progress and **Cancel** it.
 #[tauri::command]
-pub fn search_orders(
-    state: State<'_, AppState>,
+pub async fn search_orders(
+    app: AppHandle,
     filter: String,
     range: Option<DateRange>,
 ) -> Result<SearchView, String> {
-    search(&state, &filter, range.as_ref())
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let stop = state.start_search();
+        search(&state, &filter, range.as_ref(), &stop, |progress| {
+            let _ = app.emit(SEARCH_PROGRESS, progress);
+        })
+    })
+    .await
+    .map_err(|error| format!("the search task stopped: {error}"))?
+}
+
+/// **Cancel** while searching.
+#[tauri::command]
+pub fn search_cancel(state: State<'_, AppState>) {
+    state.stop_search();
 }
 
 /// One ticked row: the order and the date it was saved on.
@@ -420,9 +459,22 @@ pub fn reprint_orders_of(
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
     use testkit::TempDir;
 
     use super::*;
+
+    #[test]
+    fn a_new_search_stops_the_one_before_and_cancel_stops_the_last() {
+        let state = AppState::new(PathBuf::new());
+        let first = state.start_search();
+        let second = state.start_search();
+        assert!(first.load(Ordering::Relaxed));
+        assert!(!second.load(Ordering::Relaxed));
+        state.stop_search();
+        assert!(second.load(Ordering::Relaxed));
+    }
 
     #[test]
     fn an_export_starts_with_the_byte_order_mark() {

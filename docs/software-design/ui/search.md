@@ -64,7 +64,14 @@ Where the results are 72 rem wide or more, the label column also holds the group
   *All days* ([D-UI-3](../decisions/ui.md)). Every account is searched unless the filter names one.
   The range's first and last date stand beside the list, so each choice shows what it covers; picking a date
   there makes the range the owner's own (*Custom range*). *All days* hides them. Results come from the search
-  index ([reprint](../app/reprint.md#the-search-index)); until it is built the screen says *Loading*.
+  index ([reprint](../app/reprint.md#the-search-index)).
+- **While it searches** ([D-UI-24](../decisions/ui-screens.md)): a line and a bar under the box, *Loading
+  the search index: date 3 of 31* until the index is built, then *Searching: date 12 of 31*; a moving bar
+  before the first date is told. **Cancel** stands in **Search**'s place and stops it: nothing is shown,
+  and the boxes stay. Changing a box or the dates stops it too, so the rows always match what is shown.
+- **A large result** ([D-UI-24](../decisions/ui-screens.md)): cards for the first 100 orders; when the list
+  is scrolled near its end, 100 more, with *100 of 21710 shown* under the cards until all have one.
+  **Select all**, **Export** and **Reprint** take every order found, with a card or not.
 - **Enter** in a box searches, so a scanned Order ID finds its order at once; the first box has the
   focus when Search opens.
 - **Results**: the number of orders and batches, with **Export** at the right ([Export](#export)), then the **heads** (*Order*, *Tracking*, *Saved*, *Label*,
@@ -113,9 +120,15 @@ dialog (*Search 2026-12-01.csv*, today's date, to begin with); **Cancel** writes
 is. There is one line per item line of an order; the order's own columns are on its first line and blank on
 the rest:
 
-| Order columns (first line only) | Item columns (every line) |
-|---|---|
-| Read date (the date folder), Read time (the batch's last save, `09:12`), Shop, Order ID, Courier (its name), Tracking ID, Province, City, District, Ship by, Weight (g), Qty Total, Input hash (the short hash of the label PDF it was read from, `e731bbe96035`), Input pages (`3`, `4-5`), Reprinted (how many times) | Quantity, Product name, Variation, Seller SKU |
+| Column | Value | On |
+|---|---|---|
+| Read Time | the date folder and the batch's last save, `2026-10-07 09:12` | first line |
+| Batch | the batch's number | first line |
+| Input Hash | the short hash of the label PDF it was read from, `e731bbe96035` | first line |
+| Input Page | its page there: `3`, or `4..5` for an order of two pages (Excel reads `4-5` as a date and `4:5` as a time) | first line |
+| Shop, Order ID, Courier (its name), Tracking ID | as on the card | first line |
+| Qty, Product Name, Variant, SKU | the item line: its quantity, name, variation and Seller SKU | every line |
+| Weight (g), Ship By, Province, City, District | as the label prints them | first line |
 
 A value the label does not print is an empty cell. Afterwards *Exported to Search 2026-12-01.csv* stands
 left of **Export** until the next search. It writes only the file chosen, so it works in read-only mode too.

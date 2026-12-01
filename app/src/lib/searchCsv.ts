@@ -5,35 +5,35 @@ import type { SearchItem, SearchRow } from "./api/search";
 
 type Cell = string | number | null;
 
-// The order's columns: when it was read, its IDs, the receiver's area and the label page it was read from.
-const orderColumns: [string, (row: SearchRow) => Cell][] = [
-  ["Read date", (row) => row.day],
-  ["Read time", (row) => row.batch_time],
-  ["Shop", (row) => row.shop],
-  ["Order ID", (row) => row.order_id],
-  ["Courier", (row) => row.courier],
-  ["Tracking ID", (row) => row.tracking_id],
-  ["Province", (row) => row.area.province],
-  ["City", (row) => row.area.city],
-  ["District", (row) => row.area.district],
-  ["Ship by", (row) => row.ship_by],
-  ["Weight (g)", (row) => (row.weight === "not_printed" ? null : row.weight.grams)],
-  ["Qty Total", (row) => row.total_quantity],
-  ["Input hash", (row) => row.input_hash],
-  ["Input pages", (row) => pages(row.input_first_page, row.input_last_page)],
-  ["Reprinted", (row) => row.reprints.length],
+// A column of the order, or of one item line.
+type Column = { head: string } & (
+  | { order: (row: SearchRow) => Cell }
+  | { item: (item: SearchItem) => Cell }
+);
+
+const columns: Column[] = [
+  { head: "Read Time", order: (row) => `${row.day} ${row.batch_time}` },
+  { head: "Batch", order: (row) => row.batch },
+  { head: "Input Hash", order: (row) => row.input_hash },
+  { head: "Input Page", order: (row) => pages(row.input_first_page, row.input_last_page) },
+  { head: "Shop", order: (row) => row.shop },
+  { head: "Order ID", order: (row) => row.order_id },
+  { head: "Courier", order: (row) => row.courier },
+  { head: "Tracking ID", order: (row) => row.tracking_id },
+  { head: "Qty", item: (item) => item.quantity },
+  { head: "Product Name", item: (item) => item.name },
+  { head: "Variant", item: (item) => item.variant },
+  { head: "SKU", item: (item) => item.sku },
+  { head: "Weight (g)", order: (row) => (row.weight === "not_printed" ? null : row.weight.grams) },
+  { head: "Ship By", order: (row) => row.ship_by },
+  { head: "Province", order: (row) => row.area.province },
+  { head: "City", order: (row) => row.area.city },
+  { head: "District", order: (row) => row.area.district },
 ];
 
-// One item line's columns.
-const itemColumns: [string, (item: SearchItem) => Cell][] = [
-  ["Quantity", (item) => item.quantity],
-  ["Product name", (item) => item.name],
-  ["Variation", (item) => item.variant],
-  ["Seller SKU", (item) => item.sku],
-];
-
+// An order of several label pages: "3..4". Excel reads "3-4" as a date and "3:4" as a time.
 function pages(first: number, last: number): string {
-  return first === last ? `${first}` : `${first}-${last}`;
+  return first === last ? `${first}` : `${first}..${last}`;
 }
 
 // A cell as CSV writes it: quoted when it holds a comma, a quote or a line break.
@@ -46,17 +46,23 @@ function line(cells: Cell[]): string {
   return cells.map(cell).join(",");
 }
 
+// One line of `row`: its item line `item` (none for an order without items), with the order's
+// columns when `first`.
+function rowLine(row: SearchRow, item: SearchItem | null, first: boolean): string {
+  return line(
+    columns.map((column) => {
+      if ("order" in column) return first ? column.order(row) : null;
+      return item ? column.item(item) : null;
+    }),
+  );
+}
+
 // The CSV text of `rows` in their order, lines ending in CRLF as Excel writes them.
 export function searchCsv(rows: SearchRow[]): string {
-  const lines = [line([...orderColumns, ...itemColumns].map(([head]) => head))];
+  const lines = [line(columns.map((column) => column.head))];
   for (const row of rows) {
-    const blank = orderColumns.map(() => null);
     const items: (SearchItem | null)[] = row.items.length > 0 ? row.items : [null];
-    items.forEach((item, index) => {
-      const order = index === 0 ? orderColumns.map(([, value]) => value(row)) : blank;
-      const lineCells = item ? itemColumns.map(([, value]) => value(item)) : itemColumns.map(() => null);
-      lines.push(line([...order, ...lineCells]));
-    });
+    items.forEach((item, index) => lines.push(rowLine(row, item, index === 0)));
   }
   return lines.map((text) => `${text}\r\n`).join("");
 }

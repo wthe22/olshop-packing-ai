@@ -26,8 +26,17 @@ export const searchTexts = {
   search: "Search",
   reset: "Reset",
   resetTitle: "Empty the boxes and set the dates back to the viewed day",
-  // The search index is still being built.
-  loading: "Loading",
+  // A running search: the search index read first, while it is being built, then the dates searched.
+  cancel: "Cancel",
+  // Under the cards while more of a large result are to come as the list is scrolled.
+  shown: (shown: number, all: number) => `${shown} of ${all} shown`,
+  searching: "Searching",
+  progress: (stage: "loading" | "searching", done: number, all: number) =>
+    stage === "searching"
+      ? `Searching: date ${done} of ${all}`
+      : all === 0
+        ? "Loading the search index"
+        : `Loading the search index: date ${done} of ${all}`,
   // One line of an order's items, "name × quantity".
   item: (name: string, quantity: number) => `${name} ×${quantity}`,
   noMatch: "No saved order matches.",

@@ -65,14 +65,16 @@ after every operation.
 
 **Decision.** **Export** beside the result count saves the found orders, in the order shown, into a CSV file
 the owner names (*Search 2026-12-01.csv* to begin with): UTF-8 with a byte-order mark, one line per item
-line. The order's columns are on its first line and blank on the rest: read date (the date folder), read
-time (the batch's last save), shop, Order ID, courier, tracking ID, province, city, district, ship by,
-weight, Qty Total, input hash (the short hash of the label PDF it was read from), input pages and times
-reprinted; then quantity, product name, variation and Seller SKU. No account, batch, group or group-PDF
-page. It writes only the file chosen, so it works in read-only mode too.
+line, heads in title case. The columns: Read Time (the date folder and the batch's last save), Batch,
+Input Hash (the short hash of the label PDF it was read from), Input Page, Shop, Order ID, Courier,
+Tracking ID, Qty, Product Name, Variant, SKU, Weight (g), Ship By, Province, City, District. The item
+columns are on every line; the order's are on its first line and blank on the rest. An order of two pages
+is `4..5`. No account, group, group-PDF page, Qty Total or times reprinted. It writes only the file
+chosen, so it works in read-only mode too.
 
-**Why.** The owner's choice (2026-12-01): readable in Excel with each order's facts once; the input hash and
-its pages find the label it was read from, and the batch and group are not needed.
+**Why.** The owner's choices (2026-12-01): readable in Excel with each order's facts once; the read time,
+batch, input hash and page find the label it was read from. `4-5` and `4 - 5` turn into a date in Excel
+and `4:5` into a time; `4..5` stays text.
 
 **Applies to.** [Search](../ui/search.md#export).
 
@@ -91,3 +93,18 @@ screen's order, and saving in read-only mode like Search's export.
 
 **Applies to.** [Summary](../ui/summary.md), [summary PDF](../labels/summary-pdf.md),
 [day summary](../labels/day-summary.md), [files](../data/files.md#the-summaries-made-on-request).
+
+## D-UI-24 — A long search shows its progress, can be cancelled, and draws its cards as scrolled
+
+**Decision.** A search runs off the window's thread, one date at a time. While it runs, a line and a bar
+under the box say how far it is (*Loading the search index: date 3 of 31* while the index is built, then
+*Searching: date 12 of 31*), and **Cancel** stands in **Search**'s place: it stops the search and shows
+nothing. A change of a box or the dates stops it too; a new search stops the one before. The result has
+cards for its first 100 orders, and 100 more each time the list is scrolled near its end.
+
+**Why.** The owner's words (2026-12-01): a search can take very long, and the owner wants to cancel it and
+see its progress. Measured on 31 dates: finding 21,710 orders took 0.4 s, drawing their cards 31 s with the
+window held; the owner chose cards that come as the list is scrolled, 100 at a time so each step stays
+short on the slowest PC it runs on (a 2nd-generation i3), to be adjusted if it feels wrong.
+
+**Applies to.** [Search](../ui/search.md), [search index](../app/reprint.md#the-search-index).

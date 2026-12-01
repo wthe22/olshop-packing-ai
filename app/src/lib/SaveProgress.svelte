@@ -6,6 +6,7 @@
   import { saveStageText, texts } from "../texts";
   import type { Findings } from "./saveCheck";
   import SaveCheckDialog from "./SaveCheckDialog.svelte";
+  import ProgressLine from "./ProgressLine.svelte";
 
   let {
     saving,
@@ -32,8 +33,7 @@
 
 {#if saving}
   <div class="saving">
-    <p class="muted">{savingText}</p>
-    <progress max={progress?.pages ?? 0} value={progress?.page ?? 0}></progress>
+    <ProgressLine text={savingText} done={progress?.page ?? 0} all={progress?.pages ?? 0} />
   </div>
 {/if}
 
@@ -44,19 +44,6 @@
 <style>
   /* The check before saving's stage and progress bar. */
   .saving {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
     padding: 0.75rem 0 0.25rem;
-  }
-
-  .saving progress {
-    width: 100%;
-    height: 1.1rem;
-  }
-
-  .saving .muted {
-    margin: 0;
-    color: var(--text-muted);
   }
 </style>

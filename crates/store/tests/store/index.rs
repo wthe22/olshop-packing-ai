@@ -43,7 +43,9 @@ fn every_live_order_of_the_data_folder_is_found_by_its_fields() {
     commit_batch(&october(&data, 7), batch(1, outputs(1)), false, "seventh");
     commit_batch(&october(&data, 8), batch(1, outputs(1)), false, "eighth");
     commit_batch(&october(&data, 8), second(), false, "second");
-    let mut index = SearchIndex::build(data.path()).unwrap();
+    let mut read = Vec::new();
+    let mut index = SearchIndex::build(data.path(), |done, all| read.push((done, all))).unwrap();
+    assert_eq!(read, [(1, 2), (2, 2)], "each date read is told");
 
     let cases = [
         (
@@ -153,7 +155,7 @@ fn a_damaged_date_is_left_out_and_named() {
     let day_toml = folder.dir().join(DAY_TOML);
     let text = fs::read_to_string(&day_toml).unwrap();
     fs::write(&day_toml, format!("# a note\n{text}")).unwrap();
-    let index = SearchIndex::build(data.path()).unwrap();
+    let index = SearchIndex::build(data.path(), |_, _| {}).unwrap();
     assert!(index.counts().is_empty());
     assert_eq!(
         index.damaged.keys().copied().collect::<Vec<_>>(),
@@ -167,7 +169,7 @@ fn an_order_printed_again_carries_each_reprint_and_is_found_by_its_date() {
     let data = TempDir::new("index-reprints");
     commit_batch(&october(&data, 7), batch(1, outputs(1)), false, "one");
     commit_reprint(&october(&data, 7), &["580000000000000001"]);
-    let mut index = SearchIndex::build(data.path()).unwrap();
+    let mut index = SearchIndex::build(data.path(), |_, _| {}).unwrap();
     let marks = |index: &SearchIndex, id: &str| {
         let order = index
             .find(date(2026, 10, 7), &OrderId::new(id))

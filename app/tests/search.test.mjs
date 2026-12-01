@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { useBackend, useRunes } from "./tsModule.mjs";
+import { emitEvent, useBackend, useRunes } from "./tsModule.mjs";
 import { searchSummary, texts } from "../src/texts.ts";
 import { answerQuestions } from "./answers.mjs";
 
@@ -34,7 +34,7 @@ const row = (order_id, group = "1-A") => ({
   reprints: [],
 });
 
-const found = { loading: false, orders: 2, batches: 1, rows: [row("580000000000000042"), row("580000000000000057")] };
+const found = { loading: null, orders: 2, batches: 1, rows: [row("580000000000000042"), row("580000000000000057")] };
 
 test("the result line, a row's items and the fixed texts", () => {
   assert.equal(searchSummary(1, 1), "1 order in 1 batch");
@@ -81,7 +81,7 @@ test("a search finds rows, ticks choose them and Reprint writes them into today"
   assert.deepEqual([first.field, first.operator], ["order_id", "contains"], "the first box: Order ID contains");
 
   await search.run();
-  assert.deepEqual(calls[1], {
+  assert.deepEqual(calls.find((call) => call.command === "search_orders"), {
     command: "search_orders",
     args: { filter: 'tracking_id starts_with "JY"', range: { from: "2026-10-07", to: "2026-10-07" } },
   });
@@ -103,7 +103,11 @@ test("a search finds rows, ticks choose them and Reprint writes them into today"
   assert.equal(search.made.orders, 2);
   assert.equal(reprinted, 1, "the Day screen and the panel recount");
   assert.deepEqual(search.ticked, [], "the ticks clear once written");
-  assert.equal(calls.at(-1).command, "search_orders", "the rows are searched again for their marks");
+  assert.equal(
+    calls.filter((call) => !call.command.startsWith("plugin:event")).at(-1).command,
+    "search_orders",
+    "the rows are searched again for their marks",
+  );
   assert.notEqual(search.made, null, "the written line stays");
 
   refused = true;
@@ -153,16 +157,60 @@ test("a filter that does not parse shows its error; an index being built is aske
     tree_to_filter: () => 'name contains "sepatu"',
     search_orders: () => {
       asked += 1;
-      return asked === 1 ? { loading: true, orders: 0, batches: 0, rows: [] } : found;
+      return asked === 1 ? { loading: { done: 3, all: 31 }, orders: 0, batches: 0, rows: [] } : found;
     },
   });
   const waiting = new Search(() => "2026-10-07", () => "2026-10-27", () => {});
   await waiting.run();
-  assert.equal(waiting.loading, true);
+  assert.deepEqual(waiting.progress, { stage: "loading", done: 3, all: 31 });
+  assert.equal(waiting.searching, true, "Cancel stays while the index is built");
   assert.equal(waiting.result, null);
   await new Promise((resolve) => setTimeout(resolve, 600));
-  assert.equal(waiting.loading, false);
+  assert.equal(waiting.progress, null);
+  assert.equal(waiting.searching, false);
   assert.equal(waiting.result.orders, 2);
+});
+
+test("a search tells the dates searched; Cancel stops it and its answer is dropped", async () => {
+  let answer;
+  const calls = useBackend({
+    tree_to_filter: () => "",
+    search_orders: () => new Promise((resolve) => (answer = resolve)),
+    search_cancel: () => null,
+  });
+  const search = new Search(() => "2026-10-07", () => "2026-10-27", () => {});
+  const running = search.run();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(search.searching, true);
+  assert.equal(search.progress, null, "a moving bar until the first date is told");
+  emitEvent("search-progress", { done: 2, all: 31 });
+  assert.deepEqual(search.progress, { stage: "searching", done: 2, all: 31 });
+
+  await search.cancel();
+  assert.equal(calls.filter((call) => call.command === "search_cancel").length, 1);
+  assert.deepEqual([search.searching, search.busy, search.progress], [false, false, null]);
+  emitEvent("search-progress", { done: 3, all: 31 });
+  answer(found);
+  await running;
+  assert.equal(search.result, null, "the stopped search shows nothing");
+  assert.equal(search.progress, null);
+
+  // A change of the boxes while a search runs stops it too.
+  const again = search.run();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  search.edited();
+  assert.equal(calls.filter((call) => call.command === "search_cancel").length, 2);
+  answer(found);
+  await again;
+  assert.equal(search.result, null);
+
+  // A stopped search's error is not shown either; a search not stopped shows its own.
+  const failed = search.run();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await search.cancel();
+  answer(Promise.reject("The search was stopped."));
+  await failed;
+  assert.equal(search.error, "");
 });
 
 test("one order found is ticked; an order reprinted before is printed again only when the owner says so", async () => {
@@ -171,7 +219,7 @@ test("one order found is ticked; an order reprinted before is printed again only
   const before = { ...row("580000000000000042"), reprints: [{ day: "2026-10-07", number: 1 }] };
   const calls = useBackend({
     tree_to_filter: () => 'tracking_id starts_with "JY0000001234"',
-    search_orders: () => ({ loading: false, orders: 1, batches: 1, rows: [before] }),
+    search_orders: () => ({ loading: null, orders: 1, batches: 1, rows: [before] }),
     reprint: () => ({ made: { number: 2, file: "Reprint 2 x1.pdf", path: "C:/r.pdf", orders: 1 }, errors: [] }),
   });
   const search = new Search(() => "2026-10-07", () => "2026-10-27", () => {});
@@ -326,4 +374,23 @@ test("the Saved head sorts the rows oldest or newest first; a batch keeps its pr
   assert.equal(search.isTicked(rows[1]), true, "sorting keeps the ticks");
   search.toggleOrder();
   assert.deepEqual(ids(), ["1", "2", "3", "4"]);
+});
+
+test("a large result has cards for 100 rows at first and 100 more each time the list nears its end", async () => {
+  const many = Array.from({ length: 250 }, (_, i) => row(`5800000000000${String(i).padStart(5, "0")}`));
+  useBackend({ tree_to_filter: () => "", search_orders: () => ({ ...found, orders: many.length, rows: many }) });
+  const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
+  await search.run();
+  assert.equal(search.shownRows().length, 100);
+  assert.equal(texts.search.shown(100, 250), "100 of 250 shown");
+  search.showMore();
+  assert.equal(search.shownRows().length, 200);
+  search.showMore();
+  search.showMore();
+  assert.equal(search.shown, 250, "no further than the rows found");
+  search.selectAll(true);
+  assert.equal(search.ticked.length, 250, "Select all takes every row found, with a card or not");
+  assert.equal(search.rows().length, 250, "Export takes every row found");
+  await search.run();
+  assert.equal(search.shownRows().length, 100, "a new search starts at 100 again");
 });

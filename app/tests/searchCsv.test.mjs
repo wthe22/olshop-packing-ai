@@ -40,8 +40,8 @@ const row = (order_id, items) => ({
 });
 
 const head =
-  "Read date,Read time,Shop,Order ID,Courier,Tracking ID,Province,City,District," +
-  "Ship by,Weight (g),Qty Total,Input hash,Input pages,Reprinted,Quantity,Product name,Variation,Seller SKU";
+  "Read Time,Batch,Input Hash,Input Page,Shop,Order ID,Courier,Tracking ID," +
+  "Qty,Product Name,Variant,SKU,Weight (g),Ship By,Province,City,District";
 
 test("one line per item line; the order's columns on its first line only", () => {
   const two = row("580000000000000042", [
@@ -60,20 +60,20 @@ test("one line per item line; the order's columns on its first line only", () =>
     input_last_page: 5,
     reprints: [],
   };
-  const blank = ",".repeat(14);
+  const blank = ",".repeat(8);
   assert.equal(
     searchCsv([two, bare]),
     [
       head,
-      '2026-10-07,09:12,Toko Alfa,580000000000000042,J&T Express,JY0000001234,JAWA BARAT,KOTA CONTOH,,2026-10-08,490,3,e731bbe96035,3,1,2,"Sepatu Standar, Samping",Hitam,SST-01',
-      `${blank},1,"Spion ""Beat""",,`,
-      "2026-10-07,09:12,,580000000000000057,,,JAWA BARAT,KOTA CONTOH,,,,,e731bbe96035,4-5,0,1,Jok,Merah,JOK-01",
+      '2026-10-07 09:12,2,e731bbe96035,3,Toko Alfa,580000000000000042,J&T Express,JY0000001234,2,"Sepatu Standar, Samping",Hitam,SST-01,490,2026-10-08,JAWA BARAT,KOTA CONTOH,',
+      `${blank}1,"Spion ""Beat""",,,,,,,`,
+      "2026-10-07 09:12,2,e731bbe96035,4..5,,580000000000000057,,,1,Jok,Merah,JOK-01,,,JAWA BARAT,KOTA CONTOH,",
       "",
     ].join("\r\n"),
   );
   assert.equal(searchCsv([]), `${head}\r\n`, "no rows: the heads alone");
   const none = searchCsv([row("580000000000000061", [])]).split("\r\n")[1];
-  assert.ok(none.endsWith(",1,,,,"), "an order with no items keeps one line, its item cells blank");
+  assert.ok(none.includes(",JY0000001234,,,,,490,"), "an order with no items keeps one line, its item cells blank");
 });
 
 test("Export writes the rows as shown into the file the owner names; Cancel writes nothing", async () => {
@@ -81,7 +81,7 @@ test("Export writes the rows as shown into the file the owner names; Cancel writ
   const one = row("580000000000000042", [{ name: "Jok", variant: "", quantity: 1, sku: null }]);
   const calls = useBackend({
     tree_to_filter: () => "",
-    search_orders: () => ({ loading: false, orders: 1, batches: 1, rows: [one] }),
+    search_orders: () => ({ loading: null, orders: 1, batches: 1, rows: [one] }),
     "plugin:dialog|save": () => picked,
     search_export: () => null,
   });

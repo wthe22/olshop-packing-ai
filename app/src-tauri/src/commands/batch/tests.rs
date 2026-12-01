@@ -7,6 +7,7 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
 
 use jiff::civil::Date;
 use packing_engine::accounts::Account;
@@ -31,12 +32,17 @@ use crate::commands::panel::panel;
 use crate::commands::rules::{
     GroupInput, check, new_rule, renamed, rule_groups, rules_view, save_groups, switched,
 };
-use crate::commands::search::{DateRange, ReprintChoice, reprint_orders, reprinted_orders, search};
+use crate::commands::search::{
+    DateRange, ReprintChoice, STOPPED, SearchView, reprint_orders, reprinted_orders, search,
+};
 use crate::commands::start::{start_information, use_folder};
+use crate::index::Progress;
 use crate::{AppState, settings};
 
 const DAY: &str = "2026-10-08";
 const GROUP_FILE: &str = "1-Z Lainnya x4.pdf";
+/// A filter every order matches.
+const ALL: &str = "name contains \"\"";
 
 /// A program folder whose first start chose its `data` folder, with an account for each shop of the
 /// repeat fixture; the guard keeps this test the only one using PDFium.
@@ -439,6 +445,23 @@ fn assert_details(row: &Value) {
     }
 }
 
+/// A search that is not stopped and whose progress is not looked at.
+fn find(state: &AppState, filter: &str, range: Option<&DateRange>) -> Result<SearchView, String> {
+    search(state, filter, range, &AtomicBool::new(false), |_| {})
+}
+
+/// A search tells each date it has searched, and a stopped one ends with no rows.
+fn assert_told_and_stopped(state: &AppState) {
+    let mut told = Vec::new();
+    search(state, ALL, None, &AtomicBool::new(false), |progress| {
+        told.push(progress)
+    })
+    .unwrap();
+    assert_eq!(told, [Progress { done: 1, all: 1 }]);
+    let stopped = search(state, ALL, None, &AtomicBool::new(true), |_| {});
+    assert_eq!(stopped.err().as_deref(), Some(STOPPED));
+}
+
 #[test]
 fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
     let Some((program, state, _guard)) = started("app-search") else {
@@ -447,7 +470,7 @@ fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
     read(&state);
     save(&state);
     state.index().wait();
-    let found = serde_json::to_value(search(&state, "name contains \"\"", None).unwrap()).unwrap();
+    let found = serde_json::to_value(find(&state, ALL, None).unwrap()).unwrap();
     assert_eq!(
         (found["orders"].clone(), found["batches"].clone()),
         (4.into(), 1.into())
@@ -465,7 +488,7 @@ fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
         to: to.into(),
     };
     let orders_in = |from: &str, to: &str| {
-        let found = search(&state, "name contains \"\"", Some(&range(from, to))).unwrap();
+        let found = find(&state, ALL, Some(&range(from, to))).unwrap();
         serde_json::to_value(found).unwrap()["orders"].clone()
     };
     assert_eq!(orders_in(DAY, DAY), 4);
@@ -476,15 +499,11 @@ fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
     );
     assert_eq!(orders_in("2026-10-09", "2026-10-15"), 0, "a range after it");
     assert!(
-        search(
-            &state,
-            "name contains \"\"",
-            Some(&range("2026-10-09", DAY))
-        )
-        .is_err(),
+        find(&state, ALL, Some(&range("2026-10-09", DAY))).is_err(),
         "dates that run backwards"
     );
-    assert!(search(&state, "name has \"x\"", None).is_err());
+    assert!(find(&state, "name has \"x\"", None).is_err());
+    assert_told_and_stopped(&state);
 
     let choices: Vec<ReprintChoice> = found["rows"].as_array().unwrap()[..2]
         .iter()
@@ -500,7 +519,7 @@ fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
     let today = crate::today().to_string();
     let shown = serde_json::to_value(overview(&state, &today).unwrap()).unwrap();
     assert_eq!(shown["reprints"][0]["orders"], 2);
-    let again = serde_json::to_value(search(&state, "name contains \"\"", None).unwrap()).unwrap();
+    let again = serde_json::to_value(find(&state, "name contains \"\"", None).unwrap()).unwrap();
     assert_eq!(
         again["rows"][0]["reprints"][0]["number"], 1,
         "the order printed again is marked"

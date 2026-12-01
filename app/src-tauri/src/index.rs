@@ -10,12 +10,24 @@ use std::sync::{Arc, Mutex};
 use jiff::civil::Date;
 use packing_store::{DateFiles, DateFolder, Day, SearchIndex, StoreError, date_seals};
 
-#[derive(Default)]
+/// How far a long run has come: `done` of `all` dates.
+#[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
+pub(crate) struct Progress {
+    pub(crate) done: usize,
+    pub(crate) all: usize,
+}
+
 enum Built {
-    #[default]
-    Loading,
+    /// The dates read so far.
+    Loading(Progress),
     Ready(SearchIndex),
     Failed(String),
+}
+
+impl Default for Built {
+    fn default() -> Self {
+        Built::Loading(Progress::default())
+    }
 }
 
 #[derive(Default)]
@@ -42,8 +54,17 @@ impl Index {
         };
         let holder = self.0.clone();
         std::thread::spawn(move || {
+            let read = |done, all| {
+                let mut holder = holder.lock().unwrap();
+                if let (true, Built::Loading(progress)) = (
+                    holder.data_dir.as_ref() == Some(&data_dir),
+                    &mut holder.built,
+                ) {
+                    *progress = Progress { done, all };
+                }
+            };
             let built = date_seals(&data_dir)
-                .and_then(|seals| SearchIndex::build(&data_dir).map(|index| (index, seals)));
+                .and_then(|seals| SearchIndex::build(&data_dir, read).map(|index| (index, seals)));
             let mut holder = holder.lock().unwrap();
             if holder.data_dir.as_ref() != Some(&data_dir) {
                 return;
@@ -66,7 +87,7 @@ impl Index {
         let mut holder = self.0.lock().unwrap();
         match &mut holder.built {
             Built::Ready(index) => index.refresh(day),
-            Built::Loading => holder.pending.push(day.clone()),
+            Built::Loading(_) => holder.pending.push(day.clone()),
             Built::Failed(_) => {}
         }
     }
@@ -99,16 +120,24 @@ impl Index {
     /// Run `f` on the index; `None` while it is being built.
     pub(crate) fn with<R>(&self, f: impl FnOnce(&SearchIndex) -> R) -> Result<Option<R>, String> {
         match &self.0.lock().unwrap().built {
-            Built::Loading => Ok(None),
+            Built::Loading(_) => Ok(None),
             Built::Ready(index) => Ok(Some(f(index))),
             Built::Failed(error) => Err(format!("The search index could not be built: {error}")),
+        }
+    }
+
+    /// How many dates the build has read, while it runs.
+    pub(crate) fn building(&self) -> Option<Progress> {
+        match self.0.lock().unwrap().built {
+            Built::Loading(progress) => Some(progress),
+            _ => None,
         }
     }
 
     /// Wait until the build has ended; for the tests, which search right after a start.
     #[cfg(test)]
     pub(crate) fn wait(&self) {
-        while matches!(self.0.lock().unwrap().built, Built::Loading) {
+        while matches!(self.0.lock().unwrap().built, Built::Loading(_)) {
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
     }

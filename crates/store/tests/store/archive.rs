@@ -169,7 +169,7 @@ fn a_date_is_archived_when_none_of_its_live_inputs_is_there() {
 #[test]
 fn the_index_tells_the_archived_dates_from_their_folders() {
     let (data, folder) = saved_date("archive-index");
-    let index = SearchIndex::build(data.path()).unwrap();
+    let index = SearchIndex::build(data.path(), |_, _| {}).unwrap();
     assert!(index.archived_dates(data.path()).is_empty());
     archive(plan_archive(&folder, TODAY).unwrap());
     assert_eq!(

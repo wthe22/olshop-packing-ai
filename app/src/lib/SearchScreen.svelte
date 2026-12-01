@@ -3,7 +3,8 @@
   // Each order is a card (`SearchRow`) that opens its group PDF and its details and carries its
   // *Reprinted* mark; the *Saved* head sorts them oldest or newest first; the ticked cards are
   // reprinted into one PDF from the bar at the foot. Enter in a box searches, so a scanned tracking
-  // ID finds its order at once. The state and the commands are `search.svelte.ts`.
+  // ID finds its order at once; a long search shows its progress, and **Cancel** in **Search**'s place
+  // stops it. The state and the commands are `search.svelte.ts`.
   import { onMount } from "svelte";
   import { Search } from "./search.svelte";
   import type { RangePreset } from "./searchRange";
@@ -12,6 +13,7 @@
   import BoxesEditor from "./BoxesEditor.svelte";
   import Icon from "./Icon.svelte";
   import SearchRow from "./SearchRow.svelte";
+  import ProgressLine from "./ProgressLine.svelte";
   import { access } from "./readOnly.svelte";
 
   let {
@@ -48,6 +50,18 @@
     search.loadCouriers();
   });
 
+  // Calls `onNear` when the node comes near the bottom of the scrolled list, to draw more cards.
+  function nearEnd(node: HTMLElement, onNear: () => void) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) onNear();
+      },
+      { rootMargin: "600px" },
+    );
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  }
+
   function onKey(event: KeyboardEvent) {
     const target = event.target;
     if (event.key !== "Enter" || !(target instanceof HTMLInputElement)) return;
@@ -67,7 +81,7 @@
         fields={conditionFields}
         couriers={search.couriers}
         accounts={search.accounts}
-        onEdit={search.invalidate}
+        onEdit={search.edited}
       />
     </div>
     <div class="scope">
@@ -102,9 +116,13 @@
       {/if}
       <div class="run">
         <button title={words.resetTitle} disabled={search.busy} onclick={search.reset}>{words.reset}</button>
-        <button class="primary go" disabled={search.busy} onclick={search.run}
-          ><Icon name="search" size={16} />{words.search}</button
-        >
+        {#if search.searching}
+          <button class="go" onclick={search.cancel}>{words.cancel}</button>
+        {:else}
+          <button class="primary go" disabled={search.busy} onclick={search.run}
+            ><Icon name="search" size={16} />{words.search}</button
+          >
+        {/if}
       </div>
     </div>
   </div>
@@ -112,8 +130,16 @@
   {#if search.error}
     <p class="error">{search.error}</p>
   {/if}
-  {#if search.loading}
-    <p class="muted">{words.loading}</p>
+  {#if search.searching}
+    {#if search.progress}
+      <ProgressLine
+        text={words.progress(search.progress.stage, search.progress.done, search.progress.all)}
+        done={search.progress.done}
+        all={search.progress.all}
+      />
+    {:else}
+      <ProgressLine text={words.searching} />
+    {/if}
   {/if}
 
   {#if search.result}
@@ -153,7 +179,7 @@
             <span>{words.columns.label}</span>
             <span></span>
           </div>
-          {#each search.rows() as row (row.day + row.order_id)}
+          {#each search.shownRows() as row (row.day + row.order_id)}
             <SearchRow
               {row}
               ticked={search.isTicked(row)}
@@ -165,6 +191,9 @@
             />
           {/each}
         </div>
+        {#if search.shown < search.result.orders}
+          <p class="more" use:nearEnd={search.showMore}>{words.shown(search.shown, search.result.orders)}</p>
+        {/if}
       </div>
       {#if search.findings.length > 0}
         <div class="error">
@@ -345,8 +374,11 @@
     flex: 1;
   }
 
-  .muted {
+  /* Under the cards while more are to come as the list is scrolled. */
+  .more {
+    margin: 0.75rem 0;
     color: var(--text-muted);
+    text-align: center;
   }
 
   /* The heads, then one card per order, on columns all share: the tick, the order, the tracking and
