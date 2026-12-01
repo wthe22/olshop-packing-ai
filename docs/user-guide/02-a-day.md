@@ -35,15 +35,17 @@ The **Day** screen shows what has been saved on the open date and is the way to 
   shows it; the orders per courier (the count to hand over at each pickup); each batch's label files with
   their pages; the pick list of the whole day; last, every order content of the day with its orders, the
   most orders first. When the date holds more than one account, the list beside the title shows **All
-  accounts** or one account's orders alone. **PDF** writes that summary as a PDF and opens it; **Back**
-  returns to the day. A day summary still open in a PDF viewer may have to be closed first.
+  accounts** or one account's orders alone. Click a column head of the picks or the order contents to sort
+  by it (units or item; number, items or orders); click it again for the other way. **Save to PDF** asks
+  where to save and saves the summary there, sorted as shown; nothing goes into the data folder. **Back**
+  returns to the day. A PDF still open in a PDF viewer may have to be closed before it is saved over.
 - Each batch is a card: "Batch 2", "saved 09:12 · 2 files · 129 orders · 2 accounts" (how many accounts
   the batch's orders are of), one line per group PDF (`2-A`, its name,
   "88 orders", "3 contents") with **Print** and **Open**; its **▸** lists the group's order contents in
   printing order ("Sepatu Standar ×1 · 80 orders"). **Summary** which shows the batch's summary in
-  the app the same way: its facts, each group with its order contents, the picks. There **PDF** opens the
-  batch's summary PDF (print it from the PDF viewer), or, with one account chosen, writes the summary of
-  that account's orders in the batch and opens it.
+  the app the same way: its facts, each group with its order contents, the picks. There **Save to PDF**
+  saves the batch's summary, or with one account chosen the summary of that account's orders, where you
+  choose.
 - **Reprints**, under the batches, lists each reprint made on the date: `R1`, when it was made, its
   orders, **Print**, **Open**, and **Orders ▸** for the orders in it. An order whose batch was undone since
   shows its Order ID and *no longer saved*.

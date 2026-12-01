@@ -1,0 +1,92 @@
+<script lang="ts">
+  // One part of a summary as a card under its shaded head, as the PDF's grey bars; the tables in it
+  // share the column heads and ruled rows styled here.
+  import type { Snippet } from "svelte";
+
+  let {
+    heading,
+    right = null,
+    children,
+  }: {
+    heading: string;
+    right?: string | null;
+    children: Snippet;
+  } = $props();
+</script>
+
+<section class="part">
+  <div class="head">
+    <span class="heading">{heading}</span>
+    {#if right}<span class="right">{right}</span>{/if}
+  </div>
+  {@render children()}
+</section>
+
+<style>
+  .part {
+    margin-bottom: 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .head {
+    display: flex;
+    gap: 0.8rem;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+
+  .heading {
+    flex: 1;
+    white-space: pre-wrap;
+  }
+
+  .right {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .part :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  /* The column heads, small and faint, as the Plan screen's. */
+  .part :global(th) {
+    padding: 0.35rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-faint);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .part :global(td) {
+    padding: 0.3rem 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+  }
+
+  .part :global(tbody:last-child tr:last-child td) {
+    border-bottom: none;
+  }
+
+  .part :global(.num) {
+    width: 6rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .part :global(.key) {
+    font-weight: 600;
+  }
+</style>

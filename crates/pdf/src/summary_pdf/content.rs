@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use packing_engine::ids::CourierCode;
+use packing_engine::ids::{BatchId, CourierCode};
 use packing_engine::orders::display_name;
 use packing_engine::record::{
     AccountCount, BatchSaved, LeftOutReason, SCHEMA, SavedOrder, account_counts, order_units,
@@ -15,6 +15,7 @@ use packing_engine::workflows::{Courier, courier_name};
 use crate::PDFIUM_VERSION;
 use crate::facts::{Row, Section};
 use crate::summary_pdf::SummaryFacts;
+use crate::summary_view::{BatchInputs, InputFile, Ledger, Part};
 
 /// The header's counts: orders, units and group PDFs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -149,11 +150,7 @@ fn group_name<'r>(record: &'r BatchSaved, code: &str) -> &'r str {
 /// The facts pages of `record`, which is `whole` itself or one account's part of it: the accounts (on the
 /// summary of all accounts only), the couriers, the warnings, the whole batch's inputs with its
 /// ledger, the sort rule and the versions, from what `of` gives.
-pub(crate) fn facts(
-    record: &BatchSaved,
-    whole: &BatchSaved,
-    of: &SummaryFacts<'_>,
-) -> Vec<Section> {
+pub(crate) fn facts(record: &BatchSaved, whole: &BatchSaved, of: &SummaryFacts<'_>) -> Vec<Part> {
     let (app, couriers) = (of.app, of.couriers);
     let section = |heading: &str, rows: Vec<Row>| Section {
         heading: heading.to_string(),
@@ -167,42 +164,45 @@ pub(crate) fn facts(
             account_rows(&account_counts([whole], of.accounts)),
         )
     });
-    accounts
-        .into_iter()
-        .chain([
-            section("Couriers", courier_rows(&record.orders, couriers)),
-            section(
-                "Warnings",
-                if record.warnings.is_empty() {
-                    vec![Row::new("none")]
-                } else {
-                    record
-                        .warnings
-                        .iter()
-                        .map(|w| Row::new(w.text.clone()))
-                        .collect()
-                },
-            ),
-            section("Inputs", input_rows(whole)),
-            section(
-                &format!("Sort rule · {}", record.sort_rule.name),
+    let before = accounts.into_iter().chain([
+        section("Couriers", courier_rows(&record.orders, couriers)),
+        section(
+            "Warnings",
+            if record.warnings.is_empty() {
+                vec![Row::new("none")]
+            } else {
                 record
-                    .sort_rule
-                    .label_groups
+                    .warnings
                     .iter()
-                    .map(|group| {
-                        let filter = group.filter.as_deref().unwrap_or("every order left");
-                        Row::new(format!("{} · {filter}", group.name)).key(group.code.clone())
-                    })
-                    .collect(),
-            ),
-            section(
-                "Versions",
-                vec![Row::new(format!(
-                    "schema {SCHEMA} · Packing v{app} · PDFium {PDFIUM_VERSION}"
-                ))],
-            ),
-        ])
+                    .map(|w| Row::new(w.text.clone()))
+                    .collect()
+            },
+        ),
+    ]);
+    let after = [
+        section(
+            &format!("Sort rule · {}", record.sort_rule.name),
+            record
+                .sort_rule
+                .label_groups
+                .iter()
+                .map(|group| {
+                    let filter = group.filter.as_deref().unwrap_or("every order left");
+                    Row::new(format!("{} · {filter}", group.name)).key(group.code.clone())
+                })
+                .collect(),
+        ),
+        section(
+            "Versions",
+            vec![Row::new(format!(
+                "schema {SCHEMA} · Packing v{app} · PDFium {PDFIUM_VERSION}"
+            ))],
+        ),
+    ];
+    before
+        .map(Part::Facts)
+        .chain([Part::inputs(vec![batch_inputs(whole, None)])])
+        .chain(after.into_iter().map(Part::Facts))
         .collect()
 }
 
@@ -218,17 +218,40 @@ pub(crate) fn account_rows(counts: &[AccountCount]) -> Vec<Row> {
         .collect()
 }
 
-/// Each input: the name it had, its pages and its short hash; then the ledger in bold.
-pub(crate) fn input_rows(record: &BatchSaved) -> Vec<Row> {
-    record
-        .inputs
+/// The batch's inputs and its ledger, named `batch` when the summary lists several batches.
+pub(crate) fn batch_inputs(record: &BatchSaved, batch: Option<BatchId>) -> BatchInputs {
+    BatchInputs {
+        batch,
+        files: record
+            .inputs
+            .iter()
+            .map(|input| InputFile {
+                name: input.filename.clone(),
+                pages: input.page_count,
+                hash: input.sha256.short().to_string(),
+            })
+            .collect(),
+        ledger: ledger(record),
+    }
+}
+
+/// The PDF's rows of a batch's inputs: each input with its pages and its short hash, then the
+/// ledger in bold, each keyed by the batch when it is named.
+pub(crate) fn input_rows(inputs: &BatchInputs) -> Vec<Row> {
+    let keyed = |row: Row| match inputs.batch {
+        Some(batch) => row.key(batch.to_string()),
+        None => row,
+    };
+    inputs
+        .files
         .iter()
-        .map(|input| {
-            Row::new(input.filename.clone())
-                .count(0, usize::from(input.page_count), "page", "pages")
-                .tail(input.sha256.short())
+        .map(|file| {
+            Row::new(file.name.clone())
+                .count(0, usize::from(file.pages), "page", "pages")
+                .tail(file.hash.clone())
         })
-        .chain([Row::new(ledger(record)).bold()])
+        .chain([Row::new(ledger_text(inputs.ledger)).bold()])
+        .map(keyed)
         .collect()
 }
 
@@ -259,9 +282,8 @@ pub(crate) fn courier_rows<'r>(
         .collect()
 }
 
-/// `<read> pages read = <written> written + <left> left out (<r> repeats, <s> saved earlier)`, in
-/// pages.
-fn ledger(record: &BatchSaved) -> String {
+/// Where the batch's pages went.
+fn ledger(record: &BatchSaved) -> Ledger {
     let pages = |start: u16, end: u16| u32::from(end - start) + 1;
     let read: u32 = record.inputs.iter().map(|i| u32::from(i.page_count)).sum();
     let written: u32 = record
@@ -278,6 +300,23 @@ fn ledger(record: &BatchSaved) -> String {
             LeftOutReason::SavedEarlier { .. } => earlier += pages(left.page_start, left.page_end),
         }
     }
+    Ledger {
+        read,
+        written,
+        repeats,
+        earlier,
+    }
+}
+
+/// `<read> pages read = <written> written + <left> left out (<r> repeats, <s> saved earlier)`: the
+/// verifier reads it back.
+fn ledger_text(ledger: Ledger) -> String {
+    let Ledger {
+        read,
+        written,
+        repeats,
+        earlier,
+    } = ledger;
     format!(
         "{read} pages read = {written} written + {} left out ({repeats} repeats, {earlier} saved earlier)",
         repeats + earlier

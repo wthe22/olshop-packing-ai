@@ -19,6 +19,7 @@ mod facts;
 pub mod logo;
 mod page;
 pub mod read;
+pub mod summary_order;
 pub mod summary_pdf;
 pub mod summary_view;
 pub mod worker;

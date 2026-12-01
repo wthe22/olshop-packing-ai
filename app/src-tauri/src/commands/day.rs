@@ -1,6 +1,7 @@
 //! The Day screen (05-after-save.md): the open date from its files, and what changes it — the Sent
-//! mark, the Printed tick, revert and restore — each one commit through `packing-batch`; the day
-//! summary, written from the date; and *Open* on an output, which writes a missing one again.
+//! mark, the Printed tick, revert and restore — each one commit through `packing-batch`; the
+//! summaries, read and saved where the owner chooses; and *Open* on an output, which writes a
+//! missing one again.
 
 mod damage;
 pub mod edited;
@@ -11,10 +12,7 @@ mod view;
 use std::path::PathBuf;
 
 use jiff::civil::Date;
-use packing_batch::{
-    AccountSummaryOutcome, AccountSummaryRequest, DaySummaryRequest, RestoreOutcome,
-    RestoreRequest, RevertedPdfs, account_summary, restore,
-};
+use packing_batch::{RestoreOutcome, RestoreRequest, RevertedPdfs, restore};
 use packing_engine::ids::BatchId;
 use packing_store::{Day, older_data};
 use serde::Serialize;
@@ -79,83 +77,6 @@ pub(crate) fn mark(
             Mark::Sent => packing_batch::set_sent(&mut open.files, batch, group, on),
         }
         .map_err(|error| error.to_string())
-    })
-}
-
-/// Write the date's day summary of all accounts or of `account` and return its path.
-pub(crate) fn write_day_summary(
-    state: &AppState,
-    day: &str,
-    account: Option<&str>,
-) -> Result<String, String> {
-    let date = date_of(day)?;
-    let (_, workflows) = settings::workflows(state.program())?;
-    state.write_day(date, |open| {
-        open.files
-            .check_writable()
-            .map_err(|error| error.to_string())?;
-        let path = state
-            .with_worker(|worker| {
-                packing_batch::day_summary(&DaySummaryRequest {
-                    worker,
-                    folder: &open.folder,
-                    day: open.files.day(),
-                    couriers: &workflows.couriers,
-                    accounts: &workflows.accounts,
-                    account,
-                })
-            })?
-            .map_err(|error| error.to_string())?;
-        Ok(path.display().to_string())
-    })
-}
-
-/// An account's summary of a batch: its path when kept, else the verifier's findings.
-#[derive(Debug, Serialize)]
-pub struct AccountSummaryView {
-    pub(crate) path: Option<String>,
-    pub(crate) errors: Vec<String>,
-}
-
-pub(crate) fn write_account_summary(
-    state: &AppState,
-    day: &str,
-    batch: BatchId,
-    account: &str,
-) -> Result<AccountSummaryView, String> {
-    let date = date_of(day)?;
-    let (_, workflows) = settings::workflows(state.program())?;
-    state.write_day(date, |open| {
-        open.files
-            .check_writable()
-            .map_err(|error| error.to_string())?;
-        let outcome = state
-            .with_worker(|worker| {
-                account_summary(&AccountSummaryRequest {
-                    worker,
-                    files: &open.files,
-                    batch,
-                    account,
-                    couriers: &workflows.couriers,
-                    accounts: &workflows.accounts,
-                    app: APP_VERSION,
-                })
-            })?
-            .map_err(|error| error.to_string())?;
-        Ok(match outcome {
-            AccountSummaryOutcome::Written(path) => AccountSummaryView {
-                path: Some(path.display().to_string()),
-                errors: Vec::new(),
-            },
-            AccountSummaryOutcome::Findings(findings) => AccountSummaryView {
-                path: None,
-                errors: findings
-                    .errors
-                    .into_iter()
-                    .chain(findings.warnings)
-                    .collect(),
-            },
-        })
     })
 }
 
@@ -313,37 +234,6 @@ pub async fn revert_last(
     })
     .await
     .map_err(|error| format!("the revert task stopped: {error}"))?
-}
-
-/// **Day summary**: the date's summary PDF, written on its own thread; its path comes back.
-#[tauri::command]
-pub async fn day_summary(
-    app: AppHandle,
-    day: String,
-    account: Option<String>,
-) -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        write_day_summary(&state, &day, account.as_deref())
-    })
-    .await
-    .map_err(|error| format!("the day summary task stopped: {error}"))?
-}
-
-/// An account's **summary** of a batch, written and checked on its own thread.
-#[tauri::command]
-pub async fn account_summary_pdf(
-    app: AppHandle,
-    day: String,
-    batch: BatchId,
-    account: String,
-) -> Result<AccountSummaryView, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        write_account_summary(&state, &day, batch, &account)
-    })
-    .await
-    .map_err(|error| format!("the account summary task stopped: {error}"))?
 }
 
 /// *Open* a group PDF or summary PDF in the PC's default PDF viewer, on its own thread: one that is

@@ -8,16 +8,11 @@
 
 mod content;
 
-use std::path::Path;
-
 use jiff::civil::Date;
 use packing_engine::accounts::Account;
 use packing_engine::record::{BatchSaved, of_account};
 use packing_engine::workflows::Courier;
-use pdfium_render::prelude::Pdfium;
 
-use crate::PdfError;
-use crate::summary_pdf::write_view;
 use crate::summary_view::{Part, SummaryView};
 
 /// One live batch of the date.
@@ -84,23 +79,12 @@ pub fn day_summary_view(facts: &DayFacts<'_>) -> SummaryView {
             facts.date
         ),
         counts: content::header_counts(shown),
-        parts: content::sections(shown, facts)
+        parts: content::parts(shown, facts)
             .into_iter()
-            .map(Part::Facts)
             .chain(Part::picks(content::picks(shown)))
             .chain(contents)
             .collect(),
     }
-}
-
-/// Write the day summary, printed at `printed` (`hh:mm`), and return its page count.
-pub fn write_day_summary(
-    pdfium: &Pdfium,
-    path: &Path,
-    facts: &DayFacts<'_>,
-    printed: &str,
-) -> Result<usize, PdfError> {
-    write_view(pdfium, path, &day_summary_view(facts), printed)
 }
 
 #[cfg(test)]

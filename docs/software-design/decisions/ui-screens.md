@@ -40,8 +40,8 @@ time though every file is read; the mark before the file's name moved the row.
 ## D-UI-19 — A summary is read in the app, without a PDF
 
 **Decision.** **Summary** on a batch card and **Day summary** open the [Summary](../ui/summary.md) screen:
-the summary of a batch or of the date, with an account list, read from the date's files. Its **PDF** writes
-and opens the PDF. A group PDF's row on the Day screen lists its order contents (**▸**).
+the summary of a batch or of the date, with an account list, read from the date's files. Its **Save to PDF**
+saves it ([D-UI-23](#d-ui-23--a-summary-sorts-and-is-saved-where-the-owner-chooses)). A group PDF's row on the Day screen lists its order contents (**▸**).
 
 **Why.** The owner's words (2026-11-27): a summary should be viewable without making PDFs; and a date whose
 PDFs are gone ([archive](../app/archive.md)) must still show what it holds.
@@ -74,3 +74,19 @@ SKU. It writes only the file chosen, so it works in read-only mode too.
 facts once.
 
 **Applies to.** [Search](../ui/search.md#export).
+
+## D-UI-23 — A summary sorts, and is saved where the owner chooses
+
+**Decision.** On the [Summary](../ui/summary.md) screen the inputs are a table (*File*, *Pages*, *Hash*) with
+each batch's ledger as a short line; the picks and the order contents are tables whose heads sort them, by
+units or item, by number, items or orders, either way. **Save to PDF** asks where to save and saves the
+summary there in the order shown, never into the data folder, and opens nothing. It writes only the file
+chosen, so it works in read-only mode, on a date made read only and on an archived date.
+
+**Why.** The owner's words (2026-12-01): the screen was too much like the PDF and not interactive, the
+inputs looked ugly; a summary saved into a date folder bloats an archived date and nothing clears it. The
+owner chose the table with the hash, a button named *Save to PDF* that only saves, the PDF following the
+screen's order, and saving in read-only mode like Search's export.
+
+**Applies to.** [Summary](../ui/summary.md), [summary PDF](../labels/summary-pdf.md),
+[day summary](../labels/day-summary.md), [files](../data/files.md#the-summaries-made-on-request).

@@ -7,12 +7,14 @@
 // read again) → *Back* → the amend's selection page → Plan → Day. The Plan screen's *Back* returns
 // to the PDF selection page with the files still listed, for a new batch and an amend alike.
 
-import { open } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import { listen } from "@tauri-apps/api/event";
 import * as start from "./api/start";
 import * as dayData from "./api/day";
 import * as panelData from "./api/panel";
 import * as batch from "./api/batch";
+import * as summaryData from "./api/summary";
+import type { SummaryOrder } from "./api/summary";
 import { DayOutputs } from "./dayOutputs.svelte";
 import { DayFiles } from "./dayFiles.svelte";
 import { Archiving } from "./archiving.svelte";
@@ -434,31 +436,32 @@ export class Shell {
     this.screen = "summary";
   };
 
-  // **PDF** on the Summary screen: the batch's own summary PDF of every account, else the summary
-  // written for the date or for one account, then opened.
-  summaryPdf = async (account: string | null) => {
-    const batch = this.summaryBatch;
-    if (batch === null) return this.daySummary(account);
-    if (account !== null) return this.accountSummary(batch, account);
-    const file = this.overview?.batches.find((view) => view.batch === batch)?.summary;
-    if (file) await this.outputs.open(this.day, file);
-  };
-
-  // The open date's day summary PDF of every account or of one, written from its journal, then
-  // opened.
-  daySummary = async (account: string | null) => {
-    await this.waitFor(texts.day.writingDaySummary, async () =>
-      start.openPath(await dayData.writeDaySummary(this.day, account)),
+  // **Save to PDF** on the Summary screen: the summary in the screen's order, saved where the owner
+  // chooses and never into the data folder; the path comes back, or `null` when nothing was saved.
+  // The findings of a check that kept nothing are shown.
+  saveSummary = async (account: string | null, order: SummaryOrder): Promise<string | null> => {
+    const [day, of] = [this.day, this.summaryBatch];
+    let path: string | null;
+    try {
+      path = await save({
+        defaultPath: texts.summary.fileName(day, of, account),
+        filters: [{ name: "PDF", extensions: ["pdf"] }],
+      });
+    } catch (e) {
+      this.error = String(e);
+      return null;
+    }
+    if (!path) return null;
+    const chosen = path;
+    const errors = await this.waitFor(texts.summary.saving, () =>
+      summaryData.saveSummaryPdf(day, of, account, order, chosen),
     );
+    if (errors === null) return null;
+    if (errors.length > 0) {
+      this.error = errors.join(" ");
+      return null;
+    }
+    return chosen;
   };
 
-  // An account's summary of a batch: written and checked, then opened; the findings of a check
-  // that kept nothing are shown.
-  accountSummary = async (batch: number, account: string) => {
-    await this.waitFor(texts.day.writingAccountSummary(account), async () => {
-      const result = await dayData.accountSummaryPdf(this.day, batch, account);
-      if (result.path !== null) await start.openPath(result.path);
-      else this.error = result.errors.join(" ");
-    });
-  };
 }

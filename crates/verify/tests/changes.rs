@@ -11,8 +11,8 @@ use common::{
     summary_pdf,
 };
 use packing_verify::{
-    Account, AccountSummaryCheck, Findings, ReprintCheck, ReprintSource, RestoreCheck,
-    verify_account_summary, verify_reprint, verify_restore,
+    Account, BatchSummaryCheck, Findings, ReprintCheck, ReprintSource, RestoreCheck,
+    verify_batch_summary, verify_reprint, verify_restore,
 };
 
 const REPRINT_FILE: &str = "Reprint 1 x2.pdf";
@@ -157,10 +157,10 @@ fn account_summary(
     if let Some(lines) = lines {
         summary_pdf(&path, lines);
     }
-    verify_account_summary(&AccountSummaryCheck {
+    verify_batch_summary(&BatchSummaryCheck {
         date_dir: &folder.date(),
         batch,
-        account,
+        account: Some(account),
         accounts,
         path: &path,
     })
@@ -173,6 +173,22 @@ fn an_accounts_summary_counts_its_orders_and_the_whole_ledger() {
     };
     let right = alfa("account-right", Some(&alfa_right()), 1);
     assert!(right.is_clean(), "{right:?}");
+
+    let folder = Folder::new("all-accounts");
+    Files::of(1, "").write(&folder.date());
+    let path = folder.date().join("saved summary.pdf");
+    summary_pdf(&path, &right_summary());
+    let all = verify_batch_summary(&BatchSummaryCheck {
+        date_dir: &folder.date(),
+        batch: 1,
+        account: None,
+        accounts: &accounts(),
+        path: &path,
+    });
+    assert!(
+        all.is_clean(),
+        "the summary of all accounts counts every order: {all:?}"
+    );
 
     let whole = alfa("account-whole", Some(&right_summary()), 1);
     assert!(

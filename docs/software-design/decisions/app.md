@@ -118,8 +118,8 @@ group PDFs, the summary PDF, the reprints and the summaries made on request (R-A
 and no `output/`. What an operation writes waits in `.partial/` of the date folder until its commit
 (D-APP-11); an input is copied to `{name}.partial` beside its name and renamed. The names: `{batch} Input
 {pdf} {short hash}.pdf` (D-APP-10), `{batch}-{code} {name} x{count}.pdf`, `{batch} Summary.pdf`,
-`{batch} Summary - {account}.pdf`, `Reprint {n} x{count}.pdf`, `Day Summary.pdf` and `Day Summary -
-{account}.pdf` (R-APP-14, R-APP-15). A name `day.toml` records stays as recorded. The folders of v0.7
+`Reprint {n} x{count}.pdf` (R-APP-14, R-APP-15); a summary made on request is saved where the owner chooses
+([D-UI-23](ui-screens.md)). A name `day.toml` records stays as recorded. The folders of v0.7
 are not read ([D-APP-46](versions.md)).
 
 **Why.** The owner's choice: one Explorer window shows a date's whole work, a batch's files side by side by

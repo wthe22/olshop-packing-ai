@@ -10,7 +10,7 @@ use regex::Regex;
 
 use crate::ledger::account_of;
 use crate::record::{Batch, Order, pages};
-use crate::{AccountSummaryCheck, Findings};
+use crate::{BatchSummaryCheck, Findings};
 
 fn counts_re() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
@@ -49,11 +49,11 @@ pub(crate) fn check_summary(batch: &Batch, output_dir: &Path, findings: &mut Fin
     check_counts(batch, batch, &path, file, findings);
 }
 
-/// An account's summary of `batch`: its header and group bars count the account's orders and the
-/// groups that hold one; its ledger is the whole batch's.
-pub(crate) fn check_account_summary(
+/// A summary of `batch` saved on request: its header and group bars count the account's orders and
+/// the groups that hold one (every order when of all accounts); its ledger is the whole batch's.
+pub(crate) fn check_batch_summary(
     batch: &Batch,
-    check: &AccountSummaryCheck<'_>,
+    check: &BatchSummaryCheck<'_>,
     findings: &mut Findings,
 ) {
     let path = check.path;
@@ -65,8 +65,10 @@ pub(crate) fn check_account_summary(
         return;
     }
     let mut mine = batch.clone();
-    mine.orders
-        .retain(|order| account_of(order.shop.as_deref(), check.accounts) == check.account);
+    if let Some(account) = check.account {
+        mine.orders
+            .retain(|order| account_of(order.shop.as_deref(), check.accounts) == account);
+    }
     let orders = &mine.orders;
     mine.groups
         .retain(|group| orders.iter().any(|order| order.group == group.code));

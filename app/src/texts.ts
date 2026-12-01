@@ -5,6 +5,7 @@
 import type { Choice, Question } from "./lib/confirm.svelte";
 import { count } from "./count";
 import { searchTexts } from "./searchTexts";
+import { summaryTexts } from "./summaryTexts";
 import { settingsTexts } from "./settingsTexts";
 import { accountsTexts } from "./accountsTexts";
 import { archiveTexts } from "./archiveTexts";
@@ -133,10 +134,7 @@ export const texts = {
     // An order of a reprint whose batch was reverted since: only its Order ID is left.
     notSaved: "no longer saved",
     daySummary: "Day summary",
-    writingAccountSummary: (account: string) => `Writing the summary of ${account}`,
-    // The dialog while a file is written that the owner waits for: the day summary, or an output
-    // that *Open* found missing.
-    writingDaySummary: "Writing the day summary",
+    // The dialog while an output that *Open* found missing is written again.
     writingAgain: (file: string) => `Writing ${file} again`,
     // The data folder also holds data of an older version, which is not read.
     older: (version: string, names: string[]) =>
@@ -212,17 +210,8 @@ export const texts = {
   // Plan screen. The buttons are the courier names, then *Not a courier*, *I don't know* and
   // *Skip all*; Esc skips only the one logo shown.
   // The shop prompt: an account for each sender no account lists, and for the labels with no sender.
-  // The Summary screen: a batch's or the date's summary as its PDF shows it, read in the app.
-  summary: {
-    batch: (n: number) => `Summary · Batch ${n}`,
-    day: "Day summary",
-    allAccounts: "All accounts",
-    account: "Account",
-    pdf: "PDF",
-    pdfTitle: "Write this summary as a PDF and open it",
-    back: "Back",
-    loading: "Reading the summary",
-  },
+  summary: summaryTexts,
+
   shops: {
     title: "Which account are these orders for?",
     intro: "A shop is remembered with its account.",

@@ -75,7 +75,7 @@ between its rows. The title bar and the panel are the darkest layer (in the ligh
 - **A button** is one short word or two for what it does, in the owner's words: *Add*, *Save*, *Discard*,
   *Delete*, *Rename*. It never names its target (not *Add to Wed, 7 Oct*, not *Delete account*): the title
   and the place say what it acts on (R-UI-51).
-- **A wait**: a file the owner waits for (the day summary, an output written again) shows a dialog with its
+- **A wait**: a file the owner waits for (a summary saved, an output written again) shows a dialog with its
   line and a moving bar once it takes longer than a moment, over a backdrop that takes the clicks; a second
   click while it is written starts nothing.
 - **Dates** read *Wed, 21 Oct* (*Wed, 21 Oct 2026* in the title bar); **a time** always carries its word

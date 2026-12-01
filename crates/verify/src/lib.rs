@@ -74,12 +74,13 @@ pub struct ReadAgainCheck<'a> {
     pub partial_dir: &'a Path,
 }
 
-/// What an account's summary of a batch is checked against: the date folder with its current
-/// files, the live batch, the account, the accounts of `config.toml` and the file written.
-pub struct AccountSummaryCheck<'a> {
+/// What a batch's summary saved on request is checked against: the date folder with its current
+/// files, the live batch, the account (none: all accounts), the accounts of `config.toml` and the
+/// file written.
+pub struct BatchSummaryCheck<'a> {
     pub date_dir: &'a Path,
     pub batch: u8,
-    pub account: &'a str,
+    pub account: Option<&'a str>,
     pub accounts: &'a [Account],
     pub path: &'a Path,
 }
@@ -137,12 +138,13 @@ pub fn verify_batch(check: &BatchCheck<'_>) -> Findings {
     findings
 }
 
-/// V6 on an account's summary of a live batch: the account's orders only.
-pub fn verify_account_summary(check: &AccountSummaryCheck<'_>) -> Findings {
+/// V6 on a summary of a live batch saved on request: of all accounts, or of the account's orders
+/// only.
+pub fn verify_batch_summary(check: &BatchSummaryCheck<'_>) -> Findings {
     let mut findings = Findings::default();
     match DateFiles::read(check.date_dir) {
         Ok(date) => match date.and_then(|date| date.batch(check.batch)) {
-            Some(batch) => summary::check_account_summary(&batch, check, &mut findings),
+            Some(batch) => summary::check_batch_summary(&batch, check, &mut findings),
             None => findings.error(format!("batch {} is not live", check.batch)),
         },
         Err(why) => findings.error(why),

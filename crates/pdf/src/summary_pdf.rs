@@ -16,14 +16,14 @@ use pdfium_render::prelude::Pdfium;
 
 use crate::PdfError;
 use crate::facts::{
-    GAP_BELOW_SECTION, KEY_W, ROW_H, ROW_PT, RULE_GAP, TEXT_RIGHT, TEXT_X, draw_bar, draw_rule,
-    draw_section, keep_together, new_page,
+    GAP_BELOW_SECTION, KEY_W, ROW_H, ROW_PT, RULE_GAP, Section, TEXT_RIGHT, TEXT_X, draw_bar,
+    draw_rule, draw_section, keep_together, new_page,
 };
 use crate::page::emit::{emit, header_ops};
 use crate::page::fonts::{FONT_DIR, Font};
 use crate::page::measure::Measure;
 use crate::page::{Builder, CELL_MARGIN, Cell, Op};
-use crate::summary_view::{Part, SummaryView};
+use crate::summary_view::{BatchInputs, Part, SummaryView};
 
 use self::content::ContentRow;
 
@@ -72,7 +72,6 @@ pub fn summary_view(facts: &SummaryFacts<'_>) -> SummaryView {
         ),
         parts: content::facts(record, whole, facts)
             .into_iter()
-            .map(Part::Facts)
             .chain(groups)
             .chain(Part::picks(content::picks([record])))
             .collect(),
@@ -89,9 +88,34 @@ pub fn write_summary(
     write_view(pdfium, path, &summary_view(facts), printed)
 }
 
+/// The inputs as the PDF prints them: a facts section of each batch's files and ledger.
+pub(crate) fn inputs_section(heading: &str, batches: &[BatchInputs]) -> Section {
+    Section {
+        heading: heading.to_string(),
+        right: None,
+        rows: batches.iter().flat_map(content::input_rows).collect(),
+    }
+}
+
+/// The kinds of part the PDF starts a new page between: the inputs are facts.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PageKind {
+    Facts,
+    Contents,
+    Picks,
+}
+
+fn page_kind(part: &Part) -> PageKind {
+    match part {
+        Part::Facts(_) | Part::Inputs { .. } => PageKind::Facts,
+        Part::Contents { .. } => PageKind::Contents,
+        Part::Picks { .. } => PageKind::Picks,
+    }
+}
+
 /// Draw `view`'s parts, a part of another kind than the one before from a new page, under the
-/// header of its title and counts.
-pub(crate) fn write_view(
+/// header of its title and counts, and return its page count.
+pub fn write_view(
     pdfium: &Pdfium,
     path: &Path,
     view: &SummaryView,
@@ -102,13 +126,16 @@ pub(crate) fn write_view(
     let mut builder = Builder::new(&measure);
     let mut before = None;
     for part in &view.parts {
-        let kind = std::mem::discriminant(part);
+        let kind = page_kind(part);
         if before.is_some_and(|before| before != kind) {
             new_page(&mut builder);
         }
         before = Some(kind);
         match part {
             Part::Facts(section) => draw_section(&mut builder, section, &measure),
+            Part::Inputs { heading, batches } => {
+                draw_section(&mut builder, &inputs_section(heading, batches), &measure);
+            }
             Part::Contents {
                 heading,
                 right,
@@ -197,4 +224,4 @@ fn draw_content(
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

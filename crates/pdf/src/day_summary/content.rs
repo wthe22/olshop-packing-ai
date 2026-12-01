@@ -12,9 +12,10 @@ use packing_engine::record::account_counts;
 
 use crate::facts::{Row, Section, count};
 use crate::summary_pdf::content::{
-    ContentRow, account_rows, counts as batch_counts, courier_rows, group_sections, input_rows,
+    ContentRow, account_rows, batch_inputs, counts as batch_counts, courier_rows, group_sections,
     picks as batch_picks,
 };
+use crate::summary_view::Part;
 
 /// The header's counts line: `729 orders · 801 units · 2 batches · 5 groups`.
 pub(crate) fn header_counts(facts: &DayFacts<'_>) -> String {
@@ -34,9 +35,9 @@ pub(crate) fn header_counts(facts: &DayFacts<'_>) -> String {
 }
 
 /// Each batch, newest first, then the couriers of the whole day, then each batch's inputs with
-/// its ledger, keyed by the batch's number.
+/// its ledger, named by the batch's number.
 /// `facts` is `whole` or one account's part of it; the inputs and ledgers are `whole`'s.
-pub(crate) fn sections(facts: &DayFacts<'_>, whole: &DayFacts<'_>) -> Vec<Section> {
+pub(crate) fn parts(facts: &DayFacts<'_>, whole: &DayFacts<'_>) -> Vec<Part> {
     let records = || facts.batches.iter().map(|batch| batch.record);
     let shown = |batch| facts.batches.iter().any(|b| b.record.batch == batch);
     let wholes = || {
@@ -62,23 +63,16 @@ pub(crate) fn sections(facts: &DayFacts<'_>, whole: &DayFacts<'_>) -> Vec<Sectio
         .iter()
         .map(batch_section)
         .chain(accounts)
-        .chain([
-            section(
-                "Couriers",
-                courier_rows(records().flat_map(|record| &record.orders), facts.couriers),
-            ),
-            section(
-                "Inputs",
-                wholes()
-                    .flat_map(|record| {
-                        let key = record.batch.to_string();
-                        input_rows(record)
-                            .into_iter()
-                            .map(move |row| row.key(key.clone()))
-                    })
-                    .collect(),
-            ),
-        ])
+        .chain([section(
+            "Couriers",
+            courier_rows(records().flat_map(|record| &record.orders), facts.couriers),
+        )])
+        .map(Part::Facts)
+        .chain([Part::inputs(
+            wholes()
+                .map(|record| batch_inputs(record, Some(record.batch)))
+                .collect(),
+        )])
         .collect()
 }
 

@@ -144,6 +144,7 @@ missing, its IDs are not known: the date's batches read again take new IDs from 
 
 ## The summaries made on request
 
-`Day Summary.pdf`, `Day Summary - {account}.pdf` and `{batch} Summary - {account}.pdf` are written only by
-**PDF** on the [Summary](../ui/summary.md) screen. Each says what the files said when it
-was made ([day summary](../labels/day-summary.md)); a revert or an amend deletes the batch's account summaries.
+A summary is saved on request only where the owner chooses, never into the data folder: **Save to PDF** on
+the [Summary](../ui/summary.md) screen ([D-UI-23](../decisions/ui-screens.md)). It says what the files said
+when it was made ([day summary](../labels/day-summary.md)). A `{batch} Summary - {account}.pdf` in a date
+folder is no output of the batch: a revert or an amend deletes the batch's.

@@ -7,10 +7,12 @@ use packing_engine::record::{BatchSaved, ItemPick, OrderContent, OutputFile};
 use packing_engine::workflows::Courier;
 use testkit::{TempDir, batch, vendor_dir};
 
-use super::content::{contents_counts, header_counts, order_contents, picks, sections};
-use super::{DayBatch, DayFacts, write_day_summary};
-use crate::facts::Row;
+use super::content::{contents_counts, header_counts, order_contents, parts, picks};
+use super::{DayBatch, DayFacts, day_summary_view};
+use crate::facts::{Row, Section};
 use crate::summary_pdf::content::ContentRow;
+use crate::summary_pdf::tests::printed;
+use crate::summary_pdf::write_view;
 use crate::summary_view::Part;
 
 fn output(file: &str, group: Option<&str>) -> OutputFile {
@@ -91,7 +93,7 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
             .count(0, orders, "order", "orders")
             .count(1, 1, "content", "contents")
     };
-    let shown = sections(&day, &day);
+    let shown: Vec<Section> = parts(&day, &day).iter().map(printed).collect();
     let bars: Vec<(&str, Option<&str>)> = shown
         .iter()
         .map(|s| (s.heading.as_str(), s.right.as_deref()))
@@ -200,8 +202,8 @@ fn the_batches_then_the_picks_then_the_order_contents_from_new_pages() {
     let path = dir.path().join("Day Summary.pdf");
     let (first, second) = records();
     let couriers = couriers();
-    let pages = write_day_summary(&pdfium, &path, &facts(&first, &second, &couriers), "17:05")
-        .expect("write the day summary");
+    let view = day_summary_view(&facts(&first, &second, &couriers));
+    let pages = write_view(&pdfium, &path, &view, "17:05").expect("write the day summary");
     assert_eq!(pages, 3);
     let doc = pdfium.load_pdf_from_file(&path, None).expect("open it");
     let texts: Vec<String> = doc
@@ -237,7 +239,7 @@ fn an_accounts_day_summary_counts_its_orders_in_the_batches_that_hold_one() {
         account: Some("Toko Beta"),
         ..facts(&first, &second, &couriers)
     };
-    write_day_summary(&pdfium, &path, &day, "17:05").expect("write the day summary");
+    write_view(&pdfium, &path, &day_summary_view(&day), "17:05").expect("write the day summary");
     let doc = pdfium.load_pdf_from_file(&path, None).expect("open it");
     let first_page = doc.pages().get(0).expect("page 1").text().unwrap().all();
     for shown in [
@@ -269,9 +271,10 @@ fn an_accounts_day_summary_has_its_batches_then_the_picks_then_the_contents() {
         .iter()
         .map(|part| match part {
             Part::Facts(_) => "facts",
+            Part::Inputs { .. } => "inputs",
             Part::Contents { .. } => "contents",
             Part::Picks { .. } => "picks",
         })
         .collect();
-    assert_eq!(kinds, ["facts", "facts", "facts", "picks", "contents"]);
+    assert_eq!(kinds, ["facts", "facts", "inputs", "picks", "contents"]);
 }

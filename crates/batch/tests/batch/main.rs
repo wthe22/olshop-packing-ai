@@ -13,11 +13,9 @@ use std::sync::mpsc;
 
 use jiff::civil::date;
 use packing_batch::{
-    AccountSummaryOutcome, AccountSummaryRequest, BatchError, DaySummaryRequest, Draft,
-    ReadRequest, ReprintOutcome, ReprintRequest, RestoreOutcome, RestoreRequest, RevertedPdfs,
-    SaveOutcome, SaveRequest, Saved, account_summary, account_summary_file, amend, check_files,
-    day_summary, day_summary_file, read_draft, reprint, restore, revert, save, set_printed,
-    set_sent,
+    BatchError, Draft, ReadRequest, ReprintOutcome, ReprintRequest, RestoreOutcome, RestoreRequest,
+    RevertedPdfs, SaveOutcome, SaveRequest, Saved, SummaryOutcome, SummaryRequest, amend,
+    check_files, read_draft, reprint, restore, revert, save, save_summary, set_printed, set_sent,
 };
 use packing_engine::account_questions::ShopQuestion;
 use packing_engine::accounts::{Account, ShopAccount, add_shop};
@@ -25,6 +23,7 @@ use packing_engine::accounts::{NO_ACCOUNT, account_of_shop};
 use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::BatchSaved;
 use packing_engine::workflows::{SortRule, Workflows, load_bundled};
+use packing_pdf::summary_order::SummaryOrder;
 use packing_pdf::worker::PdfWorker;
 use packing_store::{DateFiles, DateFolder, Settled, input_path, open_date, partial_dir};
 use testkit::{PdfiumGuard, TempDir, shop_accounts, testdata, vendor_dir};
@@ -533,53 +532,66 @@ fn a_shop_no_account_lists_waits_for_the_shop_prompt_and_no_sender_is_no_account
 }
 
 #[test]
-fn an_accounts_summary_is_checked_kept_and_dropped_by_an_amend_or_a_revert() {
+fn a_summary_is_saved_where_chosen_and_old_account_summaries_go_with_an_amend_or_a_revert() {
     let Some(mut day) = day("batch-account-summary") else {
         return skipped();
     };
     let draft = day.read_inputs().unwrap();
     let first = saved(day.save(&draft, false)).record;
     let account = account_of_shop(first.orders[0].shop.as_deref(), &day.accounts).to_string();
-    let write = |day: &Day, account: &str| {
-        account_summary(&AccountSummaryRequest {
-            worker: &day.worker,
-            files: &day.files,
-            batch: first.batch,
+    let chosen = TempDir::new("batch-summary-chosen");
+    let save_to = |day: &Day, batch: Option<BatchId>, account: Option<&str>, file: &str| {
+        let request = SummaryRequest {
+            day: day.files.day(),
+            batch,
             account,
             couriers: &day.workflows.couriers,
             accounts: &day.accounts,
             app: APP,
-        })
+            order: SummaryOrder::default(),
+        };
+        let target = chosen.path().join(file);
+        save_summary(&day.worker, day.folder.dir(), &request, &target)
+            .map(|outcome| (outcome, target))
     };
-    let path = match write(&day, &account).unwrap() {
-        AccountSummaryOutcome::Written(path) => path,
-        AccountSummaryOutcome::Findings(findings) => panic!("the verifier found {findings:?}"),
-    };
-    assert_eq!(
-        path,
-        day.folder
-            .dir()
-            .join(account_summary_file(first.batch, &account))
-    );
-    assert!(path.is_file());
+    let before: Vec<_> = fs::read_dir(day.folder.dir())
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name())
+        .collect();
+    for (batch, of, file) in [
+        (Some(first.batch), Some(account.as_str()), "mine.pdf"),
+        (Some(first.batch), None, "batch.pdf"),
+        (None, Some(account.as_str()), "day mine.pdf"),
+        (None, None, "day.pdf"),
+    ] {
+        match save_to(&day, batch, of, file).unwrap() {
+            (SummaryOutcome::Written, target) => assert!(target.is_file(), "{file}"),
+            (SummaryOutcome::Findings(findings), _) => panic!("the verifier found {findings:?}"),
+        }
+    }
+    let after: Vec<_> = fs::read_dir(day.folder.dir())
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name())
+        .collect();
+    assert_eq!(before, after, "nothing is written into the date folder");
     assert!(matches!(
-        write(&day, "Toko Tanpa Pesanan"),
+        save_to(
+            &day,
+            Some(first.batch),
+            Some("Toko Tanpa Pesanan"),
+            "none.pdf"
+        ),
         Err(BatchError::NoBatch)
     ));
-    let whole = day_summary(&DaySummaryRequest {
-        worker: &day.worker,
-        folder: &day.folder,
-        day: day.files.day(),
-        couriers: &day.workflows.couriers,
-        accounts: &day.accounts,
-        account: Some(&account),
-    })
-    .unwrap();
-    assert_eq!(
-        whole,
-        day.folder.dir().join(day_summary_file(Some(&account)))
-    );
 
+    // A summary of one account that an older build saved into the date folder.
+    let path = day
+        .folder
+        .dir()
+        .join(format!("{} Summary - {account}.pdf", first.batch));
+    fs::copy(chosen.path().join("mine.pdf"), &path).unwrap();
     let redo = amend(&day.folder, day.files.day(), &day.workflows).unwrap();
     let paths: Vec<PathBuf> = redo.files.iter().map(|f| f.path.clone()).collect();
     let mut draft = day.read(&paths, &redo.rule, Some(redo.batch)).unwrap();
@@ -590,10 +602,7 @@ fn an_accounts_summary_is_checked_kept_and_dropped_by_an_amend_or_a_revert() {
         "an amend drops the batch's account summaries"
     );
 
-    assert!(matches!(
-        write(&day, &account).unwrap(),
-        AccountSummaryOutcome::Written(_)
-    ));
+    fs::copy(chosen.path().join("mine.pdf"), &path).unwrap();
     let picked = day.folder.dir().join("kept");
     let kept = revert(&mut day.files, RevertedPdfs::Save(picked))
         .unwrap()

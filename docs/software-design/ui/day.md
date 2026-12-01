@@ -4,7 +4,7 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing v0.8.0-beta.6                    [Search] [Accounts] [Sort rules] [Settings]│
+│ [☰] Packing v0.8.0-beta.7                    [Search] [Accounts] [Sort rules] [Settings]│
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Check data] [Day summary] [+ New batch]│
 │                                                                                        │
@@ -53,8 +53,8 @@ The start screen: what has been saved on the open date, for every account, and t
   is written again and checked ([reprint › A missing output](../app/reprint.md#a-missing-output)), with the
   dialog *Writing `<file>` again*; a summary PDF written again has the program's current layout. **Open
   folder** opens the date folder in Explorer.
-- **Summary** opens the batch's [Summary](summary.md) in the app, read from the date's files; its **PDF**
-  writes and opens the PDF.
+- **Summary** opens the batch's [Summary](summary.md) in the app, read from the date's files; its **Save to
+  PDF** saves it where the owner chooses.
 - **▸** on a group PDF's row lists its order contents in printing order, as on the Plan screen
   (`Sepatu Standar Samping Motor ×1 · 80 orders`), read from the date's files.
 - **Amend** and **Revert** appear only on the newest batch ([05 After the save](../workflow/05-after-save.md)):
@@ -79,9 +79,8 @@ The start screen: what has been saved on the open date, for every account, and t
   ID, tracking ID, courier, items, the date and group PDF it was saved in). A reprint stores only Order IDs,
   so each is shown as the newest live order of that ID on the reprint's date or before; one whose batch was
   reverted since shows its Order ID and *no longer saved*. Reprints are made on [Search](search.md).
-- **Day summary** opens the open date's [Summary](summary.md) in the app; its **PDF** writes the
-  [day summary](../labels/day-summary.md) and opens it. It is off while the date has no batch; the PDF is
-  refused while a file of the date is changed and not accepted, or missing.
+- **Day summary** opens the open date's [Summary](summary.md) in the app; its **Save to PDF** saves the
+  [day summary](../labels/day-summary.md) where the owner chooses. It is off while the date has no batch.
 - **Check data**, beside **Day summary**, and **Read labels again**: [below](#check-data-and-read-labels-again).
 - A file changed outside the program or missing (`orders.csv` or `order-contents.toml` whose hash
   `day.toml` does not hold, or that is not there; [D-APP-40](../decisions/date-files.md)) is a yellow card

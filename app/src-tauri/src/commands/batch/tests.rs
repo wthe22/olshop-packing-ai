@@ -26,7 +26,6 @@ use super::{amend_start, checked, plan_view, resolve, sort_rules_of};
 use crate::commands::day::read_again::{check_data, read_again};
 use crate::commands::day::{
     Mark, OpenView, mark, output_bytes, overview, ready_to_open, restore_file, revert,
-    write_account_summary, write_day_summary,
 };
 use crate::commands::panel::panel;
 use crate::commands::rules::{
@@ -147,25 +146,6 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
             .starts_with("labels-repeat-"),
         "the copy kept names its input: {left_out:?}"
     );
-    let summary = write_day_summary(&state, DAY, None).unwrap();
-    assert!(
-        summary.ends_with("Day Summary.pdf") && Path::new(&summary).is_file(),
-        "{summary}"
-    );
-    assert!(
-        write_day_summary(&state, "2026-10-09", None).is_err(),
-        "a date with nothing saved has no day summary"
-    );
-    let mine = write_day_summary(&state, DAY, Some("Toko Contoh")).unwrap();
-    assert!(mine.ends_with("Day Summary - Toko Contoh.pdf"), "{mine}");
-    let view = write_account_summary(&state, DAY, BatchId::new(1), "Toko Contoh").unwrap();
-    assert!(view.errors.is_empty(), "{view:?}");
-    let path = view.path.expect("kept");
-    assert!(
-        path.ends_with("1 Summary - Toko Contoh.pdf") && Path::new(&path).is_file(),
-        "{path}"
-    );
-
     drop(state);
     let again = AppState::new(program.path().to_path_buf());
     start_information(&again).unwrap();

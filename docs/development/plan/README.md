@@ -6,7 +6,22 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
 ## Status (2026-12-01)
 
-- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.6: read-only when the data folder does not open,
+- **Handoff of 2026-12-01 (latest) — v0.8.0-beta.7: the Summary screen sorts and saves where chosen.**
+  The owner's requests of 2026-12-01 on the Summary screen, all built (D-UI-23); beta.7 holds beta.6
+  below too. Built in `var/`; no migration (the data format is that of beta.5). What to try, on
+  **Day summary** and a batch's **Summary**:
+  - **Inputs** is a table (*File*, *Pages*, *Hash*), each batch's files under *Batch n · k files* on the
+    day summary, and its pages as one short line (*8 pages read · 5 written · 3 left out (…)*).
+  - Click **Units** or **Item** above the picks, **No.**, **Items** or **Orders** above the order
+    contents: the table sorts; a second click turns it around. Every group of a batch sorts at once.
+  - **Save to PDF** asks where to save (`2026-12-01 Batch 1 Summary - Toko.pdf` offered), saves the summary
+    there sorted as shown, opens nothing and shows *Saved …* beside the button. Nothing is written into the
+    date folder, so it also works read-only and on an archived date. A summary PDF that an older build
+    saved into a date folder stays until the date is archived.
+
+  Findings go into [docs/reviews/ui.md](../../reviews/ui.md); each becomes a task here and is built at once.
+
+- **Handoff of 2026-12-01 — v0.8.0-beta.6: read-only when the data folder does not open,
   Search by address and its CSV export, every schema in About; the Python scripts gone.** The owner's
   requests of 2026-12-01, all built (D-APP-46, D-APP-47, D-RULES-8, D-UI-22). Built in `var/`; no
   migration (the data format is that of beta.5). What to try:

@@ -74,23 +74,29 @@ tracking ID.
 ## The pick pages
 
 What to take from stock for the whole batch: one line per item (product name and variation), its
-**display name** and its units, in two columns, sorted by display name, under the bar
+**display name** and its units, in two columns, sorted by display name (on request, in the Summary
+screen's order: [Saved on request](#saved-on-request)), under the bar
 *Pick summary (units to take from stock)*.
 
 ## One account
 
-**PDF** on a batch's [Summary](../ui/summary.md) screen, with an account chosen, writes `{date}/{batch} Summary -
-{account}.pdf` from the batch's files and opens it ([D-APP-29](../decisions/accounts.md)): written again on every request, never read for a decision; a revert or an
-amend deletes it. It is checked before it is kept (V6 on the account's orders); a finding stops it and
-nothing is kept.
+The summary of one account's orders in the batch, saved on request from a batch's
+[Summary](../ui/summary.md) screen with that account chosen ([D-APP-29](../decisions/accounts.md)); never
+read for a decision.
 
 - The same layout and parts, of the orders whose `account` is that account: the header names the account
   and counts its orders, units and groups; the Couriers, the Warnings that name one of its orders, the group
   pages (a group with none of its orders is left out) and the pick pages are its own.
 - **Inputs** lists the batch's inputs and the batch's ledger, as the summary of all accounts does: the
   inputs are the batch's, shared by its accounts. There is no Accounts section.
-- It is written to `.partial` beside it and renamed over the old one; one open in a viewer that locks it
-  stops the write with the file named.
+
+## Saved on request
+
+**Save to PDF** on a batch's [Summary](../ui/summary.md) screen saves its summary of all accounts or of one
+where the owner chooses, never into the data folder ([D-UI-23](../decisions/ui-screens.md)): the group pages'
+order contents and the pick pages in the order the screen shows. It is checked before it is kept (V6, on the
+account's orders when it is one account's); a finding keeps nothing. It is written to `.partial` beside it
+and renamed over the old one; one open in a viewer that locks it stops the write with the file named.
 
 ## What the verifier reads
 

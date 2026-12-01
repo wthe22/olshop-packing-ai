@@ -123,7 +123,7 @@
             overview={shell.overview}
             batch={shell.summaryBatch}
             writing={shell.writing}
-            onPdf={shell.summaryPdf}
+            onSave={shell.saveSummary}
             onBack={() => (shell.screen = "day")}
           />
         {:else if shell.screen === "new-batch"}

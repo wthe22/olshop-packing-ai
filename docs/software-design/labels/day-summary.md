@@ -1,8 +1,9 @@
 # Day summary (A4)
 
-One file for the whole open date, of all accounts or of one, made on request: **PDF** on the date's
-[Summary](../ui/summary.md) screen writes `{date}/Day Summary.pdf` (all accounts) or `{date}/Day Summary -
-{account}.pdf` from the date's files and opens it in the PC's default PDF viewer. It says what the files said ([files](../data/files.md#the-summaries-made-on-request)): written again
+One file for the whole open date, of all accounts or of one, made on request: **Save to PDF** on the date's
+[Summary](../ui/summary.md) screen saves it from the date's files where the owner chooses, never into the
+data folder ([D-UI-23](../decisions/ui-screens.md)); its picks and order contents print in the order the
+screen shows, the order below to begin with. It says what the files said ([files](../data/files.md#the-summaries-made-on-request)): written again
 on every request, never read for a decision, not checked by the verifier. It holds the
 batches as their Day cards show them, the couriers, the inputs, the day's picks and the day's order
 contents, not the reprints, and is drawn in the [summary PDF](summary-pdf.md#the-layout)'s layout
@@ -65,5 +66,5 @@ Day summary · All accounts · 2026-10-07                                       
   orders are one of an item, two of it, or a mix; it is the longest part, so it comes last.
 - A date with no live batch has no day summary: the button is off. An account's day summary is offered for
   the accounts the date's live batches hold.
-- The file is written to `Day Summary.pdf.partial` and renamed over the old one. A day summary open in a
-  PDF viewer that locks it stops the write with the file named; the old file stays.
+- The file is written to `{name}.partial` beside it and renamed over the old one. A file open in a PDF
+  viewer that locks it stops the write with the file named; the old file stays.

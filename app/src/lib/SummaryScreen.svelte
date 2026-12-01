@@ -1,13 +1,26 @@
 <script lang="ts">
   // The Summary screen (ui/summary.md): a batch's or the open date's summary read in the app, part
   // by part as its PDF prints them, without writing a file. The account list shows one account's
-  // orders; **PDF** writes this summary as a PDF and opens it; **Back** returns to the Day screen.
+  // orders; the heads of the picks and order contents sort them; **Save to PDF** saves the summary
+  // as shown where the owner chooses; **Back** returns to the Day screen.
   import { texts } from "../texts";
   import type { DayOverview } from "./api/day";
-  import { summaryView, type Count, type SummaryView } from "./api/summary";
+  import {
+    PDF_ORDER,
+    nextSort,
+    summaryView,
+    type ContentKey,
+    type Count,
+    type PickKey,
+    type SummaryOrder,
+    type SummaryView,
+  } from "./api/summary";
   import { accountsOf } from "./dayAccounts";
   import DayTitle from "./DayTitle.svelte";
-  import { access } from "./readOnly.svelte";
+  import SummaryCard from "./SummaryCard.svelte";
+  import SummaryContents from "./SummaryContents.svelte";
+  import SummaryInputs from "./SummaryInputs.svelte";
+  import SummaryPicks from "./SummaryPicks.svelte";
 
   let {
     day,
@@ -15,7 +28,7 @@
     overview,
     batch,
     writing,
-    onPdf,
+    onSave,
     onBack,
   }: {
     day: string;
@@ -25,8 +38,8 @@
     batch: number | null;
     // A PDF the owner waits for is being written.
     writing: boolean;
-    // `null`: every account.
-    onPdf: (account: string | null) => void;
+    // `null` account: every account. The path saved comes back, `null` when nothing was saved.
+    onSave: (account: string | null, order: SummaryOrder) => Promise<string | null>;
     onBack: () => void;
   } = $props();
 
@@ -39,23 +52,34 @@
         ),
   );
   let account = $state<string | null>(null);
+  let order = $state<SummaryOrder>(PDF_ORDER);
   let view = $state<SummaryView | null>(null);
   let error = $state("");
+  // The file just saved, until the summary shown changes.
+  let saved = $state("");
+  let asked = 0;
 
+  // The summary read again on every change; a sort keeps the rows shown until the new order is in.
   $effect(() => {
-    const [date, of, chosen] = [day, batch, account];
-    view = null;
+    const [date, of, chosen, sorted] = [day, batch, account, order];
+    const mine = ++asked;
     error = "";
-    summaryView(date, of, chosen).then(
-      (read) => (view = read),
-      (e) => (error = String(e)),
+    saved = "";
+    summaryView(date, of, chosen, sorted).then(
+      (read) => mine === asked && (view = read),
+      (e) => mine === asked && (error = String(e)),
     );
   });
 
-  // An archived batch has no summary PDF of every account left to open.
-  const noPdf = $derived(
-    access.dateLocked || writing || (access.archived && batch !== null && account === null),
-  );
+  const sortPicks = (key: PickKey) => (order = { ...order, picks: nextSort(order.picks, key, ["units"]) });
+  const sortContents = (key: ContentKey) =>
+    (order = { ...order, contents: nextSort(order.contents, key, ["orders"]) });
+
+  const save = async () => {
+    const path = await onSave(account, order);
+    if (path) saved = words.saved(path.split(/[\/]/).pop() ?? path);
+  };
+
   const counted = (count: Count) => `${count.n} ${count.n === 1 ? count.one : count.many}`;
 </script>
 
@@ -72,7 +96,8 @@
       </select>
     {/if}
     <span class="grow"></span>
-    <button title={words.pdfTitle} disabled={noPdf} onclick={() => onPdf(account)}>{words.pdf}</button>
+    {#if saved}<span class="saved">{saved}</span>{/if}
+    <button title={words.saveTitle} disabled={writing || !view} onclick={save}>{words.save}</button>
     <button onclick={onBack}>{words.back}</button>
   </div>
 
@@ -83,41 +108,31 @@
   {:else}
     <p class="counts">{view.counts}</p>
     {#each view.parts as part, index (index)}
-      <section class="part">
-        <div class="head">
-          <span class="heading">{part.heading}</span>
-          {#if part.kind !== "picks" && part.right}<span class="right">{part.right}</span>{/if}
-        </div>
-        {#if part.kind === "facts"}
+      {#if part.kind === "facts"}
+        <SummaryCard heading={part.heading} right={part.right}>
           {#each part.rows as row, i (i)}
-            <div class="row facts" class:bold={row.bold}>
+            <div class="row" class:bold={row.bold}>
               <span class="key">{row.key ?? ""}</span>
               <span class="text">{row.text}</span>
               {#each row.counts as count, c (c)}
                 <span class="count">{count ? counted(count) : ""}</span>
               {/each}
-              <span class="tail">{row.tail ?? ""}</span>
             </div>
           {/each}
-        {:else if part.kind === "contents"}
-          {#each part.rows as row (row.number)}
-            <div class="row contents">
-              <span class="key">{row.number}</span>
-              <span class="items">
-                {#each row.items as item, i (i)}<span>{item}</span>{/each}
-              </span>
-              <span class="orders">{row.orders}</span>
-            </div>
-          {/each}
-        {:else}
-          <div class="picks">
-            {#each part.rows as pick, i (i)}
-              <span class="units">{pick.units}</span>
-              <span>{pick.item}</span>
-            {/each}
-          </div>
-        {/if}
-      </section>
+        </SummaryCard>
+      {:else if part.kind === "inputs"}
+        <SummaryInputs heading={part.heading} batches={part.batches} />
+      {:else if part.kind === "contents"}
+        <SummaryContents
+          heading={part.heading}
+          right={part.right}
+          rows={part.rows}
+          sort={order.contents}
+          onSort={sortContents}
+        />
+      {:else}
+        <SummaryPicks heading={part.heading} rows={part.rows} sort={order.picks} onSort={sortPicks} />
+      {/if}
     {/each}
   {/if}
 </main>
@@ -145,7 +160,8 @@
   }
 
   .muted,
-  .counts {
+  .counts,
+  .saved {
     color: var(--text-muted);
   }
 
@@ -157,38 +173,10 @@
     color: var(--danger);
   }
 
-  /* Each part as a card under its shaded head, as the PDF's grey bars. */
-  .part {
-    margin-bottom: 0.9rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow);
-  }
-
-  .head {
-    display: flex;
-    gap: 0.8rem;
-    padding: 0.45rem 0.75rem;
-    border-bottom: 1px solid var(--border-soft);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    background: var(--surface-2);
-    font-weight: 600;
-  }
-
-  .heading {
-    flex: 1;
-    white-space: pre-wrap;
-  }
-
-  .right {
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Ruled rows: the key, the text taking the room left, then the counts and the hash. */
+  /* Ruled rows: the key, the text taking the room left, then the counts. */
   .row {
     display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 7rem 7rem;
     gap: 0.9rem;
     align-items: baseline;
     padding: 0.3rem 0.75rem;
@@ -199,52 +187,16 @@
     border-bottom: none;
   }
 
-  .facts {
-    grid-template-columns: 3.5rem minmax(0, 1fr) 7rem 7rem auto;
-  }
-
-  .contents {
-    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-  }
-
   .bold,
-  .key,
-  .orders {
+  .key {
     font-weight: 600;
   }
 
-  .text,
-  .items span {
+  .text {
     overflow-wrap: anywhere;
   }
 
-  .items {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .count,
-  .orders,
-  .units {
+  .count {
     font-variant-numeric: tabular-nums;
-  }
-
-  .tail {
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-  }
-
-  /* The picks in two columns: the units, then the item. */
-  .picks {
-    display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem minmax(0, 1fr);
-    gap: 0.25rem 0.9rem;
-    padding: 0.5rem 0.75rem;
-  }
-
-  .units {
-    font-weight: 600;
-    text-align: right;
   }
 </style>

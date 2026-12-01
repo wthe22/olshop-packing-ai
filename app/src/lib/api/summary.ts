@@ -16,13 +16,12 @@ export interface Count {
   many: string;
 }
 
-// One ruled row: a bold key at the left, the text, up to two counts and a short hash at the right.
+// One ruled row: a bold key at the left, the text and up to two counts.
 export interface FactRow {
   key: string | null;
   text: string;
   bold: boolean;
   counts: [Count | null, Count | null];
-  tail: string | null;
 }
 
 // One order content: its number, its items as `name ×quantity`, and its orders.
@@ -37,15 +36,80 @@ export interface Pick {
   item: string;
 }
 
+// A label PDF as the batch read it.
+export interface InputFile {
+  name: string;
+  pages: number;
+  hash: string;
+}
+
+// Where a batch's pages went: every page read is written or left out.
+export interface Ledger {
+  read: number;
+  written: number;
+  repeats: number;
+  earlier: number;
+}
+
+// A batch's label PDFs and its ledger; `batch` is named on the day summary only.
+export interface BatchInputs {
+  batch: number | null;
+  files: InputFile[];
+  ledger: Ledger;
+}
+
 export type SummaryPart =
   | { kind: "facts"; heading: string; right: string | null; rows: FactRow[] }
+  | { kind: "inputs"; heading: string; batches: BatchInputs[] }
   | { kind: "contents"; heading: string; right: string; rows: ContentRow[] }
   | { kind: "picks"; heading: string; rows: Pick[] };
 
-// The summary of `batch`, or of the date when `null`, of every account or of `account`. Nothing is
-// written, so it is read in read-only mode and on an archived date too.
+export type Direction = "ascending" | "descending";
+export type PickKey = "units" | "item";
+export type ContentKey = "number" | "items" | "orders";
+
+export interface Sort<K> {
+  key: K;
+  direction: Direction;
+}
+
+// The order of the picks and of the order contents, which the saved PDF follows too.
+export interface SummaryOrder {
+  picks: Sort<PickKey>;
+  contents: Sort<ContentKey>;
+}
+
+// The PDF's own order: the picks by item, the contents by number.
+export const PDF_ORDER: SummaryOrder = {
+  picks: { key: "item", direction: "ascending" },
+  contents: { key: "number", direction: "ascending" },
+};
+
+// The sort after a click on the head of `key`: the same key turns around; another starts most
+// first for a count and A to Z, or 1 up, otherwise.
+export function nextSort<K extends string>(sort: Sort<K>, key: K, counts: K[]): Sort<K> {
+  if (sort.key === key) {
+    return { key, direction: sort.direction === "ascending" ? "descending" : "ascending" };
+  }
+  return { key, direction: counts.includes(key) ? "descending" : "ascending" };
+}
+
+// The summary of `batch`, or of the date when `null`, of every account or of `account`, in
+// `order`. Nothing is written, so it is read in read-only mode and on an archived date too.
 export const summaryView = (
   day: string,
   batch: number | null,
   account: string | null,
-): Promise<SummaryView> => invoke("summary_view", { day, batch, account });
+  order: SummaryOrder,
+): Promise<SummaryView> => invoke("summary_view", { day, summary: { batch, account, order } });
+
+// **Save to PDF**: that summary saved at `path`, never in the data folder; the verifier's findings
+// on a batch's summary come back when nothing was kept (none: saved).
+export const saveSummaryPdf = (
+  day: string,
+  batch: number | null,
+  account: string | null,
+  order: SummaryOrder,
+  path: string,
+): Promise<string[]> =>
+  invoke("save_summary_pdf", { day, summary: { batch, account, order }, path });

@@ -228,8 +228,7 @@ test("a command that fails while loading shows the error and still opens the day
 });
 
 
-test("*Open* writes a missing output again, and a write the owner waits for runs once", async () => {
-  let finish;
+test("*Open* writes a missing output again", async () => {
   const calls = useBackend({
     ...backend(),
     open_output: (args) =>
@@ -238,8 +237,6 @@ test("*Open* writes a missing output again, and a write the owner waits for runs
         : args.file === "1-B Spion x2.pdf"
           ? { kind: "not_kept", errors: ["page 3 of labels_1.pdf is in no output."] }
           : { kind: "opened" },
-    day_summary: () => new Promise((resolve) => (finish = resolve)),
-    open_path: () => undefined,
   });
   const shell = new Shell();
   shell.day = "2026-10-07";
@@ -252,58 +249,4 @@ test("*Open* writes a missing output again, and a write the owner waits for runs
   await shell.outputs.open("2026-10-06", "1-B Spion x2.pdf");
   assert.equal(shell.error, texts.day.restoreFailed("1-B Spion x2.pdf", ["page 3 of labels_1.pdf is in no output."]));
   assert.equal(calls.at(-1).command, "open_output", "another date's Day screen is not shown");
-  shell.error = "";
-
-  // *Day summary*: a second click while it is written starts nothing; its dialog shows after a
-  // moment and goes when the file opens.
-  const first = shell.daySummary(null);
-  await shell.daySummary(null);
-  assert.equal(shell.writing, true);
-  assert.equal(calls.filter((call) => call.command === "day_summary").length, 1, "written once");
-  await new Promise((resolve) => setTimeout(resolve, 250));
-  assert.equal(shell.working, texts.day.writingDaySummary);
-  finish("C:/Data/Toko Contoh/2026-10-07/output/day summary.pdf");
-  await first;
-  assert.equal(shell.working, null);
-  assert.equal(shell.writing, false);
-  assert.deepEqual(calls.at(-1), {
-    command: "open_path",
-    args: { path: "C:/Data/Toko Contoh/2026-10-07/output/day summary.pdf" },
-  });
-  assert.deepEqual(calls.find((call) => call.command === "day_summary").args, { day: "2026-10-07", account: null });
-});
-
-test("an account's summary of a batch is written and opened, or its findings shown", async () => {
-  let kept = true;
-  const calls = useBackend({
-    ...backend(),
-    account_summary_pdf: () =>
-      kept
-        ? { path: "C:/Data/2026-10-07/output/2 summary Toko Alfa.pdf", errors: [] }
-        : { path: null, errors: ["page 3 of labels_1.pdf is in no output."] },
-    day_summary: () => "C:/Data/2026-10-07/output/day summary Toko Beta.pdf",
-    open_path: () => undefined,
-  });
-  const shell = new Shell();
-  shell.day = "2026-10-07";
-
-  await shell.accountSummary(2, "Toko Alfa");
-  assert.deepEqual(calls.find((call) => call.command === "account_summary_pdf").args, {
-    day: "2026-10-07",
-    batch: 2,
-    account: "Toko Alfa",
-  });
-  assert.deepEqual(calls.at(-1), { command: "open_path", args: { path: "C:/Data/2026-10-07/output/2 summary Toko Alfa.pdf" } });
-  assert.equal(shell.error, "");
-
-  kept = false;
-  calls.length = 0;
-  await shell.accountSummary(2, "Toko Alfa");
-  assert.equal(calls.some((call) => call.command === "open_path"), false, "nothing kept, nothing opened");
-  assert.equal(shell.error, "page 3 of labels_1.pdf is in no output.");
-  assert.equal(shell.writing, false);
-
-  await shell.daySummary("Toko Beta");
-  assert.deepEqual(calls.find((call) => call.command === "day_summary").args, { day: "2026-10-07", account: "Toko Beta" });
-  assert.equal(texts.day.writingAccountSummary("Toko Alfa"), "Writing the summary of Toko Alfa");
 });
