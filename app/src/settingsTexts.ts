@@ -35,4 +35,10 @@ export const settingsTexts = {
   pdfium: "PDFium",
   // One line per stored file: "day.toml schema".
   schema: (file: string) => `${file} schema`,
+  changelog: "Changelog",
+  changelogHint: "What changed in each build since the last minor version.",
+  viewChangelog: "View Changelog",
+  // Above the builds of the changelog: "The builds of v0.9, newest first."
+  changelogNote: (minor: string) => `The builds of v${minor}, newest first.`,
+  noChanges: "No changes are listed for this version.",
 } as const;

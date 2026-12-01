@@ -113,3 +113,13 @@ known yet, and **Select all** as every order found: the reprint processes them a
 behind.
 
 **Applies to.** [Search](../ui/search.md), [reading the dates](../app/reprint.md#reading-the-dates).
+
+## D-UI-25 — The changelog opens from Settings › About, only when asked
+
+**Decision.** *About* has a row *Changelog* with **View Changelog**, which opens the changelog on a page of
+its own; its close returns to Settings. The changelog never opens by itself after an update, so nothing is
+stored for it.
+
+**Why.** The owner's choice (2026-12-01): a **View Changelog** button, and no changelog shown on its own.
+
+**Applies to.** [Settings › The changelog](../ui/settings.md#the-changelog).

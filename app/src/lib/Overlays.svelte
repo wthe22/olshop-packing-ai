@@ -1,5 +1,6 @@
 <script lang="ts">
-  // The screens that open over the current one: Search, Accounts, Sort rules, Settings and Archive, in the shared
+  // The screens that open over the current one: Search, Accounts, Sort rules, Settings, Archive and the
+  // changelog (whose Close returns to Settings), in the shared
   // frame with their titles. An open draft is kept; whether it shows is the shell's own state.
   import type { Shell } from "./shell.svelte";
   import Overlay from "./Overlay.svelte";
@@ -8,6 +9,7 @@
   import SettingsScreen from "./SettingsScreen.svelte";
   import AccountsScreen from "./AccountsScreen.svelte";
   import ArchiveScreen from "./ArchiveScreen.svelte";
+  import ChangelogScreen from "./ChangelogScreen.svelte";
   import { texts } from "../texts";
 
   let { shell }: { shell: Shell } = $props();
@@ -44,11 +46,16 @@
       onTheme={shell.chooseTheme}
       onChangeFolder={shell.changeFolder}
       onOpenFolder={() => shell.dataFolder && shell.openFolder(shell.dataFolder)}
+      onChangelog={() => shell.navigate("changelog")}
       archiving={shell.archiving}
     />
   </Overlay>
 {:else if shell.overlay === "archive"}
   <Overlay title={texts.archive.title} onClose={shell.closeOverlay}>
     <ArchiveScreen archiving={shell.archiving} today={shell.today} />
+  </Overlay>
+{:else if shell.overlay === "changelog" && shell.about}
+  <Overlay title={texts.settings.changelog} onClose={() => shell.navigate("settings")}>
+    <ChangelogScreen version={shell.about.version} />
   </Overlay>
 {/if}

@@ -43,10 +43,15 @@ What to build is in [../software-design/](../software-design/README.md); what th
   `R-<SCOPE>-n`; the session that reads them builds each at once and asks the owner at once about each choice.
 - A design change found while coding is written into `software-design/` in the same commit. An open choice for
   the owner is asked at once; it is never picked silently.
-- **Version numbers** follow semantic versioning: now `0.8.0`, released. Before a version is released, every
-  build is a pre-release of it (`-beta.1`, `-beta.2`); only the number after `beta.` goes up, never the patch
-  or minor number (`0.8.10-beta` is wrong). The version is set in `Cargo.toml` and `app/package.json`, and
-  the docs that show it follow; a release is tagged `v<version>`.
+- **Version numbers** follow semantic versioning: now `0.9.0-alpha.1`, then `0.9.0-alpha.2` (`0.8.0` is
+  released). Before a version is released, every build is a pre-release of it; only the number after
+  `alpha.` or `beta.` goes up, never the patch or minor number (`0.9.10-alpha` is wrong). The version is set
+  in `Cargo.toml` and `app/package.json`, and the docs that show it follow; a release is tagged
+  `v<version>`.
+- **Every build adds its entry to `app/CHANGELOG.md`** at the top: `## <version> — <date>` and a `- ` line
+  per change the owner sees, in plain words. A release replaces its alpha, beta and rc entries with one
+  entry that sums them up ([D-APP-49](../software-design/decisions/versions.md)); `app/tests/changelog.test.mjs`
+  checks both.
 - Documents describe the current state only (no change history; git has that).
 - When the next step is the owner's, end the session with a committed handoff in the status block of
   [plan/README.md](plan/README.md): what to review, where the owner writes answers, and what to do with
@@ -64,7 +69,7 @@ crates/batch/              the batch steps over the crates above: read, save, re
 crates/verify/             the independent verifier: lopdf only, page digests, the checks of a batch
 crates/fixtures/           writes the made-up label PDFs of testdata/ and their answer (lopdf only)
 crates/testkit/            fixtures the tests share (never built into the app)
-app/                       Tauri app: Svelte screens (src/), Rust commands (src-tauri/)
+app/                       Tauri app: Svelte screens (src/), Rust commands (src-tauri/), the changelog (CHANGELOG.md)
 tools/get-pdfium.sh        downloads the pinned pdfium.dll into vendor/ (git-ignored)
 tools/make-portable.sh     builds Packing.exe and pdfium.dll into var/
 tools/make-portable.bat    the same, for Explorer or cmd (runs the .sh through Git's bash)

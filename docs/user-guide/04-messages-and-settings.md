@@ -45,9 +45,10 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
   dates are archived at each start. Turning it on, or a lower
   number, asks first when it would archive a date at once ([Archiving old dates](#archiving-old-dates)).
 - The accounts and their shops are on the **Accounts** screen ([Accounts](03-changes.md#accounts)), not here.
-- **About** — what the program does, its version (**v0.8.0**), the time it was built, the PDFium version
+- **About** — what the program does, its version (**v0.9.0-alpha.1**), the time it was built, the PDFium version
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,
-  `parser.toml`, `config.toml` and `packing-app.toml`.
+  `parser.toml`, `config.toml` and `packing-app.toml`. **View Changelog** opens what changed in each
+  build of this version, newest first; **Close** returns to Settings.
 
 There are no other settings but the Archive page's: the sort rule you used last is preselected, the summary PDF is
 always written, and the couriers live in `parser.toml` and the sort rules in `config.toml`, both in the data folder.

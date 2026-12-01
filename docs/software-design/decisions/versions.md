@@ -60,3 +60,18 @@ them the app's checks and messages that named them.
 
 **Applies to.** [Start](../ui/start.md), [Day](../ui/day.md), [accounts › Data of older
 versions](../app/accounts.md#data-of-older-versions), [development](../../development/README.md).
+
+## D-APP-49 — The changelog lists every build since the previous minor or major release
+
+**Decision.** `app/CHANGELOG.md`, built into the program, has one entry per build, newest first: its version
+and date, and its changes in a line each, in the owner's words. Every alpha, beta and rc build adds its own
+entry. A release (`0.9.0`) replaces its version's alpha, beta and rc entries with one entry that sums them
+up. A build shows the entries of its own minor version only (a `0.9.x` build: `0.9.0-alpha.1` to `0.9.x`),
+so the changelog covers the changes since the previous minor or major release. It starts with
+`0.9.0-alpha.1`, the build after v0.8.0.
+
+**Why.** The owner's words (2026-12-01): show the changes since the previous minor release in the app, each
+version bump of the alpha and beta builds, and at a stable release one summary of them all.
+
+**Applies to.** [Settings › The changelog](../ui/settings.md#the-changelog),
+[development](../../development/README.md).

@@ -6,7 +6,13 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
 ## Status (2026-12-01)
 
-- **Handoff of 2026-12-01 (latest) — v0.8.0 released.** The owner's words of 2026-12-01: no schema change
+- **Handoff of 2026-12-01 (latest) — v0.9.0-alpha.1: View Changelog.** The owner's words of 2026-12-01
+  (D-UI-25, D-APP-49): the changes since the previous minor release in the app, every alpha and beta build
+  listed, a release summing them up. Built in `var/`; no migration. What to try: Settings › About ›
+  **View Changelog** opens *Changelog* with v0.9.0-alpha.1's entry; its close returns to Settings. From
+  now on every build adds its entry to `app/CHANGELOG.md`.
+
+- **Handoff of 2026-12-01 — v0.8.0 released.** The owner's words of 2026-12-01: no schema change
   since v0.8.0-beta.5, so beta.11 is released as v0.8.0, tagged `v0.8.0`. The six stored schemas are those
   of beta.5 (`day.toml` 3.0, `orders.csv` 2.1, `order-contents.toml` 1.1, `parser.toml`, `config.toml` and
   `packing-app.toml` 1.0); data saved by beta.5 to beta.11 opens as it is. Built in `var/`. What to try:

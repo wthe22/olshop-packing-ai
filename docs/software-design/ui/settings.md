@@ -14,8 +14,9 @@ name and a line under it) and its control at the right.
 │ │ Data folder  C:Packingpacking-data                             [Open] [Change]     │ │
 │ │ Archive dates older than [ 60 ] days                          [Off] [On]       │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.8.0 — Sorts the day's label PDFs into group PDFs to print       │ │
-│ │ Version v0.8.0 · PDFium chromium/7881 · day.toml schema 3.0 · …, one row each   │ │
+│ │ ◈ Packing v0.9.0-alpha.1 — Sorts the day's label PDFs into group PDFs to print       │ │
+│ │ Version v0.9.0-alpha.1 · PDFium chromium/7881 · day.toml schema 3.0 · …, one row each   │ │
+│ │ Changelog                                                       [View Changelog]      │ │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -25,7 +26,8 @@ name and a line under it) and its control at the right.
 | Data | Data folder | The folder of `packing-app.toml` + **Open** + **Change** |
 | Data | *Archive dates older than [60] days* | *Off* to begin with. **On** keeps the number (at least 1), asks first when it would archive any date now ([Archive](archive.md)'s question), archives those, and writes `archive_after_days` into `packing-app.toml`; **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml` or `config.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
-| About | The program's name, version and what it does; then Version (`v0.8.0`), Built (the time the program was compiled, `2026-10-30 09:15`), PDFium, and the schema this copy writes of each stored file, one row each: *day.toml schema* `3.0`, *orders.csv schema* `2.1`, *order-contents.toml schema* `1.1`, *parser.toml schema* `1.0`, *config.toml schema* `1.0`, *packing-app.toml schema* `1.0` ([data](../data/README.md#types-versions-and-names)) | — |
+| About | The program's name, version and what it does; then Version (`v0.9.0-alpha.1`), Built (the time the program was compiled, `2026-10-30 09:15`), PDFium, and the schema this copy writes of each stored file, one row each: *day.toml schema* `3.0`, *orders.csv schema* `2.1`, *order-contents.toml schema* `1.1`, *parser.toml schema* `1.0`, *config.toml schema* `1.0`, *packing-app.toml schema* `1.0` ([data](../data/README.md#types-versions-and-names)) | — |
+| About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 
 There are no other settings: every other choice has one fixed default, shown where it acts
 ([D-APP-16](../decisions/app-features.md)). There is no log file: a date's files hold what was saved
@@ -49,3 +51,11 @@ the title bar of every screen and *About*, all fed from that one place.
   `version` is npm's field: nothing shows it, and it is kept equal to the root's.
 - The `v` + version text is made in one place in the app crate.
 
+## The changelog
+
+**View Changelog** opens a page of its own over Settings, *Changelog*; its close returns to Settings
+([D-UI-25](../decisions/ui-screens.md)). It never opens by itself. Under the line *The builds of v0.9,
+newest first.* each build of the running version's minor version is a group: its version and date as the
+group's head (`v0.9.0-alpha.2 2026-12-03`), then one row per change. The builds of earlier minor versions
+are not shown. The text is `app/CHANGELOG.md`, built into the program
+([D-APP-49](../decisions/versions.md)).
