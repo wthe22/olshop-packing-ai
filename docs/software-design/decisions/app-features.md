@@ -56,13 +56,15 @@ mistake must be avoidable and traceable.
 ## D-APP-15 — Search reads the dates from disk; only each date's summary is kept
 
 **Decision.** No index of the orders is kept. When the data folder opens, each date's `day.toml` alone is
-read for its summary: its number of orders, its live inputs and its reprints. Search, an account's dates
-and a reprint's orders read the dates' files when asked, one date at a time; Search hands the window 100
-orders and keeps the next 100 ready. Every decision still reads the date's files.
+read for its summary: its number of orders, its live inputs and its reprints; then each date's orders are
+counted by shop, and those counts are kept with it for the Accounts screen. Search and a reprint's orders
+read the dates' files when asked, one date at a time; Search hands the window 100 orders and keeps the
+next 100 ready. Every decision still reads the date's files.
 
 **Why.** The owner's words (2026-12-01): the owner reads one date at a time, and an index of every order of
 every date is a mistake. On a year of dates (257,230 orders) it held about 300 MB from the start, growing
-with every month, on an old PC.
+with every month, on an old PC. The owner's words, the same day: the dates are read at start, so keep each
+account's number of orders in memory rather than read them each time.
 
 **Applies to.** [reprint › Reading the dates](../app/reprint.md#reading-the-dates).
 

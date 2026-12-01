@@ -29,7 +29,7 @@ pub use day::{
 };
 pub use error::StoreError;
 pub use files::{folder_size, sha256_of};
-pub use found::{AccountDate, FoundOrder, account_date, find, matching, orders_of};
+pub use found::{FoundOrder, find, matching, orders_of};
 pub use inputs::{
     InputProblem, InputState, StoredInput, check_inputs, input_path, live_inputs, store_input,
 };
@@ -37,4 +37,4 @@ pub use lock::DataLock;
 pub use older::{OlderData, OlderVersion, older_data};
 pub use outputs::{MissingOutput, missing_outputs};
 pub use partial::{Settled, partial_dir};
-pub use summary::{ReprintMark, Summaries};
+pub use summary::{AccountDate, DateShops, ReprintMark, Summaries};

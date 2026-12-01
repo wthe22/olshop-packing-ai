@@ -1,7 +1,7 @@
 <script lang="ts">
   // The Dates section of an account's card: the dates with its orders, newest first, months folded
-  // as in the panel, with the orders and the batches that hold them as count columns. A click opens
-  // the date; what that asks and closes is the shell's.
+  // as in the panel, with the orders and the batches that hold them as count columns, with room for a
+  // month's total of six digits. A click opens the date; what that asks and closes is the shell's.
   import type { AccountDates } from "./api/accounts";
   import type { Progress } from "./api/progress";
   import ProgressLine from "./ProgressLine.svelte";
@@ -35,8 +35,8 @@
   <div class="columns">
     <h4>{words.dates}</h4>
     <span class="grow"></span>
-    <span class="head">{words.orders}</span>
-    <span class="head">{words.batches}</span>
+    <span class="column"><span class="head">{words.orders}</span></span>
+    <span class="column"><span class="head">{words.batches}</span></span>
     <span class="chevron-room"></span>
   </div>
   {#if !dates}
@@ -54,7 +54,7 @@
       <span class="chevron" class:open>▸</span>
       <span class="grow">{formatMonth(month.key)}</span>
       {#if !open}
-        <Count n={total(month.rows)} word={words.orderWord(total(month.rows))} />
+        <Count n={total(month.rows)} word={words.orderWord(total(month.rows))} digits={6} />
         <span class="batches"></span>
         <span class="chevron-room"></span>
       {/if}
@@ -66,8 +66,8 @@
             >{formatShortDay(row.date)}{#if row.today}<span class="today">{words.today}</span
               >{/if}</span
           >
-          <Count n={row.orders} word={words.orderWord(row.orders)} />
-          <Count n={row.batches} word={words.batchWord(row.batches)} />
+          <Count n={row.orders} word={words.orderWord(row.orders)} digits={6} />
+          <Count n={row.batches} word={words.batchWord(row.batches)} digits={6} />
           <span class="chevron-room">›</span>
         </button>
       {/each}
@@ -97,9 +97,10 @@
     text-transform: uppercase;
   }
 
-  .head {
+  /* A column's width is counted in the rows' letters, not the head's smaller ones. */
+  .column {
     flex: none;
-    width: 13ch;
+    width: 15ch;
     text-align: right;
   }
 
@@ -117,7 +118,7 @@
 
   .batches {
     flex: none;
-    width: 13ch;
+    width: 15ch;
   }
 
   .note {

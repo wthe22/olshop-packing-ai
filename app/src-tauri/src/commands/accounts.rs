@@ -1,13 +1,13 @@
 //! The Accounts screen (ui/accounts.md): the accounts of `config.toml`, made, renamed,
-//! given their shops and deleted under the data folder's lock, and one account's dates read from
-//! every date's files, newest first.
+//! given their shops and deleted under the data folder's lock, and one account's dates, newest first,
+//! from each date's orders by shop as counted once when the data folder opened.
 
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use packing_engine::accounts::{
     Account, create_account, delete_account, rename_account, set_shops,
 };
-use packing_store::{DateFiles, DateFolder, account_date, dates};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 
@@ -15,7 +15,7 @@ use crate::commands::search::STOPPED;
 use crate::summaries::Progress;
 use crate::{AppState, settings, today};
 
-/// The event that tells how many dates an account's dates have read.
+/// The event that tells how many dates have been read and counted, while an account's dates wait.
 const ACCOUNT_DATES_PROGRESS: &str = "account-dates-progress";
 
 /// One account's dates, newest first.
@@ -32,8 +32,9 @@ struct AccountDateRow {
     batches: usize,
 }
 
-/// The dates with saved orders of `account`, each date's files read in turn, newest first; `read` is
-/// told after each. A damaged date is passed over. Once `stop` is set it ends with an error.
+/// The dates with saved orders of `account`, newest first, from the dates' summaries; while they are
+/// still read and counted, `read` is told how far, a tenth of a second apart. A damaged date is passed
+/// over. Once `stop` is set it ends with an error.
 pub(crate) fn account_dates_of(
     state: &AppState,
     account: &str,
@@ -42,33 +43,30 @@ pub(crate) fn account_dates_of(
 ) -> Result<AccountDatesView, String> {
     let today = today();
     let accounts = settings::accounts(state.program())?;
-    let data_dir = state.with_data(|data| Ok(data.dir.clone()))?;
-    let all = dates(&data_dir).map_err(|error| error.to_string())?;
-    let mut rows = Vec::new();
-    for (done, date) in all.iter().rev().enumerate() {
+    loop {
         if stop.load(Ordering::Relaxed) {
             return Err(STOPPED.to_string());
         }
-        let files = DateFiles::read(&DateFolder::new(&data_dir, *date), false)
-            .map_err(|error| error.to_string())?;
-        let mine = files
-            .damage()
-            .is_none()
-            .then(|| account_date(files.day(), account, &accounts));
-        if let Some(day) = mine.flatten() {
-            rows.push(AccountDateRow {
+        if let Some(progress) = state.summaries().counting() {
+            read(progress);
+            std::thread::sleep(Duration::from_millis(100));
+            continue;
+        }
+        let found = state
+            .summaries()
+            .with(|summaries| summaries.account_dates(account, &accounts))?;
+        let Some(found) = found else { continue };
+        let dates = found
+            .into_iter()
+            .map(|day| AccountDateRow {
                 date: day.date.to_string(),
                 today: day.date == today,
                 orders: day.orders,
                 batches: day.batches,
-            });
-        }
-        read(Progress {
-            done: done + 1,
-            all: all.len(),
-        });
+            })
+            .collect();
+        return Ok(AccountDatesView { dates });
     }
-    Ok(AccountDatesView { dates: rows })
 }
 
 /// Change the accounts under the data folder's lock and return them as written.
@@ -92,8 +90,8 @@ pub fn accounts_list(state: State<'_, AppState>) -> Result<Vec<Account>, String>
     settings::accounts(state.program())
 }
 
-/// An account's dates, on its own thread: it reads every date's orders. Another account's dates
-/// asked for stop it.
+/// An account's dates, on its own thread: it may wait for the dates to be counted. Another account's
+/// dates asked for stop it.
 #[tauri::command]
 pub async fn account_dates(app: AppHandle, account: String) -> Result<AccountDatesView, String> {
     tauri::async_runtime::spawn_blocking(move || {

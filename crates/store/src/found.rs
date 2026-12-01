@@ -1,6 +1,6 @@
 //! The orders of one date as Search finds them (reprint.md): each order of a live batch with the
-//! fields a filter reads, where it is in its group PDF and its trace back to the input page. Search,
-//! an account's dates and a reprint's orders read a date's files when asked; nothing of them is kept.
+//! fields a filter reads, where it is in its group PDF and its trace back to the input page. Search
+//! and a reprint's orders read a date's files when asked; nothing of them is kept.
 
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
@@ -41,14 +41,6 @@ impl FoundOrder {
     pub fn account<'a>(&self, accounts: &'a [Account]) -> &'a str {
         account_of_shop(self.order.shop.as_deref(), accounts)
     }
-}
-
-/// A date's orders of one account: how many, and in how many batches.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct AccountDate {
-    pub date: Date,
-    pub orders: usize,
-    pub batches: usize,
 }
 
 /// An indexed order with the account its shop has now, as a filter reads it.
@@ -132,25 +124,6 @@ pub fn find(day: &Day, order_id: &OrderId) -> Option<FoundOrder> {
     orders_of(day)
         .into_iter()
         .find(|order| &order.order.order_id == order_id)
-}
-
-/// A date's orders of `account`, none when it has none.
-pub fn account_date(day: &Day, account: &str, accounts: &[Account]) -> Option<AccountDate> {
-    let mut orders = 0;
-    let mut batches: Vec<BatchId> = Vec::new();
-    for found in orders_of(day) {
-        if found.account(accounts) == account {
-            orders += 1;
-            if batches.last() != Some(&found.batch) {
-                batches.push(found.batch);
-            }
-        }
-    }
-    (orders > 0).then_some(AccountDate {
-        date: day.date,
-        orders,
-        batches: batches.len(),
-    })
 }
 
 /// The orders of a batch; they are in printing order, so each one's pages in its group PDF follow

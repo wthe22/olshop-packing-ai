@@ -48,7 +48,9 @@ of [Sort rules](sort-rules.md); **×**, a click beside it or `Esc` returns.
 - **Dates**: the dates with orders of this account, newest first, months folded as in the [panel](panel.md);
   each with the account's orders and the batches that hold them, as count columns. A folded month shows its
   orders. A click on a date opens it on the Day screen and closes this page; a draft being prepared asks
-  first. The counts are the orders of its shops, read from every date's files when the account is shown,
-  with *Reading dates: 120 of 365* and a bar until they are read.
+  first. The counts are the orders of its shops, from each date's orders by shop as counted when the data
+  folder opened ([reprint › Reading the dates](../app/reprint.md#reading-the-dates)): another account, or
+  the page opened again, reads nothing. Until they are counted it shows *Reading dates: 120 of 365* and a
+  bar. The columns have room for a month's total of six digits.
 - **The foot** stays in view: *Unsaved changes*, **Cancel** and **Save** for the shops, as on Sort rules.
   Save writes `config.toml` under the data folder's lock.

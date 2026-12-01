@@ -2,14 +2,16 @@
 //! thread of its own when the data folder opens, so the window never waits for it; each commit's
 //! date is taken in again. A date committed while they are read is applied when they are done, so
 //! no commit is lost. A date another copy of the app committed to is found by the seal on the last
-//! line of its `day.toml` and read again.
+//! line of its `day.toml` and read again. Once every `day.toml` is read, each date's orders are
+//! counted by shop on the same thread, newest first, for the Accounts screen; a date read again is
+//! counted again with it.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use jiff::civil::Date;
-use packing_store::{Day, StoreError, Summaries, date_seals};
+use packing_store::{DateShops, Day, StoreError, Summaries, date_seals};
 
 /// How far a long run has come: `done` of `all` dates.
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
@@ -40,6 +42,18 @@ struct Holder {
     pending: Vec<Day>,
     /// Each date's seal when its `day.toml` was last read.
     seals: BTreeMap<Date, Option<String>>,
+    /// The dates whose shops are counted so far, while they are.
+    counting: Option<Progress>,
+}
+
+impl Holder {
+    /// The summaries of `data_dir`, once read; `None` when another folder is used now.
+    fn ready(&mut self, data_dir: &Path) -> Option<&mut Summaries> {
+        match (self.data_dir.as_deref() == Some(data_dir), &mut self.built) {
+            (true, Built::Ready(summaries)) => Some(summaries),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Default)]
@@ -53,10 +67,10 @@ impl DateSummaries {
             data_dir: Some(data_dir.clone()),
             ..Holder::default()
         };
-        let holder = self.0.clone();
+        let shared = self.0.clone();
         std::thread::spawn(move || {
             let read = |done, all| {
-                let mut holder = holder.lock().unwrap();
+                let mut holder = shared.lock().unwrap();
                 if let (true, Built::Loading(progress)) = (
                     holder.data_dir.as_ref() == Some(&data_dir),
                     &mut holder.built,
@@ -67,7 +81,7 @@ impl DateSummaries {
             let built = date_seals(&data_dir).and_then(|seals| {
                 Summaries::build(&data_dir, read).map(|summaries| (summaries, seals))
             });
-            let mut holder = holder.lock().unwrap();
+            let mut holder = shared.lock().unwrap();
             if holder.data_dir.as_ref() != Some(&data_dir) {
                 return;
             }
@@ -81,7 +95,18 @@ impl DateSummaries {
                 }
                 Err(error) => Built::Failed(error.to_string()),
             };
+            drop(holder);
+            count_shops(&shared, &data_dir);
         });
+    }
+
+    /// How far the reading or the counting of the shops has come, while either runs.
+    pub(crate) fn counting(&self) -> Option<Progress> {
+        let holder = self.0.lock().unwrap();
+        match holder.built {
+            Built::Loading(progress) => Some(progress),
+            _ => holder.counting,
+        }
     }
 
     /// Take a committed date in again.
@@ -123,6 +148,7 @@ impl DateSummaries {
             .collect();
         for date in changed {
             summaries.take_in(data_dir, date)?;
+            summaries.count(date, DateShops::read(data_dir, date)?);
         }
         *seals = now;
         Ok(true)
@@ -145,11 +171,41 @@ impl DateSummaries {
         }
     }
 
-    /// Wait until every date is read; for the tests, which search right after a start.
+    /// Wait until every date is read and counted; for the tests, which search right after a start.
     #[cfg(test)]
     pub(crate) fn wait(&self) {
-        while matches!(self.0.lock().unwrap().built, Built::Loading(_)) {
+        while self.counting().is_some() {
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
     }
+}
+
+/// Count each date's orders by shop, newest first, a date's files read with no lock held; a date
+/// that cannot be read has none. It ends when another data folder is used.
+fn count_shops(holder: &Mutex<Holder>, data_dir: &Path) {
+    let uncounted = {
+        let mut holder = holder.lock().unwrap();
+        let Some(summaries) = holder.ready(data_dir) else {
+            return;
+        };
+        let uncounted = summaries.uncounted();
+        holder.counting = Some(Progress {
+            done: 0,
+            all: uncounted.len(),
+        });
+        uncounted
+    };
+    for (done, date) in uncounted.iter().enumerate() {
+        let shops = DateShops::read(data_dir, *date).unwrap_or_default();
+        let mut holder = holder.lock().unwrap();
+        let Some(summaries) = holder.ready(data_dir) else {
+            return;
+        };
+        summaries.count(*date, shops);
+        holder.counting = Some(Progress {
+            done: done + 1,
+            all: uncounted.len(),
+        });
+    }
+    holder.lock().unwrap().counting = None;
 }

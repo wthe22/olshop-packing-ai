@@ -7,6 +7,12 @@ Every build adds its heading, `## <version> — <date>`, and one line per change
 release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its own that
 sums them up.
 
+## 0.9.0-alpha.2 — 2026-12-01
+
+- Accounts: a month of five-digit orders no longer runs into its word; the counts have room for six digits.
+- Accounts: each date's orders per shop are counted once when the program starts, after the panel's
+  dates, and kept; another account, or Accounts opened again, shows its dates at once.
+
 ## 0.9.0-alpha.1 — 2026-12-01
 
 - Settings › About has View Changelog: the changes of every build since v0.8, newest first.

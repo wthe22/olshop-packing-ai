@@ -10,7 +10,7 @@ use packing_engine::ids::OrderId;
 use packing_engine::record::BatchSaved;
 use packing_engine::rules::parse_filter;
 use packing_store::{
-    DAY_TOML, DateFolder, Day, ReprintMark, Summaries, account_date, date_seals, find, matching,
+    DAY_TOML, DateFolder, DateShops, Day, ReprintMark, Summaries, date_seals, find, matching,
 };
 use testkit::TempDir;
 
@@ -108,18 +108,58 @@ fn a_dates_live_orders_are_found_by_their_fields() {
 }
 
 #[test]
-fn an_accounts_orders_of_a_date_follow_its_shops_now() {
+fn an_accounts_orders_of_a_date_are_counted_once_and_follow_its_shops_now() {
     let data = TempDir::new("found-account");
+    day(&october(&data, 7), batch(1, outputs(1)));
     day(&october(&data, 8), batch(1, outputs(1)));
-    let eighth = day(&october(&data, 8), second());
-    let mine = account_date(&eighth, "Toko Alfa", &accounts()).unwrap();
-    assert_eq!((mine.date.day(), mine.orders, mine.batches), (8, 6, 2));
-    assert!(account_date(&eighth, "Toko Beta", &accounts()).is_none());
+    day(&october(&data, 8), second());
+    let mut summaries = Summaries::build(data.path(), |_, _| {}).unwrap();
+    let rows = |summaries: &Summaries, account: &str, accounts: &[Account]| {
+        summaries
+            .account_dates(account, accounts)
+            .iter()
+            .map(|row| (row.date.day(), row.orders, row.batches))
+            .collect::<Vec<_>>()
+    };
+    assert!(
+        rows(&summaries, "Toko Alfa", &accounts()).is_empty(),
+        "not counted yet"
+    );
+    let uncounted = summaries.uncounted();
+    assert_eq!(
+        uncounted,
+        [date(2026, 10, 8), date(2026, 10, 7)],
+        "newest first"
+    );
+    for date in uncounted {
+        summaries.count(date, DateShops::read(data.path(), date).unwrap());
+    }
+    assert_eq!(
+        rows(&summaries, "Toko Alfa", &accounts()),
+        [(8, 6, 2), (7, 3, 1)]
+    );
+    assert!(rows(&summaries, "Toko Beta", &accounts()).is_empty());
     let mut renamed = accounts();
     renamed[0].name = "Alfa Baru".into();
-    assert!(
-        account_date(&eighth, "Alfa Baru", &renamed).is_some(),
+    assert_eq!(
+        rows(&summaries, "Alfa Baru", &renamed).len(),
+        2,
         "a renamed account has its shop's saved orders"
+    );
+
+    let eighth = commit_revert(&october(&data, 8), 2);
+    summaries.refresh(eighth.day());
+    summaries.count(date(2026, 10, 8), DateShops::default());
+    assert_eq!(
+        rows(&summaries, "Toko Alfa", &accounts())[0],
+        (8, 3, 1),
+        "a commit counts its date anew, and a count read before it is not kept"
+    );
+    summaries.take_in(data.path(), date(2026, 10, 7)).unwrap();
+    assert_eq!(
+        summaries.uncounted(),
+        [date(2026, 10, 7)],
+        "read again, to be counted again"
     );
 }
 

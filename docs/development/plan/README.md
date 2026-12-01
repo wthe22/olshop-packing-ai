@@ -6,7 +6,14 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 
 ## Status (2026-12-01)
 
-- **Handoff of 2026-12-01 (latest) — v0.9.0-alpha.1: View Changelog.** The owner's words of 2026-12-01
+- **Handoff of 2026-12-01 (latest) — v0.9.0-alpha.2: Accounts counts kept in memory.** The owner's
+  words of 2026-12-01 (D-APP-15): a month of five-digit orders overlapped its word on Accounts; the dates
+  are read at start, so keep each account's number of orders rather than read them each time. Built in
+  `var/`; no migration. What to try: open **Accounts** a little after the start (each date's orders are
+  counted by shop right after the panel's dates; until then it says *Reading dates*); another tab, or
+  Accounts opened again, shows its dates at once. A month of 10,000 orders or more stands in its column.
+
+- **Handoff of 2026-12-01 — v0.9.0-alpha.1: View Changelog.** The owner's words of 2026-12-01
   (D-UI-25, D-APP-49): the changes since the previous minor release in the app, every alpha and beta build
   listed, a release summing them up. Built in `var/`; no migration. What to try: Settings › About ›
   **View Changelog** opens *Changelog* with v0.9.0-alpha.1's entry; its close returns to Settings. From
