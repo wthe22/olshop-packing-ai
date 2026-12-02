@@ -1,41 +1,61 @@
 {
-  "note": "Coverage BEFORE the refactor (R0). The gate compares the Rust totals and per-crate figures and the TypeScript totals; a compared number must not drop by more than 0.1 point. tools/check-coverage.mjs reads this file; only tools/check-coverage.mjs --record writes it.",
-  "measured_time": "2026-10-19T12:33:40.021Z",
-  "commit": "490e48d",
+  "note": "The coverage floor. The gate compares the Rust totals, every crate's figures and the TypeScript totals: a compared number must not drop by more than 0.1 point, and every crate of the report must be listed. Only tools/check-coverage.mjs --record writes it, after the same compare passed.",
+  "measured_time": "2026-12-02T00:00:00.000Z",
+  "commit": "acd7a79",
   "rust": {
     "totals": {
-      "lines": 82.7,
-      "regions": 82.14,
-      "functions": 75.79
+      "lines": 88.49,
+      "regions": 87.59,
+      "functions": 82.61
     },
     "crates": {
       "app/src-tauri": {
-        "lines": 71.14,
-        "regions": 70.5,
-        "functions": 51.65
+        "lines": 74.94,
+        "regions": 74.27,
+        "functions": 62.73
+      },
+      "crates/batch": {
+        "lines": 89.35,
+        "regions": 87.73,
+        "functions": 93.04
       },
       "crates/cli": {
-        "lines": 25.44,
-        "regions": 23.17,
-        "functions": 22.73
+        "lines": 82.51,
+        "regions": 84.86,
+        "functions": 84.51
       },
       "crates/engine": {
-        "lines": 91.1,
-        "regions": 91.46,
-        "functions": 92.64
+        "lines": 95.66,
+        "regions": 95.25,
+        "functions": 95.67
+      },
+      "crates/fixtures": {
+        "lines": 97.68,
+        "regions": 97.39,
+        "functions": 96.72
       },
       "crates/pdf": {
-        "lines": 86.41,
-        "regions": 85.52,
-        "functions": 80.84
+        "lines": 94.62,
+        "regions": 93.17,
+        "functions": 93.33
+      },
+      "crates/store": {
+        "lines": 90.53,
+        "regions": 87.59,
+        "functions": 83.13
+      },
+      "crates/verify": {
+        "lines": 92.33,
+        "regions": 89.71,
+        "functions": 92.57
       }
     }
   },
   "typescript": {
     "totals": {
-      "lines": 97.04,
-      "branches": 94.42,
-      "functions": 75.17
+      "lines": 97.25,
+      "branches": 94.65,
+      "functions": 84.75
     },
     "files": {
       "app/src/lib/api/batch.ts": 55.67,

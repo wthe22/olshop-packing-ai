@@ -5,7 +5,7 @@
 //
 // Ceilings: Rust production lines (the lines before the first `#[cfg(test)]`) and a Rust test file
 // (a `.rs` file under a `tests/` folder, all its lines) 800; a `.svelte`, `.ts` or `.mjs` file under
-// `app/src` or `app/tests` 500.
+// `app/src` or `app/tests` 500 (a `.svelte` file without its `<style>` block).
 //
 // Exit 0 when every file is at or under its ceiling or listed in the baseline without having grown.
 // `--update` rewrites the baseline and may only lower a count or remove an entry; a new offender is
@@ -58,12 +58,20 @@ function lineCount(text) {
   return lines.length;
 }
 
+/** A component's script and markup: its `<style>` block grows with sizes and looks, not with what
+ * the component does, so it is not counted.*/
+function withoutStyle(text) {
+  return text.replace(/<style[\s\S]*?<\/style>\r?\n?/g, "");
+}
+
 /** The ceiling and the count for one file, or null when the file is not measured.*/
 function measure(rel) {
   const underAppSource = rel.startsWith("app/src/") || rel.startsWith("app/tests/");
   if (/\.(svelte|ts|mjs)$/.test(rel)) {
     if (!underAppSource) return null;
-    return { lines: lineCount(readFileSync(join(ROOT, rel), "utf8")), ceiling: UI_CEILING };
+    const text = readFileSync(join(ROOT, rel), "utf8");
+    const measured = rel.endsWith(".svelte") ? withoutStyle(text) : text;
+    return { lines: lineCount(measured), ceiling: UI_CEILING };
   }
   if (!rel.endsWith(".rs")) return null;
   const text = readFileSync(join(ROOT, rel), "utf8");

@@ -9,11 +9,12 @@
 // test loads, so the run uses `--test-coverage-include-all` over `app/src` to count a `.ts` file no
 // test loads as uncovered; the `.svelte` files are listed separately, as no test renders them.
 //
-// Compare mode (default) fails when a compared number dropped by more than 0.1 point. The compared
-// numbers are the Rust totals and per-crate figures and the TypeScript totals; the per-file
-// TypeScript detail is recorded for reading only, since splitting a file changes it without
-// changing the coverage. `--record` writes the baseline and keeps an existing entry when the new
-// number is not higher.
+// Compare mode (default) fails when a compared number dropped by more than 0.1 point, or when a crate
+// of the report is not in the baseline. The compared numbers are the Rust totals, every crate's
+// figures and the TypeScript totals; the per-file TypeScript detail is recorded for reading only,
+// since splitting a file changes it without changing the coverage. `--record` runs the same compare
+// (a crate not yet listed is added, not refused) and then writes this run's numbers, so the floor
+// rises with the tests and never falls.
 
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
@@ -173,34 +174,16 @@ function readBaseline() {
 }
 
 function record(rust, typescript) {
-  const previous = readBaseline();
-  const keepLower = (before, now) => (typeof before === "number" && before < now ? before : now);
-  const merge = (before, now) => {
-    if (Array.isArray(now)) return now;
-    const out = {};
-    for (const [k, v] of Object.entries(now)) {
-      if (v !== null && typeof v === "object") out[k] = merge(before?.[k] ?? {}, v);
-      else out[k] = previous ? keepLower(before?.[k], v) : v;
-    }
-    return out;
-  };
   const commit = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" });
   const body = {
-    note: "Coverage BEFORE the refactor (R0). The gate compares the Rust totals and per-crate figures and the TypeScript totals; a compared number must not drop by more than 0.1 point. tools/check-coverage.mjs reads this file; only tools/check-coverage.mjs --record writes it.",
+    note: "The coverage floor. The gate compares the Rust totals, every crate's figures and the TypeScript totals: a compared number must not drop by more than 0.1 point, and every crate of the report must be listed. Only tools/check-coverage.mjs --record writes it, after the same compare passed.",
     measured_time: new Date().toISOString(),
     commit: (commit.stdout ?? "").trim(),
-    rust: merge(previous?.rust ?? {}, rust),
-    typescript: merge(previous?.typescript ?? {}, typescript),
+    rust: { totals: rust.totals, crates: rust.crates },
+    typescript: { totals: typescript.totals, files: typescript.files, not_reached: typescript.not_reached },
   };
-  const ordered = {
-    note: body.note,
-    measured_time: previous?.measured_time ?? body.measured_time,
-    commit: previous?.commit ?? body.commit,
-    rust: { totals: body.rust.totals, crates: body.rust.crates },
-    typescript: { totals: body.typescript.totals, files: body.typescript.files, not_reached: body.typescript.not_reached },
-  };
-  writeFileSync(BASELINE_PATH, `${JSON.stringify(ordered, null, 2)}\n`);
-  console.log(`coverage baseline written (${body.commit || "no commit"}, ${ordered.measured_time})`);
+  writeFileSync(BASELINE_PATH, `${JSON.stringify(body, null, 2)}\n`);
+  console.log(`coverage baseline written (${body.commit || "no commit"}, ${body.measured_time})`);
 }
 
 function compare(baseline, rust, typescript) {
@@ -222,7 +205,10 @@ function compare(baseline, rust, typescript) {
     for (const key of ["lines", "regions", "functions"]) check(`  ${crate} ${key}`, baseline.rust.crates[crate][key], now[key]);
   }
   for (const crate of Object.keys(rust.crates).sort()) {
-    if (!(crate in baseline.rust.crates)) console.log(`  ${crate} is new (not compared)`);
+    if (crate in baseline.rust.crates) continue;
+    const now = rust.crates[crate];
+    console.log(`  ${crate}: ${now.lines.toFixed(2)} / ${now.regions.toFixed(2)} / ${now.functions.toFixed(2)} % (not in the baseline)`);
+    if (!RECORD) failures.push(`${crate} is not in the baseline: record it with --record`);
   }
 
   console.log("TypeScript");
@@ -246,12 +232,10 @@ function main() {
   mkdirSync(dirname(BASELINE_PATH), { recursive: true });
   const rust = rustCoverage();
   const typescript = typescriptCoverage();
+  const baseline = readBaseline();
+  if (baseline) compare(baseline, rust, typescript);
+  else if (!RECORD) throw new Error("tools/baselines/coverage.json is missing: record it with --record");
   if (RECORD) record(rust, typescript);
-  else {
-    const baseline = readBaseline();
-    if (!baseline) throw new Error("tools/baselines/coverage.json is missing: record it with --record");
-    compare(baseline, rust, typescript);
-  }
 }
 
 main();
