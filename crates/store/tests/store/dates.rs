@@ -123,7 +123,7 @@ fn each_date_opens_again_as_it_was_saved() {
         assert!(first.files.damage().is_none() && first.files.changed().is_empty());
         assert!(!first.archived && first.outputs.is_empty(), "day {day}");
         let day_toml = fs::read_to_string(folder(day).dir().join(DAY_TOML)).unwrap();
-        assert!(day_toml.starts_with(&format!("schema = \"3.0\"\ndate = \"2026-10-0{day}\"\n")));
+        assert!(day_toml.starts_with(&format!("schema = \"3.1\"\ndate = \"2026-10-0{day}\"\n")));
 
         let again = open_date(&folder(day), false).unwrap();
         assert_eq!(again.files.day(), first.files.day(), "day {day}");

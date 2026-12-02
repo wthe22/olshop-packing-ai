@@ -81,6 +81,7 @@ pub fn restore(
             let (record, target) = (saved.clone(), out.clone());
             let couriers = request.couriers.to_vec();
             let accounts = request.accounts.to_vec();
+            let input_shops = day.input_shops.clone();
             request
                 .worker
                 .run(move |pdfium| {
@@ -94,6 +95,7 @@ pub fn restore(
                             app: &app,
                             couriers: &couriers,
                             accounts: &accounts,
+                            input_shops: &input_shops,
                         },
                         &printed,
                     )

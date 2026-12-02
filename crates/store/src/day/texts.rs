@@ -95,6 +95,7 @@ fn input_pdfs(day: &Day) -> Numbered<LabelPdf> {
                 earliest_ship_by_date: earliest,
                 latest_ship_by_date: latest,
                 couriers: couriers(&orders),
+                shops: day.input_shops.get(&input.pdf).cloned().unwrap_or_default(),
                 warnings: named(|live| &live.saved.warnings),
                 errors: named(|live| &live.saved.errors),
             };

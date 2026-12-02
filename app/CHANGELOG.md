@@ -10,6 +10,14 @@ something or works differently), **New**, **Improved** or **Bug fix** (at least 
 files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
 own that sums them up, its lines tagged afresh.
 
+## 0.9.0-alpha.7 — 2026-12-02
+
+- [New, UI] The summary names the shops of each input: a Shops column in the Inputs table, and the shops after
+  the file name in the summary PDFs and the day summary.
+- [New, Data] Each input in `day.toml` keeps its shops (`day.toml` 3.1).
+- [Breaking, New, UI, Data] Dates saved by older versions are listed at start, file by file, and nothing is
+  written until you choose Migrate or Open read-only; Migrate writes their `day.toml` again, with progress.
+
 ## 0.9.0-alpha.6 — 2026-12-02
 
 - [New, UI] Open shows a group PDF, summary PDF or reprint inside the app, with zoom, pages and search; its

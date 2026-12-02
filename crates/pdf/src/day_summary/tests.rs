@@ -1,8 +1,9 @@
+use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 use jiff::civil::date;
 use packing_engine::accounts::Account;
-use packing_engine::ids::CourierCode;
+use packing_engine::ids::{CourierCode, PdfId};
 use packing_engine::record::{BatchSaved, ItemPick, OrderContent, OutputFile};
 use packing_engine::workflows::Courier;
 use testkit::{TempDir, batch, vendor_dir};
@@ -54,6 +55,9 @@ static ACCOUNTS: LazyLock<Vec<Account>> = LazyLock::new(|| {
         .into()
 });
 
+/// The shops of no input: the summary names none.
+static NO_SHOPS: BTreeMap<PdfId, Vec<String>> = BTreeMap::new();
+
 fn facts<'a>(
     first: &'a BatchSaved,
     second: &'a BatchSaved,
@@ -74,6 +78,7 @@ fn facts<'a>(
         couriers,
         account: None,
         accounts: &ACCOUNTS,
+        input_shops: &NO_SHOPS,
     }
 }
 

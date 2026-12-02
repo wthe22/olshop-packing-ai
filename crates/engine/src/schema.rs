@@ -47,6 +47,12 @@ impl Schema {
         }
     }
 
+    /// Whether `found` is of this copy's X but a lower Y: read as it is, and brought to this Y by
+    /// the owner's migration.
+    pub fn is_behind(self, found: Schema) -> bool {
+        found.major == self.major && found.minor < self.minor
+    }
+
     /// `2.x`: every version this copy reads.
     pub fn family(self) -> String {
         format!("{}.x", self.major)
@@ -157,6 +163,21 @@ mod tests {
             assert_eq!(ours.fit(Schema::parse(text).unwrap()), want, "{text}");
         }
         assert!(Schema::new(2, 2) > ours && Schema::new(10, 0) > Schema::new(9, 9));
+    }
+
+    #[test]
+    fn only_a_lower_y_of_its_own_x_is_behind() {
+        let ours = Schema::new(3, 1);
+        let cases = [
+            ("3.0", true),
+            ("3.1", false),
+            ("3.2", false),
+            ("2.9", false),
+            ("4.0", false),
+        ];
+        for (text, want) in cases {
+            assert_eq!(ours.is_behind(Schema::parse(text).unwrap()), want, "{text}");
+        }
     }
 
     #[test]

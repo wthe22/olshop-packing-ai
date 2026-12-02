@@ -21,6 +21,7 @@ export const summaryTexts = {
   sortBy: (column: string) => `Sort by ${column.toLowerCase()}`,
   columns: {
     file: "File",
+    shops: "Shops",
     pages: "Pages",
     hash: "Hash",
     number: "No.",

@@ -13,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use jiff::civil::Date;
 use packing_engine::ids::{BatchId, OrderId, PdfId};
-use packing_engine::record::{BatchSaved, Datetime, InputPdf, Sha256};
+use packing_engine::record::{BatchSaved, Datetime, InputPdf, Sha256, input_shops};
 
 use crate::StoreError;
 
@@ -33,6 +33,9 @@ pub struct Day {
     pub live: BTreeMap<BatchId, LiveBatch>,
     /// Every input stored in the date folder, live or not.
     pub inputs: BTreeMap<PdfId, InputPdf>,
+    /// The shops of the orders written from each input, by name, as `day.toml` keeps them (an input
+    /// with none has no entry). Kept up to date by every change of the live batches.
+    pub input_shops: BTreeMap<PdfId, Vec<String>>,
     pub reprints: Vec<Reprint>,
     /// The next `OrderContentID`: never one given before on the date.
     next_content: u16,
@@ -68,6 +71,7 @@ impl Day {
             date,
             live: BTreeMap::new(),
             inputs: BTreeMap::new(),
+            input_shops: BTreeMap::new(),
             reprints: Vec::new(),
             next_content: 1,
         }
@@ -167,7 +171,13 @@ impl Day {
                 printed: BTreeSet::new(),
             },
         );
+        self.refresh_input_shops();
         Ok(())
+    }
+
+    /// The shops of the live batches' orders, input by input: what `day.toml` keeps beside each input.
+    pub(crate) fn refresh_input_shops(&mut self) {
+        self.input_shops = input_shops(self.live.values().map(|live| &live.saved));
     }
 
     /// Each content of `saved` by its ID: the one a live batch, or `earlier` (the batch it replaces),
@@ -212,6 +222,7 @@ impl Day {
                 ..earlier
             },
         );
+        self.refresh_input_shops();
         Ok(())
     }
 
@@ -222,7 +233,9 @@ impl Day {
                 "batch {batch} reverted is not the newest live batch"
             )));
         }
-        Ok(self.live.remove(&batch).expect("the newest live batch"))
+        let live = self.live.remove(&batch).expect("the newest live batch");
+        self.refresh_input_shops();
+        Ok(live)
     }
 
     /// A label group's *Sent* mark: the time its **Print** opened the preview, or none.

@@ -239,3 +239,69 @@ test("*Open* writes a missing output again", async () => {
   assert.equal(shell.error, texts.day.restoreFailed("1-B Spion x2.pdf", ["page 3 of labels_1.pdf is in no output."]));
   assert.equal(calls.at(-1).command, "open_output", "another date's Day screen is not shown");
 });
+
+test("dates an older version saved are asked about before any date opens", async () => {
+  const info = {
+    today: "2026-10-07",
+    exe_dir: "",
+    data_folder: "C:/Data",
+    version: "0.1",
+    problem: null,
+    read_only: false,
+    migration: { to: "3.1", files: [{ file: "2026-10-07\day.toml", schema: "3.0", reason: null }] },
+  };
+  const calls = useBackend(backend({ start_info: () => info }));
+  const shell = new Shell();
+  await shell.load();
+  assert.equal(shell.migration.files.length, 1, "the files are named");
+  assert.deepEqual(
+    calls.map((call) => call.command),
+    ["start_info"],
+    "nothing is read or written before the answer",
+  );
+});
+
+test("Migrate writes the dates again and then opens the day; files left are asked about again", async () => {
+  const info = {
+    today: "2026-10-07",
+    exe_dir: "",
+    data_folder: "C:/Data",
+    version: "0.1",
+    problem: null,
+    read_only: false,
+    migration: { to: "3.1", files: [{ file: "2026-10-07\day.toml", schema: "3.0", reason: null }] },
+  };
+  const left = { to: "3.1", files: [{ file: "2026-10-07\day.toml", schema: "3.0", reason: "it is damaged" }] };
+  const answers = [left, { to: "3.1", files: [] }];
+  const calls = useBackend(backend({ start_info: () => info, migrate_data: () => answers.shift() }));
+  const shell = new Shell();
+  await shell.load();
+  await shell.migrate();
+  assert.equal(shell.migrationLeft, true);
+  assert.equal(shell.migration.files[0].reason, "it is damaged");
+  assert.ok(!calls.some((call) => call.command === "panel_dates"), "no date opens while files are left");
+  await shell.migrate();
+  assert.equal(shell.migration, null);
+  assert.ok(calls.some((call) => call.command === "panel_dates"), "the day opens once all are migrated");
+  assert.equal(shell.busy, false);
+});
+
+test("Open read-only on the question opens the dates without writing them", async () => {
+  const info = {
+    today: "2026-10-07",
+    exe_dir: "",
+    data_folder: "C:/Data",
+    version: "0.1",
+    problem: null,
+    read_only: false,
+    migration: { to: "3.1", files: [{ file: "2026-10-07\day.toml", schema: "3.0", reason: null }] },
+  };
+  const calls = useBackend(backend({ start_info: () => info, read_only: () => undefined }));
+  const shell = new Shell();
+  await shell.load();
+  await shell.openReadOnly();
+  assert.equal(shell.migration, null);
+  assert.ok(calls.some((call) => call.command === "read_only"));
+  assert.ok(!calls.some((call) => call.command === "migrate_data"));
+  assert.ok(calls.some((call) => call.command === "panel_dates"));
+});

@@ -1,0 +1,79 @@
+//! The migration of a date's files to this copy's schema: which dates' `day.toml` are of a
+//! lower Y of this copy's X, and a date written again as this copy writes it. It runs only when the
+//! owner chooses it, never on its own; the app asks first and names the files.
+
+use std::fs;
+use std::io::Read;
+use std::path::Path;
+
+use jiff::civil::Date;
+use packing_engine::schema::Schema;
+
+use crate::StoreError;
+use crate::date::{DateFiles, DateFolder};
+use crate::dates::dates;
+use crate::day::{DAY_TOML, DAY_TOML_SCHEMA};
+use crate::lock::DataLock;
+use crate::partial::settle_partial;
+
+/// A date whose `day.toml` is of an older schema than this copy writes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StaleDate {
+    pub date: Date,
+    /// The schema its `day.toml` names (`3.0`).
+    pub schema: String,
+}
+
+/// Where a file's `schema` key is looked for: the first line `day.toml` is written with.
+const HEAD: u64 = 128;
+
+/// The dates whose `day.toml` is of an older Y than this copy writes, oldest first. Only the start
+/// of each file is read, so a year of dates is looked at in moments; a date without `day.toml`, or
+/// whose first line names no schema, is not one of them (opening it says what is wrong).
+pub fn stale_dates(data_dir: &Path) -> Result<Vec<StaleDate>, StoreError> {
+    let mut stale = Vec::new();
+    for date in dates(data_dir)? {
+        let path = DateFolder::new(data_dir, date).dir().join(DAY_TOML);
+        let Some(schema) = schema_of(&path)? else {
+            continue;
+        };
+        if Schema::parse(&schema).is_some_and(|found| DAY_TOML_SCHEMA.is_behind(found)) {
+            stale.push(StaleDate { date, schema });
+        }
+    }
+    Ok(stale)
+}
+
+/// The `schema` a `day.toml` names on its first line; none when the file is not there or says none.
+fn schema_of(path: &Path) -> Result<Option<String>, StoreError> {
+    let mut file = match fs::File::open(path) {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(StoreError::io(path, error)),
+    };
+    let mut head = Vec::new();
+    (&mut file)
+        .take(HEAD)
+        .read_to_end(&mut head)
+        .map_err(|error| StoreError::io(path, error))?;
+    let head = String::from_utf8_lossy(&head);
+    let line = head.lines().next().unwrap_or_default();
+    Ok(line
+        .strip_prefix("schema = \"")
+        .and_then(|rest| rest.strip_suffix('"'))
+        .map(str::to_string))
+}
+
+/// Write `date` again as this copy writes it, under the data folder's lock: `.partial/` is settled,
+/// the date's three files are read and checked, and a commit writes them whole. A date that is
+/// damaged, whose `orders.csv` or `order-contents.toml` was changed outside the program, or that
+/// another copy is writing, is not migrated and says why.
+pub fn migrate_date(data_dir: &Path, date: Date) -> Result<(), StoreError> {
+    let _lock = DataLock::acquire(data_dir)?;
+    let folder = DateFolder::new(data_dir, date);
+    settle_partial(folder.dir())?;
+    let mut files = DateFiles::read(&folder, false)?;
+    files.check_writable()?;
+    let day = files.day().clone();
+    files.change(day)
+}

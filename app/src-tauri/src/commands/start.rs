@@ -13,6 +13,7 @@ use packing_store::{
 use serde::Serialize;
 use tauri::State;
 
+use crate::commands::migrate::{self, Migration};
 use crate::settings::{self, APP_FILE, DEFAULT_DATA_DIR, Theme};
 use crate::{AppState, Data, today};
 
@@ -45,7 +46,8 @@ pub struct StartInfo {
     pub(crate) problem: Option<String>,
     /// The owner chose to look at the data folder without changing it.
     pub(crate) read_only: bool,
-
+    /// The dates saved by an older schema: the window asks before it writes them again.
+    pub(crate) migration: Option<Migration>,
     /// Whether the PDFium worker started (its dll was found).
     pdfium_ready: bool,
     /// Today's date on the PC (`YYYY-MM-DD`); the Day screen opens there.
@@ -68,11 +70,16 @@ pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
         Ok(dir) => Some(dir),
         Err(_) => settings::data_dir(program)?,
     };
+    let migration = match problem {
+        None if state.has_data() => migrate::pending(state)?,
+        _ => None,
+    };
     Ok(StartInfo {
         exe_dir: program.display().to_string(),
         data_folder: data_folder.map(|dir| dir.display().to_string()),
         problem,
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
+        migration,
         pdfium_ready: state.ensure_worker(),
         today: today().to_string(),
         version: version_text(),
@@ -99,6 +106,8 @@ pub struct FolderChoice {
     pub(crate) problem: Option<String>,
     /// The folder in use was chosen again and stays read-only.
     pub(crate) read_only: bool,
+    /// The dates saved by an older schema: the window asks before it writes them again.
+    pub(crate) migration: Option<Migration>,
 }
 
 /// Write `packing-app.toml` naming `dir` and open it. The folder in use is kept as it is.
@@ -112,10 +121,15 @@ pub(crate) fn use_folder(state: &AppState, dir: &Path) -> Result<FolderChoice, S
             state.clear_data();
         }
     }
+    let migration = match problem {
+        None => migrate::pending(state)?,
+        Some(_) => None,
+    };
     Ok(FolderChoice {
         data_folder: dir.display().to_string(),
         problem,
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
+        migration,
     })
 }
 

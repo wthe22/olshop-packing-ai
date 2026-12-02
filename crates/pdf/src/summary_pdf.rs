@@ -6,10 +6,12 @@
 
 pub(crate) mod content;
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use jiff::civil::Date;
 use packing_engine::accounts::Account;
+use packing_engine::ids::PdfId;
 use packing_engine::record::{BatchSaved, of_account};
 use packing_engine::workflows::Courier;
 use pdfium_render::prelude::Pdfium;
@@ -42,6 +44,8 @@ pub struct SummaryFacts<'a> {
     pub couriers: &'a [Courier],
     /// The accounts of `config.toml`, which give each order its account by its shop.
     pub accounts: &'a [Account],
+    /// The shops of each input of the date, as `day.toml` keeps them.
+    pub input_shops: &'a BTreeMap<PdfId, Vec<String>>,
 }
 
 /// The batch's summary as its parts: the facts, each group, the picks.

@@ -21,7 +21,7 @@ version. A copy reads every version of its own major and passes over what it doe
 Data of an older major is not read and not changed (D-APP-27: nor deleted; a separate
 script copies v0.4 dates once), except by a migration the owner starts (D-APP-33). A schema is raised once
 for each release the owner's data moves to, never for a development step between two (R-APP-18):
-`day.toml` is `3.0`, `orders.csv` `2.1` and `order-contents.toml` `1.1` (D-APP-35, [D-APP-46](versions.md)).
+`day.toml` is `3.1`, `orders.csv` `2.1` and `order-contents.toml` `1.1` (D-APP-35, [D-APP-46](versions.md)).
 
 **Why.** The owner's choice: the data is a working set, and the labels can be read again.
 
@@ -132,8 +132,8 @@ its number. `.partial/` keeps a save whole as before.
 ## D-APP-33 — Migrations ask first; read-only writes nothing
 
 **Decision.** The app never migrates data on its own. A migration is a new version of a stored file (one
-of an older `schema`) or data filled in from the stored PDFs. This version runs none
-([D-APP-46](versions.md)). **Read-only** is offered when the data folder does not open
+of an older `schema`) or data filled in from the stored PDFs. This version's only one is `day.toml` `3.0` to
+`3.1`, which the window asks about at start ([D-APP-51](versions.md)). **Read-only** is offered when the data folder does not open
 ([D-APP-47](#d-app-47--read-only-is-offered-when-the-data-folder-does-not-open)), and writes
 nothing at all in the data folder: no lock file, no rules file from the bundled copy, no recovery of a
 stopped save, no batch, revert, amend, reprint, mark, reading labels again or summary; the screens do not

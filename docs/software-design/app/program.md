@@ -4,7 +4,7 @@
 
 | Command | Does | Returns |
 |---|---|---|
-| `start_info()` | The data folder, opened as at [Start](#start) | The folder, why it did not open (then **Open read-only** is offered), whether it is open read-only |
+| `start_info()` | The data folder, opened as at [Start](#start) | The folder, why it did not open (then **Open read-only** is offered), whether it is open read-only, the dates of an older schema (then **Migrate** and **Open read-only** are offered) |
 | `read_only()` | **Open read-only**: the folder opens without its lock; every command that writes is refused | — |
 | `dates_list()` | The panel: the dates of the data folder from their summaries ([reprint](reprint.md#reading-the-dates)) | Per date its orders, whether it is damaged, its folder; whether today has a group PDF not printed |
 | `day_open(date)` | Open a date: the open-time checks ([save](../data/save.md#when-a-date-opens)) | Its batches, groups, Sent times and printed ticks, reprints, findings; or the damage message |
@@ -84,8 +84,12 @@ Packing\
 4. **The rules.** Read `parser.toml` and `config.toml` of the data folder; a missing one is written from the
    bundled copy. A file that does not parse stops the app with its name, line and column; a filter error
    opens the Sort rules screen on that rule.
-5. **The accounts** of `config.toml` ([accounts](accounts.md#the-accounts-file)); none yet is no stop.
-6. **Today's date**, opened as in `day_open`; every date's summary is read beside it.
+5. **Older dates.** The first line of every `day.toml` is read. Dates saved by an older schema of this copy's X
+   are named and asked about: **Migrate**, or **Open read-only**
+   ([Start](../ui/start.md#older-dates), [D-APP-51](../decisions/versions.md)). Nothing is written before the
+   answer, and no date opens.
+6. **The accounts** of `config.toml` ([accounts](accounts.md#the-accounts-file)); none yet is no stop.
+7. **Today's date**, opened as in `day_open`; every date's summary is read beside it.
 
 ## Several copies
 

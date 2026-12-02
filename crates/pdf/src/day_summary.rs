@@ -8,8 +8,11 @@
 
 mod content;
 
+use std::collections::BTreeMap;
+
 use jiff::civil::Date;
 use packing_engine::accounts::Account;
+use packing_engine::ids::PdfId;
 use packing_engine::record::{BatchSaved, of_account};
 use packing_engine::workflows::Courier;
 
@@ -32,6 +35,8 @@ pub struct DayFacts<'a> {
     pub account: Option<&'a str>,
     /// The accounts of `config.toml`, which give each order its account by its shop.
     pub accounts: &'a [Account],
+    /// The shops of each input of the date, as `day.toml` keeps them.
+    pub input_shops: &'a BTreeMap<PdfId, Vec<String>>,
 }
 
 /// The day summary as its parts: each batch, the accounts, couriers and inputs; the day's picks;

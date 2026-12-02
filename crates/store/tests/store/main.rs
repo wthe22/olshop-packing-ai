@@ -8,3 +8,4 @@ mod dates;
 mod files;
 mod found;
 mod lock_and_files;
+mod migrate;

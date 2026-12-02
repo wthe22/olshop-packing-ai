@@ -1,6 +1,6 @@
 <script lang="ts">
-  // A summary's inputs: each label PDF with its pages and short hash, under its batch on the day
-  // summary, and where the batch's pages went.
+  // A summary's inputs: each label PDF with its shops, pages and short hash, under its batch on the
+  // day summary, and where the batch's pages went.
   import { texts } from "../texts";
   import type { BatchInputs } from "./api/summary";
   import SummaryCard from "./SummaryCard.svelte";
@@ -15,6 +15,7 @@
     <thead>
       <tr>
         <th>{words.columns.file}</th>
+        <th>{words.columns.shops}</th>
         <th class="num">{words.columns.pages}</th>
         <th class="hash">{words.columns.hash}</th>
       </tr>
@@ -23,18 +24,19 @@
       <tbody>
         {#if inputs.batch !== null}
           <tr class="batch">
-            <td colspan="3">{words.inputsOf(inputs.batch, inputs.files.length)}</td>
+            <td colspan="4">{words.inputsOf(inputs.batch, inputs.files.length)}</td>
           </tr>
         {/if}
         {#each inputs.files as file, f (f)}
           <tr>
             <td class:inset={inputs.batch !== null}>{file.name}</td>
+            <td class="shops">{file.shops.join(", ")}</td>
             <td class="num">{file.pages}</td>
             <td class="hash">{file.hash}</td>
           </tr>
         {/each}
         <tr>
-          <td class="ledger" class:inset={inputs.batch !== null} colspan="3">{words.ledger(inputs.ledger)}</td>
+          <td class="ledger" class:inset={inputs.batch !== null} colspan="4">{words.ledger(inputs.ledger)}</td>
         </tr>
       </tbody>
     {/each}
@@ -42,6 +44,10 @@
 </SummaryCard>
 
 <style>
+  .shops {
+    color: var(--text-muted);
+  }
+
   .hash {
     width: 9rem;
     color: var(--text-faint);

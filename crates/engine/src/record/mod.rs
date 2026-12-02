@@ -5,6 +5,7 @@
 mod accounts;
 mod time;
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use jiff::civil::Date;
@@ -15,6 +16,23 @@ use crate::schema::Schema;
 
 pub use self::accounts::{AccountCount, account_counts, of_account, order_units};
 pub use self::time::Datetime;
+
+/// The shops of the orders `records` wrote, by the input each was written from: each name once,
+/// sorted. An input none of whose orders names a shop has no entry.
+pub fn input_shops<'a>(
+    records: impl IntoIterator<Item = &'a BatchSaved>,
+) -> BTreeMap<PdfId, Vec<String>> {
+    let mut shops: BTreeMap<PdfId, BTreeSet<&str>> = BTreeMap::new();
+    for order in records.into_iter().flat_map(|record| &record.orders) {
+        if let Some(shop) = order.shop.as_deref().filter(|shop| !shop.is_empty()) {
+            shops.entry(order.pdf).or_default().insert(shop);
+        }
+    }
+    shops
+        .into_iter()
+        .map(|(pdf, names)| (pdf, names.into_iter().map(str::to_string).collect()))
+        .collect()
+}
 
 /// The schema version of the TOML files beside the program.
 pub const SCHEMA: Schema = Schema::new(1, 0);

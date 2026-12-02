@@ -80,6 +80,7 @@ pub fn summary_parts(request: &SummaryRequest<'_>) -> Result<SummaryView, BatchE
                 app,
                 couriers,
                 accounts,
+                input_shops: &day.input_shops,
             })
         }
         None => {
@@ -129,6 +130,7 @@ fn day_facts<'a>(
         couriers,
         account,
         accounts,
+        input_shops: &day.input_shops,
     }
 }
 

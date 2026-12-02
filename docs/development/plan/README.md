@@ -9,7 +9,20 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-02)
 
-- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.6: PDFs open in the app.** The owner's words of
+- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.7: an input's shops on the summary, and the first
+  migration.** The owner's words of 2026-12-02 (D-APP-50, D-APP-51): the summary did not say which shop an input
+  PDF belongs to, so each input in `day.toml` keeps its shops; and dates of an older schema are never
+  migrated on their own: the app names the files and asks. **Migration: `day.toml` 3.0 to 3.1.** Built in
+  `var/`. What to try: (1) start on a data folder with dates saved by alpha.6: the card *Some dates are in an
+  older format* lists each `day.toml`; **Open read-only** opens them untouched (the Inputs still show
+  their shops, taken from the orders); a start again asks again; **Migrate** shows *Migrating dates: n of
+  m* and then opens the Day screen; a second start asks nothing. (2) Open **Summary** or **Day summary**:
+  the Inputs table has a **Shops** column; **Save to PDF** prints the shops after each file name. (3)
+  A date with `orders.csv` changed outside the program stays at 3.0 after **Migrate**, is named with its
+  reason, and the card asks again. Findings go into `docs/reviews/ui.md`. Not decided for you: an input
+  whose orders were all left out shows no shops (the field counts orders written, like `couriers`).
+
+- **Handoff of 2026-12-02 — v0.9.0-alpha.6: PDFs open in the app.** The owner's words of
   2026-12-02 (D-UI-26): view PDFs in the app, with a button to open them in the PC's viewer, and Search
   opening at the order's page. Built in `var/`; no migration. What to try: on the Day screen, **Open** on a
   group PDF, the summary PDF or a reprint shows it over the screen; its **Open** sends it to the PC's PDF

@@ -157,6 +157,7 @@ fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>))
             app: "0.3.3",
             couriers: &[],
             accounts: &[],
+            input_shops: &Default::default(),
         },
         "07:00",
     )

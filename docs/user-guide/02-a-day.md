@@ -33,7 +33,7 @@ The **Day** screen shows what has been saved on the open date and is the way to 
   **Add** only when the batch belongs to that date.
 - **Day summary** shows the summary of the whole date in the app, no PDF written: each batch as its card
   shows it; the orders per courier (the count to hand over at each pickup); each batch's label files with
-  their pages; the pick list of the whole day; last, every order content of the day with its orders, the
+  the shops of their orders and their pages; the pick list of the whole day; last, every order content of the day with its orders, the
   most orders first. When the date holds more than one account, the list beside the title shows **All
   accounts** or one account's orders alone. Click a column head of the picks or the order contents to sort
   by it (units or item; number, items or orders); click it again for the other way. **Save to PDF** asks

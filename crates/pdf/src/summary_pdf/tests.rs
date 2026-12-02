@@ -1,6 +1,8 @@
+use std::collections::BTreeMap;
+
 use jiff::civil::date;
 use packing_engine::accounts::Account;
-use packing_engine::ids::CourierCode;
+use packing_engine::ids::{CourierCode, PdfId};
 use packing_engine::record::{BatchSaved, OutputFile, of_account};
 use packing_engine::workflows::Courier;
 use pdfium_render::prelude::*;
@@ -12,6 +14,9 @@ use crate::facts::{Row, Section};
 use crate::summary_view::{Part, Pick};
 
 /// Toko Alfa and Toko Beta, each listing its own shop.
+/// The shops of no input: the summary names none.
+static NO_SHOPS: BTreeMap<PdfId, Vec<String>> = BTreeMap::new();
+
 fn accounts() -> Vec<Account> {
     ["Toko Alfa", "Toko Beta"]
         .map(|name| Account {
@@ -31,6 +36,7 @@ fn facts(record: &BatchSaved, whole: &BatchSaved, app: &str, couriers: &[Courier
         app,
         couriers,
         accounts: &accounts,
+        input_shops: &NO_SHOPS,
     };
     super::content::facts(record, whole, &of)
         .iter()
@@ -188,6 +194,40 @@ fn the_facts_page_says_what_the_batch_is() {
 }
 
 #[test]
+fn an_input_names_the_shops_of_its_orders_beside_its_file() {
+    let record = record();
+    let (accounts, couriers) = (accounts(), couriers());
+    let shops = BTreeMap::from([(
+        record.inputs[0].pdf,
+        vec!["Toko Alfa".to_string(), "Toko Beta".to_string()],
+    )]);
+    let view = super::summary_view(&SummaryFacts {
+        date: date(2026, 10, 7),
+        record: &record,
+        account: None,
+        app: "0.3.3",
+        couriers: &couriers,
+        accounts: &accounts,
+        input_shops: &shops,
+    });
+    let Some(Part::Inputs { batches, .. }) = view
+        .parts
+        .iter()
+        .find(|part| matches!(part, Part::Inputs { .. }))
+    else {
+        panic!("the summary has its inputs");
+    };
+    assert_eq!(batches[0].files[0].shops, ["Toko Alfa", "Toko Beta"]);
+    let rows = inputs_section("Inputs", batches).rows;
+    assert_eq!(
+        rows[0],
+        Row::new("labels_1.pdf · Toko Alfa, Toko Beta")
+            .count(0, 4, "page", "pages")
+            .tail("aaaaaaaaaaaa")
+    );
+}
+
+#[test]
 fn an_accounts_summary_has_its_own_couriers_and_the_batchs_inputs_but_no_accounts() {
     let mut record = record();
     record.orders[2].shop = Some("Toko Beta".into());
@@ -245,6 +285,7 @@ fn written(tag: &str, record: &BatchSaved, check: impl FnOnce(&Pdfium, &std::pat
             app: "0.3.3",
             couriers: &couriers,
             accounts: &accounts(),
+            input_shops: &NO_SHOPS,
         },
         "09:12",
     )
@@ -317,6 +358,7 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
         app: "0.3.3",
         couriers: &couriers,
         accounts: &accounts,
+        input_shops: &NO_SHOPS,
     });
     assert_eq!(view.title, "Summary · All accounts · 2026-10-07 · batch 1");
     assert_eq!(view.counts, "3 orders · 4 units · 2 groups");

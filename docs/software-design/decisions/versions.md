@@ -38,7 +38,7 @@ never drops data silently; what it does not expect, it names without getting in 
 
 **Decision.** A date's batches are in `day.toml`, the glossary's word for one date, not `session.toml`.
 `orders.csv` carries its schema as its last column: the header `schema:2.1`, every cell of it empty. A reader
-finds the columns by their headers and passes over that one; a new column goes before it. Each file has its own version and changes it only when its own shape changes: `day.toml` is `3.0`,
+finds the columns by their headers and passes over that one; a new column goes before it. Each file has its own version and changes it only when its own shape changes: `day.toml` is `3.1`,
 `orders.csv` is `2.1` (no `account`, `courier_clue` or `seller_skus` column), and `order-contents.toml` is `1.1` (an item has its `sku`).
 
 **Why.** The owner's choice: *session* is a word of v0.1; the CSV tells its version alone and still opens in
@@ -78,3 +78,41 @@ reading the whole changelog.
 
 **Applies to.** [Settings › The changelog](../ui/settings.md#the-changelog),
 [development](../../development/README.md).
+
+## D-APP-50 — An input in `day.toml` names its shops
+
+**Decision.** Each input of `day.toml` has `shops`: the shop names of the orders written from it, each once,
+sorted; empty when no order of it names a sender. A label PDF holds one shop, except one this app wrote
+from several, which lists each. Like an input's `order_count` and `couriers`, it counts the orders written
+(an order left out names no shop of it), and the app writes it with every change from the date's orders.
+The Summary screen and the summary PDFs show an input's shops beside its file name. `day.toml` is `3.1`: an
+older copy of this X passes the key over ([D-APP-34](#d-app-34--a-copy-reads-its-own-major-version-and-passes-over-what-it-does-not-know)).
+A date saved as `3.0` reads with its shops taken from its orders, and holds them in `day.toml` once it is
+migrated ([D-APP-51](#d-app-51--dates-saved-by-an-older-schema-are-migrated-only-when-the-owner-says-so)).
+
+**Why.** The owner's words (2026-12-02): the summary does not say which shop an input PDF belongs to; keep the
+shop names at the PDF's level, so the summary reads them from the input and not from every order. A PDF has
+one shop unless this app generated it.
+
+**Applies to.** [files](../data/files.md), [summary](../ui/summary.md), [summary PDF](../labels/summary-pdf.md),
+[day summary](../labels/day-summary.md).
+
+## D-APP-51 — Dates saved by an older schema are migrated only when the owner says so
+
+**Decision.** At start, and when a data folder is chosen, the app reads the first line of every `day.toml`.
+A date whose schema has this copy's X and a lower Y is saved by an older version. Before any date opens the
+window names each such file and asks: **Migrate** or **Open read-only**. Nothing is written before the answer,
+and a migration never runs on its own. **Migrate** writes the dates again as this copy writes them, one after
+the other under the data folder's lock, each as an ordinary commit (`day.toml` changes; `orders.csv` and
+`order-contents.toml` are written whole as at any commit), showing *Migrating dates: 12 of 300* and never
+holding the window. A date that cannot be migrated (damaged, a file changed outside the program, another
+copy writing) stays as it was; the window names it with its reason and asks again. **Open read-only** opens
+every date as it is and writes nothing ([D-APP-33](app.md)); the older format reads as before
+([D-APP-34](#d-app-34--a-copy-reads-its-own-major-version-and-passes-over-what-it-does-not-know)), so a date not
+migrated is still looked at. Read-only mode never asks.
+
+**Why.** The owner's words (2026-12-02): on open the app always shows a notice before migrating, says which
+files are affected, offers to migrate or to open read-only, and never migrates by itself.
+
+**Applies to.** [Start](../ui/start.md#older-dates), [program › Start](../app/program.md#start),
+[D-APP-33](app.md).

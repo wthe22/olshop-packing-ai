@@ -13,6 +13,7 @@ mod files;
 mod found;
 mod inputs;
 mod lock;
+mod migrate;
 mod older;
 mod outputs;
 mod partial;
@@ -34,6 +35,7 @@ pub use inputs::{
     InputProblem, InputState, StoredInput, check_inputs, input_path, live_inputs, store_input,
 };
 pub use lock::DataLock;
+pub use migrate::{StaleDate, migrate_date, stale_dates};
 pub use older::{OlderData, OlderVersion, older_data};
 pub use outputs::{MissingOutput, missing_outputs};
 pub use partial::{Settled, partial_dir};

@@ -465,6 +465,7 @@ pub fn run() {
             commands::start::set_theme,
             commands::start::show_in_folder,
             commands::read_only::read_only,
+            commands::migrate::migrate_data,
             commands::day::day_overview,
             commands::day::edited::accept_files,
             commands::day::edited::files_read_only,

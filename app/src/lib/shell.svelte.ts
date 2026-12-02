@@ -19,6 +19,7 @@ import { DayOutputs } from "./dayOutputs.svelte";
 import { DayFiles } from "./dayFiles.svelte";
 import { Archiving } from "./archiving.svelte";
 import { texts } from "../texts";
+import { startTexts } from "../startTexts";
 import { amendOpens } from "./planFlow";
 import { confirmBox } from "./confirm.svelte";
 import { access } from "./readOnly.svelte";
@@ -46,6 +47,13 @@ export class Shell {
   // Why the data folder could not be opened as usual: while there is one, **Open read-only** is
   // offered and no date opens.
   openProblem = $state<string | null>(null);
+  // The dates saved by an older version: while there is one, **Migrate** and **Open read-only** are
+  // offered, nothing is written and no date opens.
+  migration = $state<start.Migration | null>(null);
+  // A migration ran and left files: the card then names why.
+  migrationLeft = $state(false);
+  // `Migrating dates: 12 of 300` while the dates are written.
+  migrationProgress = $state<string | null>(null);
   // The theme `packing-app.toml` names; `+page.svelte` shows it.
   theme = $state<Theme>("system");
   // The program's shown version, for the title bar's brand text; the OS
@@ -108,8 +116,11 @@ export class Shell {
       this.theme = info.theme;
       this.needsFolder = info.data_folder === null;
       this.openProblem = info.problem;
+      this.migration = info.migration ?? null;
       access.readOnly = info.read_only;
-      if (!this.needsFolder && this.openProblem === null) await this.afterFolder();
+      if (!this.needsFolder && this.openProblem === null && this.migration === null) {
+        await this.afterFolder();
+      }
     } catch (e) {
       this.error = String(e);
     }
@@ -168,6 +179,7 @@ export class Shell {
       await start.openReadOnly();
       access.readOnly = true;
       this.openProblem = null;
+      this.migration = null;
       await this.afterFolder();
     } catch (e) {
       this.error = String(e);
@@ -175,13 +187,36 @@ export class Shell {
     this.busy = false;
   };
 
-  // A folder chosen: it opens, or names why it cannot and offers **Open read-only**.
+  // **Migrate**: each date saved by an older version is written again; the files that could not be
+  // stay named with their reasons, and the question is asked again.
+  migrate = async () => {
+    this.busy = true;
+    this.error = null;
+    this.migrationProgress = null;
+    try {
+      const left = await start.migrateData((done, all) => {
+        this.migrationProgress = startTexts.migration.progress(done, all);
+      });
+      this.migrationLeft = left.files.length > 0;
+      this.migration = this.migrationLeft ? left : null;
+      if (this.migration === null) await this.afterFolder();
+    } catch (e) {
+      this.error = String(e);
+    }
+    this.migrationProgress = null;
+    this.busy = false;
+  };
+
+  // A folder chosen: it opens, or names why it cannot and offers **Open read-only**, or asks about
+  // the dates an older version saved.
   private chosen = async (choice: start.FolderChoice) => {
     this.dataFolder = choice.data_folder;
     this.needsFolder = false;
     this.openProblem = choice.problem;
+    this.migration = choice.migration ?? null;
+    this.migrationLeft = false;
     access.readOnly = choice.read_only;
-    if (this.openProblem === null) await this.afterFolder();
+    if (this.openProblem === null && this.migration === null) await this.afterFolder();
   };
 
   useProgramFolder = async () => {

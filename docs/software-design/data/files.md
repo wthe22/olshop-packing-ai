@@ -14,7 +14,7 @@ last line, a TOML comment `# sha256: <hex>`, the SHA-256 of the text before it.
 
 ```
 Root {
-  schema: String                // "3.0"
+  schema: String                // "3.1"
   date: Date                    // equals the folder's name
   orders_csv_sha256: Sha256     // of orders.csv as written
   order_contents_sha256: Sha256 // of order-contents.toml as written
@@ -35,6 +35,7 @@ LabelPdf {
   earliest_ship_by_date: Option<Date>
   latest_ship_by_date: Option<Date>
   couriers: List<CourierCode>
+  shops: List<String>           // the shops of the orders written from it, each once, sorted ([D-APP-50](../decisions/versions.md))
   warnings: List<String>        // the findings that name this input
   errors: List<String>
 }

@@ -194,10 +194,20 @@ fn assemble(date: Date, files: Files) -> Result<Day, Damage> {
         .map(|(id, _)| *id)
         .max()
         .unwrap_or(0);
-    Ok(Day {
+    let stored_shops = root
+        .input_pdfs
+        .0
+        .iter()
+        .filter(|(_, input)| !input.shops.is_empty())
+        .filter_map(|(pdf, input)| {
+            Some((PdfId::new(u8::try_from(*pdf).ok()?), input.shops.clone()))
+        })
+        .collect();
+    let mut day = Day {
         date,
         live,
         inputs,
+        input_shops: stored_shops,
         reprints: root
             .reprints
             .iter()
@@ -208,7 +218,13 @@ fn assemble(date: Date, files: Files) -> Result<Day, Damage> {
             })
             .collect(),
         next_content: files.auto_increment.max(highest + 1),
-    })
+    };
+    // The orders say it best when they are read; `day.toml`'s own words stand without them, and
+    // a date saved before `shops`, as schema 3.0, has none until its orders are read.
+    if files.with_orders {
+        day.refresh_input_shops();
+    }
+    Ok(day)
 }
 
 fn input_pdf(pdf: u8, input: &LabelPdf) -> InputPdf {

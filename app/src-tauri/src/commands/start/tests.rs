@@ -22,7 +22,7 @@ fn about_names_the_schema_of_every_stored_file() {
         .map(|row| (row.file, row.schema))
         .collect();
     let want = [
-        ("day.toml", "3.0"),
+        ("day.toml", "3.1"),
         ("orders.csv", "2.1"),
         ("order-contents.toml", "1.1"),
         ("parser.toml", "1.0"),
@@ -137,4 +137,11 @@ fn a_newer_minor_of_the_settings_reads_and_keeps_its_keys() {
         "schema = \"2.0\"\n",
         "nothing written"
     );
+}
+
+#[test]
+fn the_title_bar_follows_windows_unless_a_theme_is_chosen() {
+    assert_eq!(window_theme(Theme::System), None);
+    assert_eq!(window_theme(Theme::Light), Some(tauri::Theme::Light));
+    assert_eq!(window_theme(Theme::Dark), Some(tauri::Theme::Dark));
 }

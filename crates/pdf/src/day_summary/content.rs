@@ -70,7 +70,7 @@ pub(crate) fn parts(facts: &DayFacts<'_>, whole: &DayFacts<'_>) -> Vec<Part> {
         .map(Part::Facts)
         .chain([Part::inputs(
             wholes()
-                .map(|record| batch_inputs(record, Some(record.batch)))
+                .map(|record| batch_inputs(record, Some(record.batch), facts.input_shops))
                 .collect(),
         )])
         .collect()

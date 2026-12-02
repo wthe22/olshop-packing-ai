@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 
 use super::numbered::Numbered;
 
-/// 3.0: the date's truth; a group's `press_print_time` and `is_printed`.
-pub const DAY_TOML_SCHEMA: Schema = Schema::new(3, 0);
+/// 3.1: the date's truth; a group's `press_print_time` and `is_printed`; an input's `shops`.
+pub const DAY_TOML_SCHEMA: Schema = Schema::new(3, 1);
 
 const SEAL: &str = "# sha256: ";
 
@@ -44,6 +44,9 @@ pub(super) struct LabelPdf {
     pub latest_ship_by_date: Option<Date>,
     #[serde(default)]
     pub couriers: Vec<CourierCode>,
+    /// The shops named by the orders written from it, by name; none: no sender on them.
+    #[serde(default)]
+    pub shops: Vec<String>,
     #[serde(default)]
     pub warnings: Vec<String>,
     #[serde(default)]

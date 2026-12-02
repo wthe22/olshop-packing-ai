@@ -12,6 +12,7 @@
   import Panel from "../lib/Panel.svelte";
   import StartPrompt from "../lib/StartPrompt.svelte";
   import ReadOnlyPrompt from "../lib/ReadOnlyPrompt.svelte";
+  import MigrationPrompt from "../lib/MigrationPrompt.svelte";
   import DayScreen from "../lib/DayScreen.svelte";
   import SummaryScreen from "../lib/SummaryScreen.svelte";
   import NewBatchScreen from "../lib/NewBatchScreen.svelte";
@@ -62,6 +63,17 @@
     busy={shell.busy}
     onUse={shell.useProgramFolder}
     onChoose={shell.chooseFolder}
+  />
+{:else if shell.openProblem === null && shell.migration !== null}
+  <MigrationPrompt
+    version={shell.version}
+    migration={shell.migration}
+    busy={shell.busy}
+    progress={shell.migrationProgress}
+    attempted={shell.migrationLeft}
+    error={shell.error}
+    onMigrate={shell.migrate}
+    onReadOnly={shell.openReadOnly}
   />
 {:else if shell.openProblem !== null}
   <ReadOnlyPrompt

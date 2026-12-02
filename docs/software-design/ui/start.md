@@ -8,7 +8,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.9.0-alpha.6                                                               │
+│  ◈ Packing v0.9.0-alpha.7                                                               │
 │  Where should Packing keep its data?                                                   │
 │  The labels, group PDFs and summary PDFs are kept there, one folder per date.          │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
@@ -46,6 +46,39 @@ When the data folder cannot be opened as usual: it cannot be written (its `.lock
 
 **Open read-only** opens the Day screen in read-only mode; it is the only way into it. A screen that needs the
 rules (the Day screen, Search) names the file that does not load in its error line.
+
+## Older dates
+
+When the data folder opens, and a date's `day.toml` was saved by an older version of this X
+([D-APP-51](../decisions/versions.md)): the first line of each `day.toml` names a lower Y than this copy
+writes. The same card appears when Settings › **Change** chooses such a folder. No date opens before the
+answer, and nothing is written.
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│  ◈ Packing v0.9.0-alpha.7                                                               │
+│  Some dates are in an older format                                                     │
+│  2 dates were saved by an older version. Migrating writes their day.toml files again;   │
+│  nothing else changes.                                                                  │
+│  ┌────────────────────────────────────────────────────────────────────────────────┐    │
+│  │ 2026-10-07\day.toml                                                       3.0  │    │
+│  │ 2026-10-08\day.toml                                                       3.0  │    │
+│  └────────────────────────────────────────────────────────────────────────────────┘    │
+│  Open read-only to look at them without changing anything.                             │
+│                                                       [ Open read-only ]  [ Migrate ]  │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **The list** names each file as `{date}\day.toml` with the schema it names now; it scrolls when long.
+- **Migrate** writes the dates again one after the other, each as an ordinary commit under the data
+  folder's lock, on its own thread, the card showing *Migrating dates: 12 of 300*. Both buttons wait.
+  When every date is done, the Day screen opens as at any start.
+- **A date that cannot be migrated** (damaged, a file changed outside the program, another copy writing)
+  stays as it was. The card then says *2 dates could not be migrated and stays as it is* and names each
+  with its reason; **Migrate** tries again, **Open read-only** opens every date as it is.
+- **Open read-only** opens the data folder read-only ([below](#read-only)): the dates are looked at in the
+  older format, their inputs' shops taken from their orders, and nothing is written.
+- The question is asked at every start until no date is of an older schema.
 
 ## Read-only
 

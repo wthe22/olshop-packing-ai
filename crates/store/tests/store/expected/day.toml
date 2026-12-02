@@ -1,4 +1,4 @@
-schema = "3.0"
+schema = "3.1"
 date = "2026-10-07"
 orders_csv_sha256 = "dc65539dce0d5d9543dea795a345cd8b24eb2ddaeb72604607909434b7435ccf"
 order_contents_sha256 = "ecb3c2245043a5d36176eed1dbcb11cc1511afc5b88c271c86c4fee744b0b133"
@@ -15,6 +15,7 @@ page_count = 4
 earliest_ship_by_date = "2026-10-08"
 latest_ship_by_date = "2026-10-08"
 couriers = ["jnt-express"]
+shops = ["Toko Alfa"]
 warnings = ["Slip total differs for JY0000000002: printed 3, lines add up to 2."]
 errors = []
 
@@ -83,4 +84,4 @@ reason = "repeat"
 [label_batches.left_out.kept]
 pdf = 1
 page_start = 1
-# sha256: d76ddab810d39608698b167746e9f04c62fa2fa9d5d948e4e52ef34eab6cdbaa
+# sha256: 45a07a6b4628f364029fa7fa28993f6476cc0269e3ae4e8e9b3588a8d7299669

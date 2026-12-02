@@ -13,8 +13,8 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 │  129 orders · 141 units · 2 groups                                                     │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  ▓ Inputs                                                                            ▓ │
-│    FILE                                              PAGES   HASH                      │
-│    labels_3.pdf                                        130   3f1c0a9be2d4              │
+│    FILE                         SHOPS                  PAGES   HASH                      │
+│    labels_3.pdf                 Toko Alfa                130   3f1c0a9be2d4              │
 │    130 pages read · 129 written · 1 left out (1 repeat, 0 saved earlier)              │
 │  ▓ 2-A  Sepatu                                                 88 orders · 96 units  ▓ │
 │    NO. ▲   ITEMS                                                         ORDERS        │
@@ -34,8 +34,9 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 - **The parts** are those of the PDF, one under the other, each a card under its shaded head: the facts,
   each group with its order contents, the picks; for a date, the batches as their Day cards show them, the
   couriers, the inputs, the day's picks and order contents. The page scrolls; nothing is cut into pages.
-- **Inputs** is a table under the heads *File*, *Pages*, *Hash*: each label PDF with its pages and short
-  hash, then a line of where the batch's pages went (*130 pages read · 129 written · 1 left out (1 repeat,
+- **Inputs** is a table under the heads *File*, *Shops*, *Pages*, *Hash*: each label PDF with the shops of its
+  orders ([D-APP-50](../decisions/versions.md); several only for a PDF this app wrote from several shops, empty
+  when no order names a sender), its pages and short hash, then a line of where the batch's pages went (*130 pages read · 129 written · 1 left out (1 repeat,
   0 saved earlier)*). On the day summary each batch's files stand under the line *Batch 2 · 1 file*, newest
   batch first.
 - **Order contents** (a group's, or the day's) are a table under the heads *No.*, *Items*, *Orders*, and the

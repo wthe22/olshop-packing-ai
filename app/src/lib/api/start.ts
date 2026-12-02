@@ -2,7 +2,23 @@
 // opens and *About*. The Rust side sends snake_case fields; the interfaces here match it.
 
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import type { Theme } from "../theme";
+
+// A file the migration writes again: its path in the data folder, the schema it names now, and,
+// after an attempt that left it, why.
+export interface MigrationFile {
+  file: string;
+  schema: string;
+  reason: string | null;
+}
+
+// The dates saved by an older schema (start.md, *Older dates*): the window asks before they are
+// written again, and names each file.
+export interface Migration {
+  to: string;
+  files: MigrationFile[];
+}
 
 // The data folder chosen, and why it could not be opened as usual (start.md, *Read-only*): then
 // the window offers **Open read-only**.
@@ -11,6 +27,8 @@ export interface FolderChoice {
   problem: string | null;
   // The folder in use was chosen again and stays read-only.
   read_only: boolean;
+  // The dates saved by an older schema; none when every date is current.
+  migration?: Migration | null;
 }
 
 export interface StartInfo {
@@ -21,6 +39,8 @@ export interface StartInfo {
   problem: string | null;
   // The owner chose to look at the data folder without changing it.
   read_only: boolean;
+  // The dates saved by an older schema: the window asks before it writes them again.
+  migration?: Migration | null;
   pdfium_ready: boolean;
   today: string;
   // The program's shown version (`v` + the version); the title bar's brand text is the program's
@@ -48,6 +68,21 @@ export const chooseDataFolder = (path: string): Promise<FolderChoice> =>
 
 // **Open read-only**.
 export const openReadOnly = (): Promise<void> => invoke("read_only");
+
+// **Migrate**: each date is written again; what comes back is the files that could not be, with their
+// reasons (none: all done). `progress` is told the date being written and how many there are.
+export async function migrateData(
+  progress: (done: number, all: number) => void,
+): Promise<Migration> {
+  const unlisten = await listen<{ done: number; all: number }>("migrate-progress", (event) =>
+    progress(event.payload.done, event.payload.all),
+  );
+  try {
+    return await invoke("migrate_data");
+  } finally {
+    unlisten();
+  }
+}
 
 export const showInFolder = (path: string): Promise<void> =>
   invoke("show_in_folder", { path });

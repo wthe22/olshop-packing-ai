@@ -36,11 +36,12 @@ export interface Pick {
   item: string;
 }
 
-// A label PDF as the batch read it.
+// A label PDF as the batch read it, with the shops its orders name (none: no sender on them).
 export interface InputFile {
   name: string;
   pages: number;
   hash: string;
+  shops: string[];
 }
 
 // Where a batch's pages went: every page read is written or left out.

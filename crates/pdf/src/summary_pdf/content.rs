@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use packing_engine::ids::{BatchId, CourierCode};
+use packing_engine::ids::{BatchId, CourierCode, PdfId};
 use packing_engine::orders::display_name;
 use packing_engine::record::{
     AccountCount, BatchSaved, LeftOutReason, SCHEMA, SavedOrder, account_counts, order_units,
@@ -201,7 +201,11 @@ pub(crate) fn facts(record: &BatchSaved, whole: &BatchSaved, of: &SummaryFacts<'
     ];
     before
         .map(Part::Facts)
-        .chain([Part::inputs(vec![batch_inputs(whole, None)])])
+        .chain([Part::inputs(vec![batch_inputs(
+            whole,
+            None,
+            of.input_shops,
+        )])])
         .chain(after.into_iter().map(Part::Facts))
         .collect()
 }
@@ -219,7 +223,11 @@ pub(crate) fn account_rows(counts: &[AccountCount]) -> Vec<Row> {
 }
 
 /// The batch's inputs and its ledger, named `batch` when the summary lists several batches.
-pub(crate) fn batch_inputs(record: &BatchSaved, batch: Option<BatchId>) -> BatchInputs {
+pub(crate) fn batch_inputs(
+    record: &BatchSaved,
+    batch: Option<BatchId>,
+    shops: &BTreeMap<PdfId, Vec<String>>,
+) -> BatchInputs {
     BatchInputs {
         batch,
         files: record
@@ -229,6 +237,7 @@ pub(crate) fn batch_inputs(record: &BatchSaved, batch: Option<BatchId>) -> Batch
                 name: input.filename.clone(),
                 pages: input.page_count,
                 hash: input.sha256.short().to_string(),
+                shops: shops.get(&input.pdf).cloned().unwrap_or_default(),
             })
             .collect(),
         ledger: ledger(record),
@@ -246,9 +255,12 @@ pub(crate) fn input_rows(inputs: &BatchInputs) -> Vec<Row> {
         .files
         .iter()
         .map(|file| {
-            Row::new(file.name.clone())
-                .count(0, usize::from(file.pages), "page", "pages")
-                .tail(file.hash.clone())
+            Row::new(match file.shops.is_empty() {
+                true => file.name.clone(),
+                false => format!("{} · {}", file.name, file.shops.join(", ")),
+            })
+            .count(0, usize::from(file.pages), "page", "pages")
+            .tail(file.hash.clone())
         })
         .chain([Row::new(ledger_text(inputs.ledger)).bold()])
         .map(keyed)

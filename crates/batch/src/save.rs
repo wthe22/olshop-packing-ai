@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use packing_engine::batch_record::{BatchFacts, batch_saved};
 use packing_engine::ids::BatchId;
-use packing_engine::record::{BatchSaved, Datetime, InputPdf, SavedFinding};
+use packing_engine::record::{BatchSaved, Datetime, InputPdf, SavedFinding, input_shops};
 use packing_engine::sorting::{SortedBatch, check_file_names};
 use packing_pdf::summary_pdf::{SummaryFacts, write_summary};
 use packing_pdf::worker::PdfWorker;
@@ -219,6 +219,7 @@ fn write_outputs(
     let (date, app) = (day.date, request.app.to_string());
     let printed = jiff::Zoned::now().strftime("%H:%M").to_string();
     let snapshot = record.clone();
+    let input_shops = input_shops([&snapshot]);
     let couriers = draft.couriers.clone();
     let accounts = draft.accounts.clone();
     request.worker.run(move |pdfium| {
@@ -232,6 +233,7 @@ fn write_outputs(
                 app: &app,
                 couriers: &couriers,
                 accounts: &accounts,
+                input_shops: &input_shops,
             },
             &printed,
         )

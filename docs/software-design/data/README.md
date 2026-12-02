@@ -86,7 +86,7 @@ lock is opened for viewing only — `.partial/` is that copy's — and opened ag
 - `PdfID: u8` (an input of the date), `BatchID: u8` (1, 2, 3, … within the date),
   `OrderContentID: u16` and `RuleID: u8`. `CourierCode` is `Courier.code` of `parser.toml`.
 - Every TOML file and `orders.csv` (its last column's header, `schema:2.1`) carry `schema` as an `X.Y`
-  version, starting at `1.0`. The schema version is not the app version: `day.toml` `3.0`, `orders.csv` `2.1`
+  version, starting at `1.0`. The schema version is not the app version: `day.toml` `3.1`, `orders.csv` `2.1`
   (a date for all accounts), `packing-app.toml`, `parser.toml`, `config.toml` and `order-contents.toml`
   `1.1` ([D-APP-3](../decisions/app.md)).
 - **A copy reads every version of its own X** and passes over what it does not know: a key, a field, a
