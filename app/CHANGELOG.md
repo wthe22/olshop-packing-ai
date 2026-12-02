@@ -10,6 +10,11 @@ something or works differently), **New**, **Improved** or **Bug fix** (at least 
 files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
 own that sums them up, its lines tagged afresh.
 
+## 0.9.0-alpha.8 — 2026-12-02
+
+- [Improved, UI] The PDF viewer is as wide as the page and a little more, not the whole window, and its
+  button reads Open with default app.
+
 ## 0.9.0-alpha.7 — 2026-12-02
 
 - [New, UI] The summary names the shops of each input: a Shops column in the Inputs table, and the shops after

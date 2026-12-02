@@ -2,7 +2,7 @@
 
 The [Day](../ui/day.md) screen shows the live batches of the open date, newest first: each
 group PDF with **Open** and its printed tick, the summary PDF, and *Left out ▸*, *Warnings ▸* and *Saved
-with `<n>` errors ▸* where they apply. **Open** shows a file in the app's PDF viewer, whose own **Open** sends it to the PC's PDF viewer.
+with `<n>` errors ▸* where they apply. **Open** shows a file in the app's PDF viewer, whose **Open with default app** sends it to the PC's PDF viewer.
 
 ## 16. Print, Sent and Printed
 

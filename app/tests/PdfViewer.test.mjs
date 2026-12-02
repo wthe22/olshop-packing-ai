@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// The app's PDF viewer drawn and pressed: its title, its frame at the page asked, its *Open* and its
-// close; over another overlay (Search), Escape closes only the viewer. No back end is called: the
-// viewer's *Open* is handed to a stand-in for the outputs.
+// The app's PDF viewer drawn and pressed: its title, its frame at the page asked, its width from the
+// page's, **Open with default app** and its close; over another overlay (Search), Escape closes only
+// the viewer. No back end is called: the viewer's button is handed to a stand-in for the outputs.
 //
 // Run in `app/`: `npm test`.
 
@@ -21,22 +21,24 @@ function outputs() {
   return { viewer, opened, openShown: () => opened.push(viewer.shown.file) };
 }
 
-const shown = { day: "2026-10-07", file: "1-A Sepatu x2.pdf", src: "blob:app/1#page=5" };
+// A label page, A6: 298 points wide.
+const shown = { day: "2026-10-07", file: "1-A Sepatu x2.pdf", src: "blob:app/1#page=5", pageWidth: 298 };
 
 test("nothing is drawn until an output is shown", () => {
   const { container } = render(PdfViewer, { outputs: outputs() });
   assert.equal(container.querySelector("iframe"), null);
 });
 
-test("the viewer shows its date and file, the frame at the page, *Open* and the close", async () => {
+test("the viewer shows its date and file, the frame at the page, Open with default app and the close", async () => {
   const fake = outputs();
   fake.viewer.shown = shown;
   const { container } = render(PdfViewer, { outputs: fake });
-  screen.getByRole("dialog", { name: texts.day.viewerTitle(shown.day, shown.file) });
+  const dialog = screen.getByRole("dialog", { name: texts.day.viewerTitle(shown.day, shown.file) });
   assert.equal(container.querySelector("iframe").getAttribute("src"), "blob:app/1#page=5");
+  assert.equal(dialog.style.getPropertyValue("--width"), "max(30rem, calc(397px + 9rem))", "the page at 100 %");
 
-  const open = screen.getByRole("button", { name: texts.day.open });
-  assert.equal(open.title, texts.day.openOutside);
+  const open = screen.getByRole("button", { name: texts.day.openOutside });
+  assert.equal(texts.day.openOutside, "Open with default app");
   await fireEvent.click(open);
   assert.deepEqual(fake.opened, [shown.file], "the PC's viewer is asked; the app's stays");
   assert.notEqual(container.querySelector("iframe"), null);

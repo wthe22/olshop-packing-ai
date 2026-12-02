@@ -22,7 +22,7 @@
 | `print_output(day, file)` | **Print** a group PDF or a reprint, and **Open** in the app's viewer: the output made ready, one not there written again first, like `open_output`; the preview and the viewer are the front end's | Opened, written again, or not kept with the verifier's findings |
 | `output_pdf(day, file)` | The bytes of an output that is there, for the preview or the viewer | The PDF's bytes |
 | `set_sent(day, batch, group, sent)` | Sets the group's `press_print_time` to now once its preview is open, clears it from the **Sent** mark's ✕ | — |
-| `open_output(day, file)` | The viewer's **Open**: a group PDF, summary PDF or reprint in the PC's PDF viewer; one that is not there is written again first and checked ([reprint](reprint.md#a-missing-output)) | Opened, written again, or not kept with the verifier's findings |
+| `open_output(day, file)` | The viewer's **Open with default app**: a group PDF, summary PDF or reprint in the PC's PDF viewer; one that is not there is written again first and checked ([reprint](reprint.md#a-missing-output)) | Opened, written again, or not kept with the verifier's findings |
 | `accept_files(day)` / `files_read_only(day)` | **Accept** and **Read only** of a changed or missing file ([D-APP-40](../decisions/date-files.md)) | — |
 | `check_date_data(day)` | **Check data**: the labels read again without writing ([D-APP-41](../decisions/date-files.md)) | The empty cells the labels fill, or, when the label PDFs are not all there, the empty cells |
 | `read_labels_again_of(day)` | **Read labels again** ([21](../workflow/05-after-save.md#21-read-labels-again)) on its own thread. Emits `read-again-step` (the batch, the page) | The files written, or why nothing was written |

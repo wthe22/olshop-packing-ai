@@ -43,8 +43,12 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
 - A button is one short word or two for what it does (*Add*, *Save*, *Discard*, *Delete*, *Reprint*). It
   never names its target: not *Add to Wed, 7 Oct*, not *Delete account*, not *Reprint 3 orders*. The
   question's title names the thing; its one line says plainly what will happen and any side effect.
-- **No trailing dots.** No `…` or `...` at the end of any text: a button, a menu item, a state, a progress
-  line. Progress reads `Reading labels: page 3 of 10`, `Writing file 2 of 3`.
+  Where a short word could be read two ways beside another button, the button may say how in a few words:
+  *Open with default app* in the PDF viewer, beside the app's own *Open* (D-UI-26, the owner's words).
+- **No trailing dots** on the app's own words: a button, a menu item, an option, a prompt, a state, a
+  progress line (`Read file`, not `Read file…`). Progress reads `Reading labels: page 3 of 10`, `Writing
+  file 2 of 3`. Data too long for its place (a file name, a product name) may be cut short with `…`, its
+  whole text on hover: the dots say the text goes on.
 - **No walls of text.** A question or progress card says what will happen and how much in one or two lines,
   never a table or list of every item it touches. Progress is one line and a bar.
 - Daily screens (Day, the panel) show only what daily work needs. Upkeep (sizes, storage, archiving) has a

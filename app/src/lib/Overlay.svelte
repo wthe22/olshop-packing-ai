@@ -6,8 +6,9 @@
 <script lang="ts">
   // A screen that opens over the current one and closes back to it (the close button, a click
   // beside it, or Escape). The body is the screen's own content; `actions` are buttons in the head
-  // before the close button; a `flush` body has no margin, for a frame that fills it. One overlay may
-  // open over another (the PDF viewer over Search).
+  // before the close button; a `flush` body has no margin, for a frame that fills it; a `width` (a CSS
+  // length) centres a narrower panel. A title too long for the head is cut short with an ellipsis, the
+  // whole of it on hover. One overlay may open over another (the PDF viewer over Search).
   import { onDestroy, type Snippet } from "svelte";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
@@ -17,12 +18,14 @@
     onClose,
     actions,
     flush = false,
+    width,
     children,
   }: {
     title: string;
     onClose: () => void;
     actions?: Snippet;
     flush?: boolean;
+    width?: string;
     children: Snippet;
   } = $props();
 
@@ -35,9 +38,16 @@
 <svelte:window onkeydown={(event) => event.key === "Escape" && opened.at(-1) === me && onClose()} />
 
 <div class="backdrop" role="presentation" style:--layer={layer} onclick={onClose}></div>
-<div class="panel" role="dialog" aria-label={title} style:--layer={layer}>
+<div
+  class="panel"
+  class:sized={width !== undefined}
+  role="dialog"
+  aria-label={title}
+  style:--layer={layer}
+  style:--width={width}
+>
   <header>
-    <h2>{title}</h2>
+    <h2 {title}>{title}</h2>
     <span class="grow"></span>
     {#if actions}
       <span class="actions">{@render actions()}</span>
@@ -81,10 +91,20 @@
     background: var(--header-bg);
   }
 
+  /* Its left and right edges stay; the margins centre it, no wider than the window allows. */
+  .panel.sized {
+    width: min(var(--width), calc(100vw - 2 * clamp(0.6rem, 2.5vw, 2.5rem)));
+    margin-inline: auto;
+  }
+
   h2 {
+    min-width: 0;
     margin: 0;
+    overflow: hidden;
     font-size: 1.1rem;
     font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .grow {
@@ -93,6 +113,7 @@
 
   .actions {
     display: flex;
+    flex: none;
     gap: 0.5rem;
     margin-right: 0.5rem;
   }

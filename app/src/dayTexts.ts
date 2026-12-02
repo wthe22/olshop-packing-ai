@@ -37,10 +37,10 @@ export const dayTexts = {
   // How many accounts the batch's orders are of: "3 accounts".
   batchAccounts: (n: number) => count(n, "account", "accounts"),
   open: "Open",
-  // *Open* shows an output in the app's viewer, titled by its date and file; the viewer's own
-  // *Open* sends it to the PC's PDF viewer.
+  // *Open* shows an output in the app's viewer, titled by its date and file; the viewer's
+  // **Open with default app** sends it to the PC's PDF viewer, in the owner's words.
   viewerTitle: (day: string, file: string) => `${formatShortDay(day)} · ${file}`,
-  openOutside: "Open in the PC's PDF viewer",
+  openOutside: "Open with default app",
   // **Print** opens the print preview over the app; a group PDF is then marked *Sent 09:14*,
   // whose ✕ takes the mark back when the print was cancelled or failed.
   print: "Print",

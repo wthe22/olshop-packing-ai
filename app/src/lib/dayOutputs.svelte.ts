@@ -92,7 +92,7 @@ export class DayOutputs {
     if (ready.kind !== "opened" && day === this.shell.day) await this.shell.refreshOverview();
   };
 
-  // The viewer's *Open*: the output it shows, in the PC's PDF viewer.
+  // The viewer's **Open with default app**: the output it shows, in the PC's PDF viewer.
   openShown = async () => {
     const shown = this.viewer.shown;
     if (shown) await this.open(shown.day, shown.file);

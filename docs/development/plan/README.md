@@ -9,7 +9,14 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-02)
 
-- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.7: an input's shops on the summary, and the first
+- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.8: the PDF viewer as wide as the page.** The owner's
+  words of 2026-12-02 (D-UI-26): the button reads *Open with default app*, and the viewer is just wide
+  enough for the page; **Print** stays the web view's full-window preview, the owner's choice. Built in
+  `var/`; no migration. What to try: **Open** on a group PDF: the viewer is about a label's width, centred;
+  on the summary PDF it is about an A4 page's width; **Open with default app** opens the PC's viewer.
+  Findings go into `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-02 — v0.9.0-alpha.7: an input's shops on the summary, and the first
   migration.** The owner's words of 2026-12-02 (D-APP-50, D-APP-51): the summary did not say which shop an input
   PDF belongs to, so each input in `day.toml` keeps its shops; and dates of an older schema are never
   migrated on their own: the app names the files and asks. **Migration: `day.toml` 3.0 to 3.1.** Built in

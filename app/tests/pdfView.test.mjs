@@ -11,7 +11,7 @@ import { useBackend } from "./backend.mjs";
 import { Shell, backend } from "./shellKit.mjs";
 import { texts } from "../src/texts.ts";
 
-const { PdfView } = await import("../src/lib/pdfView.svelte.ts");
+const { PdfView, pageWidth } = await import("../src/lib/pdfView.svelte.ts");
 
 const BYTES = new Uint8Array([37, 80, 68, 70]).buffer;
 const NOT_KEPT = ["page 3 of labels_1.pdf is in no output."];
@@ -34,16 +34,32 @@ function viewing() {
   return { calls, shell, recounts };
 }
 
+const pdf = (text) => new TextEncoder().encode(`%PDF-1.7\n${text}\n%%EOF`).buffer;
+
+test("the first page's width comes from its MediaBox, turned by its Rotate; A4 when none is read", () => {
+  for (const [text, width] of [
+    ["<</Type/Page/MediaBox[ 0 0 297.12 419.03998]>>", 297.12],
+    ["<< /Type /Page /MediaBox [0 0 595.27557 841.88983] >>", 595.27557],
+    ["<</Type/Page/MediaBox[ 0 0 298 420]/Rotate 90>>", 420],
+    ["<</Type/Page/MediaBox[ 10 20 308 440]/Rotate 180>>", 298],
+    ["<</Type/ObjStm/N 3>> stream", 595],
+    ["<</Type/Page/MediaBox[ 0 0 0 0]>>", 595],
+  ]) {
+    assert.equal(pageWidth(pdf(text)), width, text);
+  }
+});
+
 test("the viewer's address opens at the page asked, and is let go when it closes", async () => {
   const view = new PdfView();
   view.show("2026-10-07", "1-A Sepatu x2.pdf", BYTES, 3);
   const first = view.shown.src;
   assert.match(first, /^blob:.*#page=3$/);
-  assert.deepEqual([view.shown.day, view.shown.file], ["2026-10-07", "1-A Sepatu x2.pdf"]);
+  assert.deepEqual([view.shown.day, view.shown.file, view.shown.pageWidth], ["2026-10-07", "1-A Sepatu x2.pdf", 595]);
   const address = first.replace(/#page=3$/, "");
   assert.equal(await (await fetch(address)).text(), "%PDF");
 
-  view.show("2026-10-07", "1 summary.pdf", BYTES, 1);
+  view.show("2026-10-07", "1-B Spion x1.pdf", pdf("<</Type/Page/MediaBox[ 0 0 298 420]>>"), 1);
+  assert.equal(view.shown.pageWidth, 298);
   await assert.rejects(fetch(address), "the address of the file shown before is let go");
   assert.match(view.shown.src, /#page=1$/);
 

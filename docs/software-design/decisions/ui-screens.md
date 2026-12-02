@@ -128,11 +128,15 @@ stored for it.
 
 **Decision.** **Open** on a group PDF, summary PDF or reprint (the Day screen) and on an order or a reprint
 just written (Search) shows the file in the app's own viewer, over the current screen: the web view's PDF
-viewer, titled with the date and the file. Search opens it at the order's first page. The viewer's head has
-**Open**, which sends the file to the PC's PDF viewer, and the close; Escape closes the viewer only.
+viewer, titled with the date and the file, as wide as the first page at its own size and a little more.
+Search opens it at the order's first page. The viewer's head has **Open with default app**, which sends the
+file to the PC's PDF viewer, and the close; Escape closes the viewer only.
 
 **Why.** The owner's choice (2026-12-02): the PDF in the app, with a button to open it in the PC's own
-viewer, and Search opening the order's page. The web view's viewer gives zoom, pages and search for little
+viewer, and Search opening the order's page; then the button named *Open with default app*, not *Open*
+alone, and the viewer just wide enough for the page, not the whole window. **Print** keeps the web view's
+preview over the whole window ([D-APP-26](app-features.md)): the web view gives it no size, and the owner
+chose it over a print window of its own or the Windows dialog (2026-12-02). The web view's viewer gives zoom, pages and search for little
 code, as its print preview does ([D-APP-26](app-features.md)); the PC's viewer cannot be told a page.
 
 **Applies to.** [Day](../ui/day.md), [Search](../ui/search.md), [program](../app/program.md).
