@@ -1,33 +1,52 @@
+<script module lang="ts">
+  // The overlays open, the newest last: it is drawn on top, and Escape closes only it.
+  const opened: symbol[] = [];
+</script>
+
 <script lang="ts">
   // A screen that opens over the current one and closes back to it (the close button, a click
-  // beside it, or Escape). The body is the screen's own content.
-  import type { Snippet } from "svelte";
+  // beside it, or Escape). The body is the screen's own content; `actions` are buttons in the head
+  // before the close button; a `flush` body has no margin, for a frame that fills it. One overlay may
+  // open over another (the PDF viewer over Search).
+  import { onDestroy, type Snippet } from "svelte";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
 
   let {
     title,
     onClose,
+    actions,
+    flush = false,
     children,
   }: {
     title: string;
     onClose: () => void;
+    actions?: Snippet;
+    flush?: boolean;
     children: Snippet;
   } = $props();
+
+  const me = Symbol();
+  const layer = opened.length;
+  opened.push(me);
+  onDestroy(() => opened.splice(opened.indexOf(me), 1));
 </script>
 
-<svelte:window onkeydown={(event) => event.key === "Escape" && onClose()} />
+<svelte:window onkeydown={(event) => event.key === "Escape" && opened.at(-1) === me && onClose()} />
 
-<div class="backdrop" role="presentation" onclick={onClose}></div>
-<div class="panel" role="dialog" aria-label={title}>
+<div class="backdrop" role="presentation" style:--layer={layer} onclick={onClose}></div>
+<div class="panel" role="dialog" aria-label={title} style:--layer={layer}>
   <header>
     <h2>{title}</h2>
     <span class="grow"></span>
+    {#if actions}
+      <span class="actions">{@render actions()}</span>
+    {/if}
     <button class="icon" title={texts.nav.close} aria-label={texts.nav.close} onclick={onClose}
       ><Icon name="close" /></button
     >
   </header>
-  <div class="body">
+  <div class="body" class:flush>
     {@render children()}
   </div>
 </div>
@@ -37,7 +56,7 @@
     position: fixed;
     inset: 0;
     background: var(--backdrop);
-    z-index: 10;
+    z-index: calc(10 + 2 * var(--layer));
   }
 
   /* Closer to the window's edges on a small screen, so the screen keeps its room. */
@@ -50,7 +69,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
-    z-index: 11;
+    z-index: calc(11 + 2 * var(--layer));
     overflow: hidden;
   }
 
@@ -72,9 +91,20 @@
     flex: 1;
   }
 
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-right: 0.5rem;
+  }
+
   .body {
     flex: 1;
     overflow: auto;
     padding: 1rem 1.25rem;
+  }
+
+  .body.flush {
+    overflow: hidden;
+    padding: 0;
   }
 </style>

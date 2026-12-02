@@ -1,0 +1,95 @@
+// *Open* in the app's viewer, against the faked back end: the output is made ready (written again
+// when it is not there), its bytes become the address the viewer's frame loads at a page, and the
+// viewer's own *Open* sends the same file to the PC's PDF viewer.
+//
+// Run in `app/`: `npm test`.
+
+import { test } from "vitest";
+import assert from "node:assert/strict";
+
+import { useBackend } from "./backend.mjs";
+import { Shell, backend } from "./shellKit.mjs";
+import { texts } from "../src/texts.ts";
+
+const { PdfView } = await import("../src/lib/pdfView.svelte.ts");
+
+const BYTES = new Uint8Array([37, 80, 68, 70]).buffer;
+const NOT_KEPT = ["page 3 of labels_1.pdf is in no output."];
+
+function viewing() {
+  const calls = useBackend({
+    ...backend(),
+    print_output: (args) =>
+      args.file === "1 summary.pdf"
+        ? { kind: "written_again" }
+        : args.file === "1-B Spion x2.pdf"
+          ? { kind: "not_kept", errors: NOT_KEPT }
+          : { kind: "opened" },
+    output_pdf: () => BYTES,
+    open_output: () => ({ kind: "opened" }),
+  });
+  const shell = new Shell();
+  shell.day = "2026-10-07";
+  const recounts = () => calls.filter((call) => call.command === "day_overview").length;
+  return { calls, shell, recounts };
+}
+
+test("the viewer's address opens at the page asked, and is let go when it closes", async () => {
+  const view = new PdfView();
+  view.show("2026-10-07", "1-A Sepatu x2.pdf", BYTES, 3);
+  const first = view.shown.src;
+  assert.match(first, /^blob:.*#page=3$/);
+  assert.deepEqual([view.shown.day, view.shown.file], ["2026-10-07", "1-A Sepatu x2.pdf"]);
+  const address = first.replace(/#page=3$/, "");
+  assert.equal(await (await fetch(address)).text(), "%PDF");
+
+  view.show("2026-10-07", "1 summary.pdf", BYTES, 1);
+  await assert.rejects(fetch(address), "the address of the file shown before is let go");
+  assert.match(view.shown.src, /#page=1$/);
+
+  view.close();
+  assert.equal(view.shown, null);
+});
+
+test("*Open* shows an output in the viewer at its first page, or at the page Search asks", async () => {
+  const { shell, calls, recounts } = viewing();
+  await shell.outputs.view("2026-10-07", "1-A Sepatu x2.pdf");
+  assert.match(shell.outputs.viewer.shown.src, /#page=1$/);
+  await shell.outputs.view("2026-10-05", "2-B Spion x9.pdf", 7);
+  assert.equal(shell.outputs.viewer.shown.day, "2026-10-05");
+  assert.match(shell.outputs.viewer.shown.src, /#page=7$/);
+  assert.deepEqual(
+    calls.filter((call) => call.command === "output_pdf").map((call) => call.args),
+    [
+      { day: "2026-10-07", file: "1-A Sepatu x2.pdf" },
+      { day: "2026-10-05", file: "2-B Spion x9.pdf" },
+    ],
+  );
+  assert.equal(recounts(), 0, "nothing was written");
+  assert.equal(calls.some((call) => call.command === "open_output"), false, "the PC's viewer is not asked");
+  shell.outputs.viewer.close();
+});
+
+test("an output written again recounts its date; one not kept shows the findings and no viewer", async () => {
+  const { shell, recounts } = viewing();
+  await shell.outputs.view("2026-10-07", "1 summary.pdf");
+  assert.equal(recounts(), 1);
+  assert.notEqual(shell.outputs.viewer.shown, null);
+  shell.outputs.viewer.close();
+
+  await shell.outputs.view("2026-10-07", "1-B Spion x2.pdf");
+  assert.equal(shell.outputs.viewer.shown, null);
+  assert.equal(shell.error, texts.day.restoreFailed("1-B Spion x2.pdf", NOT_KEPT));
+});
+
+test("the viewer's *Open* sends the file it shows to the PC's PDF viewer and keeps it shown", async () => {
+  const { shell, calls } = viewing();
+  await shell.outputs.openShown();
+  assert.equal(calls.some((call) => call.command === "open_output"), false, "nothing shown, nothing opened");
+
+  await shell.outputs.view("2026-10-05", "2-B Spion x9.pdf", 4);
+  await shell.outputs.openShown();
+  assert.deepEqual(calls.at(-1), { command: "open_output", args: { day: "2026-10-05", file: "2-B Spion x9.pdf" } });
+  assert.notEqual(shell.outputs.viewer.shown, null);
+  shell.outputs.viewer.close();
+});

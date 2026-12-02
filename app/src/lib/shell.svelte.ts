@@ -415,14 +415,6 @@ export class Shell {
     this.busy = false;
   };
 
-  openFile = async (path: string) => {
-    try {
-      await start.openPath(path);
-    } catch (e) {
-      this.error = String(e);
-    }
-  };
-
   openFolder = async (path: string) => {
     try {
       await start.showInFolder(path);

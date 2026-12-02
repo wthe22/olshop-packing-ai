@@ -49,9 +49,6 @@ export const chooseDataFolder = (path: string): Promise<FolderChoice> =>
 // **Open read-only**.
 export const openReadOnly = (): Promise<void> => invoke("read_only");
 
-export const openPath = (path: string): Promise<void> =>
-  invoke("open_path", { path });
-
 export const showInFolder = (path: string): Promise<void> =>
   invoke("show_in_folder", { path });
 

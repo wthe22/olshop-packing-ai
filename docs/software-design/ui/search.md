@@ -94,8 +94,9 @@ Where the results are 72 rem wide or more, the label column also holds the group
   room left), the variation in grey and the **Seller SKU** as a quiet monospace chip, these two at fixed
   widths so they line up from card to card. When the order has several lines, or a Qty Total its one line
   does not add up to, the slip's **Qty Total** stands at their foot under the quantities. No line or gap
-  follows the items. **Open** opens the order's group PDF, written again first when it is not
-  there any more (as on the [Day](day.md) screen).
+  follows the items. **Open** shows the order's group PDF in the app's PDF viewer at the order's
+  first page, over Search, written again first when it is not there any more (as on the [Day](day.md)
+  screen, [D-UI-26](../decisions/ui-screens.md)); closing it returns to the cards.
 - **An order of an archived date** ([archive](../app/archive.md)) has the archive icon in grey in place of
   its tick (its tooltip: *Archived: the PDFs were removed.*) and no **Open**; **Select all** passes it over.
 - **Order**: *Saved* is a head with an arrow: a click searches again newest first (arrow down) or oldest
@@ -160,6 +161,6 @@ left of **Export** until the next search. It writes only the file chosen, so it 
   into today's date: `Reprint 1 x2.pdf` ([reprint](../app/reprint.md#reprint)). It is verified before it is
   kept; a finding stops it and nothing is kept.
 - When it is written, a green note at the bar's left, in the bar's line while both fit, says "Reprint 1
-  written: 2 orders." with **Open**; the orders are searched again, so the orders just printed
+  written: 2 orders." with **Open** (the app's PDF viewer); the orders are searched again, so the orders just printed
   carry *Reprinted*, and the Day screen of today lists it under **Reprints**.
 - A reprint changes nothing else: the orders stay saved in their batches and their printed ticks stay.

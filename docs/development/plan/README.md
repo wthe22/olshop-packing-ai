@@ -9,7 +9,14 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-02)
 
-- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.5: screen tests, a check of what changed, AGENTS.md
+- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.6: PDFs open in the app.** The owner's words of
+  2026-12-02 (D-UI-26): view PDFs in the app, with a button to open them in the PC's viewer, and Search
+  opening at the order's page. Built in `var/`; no migration. What to try: on the Day screen, **Open** on a
+  group PDF, the summary PDF or a reprint shows it over the screen; its **Open** sends it to the PC's PDF
+  viewer, the ✕ or Escape closes it. In Search, **Open** on a card shows its group PDF at the order's
+  label; closing returns to the cards. Findings go into `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-02 — v0.9.0-alpha.5: screen tests, a check of what changed, AGENTS.md
   as a router; nothing changes on the screens.** The owner's answers of 2026-12-02 to the three choices of
   alpha.3, all yes. Not built on its own: nothing on the screens changes, and the working copy held
   another session's unfinished PDF viewer, so the alpha.6 build carries it; no migration. What changed: the front-end tests run in vitest, and the

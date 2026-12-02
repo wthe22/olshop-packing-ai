@@ -3,6 +3,7 @@
 
 import type { Choice, Question } from "./lib/confirm.svelte";
 import { count } from "./count";
+import { formatShortDay } from "./dates";
 import { dayFilesTexts } from "./dayFilesTexts";
 
 export const dayTexts = {
@@ -36,6 +37,10 @@ export const dayTexts = {
   // How many accounts the batch's orders are of: "3 accounts".
   batchAccounts: (n: number) => count(n, "account", "accounts"),
   open: "Open",
+  // *Open* shows an output in the app's viewer, titled by its date and file; the viewer's own
+  // *Open* sends it to the PC's PDF viewer.
+  viewerTitle: (day: string, file: string) => `${formatShortDay(day)} · ${file}`,
+  openOutside: "Open in the PC's PDF viewer",
   // **Print** opens the print preview over the app; a group PDF is then marked *Sent 09:14*,
   // whose ✕ takes the mark back when the print was cancelled or failed.
   print: "Print",

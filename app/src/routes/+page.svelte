@@ -18,6 +18,7 @@
   import PlanScreen from "../lib/PlanScreen.svelte";
   import RepeatsScreen from "../lib/RepeatsScreen.svelte";
   import Overlays from "../lib/Overlays.svelte";
+  import PdfViewer from "../lib/PdfViewer.svelte";
   import ConfirmDialog from "../lib/ConfirmDialog.svelte";
   import WorkingDialog from "../lib/WorkingDialog.svelte";
   import { applyTheme } from "../lib/theme";
@@ -101,8 +102,7 @@
             dataFolder={shell.dataFolder}
             saved={shell.savedMessage}
             reading={shell.amendReading}
-            onOpen={shell.openFile}
-            onOpenOutput={(file) => shell.outputs.open(shell.day, file)}
+            onOpenOutput={(file) => shell.outputs.view(shell.day, file)}
             onPrint={(file, mark) => shell.outputs.print(shell.day, file, mark)}
             onOpenFolder={shell.openFolder}
             onUnsend={shell.outputs.unsend}
@@ -168,6 +168,7 @@
   </div>
 
   <Overlays {shell} />
+  <PdfViewer outputs={shell.outputs} />
   <WorkingDialog text={shell.working} />
 {/if}
 

@@ -10,6 +10,11 @@ something or works differently), **New**, **Improved** or **Bug fix** (at least 
 files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
 own that sums them up, its lines tagged afresh.
 
+## 0.9.0-alpha.6 — 2026-12-02
+
+- [New, UI] Open shows a group PDF, summary PDF or reprint inside the app, with zoom, pages and search; its
+  own Open sends the file to the PC's PDF viewer. In Search, Open shows the order's group PDF at its label.
+
 ## 0.9.0-alpha.5 — 2026-12-02
 
 - [Improved, UI] Nothing changes on the screens: the Day, Plan, Sort rules and Settings screens are now tested

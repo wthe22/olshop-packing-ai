@@ -22,7 +22,6 @@
   let {
     day,
     today,
-    onOpen,
     onOpenOutput,
     onReprinted,
   }: {
@@ -30,10 +29,9 @@
     day: string;
     // The other choices of dates end today.
     today: string;
-    // The reprint just written.
-    onOpen: (path: string) => void;
-    // A row's group PDF, by the date it was saved on and its file name.
-    onOpenOutput: (day: string, file: string) => void;
+    // An output in the app's viewer: a row's group PDF at the order's first page, or the reprint
+    // just written; by its date and file name.
+    onOpenOutput: (day: string, file: string, page?: number) => void;
     onReprinted: () => void;
   } = $props();
 
@@ -203,7 +201,7 @@
               onToggle={() => search.toggle(row)}
               onTrace={() => search.toggleTrace(row)}
               onClickText={(clicks, selecting) => search.clickCard(row, clicks, selecting)}
-              onOpenOutput={() => onOpenOutput(row.day, row.file)}
+              onOpenOutput={() => onOpenOutput(row.day, row.file, row.first_page)}
             />
           {/each}
         </div>
@@ -230,7 +228,7 @@
     {/if}
   {/if}
 
-  <SearchBar {search} {onOpen} />
+  <SearchBar {search} onOpen={onOpenOutput} />
 </div>
 
 <style>

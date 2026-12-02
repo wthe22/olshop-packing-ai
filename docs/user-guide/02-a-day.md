@@ -51,6 +51,8 @@ The **Day** screen shows what has been saved on the open date and is the way to 
   shows its Order ID and *no longer saved*.
 - The tick beside **Open** notes that you have printed that group PDF. It is only a note — nothing is
   blocked — and it is saved the moment you click it. A batch you amend starts with its ticks cleared.
+- **Open** shows the PDF inside the app, with its zoom, pages and search. **Open** at its top opens the same
+  file in the PC's PDF viewer; the ✕ or Escape closes it.
 - **Open folder** opens the date's folder in Explorer.
 - On the newest batch only: **Amend** and **Revert** ([Changes](03-changes.md)).
 - **Check data**, beside **Day summary**, looks for empty cells the labels could fill, and a yellow card

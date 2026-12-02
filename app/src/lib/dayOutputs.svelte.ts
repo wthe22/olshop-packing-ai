@@ -1,11 +1,12 @@
-// What the Day screen does with a date's outputs: **Print** (the preview over the app's window; a
-// group PDF is marked *Sent* as it opens), the *Sent* mark's ✕, the **Printed** tick, *Open* in the
-// PC's PDF viewer. An output that is not there any more is written again first and checked, with
-// the shell's dialog.
+// What the Day and Search screens do with a date's outputs: **Print** (the preview over the app's
+// window; a group PDF is marked *Sent* as it opens), the *Sent* mark's ✕, the **Printed** tick, *Open*
+// in the app's viewer, and the viewer's own *Open* in the PC's PDF viewer. An output that is not there
+// any more is written again first and checked, with the shell's dialog.
 
 import * as dayData from "./api/day";
 import type { Shell } from "./shell.svelte";
 import { printPdf } from "./printPdf";
+import { PdfView } from "./pdfView.svelte";
 import { togglePrinted } from "./printed";
 import { texts } from "../texts";
 
@@ -18,6 +19,9 @@ export interface SentMark {
 export class DayOutputs {
   // The preview itself; the tests put a fake in its place, as they have no window.
   preview: (bytes: ArrayBuffer) => Promise<void> = printPdf;
+
+  // The output the app's viewer shows.
+  readonly viewer = new PdfView();
 
   private readonly shell: Shell;
 
@@ -69,8 +73,32 @@ export class DayOutputs {
     }
   };
 
-  // *Open* on a group PDF or a summary PDF of `day`, in the PC's PDF viewer; a summary PDF written
-  // again has today's layout.
+  // *Open* an output of `day` in the app's viewer, at `page` (Search opens an order's first page); a
+  // summary PDF written again has today's layout.
+  view = async (day: string, file: string, page = 1) => {
+    const ready = await this.shell.waitFor(texts.day.writingAgain(file), () =>
+      dayData.printOutput(day, file),
+    );
+    if (!ready) return;
+    if (ready.kind === "not_kept") {
+      this.shell.error = texts.day.restoreFailed(file, ready.errors);
+    } else {
+      try {
+        this.viewer.show(day, file, await dayData.outputPdf(day, file), page);
+      } catch (e) {
+        this.shell.error = String(e);
+      }
+    }
+    if (ready.kind !== "opened" && day === this.shell.day) await this.shell.refreshOverview();
+  };
+
+  // The viewer's *Open*: the output it shows, in the PC's PDF viewer.
+  openShown = async () => {
+    const shown = this.viewer.shown;
+    if (shown) await this.open(shown.day, shown.file);
+  };
+
+  // An output of `day` in the PC's PDF viewer; one that is not there any more is written again first.
   open = async (day: string, file: string) => {
     const opened = await this.shell.waitFor(texts.day.writingAgain(file), () =>
       dayData.openOutput(day, file),

@@ -30,7 +30,6 @@
     dataFolder,
     saved,
     reading,
-    onOpen,
     onOpenOutput,
     onPrint,
     onOpenFolder,
@@ -55,10 +54,8 @@
     // *Amend*'s read of the batch's own files (`read-progress`): its page progress is shown until
     // the Plan screen opens; `null` when nothing reads.
     reading: { page: number; pages: number } | null;
-    // A reprint's file.
-    onOpen: (path: string) => void;
-    // A group PDF or summary PDF of the date, by its file name: one that is not there any more is
-    // written again first.
+    // *Open* a group PDF, summary PDF or reprint of the date in the app's viewer, by its file name:
+    // one that is not there any more is written again first.
     onOpenOutput: (file: string) => void;
     // **Print** an output of the date, by its file name; a group PDF names the group it marks
     // *Sent*.
@@ -256,7 +253,7 @@
       <ReprintsCard
         day={overview.day}
         reprints={overview.reprints}
-        {onOpen}
+        onOpen={onOpenOutput}
         onPrint={(file) => onPrint(file, null)}
       />
     {/key}

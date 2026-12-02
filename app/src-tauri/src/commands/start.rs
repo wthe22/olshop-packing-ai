@@ -232,11 +232,6 @@ pub(crate) fn open_with_explorer(path: &str) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn open_path(path: String) -> Result<(), String> {
-    open_with_explorer(&path)
-}
-
-#[tauri::command]
 pub fn show_in_folder(path: String) -> Result<(), String> {
     open_with_explorer(&path)
 }

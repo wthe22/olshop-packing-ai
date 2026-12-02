@@ -21,8 +21,9 @@
   account's name when the label printed none) and the Order ID; the courier and the tracking ID; the date
   and time the batch was saved; the batch and the group's code, and, in a wide enough window, the group's
   name and the **page** the label is on in the group PDF (to find the printed label in its stack).
-  **Open** opens that group PDF. Under it the items, one line each: the quantity, the name, the variation
-  and the Seller SKU; the slip's Qty Total under them when there are several lines.
+  **Open** shows that group PDF inside the app at the order's label; closing it returns to the cards.
+  Under it the items, one line each: the quantity, the name, the variation and the Seller SKU; the slip's
+  Qty Total under them when there are several lines.
 - The cards come oldest first; a click on **Saved** searches again newest first, and another click back.
 - A click on a card (or on the arrow under its items) opens the rest; another click closes it. The rest:
   the receiver's address, the ship-by date, the parcel's weight, the label file it was read from with its

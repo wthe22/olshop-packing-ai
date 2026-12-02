@@ -463,7 +463,6 @@ pub fn run() {
             commands::start::about,
             commands::start::unknown_keys,
             commands::start::set_theme,
-            commands::start::open_path,
             commands::start::show_in_folder,
             commands::read_only::read_only,
             commands::day::day_overview,

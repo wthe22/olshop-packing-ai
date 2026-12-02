@@ -123,3 +123,16 @@ stored for it.
 **Why.** The owner's choice (2026-12-01): a **View Changelog** button, and no changelog shown on its own.
 
 **Applies to.** [Settings › The changelog](../ui/settings.md#the-changelog).
+
+## D-UI-26 — Open shows a PDF in the app, with Open to the PC's viewer
+
+**Decision.** **Open** on a group PDF, summary PDF or reprint (the Day screen) and on an order or a reprint
+just written (Search) shows the file in the app's own viewer, over the current screen: the web view's PDF
+viewer, titled with the date and the file. Search opens it at the order's first page. The viewer's head has
+**Open**, which sends the file to the PC's PDF viewer, and the close; Escape closes the viewer only.
+
+**Why.** The owner's choice (2026-12-02): the PDF in the app, with a button to open it in the PC's own
+viewer, and Search opening the order's page. The web view's viewer gives zoom, pages and search for little
+code, as its print preview does ([D-APP-26](app-features.md)); the PC's viewer cannot be told a page.
+
+**Applies to.** [Day](../ui/day.md), [Search](../ui/search.md), [program](../app/program.md).

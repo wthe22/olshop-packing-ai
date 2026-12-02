@@ -146,8 +146,9 @@ export const searchSelection = (
 
 export interface ReprintMade {
   number: number;
+  // The date it was written into: today's.
+  day: string;
   file: string;
-  path: string;
   orders: number;
 }
 

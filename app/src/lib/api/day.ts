@@ -164,8 +164,8 @@ export type OpenResult =
 export const openOutput = (day: string, file: string): Promise<OpenResult> =>
   invoke("open_output", { day, file });
 
-// **Print**: the output made ready like *Open* (written again when it is not there); the preview
-// is the front end's, over `outputPdf`.
+// **Print** and *Open* in the app's viewer: the output made ready (written again when it is not
+// there); the preview or the viewer is the front end's, over `outputPdf`.
 export const printOutput = (day: string, file: string): Promise<OpenResult> =>
   invoke("print_output", { day, file });
 

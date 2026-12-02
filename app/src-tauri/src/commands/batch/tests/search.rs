@@ -163,10 +163,16 @@ fn assert_reprinted(state: &AppState, rows: &[Value]) {
     let made = serde_json::to_value(reprint_orders(state, &chosen).unwrap()).unwrap();
     assert_eq!(made["errors"], Value::Array(Vec::new()));
     assert_eq!(made["made"]["file"], "Reprint 1 x2.pdf");
-    assert!(Path::new(made["made"]["path"].as_str().unwrap()).is_file());
     let today = crate::today().to_string();
+    assert_eq!(
+        made["made"]["day"],
+        today.as_str(),
+        "written into today, which Open shows"
+    );
     let shown = serde_json::to_value(overview(state, &today).unwrap()).unwrap();
     assert_eq!(shown["reprints"][0]["orders"], 2);
+    assert_eq!(shown["reprints"][0]["file"], "Reprint 1 x2.pdf");
+    assert!(Path::new(shown["reprints"][0]["path"].as_str().unwrap()).is_file());
     let again = find(state, ALL, None).unwrap();
     let before = selection(state, &[], &stop, |_| {}).unwrap();
     assert_eq!(json!(before)["reprinted_before"], 2);

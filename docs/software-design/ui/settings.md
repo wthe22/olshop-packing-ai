@@ -14,8 +14,8 @@ name and a line under it) and its control at the right.
 │ │ Data folder  C:Packingpacking-data                             [Open] [Change]     │ │
 │ │ Archive dates older than [ 60 ] days                          [Off] [On]       │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.9.0-alpha.5 — Sorts the day's label PDFs into group PDFs to print       │ │
-│ │ Version v0.9.0-alpha.5 · PDFium chromium/7881 · day.toml schema 3.0 · …, one row each   │ │
+│ │ ◈ Packing v0.9.0-alpha.6 — Sorts the day's label PDFs into group PDFs to print       │ │
+│ │ Version v0.9.0-alpha.6 · PDFium chromium/7881 · day.toml schema 3.0 · …, one row each   │ │
 │ │ Changelog                                                       [View Changelog]      │ │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -26,7 +26,7 @@ name and a line under it) and its control at the right.
 | Data | Data folder | The folder of `packing-app.toml` + **Open** + **Change** |
 | Data | *Archive dates older than [60] days* | *Off* to begin with. **On** keeps the number (at least 1), asks first when it would archive any date now ([Archive](archive.md)'s question), archives those, and writes `archive_after_days` into `packing-app.toml`; **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml` or `config.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
-| About | The program's name, version and what it does; then Version (`v0.9.0-alpha.5`), Built (the time the program was compiled, `2026-10-30 09:15`), PDFium, and the schema this copy writes of each stored file, one row each: *day.toml schema* `3.0`, *orders.csv schema* `2.1`, *order-contents.toml schema* `1.1`, *parser.toml schema* `1.0`, *config.toml schema* `1.0`, *packing-app.toml schema* `1.0` ([data](../data/README.md#types-versions-and-names)) | — |
+| About | The program's name, version and what it does; then Version (`v0.9.0-alpha.6`), Built (the time the program was compiled, `2026-10-30 09:15`), PDFium, and the schema this copy writes of each stored file, one row each: *day.toml schema* `3.0`, *orders.csv schema* `2.1`, *order-contents.toml schema* `1.1`, *parser.toml schema* `1.0`, *config.toml schema* `1.0`, *packing-app.toml schema* `1.0` ([data](../data/README.md#types-versions-and-names)) | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 
 There are no other settings: every other choice has one fixed default, shown where it acts

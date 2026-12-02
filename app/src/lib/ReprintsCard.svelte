@@ -19,7 +19,8 @@
     // The date the reprints were made on.
     day: string;
     reprints: ReprintRow[];
-    onOpen: (path: string) => void;
+    // *Open* a reprint in the app's viewer, by its file name.
+    onOpen: (file: string) => void;
     // **Print** a reprint, by its file name.
     onPrint: (file: string) => void;
   } = $props();
@@ -49,7 +50,7 @@
             >{texts.day.print}</button
           >
         {/if}
-        <button onclick={() => onOpen(reprint.path)}>{texts.day.open}</button>
+        <button onclick={() => onOpen(reprint.file)}>{texts.day.open}</button>
       {/if}
     </div>
     {#if list.isOpen(reprint.number)}

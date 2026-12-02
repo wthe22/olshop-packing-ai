@@ -1,11 +1,11 @@
 <script lang="ts">
-  // Search's bar at the foot: the reprint just written with **Open**, and how many orders are ticked
+  // Search's bar at the foot: the reprint just written with **Open** (the app's viewer), and how many orders are ticked
   // with **Clear** and **Reprint**. The state and the commands are `search.svelte.ts`.
   import type { Search } from "./search.svelte";
   import { texts } from "../texts";
   import { access } from "./readOnly.svelte";
 
-  let { search, onOpen }: { search: Search; onOpen: (path: string) => void } = $props();
+  let { search, onOpen }: { search: Search; onOpen: (day: string, file: string) => void } = $props();
 
   const words = texts.search;
 </script>
@@ -15,7 +15,7 @@
     {#if search.made}
       <p class="made">
         {words.made(search.made.number, search.made.orders)}
-        <button onclick={() => search.made && onOpen(search.made.path)}>{texts.day.open}</button>
+        <button onclick={() => search.made && onOpen(search.made.day, search.made.file)}>{texts.day.open}</button>
       </p>
     {/if}
     {#if search.page && search.page.found > 0 && !access.readOnly}

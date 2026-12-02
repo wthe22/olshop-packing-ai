@@ -20,8 +20,7 @@
     <SearchScreen
       day={shell.day}
       today={shell.today}
-      onOpen={shell.openFile}
-      onOpenOutput={shell.outputs.open}
+      onOpenOutput={shell.outputs.view}
       onReprinted={shell.afterReprint}
     />
   </Overlay>

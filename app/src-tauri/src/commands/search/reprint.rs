@@ -120,8 +120,9 @@ pub struct ReprintView {
 #[derive(Serialize)]
 pub struct MadeView {
     number: u8,
+    /// The date it was written into, for **Open**.
+    day: String,
     file: String,
-    path: String,
     orders: usize,
 }
 
@@ -150,7 +151,7 @@ pub(crate) fn reprint_orders(
             ReprintOutcome::Made(made) => ReprintView {
                 made: Some(MadeView {
                     number: made.number,
-                    path: day.folder.dir().join(&made.file).display().to_string(),
+                    day: day.files.day().date.to_string(),
                     file: made.file,
                     orders: made.order_ids.len(),
                 }),
