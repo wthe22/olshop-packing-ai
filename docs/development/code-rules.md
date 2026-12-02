@@ -38,8 +38,8 @@ job, not by length. At most **five parameters**; more means a missing type that 
 suppression for "too many arguments" is not allowed.
 
 **File size.** A ceiling that starts a split, not a target. Rust: **800 production lines** (the lines before
-the first `#[cfg(test)]`); a Rust test file: **800** lines; a Svelte component or TypeScript module: **500**
-lines. `tools/check-size.mjs` fails for a file over the ceiling that is not in `tools/baselines/size.json` or
+the first `#[cfg(test)]`); a Rust test file: **800** lines; a Svelte component (its script and markup; the `<style>` block grows with looks, not
+with what the component does) or a TypeScript module: **500** lines. `tools/check-size.mjs` fails for a file over the ceiling that is not in `tools/baselines/size.json` or
 that has grown. A small file with two jobs is still wrong (rule 1).
 
 **Lint ratchet.** `clippy.toml` sets the parameter limit (5) and the cognitive-complexity warning (25). The
@@ -51,7 +51,8 @@ hides it. `tools/check-lint.mjs` counts, per file, the cognitive-complexity warn
 **Types.** One type per concept, shared by the layers; the TypeScript interfaces mirror the Rust view types by
 hand in `app/src/lib/api/` and change in the same commit. IDs are newtypes, not `String` or an integer. A kind
 or flag with a fixed set of values is an enum. A parse of an error's text to branch is not allowed; a typed
-error is. `packing-verify` never imports a type of the crates it checks
+error is. "Empty text means none" is turned into `Option` (Rust) or `string | null` (TypeScript) once, where
+the value comes in; after it no empty string means none, in a message state of a screen neither. `packing-verify` never imports a type of the crates it checks
 ([architecture](../software-design/app/architecture.md#who-may-use-whom)).
 
 **Naming.** One word per concept, from the glossary below. A stored name (a field of a date's files or of a
@@ -105,6 +106,8 @@ the code inside is rearranged.*
   `tools/baselines/coverage.json` and read in [coverage.md](coverage.md). Coverage after a step is not lower
   than before it.
 - A later bug gets one high-level scenario that fails before the fix.
+- **Mind the run time.** A test that takes seconds stays only if it catches what nothing faster can, and
+  says why in a comment. A test that repeats another's check, or tests a removed mechanism, is deleted.
 - Tests that need `samples/` or `vendor/pdfium.dll` skip themselves when absent ([testing.md](testing.md)).
 
 ## The checks
@@ -117,24 +120,25 @@ the code inside is rearranged.*
   `node tools/check-comments.mjs` (zero: no ID, task number, numbered design pointer or banner in a comment),
   `cd app && npm run check`, `cd app && npm test`, `node tools/check-coverage.mjs`. All must be green.
 
-## Process rules for a refactor
+## Changing code
 
-- Every task file and every subagent instruction names this file. Every task report states: **size gate
-  passed, no new lint suppression, coverage not lower**.
-- One refactor step is one or more commits, made when the step's checks are green.
-- No hand review of each step. One minimal review after the step whose types the later steps build on, and one
-  full review at the end (the rules against the whole diff, the baseline and suppression lists, coverage).
-- The existing tests stay green. They are edited only where types change, where a small change moves an
-  assertion, and where they are merged at the end.
+- A replaced mechanism goes in the same change as its replacement: the old commands, API calls and
+  everything only they reach. A dropped feature leaves no trace: screens, words, code and tests go together.
 - A refactor does not change what the program does. A small change nobody would notice (a message's wording
-  unified, a field order) is allowed, is named in its commit message and is collected for the handoff. A
-  change to a mechanism or a workflow is its own commit.
+  unified, a field order) is allowed and named in its commit message. A change to a mechanism or a workflow
+  is its own commit. The existing tests stay green; they are edited only where types change or a small
+  change moves an assertion.
+- **When an agent finds a mistake** the rules did not prevent, it adds one short line to the guide it
+  belongs to (this file, [ui-rules.md](ui-rules.md), [setup.md](setup.md)) in the fix's commit: what to
+  do, no story.
 
-## Choices taken in the first refactor
+## Standing choices
 
 - The gate scripts are Node (`tools/*.mjs`): Node is already needed for the app.
 - Rust and TypeScript view types stay hand-mirrored (no generator); they change in the same commit.
 - No DOM test harness for the Svelte screens: the guards are `svelte-check`, the front-end scenario tests (the
   shell store with a faked `invoke`) and the owner's regression list.
-- Tauri commands keep `Result<_, String>`: the bridge to the window is the one place an error becomes text.
+- A Tauri command, and the app-state helpers it calls, return `Result<_, String>`: the bridge to the window
+  is the one place an error becomes text, and nothing in `app/src-tauri` branches on a kind of error, so a
+  typed error there would have no user. The first branch on a kind of error brings its typed error.
 - The coverage compare tolerates 0.1 percentage point (rounding), nothing more ([coverage.md](coverage.md)).

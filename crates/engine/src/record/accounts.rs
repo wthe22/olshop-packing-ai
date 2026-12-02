@@ -5,7 +5,7 @@
 use super::{BatchSaved, SavedFinding, SavedOrder};
 use crate::accounts::{Account, account_of_shop};
 
-/// An account's orders and units, as the Accounts sections and `session.toml` count them.
+/// An account's orders and units, as the Accounts sections and `day.toml` count them.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AccountCount {
     pub account: String,

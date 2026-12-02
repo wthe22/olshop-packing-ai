@@ -24,21 +24,21 @@ use crate::program;
 const APP: &str = env!("CARGO_PKG_VERSION");
 
 /// One date of the data folder, opened for writing.
-struct Session {
+struct OpenDay {
     folder: DateFolder,
     files: DateFiles,
     workflows: Workflows,
     _lock: DataLock,
 }
 
-impl Session {
-    fn open(options: &Options) -> Result<Session, CliError> {
+impl OpenDay {
+    fn open(options: &Options) -> Result<OpenDay, CliError> {
         let data = program::data_dir(&options.program, options.data.as_deref())?;
         let workflows = program::workflows(&data)?;
         let lock = DataLock::acquire(&data)?;
         let folder = DateFolder::new(&data, options.day());
         let files = open_date(&folder, false)?.files;
-        Ok(Session {
+        Ok(OpenDay {
             folder,
             files,
             workflows,
@@ -107,23 +107,23 @@ fn spawn_worker(options: &Options) -> Result<PdfWorker, CliError> {
 
 pub fn prepare(options: &Options) -> Result<(), CliError> {
     let labels = options.labels_in_order()?;
-    let mut session = Session::open(options)?;
-    let rule = session
+    let mut day = OpenDay::open(options)?;
+    let rule = day
         .workflows
         .sort_rule(&options.rule)
         .cloned()
         .ok_or_else(|| CliError::Usage(format!("there is no sort rule \"{}\"", options.rule)))?;
     let worker = spawn_worker(options)?;
-    let mut draft = session.read(&worker, &labels, &rule, None)?;
+    let mut draft = day.read(&worker, &labels, &rule, None)?;
     answer_unlisted(&mut draft, options.account.as_deref(), options.quiet_ids)?;
-    session.save(&worker, &draft, options)
+    day.save(&worker, &draft, options)
 }
 
 pub fn revert_last(options: &Options) -> Result<(), CliError> {
-    let mut session = Session::open(options)?;
-    match revert(&mut session.files, RevertedPdfs::Discard) {
-        Ok(reverted) => println!("reverted batch {} on {}", reverted.batch, session.date()),
-        Err(BatchError::NoBatch) => println!("no batch to revert on {}", session.date()),
+    let mut day = OpenDay::open(options)?;
+    match revert(&mut day.files, RevertedPdfs::Discard) {
+        Ok(reverted) => println!("reverted batch {} on {}", reverted.batch, day.date()),
+        Err(BatchError::NoBatch) => println!("no batch to revert on {}", day.date()),
         Err(error) => return Err(error.into()),
     }
     Ok(())
@@ -131,22 +131,22 @@ pub fn revert_last(options: &Options) -> Result<(), CliError> {
 
 /// Redo the newest batch from its stored inputs, with the sort rule it was made with.
 pub fn amend_last(options: &Options) -> Result<(), CliError> {
-    let mut session = Session::open(options)?;
-    let redo = match amend(&session.folder, session.files.day(), &session.workflows) {
+    let mut day = OpenDay::open(options)?;
+    let redo = match amend(&day.folder, day.files.day(), &day.workflows) {
         Ok(redo) => redo,
         Err(BatchError::NoBatch) => {
-            println!("no batch to amend on {}", session.date());
+            println!("no batch to amend on {}", day.date());
             return Ok(());
         }
         Err(error) => return Err(error.into()),
     };
-    let recorded = session.files.day().live[&redo.batch].saved.clone();
+    let recorded = day.files.day().live[&redo.batch].saved.clone();
     let paths: Vec<PathBuf> = redo.files.iter().map(|file| file.path.clone()).collect();
     let worker = spawn_worker(options)?;
-    let mut draft = session.read(&worker, &paths, &redo.rule, Some(redo.batch))?;
+    let mut draft = day.read(&worker, &paths, &redo.rule, Some(redo.batch))?;
     draft.keep_as_recorded(&recorded)?;
     answer_unlisted(&mut draft, options.account.as_deref(), options.quiet_ids)?;
-    session.save(&worker, &draft, options)
+    day.save(&worker, &draft, options)
 }
 
 /// What the verifier found when `--save-anyway` was not given; `--quiet-ids` gives counts only,
