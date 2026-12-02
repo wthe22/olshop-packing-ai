@@ -1,0 +1,228 @@
+// @vitest-environment jsdom
+// The Plan screen drawn and pressed: the batch's header and its groups, each change sent to the
+// back end as a plan edit and the plan it answers drawn again, the warnings and the copies left
+// out opened by a press, a refused change named, an amend's title and *Cancel amend*, and *Save
+// batch* with the check before saving. The back end is faked; nothing is written.
+//
+// Run in `app/`: `npm test`.
+
+import { test } from "vitest";
+import assert from "node:assert/strict";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+
+import { useBackend } from "./backend.mjs";
+
+const { default: PlanScreen } = await import("../src/lib/PlanScreen.svelte");
+const { texts } = await import("../src/texts.ts");
+
+const words = texts.plan;
+
+const row = (index, code, extra = {}) => ({
+  kind: "entry",
+  index,
+  code,
+  name: `Group ${code}`,
+  condition: `courier is ${code}`,
+  orders: 4,
+  runs: [{ contents: "Blue cup x1", orders: 4 }],
+  pages: 4,
+  file_name: `3-${code}`,
+  skipped: false,
+  duplicate_of: null,
+  can_move_up: index > 0,
+  can_move_down: index === 0,
+  ...extra,
+});
+
+const planView = (rows, extra = {}) => ({
+  rows,
+  has_duplicate_names: false,
+  add_at: rows.length,
+  no_groups: false,
+  sort_rule: "Default",
+  from_rule: "Default",
+  rules: ["Default", "Evening"],
+  ...extra,
+});
+
+const read = (extra = {}) => ({
+  files: 2,
+  pages: 8,
+  orders: 8,
+  total_orders: 8,
+  already_saved: 0,
+  warnings: [],
+  amend: null,
+  couriers: [],
+  logos: [],
+  tags: [],
+  shops: { accounts: [], shops: [] },
+  repeats: null,
+  plan: planView([row(0, "SN"), row(1, "JX")]),
+  ...extra,
+});
+
+// The screen with every callback recorded by its name.
+function draw(props = {}) {
+  const pressed = [];
+  render(PlanScreen, {
+    day: "2026-10-07",
+    today: "2026-10-07",
+    batchNumber: 3,
+    read: read(),
+    onSaved: (result) => pressed.push(["saved", result.batch]),
+    onBack: () => pressed.push(["back"]),
+    onChangeRepeats: () => pressed.push(["repeats"]),
+    onEditRule: () => pressed.push(["editRule"]),
+    onCancel: () => pressed.push(["cancel"]),
+    ...props,
+  });
+  return pressed;
+}
+
+const button = (name) => screen.getByRole("button", { name });
+
+test("the header names the batch and its counts, and the groups are listed in order", () => {
+  useBackend({});
+  draw();
+  assert.ok(screen.getByRole("heading", { name: words.batch(3) }));
+  assert.ok(screen.getByText(words.counts(2, 8, 8, 0), { exact: false }));
+  const codes = [...document.querySelectorAll("tbody .code")].map((cell) => cell.textContent);
+  assert.deepEqual(codes, ["SN", "JX"]);
+  assert.ok(screen.getByText(words.warningsNone));
+});
+
+test("a move sends its edit and draws the plan the back end answers", async () => {
+  const calls = useBackend({ plan: () => planView([row(0, "JX"), row(1, "SN")]) });
+  draw();
+  await fireEvent.click(screen.getByTitle(words.moveDown));
+  await waitFor(() => {
+    const codes = [...document.querySelectorAll("tbody .code")].map((cell) => cell.textContent);
+    assert.deepEqual(codes, ["JX", "SN"]);
+  });
+  assert.deepEqual(calls[0], { command: "plan", args: { edits: [{ kind: "move_down", index: 0 }] } });
+});
+
+test("Use off skips the group for this batch, and a new file name renames it", async () => {
+  const calls = useBackend({ plan: () => planView([row(0, "SN", { skipped: true }), row(1, "JX")]) });
+  draw();
+  await fireEvent.click(screen.getAllByRole("checkbox")[0]);
+  await waitFor(() => assert.ok(screen.getByText(words.skipped)));
+  const name = screen.getByDisplayValue("3-JX");
+  await fireEvent.change(name, { target: { value: "3-Evening" } });
+  assert.deepEqual(
+    calls.map((call) => call.args.edits[0]),
+    [
+      { kind: "set_skipped", index: 0, skipped: true },
+      { kind: "rename", index: 1, name: "3-Evening" },
+    ],
+  );
+});
+
+test("a change the back end refuses is named above the table", async () => {
+  useBackend({
+    plan: () => {
+      throw new Error("the name 3-SN is taken");
+    },
+  });
+  draw();
+  await fireEvent.click(screen.getByTitle(words.moveDown));
+  await waitFor(() => assert.ok(screen.getByText(/the name 3-SN is taken/)));
+});
+
+test("another sort rule builds the plan again from it", async () => {
+  const calls = useBackend({ choose_rule: () => planView([row(0, "EV")], { sort_rule: "Evening" }) });
+  draw();
+  await fireEvent.change(screen.getByRole("combobox"), { target: { value: "Evening" } });
+  await waitFor(() => assert.ok(screen.getByText("EV")));
+  assert.deepEqual(calls[0], { command: "choose_rule", args: { name: "Evening" } });
+});
+
+test("a group's ▸ lists its order contents", async () => {
+  useBackend({});
+  draw();
+  assert.equal(screen.queryByText("Blue cup x1"), null);
+  await fireEvent.click(screen.getAllByTitle(words.expand)[0]);
+  assert.ok(screen.getByText("Blue cup x1"));
+});
+
+test("warnings open by file at a press", async () => {
+  useBackend({});
+  draw({
+    read: read({
+      warnings: [
+        { file: "labels.pdf", text: "Page 2 has no tracking ID" },
+        { file: null, text: "One logo is new" },
+      ],
+    }),
+  });
+  await fireEvent.click(button(words.warnings(2)));
+  assert.ok(screen.getByText("labels.pdf"));
+  assert.ok(screen.getByText(words.otherWarnings));
+});
+
+test("Back, Edit sort rule and an amend's Cancel amend are handed to the shell", async () => {
+  useBackend({});
+  const pressed = draw({ read: read({ amend: 2 }) });
+  assert.ok(screen.getByRole("heading", { name: words.amendTitle(2) }));
+  await fireEvent.click(button(words.back));
+  await fireEvent.click(button(words.editRule));
+  await fireEvent.click(button(words.cancelAmend));
+  assert.deepEqual(pressed, [["back"], ["editRule"], ["cancel"]]);
+});
+
+test("a new batch has no Cancel amend", () => {
+  useBackend({});
+  draw();
+  assert.equal(screen.queryByRole("button", { name: words.cancelAmend }), null);
+});
+
+test("two PDFs of the same name keep Save batch off", () => {
+  useBackend({});
+  draw({
+    read: read({
+      plan: planView([row(0, "SN"), row(1, "JX", { duplicate_of: "SN" })], { has_duplicate_names: true }),
+    }),
+  });
+  assert.ok(screen.getByText(words.duplicate("SN")));
+  assert.equal(button(words.save).disabled, true);
+});
+
+test("Save batch saves and hands the result to the shell", async () => {
+  const saved = { batch: 3, pdfs: 2, saved: true, errors: [], warnings: [], after_save: [] };
+  const calls = useBackend({ save_batch: () => saved });
+  const pressed = draw();
+  await fireEvent.click(button(words.save));
+  await waitFor(() => assert.deepEqual(pressed, [["saved", 3]]));
+  assert.deepEqual(calls.find((call) => call.command === "save_batch").args, { saveAnyway: false });
+});
+
+test("the check before saving stops the save and shows its findings; Save anyway saves", async () => {
+  let anyway = false;
+  useBackend({
+    save_batch: ({ saveAnyway }) => {
+      anyway = saveAnyway;
+      return saveAnyway
+        ? { batch: 3, pdfs: 2, saved: true, errors: [], warnings: [], after_save: [] }
+        : { batch: 3, pdfs: 2, saved: false, errors: ["3-SN.pdf has a page too few"], warnings: [], after_save: [] };
+    },
+  });
+  const pressed = draw();
+  await fireEvent.click(button(words.save));
+  await waitFor(() => assert.ok(screen.getByText("3-SN.pdf has a page too few")));
+  assert.deepEqual(pressed, []);
+  await fireEvent.click(button(words.saveAnyway));
+  await waitFor(() => assert.deepEqual(pressed, [["saved", 3]]));
+  assert.equal(anyway, true);
+});
+
+test("a save that fails names why under the buttons", async () => {
+  useBackend({
+    save_batch: () => {
+      throw new Error("the date folder cannot be written");
+    },
+  });
+  draw();
+  await fireEvent.click(button(words.save));
+  await waitFor(() => assert.ok(screen.getByText(/the date folder cannot be written/)));
+});

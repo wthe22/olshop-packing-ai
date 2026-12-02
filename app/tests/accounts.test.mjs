@@ -3,16 +3,15 @@
 // elsewhere (the shop prompt's answer, the Day summary menu, the Account box's value). No window
 // opens and nothing is written.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { emitEvent, useBackend, useRunes } from "./tsModule.mjs";
+import { emitEvent, useBackend } from "./backend.mjs";
 import { answerQuestions } from "./answers.mjs";
 import { texts } from "../src/texts.ts";
 
-useRunes();
 const { AccountsState } = await import("../src/lib/accountsState.svelte.ts");
 const { listedElsewhere, shopProblems, shopsChanged } = await import("../src/lib/shops.ts");
 const { accountRows, canContinue, choiceOf, listOf, needsShopPrompt, shopAnswer, valueOf } = await import(

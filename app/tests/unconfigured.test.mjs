@@ -1,9 +1,9 @@
 // The *No groups yet* line's rule: the line is shown while the rule's only group has no filter.
 // Pure logic; no window opens and nothing is read.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { unconfigured } from "../src/lib/unconfigured.ts";

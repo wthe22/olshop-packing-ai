@@ -1,16 +1,15 @@
 // The shell's folder, file and printed commands, with a faked back end: what each one
 // sends and what the screen keeps when the back end refuses it.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend, emitEvent } from "./tsModule.mjs";
+import { useBackend, emitEvent } from "./backend.mjs";
 import { Shell, backend, overview, read } from "./shellKit.mjs";
 import { answerQuestions } from "./answers.mjs";
 import { texts } from "../src/texts.ts";
-
 
 test("the data folder: the start prompt, the program folder and a change", async () => {
   let picked = null;
@@ -82,7 +81,6 @@ test("the data folder: the start prompt, the program folder and a change", async
   assert.equal(shell.needsFolder, false);
 });
 
-
 test("the file and printed commands reach the back end", async () => {
   let fail = "";
   let picked = null;
@@ -90,10 +88,6 @@ test("the file and printed commands reach the back end", async () => {
     ...backend(),
     "plugin:dialog|open": () => picked,
     start_info: () => ({ today: "2026-10-07", exe_dir: "", data_folder: "C:/Data", version: "0.1", problem: null, read_only: false }),
-    open_path: (args) => {
-      if (fail === "open_path") throw "the file is gone";
-      return { ...args };
-    },
     show_in_folder: () => {
       if (fail === "show_in_folder") throw "the folder is gone";
     },
@@ -109,10 +103,8 @@ test("the file and printed commands reach the back end", async () => {
   await shell.load();
   shell.day = "2026-10-07";
 
-  // The day's own file opens and the folder shows in the file manager.
-  await shell.openFile("C:/Data/Toko Contoh/2026-10-07/output/2-A Sepatu x2.pdf");
+  // The folder shows in the file manager.
   await shell.openFolder("C:/Data/Toko Contoh/2026-10-07/output");
-  assert.deepEqual(calls.find((call) => call.command === "open_path").args, { path: "C:/Data/Toko Contoh/2026-10-07/output/2-A Sepatu x2.pdf" });
   assert.deepEqual(calls.find((call) => call.command === "show_in_folder").args, { path: "C:/Data/Toko Contoh/2026-10-07/output" });
   assert.equal(shell.error, null);
 
@@ -161,9 +153,8 @@ test("the file and printed commands reach the back end", async () => {
   assert.equal(calls.filter((call) => call.command === "day_overview").length, before + 2, "the day is recounted");
 
   // A failure of any of them shows the error line and keeps the day screen.
-  for (const command of ["open_path", "show_in_folder", "set_printed", "revert_last"]) {
+  for (const command of ["show_in_folder", "set_printed", "revert_last"]) {
     fail = command;
-    if (command === "open_path") await shell.openFile("C:/gone.pdf");
     if (command === "show_in_folder") await shell.openFolder("C:/gone");
     if (command === "set_printed") await shell.outputs.setPrinted(row, pdfs[0], true);
     if (command === "revert_last") await shell.revert(row);
@@ -172,7 +163,6 @@ test("the file and printed commands reach the back end", async () => {
   }
   assert.equal(shell.error, "nothing to revert", "the last failure is the one shown");
 });
-
 
 test("a command that fails while loading shows the error and still opens the day", async () => {
   const shell = new Shell();
@@ -226,7 +216,6 @@ test("a command that fails while loading shows the error and still opens the day
   assert.equal(stuck.needsFolder, true);
   assert.equal(stuck.busy, false);
 });
-
 
 test("*Open* writes a missing output again", async () => {
   const calls = useBackend({

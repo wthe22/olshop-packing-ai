@@ -1,12 +1,12 @@
 // The Summary screen's sorting and **Save to PDF**, with a faked back end: the order each head
 // click gives, the name the save dialog offers, and what is saved where.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend } from "./tsModule.mjs";
+import { useBackend } from "./backend.mjs";
 import { Shell, backend } from "./shellKit.mjs";
 import { texts } from "../src/texts.ts";
 import { PDF_ORDER, nextSort } from "../src/lib/api/summary.ts";

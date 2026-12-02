@@ -9,7 +9,18 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-02)
 
-- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.4: tags in the changelog.** The owner's words of
+- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.5: screen tests, a check of what changed, AGENTS.md
+  as a router; nothing changes on the screens.** The owner's answers of 2026-12-02 to the three choices of
+  alpha.3, all yes. Not built on its own: nothing on the screens changes, and the working copy held
+  another session's unfinished PDF viewer, so the alpha.6 build carries it; no migration. What changed: the front-end tests run in vitest, and the
+  Day, Plan, Sort rules and Settings screens are tested drawn and pressed (`app/tests/<Screen>.test.mjs`);
+  the coverage gate measures the front end with vitest over every `.ts` and `.svelte` file, a new floor
+  ([coverage.md](../coverage.md)); `bash tools/check.sh` before a commit checks the crates the changes
+  touch and those that use them, and the front end when it changed, and `bash tools/check.sh --coverage`
+  runs everything before each build ([code-rules.md](../code-rules.md), *The checks*); `AGENTS.md` holds
+  the hard rules and a table of the guides, the rest moved into them. Nothing to try on the screens.
+
+- **Handoff of 2026-12-02 — v0.9.0-alpha.4: tags in the changelog.** The owner's words of
   2026-12-02 (D-APP-49): tags like breaking, UI, backend or database, to see what changed without reading
   the whole changelog. Built in `var/`; no migration. Each change in `app/CHANGELOG.md` carries tags:
   *New*, *Improved* or *Bug fix*; *UI*, *Backend* or *Data* (the stored files, this app's word for
@@ -24,12 +35,6 @@ The status block holds the handoffs since the last release, newest first. A rele
   status block keeps only the handoffs since the last release (the older ones are in `docs/archive/`);
   `testing.md` is readable sections (the crates' levels in `crate-tests.md`); code-rules.md has *Changing
   code* and *Standing choices*; screen messages are `string | null`; `texts.ts` is split by screen.
-  Left for the owner to decide, each a yes or no in chat:
-  - **Component tests** (render a Svelte screen and act on it, as olshop-manager-ai does): a new test
-    dependency. Default: no.
-  - **A cheaper check per commit** (the touched crates' tests per commit; the whole workspace and
-    coverage once per build): it loosens a check. Default: no.
-  - **AGENTS.md as a short router** to the guides with only the hard rules in it. Default: no.
   What to try: Settings › About says *v0.9.0-alpha.3*; the rest works as alpha.2.
 
 - **Handoff of 2026-12-01 — v0.9.0-alpha.2: Accounts counts kept in memory.** The owner's

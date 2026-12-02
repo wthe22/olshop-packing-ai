@@ -3,10 +3,9 @@
 //
 // Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import "./tsModule.mjs";
 import { formatMonth, formatShortDay } from "../src/dates.ts";
 const { months } = await import("../src/lib/panel.ts");
 

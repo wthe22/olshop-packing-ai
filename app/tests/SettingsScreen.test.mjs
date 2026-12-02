@@ -1,0 +1,148 @@
+// @vitest-environment jsdom
+// The Settings screen drawn and pressed: the theme's choice, the data folder's buttons, *Archive
+// automatically* with its question, the keys a file holds that this version does not know, and
+// *About*. The back end is faked; nothing is written.
+//
+// Run in `app/`: `npm test`.
+
+import { test } from "vitest";
+import assert from "node:assert/strict";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+
+import { useBackend } from "./backend.mjs";
+
+const { default: SettingsScreen } = await import("../src/lib/SettingsScreen.svelte");
+const { texts } = await import("../src/texts.ts");
+
+const words = texts.settings;
+
+const about = {
+  version: "0.9.0-alpha.9",
+  built: "2026-12-02",
+  pdfium: "chromium/7881",
+  schemas: [{ file: "day.toml", schema: "3" }],
+};
+
+// Settings with every callback recorded by its name, and archiving that answers `yes` to its question.
+function draw({ yes = true, theme = "light" } = {}) {
+  const pressed = [];
+  const archived = [];
+  const archiving = {
+    ask: async (dates) => {
+      pressed.push(`ask ${dates}`);
+      return yes;
+    },
+    run: async (scope) => archived.push(scope),
+  };
+  render(SettingsScreen, {
+    about,
+    dataFolder: "D:\\Packing\\packing-data",
+    theme,
+    onTheme: (choice) => pressed.push(`theme ${choice}`),
+    onChangeFolder: () => pressed.push("change"),
+    onOpenFolder: () => pressed.push("open"),
+    onChangelog: () => pressed.push("changelog"),
+    archiving,
+  });
+  return { pressed, archived };
+}
+
+const radio = (name) => screen.getByRole("radio", { name });
+
+test("the chosen theme is checked, and a press on another names it", async () => {
+  useBackend({ archive_after_days: () => null, unknown_keys: () => [] });
+  const { pressed } = draw({ theme: "dark" });
+  assert.equal(radio(words.themes.dark).getAttribute("aria-checked"), "true");
+  assert.equal(radio(words.themes.light).getAttribute("aria-checked"), "false");
+  await fireEvent.click(radio(words.themes.system));
+  assert.deepEqual(pressed, ["theme system"]);
+});
+
+test("the data folder is shown with Open and Change, and About lists the facts of this copy", async () => {
+  useBackend({ archive_after_days: () => null, unknown_keys: () => [] });
+  const { pressed } = draw();
+  assert.ok(screen.getByText("D:\\Packing\\packing-data"));
+  await fireEvent.click(screen.getByRole("button", { name: words.open }));
+  await fireEvent.click(screen.getByRole("button", { name: words.change }));
+  await fireEvent.click(screen.getByRole("button", { name: words.viewChangelog }));
+  assert.deepEqual(pressed, ["open", "change", "changelog"]);
+  assert.ok(screen.getByText("chromium/7881"));
+  assert.ok(screen.getByText(words.schema("day.toml")));
+});
+
+test("keys a file holds that this version does not know get a row, each on its own line", async () => {
+  useBackend({ archive_after_days: () => null, unknown_keys: () => ["config.toml: colour", "parser.toml: speed"] });
+  draw();
+  await waitFor(() => assert.ok(screen.getByText(words.unknownKeys)));
+  assert.ok(screen.getByText("config.toml: colour"));
+  assert.ok(screen.getByText("parser.toml: speed"));
+});
+
+test("no unknown key, no row", async () => {
+  useBackend({ archive_after_days: () => null, unknown_keys: () => [] });
+  draw();
+  await waitFor(() => assert.equal(radio(texts.archive.off).getAttribute("aria-checked"), "true"));
+  assert.equal(screen.queryByText(words.unknownKeys), null);
+});
+
+test("Archive automatically: On asks first when dates would go, then writes the number and archives", async () => {
+  const calls = useBackend({
+    archive_after_days: () => null,
+    unknown_keys: () => [],
+    archive_preview: () => ({ dates: ["2026-01-01", "2026-01-02"], bytes: 2048 }),
+    set_archive_after_days: () => undefined,
+  });
+  const { pressed, archived } = draw();
+  await waitFor(() => assert.equal(radio(texts.archive.off).getAttribute("aria-checked"), "true"));
+  await fireEvent.click(radio(texts.archive.on));
+  await waitFor(() => assert.equal(radio(texts.archive.on).getAttribute("aria-checked"), "true"));
+  assert.deepEqual(pressed, ["ask 2"]);
+  assert.deepEqual(archived, [{ kind: "older_than", days: 60 }]);
+  const written = calls.find((call) => call.command === "set_archive_after_days");
+  assert.deepEqual(written.args, { days: 60 });
+});
+
+test("Archive automatically: cancelled, it stays off and writes nothing", async () => {
+  const calls = useBackend({
+    archive_after_days: () => null,
+    unknown_keys: () => [],
+    archive_preview: () => ({ dates: ["2026-01-01"], bytes: 1024 }),
+  });
+  const { archived } = draw({ yes: false });
+  await waitFor(() => assert.equal(radio(texts.archive.off).getAttribute("aria-checked"), "true"));
+  await fireEvent.click(radio(texts.archive.on));
+  await waitFor(() => assert.ok(calls.filter((call) => call.command === "archive_after_days").length >= 2));
+  assert.equal(radio(texts.archive.off).getAttribute("aria-checked"), "true");
+  assert.deepEqual(archived, []);
+  assert.equal(
+    calls.some((call) => call.command === "set_archive_after_days"),
+    false,
+  );
+});
+
+test("Archive automatically: a number typed while on is written when the box is left", async () => {
+  const calls = useBackend({
+    archive_after_days: () => 30,
+    unknown_keys: () => [],
+    archive_preview: () => ({ dates: [], bytes: 0 }),
+    set_archive_after_days: () => undefined,
+  });
+  draw();
+  const box = screen.getByRole("spinbutton");
+  await waitFor(() => assert.equal(box.value, "30"));
+  box.value = "45";
+  await fireEvent.blur(box);
+  await waitFor(() => assert.ok(calls.some((call) => call.command === "set_archive_after_days")));
+  assert.deepEqual(calls.find((call) => call.command === "set_archive_after_days").args, { days: 45 });
+});
+
+test("a refused read shows its reason in place of the hint", async () => {
+  useBackend({
+    archive_after_days: () => {
+      throw new Error("packing-app.toml cannot be read");
+    },
+    unknown_keys: () => [],
+  });
+  draw();
+  await waitFor(() => assert.ok(screen.getByText(/packing-app.toml cannot be read/)));
+});

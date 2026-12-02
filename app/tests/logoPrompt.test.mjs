@@ -2,9 +2,9 @@
 // written: the back end is a small fake that behaves like `answer_logo` (the answered logo leaves
 // the list) and records what it was sent.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { LogoPrompt, needsLogoPrompt } from "../src/lib/logoPrompt.ts";

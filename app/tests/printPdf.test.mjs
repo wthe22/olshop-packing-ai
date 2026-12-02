@@ -3,7 +3,7 @@
 //
 // Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { printPdf } from "../src/lib/printPdf.ts";

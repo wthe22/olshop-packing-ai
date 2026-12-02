@@ -1,16 +1,15 @@
 // The app shell's state and commands, with a faked back end: which screen each step opens, what it
 // keeps of a batch and what it asks the owner before dropping one.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend, emitEvent } from "./tsModule.mjs";
+import { useBackend, emitEvent } from "./backend.mjs";
 import { Shell, backend, overview, read } from "./shellKit.mjs";
 import { answerQuestions } from "./answers.mjs";
 import { texts } from "../src/texts.ts";
-
 
 test("starting the shell loads the folder, today and the day's overview", async () => {
   const calls = useBackend(
@@ -60,7 +59,6 @@ test("starting the shell loads the folder, today and the day's overview", async 
   assert.equal(prompt.day, "2026-10-08");
   assert.equal(noFolder.length, 1, "no folder: only `start_info` was asked");
 });
-
 
 test("a new batch goes New batch → Plan → Save → the day screen", async () => {
   const calls = useBackend(backend());
@@ -119,7 +117,6 @@ test("a new batch goes New batch → Plan → Save → the day screen", async ()
   assert.equal(calls.some((call) => call.command === "discard_draft"), false);
 });
 
-
 test("New batch on a date that is not today asks first; a no stays on the Day screen", async () => {
   useBackend(backend());
   const answers = [false, true];
@@ -149,7 +146,6 @@ test("New batch on a date that is not today asks first; a no stays on the Day sc
   assert.equal(shell.screen, "new-batch");
   assert.equal(asked.length, 2, "today asks nothing");
 });
-
 
 test("leaving an open batch asks before dropping it, and a refused answer stays", async () => {
   let discard = 0;
@@ -187,7 +183,6 @@ test("leaving an open batch asks before dropping it, and a refused answer stays"
   clearTimeout(open.savedTimer);
 });
 
-
 test("the panel can be hidden and shown", () => {
   const shell = new Shell();
   assert.equal(shell.panelShown, true, "the panel is shown at every start");
@@ -196,7 +191,6 @@ test("the panel can be hidden and shown", () => {
   shell.togglePanel();
   assert.equal(shell.panelShown, true);
 });
-
 
 test("an Accounts overlay opens over the batch, and a date of it opens the Day screen", async () => {
   useBackend(backend());
@@ -207,7 +201,6 @@ test("an Accounts overlay opens over the batch, and a date of it opens the Day s
   await shell.openDate("2026-10-05");
   assert.deepEqual([shell.overlay, shell.screen, shell.day], [null, "day", "2026-10-05"]);
 });
-
 
 test("Amend reads the batch's own files and opens the Plan with that batch", async () => {
   const shell = new Shell();
@@ -288,7 +281,6 @@ test("Amend reads the batch's own files and opens the Plan with that batch", asy
   assert.equal(failing.busy, false, "and the busy flag is cleared");
 });
 
-
 test("a batch with a repeat opens Repeated orders before the plan, and comes back to it", () => {
   useBackend(backend());
   const shell = new Shell();
@@ -307,7 +299,6 @@ test("a batch with a repeat opens Repeated orders before the plan, and comes bac
   shell.onPlan(read({ repeats: null }));
   assert.equal(shell.screen, "plan", "no repeat: the plan at once");
 });
-
 
 test("a saved sort rule rebuilds the open plan, which the Plan screen opens again on", async () => {
   const calls = useBackend(

@@ -3,10 +3,9 @@
 //
 // Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import "./tsModule.mjs";
 import { texts } from "../src/texts.ts";
 const { choicesOf, fileChips, leftOutLines, sameChoice, withCopy, withGroupChoice } = await import(
   "../src/lib/repeats.ts"

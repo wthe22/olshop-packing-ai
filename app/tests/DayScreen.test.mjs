@@ -1,0 +1,211 @@
+// @vitest-environment jsdom
+// The Day screen drawn and pressed: the date's counts, a batch card with its group PDFs, its
+// warnings, errors and left-out copies opened by a press, Amend and Revert on the newest batch
+// only, and what read-only and an archived date take away. No back end is called: every press is
+// handed to the shell, which the test stands in for.
+//
+// Run in `app/`: `npm test`.
+
+import { afterEach, test } from "vitest";
+import assert from "node:assert/strict";
+import { fireEvent, render, screen } from "@testing-library/svelte";
+
+const { default: DayScreen } = await import("../src/lib/DayScreen.svelte");
+const { texts } = await import("../src/texts.ts");
+const { access } = await import("../src/lib/readOnly.svelte.ts");
+
+const words = texts.day;
+
+afterEach(() => {
+  access.readOnly = false;
+  access.date = false;
+  access.archived = false;
+});
+
+const pdf = (group, extra = {}) => ({
+  group,
+  name: `Group ${group}`,
+  file: `1-${group}.pdf`,
+  orders: 3,
+  contents: 2,
+  runs: [{ contents: "Blue cup x1", orders: 2 }],
+  sent: null,
+  printed: false,
+  problem: null,
+  ...extra,
+});
+
+const batch = (n, extra = {}) => ({
+  batch: n,
+  time: "09:14",
+  sort_rule: "Default",
+  files: 1,
+  orders: 6,
+  accounts: [{ account: "Main", orders: 6 }],
+  left_out: [],
+  pdfs: [pdf("SN"), pdf("JX")],
+  summary: `${n}-summary.pdf`,
+  warnings: [],
+  errors: [],
+  folder: "D:\\Packing\\packing-data\\2026-10-07",
+  ...extra,
+});
+
+const overview = (batches) => ({
+  day: "2026-10-07",
+  archived: false,
+  batches,
+  totals: { batches: batches.length, orders: 12, pdfs: 4 },
+  problems: [],
+  older: [],
+  reprints: [],
+  files: { files: [], read_only: false },
+});
+
+// The screen with every callback recorded as `[name, ...its arguments]`.
+function draw(props) {
+  const pressed = [];
+  const record =
+    (name) =>
+    (...args) =>
+      pressed.push([name, ...args]);
+  render(DayScreen, {
+    day: "2026-10-07",
+    today: "2026-10-07",
+    overview: null,
+    dataFolder: "D:\\Packing\\packing-data",
+    saved: null,
+    reading: null,
+    checked: null,
+    onOpen: record("open"),
+    onOpenOutput: record("openOutput"),
+    onPrint: record("print"),
+    onOpenFolder: record("openFolder"),
+    onUnsend: record("unsend"),
+    onSetPrinted: record("printed"),
+    onNewBatch: record("newBatch"),
+    onSummary: record("summary"),
+    onAmend: record("amend"),
+    onRevert: record("revert"),
+    onFiles: record("files"),
+    onCheckData: record("checkData"),
+    onReadAgain: record("readAgain"),
+    ...props,
+  });
+  return pressed;
+}
+
+const button = (name) => screen.getByRole("button", { name });
+
+test("before the overview is read it says Loading, and the day's buttons wait", () => {
+  draw({});
+  assert.ok(screen.getByText(words.loading));
+  assert.equal(button(words.daySummary).disabled, true);
+});
+
+test("a date with nothing saved says so", () => {
+  draw({ overview: overview([]) });
+  assert.ok(screen.getByText(words.nothing));
+  assert.equal(button(words.daySummary).disabled, true);
+});
+
+test("a batch card lists its group PDFs, and its buttons hand the batch to the shell", async () => {
+  const two = batch(2);
+  const pressed = draw({ overview: overview([two, batch(1)]) });
+  assert.ok(screen.getByText(words.batch(2)));
+  assert.ok(screen.getByText("2-SN"));
+  assert.equal(screen.getAllByText("Group JX").length, 2);
+
+  await fireEvent.click(button(words.daySummary));
+  await fireEvent.click(screen.getAllByRole("button", { name: words.summary })[0]);
+  await fireEvent.click(button(words.amend));
+  await fireEvent.click(button(words.revert));
+  await fireEvent.click(button(words.newBatch));
+  assert.deepEqual(
+    pressed.map(([name, arg]) => [name, typeof arg === "object" && arg !== null ? arg.batch : arg]),
+    [
+      ["summary", null],
+      ["summary", 2],
+      ["amend", 2],
+      ["revert", 2],
+      ["newBatch", undefined],
+    ],
+  );
+  // Only the newest batch can be amended or reverted.
+  assert.equal(screen.getAllByRole("button", { name: words.amend }).length, 1);
+});
+
+test("the Printed tick hands its group PDF and the new state to the shell", async () => {
+  const pressed = draw({ overview: overview([batch(1)]) });
+  await fireEvent.click(screen.getByRole("checkbox", { name: words.printedLabel("1-SN.pdf") }));
+  const [name, card, row, printed] = pressed[0];
+  assert.deepEqual([name, card.batch, row.group, printed], ["printed", 1, "SN", true]);
+});
+
+test("a group PDF's ▸ lists its order contents in printing order", async () => {
+  draw({ overview: overview([batch(1, { pdfs: [pdf("SN")] })]) });
+  assert.equal(screen.queryByText("Blue cup x1"), null);
+  await fireEvent.click(button(texts.plan.expand));
+  assert.ok(screen.getByText("Blue cup x1"));
+});
+
+test("warnings, errors and left-out copies open under the card at a press", async () => {
+  const card = batch(1, {
+    warnings: ["A page has no tracking ID"],
+    errors: ["1-SN.pdf has one page too few"],
+    left_out: [
+      {
+        order_id: "580000000000000001",
+        input: "labels.pdf",
+        page_start: 3,
+        page_end: 3,
+        reason: "saved_earlier",
+        batch: 1,
+      },
+    ],
+  });
+  draw({ overview: overview([card]) });
+  assert.equal(screen.queryByText("A page has no tracking ID"), null);
+  await fireEvent.click(button(words.warnings(1)));
+  await fireEvent.click(button(words.savedWithErrors(1)));
+  await fireEvent.click(button(words.leftOut(1)));
+  assert.ok(screen.getByText("A page has no tracking ID"));
+  assert.ok(screen.getByText("1-SN.pdf has one page too few"));
+  assert.ok(screen.getByText(/580000000000000001/));
+});
+
+test("a batch with no warnings says none", () => {
+  draw({ overview: overview([batch(1)]) });
+  assert.ok(screen.getByText(words.warningsNone));
+});
+
+test("on a date that is not today New batch is muted and says why", () => {
+  draw({ day: "2026-10-06", overview: overview([batch(1)]) });
+  assert.ok(button(words.newBatch).classList.contains("muted"));
+});
+
+test("read-only: no New batch, no Amend or Revert, the Printed tick is off, and the line says why", () => {
+  access.readOnly = true;
+  draw({ overview: overview([batch(1)]) });
+  assert.equal(screen.queryByRole("button", { name: words.newBatch }), null);
+  assert.equal(screen.queryByRole("button", { name: words.amend }), null);
+  assert.equal(screen.getByRole("checkbox", { name: words.printedLabel("1-SN.pdf") }).disabled, true);
+});
+
+test("an archived date offers no New batch and says it is archived", () => {
+  access.archived = true;
+  draw({ overview: overview([batch(1)]) });
+  assert.equal(screen.queryByRole("button", { name: words.newBatch }), null);
+  assert.ok(screen.getByText(texts.archive.dayLine));
+});
+
+test("a saved note, Amend's read progress and the problems of the date are shown", () => {
+  draw({
+    overview: { ...overview([batch(1)]), problems: ["labels.pdf is missing"] },
+    saved: "Batch 1 saved",
+    reading: { page: 3, pages: 10 },
+  });
+  assert.ok(screen.getByText("Batch 1 saved"));
+  assert.ok(screen.getByText(words.amendReading(3, 10)));
+  assert.ok(screen.getByText("labels.pdf is missing"));
+});

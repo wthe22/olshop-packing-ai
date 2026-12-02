@@ -1,11 +1,10 @@
 // The dates a search covers: each choice of the Dates list, counted from the viewed date or today.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import "./tsModule.mjs";
 const { presetRange, rangePresets, shiftDay } = await import("../src/lib/searchRange.ts");
 
 test("each choice of dates stands for its range", () => {

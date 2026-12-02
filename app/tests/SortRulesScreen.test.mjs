@@ -1,0 +1,173 @@
+// @vitest-environment jsdom
+// The Sort rules screen drawn and pressed: the open batch's rule with its label groups, an edit
+// marked unsaved and saved, a group deleted after its question, leaving unsaved changes asked
+// first, *Edit file as text* with its check, and what read-only takes away. The back end and the
+// app's dialog are faked; nothing is written.
+//
+// Run in `app/`: `npm test`.
+
+import { afterEach, test } from "vitest";
+import assert from "node:assert/strict";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+
+import { useBackend } from "./backend.mjs";
+import { answerQuestions } from "./answers.mjs";
+
+const { default: SortRulesScreen } = await import("../src/lib/SortRulesScreen.svelte");
+const { texts } = await import("../src/texts.ts");
+const { access } = await import("../src/lib/readOnly.svelte.ts");
+
+const words = texts.sortRules;
+
+afterEach(() => {
+  access.readOnly = false;
+});
+
+const tree = {
+  root: {
+    kind: "all",
+    not: false,
+    children: [{ Row: { not: false, field: "tracking_id", operator: "equals", value: { text: "JY" } } }],
+  },
+};
+
+// A file of two rules; the evening rule's groups are an SN group and the rest.
+function backend(extra = {}) {
+  return useBackend({
+    rules_list: () => ({
+      rules: [
+        { name: "Default", enabled: true },
+        { name: "Evening", enabled: true },
+      ],
+      text: '[[rule]]\nname = "Default"\n',
+      couriers: [{ code: "SN", name: "Courier SN" }],
+      draft_rule: "Evening",
+    }),
+    sort_rules: () => ({ rules: ["Default", "Evening"], preselected: "Default", last_used: "Default" }),
+    rules_load: () => [
+      { code: "SN", name: "Same day", filter: 'tracking_id = "JY"', origin: 0 },
+      { code: "R", name: "Rest", filter: null, origin: 1 },
+    ],
+    filter_to_tree: () => tree,
+    tree_to_filter: () => 'tracking_id = "JY"',
+    rules_check: ({ groups }) => ({ errors: groups.map(() => null), general: null, counts: groups.map(() => 5) }),
+    ...extra,
+  });
+}
+
+function draw(props = {}) {
+  const pressed = [];
+  render(SortRulesScreen, {
+    draftBatch: 3,
+    onClose: () => pressed.push("close"),
+    onSaved: () => pressed.push("saved"),
+    ...props,
+  });
+  return pressed;
+}
+
+const button = (name) => screen.getByRole("button", { name });
+const codes = () => screen.getAllByRole("textbox", { name: words.code }).map((box) => box.value);
+
+test("opens on the open batch's rule, its groups in order with the count each takes", async () => {
+  const calls = backend();
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  assert.deepEqual(calls.find((call) => call.command === "rules_load").args, { rule: "Evening" });
+  assert.ok(screen.getByText(words.inBatchHead(3)));
+  assert.equal(screen.getByRole("tab", { selected: true }).textContent.includes("Evening"), true);
+  assert.equal(button(words.save).disabled, true);
+});
+
+test("a changed name is marked unsaved, and Save writes the groups and tells the shell", async () => {
+  const calls = backend({ rules_save: () => undefined });
+  const pressed = draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  const name = screen.getAllByRole("textbox", { name: words.name })[0];
+  await fireEvent.input(name, { target: { value: "Same day, early" } });
+  await waitFor(() => assert.ok(screen.getByText(words.unsaved)));
+  await fireEvent.click(button(words.save));
+  await waitFor(() => assert.deepEqual(pressed, ["saved"]));
+  const written = calls.find((call) => call.command === "rules_save").args;
+  assert.equal(written.rule, "Evening");
+  assert.deepEqual(
+    written.groups.map((group) => group.name),
+    ["Same day, early", "Rest"],
+  );
+});
+
+test("a group is deleted only when its question is answered yes", async () => {
+  backend();
+  let yes = false;
+  const asked = answerQuestions(() => yes);
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  await fireEvent.click(screen.getAllByTitle(words.delete)[0]);
+  await waitFor(() => assert.equal(asked.length, 1));
+  assert.deepEqual(asked[0], words.askDelete("SN"));
+  assert.deepEqual(codes(), ["SN", "R"]);
+  yes = true;
+  await fireEvent.click(screen.getAllByTitle(words.delete)[0]);
+  await waitFor(() => assert.deepEqual(codes(), ["R"]));
+});
+
+test("another rule's tab with unsaved changes asks first; a no stays on the rule", async () => {
+  const calls = backend();
+  const asked = answerQuestions(() => false);
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  await fireEvent.input(screen.getAllByRole("textbox", { name: words.name })[0], { target: { value: "Changed" } });
+  await waitFor(() => assert.ok(screen.getByText(words.unsaved)));
+  await fireEvent.click(screen.getByRole("tab", { name: /Default/ }));
+  await waitFor(() => assert.deepEqual(asked, [words.askDiscard("Evening")]));
+  assert.equal(calls.filter((call) => call.command === "rules_load").length, 1);
+});
+
+test("Add group puts a new group above the rest, an unsaved change", async () => {
+  backend();
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  await fireEvent.click(button(words.addGroup));
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "X", "R"]));
+  assert.ok(screen.getByText(words.unsaved));
+});
+
+test("Edit file as text shows the file, and a text the check refuses keeps Save off", async () => {
+  backend({
+    rules_check_text: () => {
+      throw new Error("line 1: unknown key colour");
+    },
+  });
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  await fireEvent.click(button(words.editFile));
+  const text = screen.getByRole("textbox");
+  assert.match(text.value, /name = "Default"/);
+  await fireEvent.input(text, { target: { value: "colour = 1" } });
+  await waitFor(() => assert.ok(screen.getByText(/unknown key colour/)));
+  assert.equal(button(words.save).disabled, true);
+  await fireEvent.click(button(words.cancel));
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+});
+
+test("read-only: no Save, no Add group and no Edit file as text; Cancel closes", async () => {
+  access.readOnly = true;
+  backend();
+  const pressed = draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  assert.equal(screen.queryByRole("button", { name: words.save }), null);
+  assert.equal(screen.queryByRole("button", { name: words.addGroup }), null);
+  assert.equal(screen.queryByRole("button", { name: words.editFile }), null);
+  await fireEvent.click(button(words.cancel));
+  assert.deepEqual(pressed, ["close"]);
+});
+
+test("a file that does not load names why", async () => {
+  backend({
+    rules_list: () => {
+      throw new Error("config.toml cannot be read");
+    },
+  });
+  draw();
+  await waitFor(() => assert.ok(screen.getByText(/config.toml cannot be read/)));
+});

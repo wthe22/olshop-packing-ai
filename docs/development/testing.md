@@ -42,6 +42,16 @@ window side (the findings dialog for errors and for warnings alone, the four sta
 Archive; and the look for other copies' writes (the Day screen and the panel read again only where something
 changed). No window opens and nothing is written
 
+## Screen tests
+
+Each screen drawn in jsdom and pressed as the owner would (`app/tests/<Screen>.test.mjs`): Day (its counts,
+a batch card's group PDFs and their buttons, warnings, errors and left-out copies opened, Amend and Revert on
+the newest batch only, read-only and an archived date), Plan (a move, *Use* and a rename sent as plan edits,
+another sort rule, a refused change, an amend's buttons, *Save batch* and the check before saving), Sort rules
+(an edit marked unsaved and saved, a group deleted after its question, leaving unsaved changes asked first,
+*Edit file as text*, read-only), Settings (the theme, the data folder, *Archive automatically* and its
+question, unknown keys, *About*). The back end is faked; nothing is written
+
 ## Local baseline (skipped without `samples/`)
 
 `crates/cli/tests/samples_baseline.rs`: `packing-cli dump` of each `samples/*.pdf` equals
@@ -71,6 +81,7 @@ PDFium is not thread-safe, and the test harness runs the tests of one binary on 
 PDFium or starts a `PdfWorker` (the app's `app_state` helper hands the state and the guard back
 together, the PDF tests wrap it in their `Bound`), so no two binds run beside each other.
 
-The front-end tests load an `app/src` module through `app/tests/tsModule.mjs`: a resolver hook
-completes the extensionless imports the bundler allows, and a fake replaces the Tauri bridge, so a
-screen's own state and commands run with no window.
+The front-end tests run in vitest (`app/vitest.config.ts`), which compiles a `.svelte` file and a
+`.svelte.ts` module as the build does. `app/tests/backend.mjs` replaces the Tauri bridge with a fake
+that answers the commands a test names and records every call, so a screen's own state and commands
+run with no window.

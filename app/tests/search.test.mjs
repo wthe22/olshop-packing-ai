@@ -2,16 +2,15 @@
 // page at a time, a tick and *Select all* choose orders, **Reprint** writes them or shows why
 // nothing was kept, and **Export** and **Cancel** run with their progress.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend, useRunes } from "./tsModule.mjs";
+import { useBackend } from "./backend.mjs";
 import { searchSummary, texts } from "../src/texts.ts";
 import { answerQuestions } from "./answers.mjs";
 
-useRunes();
 const { Search, detailLines, itemsText, reprintedMark, totalLine } = await import("../src/lib/search.svelte.ts");
 
 const row = (order_id, group = "1-A") => ({

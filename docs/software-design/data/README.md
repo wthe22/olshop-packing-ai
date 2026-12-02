@@ -59,7 +59,8 @@ run through a date. A date folder has no subfolder but `.partial/` ([D-APP-32](.
 | `packing-app.toml` (beside the program) | Preferences | First start, Settings | Finding the data folder; the theme |
 
 `parser.toml` and `config.toml` are inputs to a read, like the label files: nothing saved is decided by
-them after the save.
+them after the save. Every value is traceable to the label page it was read from; the history of what was
+done to it is not kept.
 
 Every saved fact has one home in the three files; nothing else holds a copy of them. An
 output is reproducible from the inputs and the three files ([reprint](../app/reprint.md)).

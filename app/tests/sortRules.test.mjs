@@ -3,9 +3,9 @@
 // that must stay (the last one, the only one that is on). Pure logic; no window opens and nothing
 // is read or written.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 

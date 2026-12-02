@@ -33,12 +33,16 @@ at once, one migration per change of stored data, confidential `samples/`, `work
 push after each task, the handoff. This file adds the rules of the build itself.
 
 - Every change follows [code-rules.md](code-rules.md), and a change the owner sees [ui-rules.md](ui-rules.md);
-  the checks (`bash tools/check.sh --coverage`) are green before a commit.
+  the checks of what changed (`bash tools/check.sh`) are green before a commit, and the full check
+  (`bash tools/check.sh --coverage`) before each build.
+- This repository is the PC app. The shell is Git Bash on Windows; the app is Rust and Node, and a simple
+  tool the app does not need (a one-off conversion, a backup cleanup) is a Python script in `tools/`, the
+  owner's preference.
 - A one-time setup step (install, SDK, key) is written into [setup.md](setup.md) as part of the
   procedure, with the exact command or click path. `setup.md` is a procedure, not a log.
 - Commits are small and their message says what works. The remote is `origin main`
   (`https://github.com/wthe22/olshop-packing-ai`).
-- **Version numbers** follow semantic versioning: now `0.9.0-alpha.4`, then `0.9.0-alpha.5` (`0.8.0` is
+- **Version numbers** follow semantic versioning: now `0.9.0-alpha.5`, then `0.9.0-alpha.6` (`0.8.0` is
   released). Before a version is released, every build is a pre-release of it; only the number after
   `alpha.` or `beta.` goes up, never the patch or minor number (`0.9.10-alpha` is wrong). The version is set
   in `Cargo.toml` and `app/package.json`, and the docs that show it follow; a release is tagged

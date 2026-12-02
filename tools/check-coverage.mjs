@@ -5,19 +5,18 @@
 // Rust: `cargo llvm-cov --workspace --json --summary-only`, lines/regions/functions per crate and in
 // total. The instrumented build is large: the script honours CARGO_LLVM_COV_TARGET_DIR when it is set
 // (setup.md says to point it at a drive with room).
-// TypeScript: `node --test --experimental-test-coverage` from `app/`. Node counts only the files a
-// test loads, so the run uses `--test-coverage-include-all` over `app/src` to count a `.ts` file no
-// test loads as uncovered; the `.svelte` files are listed separately, as no test renders them.
+// Front end: `vitest run --coverage` from `app/` (app/vitest.config.ts), lines/branches/functions
+// over every `.ts` and `.svelte` file of `app/src`, a file no test loads counted as uncovered.
 //
 // Compare mode (default) fails when a compared number dropped by more than 0.1 point, or when a crate
-// of the report is not in the baseline. The compared numbers are the Rust totals, every crate's
-// figures and the TypeScript totals; the per-file TypeScript detail is recorded for reading only,
-// since splitting a file changes it without changing the coverage. `--record` runs the same compare
-// (a crate not yet listed is added, not refused) and then writes this run's numbers, so the floor
-// rises with the tests and never falls.
+// of the report, or the front end, is not in the baseline. The compared numbers are the Rust totals,
+// every crate's figures and the front end's totals; the front end's per-file detail is recorded for
+// reading only, since splitting a file changes it without changing the coverage. `--record` runs the
+// same compare (a part not yet listed is added, not refused) and then writes this run's numbers, so
+// the floor rises with the tests and never falls.
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -105,88 +104,52 @@ function rustCoverage() {
   }
 }
 
-/** The `app/src` source files a rendered test never loads: the `.svelte` components.*/
-function svelteFiles(dirRel = "app/src", out = []) {
-  for (const entry of readdirSync(join(ROOT, dirRel), { withFileTypes: true })) {
-    const rel = `${dirRel}/${entry.name}`;
-    if (entry.isDirectory()) svelteFiles(rel, out);
-    else if (entry.name.endsWith(".svelte")) out.push(rel);
-  }
-  return out.sort();
-}
-
-function typescriptCoverage() {
-  const run = spawnSync(
-    process.execPath,
-    [
-      "--import=./tests/tsModule.mjs",
-      "--test",
-      "--experimental-test-coverage",
-      "--test-coverage-include-all",
-      "--test-coverage-include=src/**",
-      "--test-reporter=tap",
-      "tests/**/*.test.mjs",
-    ],
-    { cwd: join(ROOT, "app"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
-  );
-  if (run.error) throw run.error;
-  if (run.status !== 0) {
-    console.error(run.stdout?.slice(-4000) ?? "");
-    console.error(run.stderr?.slice(-4000) ?? "");
-    throw new Error(`the front-end test run failed with exit code ${run.status}`);
-  }
-
-  const lines = run.stdout.split(/\r?\n/);
-  const start = lines.findIndex((l) => l.includes("start of coverage report"));
-  const end = lines.findIndex((l) => l.includes("end of coverage report"));
-  if (start === -1 || end === -1) throw new Error("no coverage report in the front-end test output");
-
-  const files = {};
-  const stack = [];
-  let totals = null;
-  for (const raw of lines.slice(start + 1, end)) {
-    const line = raw.replace(/^#\s?/, "");
-    const cells = line.split("|").map((c) => c.trim());
-    if (cells.length < 4) continue;
-    const indent = line.length - line.trimStart().length;
-    const name = cells[0];
-    if (name === "") continue;
-    if (name === "all files") {
-      totals = { lines: Number(cells[1]), branches: Number(cells[2]), functions: Number(cells[3]) };
-      continue;
+function frontEndCoverage() {
+  const scratch = mkdtempSync(join(tmpdir(), "packing-front-end-cov-"));
+  try {
+    const vitest = join(ROOT, "app", "node_modules", "vitest", "vitest.mjs");
+    const run = spawnSync(
+      process.execPath,
+      [vitest, "run", "--coverage", "--coverage.reporter=json-summary", `--coverage.reportsDirectory=${scratch}`],
+      { cwd: join(ROOT, "app"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
+    );
+    if (run.error) throw run.error;
+    if (run.status !== 0) {
+      console.error(run.stdout?.slice(-4000) ?? "");
+      console.error(run.stderr?.slice(-4000) ?? "");
+      throw new Error(`the front-end test run failed with exit code ${run.status}`);
     }
-    if (cells[1] === "") {
-      stack[indent] = name;
-      stack.length = indent + 1;
-      continue;
-    }
-    const depth = indent;
-    const path = [...stack.slice(0, depth), name].join("/");
-    if (/\.(ts|mts|js|mjs|cjs)$/.test(name)) files[`app/${path}`] = Number(cells[1]);
-  }
-  if (!totals) throw new Error("no 'all files' row in the front-end coverage report");
 
-  return { totals, files, not_reached: svelteFiles() };
+    const summary = JSON.parse(readFileSync(join(scratch, "coverage-summary.json"), "utf8"));
+    const files = {};
+    for (const [file, figures] of Object.entries(summary)) {
+      if (file !== "total") files[repoPath(file)] = figures.lines.pct;
+    }
+    const { lines, branches, functions } = summary.total;
+    return { totals: { lines: lines.pct, branches: branches.pct, functions: functions.pct }, files };
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 }
 
 function readBaseline() {
   return existsSync(BASELINE_PATH) ? JSON.parse(readFileSync(BASELINE_PATH, "utf8")) : null;
 }
 
-function record(rust, typescript) {
+function record(rust, frontEnd) {
   const commit = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" });
   const body = {
-    note: "The coverage floor. The gate compares the Rust totals, every crate's figures and the TypeScript totals: a compared number must not drop by more than 0.1 point, and every crate of the report must be listed. Only tools/check-coverage.mjs --record writes it, after the same compare passed.",
+    note: "The coverage floor. The gate compares the Rust totals, every crate's figures and the front end's totals (vitest, .ts and .svelte): a compared number must not drop by more than 0.1 point, and every crate of the report must be listed. Only tools/check-coverage.mjs --record writes it, after the same compare passed.",
     measured_time: new Date().toISOString(),
     commit: (commit.stdout ?? "").trim(),
     rust: { totals: rust.totals, crates: rust.crates },
-    typescript: { totals: typescript.totals, files: typescript.files, not_reached: typescript.not_reached },
+    front_end: { totals: frontEnd.totals, files: frontEnd.files },
   };
   writeFileSync(BASELINE_PATH, `${JSON.stringify(body, null, 2)}\n`);
   console.log(`coverage baseline written (${body.commit || "no commit"}, ${body.measured_time})`);
 }
 
-function compare(baseline, rust, typescript) {
+function compare(baseline, rust, frontEnd) {
   const failures = [];
   const check = (label, before, now) => {
     const drop = Math.round((before - now) * 100) / 100;
@@ -211,14 +174,14 @@ function compare(baseline, rust, typescript) {
     if (!RECORD) failures.push(`${crate} is not in the baseline: record it with --record`);
   }
 
-  console.log("TypeScript");
-  for (const key of ["lines", "branches", "functions"]) {
-    check(`  total ${key}`, baseline.typescript.totals[key], typescript.totals[key]);
+  console.log("Front end");
+  const keys = ["lines", "branches", "functions"];
+  if (baseline.front_end) {
+    for (const key of keys) check(`  total ${key}`, baseline.front_end.totals[key], frontEnd.totals[key]);
+  } else {
+    console.log(`  ${keys.map((key) => frontEnd.totals[key].toFixed(2)).join(" / ")} % (not in the baseline)`);
+    if (!RECORD) failures.push("the front end is not in the baseline: record it with --record");
   }
-  for (const file of typescript.not_reached) {
-    if (!baseline.typescript.not_reached.includes(file)) console.log(`  new file no test loads: ${file}`);
-  }
-  console.log(`  ${typescript.not_reached.length} source file(s) no test loads (listed in the baseline)`);
 
   if (failures.length > 0) {
     console.error("coverage gate failed:");
@@ -231,11 +194,11 @@ function compare(baseline, rust, typescript) {
 function main() {
   mkdirSync(dirname(BASELINE_PATH), { recursive: true });
   const rust = rustCoverage();
-  const typescript = typescriptCoverage();
+  const frontEnd = frontEndCoverage();
   const baseline = readBaseline();
-  if (baseline) compare(baseline, rust, typescript);
+  if (baseline) compare(baseline, rust, frontEnd);
   else if (!RECORD) throw new Error("tools/baselines/coverage.json is missing: record it with --record");
-  if (RECORD) record(rust, typescript);
+  if (RECORD) record(rust, frontEnd);
 }
 
 main();

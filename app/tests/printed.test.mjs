@@ -1,9 +1,9 @@
 // The **Printed** tick's rule: what a tick or an untick does to a batch's ticked saved-PDF numbers,
 // and the tick's accessible label. Pure logic; no window opens and nothing is read or written.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { togglePrinted } from "../src/lib/printed.ts";

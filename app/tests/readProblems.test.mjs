@@ -3,10 +3,9 @@
 //
 // Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import "./tsModule.mjs";
 const { marker, pageList, problemLine, problemsByFile } = await import("../src/lib/readProblems.ts");
 
 const file = (name, pages = 4) => ({

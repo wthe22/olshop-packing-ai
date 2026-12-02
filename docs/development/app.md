@@ -17,7 +17,8 @@ From the repository root, Git Bash:
 
 | Gate | Command |
 |---|---|
-| All the checks, in order | `bash tools/check.sh` (`--coverage` adds the coverage compare) |
+| The checks of what changed, before a commit | `bash tools/check.sh` (`--full` for everything) |
+| All the checks and the coverage compare, before a build | `bash tools/check.sh --coverage` |
 | Rust format | `cargo fmt --all --check` |
 | Rust lints | `cargo clippy --workspace --all-targets -- -D warnings -D clippy::too_many_arguments -A clippy::cognitive_complexity` |
 | Rust tests | `cargo test --workspace` |

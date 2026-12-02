@@ -5,10 +5,10 @@
 //
 // Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend, emitEvent } from "./tsModule.mjs";
+import { useBackend, emitEvent } from "./backend.mjs";
 import { Shell, backend } from "./shellKit.mjs";
 import { answerQuestions } from "./answers.mjs";
 import { texts } from "../src/texts.ts";

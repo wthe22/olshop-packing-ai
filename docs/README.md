@@ -50,7 +50,8 @@ still cite old IDs (`D2`, `D24`, …); `archive/id-map.md` maps them to the new 
 - The owner is "the owner", never he, she, they, it or you (the user guide, which instructs the owner, is
   the one place that addresses the reader).
 - Live documents state the present only: no history, no changelog wording. Git keeps the past.
-- `software-design/` holds the target only: no plans, phases, build tasks or build status.
+- `software-design/` holds the target only: no plans, phases, build tasks or build status. A design change
+  found while coding is written there in the same commit.
 - About 150 lines per file at most. Split a big topic into a folder with a `README.md` index.
 - Each fact has one home; link instead of repeating.
 - The dropship supplier's real name never appears: write "the supplier".

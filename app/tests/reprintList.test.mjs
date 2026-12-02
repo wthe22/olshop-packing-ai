@@ -1,14 +1,13 @@
 // The Day screen's Reprints card against a faked back end: a reprint's orders are asked for the
 // first time it opens, asked again while the search index is being built, and kept when it closes.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend, useRunes } from "./tsModule.mjs";
+import { useBackend } from "./backend.mjs";
 
-useRunes();
 const { ReprintList } = await import("../src/lib/reprintList.svelte.ts");
 
 const order = { order_id: "580000000000000042", day: "2026-10-07", batch: 1, found: null };

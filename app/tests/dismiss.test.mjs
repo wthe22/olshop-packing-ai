@@ -2,10 +2,9 @@
 //
 // Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import "./tsModule.mjs";
 const { dismiss } = await import("../src/lib/dismiss.ts");
 
 // A document that keeps its listeners, so a test presses and types into it.

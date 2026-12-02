@@ -1,12 +1,9 @@
 // The faked back end and the fixtures the shell's own tests share: the commands every screen
 // needs, a day's overview and a read result. No window opens and nothing is written.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { useRunes } from "./tsModule.mjs";
 import { answerQuestions } from "./answers.mjs";
-
-useRunes();
 
 export const { Shell } = await import("../src/lib/shell.svelte.ts");
 

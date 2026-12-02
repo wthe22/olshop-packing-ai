@@ -75,6 +75,7 @@ uses a v0.1 word takes the new one when it is rewritten.
 | A label download, stored by content | `InputPdf`, `PdfId` | file, download |
 | A batch read but not yet saved | `Draft` | pending |
 | One platform order | `Order`, `OrderId` | |
+| An item, as the labels name it | product name and variation | the platform's `SKU ID`, not on the labels |
 | The courier's parcel number | `TrackingId` | AWB, waybill, resi |
 | One product line of an order | `Line` | item, row |
 | The owner's data folder | `DataFolder` | root |
@@ -102,7 +103,7 @@ the code inside is rearranged.*
 - **An end-to-end test** (the window, the whole app) only where it proves what nothing smaller can.
 - Not tested: a private function, a single field's pass-through, wording or layout.
 - **Coverage is the measure**, used to find gaps and dead code, never to chase a number. `cargo llvm-cov` for
-  Rust, `node --test --experimental-test-coverage` for TypeScript; the baseline per language is in
+  Rust, `vitest run --coverage` for the front end; the baseline per language is in
   `tools/baselines/coverage.json` and read in [coverage.md](coverage.md). Coverage after a step is not lower
   than before it.
 - A later bug gets one high-level scenario that fails before the fix.
@@ -114,11 +115,16 @@ the code inside is rearranged.*
 
 - **While working**, the quick check: `cargo test -p <crate>` for the crate being changed, `cd app && npm test`
   for the screens.
-- **Before a commit**, the full check: `bash tools/check.sh --coverage` runs, in this order,
-  `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`
-  (the slow and `samples/` tests included), `node tools/check-size.mjs`, `node tools/check-lint.mjs`,
-  `node tools/check-comments.mjs` (zero: no ID, task number, numbered design pointer or banner in a comment),
-  `cd app && npm run check`, `cd app && npm test`, `node tools/check-coverage.mjs`. All must be green.
+- **Before a commit**, the check of what changed: `bash tools/check.sh` runs `cargo fmt --all --check`;
+  `cargo clippy` and `cargo test` for the crates the uncommitted changes touch and every crate that uses
+  them (`tools/changed-parts.mjs`; the workspace's Cargo files or `testdata/` bring every crate);
+  `node tools/check-size.mjs`, `node tools/check-lint.mjs`, `node tools/check-comments.mjs` (zero: no ID,
+  task number, numbered design pointer or banner in a comment); and, when `app/` outside `src-tauri/`
+  changed, `cd app && npm run check` and `cd app && npm test`. All must be green.
+- **Before each build of `var/`**, the full check: `bash tools/check.sh --coverage` runs the same for every
+  crate (the slow and `samples/` tests included) and the front end, then `node tools/check-coverage.mjs`;
+  only when it is green, `bash tools/make-portable.sh`. A break in a crate a commit did not touch is found
+  here and fixed before the build. `--full` runs everything without the coverage compare.
 
 ## Changing code
 
@@ -136,8 +142,11 @@ the code inside is rearranged.*
 
 - The gate scripts are Node (`tools/*.mjs`): Node is already needed for the app.
 - Rust and TypeScript view types stay hand-mirrored (no generator); they change in the same commit.
-- No DOM test harness for the Svelte screens: the guards are `svelte-check`, the front-end scenario tests (the
-  shell store with a faked `invoke`) and the owner's regression list.
+- The screens are tested drawn: vitest with `@testing-library/svelte` in jsdom presses a screen's buttons and
+  reads what it shows, with the back end faked (the owner's choice of 2026-12-02). A module's test runs in
+  Node; a screen's test asks for jsdom in its first line.
+- Each commit is checked for what it changed, and the whole workspace with coverage once per build (the
+  owner's choice of 2026-12-02): the full run takes minutes, and a build is where the owner meets the result.
 - A Tauri command, and the app-state helpers it calls, return `Result<_, String>`: the bridge to the window
   is the one place an error becomes text, and nothing in `app/src-tauri` branches on a kind of error, so a
   typed error there would have no user. The first branch on a kind of error brings its typed error.

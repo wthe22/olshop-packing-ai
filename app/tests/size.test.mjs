@@ -2,10 +2,9 @@
 //
 // Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import "./tsModule.mjs";
 const { formatSize } = await import("../src/size.ts");
 
 test("a size is in KB, MB or GB, one decimal under 10", () => {

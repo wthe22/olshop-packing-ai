@@ -1,15 +1,13 @@
 // The app's own dialog: a question is shown until it is answered, a question asked over an open
 // one answers the first *cancel*, and a question with two ways to do it says which was pressed.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { useRunes } from "./tsModule.mjs";
 import { texts } from "../src/texts.ts";
 
-useRunes();
 const { confirmBox } = await import("../src/lib/confirm.svelte.ts");
 
 test("a question is shown until it is answered", async () => {

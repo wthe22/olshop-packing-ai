@@ -1,8 +1,8 @@
 // The Day screen's and Settings' lines: the counts read singular where they should.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { texts } from "../src/texts.ts";

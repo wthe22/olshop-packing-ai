@@ -2,9 +2,9 @@
 // kept equal to the workspace `version` in the root `Cargo.toml` — the one place — so a release
 // cannot drift. The title bar shows the version Rust sends (`StartInfo.version`).
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 

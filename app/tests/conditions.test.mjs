@@ -1,12 +1,10 @@
 // The boxes of a condition and the shape Rust sends and takes: each value kind goes over and comes
 // back, and an *is empty* row carries no value. Pure logic; no window opens.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
-
-import "./tsModule.mjs";
 
 const { courierValue, fromRustTree, toRustTree } = await import("../src/lib/conditions.ts");
 

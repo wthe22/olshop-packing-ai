@@ -1,9 +1,9 @@
 // The check before saving's window side: what the save result decides the findings dialog shows,
 // and the stage text of a `save-progress` event. No window opens and nothing is written.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { findingsOf } from "../src/lib/saveCheck.ts";

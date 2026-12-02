@@ -1,12 +1,12 @@
 // One label group's filter converted between the boxes editor's tree and the printer's text,
 // with a faked back end. No window opens and nothing is written.
 //
-// Run in `app/`: `npm test` (Node's own test runner; the project has no test framework).
+// Run in `app/`: `npm test`.
 
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend } from "./tsModule.mjs";
+import { useBackend } from "./backend.mjs";
 
 const { boxesToFilter, textToTree } = await import("../src/lib/groupEntry.ts");
 
