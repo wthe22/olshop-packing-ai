@@ -7,9 +7,25 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-01)
+## Status (2026-12-02)
 
-- **Handoff of 2026-12-01 (latest) — v0.9.0-alpha.2: Accounts counts kept in memory.** The owner's
+- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.3: code quality review; nothing changes on the
+  screens.** The owner asked for a review of the code and of the guides, with olshop-manager-ai's guides
+  for comparison, and to build as many of its improvements as could be. Built in `var/`; no migration.
+  What changed: the coverage gate compares every crate from today's floor and only rises; a component's
+  `<style>` no longer counts against its size; the UI rules are in `docs/development/ui-rules.md`; this
+  status block keeps only the handoffs since the last release (the older ones are in `docs/archive/`);
+  `testing.md` is readable sections (the crates' levels in `crate-tests.md`); code-rules.md has *Changing
+  code* and *Standing choices*; screen messages are `string | null`; `texts.ts` is split by screen.
+  Left for the owner to decide, each a yes or no in chat:
+  - **Component tests** (render a Svelte screen and act on it, as olshop-manager-ai does): a new test
+    dependency. Default: no.
+  - **A cheaper check per commit** (the touched crates' tests per commit; the whole workspace and
+    coverage once per build): it loosens a check. Default: no.
+  - **AGENTS.md as a short router** to the guides with only the hard rules in it. Default: no.
+  What to try: Settings › About says *v0.9.0-alpha.3*; the rest works as alpha.2.
+
+- **Handoff of 2026-12-01 — v0.9.0-alpha.2: Accounts counts kept in memory.** The owner's
   words of 2026-12-01 (D-APP-15): a month of five-digit orders overlapped its word on Accounts; the dates
   are read at start, so keep each account's number of orders rather than read them each time. Built in
   `var/`; no migration. What to try: open **Accounts** a little after the start (each date's orders are

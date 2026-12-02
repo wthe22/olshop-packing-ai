@@ -8,7 +8,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.9.0-alpha.2                                                               │
+│  ◈ Packing v0.9.0-alpha.3                                                               │
 │  Where should Packing keep its data?                                                   │
 │  The labels, group PDFs and summary PDFs are kept there, one folder per date.          │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
@@ -36,7 +36,7 @@ When the data folder cannot be opened as usual: it cannot be written (its `.lock
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.9.0-alpha.2                                                               │
+│  ◈ Packing v0.9.0-alpha.3                                                               │
 │  The data folder cannot be opened                                                      │
 │  config.toml: line 3, col 1: expected a table name                                     │
 │  It can be opened read-only: everything can be looked at, and nothing is written.      │

@@ -7,6 +7,10 @@ Every build adds its heading, `## <version> — <date>`, and one line per change
 release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its own that
 sums them up.
 
+## 0.9.0-alpha.3 — 2026-12-02
+
+- Nothing changes on the screens: the program's code and its checks were tidied.
+
 ## 0.9.0-alpha.2 — 2026-12-01
 
 - Accounts: a month of five-digit orders no longer runs into its word; the counts have room for six digits.
