@@ -42,7 +42,7 @@ test("starting the shell loads the folder, today and the day's overview", async 
   assert.deepEqual(shell.panel.dates.map((row) => row.date), ["2026-10-07", "2026-10-06"]);
   assert.equal(shell.overview.totals.batches, 2, "the overview is today's");
   assert.equal(shell.about.pdfium, "140.0");
-  assert.equal(shell.error, "");
+  assert.equal(shell.error, null);
   assert.equal(shell.overlay, null);
   assert.deepEqual(
     calls.map((call) => call.command),

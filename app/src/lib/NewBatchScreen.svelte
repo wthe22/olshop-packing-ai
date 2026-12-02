@@ -60,9 +60,9 @@
   let reading = $state(false);
   let progress = $state<{ page: number; pages: number } | null>(null);
   let stop = $state<batch.ReadStop | null>(null);
-  let error = $state("");
+  let error = $state<string | null>(null);
   // The files of the last *Add files* or drop already listed by their bytes.
-  let note = $state("");
+  let note = $state<string | null>(null);
   // Set while *Cancel* is pressed: the read then returns to the file list, not to a stop message.
   let cancelling = false;
 
@@ -106,8 +106,8 @@
     );
     if (fresh.length === 0) return;
     busy = true;
-    error = "";
-    note = "";
+    error = null;
+    note = null;
     try {
       const checks = await batch.checkFiles(fresh, amend);
       // One file by its bytes: the same download chosen again from another folder — on an amend,
@@ -155,7 +155,7 @@
     cancelling = false;
     progress = null;
     stop = null;
-    error = "";
+    error = null;
     const unlisten = await listen<batch.ReadProgress>("read-progress", (event) => {
       progress = event.payload;
     });
@@ -191,7 +191,7 @@
   async function answer(reply: batch.LogoAnswer) {
     if (!prompt || answering) return;
     answering = true;
-    error = "";
+    error = null;
     try {
       await prompt.answer(reply);
     } catch (e) {

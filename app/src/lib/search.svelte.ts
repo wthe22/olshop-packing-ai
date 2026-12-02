@@ -42,7 +42,7 @@ export class Search {
   running = $state<Job | null>(null);
   progress = $state<SearchProgress | null>(null);
   // A filter that does not parse, or a failed command.
-  error = $state("");
+  error = $state<string | null>(null);
   // The rows handed over so far, in the order shown. Raw: never changed in place.
   rows = $state.raw<api.SearchRow[]>([]);
   // Where the search shown stands; `null` before the first and after any change, so the rows on
@@ -109,7 +109,7 @@ export class Search {
   };
 
   invalidate = () => {
-    this.error = "";
+    this.error = null;
     this.rows = [];
     this.page = null;
     this.cancelled = false;
@@ -247,7 +247,7 @@ export class Search {
     const run = this.runs;
     this.running = kind;
     this.progress = null;
-    this.error = "";
+    this.error = null;
     try {
       return await call((progress) => {
         if (run === this.runs) this.progress = { stage: kind, ...progress };
@@ -266,7 +266,7 @@ export class Search {
   // **Export**: every order the search finds, in the order shown, into a CSV file the owner names.
   exportCsv = async () => {
     if (!this.page || this.page.found === 0) return;
-    this.error = "";
+    this.error = null;
     try {
       const path = await save({
         defaultPath: texts.search.exportName(this.today()),

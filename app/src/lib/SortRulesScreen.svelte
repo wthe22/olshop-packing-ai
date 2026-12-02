@@ -37,8 +37,8 @@
   let lastUsed = $state<string | null>(null);
   let current = $state("");
   let couriers = $state<api.Courier[]>([]);
-  let generalError = $state("");
-  let loadError = $state("");
+  let generalError = $state<string | null>(null);
+  let loadError = $state<string | null>(null);
   let busy = $state(false);
   // The groups as last loaded or saved, to tell an unsaved change; none before the first load.
   let saved = $state("[]");
@@ -49,10 +49,10 @@
   // *Edit file as text*.
   let fileMode = $state(false);
   let fileText = $state("");
-  let fileError = $state("");
+  let fileError = $state<string | null>(null);
 
   const canSave = $derived(
-    entries.length > 0 && generalError === "" && entries.every((entry) => entry.error === ""),
+    entries.length > 0 && generalError === null && entries.every((entry) => entry.error === ""),
   );
 
   onMount(() => load(null));
@@ -72,7 +72,7 @@
   // batch preselects.
   async function load(rule: string | null) {
     busy = true;
-    loadError = "";
+    loadError = null;
     fileMode = false;
     try {
       const { view, preselect } = await loadList();
@@ -128,12 +128,12 @@
   // Recount and re-check every group.
   async function refresh() {
     if (entries.length === 0) {
-      generalError = "";
+      generalError = null;
       return;
     }
     try {
       const check = await api.rulesCheck(current, payload());
-      generalError = check.general ?? "";
+      generalError = check.general ?? null;
       entries.forEach((entry, index) => {
         entry.error = entry.boxesError || (check.errors[index] ?? "");
         entry.count = check.counts ? (check.counts[index] ?? 0) : null;
@@ -243,7 +243,7 @@
   async function checkFile() {
     try {
       await api.rulesCheckText(fileText);
-      fileError = "";
+      fileError = null;
     } catch (err) {
       fileError = String(err);
     }
@@ -342,7 +342,7 @@
       >
     {:else}
       {#if !access.readOnly}
-        <button class="ghost" onclick={() => ((fileMode = true), (fileError = ""))}
+        <button class="ghost" onclick={() => ((fileMode = true), (fileError = null))}
           >{texts.sortRules.editFile}</button
         >
       {/if}

@@ -114,7 +114,7 @@ test("new, rename, save and delete use the accounts as written, and a refusal is
   await screen.saveShops();
   assert.equal(screen.refused, "Toko Rusak: not a shop name.");
   screen.cancelShops();
-  assert.deepEqual([screen.names, screen.refused], [["Toko Beta"], ""]);
+  assert.deepEqual([screen.names, screen.refused], [["Toko Beta"], null]);
 
   assert.equal(await screen.rename("Toko Gamma"), null);
   assert.deepEqual([screen.current, screen.names], ["Toko Gamma", ["Toko Beta"]]);

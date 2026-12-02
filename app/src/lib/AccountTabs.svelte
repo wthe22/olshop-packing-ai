@@ -29,21 +29,21 @@
 
   let creating = $state(false);
   let name = $state("");
-  let refused = $state("");
+  let refused = $state<string | null>(null);
   let nameInput = $state<HTMLInputElement>();
 
   async function open() {
     if (!(await onStartNew())) return;
     creating = true;
     name = "";
-    refused = "";
+    refused = null;
     await tick();
     nameInput?.focus();
   }
 
   async function submit() {
     if (name.trim() === "") return;
-    refused = (await onCreate(name.trim())) ?? "";
+    refused = await onCreate(name.trim());
     if (!refused) creating = false;
   }
 </script>

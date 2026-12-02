@@ -31,14 +31,14 @@
   let creating = $state(false);
   let name = $state("");
   let copy = $state(false);
-  let error = $state("");
+  let error = $state<string | null>(null);
   let nameInput = $state<HTMLInputElement>();
 
   async function open() {
     creating = true;
     name = "";
     copy = false;
-    error = "";
+    error = null;
     await tick();
     nameInput?.focus();
   }
@@ -49,7 +49,7 @@
       error = texts.sortRules.ruleNameProblems[problem];
       return;
     }
-    error = "";
+    error = null;
     try {
       if (await onCreate(name.trim(), copy)) creating = false;
     } catch (err) {

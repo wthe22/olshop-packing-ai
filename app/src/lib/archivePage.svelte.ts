@@ -15,7 +15,7 @@ export class ArchivePage {
   // The dates read before the page first shows; `null` until the first is told.
   progress = $state<Progress | null>(null);
   ticked = $state<string[]>([]);
-  error = $state("");
+  error = $state<string | null>(null);
   // The date last ticked or cleared by a click without Shift: where a Shift+click's range starts.
   private anchor: string | null = null;
   private closed = false;
@@ -107,7 +107,7 @@ export class ArchivePage {
   };
 
   private attempt = async (job: () => Promise<void>) => {
-    this.error = "";
+    this.error = null;
     try {
       await job();
     } catch (e) {

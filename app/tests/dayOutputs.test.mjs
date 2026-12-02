@@ -46,7 +46,7 @@ test("**Print** shows a group PDF's preview, then marks it Sent and recounts the
   assert.deepEqual(previews, [BYTES]);
   assert.deepEqual(sent(), [{ day: "2026-10-07", batch: 1, group: "A", sent: true }]);
   assert.equal(recounts(), 1, "the Sent time comes from day.toml");
-  assert.equal(shell.error, "");
+  assert.equal(shell.error, null);
 });
 
 test("a summary PDF or reprint marks nothing; one written again recounts its own date only", async () => {

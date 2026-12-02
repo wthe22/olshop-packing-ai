@@ -54,17 +54,17 @@
   let account = $state<string | null>(null);
   let order = $state<SummaryOrder>(PDF_ORDER);
   let view = $state<SummaryView | null>(null);
-  let error = $state("");
+  let error = $state<string | null>(null);
   // The file just saved, until the summary shown changes.
-  let saved = $state("");
+  let saved = $state<string | null>(null);
   let asked = 0;
 
   // The summary read again on every change; a sort keeps the rows shown until the new order is in.
   $effect(() => {
     const [date, of, chosen, sorted] = [day, batch, account, order];
     const mine = ++asked;
-    error = "";
-    saved = "";
+    error = null;
+    saved = null;
     summaryView(date, of, chosen, sorted).then(
       (read) => mine === asked && (view = read),
       (e) => mine === asked && (error = String(e)),

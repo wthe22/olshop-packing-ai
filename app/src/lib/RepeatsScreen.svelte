@@ -30,11 +30,11 @@
   // The groups whose order list is open.
   let opened = $state<number[]>([]);
   let busy = $state(false);
-  let error = $state("");
+  let error = $state<string | null>(null);
 
   async function send(choices: batch.RepeatChoices) {
     busy = true;
-    error = "";
+    error = null;
     try {
       onResult(await batch.resolveRepeats(choices));
     } catch (e) {

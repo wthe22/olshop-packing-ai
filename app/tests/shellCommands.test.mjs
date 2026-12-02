@@ -114,7 +114,7 @@ test("the file and printed commands reach the back end", async () => {
   await shell.openFolder("C:/Data/Toko Contoh/2026-10-07/output");
   assert.deepEqual(calls.find((call) => call.command === "open_path").args, { path: "C:/Data/Toko Contoh/2026-10-07/output/2-A Sepatu x2.pdf" });
   assert.deepEqual(calls.find((call) => call.command === "show_in_folder").args, { path: "C:/Data/Toko Contoh/2026-10-07/output" });
-  assert.equal(shell.error, "");
+  assert.equal(shell.error, null);
 
   // The **Printed** tick of one group PDF: written, and the batch's rows updated in place.
   const pdfs = [
@@ -167,7 +167,7 @@ test("the file and printed commands reach the back end", async () => {
     if (command === "show_in_folder") await shell.openFolder("C:/gone");
     if (command === "set_printed") await shell.outputs.setPrinted(row, pdfs[0], true);
     if (command === "revert_last") await shell.revert(row);
-    assert.notEqual(shell.error, "", `${command} reports its failure`);
+    assert.notEqual(shell.error, null, `${command} reports its failure`);
     assert.equal(shell.screen, "day");
   }
   assert.equal(shell.error, "nothing to revert", "the last failure is the one shown");

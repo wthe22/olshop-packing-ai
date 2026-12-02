@@ -240,7 +240,7 @@ test("Cancel stops a search: the rows it handed over stay and no more come", asy
   send({ done: 4, all: 31, rows: [row("580000000000000099")] });
   answer.reject("The search was stopped.");
   await running;
-  assert.deepEqual([search.rows.length, search.error], [2, ""], "a stopped search's news and error are dropped");
+  assert.deepEqual([search.rows.length, search.error], [2, null], "a stopped search's news and error are dropped");
   search.selectAll(true);
   assert.deepEqual([search.all, search.ticked.size, search.allTicked()], [false, 2, true], "Select all ticks the rows shown");
 

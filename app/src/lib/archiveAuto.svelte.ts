@@ -12,7 +12,7 @@ export class ArchiveAuto {
   days = $state(FIRST_DAYS);
   // On: `packing-app.toml` holds the number.
   auto = $state(false);
-  error = $state("");
+  error = $state<string | null>(null);
 
   private readonly archiving: Archiving;
 
@@ -65,7 +65,7 @@ export class ArchiveAuto {
   };
 
   private attempt = async (job: () => Promise<void>) => {
-    this.error = "";
+    this.error = null;
     try {
       await job();
     } catch (e) {

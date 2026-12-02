@@ -17,7 +17,7 @@
     names: string[];
     problems: (ShopProblem | null)[];
     // Why the back end refused the list on Save.
-    refused: string;
+    refused: string | null;
     onAdd: () => void;
     onRemove: (index: number) => void;
   } = $props();

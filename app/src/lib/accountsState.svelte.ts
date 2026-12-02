@@ -19,9 +19,9 @@ export class AccountsState {
   dates = $state<api.AccountDates | null>(null);
   progress = $state<Progress | null>(null);
   // A failed command that is not a refused name.
-  error = $state("");
+  error = $state<string | null>(null);
   // Why the shops were refused on Save, shown under the list.
-  refused = $state("");
+  refused = $state<string | null>(null);
   saving = $state(false);
 
   get account(): api.Account | null {
@@ -53,7 +53,7 @@ export class AccountsState {
 
   private show = async (name: string | null) => {
     this.current = name;
-    this.refused = "";
+    this.refused = null;
     this.names = [...(this.account?.shops ?? [])];
     await this.loadDates();
   };
@@ -145,7 +145,7 @@ export class AccountsState {
 
   cancelShops = () => {
     this.names = [...(this.account?.shops ?? [])];
-    this.refused = "";
+    this.refused = null;
   };
 
   saveShops = async () => {
@@ -156,7 +156,7 @@ export class AccountsState {
         this.current,
         this.names.map((name) => name.trim()),
       );
-      this.refused = "";
+      this.refused = null;
       this.names = [...(this.account?.shops ?? [])];
     } catch (e) {
       this.refused = String(e);

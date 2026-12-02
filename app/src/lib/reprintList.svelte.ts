@@ -12,7 +12,7 @@ export class ReprintList {
   open = $state<number[]>([]);
   // Each loaded reprint's orders, by its number.
   orders = $state<Record<number, api.ReprintedOrder[]>>({});
-  error = $state("");
+  error = $state<string | null>(null);
 
   // The date the reprints were made on.
   private readonly day: () => string;

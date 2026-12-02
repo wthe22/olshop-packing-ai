@@ -28,9 +28,9 @@
     listed: FileCheck[];
     totalPages: number;
     busy: boolean;
-    error: string;
+    error: string | null;
     // The files just chosen that were already listed by their bytes, named with the listed one.
-    note: string;
+    note: string | null;
     // A file's group chip and line when it holds a repeat, by its number in the list (from 1).
     chips: Map<number, { chip: string; line: string }>;
     stop: ReadStop | null;

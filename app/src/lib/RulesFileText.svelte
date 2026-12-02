@@ -10,7 +10,7 @@
   }: {
     text: string;
     // What the last check of the text said, in plain words; empty when the file reads.
-    error: string;
+    error: string | null;
     onText: (text: string) => void;
   } = $props();
 </script>

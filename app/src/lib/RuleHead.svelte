@@ -31,7 +31,7 @@
 
   let renaming = $state(false);
   let name = $state("");
-  let error = $state("");
+  let error = $state<string | null>(null);
   let nameInput = $state<HTMLInputElement>();
 
   const keptText = (kept: RuleKept | null) =>
@@ -40,7 +40,7 @@
   async function startRename() {
     renaming = true;
     name = current;
-    error = "";
+    error = null;
     await tick();
     nameInput?.select();
   }
@@ -59,7 +59,7 @@
   }
 
   async function run(action: () => Promise<void>) {
-    error = "";
+    error = null;
     try {
       await action();
     } catch (err) {

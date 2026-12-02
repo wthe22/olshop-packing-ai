@@ -37,7 +37,7 @@ export class Shell {
   ready = $state(false);
   needsFolder = $state(true);
   busy = $state(false);
-  error = $state("");
+  error = $state<string | null>(null);
 
   today = $state("");
   day = $state("");

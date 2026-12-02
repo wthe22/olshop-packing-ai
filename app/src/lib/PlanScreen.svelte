@@ -64,10 +64,10 @@
   const leftOut = $derived(read.repeats ? leftOutLines(read.repeats) : []);
   const warningGroups = $derived(warningsByFile(read.warnings));
   let expanded = $state<string[]>([]);
-  let error = $state("");
+  let error = $state<string | null>(null);
 
   let saving = $state(false);
-  let saveError = $state("");
+  let saveError = $state<string | null>(null);
   // The check before saving's progress (the `save-progress` event: the stage and a progress bar)
   // and the findings dialog it shows when the save stopped.
   let saveProgress = $state<batch.SaveProgress | null>(null);
@@ -76,7 +76,7 @@
   let showAdd = $state(false);
 
   async function apply(edits: batch.PlanEdit[]) {
-    error = "";
+    error = null;
     try {
       view = await batch.plan(edits);
     } catch (e) {
@@ -86,7 +86,7 @@
 
   // **Sort rule**: the plan built again from another rule; the changes made here go.
   async function chooseRule(name: string) {
-    error = "";
+    error = null;
     try {
       view = await batch.chooseRule(name);
     } catch (e) {
@@ -127,7 +127,7 @@
         condition,
       },
     ]);
-    return error === "";
+    return error === null;
   }
 
   function toggleAdd() {
@@ -140,7 +140,7 @@
   // draft is kept.
   async function save(saveAnyway = false) {
     saving = true;
-    saveError = "";
+    saveError = null;
     saveProgress = null;
     findings = null;
     const unlisten = await listen<batch.SaveProgress>("save-progress", (event) => {

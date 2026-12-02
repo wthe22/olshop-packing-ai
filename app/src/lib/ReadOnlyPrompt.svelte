@@ -15,7 +15,7 @@
     version: string;
     problem: string;
     busy: boolean;
-    error: string;
+    error: string | null;
     onOpen: () => void;
   } = $props();
 </script>

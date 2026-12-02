@@ -22,7 +22,7 @@
   let code = $state("X");
   let name = $state("");
   let condition = $state("");
-  let error = $state("");
+  let error = $state<string | null>(null);
   let mode = $state<"boxes" | "text">("boxes");
   let tree = $state<UiTree>(newTree());
   // For the Courier box's list.
@@ -42,7 +42,7 @@
   async function treeChanged() {
     try {
       condition = await treeToFilter(toRustTree(tree));
-      error = "";
+      error = null;
     } catch (e) {
       error = String(e);
     }
@@ -50,12 +50,12 @@
 
   async function checkCondition() {
     if (condition.trim() === "") {
-      error = "";
+      error = null;
       return;
     }
     try {
       await validateCondition(condition);
-      error = "";
+      error = null;
     } catch (e) {
       error = String(e);
     }
@@ -65,14 +65,14 @@
     try {
       tree = fromRustTree(await filterToTree(condition));
       mode = "boxes";
-      error = "";
+      error = null;
     } catch (e) {
       error = String(e);
     }
   }
 
   async function submit() {
-    error = "";
+    error = null;
     if (mode === "boxes") {
       await treeChanged();
       if (error) return;

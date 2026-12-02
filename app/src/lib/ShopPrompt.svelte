@@ -23,14 +23,14 @@
 
   // The rows start from the prompt as it is when the dialog opens.
   let rows = $state<AccountRow[]>(untrack(() => accountRows(prompt)));
-  let refused = $state("");
+  let refused = $state<string | null>(null);
   let busy = $state(false);
 
   const ready = $derived(canContinue(rows));
 
   async function go() {
     busy = true;
-    refused = (await onContinue(shopAnswer(rows))) ?? "";
+    refused = await onContinue(shopAnswer(rows));
     busy = false;
   }
 </script>

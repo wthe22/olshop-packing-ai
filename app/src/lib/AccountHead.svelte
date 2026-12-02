@@ -20,13 +20,13 @@
 
   let renaming = $state(false);
   let typed = $state("");
-  let refused = $state("");
+  let refused = $state<string | null>(null);
   let nameInput = $state<HTMLInputElement>();
 
   async function start() {
     renaming = true;
     typed = name;
-    refused = "";
+    refused = null;
     await tick();
     nameInput?.select();
   }
@@ -34,7 +34,7 @@
   async function submit() {
     const wanted = typed.trim();
     if (wanted === "") return;
-    refused = wanted === name ? "" : ((await onRename(wanted)) ?? "");
+    refused = wanted === name ? null : await onRename(wanted);
     if (!refused) renaming = false;
   }
 </script>
