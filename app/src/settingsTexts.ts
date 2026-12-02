@@ -41,4 +41,6 @@ export const settingsTexts = {
   // Above the builds of the changelog: "The builds of v0.9, newest first."
   changelogNote: (minor: string) => `The builds of v${minor}, newest first.`,
   noChanges: "No changes are listed for this version.",
+  // A build's tag with how many of its changes carry it: "UI 2"; one change: "UI".
+  tagCount: (tag: string, count: number) => (count > 1 ? `${tag} ${count}` : tag),
 } as const;

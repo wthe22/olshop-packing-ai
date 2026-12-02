@@ -3,20 +3,28 @@
 What changed in each build, newest first, in the owner's words. **View Changelog** in Settings › About
 shows the builds of the running version's minor version (`0.9.0-alpha.1` to `0.9.x`).
 
-Every build adds its heading, `## <version> — <date>`, and one line per change, `- ` and plain text. A
-release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its own that
-sums them up.
+Every build adds its heading, `## <version> — <date>`, and one line per change: `- `, its tags in brackets,
+then plain text (`- [Improved, UI] Accounts: …`). The tags, in this order: **Breaking** (the owner must do
+something or works differently), **New**, **Improved** or **Bug fix** (at least one), and where it changed:
+**UI** (a screen), **Backend** (the reading, sorting and PDFs behind the screens), **Data** (the stored
+files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
+own that sums them up, its lines tagged afresh.
+
+## 0.9.0-alpha.4 — 2026-12-02
+
+- [New, UI] Changelog: each change has tags saying what it is (New, Improved, Bug fix, Breaking) and where
+  (UI, Backend, Data), and each build's head shows its tags with how many changes carry each.
 
 ## 0.9.0-alpha.3 — 2026-12-02
 
-- Nothing changes on the screens: the program's code and its checks were tidied.
+- [Improved, Backend] Nothing changes on the screens: the program's code and its checks were tidied.
 
 ## 0.9.0-alpha.2 — 2026-12-01
 
-- Accounts: a month of five-digit orders no longer runs into its word; the counts have room for six digits.
-- Accounts: each date's orders per shop are counted once when the program starts, after the panel's
+- [Bug fix, UI] Accounts: a month of five-digit orders no longer runs into its word; the counts have room for six digits.
+- [Improved, UI, Backend] Accounts: each date's orders per shop are counted once when the program starts, after the panel's
   dates, and kept; another account, or Accounts opened again, shows its dates at once.
 
 ## 0.9.0-alpha.1 — 2026-12-01
 
-- Settings › About has View Changelog: the changes of every build since v0.8, newest first.
+- [New, UI] Settings › About has View Changelog: the changes of every build since v0.8, newest first.

@@ -9,7 +9,14 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-02)
 
-- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.3: code quality review; nothing changes on the
+- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.4: tags in the changelog.** The owner's words of
+  2026-12-02 (D-APP-49): tags like breaking, UI, backend or database, to see what changed without reading
+  the whole changelog. Built in `var/`; no migration. Each change in `app/CHANGELOG.md` carries tags:
+  *New*, *Improved* or *Bug fix*; *UI*, *Backend* or *Data* (the stored files, this app's word for
+  database); *Breaking* when the owner must act. What to try: Settings › About › **View Changelog**: each
+  line has its tags after its words, each build's head its tags with their counts (*UI 2*).
+
+- **Handoff of 2026-12-02 — v0.9.0-alpha.3: code quality review; nothing changes on the
   screens.** The owner asked for a review of the code and of the guides, with olshop-manager-ai's guides
   for comparison, and to build as many of its improvements as could be. Built in `var/`; no migration.
   What changed: the coverage gate compares every crate from today's floor and only rises; a component's

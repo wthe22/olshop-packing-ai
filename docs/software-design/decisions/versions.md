@@ -68,10 +68,13 @@ and date, and its changes in a line each, in the owner's words. Every alpha, bet
 entry. A release (`0.9.0`) replaces its version's alpha, beta and rc entries with one entry that sums them
 up. A build shows the entries of its own minor version only (a `0.9.x` build: `0.9.0-alpha.1` to `0.9.x`),
 so the changelog covers the changes since the previous minor or major release. It starts with
-`0.9.0-alpha.1`, the build after v0.8.0.
+`0.9.0-alpha.1`, the build after v0.8.0. Each change carries tags (*Breaking*, *New*, *Improved*, *Bug fix*, *UI*,
+*Backend*, *Data*), shown on its line and, counted, on its build's head.
 
 **Why.** The owner's words (2026-12-01): show the changes since the previous minor release in the app, each
-version bump of the alpha and beta builds, and at a stable release one summary of them all.
+version bump of the alpha and beta builds, and at a stable release one summary of them all. The tags,
+the owner's words (2026-12-02): tags like breaking, UI, backend or database, to see what changed without
+reading the whole changelog.
 
 **Applies to.** [Settings › The changelog](../ui/settings.md#the-changelog),
 [development](../../development/README.md).
