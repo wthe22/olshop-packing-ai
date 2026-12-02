@@ -9,9 +9,11 @@ What to build is in [../software-design/](../software-design/README.md); what th
 | [setup.md](setup.md) | From a fresh clone to a working build: tools to install and the commands in order |
 | [app.md](app.md) | Run the app in development, build the portable program folder, the gates |
 | [cli.md](cli.md) | The command-line tools: `packing-cli` (batch steps for tests and sample runs, the read as JSON) and `packing-fixtures` (the made-up label PDFs) |
-| [code-rules.md](code-rules.md) | The seven code rules, how they are applied, the glossary, the test rules, the checks and the process rules of a refactor. Binding for every task |
-| [testing.md](testing.md) | The test levels, their fixtures and the commands that run them |
-| [coverage.md](coverage.md) | Test coverage per language and where no test reaches (written by the refactor's first step) |
+| [code-rules.md](code-rules.md) | The seven code rules, how they are applied, the glossary, the test rules, the checks and changing code. Binding for every task |
+| [ui-rules.md](ui-rules.md) | How to build a screen, a dialog or a text: the shared parts, the words, the sizes, a slow PC. Binding for every change the owner sees |
+| [testing.md](testing.md) | The test levels of the app, the shared test code and the commands that run them |
+| [crate-tests.md](crate-tests.md) | The test levels of the crates: what each covers and expects |
+| [coverage.md](coverage.md) | Test coverage per language and where no test reaches, and the floor the gate holds |
 | [plan/](plan/README.md) | Only the unfinished work: status, next step, the reading list for a new session, one file per task |
 
 ## Start of every session
@@ -26,23 +28,16 @@ What to build is in [../software-design/](../software-design/README.md); what th
 
 ## Rules
 
-- **Build everything the owner asked for, now; ask at once; one migration per change of stored data** — the
-  first three rules of [AGENTS.md](../../AGENTS.md). `plan/` holds the steps of the work being built, never
-  requested work put off, unless the owner said to put it off.
-- **`samples/`, `work/` and `tmp/` are confidential** (real orders, buyer data). Never commit them, never
-  copy real IDs, names or addresses into documents, code, tests or commit messages. They are in `.gitignore`.
-- Committed test data (`testdata/`) is made up; its label PDFs and their answer are written by
-  `cargo run -p packing-fixtures`. Tests that need `samples/` skip themselves when the folder is absent.
-- Every change follows [code-rules.md](code-rules.md); its checks (`bash tools/check.sh`) are green before a commit.
-- A one-time setup step (install, SDK, key, …) is written into [setup.md](setup.md) as part of the
+The rules of [AGENTS.md](../../AGENTS.md) hold for every session: build what the owner asked for now, ask
+at once, one migration per change of stored data, confidential `samples/`, `work/` and `tmp/`, commit and
+push after each task, the handoff. This file adds the rules of the build itself.
+
+- Every change follows [code-rules.md](code-rules.md), and a change the owner sees [ui-rules.md](ui-rules.md);
+  the checks (`bash tools/check.sh --coverage`) are green before a commit.
+- A one-time setup step (install, SDK, key) is written into [setup.md](setup.md) as part of the
   procedure, with the exact command or click path. `setup.md` is a procedure, not a log.
-- Commit after each finished task (small commits; the message says what works). A finished task is deleted
-  from `plan/` in the same commit; when a phase is finished its plan moves to `archive/`. Push to
-  `origin main` (`https://github.com/wthe22/olshop-packing-ai`).
-- At the end of each phase the owner reviews the running app. Findings go into `../reviews/<scope>.md` as
-  `R-<SCOPE>-n`; the session that reads them builds each at once and asks the owner at once about each choice.
-- A design change found while coding is written into `software-design/` in the same commit. An open choice for
-  the owner is asked at once; it is never picked silently.
+- Commits are small and their message says what works. The remote is `origin main`
+  (`https://github.com/wthe22/olshop-packing-ai`).
 - **Version numbers** follow semantic versioning: now `0.9.0-alpha.2`, then `0.9.0-alpha.3` (`0.8.0` is
   released). Before a version is released, every build is a pre-release of it; only the number after
   `alpha.` or `beta.` goes up, never the patch or minor number (`0.9.10-alpha` is wrong). The version is set
@@ -52,10 +47,6 @@ What to build is in [../software-design/](../software-design/README.md); what th
   per change the owner sees, in plain words. A release replaces its alpha, beta and rc entries with one
   entry that sums them up ([D-APP-49](../software-design/decisions/versions.md)); `app/tests/changelog.test.mjs`
   checks both.
-- Documents describe the current state only (no change history; git has that).
-- When the next step is the owner's, end the session with a committed handoff in the status block of
-  [plan/README.md](plan/README.md): what to review, where the owner writes answers, and what to do with
-  each answer.
 
 ## Repository layout
 

@@ -23,7 +23,8 @@
   comments; proper types, no overloaded values). Each rule states its reason; an exception carries a one-line
   reason in its commit message. Tests: known-answer fixtures through read → plan → save → verify as the
   backbone, tables for fixed truths, broken outputs the verifier must catch, coverage as the measure. Name it
-  in every task file and every subagent instruction.
+  in every task file and every subagent instruction. A change the owner sees also follows
+  `docs/development/ui-rules.md` (the shared parts, the words, the owner's screens, a slow PC).
 - What checks an output is never the code that made it: `packing-verify` uses no other crate of this
   workspace and no PDFium (`docs/software-design/app/verification.md`).
 - Checks: a quick check while working (`cargo test -p <crate>`); before every commit the full check,
@@ -37,7 +38,8 @@
   on the screen that asks, and shows its progress (what it does, on which date and file, how far). Read-only
   mode writes nothing at all: no migration, no recovery, no view, no batch, no summary.
 - Another session may be editing: run `git status` and `git log --oneline -5` before editing a file, and
-  never touch a file that session owns.
+  never touch a file that session owns. Commit by path (`git commit -m "…" -- <your files>`), so only
+  your own files go in.
 - This repository is the PC app.
 - Docs (`docs/README.md` has the folder table, the scope list and the writing rules): `business-process/` =
   facts true without the software; `software-design/` = the target system only (no plans, no phases;
