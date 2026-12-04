@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The app's PDF viewer drawn and pressed: its title, its frame at the page asked, its width from the
-// page's, **Open with default app** and its close; over another overlay (Search), Escape closes only
+// page's with a least one, **Open with default app** and its close; over another overlay (Search), Escape closes only
 // the viewer. No back end is called: the viewer's button is handed to a stand-in for the outputs.
 //
 // Run in `app/`: `npm test`.
@@ -35,7 +35,7 @@ test("the viewer shows its date and file, the frame at the page, Open with defau
   const { container } = render(PdfViewer, { outputs: fake });
   const dialog = screen.getByRole("dialog", { name: texts.day.viewerTitle(shown.day, shown.file) });
   assert.equal(container.querySelector("iframe").getAttribute("src"), "blob:app/1#page=5");
-  assert.equal(dialog.style.getPropertyValue("--width"), "max(30rem, calc(397px + 9rem))", "the page at 100 %");
+  assert.equal(dialog.style.getPropertyValue("--width"), "max(44rem, calc(397px + 9rem))", "the page at 100 %, and room for Print");
 
   const open = screen.getByRole("button", { name: texts.day.openOutside });
   assert.equal(texts.day.openOutside, "Open with default app");

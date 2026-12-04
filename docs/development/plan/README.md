@@ -7,9 +7,16 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-02)
+## Status (2026-12-04)
 
-- **Handoff of 2026-12-02 (latest) — v0.9.0-alpha.8: the PDF viewer as wide as the page.** The owner's
+- **Handoff of 2026-12-04 (latest) — v0.9.0-alpha.9: Print back on the viewer's toolbar.** The owner's
+  words of 2026-12-04 (D-UI-26): in the app's viewer **Print** showed only under the ⋯ menu; make the viewer
+  a little wider. The web view moves **Print** there below about 620 px, and a label's viewer was about
+  540 px; it is now at least 660 px (44 rem), the page the same size with more room beside it. Built in
+  `var/`; no migration. What to try: **Open** on a group PDF: the printer icon is on the viewer's toolbar.
+  Findings go into `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-02 — v0.9.0-alpha.8: the PDF viewer as wide as the page.** The owner's
   words of 2026-12-02 (D-UI-26): the button reads *Open with default app*, and the viewer is just wide
   enough for the page; **Print** stays the web view's full-window preview, the owner's choice. Built in
   `var/`; no migration. What to try: **Open** on a group PDF: the viewer is about a label's width, centred;

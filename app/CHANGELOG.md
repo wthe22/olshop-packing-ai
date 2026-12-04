@@ -10,6 +10,11 @@ something or works differently), **New**, **Improved** or **Bug fix** (at least 
 files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
 own that sums them up, its lines tagged afresh.
 
+## 0.9.0-alpha.9 — 2026-12-04
+
+- [Bug fix, UI] The PDF viewer of a label PDF is a little wider, so Print is on its toolbar again, not under
+  the ⋯ menu.
+
 ## 0.9.0-alpha.8 — 2026-12-02
 
 - [Improved, UI] The PDF viewer is as wide as the page and a little more, not the whole window, and its

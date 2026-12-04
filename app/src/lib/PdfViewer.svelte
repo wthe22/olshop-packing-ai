@@ -1,7 +1,7 @@
 <script lang="ts">
   // The app's own viewer of an output, over the current screen (Search too): the web view's PDF
   // viewer in a frame, with its zoom, pages and search, as wide as the page at its own size and a
-  // little more. **Open with default app** sends the file to the PC's PDF viewer. The state is
+  // little more, and wide enough for the web view's toolbar. **Open with default app** sends the file to the PC's PDF viewer. The state is
   // `pdfView.svelte.ts`, the commands `dayOutputs.svelte.ts`.
   import type { DayOutputs } from "./dayOutputs.svelte";
   import Overlay from "./Overlay.svelte";
@@ -14,7 +14,11 @@
   // The viewer's grey margins and scroll bar beside the page, and a little room more.
   const BESIDE_PAGE = "9rem";
 
-  const width = (points: number) => `max(30rem, calc(${Math.round(points * PX_PER_POINT)}px + ${BESIDE_PAGE}))`;
+  // Narrower than about 620 px the web view's toolbar moves **Print** into its ⋯ menu; a label page
+  // alone would make the viewer that narrow.
+  const NARROWEST = "44rem";
+
+  const width = (points: number) => `max(${NARROWEST}, calc(${Math.round(points * PX_PER_POINT)}px + ${BESIDE_PAGE}))`;
 </script>
 
 {#if outputs.viewer.shown}

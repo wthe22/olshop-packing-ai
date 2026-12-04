@@ -4,7 +4,7 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing v0.9.0-alpha.8                    [Search] [Accounts] [Sort rules] [Settings]│
+│ [☰] Packing v0.9.0-alpha.9                    [Search] [Accounts] [Sort rules] [Settings]│
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Check data] [Day summary] [+ New batch]│
 │                                                                                        │
@@ -49,7 +49,8 @@ The start screen: what has been saved on the open date, for every account, and t
   They are notes only: nothing is enforced or blocked. A batch written again by an **Amend** starts with
   neither.
 - **Open** shows the group PDF, or the batch's summary PDF of all accounts, in the app's PDF viewer over the
-  screen, titled with the date and the file and as wide as the page; its **Open with default app** sends the
+  screen, titled with the date and the file and as wide as the page, and never narrower than
+  44 rem, so the web view keeps **Print** on its toolbar; its **Open with default app** sends the
   file to the PC's PDF viewer, and its close or Escape returns to the screen ([D-UI-26](../decisions/ui-screens.md)). A print from either viewer
   marks nothing. A summary PDF has no **Print** ([D-APP-29](../decisions/accounts.md)). Before **Print** or **Open**, a file that is not there any more (deleted in Explorer)
   is written again and checked ([reprint › A missing output](../app/reprint.md#a-missing-output)), with the
