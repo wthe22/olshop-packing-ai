@@ -30,10 +30,10 @@ mod tests {
     use crate::AppState;
 
     #[test]
-    fn an_account_read_stops_the_one_before_and_cancel_stops_a_read_of_labels() {
+    fn a_summary_read_stops_the_one_before_and_cancel_stops_a_read_of_labels() {
         let state = AppState::new(PathBuf::new());
-        let first = state.account_stop().start();
-        let second = state.account_stop().start();
+        let first = state.range_stop().start();
+        let second = state.range_stop().start();
         assert!(first.load(Ordering::Relaxed));
         assert!(!second.load(Ordering::Relaxed));
 

@@ -79,7 +79,8 @@ and turned down the same day; the owner named Zed and Claude Code as the look to
 
 **Decision.** **Accounts** in the title bar, beside Search, Sort rules and Settings, opens a page in the look of
 Sort rules: a tab per account and **+ New account**; the account's card with **Rename** and **Delete
-account** in its head, its shops and its dates with its orders per date (Q-UI-9). Settings keeps the theme,
+account** in its head, its shops and its dates with its orders per date (Q-UI-9); the dates were taken
+off by [D-UI-29](ui-screens.md). Settings keeps the theme,
 the data folder and *About*.
 
 **Why.** The owner's words (2026-11-11): the daily order count and the facts of one account on a page of their

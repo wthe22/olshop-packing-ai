@@ -46,15 +46,4 @@ fn accounts_are_made_renamed_given_shops_and_deleted_in_the_settings_file() {
     assert_eq!(written, settings::accounts(state.program()).unwrap());
     assert_eq!(written.len(), 1);
     assert_eq!(written[0].shops, shops);
-
-    let mut read = Vec::new();
-    let go = AtomicBool::new(false);
-    let view = account_dates_of(&state, "Toko Alfa", &go, |progress| read.push(progress)).unwrap();
-    assert!(view.dates.is_empty(), "{view:?}");
-    assert!(
-        read.iter().all(|progress| progress.done <= progress.all),
-        "how far the dates are read is told while they are: {read:?}"
-    );
-    let stopped = account_dates_of(&state, "Toko Alfa", &AtomicBool::new(true), |_| {});
-    assert_eq!(stopped.err().as_deref(), Some(STOPPED));
 }

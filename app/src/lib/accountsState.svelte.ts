@@ -1,10 +1,8 @@
-// The Accounts screen's state: the accounts and the one shown, its shop fields as edited, its dates,
-// and the commands of the screen (new, rename, delete, save). A refusal of a name or of the shops
+// The Accounts screen's state: the accounts and the one shown, its shop fields as edited, and the
+// commands of the screen (new, rename, delete, save). A refusal of a name or of the shops
 // comes back as text for the line under its field; any other failure is `error`.
 
-import { listen } from "@tauri-apps/api/event";
 import * as api from "./api/accounts";
-import type { Progress } from "./api/progress";
 import { confirmBox } from "./confirm.svelte";
 import { listedElsewhere, shopProblems, shopsChanged } from "./shops";
 import { texts } from "../texts";
@@ -15,9 +13,6 @@ export class AccountsState {
   current = $state<string | null>(null);
   // The shop fields as edited.
   names = $state<string[]>([]);
-  // The account's dates; `null` while they are read, `progress` saying how far.
-  dates = $state<api.AccountDates | null>(null);
-  progress = $state<Progress | null>(null);
   // A failed command that is not a refused name.
   error = $state<string | null>(null);
   // Why the shops were refused on Save, shown under the list.
@@ -55,33 +50,6 @@ export class AccountsState {
     this.current = name;
     this.refused = null;
     this.names = [...(this.account?.shops ?? [])];
-    await this.loadDates();
-  };
-
-  // The screen closed: the dates being read are not needed.
-  close = () => {
-    this.current = null;
-    void api.stopAccountDates().catch(() => {});
-  };
-
-  // The account's dates, each date's files read in turn; asking for another account's stops it.
-  private loadDates = async () => {
-    const shown = this.current;
-    this.dates = null;
-    this.progress = null;
-    if (shown === null) return;
-    const unlisten = await listen<Progress>("account-dates-progress", (event) => {
-      if (shown === this.current) this.progress = event.payload;
-    });
-    try {
-      const found = await api.accountDates(shown);
-      if (shown === this.current) this.dates = found;
-    } catch (e) {
-      if (shown === this.current) this.error = String(e);
-    } finally {
-      unlisten();
-      if (shown === this.current) this.progress = null;
-    }
   };
 
   // Unsaved shops are thrown away only when the owner agrees.
@@ -118,7 +86,6 @@ export class AccountsState {
       return String(e);
     }
     this.current = to;
-    await this.loadDates();
     return null;
   };
 

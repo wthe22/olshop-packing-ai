@@ -17,7 +17,7 @@ together ([data](../data/README.md#the-data-folder)): a batch may hold the order
 - The **already-saved guard**: an order saved in a live batch of a date is left out of a later batch of
   that date, whatever its account ([03 Plan](../workflow/03-plan.md#7-orders-already-saved)).
 - The *used in batch n* hint, revert and amend: each date has its own newest batch.
-- The reprints ([reprint](reprint.md)). Search and an account's dates read every date ([reprint](reprint.md#reading-the-dates)).
+- The reprints ([reprint](reprint.md)). Search reads every date ([reprint](reprint.md#reading-the-dates)).
 
 ## The accounts file
 

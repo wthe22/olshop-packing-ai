@@ -1,28 +1,18 @@
 <script lang="ts">
-  // Accounts: one account at a time as a tab, its shops, its dates and its name. The state and the
+  // Accounts: one account at a time as a tab, its shops and its name. The state and the
   // commands are `accountsState.svelte.ts`; here the pieces are wired and the foot kept in view.
-  import { onDestroy, onMount } from "svelte";
+  import { onMount } from "svelte";
   import { texts } from "../texts";
   import { AccountsState } from "./accountsState.svelte";
   import AccountTabs from "./AccountTabs.svelte";
   import AccountHead from "./AccountHead.svelte";
   import AccountShops from "./AccountShops.svelte";
-  import AccountDates from "./AccountDates.svelte";
   import { access } from "./readOnly.svelte";
-
-  let {
-    today,
-    onOpenDate,
-  }: {
-    today: string;
-    onOpenDate: (date: string) => void;
-  } = $props();
 
   const screen = new AccountsState();
   const words = texts.accounts;
 
   onMount(screen.load);
-  onDestroy(screen.close);
 </script>
 
 <div class="accounts">
@@ -47,7 +37,6 @@
         onAdd={screen.addShop}
         onRemove={screen.removeShop}
       />
-      <AccountDates dates={screen.dates} progress={screen.progress} {today} {onOpenDate} />
     </section>
   {/if}
 
@@ -70,7 +59,7 @@
 </div>
 
 <style>
-  /* The foot stays at the bottom of the screen, and in view while the dates scroll. */
+  /* The foot stays at the bottom of the screen, and in view while the shops scroll. */
   .accounts {
     display: flex;
     flex-direction: column;

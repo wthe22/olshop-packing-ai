@@ -168,8 +168,8 @@ again is very unlikely to help, so the card offers read-only alone.
 
 **Decision.** The app runs on a slow PC (a 2nd-generation i3 with an SSD) for years. Work that grows with
 the number of dates runs off the window's thread, and what can take seconds shows its progress: the
-search ([D-UI-24](ui-screens.md)), the Archive page (*Reading dates: 120 of 365*), its preview and an
-account's dates. A long list is drawn in steps. Planning an archive passes over a date folder that holds
+search ([D-UI-24](ui-screens.md)), the Archive page (*Reading dates: 120 of 365*), and its
+preview. A long list is drawn in steps. Planning an archive passes over a date folder that holds
 no PDF without reading its files, so *Automatic* at start costs little once the old dates are archived.
 A search of every date may take long, but it shows how far it is and can be cancelled.
 

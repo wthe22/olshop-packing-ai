@@ -7,9 +7,18 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-07)
+## Status (2026-12-08)
 
-- **Handoff of 2026-12-07 (latest) — v0.9.0-alpha.11: items in columns, by variant or by item.** The
+- **Handoff of 2026-12-08 (latest) — v0.9.0-alpha.12: no dates on Accounts.** The owner's words of
+  2026-12-08 (D-UI-29): the order counts need not show on Accounts, as the Summary page shows them; the
+  owner chose to take the whole Dates part off. The per-date shop counts read when the data folder opens
+  went with it. **Not built in `var/`**, like alpha.11: the next session with room runs `bash
+  tools/make-portable.sh` first. No migration. What to try once built: (1) **Accounts**: the name and the
+  shops only, opening at once; (2) **Summary** with an account chosen gives its orders; (3) the alpha.11
+  steps below. The user guide's picture `images/11-accounts.png` still shows the dates: it is taken again
+  with the next screenshots. Findings go into `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-07 — v0.9.0-alpha.11: items in columns, by variant or by item.** The
   owner's words of 2026-12-07 (D-UI-28): the days packed are not worth a figure; the items should also show
   one row an item with its variants opened and closed, and a name and its variants apart in a proper
   table, Search taken as the reference. The owner chose the PDF's pick pages in columns one row a variant,

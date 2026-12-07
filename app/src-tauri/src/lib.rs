@@ -239,10 +239,8 @@ pub struct AppState {
     search: Mutex<Option<Arc<Mutex<Walk>>>>,
     /// The summary of several dates shown, while the Summary page is open.
     range: Mutex<Option<ShownRange>>,
-    /// The stop flags of the running search, of an account's dates being read, and of the dates of
-    /// a summary being read.
+    /// The stop flags of the running search and of the dates of a summary being read.
     search_stop: Stops,
-    account_stop: Stops,
     range_stop: Stops,
     summaries: DateSummaries,
 }
@@ -258,7 +256,6 @@ impl AppState {
             search: Mutex::default(),
             range: Mutex::default(),
             search_stop: Stops::default(),
-            account_stop: Stops::default(),
             range_stop: Stops::default(),
             summaries: DateSummaries::default(),
         }
@@ -401,11 +398,6 @@ impl AppState {
         &self.search_stop
     }
 
-    /// The stop flag of the account's dates being read.
-    pub(crate) fn account_stop(&self) -> &Stops {
-        &self.account_stop
-    }
-
     /// The summary of several dates shown, while the Summary page is open.
     pub(crate) fn range(&self) -> &Mutex<Option<ShownRange>> {
         &self.range
@@ -503,8 +495,6 @@ pub fn run() {
             commands::archive::archive_after_days,
             commands::archive::set_archive_after_days,
             commands::accounts::accounts_list,
-            commands::accounts::account_dates,
-            commands::accounts::account_dates_stop,
             commands::accounts::account_new,
             commands::accounts::account_rename,
             commands::accounts::account_set_shops,

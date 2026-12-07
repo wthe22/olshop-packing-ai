@@ -10,6 +10,13 @@ something or works differently), **New**, **Improved** or **Bug fix** (at least 
 files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
 own that sums them up, its lines tagged afresh.
 
+## 0.9.0-alpha.12 — 2026-12-08
+
+- [Improved, UI] Accounts shows an account's name and shops only: its dates and their order counts are
+  gone, as the Summary page shows an account's orders with that account chosen.
+- [Improved, Backend] Opening the data folder no longer counts every date's orders by shop, so less is
+  read at start.
+
 ## 0.9.0-alpha.11 — 2026-12-07
 
 - [Improved, UI] The items of a summary show the name and the variant in columns of their own; Items at

@@ -36,7 +36,7 @@
   </Overlay>
 {:else if shell.overlay === "accounts"}
   <Overlay title={texts.accounts.title} onClose={shell.closeOverlay}>
-    <AccountsScreen today={shell.today} onOpenDate={shell.openDate} />
+    <AccountsScreen />
   </Overlay>
 {:else if shell.overlay === "sort-rules"}
   <Overlay title={texts.sortRules.title} onClose={shell.closeOverlay}>

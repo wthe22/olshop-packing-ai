@@ -39,4 +39,4 @@ pub use migrate::{StaleDate, migrate_date, stale_dates};
 pub use older::{OlderData, OlderVersion, older_data};
 pub use outputs::{MissingOutput, missing_outputs};
 pub use partial::{Settled, partial_dir};
-pub use summary::{AccountDate, DateShops, ReprintMark, Summaries};
+pub use summary::{ReprintMark, Summaries};

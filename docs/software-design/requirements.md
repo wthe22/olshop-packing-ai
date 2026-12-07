@@ -85,5 +85,4 @@ Each requirement has a scoped ID `F-<SCOPE>-n` ([scopes](../README.md#scopes)).
 - **F-UI-8** Search finds saved orders of every account by any filter field, the account and shop among them,
   shows each one's trace, and reprints the ticked
   ones ([Search](ui/search.md)).
-- **F-UI-9** An Accounts screen shows one account at a time: its shops, its orders per date, rename and
-  delete ([Accounts](ui/accounts.md)).
+- **F-UI-9** An Accounts screen shows one account at a time: its shops, rename and delete ([Accounts](ui/accounts.md)).

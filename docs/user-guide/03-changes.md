@@ -94,7 +94,8 @@ Four example filters (more in [the rules file](../software-design/rules-file/con
 
 ![The Accounts screen](images/11-accounts.png)
 
-**Accounts** in the title bar opens one account at a time: its shops, its dates and its name. **×**, a
+**Accounts** in the title bar opens one account at a time: its shops and its name. An account's orders
+are on the [Summary](05-search.md#how-much-was-packed-over-several-dates-summary) page, with that account chosen. **×**, a
 click beside it or `Esc` closes it.
 
 - **The tabs** are the accounts, in the order they were made; **+ New account** asks for a name in a dialog. A name
@@ -107,5 +108,3 @@ click beside it or `Esc` closes it.
   adds one. A name another account lists, or listed twice, is told under its field and **Save** stays off.
   **Save** (with **Cancel** and *Unsaved changes* at the foot) writes the shops to `config.toml`;
   another tab asks first before it drops unsaved changes.
-- **Dates** lists the dates with orders of this account, newest first, by month, with its orders and
-  batches on each; a click opens that date on the Day screen.

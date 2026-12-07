@@ -2,7 +2,6 @@
 
 import type { Question } from "./lib/confirm.svelte";
 import type { ShopProblem } from "./lib/shops";
-import { count } from "./count";
 
 export const accountsTexts = {
   title: "Accounts",
@@ -46,16 +45,5 @@ export const accountsTexts = {
     }
   },
 
-  dates: "Dates",
-  orders: "Orders",
-  batches: "Batches",
-  orderWord: (n: number) => (n === 1 ? "order" : "orders"),
-  batchWord: (n: number) => (n === 1 ? "batch" : "batches"),
-  noDates: "No orders saved under this name yet.",
-  // While each date's files are read for the account's orders.
-  reading: "Reading dates",
-  readingOf: (done: number, all: number) => `Reading dates: ${done} of ${all}`,
-  today: "today",
   unsaved: "Unsaved changes",
-  monthOrders: (n: number) => count(n, "order", "orders"),
 } as const;

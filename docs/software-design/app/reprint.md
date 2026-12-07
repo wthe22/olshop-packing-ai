@@ -15,11 +15,6 @@ reads its files when asked.
   Archive page's counts and Search's *Reprinted* mark come from them. After each commit its date's summary
   is taken from the files written; a date another copy of the app changed is read again. A date whose
   `day.toml` is damaged is named in the panel. Search waits until every summary is read.
-- **Each date's orders by shop.** Once every `day.toml` is read, on the same thread, newest first, each
-  date's orders are read and counted by the shop on their labels, with the batches that hold them; only
-  the counts are kept, beside the date's summary. An account's dates on the Accounts screen come from
-  them, by the shops each account lists now, and wait until every date is counted. A commit counts its
-  date again; a date read again is counted again. A damaged date has none.
 - **Search** reads the dates of its range one at a time, oldest or newest first, each from its three
   files, and keeps the orders the filter matches: it hands the window 100, keeps the next 100 ready and
   stops there until the list is scrolled. Nothing else of a date is kept. A damaged date is passed over.
@@ -29,8 +24,7 @@ reads its files when asked.
   and its **trace**: the input's file name and pages. The courier's clue is not stored: the page is read
   again to trace it ([D-LABEL-29](../decisions/label.md)). **Export**, and **Reprint** under **Select
   all**, read the range again the same way, date by date.
-- **An account's dates** read every date, newest first, when the account is shown. **A reprint's orders**
-  read the dates on or before the reprint, newest first, until each of its orders is found.
+- **A reprint's orders** read the dates on or before the reprint, newest first, until each of its orders is found.
 
 ## Search
 

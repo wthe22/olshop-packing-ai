@@ -183,3 +183,16 @@ shows, and the variations as the first view everywhere (2026-12-07).
 
 **Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md),
 [summary PDF](../labels/summary-pdf.md#the-pick-pages), [range summary PDF](../labels/range-summary.md).
+
+## D-UI-29 — The Accounts page shows no dates
+
+**Decision.** The Accounts page shows an account's name and shops only: no dates, no orders or batches per
+date. An account's orders are read on the [Summary](../ui/range-summary.md) page with its account chosen.
+The dates are no longer counted by shop when the data folder opens.
+
+**Why.** The owner's words (2026-12-08): the order counts need not show on Accounts, as the summary of
+several dates shows them exactly; without the counts the dates are only links to the Day screen, which the
+panel has, and the owner chose to take the whole part off.
+
+**Applies to.** [Accounts](../ui/accounts.md), [reprint › Reading the dates](../app/reprint.md#reading-the-dates),
+[D-UI-13](ui.md), [D-APP-15](app-features.md).

@@ -9,7 +9,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use jiff::civil::Date;
-use packing_engine::accounts::{Account, NO_ACCOUNT};
+use packing_engine::accounts::Account;
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::orders::{LogoAnswer, UnseenLogo};
 use packing_engine::workflows::{CONFIG_FILE, PARSER_FILE};
@@ -23,7 +23,6 @@ use super::save::save_draft;
 use super::shops::answer_shop;
 use super::views::{PlanEdit, PlanView, ReadResult, SaveResultView};
 use super::{amend_start, checked, plan_view, resolve, sort_rules_of};
-use crate::commands::accounts::account_dates_of;
 use crate::commands::day::read_again::{check_data, read_again};
 use crate::commands::day::{Mark, OpenView, mark, output_bytes, overview, ready_to_open, revert};
 use crate::commands::panel::panel;
@@ -477,24 +476,6 @@ fn the_panel_lists_the_dates_with_their_orders() {
         today["folder"],
         Value::Null,
         "no folder before its first commit"
-    );
-    let orders_of = |account: &str| {
-        let stop = std::sync::atomic::AtomicBool::new(false);
-        let view = account_dates_of(&state, account, &stop, |_| {}).unwrap();
-        let view = serde_json::to_value(view).unwrap();
-        let rows = view["dates"].as_array().unwrap().clone();
-        assert!(rows.iter().all(|row| row["date"] == DAY), "{rows:?}");
-        rows.iter()
-            .map(|row| row["orders"].as_u64().unwrap())
-            .sum::<u64>()
-    };
-    assert_eq!(
-        ["Toko Contoh", "Toko Lain", NO_ACCOUNT]
-            .map(orders_of)
-            .iter()
-            .sum::<u64>(),
-        4,
-        "the saved batch's orders are counted by account with no date read again"
     );
 }
 

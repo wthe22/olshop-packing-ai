@@ -8,7 +8,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { emitEvent, useBackend } from "./backend.mjs";
+import { useBackend } from "./backend.mjs";
 import { answerQuestions } from "./answers.mjs";
 import { texts } from "../src/texts.ts";
 
@@ -42,15 +42,13 @@ test("a shop is checked against the list and the other accounts, spaces and case
 test("the screen opens on the first account and keeps edits until the owner discards them", async () => {
   let yes = false;
   const asked = answerQuestions(() => yes);
-  const calls = useBackend({
+  useBackend({
     accounts_list: () => [alfa, beta],
-    account_dates: ({ account }) => ({ dates: [{ date: "2026-10-07", today: true, orders: 5, batches: 1 }], account }),
   });
   const screen = new AccountsState();
   await screen.load();
   assert.equal(screen.current, "Toko Alfa");
   assert.deepEqual(screen.names, alfa.shops);
-  assert.equal(screen.dates.dates[0].orders, 5);
   assert.equal(screen.dirty, false);
 
   screen.addShop();
@@ -66,7 +64,6 @@ test("the screen opens on the first account and keeps edits until the owner disc
   yes = true;
   await screen.select("Toko Beta");
   assert.deepEqual([screen.current, screen.names, screen.dirty], ["Toko Beta", beta.shops, false]);
-  assert.equal(calls.filter((call) => call.command === "account_dates").length, 2);
   assert.equal(await screen.startNew(), true, "nothing unsaved: no question");
 });
 
@@ -74,7 +71,6 @@ test("new, rename, save and delete use the accounts as written, and a refusal is
   let accounts = [alfa];
   const calls = useBackend({
     accounts_list: () => accounts,
-    account_dates: () => ({ dates: [] }),
     account_new: ({ name }) => {
       if (name === "Toko Alfa") throw "An account with this name is already there.";
       accounts = [...accounts, { name, shops: [] }];
@@ -122,30 +118,6 @@ test("new, rename, save and delete use the accounts as written, and a refusal is
   assert.deepEqual([screen.current, screen.accounts.map((account) => account.name)], ["Toko Alfa", ["Toko Alfa"]]);
   await screen.remove();
   assert.deepEqual([screen.current, screen.account], [null, null], "no account left");
-});
-
-test("the dates show how many dates are read, and another account's answer is not shown", async () => {
-  let answer;
-  useBackend({
-    accounts_list: () => [alfa, { name: "Toko Beta", shops: [] }],
-    account_dates: () => new Promise((resolve) => (answer = resolve)),
-  });
-  const screen = new AccountsState();
-  const loading = screen.load();
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  assert.equal(screen.dates, null);
-  emitEvent("account-dates-progress", { done: 3, all: 365 });
-  assert.deepEqual(screen.progress, { done: 3, all: 365 });
-  assert.equal(texts.accounts.readingOf(3, 365), "Reading dates: 3 of 365");
-  const first = answer;
-  const other = screen.select("Toko Beta");
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  first({ dates: [{ date: "2026-10-07", today: false, orders: 5, batches: 1 }] });
-  await loading;
-  assert.equal(screen.dates, null, "Toko Alfa's dates are not Toko Beta's");
-  answer({ dates: [] });
-  await other;
-  assert.deepEqual([screen.dates, screen.progress], [{ dates: [] }, null]);
 });
 
 test("the account question needs an account on every row and answers by row", () => {
