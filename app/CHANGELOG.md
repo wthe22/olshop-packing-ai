@@ -10,6 +10,15 @@ something or works differently), **New**, **Improved** or **Bug fix** (at least 
 files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
 own that sums them up, its lines tagged afresh.
 
+## 0.9.0-alpha.10 — 2026-12-07
+
+- [New, UI] Summary in the title bar shows the totals of several dates: the last 7 or 30 days, this month,
+  last month, all days or dates you pick, of all accounts or one. Figures on top, the orders per day as a
+  chart or a table (a click opens that date), the accounts and couriers with their share, the units per
+  item and the order contents; Save to PDF saves it where you choose. Cancel stops a long reading.
+- [Improved, UI] The batch and day summary show their totals as figures on top, and the accounts and
+  couriers side by side with their share of the orders; long tables are drawn as you scroll.
+
 ## 0.9.0-alpha.9 — 2026-12-04
 
 - [Bug fix, UI] The PDF viewer of a label PDF is a little wider, so Print is on its toolbar again, not under

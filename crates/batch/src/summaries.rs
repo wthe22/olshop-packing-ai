@@ -197,18 +197,18 @@ pub(crate) fn delete_account_summaries(dir: &Path, batch: BatchId) -> Result<(),
     Ok(())
 }
 
-fn now() -> String {
+pub(crate) fn now() -> String {
     jiff::Zoned::now().strftime("%H:%M").to_string()
 }
 
-fn partial_of(target: &Path) -> PathBuf {
+pub(crate) fn partial_of(target: &Path) -> PathBuf {
     let mut name = target.as_os_str().to_owned();
     name.push(".partial");
     PathBuf::from(name)
 }
 
 /// The worker's result, the partial file deleted when it failed.
-fn flatten<T>(
+pub(crate) fn flatten<T>(
     written: Result<Result<T, PdfError>, PdfError>,
     partial: &Path,
 ) -> Result<T, BatchError> {
@@ -222,7 +222,7 @@ fn flatten<T>(
 }
 
 /// Rename `partial` over `target`; a file a PDF viewer holds open stops it with the file named.
-fn replace(partial: &Path, target: &Path) -> Result<(), BatchError> {
+pub(crate) fn replace(partial: &Path, target: &Path) -> Result<(), BatchError> {
     fs::rename(partial, target).map_err(|error| {
         let _ = fs::remove_file(partial);
         let in_use =

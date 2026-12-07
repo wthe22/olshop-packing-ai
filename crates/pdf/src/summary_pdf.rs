@@ -25,7 +25,8 @@ use crate::page::emit::{emit, header_ops};
 use crate::page::fonts::{FONT_DIR, Font};
 use crate::page::measure::Measure;
 use crate::page::{Builder, CELL_MARGIN, Cell, Op};
-use crate::summary_view::{BatchInputs, Part, SummaryView};
+use crate::range_summary::days_section;
+use crate::summary_view::{BatchInputs, PICKS_HEADING, Part, SummaryView, Totals};
 
 use self::content::ContentRow;
 
@@ -74,10 +75,16 @@ pub fn summary_view(facts: &SummaryFacts<'_>) -> SummaryView {
             "{} orders · {} units · {} groups",
             counts.orders, counts.units, counts.groups
         ),
+        totals: Totals {
+            orders: counts.orders,
+            units: counts.units,
+            batches: 1,
+            groups: counts.groups,
+        },
         parts: content::facts(record, whole, facts)
             .into_iter()
             .chain(groups)
-            .chain(Part::picks(content::picks([record])))
+            .chain(Part::picks(PICKS_HEADING, content::picks([record])))
             .collect(),
     }
 }
@@ -101,7 +108,8 @@ pub(crate) fn inputs_section(heading: &str, batches: &[BatchInputs]) -> Section 
     }
 }
 
-/// The kinds of part the PDF starts a new page between: the inputs are facts.
+/// The kinds of part the PDF starts a new page between: the counts, the dates and the inputs are
+/// facts.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum PageKind {
     Facts,
@@ -111,7 +119,9 @@ enum PageKind {
 
 fn page_kind(part: &Part) -> PageKind {
     match part {
-        Part::Facts(_) | Part::Inputs { .. } => PageKind::Facts,
+        Part::Facts(_) | Part::Counts(_) | Part::Days { .. } | Part::Inputs { .. } => {
+            PageKind::Facts
+        }
         Part::Contents { .. } => PageKind::Contents,
         Part::Picks { .. } => PageKind::Picks,
     }
@@ -136,7 +146,12 @@ pub fn write_view(
         }
         before = Some(kind);
         match part {
-            Part::Facts(section) => draw_section(&mut builder, section, &measure),
+            Part::Facts(section) | Part::Counts(section) => {
+                draw_section(&mut builder, section, &measure)
+            }
+            Part::Days { heading, rows } => {
+                draw_section(&mut builder, &days_section(heading, rows), &measure);
+            }
             Part::Inputs { heading, batches } => {
                 draw_section(&mut builder, &inputs_section(heading, batches), &measure);
             }

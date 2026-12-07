@@ -7,9 +7,22 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-04)
+## Status (2026-12-07)
 
-- **Handoff of 2026-12-04 (latest) — v0.9.0-alpha.9: Print back on the viewer's toolbar.** The owner's
+- **Handoff of 2026-12-07 (latest) — v0.9.0-alpha.10: a summary of several dates.** The owner's words of
+  2026-12-07 (D-UI-27): a **Summary** in the title bar that sums up several dates, designed with care and
+  consistent with the other screens; the day and batch summary adapt to the new design where their contents
+  differ. Built in `var/`; no migration. What to try: (1) **Summary** in the title bar: *Last 7 days* opens
+  with the figures, the orders per day as a chart (point at a column for its counts, click it to open that
+  date), the accounts and couriers side by side with their share, the items most packed first and the order
+  contents; **Table** lists the dates. (2) *All days* on the whole data folder: the bar *Reading the dates*
+  with **Cancel**, which keeps what was shown; over many months a column holds a week or a month. (3)
+  **Custom** dates and an account from the list; **Save to PDF** saves the summary as shown. (4) **Day
+  summary** and a batch's **Summary**: the figures on top and the accounts and couriers side by side.
+  Findings go into `docs/reviews/ui.md`. Not decided for you: the chart counts orders (not units) per day,
+  and the table lists the dates oldest first, as the PDF does.
+
+- **Handoff of 2026-12-04 — v0.9.0-alpha.9: Print back on the viewer's toolbar.** The owner's
   words of 2026-12-04 (D-UI-26): in the app's viewer **Print** showed only under the ⋯ menu; make the viewer
   a little wider. The web view moves **Print** there below about 620 px, and a label's viewer was about
   540 px; it is now at least 660 px (44 rem), the page the same size with more room beside it. Built in

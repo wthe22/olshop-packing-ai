@@ -2,6 +2,7 @@
 // read in the app.
 
 import { count } from "./count";
+import { formatShortDay } from "./dates";
 import type { Ledger } from "./lib/api/summary";
 
 export const summaryTexts = {
@@ -30,6 +31,20 @@ export const summaryTexts = {
     units: "Units",
     item: "Item",
   },
+  // The figures at the top of a summary.
+  figures: {
+    orders: "Orders",
+    units: "Units",
+    groups: "Group PDFs",
+    days: "Days packed",
+    daysOf: (n: number) => `of ${count(n, "day", "days")}`,
+    perDay: "Orders a day",
+    inBatches: (n: number) => `in ${count(n, "batch", "batches")}`,
+    perOrder: (units: string) => `${units} units an order`,
+    busiest: (orders: string, day: string) => `most ${orders} on ${formatShortDay(day)}`,
+  },
+  // A name's part of the orders beside its bar: `42%`, `<1%` for a part too small to show.
+  share: (part: number) => (part > 0 && part < 0.005 ? "<1%" : `${Math.round(part * 100)}%`),
   // The inputs of one batch of the day summary.
   inputsOf: (batch: number, files: number) => `Batch ${batch} · ${count(files, "file", "files")}`,
   ledger: ({ read, written, repeats, earlier }: Ledger) =>

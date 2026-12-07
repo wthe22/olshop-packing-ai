@@ -28,6 +28,7 @@ use packing_pdf::worker::PdfWorker;
 use packing_store::{DateFiles, DateFolder, Settled, input_path, open_date, partial_dir};
 use testkit::{PdfiumGuard, TempDir, shop_accounts, testdata, vendor_dir};
 
+mod range;
 mod read_again;
 
 const INPUTS: [&str; 2] = ["labels-repeat-1.pdf", "labels-repeat-2.pdf"];

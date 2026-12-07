@@ -1,10 +1,11 @@
 <script lang="ts">
   // A part's order contents, each with its number, its items and its orders, sorted by the head
-  // clicked.
+  // clicked; a long list is drawn in steps.
   import { texts } from "../texts";
   import type { ContentKey, ContentRow, Sort } from "./api/summary";
   import SortHead from "./SortHead.svelte";
   import SummaryCard from "./SummaryCard.svelte";
+  import { Steps, nearEnd } from "./steps.svelte";
 
   let {
     heading,
@@ -21,6 +22,7 @@
   } = $props();
 
   const words = texts.summary;
+  const steps = new Steps();
   const heads: [ContentKey, string][] = [
     ["number", words.columns.number],
     ["items", words.columns.items],
@@ -40,17 +42,20 @@
       </tr>
     </thead>
     <tbody>
-      {#each rows as row (row.number)}
+      {#each rows.slice(0, steps.shown) as row (row.number)}
         <tr>
           <td class="key number">{row.number}</td>
           <td>
             {#each row.items as item, i (i)}<div>{item}</div>{/each}
           </td>
-          <td class="num">{row.orders}</td>
+          <td class="num">{row.orders.toLocaleString("en-US")}</td>
         </tr>
       {/each}
     </tbody>
   </table>
+  {#if rows.length > steps.shown}
+    {#key steps.shown}<div class="more" use:nearEnd={steps.more}></div>{/key}
+  {/if}
 </SummaryCard>
 
 <style>
@@ -60,5 +65,9 @@
 
   td.num {
     font-weight: 600;
+  }
+
+  .more {
+    height: 1px;
   }
 </style>

@@ -1,0 +1,66 @@
+# Summary of several dates
+
+**Summary** in the title bar opens the summary of several dates over the current screen
+([D-UI-27](../decisions/ui-screens.md)): how much was packed over a week, a month or every date, of every
+account or of one. It is read from the dates' files and writes nothing into the data folder, so it also works
+in read-only mode and on archived dates. **Save to PDF** saves it as shown where the owner chooses
+([range summary PDF](../labels/range-summary.md)).
+
+```
+┌─ Summary ────────────────────────────────────────────────────────────────────────────────────────── × ┐
+│ ┌────────────────────────────────────────────────────────────────────────────────────────────────────┐ │
+│ │ [Last 7 days│Last 30 days│This month│Last month│All days│Custom]  [All accounts ▾]  [Save to PDF]  │ │
+│ └────────────────────────────────────────────────────────────────────────────────────────────────────┘ │
+│ Tue, 1 Dec – Mon, 7 Dec 2026                                                                           │
+│ ┌ ORDERS ─────────┐ ┌ UNITS ─────────────┐ ┌ DAYS PACKED ─┐ ┌ ORDERS A DAY ──────────┐                 │
+│ │ 1,284           │ │ 2,071              │ │ 6            │ │ 214                    │                 │
+│ │ in 9 batches    │ │ 1.6 units an order │ │ of 7 days    │ │ most 301 on Mon, 7 Dec │                 │
+│ └─────────────────┘ └────────────────────┘ └──────────────┘ └────────────────────────┘                 │
+│ ▓ Orders per day                                                                        [Chart│Table] ▓ │
+│    300 ┤                                                    301                                        │
+│    200 ┤        ▆▆        ▆▆                  ▆▆            ██                                         │
+│    100 ┤  ▆▆    ██        ██        ▆▆        ██            ██                                         │
+│      0 ┴──██────██────────██────────██────────██────────────██──                                       │
+│          1 Dec   2 Dec   3 Dec   4 Dec   5 Dec   6 Dec   7 Dec                                         │
+│ ▓ Accounts                                   ▓ ▓ Couriers                                   ▓          │
+│   Toko Alfa  ███████░░░  67%  860 orders  1,390 units   J&T Express  ███████░░░  71%  912 orders       │
+│   Toko Beta  ███░░░░░░░  33%  424 orders    681 units   SPX          ███░░░░░░░  29%  372 orders       │
+│ ▓ Items (units packed)                                                                               ▓ │
+│   UNITS ▼  ITEM                                                                                        │
+│     820    Sepatu Standar Samping Motor — honda                                                        │
+│ ▓ Order contents (orders per content)                                 212 contents · 1,284 orders    ▓ │
+│   NO. ▲   ITEMS                                                                  ORDERS                │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **The dates** are a row of choices: *Last 7 days* (the default), *Last 30 days* (both ending today), *This
+  month*, *Last month*, *All days* and *Custom*, which shows the first and the last date in two boxes, filled
+  with the dates shown; a changed box reads the summary again. *All days* covers the data folder's first date
+  to its last.
+- **The account list** shows *All accounts*, then each account with an order on those dates; choosing one
+  shows that account's orders only, as an account's summary PDF does. It is not shown with one account.
+- **Reading**: the dates are read one at a time on their own, with a line and a bar (*Reading the dates: date
+  12 of 31*) and **Cancel**; only their counts are kept, so a year of dates holds no order in memory
+  ([D-APP-48](../decisions/app.md)). While a new choice is read the summary shown stays, faded; **Cancel**
+  keeps it and brings back its choice. The summary read last is kept while the page is open, so a sort or a
+  save reads no date again; closing the page drops it.
+- **The title** is the span read: *Tue, 1 Dec – Mon, 7 Dec 2026*. A span without a saved order says *No
+  saved orders on these dates.*
+- **The figures**: the orders and the batches that hold them, the units and the units an order, the days
+  packed of the span's days, and the orders on a packed day with the busiest date.
+- **Orders per day** is a chart, or a table under **Table**. The chart has a column for every date of the
+  span, on one axis in round steps, the busiest column's number above it and the dates under every few
+  columns; when the dates are too many for the width a column holds a week, from its Monday, or a month, and
+  the card's head says so (*a column a week*). Hovering a column names its dates and counts; a click on a
+  date's column opens that date on the Day screen. The table lists the dates with an order, oldest first,
+  under *Date*, *Batches*, *Orders*, *Units*; a date opens it. A long table is drawn 100 rows at a time as
+  it is scrolled.
+- **Accounts** (all accounts only) and **Couriers** stand side by side, stacked on a narrow window: each
+  name with its part of the orders as a bar and a percentage, then its orders (and an account's units). The
+  couriers' orders unnamed by any clue are *Unknown*, last.
+- **Items (units packed)**: the units per item, the most packed first; **Order contents**: each content with
+  its number (1 is the most ordered), its items and its orders. Their heads sort them as on the
+  [Summary](summary.md) screen.
+- **Save to PDF** asks where to save, offering `{first} to {last} Summary.pdf` or
+  `{first} to {last} Summary - {account}.pdf`, and saves the summary shown there, sorted as shown; the line
+  *Saved {file}* shows beside the button until the summary shown changes. Closing the dialog saves nothing.

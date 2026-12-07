@@ -24,6 +24,7 @@
 
   const items: { id: OverlayId; label: string; icon: IconName }[] = [
     { id: "search", label: texts.nav.search, icon: "search" },
+    { id: "summary", label: texts.nav.summary, icon: "summary" },
     { id: "accounts", label: texts.nav.accounts, icon: "accounts" },
     { id: "sort-rules", label: texts.nav.sortRules, icon: "rules" },
     { id: "settings", label: texts.nav.settings, icon: "settings" },

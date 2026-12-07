@@ -39,15 +39,15 @@ pub use walk::{News, PageView};
 /// What a search stopped by **Cancel**, or by a newer search, returns.
 pub(crate) const STOPPED: &str = "The search was stopped.";
 
-/// The dates a search covers, both ends included, as `2026-10-07`.
-#[derive(Deserialize)]
+/// The dates a search or a summary covers, both ends included, as `2026-10-07`.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct DateRange {
     pub(crate) from: String,
     pub(crate) to: String,
 }
 
 impl DateRange {
-    fn dates(&self) -> Result<RangeInclusive<Date>, String> {
+    pub(crate) fn dates(&self) -> Result<RangeInclusive<Date>, String> {
         let (from, to) = (date_of(&self.from)?, date_of(&self.to)?);
         if from > to {
             return Err(format!(

@@ -14,6 +14,7 @@ fn view() -> SummaryView {
     SummaryView {
         title: String::new(),
         counts: String::new(),
+        totals: Default::default(),
         parts: vec![
             Part::Contents {
                 heading: "A  Sepatu".to_string(),

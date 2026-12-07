@@ -1,7 +1,7 @@
 //! The app over `packing-batch` on the repeat fixture: a batch read and saved shows the same Day
 //! screen to a second copy of the app, and writes its day summary; Printed, amend and revert through the commands; the plan's
 //! edits for this batch; the sort rule preselected and *used in batch n*; the logo prompt's answers;
-//! the Repeated orders choices; the shop prompt; restore and the panel. Search is [`search`].
+//! the Repeated orders choices; the shop prompt; restore and the panel. Search is [`search`], the summary of several dates [`range`].
 //!
 //! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
 
@@ -660,6 +660,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
 }
 
 mod custom;
+mod range;
 mod search;
 mod shops;
 mod summary;

@@ -1,15 +1,17 @@
 <script lang="ts">
   // One part of a summary as a card under its shaded head, as the PDF's grey bars; the tables in it
-  // share the column heads and ruled rows styled here.
+  // share the column heads and ruled rows styled here. `tools` are small controls at the head's right.
   import type { Snippet } from "svelte";
 
   let {
     heading,
     right = null,
+    tools,
     children,
   }: {
     heading: string;
     right?: string | null;
+    tools?: Snippet;
     children: Snippet;
   } = $props();
 </script>
@@ -18,6 +20,7 @@
   <div class="head">
     <span class="heading">{heading}</span>
     {#if right}<span class="right">{right}</span>{/if}
+    {#if tools}{@render tools()}{/if}
   </div>
   {@render children()}
 </section>
@@ -34,6 +37,7 @@
 
   .head {
     display: flex;
+    align-items: center;
     gap: 0.8rem;
     padding: 0.45rem 0.75rem;
     border-bottom: 1px solid var(--border-soft);

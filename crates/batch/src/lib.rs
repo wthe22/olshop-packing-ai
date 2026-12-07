@@ -9,6 +9,7 @@ mod amend;
 mod draft;
 mod error;
 mod files;
+mod range;
 mod read_again;
 mod reprint;
 mod restore;
@@ -22,6 +23,7 @@ pub use amend::{Amend, amend};
 pub use draft::{Draft, ReadRequest, read_draft};
 pub use error::BatchError;
 pub use files::{CheckedFiles, ChosenFile, check_files, look_at_files};
+pub use range::{RangeRequest, RangeSummary, range_summary, save_range_summary};
 pub use read_again::{
     Column, EmptyCell, ReadAgain, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep,
     commit_read_again, empty_cells, read_labels_again,

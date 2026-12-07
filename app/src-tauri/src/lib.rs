@@ -28,6 +28,7 @@ mod summaries;
 #[cfg(test)]
 mod testing;
 
+use commands::range::ShownRange;
 use commands::search::Walk;
 pub(crate) use stops::Stops;
 pub(crate) use summaries::DateSummaries;
@@ -236,9 +237,13 @@ pub struct AppState {
     cancel: Mutex<Option<Arc<AtomicBool>>>,
     /// The search shown, while Search is open.
     search: Mutex<Option<Arc<Mutex<Walk>>>>,
-    /// The stop flags of the running search, and of an account's dates being read.
+    /// The summary of several dates shown, while the Summary page is open.
+    range: Mutex<Option<ShownRange>>,
+    /// The stop flags of the running search, of an account's dates being read, and of the dates of
+    /// a summary being read.
     search_stop: Stops,
     account_stop: Stops,
+    range_stop: Stops,
     summaries: DateSummaries,
 }
 
@@ -251,8 +256,10 @@ impl AppState {
             draft: Mutex::new(None),
             cancel: Mutex::new(None),
             search: Mutex::default(),
+            range: Mutex::default(),
             search_stop: Stops::default(),
             account_stop: Stops::default(),
+            range_stop: Stops::default(),
             summaries: DateSummaries::default(),
         }
     }
@@ -399,6 +406,16 @@ impl AppState {
         &self.account_stop
     }
 
+    /// The summary of several dates shown, while the Summary page is open.
+    pub(crate) fn range(&self) -> &Mutex<Option<ShownRange>> {
+        &self.range
+    }
+
+    /// The stop flag of the dates of a summary being read.
+    pub(crate) fn range_stop(&self) -> &Stops {
+        &self.range_stop
+    }
+
     /// Stop the running read; nothing is written.
     pub(crate) fn request_cancel(&self) {
         if let Some(flag) = self.cancel.lock().unwrap().as_ref() {
@@ -498,6 +515,10 @@ pub fn run() {
             commands::search::search_cancel,
             commands::search::search_close,
             commands::search::search_export,
+            commands::range::range_summary_view,
+            commands::range::range_summary_cancel,
+            commands::range::range_summary_close,
+            commands::range::save_range_summary_pdf,
             commands::search::reprint::search_selection,
             commands::search::reprint::reprint,
             commands::search::reprint::reprint_orders_of,

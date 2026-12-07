@@ -18,6 +18,7 @@
   import SearchRow from "./SearchRow.svelte";
   import ProgressLine from "./ProgressLine.svelte";
   import { access } from "./readOnly.svelte";
+  import { nearEnd } from "./steps.svelte";
 
   let {
     day,
@@ -61,18 +62,6 @@
   function summary(page: NonNullable<typeof search.page>): string {
     if (page.finished) return searchSummary(page.found, page.batches);
     return search.cancelled ? words.cancelledAfter(page.found) : words.foundSoFar(page.found);
-  }
-
-  // Calls `onNear` when the node comes near the bottom of the scrolled list, to ask for more cards.
-  function nearEnd(node: HTMLElement, onNear: () => void) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) onNear();
-      },
-      { rootMargin: "600px" },
-    );
-    observer.observe(node);
-    return { destroy: () => observer.disconnect() };
   }
 
   function onKey(event: KeyboardEvent) {

@@ -9,13 +9,16 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Wed, 7 Oct 2026 (today)                                                               │
-│  Summary · Batch 2   [All accounts ▾]      Saved 2026-10-07 …pdf   [Save to PDF] [Back] │
-│  129 orders · 141 units · 2 groups                                                     │
+│  Summary · Batch 2   [All accounts ▾]     Saved 2026-10-07 …pdf   [Save to PDF] [Back] │
+│  ┌ ORDERS ──────┐ ┌ UNITS ───────────────┐ ┌ GROUP PDFS ──┐                            │
+│  │ 129          │ │ 141                  │ │ 2            │                            │
+│  │              │ │ 1.1 units an order   │ │              │                            │
+│  └──────────────┘ └──────────────────────┘ └──────────────┘                            │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  ▓ Inputs                                                                            ▓ │
-│    FILE                         SHOPS                  PAGES   HASH                      │
-│    labels_3.pdf                 Toko Alfa                130   3f1c0a9be2d4              │
-│    130 pages read · 129 written · 1 left out (1 repeat, 0 saved earlier)              │
+│    FILE                         SHOPS                  PAGES   HASH                    │
+│    labels_3.pdf                 Toko Alfa                130   3f1c0a9be2d4            │
+│    130 pages read · 129 written · 1 left out (1 repeat, 0 saved earlier)               │
 │  ▓ 2-A  Sepatu                                                 88 orders · 96 units  ▓ │
 │    NO. ▲   ITEMS                                                         ORDERS        │
 │    A-1     Sepatu Standar Samping Motor ×1                                   80        │
@@ -31,9 +34,13 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 - **The account list** shows *All accounts*, then each account of the batch or date; choosing one shows that
   account's orders only, as its summary PDF does ([summary PDF › One account](../labels/summary-pdf.md#one-account)).
   It is not shown when there is one account.
+- **The figures** stand on top as tiles, as on the [Summary page](range-summary.md) ([D-UI-27](../decisions/ui-screens.md)):
+  the orders (on a date's, in how many batches), the units and the units an order, the group PDFs.
 - **The parts** are those of the PDF, one under the other, each a card under its shaded head: the facts,
   each group with its order contents, the picks; for a date, the batches as their Day cards show them, the
-  couriers, the inputs, the day's picks and order contents. The page scrolls; nothing is cut into pages.
+  couriers, the inputs, the day's picks and order contents. **Accounts** and **Couriers** stand side by side
+  (stacked on a narrow window), each name with its part of the orders as a bar and a percentage. The page
+  scrolls; nothing is cut into pages, and a long table is drawn 100 rows at a time as it is scrolled.
 - **Inputs** is a table under the heads *File*, *Shops*, *Pages*, *Hash*: each label PDF with the shops of its
   orders ([D-APP-50](../decisions/versions.md); several only for a PDF this app wrote from several shops, empty
   when no order names a sender), its pages and short hash, then a line of where the batch's pages went (*130 pages read · 129 written · 1 left out (1 repeat,

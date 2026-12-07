@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use packing_engine::orders::display_name;
-use packing_engine::record::OrderContent;
+use packing_engine::record::{BatchSaved, OrderContent};
 
 use super::{DayBatch, DayFacts};
 use packing_engine::record::account_counts;
@@ -15,23 +15,33 @@ use crate::summary_pdf::content::{
     ContentRow, account_rows, batch_inputs, counts as batch_counts, courier_rows, group_sections,
     picks as batch_picks,
 };
-use crate::summary_view::Part;
+use crate::summary_view::{Part, Totals};
 
 /// The header's counts line: `729 orders · 801 units · 2 batches · 5 groups`.
 pub(crate) fn header_counts(facts: &DayFacts<'_>) -> String {
-    let each: Vec<_> = facts
-        .batches
-        .iter()
-        .map(|batch| batch_counts(batch.record))
-        .collect();
-    let units: u32 = each.iter().map(|c| c.units).sum();
+    let totals = totals(facts);
     [
-        count(each.iter().map(|c| c.orders).sum(), "order", "orders"),
-        count(units as usize, "unit", "units"),
-        count(facts.batches.len(), "batch", "batches"),
-        count(each.iter().map(|c| c.groups).sum(), "group", "groups"),
+        count(totals.orders, "order", "orders"),
+        count(totals.units as usize, "unit", "units"),
+        count(totals.batches, "batch", "batches"),
+        count(totals.groups, "group", "groups"),
     ]
     .join(" · ")
+}
+
+/// The day's orders, units, batches and group PDFs.
+pub(crate) fn totals(facts: &DayFacts<'_>) -> Totals {
+    let mut totals = Totals {
+        batches: facts.batches.len(),
+        ..Totals::default()
+    };
+    for batch in &facts.batches {
+        let counts = batch_counts(batch.record);
+        totals.orders += counts.orders;
+        totals.units += counts.units;
+        totals.groups += counts.groups;
+    }
+    totals
 }
 
 /// Each batch, newest first, then the couriers of the whole day, then each batch's inputs with
@@ -53,21 +63,20 @@ pub(crate) fn parts(facts: &DayFacts<'_>, whole: &DayFacts<'_>) -> Vec<Part> {
         rows,
     };
     let accounts = facts.account.is_none().then(|| {
-        section(
+        Part::Counts(section(
             "Accounts",
             account_rows(&account_counts(records(), facts.accounts)),
-        )
+        ))
     });
     facts
         .batches
         .iter()
-        .map(batch_section)
+        .map(|batch| Part::Facts(batch_section(batch)))
         .chain(accounts)
-        .chain([section(
+        .chain([Part::Counts(section(
             "Couriers",
             courier_rows(records().flat_map(|record| &record.orders), facts.couriers),
-        )])
-        .map(Part::Facts)
+        ))])
         .chain([Part::inputs(
             wholes()
                 .map(|record| batch_inputs(record, Some(record.batch), facts.input_shops))
@@ -118,17 +127,36 @@ type Lines = Vec<(String, u16)>;
 /// with as many orders, the one-line ones by display name and then quantity, then the mixed ones by
 /// their lines.
 pub(crate) fn order_contents(facts: &DayFacts<'_>) -> Vec<ContentRow> {
-    let mut orders: BTreeMap<&OrderContent, usize> = BTreeMap::new();
-    for record in facts.batches.iter().map(|batch| batch.record) {
+    let mut tally = ContentTally::new();
+    tally_contents(&mut tally, facts.batches.iter().map(|batch| batch.record));
+    content_rows(&tally)
+}
+
+/// The orders of each order content over some batches.
+pub(crate) type ContentTally = BTreeMap<OrderContent, usize>;
+
+pub(crate) fn tally_contents<'r>(
+    tally: &mut ContentTally,
+    records: impl IntoIterator<Item = &'r BatchSaved>,
+) {
+    for record in records {
         for order in &record.orders {
-            *orders
-                .entry(&record.contents[order.content as usize])
-                .or_default() += 1;
+            let content = &record.contents[order.content as usize];
+            match tally.get_mut(content) {
+                Some(orders) => *orders += 1,
+                None => {
+                    tally.insert(content.clone(), 1);
+                }
+            }
         }
     }
-    let mut contents: Vec<(Lines, usize)> = orders
-        .into_iter()
-        .map(|(content, orders)| {
+}
+
+/// The rows of [`order_contents`] from a tally.
+pub(crate) fn content_rows(tally: &ContentTally) -> Vec<ContentRow> {
+    let mut contents: Vec<(Lines, usize)> = tally
+        .iter()
+        .map(|(content, &orders)| {
             let lines = content
                 .items
                 .iter()
@@ -154,6 +182,15 @@ pub(crate) fn order_contents(facts: &DayFacts<'_>) -> Vec<ContentRow> {
             orders,
         })
         .collect()
+}
+
+/// The order contents under their bar; none when there are none.
+pub(crate) fn contents_part(rows: Vec<ContentRow>) -> Option<Part> {
+    (!rows.is_empty()).then(|| Part::Contents {
+        heading: "Order contents (orders per content)".to_string(),
+        right: contents_counts(&rows),
+        rows,
+    })
 }
 
 /// The order contents' bar's counts: `3 contents · 6 orders`.

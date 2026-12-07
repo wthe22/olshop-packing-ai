@@ -6,7 +6,26 @@ export interface SummaryView {
   title: string;
   // `129 orders · 141 units · 2 groups`.
   counts: string;
+  // The same counts as numbers, for the figures at the top.
+  totals: Totals;
   parts: SummaryPart[];
+}
+
+// A summary's orders and units, and the batches and group PDFs that hold them (none counted on a
+// summary of several dates).
+export interface Totals {
+  orders: number;
+  units: number;
+  batches: number;
+  groups: number;
+}
+
+// A date's orders, units and batches on a summary of several dates; `date` as `2026-10-07`.
+export interface DayRow {
+  date: string;
+  orders: number;
+  units: number;
+  batches: number;
 }
 
 // A number and the word it counts.
@@ -61,6 +80,9 @@ export interface BatchInputs {
 
 export type SummaryPart =
   | { kind: "facts"; heading: string; right: string | null; rows: FactRow[] }
+  // Names with their counts that stand beside each other: the accounts, the couriers.
+  | { kind: "counts"; heading: string; right: string | null; rows: FactRow[] }
+  | { kind: "days"; heading: string; rows: DayRow[] }
   | { kind: "inputs"; heading: string; batches: BatchInputs[] }
   | { kind: "contents"; heading: string; right: string; rows: ContentRow[] }
   | { kind: "picks"; heading: string; rows: Pick[] };

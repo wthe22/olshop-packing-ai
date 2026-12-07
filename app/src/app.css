@@ -293,6 +293,16 @@ button.ghost:hover:not(:disabled) {
   color: var(--text);
 }
 
+/* A small one in a card's head, which it leaves as high as it was. */
+.segmented.small {
+  margin-block: -0.3rem;
+}
+
+.segmented.small button {
+  padding: 0.05rem 0.6rem;
+  font-size: 0.85rem;
+}
+
 .segmented button.chosen,
 .segmented button.chosen:hover {
   border-color: var(--border);

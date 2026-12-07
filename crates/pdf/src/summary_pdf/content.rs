@@ -38,10 +38,22 @@ pub(crate) fn counts(record: &BatchSaved) -> Counts {
     }
 }
 
+/// The units per item: (display name, name, variation) → units.
+pub(crate) type PickTally = BTreeMap<(String, String, String), i64>;
+
 /// The units to take from stock per item (name and variation) over the batches, as (units,
 /// display name), sorted by display name, then name and variation.
 pub(crate) fn picks<'r>(records: impl IntoIterator<Item = &'r BatchSaved>) -> Vec<(i64, String)> {
-    let mut totals: Vec<((String, String, String), i64)> = Vec::new();
+    let mut tally = PickTally::new();
+    tally_picks(&mut tally, records);
+    pick_lines(tally)
+}
+
+/// Add the units of the batches' orders to `tally`.
+pub(crate) fn tally_picks<'r>(
+    tally: &mut PickTally,
+    records: impl IntoIterator<Item = &'r BatchSaved>,
+) {
     for record in records {
         for order in &record.orders {
             for item in &record.contents[order.content as usize].items {
@@ -50,15 +62,15 @@ pub(crate) fn picks<'r>(records: impl IntoIterator<Item = &'r BatchSaved>) -> Ve
                     item.name.clone(),
                     item.variant.clone(),
                 );
-                match totals.iter_mut().find(|(known, _)| *known == key) {
-                    Some((_, units)) => *units += i64::from(item.quantity),
-                    None => totals.push((key, i64::from(item.quantity))),
-                }
+                *tally.entry(key).or_default() += i64::from(item.quantity);
             }
         }
     }
-    totals.sort();
-    totals
+}
+
+/// The tally as (units, display name), in its order.
+pub(crate) fn pick_lines(tally: PickTally) -> Vec<(i64, String)> {
+    tally
         .into_iter()
         .map(|((display, _, _), units)| (units, display))
         .collect()
@@ -159,25 +171,26 @@ pub(crate) fn facts(record: &BatchSaved, whole: &BatchSaved, of: &SummaryFacts<'
     };
     let all = std::ptr::eq(record, whole);
     let accounts = all.then(|| {
-        section(
+        Part::Counts(section(
             "Accounts",
             account_rows(&account_counts([whole], of.accounts)),
-        )
+        ))
     });
+    let warnings = section(
+        "Warnings",
+        if record.warnings.is_empty() {
+            vec![Row::new("none")]
+        } else {
+            record
+                .warnings
+                .iter()
+                .map(|w| Row::new(w.text.clone()))
+                .collect()
+        },
+    );
     let before = accounts.into_iter().chain([
-        section("Couriers", courier_rows(&record.orders, couriers)),
-        section(
-            "Warnings",
-            if record.warnings.is_empty() {
-                vec![Row::new("none")]
-            } else {
-                record
-                    .warnings
-                    .iter()
-                    .map(|w| Row::new(w.text.clone()))
-                    .collect()
-            },
-        ),
+        Part::Counts(section("Couriers", courier_rows(&record.orders, couriers))),
+        Part::Facts(warnings),
     ]);
     let after = [
         section(
@@ -200,7 +213,6 @@ pub(crate) fn facts(record: &BatchSaved, whole: &BatchSaved, of: &SummaryFacts<'
         ),
     ];
     before
-        .map(Part::Facts)
         .chain([Part::inputs(vec![batch_inputs(
             whole,
             None,
@@ -273,20 +285,34 @@ pub(crate) fn courier_rows<'r>(
     orders: impl IntoIterator<Item = &'r SavedOrder>,
     couriers: &[Courier],
 ) -> Vec<Row> {
-    let mut known: BTreeMap<&CourierCode, usize> = BTreeMap::new();
-    let mut unknown = 0;
+    let mut tally = CourierTally::new();
+    tally_couriers(&mut tally, orders);
+    courier_tally_rows(&tally, couriers)
+}
+
+/// The orders per courier code; `None` for the orders no clue named.
+pub(crate) type CourierTally = BTreeMap<Option<CourierCode>, usize>;
+
+pub(crate) fn tally_couriers<'r>(
+    tally: &mut CourierTally,
+    orders: impl IntoIterator<Item = &'r SavedOrder>,
+) {
     for order in orders {
-        match &order.courier {
-            Some(code) => *known.entry(code).or_default() += 1,
-            None => unknown += 1,
-        }
+        *tally.entry(order.courier.clone()).or_default() += 1;
     }
-    let mut known: Vec<(String, usize)> = known
-        .into_iter()
-        .map(|(code, n)| (courier_name(couriers, code.as_str()).to_string(), n))
+}
+
+/// The rows of [`courier_rows`] from a tally.
+pub(crate) fn courier_tally_rows(tally: &CourierTally, couriers: &[Courier]) -> Vec<Row> {
+    let mut known: Vec<(String, usize)> = tally
+        .iter()
+        .filter_map(|(code, n)| {
+            let code = code.as_ref()?;
+            Some((courier_name(couriers, code.as_str()).to_string(), *n))
+        })
         .collect();
     known.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-    let unknown = (unknown > 0).then(|| ("Unknown".to_string(), unknown));
+    let unknown = tally.get(&None).map(|n| ("Unknown".to_string(), *n));
     known
         .into_iter()
         .chain(unknown)

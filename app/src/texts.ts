@@ -5,6 +5,7 @@
 import { count } from "./count";
 import { searchTexts } from "./searchTexts";
 import { summaryTexts } from "./summaryTexts";
+import { rangeTexts } from "./rangeTexts";
 import { settingsTexts } from "./settingsTexts";
 import { accountsTexts } from "./accountsTexts";
 import { archiveTexts } from "./archiveTexts";
@@ -25,6 +26,7 @@ export const texts = {
 
   nav: {
     search: "Search",
+    summary: "Summary",
     accounts: "Accounts",
     sortRules: "Sort rules",
     settings: "Settings",
@@ -85,6 +87,8 @@ export const texts = {
   // *Skip all*; Esc skips only the one logo shown.
   // The shop prompt: an account for each sender no account lists, and for the labels with no sender.
   summary: summaryTexts,
+  // The Summary page of the title bar: the summary of several dates.
+  range: rangeTexts,
 
   shops: {
     title: "Which account are these orders for?",

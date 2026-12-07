@@ -6,7 +6,7 @@
 //! Drawn in the summary PDF's layout. A view of the date's files: nothing reads it back, so its counts
 //! read singular where they should.
 
-mod content;
+pub(crate) mod content;
 
 use std::collections::BTreeMap;
 
@@ -16,7 +16,7 @@ use packing_engine::ids::PdfId;
 use packing_engine::record::{BatchSaved, of_account};
 use packing_engine::workflows::Courier;
 
-use crate::summary_view::{Part, SummaryView};
+use crate::summary_view::{PICKS_HEADING, Part, SummaryView};
 
 /// One live batch of the date.
 pub struct DayBatch<'a> {
@@ -71,12 +71,7 @@ pub fn day_summary_view(facts: &DayFacts<'_>) -> SummaryView {
             &account_facts
         }
     };
-    let contents = content::order_contents(shown);
-    let contents = (!contents.is_empty()).then(|| Part::Contents {
-        heading: "Order contents (orders per content)".to_string(),
-        right: content::contents_counts(&contents),
-        rows: contents,
-    });
+    let contents = content::contents_part(content::order_contents(shown));
     SummaryView {
         title: format!(
             "Day summary · {} · {}",
@@ -84,9 +79,10 @@ pub fn day_summary_view(facts: &DayFacts<'_>) -> SummaryView {
             facts.date
         ),
         counts: content::header_counts(shown),
+        totals: content::totals(shown),
         parts: content::parts(shown, facts)
             .into_iter()
-            .chain(Part::picks(content::picks(shown)))
+            .chain(Part::picks(PICKS_HEADING, content::picks(shown)))
             .chain(contents)
             .collect(),
     }

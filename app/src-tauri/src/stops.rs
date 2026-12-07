@@ -20,3 +20,27 @@ impl Stops {
         self.0.lock().unwrap().store(true, Ordering::Relaxed);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    use crate::AppState;
+
+    #[test]
+    fn an_account_read_stops_the_one_before_and_cancel_stops_a_read_of_labels() {
+        let state = AppState::new(PathBuf::new());
+        let first = state.account_stop().start();
+        let second = state.account_stop().start();
+        assert!(first.load(Ordering::Relaxed));
+        assert!(!second.load(Ordering::Relaxed));
+
+        state.request_cancel();
+        let reading = Arc::new(AtomicBool::new(false));
+        state.set_cancel(reading.clone());
+        state.request_cancel();
+        assert!(reading.load(Ordering::Relaxed));
+    }
+}

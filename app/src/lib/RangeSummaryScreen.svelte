@@ -1,0 +1,201 @@
+<script lang="ts">
+  // The Summary page (range-summary.md): the summary of several dates, opened from the title bar.
+  // The dates and the account are chosen in the bar at the top; the dates are read one at a time
+  // with their progress and **Cancel**; the figures, the orders per day and the parts of the summary
+  // follow. **Save to PDF** saves it as shown where the owner chooses. The state is
+  // `rangeSummary.svelte.ts`.
+  import { onDestroy, onMount } from "svelte";
+  import { texts } from "../texts";
+  import { daysIn } from "./daysChart";
+  import ProgressLine from "./ProgressLine.svelte";
+  import { RangeSummary } from "./rangeSummary.svelte";
+  import SummaryFigures from "./SummaryFigures.svelte";
+  import SummaryParts from "./SummaryParts.svelte";
+  import { rangeFigures } from "./summaryFigures";
+  import { SUMMARY_PRESETS } from "./summaryRange";
+
+  let {
+    today,
+    writing,
+    waitFor,
+    onOpenDate,
+  }: {
+    today: string;
+    // A PDF the owner waits for is being written.
+    writing: boolean;
+    waitFor: <T>(text: string, job: () => Promise<T>) => Promise<T | null>;
+    // A date of the orders per day opens on the Day screen.
+    onOpenDate: (day: string) => void;
+  } = $props();
+
+  const words = texts.range;
+  const summary = new RangeSummary(
+    () => today,
+    (text, job) => waitFor(text, job),
+  );
+
+  onMount(() => void summary.load());
+  onDestroy(summary.close);
+
+  const days = $derived(summary.shown?.view.parts.find((part) => part.kind === "days")?.rows ?? []);
+  const empty = $derived(summary.shown !== null && summary.shown.view.parts.length === 0);
+</script>
+
+<div class="page">
+  <div class="bar">
+    <div class="segmented" role="radiogroup" aria-label={words.dates}>
+      {#each SUMMARY_PRESETS as preset (preset)}
+        <button
+          role="radio"
+          aria-checked={summary.preset === preset}
+          class:chosen={summary.preset === preset}
+          onclick={() => summary.choose(preset)}>{words.presets[preset]}</button
+        >
+      {/each}
+    </div>
+    {#if summary.preset === "custom"}
+      <div class="range">
+        <input
+          type="date"
+          aria-label={words.rangeFrom}
+          value={summary.range.from}
+          onchange={(event) => summary.setRange({ ...summary.range, from: event.currentTarget.value })}
+        />
+        <span class="to">{words.rangeTo}</span>
+        <input
+          type="date"
+          aria-label={words.rangeUntil}
+          value={summary.range.to}
+          onchange={(event) => summary.setRange({ ...summary.range, to: event.currentTarget.value })}
+        />
+      </div>
+    {/if}
+    {#if summary.accounts().length > 1 || summary.account !== null}
+      <select aria-label={words.account} bind:value={() => summary.account, summary.setAccount}>
+        <option value={null}>{words.allAccounts}</option>
+        {#each summary.accounts() as name (name)}
+          <option value={name}>{name}</option>
+        {/each}
+      </select>
+    {/if}
+    <div class="end">
+      {#if summary.saved}<span class="saved">{summary.saved}</span>{/if}
+      <button
+        title={words.saveTitle}
+        disabled={writing || summary.reading || !summary.shown || empty}
+        onclick={summary.save}>{texts.summary.save}</button
+      >
+    </div>
+  </div>
+
+  {#if summary.error}
+    <p class="error">{summary.error}</p>
+  {/if}
+  {#if summary.reading && (summary.progress || !summary.shown)}
+    <div class="reading">
+      <div class="line">
+        {#if summary.progress}
+          <ProgressLine
+            text={words.reading(summary.progress.done, summary.progress.all)}
+            done={summary.progress.done}
+            all={summary.progress.all}
+          />
+        {:else}
+          <ProgressLine text={words.reading(0, 0)} />
+        {/if}
+      </div>
+      <button onclick={summary.cancel}>{words.cancel}</button>
+    </div>
+  {/if}
+
+  {#if summary.shown}
+    {@const shown = summary.shown}
+    <div class="body" class:stale={summary.reading && summary.progress}>
+      <h3>{words.span(shown.from, shown.to)}</h3>
+      {#if empty}
+        <p class="empty">{words.none}</p>
+      {:else}
+        <SummaryFigures figures={rangeFigures(shown.view.totals, days, daysIn(shown.from, shown.to))} />
+        <SummaryParts
+          parts={shown.view.parts}
+          order={summary.order}
+          onSortPicks={summary.sortPicks}
+          onSortContents={summary.sortContents}
+          from={shown.from}
+          to={shown.to}
+          {onOpenDate}
+        />
+      {/if}
+    </div>
+  {:else if summary.cancelled}
+    <p class="empty">{words.cancelled}</p>
+  {/if}
+</div>
+
+<style>
+  /* The dates at the left, the account, then **Save to PDF** at the right, wrapping on a narrow
+     window. */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .range {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .to,
+  .saved {
+    color: var(--text-muted);
+  }
+
+  /* At the right, of the first line or of its own when the bar wraps. */
+  .end {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+  }
+
+  .error {
+    color: var(--danger);
+  }
+
+  .reading {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+  }
+
+  .reading .line {
+    flex: 1;
+  }
+
+  /* While the dates are read again the summary shown stays, faded. */
+  .body.stale {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  h3 {
+    margin: 1rem 0 0.75rem;
+    font-size: 1.15rem;
+    font-weight: 650;
+  }
+
+  .empty {
+    margin: 1.5rem 0;
+    color: var(--text-muted);
+    text-align: center;
+  }
+</style>

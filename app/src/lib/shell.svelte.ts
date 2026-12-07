@@ -28,7 +28,7 @@ import type { Theme } from "./theme";
 
 // The screens the shell routes between; the batch flow's screens are not in the nav.
 export type Screen = "day" | "summary" | "new-batch" | "repeats" | "plan";
-export type OverlayId = "search" | "accounts" | "sort-rules" | "settings" | "archive" | "changelog";
+export type OverlayId = "search" | "summary" | "accounts" | "sort-rules" | "settings" | "archive" | "changelog";
 
 // A write the owner waits for shows its dialog only when it takes longer than this, so an *Open*
 // of a file that is there does not flash one.
@@ -360,8 +360,8 @@ export class Shell {
     this.panelShown = !this.panelShown;
   };
 
-  // *Search*, *Accounts*, *Sort rules*, *Settings*, the Archive page and the changelog open over the
-  // current screen.
+  // *Search*, *Summary*, *Accounts*, *Sort rules*, *Settings*, the Archive page and the changelog
+  // open over the current screen.
   navigate = (id: OverlayId) => {
     this.overlay = id;
   };

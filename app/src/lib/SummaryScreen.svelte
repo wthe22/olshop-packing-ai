@@ -1,6 +1,6 @@
 <script lang="ts">
   // The Summary screen (ui/summary.md): a batch's or the open date's summary read in the app, part
-  // by part as its PDF prints them, without writing a file. The account list shows one account's
+  // by part as its PDF prints them under its figures, without writing a file. The account list shows one account's
   // orders; the heads of the picks and order contents sort them; **Save to PDF** saves the summary
   // as shown where the owner chooses; **Back** returns to the Day screen.
   import { texts } from "../texts";
@@ -10,17 +10,15 @@
     nextSort,
     summaryView,
     type ContentKey,
-    type Count,
     type PickKey,
     type SummaryOrder,
     type SummaryView,
   } from "./api/summary";
   import { accountsOf } from "./dayAccounts";
   import DayTitle from "./DayTitle.svelte";
-  import SummaryCard from "./SummaryCard.svelte";
-  import SummaryContents from "./SummaryContents.svelte";
-  import SummaryInputs from "./SummaryInputs.svelte";
-  import SummaryPicks from "./SummaryPicks.svelte";
+  import SummaryFigures from "./SummaryFigures.svelte";
+  import SummaryParts from "./SummaryParts.svelte";
+  import { batchFigures, dayFigures } from "./summaryFigures";
 
   let {
     day,
@@ -77,10 +75,8 @@
 
   const save = async () => {
     const path = await onSave(account, order);
-    if (path) saved = words.saved(path.split(/[\/]/).pop() ?? path);
+    if (path) saved = words.saved(path.split(/[\\/]/).pop() ?? path);
   };
-
-  const counted = (count: Count) => `${count.n} ${count.n === 1 ? count.one : count.many}`;
 </script>
 
 <main>
@@ -106,34 +102,8 @@
   {:else if !view}
     <p class="muted">{words.loading}</p>
   {:else}
-    <p class="counts">{view.counts}</p>
-    {#each view.parts as part, index (index)}
-      {#if part.kind === "facts"}
-        <SummaryCard heading={part.heading} right={part.right}>
-          {#each part.rows as row, i (i)}
-            <div class="row" class:bold={row.bold}>
-              <span class="key">{row.key ?? ""}</span>
-              <span class="text">{row.text}</span>
-              {#each row.counts as count, c (c)}
-                <span class="count">{count ? counted(count) : ""}</span>
-              {/each}
-            </div>
-          {/each}
-        </SummaryCard>
-      {:else if part.kind === "inputs"}
-        <SummaryInputs heading={part.heading} batches={part.batches} />
-      {:else if part.kind === "contents"}
-        <SummaryContents
-          heading={part.heading}
-          right={part.right}
-          rows={part.rows}
-          sort={order.contents}
-          onSort={sortContents}
-        />
-      {:else}
-        <SummaryPicks heading={part.heading} rows={part.rows} sort={order.picks} onSort={sortPicks} />
-      {/if}
-    {/each}
+    <SummaryFigures figures={batch === null ? dayFigures(view.totals) : batchFigures(view.totals)} />
+    <SummaryParts parts={view.parts} {order} onSortPicks={sortPicks} onSortContents={sortContents} />
   {/if}
 </main>
 
@@ -160,43 +130,11 @@
   }
 
   .muted,
-  .counts,
   .saved {
     color: var(--text-muted);
   }
 
-  .counts {
-    margin: 0 0 0.9rem;
-  }
-
   .error {
     color: var(--danger);
-  }
-
-  /* Ruled rows: the key, the text taking the room left, then the counts. */
-  .row {
-    display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr) 7rem 7rem;
-    gap: 0.9rem;
-    align-items: baseline;
-    padding: 0.3rem 0.75rem;
-    border-bottom: 1px solid var(--border-soft);
-  }
-
-  .row:last-child {
-    border-bottom: none;
-  }
-
-  .bold,
-  .key {
-    font-weight: 600;
-  }
-
-  .text {
-    overflow-wrap: anywhere;
-  }
-
-  .count {
-    font-variant-numeric: tabular-nums;
   }
 </style>

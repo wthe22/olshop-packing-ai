@@ -1,0 +1,135 @@
+// @vitest-environment jsdom
+// The Summary page drawn against a faked back end: the dates' choices, the span as its title, the
+// figures, the accounts and couriers with their parts of the orders, and the orders per day as a
+// chart whose columns name their dates and as a table whose dates open the Day screen.
+//
+// Run in `app/`: `npm test`.
+
+import { test } from "vitest";
+import assert from "node:assert/strict";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
+
+import { useBackend } from "./backend.mjs";
+
+const { default: RangeSummaryScreen } = await import("../src/lib/RangeSummaryScreen.svelte");
+const { default: DaysChart } = await import("../src/lib/DaysChart.svelte");
+const { texts } = await import("../src/texts.ts");
+
+const words = texts.range;
+// jsdom measures nothing: a chart is 0 pixels wide there, and is drawn by its own test below.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+const count = (n, one, many) => ({ n, one, many });
+const row = (text, orders, units) => ({
+  key: null,
+  text,
+  bold: false,
+  counts: [count(orders, "order", "orders"), units === undefined ? null : count(units, "unit", "units")],
+});
+
+const shown = {
+  view: {
+    title: "Summary · All accounts · 2026-12-01 to 2026-12-07",
+    counts: "30 orders · 45 units · 2 days · 4 batches",
+    totals: { orders: 30, units: 45, batches: 4, groups: 0 },
+    parts: [
+      {
+        kind: "days",
+        heading: "Orders per day",
+        rows: [
+          { date: "2026-12-01", orders: 10, units: 15, batches: 2 },
+          { date: "2026-12-07", orders: 20, units: 30, batches: 2 },
+        ],
+      },
+      { kind: "counts", heading: "Accounts", right: null, rows: [row("Toko Alfa", 20, 30), row("Toko Beta", 10, 15)] },
+      { kind: "counts", heading: "Couriers", right: null, rows: [row("J&T", 30)] },
+      { kind: "picks", heading: "Items (units packed)", rows: [{ units: 45, item: "Sepatu" }] },
+    ],
+  },
+  from: "2026-12-01",
+  to: "2026-12-07",
+  accounts: ["Toko Alfa", "Toko Beta"],
+};
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+test("the page shows the span, the figures, the counts and the orders per day", async () => {
+  const opened = [];
+  const calls = useBackend({
+    range_summary_view: () => shown,
+    range_summary_close: () => undefined,
+  });
+  render(RangeSummaryScreen, {
+    today: "2026-12-07",
+    writing: false,
+    waitFor: (_text, job) => job(),
+    onOpenDate: (day) => opened.push(day),
+  });
+  await tick();
+  await tick();
+
+  const choices = screen.getAllByRole("radio").map((radio) => radio.textContent);
+  assert.deepEqual(choices.slice(0, 6), Object.values(words.presets));
+  assert.ok(screen.getByRole("heading", { name: "Tue, 1 Dec – Mon, 7 Dec 2026" }));
+  const orders = within(screen.getByRole("group", { name: "Orders" }));
+  assert.ok(orders.getByText("30") && orders.getByText("in 4 batches"));
+  assert.ok(within(screen.getByRole("group", { name: "Orders a day" })).getByText("most 20 on Mon, 7 Dec"));
+
+  const alfa = screen.getByText("Toko Alfa", { selector: "td" }).closest("tr");
+  assert.deepEqual(
+    [...alfa.querySelectorAll("td")].map((cell) => cell.textContent),
+    ["Toko Alfa", "", "67%", "20 orders", "30 units"],
+  );
+  const courier = screen.getByText("J&T").closest("tr");
+  assert.equal(courier.querySelectorAll("td").length, 4, "the couriers count no units");
+
+  await fireEvent.click(screen.getByRole("radio", { name: words.views.table }));
+  const heads = screen.getAllByRole("columnheader").map((head) => head.textContent);
+  assert.deepEqual(heads.slice(0, 4), Object.values(words.columns));
+  await fireEvent.click(screen.getByRole("button", { name: "Mon, 7 Dec 2026" }));
+  assert.deepEqual(opened, ["2026-12-07"]);
+
+  await fireEvent.click(screen.getByRole("radio", { name: words.presets.all }));
+  await tick();
+  assert.deepEqual(calls.filter((call) => call.command === "range_summary_view").at(-1).args.choice, {
+    range: null,
+    account: null,
+  });
+});
+
+test("the chart draws a column for each date with orders, the busiest one numbered", async () => {
+  const opened = [];
+  const columns = [
+    { date: "2026-12-05", last: "2026-12-05", orders: 4, units: 5, batches: 1 },
+    { date: "2026-12-06", last: "2026-12-06", orders: 0, units: 0, batches: 0 },
+    { date: "2026-12-07", last: "2026-12-07", orders: 20, units: 30, batches: 2 },
+  ];
+  const { container } = render(DaysChart, {
+    columns,
+    step: "day",
+    width: 600,
+    label: "Orders per day",
+    onOpenDate: (day) => opened.push(day),
+  });
+  assert.equal(container.querySelectorAll("path.column").length, 2);
+  assert.equal(container.querySelector("text.most").textContent, "20");
+  assert.deepEqual(
+    [...container.querySelectorAll("text.date")].map((label) => label.textContent),
+    ["5 Dec", "6 Dec", "7 Dec"],
+  );
+
+  // The plot starts after the axis numbers (`20`: 28 pixels) and each column takes a third of the rest.
+  const hit = container.querySelector("rect.hit");
+  const slot = (600 - 28 - 6) / 3;
+  await fireEvent.pointerMove(hit, { clientX: 2.5 * slot });
+  assert.ok(screen.getByText("Mon, 7 Dec 2026") && screen.getByText(words.dayTip(20, 30, 2)));
+  await fireEvent.click(hit);
+  assert.deepEqual(opened, ["2026-12-07"]);
+  await fireEvent.pointerMove(hit, { clientX: 1.5 * slot });
+  assert.ok(screen.getByText(words.dayTip(0, 0, 0)));
+  await fireEvent.click(hit);
+  assert.deepEqual(opened, ["2026-12-07"], "a date without orders opens nothing");
+});

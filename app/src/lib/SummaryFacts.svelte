@@ -1,0 +1,50 @@
+<script lang="ts">
+  // A part of ruled rows as the PDF prints it: a bold key, the text, then up to two counts.
+  import type { Count, FactRow } from "./api/summary";
+  import SummaryCard from "./SummaryCard.svelte";
+
+  let { heading, right, rows }: { heading: string; right: string | null; rows: FactRow[] } = $props();
+
+  const counted = (count: Count) => `${count.n.toLocaleString("en-US")} ${count.n === 1 ? count.one : count.many}`;
+</script>
+
+<SummaryCard {heading} {right}>
+  {#each rows as row, i (i)}
+    <div class="row" class:bold={row.bold}>
+      <span class="key">{row.key ?? ""}</span>
+      <span class="text">{row.text}</span>
+      {#each row.counts as count, c (c)}
+        <span class="count">{count ? counted(count) : ""}</span>
+      {/each}
+    </div>
+  {/each}
+</SummaryCard>
+
+<style>
+  /* Ruled rows: the key, the text taking the room left, then the counts. */
+  .row {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 7rem 7rem;
+    gap: 0.9rem;
+    align-items: baseline;
+    padding: 0.3rem 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  .bold,
+  .key {
+    font-weight: 600;
+  }
+
+  .text {
+    overflow-wrap: anywhere;
+  }
+
+  .count {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -47,7 +47,8 @@ fn facts(record: &BatchSaved, whole: &BatchSaved, app: &str, couriers: &[Courier
 /// A facts part as the PDF prints it.
 pub(crate) fn printed(part: &Part) -> Section {
     match part {
-        Part::Facts(section) => section.clone(),
+        Part::Facts(section) | Part::Counts(section) => section.clone(),
+        Part::Days { heading, rows } => crate::range_summary::days_section(heading, rows),
         Part::Inputs { heading, batches } => inputs_section(heading, batches),
         Part::Contents { .. } | Part::Picks { .. } => panic!("not a facts part"),
     }
@@ -366,8 +367,9 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
         .parts
         .iter()
         .map(|part| match part {
-            Part::Facts(section) => section.heading.as_str(),
-            Part::Inputs { heading, .. }
+            Part::Facts(section) | Part::Counts(section) => section.heading.as_str(),
+            Part::Days { heading, .. }
+            | Part::Inputs { heading, .. }
             | Part::Contents { heading, .. }
             | Part::Picks { heading, .. } => heading.as_str(),
         })
@@ -380,7 +382,7 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
             "Pick summary (units to take from stock)"
         ]
     );
-    assert!(matches!(&view.parts[0], Part::Facts(section) if section.heading == "Accounts"));
+    assert!(matches!(&view.parts[0], Part::Counts(section) if section.heading == "Accounts"));
     let Some(Part::Picks { rows, .. }) = view.parts.last() else {
         panic!("the picks come last");
     };

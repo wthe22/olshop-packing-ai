@@ -16,6 +16,7 @@ column. Sketches show the English texts and made-up names, IDs and counts.
 | [Sort rules](sort-rules.md) | The boxes editor for the sort rules of `config.toml` |
 | [Summary](summary.md) | A batch's or the open date's summary in the app, without a PDF |
 | [Search](search.md) | Finding saved orders, their trace, and **Reprint** |
+| [Summary of several dates](range-summary.md) | The orders of a week, a month or every date: figures, orders per day, accounts, couriers, items |
 | [Accounts](accounts.md) | One account at a time: its shops, its orders per date, rename and delete |
 | [Archive](archive.md) | Old dates without their PDFs: each date's size, archiving by hand and on its own |
 | [Settings](settings.md) | The theme, the data folder, *About* and the changelog |
@@ -28,7 +29,7 @@ column. Sketches show the English texts and made-up names, IDs and counts.
   ▲                    choose files                    sort rule, adjust groups                 │
   └──────────────────────────────── back to the Day screen, new batch shown ◄───────────────────┘
  From the Day screen: [Open] a file to print it · the printed tick · [Amend] / [Revert] the newest batch ·
- [Search] (and Reprint) · [Accounts] · [Sort rules] · [Settings] · the panel: another date
+ [Search] (and Reprint) · [Summary] · [Accounts] · [Sort rules] · [Settings] · the panel: another date
  Between (reading…) and Plan: the logo prompt, the shop prompt for a shop no account lists, and Repeated
  orders when an order appears twice.
 ```
@@ -40,7 +41,7 @@ A normal batch: **New batch** → **Add files** → **Read labels** → (the pla
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [▯] ◈ Packing v0.7                         🔍 Search  ◫ Accounts  ≡ Sort rules  ⚙ Settings │
+│ [▯] ◈ Packing v0.7              🔍 Search  ▥ Summary  ◫ Accounts  ≡ Sort rules  ⚙ Settings │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │                               (the current screen)                                     │
 └────────────────────────────────────────────────────────────────────────────────────────┘
@@ -51,9 +52,9 @@ A normal batch: **New batch** → **Add files** → **Read labels** → (the pla
   from the one place ([Settings › The version](settings.md#the-version)).
 - **The open date** is the [Day](day.md) screen's title: it says where everything is saved. Changing the
   date while a draft is open asks first ("Discard the batch being prepared?").
-- **Search**, **Accounts**, **Sort rules** and **Settings** open over the current screen; the **×**, a click beside it or
-  `Esc` returns to it (an open draft is kept and recounted). In a window under 56 rem (a window well under
-  full width) the four show their icons only, their names as tooltips.
+- **Search**, **Summary**, **Accounts**, **Sort rules** and **Settings** open over the current screen; the **×**, a click
+  beside it or `Esc` returns to it (an open draft is kept and recounted). In a window under 56 rem (a window
+  well under full width) the five show their icons only, their names as tooltips.
 - The theme (**Light**, **Dark** or **System**) is chosen in [Settings](settings.md) ([D-UI-8](../decisions/ui.md)).
 
 ## The look

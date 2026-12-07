@@ -1,6 +1,7 @@
 //! A summary as its parts, in the order the PDF prints them: what the summary PDF and the day
 //! summary draw, and what the app's Summary screen shows (ui/summary.md). Built without PDFium.
 
+use jiff::civil::Date;
 use packing_engine::ids::BatchId;
 use serde::Serialize;
 
@@ -17,7 +18,19 @@ pub struct SummaryView {
     pub title: String,
     /// The header's counts; the PDF adds the time it was printed.
     pub counts: String,
+    /// The same counts as numbers, for the screen's figures.
+    pub totals: Totals,
     pub parts: Vec<Part>,
+}
+
+/// What a summary counts: its orders and units, and the batches and group PDFs that hold them (a
+/// summary of several dates counts no groups: they differ from date to date).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Totals {
+    pub orders: usize,
+    pub units: u32,
+    pub batches: usize,
+    pub groups: usize,
 }
 
 /// One part under its heading bar. The PDF starts a part of another kind than the one before on a
@@ -25,8 +38,13 @@ pub struct SummaryView {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Part {
-    /// Ruled rows: the accounts, couriers, a batch as its Day card.
+    /// Ruled rows: a batch as its Day card, the warnings, the sort rule.
     Facts(Section),
+    /// Names with their counts, short enough to stand beside each other on the screen: the
+    /// accounts, the couriers. The PDF draws them as facts.
+    Counts(Section),
+    /// Each date of a summary of several dates, oldest first.
+    Days { heading: String, rows: Vec<DayRow> },
     /// The label PDFs each batch was read from, with where their pages went.
     Inputs {
         heading: String,
@@ -40,6 +58,15 @@ pub enum Part {
     },
     /// The units to take from stock per item.
     Picks { heading: String, rows: Vec<Pick> },
+}
+
+/// A date's orders, units and batches.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct DayRow {
+    pub date: Date,
+    pub orders: usize,
+    pub units: u32,
+    pub batches: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -78,10 +105,10 @@ pub struct Ledger {
 }
 
 impl Part {
-    /// The pick part of `picks`; none when there is nothing to pick.
-    pub(crate) fn picks(picks: Vec<(i64, String)>) -> Option<Part> {
+    /// The pick part of `picks` under `heading`; none when there is nothing to pick.
+    pub(crate) fn picks(heading: &str, picks: Vec<(i64, String)>) -> Option<Part> {
         (!picks.is_empty()).then(|| Part::Picks {
-            heading: PICKS_HEADING.to_string(),
+            heading: heading.to_string(),
             rows: picks
                 .into_iter()
                 .map(|(units, item)| Pick { units, item })

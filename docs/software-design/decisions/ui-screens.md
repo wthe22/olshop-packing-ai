@@ -142,3 +142,24 @@ chose it over a print window of its own or the Windows dialog (2026-12-02). The 
 code, as its print preview does ([D-APP-26](app-features.md)); the PC's viewer cannot be told a page.
 
 **Applies to.** [Day](../ui/day.md), [Search](../ui/search.md), [program](../app/program.md).
+
+## D-UI-27 — A summary of several dates, and figures on every summary
+
+**Decision.** **Summary** in the title bar opens the [summary of several dates](../ui/range-summary.md): the
+last 7 or 30 days, this month, last month, every date or a range of the owner's own, of every account or of
+one. Its dates are read one at a time with their progress and **Cancel**, and only their counts are kept. It
+shows the figures as tiles (orders, units, days packed, orders a day), the orders per day as a chart or a
+table whose dates open the Day screen, the accounts and couriers side by side with their parts of the
+orders, the units per item and the order contents; **Save to PDF** saves it where the owner chooses, as the
+other summaries. The [Summary](../ui/summary.md) screen of a batch or a date takes the same figures in place
+of its line of counts, and the same accounts and couriers side by side; its parts stay its own.
+
+**Why.** The owner asked (2026-12-07) for a summary across days in the title bar, designed with care for its
+content, layout and style and consistent with the other screens, and for the existing summary to adapt to
+the new design where its contents differ rather than be replaced. The chart has one series, so it needs no
+legend; the table carries the same numbers for reading and printing. Counts per date keep a year of dates
+small ([D-APP-48](app.md)); the summary read last is kept while the page is open, so a sort or a save reads
+no date again.
+
+**Applies to.** [Summary of several dates](../ui/range-summary.md), [Summary](../ui/summary.md),
+[range summary PDF](../labels/range-summary.md), [window frame](../ui/README.md#window-frame).
