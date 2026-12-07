@@ -64,12 +64,23 @@ impl Order {
 /// `orders.display_name`: the name up to the first `|` plus the variation after an em dash;
 /// `Default` is no variation.
 pub fn display_name(name: &str, variation: &str) -> String {
-    let short = name.split('|').next().unwrap_or("").trim();
-    let variant = variation.trim();
-    if !variant.is_empty() && variant != DEFAULT_VARIATION {
-        format!("{short} — {variant}")
-    } else {
-        short.to_string()
+    let short = short_name(name);
+    match shown_variation(variation) {
+        "" => short.to_string(),
+        variant => format!("{short} — {variant}"),
+    }
+}
+
+/// An item's name as a summary shows it: up to the first `|`.
+pub fn short_name(name: &str) -> &str {
+    name.split('|').next().unwrap_or("").trim()
+}
+
+/// A variation as a summary shows it: empty for none, and for `Default`.
+pub fn shown_variation(variation: &str) -> &str {
+    match variation.trim() {
+        DEFAULT_VARIATION => "",
+        variant => variant,
     }
 }
 

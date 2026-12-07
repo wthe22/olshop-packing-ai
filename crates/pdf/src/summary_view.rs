@@ -6,7 +6,7 @@ use packing_engine::ids::BatchId;
 use serde::Serialize;
 
 pub use crate::facts::{Count, Row, Section};
-pub use crate::summary_pdf::content::ContentRow;
+pub use crate::summary_pdf::content::{ContentRow, ItemLine};
 
 /// The pick part's heading.
 pub(crate) const PICKS_HEADING: &str = "Pick summary (units to take from stock)";
@@ -69,10 +69,13 @@ pub struct DayRow {
     pub batches: usize,
 }
 
+/// The units of one item to take from stock: its name up to the first `|`, and its variation,
+/// empty for none.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Pick {
     pub units: i64,
-    pub item: String,
+    pub name: String,
+    pub variant: String,
 }
 
 /// A batch's label PDFs in reading order, and its ledger.
@@ -106,13 +109,10 @@ pub struct Ledger {
 
 impl Part {
     /// The pick part of `picks` under `heading`; none when there is nothing to pick.
-    pub(crate) fn picks(heading: &str, picks: Vec<(i64, String)>) -> Option<Part> {
+    pub(crate) fn picks(heading: &str, picks: Vec<Pick>) -> Option<Part> {
         (!picks.is_empty()).then(|| Part::Picks {
             heading: heading.to_string(),
-            rows: picks
-                .into_iter()
-                .map(|(units, item)| Pick { units, item })
-                .collect(),
+            rows: picks,
         })
     }
 

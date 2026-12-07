@@ -1,6 +1,7 @@
 <script lang="ts">
   // A part's order contents, each with its number, its items and its orders, sorted by the head
-  // clicked; a long list is drawn in steps.
+  // clicked; a long list is drawn in steps. An item is a line as Search's: its quantity, its name and
+  // its variation, each in its own column.
   import { texts } from "../texts";
   import type { ContentKey, ContentRow, Sort } from "./api/summary";
   import SortHead from "./SortHead.svelte";
@@ -46,7 +47,13 @@
         <tr>
           <td class="key number">{row.number}</td>
           <td>
-            {#each row.items as item, i (i)}<div>{item}</div>{/each}
+            {#each row.items as item, i (i)}
+              <div class="line">
+                <span class="qty">×{item.quantity}</span>
+                <span>{item.name}</span>
+                <span class="variant">{item.variant}</span>
+              </div>
+            {/each}
           </td>
           <td class="num">{row.orders.toLocaleString("en-US")}</td>
         </tr>
@@ -65,6 +72,22 @@
 
   td.num {
     font-weight: 600;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 26rem) minmax(0, 1fr);
+    gap: 0 0.75rem;
+  }
+
+  .qty {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .variant {
+    color: var(--text-muted);
   }
 
   .more {

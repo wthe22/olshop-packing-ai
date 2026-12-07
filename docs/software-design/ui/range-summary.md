@@ -7,16 +7,16 @@ in read-only mode and on archived dates. **Save to PDF** saves it as shown where
 ([range summary PDF](../labels/range-summary.md)).
 
 ```
-┌─ Summary ────────────────────────────────────────────────────────────────────────────────────────── × ┐
+┌─ Summary ─────────────────────────────────────────────────────────────────────────────────────────── × ┐
 │ ┌────────────────────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │ [Last 7 days│Last 30 days│This month│Last month│All days│Custom]  [All accounts ▾]  [Save to PDF]  │ │
 │ └────────────────────────────────────────────────────────────────────────────────────────────────────┘ │
 │ Tue, 1 Dec – Mon, 7 Dec 2026                                                                           │
-│ ┌ ORDERS ─────────┐ ┌ UNITS ─────────────┐ ┌ DAYS PACKED ─┐ ┌ ORDERS A DAY ──────────┐                 │
-│ │ 1,284           │ │ 2,071              │ │ 6            │ │ 214                    │                 │
-│ │ in 9 batches    │ │ 1.6 units an order │ │ of 7 days    │ │ most 301 on Mon, 7 Dec │                 │
-│ └─────────────────┘ └────────────────────┘ └──────────────┘ └────────────────────────┘                 │
-│ ▓ Orders per day                                                                        [Chart│Table] ▓ │
+│ ┌ ORDERS ───────────────────────┐ ┌ UNITS ────────────────────────┐ ┌ ORDERS A DAY ──────────────────┐ │
+│ │ 1,284                         │ │ 2,071                         │ │ 214                            │ │
+│ │ in 9 batches                  │ │ 1.6 units an order            │ │ most 301 on Mon, 7 Dec         │ │
+│ └───────────────────────────────┘ └───────────────────────────────┘ └────────────────────────────────┘ │
+│ ▓ Orders per day                                                                       [Chart│Table] ▓ │
 │    300 ┤                                                    301                                        │
 │    200 ┤        ▆▆        ▆▆                  ▆▆            ██                                         │
 │    100 ┤  ▆▆    ██        ██        ▆▆        ██            ██                                         │
@@ -25,9 +25,11 @@ in read-only mode and on archived dates. **Save to PDF** saves it as shown where
 │ ▓ Accounts                                   ▓ ▓ Couriers                                   ▓          │
 │   Toko Alfa  ███████░░░  67%  860 orders  1,390 units   J&T Express  ███████░░░  71%  912 orders       │
 │   Toko Beta  ███░░░░░░░  33%  424 orders    681 units   SPX          ███░░░░░░░  29%  372 orders       │
-│ ▓ Items (units packed)                                                                               ▓ │
-│   UNITS ▼  ITEM                                                                                        │
-│     820    Sepatu Standar Samping Motor — honda                                                        │
+│ ▓ Items (units packed)                                                              [Variants│Items] ▓ │
+│   UNITS ▼  ITEM                                              VARIANT                                   │
+│     820    Sepatu Standar Samping Motor                      honda                                     │
+│     410                                                      yamaha                                    │
+│     388    Spion Beat                                                                                  │
 │ ▓ Order contents (orders per content)                                 212 contents · 1,284 orders    ▓ │
 │   NO. ▲   ITEMS                                                                  ORDERS                │
 └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -46,8 +48,9 @@ in read-only mode and on archived dates. **Save to PDF** saves it as shown where
   save reads no date again; closing the page drops it.
 - **The title** is the span read: *Tue, 1 Dec – Mon, 7 Dec 2026*. A span without a saved order says *No
   saved orders on these dates.*
-- **The figures**: the orders and the batches that hold them, the units and the units an order, the days
-  packed of the span's days, and the orders on a packed day with the busiest date.
+- **The figures**: the orders and the batches that hold them, the units and the units an order, and the
+  orders on a date with an order with the busiest date. The dates packed are not a figure: the owner knows
+  them without a summary ([D-UI-28](../decisions/ui-screens.md)).
 - **Orders per day** is a chart, or a table under **Table**. The chart has a column for every date of the
   span, on one axis in round steps, the busiest column's number above it and the dates under every few
   columns; when the dates are too many for the width a column holds a week, from its Monday, or a month, and
@@ -58,9 +61,9 @@ in read-only mode and on archived dates. **Save to PDF** saves it as shown where
 - **Accounts** (all accounts only) and **Couriers** stand side by side, stacked on a narrow window: each
   name with its part of the orders as a bar and a percentage, then its orders (and an account's units). The
   couriers' orders unnamed by any clue are *Unknown*, last.
-- **Items (units packed)**: the units per item, the most packed first; **Order contents**: each content with
-  its number (1 is the most ordered), its items and its orders. Their heads sort them as on the
-  [Summary](summary.md) screen.
+- **Items (units packed)**: the units per item, the most packed first, in the columns and the two views of
+  the [Summary](summary.md) screen's picks; **Order contents**: each content with its number (1 is the most
+  ordered), its items as Search's and its orders. Their heads sort them as on the Summary screen.
 - **Save to PDF** asks where to save, offering `{first} to {last} Summary.pdf` or
   `{first} to {last} Summary - {account}.pdf`, and saves the summary shown there, sorted as shown; the line
   *Saved {file}* shows beside the button until the summary shown changes. Closing the dialog saves nothing.

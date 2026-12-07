@@ -10,7 +10,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use packing_engine::ids::{OrderId, TrackingId};
-use packing_engine::orders::{Line, Order, display_name};
+use packing_engine::orders::{Line, Order, display_name, short_name, shown_variation};
 use packing_engine::rules::{evaluate, fields_used, format_condition, parse_condition};
 use serde_json::Value;
 
@@ -284,4 +284,7 @@ fn a_display_name_cuts_at_the_pipe_and_appends_a_variation() {
     for (name, variation, expected) in cases {
         assert_eq!(display_name(name, variation), expected);
     }
+    assert_eq!(short_name(" Spion Beat | Kaca Spion Motor"), "Spion Beat");
+    assert_eq!(shown_variation(" honda "), "honda");
+    assert_eq!(shown_variation("Default"), "");
 }

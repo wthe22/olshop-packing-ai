@@ -10,6 +10,15 @@ something or works differently), **New**, **Improved** or **Bug fix** (at least 
 files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
 own that sums them up, its lines tagged afresh.
 
+## 0.9.0-alpha.11 — 2026-12-07
+
+- [Improved, UI] The items of a summary show the name and the variant in columns of their own; Items at
+  their head totals each item over its variants, which open under it with a click. Order contents show
+  each item as Search does: the quantity, the name, the variant.
+- [Improved, UI] The Summary page no longer shows the days packed.
+- [Improved, Backend] The pick pages of a summary PDF print the name and the variant in columns, the name
+  once over its variants; the PDF of several dates no longer counts its days.
+
 ## 0.9.0-alpha.10 — 2026-12-07
 
 - [New, UI] Summary in the title bar shows the totals of several dates: the last 7 or 30 days, this month,

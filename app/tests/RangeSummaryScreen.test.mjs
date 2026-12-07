@@ -33,7 +33,7 @@ const row = (text, orders, units) => ({
 const shown = {
   view: {
     title: "Summary · All accounts · 2026-12-01 to 2026-12-07",
-    counts: "30 orders · 45 units · 2 days · 4 batches",
+    counts: "30 orders · 45 units · 4 batches",
     totals: { orders: 30, units: 45, batches: 4, groups: 0 },
     parts: [
       {
@@ -46,7 +46,7 @@ const shown = {
       },
       { kind: "counts", heading: "Accounts", right: null, rows: [row("Toko Alfa", 20, 30), row("Toko Beta", 10, 15)] },
       { kind: "counts", heading: "Couriers", right: null, rows: [row("J&T", 30)] },
-      { kind: "picks", heading: "Items (units packed)", rows: [{ units: 45, item: "Sepatu" }] },
+      { kind: "picks", heading: "Items (units packed)", rows: [{ units: 45, name: "Sepatu", variant: "" }] },
     ],
   },
   from: "2026-12-01",

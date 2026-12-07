@@ -21,10 +21,11 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 │    130 pages read · 129 written · 1 left out (1 repeat, 0 saved earlier)               │
 │  ▓ 2-A  Sepatu                                                 88 orders · 96 units  ▓ │
 │    NO. ▲   ITEMS                                                         ORDERS        │
-│    A-1     Sepatu Standar Samping Motor ×1                                   80        │
-│  ▓ Pick summary (units to take from stock)                                           ▓ │
-│    UNITS   ITEM ▲                                                                      │
-│       96   Sepatu Standar Samping Motor                                                │
+│    A-1       ×1  Sepatu Standar Samping Motor        honda                   80        │
+│  ▓ Pick summary (units to take from stock)                         [Variants│Items]  ▓ │
+│    UNITS   ITEM ▲                                    VARIANT                           │
+│       88   Sepatu Standar Samping Motor              honda                             │
+│        8                                             yamaha                            │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -46,12 +47,24 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   when no order names a sender), its pages and short hash, then a line of where the batch's pages went (*130 pages read · 129 written · 1 left out (1 repeat,
   0 saved earlier)*). On the day summary each batch's files stand under the line *Batch 2 · 1 file*, newest
   batch first.
-- **Order contents** (a group's, or the day's) are a table under the heads *No.*, *Items*, *Orders*, and the
-  **picks** a table under *Units*, *Item*. A click on a head sorts its table by that column; a second click
+- **Order contents** (a group's, or the day's) are a table under the heads *No.*, *Items*, *Orders*: each
+  item a line as on [Search](search.md), its quantity (*×2*), its name and its variation apart.
+- **The picks** are a table under *Units*, *Item*, *Variant*: the item's name up to its first `|`, and its
+  variation in a column of its own, muted as on Search, empty for none; beside the item's other variations
+  it reads *No variant* ([D-UI-28](../decisions/ui-screens.md)). The name's column is as wide as a long
+  name, so the variation follows it on a wide window; the order contents' lines do the same. **Variants|Items**
+  at the card's head shows them one row a variation, the first view, or one row an item. One row a
+  variation: the name heads the rows of its variations, with no rule between them. One row an item: its units
+  over every variation and *3 variants* beside it; a click on its name (a chevron before it) opens its
+  variations under it, each with its units, and a second click closes them. An item of one variation shows
+  that variation in its row and opens nothing. The view chosen stays while the app runs, on every summary.
+- A click on a head sorts its table by that column; a second click
   on it turns the order around; the arrow shows on the head in use. The first click on a count starts with
   the most, on a name or a number from A or 1. A content keeps its number in any order, and rows that are
-  the same in that column stay in printing order. A sort applies to every group of the summary at once and
-  stays while the screen is open; it starts as the PDF's own order (picks by item, contents by number).
+  the same in that column stay in printing order. Picks by item sort by name, then variation; one row an
+  item, the items follow the sort, by name or by their units, and their variations the picks' order. A sort
+  applies to every group of the summary at once and stays while the screen is open; it starts as the PDF's
+  own order (picks by item, contents by number).
 - **Save to PDF** asks where to save, offering `{date} Day Summary.pdf`, `{date} Day Summary - {account}.pdf`,
   `{date} Batch {n} Summary.pdf` or `{date} Batch {n} Summary - {account}.pdf`, and saves the summary shown
   there, its picks and order contents in the order shown; nothing opens, and the line *Saved {file}* shows

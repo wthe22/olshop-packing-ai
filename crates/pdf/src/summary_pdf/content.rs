@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use packing_engine::ids::{BatchId, CourierCode, PdfId};
-use packing_engine::orders::display_name;
+use packing_engine::orders::{short_name, shown_variation};
 use packing_engine::record::{
     AccountCount, BatchSaved, LeftOutReason, SCHEMA, SavedOrder, account_counts, order_units,
 };
@@ -15,7 +15,7 @@ use packing_engine::workflows::{Courier, courier_name};
 use crate::PDFIUM_VERSION;
 use crate::facts::{Row, Section};
 use crate::summary_pdf::SummaryFacts;
-use crate::summary_view::{BatchInputs, InputFile, Ledger, Part};
+use crate::summary_view::{BatchInputs, InputFile, Ledger, Part, Pick};
 
 /// The header's counts: orders, units and group PDFs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,12 +38,13 @@ pub(crate) fn counts(record: &BatchSaved) -> Counts {
     }
 }
 
-/// The units per item: (display name, name, variation) → units.
-pub(crate) type PickTally = BTreeMap<(String, String, String), i64>;
+/// The units per item: (name and variation as shown, name, variation) → units, so the variations
+/// of an item follow each other.
+pub(crate) type PickTally = BTreeMap<(String, String, String, String), i64>;
 
-/// The units to take from stock per item (name and variation) over the batches, as (units,
-/// display name), sorted by display name, then name and variation.
-pub(crate) fn picks<'r>(records: impl IntoIterator<Item = &'r BatchSaved>) -> Vec<(i64, String)> {
+/// The units to take from stock per item (name and variation) over the batches, sorted by the
+/// name and variation they are shown with.
+pub(crate) fn picks<'r>(records: impl IntoIterator<Item = &'r BatchSaved>) -> Vec<Pick> {
     let mut tally = PickTally::new();
     tally_picks(&mut tally, records);
     pick_lines(tally)
@@ -58,7 +59,8 @@ pub(crate) fn tally_picks<'r>(
         for order in &record.orders {
             for item in &record.contents[order.content as usize].items {
                 let key = (
-                    display_name(&item.name, &item.variant),
+                    short_name(&item.name).to_string(),
+                    shown_variation(&item.variant).to_string(),
                     item.name.clone(),
                     item.variant.clone(),
                 );
@@ -68,11 +70,15 @@ pub(crate) fn tally_picks<'r>(
     }
 }
 
-/// The tally as (units, display name), in its order.
-pub(crate) fn pick_lines(tally: PickTally) -> Vec<(i64, String)> {
+/// The tally as picks, in its order.
+pub(crate) fn pick_lines(tally: PickTally) -> Vec<Pick> {
     tally
         .into_iter()
-        .map(|((display, _, _), units)| (units, display))
+        .map(|((name, variant, _, _), units)| Pick {
+            units,
+            name,
+            variant,
+        })
         .collect()
 }
 
@@ -87,13 +93,39 @@ pub(crate) struct GroupSection {
     pub contents: Vec<ContentRow>,
 }
 
-/// One order content of a group: its number in the group (`A-1`), its items as
-/// `display name ×quantity`, and its orders.
+/// One order content of a group: its number in the group (`A-1`), its items, and its orders.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct ContentRow {
     pub number: String,
-    pub items: Vec<String>,
+    pub items: Vec<ItemLine>,
     pub orders: usize,
+}
+
+/// One item of an order content: its name up to the first `|`, its variation (empty for none) and
+/// its quantity.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct ItemLine {
+    pub name: String,
+    pub variant: String,
+    pub quantity: u16,
+}
+
+impl ItemLine {
+    pub(crate) fn new(name: &str, variation: &str, quantity: u16) -> ItemLine {
+        ItemLine {
+            name: short_name(name).to_string(),
+            variant: shown_variation(variation).to_string(),
+            quantity,
+        }
+    }
+
+    /// The line as the PDF prints it: `Spion Beat — honda ×2`.
+    pub(crate) fn text(&self) -> String {
+        match self.variant.as_str() {
+            "" => format!("{} ×{}", self.name, self.quantity),
+            variant => format!("{} — {variant} ×{}", self.name, self.quantity),
+        }
+    }
 }
 
 /// Each group PDF in group order, with its order contents.
@@ -133,10 +165,7 @@ pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
                         number: format!("{code}-{}", index + 1),
                         items: items(content)
                             .iter()
-                            .map(|item| {
-                                let name = display_name(&item.name, &item.variant);
-                                format!("{name} ×{}", item.quantity)
-                            })
+                            .map(|item| ItemLine::new(&item.name, &item.variant, item.quantity))
                             .collect(),
                         orders,
                     })

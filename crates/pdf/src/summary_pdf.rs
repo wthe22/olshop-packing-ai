@@ -168,11 +168,7 @@ pub fn write_view(
             }
             Part::Picks { heading, rows } => {
                 draw_bar(&mut builder, heading, None, ROW_H);
-                let rows: Vec<(i64, String)> = rows
-                    .iter()
-                    .map(|pick| (pick.units, pick.item.clone()))
-                    .collect();
-                builder.draw_summary_rows(&rows);
+                builder.draw_summary_rows(rows);
             }
         }
     }
@@ -205,7 +201,7 @@ fn draw_content(
     let lines: Vec<String> = content
         .items
         .iter()
-        .flat_map(|item| measure.wrap(item, width, Font::Arial, ROW_PT))
+        .flat_map(|item| measure.wrap(&item.text(), width, Font::Arial, ROW_PT))
         .collect();
     let height = ROW_H * lines.len() as f32;
     keep_together(builder, height + 2.0 * RULE_GAP, heading);

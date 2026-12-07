@@ -25,21 +25,19 @@ test("a batch's and a date's figures: orders, units an order and group PDFs", ()
   ]);
 });
 
-test("the figures of several dates: the days packed of the span and the busiest date", () => {
+test("the figures of several dates: orders, units and the orders a day with the busiest date", () => {
   const days = [
     { date: "2026-12-01", orders: 10, units: 15, batches: 2 },
     { date: "2026-12-07", orders: 20, units: 30, batches: 2 },
   ];
-  assert.deepEqual(plain(rangeFigures({ orders: 30, units: 45, batches: 4, groups: 0 }, days, 7)), [
+  assert.deepEqual(plain(rangeFigures({ orders: 30, units: 45, batches: 4, groups: 0 }, days)), [
     ["Orders", "30", "in 4 batches"],
     ["Units", "45", "1.5 units an order"],
-    ["Days packed", "2", "of 7 days"],
     ["Orders a day", "15", "most 20 on Mon, 7 Dec"],
   ]);
-  assert.deepEqual(plain(rangeFigures({ orders: 0, units: 0, batches: 0, groups: 0 }, [], 1)), [
+  assert.deepEqual(plain(rangeFigures({ orders: 0, units: 0, batches: 0, groups: 0 }, [])), [
     ["Orders", "0", "in 0 batches"],
     ["Units", "0", null],
-    ["Days packed", "0", "of 1 day"],
     ["Orders a day", "0", null],
   ]);
   const words = texts.summary;

@@ -7,7 +7,7 @@ use testkit::{TempDir, batch, vendor_dir};
 
 use super::{RangeFacts, RangeTally};
 use crate::facts::Row;
-use crate::summary_pdf::content::ContentRow;
+use crate::summary_pdf::content::{ContentRow, ItemLine};
 use crate::summary_pdf::tests::printed;
 use crate::summary_pdf::write_view;
 use crate::summary_view::{DayRow, Part, Pick, SummaryView, Totals};
@@ -64,7 +64,7 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
         view.title,
         "Summary · All accounts · 2026-10-01 to 2026-10-09"
     );
-    assert_eq!(view.counts, "9 orders · 12 units · 2 days · 3 batches");
+    assert_eq!(view.counts, "9 orders · 12 units · 3 batches");
     assert_eq!(
         view.totals,
         Totals {
@@ -110,7 +110,8 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
         rows[1],
         Pick {
             units: 6,
-            item: "Spion Beat".into()
+            name: "Spion Beat".into(),
+            variant: String::new(),
         }
     );
     let Part::Contents { right, rows, .. } = &view.parts[4] else {
@@ -121,7 +122,7 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
         rows[0],
         ContentRow {
             number: "1".into(),
-            items: vec!["Sepatu Standar Samping Motor — honda ×1".into()],
+            items: vec![ItemLine::new("Sepatu Standar Samping Motor", "honda", 1)],
             orders: 6,
         }
     );
@@ -143,7 +144,7 @@ fn an_accounts_summary_has_no_accounts_part_and_no_date_has_none() {
         account: None,
         couriers: &couriers(),
     });
-    assert_eq!(none.counts, "0 orders · 0 units · 0 days · 0 batches");
+    assert_eq!(none.counts, "0 orders · 0 units · 0 batches");
     assert!(none.parts.is_empty());
 }
 

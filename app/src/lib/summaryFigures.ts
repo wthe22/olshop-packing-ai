@@ -42,14 +42,13 @@ export function dayFigures(totals: Totals): Figure[] {
   return [orders(totals, words().inBatches(totals.batches)), units(totals), groups(totals)];
 }
 
-// A summary of several dates: its orders, its units, the dates with an order of the `dates` it spans,
-// and the orders on such a date with the busiest one.
-export function rangeFigures(totals: Totals, days: DayRow[], dates: number): Figure[] {
+// A summary of several dates: its orders, its units, and the orders on a date with an order with the
+// busiest one.
+export function rangeFigures(totals: Totals, days: DayRow[]): Figure[] {
   const busiest = days.reduce<DayRow | null>((most, day) => (most && most.orders >= day.orders ? most : day), null);
   return [
     orders(totals, words().inBatches(totals.batches)),
     units(totals),
-    { label: words().days, value: grouped(days.length), note: words().daysOf(dates) },
     {
       label: words().perDay,
       value: days.length === 0 ? "0" : ratio(totals.orders, days.length),

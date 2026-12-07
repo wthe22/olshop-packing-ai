@@ -84,7 +84,6 @@ impl RangeTally {
         let counts = [
             count(totals.orders, "order", "orders"),
             count(totals.units as usize, "unit", "units"),
-            count(self.days.len(), "day", "days"),
             count(totals.batches, "batch", "batches"),
         ]
         .join(" · ");

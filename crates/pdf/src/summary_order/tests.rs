@@ -1,15 +1,19 @@
 use super::{ContentKey, Direction, PickKey, Sort, SummaryOrder};
-use crate::summary_view::{ContentRow, Part, Pick, SummaryView};
+use crate::summary_view::{ContentRow, ItemLine, Part, Pick, SummaryView};
 
 fn view() -> SummaryView {
-    let content = |number: &str, items: &[&str], orders| ContentRow {
+    let content = |number: &str, items: &[(&str, u16)], orders| ContentRow {
         number: number.to_string(),
-        items: items.iter().map(|item| item.to_string()).collect(),
+        items: items
+            .iter()
+            .map(|&(name, quantity)| ItemLine::new(name, "", quantity))
+            .collect(),
         orders,
     };
-    let pick = |units, item: &str| Pick {
+    let pick = |units, name: &str, variant: &str| Pick {
         units,
-        item: item.to_string(),
+        name: name.to_string(),
+        variant: variant.to_string(),
     };
     SummaryView {
         title: String::new(),
@@ -20,17 +24,18 @@ fn view() -> SummaryView {
                 heading: "A  Sepatu".to_string(),
                 right: String::new(),
                 rows: vec![
-                    content("A-1", &["Spion Beat ×1"], 2),
-                    content("A-2", &["jok Kulit ×1"], 5),
-                    content("A-3", &["Kaca Spion ×2"], 2),
+                    content("A-1", &[("Spion Beat", 1)], 2),
+                    content("A-2", &[("jok Kulit", 1)], 5),
+                    content("A-3", &[("Kaca Spion", 2)], 2),
                 ],
             },
             Part::Picks {
                 heading: String::new(),
                 rows: vec![
-                    pick(3, "Jok Kulit"),
-                    pick(1, "kaca Spion"),
-                    pick(3, "Spion Beat"),
+                    pick(3, "Jok Kulit", ""),
+                    pick(2, "Jok Kulit", "Hitam"),
+                    pick(1, "kaca Spion", ""),
+                    pick(3, "Spion Beat", ""),
                 ],
             },
         ],
@@ -44,9 +49,12 @@ fn numbers(view: &SummaryView) -> Vec<&str> {
     }
 }
 
-fn items(view: &SummaryView) -> Vec<&str> {
+fn items(view: &SummaryView) -> Vec<String> {
     match &view.parts[1] {
-        Part::Picks { rows, .. } => rows.iter().map(|pick| pick.item.as_str()).collect(),
+        Part::Picks { rows, .. } => rows
+            .iter()
+            .map(|pick| format!("{} {}", pick.name, pick.variant).trim().to_string())
+            .collect(),
         _ => unreachable!(),
     }
 }
@@ -109,27 +117,23 @@ fn picks_sort_by_units_or_item_ties_in_printing_order() {
             picks: Sort { key, direction },
             ..SummaryOrder::default()
         };
-        let sorted = view().sorted(order);
-        items(&sorted)
-            .into_iter()
-            .map(str::to_string)
-            .collect::<Vec<_>>()
+        items(&view().sorted(order))
     };
     let table = [
         (
             PickKey::Item,
             Direction::Descending,
-            ["Spion Beat", "kaca Spion", "Jok Kulit"],
+            ["Spion Beat", "kaca Spion", "Jok Kulit Hitam", "Jok Kulit"],
         ),
         (
             PickKey::Units,
             Direction::Ascending,
-            ["kaca Spion", "Jok Kulit", "Spion Beat"],
+            ["kaca Spion", "Jok Kulit Hitam", "Jok Kulit", "Spion Beat"],
         ),
         (
             PickKey::Units,
             Direction::Descending,
-            ["Jok Kulit", "Spion Beat", "kaca Spion"],
+            ["Jok Kulit", "Spion Beat", "Jok Kulit Hitam", "kaca Spion"],
         ),
     ];
     for (key, direction, want) in table {

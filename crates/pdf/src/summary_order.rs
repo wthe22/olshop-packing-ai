@@ -16,7 +16,8 @@ pub enum Direction {
     Descending,
 }
 
-/// What the picks are sorted by: the units to take, or the item's name (the PDF's own order).
+/// What the picks are sorted by: the units to take, or the item's name and then its variation
+/// (the PDF's own order).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PickKey {
@@ -73,7 +74,10 @@ type Placed<'r, T> = (usize, &'r T);
 fn pick_cmp(key: PickKey, (_, a): Placed<'_, Pick>, (_, b): Placed<'_, Pick>) -> Ordering {
     match key {
         PickKey::Units => a.units.cmp(&b.units),
-        PickKey::Item => a.item.to_lowercase().cmp(&b.item.to_lowercase()),
+        PickKey::Item => {
+            let lower = |pick: &Pick| (pick.name.to_lowercase(), pick.variant.to_lowercase());
+            lower(a).cmp(&lower(b))
+        }
     }
 }
 
@@ -86,7 +90,10 @@ fn content_cmp(
         ContentKey::Number => i.cmp(&j),
         ContentKey::Items => {
             let lower = |row: &ContentRow| -> Vec<String> {
-                row.items.iter().map(|item| item.to_lowercase()).collect()
+                row.items
+                    .iter()
+                    .map(|item| item.text().to_lowercase())
+                    .collect()
             };
             lower(a).cmp(&lower(b))
         }

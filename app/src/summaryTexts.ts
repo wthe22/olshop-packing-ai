@@ -30,14 +30,20 @@ export const summaryTexts = {
     orders: "Orders",
     units: "Units",
     item: "Item",
+    variant: "Variant",
   },
+  // The items one row a variation, or one row an item with its variations under it.
+  pickViews: { variants: "Variants", items: "Items" },
+  pickView: "One row for each",
+  variants: (n: number) => count(n, "variant", "variants"),
+  noVariant: "No variant",
+  showVariants: "Show the variants",
+  hideVariants: "Hide the variants",
   // The figures at the top of a summary.
   figures: {
     orders: "Orders",
     units: "Units",
     groups: "Group PDFs",
-    days: "Days packed",
-    daysOf: (n: number) => `of ${count(n, "day", "days")}`,
     perDay: "Orders a day",
     inBatches: (n: number) => `in ${count(n, "batch", "batches")}`,
     perOrder: (units: string) => `${units} units an order`,

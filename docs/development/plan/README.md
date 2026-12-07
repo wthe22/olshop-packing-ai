@@ -9,7 +9,20 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-07)
 
-- **Handoff of 2026-12-07 (latest) — v0.9.0-alpha.10: a summary of several dates.** The owner's words of
+- **Handoff of 2026-12-07 (latest) — v0.9.0-alpha.11: items in columns, by variant or by item.** The
+  owner's words of 2026-12-07 (D-UI-28): the days packed are not worth a figure; the items should also show
+  one row an item with its variants opened and closed, and a name and its variants apart in a proper
+  table, Search taken as the reference. The owner chose the PDF's pick pages in columns one row a variant,
+  and variants as the first view. **Not built in `var/`**: the release build ran out of memory (the WSL
+  virtual machine held most of it), and the owner chose to commit without it; the next session with room
+  runs `bash tools/make-portable.sh` first. No migration. What to try once built: (1) **Day summary**: the
+  picks under *Units*, *Item*, *Variant*, an item's name over its variants; **Items** at the card's head
+  totals each item, a click on its name opens its variants; the choice stays on the next summary. (2) The
+  order contents: each item as *×2*, the name, the variant. (3) **Save to PDF**: the pick pages in the same
+  columns. (4) **Summary** in the title bar: three figures, no days packed. Findings go into
+  `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-07 — v0.9.0-alpha.10: a summary of several dates.** The owner's words of
   2026-12-07 (D-UI-27): a **Summary** in the title bar that sums up several dates, designed with care and
   consistent with the other screens; the day and batch summary adapt to the new design where their contents
   differ. Built in `var/`; no migration. What to try: (1) **Summary** in the title bar: *Last 7 days* opens

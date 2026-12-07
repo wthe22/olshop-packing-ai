@@ -148,7 +148,7 @@ code, as its print preview does ([D-APP-26](app-features.md)); the PC's viewer c
 **Decision.** **Summary** in the title bar opens the [summary of several dates](../ui/range-summary.md): the
 last 7 or 30 days, this month, last month, every date or a range of the owner's own, of every account or of
 one. Its dates are read one at a time with their progress and **Cancel**, and only their counts are kept. It
-shows the figures as tiles (orders, units, days packed, orders a day), the orders per day as a chart or a
+shows the figures as tiles (orders, units, orders a day; days packed until [D-UI-28](#d-ui-28--items-in-columns-one-row-a-variation-or-one-row-an-item)), the orders per day as a chart or a
 table whose dates open the Day screen, the accounts and couriers side by side with their parts of the
 orders, the units per item and the order contents; **Save to PDF** saves it where the owner chooses, as the
 other summaries. The [Summary](../ui/summary.md) screen of a batch or a date takes the same figures in place
@@ -163,3 +163,23 @@ no date again.
 
 **Applies to.** [Summary of several dates](../ui/range-summary.md), [Summary](../ui/summary.md),
 [range summary PDF](../labels/range-summary.md), [window frame](../ui/README.md#window-frame).
+
+## D-UI-28 — Items in columns, one row a variation or one row an item
+
+**Decision.** A summary's picks show the units, the item's name up to its first `|` and its variation in
+columns of their own, as [Search](../ui/search.md)'s items do. **Variants|Items** at the card's head shows
+them one row a variation, the first view, or one row an item: its units over every variation, which open
+under it and close again. The view chosen stays while the app runs, on every summary; it is kept nowhere.
+One row a variation, the name heads the rows of its variations. An order content's items are lines as
+Search's: the quantity, the name, the variation. The PDF's pick pages take the same columns, always one row
+a variation, the name printed once over the variations under it in a column; its order contents keep their
+lines. The summary of several dates shows no days packed: not as a figure, not in its PDF's counts line.
+
+**Why.** The owner's words (2026-12-07): the days packed are known without a summary; a name and its
+variations on one line were confusing; the items should also show grouped, the same item over its variants,
+with the variants opened and closed, Search taken as the reference and the layout improved where it can be.
+The owner chose the PDF's columns one row a variation, the list stock is taken from, whatever the screen
+shows, and the variations as the first view everywhere (2026-12-07).
+
+**Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md),
+[summary PDF](../labels/summary-pdf.md#the-pick-pages), [range summary PDF](../labels/range-summary.md).

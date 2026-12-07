@@ -8,7 +8,7 @@ use packing_engine::workflows::Courier;
 use pdfium_render::prelude::*;
 use testkit::{TempDir, batch, vendor_dir};
 
-use super::content::{ContentRow, Counts, GroupSection, counts, group_sections, picks};
+use super::content::{ContentRow, Counts, GroupSection, ItemLine, counts, group_sections, picks};
 use super::{SummaryFacts, inputs_section, write_summary};
 use crate::facts::{Row, Section};
 use crate::summary_view::{Part, Pick};
@@ -93,8 +93,16 @@ fn the_counts_and_the_picks_come_from_the_record() {
     assert_eq!(
         picks([&record]),
         vec![
-            (2, "Sepatu Standar Samping Motor — honda".to_string()),
-            (2, "Spion Beat".to_string()),
+            Pick {
+                units: 2,
+                name: "Sepatu Standar Samping Motor".into(),
+                variant: "honda".into()
+            },
+            Pick {
+                units: 2,
+                name: "Spion Beat".into(),
+                variant: "".into()
+            },
         ]
     );
 }
@@ -111,7 +119,7 @@ fn each_group_lists_its_order_contents_in_printing_order() {
                 units: 2,
                 contents: vec![ContentRow {
                     number: "A-1".to_string(),
-                    items: vec!["Sepatu Standar Samping Motor — honda ×1".to_string()],
+                    items: vec![ItemLine::new("Sepatu Standar Samping Motor", "honda", 1)],
                     orders: 2,
                 }],
             },
@@ -122,7 +130,7 @@ fn each_group_lists_its_order_contents_in_printing_order() {
                 units: 2,
                 contents: vec![ContentRow {
                     number: "Z-1".to_string(),
-                    items: vec!["Spion Beat ×2".to_string()],
+                    items: vec![ItemLine::new("Spion Beat", "", 2)],
                     orders: 1,
                 }],
             },
@@ -318,6 +326,44 @@ fn the_facts_then_the_groups_then_the_picks_each_from_a_new_page() {
     });
 }
 
+/// The picks in columns: an item's name heads its variations in each of the page's two columns,
+/// each variation apart from it, and its pick of no variation says so.
+#[test]
+fn the_picks_name_an_item_once_over_its_variations_in_a_column() {
+    let mut record = record();
+    record.contents[0].items[0].variant = String::new();
+    for (order, variant) in [(1, "suzuki"), (2, "yamaha")] {
+        let mut other = record.contents[0].clone();
+        other.items[0].variant = variant.into();
+        record.contents.push(other);
+        record.orders[order].content = record.contents.len() as u16 - 1;
+    }
+    written("summary-pick-columns", &record, |pdfium, path| {
+        let doc = pdfium.load_pdf_from_file(path, None).expect("open it");
+        let page = doc.pages().last().expect("the pick page");
+        let texts: Vec<String> = page
+            .objects()
+            .iter()
+            .filter_map(|object| {
+                object
+                    .as_text_object()
+                    .map(|text| text.text().trim().to_string())
+            })
+            .collect();
+        // Three picks: no variation and suzuki in the first column under one name, yamaha in the
+        // second under its own.
+        let named = texts
+            .iter()
+            .filter(|text| text.starts_with("Sepatu Standar"))
+            .count();
+        assert_eq!(named, 2, "{texts:?}");
+        for variant in ["No variant", "suzuki", "yamaha"] {
+            let count = texts.iter().filter(|text| text.as_str() == variant).count();
+            assert_eq!(count, 1, "{variant}: {texts:?}");
+        }
+    });
+}
+
 /// The same item text drawn twice keeps the space before its `×`: measuring a text a second time
 /// once read the origins of PDFium's merged copy and drew the `×` over the space.
 #[test]
@@ -390,7 +436,8 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
         rows[1],
         Pick {
             units: 2,
-            item: "Spion Beat".to_string()
+            name: "Spion Beat".to_string(),
+            variant: String::new(),
         }
     );
 }

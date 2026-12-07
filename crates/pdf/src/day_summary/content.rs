@@ -12,10 +12,10 @@ use packing_engine::record::account_counts;
 
 use crate::facts::{Row, Section, count};
 use crate::summary_pdf::content::{
-    ContentRow, account_rows, batch_inputs, counts as batch_counts, courier_rows, group_sections,
-    picks as batch_picks,
+    ContentRow, ItemLine, account_rows, batch_inputs, counts as batch_counts, courier_rows,
+    group_sections, picks as batch_picks,
 };
-use crate::summary_view::{Part, Totals};
+use crate::summary_view::{Part, Pick, Totals};
 
 /// The header's counts line: `729 orders · 801 units · 2 batches · 5 groups`.
 pub(crate) fn header_counts(facts: &DayFacts<'_>) -> String {
@@ -115,7 +115,7 @@ fn batch_section(batch: &DayBatch<'_>) -> Section {
 }
 
 /// The units to take from stock per item over every batch of the day.
-pub(crate) fn picks(facts: &DayFacts<'_>) -> Vec<(i64, String)> {
+pub(crate) fn picks(facts: &DayFacts<'_>) -> Vec<Pick> {
     batch_picks(facts.batches.iter().map(|batch| batch.record))
 }
 
@@ -154,7 +154,7 @@ pub(crate) fn tally_contents<'r>(
 
 /// The rows of [`order_contents`] from a tally.
 pub(crate) fn content_rows(tally: &ContentTally) -> Vec<ContentRow> {
-    let mut contents: Vec<(Lines, usize)> = tally
+    let mut contents: Vec<(Lines, &OrderContent, usize)> = tally
         .iter()
         .map(|(content, &orders)| {
             let lines = content
@@ -162,10 +162,10 @@ pub(crate) fn content_rows(tally: &ContentTally) -> Vec<ContentRow> {
                 .iter()
                 .map(|item| (display_name(&item.name, &item.variant), item.quantity))
                 .collect();
-            (lines, orders)
+            (lines, content, orders)
         })
         .collect();
-    contents.sort_by(|(a, a_orders), (b, b_orders)| {
+    contents.sort_by(|(a, _, a_orders), (b, _, b_orders)| {
         b_orders
             .cmp(a_orders)
             .then_with(|| (a.len() > 1, a).cmp(&(b.len() > 1, b)))
@@ -173,11 +173,12 @@ pub(crate) fn content_rows(tally: &ContentTally) -> Vec<ContentRow> {
     contents
         .into_iter()
         .enumerate()
-        .map(|(index, (lines, orders))| ContentRow {
+        .map(|(index, (_, content, orders))| ContentRow {
             number: (index + 1).to_string(),
-            items: lines
-                .into_iter()
-                .map(|(name, quantity)| format!("{name} ×{quantity}"))
+            items: content
+                .items
+                .iter()
+                .map(|item| ItemLine::new(&item.name, &item.variant, item.quantity))
                 .collect(),
             orders,
         })

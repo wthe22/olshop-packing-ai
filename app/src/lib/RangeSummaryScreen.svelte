@@ -6,7 +6,6 @@
   // `rangeSummary.svelte.ts`.
   import { onDestroy, onMount } from "svelte";
   import { texts } from "../texts";
-  import { daysIn } from "./daysChart";
   import ProgressLine from "./ProgressLine.svelte";
   import { RangeSummary } from "./rangeSummary.svelte";
   import SummaryFigures from "./SummaryFigures.svelte";
@@ -115,7 +114,7 @@
       {#if empty}
         <p class="empty">{words.none}</p>
       {:else}
-        <SummaryFigures figures={rangeFigures(shown.view.totals, days, daysIn(shown.from, shown.to))} />
+        <SummaryFigures figures={rangeFigures(shown.view.totals, days)} />
         <SummaryParts
           parts={shown.view.parts}
           order={summary.order}

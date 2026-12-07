@@ -73,10 +73,19 @@ tracking ID.
 
 ## The pick pages
 
-What to take from stock for the whole batch: one line per item (product name and variation), its
-**display name** and its units, in two columns, sorted by display name (on request, in the Summary
-screen's order: [Saved on request](#saved-on-request)), under the bar
-*Pick summary (units to take from stock)*.
+What to take from stock for the whole batch, under the bar *Pick summary (units to take from stock)*: one
+row per item (product name and variation) in two columns of the page, each row its units in bold, the
+name up to its first `|` and the variation in a column of its own, empty for none
+([D-UI-28](../decisions/ui-screens.md)). The rows are sorted by name, then variation (on request, in the
+Summary screen's order: [Saved on request](#saved-on-request)). A name is printed once over the variations
+that follow it in a column, and again at the top of the next column or page; an item's pick of no
+variation beside its others reads *No variant*.
+
+```
+   1  Sepatu Standar Samping Motor  No variant     12  Spion Beat
+  96                                honda           4  Tas Motor                     hitam
+  10                                yamaha
+```
 
 ## One account
 

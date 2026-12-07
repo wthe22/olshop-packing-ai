@@ -11,10 +11,10 @@ use testkit::{TempDir, batch, vendor_dir};
 use super::content::{contents_counts, header_counts, order_contents, parts, picks};
 use super::{DayBatch, DayFacts, day_summary_view};
 use crate::facts::{Row, Section};
-use crate::summary_pdf::content::ContentRow;
+use crate::summary_pdf::content::{ContentRow, ItemLine};
 use crate::summary_pdf::tests::printed;
 use crate::summary_pdf::write_view;
-use crate::summary_view::Part;
+use crate::summary_view::{Part, Pick};
 
 fn output(file: &str, group: Option<&str>) -> OutputFile {
     OutputFile {
@@ -149,8 +149,16 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
     assert_eq!(
         picks(&day),
         vec![
-            (4, "Sepatu Standar Samping Motor — honda".to_string()),
-            (4, "Spion Beat".to_string()),
+            Pick {
+                units: 4,
+                name: "Sepatu Standar Samping Motor".into(),
+                variant: "honda".into()
+            },
+            Pick {
+                units: 4,
+                name: "Spion Beat".into(),
+                variant: "".into()
+            },
         ],
         "the units of both batches"
     );
@@ -176,19 +184,22 @@ fn the_order_contents_are_the_days_most_orders_first_one_line_ones_before_mixed(
     let couriers = couriers();
     let day = facts(&first, &second, &couriers);
 
-    let row = |number: &str, items: &[&str], orders| ContentRow {
+    let row = |number: &str, items: &[(&str, &str, u16)], orders| ContentRow {
         number: number.into(),
-        items: items.iter().map(|item| item.to_string()).collect(),
+        items: items
+            .iter()
+            .map(|&(name, variant, quantity)| ItemLine::new(name, variant, quantity))
+            .collect(),
         orders,
     };
     let contents = order_contents(&day);
     assert_eq!(
         contents,
         [
-            row("1", &["Sepatu Standar Samping Motor — honda ×1"], 2),
-            row("2", &["Spion Beat ×2"], 2),
-            row("3", &["Spion Beat ×1"], 1),
-            row("4", &["Kaca Spion ×1", "Spion Beat ×1"], 1),
+            row("1", &[("Sepatu Standar Samping Motor", "honda", 1)], 2),
+            row("2", &[("Spion Beat", "", 2)], 2),
+            row("3", &[("Spion Beat", "", 1)], 1),
+            row("4", &[("Kaca Spion", "", 1), ("Spion Beat", "", 1)], 1),
         ],
         "the same content over both batches is one row; most orders first"
     );

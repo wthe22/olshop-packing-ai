@@ -43,16 +43,27 @@ export interface FactRow {
   counts: [Count | null, Count | null];
 }
 
-// One order content: its number, its items as `name ×quantity`, and its orders.
+// One order content: its number, its items and its orders.
 export interface ContentRow {
   number: string;
-  items: string[];
+  items: ItemLine[];
   orders: number;
 }
 
+// One item of an order content: its name up to the first `|`, its variation (empty for none) and
+// its quantity.
+export interface ItemLine {
+  name: string;
+  variant: string;
+  quantity: number;
+}
+
+// The units of one item to take from stock: its name up to the first `|`, and its variation,
+// empty for none.
 export interface Pick {
   units: number;
-  item: string;
+  name: string;
+  variant: string;
 }
 
 // A label PDF as the batch read it, with the shops its orders name (none: no sender on them).
