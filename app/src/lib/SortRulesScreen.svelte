@@ -13,7 +13,7 @@
   import GroupRow from "./GroupRow.svelte";
   import Icon from "./Icon.svelte";
   import LabelOrderEditor from "./LabelOrderEditor.svelte";
-  import { defaultOrder } from "./labelOrder";
+  import { legacyOrder } from "./labelOrder";
   import RulesFileText from "./RulesFileText.svelte";
   import RuleBar from "./RuleBar.svelte";
   import RuleHead from "./RuleHead.svelte";
@@ -36,7 +36,7 @@
 
   let entries = $state<GroupEntry[]>([]);
   // The label order of the groups without one of their own.
-  let ruleOrder = $state<api.SortKey[]>(defaultOrder());
+  let ruleOrder = $state<api.SortKey[]>(legacyOrder());
   let rules = $state<api.RuleSummary[]>([]);
   let lastUsed = $state<string | null>(null);
   let current = $state("");

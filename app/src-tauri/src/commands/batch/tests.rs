@@ -576,7 +576,10 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
     };
     read(&state);
     let groups = |groups: Value| -> RuleCardInput {
-        let order = serde_json::json!([{ "field": "content_orders", "direction": "descending" }]);
+        let order = serde_json::json!([
+            { "field": "content_orders", "direction": "descending" },
+            { "field": "order_content", "direction": "ascending" }
+        ]);
         serde_json::from_value(serde_json::json!({ "label_order": order, "groups": groups }))
             .unwrap()
     };

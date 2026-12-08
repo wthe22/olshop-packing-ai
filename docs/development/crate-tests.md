@@ -53,9 +53,10 @@ a picked one with its code; every filter field read from an order, and from one 
 
 `crates/engine/tests/label_order.rs`: a label order's keys as the files write them, and what each error
 says; the owner's example (total quantity, different items, product name) chained, each key ordering what
-the ones before left tied; each field sorting by its own value, both ways; a group's own order over the
-rule's and the default of before; an order field splitting a content into runs, an order with no value last
-in either direction, a courier by name; `config.toml` read with a rule's and a group's order, errors at
+the ones before left tied; each field sorting by its own value, both ways; the legacy order the same as
+its two fields, the order content as text (upper case first, a quantity as a number), a tie keeping its
+reading position; a group's own order over the rule's and the legacy order; an order field splitting a
+content into runs, an order with no value last in either direction, a courier by name; `config.toml` read with a rule's and a group's order, errors at
 their place, and written only when the order changes, the default as no key; a batch's rule snapshot
 keeping both orders as text, the default as no key
 

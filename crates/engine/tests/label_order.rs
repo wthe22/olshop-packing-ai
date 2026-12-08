@@ -1,7 +1,8 @@
 //! The label order of a group (groups.md, config.md): the keys as the files write them, the chained
-//! sort with ties broken by the next key, then by content, then by reading position; each field
-//! sorting by its own value; a group's own order over the rule's; order fields that split a content
-//! into runs; `config.toml` read and written with it, and a batch's rule snapshot keeping it.
+//! sort with ties broken by the next key and then by reading position alone; each field sorting by
+//! its own value; the legacy order built from two fields; a group's own order over the rule's;
+//! order fields that split a content into runs; `config.toml` read and written with it, and a
+//! batch's rule snapshot keeping it.
 
 use jiff::civil::date;
 use packing_engine::accounts::OrderAccount;
@@ -49,15 +50,15 @@ fn a_key_reads_as_a_field_and_asc_or_desc_and_prints_one_way() {
     );
     assert_eq!(
         LabelOrder::default().texts(),
-        ["content_orders desc"],
-        "the order of before: most orders of the same content first"
+        ["content_orders desc", "order_content asc"],
+        "the legacy order: most orders of the same content first, then the content as text"
     );
     assert_eq!(
         LabelOrder::default().keys(),
-        [SortKey::new(
-            SortField::ContentOrders,
-            Direction::Descending
-        )]
+        [
+            SortKey::new(SortField::ContentOrders, Direction::Descending),
+            SortKey::new(SortField::OrderContent, Direction::Ascending),
+        ]
     );
 }
 
@@ -66,7 +67,7 @@ fn a_label_order_that_cannot_be_read_says_why() {
     let cases = [
         (
             LabelOrderError::NotAField("units".into()),
-            "\"units\" is not a field labels sort by (content_orders, total_quantity,",
+            "\"units\" is not a field labels sort by (content_orders, order_content, total_quantity,",
         ),
         (
             LabelOrderError::NotADirection("down".into()),
@@ -228,7 +229,35 @@ fn a_group_with_an_order_of_its_own_does_not_use_the_rules() {
     assert_eq!(
         printed(&sorted(&copies, &rule(None, None))),
         [2, 6, 0, 5, 3, 4, 1],
-        "no order: most orders of the same content first, then the content as text"
+        "no order: the legacy order"
+    );
+}
+
+#[test]
+fn the_legacy_order_is_two_fields_and_a_tie_keeps_its_reading_position() {
+    // Upper case before lower case, a quantity as a number, item by item.
+    let copies = vec![
+        order(1, &[("ban", 1)]),
+        order(2, &[("Ban", 2)]),
+        order(3, &[("Ban", 10)]),
+        order(4, &[("ban", 1)]),
+        order(5, &[("Ban", 2), ("Jok", 1)]),
+        order(6, &[("Ban", 2)]),
+    ];
+    let legacy = printed(&sorted(&copies, &rule(None, None)));
+    assert_eq!(legacy, [1, 5, 0, 3, 4, 2]);
+    let built = r#"["content_orders desc", "order_content asc"]"#;
+    assert_eq!(printed(&sorted(&copies, &rule(Some(built), None))), legacy);
+    let content = r#"["order_content desc"]"#;
+    assert_eq!(
+        printed(&sorted(&copies, &rule(Some(content), None))),
+        [0, 3, 2, 4, 1, 5]
+    );
+    let count = r#"["content_orders desc"]"#;
+    assert_eq!(
+        printed(&sorted(&copies, &rule(Some(count), None))),
+        [0, 1, 3, 5, 2, 4],
+        "two orders of each of two contents, in reading position, then the rest"
     );
 }
 
@@ -259,8 +288,8 @@ fn an_order_field_splits_a_content_and_an_order_with_no_value_goes_last() {
     let late = sorted(&copies, &rule(Some(r#"["ship_by desc"]"#), None));
     assert_eq!(
         printed(&late),
-        [3, 0, 1, 2],
-        "no date last in either direction"
+        [0, 3, 1, 2],
+        "no date last in either direction; the two of the 9th as read"
     );
 
     copies[0].courier = Some(CourierCode::new("jnt-express"));
@@ -281,8 +310,8 @@ fn an_order_field_splits_a_content_and_an_order_with_no_value_goes_last() {
     assert!(names[0] < names[1], "{names:?}");
     assert_eq!(
         printed(&sorted(&copies, &workflows)),
-        [0, 1, 3, 2],
-        "by name, then no courier"
+        [0, 1, 2, 3],
+        "by name, then no courier, as read"
     );
 }
 

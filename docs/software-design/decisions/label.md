@@ -107,7 +107,8 @@ from it again.
 **Decision.** Inside a group PDF, the orders with the same **order content** — their item lines as (product
 name, variation, quantity, Seller SKU) — are printed next to each other, and the screens call such a block an *order
 content* (Q-LABEL-11). The Seller SKU is part of each item, so orders whose items differ only in Seller SKU are two contents. The printed `Qty Total` is stored with the order, not with its
-content. A label order that sorts by a field of the order may split one content into several runs
+content. A label order other than the legacy one, such as one that sorts by a field of the order, may split
+one content into several runs
 ([D-RULES-9](rules.md#d-rules-9--a-sort-rule-sets-the-order-of-the-labels-a-group-may-set-its-own)); each run
 is then a block of its own. The screens list a group's order contents in printing
 order; the summary PDF numbers them ([D-LABEL-19](summaries.md#d-label-19--the-summary-pdf-one-row-everywhere-couriers-by-name)).

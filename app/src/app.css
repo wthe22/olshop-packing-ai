@@ -266,6 +266,13 @@ button.ghost:hover:not(:disabled) {
   color: var(--text);
 }
 
+/* Greyed as any button that cannot be pressed, which their own colour would hide. */
+button.icon:disabled,
+button.ghost:disabled {
+  color: var(--text-faint);
+  opacity: 0.6;
+}
+
 /* Choices side by side (Settings, Archive); the chosen one is raised. */
 .segmented {
   display: inline-flex;

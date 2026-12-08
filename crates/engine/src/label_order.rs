@@ -1,6 +1,6 @@
 //! The order of the labels inside a group PDF (labels/groups.md): a chain of sort keys, each a field
 //! and a direction. The first key decides; each next one orders only the labels the keys before it
-//! left tied. Labels still tied stay together by order content, then in reading position.
+//! left tied. Labels still tied keep their reading position: nothing else is added to the chain.
 
 use std::cmp::Ordering;
 use std::fmt;
@@ -14,12 +14,13 @@ use crate::record::OrderContent;
 use crate::rules::FilterFields;
 use crate::workflows::{Courier, courier_name};
 
-/// A field the labels of a group can be sorted by: the filter language's fields, and the orders of
-/// the group with the same order content.
+/// A field the labels of a group can be sorted by: the filter language's fields, the orders of the
+/// group with the same order content, and the order content itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SortField {
     ContentOrders,
+    OrderContent,
     TotalQuantity,
     DistinctItems,
     LineQuantity,
@@ -37,8 +38,9 @@ pub enum SortField {
 }
 
 impl SortField {
-    pub const ALL: [SortField; 15] = [
+    pub const ALL: [SortField; 16] = [
         SortField::ContentOrders,
+        SortField::OrderContent,
         SortField::TotalQuantity,
         SortField::DistinctItems,
         SortField::LineQuantity,
@@ -59,6 +61,7 @@ impl SortField {
     pub fn as_str(self) -> &'static str {
         match self {
             SortField::ContentOrders => "content_orders",
+            SortField::OrderContent => "order_content",
             SortField::TotalQuantity => "total_quantity",
             SortField::DistinctItems => "distinct_items",
             SortField::LineQuantity => "line_quantity",
@@ -131,8 +134,9 @@ impl fmt::Display for SortKey {
     }
 }
 
-/// The sort keys of a group's labels: at least one, each field once. The default is the orders of
-/// the same content, most first.
+/// The sort keys of a group's labels: at least one, each field once. The default, a rule's when its
+/// file has none, is the legacy order: the orders of the same content, most first, then the order
+/// content A to Z.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Vec<String>", into = "Vec<String>")]
 pub struct LabelOrder(Vec<SortKey>);
@@ -203,10 +207,10 @@ impl LabelOrder {
 
 impl Default for LabelOrder {
     fn default() -> LabelOrder {
-        LabelOrder(vec![SortKey::new(
-            SortField::ContentOrders,
-            Direction::Descending,
-        )])
+        LabelOrder(vec![
+            SortKey::new(SortField::ContentOrders, Direction::Descending),
+            SortKey::new(SortField::OrderContent, Direction::Ascending),
+        ])
     }
 }
 
@@ -267,13 +271,16 @@ pub struct Sortable<'a> {
 pub struct SortValues(Vec<Option<Value>>);
 
 /// One key's value. An item field holds one value per item, in the order content's order, and
-/// compares item by item; text compares with upper and lower case the same.
+/// compares item by item; text compares with upper and lower case the same. The order content
+/// compares item by item, each by name, variation, quantity, then Seller SKU, as the files write
+/// them: upper case before lower case.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum Value {
     Number(i64),
     Numbers(Vec<i64>),
     Texts(Vec<String>),
     Date(Date),
+    Content(OrderContent),
 }
 
 fn value(field: SortField, sortable: &Sortable<'_>, couriers: &[Courier]) -> Option<Value> {
@@ -281,6 +288,7 @@ fn value(field: SortField, sortable: &Sortable<'_>, couriers: &[Courier]) -> Opt
     let order = sortable.order;
     match field {
         SortField::ContentOrders => Some(Value::Number(sortable.content_orders as i64)),
+        SortField::OrderContent => Some(Value::Content(sortable.content.clone())),
         SortField::TotalQuantity => Some(Value::Number(
             items.iter().map(|item| i64::from(item.quantity)).sum(),
         )),

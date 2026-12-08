@@ -125,15 +125,9 @@ fn a_label_order_changed_for_one_batch_is_custom_and_its_amend_keeps_it() {
     };
     let first = read(&state);
     assert_eq!(first.plan.sort_rule, "default");
-    assert_eq!(first.plan.label_order, [content_orders()]);
+    assert_eq!(first.plan.label_order, legacy());
     let by_name = vec![SortKey::new(SortField::Name, Direction::Descending)];
-    let same = edit(
-        &state,
-        &[PlanEdit::SetBatchOrder {
-            order: vec![content_orders()],
-        }],
-    )
-    .unwrap();
+    let same = edit(&state, &[PlanEdit::SetBatchOrder { order: legacy() }]).unwrap();
     assert_eq!(
         same.sort_rule, "default",
         "the rule's own order changes nothing"
@@ -172,8 +166,12 @@ fn a_label_order_changed_for_one_batch_is_custom_and_its_amend_keeps_it() {
     );
 }
 
-fn content_orders() -> SortKey {
-    SortKey::new(SortField::ContentOrders, Direction::Descending)
+/// The order of a rule whose file has none.
+fn legacy() -> Vec<SortKey> {
+    vec![
+        SortKey::new(SortField::ContentOrders, Direction::Descending),
+        SortKey::new(SortField::OrderContent, Direction::Ascending),
+    ]
 }
 
 #[test]

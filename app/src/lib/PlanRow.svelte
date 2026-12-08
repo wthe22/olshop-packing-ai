@@ -96,7 +96,9 @@
           </label>
         {/if}
         {#if row.label_order !== null}
-          <LabelOrderEditor keys={row.label_order} onChange={onOrder} />
+          <div class="own-order">
+            <LabelOrderEditor keys={row.label_order} onChange={onOrder} />
+          </div>
         {:else}
           <span class="as-batch">{texts.labelOrder.asBatch(describe(batchOrder))}</span>
         {/if}
@@ -195,6 +197,7 @@
 
   .run-orders {
     font-family: "Segoe UI", sans-serif;
+    white-space: nowrap;
   }
 
   tr.order-row td {
@@ -219,5 +222,11 @@
   .as-batch {
     color: var(--text-faint);
     font-size: 0.88rem;
+  }
+
+  /* The group's own order on the lines under its tick. */
+  .own-order {
+    flex-basis: 100%;
+    padding-left: 1.5rem;
   }
 </style>

@@ -9,7 +9,22 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-08)
 
-- **Handoff of 2026-12-08 (latest) — v0.9.0-alpha.13: the order of the labels in a group PDF.** The
+- **Handoff of 2026-12-08 (latest) — v0.9.0-alpha.14: the label order as rows, and the legacy order.**
+  The owner's words of 2026-12-08, after alpha.13 (D-RULES-9): the editor was ugly; the order of before is
+  the *legacy order*, and it could not be built from the other fields. The owner chose a **Use legacy order**
+  button, a rule with no label order using it until v0.10, labels still tied keeping only the order read,
+  and the editor as rows. The new field *Order content* builds the legacy order exactly: *Orders of the
+  same content High to low, then by Order content A to Z*. From now on the work goes straight to `main`
+  (the owner's words). No migration. What to try: (1) **Sort rules**: the rows, ↑ ↓ to change which field
+  comes first, × greyed on the last row, **Use legacy order** greyed when the order is that already; a
+  group's **Own label order** opens its rows under the tick. (2) **Plan**: *Label order* reads *Legacy
+  order* in one line; **Change** opens the rows, **Done** closes them; a group's ▸ shows its order
+  contents with *30 orders* on one line. (3) A chain such as *Ship by Earliest first* alone: orders of one
+  date stay in the order read. **Not built in `var/`**: a 7z built in the cloud with MinGW was sent in chat
+  (it needs `WebView2Loader.dll` beside `Packing.exe`); `bash tools/make-portable.sh` builds the usual one.
+  Findings go into `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-08 — v0.9.0-alpha.13: the order of the labels in a group PDF.** The
   owner's words of 2026-12-08 (D-RULES-9): a sort rule also sets the order of the labels, a chain of
   fields each high to low or low to high, the first the main sort and each next one a sub-sort; any field
   of a filter, order fields too. The owner chose a rule's label order for all its groups with a group's
@@ -137,6 +152,13 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 - The program folder `var/` is rebuilt after each task; a rebuild replaces only `Packing.exe` and
   `pdfium.dll`, so the owner's settings, rules and data there stay.
+
+## By v0.10, in the owner's words
+
+- **The legacy order goes** (D-RULES-9, 2026-12-08): from v0.10 a rule or group with no label order does
+  not sort its labels; until then it uses the legacy order. It changes what a stored file means, so ask the
+  owner then whether rules without a label order get the legacy order written in by that version's
+  migration.
 
 ## Where to work
 

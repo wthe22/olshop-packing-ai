@@ -239,9 +239,8 @@ pub fn sort_batch(
     SortedBatch { batch, groups }
 }
 
-/// A group's orders, given in reading position, sorted by `label_order`, then by content as text
-/// (name first; upper case before lower case; a quantity as a number), then in reading position,
-/// and cut into runs of one content.
+/// A group's orders, given in reading position, sorted by `label_order` alone (orders it leaves tied
+/// keep their reading position) and cut into runs of one content.
 fn runs(
     copies: &[Copy],
     orders: &[usize],
@@ -269,11 +268,7 @@ fn runs(
         })
         .collect();
     let mut printing: Vec<usize> = (0..orders.len()).collect();
-    printing.sort_by(|&a, &b| {
-        label_order
-            .compare(&values[a], &values[b])
-            .then_with(|| contents[a].cmp(&contents[b]))
-    });
+    printing.sort_by(|&a, &b| label_order.compare(&values[a], &values[b]));
     let mut runs: Vec<ContentBlock> = Vec::new();
     for at in printing {
         match runs.last_mut() {

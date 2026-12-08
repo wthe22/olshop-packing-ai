@@ -36,12 +36,17 @@ const row = (index, code, extra = {}) => ({
   ...extra,
 });
 
+const legacy = [
+  { field: "content_orders", direction: "descending" },
+  { field: "order_content", direction: "ascending" },
+];
+
 const planView = (rows, extra = {}) => ({
   rows,
   has_duplicate_names: false,
   add_at: rows.length,
   no_groups: false,
-  label_order: [{ field: "content_orders", direction: "descending" }],
+  label_order: legacy,
   sort_rule: "Default",
   from_rule: "Default",
   rules: ["Default", "Evening"],
@@ -151,34 +156,48 @@ test("a group's ▸ lists its order contents", async () => {
   assert.ok(screen.getByText("Blue cup x1"));
 });
 
-test("the batch's label order and a group's own are sent as plan edits", async () => {
-  const own = [{ field: "ship_by", direction: "ascending" }];
-  // A group's order taken away answers a plan without it; any other edit, one where SN has its own.
+test("the batch's label order is one line; Change opens it, and its edits and a group's own are sent", async () => {
+  // The plan answers with the batch's order and SN's own as the last edits set them.
+  let batchOrder = legacy;
+  let sn = {};
   const calls = useBackend({
-    plan: ({ edits }) =>
-      edits[0].kind === "set_group_order" && edits[0].order === null
-        ? planView([row(0, "SN"), row(1, "JX")])
-        : planView([row(0, "SN", { label_order: own }), row(1, "JX")], { sort_rule: "Custom - Batch 3" }),
+    plan: ({ edits }) => {
+      const [edit] = edits;
+      if (edit.kind === "set_batch_order") batchOrder = edit.order;
+      if (edit.kind === "set_group_order") sn = edit.order ? { label_order: edit.order } : {};
+      return planView([row(0, "SN", sn), row(1, "JX")], { label_order: batchOrder });
+    },
   });
   draw();
   const order = texts.labelOrder;
+  assert.ok(screen.getByText(order.legacy));
+  assert.equal(screen.queryAllByRole("radio").length, 0, "the editor opens at Change");
+  await fireEvent.click(button(order.change));
+  await fireEvent.click(screen.getByRole("radio", { name: "Low to high" }));
+  await waitFor(() =>
+    assert.ok(screen.getByText("Orders of the same content Low to high, then by Order content A to Z")),
+  );
+  await fireEvent.click(button(order.done));
+  assert.equal(screen.queryAllByRole("radio").length, 0);
+
   await fireEvent.click(screen.getAllByTitle(words.expand)[0]);
-  assert.ok(screen.getByText(order.asBatch("Orders of the same content High to low")));
-  await fireEvent.change(screen.getByRole("combobox", { name: order.direction }), {
-    target: { value: "ascending" },
-  });
+  await fireEvent.click(screen.getByRole("checkbox", { name: order.ownOrder }));
   await waitFor(() => assert.ok(screen.getByText(order.ownTag)));
-  assert.equal(screen.getAllByRole("combobox", { name: order.field }).length, 2, "the batch's and the group's");
+  await fireEvent.click(button(order.useLegacy));
+  await waitFor(() => assert.equal(calls.length, 3));
   await fireEvent.click(screen.getByRole("checkbox", { name: order.ownOrder }));
   await waitFor(() => assert.equal(screen.queryByText(order.ownTag), null));
-  await fireEvent.click(screen.getByRole("checkbox", { name: order.ownOrder }));
-  await waitFor(() => assert.equal(calls.length, 3));
+  const lowToHigh = [
+    { field: "content_orders", direction: "ascending" },
+    { field: "order_content", direction: "ascending" },
+  ];
   assert.deepEqual(
     calls.map((call) => call.args.edits[0]),
     [
-      { kind: "set_batch_order", order: [{ field: "content_orders", direction: "ascending" }] },
+      { kind: "set_batch_order", order: lowToHigh },
+      { kind: "set_group_order", index: 0, order: lowToHigh },
+      { kind: "set_group_order", index: 0, order: legacy },
       { kind: "set_group_order", index: 0, order: null },
-      { kind: "set_group_order", index: 0, order: [{ field: "content_orders", direction: "descending" }] },
     ],
   );
 });

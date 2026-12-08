@@ -15,6 +15,7 @@
   import { planButtons, ruleChoices, warningsByFile } from "./planFlow";
   import AddGroupForm from "./AddGroupForm.svelte";
   import LabelOrderEditor from "./LabelOrderEditor.svelte";
+  import { describe } from "./labelOrder";
   import PlanRow from "./PlanRow.svelte";
   import SaveProgress from "./SaveProgress.svelte";
   import { findingsOf, type Findings } from "./saveCheck";
@@ -67,6 +68,8 @@
   const leftOut = $derived(read.repeats ? leftOutLines(read.repeats) : []);
   const warningGroups = $derived(warningsByFile(read.warnings));
   let expanded = $state<string[]>([]);
+  // The batch's label order opened for a change under its line.
+  let changingOrder = $state(false);
   let error = $state<string | null>(null);
 
   let saving = $state(false);
@@ -240,12 +243,22 @@
   {/if}
 
   <div class="label-order">
-    <span class="label-head">{texts.labelOrder.head}</span>
-    <LabelOrderEditor
-      keys={view.label_order}
-      onChange={(order) => apply([{ kind: "set_batch_order", order }])}
-    />
-    <span class="hint">{texts.labelOrder.hint}</span>
+    <div class="order-line">
+      <span class="label-head">{texts.labelOrder.head}</span>
+      <span class="order-words">{describe(view.label_order)}</span>
+      <button onclick={() => (changingOrder = !changingOrder)}
+        >{changingOrder ? texts.labelOrder.done : texts.labelOrder.change}</button
+      >
+    </div>
+    {#if changingOrder}
+      <div class="order-editor">
+        <LabelOrderEditor
+          keys={view.label_order}
+          onChange={(order) => apply([{ kind: "set_batch_order", order }])}
+        />
+        <span class="hint">{texts.labelOrder.hint}</span>
+      </div>
+    {/if}
   </div>
 
   <table>
@@ -356,13 +369,33 @@
   }
 
   /*: the plan is the one catch-all entry, so every order goes into one PDF set. */
-  /* The batch's label order over the table, its head as the table's column heads. */
+  /* The batch's label order over the table, in words with *Change*; its head as the table's column
+     heads. The editor opens under it. */
   .label-order {
+    margin-bottom: 0.75rem;
+  }
+
+  .order-line {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem 0.75rem;
-    margin-bottom: 0.75rem;
+  }
+
+  .order-words {
+    color: var(--text);
+  }
+
+  .order-editor {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
   }
 
   .label-head {
@@ -373,7 +406,7 @@
     text-transform: uppercase;
   }
 
-  .label-order .hint {
+  .order-editor .hint {
     color: var(--text-faint);
     font-size: 0.88rem;
   }

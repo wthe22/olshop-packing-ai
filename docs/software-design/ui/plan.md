@@ -9,7 +9,7 @@ on a normal day the owner checks the counts and presses **Save batch**.
 │  Batch 3 · Sort rule: [default ▾] · 2 files · 257 pages · 256 orders · 0 already saved [Back] │
 │  Toko Alfa 200 · Toko Beta 56                                                          │
 │  Warnings: 2 ▸                                                                         │
-│  LABEL ORDER [Orders of the same content ▾][High to low ▾] [+ Then by]  Inside each …  │
+│  LABEL ORDER  Legacy order  [Change]                                                   │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  Use  Group                    Orders  Order contents  File name                       │
 │  [✓]  3-A  Sepatu                 130               3  [3-A Sepatu x130          ]  ↑ ↓ ▸│
@@ -42,12 +42,13 @@ on a normal day the owner checks the counts and presses **Save batch**.
   owner may change it. A name Windows does not allow, or one equal to another file of the batch (upper and
   lower case count as the same), shows why beside it and **Save batch** waits.
 - **Label order** over the rows is the batch's: the rule's to start with, for the groups without one of their
-  own and the rest `?` ([D-RULES-9](../decisions/rules.md)); the editor is the one of
-  [Sort rules](sort-rules.md#the-rules-card).
+  own and the rest `?` ([D-RULES-9](../decisions/rules.md)). It is one line in words, *Legacy order* or
+  *Total quantity High to low, then by Product name A to Z*, with **Change**, which opens the editor of
+  [Sort rules](sort-rules.md#the-rules-card) under the line with its hint and turns into **Done**.
 - **▸** expands a group to its label order and its runs of order contents in printing order:
-  `Sepatu Standar Samping Motor ×1 · 96 orders`. **Own label order** gives the group an order of its own,
-  starting as the batch's; unticked, the line reads *Labels as the batch: …*. A group with its own order
-  carries *own label order* beside its name.
+  `Sepatu Standar Samping Motor ×1 · 96 orders`, the count on one line. **Own label order** gives the group
+  an order of its own, starting as the batch's, in the editor's rows under the tick; unticked, the line
+  reads *Labels as the batch: …*. A group with its own order carries *own label order* beside its name.
 - **Warnings ▸** lists the read warnings in plain words ([Messages](messages.md)), under the name of the file
   each is about (*labels_2.pdf, page 13*); one about no one file comes last.
 - When the sort rule is one group with no filter, a line above the rows reads **No groups yet: all orders go

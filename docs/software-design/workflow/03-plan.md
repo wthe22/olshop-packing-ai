@@ -59,10 +59,10 @@ rest takes: no order is in two groups and none is in none.
   same order content are packed the same way ([D-APP-20](../decisions/app-features.md)). The
   printed `Qty Total` is stored with the order, not with its content ([D-LABEL-15](../decisions/label.md)).
 - **Inside a group**, the orders are sorted by the group's label order, or the plan's when the group has
-  none ([groups](../labels/groups.md#a-group-pdf), [D-RULES-9](../decisions/rules.md)); the default sorts by
-  the orders of the same content, most first. Orders still tied are sorted by content as text, name first,
-  then keep their reading position, so orders with the same content are consecutive unless a field of the
-  order split them. A run of one content carries no number.
+  none ([groups](../labels/groups.md#a-group-pdf), [D-RULES-9](../decisions/rules.md)); a rule without one
+  uses the legacy order: the orders of the same content, most first, then the content as text, name first.
+  Orders still tied keep their reading position. Orders with the same content are consecutive in the legacy
+  order; another order may put them apart, in runs. A run of one content carries no number.
 - **Printing order** of the batch: group by group in plan order, order content by order content, order by
   order; an order's pages in their own order. This is the order of the rows of `orders.csv`
   ([files](../data/files.md#orderscsv)).
@@ -74,7 +74,8 @@ rest takes: no order is in two groups and none is in none.
 **Check:**
 
 - Two orders with the same name and variation but a different Seller SKU do not share one order content.
-- Order contents of equal size are sorted as text, so a name in capitals sorts before one in lower case; a
-  quantity compares as a number.
+- In the legacy order, order contents of equal size are sorted as text, so a name in capitals sorts before
+  one in lower case; a quantity compares as a number.
+- Orders a label order leaves tied keep their reading position, whatever their content.
 - A label order of several fields gives the same order as sorting by its last field first and then again
   by each field before it with a stable sort.

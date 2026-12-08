@@ -187,7 +187,9 @@
         {texts.labelOrder.ownOrder}
       </label>
       {#if entry.labelOrder !== null}
-        <LabelOrderEditor keys={entry.labelOrder} onChange={(keys) => (entry.labelOrder = keys)} />
+        <div class="own-order">
+          <LabelOrderEditor keys={entry.labelOrder} onChange={(keys) => (entry.labelOrder = keys)} />
+        </div>
       {:else}
         <span class="as-rule">{texts.labelOrder.asRule(describe(ruleOrder))}</span>
       {/if}
@@ -365,5 +367,11 @@
   .as-rule {
     color: var(--text-faint);
     font-size: 0.88rem;
+  }
+
+  /* The group's own order on the lines under its tick. */
+  .own-order {
+    flex-basis: 100%;
+    padding-left: 1.5rem;
   }
 </style>

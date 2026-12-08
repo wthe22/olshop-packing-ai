@@ -36,10 +36,11 @@ export interface RulesView {
   draft_rule: string | null;
 }
 
-// A field the labels of a group PDF sort by: the filter's fields, and `content_orders`, the orders
-// of the group with the same order content.
+// A field the labels of a group PDF sort by: the filter's fields, `content_orders`, the orders of
+// the group with the same order content, and `order_content`, the order content as text.
 export type SortField =
   | "content_orders"
+  | "order_content"
   | "total_quantity"
   | "distinct_items"
   | "line_quantity"

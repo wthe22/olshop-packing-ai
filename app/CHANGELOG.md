@@ -10,6 +10,19 @@ something or works differently), **New**, **Improved** or **Bug fix** (at least 
 files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
 own that sums them up, its lines tagged afresh.
 
+## 0.9.0-alpha.14 — 2026-12-08
+
+- [Breaking, Improved, Backend] A label order is now the whole order: labels the chosen fields leave tied stay in the
+  order they were read, and orders with the same items stay together only when Order content is in the
+  order. A rule with no label order still sorts as before.
+- [New, UI] Sort rules and Plan: Use legacy order puts back the order of before, Orders of the same content
+  High to low, then by Order content A to Z; Order content (the items as text) is a new field to sort by.
+- [Improved, UI] The label order is drawn as numbered rows, Sort by then Then by, each with its direction
+  as a switch and ↑ ↓ to change which field comes first. Plan shows the batch's order in one line, Legacy
+  order or the fields in words, with Change to open it.
+- [Bug fix, UI] An icon or a plain button that cannot be pressed is greyed, as other buttons are; a group's
+  order contents on Plan show their count on one line.
+
 ## 0.9.0-alpha.13 — 2026-12-08
 
 - [New, UI] Sort rules: a rule has a label order, the order of the labels inside each group PDF: a field

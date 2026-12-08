@@ -71,14 +71,17 @@ order goes to the first group whose filter matches; the last group has no filter
   unknown** those whose tracking ID could not be read (an instant-service label's is its pickup code); with **not**,
   the others. *Is empty* does
   the same on the other text fields.
-- **Label order**, under the switch, is the order of the labels inside each group PDF: a field and its
-  direction, then **Then by** the next. The first field decides; the next ones only order the labels the
-  fields before left tied. For example *Total quantity High to low, then by Different items High to low,
-  then by Product name A to Z*. Any field of a filter can be used, and *Orders of the same content* (the
-  orders of the group with the same items), which is the order of a new rule, most first. Labels still
-  tied keep the same items together. A field such as *Ship by* or *Courier* can put orders with the same
-  items apart; each part is then a row of its own in the summary PDF. Labels with no value for a field
-  (no courier, no ship-by date) come last.
+- **Label order**, under the switch, is the order of the labels inside each group PDF, one field a row:
+  **Sort by** the first, **Then by** each next one, each with its direction (*High to low* or *Low to high*,
+  *A to Z* or *Z to A*). The first field decides; the next ones only order the labels the fields before
+  left tied, and labels still tied stay in the order they were read. For example *Total quantity High to
+  low, then by Different items High to low, then by Product name A to Z*. **↑** and **↓** change which
+  field comes first, **×** takes one away, **+ Then by** adds one.
+- **Use legacy order** puts back the order the app always used: *Orders of the same content High to low*
+  (the orders of the group with the same items, most first), *then by Order content A to Z* (the items as
+  text). A rule that never had a label order uses it. Any field of a filter can be used too. A field such
+  as *Ship by* or *Courier* can put orders with the same items apart; each part is then a row of its own in
+  the summary PDF. Labels with no value for a field (no courier, no ship-by date) come last.
 - **Own label order** under a group's filter gives that group its own order instead of the rule's.
 - **In batch 3** is the count each group takes in the batch being prepared, so a change can be judged
   before saving.

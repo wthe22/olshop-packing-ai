@@ -47,9 +47,10 @@ export const numberOperators: { value: string; label: string }[] = [
   { value: ">=", label: "≥" },
 ];
 
-// The fields a label order sorts by: the orders of the same content first, as the default order
-// uses it, then the condition fields.
+// The fields a label order sorts by: the two the legacy order is built from first, then the
+// condition fields.
 export const sortFields: { value: SortField; label: string; type: FieldType }[] = [
   { value: "content_orders", label: "Orders of the same content", type: "number" },
+  { value: "order_content", label: "Order content", type: "text" },
   ...conditionFields.map((field) => ({ ...field, value: field.value as SortField })),
 ];

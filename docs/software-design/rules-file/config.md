@@ -21,7 +21,7 @@ Account {
 LabelSortRule {
   name: String // unique
   enabled: bool // default true; false: kept, not offered on the Plan screen; at least one rule is on
-  label_order: LabelOrder // default ["content_orders desc"], written as no key
+  label_order: LabelOrder // default the legacy order ["content_orders desc", "order_content asc"], written as no key
   label_groups: List<LabelGroupRule>
 }
 
@@ -85,11 +85,12 @@ name = "Lainnya"
   filter's double quotes need no escaping.
 - **The label order** sorts the labels inside each group PDF ([groups](../labels/groups.md#a-group-pdf),
   [D-RULES-9](../decisions/rules.md)): the first field decides, each next one orders what the ones before
-  left tied. Its fields are those of the [filter language](conditions.md#fields) and `content_orders`, the
-  orders of the group with the same content. A group's `label_order` replaces the rule's for that group.
-  A rule without one sorts by `content_orders desc`, most orders of one content first, and the app writes
-  that order as no key. An unknown field, a word other than `asc` or `desc`, an empty list or a field twice
-  is an error at its place in the file.
+  left tied, and orders still tied keep their reading position. Its fields are those of the [filter
+  language](conditions.md#fields), `content_orders`, the orders of the group with the same content, and
+  `order_content`, the content as text. A group's `label_order` replaces the rule's for that group. A rule
+  without one uses the **legacy order**, `["content_orders desc", "order_content asc"]`, the order of
+  before, and the app writes that order as no key; by v0.10 no key will mean no sorting. An unknown field,
+  a word other than `asc` or `desc`, an empty list or a field twice is an error at its place in the file.
 - The bundled copy holds no rule. A config with none stands in with the built-in rule `default`: one group
   `Z Lainnya`, no filter, for every order. It is written into the file when the owner first edits the rules.
 - **Which rule a batch uses** is chosen on the [Plan](../ui/plan.md#the-sort-rule) screen among the rules

@@ -47,9 +47,11 @@ changed). No window opens and nothing is written
 Each screen drawn in jsdom and pressed as the owner would (`app/tests/<Screen>.test.mjs`): Day (its counts,
 a batch card's group PDFs and their buttons, warnings, errors and left-out copies opened, Amend and Revert on
 the newest batch only, read-only and an archived date), Plan (a move, *Use* and a rename sent as plan edits,
-another sort rule, a refused change, the batch's and a group's label order sent as plan edits, an amend's
+another sort rule, a refused change, the batch's label order in one line opened at *Change* and its edits
+and a group's own sent as plan edits, an amend's
 buttons, *Save batch* and the check before saving), Sort rules (an edit marked unsaved and saved, the rule's
-label order and a group's own saved with it, a group deleted after its question, leaving unsaved changes asked first,
+label order's rows added, removed and moved and a group's own saved with it, *Use legacy order*, a group
+deleted after its question, leaving unsaved changes asked first,
 *Edit file as text*, read-only), Settings (the theme, the data folder, *Archive automatically* and its
 question, unknown keys, *About*). The back end is faked; nothing is written
 
