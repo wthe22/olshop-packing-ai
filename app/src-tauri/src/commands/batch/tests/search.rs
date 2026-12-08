@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 
 use super::{DAY, GROUP_FILE, day, read, save, skipped, started};
 use crate::AppState;
-use crate::commands::day::{output_bytes, overview, restore_file};
+use crate::commands::day::{overview, restore_file};
 use crate::commands::search::{
     Asked, DateRange, News, ReprintChoice, STOPPED, Selection, export_csv, more, reprint_orders,
     reprinted_orders, search, selected, selection, shown_query,
@@ -110,13 +110,6 @@ fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
     assert_eq!(row["file"], GROUP_FILE);
     assert_eq!(row["input"], "labels-repeat-1.pdf");
     assert!(row["input_first_page"].as_u64().unwrap() >= 1);
-    let input = row["input_file"].as_str().unwrap();
-    assert!(
-        input.starts_with("1 Input 01 ") && input.ends_with(".pdf"),
-        "{input}"
-    );
-    let bytes = output_bytes(&state, DAY, input).unwrap();
-    assert!(bytes.starts_with(b"%PDF"), "Open shows the stored input");
     let time = row["batch_time"].as_str().unwrap();
     assert!(time.len() == 5 && time.as_bytes()[2] == b':', "{time}");
     assert_details(&found["rows"][0]);

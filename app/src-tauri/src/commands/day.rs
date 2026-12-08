@@ -160,7 +160,7 @@ pub enum OpenView {
     },
 }
 
-/// Where output `file` of `day` is, or a stored input Search shows; `file` must be a name only.
+/// Where output `file` of `day` is; `file` must be a name only.
 fn output_path(state: &AppState, day: &str, file: &str) -> Result<PathBuf, String> {
     if file.contains(['/', '\\']) {
         return Err(format!("{file} is not a file name."));
@@ -169,7 +169,6 @@ fn output_path(state: &AppState, day: &str, file: &str) -> Result<PathBuf, Strin
     state.with_data(|data| Ok(data.open_day(date)?.folder.dir().join(file)))
 }
 
-/// The bytes of output `file` of `day`, or of a stored input Search shows.
 pub(crate) fn output_bytes(state: &AppState, day: &str, file: &str) -> Result<Vec<u8>, String> {
     let path = output_path(state, day, file)?;
     std::fs::read(&path).map_err(|error| format!("{} could not be read: {error}", path.display()))
@@ -265,8 +264,7 @@ pub async fn print_output(app: AppHandle, day: String, file: String) -> Result<O
     .map_err(|error| format!("the print task stopped: {error}"))?
 }
 
-/// The bytes of an output of `day` that is there, for the print preview and the app's viewer, or
-/// of a stored input of `day`, which Search's **Open** shows.
+/// The bytes of an output of `day` that is there, for the print preview.
 #[tauri::command]
 pub async fn output_pdf(app: AppHandle, day: String, file: String) -> Result<Response, String> {
     tauri::async_runtime::spawn_blocking(move || {

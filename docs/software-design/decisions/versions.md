@@ -64,17 +64,24 @@ versions](../app/accounts.md#data-of-older-versions), [development](../../develo
 ## D-APP-49 — The changelog lists every build since the previous minor or major release
 
 **Decision.** `app/CHANGELOG.md`, built into the program, has one entry per build, newest first: its version
-and date, and its changes in a line each, in the owner's words. Every alpha, beta and rc build adds its own
+and date, then a heading for each page or output it changed (*Search*, *Summary PDFs*, *Data files*, from a
+fixed list in a fixed order), and under it each change: its kind (*New*, *Improved*, *Fixed*, *Changed* or
+*Removed*), *Breaking* when the owner must do something or something relied on works differently, a short
+headline of what the owner sees, and a sentence or two of detail. Every alpha, beta and rc build adds its own
 entry. A release (`0.9.0`) replaces its version's alpha, beta and rc entries with one entry that sums them
-up. A build shows the entries of its own minor version only (a `0.9.x` build: `0.9.0-alpha.1` to `0.9.x`),
-so the changelog covers the changes since the previous minor or major release. It starts with
-`0.9.0-alpha.1`, the build after v0.8.0. Each change carries tags (*Breaking*, *New*, *Improved*, *Bug fix*, *UI*,
-*Backend*, *Data*), shown on its line and, counted, on its build's head.
+up, written afresh. A build shows the entries of its own minor version only (a `0.9.x` build: `0.9.0-alpha.1`
+to `0.9.x`), so the changelog covers the changes since the previous minor or major release, and after a
+release only the release entries. It starts with `0.9.0-alpha.1`, the build after v0.8.0.
 
 **Why.** The owner's words (2026-12-01): show the changes since the previous minor release in the app, each
 version bump of the alpha and beta builds, and at a stable release one summary of them all. The tags,
 the owner's words (2026-12-02): tags like breaking, UI, backend or database, to see what changed without
-reading the whole changelog.
+reading the whole changelog. Then (2026-12-08): the changelog was "a complete mess", hard to understand,
+"really hard just to know which page or what functionality is changed", the scope unclear; it must be
+proper, useful, correct and easy to understand, the layout and tags improved, and before a release a list of
+builds, after it only the changes between releases. So the page heading names the scope, which *UI*,
+*Backend* and *Data* did not, a change has one kind, and *Breaking* stays the owner's flag; every entry was
+rewritten. The owner left the tags to the agent's judgment.
 
 **Applies to.** [Settings › The changelog](../ui/settings.md#the-changelog),
 [development](../../development/README.md).

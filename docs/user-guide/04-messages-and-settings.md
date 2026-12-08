@@ -49,7 +49,8 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
 - **About** — what the program does, its version (**v0.9.0-alpha.2**), the time it was built, the PDFium version
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,
   `parser.toml`, `config.toml` and `packing-app.toml`. **View Changelog** opens what changed in each
-  build of this version, newest first; **Close** returns to Settings.
+  build of this version, newest first: each change under the page it touches, tagged New, Improved, Fixed,
+  Changed or Removed, and Breaking when you must do something; **Close** returns to Settings.
 
 There are no other settings but the Archive page's: the sort rule you used last is preselected, the summary PDF is
 always written, and the couriers live in `parser.toml` and the sort rules in `config.toml`, both in the data folder.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// A Search card's **Open**: it names the input PDF the order was read from and asks for it; an order
-// of an archived date, or one whose batch lists no input, has none. No back end is called.
+// A Search card's **Open**: it names the order's group PDF and asks for it; an order of an archived
+// date has none. No back end is called.
 //
 // Run in `app/`: `npm test`.
 
@@ -29,7 +29,6 @@ const row = {
   last_page: 3,
   input: "labels_1.pdf",
   input_hash: "3f1c0a9be2d4",
-  input_file: "1 Input 01 3f1c0a9be2d4.pdf",
   input_first_page: 7,
   input_last_page: 7,
   reprints: [],
@@ -46,21 +45,20 @@ function card(shown) {
     onToggle: noop,
     onTrace: noop,
     onClickText: noop,
-    onOpenInput: () => opened.push(shown.order_id),
+    onOpenOutput: () => opened.push(shown.order_id),
   });
   return opened;
 }
 
-test("Open names the input PDF the order was read from and asks for it", async () => {
+test("Open names the order's group PDF and asks for it", async () => {
   const opened = card(row);
   const open = screen.getByRole("button", { name: texts.search.open });
-  assert.equal(open.getAttribute("title"), texts.search.openFile("labels_1.pdf"));
+  assert.equal(open.getAttribute("title"), texts.search.openFile("1-A Sepatu x2.pdf"));
   await fireEvent.click(open);
   assert.deepEqual(opened, ["580000000000000042"]);
 });
 
-test("an order of an archived date, or one whose batch lists no input, has no Open", () => {
+test("an order of an archived date has no Open", () => {
   card({ ...row, archived: true });
-  card({ ...row, order_id: "580000000000000057", input_file: "" });
   assert.equal(screen.queryByRole("button", { name: texts.search.open }), null);
 });

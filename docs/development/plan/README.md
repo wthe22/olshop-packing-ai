@@ -9,7 +9,21 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-08)
 
-- **Handoff of 2026-12-08 (latest) — v0.9.0-alpha.15: Search opens the input PDF; each group says its
+- **Handoff of 2026-12-08 (latest) — v0.9.0-alpha.16: Search's Open on the group PDF again; the changelog
+  rewritten.** The owner's words of 2026-12-08: Open should be the output again (D-UI-30, now the
+  reversal); the changelog was a mess, hard to understand, its scope unclear; it must be proper, useful,
+  correct and easy to understand, the layout and tags improved (D-APP-49). The owner left the layout and the
+  tags to the agent: each build lists its changes under the page or output they touch (a fixed list), each
+  with one kind (New, Improved, Fixed, Changed, Removed), *Breaking* when the owner must act, a headline and
+  a line of detail; UI, Backend and Data are gone. Every entry since alpha.1 was rewritten and checked
+  against its build's commit. No stored data changed; no migration. What to try: (1) **Search**: **Open**
+  shows the group PDF at the order's page. (2) Settings › About › **View Changelog**: the legend, *This
+  version* on the newest card, the page headings in each card; tell whether any entry is unclear or wrong.
+  **Not built in `var/`**: a 7z built in the cloud with MinGW was sent in chat (it needs
+  `WebView2Loader.dll` beside `Packing.exe`); `bash tools/make-portable.sh` builds the usual one. Findings
+  go into `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-08 — v0.9.0-alpha.15: Search opens the input PDF; each group says its
   label order on the summary.** The owner's words of 2026-12-08: Search's **Open** shows the input PDF,
   not the output (D-UI-30); the label order rule is added to the summary page and PDF, where the owner chose
   a line under each group (D-LABEL-31). No stored data changed; no migration. What to try: (1) **Search**:

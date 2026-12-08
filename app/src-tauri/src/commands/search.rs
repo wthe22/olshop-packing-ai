@@ -100,8 +100,6 @@ pub struct OrderRow {
     /// pages there.
     input: String,
     input_hash: String,
-    /// The input's file in the date folder, which *Open* shows.
-    input_file: String,
     input_first_page: u16,
     input_last_page: u16,
     /// The reprints that printed it again, oldest first.
@@ -183,7 +181,6 @@ pub(crate) fn row(
         batch_time: order.batch_time.zoned().strftime("%H:%M").to_string(),
         input: order.input.clone(),
         input_hash: order.input_hash.clone(),
-        input_file: order.input_file.clone(),
         input_first_page: saved.page_start,
         input_last_page: saved.page_end,
         reprints: marks

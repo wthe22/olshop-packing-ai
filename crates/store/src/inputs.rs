@@ -18,7 +18,7 @@ pub fn input_path(folder: &DateFolder, batch: BatchId, pdf: PdfId, sha256: &Sha2
     folder.dir().join(input_name(batch, pdf, sha256))
 }
 
-pub fn input_name(batch: BatchId, pdf: PdfId, sha256: &Sha256) -> String {
+fn input_name(batch: BatchId, pdf: PdfId, sha256: &Sha256) -> String {
     format!(
         "{} Input {:02} {}.pdf",
         batch.get(),

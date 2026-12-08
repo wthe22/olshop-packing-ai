@@ -1,7 +1,6 @@
 // *Open* in the app's viewer, against the faked back end: the output is made ready (written again
 // when it is not there), its bytes become the address the viewer's frame loads at a page, and the
-// viewer's own *Open* sends the same file to the PC's PDF viewer. Search's *Open* shows an order's
-// stored input, never written again.
+// viewer's own *Open* sends the same file to the PC's PDF viewer.
 //
 // Run in `app/`: `npm test`.
 
@@ -55,11 +54,7 @@ test("the viewer's address opens at the page asked, and is let go when it closes
   view.show("2026-10-07", "1-A Sepatu x2.pdf", BYTES, 3);
   const first = view.shown.src;
   assert.match(first, /^blob:.*#page=3$/);
-  assert.deepEqual(
-    [view.shown.day, view.shown.file, view.shown.name, view.shown.pageWidth],
-    ["2026-10-07", "1-A Sepatu x2.pdf", "1-A Sepatu x2.pdf", 595],
-    "an output is titled with its own name",
-  );
+  assert.deepEqual([view.shown.day, view.shown.file, view.shown.pageWidth], ["2026-10-07", "1-A Sepatu x2.pdf", 595]);
   const address = first.replace(/#page=3$/, "");
   assert.equal(await (await fetch(address)).text(), "%PDF");
 
@@ -89,37 +84,6 @@ test("*Open* shows an output in the viewer at its first page, or at the page Sea
   assert.equal(recounts(), 0, "nothing was written");
   assert.equal(calls.some((call) => call.command === "open_output"), false, "the PC's viewer is not asked");
   shell.outputs.viewer.close();
-});
-
-test("Search's *Open* shows an order's stored input at its page, titled with the name it was read under", async () => {
-  const { shell, calls, recounts } = viewing();
-  await shell.outputs.viewInput("2026-10-05", "2 Input 01 3f1c0a9be2d4.pdf", "labels_1.pdf", 12);
-  const shown = shell.outputs.viewer.shown;
-  assert.deepEqual([shown.day, shown.file, shown.name], ["2026-10-05", "2 Input 01 3f1c0a9be2d4.pdf", "labels_1.pdf"]);
-  assert.match(shown.src, /#page=12$/);
-  assert.deepEqual(
-    calls.map((call) => call.command),
-    ["output_pdf"],
-    "an input is read as it is: never made ready or written again",
-  );
-  assert.equal(recounts(), 0);
-
-  await shell.outputs.openShown();
-  assert.deepEqual(calls.at(-1), { command: "open_output", args: { day: "2026-10-05", file: "2 Input 01 3f1c0a9be2d4.pdf" } });
-  shell.outputs.viewer.close();
-});
-
-test("an input that cannot be read shows why, and no viewer", async () => {
-  const { shell } = viewing();
-  useBackend({
-    ...backend(),
-    output_pdf: () => {
-      throw "2 Input 01 3f1c0a9be2d4.pdf could not be read: not found";
-    },
-  });
-  await shell.outputs.viewInput("2026-10-05", "2 Input 01 3f1c0a9be2d4.pdf", "labels_1.pdf", 1);
-  assert.equal(shell.outputs.viewer.shown, null);
-  assert.equal(shell.error, "2 Input 01 3f1c0a9be2d4.pdf could not be read: not found");
 });
 
 test("an output written again recounts its date; one not kept shows the findings and no viewer", async () => {

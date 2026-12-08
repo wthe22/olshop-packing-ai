@@ -36,11 +36,22 @@ export const settingsTexts = {
   // One line per stored file: "day.toml schema".
   schema: (file: string) => `${file} schema`,
   changelog: "Changelog",
-  changelogHint: "What changed in each build since the last minor version.",
+  changelogHint: "What changed in this version, build by build.",
   viewChangelog: "View Changelog",
-  // Above the builds of the changelog: "The builds of v0.9, newest first."
-  changelogNote: (minor: string) => `The builds of v${minor}, newest first.`,
+  // Above the builds of the changelog: "What changed in v0.9, newest build first, …".
+  changelogNote: (minor: string) =>
+    `What changed in v${minor}, newest build first, each change under the page or output it touches.`,
   noChanges: "No changes are listed for this version.",
-  // A build's tag with how many of its changes carry it: "UI 2"; one change: "UI".
-  tagCount: (tag: string, count: number) => (count > 1 ? `${tag} ${count}` : tag),
+  // The badge of the build that is running.
+  thisVersion: "This version",
+  // The legend: what each kind of change means, and the Breaking flag.
+  legend: "What the tags mean",
+  kindHints: {
+    New: "added",
+    Improved: "works better",
+    Fixed: "a fault put right",
+    Changed: "works differently",
+    Removed: "taken out",
+  },
+  breakingHint: "you must act, or something you rely on works differently",
 } as const;
