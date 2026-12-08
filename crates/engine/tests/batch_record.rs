@@ -5,9 +5,10 @@ use std::collections::BTreeMap;
 
 use packing_engine::batch_record::{BatchFacts, batch_saved, read_findings};
 use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId, TrackingId};
+use packing_engine::label_order::LabelOrder;
 use packing_engine::record::{Datetime, InputPdf, LeftOutReason, Sha256};
 use packing_engine::repeats::{Choices, sort_out};
-use packing_engine::sorting::{PlanGroup, sort_batch};
+use packing_engine::sorting::{Plan, PlanGroup, sort_batch};
 use testkit::{copy, slip_line};
 
 fn input(pdf: u8) -> InputPdf {
@@ -124,12 +125,16 @@ fn an_amend_records_the_copies_saved_earlier_and_its_contents_once() {
     ];
     let saved = BTreeMap::from([(OrderId::new("580000000000000003"), BatchId::new(1))]);
     let orders = sort_out(&copies, &saved, &Choices::default()).unwrap();
-    let plan = [PlanGroup {
-        code: "Z".into(),
-        name: "Lainnya".into(),
-        filter: None,
-        file_name: None,
-    }];
+    let plan = Plan {
+        groups: vec![PlanGroup {
+            code: "Z".into(),
+            name: "Lainnya".into(),
+            filter: None,
+            file_name: None,
+            label_order: None,
+        }],
+        label_order: LabelOrder::default(),
+    };
     let sorted = sort_batch(&copies, &orders.kept, &plan, BatchId::new(2), &[]);
     let inputs = [input(1)];
     let record = batch_saved(BatchFacts {

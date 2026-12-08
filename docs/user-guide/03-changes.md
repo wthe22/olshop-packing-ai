@@ -71,6 +71,15 @@ order goes to the first group whose filter matches; the last group has no filter
   unknown** those whose tracking ID could not be read (an instant-service label's is its pickup code); with **not**,
   the others. *Is empty* does
   the same on the other text fields.
+- **Label order**, under the switch, is the order of the labels inside each group PDF: a field and its
+  direction, then **Then by** the next. The first field decides; the next ones only order the labels the
+  fields before left tied. For example *Total quantity High to low, then by Different items High to low,
+  then by Product name A to Z*. Any field of a filter can be used, and *Orders of the same content* (the
+  orders of the group with the same items), which is the order of a new rule, most first. Labels still
+  tied keep the same items together. A field such as *Ship by* or *Courier* can put orders with the same
+  items apart; each part is then a row of its own in the summary PDF. Labels with no value for a field
+  (no courier, no ship-by date) come last.
+- **Own label order** under a group's filter gives that group its own order instead of the rule's.
 - **In batch 3** is the count each group takes in the batch being prepared, so a change can be judged
   before saving.
 - **Boxes | Text** beside a group switches its filter between the boxes and typed text; **Help:

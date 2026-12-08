@@ -2,9 +2,10 @@
 //! unchanged filter keeps its text, the groups are written in the screen's order, and an edit that
 //! fails a check changes nothing.
 
+use packing_engine::label_order::LabelOrder;
 use packing_engine::workflows::{
-    BUNDLED_CONFIG, BUNDLED_PARSER, EditError, GroupEdit, NewRule, Workflows, add_rule,
-    delete_rule, load_workflows, rename_rule, set_rule_enabled, write_groups,
+    BUNDLED_CONFIG, BUNDLED_PARSER, EditError, GroupEdit, NewRule, RuleEdit, Workflows, add_rule,
+    delete_rule, load_workflows, rename_rule, set_rule_enabled, write_rule,
 };
 
 const HARIAN: &str = r#"
@@ -47,8 +48,22 @@ fn group(code: &str, name: &str, filter: Option<&str>, origin: Option<usize>) ->
         code: code.into(),
         name: name.into(),
         filter: filter.map(Into::into),
+        label_order: None,
         origin,
     }
+}
+
+/// The rule's groups written with the default label order.
+fn write_groups(
+    text: &str,
+    rule: &str,
+    groups: &[GroupEdit],
+) -> Result<(String, Workflows), EditError> {
+    let card = RuleEdit {
+        label_order: LabelOrder::default(),
+        groups: groups.to_vec(),
+    };
+    write_rule(BUNDLED_PARSER, text, rule, &card)
 }
 
 fn codes(workflows: &Workflows, rule: &str) -> Vec<String> {
@@ -79,7 +94,7 @@ fn a_rules_groups_are_written_in_order_with_comments_and_unchanged_filters_kept(
         group("C", "Jok", Some("name contains \"jok\""), None),
         group("Z", "Lainnya", None, Some(2)),
     ];
-    let (written, workflows) = write_groups(BUNDLED_PARSER, &text, "harian", &groups).unwrap();
+    let (written, workflows) = write_groups(&text, "harian", &groups).unwrap();
     assert_eq!(codes(&workflows, "harian"), ["B", "A", "C", "Z"]);
     assert_eq!(
         codes(&workflows, "default"),
@@ -109,7 +124,7 @@ fn a_rules_groups_are_written_in_order_with_comments_and_unchanged_filters_kept(
             ..group.clone()
         })
         .collect();
-    let (again, _) = write_groups(BUNDLED_PARSER, &written, "harian", &as_written).unwrap();
+    let (again, _) = write_groups(&written, "harian", &as_written).unwrap();
     assert_eq!(
         again, written,
         "writing the same groups again changes nothing"
@@ -216,7 +231,7 @@ fn an_edit_that_fails_a_check_names_its_place_and_returns_nothing() {
         group("Z", "Lainnya", None, Some(2)),
         group("A", "Sepatu", Some("name contains \"sepatu\""), Some(0)),
     ];
-    match write_groups(BUNDLED_PARSER, &text, "harian", &rest_not_last).unwrap_err() {
+    match write_groups(&text, "harian", &rest_not_last).unwrap_err() {
         EditError::Check(error) => {
             assert!(
                 error.message.contains("no filter but is not the last"),
@@ -231,7 +246,7 @@ fn an_edit_that_fails_a_check_names_its_place_and_returns_nothing() {
         group("Z", "Lainnya", None, Some(2)),
     ];
     assert!(matches!(
-        write_groups(BUNDLED_PARSER, &text, "harian", &bad_filter),
+        write_groups(&text, "harian", &bad_filter),
         Err(EditError::Check(_))
     ));
 }

@@ -4,6 +4,7 @@
 use std::fs;
 
 use packing_engine::ids::BatchId;
+use packing_engine::label_order::{Direction, SortField, SortKey};
 use packing_engine::workflows::CONFIG_FILE;
 use testkit::testdata;
 
@@ -52,6 +53,7 @@ fn a_changed_plan_is_saved_as_custom_and_is_not_the_rule_used_last() {
             Ok(open
                 .draft
                 .plan
+                .groups
                 .iter()
                 .map(|group| group.code.clone())
                 .collect::<Vec<_>>())
@@ -114,6 +116,64 @@ fn a_changed_plan_is_saved_as_custom_and_is_not_the_rule_used_last() {
         ["S", "H"],
         "the amend plans with the groups as saved"
     );
+}
+
+#[test]
+fn a_label_order_changed_for_one_batch_is_custom_and_its_amend_keeps_it() {
+    let Some((_program, state, _guard)) = started("app-label-order") else {
+        return skipped();
+    };
+    let first = read(&state);
+    assert_eq!(first.plan.sort_rule, "default");
+    assert_eq!(first.plan.label_order, [content_orders()]);
+    let by_name = vec![SortKey::new(SortField::Name, Direction::Descending)];
+    let same = edit(
+        &state,
+        &[PlanEdit::SetBatchOrder {
+            order: vec![content_orders()],
+        }],
+    )
+    .unwrap();
+    assert_eq!(
+        same.sort_rule, "default",
+        "the rule's own order changes nothing"
+    );
+    let changed = edit(
+        &state,
+        &[
+            PlanEdit::SetBatchOrder {
+                order: by_name.clone(),
+            },
+            PlanEdit::SetGroupOrder {
+                index: 0,
+                order: Some(vec![SortKey::new(SortField::OrderId, Direction::Ascending)]),
+            },
+        ],
+    )
+    .unwrap();
+    assert_eq!(changed.sort_rule, "Custom - Batch 1");
+    assert_eq!(changed.label_order, by_name);
+    assert!(changed.rows[0].label_order.is_some());
+    assert!(
+        edit(&state, &[PlanEdit::SetBatchOrder { order: Vec::new() }]).is_err(),
+        "an order of no field"
+    );
+
+    save(&state);
+    let amend = amend_start(&state, date(), BatchId::new(1), |_| {}).unwrap();
+    assert_eq!(amend.read.plan.sort_rule, "Custom - Batch 1");
+    assert_eq!(
+        amend.read.plan.label_order, by_name,
+        "the amend sorts as saved"
+    );
+    assert_eq!(
+        amend.read.plan.rows[0].label_order,
+        Some(vec![SortKey::new(SortField::OrderId, Direction::Ascending)])
+    );
+}
+
+fn content_orders() -> SortKey {
+    SortKey::new(SortField::ContentOrders, Direction::Descending)
 }
 
 #[test]

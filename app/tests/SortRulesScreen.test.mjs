@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // The Sort rules screen drawn and pressed: the open batch's rule with its label groups, an edit
-// marked unsaved and saved, a group deleted after its question, leaving unsaved changes asked
-// first, *Edit file as text* with its check, and what read-only takes away. The back end and the
-// app's dialog are faked; nothing is written.
+// marked unsaved and saved, the rule's label order and a group's own, a group deleted after its
+// question, leaving unsaved changes asked first, *Edit file as text* with its check, and what
+// read-only takes away. The back end and the app's dialog are faked; nothing is written.
 //
 // Run in `app/`: `npm test`.
 
@@ -44,13 +44,20 @@ function backend(extra = {}) {
       draft_rule: "Evening",
     }),
     sort_rules: () => ({ rules: ["Default", "Evening"], preselected: "Default", last_used: "Default" }),
-    rules_load: () => [
-      { code: "SN", name: "Same day", filter: 'tracking_id = "JY"', origin: 0 },
-      { code: "R", name: "Rest", filter: null, origin: 1 },
-    ],
+    rules_load: () => ({
+      label_order: [{ field: "content_orders", direction: "descending" }],
+      groups: [
+        { code: "SN", name: "Same day", filter: 'tracking_id = "JY"', label_order: null, origin: 0 },
+        { code: "R", name: "Rest", filter: null, label_order: null, origin: 1 },
+      ],
+    }),
     filter_to_tree: () => tree,
     tree_to_filter: () => 'tracking_id = "JY"',
-    rules_check: ({ groups }) => ({ errors: groups.map(() => null), general: null, counts: groups.map(() => 5) }),
+    rules_check: ({ card }) => ({
+      errors: card.groups.map(() => null),
+      general: null,
+      counts: card.groups.map(() => 5),
+    }),
     ...extra,
   });
 }
@@ -91,9 +98,39 @@ test("a changed name is marked unsaved, and Save writes the groups and tells the
   const written = calls.find((call) => call.command === "rules_save").args;
   assert.equal(written.rule, "Evening");
   assert.deepEqual(
-    written.groups.map((group) => group.name),
+    written.card.groups.map((group) => group.name),
     ["Same day, early", "Rest"],
   );
+});
+
+test("the rule's label order chains its keys, and a group's own order is saved with it", async () => {
+  const calls = backend({ rules_save: () => undefined });
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  const order = texts.labelOrder;
+  assert.equal(screen.getAllByText(order.asRule("Orders of the same content High to low")).length, 2);
+  const fields = () => screen.getAllByRole("combobox", { name: order.field });
+  await fireEvent.change(fields()[0], { target: { value: "total_quantity" } });
+  await fireEvent.click(button(order.addKey));
+  await fireEvent.change(fields()[1], { target: { value: "name" } });
+  await waitFor(() => assert.ok(screen.getByText(words.unsaved)));
+  await fireEvent.click(screen.getAllByRole("checkbox", { name: order.ownOrder })[0]);
+  // The rule's two keys, then the group's own, which start as the rule's.
+  const directions = screen.getAllByRole("combobox", { name: order.direction });
+  assert.equal(directions.length, 4);
+  await fireEvent.change(directions[2], { target: { value: "ascending" } });
+  await fireEvent.click(button(words.save));
+  await waitFor(() => assert.ok(calls.some((call) => call.command === "rules_save")));
+  const { card } = calls.find((call) => call.command === "rules_save").args;
+  assert.deepEqual(card.label_order, [
+    { field: "total_quantity", direction: "descending" },
+    { field: "name", direction: "ascending" },
+  ]);
+  assert.deepEqual(card.groups[0].label_order, [
+    { field: "total_quantity", direction: "ascending" },
+    { field: "name", direction: "ascending" },
+  ]);
+  assert.equal(card.groups[1].label_order, null);
 });
 
 test("a group is deleted only when its question is answered yes", async () => {

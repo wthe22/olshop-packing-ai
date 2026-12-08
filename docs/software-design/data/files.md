@@ -19,7 +19,7 @@ Root {
   orders_csv_sha256: Sha256     // of orders.csv as written
   order_contents_sha256: Sha256 // of order-contents.toml as written
   input_pdfs: Map<PdfID, LabelPdf>               // every input stored in the date folder, live or not
-  label_sort_rules: Map<RuleID, LabelSortRule>   // each rule a live batch used, as it was (rules-file/README.md)
+  label_sort_rules: Map<RuleID, LabelSortRule>   // each rule a live batch used, as it was, its label orders included (rules-file/config.md)
   label_batches: List<LabelBatch>                // the live batches
   reprints: List<Reprint>
 }                               // then the line # sha256: <hex> of the text before it
@@ -63,7 +63,7 @@ LabelGroup {
   output_path: Path             // {batch}-{code} {name} x{count}.pdf, in the date folder
   press_print_time: Option<Datetime>  // when Print last opened its preview; none: not since the save, or taken back
   is_printed: bool              // the owner's tick
-  order_contents: List<OrderContentSummary>   // in printing order
+  order_contents: List<OrderContentSummary>   // each content once, in the order it is first printed
 }
 
 OrderContentSummary { content_id: OrderContentID, order_count: u16 }

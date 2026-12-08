@@ -1,12 +1,14 @@
 //! Steps 9 and 10 of the workflow (03-plan.md, groups.md): a batch's orders sorted into label
 //! groups — each group, in order, takes the orders its filter matches from what is left; what is
-//! left at the end is the rest — and inside each group into order contents, which give the
-//! printing order and the file names.
+//! left at the end is the rest — and inside each group by its label order into runs of one order
+//! content, which give the printing order and the file names.
 
+use std::collections::HashMap;
 use std::fmt;
 
 use crate::copies::Copy;
 use crate::ids::BatchId;
+use crate::label_order::{LabelOrder, SortValues, Sortable};
 use crate::record::{ItemPick, OrderContent};
 use crate::record::{LabelGroupRule, LabelSortRule};
 use crate::rules::evaluate_filter;
@@ -20,6 +22,14 @@ pub const REST_NAME: &str = "Uncategorised";
 /// A file name is cut at this many characters.
 pub const NAME_LIMIT: usize = 100;
 
+/// A batch's plan: its groups in the owner's order, and the label order of the groups without
+/// one of their own and of the rest.
+#[derive(Clone, Debug)]
+pub struct Plan {
+    pub groups: Vec<PlanGroup>,
+    pub label_order: LabelOrder,
+}
+
 /// One group of a batch's plan: the sort rule's, or a one-off, in the order the owner left them.
 #[derive(Clone, Debug)]
 pub struct PlanGroup {
@@ -29,6 +39,8 @@ pub struct PlanGroup {
     pub filter: Option<Filter>,
     /// The owner's file name, without `.pdf`; none for the suggested one.
     pub file_name: Option<String>,
+    /// None: the plan's.
+    pub label_order: Option<LabelOrder>,
 }
 
 /// The start of the name a plan changed for one batch is saved under.
@@ -47,35 +59,44 @@ pub fn is_custom_rule_name(name: &str) -> bool {
         .is_some_and(|rest| rest.trim_start().starts_with('-'))
 }
 
-/// The plan as a saved batch keeps it: the rule's name and the groups as used.
-pub fn plan_snapshot(rule_name: &str, plan: &[PlanGroup]) -> LabelSortRule {
+/// The plan as a saved batch keeps it: the rule's name, the label order and the groups as used.
+pub fn plan_snapshot(rule_name: &str, plan: &Plan) -> LabelSortRule {
     LabelSortRule {
         name: rule_name.to_string(),
+        label_order: plan.label_order.clone(),
         label_groups: plan
+            .groups
             .iter()
             .map(|group| LabelGroupRule {
                 code: group.code.clone(),
                 name: group.name.clone(),
                 filter: group.filter.as_ref().map(|filter| filter.text.clone()),
+                label_order: group.label_order.clone(),
             })
             .collect(),
     }
 }
 
-/// The plan a sort rule proposes: its groups in file order.
-pub fn plan_groups(rule: &SortRule) -> Vec<PlanGroup> {
-    rule.groups
-        .iter()
-        .map(|group| PlanGroup {
-            code: group.code.clone(),
-            name: group.name.clone(),
-            filter: group.filter.clone(),
-            file_name: None,
-        })
-        .collect()
+/// The plan a sort rule proposes: its groups in file order and its label order.
+pub fn plan_of(rule: &SortRule) -> Plan {
+    Plan {
+        groups: rule
+            .groups
+            .iter()
+            .map(|group| PlanGroup {
+                code: group.code.clone(),
+                name: group.name.clone(),
+                filter: group.filter.clone(),
+                file_name: None,
+                label_order: group.label_order.clone(),
+            })
+            .collect(),
+        label_order: rule.label_order.clone(),
+    }
 }
 
-/// The orders of one order content inside a group, in reading position.
+/// Orders next to each other in a group PDF with the same order content, in printing order. One
+/// content makes more than one run when the label order sorts by a field its orders differ in.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ContentBlock {
     pub content: OrderContent,
@@ -90,7 +111,7 @@ pub struct SortedGroup {
     pub name: String,
     /// The group PDF's name in the date folder, with `.pdf`.
     pub file: String,
-    /// Most orders first, then by content.
+    /// In printing order.
     pub contents: Vec<ContentBlock>,
 }
 
@@ -145,18 +166,28 @@ pub fn content_of(copy: &Copy) -> OrderContent {
     OrderContent { items }
 }
 
-/// Sort the kept copies of a batch by its plan; `couriers` name the couriers a filter compares.
+/// One group's share of the batch before its labels are ordered.
+struct Taken<'p> {
+    code: &'p str,
+    name: &'p str,
+    file_name: Option<&'p str>,
+    label_order: &'p LabelOrder,
+    orders: Vec<usize>,
+}
+
+/// Sort the kept copies of a batch by its plan; `couriers` name the couriers a filter compares and
+/// a label order sorts by.
 pub fn sort_batch(
     copies: &[Copy],
     kept: &[usize],
-    plan: &[PlanGroup],
+    plan: &Plan,
     batch: BatchId,
     couriers: &[Courier],
 ) -> SortedBatch {
     let mut remaining: Vec<usize> = kept.to_vec();
     remaining.sort_unstable();
-    let mut taken: Vec<(&str, &str, Option<&str>, Vec<usize>)> = Vec::new();
-    for group in plan {
+    let mut taken: Vec<Taken<'_>> = Vec::new();
+    for group in &plan.groups {
         let (mine, rest): (Vec<usize>, Vec<usize>) = remaining.iter().partition(|&&copy| {
             group
                 .filter
@@ -164,16 +195,35 @@ pub fn sort_batch(
                 .is_none_or(|filter| evaluate_filter(&filter.condition, &copies[copy], couriers))
         });
         remaining = rest;
-        taken.push((&group.code, &group.name, group.file_name.as_deref(), mine));
+        taken.push(Taken {
+            code: &group.code,
+            name: &group.name,
+            file_name: group.file_name.as_deref(),
+            label_order: group.label_order.as_ref().unwrap_or(&plan.label_order),
+            orders: mine,
+        });
     }
     if !remaining.is_empty() {
-        taken.push((REST_CODE, REST_NAME, None, remaining));
+        taken.push(Taken {
+            code: REST_CODE,
+            name: REST_NAME,
+            file_name: None,
+            label_order: &plan.label_order,
+            orders: remaining,
+        });
     }
     let groups = taken
         .into_iter()
-        .filter(|(_, _, _, orders)| !orders.is_empty())
-        .map(|(code, name, file_name, orders)| {
-            let contents = blocks(copies, &orders);
+        .filter(|taken| !taken.orders.is_empty())
+        .map(|taken| {
+            let Taken {
+                code,
+                name,
+                file_name,
+                label_order,
+                orders,
+            } = taken;
+            let contents = runs(copies, &orders, label_order, couriers);
             let file = match file_name {
                 Some(owner) => format!("{owner}.pdf"),
                 None => suggested_file(batch, code, name, orders.len()),
@@ -189,25 +239,52 @@ pub fn sort_batch(
     SortedBatch { batch, groups }
 }
 
-fn blocks(copies: &[Copy], orders: &[usize]) -> Vec<ContentBlock> {
-    let mut blocks: Vec<ContentBlock> = Vec::new();
-    for &copy in orders {
-        let content = content_of(&copies[copy]);
-        match blocks.iter_mut().find(|block| block.content == content) {
-            Some(block) => block.orders.push(copy),
-            None => blocks.push(ContentBlock {
+/// A group's orders, given in reading position, sorted by `label_order`, then by content as text
+/// (name first; upper case before lower case; a quantity as a number), then in reading position,
+/// and cut into runs of one content.
+fn runs(
+    copies: &[Copy],
+    orders: &[usize],
+    label_order: &LabelOrder,
+    couriers: &[Courier],
+) -> Vec<ContentBlock> {
+    let contents: Vec<OrderContent> = orders
+        .iter()
+        .map(|&copy| content_of(&copies[copy]))
+        .collect();
+    let mut same: HashMap<&OrderContent, usize> = HashMap::new();
+    for content in &contents {
+        *same.entry(content).or_default() += 1;
+    }
+    let values: Vec<SortValues> = orders
+        .iter()
+        .zip(&contents)
+        .map(|(&copy, content)| {
+            let sortable = Sortable {
+                order: &copies[copy],
                 content,
-                orders: vec![copy],
+                content_orders: same[content],
+            };
+            label_order.values(&sortable, couriers)
+        })
+        .collect();
+    let mut printing: Vec<usize> = (0..orders.len()).collect();
+    printing.sort_by(|&a, &b| {
+        label_order
+            .compare(&values[a], &values[b])
+            .then_with(|| contents[a].cmp(&contents[b]))
+    });
+    let mut runs: Vec<ContentBlock> = Vec::new();
+    for at in printing {
+        match runs.last_mut() {
+            Some(run) if run.content == contents[at] => run.orders.push(orders[at]),
+            _ => runs.push(ContentBlock {
+                content: contents[at].clone(),
+                orders: vec![orders[at]],
             }),
         }
     }
-    blocks.sort_by(|a, b| {
-        b.orders
-            .len()
-            .cmp(&a.orders.len())
-            .then_with(|| a.content.cmp(&b.content))
-    });
-    blocks
+    runs
 }
 
 /// `{batch}-{code} {name} x{count}.pdf` by the default file-name rule; the rest has no code.

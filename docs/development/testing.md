@@ -15,7 +15,7 @@ on one data folder (`changes/tests.rs`): a batch one saves found by the other's 
 it, a write waiting for the other's lock and a date viewed meanwhile opened again, a date the other made
 listed; the repeat fixture read and saved through the commands gives the same Day screen after a restart;
 Sent, Printed, an amend and a revert committing the date; a one-off group, a rename and a skip changing this
-batch only; the newest batch's sort rule preselected and its files *used in batch 1*; a logo answer remembered
+batch only; a label order changed for one batch making it *Custom* and its amend sorting as saved; the newest batch's sort rule preselected and its files *used in batch 1*; a logo answer remembered
 in the rules; a saved order found, reprinted, and a lost output written again; **Open** writing a deleted
 summary again; the panel's dates with their orders; *Keep the last copies* and a repeat left out whole saved;
 a sort rule saved with the file's comments kept and the open plan following it; a changed file accepted or
@@ -47,8 +47,9 @@ changed). No window opens and nothing is written
 Each screen drawn in jsdom and pressed as the owner would (`app/tests/<Screen>.test.mjs`): Day (its counts,
 a batch card's group PDFs and their buttons, warnings, errors and left-out copies opened, Amend and Revert on
 the newest batch only, read-only and an archived date), Plan (a move, *Use* and a rename sent as plan edits,
-another sort rule, a refused change, an amend's buttons, *Save batch* and the check before saving), Sort rules
-(an edit marked unsaved and saved, a group deleted after its question, leaving unsaved changes asked first,
+another sort rule, a refused change, the batch's and a group's label order sent as plan edits, an amend's
+buttons, *Save batch* and the check before saving), Sort rules (an edit marked unsaved and saved, the rule's
+label order and a group's own saved with it, a group deleted after its question, leaving unsaved changes asked first,
 *Edit file as text*, read-only), Settings (the theme, the data folder, *Archive automatically* and its
 question, unknown keys, *About*). The back end is faked; nothing is written
 

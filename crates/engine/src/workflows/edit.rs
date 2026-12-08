@@ -10,7 +10,15 @@ use std::str::FromStr;
 use toml_edit::{ArrayOfTables, DocumentMut, Item, Table, Value};
 
 use super::{BUILT_IN_RULE, Workflows, WorkflowsError, load_workflows};
+use crate::label_order::LabelOrder;
 use crate::sorting::is_custom_rule_name;
+
+/// A rule's card as the screen sends it back: its label order and its groups.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RuleEdit {
+    pub label_order: LabelOrder,
+    pub groups: Vec<GroupEdit>,
+}
 
 /// One label group as the screen sends it back. `origin` is its place in the rule as loaded, so
 /// its comments and an unchanged filter's text are kept; none for a group added on the screen.
@@ -19,6 +27,8 @@ pub struct GroupEdit {
     pub code: String,
     pub name: String,
     pub filter: Option<String>,
+    /// None: the rule's.
+    pub label_order: Option<LabelOrder>,
     pub origin: Option<usize>,
 }
 
@@ -30,23 +40,26 @@ pub enum NewRule<'a> {
     CopyOf(&'a str),
 }
 
-/// The file with rule `rule`'s groups replaced by `groups`, in their order. Every function here
-/// takes `parser.toml`'s text too, since the file's courier filters are checked against it.
-pub fn write_groups(
+/// The file with rule `rule`'s label order and groups replaced by `card`'s, the groups in their
+/// order. Every function here takes `parser.toml`'s text too, since the file's courier filters are
+/// checked against it.
+pub fn write_rule(
     parser: &str,
     text: &str,
     rule: &str,
-    groups: &[GroupEdit],
+    card: &RuleEdit,
 ) -> Result<(String, Workflows), EditError> {
     edit(parser, text, |rules| {
         let table = rule_table(rules, rule)?;
+        let rule_order = (!card.label_order.is_default()).then_some(&card.label_order);
+        set_order(table, rule_order);
         let old: Vec<Table> = table
             .get("label_groups")
             .and_then(Item::as_array_of_tables)
             .map(|groups| groups.iter().cloned().collect())
             .unwrap_or_default();
         let mut written = ArrayOfTables::new();
-        for group in groups {
+        for group in &card.groups {
             let mut table = group
                 .origin
                 .and_then(|at| old.get(at).cloned())
@@ -62,11 +75,37 @@ pub fn write_groups(
                     table.remove("filter");
                 }
             }
+            set_order(&mut table, group.label_order.as_ref());
             written.push(table);
         }
         table.insert("label_groups", Item::ArrayOfTables(written));
         Ok(())
     })
+}
+
+/// Write `label_order`, or take the key away for none; an order that reads the same as the one
+/// written keeps its spelling.
+fn set_order(table: &mut Table, order: Option<&LabelOrder>) {
+    let written = table
+        .get("label_order")
+        .and_then(Item::as_array)
+        .and_then(|texts| {
+            let texts: Option<Vec<&str>> = texts.iter().map(|text| text.as_str()).collect();
+            LabelOrder::parse(&texts?).ok()
+        });
+    match order {
+        Some(order) if written.as_ref() != Some(order) => {
+            set_value(
+                table,
+                "label_order",
+                Value::Array(order.texts().iter().collect()),
+            );
+        }
+        Some(_) => {}
+        None => {
+            table.remove("label_order");
+        }
+    }
 }
 
 /// The file with a rule `name` added after the others.

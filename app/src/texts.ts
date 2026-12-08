@@ -14,6 +14,7 @@ import { dayTexts } from "./dayTexts";
 import { planTexts } from "./planTexts";
 import { repeatsTexts } from "./repeatsTexts";
 import { sortRulesTexts } from "./sortRulesTexts";
+import { labelOrderTexts } from "./labelOrderTexts";
 
 export const texts = {
   title: "Packing",
@@ -124,6 +125,7 @@ export const texts = {
   readProblems: readTexts,
 
   sortRules: sortRulesTexts,
+  labelOrder: labelOrderTexts,
 
   // Find saved orders by a filter made with the boxes; only **Reprint** writes a file.
   search: searchTexts,

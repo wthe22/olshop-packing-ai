@@ -1,0 +1,298 @@
+//! The label order of a group (groups.md, config.md): the keys as the files write them, the chained
+//! sort with ties broken by the next key, then by content, then by reading position; a group's own
+//! order over the rule's; order fields that split a content into runs; and `config.toml` read and
+//! written with it.
+
+use jiff::civil::date;
+use packing_engine::copies::Copy;
+use packing_engine::ids::{BatchId, CourierCode};
+use packing_engine::label_order::{Direction, LabelOrder, LabelOrderError, SortField, SortKey};
+use packing_engine::sorting::{SortedBatch, plan_of, sort_batch};
+use packing_engine::workflows::{
+    BUNDLED_PARSER, GroupEdit, RuleEdit, Workflows, load_workflows, write_rule,
+};
+use testkit::{copy, slip_line as line};
+
+#[test]
+fn a_key_reads_as_a_field_and_asc_or_desc_and_prints_one_way() {
+    let cases: [(&str, Result<&str, LabelOrderError>); 7] = [
+        ("total_quantity desc", Ok("total_quantity desc")),
+        ("Total_Quantity DESC", Ok("total_quantity desc")),
+        ("name", Ok("name asc")),
+        ("  ship_by   asc ", Ok("ship_by asc")),
+        (
+            "units desc",
+            Err(LabelOrderError::NotAField("units".into())),
+        ),
+        (
+            "name down",
+            Err(LabelOrderError::NotADirection("down".into())),
+        ),
+        (
+            "name asc desc",
+            Err(LabelOrderError::NotADirection("desc".into())),
+        ),
+    ];
+    for (text, want) in cases {
+        let got = text.parse::<SortKey>().map(|key| key.to_string());
+        assert_eq!(got, want.map(str::to_string), "{text:?}");
+    }
+    assert_eq!(
+        LabelOrder::parse::<&str>(&[]).unwrap_err(),
+        LabelOrderError::Empty
+    );
+    assert_eq!(
+        LabelOrder::parse(&["name asc", "total_quantity desc", "name desc"]).unwrap_err(),
+        LabelOrderError::Twice("name".into())
+    );
+    assert_eq!(
+        LabelOrder::default().texts(),
+        ["content_orders desc"],
+        "the order of before: most orders of the same content first"
+    );
+}
+
+fn order(id: u64, lines: &[(&str, i64)]) -> Copy {
+    let lines = lines
+        .iter()
+        .map(|&(name, quantity)| line(name, "", "", quantity))
+        .collect();
+    copy(&format!("58000000000000{id:04}"), 0, id as u16, lines)
+}
+
+/// A rule of one group `Z` with no filter, its label order the rule's or the group's own.
+fn rule(rule_order: Option<&str>, group_order: Option<&str>) -> Workflows {
+    let line =
+        |order: Option<&str>| order.map_or(String::new(), |o| format!("label_order = {o}\n"));
+    let config = format!(
+        "schema = \"1.0\"\n[[label_sort_rules]]\nname = \"harian\"\n{}\
+         [[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n{}",
+        line(rule_order),
+        line(group_order),
+    );
+    load_workflows(BUNDLED_PARSER, &config).unwrap()
+}
+
+fn sorted(copies: &[Copy], workflows: &Workflows) -> SortedBatch {
+    let kept: Vec<usize> = (0..copies.len()).collect();
+    let plan = plan_of(&workflows.sort_rules[0]);
+    sort_batch(copies, &kept, &plan, BatchId::new(1), &workflows.couriers)
+}
+
+/// The printing order as the copies' places in `copies`.
+fn printed(sorted: &SortedBatch) -> Vec<usize> {
+    sorted
+        .printing_order()
+        .into_iter()
+        .map(|(_, copy)| copy)
+        .collect()
+}
+
+/// The owner's example: total quantity high to low, then different items high to low, then the
+/// product name A to Z.
+const OWNERS_ORDER: &str = r#"["total_quantity desc", "distinct_items desc", "name asc"]"#;
+
+fn owners_orders() -> Vec<Copy> {
+    vec![
+        order(1, &[("Sepatu", 1)]),
+        order(2, &[("Jok", 2), ("Spion", 1)]),
+        order(3, &[("Knalpot", 3)]),
+        order(4, &[("Ban", 1)]),
+        order(5, &[("Ban", 1), ("Jok", 1), ("Spion", 1)]),
+        order(6, &[("Sepatu", 1)]),
+        order(7, &[("Knalpot", 3)]),
+    ]
+}
+
+#[test]
+fn the_keys_chain_each_one_ordering_what_the_ones_before_left_tied() {
+    let copies = owners_orders();
+    let sorted = sorted(&copies, &rule(Some(OWNERS_ORDER), None));
+    // Three units: three items before one; then the two orders of three Knalpot in reading
+    // position. One unit: Ban before Sepatu, the two Sepatu in reading position.
+    assert_eq!(printed(&sorted), [4, 1, 2, 6, 3, 0, 5]);
+    let runs: Vec<usize> = sorted.groups[0]
+        .contents
+        .iter()
+        .map(|run| run.orders.len())
+        .collect();
+    assert_eq!(runs, [1, 1, 2, 1, 2], "the same content stays one run");
+}
+
+#[test]
+fn a_group_with_an_order_of_its_own_does_not_use_the_rules() {
+    let copies = owners_orders();
+    let by_name = r#"["name desc"]"#;
+    let own = sorted(&copies, &rule(Some(OWNERS_ORDER), Some(by_name)));
+    let rules = sorted(&copies, &rule(Some(by_name), None));
+    assert_eq!(printed(&own), printed(&rules));
+    // Item by item: Spion; Sepatu ×2; Knalpot ×2; Jok then Spion; Ban then Jok; Ban.
+    assert_eq!(printed(&own), [0, 5, 2, 6, 1, 4, 3]);
+    assert_eq!(
+        printed(&sorted(&copies, &rule(None, None))),
+        [2, 6, 0, 5, 3, 4, 1],
+        "no order: most orders of the same content first, then the content as text"
+    );
+}
+
+#[test]
+fn an_order_field_splits_a_content_and_an_order_with_no_value_goes_last() {
+    let mut copies = vec![
+        order(1, &[("Sepatu", 1)]),
+        order(2, &[("Sepatu", 1)]),
+        order(3, &[("Sepatu", 1)]),
+        order(4, &[("Jok", 1)]),
+    ];
+    copies[0].ship_by_date = Some(date(2026, 10, 9));
+    copies[1].ship_by_date = Some(date(2026, 10, 8));
+    copies[2].ship_by_date = None;
+    copies[3].ship_by_date = Some(date(2026, 10, 9));
+    let early = sorted(&copies, &rule(Some(r#"["ship_by asc", "name asc"]"#), None));
+    assert_eq!(printed(&early), [1, 3, 0, 2]);
+    let runs: Vec<usize> = early.groups[0]
+        .contents
+        .iter()
+        .map(|run| run.orders.len())
+        .collect();
+    assert_eq!(
+        runs,
+        [1, 1, 2],
+        "Sepatu in two runs: the Jok of the 9th comes between"
+    );
+    let late = sorted(&copies, &rule(Some(r#"["ship_by desc"]"#), None));
+    assert_eq!(
+        printed(&late),
+        [3, 0, 1, 2],
+        "no date last in either direction"
+    );
+
+    copies[0].courier = Some(CourierCode::new("jnt-express"));
+    copies[1].courier = Some(CourierCode::new("spx"));
+    let workflows = rule(Some(r#"["courier asc"]"#), None);
+    let names: Vec<&str> = ["jnt-express", "spx"]
+        .iter()
+        .map(|code| {
+            workflows
+                .couriers
+                .iter()
+                .find(|c| c.code.as_str() == *code)
+                .unwrap()
+                .name
+                .as_str()
+        })
+        .collect();
+    assert!(names[0] < names[1], "{names:?}");
+    assert_eq!(
+        printed(&sorted(&copies, &workflows)),
+        [0, 1, 3, 2],
+        "by name, then no courier"
+    );
+}
+
+const ORDERED: &str = r#"schema = "1.0"
+
+# The rule for the usual days.
+[[label_sort_rules]]
+name = "harian"
+label_order = ["total_quantity desc", "name"] # biggest first
+
+[[label_sort_rules.label_groups]]
+code = "A"
+name = "Sepatu"
+filter = 'name contains "sepatu"'
+label_order = ["ship_by asc"]
+
+[[label_sort_rules.label_groups]]
+code = "Z"
+name = "Lainnya"
+"#;
+
+fn keys(order: &LabelOrder) -> Vec<String> {
+    order.texts()
+}
+
+#[test]
+fn the_file_holds_a_rules_order_and_a_groups_own() {
+    let workflows = load_workflows(BUNDLED_PARSER, ORDERED).unwrap();
+    let rule = &workflows.sort_rules[0];
+    assert_eq!(keys(&rule.label_order), ["total_quantity desc", "name asc"]);
+    assert_eq!(
+        keys(rule.groups[0].label_order.as_ref().unwrap()),
+        ["ship_by asc"]
+    );
+    assert_eq!(rule.groups[1].label_order, None);
+    let snapshot = rule.snapshot();
+    assert_eq!(snapshot.label_order, rule.label_order);
+    assert_eq!(
+        snapshot.label_groups[0].label_order,
+        rule.groups[0].label_order
+    );
+
+    let bad = ORDERED.replace("\"ship_by asc\"", "\"ship_by soon\"");
+    let error = load_workflows(BUNDLED_PARSER, &bad).unwrap_err();
+    assert_eq!((error.line, error.col), (12, 16), "{error}");
+    assert!(
+        error.message.starts_with("label_order: \"soon\""),
+        "{error}"
+    );
+    let twice = ORDERED.replace("\"ship_by asc\"", "\"name\", \"name desc\"");
+    let error = load_workflows(BUNDLED_PARSER, &twice).unwrap_err();
+    assert_eq!((error.line, error.col), (12, 15), "{error}");
+}
+
+fn edits(workflows: &Workflows) -> Vec<GroupEdit> {
+    workflows.sort_rules[0]
+        .groups
+        .iter()
+        .enumerate()
+        .map(|(at, group)| GroupEdit {
+            code: group.code.clone(),
+            name: group.name.clone(),
+            filter: group.filter.as_ref().map(|filter| filter.text.clone()),
+            label_order: group.label_order.clone(),
+            origin: Some(at),
+        })
+        .collect()
+}
+
+#[test]
+fn an_order_is_written_only_when_it_changes_and_the_default_as_no_key() {
+    let workflows = load_workflows(BUNDLED_PARSER, ORDERED).unwrap();
+    let same = RuleEdit {
+        label_order: workflows.sort_rules[0].label_order.clone(),
+        groups: edits(&workflows),
+    };
+    let (written, _) = write_rule(BUNDLED_PARSER, ORDERED, "harian", &same).unwrap();
+    assert_eq!(
+        written, ORDERED,
+        "the same order keeps its spelling and its comment"
+    );
+
+    let mut changed = same.clone();
+    changed.label_order = LabelOrder::default();
+    changed.groups[0].label_order = None;
+    changed.groups[1].label_order = Some(
+        LabelOrder::new(vec![SortKey::new(
+            SortField::Courier,
+            Direction::Descending,
+        )])
+        .unwrap(),
+    );
+    let (written, again) = write_rule(BUNDLED_PARSER, ORDERED, "harian", &changed).unwrap();
+    assert!(!written.contains("total_quantity"), "{written}");
+    assert!(!written.contains("ship_by"), "{written}");
+    assert!(
+        written.contains("name = \"Lainnya\"\nlabel_order = [\"courier desc\"]"),
+        "{written}"
+    );
+    assert!(
+        written.contains("# The rule for the usual days."),
+        "{written}"
+    );
+    let rule = &again.sort_rules[0];
+    assert!(rule.label_order.is_default());
+    assert_eq!(
+        keys(rule.groups[1].label_order.as_ref().unwrap()),
+        ["courier desc"]
+    );
+}

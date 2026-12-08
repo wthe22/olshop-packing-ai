@@ -91,3 +91,35 @@ The street address is not read or stored.
 data and no migration.
 
 **Applies to.** [filter language](../rules-file/conditions.md#fields), [Search](../ui/search.md).
+
+## D-RULES-9 — A sort rule sets the order of the labels; a group may set its own
+
+**Decision.** A sort rule has a **label order**: a chain of fields, each *ascending* or *descending*. The
+first field orders the labels inside a group PDF; each next field orders only the labels the fields before
+it left tied; labels still tied stay together by order content (as text), then in reading position. A
+group may set a label order of its own, which replaces the rule's for that group; a group without one, and
+the rest group `?`, use the rule's. A rule without one orders by *Orders of the same content*, most first,
+the order of before. The fields are the filter language's, and *Orders of the same content* (the orders of
+the group with that content). A field of the order, such as *Ship by* or *Courier*, may split the orders of
+one content apart: each run of one content is then a row of its own on the screens and in the summary PDF
+(`A-1`, `A-2`, …). An order with no value for a field (no courier, no ship-by date) comes after those with
+one, in either direction. An item field compares an order's items one by one, in the order content's order;
+text compares with upper and lower case the same.
+
+The Plan screen shows the batch's label order and each group's, and may change either for this batch only,
+which makes the plan *Custom - Batch n* (D-RULES-7). A saved batch keeps its label orders in its rule's
+snapshot in `day.toml`, so an amend of a batch whose rule is gone sorts as it was saved. In both files the
+order is written as text, `label_order = ["total_quantity desc", "name asc"]`; the rule's default is written
+as no key, and a batch saved before has none, which is the order it was printed in, so no file changes its
+schema and nothing is migrated.
+
+**Why.** The owner's words (2026-12-08): sort a group's labels by total quantity descending, then different
+items descending, then the item name ascending, the first the main sort and the next ones sub-sorts. The
+owner's answers of the same day: set per group; with the order's fields too, not only the items'; kept in
+the batch's snapshot; the rule's order the main one, a group's the override, both changeable for one batch
+on the Plan screen. One sort compares the fields in turn, which gives the same order as sorting by the
+last field first and again by each field before it with a stable sort, in one pass.
+
+**Applies to.** [config](../rules-file/config.md#sort-rules), [groups](../labels/groups.md#a-group-pdf),
+[03 Plan](../workflow/03-plan.md#10-order-contents-and-file-names), [Sort rules](../ui/sort-rules.md),
+[Plan](../ui/plan.md), [files](../data/files.md).

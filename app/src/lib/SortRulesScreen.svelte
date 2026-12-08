@@ -1,10 +1,10 @@
 <script lang="ts">
   // Sort rules: edit the sort rules of `config.toml` without typing the filter
   // language. A tab per rule; the rule shown is one card, its head the rule's switch (offered on
-  // New batch or not), **Rename** and **Delete**, its rows the label groups — a code, a
-  // name and a filter built from boxes (or typed as text), with the count it takes in the open
-  // batch. *Save* writes the file, keeping its comments and every filter that was not changed;
-  // the open batch's plan then follows the file.
+  // New batch or not), **Rename** and **Delete**, then its label order, its rows the label groups —
+  // a code, a name and a filter built from boxes (or typed as text), with the count it takes in the
+  // open batch, and a label order of its own or the rule's. *Save* writes the file, keeping its
+  // comments and every filter that was not changed; the open batch's plan then follows the file.
   import { onMount } from "svelte";
   import { confirmBox } from "./confirm.svelte";
   import * as api from "./api/rules";
@@ -12,6 +12,8 @@
   import { texts } from "../texts";
   import GroupRow from "./GroupRow.svelte";
   import Icon from "./Icon.svelte";
+  import LabelOrderEditor from "./LabelOrderEditor.svelte";
+  import { defaultOrder } from "./labelOrder";
   import RulesFileText from "./RulesFileText.svelte";
   import RuleBar from "./RuleBar.svelte";
   import RuleHead from "./RuleHead.svelte";
@@ -33,6 +35,8 @@
   } = $props();
 
   let entries = $state<GroupEntry[]>([]);
+  // The label order of the groups without one of their own.
+  let ruleOrder = $state<api.SortKey[]>(defaultOrder());
   let rules = $state<api.RuleSummary[]>([]);
   let lastUsed = $state<string | null>(null);
   let current = $state("");
@@ -40,8 +44,8 @@
   let generalError = $state<string | null>(null);
   let loadError = $state<string | null>(null);
   let busy = $state(false);
-  // The groups as last loaded or saved, to tell an unsaved change; none before the first load.
-  let saved = $state("[]");
+  // The card as last loaded or saved, to tell an unsaved change; none before the first load.
+  let saved = $state("");
 
   const noGroups = $derived(unconfigured(entries));
   const dirty = $derived(JSON.stringify(payload()) !== saved);
@@ -86,14 +90,15 @@
   }
 
   async function loadRule() {
-    const groups = await api.rulesLoad(current);
+    const card = await api.rulesLoad(current);
     const list: GroupEntry[] = [];
-    for (const group of groups) {
+    for (const group of card.groups) {
       const entry: GroupEntry = {
         code: group.code,
         name: group.name,
         filter: group.filter,
         origin: group.origin,
+        labelOrder: group.label_order,
         mode: "boxes",
         tree: newTree(),
         text: group.filter ?? "",
@@ -112,17 +117,20 @@
       list.push(entry);
     }
     entries = list;
+    ruleOrder = card.label_order;
     saved = JSON.stringify(payload());
     await refresh();
   }
 
-  function payload(): api.GroupInput[] {
-    return entries.map((entry) => ({
+  function payload(): api.RuleCardInput {
+    const groups = entries.map((entry) => ({
       code: entry.code,
       name: entry.name,
       filter: entry.filter,
+      label_order: entry.labelOrder,
       origin: entry.origin,
     }));
+    return { label_order: ruleOrder, groups };
   }
 
   // Recount and re-check every group.
@@ -187,6 +195,7 @@
       name: "",
       filter: "",
       origin: null,
+      labelOrder: null,
       mode: "boxes",
       tree: newTree(),
       text: "",
@@ -289,6 +298,14 @@
         onDelete={deleteRule}
       />
 
+      <div class="label-order" inert={access.readOnly}>
+        <div class="columns">
+          <span class="column">{texts.labelOrder.head}</span>
+          <span class="hint">{texts.labelOrder.hint}</span>
+        </div>
+        <LabelOrderEditor keys={ruleOrder} onChange={(keys) => (ruleOrder = keys)} />
+      </div>
+
       <div class="columns">
         <span class="column">{texts.sortRules.groups}</span>
         <span class="hint">{texts.sortRules.hint}</span>
@@ -312,6 +329,7 @@
             {entry}
             {draftBatch}
             {couriers}
+            {ruleOrder}
             canUp={canMoveUp(index)}
             canDown={canMoveDown(index)}
             last={index === entries.length - 1}
@@ -430,6 +448,16 @@
 
   .card .error {
     margin: 0.6rem 1rem;
+  }
+
+  /* The rule's label order, over its groups: its head as the groups' column head. */
+  .label-order {
+    padding: 0 1rem 0.7rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .label-order .columns {
+    padding: 0.45rem 0 0.4rem;
   }
 
   .card-foot {

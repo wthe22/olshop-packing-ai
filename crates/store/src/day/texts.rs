@@ -154,7 +154,7 @@ fn label_batch(live: &LiveBatch) -> LabelBatch {
     }
 }
 
-/// A group's order contents in printing order, each with its number of orders.
+/// A group's order contents, each once in the order it is first printed, with its number of orders.
 fn order_contents(live: &LiveBatch, group: &str) -> Vec<OrderContentSummary> {
     let mut summaries: Vec<OrderContentSummary> = Vec::new();
     for order in live

@@ -10,6 +10,21 @@ something or works differently), **New**, **Improved** or **Bug fix** (at least 
 files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
 own that sums them up, its lines tagged afresh.
 
+## 0.9.0-alpha.13 — 2026-12-08
+
+- [New, UI] Sort rules: a rule has a label order, the order of the labels inside each group PDF: a field
+  and its direction, then by the next, each one ordering only the labels the ones before left tied (Total
+  quantity High to low, then by Different items High to low, then by Product name A to Z). A group may
+  have its own order instead of the rule's.
+- [New, UI] Plan: the batch's label order over the groups, and a group's own under its ▸, both changed for
+  this batch only, which saves it as Custom.
+- [Improved, Backend] Labels can be sorted by any field of a filter, Ship by or Courier included; orders
+  with the same items that such a field puts apart show as rows of their own in the summary PDF. A rule
+  with no label order sorts as before, most orders of the same items first.
+- [Improved, Data] config.toml and a batch's sort rule in day.toml keep the label orders as
+  `label_order = ["total_quantity desc", "name asc"]`; files without one read as before, so nothing is
+  migrated.
+
 ## 0.9.0-alpha.12 — 2026-12-08
 
 - [Improved, UI] Accounts shows an account's name and shops only: its dates and their order counts are

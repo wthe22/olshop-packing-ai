@@ -29,7 +29,7 @@ export const planTexts = {
   skipped: "skipped for this batch",
   moveUp: "Move up",
   moveDown: "Move down",
-  expand: "Order contents",
+  expand: "Label order and order contents",
   collapse: "Hide order contents",
   addGroup: "Add Group",
   editRule: "Edit sort rule",

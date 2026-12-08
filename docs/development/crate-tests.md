@@ -51,6 +51,12 @@ gets no file and an owner's file name is kept; an order content leaves out the S
 the default file-name rule and the Windows name checks; a typed courier compared with the couriers' names and
 a picked one with its code; every filter field read from an order, and from one without the value
 
+`crates/engine/tests/label_order.rs`: a label order's keys as the files write them; the owner's example
+(total quantity, different items, product name) chained, each key ordering what the ones before left tied; a
+group's own order over the rule's and the default of before; an order field splitting a content into runs,
+an order with no value last in either direction, a courier by name; `config.toml` read with a rule's and a
+group's order, errors at their place, and written only when the order changes, the default as no key
+
 ## The v0.2 chain
 
 `crates/pdf/tests/pipeline.rs`: the repeat fixture read through PDFium → copies → one copy per order (keep the

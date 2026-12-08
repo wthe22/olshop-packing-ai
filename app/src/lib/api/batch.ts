@@ -3,6 +3,7 @@
 // interfaces here match it.
 
 import { invoke } from "@tauri-apps/api/core";
+import type { SortKey } from "./rules";
 
 // One chosen label file as *New batch* shows it.
 export interface FileCheck {
@@ -33,6 +34,8 @@ export interface PlanRowFields {
   runs: RunView[];
   pages: number;
   file_name: string;
+  // Its own label order; `null`: the batch's.
+  label_order: SortKey[] | null;
   skipped: boolean;
   // The code of the earlier row whose file has the same name.
   duplicate_of: string | null;
@@ -54,6 +57,8 @@ export interface PlanView {
   add_at: number;
   // The sort rule is one group that takes every order: one group PDF.
   no_groups: boolean;
+  // The label order of the groups without one of their own.
+  label_order: SortKey[];
   // The name the plan is saved under: the chosen sort rule's, `Custom - Batch 3` once changed for
   // this batch, or an amended batch's own.
   sort_rule: string;
@@ -254,7 +259,9 @@ export type PlanEdit =
   | { kind: "move_up"; index: number }
   | { kind: "move_down"; index: number }
   | { kind: "add"; at: number; code: string; name: string; condition: string }
-  | { kind: "rename"; index: number; name: string };
+  | { kind: "rename"; index: number; name: string }
+  | { kind: "set_batch_order"; order: SortKey[] }
+  | { kind: "set_group_order"; index: number; order: SortKey[] | null };
 
 // `redo` is the batch an amend's selection page redoes: a file is never *used in* it.
 export const checkFiles = (paths: string[], redo: number | null): Promise<FileCheck[]> =>

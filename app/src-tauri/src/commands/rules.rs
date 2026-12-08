@@ -1,15 +1,16 @@
-//! The Sort rules screen (sort-rules.md): the sort rules of `config.toml`, one rule's
-//! groups, the live check with the counts each group takes in the open draft, and the writes — a
-//! rule's groups, a new rule, a rename, a rule switched on or off, a delete, the whole file as
-//! text. After a write the open draft's plan follows the file, keeping its per-batch changes where
-//! they still apply.
+//! The Sort rules screen (sort-rules.md): the sort rules of `config.toml`, one rule's label
+//! order and groups, the live check with the counts each group takes in the open draft, and the
+//! writes — a rule's card, a new rule, a rename, a rule switched on or off, a delete, the whole
+//! file as text. After a write the open draft's plan follows the file, keeping its per-batch
+//! changes where they still apply.
 
 use packing_engine::ids::BatchId;
+use packing_engine::label_order::{LabelOrder, SortKey};
 use packing_engine::rules::{self, Tree, parse_filter};
-use packing_engine::sorting::{plan_groups, sort_batch};
+use packing_engine::sorting::{plan_of, sort_batch};
 use packing_engine::workflows::{
-    GroupEdit, NewRule, SortRule, Workflows, add_rule, delete_rule, load_workflows, rename_rule,
-    set_rule_enabled, write_groups,
+    GroupEdit, NewRule, RuleEdit, SortRule, Workflows, add_rule, delete_rule, load_workflows,
+    rename_rule, set_rule_enabled, write_rule,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -40,13 +41,29 @@ pub struct CourierView {
     name: String,
 }
 
+/// A rule's card: the label order of its groups without one of their own, and its groups.
+#[derive(Serialize)]
+pub struct RuleCardView {
+    label_order: Vec<SortKey>,
+    groups: Vec<GroupView>,
+}
+
 /// One label group as the file holds it; `origin` is its place in the rule.
 #[derive(Serialize)]
 pub struct GroupView {
     code: String,
     name: String,
     filter: Option<String>,
+    /// None: the rule's.
+    label_order: Option<Vec<SortKey>>,
     origin: usize,
+}
+
+/// A rule's card as the screen sends it back.
+#[derive(Deserialize)]
+pub struct RuleCardInput {
+    label_order: Vec<SortKey>,
+    groups: Vec<GroupInput>,
 }
 
 /// One label group as the screen sends it back.
@@ -55,8 +72,15 @@ pub struct GroupInput {
     code: String,
     name: String,
     filter: Option<String>,
+    /// None: the rule's.
+    label_order: Option<Vec<SortKey>>,
     /// Its place in the rule as loaded; none for a group added on the screen.
     origin: Option<usize>,
+}
+
+/// The keys the window sent, checked: at least one, each field once.
+pub(crate) fn label_order(keys: &[SortKey]) -> Result<LabelOrder, String> {
+    LabelOrder::new(keys.to_vec()).map_err(|error| error.to_string())
 }
 
 /// The live check: each group's filter error, what the whole file would fail, and the orders
@@ -68,16 +92,24 @@ pub struct CheckView {
     counts: Option<Vec<usize>>,
 }
 
-fn edits(groups: &[GroupInput]) -> Vec<GroupEdit> {
-    groups
+fn edits(card: &RuleCardInput) -> Result<RuleEdit, String> {
+    let groups = card
+        .groups
         .iter()
-        .map(|group| GroupEdit {
-            code: group.code.clone(),
-            name: group.name.clone(),
-            filter: group.filter.clone(),
-            origin: group.origin,
+        .map(|group| {
+            Ok(GroupEdit {
+                code: group.code.clone(),
+                name: group.name.clone(),
+                filter: group.filter.clone(),
+                label_order: group.label_order.as_deref().map(label_order).transpose()?,
+                origin: group.origin,
+            })
         })
-        .collect()
+        .collect::<Result<_, String>>()?;
+    Ok(RuleEdit {
+        label_order: label_order(&card.label_order)?,
+        groups,
+    })
 }
 
 pub(crate) fn rules_view(state: &AppState) -> Result<RulesView, String> {
@@ -107,12 +139,12 @@ pub(crate) fn rules_view(state: &AppState) -> Result<RulesView, String> {
     })
 }
 
-pub(crate) fn rule_groups(state: &AppState, rule: &str) -> Result<Vec<GroupView>, String> {
+pub(crate) fn rule_card(state: &AppState, rule: &str) -> Result<RuleCardView, String> {
     let (_, workflows) = settings::workflows(state.program())?;
     let rule = workflows
         .sort_rule(rule)
         .ok_or_else(|| format!("There is no sort rule \"{rule}\"."))?;
-    Ok(rule
+    let groups = rule
         .groups
         .iter()
         .enumerate()
@@ -120,13 +152,22 @@ pub(crate) fn rule_groups(state: &AppState, rule: &str) -> Result<Vec<GroupView>
             code: group.code.clone(),
             name: group.name.clone(),
             filter: group.filter.as_ref().map(|filter| filter.text.clone()),
+            label_order: group
+                .label_order
+                .as_ref()
+                .map(|order| order.keys().to_vec()),
             origin,
         })
-        .collect())
+        .collect();
+    Ok(RuleCardView {
+        label_order: rule.label_order.keys().to_vec(),
+        groups,
+    })
 }
 
-pub(crate) fn check(state: &AppState, rule: &str, groups: &[GroupInput]) -> CheckView {
-    let errors = groups
+pub(crate) fn check(state: &AppState, rule: &str, card: &RuleCardInput) -> CheckView {
+    let errors = card
+        .groups
         .iter()
         .map(|group| {
             let filter = group.filter.as_deref()?;
@@ -135,7 +176,7 @@ pub(crate) fn check(state: &AppState, rule: &str, groups: &[GroupInput]) -> Chec
         .collect();
     let written = settings::parser_text(state.program()).and_then(|parser| {
         let (text, _) = settings::workflows(state.program())?;
-        write_groups(&parser, &text, rule, &edits(groups)).map_err(|e| e.to_string())
+        write_rule(&parser, &text, rule, &edits(card)?).map_err(|e| e.to_string())
     });
     let (general, counts) = match written {
         Ok((_, workflows)) => (
@@ -160,7 +201,7 @@ fn counts(state: &AppState, rule: &SortRule) -> Option<Vec<usize>> {
             let sorted = sort_batch(
                 &draft.copies,
                 &draft.orders.kept,
-                &plan_groups(rule),
+                &plan_of(rule),
                 BatchId::new(1),
                 &draft.couriers,
             );
@@ -211,8 +252,9 @@ fn write(
     Ok(())
 }
 
-/// The draft's plan from its rule as the file now holds it: a group keeps its skip and its file
-/// name, a one-off group of this batch stays above the rest. A rule that is gone leaves the plan.
+/// The draft's plan from its rule as the file now holds it: a group keeps its skip, its file name
+/// and a label order changed for this batch, as the batch keeps its own; a one-off group of this
+/// batch stays above the rest. A rule that is gone leaves the plan.
 fn follow(open: &mut OpenDraft, was: Option<&SortRule>, after: &Workflows) {
     let Some(rule) = after.sort_rule(&open.draft.rule_name) else {
         return;
@@ -221,7 +263,10 @@ fn follow(open: &mut OpenDraft, was: Option<&SortRule>, after: &Workflows) {
         .iter()
         .flat_map(|rule| rule.groups.iter().map(|group| group.code.as_str()))
         .collect();
-    let mut entries: Vec<PlanEntry> = plan_groups(rule)
+    let plan = plan_of(rule);
+    let was_group = |code: &str| was.and_then(|rule| rule.groups.iter().find(|g| g.code == code));
+    let mut entries: Vec<PlanEntry> = plan
+        .groups
         .into_iter()
         .map(|mut group| {
             let old = open
@@ -229,6 +274,12 @@ fn follow(open: &mut OpenDraft, was: Option<&SortRule>, after: &Workflows) {
                 .iter()
                 .find(|entry| entry.group.code == group.code);
             group.file_name = old.and_then(|entry| entry.group.file_name.clone());
+            if let Some(old) = old
+                && was_group(&group.code)
+                    .is_some_and(|ruled| ruled.label_order != old.group.label_order)
+            {
+                group.label_order = old.group.label_order.clone();
+            }
             PlanEntry {
                 skipped: old.is_some_and(|entry| entry.skipped),
                 group,
@@ -249,6 +300,9 @@ fn follow(open: &mut OpenDraft, was: Option<&SortRule>, after: &Workflows) {
         .collect();
     entries.splice(rest..rest, one_off);
     open.entries = entries;
+    if was.is_none_or(|rule| rule.label_order == open.draft.plan.label_order) {
+        open.draft.plan.label_order = plan.label_order;
+    }
     open.apply_plan();
 }
 
@@ -258,31 +312,28 @@ pub fn rules_list(state: State<'_, AppState>) -> Result<RulesView, String> {
 }
 
 #[tauri::command]
-pub fn rules_load(state: State<'_, AppState>, rule: String) -> Result<Vec<GroupView>, String> {
-    rule_groups(&state, &rule)
+pub fn rules_load(state: State<'_, AppState>, rule: String) -> Result<RuleCardView, String> {
+    rule_card(&state, &rule)
 }
 
 #[tauri::command]
-pub fn rules_check(state: State<'_, AppState>, rule: String, groups: Vec<GroupInput>) -> CheckView {
-    check(&state, &rule, &groups)
+pub fn rules_check(state: State<'_, AppState>, rule: String, card: RuleCardInput) -> CheckView {
+    check(&state, &rule, &card)
 }
 
 #[tauri::command]
 pub fn rules_save(
     state: State<'_, AppState>,
     rule: String,
-    groups: Vec<GroupInput>,
+    card: RuleCardInput,
 ) -> Result<(), String> {
-    save_groups(&state, &rule, &groups)
+    save_card(&state, &rule, &card)
 }
 
-pub(crate) fn save_groups(
-    state: &AppState,
-    rule: &str,
-    groups: &[GroupInput],
-) -> Result<(), String> {
+pub(crate) fn save_card(state: &AppState, rule: &str, card: &RuleCardInput) -> Result<(), String> {
+    let card = edits(card)?;
     write(state, None, |parser, text| {
-        write_groups(parser, text, rule, &edits(groups)).map_err(|e| e.to_string())
+        write_rule(parser, text, rule, &card).map_err(|e| e.to_string())
     })
 }
 

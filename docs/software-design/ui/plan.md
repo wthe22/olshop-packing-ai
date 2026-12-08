@@ -9,6 +9,7 @@ on a normal day the owner checks the counts and presses **Save batch**.
 │  Batch 3 · Sort rule: [default ▾] · 2 files · 257 pages · 256 orders · 0 already saved [Back] │
 │  Toko Alfa 200 · Toko Beta 56                                                          │
 │  Warnings: 2 ▸                                                                         │
+│  LABEL ORDER [Orders of the same content ▾][High to low ▾] [+ Then by]  Inside each …  │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  Use  Group                    Orders  Order contents  File name                       │
 │  [✓]  3-A  Sepatu                 130               3  [3-A Sepatu x130          ]  ↑ ↓ ▸│
@@ -40,13 +41,18 @@ on a normal day the owner checks the counts and presses **Save batch**.
 - **File name**: suggested `{batch}-{code} {name} x{count}` ([groups](../labels/groups.md#file-names)); the
   owner may change it. A name Windows does not allow, or one equal to another file of the batch (upper and
   lower case count as the same), shows why beside it and **Save batch** waits.
-- **▸** expands a group to its order contents in printing order:
-  `Sepatu Standar Samping Motor ×1 · 96 orders`.
+- **Label order** over the rows is the batch's: the rule's to start with, for the groups without one of their
+  own and the rest `?` ([D-RULES-9](../decisions/rules.md)); the editor is the one of
+  [Sort rules](sort-rules.md#the-rules-card).
+- **▸** expands a group to its label order and its runs of order contents in printing order:
+  `Sepatu Standar Samping Motor ×1 · 96 orders`. **Own label order** gives the group an order of its own,
+  starting as the batch's; unticked, the line reads *Labels as the batch: …*. A group with its own order
+  carries *own label order* beside its name.
 - **Warnings ▸** lists the read warnings in plain words ([Messages](messages.md)), under the name of the file
   each is about (*labels_2.pdf, page 13*); one about no one file comes last.
 - When the sort rule is one group with no filter, a line above the rows reads **No groups yet: all orders go
   into one PDF** ([D-UI-4](../decisions/ui.md)).
-- Every change (tick, move, add, edit the sort rule) recounts all rows at once.
+- Every change (tick, move, add, a label order, edit the sort rule) recounts all rows at once.
 - **Back** returns to the file list ([New batch](new-batch.md)) without asking and writes nothing; only
   **Cancel** there discards the draft.
 - An amend uses the same screen, titled *Redo batch 2*, with the same **Save batch** and a bottom **Cancel
@@ -61,7 +67,8 @@ saved, so an owner who always uses one rule never touches it. A rule that is off
 preselected: the first rule that is on is ([D-RULES-7](../decisions/rules.md)). Choosing another rule builds the plan
 again from it; changes made on this screen go.
 
-A tick, a move or **Add Group** makes the plan **Custom** ([D-RULES-7](../decisions/rules.md)): the list
+A tick, a move, **Add Group** or a label order other than the rule's makes the plan **Custom**
+([D-RULES-7](../decisions/rules.md), [D-RULES-9](../decisions/rules.md)): the list
 reads *Custom - Batch 3*. It never changes a rule of `config.toml`; `day.toml` keeps the batch's groups as
 saved, under that name. An amend preselects the rule of the batch's name, or its groups as saved when it was
 *Custom* or no rule has that name any more ([D-RULES-2](../decisions/rules.md)).

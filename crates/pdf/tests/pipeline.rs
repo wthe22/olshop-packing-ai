@@ -14,7 +14,7 @@ use packing_engine::copies::read_copies;
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{Datetime, InputPdf, LeftOutReason, Sha256};
 use packing_engine::repeats::{Choices, sort_out};
-use packing_engine::sorting::{plan_groups, sort_batch};
+use packing_engine::sorting::{plan_of, sort_batch};
 use packing_engine::workflows::load_bundled;
 use packing_pdf::read;
 use serde_json::Value;
@@ -100,7 +100,7 @@ fn the_repeat_fixture_reads_plans_and_records_as_its_answer() {
     assert_eq!(orders.groups.len(), 1, "one order joins the two inputs");
 
     let rule = workflows.sort_rule("default").unwrap();
-    let plan = plan_groups(rule);
+    let plan = plan_of(rule);
     let sorted = sort_batch(
         &copies,
         &orders.kept,

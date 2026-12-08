@@ -7,6 +7,7 @@ pub mod batch_record;
 pub mod copies;
 pub mod ids;
 pub mod label;
+pub mod label_order;
 pub mod orders;
 pub mod record;
 pub mod repeats;

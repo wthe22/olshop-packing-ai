@@ -124,7 +124,7 @@ pub(super) fn read_into_draft(
 
     let mut open = OpenDraft {
         date: reading.date,
-        entries: entries_of(&draft.plan),
+        entries: entries_of(&draft.plan.groups),
         draft,
         logo_pictures,
         skipped_logos: Vec::new(),

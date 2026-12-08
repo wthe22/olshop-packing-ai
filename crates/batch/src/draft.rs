@@ -16,7 +16,7 @@ use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::orders::{PageItem, UnseenLogo, UnseenTag};
 use packing_engine::record::{Finding, InputPdf};
 use packing_engine::repeats::{Choices, Orders, sort_out};
-use packing_engine::sorting::{PlanGroup, SortedBatch, plan_groups, sort_batch};
+use packing_engine::sorting::{Plan, SortedBatch, plan_of, sort_batch};
 use packing_engine::workflows::{Courier, SortRule, Workflows};
 use packing_pdf::read;
 use packing_pdf::worker::{PdfWorker, Progress};
@@ -52,7 +52,7 @@ pub struct Draft {
     pub choices: Choices,
     pub orders: Orders,
     pub rule_name: String,
-    pub plan: Vec<PlanGroup>,
+    pub plan: Plan,
     /// The couriers of the rules the copies were read with: the summary PDF names them.
     pub couriers: Vec<Courier>,
     /// The batch an amend redoes.
@@ -193,7 +193,7 @@ pub fn read_draft(request: ReadRequest<'_>) -> Result<Draft, BatchError> {
         choices,
         orders,
         rule_name: request.rule.name.clone(),
-        plan: plan_groups(request.rule),
+        plan: plan_of(request.rule),
         couriers: request.workflows.couriers.clone(),
         redo: request.redo,
         accounts: request.accounts.to_vec(),

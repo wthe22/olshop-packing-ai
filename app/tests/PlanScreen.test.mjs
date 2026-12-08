@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 // The Plan screen drawn and pressed: the batch's header and its groups, each change sent to the
-// back end as a plan edit and the plan it answers drawn again, the warnings and the copies left
-// out opened by a press, a refused change named, an amend's title and *Cancel amend*, and *Save
-// batch* with the check before saving. The back end is faked; nothing is written.
+// back end as a plan edit and the plan it answers drawn again, the batch's label order and a
+// group's own, the warnings and the copies left out opened by a press, a refused change named, an
+// amend's title and *Cancel amend*, and *Save batch* with the check before saving. The back end is
+// faked; nothing is written.
 //
 // Run in `app/`: `npm test`.
 
@@ -27,6 +28,7 @@ const row = (index, code, extra = {}) => ({
   runs: [{ contents: "Blue cup x1", orders: 4 }],
   pages: 4,
   file_name: `3-${code}`,
+  label_order: null,
   skipped: false,
   duplicate_of: null,
   can_move_up: index > 0,
@@ -39,6 +41,7 @@ const planView = (rows, extra = {}) => ({
   has_duplicate_names: false,
   add_at: rows.length,
   no_groups: false,
+  label_order: [{ field: "content_orders", direction: "descending" }],
   sort_rule: "Default",
   from_rule: "Default",
   rules: ["Default", "Evening"],
@@ -133,7 +136,9 @@ test("a change the back end refuses is named above the table", async () => {
 test("another sort rule builds the plan again from it", async () => {
   const calls = useBackend({ choose_rule: () => planView([row(0, "EV")], { sort_rule: "Evening" }) });
   draw();
-  await fireEvent.change(screen.getByRole("combobox"), { target: { value: "Evening" } });
+  await fireEvent.change(screen.getByRole("combobox", { name: new RegExp(words.sortRule) }), {
+    target: { value: "Evening" },
+  });
   await waitFor(() => assert.ok(screen.getByText("EV")));
   assert.deepEqual(calls[0], { command: "choose_rule", args: { name: "Evening" } });
 });
@@ -144,6 +149,38 @@ test("a group's ▸ lists its order contents", async () => {
   assert.equal(screen.queryByText("Blue cup x1"), null);
   await fireEvent.click(screen.getAllByTitle(words.expand)[0]);
   assert.ok(screen.getByText("Blue cup x1"));
+});
+
+test("the batch's label order and a group's own are sent as plan edits", async () => {
+  const own = [{ field: "ship_by", direction: "ascending" }];
+  // A group's order taken away answers a plan without it; any other edit, one where SN has its own.
+  const calls = useBackend({
+    plan: ({ edits }) =>
+      edits[0].kind === "set_group_order" && edits[0].order === null
+        ? planView([row(0, "SN"), row(1, "JX")])
+        : planView([row(0, "SN", { label_order: own }), row(1, "JX")], { sort_rule: "Custom - Batch 3" }),
+  });
+  draw();
+  const order = texts.labelOrder;
+  await fireEvent.click(screen.getAllByTitle(words.expand)[0]);
+  assert.ok(screen.getByText(order.asBatch("Orders of the same content High to low")));
+  await fireEvent.change(screen.getByRole("combobox", { name: order.direction }), {
+    target: { value: "ascending" },
+  });
+  await waitFor(() => assert.ok(screen.getByText(order.ownTag)));
+  assert.equal(screen.getAllByRole("combobox", { name: order.field }).length, 2, "the batch's and the group's");
+  await fireEvent.click(screen.getByRole("checkbox", { name: order.ownOrder }));
+  await waitFor(() => assert.equal(screen.queryByText(order.ownTag), null));
+  await fireEvent.click(screen.getByRole("checkbox", { name: order.ownOrder }));
+  await waitFor(() => assert.equal(calls.length, 3));
+  assert.deepEqual(
+    calls.map((call) => call.args.edits[0]),
+    [
+      { kind: "set_batch_order", order: [{ field: "content_orders", direction: "ascending" }] },
+      { kind: "set_group_order", index: 0, order: null },
+      { kind: "set_group_order", index: 0, order: [{ field: "content_orders", direction: "descending" }] },
+    ],
+  );
 });
 
 test("warnings open by file at a press", async () => {

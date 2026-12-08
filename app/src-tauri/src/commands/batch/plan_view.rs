@@ -1,12 +1,13 @@
 //! The Plan screen (03-plan.md, steps 9 and 10): the draft's groups as rows with their orders,
 //! order contents and file names, and the owner's edits for this batch only — skip, move, add a
-//! one-off group, rename a file. Every edit sorts the whole batch again.
+//! one-off group, rename a file, the label orders. Every edit sorts the whole batch again.
 
 use packing_engine::rules::parse_filter;
-use packing_engine::sorting::{PlanGroup, REST_CODE, SortedGroup, custom_rule_name, plan_groups};
+use packing_engine::sorting::{PlanGroup, REST_CODE, SortedGroup, custom_rule_name, plan_of};
 use packing_engine::workflows::{Filter, Workflows};
 use packing_store::Day;
 
+use crate::commands::rules::label_order;
 use crate::{OpenDraft, PlanEntry};
 
 use super::views::{PlanEdit, PlanRow, PlanRowKind, PlanView, RunView};
@@ -42,6 +43,7 @@ pub(super) fn plan_view(open: &OpenDraft, day: &Day, workflows: &Workflows) -> P
             name: rest.name.clone(),
             filter: None,
             file_name: None,
+            label_order: None,
         };
         rows.push(row(open, PlanRowKind::Generated, &generated, Some(rest)));
     }
@@ -51,6 +53,7 @@ pub(super) fn plan_view(open: &OpenDraft, day: &Day, workflows: &Workflows) -> P
         rows,
         add_at: movable,
         no_groups: entries.len() == 1 && entries[0].group.filter.is_none(),
+        label_order: draft.plan.label_order.keys().to_vec(),
         sort_rule: match open.custom {
             true => custom_rule_name(batch),
             false => draft.rule_name.clone(),
@@ -111,6 +114,10 @@ fn row(
         runs,
         pages,
         file_name: sorted.map_or_else(String::new, |sorted| sorted.file.clone()),
+        label_order: group
+            .label_order
+            .as_ref()
+            .map(|order| order.keys().to_vec()),
         skipped: false,
         duplicate_of: None,
         can_move_up: false,
@@ -136,6 +143,7 @@ fn mark_duplicates(rows: &mut [PlanRow]) {
 /// filter that does not parse, stops with its message and the plan as before.
 pub(super) fn apply_edits(open: &mut OpenDraft, edits: &[PlanEdit]) -> Result<(), String> {
     let mut entries = open.entries.clone();
+    let mut batch_order = open.draft.plan.label_order.clone();
     let mut custom = open.custom;
     for edit in edits {
         let movable = movable(&entries);
@@ -169,6 +177,7 @@ pub(super) fn apply_edits(open: &mut OpenDraft, edits: &[PlanEdit]) -> Result<()
                         condition: parsed,
                     }),
                     file_name: None,
+                    label_order: None,
                 };
                 let entry = PlanEntry {
                     group,
@@ -181,9 +190,21 @@ pub(super) fn apply_edits(open: &mut OpenDraft, edits: &[PlanEdit]) -> Result<()
                 let stem = name.trim().trim_end_matches(".pdf").to_string();
                 entry(&mut entries, *index)?.group.file_name = (!stem.is_empty()).then_some(stem);
             }
+            PlanEdit::SetBatchOrder { order } => {
+                let order = label_order(order)?;
+                custom |= order != batch_order;
+                batch_order = order;
+            }
+            PlanEdit::SetGroupOrder { index, order } => {
+                let order = order.as_deref().map(label_order).transpose()?;
+                let entry = entry(&mut entries, *index)?;
+                custom |= entry.group.label_order != order;
+                entry.group.label_order = order;
+            }
         }
     }
     open.entries = entries;
+    open.draft.plan.label_order = batch_order;
     open.custom = custom;
     open.apply_plan();
     Ok(())
@@ -202,7 +223,9 @@ pub(super) fn choose_rule(
         .find(|rule| rule.enabled && rule.name == name)
         .ok_or_else(|| format!("There is no sort rule \"{name}\" that is on."))?;
     open.draft.rule_name = rule.name.clone();
-    open.entries = entries_of(&plan_groups(rule));
+    let plan = plan_of(rule);
+    open.entries = entries_of(&plan.groups);
+    open.draft.plan.label_order = plan.label_order;
     open.custom = false;
     open.apply_plan();
     Ok(())

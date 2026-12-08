@@ -27,7 +27,7 @@ use crate::commands::day::read_again::{check_data, read_again};
 use crate::commands::day::{Mark, OpenView, mark, output_bytes, overview, ready_to_open, revert};
 use crate::commands::panel::panel;
 use crate::commands::rules::{
-    GroupInput, check, new_rule, renamed, rule_groups, rules_view, save_groups, switched,
+    RuleCardInput, check, new_rule, renamed, rule_card, rules_view, save_card, switched,
 };
 use crate::commands::start::{start_information, use_folder};
 use crate::{AppState, settings};
@@ -575,7 +575,11 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
         return skipped();
     };
     read(&state);
-    let groups = |value: Value| -> Vec<GroupInput> { serde_json::from_value(value).unwrap() };
+    let groups = |groups: Value| -> RuleCardInput {
+        let order = serde_json::json!([{ "field": "content_orders", "direction": "descending" }]);
+        serde_json::from_value(serde_json::json!({ "label_order": order, "groups": groups }))
+            .unwrap()
+    };
     let spion = groups(serde_json::json!([
         { "code": "A", "name": "Spion", "filter": "name contains \"spion\"", "origin": null },
         { "code": "Z", "name": "Lainnya", "filter": null, "origin": 0 }
@@ -597,7 +601,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
         "{refused}"
     );
 
-    save_groups(&state, "default", &spion).unwrap();
+    save_card(&state, "default", &spion).unwrap();
     let file = fs::read_to_string(program.path().join("data").join(CONFIG_FILE)).unwrap();
     assert!(file.contains("# Sort rules: a batch is sorted by the rule chosen for it."));
     assert!(
@@ -637,7 +641,8 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
         "the draft's rule takes the new name"
     );
     assert_eq!(plan(&state).unwrap().sort_rule, "biasa");
-    assert_eq!(rule_groups(&state, "harian").unwrap().len(), 2);
+    let card = serde_json::to_value(rule_card(&state, "harian").unwrap()).unwrap();
+    assert_eq!(card["groups"].as_array().unwrap().len(), 2);
 }
 
 mod custom;

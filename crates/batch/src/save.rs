@@ -45,7 +45,7 @@ pub struct SaveRequest<'a> {
 
 #[derive(Debug)]
 pub enum SaveOutcome {
-    Saved(Saved),
+    Saved(Box<Saved>),
     /// The verifier found something and *Save anyway* was not chosen: nothing was saved.
     Findings(Findings),
 }
@@ -136,10 +136,10 @@ pub fn save(request: &SaveRequest<'_>, files: &mut DateFiles) -> Result<SaveOutc
     if amends && let Err(error) = delete_account_summaries(dir, batch) {
         after_commit.push(error);
     }
-    Ok(SaveOutcome::Saved(Saved {
+    Ok(SaveOutcome::Saved(Box::new(Saved {
         record,
         after_commit,
-    }))
+    })))
 }
 
 /// The draft's number on the date as it is now: an amend's batch must still be the newest.

@@ -128,7 +128,7 @@ impl ItemLine {
     }
 }
 
-/// Each group PDF in group order, with its order contents.
+/// Each group PDF in group order, with its runs of one order content in printing order.
 pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
     record
         .outputs
@@ -137,12 +137,9 @@ pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
             let code = output.group.as_ref()?;
             let mut contents: Vec<(u16, usize)> = Vec::new();
             for order in record.orders.iter().filter(|order| &order.group == code) {
-                match contents
-                    .iter_mut()
-                    .find(|(content, _)| *content == order.content)
-                {
-                    Some((_, orders)) => *orders += 1,
-                    None => contents.push((order.content, 1)),
+                match contents.last_mut() {
+                    Some((content, orders)) if *content == order.content => *orders += 1,
+                    _ => contents.push((order.content, 1)),
                 }
             }
             let items = |content: u16| &record.contents[content as usize].items;

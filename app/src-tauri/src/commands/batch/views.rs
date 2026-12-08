@@ -4,6 +4,7 @@
 use packing_batch::{BatchError, ChosenFile, SaveProgress, SaveStage};
 use packing_engine::copies::PageFault;
 use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::label_order::SortKey;
 use packing_engine::record::Sha256;
 use serde::{Deserialize, Serialize};
 
@@ -247,6 +248,8 @@ pub struct PlanView {
     pub(super) add_at: usize,
     /// The sort rule is one group that takes every order: one group PDF.
     pub(super) no_groups: bool,
+    /// The label order of the groups without one of their own.
+    pub(super) label_order: Vec<SortKey>,
     /// The name the plan is saved under: the sort rule's, or `Custom - Batch n` once changed for
     /// this batch, or an amended batch's own.
     pub(super) sort_rule: String,
@@ -273,6 +276,8 @@ pub struct PlanRow {
     pub(super) pages: usize,
     /// The group PDF's name; empty when the group takes no order.
     pub(super) file_name: String,
+    /// Its own label order; none: the batch's.
+    pub(super) label_order: Option<Vec<SortKey>>,
     pub(super) skipped: bool,
     /// The code of the earlier row whose file has the same name.
     pub(super) duplicate_of: Option<String>,
@@ -323,6 +328,15 @@ pub enum PlanEdit {
     Rename {
         index: usize,
         name: String,
+    },
+    /// The label order of the groups without one of their own.
+    SetBatchOrder {
+        order: Vec<SortKey>,
+    },
+    /// A group's own label order; none: the batch's.
+    SetGroupOrder {
+        index: usize,
+        order: Option<Vec<SortKey>>,
     },
 }
 

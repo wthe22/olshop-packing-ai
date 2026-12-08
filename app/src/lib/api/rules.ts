@@ -36,12 +36,53 @@ export interface RulesView {
   draft_rule: string | null;
 }
 
+// A field the labels of a group PDF sort by: the filter's fields, and `content_orders`, the orders
+// of the group with the same order content.
+export type SortField =
+  | "content_orders"
+  | "total_quantity"
+  | "distinct_items"
+  | "line_quantity"
+  | "name"
+  | "display_name"
+  | "variation"
+  | "seller_sku"
+  | "courier"
+  | "ship_by"
+  | "account"
+  | "shop"
+  | "address"
+  | "order_id"
+  | "tracking_id";
+
+export type Direction = "ascending" | "descending";
+
+// One link of a label order: the first decides, each next one orders what the ones before left tied.
+export interface SortKey {
+  field: SortField;
+  direction: Direction;
+}
+
+// A rule's card: the label order of its groups without their own, and its groups.
+export interface RuleCard {
+  label_order: SortKey[];
+  groups: GroupView[];
+}
+
 // One label group as the file holds it; `origin` is its place in the rule.
 export interface GroupView {
   code: string;
   name: string;
   filter: string | null;
+  // `null`: the rule's.
+  label_order: SortKey[] | null;
   origin: number;
+}
+
+// A rule's card as the screen sends it back.
+export interface RuleCardInput {
+  label_order: SortKey[];
+  groups: GroupInput[];
 }
 
 // One label group as the screen sends it back; `origin` is `null` for a group added on the screen.
@@ -49,6 +90,8 @@ export interface GroupInput {
   code: string;
   name: string;
   filter: string | null;
+  // `null`: the rule's.
+  label_order: SortKey[] | null;
   origin: number | null;
 }
 
@@ -62,13 +105,13 @@ export interface RulesCheck {
 
 export const rulesList = (): Promise<RulesView> => invoke("rules_list");
 
-export const rulesLoad = (rule: string): Promise<GroupView[]> => invoke("rules_load", { rule });
+export const rulesLoad = (rule: string): Promise<RuleCard> => invoke("rules_load", { rule });
 
-export const rulesCheck = (rule: string, groups: GroupInput[]): Promise<RulesCheck> =>
-  invoke("rules_check", { rule, groups });
+export const rulesCheck = (rule: string, card: RuleCardInput): Promise<RulesCheck> =>
+  invoke("rules_check", { rule, card });
 
-export const rulesSave = (rule: string, groups: GroupInput[]): Promise<void> =>
-  invoke("rules_save", { rule, groups });
+export const rulesSave = (rule: string, card: RuleCardInput): Promise<void> =>
+  invoke("rules_save", { rule, card });
 
 // **+ New rule**: one group `Z Lainnya`, or a copy of `copyFrom`.
 export const ruleNew = (name: string, copyFrom: string | null): Promise<void> =>

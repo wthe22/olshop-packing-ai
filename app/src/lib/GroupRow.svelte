@@ -1,12 +1,15 @@
 <script lang="ts">
   // One label group of the rule, as a row of the rule's card: its code and name, its filter built
-  // in the boxes editor or typed as text, the count it takes in the open batch, and the buttons to
-  // move and delete it; the last group can instead take the rest. Every change recounts through
-  // `onChange`; the entry itself is the entry the screen holds.
+  // in the boxes editor or typed as text, the count it takes in the open batch, its label order or
+  // the rule's, and the buttons to move and delete it; the last group can instead take the rest.
+  // Every change of the filter recounts through `onChange`; the entry itself is the entry the
+  // screen holds.
   import { texts } from "../texts";
   import BoxesEditor from "./BoxesEditor.svelte";
   import Icon from "./Icon.svelte";
-  import type { Courier } from "./api/rules";
+  import LabelOrderEditor from "./LabelOrderEditor.svelte";
+  import { describe } from "./labelOrder";
+  import type { Courier, SortKey } from "./api/rules";
   import { boxesToFilter, textToTree, type GroupEntry } from "./groupEntry";
   import { newTree } from "./conditions";
 
@@ -14,6 +17,7 @@
     entry,
     draftBatch,
     couriers,
+    ruleOrder,
     canUp,
     canDown,
     last,
@@ -26,6 +30,8 @@
     draftBatch: number | null;
     // The Courier box's list.
     couriers: Courier[];
+    // The rule's label order: said while the group has none of its own, and where its own starts.
+    ruleOrder: SortKey[];
     canUp: boolean;
     canDown: boolean;
     // The last entry of the list: the one that can take the rest.
@@ -60,6 +66,10 @@
   async function toBoxes() {
     if (entry.mode === "boxes") return;
     if (await textToTree(entry)) await onChange();
+  }
+
+  function setOwnOrder(checked: boolean) {
+    entry.labelOrder = checked ? ruleOrder.map((key) => ({ ...key })) : null;
   }
 
   async function setRest(checked: boolean) {
@@ -166,6 +176,22 @@
         {texts.sortRules.takesRest}
       </label>
     {/if}
+
+    <div class="labels">
+      <label class="own">
+        <input
+          type="checkbox"
+          checked={entry.labelOrder !== null}
+          onchange={(event) => setOwnOrder(event.currentTarget.checked)}
+        />
+        {texts.labelOrder.ownOrder}
+      </label>
+      {#if entry.labelOrder !== null}
+        <LabelOrderEditor keys={entry.labelOrder} onChange={(keys) => (entry.labelOrder = keys)} />
+      {:else}
+        <span class="as-rule">{texts.labelOrder.asRule(describe(ruleOrder))}</span>
+      {/if}
+    </div>
   </div>
 </div>
 
@@ -317,5 +343,27 @@
 
   .help code {
     font-family: var(--font-mono);
+  }
+
+  /* The label order under the filter: the tick, then the order or the rule's in words. */
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  /* As the tick that takes the rest. */
+  .own {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+  }
+
+  .as-rule {
+    color: var(--text-faint);
+    font-size: 0.88rem;
   }
 </style>

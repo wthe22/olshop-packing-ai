@@ -1,5 +1,8 @@
 // The fields and operators a condition can use, with their screen names: the boxes of Sort rules
-// and Search. Apart from `texts.ts` because they are a table the code reads, not loose texts.
+// and Search; and the fields the labels of a group PDF sort by. Apart from `texts.ts` because they
+// are a table the code reads, not loose texts.
+
+import type { SortField } from "./lib/api/rules";
 
 // The fields a condition can use,
 // with the plain name and the field type that decides the operators and the value input.
@@ -42,4 +45,11 @@ export const numberOperators: { value: string; label: string }[] = [
   { value: "<=", label: "≤" },
   { value: ">", label: ">" },
   { value: ">=", label: "≥" },
+];
+
+// The fields a label order sorts by: the orders of the same content first, as the default order
+// uses it, then the condition fields.
+export const sortFields: { value: SortField; label: string; type: FieldType }[] = [
+  { value: "content_orders", label: "Orders of the same content", type: "number" },
+  ...conditionFields.map((field) => ({ ...field, value: field.value as SortField })),
 ];

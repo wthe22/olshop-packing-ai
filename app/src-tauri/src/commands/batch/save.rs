@@ -1,7 +1,7 @@
 //! *Save batch* through `packing-batch` on the date the draft was read for: saved, the draft is
 //! forgotten; stopped by the verifier, the draft stays for *Save anyway* or *Cancel*.
 
-use packing_batch::{SaveOutcome, SaveProgress, SaveRequest, save};
+use packing_batch::{SaveOutcome, SaveProgress, SaveRequest, Saved, save};
 use packing_engine::sorting::custom_rule_name;
 
 use crate::{APP_VERSION, AppState};
@@ -49,14 +49,17 @@ pub(super) fn save_draft(
     Ok(match outcome {
         SaveOutcome::Saved(saved) => {
             state.clear_draft();
-            let record = saved.record;
+            let Saved {
+                record,
+                after_commit,
+            } = *saved;
             SaveResultView {
                 batch: record.batch,
                 pdfs: record.outputs.iter().filter(|o| o.group.is_some()).count(),
                 saved: true,
                 errors: record.errors.iter().map(|f| f.text.clone()).collect(),
                 warnings: Vec::new(),
-                after_save: saved.after_commit.iter().map(ToString::to_string).collect(),
+                after_save: after_commit.iter().map(ToString::to_string).collect(),
             }
         }
         SaveOutcome::Findings(findings) => SaveResultView {

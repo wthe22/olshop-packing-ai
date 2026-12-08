@@ -139,6 +139,28 @@ fn each_group_lists_its_order_contents_in_printing_order() {
 }
 
 #[test]
+fn a_content_the_label_order_split_is_a_row_for_each_run() {
+    let mut record = record();
+    for order in &mut record.orders {
+        order.group = "A".to_string();
+    }
+    record.orders.swap(1, 2);
+    let numbered: Vec<(String, usize)> = group_sections(&record)[0]
+        .contents
+        .iter()
+        .map(|row| (row.number.clone(), row.orders))
+        .collect();
+    assert_eq!(
+        numbered,
+        [
+            ("A-1".to_string(), 1),
+            ("A-2".to_string(), 1),
+            ("A-3".to_string(), 1)
+        ]
+    );
+}
+
+#[test]
 fn the_facts_page_says_what_the_batch_is() {
     let section = |heading: &str, rows: Vec<Row>| Section {
         heading: heading.to_string(),

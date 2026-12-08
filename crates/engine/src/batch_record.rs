@@ -9,7 +9,7 @@ use crate::record::{
     OutputFile, SavedFinding, SavedOrder,
 };
 use crate::repeats::{LeftOutBecause, Orders};
-use crate::sorting::{PlanGroup, SortedBatch, content_of, plan_snapshot};
+use crate::sorting::{Plan, SortedBatch, content_of, plan_snapshot};
 
 /// What a batch's record is built from.
 pub struct BatchFacts<'a> {
@@ -17,7 +17,7 @@ pub struct BatchFacts<'a> {
     /// In reading order: a copy's `input` is its index here.
     pub inputs: &'a [InputPdf],
     pub rule_name: &'a str,
-    pub plan: &'a [PlanGroup],
+    pub plan: &'a Plan,
     pub copies: &'a [Copy],
     pub orders: &'a Orders,
     pub sorted: &'a SortedBatch,

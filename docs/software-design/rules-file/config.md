@@ -21,6 +21,7 @@ Account {
 LabelSortRule {
   name: String // unique
   enabled: bool // default true; false: kept, not offered on the Plan screen; at least one rule is on
+  label_order: LabelOrder // default ["content_orders desc"], written as no key
   label_groups: List<LabelGroupRule>
 }
 
@@ -28,7 +29,10 @@ LabelGroupRule {
   code: String // 1-3 letters or digits, unique in the rule
   name: String // unique in the rule
   filter: Option<String> // none: takes every order left; only the last group
+  label_order: Option<LabelOrder> // none: the rule's
 }
+
+LabelOrder = List<String> // "field asc" or "field desc" ("field" alone: asc); at least one, each field once
 ```
 
 ## Accounts
@@ -47,11 +51,13 @@ before the sort rules. The bundled copy lists none.
 ```toml
 [[label_sort_rules]]
 name = "default"
+label_order = ["total_quantity desc", "distinct_items desc", "name asc"]
 
 [[label_sort_rules.label_groups]]
 code = "A"
 name = "Sepatu"
 filter = 'name contains "sepatu"'
+label_order = ["ship_by asc", "name asc"]
 
 [[label_sort_rules.label_groups]]
 code = "B"
@@ -77,6 +83,13 @@ name = "Lainnya"
 - A sort rule's groups apply in file order; an order goes to the **first** group whose filter matches
   ([groups](../labels/groups.md)). `'…'` is a TOML literal string and `'''…'''` spans lines, so the
   filter's double quotes need no escaping.
+- **The label order** sorts the labels inside each group PDF ([groups](../labels/groups.md#a-group-pdf),
+  [D-RULES-9](../decisions/rules.md)): the first field decides, each next one orders what the ones before
+  left tied. Its fields are those of the [filter language](conditions.md#fields) and `content_orders`, the
+  orders of the group with the same content. A group's `label_order` replaces the rule's for that group.
+  A rule without one sorts by `content_orders desc`, most orders of one content first, and the app writes
+  that order as no key. An unknown field, a word other than `asc` or `desc`, an empty list or a field twice
+  is an error at its place in the file.
 - The bundled copy holds no rule. A config with none stands in with the built-in rule `default`: one group
   `Z Lainnya`, no filter, for every order. It is written into the file when the owner first edits the rules.
 - **Which rule a batch uses** is chosen on the [Plan](../ui/plan.md#the-sort-rule) screen among the rules

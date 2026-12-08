@@ -10,6 +10,7 @@ use super::load::{File, position};
 use super::{Filter, GroupRule, SortRule, WorkflowsError};
 use crate::accounts::{Account, check_account_name, check_shop_name};
 use crate::ids::CourierCode;
+use crate::label_order::{LabelOrder, SortKey};
 use crate::rules::{Condition, TextOp, parse_filter};
 use crate::unknown::{UnknownKey, unknown_toml_keys};
 
@@ -34,8 +35,12 @@ struct RawSortRule {
     name: Spanned<String>,
     #[serde(default = "on")]
     enabled: bool,
+    label_order: Option<RawOrder>,
     label_groups: Vec<RawGroup>,
 }
+
+/// A label order as written: `["total_quantity desc", "name asc"]`.
+type RawOrder = Spanned<Vec<Spanned<String>>>;
 
 fn on() -> bool {
     true
@@ -46,6 +51,7 @@ struct RawGroup {
     code: Spanned<String>,
     name: Spanned<String>,
     filter: Option<Spanned<String>>,
+    label_order: Option<RawOrder>,
 }
 
 /// What `config.toml` holds, every check passed.
@@ -124,9 +130,14 @@ impl File<'_> {
                 let last = index + 1 == entry.label_groups.len();
                 groups.push(self.group(group, &groups, last, codes)?);
             }
+            let label_order = match &entry.label_order {
+                Some(raw) => self.label_order(raw)?,
+                None => LabelOrder::default(),
+            };
             rules.push(SortRule {
                 name: name.clone(),
                 enabled: entry.enabled,
+                label_order,
                 groups,
             });
         }
@@ -181,11 +192,34 @@ impl File<'_> {
                 ));
             }
         };
+        let label_order = match &raw.label_order {
+            Some(raw) => Some(self.label_order(raw)?),
+            None => None,
+        };
         Ok(GroupRule {
             code: code.clone(),
             name: name.clone(),
             filter,
+            label_order,
         })
+    }
+
+    /// A label order, its error at the text it names, or at the list.
+    fn label_order(&self, raw: &RawOrder) -> Result<LabelOrder, WorkflowsError> {
+        let texts = raw.get_ref();
+        for text in texts {
+            text.get_ref()
+                .parse::<SortKey>()
+                .map_err(|error| self.error(&text.span(), format!("label_order: {error}")))?;
+        }
+        LabelOrder::parse(
+            texts
+                .iter()
+                .map(Spanned::get_ref)
+                .collect::<Vec<_>>()
+                .as_slice(),
+        )
+        .map_err(|error| self.error(&raw.span(), format!("label_order: {error}")))
     }
 
     fn filter(

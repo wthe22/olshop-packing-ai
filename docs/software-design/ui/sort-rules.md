@@ -10,18 +10,23 @@ filter language: each filter is made from boxes. A text view is there for typing
 │ └─────────┴────────────────────┴───────────────────┘                                    │
 │ ┌────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │ (●━) On  The Plan screen offers this rule.                       [Rename]   [Delete]      │ │
+│ │ LABEL ORDER  Inside each group PDF, for the groups without an order of their own.   │ │
+│ │ [Total quantity ▾][High to low ▾]× then by [Product name ▾][A to Z ▾]× [+ Then by] │ │
+│ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ GROUP  Order matters: an order goes to the first group …            IN BATCH 3      │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ [A] [Sepatu          ] [Boxes|Text]                                    130   ↑ ↓ 🗑 │ │
 │ │      All of these ▾  [ ] not                                                        │ │
 │ │      [Product name ▾] [contains ▾] [sepatu              ]  [ ] not  ×               │ │
 │ │      [+ condition] [+ group]                                                        │ │
+│ │      [✓] Own label order  [Ship by ▾][Earliest first ▾] [+ Then by]                 │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ [B] [Spion & Knalpot ] [Boxes|Text]                                     20   ↑ ↓ 🗑 │ │
 │ │      All of these ▾ … (a box inside a box: Any of these ▾ …)                        │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ [Z] [Lainnya         ]                                                 106   ↑ ↓ 🗑 │ │
 │ │      [✓] No filter: takes the rest                                                  │ │
+│ │      [ ] Own label order  Labels as the rule: Total quantity High to low, then by … │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ + Add group                                                                         │ │
 │ └────────────────────────────────────────────────────────────────────────────────────┘ │
@@ -56,6 +61,13 @@ The rule shown is one card: its head is the rule, its rows the groups.
   name is gone uses its snapshot ([D-RULES-2](../decisions/rules.md)).
 - **Delete** asks first. The last rule cannot be deleted, nor the only rule that is on: the button
   is greyed with the reason as its tooltip.
+- **Label order**, under the head, is the order of the labels inside each group PDF of the rule, for the
+  groups without one of their own ([D-RULES-9](../decisions/rules.md)): a field and its direction, then
+  *then by* and the next, in one line; **×** takes a field away (the last one stays), **+ Then by** adds the
+  first field not used yet. A field another key sorts by trades places with it, so each field is there once.
+  The direction reads in the field's words: *Low to high* / *High to low* for a number, *A to Z* / *Z to A*
+  for a text, *Earliest first* / *Latest first* for Ship by. The fields are the condition's and *Orders of
+  the same content*; a new rule starts with *Orders of the same content High to low*.
 - **The column head** reads *Group*, the hint on order, and *In batch 3* over the counts while a draft
   is open. No draft → no counts.
 
@@ -82,6 +94,8 @@ The rule shown is one card: its head is the rule, its rows the groups.
     becomes its name, typed text picks the first courier whose name holds it. A wrong value is red with the
     language's message.
 - **not** (per row and per box) reverses it: a row of B reads "name does not contain sepatu".
+- **Own label order**, under the filter, gives the group a label order of its own, starting as the rule's;
+  unticked, the line says the rule's in words: *Labels as the rule: Total quantity High to low, then by …*.
 - **Text** switches one group to its filter as text, checked while typing with line and column, with
   **Help: examples ▸** under it; **Boxes** switches back once the text has no error. Every valid text can be
   shown as boxes: nested boxes of one kind merge (`a and (b and c)` is one *All of these* box with three
@@ -98,7 +112,8 @@ The foot stays at the bottom of the screen, in view while the groups scroll.
 
 - **Edit file as text** shows the whole of `config.toml` (comments included) for larger edits;
   the same checks apply, and the foot's **Cancel** returns to the card.
-- *Unsaved changes* shows once a group differs from the file. **Save** is possible only then, and only
+- *Unsaved changes* shows once a group or the label order differs from the file. **Save** is possible only then, and only
   when every group is valid. It writes `config.toml`, comments kept, and the open draft's plan
-  is rebuilt; per-batch changes on the Plan screen are kept where they still apply. **Cancel** (and the
+  is rebuilt; per-batch changes on the Plan screen are kept where they still apply (a label order changed
+  for the batch stays; one left as the rule's follows the rule). **Cancel** (and the
   **×**, a click beside the screen, `Esc`) closes without saving.

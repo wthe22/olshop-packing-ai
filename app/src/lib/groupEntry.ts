@@ -12,6 +12,8 @@ export interface GroupEntry {
   filter: string | null;
   // Its place in the rule as loaded, so the save keeps its comment and text.
   origin: number | null;
+  // Its own label order; `null`: the rule's.
+  labelOrder: api.SortKey[] | null;
   mode: "boxes" | "text";
   tree: UiTree;
   text: string;

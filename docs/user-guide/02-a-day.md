@@ -142,10 +142,13 @@ check the counts and press **Save batch**.
   here go). Only the rules that are on are listed. When copies were left out: "14 copies left out ▸" lists them, **Change** returns to Repeated orders.
 - **Rows** are the groups of the sort rule, in order; each takes its orders from what the rows above
   left. **Use** unticked skips a group for this batch only. **↑ ↓** move a group for this batch.
-- **▸** lists a group's order contents: "Sepatu Standar ×1 · 96 orders".
+- **Label order** over the rows sorts the labels inside each group PDF; it starts as the sort rule's (see
+  [Sort rules](03-changes.md#sort-rules)). **▸** shows a group's own label order, **Own label order** to
+  give it one for this batch, and its order contents in printing order: "Sepatu Standar ×1 · 96 orders".
 - **File name** is suggested as `3-A Sepatu x130`; you can change it. Two group PDFs of a batch cannot
   share a name.
-- **Add Group** adds a one-off group. A tick, a move or **Add Group** makes the plan *Custom - Batch 3*:
+- **Add Group** adds a one-off group. A tick, a move, **Add Group** or a label order other than the
+  rule's makes the plan *Custom - Batch 3*:
   it is saved with its groups under that name, the sort rules stay as they are, and the next batch
   starts again from the rule you used last. **Edit sort rule** opens the
   [Sort rules](03-changes.md#sort-rules) screen on this batch's rule; a save there rebuilds the plan.

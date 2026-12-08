@@ -12,6 +12,7 @@ use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{BatchId, CourierCode, OrderId, PdfId, TrackingId};
+use crate::label_order::LabelOrder;
 use crate::schema::Schema;
 
 pub use self::accounts::{AccountCount, account_counts, of_account, order_units};
@@ -77,6 +78,9 @@ pub struct InputPdf {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LabelSortRule {
     pub name: String,
+    /// The order of the labels of a group without one of its own; the default is written as no key.
+    #[serde(default, skip_serializing_if = "LabelOrder::is_default")]
+    pub label_order: LabelOrder,
     pub label_groups: Vec<LabelGroupRule>,
 }
 
@@ -86,6 +90,9 @@ pub struct LabelGroupRule {
     pub name: String,
     /// None: takes every order left; only the last group.
     pub filter: Option<String>,
+    /// None: the rule's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label_order: Option<LabelOrder>,
 }
 
 /// What an order is packed with: its lines as (name, variation, quantity).

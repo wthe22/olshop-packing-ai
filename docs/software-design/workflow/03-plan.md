@@ -58,9 +58,11 @@ rest takes: no order is in two groups and none is in none.
 - **Order content** of an order: its lines as (product name, variation, quantity, Seller SKU), sorted. Orders with the
   same order content are packed the same way ([D-APP-20](../decisions/app-features.md)). The
   printed `Qty Total` is stored with the order, not with its content ([D-LABEL-15](../decisions/label.md)).
-- **Inside a group**, orders with the same order content are consecutive. Order contents are sorted by
-  number of orders (most first), then as text, name first; inside one order content the orders keep their
-  reading position. They carry no number.
+- **Inside a group**, the orders are sorted by the group's label order, or the plan's when the group has
+  none ([groups](../labels/groups.md#a-group-pdf), [D-RULES-9](../decisions/rules.md)); the default sorts by
+  the orders of the same content, most first. Orders still tied are sorted by content as text, name first,
+  then keep their reading position, so orders with the same content are consecutive unless a field of the
+  order split them. A run of one content carries no number.
 - **Printing order** of the batch: group by group in plan order, order content by order content, order by
   order; an order's pages in their own order. This is the order of the rows of `orders.csv`
   ([files](../data/files.md#orderscsv)).
@@ -74,3 +76,5 @@ rest takes: no order is in two groups and none is in none.
 - Two orders with the same name and variation but a different Seller SKU do not share one order content.
 - Order contents of equal size are sorted as text, so a name in capitals sorts before one in lower case; a
   quantity compares as a number.
+- A label order of several fields gives the same order as sorting by its last field first and then again
+  by each field before it with a stable sort.

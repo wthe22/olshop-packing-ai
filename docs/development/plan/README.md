@@ -9,7 +9,23 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-08)
 
-- **Handoff of 2026-12-08 (latest) — v0.9.0-alpha.12: no dates on Accounts.** The owner's words of
+- **Handoff of 2026-12-08 (latest) — v0.9.0-alpha.13: the order of the labels in a group PDF.** The
+  owner's words of 2026-12-08 (D-RULES-9): a sort rule also sets the order of the labels, a chain of
+  fields each high to low or low to high, the first the main sort and each next one a sub-sort; any field
+  of a filter, order fields too. The owner chose a rule's label order for all its groups with a group's
+  own instead, both changed for one batch on **Plan** (making it *Custom - Batch n*), and the batch keeping
+  it in its rule snapshot in `day.toml`. A new rule sorts as before (orders of the same content, most
+  first). No migration: a file without a label order reads as before, and the default is written as no
+  key. **Not built in `var/`**: built in a cloud session; the owner runs `bash tools/make-portable.sh`.
+  What to try: (1) **Sort rules**: *Label order* under the switch, **Then by** for a sub-sort, the ×
+  to take one away; **Own label order** under a group's filter; **Save** writes `label_order` into
+  `config.toml` and keeps its comments. (2) **Plan**: the bar *Label order* over the rows, and **▸** on a
+  group for its own order and its order contents in printing order; a change names the plan *Custom -
+  Batch n*, and the next batch starts from the rule again. (3) A saved batch: the group PDFs in that order;
+  a field such as *Ship by* putting the same items apart gives a row each in the summary PDF. Findings go
+  into `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-08 — v0.9.0-alpha.12: no dates on Accounts.** The owner's words of
   2026-12-08 (D-UI-29): the order counts need not show on Accounts, as the Summary page shows them; the
   owner chose to take the whole Dates part off. The per-date shop counts read when the data folder opens
   went with it. **Not built in `var/`**, like alpha.11: the next session with room runs `bash

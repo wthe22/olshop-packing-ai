@@ -16,13 +16,14 @@ use regex::Regex;
 use crate::accounts::Account;
 use crate::ids::CourierCode;
 use crate::label::Form;
+use crate::label_order::LabelOrder;
 use crate::record::{LabelGroupRule, LabelSortRule};
 use crate::rules::Condition;
 
 pub use self::accounts::write_accounts;
 pub use self::edit::{
-    EditError, GroupEdit, NewRule, add_rule, delete_rule, rename_rule, set_rule_enabled,
-    write_groups,
+    EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule, set_rule_enabled,
+    write_rule,
 };
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
 pub use self::remember::{LogoIs, remember_logo, remember_tag};
@@ -132,6 +133,8 @@ pub struct SortRule {
     pub name: String,
     /// Offered on New batch. A rule that is off is kept, and an amend still reads with it.
     pub enabled: bool,
+    /// The order of the labels of a group without one of its own.
+    pub label_order: LabelOrder,
     pub groups: Vec<GroupRule>,
 }
 
@@ -142,10 +145,12 @@ impl SortRule {
         SortRule {
             name: BUILT_IN_RULE.to_string(),
             enabled: true,
+            label_order: LabelOrder::default(),
             groups: vec![GroupRule {
                 code: "Z".to_string(),
                 name: "Lainnya".to_string(),
                 filter: None,
+                label_order: None,
             }],
         }
     }
@@ -154,6 +159,7 @@ impl SortRule {
     pub fn snapshot(&self) -> LabelSortRule {
         LabelSortRule {
             name: self.name.clone(),
+            label_order: self.label_order.clone(),
             label_groups: self
                 .groups
                 .iter()
@@ -161,6 +167,7 @@ impl SortRule {
                     code: group.code.clone(),
                     name: group.name.clone(),
                     filter: group.filter.as_ref().map(|filter| filter.text.clone()),
+                    label_order: group.label_order.clone(),
                 })
                 .collect(),
         }
@@ -173,6 +180,8 @@ pub struct GroupRule {
     pub name: String,
     /// None: takes every order left; only the last group.
     pub filter: Option<Filter>,
+    /// None: the rule's.
+    pub label_order: Option<LabelOrder>,
 }
 
 /// A filter as written and as parsed.

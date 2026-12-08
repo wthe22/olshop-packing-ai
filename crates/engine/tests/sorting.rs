@@ -6,10 +6,11 @@ use std::fs;
 use jiff::civil::date;
 use packing_engine::copies::Copy;
 use packing_engine::ids::{BatchId, CourierCode, TrackingId};
+use packing_engine::label_order::LabelOrder;
 use packing_engine::rules::{evaluate_filter, parse_filter};
 use packing_engine::sorting::{
-    FileNameError, PlanGroup, REST_CODE, check_file_names, content_of, default_file_name,
-    plan_groups, sort_batch, suggested_file,
+    FileNameError, Plan, PlanGroup, REST_CODE, check_file_names, content_of, default_file_name,
+    plan_of, sort_batch, suggested_file,
 };
 use packing_engine::workflows::{Courier, Filter, Workflows, load_workflows};
 use serde_json::Value;
@@ -101,7 +102,7 @@ fn the_fixture_sorts_into_the_groups_and_order_contents_of_its_answer() {
     let copies = fixture_copies();
     assert_eq!(copies.len(), 23);
     let workflows = from_one_text(FIXTURE_RULE);
-    let plan = plan_groups(&workflows.sort_rules[0]);
+    let plan = plan_of(&workflows.sort_rules[0]);
     let kept: Vec<usize> = (0..copies.len()).collect();
     let sorted = sort_batch(&copies, &kept, &plan, BatchId::new(1), &workflows.couriers);
 
@@ -160,7 +161,7 @@ fn a_group_that_takes_nothing_has_no_file_and_a_last_group_without_filter_leaves
         copy("580000000000000001", 0, 1, vec![line("Sepatu", "", "", 1)]),
         copy("580000000000000002", 0, 2, vec![line("Jok", "", "", 1)]),
     ];
-    let plan = vec![
+    let groups = vec![
         PlanGroup {
             code: "A".into(),
             name: "Spion".into(),
@@ -169,14 +170,20 @@ fn a_group_that_takes_nothing_has_no_file_and_a_last_group_without_filter_leaves
                 condition: parse_filter("name contains \"spion\"").unwrap(),
             }),
             file_name: None,
+            label_order: None,
         },
         PlanGroup {
             code: "Z".into(),
             name: "Lainnya".into(),
             filter: None,
             file_name: Some("Semua hari ini".into()),
+            label_order: None,
         },
     ];
+    let plan = Plan {
+        groups,
+        label_order: LabelOrder::default(),
+    };
     let sorted = sort_batch(&copies, &[0, 1], &plan, BatchId::new(2), &[]);
     assert_eq!(sorted.groups.len(), 1);
     assert_eq!(sorted.groups[0].code, "Z");
@@ -381,7 +388,7 @@ filter = 'distinct_items = 1 and name contains "sepatu"'
     printed_other.total_quantity = Some(3);
     let copies = [shopee, printed_other];
     let workflows = from_one_text(rule);
-    let plan = plan_groups(&workflows.sort_rules[0]);
+    let plan = plan_of(&workflows.sort_rules[0]);
     let sorted = sort_batch(&copies, &[0, 1], &plan, BatchId::new(1), &[]);
     let orders = |code: &str| -> Vec<&str> {
         sorted

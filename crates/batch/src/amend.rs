@@ -65,12 +65,14 @@ pub(crate) fn snapshot_rule(snapshot: &LabelSortRule) -> Result<SortRule, BatchE
                 code: group.code.clone(),
                 name: group.name.clone(),
                 filter,
+                label_order: group.label_order.clone(),
             })
         })
         .collect::<Result<_, BatchError>>()?;
     Ok(SortRule {
         name: snapshot.name.clone(),
         enabled: true,
+        label_order: snapshot.label_order.clone(),
         groups,
     })
 }

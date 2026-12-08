@@ -1,6 +1,7 @@
 <script lang="ts">
   // Plan: the label groups in order with their counts and order contents, and the per-batch
-  // changes (*Use*, move, add, rename); *Save batch* writes the batch and its summary PDF. An
+  // changes (*Use*, move, add, rename, the label orders); *Save batch* writes the batch and its
+  // summary PDF. An
   // amend uses the same screen, titled *Redo batch `<b>`*, with *Save batch `<b>` again* and a
   // bottom *Cancel amend*. The top button is *Back* on both and it never asks or discards: it
   // returns to the PDF selection page the batch came from — a new batch's file list, or the
@@ -8,10 +9,12 @@
   // *Cancel amend* discard).
   import { untrack } from "svelte";
   import * as batch from "../lib/api/batch";
+  import type { SortKey } from "../lib/api/rules";
   import { listen } from "@tauri-apps/api/event";
   import { texts } from "../texts";
   import { planButtons, ruleChoices, warningsByFile } from "./planFlow";
   import AddGroupForm from "./AddGroupForm.svelte";
+  import LabelOrderEditor from "./LabelOrderEditor.svelte";
   import PlanRow from "./PlanRow.svelte";
   import SaveProgress from "./SaveProgress.svelte";
   import { findingsOf, type Findings } from "./saveCheck";
@@ -107,6 +110,12 @@
   function rename(row: batch.PlanRow, name: string) {
     if (row.kind === "generated") return;
     apply([{ kind: "rename", index: row.index, name }]);
+  }
+
+  // A group's own label order, or `null` for the batch's.
+  function setOrder(row: batch.PlanRow, order: SortKey[] | null) {
+    if (row.kind === "generated") return;
+    apply([{ kind: "set_group_order", index: row.index, order }]);
   }
 
   function toggleExpanded(key: string) {
@@ -230,6 +239,15 @@
     <p class="no-groups">{texts.noGroups}</p>
   {/if}
 
+  <div class="label-order">
+    <span class="label-head">{texts.labelOrder.head}</span>
+    <LabelOrderEditor
+      keys={view.label_order}
+      onChange={(order) => apply([{ kind: "set_batch_order", order }])}
+    />
+    <span class="hint">{texts.labelOrder.hint}</span>
+  </div>
+
   <table>
     <thead>
       <tr>
@@ -245,10 +263,12 @@
       {#each view.rows as row (rowKey(row))}
         <PlanRow
           {row}
+          batchOrder={view.label_order}
           open={expanded.includes(rowKey(row))}
           onToggleUse={(checked) => toggleUse(row, checked)}
           onMove={(up) => move(row, up)}
           onRename={(name) => rename(row, name)}
+          onOrder={(order) => setOrder(row, order)}
           onToggleOpen={() => toggleExpanded(rowKey(row))}
         />
       {/each}
@@ -336,6 +356,28 @@
   }
 
   /*: the plan is the one catch-all entry, so every order goes into one PDF set. */
+  /* The batch's label order over the table, its head as the table's column heads. */
+  .label-order {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .label-head {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .label-order .hint {
+    color: var(--text-faint);
+    font-size: 0.88rem;
+  }
+
   .no-groups {
     margin: 0 0 0.75rem;
     color: var(--text-muted);

@@ -16,7 +16,7 @@ use packing_engine::copies::read_copies;
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{BatchSaved, Datetime, InputPdf, OutputFile};
 use packing_engine::repeats::{Choices, sort_out};
-use packing_engine::sorting::{plan_groups, sort_batch};
+use packing_engine::sorting::{plan_of, sort_batch};
 use packing_engine::workflows::load_bundled;
 use packing_pdf::summary_pdf::{SummaryFacts, write_summary};
 use packing_pdf::{read, write};
@@ -52,7 +52,7 @@ fn draft(pdfium: &Pdfium, data: &Path) -> Draft {
     assign_accounts(&mut copies, &accounts);
     let orders = sort_out(&copies, &BTreeMap::new(), &Choices::default()).unwrap();
     let rule = workflows.sort_rule("default").unwrap();
-    let plan = plan_groups(rule);
+    let plan = plan_of(rule);
     let sorted = sort_batch(
         &copies,
         &orders.kept,

@@ -211,7 +211,7 @@ pub(crate) struct OpenDraft {
     pub skipped_logos: Vec<String>,
     /// Unseen instant tags answered *I don't know*: the prompt asks no more about them.
     pub skipped_tags: Vec<String>,
-    /// A tick, a move or an added group changed the plan for this batch: it is saved as
+    /// A tick, a move, an added group or a label order changed the plan for this batch: it is saved as
     /// `Custom - Batch n`, and `draft.rule_name` stays the rule it came from.
     pub custom: bool,
 }
@@ -219,7 +219,7 @@ pub(crate) struct OpenDraft {
 impl OpenDraft {
     /// Sort the draft by the groups not skipped, in the owner's order.
     pub(crate) fn apply_plan(&mut self) {
-        self.draft.plan = self
+        self.draft.plan.groups = self
             .entries
             .iter()
             .filter(|entry| !entry.skipped)

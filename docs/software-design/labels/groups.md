@@ -15,13 +15,20 @@
 
 - **Order contents**: inside a group PDF, orders with the same **order content** — their lines as
   (product name, variation, quantity, Seller SKU), sorted — are consecutive ([D-APP-20](../decisions/app-features.md),
-  [D-LABEL-15](../decisions/label.md)). The printed `Qty Total` is kept with the order
-  ([files](../data/files.md)); the Seller SKU is part of the content, so it splits one. Order contents are sorted by number
-  of orders (most first), then as text in line order, name first (upper case before lower case; a quantity
-  compares as a number). Inside one order content the orders keep their **reading position**: the input's
-  place in the batch, then the page.
+  [D-LABEL-15](../decisions/label.md)), unless the label order sorts by a field they differ in. The printed
+  `Qty Total` is kept with the order ([files](../data/files.md)); the Seller SKU is part of the content, so
+  it splits one.
+- **Label order**: the orders are sorted by the group's label order, or the rule's when the group has none
+  ([D-RULES-9](../decisions/rules.md)): the first field decides, each next one orders what the ones before
+  left tied, an order with no value for a field after those with one, in either direction. An item field
+  compares an order's items one by one in its content's order; text compares with upper and lower case the
+  same. The default, `content_orders desc`, sorts by the orders of the same content, most first. Orders still
+  tied are sorted by content as text in line order, name first (upper case before lower case; a quantity
+  compares as a number), then keep their **reading position**: the input's place in the batch, then the page.
+- **Runs**: the orders next to each other with the same content are one run. A field of the order (*Ship
+  by*, *Courier*, …) may split one content into several runs.
 - **Pages**: every page of each order's written copy, unchanged and in its order.
-- The screens list a group's order contents in printing order; the [summary PDF](summary-pdf.md#the-group-pages)
+- The screens list a group's runs in printing order; the [summary PDF](summary-pdf.md#the-group-pages)
   numbers them in their group, `A-1`, `A-2`, … ([D-LABEL-19](../decisions/summaries.md)).
 
 ## File names

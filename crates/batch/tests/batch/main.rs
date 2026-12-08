@@ -117,7 +117,7 @@ impl Day {
 
 fn saved(outcome: SaveOutcome) -> Saved {
     match outcome {
-        SaveOutcome::Saved(saved) => saved,
+        SaveOutcome::Saved(saved) => *saved,
         SaveOutcome::Findings(findings) => panic!("the verifier found {findings:?}"),
     }
 }

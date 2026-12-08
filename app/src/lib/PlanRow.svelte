@@ -1,23 +1,33 @@
 <script lang="ts">
   // One plan row: the *Use* tick, the group's code, name, counts and file name with its move
-  // buttons, and the order contents of its group PDF when the row is expanded.
+  // buttons; expanded, its label order or the batch's, and the order contents of its group PDF in
+  // printing order.
   import type { PlanRow } from "./api/batch";
+  import type { SortKey } from "./api/rules";
   import { texts } from "../texts";
+  import LabelOrderEditor from "./LabelOrderEditor.svelte";
+  import { describe } from "./labelOrder";
 
   let {
     row,
+    batchOrder,
     open,
     onToggleUse,
     onMove,
     onRename,
+    onOrder,
     onToggleOpen,
   }: {
     row: PlanRow;
-    // The row's runs are shown.
+    // The batch's label order: said while the group has none of its own, and where its own starts.
+    batchOrder: SortKey[];
+    // The row's label order and runs are shown.
     open: boolean;
     onToggleUse: (checked: boolean) => void;
     onMove: (up: boolean) => void;
     onRename: (name: string) => void;
+    // Its own label order, or `null` for the batch's.
+    onOrder: (order: SortKey[] | null) => void;
     onToggleOpen: () => void;
   } = $props();
 </script>
@@ -37,6 +47,7 @@
     <span class="name">{row.name}</span>
     {#if row.kind !== "entry"}<span class="tag">{texts.plan.rest}</span>{/if}
     {#if row.skipped}<span class="tag">{texts.plan.skipped}</span>{/if}
+    {#if row.label_order !== null}<span class="tag">{texts.labelOrder.ownTag}</span>{/if}
     {#if row.condition}
       <div class="condition">{row.condition}</div>
     {/if}
@@ -70,6 +81,29 @@
   </td>
 </tr>
 {#if open}
+  <tr class="order-row">
+    <td class="c-use"></td>
+    <td class="c-group" colspan="4">
+      <div class="labels">
+        {#if row.kind !== "generated"}
+          <label class="own">
+            <input
+              type="checkbox"
+              checked={row.label_order !== null}
+              onchange={(e) => onOrder(e.currentTarget.checked ? batchOrder : null)}
+            />
+            {texts.labelOrder.ownOrder}
+          </label>
+        {/if}
+        {#if row.label_order !== null}
+          <LabelOrderEditor keys={row.label_order} onChange={onOrder} />
+        {:else}
+          <span class="as-batch">{texts.labelOrder.asBatch(describe(batchOrder))}</span>
+        {/if}
+      </div>
+    </td>
+    <td class="c-tools"></td>
+  </tr>
   {#each row.runs as run}
     <tr class="run">
       <td class="c-use"></td>
@@ -161,5 +195,29 @@
 
   .run-orders {
     font-family: "Segoe UI", sans-serif;
+  }
+
+  tr.order-row td {
+    border-bottom: none;
+  }
+
+  /* The expanded row's label order: the tick, then the order or the batch's in words. */
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .own {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+  }
+
+  .as-batch {
+    color: var(--text-faint);
+    font-size: 0.88rem;
   }
 </style>
