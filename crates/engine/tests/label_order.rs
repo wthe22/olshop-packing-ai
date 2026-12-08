@@ -1,12 +1,14 @@
 //! The label order of a group (groups.md, config.md): the keys as the files write them, the chained
-//! sort with ties broken by the next key, then by content, then by reading position; a group's own
-//! order over the rule's; order fields that split a content into runs; and `config.toml` read and
-//! written with it.
+//! sort with ties broken by the next key, then by content, then by reading position; each field
+//! sorting by its own value; a group's own order over the rule's; order fields that split a content
+//! into runs; `config.toml` read and written with it, and a batch's rule snapshot keeping it.
 
 use jiff::civil::date;
+use packing_engine::accounts::OrderAccount;
 use packing_engine::copies::Copy;
-use packing_engine::ids::{BatchId, CourierCode};
+use packing_engine::ids::{BatchId, CourierCode, TrackingId};
 use packing_engine::label_order::{Direction, LabelOrder, LabelOrderError, SortField, SortKey};
+use packing_engine::record::{Area, LabelSortRule};
 use packing_engine::sorting::{SortedBatch, plan_of, sort_batch};
 use packing_engine::workflows::{
     BUNDLED_PARSER, GroupEdit, RuleEdit, Workflows, load_workflows, write_rule,
@@ -49,6 +51,44 @@ fn a_key_reads_as_a_field_and_asc_or_desc_and_prints_one_way() {
         LabelOrder::default().texts(),
         ["content_orders desc"],
         "the order of before: most orders of the same content first"
+    );
+    assert_eq!(
+        LabelOrder::default().keys(),
+        [SortKey::new(
+            SortField::ContentOrders,
+            Direction::Descending
+        )]
+    );
+}
+
+#[test]
+fn a_label_order_that_cannot_be_read_says_why() {
+    let cases = [
+        (
+            LabelOrderError::NotAField("units".into()),
+            "\"units\" is not a field labels sort by (content_orders, total_quantity,",
+        ),
+        (
+            LabelOrderError::NotADirection("down".into()),
+            "\"down\": a field is followed by asc or desc only",
+        ),
+        (
+            LabelOrderError::Empty,
+            "a label order needs at least one field",
+        ),
+        (
+            LabelOrderError::Twice("name".into()),
+            "\"name\" is in the label order twice",
+        ),
+    ];
+    for (error, start) in cases {
+        let message = error.to_string();
+        assert!(message.starts_with(start), "{message}");
+    }
+    assert!(
+        LabelOrderError::NotAField("units".into())
+            .to_string()
+            .ends_with("order_id, tracking_id)")
     );
 }
 
@@ -117,6 +157,63 @@ fn the_keys_chain_each_one_ordering_what_the_ones_before_left_tied() {
         .map(|run| run.orders.len())
         .collect();
     assert_eq!(runs, [1, 1, 2, 1, 2], "the same content stays one run");
+}
+
+/// Three orders of one line each, every field's value in the order 2, 0, 1 from low to high.
+fn three_orders() -> Vec<Copy> {
+    let values = [
+        ("Bb", "Merah", "S-2", 2, "Bali", 9),
+        ("Cc", "Putih", "S-3", 3, "Jawa Barat", 10),
+        ("Aa", "Hitam", "S-1", 1, "Aceh", 8),
+    ];
+    let rank = [2, 3, 1];
+    values
+        .iter()
+        .zip(rank)
+        .map(|(&(name, variation, sku, quantity, province, day), rank)| {
+            let mut copy = order(rank, &[]);
+            copy.lines = vec![line(name, variation, sku, quantity)];
+            copy.tracking_id = Some(TrackingId::new(format!("JY000000000{rank}")));
+            copy.ship_by_date = Some(date(2026, 10, day));
+            copy.area = Area {
+                province: Some(province.into()),
+                city: None,
+                district: None,
+            };
+            let shop = format!("Toko {rank}");
+            copy.account = Some(OrderAccount {
+                account: shop.clone(),
+                shop: Some(shop),
+            });
+            copy
+        })
+        .collect()
+}
+
+#[test]
+fn each_field_sorts_by_its_own_value() {
+    let copies = three_orders();
+    let fields = [
+        SortField::TotalQuantity,
+        SortField::LineQuantity,
+        SortField::Name,
+        SortField::DisplayName,
+        SortField::Variation,
+        SortField::SellerSku,
+        SortField::ShipBy,
+        SortField::Account,
+        SortField::Shop,
+        SortField::Address,
+        SortField::OrderId,
+        SortField::TrackingId,
+    ];
+    for field in fields {
+        let field = field.as_str();
+        let low = sorted(&copies, &rule(Some(&format!(r#"["{field} asc"]"#)), None));
+        assert_eq!(printed(&low), [2, 0, 1], "{field} asc");
+        let high = sorted(&copies, &rule(Some(&format!(r#"["{field} desc"]"#)), None));
+        assert_eq!(printed(&high), [1, 0, 2], "{field} desc");
+    }
 }
 
 #[test]
@@ -295,4 +392,36 @@ fn an_order_is_written_only_when_it_changes_and_the_default_as_no_key() {
         keys(rule.groups[1].label_order.as_ref().unwrap()),
         ["courier desc"]
     );
+}
+
+#[test]
+fn a_batch_keeps_the_orders_in_its_rule_snapshot_as_text() {
+    let workflows = load_workflows(BUNDLED_PARSER, ORDERED).unwrap();
+    let snapshot = workflows.sort_rules[0].snapshot();
+    let written = toml::to_string(&snapshot).unwrap();
+    assert!(
+        written.contains(r#"label_order = ["total_quantity desc", "name asc"]"#),
+        "{written}"
+    );
+    assert!(
+        written.contains(r#"label_order = ["ship_by asc"]"#),
+        "{written}"
+    );
+    let read: LabelSortRule = toml::from_str(&written).unwrap();
+    assert_eq!(read, snapshot);
+
+    let default = load_workflows(
+        BUNDLED_PARSER,
+        &ORDERED.replace("label_order", "# label_order"),
+    )
+    .unwrap()
+    .sort_rules[0]
+        .snapshot();
+    let written = toml::to_string(&default).unwrap();
+    assert!(!written.contains("label_order"), "{written}");
+    assert_eq!(toml::from_str::<LabelSortRule>(&written).unwrap(), default);
+
+    let bad = written.replacen("name = ", "label_order = [\"name sideways\"]\nname = ", 1);
+    let error = toml::from_str::<LabelSortRule>(&bad).unwrap_err();
+    assert!(error.to_string().contains("\"sideways\""), "{error}");
 }
