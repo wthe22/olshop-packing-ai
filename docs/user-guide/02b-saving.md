@@ -23,7 +23,9 @@ The new batch is on top with a green line "Batch 3 saved: 3 group PDFs and the s
 **Open** each group PDF, and **Open** the summary PDF, and print them. The summary PDF's first page lists
 the orders per courier by name, the accounts of the batch with their orders and units, the warnings, the
 label files read and the sort rule; then each group's order contents, numbered `A-1`, `A-2`, … in the
-order the group PDF prints them; then what to take from stock.
+order the group PDF prints them, under a line that says how the group's labels are ordered ("Labels: Legacy
+order", or the order you set in words); then what to take from stock. The Summary screen shows the same
+line under each group.
 
 - **Left out: 3 ▸** on a card lists each copy left out and why: a repeat (and the copy that stays) or
   an order saved earlier in another batch.

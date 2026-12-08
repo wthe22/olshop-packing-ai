@@ -3,7 +3,8 @@
   // heads `SearchScreen` puts above the cards: the tick; the shop and the Order ID; the courier and
   // the tracking ID; the date and time its batch was saved; the batch, the group's code, its name and
   // the order's page in the group PDF (the name and page move to the details when the row has no
-  // room); the *Reprinted* mark, **Open** and the details' chevron. Under the head the items, one
+  // room); the *Reprinted* mark, **Open** (the input PDF it was read from, at its page) and the
+  // details' chevron. Under the head the items, one
   // line each in one size (quantity, name, variation, the Seller SKU as a chip), with the Qty Total
   // at their foot when it says more than the one line. A click on the card, or on the chevron, opens
   // and closes the rest (`SearchDetails`); only the tick ticks. An order of an archived date has
@@ -23,7 +24,7 @@
     onToggle,
     onTrace,
     onClickText,
-    onOpenOutput,
+    onOpenInput,
   }: {
     row: SearchRow;
     ticked: boolean;
@@ -32,7 +33,8 @@
     onTrace: () => void;
     // A click on the card's text: its click count, and whether it ended a text selection.
     onClickText: (clicks: number, selecting: boolean) => void;
-    onOpenOutput: () => void;
+    // **Open**: the input PDF the order was read from, at its first page.
+    onOpenInput: () => void;
   } = $props();
 
   const words = texts.search;
@@ -84,8 +86,8 @@
   </div>
   <div class="cell tools">
     {#if mark}<span class="mark" title={mark.title}>{mark.text}</span>{/if}
-    {#if !row.archived}
-      <button class="small" title={words.openFile(row.file)} onclick={onOpenOutput}>{words.open}</button>
+    {#if !row.archived && row.input_file}
+      <button class="small" title={words.openFile(row.input)} onclick={onOpenInput}>{words.open}</button>
     {/if}
     <button
       class="icon expand"

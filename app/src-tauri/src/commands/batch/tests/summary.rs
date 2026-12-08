@@ -25,10 +25,33 @@ fn a_summary_is_read_without_writing_a_file() {
     let batch = of(Some(BatchId::new(1)), None).unwrap();
     assert!(batch.counts.starts_with("4 orders"), "{}", batch.counts);
     assert!(matches!(batch.parts.last(), Some(Part::Picks { .. })));
+    let orders: Vec<Option<&str>> = batch
+        .parts
+        .iter()
+        .filter_map(|part| match part {
+            Part::Contents { label_order, .. } => Some(label_order.as_deref()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        orders,
+        [Some("Labels: Legacy order")],
+        "under the group, the order of its labels"
+    );
     let mine = of(Some(BatchId::new(1)), Some("Toko Lain")).unwrap();
     assert!(mine.title.contains("Toko Lain"), "{}", mine.title);
     let day = of(None, None).unwrap();
     assert!(day.counts.contains("1 batch"), "{}", day.counts);
+    assert!(
+        day.parts.iter().all(|part| !matches!(
+            part,
+            Part::Contents {
+                label_order: Some(_),
+                ..
+            }
+        )),
+        "a date's contents have no label order"
+    );
 
     assert!(!output.join("1 Summary.pdf").exists());
     assert!(!output.join("Day Summary.pdf").exists());

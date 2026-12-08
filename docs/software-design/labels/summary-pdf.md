@@ -64,12 +64,16 @@ pickup code is on its own label and is its tracking ID.
 ## The group pages
 
 Each group PDF in group order, as the v0.1 packing list printed it: a bar with the group's code and name
-(`A  Sepatu`) and, at its right, `<orders> orders · <units> units`; then each of its order contents in the
+(`A  Sepatu`) and, at its right, `<orders> orders · <units> units`; under the bar, one line in 9.5 pt that
+says how its labels are ordered, the group's own label order or the rule's as the batch saved it, in the
+Plan screen's words: *Labels: Total quantity High to low, then by Product name A to Z*, or *Labels: Legacy
+order* ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar));
+it wraps when long and has no rule under it. Then each of its order contents in the
 order the group PDF prints them, as rows: its **number** in the group as the key (`A-1`, `A-2`, … — the
 group's code and the place, so a number names one content of the batch), its items as
 `display name ×quantity`, one per line, and its number of orders at the right in bold. A content that does
-not fit at the foot of a page starts on the next one under the bar again, *A  Sepatu (continued)*. No
-tracking ID.
+not fit at the foot of a page starts on the next one under the bar again, *A  Sepatu (continued)*, without
+the label order line. No tracking ID.
 
 ## The pick pages
 
@@ -116,7 +120,8 @@ units`, in group order, looked for after the ledger. Their words and order are f
 and the numbers have no thousands separator. A group bar is told from the header by the header's
 `<groups> groups` after its units. The group's name before its counts is not read: `lopdf` reads no text of
 a character drawn with the CID font (an `é` in a name). An account's row on the facts pages reads like a
-group bar, which is why the bars are looked for only after the ledger.
+group bar, which is why the bars are looked for only after the ledger. The label order line under a bar holds
+no digit, so it is never read as counts.
 
 ## Fonts
 

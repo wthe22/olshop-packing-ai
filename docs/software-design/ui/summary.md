@@ -20,6 +20,7 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 │    labels_3.pdf                 Toko Alfa                130   3f1c0a9be2d4            │
 │    130 pages read · 129 written · 1 left out (1 repeat, 0 saved earlier)               │
 │  ▓ 2-A  Sepatu                                                 88 orders · 96 units  ▓ │
+│    Labels: Legacy order                                                                │
 │    NO. ▲   ITEMS                                                         ORDERS        │
 │    A-1       ×1  Sepatu Standar Samping Motor        honda                   80        │
 │  ▓ Pick summary (units to take from stock)                         [Variants│Items]  ▓ │
@@ -48,7 +49,11 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   0 saved earlier)*). On the day summary each batch's files stand under the line *Batch 2 · 1 file*, newest
   batch first.
 - **Order contents** (a group's, or the day's) are a table under the heads *No.*, *Items*, *Orders*: each
-  item a line as on [Search](search.md), its quantity (*×2*), its name and its variation apart.
+  item a line as on [Search](search.md), its quantity (*×2*), its name and its variation apart. A batch's
+  group has, between its head and the table, one muted line of how its labels are ordered, as its PDF says
+  it: *Labels: Legacy order*, or the group's own order or the rule's in words
+  ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar));
+  the day's order contents have none.
 - **The picks** are a table under *Units*, *Item*, *Variant*: the item's name up to its first `|`, and its
   variation in a column of its own, muted as on Search, empty for none; beside the item's other variations
   it reads *No variant* ([D-UI-28](../decisions/ui-screens.md)). The name's column is as wide as a long

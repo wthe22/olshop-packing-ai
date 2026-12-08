@@ -190,6 +190,7 @@ pub(crate) fn contents_part(rows: Vec<ContentRow>) -> Option<Part> {
     (!rows.is_empty()).then(|| Part::Contents {
         heading: "Order contents (orders per content)".to_string(),
         right: contents_counts(&rows),
+        label_order: None,
         rows,
     })
 }

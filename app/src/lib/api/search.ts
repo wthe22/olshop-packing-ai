@@ -59,8 +59,11 @@ export interface SearchRow {
   batch_time: string;
   // The input PDF it was read from, by the name it had when it was chosen, and its pages there.
   input: string;
-  // The input's short hash, the one its file name carries (`{date}_{pdf}_{short hash}.pdf`).
+  // The input's short hash, the one its file name carries.
   input_hash: string;
+  // The input's file in the date folder, `2 Input 01 3f1c0a9be2d4.pdf`, which **Open** shows; empty
+  // when the batch does not list it.
+  input_file: string;
   input_first_page: number;
   input_last_page: number;
   // The reprints that printed it again, oldest first.

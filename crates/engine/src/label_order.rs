@@ -80,6 +80,65 @@ impl SortField {
     }
 }
 
+impl SortField {
+    /// Its name on the screens and in the summary PDF, as the window's field list has it.
+    pub fn label(self) -> &'static str {
+        match self {
+            SortField::ContentOrders => "Orders of the same content",
+            SortField::OrderContent => "Order content",
+            SortField::TotalQuantity => "Total quantity",
+            SortField::DistinctItems => "Different items",
+            SortField::LineQuantity => "Line quantity",
+            SortField::Name => "Product name",
+            SortField::DisplayName => "Display name",
+            SortField::Variation => "Variation",
+            SortField::SellerSku => "Seller SKU",
+            SortField::Courier => "Courier",
+            SortField::ShipBy => "Ship by",
+            SortField::Account => "Account",
+            SortField::Shop => "Shop",
+            SortField::Address => "Address",
+            SortField::OrderId => "Order ID",
+            SortField::TrackingId => "Tracking ID",
+        }
+    }
+
+    fn kind(self) -> FieldKind {
+        match self {
+            SortField::ContentOrders
+            | SortField::TotalQuantity
+            | SortField::DistinctItems
+            | SortField::LineQuantity => FieldKind::Number,
+            SortField::ShipBy => FieldKind::Time,
+            _ => FieldKind::Text,
+        }
+    }
+}
+
+/// What a field holds, which names its directions.
+#[derive(Clone, Copy)]
+enum FieldKind {
+    Number,
+    Text,
+    Time,
+}
+
+/// The words of `direction` for a field of `kind`, as the window says them.
+fn direction_words(kind: FieldKind, direction: Direction) -> &'static str {
+    match (kind, direction) {
+        (FieldKind::Number, Direction::Ascending) => "Low to high",
+        (FieldKind::Number, Direction::Descending) => "High to low",
+        (FieldKind::Text, Direction::Ascending) => "A to Z",
+        (FieldKind::Text, Direction::Descending) => "Z to A",
+        (FieldKind::Time, Direction::Ascending) => "Earliest first",
+        (FieldKind::Time, Direction::Descending) => "Latest first",
+    }
+}
+
+/// The legacy order's name, and the words between two keys of an order said in one line.
+const LEGACY: &str = "Legacy order";
+const THEN_BY: &str = "then by";
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Direction {
@@ -98,6 +157,16 @@ pub struct SortKey {
 impl SortKey {
     pub fn new(field: SortField, direction: Direction) -> SortKey {
         SortKey { field, direction }
+    }
+
+    /// The key in words: `Total quantity High to low`.
+    pub fn words(&self) -> String {
+        let field = self.field;
+        format!(
+            "{} {}",
+            field.label(),
+            direction_words(field.kind(), self.direction)
+        )
     }
 }
 
@@ -173,6 +242,16 @@ impl LabelOrder {
 
     pub fn is_default(&self) -> bool {
         *self == LabelOrder::default()
+    }
+
+    /// The order in one line, as the window says it: `Legacy order`, or `Total quantity High to
+    /// low, then by Product name A to Z`.
+    pub fn describe(&self) -> String {
+        if self.is_default() {
+            return LEGACY.to_string();
+        }
+        let keys: Vec<String> = self.0.iter().map(SortKey::words).collect();
+        keys.join(&format!(", {THEN_BY} "))
     }
 
     /// What each key reads of `order`, for [`LabelOrder::compare`].

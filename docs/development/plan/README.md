@@ -9,7 +9,19 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-08)
 
-- **Handoff of 2026-12-08 (latest) — v0.9.0-alpha.14: the label order as rows, and the legacy order.**
+- **Handoff of 2026-12-08 (latest) — v0.9.0-alpha.15: Search opens the input PDF; each group says its
+  label order on the summary.** The owner's words of 2026-12-08: Search's **Open** shows the input PDF,
+  not the output (D-UI-30); the label order rule is added to the summary page and PDF, where the owner chose
+  a line under each group (D-LABEL-31). No stored data changed; no migration. What to try: (1) **Search**:
+  **Open** on a card shows the label PDF it was read from at the order's page, its title the name the file
+  had when chosen (*labels_1.pdf*); **Open with default app** opens the stored copy in the date folder.
+  (2) **Summary** of a batch: under each group's head, *Labels: Legacy order*, or a group's own order or the
+  rule's in words; the day summary's order contents have none. (3) The summary PDF's group pages: the same
+  line under each bar, wrapped when long; V6 still passes. **Not built in `var/`**: a 7z built in the cloud
+  with MinGW was sent in chat (it needs `WebView2Loader.dll` beside `Packing.exe`); `bash
+  tools/make-portable.sh` builds the usual one. Findings go into `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-08 — v0.9.0-alpha.14: the label order as rows, and the legacy order.**
   The owner's words of 2026-12-08, after alpha.13 (D-RULES-9): the editor was ugly; the order of before is
   the *legacy order*, and it could not be built from the other fields. The owner chose a **Use legacy order**
   button, a rule with no label order using it until v0.10, labels still tied keeping only the order read,

@@ -63,6 +63,52 @@ fn a_key_reads_as_a_field_and_asc_or_desc_and_prints_one_way() {
 }
 
 #[test]
+fn an_order_says_itself_in_the_windows_words_and_the_legacy_order_by_its_name() {
+    let said = |texts: &[&str]| LabelOrder::parse(texts).unwrap().describe();
+    assert_eq!(LabelOrder::default().describe(), "Legacy order");
+    assert_eq!(
+        said(&["total_quantity desc", "name asc"]),
+        "Total quantity High to low, then by Product name A to Z"
+    );
+    assert_eq!(
+        said(&["order_content asc", "content_orders desc"]),
+        "Order content A to Z, then by Orders of the same content High to low",
+        "the legacy order's fields in another order are not it"
+    );
+    assert_eq!(
+        said(&["content_orders desc"]),
+        "Orders of the same content High to low"
+    );
+    assert_eq!(
+        said(&["ship_by asc", "line_quantity asc", "courier desc"]),
+        "Ship by Earliest first, then by Line quantity Low to high, then by Courier Z to A"
+    );
+    assert_eq!(said(&["ship_by desc"]), "Ship by Latest first");
+    let labels: Vec<&str> = SortField::ALL.iter().map(|field| field.label()).collect();
+    assert_eq!(
+        labels,
+        [
+            "Orders of the same content",
+            "Order content",
+            "Total quantity",
+            "Different items",
+            "Line quantity",
+            "Product name",
+            "Display name",
+            "Variation",
+            "Seller SKU",
+            "Courier",
+            "Ship by",
+            "Account",
+            "Shop",
+            "Address",
+            "Order ID",
+            "Tracking ID",
+        ]
+    );
+}
+
+#[test]
 fn a_label_order_that_cannot_be_read_says_why() {
     let cases = [
         (

@@ -54,6 +54,9 @@ pub enum Part {
     Contents {
         heading: String,
         right: String,
+        /// The line under a batch's group bar: the order of its labels, `Labels: Legacy order`;
+        /// none for the contents of a date or of several.
+        label_order: Option<String>,
         rows: Vec<ContentRow>,
     },
     /// The units to take from stock per item.

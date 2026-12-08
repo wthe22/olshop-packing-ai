@@ -32,7 +32,8 @@ pub use error::StoreError;
 pub use files::{folder_size, sha256_of};
 pub use found::{FoundOrder, find, matching, orders_of};
 pub use inputs::{
-    InputProblem, InputState, StoredInput, check_inputs, input_path, live_inputs, store_input,
+    InputProblem, InputState, StoredInput, check_inputs, input_name, input_path, live_inputs,
+    store_input,
 };
 pub use lock::DataLock;
 pub use migrate::{StaleDate, migrate_date, stale_dates};

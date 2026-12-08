@@ -94,9 +94,12 @@ Where the results are 72 rem wide or more, the label column also holds the group
   room left), the variation in grey and the **Seller SKU** as a quiet monospace chip, these two at fixed
   widths so they line up from card to card. When the order has several lines, or a Qty Total its one line
   does not add up to, the slip's **Qty Total** stands at their foot under the quantities. No line or gap
-  follows the items. **Open** shows the order's group PDF in the app's PDF viewer at the order's
-  first page, over Search, written again first when it is not there any more (as on the [Day](day.md)
-  screen, [D-UI-26](../decisions/ui-screens.md)); closing it returns to the cards.
+  follows the items. **Open** (its tooltip: *Open labels_1.pdf*) shows the **input PDF** the order was
+  read from, as stored in its date folder ([files](../data/files.md)), in the app's PDF viewer at the
+  order's first page there, over Search; the viewer's title names the input as it was chosen, and its
+  **Open with default app** opens the stored file ([D-UI-26](../decisions/ui-screens.md),
+  [D-UI-30](../decisions/ui-screens.md#d-ui-30--searchs-open-shows-the-input-pdf)). An input is never
+  written again: one that is gone says why, in the error line. Closing the viewer returns to the cards.
 - **An order of an archived date** ([archive](../app/archive.md)) has the archive icon in grey in place of
   its tick (its tooltip: *Archived: the PDFs were removed.*) and no **Open**; **Select all** passes it over.
 - **Order**: *Saved* is a head with an arrow: a click searches again newest first (arrow down) or oldest

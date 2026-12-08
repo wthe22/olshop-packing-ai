@@ -10,6 +10,14 @@ something or works differently), **New**, **Improved** or **Bug fix** (at least 
 files). A release (`0.9.0`) replaces the alpha, beta and rc headings of its version with one heading of its
 own that sums them up, its lines tagged afresh.
 
+## 0.9.0-alpha.15 — 2026-12-08
+
+- [Improved, UI] Search: Open shows the label PDF the order was read from, at the order's page, titled
+  with the name the PDF had when it was chosen; the card still names the group PDF's page.
+- [New, UI, Backend] Summary and the summary PDF: under each group, a line says how its labels are
+  ordered: Labels: Legacy order, or the group's own order or the rule's in words (Labels: Total quantity
+  High to low, then by Product name A to Z).
+
 ## 0.9.0-alpha.14 — 2026-12-08
 
 - [Breaking, Improved, Backend] A label order is now the whole order: labels the chosen fields leave tied stay in the

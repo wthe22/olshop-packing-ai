@@ -95,7 +95,8 @@ export type SummaryPart =
   | { kind: "counts"; heading: string; right: string | null; rows: FactRow[] }
   | { kind: "days"; heading: string; rows: DayRow[] }
   | { kind: "inputs"; heading: string; batches: BatchInputs[] }
-  | { kind: "contents"; heading: string; right: string; rows: ContentRow[] }
+  // `label_order`: the line under a batch's group, `Labels: Legacy order`; null for a date's contents.
+  | { kind: "contents"; heading: string; right: string; label_order: string | null; rows: ContentRow[] }
   | { kind: "picks"; heading: string; rows: Pick[] };
 
 export type Direction = "ascending" | "descending";

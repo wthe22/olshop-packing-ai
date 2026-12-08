@@ -127,7 +127,8 @@ stored for it.
 ## D-UI-26 — Open shows a PDF in the app, with Open to the PC's viewer
 
 **Decision.** **Open** on a group PDF, summary PDF or reprint (the Day screen) and on an order or a reprint
-just written (Search) shows the file in the app's own viewer, over the current screen: the web view's PDF
+just written (Search; an order's input PDF since [D-UI-30](#d-ui-30--searchs-open-shows-the-input-pdf))
+shows the file in the app's own viewer, over the current screen: the web view's PDF
 viewer, titled with the date and the file, as wide as the first page at its own size and a little more, and
 never narrower than 44 rem: below about 620 px the web view moves **Print** from its toolbar into its ⋯ menu.
 Search opens it at the order's first page. The viewer's head has **Open with default app**, which sends the
@@ -196,3 +197,16 @@ panel has, and the owner chose to take the whole part off.
 
 **Applies to.** [Accounts](../ui/accounts.md), [reprint › Reading the dates](../app/reprint.md#reading-the-dates),
 [D-UI-13](ui.md), [D-APP-15](app-features.md).
+
+## D-UI-30 — Search's Open shows the input PDF
+
+**Decision.** **Open** on a Search card shows the input PDF the order was read from, the copy stored in its
+date folder, in the app's viewer at the order's first page there; the viewer's title names the input as it
+was chosen (*labels_1.pdf*), and **Open with default app** opens the stored copy. An input is never written
+again: one that is gone is named in the error line. An order of an archived date, whose inputs were removed,
+has no **Open**, as before. The reprint just written still opens in the viewer.
+
+**Why.** The owner's words (2026-12-08): "make search open button open input pdf, not output pdf". The
+group PDF's page stays on the card, to find the printed label in its stack.
+
+**Applies to.** [Search](../ui/search.md), [D-UI-26](#d-ui-26--open-shows-a-pdf-in-the-app-with-open-to-the-pcs-viewer).

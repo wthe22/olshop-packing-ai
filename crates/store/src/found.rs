@@ -8,11 +8,12 @@ use std::ops::RangeInclusive;
 use jiff::civil::Date;
 use packing_engine::accounts::{Account, account_of_shop};
 use packing_engine::ids::{BatchId, OrderId};
-use packing_engine::record::{Datetime, ItemPick, SavedOrder};
+use packing_engine::record::{Datetime, InputPdf, ItemPick, SavedOrder};
 use packing_engine::rules::{Condition, FilterFields, FilterLine, evaluate_filter};
 use packing_engine::workflows::Courier;
 
 use crate::day::{Day, LiveBatch};
+use crate::inputs::input_name;
 
 /// One saved order as Search finds it.
 #[derive(Clone, Debug, PartialEq)]
@@ -34,6 +35,9 @@ pub struct FoundOrder {
     pub input: String,
     /// The short hash of that input, the one its file name carries.
     pub input_hash: String,
+    /// The input's file in the date folder, `2 Input 01 3f1c0a9be2d4.pdf`; empty when the batch does not
+    /// list it.
+    pub input_file: String,
 }
 
 impl FoundOrder {
@@ -130,6 +134,9 @@ pub fn find(day: &Day, order_id: &OrderId) -> Option<FoundOrder> {
 /// the pages of the orders of its group before it.
 fn found(date: Date, batch: BatchId, live: &LiveBatch) -> Vec<FoundOrder> {
     let saved = &live.saved;
+    let input_of = |order: &SavedOrder| -> Option<&InputPdf> {
+        saved.inputs.iter().find(|input| input.pdf == order.pdf)
+    };
     let mut written: BTreeMap<&str, u16> = BTreeMap::new();
     saved
         .orders
@@ -161,16 +168,12 @@ fn found(date: Date, batch: BatchId, live: &LiveBatch) -> Vec<FoundOrder> {
                 .find(|output| output.group.as_deref() == Some(order.group.as_str()))
                 .map_or_else(String::new, |output| output.file.clone()),
             file_pages,
-            input: saved
-                .inputs
-                .iter()
-                .find(|input| input.pdf == order.pdf)
-                .map_or_else(String::new, |input| input.filename.clone()),
-            input_hash: saved
-                .inputs
-                .iter()
-                .find(|input| input.pdf == order.pdf)
+            input: input_of(order).map_or_else(String::new, |input| input.filename.clone()),
+            input_hash: input_of(order)
                 .map_or_else(String::new, |input| input.sha256.short().to_string()),
+            input_file: input_of(order).map_or_else(String::new, |input| {
+                input_name(batch, input.pdf, &input.sha256)
+            }),
             order: order.clone(),
         })
         .collect()

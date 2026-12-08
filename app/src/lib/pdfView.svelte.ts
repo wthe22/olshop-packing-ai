@@ -1,10 +1,13 @@
-// The output the app's own viewer shows (`PdfViewer`): its bytes as an address the web view's PDF
+// The output (or, from Search, the stored input) the app's own viewer shows (`PdfViewer`): its bytes as an address the web view's PDF
 // viewer opens, at a page of it, and the width of its first page, which sizes the viewer. The address
 // is let go when the viewer closes or shows another.
 
 export interface ShownPdf {
   day: string;
+  // The file in the date folder, which **Open with default app** opens.
   file: string;
+  // What the title names: the file, or for a stored input the name it was read under.
+  name: string;
   // What the viewer's frame loads: the bytes' address and the page it opens at, `#page=3`.
   src: string;
   // The first page's width in PDF points, as it is shown (turned a quarter: its height).
@@ -32,11 +35,11 @@ export class PdfView {
   // The bytes' address without the page, to let go of.
   private address: string | null = null;
 
-  // Show output `file` of `day` from its bytes, at `page` (counted from 1).
-  show(day: string, file: string, bytes: ArrayBuffer, page: number) {
+  // Show `file` of `day` from its bytes, at `page` (counted from 1), titled `name`.
+  show(day: string, file: string, bytes: ArrayBuffer, page: number, name = file) {
     this.close();
     this.address = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-    this.shown = { day, file, src: `${this.address}#page=${page}`, pageWidth: pageWidth(bytes) };
+    this.shown = { day, file, name, src: `${this.address}#page=${page}`, pageWidth: pageWidth(bytes) };
   }
 
   close = () => {

@@ -32,6 +32,9 @@ use self::content::ContentRow;
 
 /// The width of an order content's count of orders, at the right edge.
 const COUNT_W: f32 = 20.0;
+/// A line under a group's bar, its label order: a little smaller than a row.
+const NOTE_PT: f32 = 9.5;
+const NOTE_H: f32 = 5.0;
 
 pub struct SummaryFacts<'a> {
     pub date: Date,
@@ -62,6 +65,7 @@ pub fn summary_view(facts: &SummaryFacts<'_>) -> SummaryView {
         .map(|group| Part::Contents {
             heading: format!("{}  {}", group.code, group.name),
             right: format!("{} orders · {} units", group.orders, group.units),
+            label_order: Some(format!("Labels: {}", group.label_order)),
             rows: group.contents,
         });
     SummaryView {
@@ -158,9 +162,14 @@ pub fn write_view(
             Part::Contents {
                 heading,
                 right,
+                label_order,
                 rows,
             } => {
-                draw_bar(&mut builder, heading, Some(right), ROW_H * 2.0);
+                let note = label_order.as_ref().map_or(0.0, |_| NOTE_H + RULE_GAP);
+                draw_bar(&mut builder, heading, Some(right), ROW_H * 2.0 + note);
+                if let Some(line) = label_order {
+                    draw_note(&mut builder, line, &measure);
+                }
                 for row in rows {
                     draw_content(&mut builder, row, &measure, heading);
                 }
@@ -186,6 +195,22 @@ pub fn write_view(
         })
         .collect();
     emit(pdfium, path, &pages, font_dir, &measure)
+}
+
+/// A line of text under a bar, smaller than a row and without a rule: a group's label order.
+fn draw_note(builder: &mut Builder<'_, '_>, text: &str, measure: &Measure<'_>) {
+    for line in measure.wrap(text, TEXT_RIGHT - TEXT_X, Font::Arial, NOTE_PT) {
+        builder.cell(Cell {
+            x: TEXT_X,
+            y: builder.y,
+            h: NOTE_H,
+            size_pt: NOTE_PT,
+            font: Font::Arial,
+            text: &line,
+        });
+        builder.y += NOTE_H;
+    }
+    builder.y += RULE_GAP;
 }
 
 /// One order content: its number, its items, each wrapped at spaces, and its number of orders at

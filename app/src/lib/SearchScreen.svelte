@@ -1,6 +1,6 @@
 <script lang="ts">
   // Search: saved orders found by a filter made with the boxes, over a range of dates or all of them.
-  // Each order is a card (`SearchRow`) that opens its group PDF and its details and carries its
+  // Each order is a card (`SearchRow`) that opens its input PDF and its details and carries its
   // *Reprinted* mark; the *Saved* head sorts them oldest or newest first; the ticked cards are
   // reprinted into one PDF from the bar at the foot. Enter in a box searches, so a scanned tracking
   // ID finds its order at once. The cards come a page at a time as the list is scrolled; a long
@@ -24,15 +24,18 @@
     day,
     today,
     onOpenOutput,
+    onOpenInput,
     onReprinted,
   }: {
     // The date the Day screen shows: *Viewed day*.
     day: string;
     // The other choices of dates end today.
     today: string;
-    // An output in the app's viewer: a row's group PDF at the order's first page, or the reprint
-    // just written; by its date and file name.
-    onOpenOutput: (day: string, file: string, page?: number) => void;
+    // An output in the app's viewer, by its date and file name: the reprint just written.
+    onOpenOutput: (day: string, file: string) => void;
+    // A row's stored input in the app's viewer at the order's first page: its date, its file in the
+    // date folder, and the name it was read under, which the viewer's title shows.
+    onOpenInput: (day: string, file: string, name: string, page: number) => void;
     onReprinted: () => void;
   } = $props();
 
@@ -190,7 +193,7 @@
               onToggle={() => search.toggle(row)}
               onTrace={() => search.toggleTrace(row)}
               onClickText={(clicks, selecting) => search.clickCard(row, clicks, selecting)}
-              onOpenOutput={() => onOpenOutput(row.day, row.file, row.first_page)}
+              onOpenInput={() => onOpenInput(row.day, row.input_file, row.input, row.input_first_page)}
             />
           {/each}
         </div>

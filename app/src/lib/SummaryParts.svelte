@@ -53,6 +53,7 @@
     <SummaryContents
       heading={part.heading}
       right={part.right}
+      labelOrder={part.label_order}
       rows={part.rows}
       sort={order.contents}
       onSort={onSortContents}

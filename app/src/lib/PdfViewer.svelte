@@ -1,8 +1,9 @@
 <script lang="ts">
-  // The app's own viewer of an output, over the current screen (Search too): the web view's PDF
-  // viewer in a frame, with its zoom, pages and search, as wide as the page at its own size and a
-  // little more, and wide enough for the web view's toolbar. **Open with default app** sends the file to the PC's PDF viewer. The state is
-  // `pdfView.svelte.ts`, the commands `dayOutputs.svelte.ts`.
+  // The app's own viewer of an output, or from Search of an order's stored input, over the current
+  // screen: the web view's PDF viewer in a frame, with its zoom, pages and search, as wide as the page
+  // at its own size and a little more, and wide enough for the web view's toolbar. **Open with default
+  // app** sends the file to the PC's PDF viewer. The state is `pdfView.svelte.ts`, the commands
+  // `dayOutputs.svelte.ts`.
   import type { DayOutputs } from "./dayOutputs.svelte";
   import Overlay from "./Overlay.svelte";
   import { texts } from "../texts";
@@ -24,7 +25,7 @@
 {#if outputs.viewer.shown}
   {@const shown = outputs.viewer.shown}
   <Overlay
-    title={texts.day.viewerTitle(shown.day, shown.file)}
+    title={texts.day.viewerTitle(shown.day, shown.name)}
     onClose={outputs.viewer.close}
     width={width(shown.pageWidth)}
     flush
@@ -33,7 +34,7 @@
       <button onclick={outputs.openShown}>{texts.day.openOutside}</button>
     {/snippet}
     {#key shown.src}
-      <iframe src={shown.src} title={shown.file}></iframe>
+      <iframe src={shown.src} title={shown.name}></iframe>
     {/key}
   </Overlay>
 {/if}

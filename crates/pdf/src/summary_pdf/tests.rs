@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use jiff::civil::date;
 use packing_engine::accounts::Account;
 use packing_engine::ids::{CourierCode, PdfId};
+use packing_engine::label_order::LabelOrder;
 use packing_engine::record::{BatchSaved, OutputFile, of_account};
 use packing_engine::workflows::Courier;
 use pdfium_render::prelude::*;
@@ -117,6 +118,7 @@ fn each_group_lists_its_order_contents_in_printing_order() {
                 name: "Sepatu".to_string(),
                 orders: 2,
                 units: 2,
+                label_order: "Legacy order".to_string(),
                 contents: vec![ContentRow {
                     number: "A-1".to_string(),
                     items: vec![ItemLine::new("Sepatu Standar Samping Motor", "honda", 1)],
@@ -128,12 +130,42 @@ fn each_group_lists_its_order_contents_in_printing_order() {
                 name: "Lainnya".to_string(),
                 orders: 1,
                 units: 2,
+                label_order: "Legacy order".to_string(),
                 contents: vec![ContentRow {
                     number: "Z-1".to_string(),
                     items: vec![ItemLine::new("Spion Beat", "", 2)],
                     orders: 1,
                 }],
             },
+        ]
+    );
+}
+
+/// A group's own label order, else the rule's; the rest group and a group the rule no longer names
+/// take the rule's.
+#[test]
+fn each_group_says_its_own_label_order_or_the_rules() {
+    let mut record = record();
+    let rule = &mut record.sort_rule;
+    rule.label_order = LabelOrder::parse(&["ship_by asc"]).unwrap();
+    rule.label_groups[0].label_order =
+        Some(LabelOrder::parse(&["total_quantity desc", "name asc"]).unwrap());
+    record
+        .outputs
+        .push(output("1-? Uncategorised x0.pdf", Some("?")));
+    let said: Vec<(String, String)> = group_sections(&record)
+        .into_iter()
+        .map(|group| (group.code, group.label_order))
+        .collect();
+    assert_eq!(
+        said,
+        [
+            (
+                "A".to_string(),
+                "Total quantity High to low, then by Product name A to Z".to_string()
+            ),
+            ("Z".to_string(), "Ship by Earliest first".to_string()),
+            ("?".to_string(), "Ship by Earliest first".to_string()),
         ]
     );
 }
@@ -344,6 +376,12 @@ fn the_facts_then_the_groups_then_the_picks_each_from_a_new_page() {
             "{}",
             texts[1]
         );
+        assert_eq!(
+            texts[1].matches("Labels: Legacy order").count(),
+            2,
+            "a line under each group's bar: {}",
+            texts[1]
+        );
         assert!(texts[2].contains("Pick summary"), "{}", texts[2]);
     });
 }
@@ -451,6 +489,10 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
         ]
     );
     assert!(matches!(&view.parts[0], Part::Counts(section) if section.heading == "Accounts"));
+    let Part::Contents { label_order, .. } = &view.parts[heads.len() - 3] else {
+        panic!("a group");
+    };
+    assert_eq!(label_order.as_deref(), Some("Labels: Legacy order"));
     let Some(Part::Picks { rows, .. }) = view.parts.last() else {
         panic!("the picks come last");
     };

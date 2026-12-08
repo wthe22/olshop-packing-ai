@@ -56,3 +56,23 @@ contents the most orders share read first, as in a group PDF; the day's paper sh
 batch's summary does. The order contents list is long, so it is the last part.
 
 **Applies to.** [day summary](../labels/day-summary.md).
+
+## D-LABEL-31 — Each group says the order of its labels under its bar
+
+**Decision.** On a batch's summary PDF (of every account, or of one), under each group's bar, one line says
+how its labels are ordered: *Labels:* and the group's own label order, or the rule's when it has none, in the
+words of the Plan screen (*Labels: Total quantity High to low, then by Product name A to Z*); the legacy order
+reads *Labels: Legacy order*. The order is the one the batch was saved with, from the rule kept in its
+`day.toml` ([D-RULES-9](rules.md)). The line is a little smaller than a row, without a rule under it, and
+wraps when long; it is not repeated under a *(continued)* bar. The [Summary](../ui/summary.md) screen shows
+the same line under each group's head, muted. The day summary's order contents and the summary of several
+dates have none: their contents come from many groups.
+
+**Why.** The owner asked (2026-12-08) to add the label order rule to the summary page and PDF, and chose a
+line under each group over one line on the facts page, since a group may have its own order. The line is made
+once, with the summary's parts, so the screen and the PDF say the same; its words are checked against the
+window's in the tests. It holds no digit, so the verifier still reads each bar's counts (V6).
+
+**Applies to.** [summary PDF › The group pages](../labels/summary-pdf.md#the-group-pages),
+[Summary](../ui/summary.md).
+

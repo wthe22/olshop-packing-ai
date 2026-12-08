@@ -1,7 +1,8 @@
 <script lang="ts">
   // A part's order contents, each with its number, its items and its orders, sorted by the head
   // clicked; a long list is drawn in steps. An item is a line as Search's: its quantity, its name and
-  // its variation, each in its own column.
+  // its variation, each in its own column. A batch's group says the order of its labels under its
+  // head, as the PDF does under its bar.
   import { texts } from "../texts";
   import type { ContentKey, ContentRow, Sort } from "./api/summary";
   import SortHead from "./SortHead.svelte";
@@ -11,12 +12,15 @@
   let {
     heading,
     right,
+    labelOrder = null,
     rows,
     sort,
     onSort,
   }: {
     heading: string;
     right: string;
+    // `Labels: Legacy order`; none for a date's contents.
+    labelOrder?: string | null;
     rows: ContentRow[];
     sort: Sort<ContentKey>;
     onSort: (key: ContentKey) => void;
@@ -32,6 +36,7 @@
 </script>
 
 <SummaryCard {heading} {right}>
+  {#if labelOrder}<p class="label-order">{labelOrder}</p>{/if}
   <table>
     <thead>
       <tr>
@@ -66,6 +71,14 @@
 </SummaryCard>
 
 <style>
+  .label-order {
+    margin: 0;
+    padding: 0.35rem 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
   .number {
     width: 4.5rem;
   }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // A summary's items: one row a variation, its item's name heading the rows of its variations, or
 // one row an item whose variations open under it; and the order contents' items in the same
-// columns, the quantity, the name and the variation.
+// columns, the quantity, the name and the variation, under a batch group's label order.
 //
 // Run in `app/`: `npm test`.
 
@@ -116,4 +116,23 @@ test("an order content's items: the quantity, the name and the variation apart",
     ["×2", "Spion Beat", "honda"],
     ["×1", "Tas Motor", ""],
   ]);
+});
+
+test("a batch's group says the order of its labels under its head; a date's contents say none", () => {
+  const contents = (labelOrder) => ({
+    heading: "A  Sepatu",
+    right: "2 orders · 2 units",
+    labelOrder,
+    rows: [{ number: "A-1", items: [{ name: "Spion Beat", variant: "", quantity: 1 }], orders: 2 }],
+    sort: { key: "number", direction: "ascending" },
+    onSort: () => {},
+  });
+  const { unmount } = render(SummaryContents, contents("Labels: Total quantity High to low"));
+  const line = document.querySelector(".label-order");
+  assert.equal(line.textContent, "Labels: Total quantity High to low");
+  assert.equal(line.nextElementSibling.tagName, "TABLE", "between the head and the rows");
+  unmount();
+
+  render(SummaryContents, contents(null));
+  assert.equal(document.querySelector(".label-order"), null);
 });

@@ -1,7 +1,8 @@
 // What the Day and Search screens do with a date's outputs: **Print** (the preview over the app's
 // window; a group PDF is marked *Sent* as it opens), the *Sent* mark's ✕, the **Printed** tick, *Open*
-// in the app's viewer, and the viewer's own *Open* in the PC's PDF viewer. An output that is not there
-// any more is written again first and checked, with the shell's dialog.
+// in the app's viewer (Search's: an order's stored input), and the viewer's own *Open* in the PC's PDF
+// viewer. An output that is not there any more is written again first and checked, with the shell's
+// dialog.
 
 import * as dayData from "./api/day";
 import type { Shell } from "./shell.svelte";
@@ -92,7 +93,17 @@ export class DayOutputs {
     if (ready.kind !== "opened" && day === this.shell.day) await this.shell.refreshOverview();
   };
 
-  // The viewer's **Open with default app**: the output it shows, in the PC's PDF viewer.
+  // Search's *Open*: the stored input `file` of `day` an order was read from, in the app's viewer at
+  // the order's first page, titled with the name it was read under. An input is never written again.
+  viewInput = async (day: string, file: string, name: string, page: number) => {
+    try {
+      this.viewer.show(day, file, await dayData.outputPdf(day, file), page, name);
+    } catch (e) {
+      this.shell.error = String(e);
+    }
+  };
+
+  // The viewer's **Open with default app**: the file it shows, in the PC's PDF viewer.
   openShown = async () => {
     const shown = this.viewer.shown;
     if (shown) await this.open(shown.day, shown.file);

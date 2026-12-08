@@ -23,6 +23,7 @@ fn view() -> SummaryView {
             Part::Contents {
                 heading: "A  Sepatu".to_string(),
                 right: String::new(),
+                label_order: None,
                 rows: vec![
                     content("A-1", &[("Spion Beat", 1)], 2),
                     content("A-2", &[("jok Kulit", 1)], 5),

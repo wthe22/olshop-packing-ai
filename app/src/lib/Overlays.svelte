@@ -22,6 +22,7 @@
       day={shell.day}
       today={shell.today}
       onOpenOutput={shell.outputs.view}
+      onOpenInput={shell.outputs.viewInput}
       onReprinted={shell.afterReprint}
     />
   </Overlay>

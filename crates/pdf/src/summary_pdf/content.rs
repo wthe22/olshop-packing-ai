@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 
 use packing_engine::ids::{BatchId, CourierCode, PdfId};
+use packing_engine::label_order::LabelOrder;
 use packing_engine::orders::{short_name, shown_variation};
 use packing_engine::record::{
     AccountCount, BatchSaved, LeftOutReason, SCHEMA, SavedOrder, account_counts, order_units,
@@ -82,14 +83,16 @@ pub(crate) fn pick_lines(tally: PickTally) -> Vec<Pick> {
         .collect()
 }
 
-/// One group PDF of the batch: its code and name, its counts, and its order contents in the order
-/// the group PDF prints them.
+/// One group PDF of the batch: its code and name, its counts, the order of its labels in words, and
+/// its order contents in the order the group PDF prints them.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct GroupSection {
     pub code: String,
     pub name: String,
     pub orders: usize,
     pub units: u32,
+    /// The group's own label order, or the rule's: `Legacy order`.
+    pub label_order: String,
     pub contents: Vec<ContentRow>,
 }
 
@@ -155,6 +158,7 @@ pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
                 name: group_name(record, code).to_string(),
                 orders: contents.iter().map(|(_, orders)| orders).sum(),
                 units,
+                label_order: label_order(record, code).describe(),
                 contents: contents
                     .iter()
                     .enumerate()
@@ -170,6 +174,17 @@ pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
             })
         })
         .collect()
+}
+
+/// The order of the group's labels in the batch's sort rule: its own, or the rule's (the rest
+/// group's, and a group the rule no longer names).
+fn label_order<'r>(record: &'r BatchSaved, code: &str) -> &'r LabelOrder {
+    let rule = &record.sort_rule;
+    rule.label_groups
+        .iter()
+        .find(|group| group.code == code)
+        .and_then(|group| group.label_order.as_ref())
+        .unwrap_or(&rule.label_order)
 }
 
 /// The group's name in the batch's sort rule; the orders no group took are *Uncategorised*.
