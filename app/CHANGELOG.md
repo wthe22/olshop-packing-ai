@@ -18,6 +18,13 @@ How to write an entry (the tests check the form):
 - The indented lines under a change are its detail: how it works or why, in a sentence or two, naming the
   buttons as the screen names them.
 
+## 0.9.0-beta.1 — 2026-12-08
+
+### Whole app
+- [Changed] The first beta of 0.9.0
+  The program is the same as 0.9.0-alpha.16; only its version changed, to v0.9.0-beta.1. The next builds
+  of 0.9.0 are betas.
+
 ## 0.9.0-alpha.16 — 2026-12-08
 
 ### Search

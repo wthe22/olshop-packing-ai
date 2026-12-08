@@ -9,7 +9,14 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-08)
 
-- **Handoff of 2026-12-08 (latest) — v0.9.0-alpha.16: Search's Open on the group PDF again; the changelog
+- **Handoff of 2026-12-08 (latest) — v0.9.0-beta.1: the first beta.** The owner's words of 2026-12-08:
+  bump the version to beta. The program is the same as v0.9.0-alpha.16; only the version changed, and the
+  next builds of 0.9.0 are `0.9.0-beta.N`. No stored data changed; no migration. What to try: Start and
+  Settings › About show *v0.9.0-beta.1*; **View Changelog** shows the beta.1 entry on top; the tries of
+  alpha.16 below still apply. Built in `var/` by `bash tools/make-portable.sh`, and sent in chat as a 7z.
+  Findings go into `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-08 — v0.9.0-alpha.16: Search's Open on the group PDF again; the changelog
   rewritten.** The owner's words of 2026-12-08: Open should be the output again (D-UI-30, now the
   reversal); the changelog was a mess, hard to understand, its scope unclear; it must be proper, useful,
   correct and easy to understand, the layout and tags improved (D-APP-49). The owner left the layout and the

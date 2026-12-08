@@ -8,7 +8,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.9.0-alpha.16                                                              │
+│  ◈ Packing v0.9.0-beta.1                                                                │
 │  Where should Packing keep its data?                                                   │
 │  The labels, group PDFs and summary PDFs are kept there, one folder per date.          │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
@@ -56,7 +56,7 @@ answer, and nothing is written.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.9.0-alpha.16                                                              │
+│  ◈ Packing v0.9.0-beta.1                                                                │
 │  Some dates are in an older format                                                     │
 │  2 dates were saved by an older version. Migrating writes their day.toml files again;   │
 │  nothing else changes.                                                                  │
