@@ -12,7 +12,7 @@ use testkit::{TempDir, batch, vendor_dir};
 use super::content::{ContentRow, Counts, GroupSection, ItemLine, counts, group_sections, picks};
 use super::{SummaryFacts, inputs_section, write_summary};
 use crate::facts::{Row, Section};
-use crate::summary_view::{Part, Pick, RuleGroup};
+use crate::summary_view::{Part, Pick, RuleGroup, SummaryView};
 
 /// Toko Alfa and Toko Beta, each listing its own shop.
 /// The shops of no input: the summary names none.
@@ -574,4 +574,81 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
             variant: String::new(),
         }
     );
+}
+
+/// A long group code keeps its distance from its text: a section's keys take the room of its
+/// widest, its texts in line right of them, and a group's content numbers likewise.
+#[test]
+fn a_long_group_code_does_not_run_into_its_text() {
+    let Some(vendor) = vendor_dir() else {
+        eprintln!("skipped: run tools/get-pdfium.sh");
+        return;
+    };
+    let _guard = testkit::pdfium_lock();
+    let pdfium = crate::bind(&vendor).expect("bind pdfium");
+    let dir = TempDir::new("summary-long-code");
+    let path = dir.path().join("1 Summary.pdf");
+    let group = |code: &str, name: &str| RuleGroup {
+        code: code.to_string(),
+        name: name.to_string(),
+        filter: None,
+        label_order: None,
+    };
+    let view = SummaryView {
+        title: "Summary".to_string(),
+        counts: "3 orders".to_string(),
+        totals: Default::default(),
+        parts: vec![
+            Part::Rule {
+                heading: "Sort rule · harian".to_string(),
+                label_order: "Labels: Legacy order".to_string(),
+                groups: vec![group("A", "Sepatu"), group("PAGI-SEKALI", "Pagi")],
+            },
+            Part::Contents {
+                heading: "PAGI-SEKALI  Pagi".to_string(),
+                right: "3 orders".to_string(),
+                label_order: None,
+                rows: vec![ContentRow {
+                    number: "PAGI-SEKALI-12".to_string(),
+                    items: vec![ItemLine::new("Spion Beat", "", 1)],
+                    orders: 3,
+                }],
+            },
+        ],
+    };
+    super::write_view(&pdfium, &path, &view, "09:12").expect("write the summary");
+    let doc = pdfium.load_pdf_from_file(&path, None).expect("open it");
+    // Each text of a page with its left and right ends, in points.
+    let boxes = |page: i32| -> Vec<(String, f32, f32)> {
+        let page = doc.pages().get(page).expect("the page");
+        page.objects()
+            .iter()
+            .filter_map(|object| {
+                let text = object.as_text_object()?.text().trim().to_string();
+                let bounds = object.bounds().expect("its box");
+                Some((text, bounds.left().value, bounds.right().value))
+            })
+            .collect()
+    };
+    let at = |boxes: &[(String, f32, f32)], start: &str| {
+        boxes
+            .iter()
+            .find(|(text, ..)| text.starts_with(start))
+            .cloned()
+            .unwrap_or_else(|| panic!("{start}: {boxes:?}"))
+    };
+    let facts = boxes(0);
+    let code = at(&facts, "PAGI-SEKALI");
+    let name = at(&facts, "Pagi ·");
+    assert!(name.1 - code.2 > 5.0, "{code:?} then {name:?}");
+    let other = at(&facts, "Sepatu ·");
+    // In line within a letter's side bearing.
+    assert!(
+        (other.1 - name.1).abs() < 1.0,
+        "{other:?} and {name:?} in line"
+    );
+    let contents = boxes(1);
+    let number = at(&contents, "PAGI-SEKALI-12");
+    let item = at(&contents, "Spion Beat");
+    assert!(item.1 - number.2 > 5.0, "{number:?} then {item:?}");
 }

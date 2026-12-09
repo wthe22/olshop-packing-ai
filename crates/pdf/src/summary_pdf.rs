@@ -18,8 +18,8 @@ use pdfium_render::prelude::Pdfium;
 
 use crate::PdfError;
 use crate::facts::{
-    GAP_BELOW_SECTION, KEY_W, ROW_H, ROW_PT, RULE_GAP, Section, TEXT_RIGHT, TEXT_X, count,
-    draw_bar, draw_rows, draw_rule, draw_section, keep_together, new_page,
+    GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, Section, TEXT_RIGHT, TEXT_X, count, draw_bar,
+    draw_rows, draw_rule, draw_section, keep_together, key_width, new_page,
 };
 use crate::page::emit::{emit, header_ops};
 use crate::page::fonts::{FONT_DIR, Font};
@@ -189,8 +189,9 @@ pub fn write_view(
                 if let Some(line) = label_order {
                     draw_note(&mut builder, line, &measure);
                 }
+                let key_w = key_width(rows.iter().map(|row| row.number.as_str()), &measure);
                 for row in rows {
-                    draw_content(&mut builder, row, &measure, heading);
+                    draw_content(&mut builder, row, key_w, &measure, heading);
                 }
                 builder.y += GAP_BELOW_SECTION;
             }
@@ -238,10 +239,11 @@ fn draw_note(builder: &mut Builder<'_, '_>, text: &str, measure: &Measure<'_>) {
 fn draw_content(
     builder: &mut Builder<'_, '_>,
     content: &ContentRow,
+    key_w: f32,
     measure: &Measure<'_>,
     heading: &str,
 ) {
-    let x = TEXT_X + KEY_W;
+    let x = TEXT_X + key_w;
     let width = TEXT_RIGHT - COUNT_W - x;
     let lines: Vec<String> = content
         .items

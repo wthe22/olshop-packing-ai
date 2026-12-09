@@ -18,8 +18,10 @@ pub(crate) const TEXT_X: f32 = MARGIN + 1.0;
 pub(crate) const TEXT_RIGHT: f32 = MARGIN + WIDTH - 2.0;
 pub(crate) const ROW_H: f32 = 5.5;
 pub(crate) const ROW_PT: f32 = 10.5;
-/// The key column's width: a keyed row's text starts right of it.
-pub(crate) const KEY_W: f32 = 15.0;
+/// The key column's least width: a keyed row's text starts right of it.
+const KEY_W: f32 = 15.0;
+/// The room between a key wider than [`KEY_W`] allows and its row's text.
+const KEY_GAP: f32 = 3.0;
 /// The rule under a row sits this far below its last line, and the next row as far below the rule.
 pub(crate) const RULE_GAP: f32 = 0.6;
 pub(crate) const GAP_BELOW_SECTION: f32 = 3.0;
@@ -198,21 +200,37 @@ pub(crate) fn draw_section(
     builder.y += GAP_BELOW_SECTION;
 }
 
-/// The rows of the section under `heading`, whose bar is drawn.
+/// The key column of `keys`, drawn bold: [`KEY_W`], or as wide as its widest key and a gap, so a
+/// long group code does not run into its text.
+pub(crate) fn key_width<'k>(keys: impl IntoIterator<Item = &'k str>, measure: &Measure<'_>) -> f32 {
+    keys.into_iter()
+        .map(|key| measure.width_mm(key, Font::ArialBold, ROW_PT) + KEY_GAP)
+        .fold(KEY_W, f32::max)
+}
+
+/// The rows of the section under `heading`, whose bar is drawn, their texts in line right of their
+/// widest key.
 pub(crate) fn draw_rows(
     builder: &mut Builder<'_, '_>,
     rows: &[Row],
     measure: &Measure<'_>,
     heading: &str,
 ) {
+    let key_w = key_width(rows.iter().filter_map(|row| row.key.as_deref()), measure);
     for row in rows {
-        draw_row(builder, row, measure, heading);
+        draw_row(builder, row, key_w, measure, heading);
     }
 }
 
-fn draw_row(builder: &mut Builder<'_, '_>, row: &Row, measure: &Measure<'_>, heading: &str) {
+fn draw_row(
+    builder: &mut Builder<'_, '_>,
+    row: &Row,
+    key_w: f32,
+    measure: &Measure<'_>,
+    heading: &str,
+) {
     let x = if row.key.is_some() {
-        TEXT_X + KEY_W
+        TEXT_X + key_w
     } else {
         TEXT_X
     };

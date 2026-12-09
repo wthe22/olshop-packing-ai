@@ -38,8 +38,9 @@ Summary · All accounts · 2026-10-07 · batch 2                                
   bar's ends, so they line up down the page.
 - **A row** is the same in every part: 10.5 pt, 5.5 mm a line, wrapped at spaces, under a thin rule
   0.6 mm below its last line, the next row 0.6 mm below the rule. A **key** (bold: `A-1`, `2-S1`, a sort
-  rule's group code) sits at the left and the text 15 mm right of it; a row without a key starts its text
-  at the left. At the right, up to two **counts**, each a number ending at 152 or 178 mm with its word
+  rule's group code) sits at the left and the text 15 mm right of it, or 3 mm right of the part's widest
+  key when that one is longer, so a long group code never runs into its text and the texts of a part stand
+  in line; a row without a key starts its text at the left. At the right, up to two **counts**, each a number ending at 152 or 178 mm with its word
   after it (*86 orders*, *1 order*), so the numbers of a page stand under each other; an input's short
   hash ends at the right edge, in Consolas.
 - 1 mm above and below a bar, 3 mm after a section's last row. A section that breaks to a new page repeats

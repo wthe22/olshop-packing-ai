@@ -1,6 +1,7 @@
 <script lang="ts">
   // The batch's sort rule as it saved it: the order of its labels under its head, as a group's,
-  // then each group with its filter and the order of its own labels, faint when it has none.
+  // then each group with its filter and the order of its own labels, faint when it has none. A group's
+  // code has a cell of its own, so its name stands apart from it however long the code.
   import { texts } from "../texts";
   import type { RuleGroup } from "./api/summary";
   import SummaryCard from "./SummaryCard.svelte";
@@ -16,7 +17,7 @@
   <table>
     <thead>
       <tr>
-        <th class="group">{words.columns.group}</th>
+        <th class="group" colspan="2">{words.columns.group}</th>
         <th>{words.columns.filter}</th>
         <th class="labels">{words.columns.labelOrder}</th>
       </tr>
@@ -24,7 +25,8 @@
     <tbody>
       {#each groups as group (group.code)}
         <tr>
-          <td class="group"><span class="key code">{group.code}</span>{group.name}</td>
+          <td class="key code">{group.code}</td>
+          <td>{group.name}</td>
           <td class:none={group.filter === null}>{group.filter ?? words.everyOrderLeft}</td>
           <td class="labels" class:none={group.label_order === null}>{group.label_order ?? words.asRule}</td>
         </tr>
@@ -42,9 +44,11 @@
     width: 35%;
   }
 
+  /* As narrow as the widest code; the name's own padding stands it apart. */
   .code {
-    display: inline-block;
-    min-width: 1.6rem;
+    width: 1%;
+    padding-right: 0;
+    white-space: nowrap;
   }
 
   .none {

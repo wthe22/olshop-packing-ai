@@ -25,7 +25,7 @@ const rule = {
       filter: 'name contains "sepatu"',
       label_order: "Total quantity High to low, then by Product name A to Z",
     },
-    { code: "Z", name: "Lainnya", filter: null, label_order: null },
+    { code: "PAGI-SEKALI", name: "Lainnya", filter: null, label_order: null },
   ],
 };
 const versions = {
@@ -50,8 +50,8 @@ test("the sort rule says its label order, then each group's filter and label ord
     .slice(1)
     .map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent));
   assert.deepEqual(rows, [
-    ["ASepatu", 'name contains "sepatu"', "Total quantity High to low, then by Product name A to Z"],
-    ["ZLainnya", words.everyOrderLeft, words.asRule],
+    ["A", "Sepatu", 'name contains "sepatu"', "Total quantity High to low, then by Product name A to Z"],
+    ["PAGI-SEKALI", "Lainnya", words.everyOrderLeft, words.asRule],
   ]);
 });
 

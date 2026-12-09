@@ -13,25 +13,34 @@
 </script>
 
 <SummaryCard {heading} {right}>
-  {#each rows as row, i (i)}
-    <div class="row" class:bold={row.bold}>
-      {#if row.key !== null}<span class="key">{row.key}</span>{/if}
-      <span class="text" style:grid-column={span(row)}>{row.text}</span>
-      {#if hasCounts(row)}
-        {#each row.counts as count, c (c)}
-          <span class="count">{count ? counted(count) : ""}</span>
-        {/each}
-      {/if}
-    </div>
-  {/each}
+  <div class="rows">
+    {#each rows as row, i (i)}
+      <div class="row" class:bold={row.bold}>
+        {#if row.key !== null}<span class="key">{row.key}</span>{/if}
+        <span class="text" style:grid-column={span(row)}>{row.text}</span>
+        {#if hasCounts(row)}
+          {#each row.counts as count, c (c)}
+            <span class="count">{count ? counted(count) : ""}</span>
+          {/each}
+        {/if}
+      </div>
+    {/each}
+  </div>
 </SummaryCard>
 
 <style>
-  /* Ruled rows: the key, the text taking the room left, then the counts. */
+  /* Ruled rows: the key, as wide as the part's widest, the text taking the room left, then the
+     counts; the rows share the columns, so their texts stand in line. */
+  .rows {
+    display: grid;
+    grid-template-columns: minmax(3.5rem, max-content) minmax(0, 1fr) 7rem 7rem;
+    column-gap: 0.9rem;
+  }
+
   .row {
     display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr) 7rem 7rem;
-    gap: 0.9rem;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: baseline;
     padding: 0.3rem 0.75rem;
     border-bottom: 1px solid var(--border-soft);
@@ -44,6 +53,10 @@
   .bold,
   .key {
     font-weight: 600;
+  }
+
+  .key {
+    white-space: nowrap;
   }
 
   .text {

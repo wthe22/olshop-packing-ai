@@ -71,8 +71,10 @@
 </SummaryCard>
 
 <style>
+  /* A long group code's number widens its column, whole on its line. */
   .number {
     width: 4.5rem;
+    white-space: nowrap;
   }
 
   td.num {
