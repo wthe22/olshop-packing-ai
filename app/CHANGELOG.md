@@ -36,6 +36,36 @@ itself in place of its builds. The tests compare these lines with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.9.0-beta.3 — 2026-12-09
+
+### Batch and day summary
+- [Improved] The pick summary names the item on every row
+  In Variants, each variant is a row of its own with its item's name, so a row reads on its own when
+  sorted by Units.
+- [Improved] An opened item's variants stand under its name
+  In Items, a click on an item's name shows its variants indented under the name, next to their units.
+- [Improved] The sort rule's third column is named Label order
+  It was named Labels.
+- [Fixed] A long group code no longer runs into its name
+  The sort rule, the facts and the order contents keep a group's code apart from its name, the names in
+  line after the longest code.
+
+### Summary page
+- [Improved] The items name the item on every row
+  In Variants, each variant is a row of its own with its item's name.
+- [Improved] An opened item's variants stand under its name
+  In Items, a click on an item's name shows its variants indented under the name, next to their units.
+
+### Summary PDFs
+- [Improved] The pick summary is one table as on the screen
+  Units, Item and Variant in columns of their own under their heads, the item's name on every row and a
+  rule under each row. Variants no longer break over three lines.
+- [Improved] The day summary's inputs stand under a line per batch
+  "Batch 14 · 1 file" in bold, then that batch's files and its ledger.
+- [Fixed] A long group code no longer runs into its text
+  The codes of every part stand in one column as wide as the longest, so the names of every batch stand
+  in line.
+
 ## 0.9.0-beta.2 — 2026-12-09
 
 ### Start

@@ -9,7 +9,7 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-09)
 
-- **Handoff of 2026-12-09, last (latest) — not built yet: the picks name the item on every row, on the
+- **Handoff of 2026-12-09, last (latest) — v0.9.0-beta.3: the picks name the item on every row, on the
   screen and in the PDFs; an opened item's variants indented.** The owner's words of 2026-12-09: the
   PDF is much better now, but the pick summary still needs rework; the pick summary table in the app also
   looks ugly; improve the layout, in the app first, the PDF later when the app's is good. A first try
@@ -24,16 +24,14 @@ The status block holds the handoffs since the last release, newest first. A rele
   it, was tried on the owner's asking and shown in chat; the owner found it uglier than expected and kept
   the table, so nothing of it is in the app. Then: rework the PDF to match. The summary PDFs' pick pages
   now print the item's name on every row too, a rule under each row, a row that does not fit starting the
-  next page. No stored data changed; no migration. The next build, `0.9.0-beta.3`, adds under *Batch and
-  day summary* and *Summary page*: `[Improved] The pick summary names the item on every row` (detail:
-  each variant a row of its own with its item's name, so a row reads on its own when sorted by units)
-  and `[Improved] An opened item's variants stand under its name` (detail: in Items, each variant
-  indented under the item's name, next to its units); the pick pages of the PDFs are in the previous
-  handoff's *Summary PDFs* line. What to look at: the pick summary of a busy date, sorted by item and by
-  units, and in Items with an item opened, and the pick pages of a saved summary PDF; the owner's answer
-  (good, or what to change) goes into `docs/reviews/ui.md`.
+  next page. No stored data changed; no migration. Built as `0.9.0-beta.3` with the previous handoff's
+  work; its changelog entry has, under *Batch and day summary* and *Summary page*: `[Improved] The pick
+  summary names the item on every row` and `[Improved] An opened item's variants stand under its
+  name`; the pick pages of the PDFs are under *Summary PDFs*. What to look at: the pick summary of a
+  busy date, sorted by item and by units, and in Items with an item opened, and the pick pages of a
+  saved summary PDF; the owner's answer (good, or what to change) goes into `docs/reviews/ui.md`.
 
-- **Handoff of 2026-12-09, later — not built yet: the Sort rule table's column *Label order*;
+- **Handoff of 2026-12-09, later — in v0.9.0-beta.3: the Sort rule table's column *Label order*;
   a long group code apart from its name; the summary PDFs' pick pages and the day summary's inputs
   reworked.** The owner's words of 2026-12-09: strange that the column isn't named Label Order; fix it.
   Then: the sort rule's group code and name have no space between them, as if a code were only one or two
@@ -47,7 +45,7 @@ The status block holds the handoffs since the last release, newest first. A rele
   table as on the screen, *Units*, *Item*, *Variant*, a rule under each row (the latest handoff: the name
   on every row); the day summary's inputs stand under a line per batch, *Batch 14 · 1 file*
   ([D-LABEL-32](../../software-design/decisions/summaries.md)). No stored data changed; no migration. The
-  next build, `0.9.0-beta.3`, adds to its `app/CHANGELOG.md` entry, under *Batch and day summary*:
+  `0.9.0-beta.3` entry of `app/CHANGELOG.md` has, under *Batch and day summary*:
   `[Improved] The sort rule's third column is named Label order` and `[Fixed] A long group code no longer
   runs into its name`, and under *Summary PDFs*: `[Fixed] A long group code no longer runs into its text`,
   `[Improved] The pick summary is one table as on the screen` (detail: units, item and variant in columns
