@@ -86,19 +86,20 @@ Under the bar the heads *Units*, *Item* and *Variant* (9 pt bold) over their col
 (product name and variation): its units in bold ending at 24 mm, the name up to its first `|` from 29 mm,
 wrapped at spaces, and the variation from 129 mm, empty for none ([D-UI-28](../decisions/ui-screens.md)),
 in the row's 10.5 pt and 5.5 mm a line. The rows are sorted by name, then variation (on request, in the
-Summary screen's order: [Saved on request](#saved-on-request)). A name is printed once over the variations
-that follow it, with a rule under the last of them and none between them; an item's pick of no variation
-beside its others reads *No variant*. An item that does not fit at the foot of a page starts on the next
-one under the bar again, *(continued)*, and the heads; only an item taller than a page breaks between its
-variations, its name again over the rest.
+Summary screen's order: [Saved on request](#saved-on-request)). Every row prints its item's name, as the
+screen does ([D-UI-31](../decisions/ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row)), with a rule under each row; an item's pick of no variation beside its
+others reads *No variant*. A row that does not fit at the foot of a page starts on the next one under the
+bar again, *(continued)*, and the heads; a row is never broken over two pages.
 
 ```
 ▓ Pick summary (units to take from stock)                                                     ▓
   Units  Item                                              Variant
   ─────────────────────────────────────────────────────────────────────────────────────────────
       1  Sepatu Standar Samping Motor                      No variant
-     96                                                    honda
-     10                                                    yamaha
+  ─────────────────────────────────────────────────────────────────────────────────────────────
+     96  Sepatu Standar Samping Motor                      honda
+  ─────────────────────────────────────────────────────────────────────────────────────────────
+     10  Sepatu Standar Samping Motor                      yamaha
   ─────────────────────────────────────────────────────────────────────────────────────────────
      12  Spion Beat
   ─────────────────────────────────────────────────────────────────────────────────────────────

@@ -9,10 +9,10 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-09)
 
-- **Handoff of 2026-12-09, last (latest) — not built yet: the screen's picks name the item on every
-  row.** The owner's words of 2026-12-09: the PDF is much better now, but the pick summary still needs
-  rework; the pick summary table in the app also looks ugly; improve the layout, in the app first, the PDF
-  later when the app's is good. A first try drew each item as a line with its variations in boxes side by
+- **Handoff of 2026-12-09, last (latest) — not built yet: the picks name the item on every row, on the
+  screen and in the PDFs; an opened item's variants indented.** The owner's words of 2026-12-09: the
+  PDF is much better now, but the pick summary still needs rework; the pick summary table in the app also
+  looks ugly; improve the layout, in the app first, the PDF later when the app's is good. A first try drew each item as a line with its variations in boxes side by
   side; the owner found it harder to see than the table, and it broke the Variants view, where each
   variation is a row of its own. The owner chose the previous table with the names repeated instead of
   blank: one row a variation, every row of the Summary screen and the Summary page now shows its item's
@@ -21,15 +21,16 @@ The status block holds the handoffs since the last release, newest first. A rele
   indented as a sub item, without the tree's lines. One row an item, an opened item's variations now
   stand indented under its name. A card list of the variations, the name on top and the variation under
   it, was tried on the owner's asking and shown in chat; the owner found it uglier than expected and kept
-  the table, so nothing of it is in the app. The PDF's
-  pick pages stay as the previous handoff has them until the owner finds the screen good. No stored data
-  changed; no migration. The next build, `0.9.0-beta.3`, adds under *Batch and day summary* and *Summary
-  page*: `[Improved] The pick summary names the item on every row` (detail: each variant a row of its
-  own with its item's name, so a row reads on its own when sorted by units) and `[Improved] An opened
-  item's variants stand under its name` (detail: in Items, each variant indented under the
-  item's name, next to its units). What to look at: the pick summary of a busy date, sorted by item and by
-  units, and in Items with an item opened; the owner's answer (good, or what to change) goes
-  into `docs/reviews/ui.md`, and once good the PDF's pick pages are reworked to match.
+  the table, so nothing of it is in the app. Then: rework the PDF to match. The summary PDFs' pick pages
+  now print the item's name on every row too, a rule under each row, a row that does not fit starting the
+  next page. No stored data changed; no migration. The next build, `0.9.0-beta.3`, adds under *Batch and
+  day summary* and *Summary page*: `[Improved] The pick summary names the item on every row` (detail:
+  each variant a row of its own with its item's name, so a row reads on its own when sorted by units)
+  and `[Improved] An opened item's variants stand under its name` (detail: in Items, each variant
+  indented under the item's name, next to its units); the pick pages of the PDFs are in the previous
+  handoff's *Summary PDFs* line. What to look at: the pick summary of a busy date, sorted by item and by
+  units, and in Items with an item opened, and the pick pages of a saved summary PDF; the owner's answer
+  (good, or what to change) goes into `docs/reviews/ui.md`.
 
 - **Handoff of 2026-12-09, later — not built yet: the Sort rule table's column *Label order*;
   a long group code apart from its name; the summary PDFs' pick pages and the day summary's inputs
@@ -42,18 +43,17 @@ The status block holds the handoffs since the last release, newest first. A rele
   was in the facts rows (a day summary's `1-PAGI-SEKALI`), in a content's number (`PAGI-SEKALI-12`, broken
   over lines) and in the summary PDFs, whose key column was a fixed 15 mm: a PDF now has one key column as
   wide as its longest key, so every part's texts stand in line. The pick pages of every summary PDF are one
-  table as on the screen, *Units*, *Item*, *Variant*, a rule under each item, an item kept whole on a page;
-  the day summary's inputs stand under a line per batch, *Batch 14 · 1 file*
+  table as on the screen, *Units*, *Item*, *Variant*, a rule under each row (the latest handoff: the name
+  on every row); the day summary's inputs stand under a line per batch, *Batch 14 · 1 file*
   ([D-LABEL-32](../../software-design/decisions/summaries.md)). No stored data changed; no migration. The
   next build, `0.9.0-beta.3`, adds to its `app/CHANGELOG.md` entry, under *Batch and day summary*:
   `[Improved] The sort rule's third column is named Label order` and `[Fixed] A long group code no longer
   runs into its name`, and under *Summary PDFs*: `[Fixed] A long group code no longer runs into its text`,
   `[Improved] The pick summary is one table as on the screen` (detail: units, item and variant in columns
-  of their own under their heads, a rule under each item; no more variants broken over three lines) and
-  `[Improved] The day summary's inputs stand under a line per batch`. What to try once built: **Save to
-  PDF** of a day's summary with many batches: the pick pages, the inputs, and the names of every batch in
-  line. The owner's findings on beta.2 go into
-  `docs/reviews/ui.md`.
+  of their own under their heads, the item's name on every row, a rule under each row; no more variants
+  broken over three lines) and `[Improved] The day summary's inputs stand under a line per batch`. What
+  to try once built: **Save to PDF** of a day's summary with many batches: the pick pages, the inputs,
+  and the names of every batch in line. The owner's findings on beta.2 go into `docs/reviews/ui.md`.
 
 - **Handoff of 2026-12-09 — v0.9.0-beta.2: Migration and To do in the changelog; dates read when
   needed; the sort rule's label order on the summary.** The owner's words of 2026-12-09: Breaking is not

@@ -89,9 +89,10 @@ hold no count, so V6 still finds each group bar's.
 **Decision.** The pick pages of every summary PDF (a batch's, the day summary, the summary of several dates)
 are one table across the page, as the [Summary](../ui/summary.md) screen shows the picks: under the bar the
 heads *Units*, *Item* and *Variant*, then each pick, its units in bold, the item's name and its variation in
-columns of their own; an item's name once over the variations that follow it, a rule under each item and
-none between its variations. An item that does not fit at the foot of a page starts on the next one; only an
-item taller than a page breaks between its variations, its name again over the rest. The table replaces the
+columns of their own; every row prints its item's name, with a rule under each row, as the screen has it
+since [D-UI-31](ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row) (first an item's
+name once over its variations and a rule under each item). A row that does not fit at the foot of a page
+starts on the next one. The table replaces the
 two columns of a page, whose narrow variation column broke a variation over two or three lines and printed
 an item's name again at the head of the second column. The day summary's inputs stand under a line in bold
 for each batch, *Batch 14 · 1 file*, its files and its ledger (plain) 4 mm in, as the Summary screen shows

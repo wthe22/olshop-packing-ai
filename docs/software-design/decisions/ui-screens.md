@@ -174,8 +174,8 @@ under it and close again. The view chosen stays while the app runs, on every sum
 One row a variation, the name heads the rows of its variations; the screen now names every row
 ([D-UI-31](#d-ui-31--one-row-a-variation-names-its-item-on-every-row)). An order content's items are lines as
 Search's: the quantity, the name, the variation. The PDF's pick pages take the same columns, always one row
-a variation, the name printed once over the variations under it in a column; its order contents keep their
-lines. The summary of several dates shows no days packed: not as a figure, not in its PDF's counts line.
+a variation, the name on every row as the screen's (D-UI-31); its order contents keep their lines. The
+summary of several dates shows no days packed: not as a figure, not in its PDF's counts line.
 
 **Why.** The owner's words (2026-12-07): the days packed are known without a summary; a name and its
 variations on one line were confusing; the items should also show grouped, the same item over its variants,
@@ -218,8 +218,8 @@ after trying it, "i think the open should be the output, not the input. so make 
 One row a variation, every row shows its item's name, not only the first row of an item; each variation
 stays a row of its own, sorted on its own by units. One row an item: an opened item's variations stand
 under its name as sub items, each in the *Item* column indented under the name, with no lines, its units
-in their column. The PDF's pick pages still print the name once over its variations until the owner
-finds the screen good; they are reworked to match after.
+in their column. The PDF's pick pages take the same rows: every row prints its item's name, a rule
+under each row, a row that does not fit starting the next page.
 
 **Why.** The owner's words (2026-12-09): the pick summary table in the app looks ugly, improve the layout,
 in the app first and the PDF later. A build that drew each item as a line with its variations in boxes
@@ -231,5 +231,7 @@ be good, the variant in the same column, indented to look like a sub item. Seein
 from the item to each variation: a tree view without the line itself, keep the indentation. A card list
 of the variations, the name on top and the variation under it, was tried on the owner's asking (small
 cards side by side, and one card a row); the owner found it uglier than expected and kept the table.
+With the screen good, the owner asked to rework the PDF to match.
 
-**Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md).
+**Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md),
+[summary PDF](../labels/summary-pdf.md#the-pick-pages), [range summary PDF](../labels/range-summary.md).
