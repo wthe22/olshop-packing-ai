@@ -30,19 +30,18 @@ export const searchTexts = {
   search: "Search",
   reset: "Reset",
   resetTitle: "Empty the boxes and set the dates back to the viewed day",
-  // Running work and how far it has come: the dates' summaries read first after the program starts,
-  // then the dates read by the search (at the top, or under the cards for the next page), the
-  // export, Select all's count, or the reprint's gathering of every order.
+  // Running work and how far it has come: the dates read by the search (at the top, or under the
+  // cards for the next page), the export, Select all's count, or the reprint's gathering of every
+  // order.
   cancel: "Cancel",
   working: {
-    loading: "Reading the dates",
     search: "Searching",
     more: "Searching",
     export: "Exporting",
     count: "Counting the orders",
     reprint: "Writing the reprint",
-  } satisfies Record<Job | "loading", string>,
-  progress: (stage: Job | "loading", done: number, all: number): string =>
+  } satisfies Record<Job, string>,
+  progress: (stage: Job, done: number, all: number): string =>
     stage === "reprint"
       ? done === all
         ? "Writing the reprint"

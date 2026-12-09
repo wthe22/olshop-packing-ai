@@ -31,7 +31,6 @@ const row = (date, archive = { pdfs: 4, bytes: 70 * MB }, extra = {}) => ({
   ...extra,
 });
 const PAGE = {
-  loading: false,
   total_bytes: 3.2 * 1024 * MB,
   dates: [
     row("2026-11-27", null, { today: true }),
@@ -194,7 +193,7 @@ test("Automatic asks when it would archive now, keeps at least one day, and Off 
   assert.equal(page.auto, false);
 });
 
-test("read-only, nothing is ticked; a page read while the index is built is read again", async () => {
+test("read-only, nothing is ticked", async () => {
   const { shell } = archiving();
   const page = new ArchivePage(shell.archiving);
   await page.load();
@@ -203,19 +202,6 @@ test("read-only, nothing is ticked; a page read while the index is built is read
   page.tickMonth(PAGE.dates);
   access.readOnly = false;
   assert.deepEqual(page.ticked, []);
-
-  let reads = 0;
-  const calls = useBackend({
-    ...backend(),
-    archive_page: () => ({ ...PAGE, loading: ++reads === 1 }),
-  });
-  const loading = new ArchivePage(shell.archiving);
-  await loading.load();
-  assert.equal(loading.view.loading, true);
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  assert.equal(loading.view.loading, false);
-  loading.close();
-  assert.equal(calls.filter((call) => call.command === "archive_page").length, 2);
 });
 
 test("the page tells the dates it has read until it first shows", async () => {
@@ -234,5 +220,4 @@ test("the page tells the dates it has read until it first shows", async () => {
   assert.equal(page.progress, null);
   emitEvent("archive-page-progress", { done: 1, all: 365 });
   assert.equal(page.progress, null, "a read again keeps the page shown");
-  page.close();
 });

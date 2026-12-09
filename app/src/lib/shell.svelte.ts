@@ -11,7 +11,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { listen } from "@tauri-apps/api/event";
 import * as start from "./api/start";
 import * as dayData from "./api/day";
-import * as panelData from "./api/panel";
+import { PanelList } from "./panelList.svelte";
 import * as batch from "./api/batch";
 import * as summaryData from "./api/summary";
 import type { SummaryOrder } from "./api/summary";
@@ -61,10 +61,9 @@ export class Shell {
   version = $state("");
   overview = $state<dayData.DayOverview | null>(null);
   about = $state<start.About | null>(null);
-  // The side panel: the dates of the data folder. It is shown at every start.
-  panel = $state<panelData.PanelView | null>(null);
+  // The side panel: the dates of the data folder, its open months read. It is shown at every start.
+  readonly panelList = new PanelList(() => [this.today, this.day], (error) => (this.error = error));
   panelShown = $state(true);
-  private panelTimer: ReturnType<typeof setTimeout> | undefined;
   screen = $state<Screen>("day");
   // The batch the Summary screen shows; `null`: the open date's day summary.
   summaryBatch = $state<number | null>(null);
@@ -159,18 +158,12 @@ export class Shell {
     }
   };
 
-  // The panel's list, read again after each change and when the window regains focus. While the
-  // dates' summaries are being read it has no counts yet, so it is asked again shortly.
-  refreshPanel = async () => {
-    clearTimeout(this.panelTimer);
-    try {
-      this.panel = await panelData.panelDates();
-    } catch (e) {
-      this.error = String(e);
-      return;
-    }
-    if (this.panel.loading) this.panelTimer = setTimeout(this.refreshPanel, 500);
-  };
+  get panel() {
+    return this.panelList.view;
+  }
+
+  // The panel's list, read again after each change and when the window regains focus.
+  refreshPanel = () => this.panelList.refresh();
 
   // **Open read-only**, for a data folder that cannot be opened as usual.
   openReadOnly = async () => {
@@ -353,7 +346,7 @@ export class Shell {
     this.day = date;
     this.overlay = null;
     this.screen = "day";
-    await this.refreshOverview();
+    await Promise.all([this.refreshOverview(), this.refreshPanel()]);
   };
 
   togglePanel = () => {

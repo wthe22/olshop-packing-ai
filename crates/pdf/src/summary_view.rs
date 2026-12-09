@@ -38,8 +38,16 @@ pub struct Totals {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Part {
-    /// Ruled rows: a batch as its Day card, the warnings, the sort rule.
+    /// Ruled rows: a batch as its Day card, the warnings, the versions.
     Facts(Section),
+    /// The batch's sort rule: the order of its labels, then each group with its filter and the
+    /// order of its own labels. The PDF draws it as facts, the order under its bar.
+    Rule {
+        heading: String,
+        /// `Labels: Legacy order`: the order of the groups without one of their own.
+        label_order: String,
+        groups: Vec<RuleGroup>,
+    },
     /// Names with their counts, short enough to stand beside each other on the screen: the
     /// accounts, the couriers. The PDF draws them as facts.
     Counts(Section),
@@ -61,6 +69,17 @@ pub enum Part {
     },
     /// The units to take from stock per item.
     Picks { heading: String, rows: Vec<Pick> },
+}
+
+/// A group of the batch's sort rule as the batch saved it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct RuleGroup {
+    pub code: String,
+    pub name: String,
+    /// None: it takes every order left.
+    pub filter: Option<String>,
+    /// The order of its own labels in words; none: the rule's.
+    pub label_order: Option<String>,
 }
 
 /// A date's orders, units and batches.

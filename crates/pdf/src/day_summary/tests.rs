@@ -288,6 +288,7 @@ fn an_accounts_day_summary_has_its_batches_then_the_picks_then_the_contents() {
         .map(|part| match part {
             Part::Facts(_) => "facts",
             Part::Counts(_) => "counts",
+            Part::Rule { .. } => "rule",
             Part::Days { .. } => "days",
             Part::Inputs { .. } => "inputs",
             Part::Contents { .. } => "contents",

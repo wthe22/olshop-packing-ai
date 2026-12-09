@@ -9,4 +9,10 @@ export class Folds {
   toggle = (month: { key: string; startsOpen: boolean }) => {
     this.toggled[month.key] = !this.isOpen(month);
   };
+
+  // The months open: each of `starting` (the months that start open) not folded, and each unfolded.
+  openKeys = (starting: string[]): string[] => {
+    const unfolded = Object.keys(this.toggled).filter((key) => this.toggled[key]);
+    return [...new Set([...starting.filter((key) => this.toggled[key] ?? true), ...unfolded])];
+  };
 }

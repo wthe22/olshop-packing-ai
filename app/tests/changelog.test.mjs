@@ -1,6 +1,7 @@
-// The changelog's form, read as the View Changelog page reads it: builds, their page headings, each
-// change's kind, Breaking flag, headline and detail; every mistake the file can hold is an error; and
-// `app/CHANGELOG.md` itself keeps the rules its own note states.
+// The changelog's form, read as the View Changelog page reads it: builds, their marks, their page
+// headings, each change's kind, To do flag, headline and detail; every mistake the file can hold is an
+// error; and `app/CHANGELOG.md` itself keeps the rules its own note states, its record of the saved
+// files' major schema numbers the code's own.
 //
 // Run in `app/`: `npm test`.
 
@@ -8,25 +9,28 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { AREAS, KINDS, changesSince, hasBreaking, minorOf, parseChangelog, spans } from "../src/lib/changelog.ts";
+import { AREAS, KINDS, changesSince, minorOf, parseChangelog, spans, versionBefore } from "../src/lib/changelog.ts";
 
 const appDir = new URL("..", import.meta.url);
 const version = readFileSync(new URL("../Cargo.toml", appDir), "utf8").match(/^\s*version\s*=\s*"([^"]+)"/m)[1];
-const releases = parseChangelog(readFileSync(new URL("CHANGELOG.md", appDir), "utf8"));
+const changelog = readFileSync(new URL("CHANGELOG.md", appDir), "utf8");
+const releases = parseChangelog(changelog);
 
-test("a changelog is read build by build: the note left out, each page's changes, a change's detail joined", () => {
+test("a changelog is read build by build: the note left out, its marks, each page's changes, a change's detail joined", () => {
   const text = [
     "# Changelog",
     "",
     "- a line of the note",
     "",
     "## 0.9.0-alpha.2 — 2026-12-03",
+    "Migration",
+    "No longer opens 0.8.0-beta.4 and older",
     "",
     "### Search",
     "- [Improved] Search keeps its boxes",
     "  after a restart, as they were",
     "  left.",
-    "- [Fixed, Breaking] Export names its columns",
+    "- [Fixed, To do] Export names its columns",
     "",
     "### Data files",
     "- [New] `day.toml` keeps the shops",
@@ -39,21 +43,25 @@ test("a changelog is read build by build: the note left out, each page's changes
     {
       version: "0.9.0-alpha.2",
       date: "2026-12-03",
+      migration: true,
+      dropped: "0.8.0-beta.4",
       sections: [
         {
           area: "Search",
           changes: [
-            { kind: "Improved", breaking: false, title: "Search keeps its boxes", detail: "after a restart, as they were left." },
-            { kind: "Fixed", breaking: true, title: "Export names its columns", detail: "" },
+            { kind: "Improved", toDo: false, title: "Search keeps its boxes", detail: "after a restart, as they were left." },
+            { kind: "Fixed", toDo: true, title: "Export names its columns", detail: "" },
           ],
         },
-        { area: "Data files", changes: [{ kind: "New", breaking: false, title: "`day.toml` keeps the shops", detail: "" }] },
+        { area: "Data files", changes: [{ kind: "New", toDo: false, title: "`day.toml` keeps the shops", detail: "" }] },
       ],
     },
     {
       version: "0.9.0-alpha.1",
       date: "2026-12-01",
-      sections: [{ area: "Settings", changes: [{ kind: "New", breaking: false, title: "View Changelog", detail: "" }] }],
+      migration: false,
+      dropped: null,
+      sections: [{ area: "Settings", changes: [{ kind: "New", toDo: false, title: "View Changelog", detail: "" }] }],
     },
   ]);
 });
@@ -66,7 +74,11 @@ test("a mistake in the file is an error, so the tests catch it rather than the o
     [build("- [New] A"), /A change before its area/],
     [build("### Search", "- [UI, New] A"), /Not a changelog tag: UI/],
     [build("### Search", "- [New, Fixed] A"), /A change has one kind/],
-    [build("### Search", "- [Breaking] A"), /A change has one kind/],
+    [build("### Search", "- [To do] A"), /A change has one kind/],
+    [build("### Search", "- [Changed, Breaking] A"), /Not a changelog tag: Breaking/],
+    [build("Breaking", "### Search", "- [New] A"), /Not a changelog mark: Breaking/],
+    [build("No longer opens 0.8 and older", "### Search", "- [New] A"), /Not a changelog mark/],
+    [build("### Search", "- [New] A", "Migration"), /A mark after the areas: Migration/],
     [build("### Search", "- A"), /A change without its kind/],
     [build("### Search", "  a detail"), /A detail without its change/],
   ]) {
@@ -74,12 +86,21 @@ test("a mistake in the file is an error, so the tests catch it rather than the o
   }
 });
 
-test("a build is flagged when one of its changes is Breaking; a text's backticks are its code", () => {
-  const [plain, breaking] = parseChangelog(
-    ["## 0.9.1 — 2026-12-02", "### Search", "- [New] A", "## 0.9.0 — 2026-12-01", "### Start", "- [Changed, Breaking] B"].join("\n"),
-  );
-  assert.equal(hasBreaking(plain), false);
-  assert.equal(hasBreaking(breaking), true);
+test("the version before a test build is the entry before it, before a release the release before it", () => {
+  const entries = ["0.10.0-alpha.2", "0.10.0-alpha.1", "0.9.1", "0.9.0", "0.9.0-rc.1"].map((v) => ({ version: v }));
+  for (const [version, before] of [
+    ["0.10.0-alpha.2", "0.10.0-alpha.1"],
+    ["0.10.0-alpha.1", "0.9.1"],
+    ["0.9.1", "0.9.0"],
+    ["0.9.0", null],
+    ["0.9.0-rc.1", null],
+    ["0.8.0", null],
+  ]) {
+    assert.equal(versionBefore(entries, version), before, version);
+  }
+});
+
+test("a text's backticks are its code; a version's hyphen does not break", () => {
   assert.deepEqual(spans("Kept in `day.toml` as `label_order`."), [
     { text: "Kept in ", code: false },
     { text: "day.toml", code: true },
@@ -87,7 +108,7 @@ test("a build is flagged when one of its changes is Breaking; a text's backticks
     { text: "label_order", code: true },
     { text: ".", code: false },
   ]);
-  assert.equal(spans("as before 0.9.0-alpha.15.")[0].text, "as before 0.9.0\u2011alpha.15.", "a version stays whole");
+  assert.equal(spans("as before 0.9.0-alpha.15.")[0].text, "as before 0.9.0‑alpha.15.", "a version stays whole");
 });
 
 test("a build shows the entries of its own minor version, since the previous minor or major release", () => {
@@ -138,4 +159,53 @@ test("a release sums up its alpha, beta and rc builds: none of them is left besi
     const pre = releases.filter((entry) => entry.version.startsWith(release.version + "-"));
     assert.deepEqual(pre.map((entry) => entry.version), [], `${release.version} replaces its pre-releases`);
   }
+});
+
+// Each saved file with a `schema`, and the constant of the code that sets it.
+const SCHEMAS = {
+  "day.toml": ["crates/store/src/day/day_toml.rs", "DAY_TOML_SCHEMA"],
+  "orders.csv": ["crates/store/src/day/orders_csv.rs", "ORDERS_CSV_SCHEMA"],
+  "order-contents.toml": ["crates/engine/src/record/mod.rs", "ORDER_CONTENTS_SCHEMA"],
+  "parser.toml": ["crates/engine/src/record/mod.rs", "SCHEMA"],
+  "config.toml": ["crates/engine/src/record/mod.rs", "SCHEMA"],
+  "packing-app.toml": ["crates/engine/src/record/mod.rs", "SCHEMA"],
+};
+
+// The note's record: `- \`day.toml\` 3 since 0.8.0`, a line a saved file.
+const RECORD = /^- `([^`]+)` (\d+) since (\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$/;
+
+// `[0, 9]` of `0.9.0-alpha.1`.
+const minorNumbers = (version) => minorOf(version).split(".").map(Number);
+const olderMinor = (a, b) => {
+  const [x, y] = [minorNumbers(a), minorNumbers(b)];
+  return x[0] < y[0] || (x[0] === y[0] && x[1] < y[1]);
+};
+
+test("the saved files' major schema numbers are the code's, and each raise marks its version Migration", () => {
+  const note = changelog.split(/\r?\n## /)[0];
+  const record = note
+    .split(/\r?\n/)
+    .map((line) => RECORD.exec(line))
+    .filter((found) => found !== null)
+    .map(([, file, major, since]) => ({ file, major: Number(major), since }));
+  assert.deepEqual(record.map((line) => line.file).sort(), Object.keys(SCHEMAS).sort(), "a line a saved file");
+
+  const versions = releases.map((release) => release.version);
+  const oldest = versions.at(-1);
+  for (const { file, major, since } of record) {
+    const [path, name] = SCHEMAS[file];
+    const code = readFileSync(new URL(`../${path}`, appDir), "utf8");
+    const set = new RegExp(`const ${name}: Schema = Schema::new\\((\\d+), \\d+\\)`).exec(code);
+    assert.equal(Number(set?.[1]), major, `${file}: the record says ${major}, ${name} in ${path} says otherwise`);
+    const at = versions.indexOf(since);
+    if (at >= 0) {
+      assert.ok(releases[at].migration, `${since} raised the major number of ${file}: it is marked Migration`);
+    } else {
+      assert.ok(olderMinor(since, oldest), `${file}: ${since} has no entry; a release names itself for its builds`);
+    }
+  }
+  const raised = record.map((line) => versions.indexOf(line.since)).filter((at) => at >= 0);
+  const newest = raised.length > 0 ? versions[Math.min(...raised)] : undefined;
+  const marked = releases.find((release) => release.migration)?.version;
+  assert.equal(marked, newest, "the newest version marked Migration is the newest that raised a major number");
 });

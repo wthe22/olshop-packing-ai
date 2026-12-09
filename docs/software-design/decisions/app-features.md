@@ -55,16 +55,21 @@ mistake must be avoidable and traceable.
 
 ## D-APP-15 — Search reads the dates from disk; only each date's summary is kept
 
-**Decision.** No index of the orders is kept. When the data folder opens, each date's `day.toml` alone is
-read for its summary: its number of orders, its live inputs and its reprints. Search and a reprint's orders
-read the dates' files when asked, one date at a time; Search hands the window 100 orders and keeps the
-next 100 ready. Every decision still reads the date's files.
+**Decision.** No index of the orders is kept. A date's summary, its number of orders, its live inputs and
+its reprints, comes from its `day.toml` alone, read the first time it is needed and kept while the file is
+unchanged: when the data folder opens, only the dates of this month and of the open date's month; another
+month's when the panel unfolds it, or when the Archive page, Search's *Reprinted* mark or a reprint needs
+its dates. Search and a reprint's orders read the dates' files when asked, one date at a time; Search hands
+the window 100 orders and keeps the next 100 ready. Every decision still reads the date's files.
 
 **Why.** The owner's words (2026-12-01): the owner reads one date at a time, and an index of every order of
 every date is a mistake. On a year of dates (257,230 orders) it held about 300 MB from the start, growing
 with every month, on an old PC. The owner's words, the same day: the dates are read at start, so keep each
 account's number of orders in memory rather than read them each time. Those counts went with the
-Accounts screen's dates ([D-UI-29](ui-screens.md)).
+Accounts screen's dates ([D-UI-29](ui-screens.md)). The owner's words (2026-12-09): to start faster, read
+only the current month's label data at start and the rest on demand, remembered so nothing is parsed
+twice. A year of dates took 0.4 s to read on the development PC, several times that on the owner's; a
+month takes about 30 ms.
 
 **Applies to.** [reprint › Reading the dates](../app/reprint.md#reading-the-dates).
 

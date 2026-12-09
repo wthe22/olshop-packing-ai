@@ -28,7 +28,9 @@ or hides it.
   [Day](day.md) screen, its size on the [Archive](archive.md) page.
 - **An archived date** ([archive](../app/archive.md)) shows the archive mark ▣ before the date, and its row
   is muted; its tooltip says *Archived: the PDFs were removed.*
-- **Months fold**: the month of the open date and the current month start open, the others closed.
+- **Months fold**: the month of the open date and the current month start open, the others closed. Only
+  the dates of an open month are read; a month is read the first time it is unfolded, and kept
+  ([reprint › Reading the dates](../app/reprint.md#reading-the-dates)).
 - **Click a date** to open it ([01 Start and open](../workflow/01-start-and-open.md#2-open-a-date)). A draft
   being prepared asks first.
 - **A damaged date** shows ⚠ and *damaged*; it opens for viewing only, with the message.

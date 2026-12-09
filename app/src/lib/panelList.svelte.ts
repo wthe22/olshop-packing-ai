@@ -1,0 +1,34 @@
+// The side panel's list: the dates of the data folder, with the facts of its open months. Only an
+// open month's dates are read, a month the first time it opens; at start, the current month's and
+// the open date's (reprint.md › Reading the dates).
+
+import * as panelData from "./api/panel";
+import { Folds } from "./folds.svelte";
+import { monthOf } from "./panel";
+
+export class PanelList {
+  view = $state<panelData.PanelView | null>(null);
+  // Which months are open: a month the owner folded or unfolded stays so.
+  readonly folds = new Folds();
+
+  // `days`: today and the open date, whose months start open; `onError` takes a read that failed.
+  constructor(
+    private readonly days: () => string[],
+    private readonly onError: (error: string) => void,
+  ) {}
+
+  // The list read again, after each change and when the window regains focus.
+  refresh = async () => {
+    try {
+      this.view = await panelData.panelDates(this.folds.openKeys(this.days().map(monthOf)));
+    } catch (e) {
+      this.onError(String(e));
+    }
+  };
+
+  // A month folded or unfolded; unfolded, its dates are shown with their facts.
+  toggle = async (month: { key: string; startsOpen: boolean }) => {
+    this.folds.toggle(month);
+    if (this.folds.isOpen(month)) await this.refresh();
+  };
+}

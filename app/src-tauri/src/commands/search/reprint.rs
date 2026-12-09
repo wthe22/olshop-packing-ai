@@ -63,7 +63,7 @@ fn every_ticked(
     let except: BTreeSet<(Date, OrderId)> = chosen(except)?.into_iter().collect();
     query.each(stop, |found, progress| {
         if !found.archived {
-            let marks = marks_of(state, &found.orders);
+            let marks = marks_of(state, &found.orders)?;
             for (order, marks) in found.orders.iter().zip(marks) {
                 let key = (found.date, order.order.order_id.clone());
                 if !except.contains(&key) {
@@ -100,11 +100,15 @@ fn refuse_archived(
     data_dir: &Path,
     orders: &[(Date, OrderId)],
 ) -> Result<(), String> {
+    let dates: Vec<Date> = orders.iter().map(|(date, _)| *date).collect();
+    state
+        .summaries()
+        .read(&dates)
+        .map_err(|error| error.to_string())?;
     let archived = state
         .summaries()
-        .with(|summaries| summaries.archived_dates(data_dir))?
-        .unwrap_or_default();
-    match orders.iter().any(|(date, _)| archived.contains(date)) {
+        .with(|summaries| dates.iter().any(|date| summaries.archived(data_dir, *date)));
+    match archived {
         true => Err(ARCHIVED.to_string()),
         false => Ok(()),
     }
@@ -228,8 +232,6 @@ pub struct ReprintedView {
 
 #[derive(Serialize)]
 pub struct ReprintedOrdersView {
-    /// The dates' summaries are still being read: no orders yet.
-    loading: bool,
     /// In printing order.
     orders: Vec<ReprintedView>,
 }
@@ -251,12 +253,6 @@ pub(crate) fn reprinted_orders(
             .map(|reprint| reprint.order_ids.clone())
             .ok_or_else(|| format!("{day} has no reprint {number}."))
     })?;
-    if state.summaries().building().is_some() {
-        return Ok(ReprintedOrdersView {
-            loading: true,
-            orders: Vec::new(),
-        });
-    }
     let data_dir = data_dir(state)?;
     let mut found: BTreeMap<OrderId, OrderRow> = BTreeMap::new();
     let before = dates(&data_dir).map_err(|error| error.to_string())?;
@@ -275,7 +271,7 @@ pub(crate) fn reprinted_orders(
             .filter(|order| printed.contains(&order.order.order_id))
             .filter(|order| !found.contains_key(&order.order.order_id))
             .collect();
-        for (order, marks) in orders.iter().zip(marks_of(state, &orders)) {
+        for (order, marks) in orders.iter().zip(marks_of(state, &orders)?) {
             let row = row(
                 order,
                 marks,
@@ -287,7 +283,6 @@ pub(crate) fn reprinted_orders(
         }
     }
     Ok(ReprintedOrdersView {
-        loading: false,
         orders: printed
             .iter()
             .map(|order_id| ReprintedView {

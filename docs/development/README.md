@@ -42,16 +42,22 @@ push after each task, the handoff. This file adds the rules of the build itself.
   procedure, with the exact command or click path. `setup.md` is a procedure, not a log.
 - Commits are small and their message says what works. The remote is `origin main`
   (`https://github.com/wthe22/olshop-packing-ai`).
-- **Version numbers** follow semantic versioning: now `0.9.0-beta.1`, then `0.9.0-beta.2` (`0.8.0` is
+- **Version numbers** follow semantic versioning: now `0.9.0-beta.2`, then `0.9.0-beta.3` (`0.8.0` is
   released). Before a version is released, every build is a pre-release of it; only the number after
   `alpha.` or `beta.` goes up, never the patch or minor number (`0.9.10-alpha` is wrong). The version is set
   in `Cargo.toml` and `app/package.json`, and the docs that show it follow; a release is tagged
   `v<version>`.
 - **Every build adds its entry to `app/CHANGELOG.md`** at the top: `## <version> — <date>`, a `### <area>`
   heading for each page or output it changed, and under it one `- [Kind] Headline` line per change the
-  owner sees, its detail on the indented lines after (the areas, the kinds and how to write them are in the
-  file's note). A release replaces its alpha, beta and rc entries with one entry that sums them up
+  owner sees, its detail on the indented lines after; `[Kind, To do]` when the change asks the owner for a
+  step, once (the areas, the kinds and how to write them are in the file's note). A release replaces its
+  alpha, beta and rc entries with one entry that sums them up
   ([D-APP-49](../software-design/decisions/versions.md)); `app/tests/changelog.test.mjs` checks the form.
+- **A build that raises the X of a saved file's schema** (`DAY_TOML_SCHEMA`, `ORDERS_CSV_SCHEMA`,
+  `ORDER_CONTENTS_SCHEMA`, the record `SCHEMA`) writes the line `Migration` right under its changelog
+  heading and changes that file's line in the note's record (``- `day.toml` 4 since 0.9.0-beta.3``): the
+  version before it cannot open what it saves. The test fails while the record and the code differ, or the
+  raise is not marked. A raise of Y is no migration.
 
 ## Repository layout
 

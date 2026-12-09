@@ -194,24 +194,31 @@ pub(crate) fn row(
     }
 }
 
-/// The reprints that printed each of `orders` again; none while the dates are being read.
-pub(crate) fn marks_of(state: &AppState, orders: &[FoundOrder]) -> Vec<Vec<ReprintMark>> {
-    let marks = state.summaries().with(|summaries| {
+/// The reprints that printed each of `orders` again: those made on its date or later, whose summaries
+/// are read first.
+pub(crate) fn marks_of(
+    state: &AppState,
+    orders: &[FoundOrder],
+) -> Result<Vec<Vec<ReprintMark>>, String> {
+    let Some(earliest) = orders.iter().map(|order| order.date).min() else {
+        return Ok(Vec::new());
+    };
+    state
+        .summaries()
+        .read_since(earliest)
+        .map_err(|error| error.to_string())?;
+    Ok(state.summaries().with(|summaries| {
         orders
             .iter()
-            .map(|order| summaries.reprints_of(&order.order.order_id))
+            .map(|order| summaries.reprints_of(&order.order.order_id, order.date))
             .collect()
-    });
-    marks
-        .ok()
-        .flatten()
-        .unwrap_or_else(|| vec![Vec::new(); orders.len()])
+    }))
 }
 
 /// The rows of the orders a query found on one date.
-fn rows_of(state: &AppState, query: &Query, found: &DateFound) -> Vec<OrderRow> {
-    let marks = marks_of(state, &found.orders);
-    found
+fn rows_of(state: &AppState, query: &Query, found: &DateFound) -> Result<Vec<OrderRow>, String> {
+    let marks = marks_of(state, &found.orders)?;
+    Ok(found
         .orders
         .iter()
         .zip(marks)
@@ -224,10 +231,10 @@ fn rows_of(state: &AppState, query: &Query, found: &DateFound) -> Vec<OrderRow> 
                 found.archived,
             )
         })
-        .collect()
+        .collect())
 }
 
-/// A new search: its first page. Nothing while the dates' summaries are being read.
+/// A new search: its first page.
 pub(crate) fn search(
     state: &AppState,
     asked: &Asked,
@@ -237,9 +244,6 @@ pub(crate) fn search(
     let filter = parse_filter(asked.filter).map_err(|error| error.to_string())?;
     let (_, workflows) = settings::workflows(state.program())?;
     let range = asked.range.map(DateRange::dates).transpose()?;
-    if let Some(progress) = state.summaries().building() {
-        return Ok(PageView::loading(progress));
-    }
     let query = Query::new(
         filter,
         range,

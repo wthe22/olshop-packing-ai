@@ -8,15 +8,69 @@ How to write an entry (the tests check the form):
 
 - Each build adds `## <version> — <date>` at the top. A release (`0.9.0`) replaces its version's alpha,
   beta and rc entries with one entry that sums up what changed since the previous release, written afresh.
+- Right under the heading, before its first area, the version's marks, a line each:
+  - `Migration` when the version before it cannot open what it saves (the data folder's files once this
+    version wrote them, and every copy or backup of them): exactly when the build raises the X of a saved
+    file's schema `X.Y`. A raise of Y is no migration: the version before still opens the date, for viewing
+    only. A release is marked when any of its builds was.
+  - `No longer opens <version> and older` when this version stops reading the data of an older one.
 - Under it, a `### <area>` heading for each page or output the build changed, in this order: Start, Day
   screen, Reading labels, Plan screen, Group PDFs, Batch and day summary, Summary page, Summary PDFs,
   Search, Accounts, Sort rules, Settings, PDF viewer, Changelog, Data files, Whole app.
 - Under an area, one `- [Kind] Headline` line per change: what the owner sees, in plain words, short,
   without a full stop. The kind is one of New (added), Improved (works better), Fixed (a fault put right),
-  Changed (works differently than before) or Removed (taken out); add `Breaking` (`[Changed, Breaking]`)
-  when the owner must do something, or something relied on works differently.
+  Changed (works differently than before) or Removed (taken out). Add `To do` (`[New, To do]`) when the
+  change asks the owner for a step, once, without which something is missing or wrong; its headline names
+  the step. Something that works differently or is gone is only its kind, Changed or Removed.
 - The indented lines under a change are its detail: how it works or why, in a sentence or two, naming the
   buttons as the screen names them.
+
+The X of each saved file's schema and the version that raised it last (0.8.0 for an X older than this
+changelog). A build that raises an X changes its line here and is marked `Migration`; a release names
+itself in place of its builds. The tests compare these lines with the code:
+
+- `day.toml` 3 since 0.8.0
+- `orders.csv` 2 since 0.8.0
+- `order-contents.toml` 1 since 0.8.0
+- `parser.toml` 1 since 0.8.0
+- `config.toml` 1 since 0.8.0
+- `packing-app.toml` 1 since 0.8.0
+
+## 0.9.0-beta.2 — 2026-12-09
+
+### Start
+- [Improved] Starts faster with many months of dates
+  Only this month's dates and the open date's month are read at start. An older month is read the
+  first time you unfold it in the dates list, and kept until its files change.
+- [Improved] The migration question says what the older version can still do
+  It ends with "Afterwards that version opens them for viewing only."
+
+### Batch and day summary
+- [New] The sort rule shows its label order
+  Under the Sort rule heading: "Labels: Legacy order", or the rule's order in words.
+- [Improved] The sort rule as a table
+  Each group under Group, Filter and Labels: its filter or "Every order left", and its own label order
+  or "As the rule". The lines of Warnings and Versions use the card's whole width.
+- [Fixed] Account names no longer break into single letters on a small screen
+  Accounts and Couriers stand one above the other when the window is too narrow for both side by side.
+- [Fixed] A group with one order says "1 order · 1 unit"
+  It said "1 orders · 1 units".
+
+### Summary PDFs
+- [New] The sort rule shows its label order
+  The Sort rule section prints "Labels: …" under its bar; a group with its own label order says it after
+  its filter.
+- [Fixed] One order, unit or group is counted in the singular
+  In the heading's counts and each group's bar: "1 order · 1 unit".
+
+### Search
+- [Changed] Reprint marks count only reprints from the order's date on
+  An order saved again on a later date no longer shows the reprints made before that date.
+
+### Changelog
+- [Changed] Migration and To do replace Breaking
+  A version whose dates the version before cannot open is marked Migration, in red, with a line naming
+  that version and what to do before you update. To do after a headline marks a step you must take once.
 
 ## 0.9.0-beta.1 — 2026-12-08
 
@@ -35,8 +89,9 @@ How to write an entry (the tests check the form):
 ### Changelog
 - [Improved] Easier to read, sorted by page
   Each build lists its changes under the page or output they touch, each with a tag for its kind (New,
-  Improved, Fixed, Changed, Removed), a short headline and a line of detail. Breaking marks a change you
-  must act on. Every earlier entry was rewritten this way.
+  Improved, Fixed, Changed, Removed), a short headline and a line of detail. Breaking marked a change you
+  must act on; 0.9.0-beta.2 replaced it with Migration and To do. Every earlier entry was rewritten this
+  way.
 
 ## 0.9.0-alpha.15 — 2026-12-08
 
@@ -63,7 +118,7 @@ How to write an entry (the tests check the form):
   Under a group's ▸, each order content's count ("30 orders") stays on one line.
 
 ### Group PDFs
-- [Changed, Breaking] Labels follow only the fields of the label order
+- [Changed] Labels follow only the fields of the label order
   Labels the chosen fields leave tied now keep the order they were read in. Orders with the same items
   stay together only when Order content is in the order. A rule without a label order still sorts as
   before.
@@ -169,7 +224,7 @@ How to write an entry (the tests check the form):
 ## 0.9.0-alpha.7 — 2026-12-02
 
 ### Start
-- [New, Breaking] Dates saved by an older version are migrated when you choose
+- [New] Dates saved by an older version are migrated when you choose
   At start, the dates saved by an older version are listed, file by file, and nothing is written until
   you choose Migrate or Open read-only. Migrate writes their `day.toml` again, showing its progress.
 
@@ -184,6 +239,7 @@ How to write an entry (the tests check the form):
 ### Data files
 - [New] `day.toml` keeps the shops of each label file
   Each input in `day.toml` lists its shops (`day.toml` schema 3.1); older dates get them when migrated.
+  0.9.0-alpha.6 still opens a migrated date, for viewing only.
 
 ## 0.9.0-alpha.6 — 2026-12-02
 

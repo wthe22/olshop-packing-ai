@@ -15,7 +15,7 @@ fn data_dir(state: &AppState) -> Result<PathBuf, String> {
 /// load is named by the screens that need it.
 pub(crate) fn open_read_only(state: &AppState) -> Result<(), String> {
     let dir = data_dir(state)?;
-    state.summaries().rebuild(dir.clone());
+    state.summaries().reset(dir.clone());
     state.set_data(Data::read_only(dir));
     Ok(())
 }

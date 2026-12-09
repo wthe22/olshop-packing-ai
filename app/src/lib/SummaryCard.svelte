@@ -93,4 +93,13 @@
   .part :global(.key) {
     font-weight: 600;
   }
+
+  /* The muted line under a head that says how labels are ordered: a group's, a sort rule's. */
+  .part :global(.label-order) {
+    margin: 0;
+    padding: 0.35rem 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
 </style>

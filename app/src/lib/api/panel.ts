@@ -7,22 +7,21 @@ import { invoke } from "@tauri-apps/api/core";
 export interface DateRow {
   date: string;
   today: boolean;
-  // Its saved orders of every account, from its summary; `null` while the dates' summaries are
-  // being read.
+  // Its saved orders of every account, from its summary; `null` outside the months asked for.
   orders: number | null;
-  // Its files are damaged: it opens for viewing only.
+  // Its files are damaged: it opens for viewing only. Known in the months asked for.
   damaged: boolean;
   // The date's folder, for *Open folder*; `null` before its first commit.
   folder: string | null;
-  // Its PDFs were removed (archive.md).
+  // Its PDFs were removed (archive.md). Known in the months asked for.
   archived: boolean;
 }
 
 export interface PanelView {
   // Newest first; today is always listed.
   dates: DateRow[];
-  // The dates' summaries are still being read: no counts yet.
-  loading: boolean;
 }
 
-export const panelDates = (): Promise<PanelView> => invoke("panel_dates");
+// The dates, with the facts of those in `months` (`2026-12`): the first ask of a month reads its
+// dates' summaries.
+export const panelDates = (months: string[]): Promise<PanelView> => invoke("panel_dates", { months });

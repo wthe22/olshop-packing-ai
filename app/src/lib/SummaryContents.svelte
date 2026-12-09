@@ -71,14 +71,6 @@
 </SummaryCard>
 
 <style>
-  .label-order {
-    margin: 0;
-    padding: 0.35rem 0.75rem;
-    border-bottom: 1px solid var(--border-soft);
-    color: var(--text-muted);
-    font-size: 0.85rem;
-  }
-
   .number {
     width: 4.5rem;
   }

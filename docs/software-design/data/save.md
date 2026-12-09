@@ -51,5 +51,5 @@ commit.
 ## Size
 
 `orders.csv` takes about 150 bytes an order: a date of three batches and 600 orders is about 90 KB. The
-start reads only each date's `day.toml`; a search reads the `orders.csv` and `order-contents.toml` of the
+start reads only the `day.toml` of this month's dates and the open date's month's, the others when needed; a search reads the `orders.csv` and `order-contents.toml` of the
 dates it covers ([reprint](../app/reprint.md#reading-the-dates)).

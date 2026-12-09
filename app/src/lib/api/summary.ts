@@ -89,8 +89,19 @@ export interface BatchInputs {
   ledger: Ledger;
 }
 
+// A group of a batch's sort rule: its filter (none: it takes every order left) and the order of its
+// own labels in words (none: the rule's).
+export interface RuleGroup {
+  code: string;
+  name: string;
+  filter: string | null;
+  label_order: string | null;
+}
+
 export type SummaryPart =
   | { kind: "facts"; heading: string; right: string | null; rows: FactRow[] }
+  // The batch's sort rule: `label_order` is the line under its head, `Labels: Legacy order`.
+  | { kind: "rule"; heading: string; label_order: string; groups: RuleGroup[] }
   // Names with their counts that stand beside each other: the accounts, the couriers.
   | { kind: "counts"; heading: string; right: string | null; rows: FactRow[] }
   | { kind: "days"; heading: string; rows: DayRow[] }

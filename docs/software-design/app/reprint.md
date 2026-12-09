@@ -9,12 +9,17 @@ output again ([D-APP-14](../decisions/app-features.md), [D-APP-15](../decisions/
 No index of the orders is kept ([D-APP-15](../decisions/app-features.md)); what needs a date's orders
 reads its files when asked.
 
-- **Each date's summary.** When the data folder opens, on a thread of its own, every date's `day.toml`
-  alone is read ([files](../data/files.md)), and only its number of orders, its live inputs (which tell an
-  archived date) and its reprints (which orders, by Order ID, each printed) are kept. The panel's and the
-  Archive page's counts and Search's *Reprinted* mark come from them. After each commit its date's summary
-  is taken from the files written; a date another copy of the app changed is read again. A date whose
-  `day.toml` is damaged is named in the panel. Search waits until every summary is read.
+- **Each date's summary.** A date's `day.toml` alone is read for it ([files](../data/files.md)), and only
+  its number of orders, its live inputs (which tell an archived date) and its reprints (which orders, by
+  Order ID, each printed) are kept. A date is read the first time it is needed, on a thread of its own, and
+  kept: when the data folder opens, the dates of the months the panel shows open (this month and the open
+  date's); a month's dates when the panel unfolds it; each date the Archive page lists, as it reads it; for
+  Search's *Reprinted* mark, the dates from the oldest order found on; for a reprint, its orders' dates. No
+  date is read twice while its `day.toml` is unchanged. The panel's and the Archive page's counts and
+  Search's *Reprinted* mark come from them; a reprint marks an order only when it was made on or after the
+  order's date. After each commit its date's summary is taken from the files written; a date read before
+  that another copy of the app changed is read again when the window regains focus. A date whose `day.toml`
+  is damaged is named in the panel.
 - **Search** reads the dates of its range one at a time, oldest or newest first, each from its three
   files, and keeps the orders the filter matches: it hands the window 100, keeps the next 100 ready and
   stops there until the list is scrolled. Nothing else of a date is kept. A damaged date is passed over.

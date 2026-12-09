@@ -85,8 +85,6 @@ export interface SearchNews {
 
 // Where a search stands after a page.
 export interface SearchPage {
-  // The dates' summaries are still being read, this far: nothing is searched yet.
-  loading: Progress | null;
   // The orders found so far, the ones a tick can take among them, and their batches.
   found: number;
   tickable: number;
@@ -173,8 +171,6 @@ export interface ReprintedOrder {
 }
 
 export interface ReprintedOrders {
-  // The dates' summaries are still being read: no orders yet.
-  loading: boolean;
   orders: ReprintedOrder[];
 }
 

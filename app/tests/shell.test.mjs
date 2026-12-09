@@ -49,6 +49,17 @@ test("starting the shell loads the folder, today and the day's overview", async 
     "the archive at start asks whether it is on",
   );
   assert.deepEqual(calls[2].args, { day: "2026-10-07" });
+  assert.deepEqual(calls[1].args, { months: ["2026-10"] }, "at start only the current month is read");
+
+  // A month unfolded is asked for; folded again, it is not.
+  const panelAsks = () => calls.filter((call) => call.command === "panel_dates").map((call) => call.args.months);
+  await shell.panelList.toggle({ key: "2026-09", startsOpen: false });
+  assert.deepEqual(panelAsks().at(-1), ["2026-10", "2026-09"]);
+  await shell.panelList.toggle({ key: "2026-09", startsOpen: false });
+  await shell.panelList.toggle({ key: "2026-10", startsOpen: true });
+  assert.equal(panelAsks().length, 2, "folding asks for nothing");
+  await shell.refreshPanel();
+  assert.deepEqual(panelAsks().at(-1), [], "a folded month is not read");
 
   // No folder yet: the start prompt stays and the day is not loaded.
   const noFolder = useBackend(backend({ start_info: () => ({ today: "2026-10-08", exe_dir: "", data_folder: null, version: "0.1", problem: null, read_only: false }) }));

@@ -7,7 +7,7 @@ use jiff::civil::date;
 use packing_engine::ids::BatchId;
 use packing_engine::record::BatchSaved;
 use packing_store::{
-    DAY_TOML, DateFolder, OlderData, OlderVersion, Settled, date_seals, dates, newest_batch_rule,
+    DAY_TOML, DateFolder, OlderData, OlderVersion, Settled, date_seal, dates, newest_batch_rule,
     older_data, open_date,
 };
 use testkit::TempDir;
@@ -23,7 +23,6 @@ fn commit(data: &TempDir, day: i8, saved: BatchSaved) {
 fn the_dates_are_the_folders_named_as_a_date() {
     let data = TempDir::new("dates");
     assert!(dates(data.path()).unwrap().is_empty());
-    assert!(date_seals(data.path()).unwrap().is_empty());
     commit(&data, 8, batch(1, outputs(1)));
     for other in [
         "2026-10-06",
@@ -39,14 +38,11 @@ fn the_dates_are_the_folders_named_as_a_date() {
         dates(data.path()).unwrap(),
         [date(2026, 10, 6), date(2026, 10, 8)]
     );
-    let seals = date_seals(data.path()).unwrap();
-    assert_eq!(seals[&date(2026, 10, 6)], None, "no day.toml yet");
+    let seal_of = |day: i8| date_seal(data.path(), date(2026, 10, day)).unwrap();
+    assert_eq!(seal_of(6), None, "no day.toml yet");
     let eighth = fs::read_to_string(data.path().join("2026-10-08").join(DAY_TOML)).unwrap();
     let last = eighth.lines().last().unwrap();
-    assert_eq!(
-        seals[&date(2026, 10, 8)].as_deref(),
-        last.strip_prefix("# sha256: ")
-    );
+    assert_eq!(seal_of(8).as_deref(), last.strip_prefix("# sha256: "));
 }
 
 #[test]

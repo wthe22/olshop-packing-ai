@@ -8,6 +8,7 @@
   import SummaryFacts from "./SummaryFacts.svelte";
   import SummaryInputs from "./SummaryInputs.svelte";
   import SummaryPicks from "./SummaryPicks.svelte";
+  import SummaryRule from "./SummaryRule.svelte";
 
   let {
     parts,
@@ -43,6 +44,8 @@
 {#snippet one(part: SummaryPart)}
   {#if part.kind === "facts"}
     <SummaryFacts heading={part.heading} right={part.right} rows={part.rows} />
+  {:else if part.kind === "rule"}
+    <SummaryRule heading={part.heading} labelOrder={part.label_order} groups={part.groups} />
   {:else if part.kind === "counts"}
     <SummaryCounts heading={part.heading} right={part.right} rows={part.rows} />
   {:else if part.kind === "days"}
@@ -86,7 +89,7 @@
     column-gap: 0.9rem;
   }
 
-  @container parts (max-width: 50rem) {
+  @container parts (max-width: 60rem) {
     .pair {
       grid-template-columns: minmax(0, 1fr);
     }

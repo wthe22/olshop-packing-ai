@@ -2,11 +2,12 @@
 // (start.md, *Read-only*).
 
 export const startTexts = {
-  // The dates saved by an older schema, asked about before any date opens.
+  // The dates saved by an older schema of the same major number, asked about before any date opens:
+  // the version that saved them still opens them afterwards, for viewing only.
   migration: {
     title: "Some dates are in an older format",
     why: (count: number) =>
-      `${count === 1 ? "1 date was" : `${count} dates were`} saved by an older version. Migrating writes ${count === 1 ? "its day.toml" : "their day.toml files"} again; nothing else changes.`,
+      `${count === 1 ? "1 date was" : `${count} dates were`} saved by an older version. Migrating writes ${count === 1 ? "its day.toml" : "their day.toml files"} again; nothing else changes. Afterwards that version opens ${count === 1 ? "it" : "them"} for viewing only.`,
     readOnlyHint: "Open read-only to look at them without changing anything.",
     left: (count: number) =>
       `${count === 1 ? "1 date" : `${count} dates`} could not be migrated and stays as it is.`,

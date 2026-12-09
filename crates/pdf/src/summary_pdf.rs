@@ -18,8 +18,8 @@ use pdfium_render::prelude::Pdfium;
 
 use crate::PdfError;
 use crate::facts::{
-    GAP_BELOW_SECTION, KEY_W, ROW_H, ROW_PT, RULE_GAP, Section, TEXT_RIGHT, TEXT_X, draw_bar,
-    draw_rule, draw_section, keep_together, new_page,
+    GAP_BELOW_SECTION, KEY_W, ROW_H, ROW_PT, RULE_GAP, Section, TEXT_RIGHT, TEXT_X, count,
+    draw_bar, draw_rows, draw_rule, draw_section, keep_together, new_page,
 };
 use crate::page::emit::{emit, header_ops};
 use crate::page::fonts::{FONT_DIR, Font};
@@ -64,7 +64,11 @@ pub fn summary_view(facts: &SummaryFacts<'_>) -> SummaryView {
         .into_iter()
         .map(|group| Part::Contents {
             heading: format!("{}  {}", group.code, group.name),
-            right: format!("{} orders · {} units", group.orders, group.units),
+            right: format!(
+                "{} · {}",
+                count(group.orders, "order", "orders"),
+                count(group.units as usize, "unit", "units")
+            ),
             label_order: Some(format!("Labels: {}", group.label_order)),
             rows: group.contents,
         });
@@ -76,8 +80,10 @@ pub fn summary_view(facts: &SummaryFacts<'_>) -> SummaryView {
             record.batch
         ),
         counts: format!(
-            "{} orders · {} units · {} groups",
-            counts.orders, counts.units, counts.groups
+            "{} · {} · {}",
+            count(counts.orders, "order", "orders"),
+            count(counts.units as usize, "unit", "units"),
+            count(counts.groups, "group", "groups")
         ),
         totals: Totals {
             orders: counts.orders,
@@ -123,9 +129,11 @@ enum PageKind {
 
 fn page_kind(part: &Part) -> PageKind {
     match part {
-        Part::Facts(_) | Part::Counts(_) | Part::Days { .. } | Part::Inputs { .. } => {
-            PageKind::Facts
-        }
+        Part::Facts(_)
+        | Part::Counts(_)
+        | Part::Rule { .. }
+        | Part::Days { .. }
+        | Part::Inputs { .. } => PageKind::Facts,
         Part::Contents { .. } => PageKind::Contents,
         Part::Picks { .. } => PageKind::Picks,
     }
@@ -152,6 +160,17 @@ pub fn write_view(
         match part {
             Part::Facts(section) | Part::Counts(section) => {
                 draw_section(&mut builder, section, &measure)
+            }
+            Part::Rule {
+                heading,
+                label_order,
+                groups,
+            } => {
+                let keep = NOTE_H + RULE_GAP + ROW_H + 2.0 * RULE_GAP;
+                draw_bar(&mut builder, heading, None, keep);
+                draw_note(&mut builder, label_order, &measure);
+                draw_rows(&mut builder, &content::rule_rows(groups), &measure, heading);
+                builder.y += GAP_BELOW_SECTION;
             }
             Part::Days { heading, rows } => {
                 draw_section(&mut builder, &days_section(heading, rows), &measure);
@@ -197,7 +216,8 @@ pub fn write_view(
     emit(pdfium, path, &pages, font_dir, &measure)
 }
 
-/// A line of text under a bar, smaller than a row and without a rule: a group's label order.
+/// A line of text under a bar, smaller than a row and without a rule: a group's or a rule's label
+/// order.
 fn draw_note(builder: &mut Builder<'_, '_>, text: &str, measure: &Measure<'_>) {
     for line in measure.wrap(text, TEXT_RIGHT - TEXT_X, Font::Arial, NOTE_PT) {
         builder.cell(Cell {

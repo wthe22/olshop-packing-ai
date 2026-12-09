@@ -66,12 +66,13 @@ fn three_dates(tag: &str) -> (TempDir, AppState, [Date; 3]) {
     let dates = [100, 10, 0].map(|days_ago| saved_date(&data_dir, days_ago));
     let state = AppState::new(program.path().to_path_buf());
     use_folder(&state, &data_dir).unwrap();
-    state.summaries().wait();
     (program, state, dates)
 }
 
+/// The panel's row of `date`, its month shown.
 fn panel_row(state: &AppState, date: Date) -> Value {
-    let shown = serde_json::to_value(panel(state).unwrap()).unwrap();
+    let month = date.strftime("%Y-%m").to_string();
+    let shown = serde_json::to_value(panel(state, &[month]).unwrap()).unwrap();
     shown["dates"]
         .as_array()
         .unwrap()

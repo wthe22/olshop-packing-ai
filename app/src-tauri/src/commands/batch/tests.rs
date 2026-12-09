@@ -458,24 +458,51 @@ fn open_writes_a_deleted_summary_again_from_the_dates_files() {
 }
 
 #[test]
-fn the_panel_lists_the_dates_with_their_orders() {
-    let Some((_program, state, _guard)) = started("app-panel") else {
+fn the_panel_lists_the_dates_with_the_orders_of_the_months_shown() {
+    let Some((program, state, _guard)) = started("app-panel") else {
         return skipped();
     };
     read(&state);
     save(&state);
-    state.summaries().wait();
-    let shown = serde_json::to_value(panel(&state).unwrap()).unwrap();
+    state.summaries().reset(program.path().join("data"));
+    let shown = |months: &[&str]| {
+        let months: Vec<String> = months.iter().map(ToString::to_string).collect();
+        serde_json::to_value(panel(&state, &months).unwrap()).unwrap()
+    };
+    let saved_of = |shown: &Value| {
+        let dates = shown["dates"].as_array().unwrap();
+        dates.iter().find(|row| row["date"] == DAY).unwrap().clone()
+    };
+    assert_eq!(
+        saved_of(&shown(&[]))["orders"],
+        Value::Null,
+        "a month not shown is not read"
+    );
+    let date = DAY.parse().unwrap();
+    assert!(!state.summaries().with(|summaries| summaries.has_read(date)));
+    let shown = shown(&[&DAY[..7]]);
     let dates = shown["dates"].as_array().unwrap();
     assert!(dates.iter().any(|row| row["today"] == true));
-    let saved = dates.iter().find(|row| row["date"] == DAY).unwrap();
-    assert_eq!(saved["orders"], 4);
+    let saved = saved_of(&shown);
+    assert_eq!(saved["orders"], 4, "read from its day.toml");
     assert!(saved["folder"].as_str().unwrap().ends_with(DAY));
     let today = dates.iter().find(|row| row["today"] == true).unwrap();
     assert_eq!(
         today["folder"],
         Value::Null,
         "no folder before its first commit"
+    );
+
+    assert_eq!(
+        panel(&state, &["Dec".to_string()]).err().as_deref(),
+        Some("Not a month: Dec")
+    );
+    // A day.toml that cannot be opened, as a folder of that name: its month's list is refused.
+    std::fs::create_dir_all(program.path().join("data/2026-09-01/day.toml")).unwrap();
+    assert!(panel(&state, &["2026-09".to_string()]).is_err());
+    assert!(
+        panel(&state, &[DAY[..7].to_string()]).is_ok(),
+        "another month still lists"
     );
 }
 

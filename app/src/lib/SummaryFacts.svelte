@@ -1,21 +1,27 @@
 <script lang="ts">
-  // A part of ruled rows as the PDF prints it: a bold key, the text, then up to two counts.
+  // A part of ruled rows as the PDF prints it: a bold key, the text, then up to two counts. A row
+  // without a key starts its text at the left; one without counts runs it to the right.
   import type { Count, FactRow } from "./api/summary";
   import SummaryCard from "./SummaryCard.svelte";
 
   let { heading, right, rows }: { heading: string; right: string | null; rows: FactRow[] } = $props();
 
+  // The text's columns: from the key's when there is none, up to the counts' end when there are none.
+  const hasCounts = (row: FactRow) => row.counts.some((count) => count !== null);
+  const span = (row: FactRow) => `${row.key === null ? 1 : 2} / ${hasCounts(row) ? 3 : -1}`;
   const counted = (count: Count) => `${count.n.toLocaleString("en-US")} ${count.n === 1 ? count.one : count.many}`;
 </script>
 
 <SummaryCard {heading} {right}>
   {#each rows as row, i (i)}
     <div class="row" class:bold={row.bold}>
-      <span class="key">{row.key ?? ""}</span>
-      <span class="text">{row.text}</span>
-      {#each row.counts as count, c (c)}
-        <span class="count">{count ? counted(count) : ""}</span>
-      {/each}
+      {#if row.key !== null}<span class="key">{row.key}</span>{/if}
+      <span class="text" style:grid-column={span(row)}>{row.text}</span>
+      {#if hasCounts(row)}
+        {#each row.counts as count, c (c)}
+          <span class="count">{count ? counted(count) : ""}</span>
+        {/each}
+      {/if}
     </div>
   {/each}
 </SummaryCard>

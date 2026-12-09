@@ -1,15 +1,15 @@
-//! Each date's summary (accounts.md, *Listing and opening dates*): every date's `day.toml` read on a
-//! thread of its own when the data folder opens, so the window never waits for it; each commit's
-//! date is taken in again. A date committed while they are read is applied when they are done, so
-//! no commit is lost. A date another copy of the app committed to is found by the seal on the last
-//! line of its `day.toml` and read again.
+//! Each date's summary (accounts.md, *Listing and opening dates*): nothing is read when the data
+//! folder opens; a date's `day.toml` is read the first time the panel, Search or the Archive page asks
+//! for it, and kept, so it is never read twice; each commit's date is taken in again. A kept date
+//! another copy of the app committed to is found by the seal on the last line of its `day.toml` and
+//! read again.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Mutex, MutexGuard};
 
 use jiff::civil::Date;
-use packing_store::{Day, StoreError, Summaries, date_seals};
+use packing_store::{DateRead, Day, StoreError, Summaries, date_seal, dates};
 
 /// How far a long run has come: `done` of `all` dates.
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
@@ -18,138 +18,102 @@ pub struct Progress {
     pub(crate) all: usize,
 }
 
-enum Built {
-    /// The dates read so far.
-    Loading(Progress),
-    Ready(Summaries),
-    Failed(String),
-}
-
-impl Default for Built {
-    fn default() -> Self {
-        Built::Loading(Progress::default())
-    }
-}
-
 #[derive(Default)]
 struct Holder {
     /// The data folder they are read from.
     data_dir: Option<PathBuf>,
-    built: Built,
-    /// The dates committed while the build ran.
-    pending: Vec<Day>,
-    /// Each date's seal when its `day.toml` was last read.
+    summaries: Summaries,
+    /// Each date's seal when its `day.toml` was read; a date a commit of this copy took in has none,
+    /// so the next look reads it again.
     seals: BTreeMap<Date, Option<String>>,
 }
 
-#[derive(Clone, Default)]
-pub(crate) struct DateSummaries(Arc<Mutex<Holder>>);
+#[derive(Default)]
+pub(crate) struct DateSummaries(Mutex<Holder>);
 
 impl DateSummaries {
-    /// Read every date of `data_dir` on a thread of its own; the summaries of the folder used before
-    /// are dropped at once.
-    pub(crate) fn rebuild(&self, data_dir: PathBuf) {
-        *self.0.lock().unwrap() = Holder {
-            data_dir: Some(data_dir.clone()),
+    fn holder(&self) -> MutexGuard<'_, Holder> {
+        self.0.lock().unwrap()
+    }
+
+    /// Use the dates of `data_dir`, none read yet; the summaries of the folder used before are dropped.
+    pub(crate) fn reset(&self, data_dir: PathBuf) {
+        *self.holder() = Holder {
+            data_dir: Some(data_dir),
             ..Holder::default()
         };
-        let shared = self.0.clone();
-        std::thread::spawn(move || {
-            let read = |done, all| {
-                let mut holder = shared.lock().unwrap();
-                if let (true, Built::Loading(progress)) = (
-                    holder.data_dir.as_ref() == Some(&data_dir),
-                    &mut holder.built,
-                ) {
-                    *progress = Progress { done, all };
-                }
+    }
+
+    /// Read the summaries of `dates` not read yet. Each file is read without holding the summaries,
+    /// so a commit or another reader never waits on it; a date taken in meanwhile keeps what it was
+    /// given.
+    pub(crate) fn read(&self, dates: &[Date]) -> Result<(), StoreError> {
+        let (data_dir, missing) = {
+            let holder = self.holder();
+            let Some(data_dir) = holder.data_dir.clone() else {
+                return Ok(());
             };
-            let built = date_seals(&data_dir).and_then(|seals| {
-                Summaries::build(&data_dir, read).map(|summaries| (summaries, seals))
-            });
-            let mut holder = shared.lock().unwrap();
-            if holder.data_dir.as_ref() != Some(&data_dir) {
-                return;
+            let missing: Vec<Date> = dates
+                .iter()
+                .copied()
+                .filter(|date| !holder.summaries.has_read(*date))
+                .collect();
+            (data_dir, missing)
+        };
+        for date in missing {
+            // The seal first: a commit between the two reads leaves a seal that differs, and the
+            // next look reads the date again.
+            let seal = date_seal(&data_dir, date)?;
+            let read = DateRead::of(&data_dir, date)?;
+            let mut holder = self.holder();
+            if holder.data_dir.as_ref() == Some(&data_dir) && !holder.summaries.has_read(date) {
+                holder.summaries.take(read);
+                holder.seals.insert(date, seal);
             }
-            holder.built = match built {
-                Ok((mut summaries, seals)) => {
-                    for day in holder.pending.drain(..) {
-                        summaries.refresh(&day);
-                    }
-                    holder.seals = seals;
-                    Built::Ready(summaries)
-                }
-                Err(error) => Built::Failed(error.to_string()),
-            };
-        });
+        }
+        Ok(())
+    }
+
+    /// Read the summaries of every date of the data folder from `since` on.
+    pub(crate) fn read_since(&self, since: Date) -> Result<(), StoreError> {
+        let Some(data_dir) = self.holder().data_dir.clone() else {
+            return Ok(());
+        };
+        let later: Vec<Date> = dates(&data_dir)?
+            .into_iter()
+            .filter(|date| *date >= since)
+            .collect();
+        self.read(&later)
     }
 
     /// Take a committed date in again.
     pub(crate) fn refresh(&self, day: &Day) {
-        let mut holder = self.0.lock().unwrap();
-        match &mut holder.built {
-            Built::Ready(summaries) => summaries.refresh(day),
-            Built::Loading(_) => holder.pending.push(day.clone()),
-            Built::Failed(_) => {}
-        }
+        let mut holder = self.holder();
+        holder.summaries.refresh(day);
+        holder.seals.remove(&day.date);
     }
 
-    /// Read again each date whose `day.toml` changed since it was last read, this copy's commits
-    /// included; whether a date came, went or changed. Nothing while they are being read.
+    /// Read again each kept date whose `day.toml` changed since it was read, this copy's commits
+    /// included; whether one came, went or changed.
     pub(crate) fn take_in_changes(&self, data_dir: &Path) -> Result<bool, StoreError> {
-        let mut holder = self.0.lock().unwrap();
-        let Holder {
-            built: Built::Ready(summaries),
-            seals,
-            ..
-        } = &mut *holder
-        else {
-            return Ok(false);
-        };
-        let now = date_seals(data_dir)?;
-        if now == *seals {
+        let mut holder = self.holder();
+        if holder.data_dir.as_deref() != Some(data_dir) {
             return Ok(false);
         }
-        let changed: BTreeSet<Date> = now
-            .iter()
-            .filter(|(date, seal)| seals.get(*date) != Some(*seal))
-            .map(|(date, _)| *date)
-            .chain(
-                seals
-                    .keys()
-                    .filter(|date| !now.contains_key(*date))
-                    .copied(),
-            )
-            .collect();
-        for date in changed {
-            summaries.take_in(data_dir, date)?;
+        let mut changed = false;
+        for date in holder.summaries.read_dates() {
+            let seal = date_seal(data_dir, date)?;
+            if holder.seals.get(&date) != Some(&seal) {
+                holder.summaries.take_in(data_dir, date)?;
+                holder.seals.insert(date, seal);
+                changed = true;
+            }
         }
-        *seals = now;
-        Ok(true)
+        Ok(changed)
     }
 
-    /// Run `f` on the summaries; `None` while they are being read.
-    pub(crate) fn with<R>(&self, f: impl FnOnce(&Summaries) -> R) -> Result<Option<R>, String> {
-        match &self.0.lock().unwrap().built {
-            Built::Loading(_) => Ok(None),
-            Built::Ready(summaries) => Ok(Some(f(summaries))),
-            Built::Failed(error) => Err(format!("The dates could not be read: {error}")),
-        }
-    }
-
-    /// How many dates have been read, while they are.
-    pub(crate) fn building(&self) -> Option<Progress> {
-        match self.0.lock().unwrap().built {
-            Built::Loading(progress) => Some(progress),
-            _ => None,
-        }
-    }
-
-    /// Wait until every date is read; for the tests, which search right after a start.
-    #[cfg(test)]
-    pub(crate) fn wait(&self) {
-        while self.building().is_some() {
-            std::thread::sleep(std::time::Duration::from_millis(5));
-        }
+    /// Run `f` on the summaries read so far.
+    pub(crate) fn with<R>(&self, f: impl FnOnce(&Summaries) -> R) -> R {
+        f(&self.holder().summaries)
     }
 }

@@ -15,8 +15,6 @@ import { formatDay, formatShortDay } from "../dates";
 import { confirmBox } from "./confirm.svelte";
 import { presetRange, rangePresets, type DateRange, type RangePreset } from "./searchRange";
 
-// While the dates' summaries are being read the search is asked again after this many milliseconds.
-const LOADING_RETRY_MS = 500;
 // What the back end answers for work **Cancel** stopped.
 const STOPPED = "The search was stopped.";
 
@@ -26,8 +24,8 @@ const choice = (key: string): api.ReprintChoice => ({ day: key.slice(0, 10), ord
 
 // The work that may run: the search's pages, an export, Select all's count and a reprint.
 export type Job = "search" | "more" | "export" | "count" | "reprint";
-// How far the running work has come: the dates' summaries being read, then the dates read.
-export type SearchProgress = api.Progress & { stage: Job | "loading" };
+// How far the running work has come: the dates read.
+export type SearchProgress = api.Progress & { stage: Job };
 
 // The boxes as the owner left them: Search opens with them again while the program runs. The dates
 // are not kept; they start from the viewed day each time.
@@ -70,8 +68,6 @@ export class Search {
   private clicked: string | null = null;
   // Counts the searches started and the work cancelled, so a late answer is dropped.
   private runs = 0;
-  // The next ask while the dates' summaries are being read.
-  private retry: ReturnType<typeof setTimeout> | undefined;
 
   // The viewed date and today, which the choices of dates count from; and what lets the Day screen
   // and the panel recount after a reprint.
@@ -155,10 +151,9 @@ export class Search {
     await this.find();
   };
 
-  // The first page for the boxes and scope shown; asked again while the summaries are read.
+  // The first page for the boxes and scope shown.
   private find = async () => {
     const run = ++this.runs;
-    clearTimeout(this.retry);
     this.running = "search";
     this.progress = null;
     this.invalidate();
@@ -167,11 +162,6 @@ export class Search {
       const range = this.preset === "all" ? null : this.range;
       const page = await api.searchOrders(filter, range, this.newestFirst, (news) => this.take(run, news));
       if (run !== this.runs) return;
-      if (page.loading) {
-        this.progress = { stage: "loading", ...page.loading };
-        this.retry = setTimeout(this.find, LOADING_RETRY_MS);
-        return;
-      }
       this.settle(page);
     } catch (e) {
       if (run === this.runs) this.failed(e);
@@ -226,12 +216,11 @@ export class Search {
   cancel = async () => {
     const job = this.running;
     this.runs += 1;
-    clearTimeout(this.retry);
     this.running = null;
     this.progress = null;
     if (job === "search" && this.rows.length > 0) {
       const tickable = this.rows.filter((row) => !row.archived).length;
-      this.page = { loading: null, found: this.rows.length, tickable, batches: 0, finished: false, more: false };
+      this.page = { found: this.rows.length, tickable, batches: 0, finished: false, more: false };
     }
     if (job === "more" && this.page) this.page = { ...this.page, more: false };
     if (job === "search" || job === "more") this.cancelled = true;

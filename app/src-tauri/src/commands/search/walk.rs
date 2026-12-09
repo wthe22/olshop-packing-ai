@@ -124,8 +124,6 @@ pub struct News {
 /// Where a search stands after a page.
 #[derive(Debug, Default, PartialEq, Serialize)]
 pub struct PageView {
-    /// The dates' summaries are still being read, this far: nothing is searched yet.
-    pub(crate) loading: Option<Progress>,
     /// The orders found so far, the ones a tick can take among them, and their batches.
     pub(crate) found: usize,
     pub(crate) tickable: usize,
@@ -134,15 +132,6 @@ pub struct PageView {
     pub(crate) finished: bool,
     /// More orders come as the list is scrolled.
     pub(crate) more: bool,
-}
-
-impl PageView {
-    pub(crate) fn loading(progress: Progress) -> Self {
-        PageView {
-            loading: Some(progress),
-            ..PageView::default()
-        }
-    }
 }
 
 /// A search under way: the dates read so far and the orders found but not yet handed out.
@@ -193,7 +182,7 @@ impl Walk {
     pub(crate) fn page(
         &mut self,
         stop: &AtomicBool,
-        mut rows_of: impl FnMut(&DateFound) -> Vec<OrderRow>,
+        mut rows_of: impl FnMut(&DateFound) -> Result<Vec<OrderRow>, String>,
         mut news: impl FnMut(News),
     ) -> Result<PageView, String> {
         let (all, page) = (self.query.dates.len(), self.page);
@@ -214,7 +203,7 @@ impl Walk {
             let found = self.query.found(self.next)?;
             self.next += 1;
             self.count(&found);
-            let mut rows = rows_of(&found);
+            let mut rows = rows_of(&found)?;
             let mine: Vec<OrderRow> = rows.drain(..rows.len().min(page - given)).collect();
             given += mine.len();
             self.ahead.extend(rows);
@@ -239,7 +228,6 @@ impl Walk {
     fn view(&self) -> PageView {
         let finished = self.next >= self.query.dates.len();
         PageView {
-            loading: None,
             found: self.found,
             tickable: self.tickable,
             batches: self.batches.len(),

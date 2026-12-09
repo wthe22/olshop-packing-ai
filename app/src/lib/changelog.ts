@@ -1,4 +1,5 @@
-// The changelog (`app/CHANGELOG.md`): one entry per build, `## <version> — <date>`; under it a
+// The changelog (`app/CHANGELOG.md`): one entry per build, `## <version> — <date>`; under it the
+// version's marks, a line each (`Migration`, `No longer opens 0.8.0-beta.4 and older`); then a
 // `### <area>` heading for each page or output the build changed; under each heading its changes as
 // `- [Kind] Headline` lines, the indented lines after one its detail. What comes before the first
 // entry is the file's own note and is not shown. A word the file gets wrong is an error, so the tests
@@ -9,8 +10,16 @@
 export const KINDS = ["New", "Improved", "Fixed", "Changed", "Removed"] as const;
 export type Kind = (typeof KINDS)[number];
 
-// The flag beside the kind when the owner must do something, or something relied on works differently.
-export const BREAKING = "Breaking";
+// The flag beside the kind of a change that asks the owner for a step, once, without which something is
+// missing or wrong.
+export const TO_DO = "To do";
+
+// The mark of a version whose saved data the version before it cannot open: it raised the major
+// number of a saved file's schema.
+export const MIGRATION = "Migration";
+
+// The mark of a version that no longer opens the data of an older one.
+const DROPPED = /^No longer opens (\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?) and older$/;
 
 // Where a change is: the page or the output the owner sees, in the order a build lists them.
 export const AREAS = [
@@ -35,7 +44,7 @@ export type Area = (typeof AREAS)[number];
 
 export interface Change {
   kind: Kind;
-  breaking: boolean;
+  toDo: boolean;
   // One short line: what the owner sees.
   title: string;
   // How it works or why, in a sentence or two; empty for none.
@@ -52,6 +61,10 @@ export interface Release {
   version: string;
   // `2026-12-01`.
   date: string;
+  // The version before it cannot open the data it saves.
+  migration: boolean;
+  // The newest version whose data it no longer opens, with every older one.
+  dropped: string | null;
   sections: Section[];
 }
 
@@ -66,17 +79,26 @@ function isArea(word: string): word is Area {
   return (AREAS as readonly string[]).includes(word);
 }
 
-// A change line's words after `- `: its kind and the Breaking flag in brackets, then its headline.
+// A change line's words after `- `: its kind and the To do flag in brackets, then its headline.
 function parseChange(line: string): Change {
   const tagged = TAGGED.exec(line);
   if (!tagged) throw new Error(`A change without its kind: ${line}`);
   const words = tagged[1].split(",").map((word) => word.trim());
   for (const word of words) {
-    if (!isKind(word) && word !== BREAKING) throw new Error(`Not a changelog tag: ${word}`);
+    if (!isKind(word) && word !== TO_DO) throw new Error(`Not a changelog tag: ${word}`);
   }
   const kinds = words.filter(isKind);
   if (kinds.length !== 1) throw new Error(`A change has one kind: ${line}`);
-  return { kind: kinds[0], breaking: words.includes(BREAKING), title: tagged[2].trim(), detail: "" };
+  return { kind: kinds[0], toDo: words.includes(TO_DO), title: tagged[2].trim(), detail: "" };
+}
+
+// A line under a version's heading, before its first area: one of its marks.
+function parseMark(release: Release, line: string) {
+  if (release.sections.length > 0) throw new Error(`A mark after the areas: ${line}`);
+  const dropped = DROPPED.exec(line);
+  if (line === MIGRATION) release.migration = true;
+  else if (dropped) release.dropped = dropped[1];
+  else throw new Error(`Not a changelog mark: ${line}`);
 }
 
 // Every entry of the file, in its order.
@@ -86,7 +108,7 @@ export function parseChangelog(text: string): Release[] {
     if (line.startsWith("## ")) {
       const heading = HEADING.exec(line);
       if (!heading) throw new Error(`Not a changelog heading: ${line}`);
-      releases.push({ version: heading[1], date: heading[2], sections: [] });
+      releases.push({ version: heading[1], date: heading[2], migration: false, dropped: null, sections: [] });
       continue;
     }
     const release = releases.at(-1);
@@ -103,6 +125,8 @@ export function parseChangelog(text: string): Release[] {
       const change = release.sections.at(-1)?.changes.at(-1);
       if (!change) throw new Error(`A detail without its change: ${line}`);
       change.detail = change.detail ? `${change.detail} ${line.trim()}` : line.trim();
+    } else if (line.trim() !== "") {
+      parseMark(release, line.trim());
     }
   }
   return releases;
@@ -120,9 +144,14 @@ export function spans(text: string): { text: string; code: boolean }[] {
     .filter((part) => part.text !== "");
 }
 
-// Whether a build has a change the owner must act on, or that works differently.
-export function hasBreaking(release: Release): boolean {
-  return release.sections.some((section) => section.changes.some((change) => change.breaking));
+// The version before `version` in the file: for a test build the entry before it, for a release the
+// release before it; `null` when the file lists none.
+export function versionBefore(releases: Release[], version: string): string | null {
+  const at = releases.findIndex((release) => release.version === version);
+  if (at < 0) return null;
+  const older = releases.slice(at + 1);
+  const before = version.includes("-") ? older[0] : older.find((release) => !release.version.includes("-"));
+  return before?.version ?? null;
 }
 
 // `0.9` of `0.9.0-alpha.1` (and of `v0.9.0`).

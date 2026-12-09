@@ -99,7 +99,7 @@ fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
     };
     read(&state);
     save(&state);
-    state.summaries().wait();
+    state.summaries().reset(program.path().join("data"));
     let found = find(&state, ALL, None).unwrap();
     assert_eq!(
         (found["orders"].clone(), found["batches"].clone()),
@@ -120,6 +120,16 @@ fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
     assert_exported(&state, &program.path().join("Search.csv"));
     assert_reprinted(&state, found["rows"].as_array().unwrap());
     assert_restored(&state, &program.path().join("data").join(DAY));
+
+    // A later date whose day.toml cannot be opened, as a folder of that name: the search of the
+    // saved date alone cannot tell its orders' reprints, so it says so.
+    std::fs::create_dir_all(program.path().join("data/2026-10-20/day.toml")).unwrap();
+    let day = DateRange {
+        from: DAY.into(),
+        to: DAY.into(),
+    };
+    let refused = find(&state, ALL, Some(&day)).unwrap_err();
+    assert!(refused.contains("2026-10-20"), "{refused}");
 }
 
 /// A range finds the orders of its dates, both ends included; a range that runs backwards and a
@@ -182,7 +192,6 @@ fn assert_reprinted(state: &AppState, rows: &[Value]) {
     );
     assert_eq!(again["rows"][3]["reprints"], Value::Array(Vec::new()));
     let listed = serde_json::to_value(reprinted_orders(state, &today, 1).unwrap()).unwrap();
-    assert_eq!(listed["loading"], false);
     assert_eq!(listed["orders"][0]["order_id"], rows[0]["order_id"]);
     assert_eq!(listed["orders"][1]["found"]["group"], "1-Z");
     assert!(reprinted_orders(state, &today, 2).is_err(), "no reprint 2");

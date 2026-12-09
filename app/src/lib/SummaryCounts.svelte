@@ -33,8 +33,11 @@
 </SummaryCard>
 
 <style>
+  /* A name breaks between its words only, so a narrow card never cuts it into letters. */
   .name {
+    min-width: 7rem;
     font-weight: 600;
+    overflow-wrap: break-word;
   }
 
   /* The bar's track, as wide as the room the name leaves up to a limit. */

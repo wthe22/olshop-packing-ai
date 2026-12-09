@@ -230,6 +230,14 @@ fn an_accounts_summary_counts_its_orders_and_the_whole_ledger() {
         unlisted.is_clean(),
         "No account counts the orders of no listed shop: {unlisted:?}"
     );
+    let mut older = beta_right();
+    older[0] = "1 orders - 1 units - 1 groups - printed 10:05".into();
+    older[2] = "Z  Lainnya - 1 orders - 1 units".into();
+    let older = account_summary("account-older", "No account", &renamed, Some(&older), 1);
+    assert!(
+        older.is_clean(),
+        "a summary before 0.9.0-beta.2 counts one as 1 orders: {older:?}"
+    );
 }
 
 /// Toko Alfa's summary of the batch: orders 101 and 102.
@@ -244,8 +252,8 @@ fn alfa_right() -> Vec<String> {
 /// Toko Beta's summary of the batch: order 103.
 fn beta_right() -> Vec<String> {
     vec![
-        "1 orders - 1 units - 1 groups - printed 10:05".to_string(),
+        "1 order - 1 unit - 1 group - printed 10:05".to_string(),
         "6 pages read = 4 written + 2 left out (2 repeats, 0 saved earlier)".into(),
-        "Z  Lainnya - 1 orders - 1 units".into(),
+        "Z  Lainnya - 1 order - 1 unit".into(),
     ]
 }

@@ -97,6 +97,8 @@
           panel={shell.panel}
           day={shell.day}
           today={shell.today}
+          folds={shell.panelList.folds}
+          onToggleMonth={shell.panelList.toggle}
           onOpenDate={shell.openDate}
           onOpenFolder={shell.openFolder}
           onOpenArchive={() => shell.navigate("archive")}

@@ -1,11 +1,7 @@
 // The Day screen's Reprints card: which reprints show their orders, and those orders, asked the
-// first time a reprint opens (again after a moment while the dates' summaries are being read). The
-// markup is `ReprintsCard.svelte`.
+// first time a reprint opens. The markup is `ReprintsCard.svelte`.
 
 import * as api from "./api/search";
-
-// While the dates' summaries are being read the orders are asked again after this many milliseconds.
-const LOADING_RETRY_MS = 500;
 
 export class ReprintList {
   // The reprint numbers whose orders are shown.
@@ -35,8 +31,7 @@ export class ReprintList {
   private load = async (number: number) => {
     try {
       const result = await api.reprintedOrders(this.day(), number);
-      if (result.loading) setTimeout(() => this.load(number), LOADING_RETRY_MS);
-      else this.orders = { ...this.orders, [number]: result.orders };
+      this.orders = { ...this.orders, [number]: result.orders };
     } catch (e) {
       this.error = String(e);
     }

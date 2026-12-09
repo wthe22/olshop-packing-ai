@@ -16,7 +16,7 @@ use packing_engine::workflows::{Courier, courier_name};
 use crate::PDFIUM_VERSION;
 use crate::facts::{Row, Section};
 use crate::summary_pdf::SummaryFacts;
-use crate::summary_view::{BatchInputs, InputFile, Ledger, Part, Pick};
+use crate::summary_view::{BatchInputs, InputFile, Ledger, Part, Pick, RuleGroup};
 
 /// The header's counts: orders, units and group PDFs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -233,33 +233,54 @@ pub(crate) fn facts(record: &BatchSaved, whole: &BatchSaved, of: &SummaryFacts<'
         Part::Counts(section("Couriers", courier_rows(&record.orders, couriers))),
         Part::Facts(warnings),
     ]);
-    let after = [
-        section(
-            &format!("Sort rule · {}", record.sort_rule.name),
-            record
-                .sort_rule
-                .label_groups
-                .iter()
-                .map(|group| {
-                    let filter = group.filter.as_deref().unwrap_or("every order left");
-                    Row::new(format!("{} · {filter}", group.name)).key(group.code.clone())
-                })
-                .collect(),
-        ),
-        section(
-            "Versions",
-            vec![Row::new(format!(
-                "schema {SCHEMA} · Packing v{app} · PDFium {PDFIUM_VERSION}"
-            ))],
-        ),
-    ];
+    let versions = section(
+        "Versions",
+        vec![Row::new(format!(
+            "schema {SCHEMA} · Packing v{app} · PDFium {PDFIUM_VERSION}"
+        ))],
+    );
     before
-        .chain([Part::inputs(vec![batch_inputs(
-            whole,
-            None,
-            of.input_shops,
-        )])])
-        .chain(after.into_iter().map(Part::Facts))
+        .chain([
+            Part::inputs(vec![batch_inputs(whole, None, of.input_shops)]),
+            rule(record),
+            Part::Facts(versions),
+        ])
+        .collect()
+}
+
+/// The batch's sort rule as it saved it: the rule's label order, then each group with its filter and
+/// its own label order.
+fn rule(record: &BatchSaved) -> Part {
+    let rule = &record.sort_rule;
+    Part::Rule {
+        heading: format!("Sort rule · {}", rule.name),
+        label_order: format!("Labels: {}", rule.label_order.describe()),
+        groups: rule
+            .label_groups
+            .iter()
+            .map(|group| RuleGroup {
+                code: group.code.clone(),
+                name: group.name.clone(),
+                filter: group.filter.clone(),
+                label_order: group.label_order.as_ref().map(LabelOrder::describe),
+            })
+            .collect(),
+    }
+}
+
+/// The PDF's rows of the rule's groups: the code as the key, then *Sepatu · name contains
+/// "sepatu"*, and the group's own label order when it has one.
+pub(crate) fn rule_rows(groups: &[RuleGroup]) -> Vec<Row> {
+    groups
+        .iter()
+        .map(|group| {
+            let filter = group.filter.as_deref().unwrap_or("every order left");
+            let text = match &group.label_order {
+                None => format!("{} · {filter}", group.name),
+                Some(order) => format!("{} · {filter} · Labels: {order}", group.name),
+            };
+            Row::new(text).key(group.code.clone())
+        })
         .collect()
 }
 

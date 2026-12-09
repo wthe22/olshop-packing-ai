@@ -8,7 +8,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.9.0-beta.1                                                                │
+│  ◈ Packing v0.9.0-beta.2                                                                │
 │  Where should Packing keep its data?                                                   │
 │  The labels, group PDFs and summary PDFs are kept there, one folder per date.          │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
@@ -56,10 +56,10 @@ answer, and nothing is written.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.9.0-beta.1                                                                │
+│  ◈ Packing v0.9.0-beta.2                                                                │
 │  Some dates are in an older format                                                     │
 │  2 dates were saved by an older version. Migrating writes their day.toml files again;   │
-│  nothing else changes.                                                                  │
+│  nothing else changes. Afterwards that version opens them for viewing only.             │
 │  ┌────────────────────────────────────────────────────────────────────────────────┐    │
 │  │ 2026-10-07\day.toml                                                       3.0  │    │
 │  │ 2026-10-08\day.toml                                                       3.0  │    │
@@ -70,6 +70,10 @@ answer, and nothing is written.
 ```
 
 - **The list** names each file as `{date}\day.toml` with the schema it names now; it scrolls when long.
+- **Afterwards**: a migration of a lower Y says that the version that saved the dates still opens them, for
+  viewing only ([D-APP-34](../decisions/versions.md)). A migration that raises an X names instead the
+  versions that will no longer open them (*v0.9.0-alpha.6 and earlier cannot open them afterwards*); no
+  migration of this app raises an X yet.
 - **Migrate** writes the dates again one after the other, each as an ordinary commit under the data
   folder's lock, on its own thread, the card showing *Migrating dates: 12 of 300*. Both buttons wait.
   When every date is done, the Day screen opens as at any start.

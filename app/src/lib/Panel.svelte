@@ -4,7 +4,7 @@
   // draft first) is the shell's.
   import type { PanelView } from "./api/panel";
   import { months } from "./panel";
-  import { Folds } from "./folds.svelte";
+  import type { Folds } from "./folds.svelte";
   import { texts } from "../texts";
   import { formatMonth, formatShortDay } from "../dates";
   import { dismiss } from "./dismiss";
@@ -14,6 +14,8 @@
     panel,
     day,
     today,
+    folds,
+    onToggleMonth,
     onOpenDate,
     onOpenFolder,
     onOpenArchive,
@@ -21,13 +23,15 @@
     panel: PanelView;
     day: string;
     today: string;
+    // Which months are open: the shell's, as only their dates are read.
+    folds: Folds;
+    onToggleMonth: (month: { key: string; startsOpen: boolean }) => void;
     onOpenDate: (date: string) => void;
     onOpenFolder: (path: string) => void;
     onOpenArchive: () => void;
   } = $props();
 
   const list = $derived(months(panel.dates, day, today));
-  const folds = new Folds();
   // The date whose row menu is open.
   let menuFor = $state<string | null>(null);
   // The menu opens upward when its row is too near the window's foot.
@@ -57,7 +61,7 @@
     {#each list as month (month.key)}
       {@const open = folds.isOpen(month)}
       <li>
-        <button class="month" onclick={() => folds.toggle(month)}>
+        <button class="month" onclick={() => onToggleMonth(month)}>
           <span class="chevron" class:open>▸</span>
           {formatMonth(month.key)}
         </button>

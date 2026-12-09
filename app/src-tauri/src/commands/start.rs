@@ -57,7 +57,7 @@ pub struct StartInfo {
 }
 
 /// Open the data folder `packing-app.toml` names, as at start: the lock taken, the rules of its
-/// two files checked, every date's summary read. A folder that does not open names why.
+/// two files checked; no date is read yet. A folder that does not open names why.
 pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
     let program = state.program();
     let mut problem = None;
@@ -93,7 +93,7 @@ pub(crate) fn open_data(state: &AppState, dir: PathBuf) -> Result<(), String> {
     let data = Data::new(dir).map_err(|error| error.to_string())?;
     settings::ensure_files(state.program())?;
     settings::workflows(state.program())?;
-    state.summaries().rebuild(data.dir.clone());
+    state.summaries().reset(data.dir.clone());
     state.set_data(data);
     Ok(())
 }

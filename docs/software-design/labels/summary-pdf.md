@@ -32,7 +32,7 @@ Summary · All accounts · 2026-10-07 · batch 2                                
 
 - The header takes the top 23 mm: `Summary · <All accounts | account> · <date> · batch <b>` (13 pt bold) and
   `page x/y` in the first 7 mm, `<orders> orders · <units> units · <groups> groups · printed hh:mm`
-  (9.5 pt) in the next 5 mm, then a 1 mm gap. The body starts at 23 mm on every page.
+  (9.5 pt; one of each in the singular, *1 order · 1 unit · 1 group*) in the next 5 mm, then a 1 mm gap. The body starts at 23 mm on every page.
 - A section is a grey bar with its heading (11 pt bold) and, at its right, the section's own counts
   (9.5 pt); then its rows. A bar's heading, a row's text and everything at the right sit 2 mm in from the
   bar's ends, so they line up down the page.
@@ -55,7 +55,7 @@ The first pages say what the batch is, so the paper alone can be traced:
 | Couriers | The batch's orders per courier, by the courier's **name** in `parser.toml` (its code when the file no longer names it), most first, *Unknown* last: *86 orders*. The count the owner hands over at the pickup |
 | Warnings | The read warnings. The verifier's findings come after this file is written, so they are on the Day card and in `day.toml`, not here |
 | Inputs | Each input: the name it had, then ` · ` and the shops of its orders when it has any (*labels_3.pdf · Toko Alfa*, several separated by `, `: [D-APP-50](../decisions/versions.md)), its pages, its short hash — the first 12 characters of its SHA-256, in Consolas, as its stored name ends (R-LABEL-15). Then the ledger in bold: *1000 pages read = 986 written + 14 left out (14 repeats, 0 saved earlier)* |
-| Sort rule · `<name>` | Each group: its code as the key, then *Sepatu · name contains "sepatu"* |
+| Sort rule · `<name>` | Under the bar, in 9.5 pt as under a group's bar, how the labels of a group without an order of its own are ordered: *Labels: Legacy order*, or the rule's order in words ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar)). Then each group: its code as the key, then *Sepatu · name contains "sepatu"*, *Lainnya · every order left* for the group without a filter, and after it *· Labels: Ship by Earliest first* when the group has an order of its own |
 | Versions | `schema 1.0 · Packing v0.2 · PDFium <version>` |
 
 A section with nothing to list says *none*. The group PDFs are on the group pages; an instant order's
@@ -64,7 +64,7 @@ pickup code is on its own label and is its tracking ID.
 ## The group pages
 
 Each group PDF in group order, as the v0.1 packing list printed it: a bar with the group's code and name
-(`A  Sepatu`) and, at its right, `<orders> orders · <units> units`; under the bar, one line in 9.5 pt that
+(`A  Sepatu`) and, at its right, `<orders> orders · <units> units` (*1 order · 1 unit*); under the bar, one line in 9.5 pt that
 says how its labels are ordered, the group's own label order or the rule's as the batch saved it, in the
 Plan screen's words: *Labels: Total quantity High to low, then by Product name A to Z*, or *Labels: Legacy
 order* ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar));
@@ -116,8 +116,9 @@ and renamed over the old one; one open in a viewer that locks it stops the write
 V6 of [verification](../app/verification.md) reads three things back as text and compares them with the
 files: the first page header's `<orders> orders · <units> units · <groups> groups`, the ledger's
 `<read> pages read = <written> written + <left> left out`, and each group bar's `<orders> orders · <units>
-units`, in group order, looked for after the ledger. Their words and order are fixed for that reason — a group bar reads *1 orders* —
-and the numbers have no thousands separator. A group bar is told from the header by the header's
+units`, in group order, looked for after the ledger. Their words and order are fixed for that reason; a word
+is read with or without its *s* (*1 order*; a summary written before 0.9.0-beta.2 reads *1 orders*), and the
+numbers have no thousands separator. A group bar is told from the header by the header's
 `<groups> groups` after its units. The group's name before its counts is not read: `lopdf` reads no text of
 a character drawn with the CID font (an `é` in a name). An account's row on the facts pages reads like a
 group bar, which is why the bars are looked for only after the ledger. The label order line under a bar holds

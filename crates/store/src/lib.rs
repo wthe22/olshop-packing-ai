@@ -23,7 +23,7 @@ pub use archive::{
     ArchivePlan, Archived, NotArchivable, PdfFile, archive, holds_pdf, is_archived, plan_archive,
 };
 pub use date::{ChangedFile, DateFiles, DateFolder, OpenedDate, open_date, view_date};
-pub use dates::{date_seals, dates, newest_batch_rule};
+pub use dates::{date_seal, dates, newest_batch_rule};
 pub use day::{
     DAY_TOML, DAY_TOML_SCHEMA, Damage, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV,
     ORDERS_CSV_SCHEMA, Reprint, read_day_head, unseal,
@@ -39,4 +39,4 @@ pub use migrate::{StaleDate, migrate_date, stale_dates};
 pub use older::{OlderData, OlderVersion, older_data};
 pub use outputs::{MissingOutput, missing_outputs};
 pub use partial::{Settled, partial_dir};
-pub use summary::{ReprintMark, Summaries};
+pub use summary::{DateRead, ReprintMark, Summaries};

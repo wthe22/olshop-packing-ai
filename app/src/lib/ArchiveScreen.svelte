@@ -23,7 +23,6 @@
     const opened = new ArchivePage(archiving);
     page = opened;
     opened.load();
-    return opened.close;
   });
 
   const folds = new Folds();
@@ -113,7 +112,7 @@
                       >{formatShortDay(row.date)}{#if row.today}<span class="today">{texts.panel.today}</span
                         >{/if}</td
                     >
-                    <td class="number">{row.orders ?? ""}</td>
+                    <td class="number">{row.orders}</td>
                     <td class="number">{formatSize(row.size_bytes)}</td>
                     <td class="state">{row.archived ? words.archived : ""}</td>
                   </tr>

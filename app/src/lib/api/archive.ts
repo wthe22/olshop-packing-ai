@@ -27,8 +27,8 @@ export interface Pdfs {
 export interface ArchiveRow {
   date: string;
   today: boolean;
-  // Its saved orders; `null` while the dates' summaries are being read.
-  orders: number | null;
+  // Its saved orders.
+  orders: number;
   // Every file of its folder together, in bytes.
   size_bytes: number;
   archived: boolean;
@@ -37,8 +37,6 @@ export interface ArchiveRow {
 }
 
 export interface ArchivePage {
-  // The dates' summaries are still being read: no orders yet.
-  loading: boolean;
   // The data folder's size.
   total_bytes: number;
   // Newest first.

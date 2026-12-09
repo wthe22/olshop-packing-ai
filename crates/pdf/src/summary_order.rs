@@ -61,7 +61,11 @@ impl SummaryView {
                 Part::Contents { rows, .. } => sort(rows, order.contents.direction, |a, b| {
                     content_cmp(order.contents.key, a, b)
                 }),
-                Part::Facts(_) | Part::Counts(_) | Part::Days { .. } | Part::Inputs { .. } => {}
+                Part::Facts(_)
+                | Part::Counts(_)
+                | Part::Rule { .. }
+                | Part::Days { .. }
+                | Part::Inputs { .. } => {}
             }
         }
         self

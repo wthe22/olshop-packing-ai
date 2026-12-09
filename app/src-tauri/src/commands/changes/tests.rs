@@ -13,6 +13,7 @@ use testkit::{TempDir, batch};
 
 use super::*;
 use crate::commands::day::{Mark, mark, overview};
+use crate::commands::panel::panel;
 use crate::commands::start::{start_information, use_folder};
 use crate::testing;
 
@@ -28,7 +29,7 @@ fn two_copies(tag: &str) -> (TempDir, AppState, AppState) {
     let second = AppState::new(program.path().to_path_buf());
     start_information(&second).expect("the second copy opens the folder the first uses");
     for state in [&first, &second] {
-        state.summaries().wait();
+        panel(state, &[DAY[..7].to_string()]).unwrap();
         overview(state, DAY).unwrap();
         changes(state).unwrap();
     }

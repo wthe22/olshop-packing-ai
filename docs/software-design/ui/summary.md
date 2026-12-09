@@ -41,8 +41,16 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 - **The parts** are those of the PDF, one under the other, each a card under its shaded head: the facts,
   each group with its order contents, the picks; for a date, the batches as their Day cards show them, the
   couriers, the inputs, the day's picks and order contents. **Accounts** and **Couriers** stand side by side
-  (stacked on a narrow window), each name with its part of the orders as a bar and a percentage. The page
+  (stacked when the parts are narrower than 60rem, as at 1093 px with the panel shown; a name wraps
+  between its words only), each name with its part of the orders as a bar and a percentage. The page
   scrolls; nothing is cut into pages, and a long table is drawn 100 rows at a time as it is scrolled.
+- **Rows of facts** (the warnings, the versions, a day summary's batches) are as the PDF's: a row without a
+  key starts at the card's left, and one without counts runs to its right.
+- **The sort rule** of a batch says under its head, muted as a group's line, how the labels of a group
+  without an order of its own are ordered: *Labels: Legacy order*, or the rule's order in words. Then a table
+  under *Group*, *Filter*, *Labels*: each group's code and name, its filter (*Every order left*, faint, for the
+  group without one) and its own label order (*As the rule*, faint, when it has none)
+  ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar)).
 - **Inputs** is a table under the heads *File*, *Shops*, *Pages*, *Hash*: each label PDF with the shops of its
   orders ([D-APP-50](../decisions/versions.md); several only for a PDF this app wrote from several shops, empty
   when no order names a sender), its pages and short hash, then a line of where the batch's pages went (*130 pages read · 129 written · 1 left out (1 repeat,

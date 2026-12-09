@@ -15,18 +15,19 @@ use crate::{BatchSummaryCheck, Findings};
 fn counts_re() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
     R.get_or_init(|| {
-        Regex::new(r"(\d+) orders\D+(\d+) units\D+(\d+) groups").expect("built-in counts regex")
+        Regex::new(r"(\d+) orders?\D+(\d+) units?\D+(\d+) groups?").expect("built-in counts regex")
     })
 }
 
-/// A group bar's counts, `<orders> orders · <units> units`, looked for after the ledger: the group
+/// A group bar's counts, `<orders> orders · <units> units` (`1 order`, `1 unit` since
+/// 0.9.0-beta.2, `1 orders` before), looked for after the ledger: the group
 /// pages follow the facts pages, whose account rows read the same. The page header's counts read
 /// the same too and go on to `<groups> groups`, which tells the two apart. The group's name before them is not
 /// read: lopdf reads no text of a character the summary draws with its CID font (an `é` in a name).
 fn group_re() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
     R.get_or_init(|| {
-        Regex::new(r"(\d+) orders\D+(\d+) units(\D+\d+ groups)?").expect("built-in group regex")
+        Regex::new(r"(\d+) orders?\D+(\d+) units?(\D+\d+ groups?)?").expect("built-in group regex")
     })
 }
 

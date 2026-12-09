@@ -30,7 +30,6 @@ const row = (order_id, group = "1-A") => ({
 });
 
 const page = (found, more = false, finished = !more) => ({
-  loading: null,
   found,
   tickable: found,
   batches: 1,
@@ -78,8 +77,7 @@ test("the result line, a row's items and the fixed texts", () => {
   );
   assert.deepEqual(
     [
-      words.progress("loading", 0, 0),
-      words.progress("loading", 3, 31),
+      words.progress("search", 0, 0),
       words.progress("search", 2, 31),
       words.progress("export", 2, 31),
       words.progress("count", 2, 31),
@@ -87,8 +85,7 @@ test("the result line, a row's items and the fixed texts", () => {
       words.progress("reprint", 31, 31),
     ],
     [
-      "Reading the dates",
-      "Reading the dates: date 3 of 31",
+      "Searching",
       "Searching: date 2 of 31",
       "Exporting: date 2 of 31",
       "Counting the orders: date 2 of 31",
@@ -185,7 +182,7 @@ test("a search finds rows, ticks choose them and Reprint writes them into today"
   });
 });
 
-test("a filter that does not parse shows its error; while the dates are read it is asked again", async () => {
+test("a filter that does not parse shows its error", async () => {
   useBackend({
     tree_to_filter: () => {
       throw "line 1, col 13: a value is missing";
@@ -195,22 +192,6 @@ test("a filter that does not parse shows its error; while the dates are read it 
   await broken.run();
   assert.equal(broken.error, "line 1, col 13: a value is missing");
   assert.equal(broken.busy, false);
-
-  let asked = 0;
-  useBackend({
-    tree_to_filter: () => 'name contains "sepatu"',
-    search_orders: (args) => {
-      asked += 1;
-      return asked === 1 ? { ...page(0), loading: { done: 3, all: 31 } } : sends(two, page(2))(args);
-    },
-  });
-  const waiting = new Search(() => "2026-10-07", () => "2026-10-27", () => {});
-  await waiting.run();
-  assert.deepEqual(waiting.progress, { stage: "loading", done: 3, all: 31 });
-  assert.equal(waiting.running, "search", "Cancel stays while the dates are read");
-  assert.equal(waiting.page, null);
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  assert.deepEqual([waiting.progress, waiting.running, waiting.page.found], [null, null, 2]);
 });
 
 test("Cancel stops a search: the rows it handed over stay and no more come", async () => {

@@ -1,6 +1,7 @@
 //! Each date's summary (accounts.md, *Listing and opening dates*), read from its `day.toml` alone:
-//! its number of orders, its live inputs, which tell an archived date, and its reprints. The panel
-//! lists every date and Search marks a reprinted order from them without reading any date's orders.
+//! its number of orders, its live inputs, which tell an archived date, and its reprints. A date is read
+//! the first time it is asked for and kept: the panel lists the dates of the months it shows and Search
+//! marks a reprinted order from them without reading any date's orders.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -11,7 +12,6 @@ use packing_engine::ids::OrderId;
 use crate::StoreError;
 use crate::archive::is_archived;
 use crate::date::{DateFolder, missing_day_toml, read_text};
-use crate::dates::dates;
 use crate::day::{DAY_TOML, Damage, Day, Reprint, read_day_head};
 use crate::inputs::live_inputs;
 
@@ -31,92 +31,121 @@ struct DateSummary {
     reprints: Vec<Reprint>,
 }
 
-/// The summary of every date of the data folder.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Summaries {
-    dates: BTreeMap<Date, DateSummary>,
-    /// The dates whose `day.toml` is damaged: named in the panel.
-    pub damaged: BTreeMap<Date, Damage>,
+impl DateSummary {
+    fn of(day: &Day, orders: usize) -> Self {
+        DateSummary {
+            orders,
+            live_inputs: live_inputs(day),
+            reprints: day.reprints.clone(),
+        }
+    }
 }
 
-impl Summaries {
-    /// Read every date's `day.toml`, telling `read` how many of how many dates are read after each.
-    pub fn build(data_dir: &Path, mut read: impl FnMut(usize, usize)) -> Result<Self, StoreError> {
-        let mut summaries = Summaries::default();
-        let all = dates(data_dir)?;
-        for (done, date) in all.iter().enumerate() {
-            summaries.take_in(data_dir, *date)?;
-            read(done + 1, all.len());
-        }
-        Ok(summaries)
-    }
+#[derive(Clone, Debug, PartialEq)]
+enum Found {
+    Summary(DateSummary),
+    Damaged(Damage),
+    /// No `day.toml`: nothing saved yet, or the date is gone.
+    Nothing,
+}
 
-    /// Read a date's `day.toml` again: it came, went or changed on disk.
-    pub fn take_in(&mut self, data_dir: &Path, date: Date) -> Result<(), StoreError> {
+/// One date's `day.toml` as its summary reads it, to be taken in.
+#[derive(Clone, Debug, PartialEq)]
+pub struct DateRead {
+    date: Date,
+    found: Found,
+}
+
+impl DateRead {
+    /// Read `date`'s `day.toml` from `data_dir`.
+    pub fn of(data_dir: &Path, date: Date) -> Result<Self, StoreError> {
         let dir = DateFolder::new(data_dir, date).dir().to_path_buf();
         let read = match read_text(&dir.join(DAY_TOML))? {
             Some(text) => read_day_head(date, &text).map(Some),
             None => missing_day_toml(&dir).map_or(Ok(None), Err),
         };
-        match read {
-            Ok(Some((day, orders))) => self.put(&day, orders),
-            Ok(None) => {
-                self.dates.remove(&date);
-                self.damaged.remove(&date);
+        let found = match read {
+            Ok(Some((day, orders))) => Found::Summary(DateSummary::of(&day, orders)),
+            Ok(None) => Found::Nothing,
+            Err(damage) => Found::Damaged(damage),
+        };
+        Ok(DateRead { date, found })
+    }
+}
+
+/// The summaries of the dates of the data folder read so far.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Summaries {
+    dates: BTreeMap<Date, DateSummary>,
+    /// The dates read whose `day.toml` is damaged: named in the panel.
+    pub damaged: BTreeMap<Date, Damage>,
+    /// Every date read, whatever it held.
+    read: BTreeSet<Date>,
+}
+
+impl Summaries {
+    /// Whether `date` was read.
+    pub fn has_read(&self, date: Date) -> bool {
+        self.read.contains(&date)
+    }
+
+    /// The dates read, oldest first.
+    pub fn read_dates(&self) -> Vec<Date> {
+        self.read.iter().copied().collect()
+    }
+
+    /// Keep a date as it was read, in place of what was kept of it.
+    pub fn take(&mut self, read: DateRead) {
+        let date = read.date;
+        self.read.insert(date);
+        self.dates.remove(&date);
+        self.damaged.remove(&date);
+        match read.found {
+            Found::Summary(summary) => {
+                self.dates.insert(date, summary);
             }
-            Err(damage) => {
-                self.dates.remove(&date);
+            Found::Damaged(damage) => {
                 self.damaged.insert(date, damage);
             }
+            Found::Nothing => {}
         }
+    }
+
+    /// Read a date's `day.toml` again: it came, went or changed on disk.
+    pub fn take_in(&mut self, data_dir: &Path, date: Date) -> Result<(), StoreError> {
+        self.take(DateRead::of(data_dir, date)?);
         Ok(())
     }
 
     /// A date as a commit left it.
     pub fn refresh(&mut self, day: &Day) {
         let orders = day.live.values().map(|live| live.saved.orders.len()).sum();
-        self.put(day, orders);
+        self.take(DateRead {
+            date: day.date,
+            found: Found::Summary(DateSummary::of(day, orders)),
+        });
     }
 
-    fn put(&mut self, day: &Day, orders: usize) {
-        self.damaged.remove(&day.date);
-        self.dates.insert(
-            day.date,
-            DateSummary {
-                orders,
-                live_inputs: live_inputs(day),
-                reprints: day.reprints.clone(),
-            },
-        );
+    /// The saved orders of `date`, none of a damaged date or one without a saved batch; `None` until it
+    /// is read.
+    pub fn orders(&self, date: Date) -> Option<usize> {
+        self.has_read(date)
+            .then(|| self.dates.get(&date).map_or(0, |summary| summary.orders))
     }
 
-    /// The number of saved orders of each date that has any.
-    pub fn counts(&self) -> BTreeMap<Date, usize> {
+    /// Whether `date` is archived, as its folder is now; not until it is read.
+    pub fn archived(&self, data_dir: &Path, date: Date) -> bool {
+        self.dates.get(&date).is_some_and(|summary| {
+            is_archived(DateFolder::new(data_dir, date).dir(), &summary.live_inputs)
+        })
+    }
+
+    /// Every reprint made on `since` or later, of the dates read, that printed the order of `order_id`
+    /// again, oldest first. A reprint prints labels already saved, so one made before an order's date
+    /// printed another label of it.
+    pub fn reprints_of(&self, order_id: &OrderId, since: Date) -> Vec<ReprintMark> {
         self.dates
-            .iter()
-            .filter(|(_, summary)| summary.orders > 0)
-            .map(|(date, summary)| (*date, summary.orders))
-            .collect()
-    }
-
-    /// The dates of the data folder that are archived, as their folders are now.
-    pub fn archived_dates(&self, data_dir: &Path) -> BTreeSet<Date> {
-        self.dates
-            .iter()
-            .filter(|(date, summary)| {
-                is_archived(
-                    DateFolder::new(data_dir, **date).dir(),
-                    &summary.live_inputs,
-                )
-            })
-            .map(|(date, _)| *date)
-            .collect()
-    }
-
-    /// Every reprint that printed the order of `order_id` again, oldest first.
-    pub fn reprints_of(&self, order_id: &OrderId) -> Vec<ReprintMark> {
-        self.dates
-            .iter()
+            .range(since..)
             .flat_map(|(date, summary)| summary.reprints.iter().map(move |made| (*date, made)))
             .filter(|(_, reprint)| reprint.order_ids.contains(order_id))
             .map(|(date, reprint)| ReprintMark {

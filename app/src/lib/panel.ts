@@ -9,6 +9,9 @@ export interface Month<T extends { date: string }> {
   startsOpen: boolean;
 }
 
+// The month of a date: `2026-10` of `2026-10-07`.
+export const monthOf = (date: string) => date.slice(0, 7);
+
 export function months<T extends { date: string }>(
   dates: T[],
   openDay: string,
@@ -16,7 +19,7 @@ export function months<T extends { date: string }>(
 ): Month<T>[] {
   const list: Month<T>[] = [];
   for (const row of dates) {
-    const key = row.date.slice(0, 7);
+    const key = monthOf(row.date);
     const last = list[list.length - 1];
     if (last?.key === key) {
       last.rows.push(row);
@@ -24,7 +27,7 @@ export function months<T extends { date: string }>(
       list.push({
         key,
         rows: [row],
-        startsOpen: key === openDay.slice(0, 7) || key === today.slice(0, 7),
+        startsOpen: key === monthOf(openDay) || key === monthOf(today),
       });
     }
   }

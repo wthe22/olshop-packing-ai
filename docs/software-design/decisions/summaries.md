@@ -73,6 +73,13 @@ line under each group over one line on the facts page, since a group may have it
 once, with the summary's parts, so the screen and the PDF say the same; its words are checked against the
 window's in the tests. It holds no digit, so the verifier still reads each bar's counts (V6).
 
+**The rule's own order (2026-12-09).** The owner's words: in the summary view the sort rule's label order
+was not shown yet; show it, and make the part less plain. The Sort rule section says the rule's order under
+its bar, in the same words and size (*Labels: Legacy order*), and a group with an order of its own says it
+after its filter. On the screen the section is a table under *Group*, *Filter*, *Labels*, the rule's line
+under its head as a group's; a group without a filter reads *Every order left* and one without its own order
+*As the rule*, both faint. Its words hold no count, so V6 still finds each group bar's.
+
 **Applies to.** [summary PDF › The group pages](../labels/summary-pdf.md#the-group-pages),
 [Summary](../ui/summary.md).
 

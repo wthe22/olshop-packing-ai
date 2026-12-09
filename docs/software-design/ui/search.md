@@ -69,8 +69,7 @@ Where the results are 72 rem wide or more, the label column also holds the group
   kept ready by the back end; when the list is scrolled near its end the next 100 come, and the back end
   reads on until 100 more are ready. Cards of a date show as soon as it is read, so one order found on an
   early date shows while the rest are still read.
-- **While it searches**: a line and a bar under the box, *Searching: date 12 of 31* (*Reading the dates:
-  date 3 of 31* first, just after the program starts); a moving bar before the first date is told. While
+- **While it searches**: a line and a bar under the box, *Searching: date 12 of 31*; a moving bar before the first date is told. While
   the next page is read, *Searching: date 40 of 365* stands under the cards. **Cancel** stands in
   **Search**'s place and stops it: the cards shown stay and no more come. Changing a box or the dates
   stops it too, so the rows always match what is shown; a new search stops the one before.

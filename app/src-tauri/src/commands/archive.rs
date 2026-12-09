@@ -175,8 +175,8 @@ pub struct PdfsView {
 pub struct ArchiveRow {
     date: String,
     today: bool,
-    /// Its saved orders, from its summary; none while the summaries are being read.
-    orders: Option<usize>,
+    /// Its saved orders, from its summary.
+    orders: usize,
     /// Every file of its folder together.
     size_bytes: u64,
     archived: bool,
@@ -187,26 +187,27 @@ pub struct ArchiveRow {
 
 #[derive(Debug, Serialize)]
 pub struct ArchivePage {
-    /// The dates' summaries are still being read: no orders yet.
-    loading: bool,
     /// The data folder's size.
     total_bytes: u64,
     /// Newest first.
     dates: Vec<ArchiveRow>,
 }
 
-/// The page, reading each date's files; `read` is told after each date.
+/// The page, reading each date's files and its summary, which is kept; `read` is told after each date.
 pub(crate) fn page(
     state: &AppState,
     mut read: impl FnMut(Progress),
 ) -> Result<ArchivePage, String> {
     let dir = state.with_data(|data| Ok(data.dir.clone()))?;
-    let counts = state.summaries().with(|summaries| summaries.counts())?;
     let today = today();
     let all = dates(&dir).map_err(|error| error.to_string())?;
     let mut rows = Vec::new();
     for (done, date) in all.iter().copied().rev().enumerate() {
         let folder = DateFolder::new(&dir, date);
+        state
+            .summaries()
+            .read(&[date])
+            .map_err(|error| error.to_string())?;
         let (archived, archive) = match plan_archive(&folder, today) {
             Ok(plan) => (
                 false,
@@ -221,9 +222,10 @@ pub(crate) fn page(
         rows.push(ArchiveRow {
             date: date.to_string(),
             today: date == today,
-            orders: counts
-                .as_ref()
-                .map(|counts| counts.get(&date).copied().unwrap_or(0)),
+            orders: state
+                .summaries()
+                .with(|summaries| summaries.orders(date))
+                .unwrap_or(0),
             size_bytes: folder_size(folder.dir()).map_err(|error| error.to_string())?,
             archived,
             archive,
@@ -234,7 +236,6 @@ pub(crate) fn page(
         });
     }
     Ok(ArchivePage {
-        loading: counts.is_none(),
         total_bytes: folder_size(&dir).map_err(|error| error.to_string())?,
         dates: rows,
     })

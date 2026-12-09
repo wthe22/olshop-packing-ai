@@ -9,11 +9,24 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-09)
 
-- **Todo of 2026-12-09 (latest) — the changelog's Migration mark in place of Breaking.** The owner's words of
-  2026-12-09, in a session of the manager app: Breaking is not what the owner has in mind; the owner wants an
-  indicator that a migration is required, for when it makes data unreadable by the previous version. Written
-  here as a task for a session in this repository, at the owner's word:
-  [changelog-migration-mark.md](changelog-migration-mark.md). Not built yet.
+- **Handoff of 2026-12-09 (latest) — v0.9.0-beta.2: Migration and To do in the changelog; dates read when
+  needed; the sort rule's label order on the summary.** The owner's words of 2026-12-09: Breaking is not
+  what the owner has in mind, the owner wants a mark that a migration is required, for a version whose data
+  the previous one cannot read ([D-APP-49](../../software-design/decisions/versions.md)); to start faster,
+  read only the current month's label data at start and the rest on demand, remembered so nothing is parsed
+  twice ([D-APP-15](../../software-design/decisions/app-features.md)); the summary view did not show the
+  sort rule's label order, and looked a bit ugly
+  ([D-LABEL-31](../../software-design/decisions/summaries.md)). No stored data changed; no migration. What
+  to try: (1) **Start** on a data folder with many months: the dates list opens at once with this month's
+  counts; unfold an older month and its counts come, at once the second time. Search's *Reprinted* mark,
+  the Archive page and a reprint work as before, except that a reprint marks an order only when it was made
+  on or after the order's date. (2) Settings › About › **View Changelog**: the legend reads *Migration*,
+  *To do* and the kinds; no version is marked *Migration* yet. (3) A batch's **Summary**: the Sort rule card
+  says *Labels: …* under its head, then each group under *Group*, *Filter*, *Labels*; at the laptop's size
+  Accounts and Couriers stand one above the other with their names whole; a group with one order says
+  *1 order · 1 unit*. (4) **Save to PDF** of that summary: the Sort rule section's *Labels:* line under its
+  bar; it saves without a finding (V6 reads *1 order* and the older *1 orders*). Built in `var/` by
+  `bash tools/make-portable.sh`, and sent in chat as a 7z. Findings go into `docs/reviews/ui.md`.
 
 - **Handoff of 2026-12-08 — v0.9.0-beta.1: the first beta.** The owner's words of 2026-12-08:
   bump the version to beta. The program is the same as v0.9.0-alpha.16; only the version changed, and the

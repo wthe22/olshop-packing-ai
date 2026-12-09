@@ -44,8 +44,10 @@ export const settingsTexts = {
   noChanges: "No changes are listed for this version.",
   // The badge of the build that is running.
   thisVersion: "This version",
-  // The legend: what each kind of change means, and the Breaking flag.
+  // The legend: the Migration mark, the To do flag, and what each kind of change means.
   legend: "What the tags mean",
+  migrationHint: "the version before cannot open the dates it saves",
+  toDoHint: "a step you must take once",
   kindHints: {
     New: "added",
     Improved: "works better",
@@ -53,5 +55,10 @@ export const settingsTexts = {
     Changed: "works differently",
     Removed: "taken out",
   },
-  breakingHint: "you must act, or something you rely on works differently",
+  // Under the head of a Migration version: the version before it, when the changelog lists one.
+  migrationLine: (before: string | null) =>
+    `Dates saved by this version do not open in ${before === null ? "earlier versions" : `v${before} or earlier`}.`,
+  migrationAdvice: "Copy the data folder with the version you have before you update, and update every PC together.",
+  // Under the head of a version that no longer opens data of an older one.
+  droppedLine: (version: string) => `Data of v${version} and older no longer opens.`,
 } as const;

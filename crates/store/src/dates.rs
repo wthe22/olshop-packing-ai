@@ -1,7 +1,6 @@
 //! The dates of the data folder (accounts.md, *Listing and opening dates*): one folder per date for
 //! every account, and what the panel and New batch read from their files.
 
-use std::collections::BTreeMap;
 use std::fs;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
@@ -30,16 +29,11 @@ pub(crate) fn date_named(name: &str) -> Option<Date> {
         .filter(|date| date.to_string() == name)
 }
 
-/// Each date with the seal of its `day.toml` (none before its first commit): a date another copy
-/// of the app committed to has a new one. Only each file's end is read, so a year of dates is looked
-/// at in moments.
-pub fn date_seals(data_dir: &Path) -> Result<BTreeMap<Date, Option<String>>, StoreError> {
-    let mut seals = BTreeMap::new();
-    for date in dates(data_dir)? {
-        let path = DateFolder::new(data_dir, date).dir().join(DAY_TOML);
-        seals.insert(date, seal_of(&path)?);
-    }
-    Ok(seals)
+/// The seal of `date`'s `day.toml` (none before its first commit, or when the date is gone): a date
+/// another copy of the app committed to has a new one. Only the file's end is read, so a year of dates
+/// is looked at in moments.
+pub fn date_seal(data_dir: &Path, date: Date) -> Result<Option<String>, StoreError> {
+    seal_of(&DateFolder::new(data_dir, date).dir().join(DAY_TOML))
 }
 
 /// The seal on the last line of `day.toml`; none when it is missing or its last line is no seal.

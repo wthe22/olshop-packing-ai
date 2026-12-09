@@ -194,10 +194,20 @@ pub(crate) fn draw_section(
         section.right.as_deref(),
         ROW_H + 2.0 * RULE_GAP,
     );
-    for row in &section.rows {
-        draw_row(builder, row, measure, &section.heading);
-    }
+    draw_rows(builder, &section.rows, measure, &section.heading);
     builder.y += GAP_BELOW_SECTION;
+}
+
+/// The rows of the section under `heading`, whose bar is drawn.
+pub(crate) fn draw_rows(
+    builder: &mut Builder<'_, '_>,
+    rows: &[Row],
+    measure: &Measure<'_>,
+    heading: &str,
+) {
+    for row in rows {
+        draw_row(builder, row, measure, heading);
+    }
 }
 
 fn draw_row(builder: &mut Builder<'_, '_>, row: &Row, measure: &Measure<'_>, heading: &str) {

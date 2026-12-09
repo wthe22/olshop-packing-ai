@@ -14,8 +14,8 @@ name and a line under it) and its control at the right.
 │ │ Data folder  C:Packingpacking-data                             [Open] [Change]     │ │
 │ │ Archive dates older than [ 60 ] days                          [Off] [On]       │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.9.0-beta.1 — Sorts the day's label PDFs into group PDFs to print        │ │
-│ │ Version v0.9.0-beta.1 · PDFium chromium/7881 · day.toml schema 3.1 · …, one row each    │ │
+│ │ ◈ Packing v0.9.0-beta.2 — Sorts the day's label PDFs into group PDFs to print        │ │
+│ │ Version v0.9.0-beta.2 · PDFium chromium/7881 · day.toml schema 3.1 · …, one row each    │ │
 │ │ Changelog                                                       [View Changelog]      │ │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -26,7 +26,7 @@ name and a line under it) and its control at the right.
 | Data | Data folder | The folder of `packing-app.toml` + **Open** + **Change** |
 | Data | *Archive dates older than [60] days* | *Off* to begin with. **On** keeps the number (at least 1), asks first when it would archive any date now ([Archive](archive.md)'s question), archives those, and writes `archive_after_days` into `packing-app.toml`; **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml` or `config.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
-| About | The program's name, version and what it does; then Version (`v0.9.0-beta.1`), Built (the time the program was compiled, `2026-10-30 09:15`), PDFium, and the schema this copy writes of each stored file, one row each: *day.toml schema* `3.1`, *orders.csv schema* `2.1`, *order-contents.toml schema* `1.1`, *parser.toml schema* `1.0`, *config.toml schema* `1.0`, *packing-app.toml schema* `1.0` ([data](../data/README.md#types-versions-and-names)) | — |
+| About | The program's name, version and what it does; then Version (`v0.9.0-beta.2`), Built (the time the program was compiled, `2026-10-30 09:15`), PDFium, and the schema this copy writes of each stored file, one row each: *day.toml schema* `3.1`, *orders.csv schema* `2.1`, *order-contents.toml schema* `1.1`, *parser.toml schema* `1.0`, *config.toml schema* `1.0`, *packing-app.toml schema* `1.0` ([data](../data/README.md#types-versions-and-names)) | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 
 There are no other settings: every other choice has one fixed default, shown where it acts
@@ -56,13 +56,18 @@ the title bar of every screen and *About*, all fed from that one place.
 **View Changelog** opens a page of its own over Settings, *Changelog*; its close returns to Settings
 ([D-UI-25](../decisions/ui-screens.md)). It never opens by itself. Under the line *What changed in v0.9,
 newest build first, each change under the page or output it touches.* a legend says what each tag means
-(*New* added, *Improved* works better, *Fixed* a fault put right, *Changed* works differently, *Removed*
-taken out, *Breaking* you must act, or something you rely on works differently). Then each build of the
-running version's minor version is a card, newest first: its head has the version, the date (*Tue, 8 Dec
-2026*), *This version* on the running build and *Breaking* when one of its changes is. In the card, each
-page or output the build changed has a small heading (*SEARCH*, *SUMMARY PDFS*), and under it each change
-as a row: its kind as a coloured tag in a column of its own (*New* green, *Improved* blue, *Fixed* the
-accent, *Changed* amber, *Removed* grey, *Breaking* red), its headline in bold, and its detail under it in
-smaller muted words; a file's name is set as code. The builds of earlier minor versions are not shown: after
+(*Migration* the version before cannot open the dates it saves, *To do* a step you must take once, *New*
+added, *Improved* works better, *Fixed* a fault put right, *Changed* works differently, *Removed* taken
+out). Then each build of the running version's minor version is a card, newest first: its head has the
+version, the date (*Tue, 8 Dec 2026*), *This version* on the running build and a red *Migration* chip on a
+version the one before cannot follow. Under a marked head a red warning line with its icon says *Dates
+saved by this version do not open in v0.9.0-alpha.6 or earlier.* (*in earlier versions* when the changelog
+lists none before it), and under it, muted, *Copy the data folder with the version you have before you
+update, and update every PC together.* A version that stops reading old data has such a line, *Data of
+v0.8.0-beta.4 and older no longer opens.*, and no chip. In the card, each page or output the build changed
+has a small heading (*SEARCH*, *SUMMARY PDFS*), and under it each change as a row: its kind as a coloured
+tag in a column of its own (*New* green, *Improved* blue, *Fixed* the accent, *Changed* amber, *Removed*
+grey), its headline in bold with an amber *To do* after it when it asks for a step, and its detail under it
+in smaller muted words; a file's name is set as code. The builds of earlier minor versions are not shown: after
 a release, only the release entries are. The text is `app/CHANGELOG.md`, built into the program
 ([D-APP-49](../decisions/versions.md)).

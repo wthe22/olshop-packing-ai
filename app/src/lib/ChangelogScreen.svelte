@@ -1,23 +1,37 @@
 <script lang="ts">
   // The changelog, opened by **View Changelog** in Settings › About: each build of the running
   // version's minor version, newest first, as a card. Its head has the version, the date, *This
-  // version* on the build that runs and *Breaking* when a change needs the owner. In it each page or
-  // output the build changed has its heading, and under it each change: its kind as a coloured tag
-  // in a column of its own, a headline, and its detail in smaller muted words. A legend above the
-  // builds says what each tag means.
+  // version* on the build that runs and *Migration* when the version before cannot open the data it
+  // saves, said again in a warning line under the head with what to do; a version that no longer opens
+  // older data says so in such a line. In the card each page or output the build changed has its
+  // heading, and under it each change: its kind as a coloured tag in a column of its own, a headline
+  // with *To do* after it when it asks for a step, and its detail in smaller muted words. A legend
+  // above the builds says what each tag means.
   import changelogText from "../../CHANGELOG.md?raw";
-  import { BREAKING, KINDS, changesSince, hasBreaking, minorOf, parseChangelog, spans, type Kind } from "./changelog";
+  import {
+    KINDS,
+    MIGRATION,
+    TO_DO,
+    changesSince,
+    minorOf,
+    parseChangelog,
+    spans,
+    versionBefore,
+    type Kind,
+  } from "./changelog";
   import { formatDay } from "../dates";
   import { texts } from "../texts";
+  import Icon from "./Icon.svelte";
 
   let { version }: { version: string } = $props();
 
   const words = texts.settings;
-  const releases = $derived(changesSince(parseChangelog(changelogText), version));
+  const all = $derived(parseChangelog(changelogText));
+  const releases = $derived(changesSince(all, version));
   const running = $derived(version.replace(/^v/, ""));
 
   // Green for what is added, blue for what works better, the accent for a fault put right, amber for
-  // what works differently, grey for what is taken out; Breaking is red.
+  // what works differently, grey for what is taken out; Migration is red and To do amber.
   const TONES: Record<Kind, string> = {
     New: "ok",
     Improved: "info",
@@ -34,10 +48,11 @@
 <div class="changelog">
   <p class="note">{words.changelogNote(minorOf(version))}</p>
   <ul class="legend" aria-label={words.legend}>
+    <li><span class="tag danger">{MIGRATION}</span> {words.migrationHint}</li>
+    <li><span class="tag warn">{TO_DO}</span> {words.toDoHint}</li>
     {#each KINDS as kind (kind)}
       <li><span class="tag {TONES[kind]}">{kind}</span> {words.kindHints[kind]}</li>
     {/each}
-    <li><span class="tag danger">{BREAKING}</span> {words.breakingHint}</li>
   </ul>
 
   {#each releases as release (release.version)}
@@ -46,8 +61,23 @@
         <h3>v{release.version}</h3>
         <span class="date">{formatDay(release.date)}</span>
         {#if release.version === running}<span class="current">{words.thisVersion}</span>{/if}
-        {#if hasBreaking(release)}<span class="tag danger">{BREAKING}</span>{/if}
+        {#if release.migration}<span class="tag danger">{MIGRATION}</span>{/if}
       </header>
+      {#if release.migration}
+        <div class="warning">
+          <Icon name="warning" size={16} />
+          <div>
+            <p>{words.migrationLine(versionBefore(all, release.version))}</p>
+            <p class="hint">{words.migrationAdvice}</p>
+          </div>
+        </div>
+      {/if}
+      {#if release.dropped}
+        <div class="warning">
+          <Icon name="warning" size={16} />
+          <p>{words.droppedLine(release.dropped)}</p>
+        </div>
+      {/if}
       {#each release.sections as section, s (s)}
         <h4>{section.area}</h4>
         <ul>
@@ -57,7 +87,7 @@
               <div>
                 <p class="title">
                   {@render words_of(change.title)}
-                  {#if change.breaking}<span class="tag danger">{BREAKING}</span>{/if}
+                  {#if change.toDo}<span class="tag warn">{TO_DO}</span>{/if}
                 </p>
                 {#if change.detail}<p class="detail">{@render words_of(change.detail)}</p>{/if}
               </div>
@@ -140,6 +170,34 @@
     color: var(--accent-text);
     font-size: 0.75rem;
     font-weight: 600;
+  }
+
+  /* What the version means for the data folder, under the head: the danger colour, as an error is. */
+  .warning {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-weight: 600;
+  }
+
+  .warning :global(svg) {
+    flex: none;
+    margin-top: 0.15rem;
+  }
+
+  .warning p {
+    margin: 0;
+  }
+
+  .warning .hint {
+    margin-top: 0.1rem;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    font-weight: 400;
   }
 
   /* A page's heading inside the build, small and faint as the tables' column heads. */

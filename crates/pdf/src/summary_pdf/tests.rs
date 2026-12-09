@@ -12,7 +12,7 @@ use testkit::{TempDir, batch, vendor_dir};
 use super::content::{ContentRow, Counts, GroupSection, ItemLine, counts, group_sections, picks};
 use super::{SummaryFacts, inputs_section, write_summary};
 use crate::facts::{Row, Section};
-use crate::summary_view::{Part, Pick};
+use crate::summary_view::{Part, Pick, RuleGroup};
 
 /// Toko Alfa and Toko Beta, each listing its own shop.
 /// The shops of no input: the summary names none.
@@ -49,6 +49,13 @@ fn facts(record: &BatchSaved, whole: &BatchSaved, app: &str, couriers: &[Courier
 pub(crate) fn printed(part: &Part) -> Section {
     match part {
         Part::Facts(section) | Part::Counts(section) => section.clone(),
+        Part::Rule {
+            heading, groups, ..
+        } => Section {
+            heading: heading.clone(),
+            right: None,
+            rows: super::content::rule_rows(groups),
+        },
         Part::Days { heading, rows } => crate::range_summary::days_section(heading, rows),
         Part::Inputs { heading, batches } => inputs_section(heading, batches),
         Part::Contents { .. } | Part::Picks { .. } => panic!("not a facts part"),
@@ -328,6 +335,63 @@ fn a_courier_the_rules_no_longer_name_shows_its_code() {
 }
 
 /// The summary of `record`, written with the vendored PDFium; `None` (the test skips) without it.
+#[test]
+fn the_sort_rule_says_its_label_order_and_each_groups_own() {
+    let mut record = record();
+    let rule = &mut record.sort_rule;
+    rule.label_order = LabelOrder::parse(&["ship_by asc"]).unwrap();
+    rule.label_groups[0].label_order =
+        Some(LabelOrder::parse(&["total_quantity desc", "name asc"]).unwrap());
+    let of = SummaryFacts {
+        date: date(2026, 10, 7),
+        record: &record,
+        account: None,
+        app: "0.3.3",
+        couriers: &[],
+        accounts: &[],
+        input_shops: &NO_SHOPS,
+    };
+    let parts = super::content::facts(&record, &record, &of);
+    let Some(Part::Rule {
+        heading,
+        label_order,
+        groups,
+    }) = parts.iter().find(|part| matches!(part, Part::Rule { .. }))
+    else {
+        panic!("the facts have the sort rule");
+    };
+    assert_eq!(heading, "Sort rule · default");
+    assert_eq!(label_order, "Labels: Ship by Earliest first");
+    assert_eq!(
+        groups[0],
+        RuleGroup {
+            code: "A".to_string(),
+            name: "Sepatu".to_string(),
+            filter: Some("name contains \"sepatu\"".to_string()),
+            label_order: Some(
+                "Total quantity High to low, then by Product name A to Z".to_string()
+            ),
+        }
+    );
+    assert_eq!(
+        (
+            groups[1].filter.as_deref(),
+            groups[1].label_order.as_deref()
+        ),
+        (None, None)
+    );
+    assert_eq!(
+        printed(&parts[parts.len() - 2]).rows,
+        [
+            Row::new(
+                "Sepatu · name contains \"sepatu\" · Labels: Total quantity High to low, then by Product name A to Z"
+            )
+            .key("A"),
+            Row::new("Lainnya · every order left").key("Z"),
+        ]
+    );
+}
+
 fn written(tag: &str, record: &BatchSaved, check: impl FnOnce(&Pdfium, &std::path::Path)) {
     let Some(vendor) = vendor_dir() else {
         eprintln!("skipped: run tools/get-pdfium.sh");
@@ -369,6 +433,11 @@ fn the_facts_then_the_groups_then_the_picks_each_from_a_new_page() {
         assert!(
             texts[0].contains("pages read") && texts[0].contains("J&T Express"),
             "{}",
+            texts[0]
+        );
+        assert!(
+            texts[0].contains("Labels: Legacy order"),
+            "the rule's order under its bar: {}",
             texts[0]
         );
         assert!(
@@ -474,7 +543,8 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
         .iter()
         .map(|part| match part {
             Part::Facts(section) | Part::Counts(section) => section.heading.as_str(),
-            Part::Days { heading, .. }
+            Part::Rule { heading, .. }
+            | Part::Days { heading, .. }
             | Part::Inputs { heading, .. }
             | Part::Contents { heading, .. }
             | Part::Picks { heading, .. } => heading.as_str(),

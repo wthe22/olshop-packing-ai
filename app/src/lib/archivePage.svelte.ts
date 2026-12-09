@@ -7,9 +7,6 @@ import type { Progress } from "./api/progress";
 import type { Archiving } from "./archiving.svelte";
 import { access } from "./readOnly.svelte";
 
-// While the dates' summaries are being read the page is read again after this many milliseconds.
-const LOADING_RETRY_MS = 500;
-
 export class ArchivePage {
   view = $state<api.ArchivePage | null>(null);
   // The dates read before the page first shows; `null` until the first is told.
@@ -18,7 +15,6 @@ export class ArchivePage {
   error = $state<string | null>(null);
   // The date last ticked or cleared by a click without Shift: where a Shift+click's range starts.
   private anchor: string | null = null;
-  private closed = false;
 
   private readonly archiving: Archiving;
 
@@ -30,14 +26,8 @@ export class ArchivePage {
     await this.attempt(this.reread);
   };
 
-  // The page stopped showing: no more reads while the summaries are read.
-  close = () => {
-    this.closed = true;
-  };
-
   // The dates as the data folder is now; a ticked date that can no longer be archived is cleared.
   private reread = async () => {
-    if (this.closed) return;
     const unlisten = await listen<Progress>("archive-page-progress", (event) => {
       if (this.view === null) this.progress = event.payload;
     });
@@ -50,7 +40,6 @@ export class ArchivePage {
     this.view = view;
     this.progress = null;
     this.ticked = this.ticked.filter((date) => this.canTick(date));
-    if (view.loading) setTimeout(() => void this.attempt(this.reread), LOADING_RETRY_MS);
   };
 
   private rows = () => this.view?.dates ?? [];

@@ -169,16 +169,14 @@ fn a_date_is_archived_when_none_of_its_live_inputs_is_there() {
 #[test]
 fn the_summaries_tell_the_archived_dates_from_their_folders() {
     let (data, folder) = saved_date("archive-summaries");
-    let summaries = Summaries::build(data.path(), |_, _| {}).unwrap();
-    assert!(summaries.archived_dates(data.path()).is_empty());
+    let mut summaries = Summaries::default();
     archive(plan_archive(&folder, TODAY).unwrap());
-    assert_eq!(
-        summaries
-            .archived_dates(data.path())
-            .into_iter()
-            .collect::<Vec<_>>(),
-        [folder.date()]
+    assert!(
+        !summaries.archived(data.path(), folder.date()),
+        "not before it is read"
     );
+    summaries.take_in(data.path(), folder.date()).unwrap();
+    assert!(summaries.archived(data.path(), folder.date()));
 }
 
 #[test]
