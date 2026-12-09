@@ -24,12 +24,9 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 │    NO. ▲   ITEMS                                                         ORDERS        │
 │    A-1       ×1  Sepatu Standar Samping Motor        honda                   80        │
 │  ▓ Pick summary (units to take from stock)                         [Variants│Items]  ▓ │
-│    UNITS   ITEM ▲                                                                      │
-│       96   Sepatu Standar Samping Motor                                                │
-│            ┌──────────────────────┐ ┌──────────────────────┐                           │
-│            │ 88  honda            │ │  8  yamaha           │                           │
-│            └──────────────────────┘ └──────────────────────┘                           │
-│        3   Spion Beat  [Hitam]                                                         │
+│    UNITS   ITEM ▲                                    VARIANT                           │
+│       88   Sepatu Standar Samping Motor              honda                             │
+│        8   Sepatu Standar Samping Motor              yamaha                            │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -68,21 +65,22 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   it: *Labels: Legacy order*, or the group's own order or the rule's in words
   ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar));
   the day's order contents have none.
-- **The picks** are a list under the heads *Units* and *Item*, a rule between items
-  ([D-UI-31](../decisions/ui-screens.md#d-ui-31--the-picks-an-item-a-line-its-variations-side-by-side-under-it)):
-  each item a line of its units over every variation and its name up to its first `|`, both bold; under the
-  name its variations side by side, each a small shaded box of its units and its variation, as many to a row
-  as the card's width holds (four on a wide window, two on a small one); *No variant*, faint, for its pick
-  of no variation beside its others. An item of one variation shows that variation as a tag beside its name;
-  one of none shows its line alone. **Variants|Items** at the card's head shows the variations under every
-  item, the first view, or the items alone: an item of several variations then has a chevron before its name
-  and *3 variants* beside it, and a click on its name opens its boxes under it and a second click closes
-  them. The view chosen stays while the app runs, on every summary.
+- **The picks** are a table under *Units*, *Item*, *Variant*: the item's name up to its first `|`, and its
+  variation in a column of its own, muted as on Search, empty for none; beside the item's other variations
+  it reads *No variant* ([D-UI-28](../decisions/ui-screens.md)). The name's column is as wide as a long
+  name, so the variation follows it on a wide window; the order contents' lines do the same. **Variants|Items**
+  at the card's head shows them one row a variation, the first view, or one row an item. One row a
+  variation: every row shows its item's name, so a row reads on its own in any sort
+  ([D-UI-31](../decisions/ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row)).
+  One row an item: its units over every variation and *3 variants* beside it; a click on its name (a
+  chevron before it) opens its variations under it, each with its units, and a second click closes them.
+  An item of one variation shows that variation in its row and opens nothing. The view chosen stays while
+  the app runs, on every summary.
 - A click on a head sorts its table by that column; a second click
   on it turns the order around; the arrow shows on the head in use. The first click on a count starts with
   the most, on a name or a number from A or 1. A content keeps its number in any order, and rows that are
-  the same in that column stay in printing order. Picks by item sort by name, then variation; by units, the
-  items sort by their units over every variation, and an item's variations by their own units. A sort
+  the same in that column stay in printing order. Picks by item sort by name, then variation; one row an
+  item, the items follow the sort, by name or by their units, and their variations the picks' order. A sort
   applies to every group of the summary at once and stays while the screen is open; it starts as the PDF's
   own order (picks by item, contents by number).
 - **Save to PDF** asks where to save, offering `{date} Day Summary.pdf`, `{date} Day Summary - {account}.pdf`,

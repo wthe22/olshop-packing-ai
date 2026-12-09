@@ -171,7 +171,8 @@ no date again.
 columns of their own, as [Search](../ui/search.md)'s items do. **Variants|Items** at the card's head shows
 them one row a variation, the first view, or one row an item: its units over every variation, which open
 under it and close again. The view chosen stays while the app runs, on every summary; it is kept nowhere.
-One row a variation, the name heads the rows of its variations. An order content's items are lines as
+One row a variation, the name heads the rows of its variations; the screen now names every row
+([D-UI-31](#d-ui-31--one-row-a-variation-names-its-item-on-every-row)). An order content's items are lines as
 Search's: the quantity, the name, the variation. The PDF's pick pages take the same columns, always one row
 a variation, the name printed once over the variations under it in a column; its order contents keep their
 lines. The summary of several dates shows no days packed: not as a figure, not in its PDF's counts line.
@@ -184,8 +185,6 @@ shows, and the variations as the first view everywhere (2026-12-07).
 
 **Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md),
 [summary PDF](../labels/summary-pdf.md#the-pick-pages), [range summary PDF](../labels/range-summary.md).
-The screen's picks are laid out as [D-UI-31](#d-ui-31--the-picks-an-item-a-line-its-variations-side-by-side-under-it)
-has it.
 
 ## D-UI-29 — The Accounts page shows no dates
 
@@ -212,20 +211,19 @@ after trying it, "i think the open should be the output, not the input. so make 
 
 **Applies to.** [Search](../ui/search.md).
 
-## D-UI-31 — The picks: an item a line, its variations side by side under it
+## D-UI-31 — One row a variation names its item on every row
 
-**Decision.** A summary's picks on the screen are a list, not a table of columns: each item a line of its
-units over every variation and its name, both bold, a rule between items; under the name its variations
-side by side, each a small shaded box of its own units and its variation, as many to a row as the card's
-width holds. An item of one variation shows it as a tag beside its name, one of none its line alone.
-**Variants|Items** keeps its meaning: the variations under every item, the first view, or the items alone,
-an item's variations opened under it and closed on a click. Sorted by units, the items sort by their units
-over every variation. The PDF's pick pages keep [D-UI-28](#d-ui-28--items-in-columns-one-row-a-variation-or-one-row-an-item)'s
-columns until the owner approves the screen's layout; they follow it after.
+**Decision.** A summary's picks on the screen keep the table of
+[D-UI-28](#d-ui-28--items-in-columns-one-row-a-variation-or-one-row-an-item), *Units*, *Item*, *Variant*.
+One row a variation, every row shows its item's name, not only the first row of an item; each variation
+stays a row of its own, sorted on its own by units. One row an item is unchanged: its variations open
+under its name. The PDF's pick pages still print the name once over its variations until the owner finds
+the screen good; they are reworked to match after.
 
-**Why.** The owner's words (2026-12-09): the pick summary table in the app "looks ugly", improve the layout,
-in the app first and the PDF later, once the app's is good. The columns left the variation in the middle of
-a wide card with the right half empty, a name heading its variations only by the missing rules, and long
-names wrapped in a narrow column.
+**Why.** The owner's words (2026-12-09): the pick summary table in the app looks ugly, improve the layout,
+in the app first and the PDF later. A build that drew each item as a line with its variations in boxes
+side by side under it was harder to see than the table; it also broke the Variants view, where each
+variation is to appear on its own, and made it look like an opened Items view. The owner chose the
+previous layout with the names repeated instead of blank.
 
 **Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md).

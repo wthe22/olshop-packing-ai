@@ -30,6 +30,7 @@ export const summaryTexts = {
     orders: "Orders",
     units: "Units",
     item: "Item",
+    variant: "Variant",
     group: "Group",
     filter: "Filter",
     labelOrder: "Label order",
@@ -37,9 +38,9 @@ export const summaryTexts = {
   // A sort rule's group without a filter, and one without a label order of its own.
   everyOrderLeft: "Every order left",
   asRule: "As the rule",
-  // The items with their variations under each, or the items alone, a variation opened on a press.
+  // The items one row a variation, or one row an item with its variations under it.
   pickViews: { variants: "Variants", items: "Items" },
-  pickView: "Show the variants or the items alone",
+  pickView: "One row for each",
   variants: (n: number) => count(n, "variant", "variants"),
   noVariant: "No variant",
   showVariants: "Show the variants",

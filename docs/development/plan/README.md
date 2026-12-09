@@ -9,22 +9,20 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-09)
 
-- **Handoff of 2026-12-09, last (latest) — not built yet: the screen's pick summary as items with their
-  variations side by side.** The owner's words of 2026-12-09: the PDF is much better now, but the pick
-  summary still needs rework; the pick summary table in the app also looks ugly; improve the layout, in the
-  app first, the PDF later when the app's is good. The picks of the Summary screen and the Summary page are
-  now a list: each item a line of its units and its name, bold, a rule between items; under the name its
-  variations side by side in small shaded boxes, each with its own units, as many to a row as the card holds
-  (four on the big screen, two on the small one); an item of one variation shows it as a tag beside its
-  name ([D-UI-31](../../software-design/decisions/ui-screens.md)). **Variants|Items** shows the variations
-  under every item, or the items alone, an item opened on a click. The PDF's pick pages stay as the
-  previous handoff has them until the owner finds the screen good; then they follow it. No stored data
-  changed; no migration. The next build, `0.9.0-beta.3`, adds under *Batch and day summary* and
-  *Summary page*: `[Improved] The pick summary shows each item with its variants side by side` (detail:
-  the item's units and name on a line, its variants in boxes under it, each with its units; no more empty
-  half of the card). What to look at: the pick summary of a busy date, on both screens; the owner's
-  answer (good, or what to change) goes into `docs/reviews/ui.md`, and once good the PDF's pick pages
-  are reworked to match.
+- **Handoff of 2026-12-09, last (latest) — not built yet: the screen's picks name the item on every
+  row.** The owner's words of 2026-12-09: the PDF is much better now, but the pick summary still needs
+  rework; the pick summary table in the app also looks ugly; improve the layout, in the app first, the PDF
+  later when the app's is good. A first try drew each item as a line with its variations in boxes side by
+  side; the owner found it harder to see than the table, and it broke the Variants view, where each
+  variation is a row of its own. The owner chose the previous table with the names repeated instead of
+  blank: one row a variation, every row of the Summary screen and the Summary page now shows its item's
+  name ([D-UI-31](../../software-design/decisions/ui-screens.md)); one row an item is unchanged. The PDF's
+  pick pages stay as the previous handoff has them until the owner finds the screen good. No stored data
+  changed; no migration. The next build, `0.9.0-beta.3`, adds under *Batch and day summary* and *Summary
+  page*: `[Improved] The pick summary names the item on every row` (detail: each variant a row of its
+  own with its item's name, so a row reads on its own when sorted by units). What to look at: the pick
+  summary of a busy date, sorted by item and by units; the owner's answer (good, or what to change) goes
+  into `docs/reviews/ui.md`, and once good the PDF's pick pages are reworked to match.
 
 - **Handoff of 2026-12-09, later — not built yet: the Sort rule table's column *Label order*;
   a long group code apart from its name; the summary PDFs' pick pages and the day summary's inputs
