@@ -12,8 +12,9 @@ The status block holds the handoffs since the last release, newest first. A rele
 - **Handoff of 2026-12-09, last (latest) — not built yet: the picks name the item on every row, on the
   screen and in the PDFs; an opened item's variants indented.** The owner's words of 2026-12-09: the
   PDF is much better now, but the pick summary still needs rework; the pick summary table in the app also
-  looks ugly; improve the layout, in the app first, the PDF later when the app's is good. A first try drew each item as a line with its variations in boxes side by
-  side; the owner found it harder to see than the table, and it broke the Variants view, where each
+  looks ugly; improve the layout, in the app first, the PDF later when the app's is good. A first try
+  drew each item as a line with its variations in boxes side by side; the owner found it harder to see
+  than the table, and it broke the Variants view, where each
   variation is a row of its own. The owner chose the previous table with the names repeated instead of
   blank: one row a variation, every row of the Summary screen and the Summary page now shows its item's
   name ([D-UI-31](../../software-design/decisions/ui-screens.md)). Then: the items view still needs
