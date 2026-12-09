@@ -26,10 +26,10 @@ in read-only mode and on archived dates. **Save to PDF** saves it as shown where
 │   Toko Alfa  ███████░░░  67%  860 orders  1,390 units   J&T Express  ███████░░░  71%  912 orders       │
 │   Toko Beta  ███░░░░░░░  33%  424 orders    681 units   SPX          ███░░░░░░░  29%  372 orders       │
 │ ▓ Items (units packed)                                                              [Variants│Items] ▓ │
-│   UNITS ▼  ITEM                                              VARIANT                                   │
-│     820    Sepatu Standar Samping Motor                      honda                                     │
-│     410                                                      yamaha                                    │
-│     388    Spion Beat                                                                                  │
+│   UNITS ▼  ITEM                                                                                        │
+│    1,230   Sepatu Standar Samping Motor                                                                │
+│            [ 820  honda            ] [ 410  yamaha           ]                                         │
+│      388   Spion Beat                                                                                  │
 │ ▓ Order contents (orders per content)                                 212 contents · 1,284 orders    ▓ │
 │   NO. ▲   ITEMS                                                                  ORDERS                │
 └────────────────────────────────────────────────────────────────────────────────────────────────────────┘

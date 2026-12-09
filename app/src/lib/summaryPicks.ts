@@ -1,5 +1,5 @@
-// The items of a summary one row an item: each item's units over its variations, with the
-// variations under it. Pure, so it is tested as a table.
+// The items of a summary: each item's units over its variations, with the variations under it.
+// Pure, so it is tested as a table.
 
 import type { Pick, PickKey, Sort } from "./api/summary";
 
@@ -27,7 +27,3 @@ export function pickGroups(rows: Pick[], sort: Sort<PickKey>): PickGroup[] {
   }
   return list;
 }
-
-// Whether the pick at `index` names its item: the first, and one of another item than the pick
-// above it, so the variations of an item read as one block under its name.
-export const named = (rows: Pick[], index: number) => index === 0 || rows[index - 1].name !== rows[index].name;

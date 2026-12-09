@@ -184,6 +184,8 @@ shows, and the variations as the first view everywhere (2026-12-07).
 
 **Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md),
 [summary PDF](../labels/summary-pdf.md#the-pick-pages), [range summary PDF](../labels/range-summary.md).
+The screen's picks are laid out as [D-UI-31](#d-ui-31--the-picks-an-item-a-line-its-variations-side-by-side-under-it)
+has it.
 
 ## D-UI-29 — The Accounts page shows no dates
 
@@ -209,3 +211,21 @@ back.
 after trying it, "i think the open should be the output, not the input. so make it open the output pdf again".
 
 **Applies to.** [Search](../ui/search.md).
+
+## D-UI-31 — The picks: an item a line, its variations side by side under it
+
+**Decision.** A summary's picks on the screen are a list, not a table of columns: each item a line of its
+units over every variation and its name, both bold, a rule between items; under the name its variations
+side by side, each a small shaded box of its own units and its variation, as many to a row as the card's
+width holds. An item of one variation shows it as a tag beside its name, one of none its line alone.
+**Variants|Items** keeps its meaning: the variations under every item, the first view, or the items alone,
+an item's variations opened under it and closed on a click. Sorted by units, the items sort by their units
+over every variation. The PDF's pick pages keep [D-UI-28](#d-ui-28--items-in-columns-one-row-a-variation-or-one-row-an-item)'s
+columns until the owner approves the screen's layout; they follow it after.
+
+**Why.** The owner's words (2026-12-09): the pick summary table in the app "looks ugly", improve the layout,
+in the app first and the PDF later, once the app's is good. The columns left the variation in the middle of
+a wide card with the right half empty, a name heading its variations only by the missing rules, and long
+names wrapped in a narrow column.
+
+**Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md).
