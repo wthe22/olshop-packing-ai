@@ -16,12 +16,19 @@ The status block holds the handoffs since the last release, newest first. A rele
   side; the owner found it harder to see than the table, and it broke the Variants view, where each
   variation is a row of its own. The owner chose the previous table with the names repeated instead of
   blank: one row a variation, every row of the Summary screen and the Summary page now shows its item's
-  name ([D-UI-31](../../software-design/decisions/ui-screens.md)); one row an item is unchanged. The PDF's
+  name ([D-UI-31](../../software-design/decisions/ui-screens.md)). Then: the items view still needs
+  improvement, the variant too far from the units; a tree-like layout, the variant in the same column,
+  indented as a sub item. One row an item, an opened item's variations now stand under its name as a
+  tree. The owner also asked to try one more layout for the variations, a card list, the item's name on
+  top and the variation under it: two designs were shown in chat (small cards side by side; one card a
+  row), built on a scratch page only, for the owner to choose before any goes into the app. The PDF's
   pick pages stay as the previous handoff has them until the owner finds the screen good. No stored data
   changed; no migration. The next build, `0.9.0-beta.3`, adds under *Batch and day summary* and *Summary
   page*: `[Improved] The pick summary names the item on every row` (detail: each variant a row of its
-  own with its item's name, so a row reads on its own when sorted by units). What to look at: the pick
-  summary of a busy date, sorted by item and by units; the owner's answer (good, or what to change) goes
+  own with its item's name, so a row reads on its own when sorted by units) and `[Improved] An opened
+  item's variants stand under its name as a tree` (detail: in Items, each variant indented under the
+  item's name, next to its units). What to look at: the pick summary of a busy date, sorted by item and by
+  units, and in Items with an item opened; the owner's answer (good, or what to change) goes
   into `docs/reviews/ui.md`, and once good the PDF's pick pages are reworked to match.
 
 - **Handoff of 2026-12-09, later — not built yet: the Sort rule table's column *Label order*;

@@ -73,7 +73,8 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   variation: every row shows its item's name, so a row reads on its own in any sort
   ([D-UI-31](../decisions/ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row)).
   One row an item: its units over every variation and *3 variants* beside it; a click on its name (a
-  chevron before it) opens its variations under it, each with its units, and a second click closes them.
+  chevron before it) opens its variations under it as a tree, each with its units, its variation in the
+  *Item* column indented under the name, a line down from the chevron to each; a second click closes them.
   An item of one variation shows that variation in its row and opens nothing. The view chosen stays while
   the app runs, on every summary.
 - A click on a head sorts its table by that column; a second click

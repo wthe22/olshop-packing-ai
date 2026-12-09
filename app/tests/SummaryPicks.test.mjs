@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // A summary's items: one row a variation, each with its item's name, or one row an item whose
-// variations open under it; and the order contents' items in the same columns, the quantity, the
+// variations open under its name; and the order contents' items in the same columns, the quantity, the
 // name and the variation, under a batch group's label order.
 //
 // Run in `app/`: `npm test`.
@@ -60,7 +60,8 @@ test("one row a variation: each row names its item, the variation in a column of
   await fireEvent.click(screen.getByRole("button", { name: words.columns.units }));
   assert.deepEqual(sorted, ["units"]);
 
-  // One row an item: an item of several variations opens to show them; the choice stays.
+  // One row an item: an item of several variations opens to show them under its name, in its
+  // column as a tree; the choice stays.
   await fireEvent.click(screen.getByRole("radio", { name: words.pickViews.items }));
   assert.deepEqual(cells().slice(1), [
     ["8", "Jok Kulit", words.variants(2)],
@@ -75,16 +76,16 @@ test("one row a variation: each row names its item, the variation in a column of
   assert.equal(jok.title, words.hideVariants);
   assert.deepEqual(cells().slice(1, 4), [
     ["8", "Jok Kulit", words.variants(2)],
-    ["3", "", "Hitam"],
-    ["5", "", "Merah"],
+    ["3", "Hitam", ""],
+    ["5", "Merah", ""],
   ]);
   await fireEvent.click(jok);
   assert.equal(cells().length, 4, "closed again");
   await fireEvent.click(screen.getByRole("button", { name: "Spion Beat" }));
   assert.deepEqual(cells().slice(2, 5), [
     ["5", "Spion Beat", words.variants(2)],
-    ["4", "", words.noVariant],
-    ["1", "", "honda"],
+    ["4", words.noVariant, ""],
+    ["1", "honda", ""],
   ]);
 });
 

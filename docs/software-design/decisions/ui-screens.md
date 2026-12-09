@@ -216,14 +216,17 @@ after trying it, "i think the open should be the output, not the input. so make 
 **Decision.** A summary's picks on the screen keep the table of
 [D-UI-28](#d-ui-28--items-in-columns-one-row-a-variation-or-one-row-an-item), *Units*, *Item*, *Variant*.
 One row a variation, every row shows its item's name, not only the first row of an item; each variation
-stays a row of its own, sorted on its own by units. One row an item is unchanged: its variations open
-under its name. The PDF's pick pages still print the name once over its variations until the owner finds
-the screen good; they are reworked to match after.
+stays a row of its own, sorted on its own by units. One row an item: an opened item's variations stand
+under its name as a tree, each in the *Item* column, indented under the name and joined to its chevron by
+a line, with its units in their column. The PDF's pick pages still print the name once over its
+variations until the owner finds the screen good; they are reworked to match after.
 
 **Why.** The owner's words (2026-12-09): the pick summary table in the app looks ugly, improve the layout,
 in the app first and the PDF later. A build that drew each item as a line with its variations in boxes
 side by side under it was harder to see than the table; it also broke the Variants view, where each
 variation is to appear on its own, and made it look like an opened Items view. The owner chose the
-previous layout with the names repeated instead of blank.
+previous layout with the names repeated instead of blank. Then: the variations view is okay, but the
+items view still needs improvement, the variant text is too far from the units; a tree-like layout would
+be good, the variant in the same column, indented to look like a sub item.
 
 **Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md).
