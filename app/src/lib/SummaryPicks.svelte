@@ -8,8 +8,8 @@
 <script lang="ts">
   // The units per item, sorted by the head clicked, in columns as Search's items: the units, the
   // item's name, its variation. One row a variation, each row with its item's name, so a row reads on
-  // its own in any sort. One row an item: its units over every variation, which open under its name as
-  // a tree, each variation in the name's column. A long list is drawn in steps.
+  // its own in any sort. One row an item: its units over every variation, which open under its name,
+  // each variation indented in the name's column. A long list is drawn in steps.
   import { SvelteSet } from "svelte/reactivity";
   import { texts } from "../texts";
   import type { Pick, PickKey, Sort } from "./api/summary";
@@ -113,9 +113,7 @@
             {#each group.variants as pick, i (i)}
               <tr class="sub">
                 <td class="num units">{grouped(pick.units)}</td>
-                <td class="variant" class:none={!pick.variant}
-                  ><span class="branch">{pick.variant || words.noVariant}</span></td
-                >
+                <td class="variant branch" class:none={!pick.variant}>{pick.variant || words.noVariant}</td>
                 <td></td>
               </tr>
             {/each}
@@ -183,50 +181,9 @@
     transform: rotate(90deg);
   }
 
-  /* An opened item's variations as a tree: a line down from its chevron, a branch to each variation,
-     the variation indented under the name. */
-  .disclose.open {
-    position: relative;
-  }
-
-  .disclose.open::after,
-  .branch::before,
-  .branch::after {
-    content: "";
-    position: absolute;
-    border: 0 solid var(--border-strong);
-  }
-
-  .disclose.open::after {
-    top: calc(50% + 7px);
-    bottom: calc(-0.3rem - 1px);
-    left: 6px;
-    border-left-width: 1px;
-  }
-
-  .branch {
-    position: relative;
-    display: block;
-    padding-left: calc(14px + 0.3rem + 0.7rem);
-  }
-
-  .branch::before {
-    top: calc(-0.3rem - 1px);
-    bottom: -0.3rem;
-    left: 6px;
-    border-left-width: 1px;
-  }
-
-  tr.sub:last-child .branch::before {
-    bottom: auto;
-    height: calc(0.3rem + 1px + 0.65em);
-  }
-
-  .branch::after {
-    top: 0.65em;
-    left: 6px;
-    width: calc(8px + 0.6rem);
-    border-top-width: 1px;
+  /* An opened item's variations under its name, indented as its sub items. */
+  td.branch {
+    padding-left: calc(0.75rem + 14px + 0.3rem + 0.7rem);
   }
 
   .lone {

@@ -60,8 +60,8 @@ test("one row a variation: each row names its item, the variation in a column of
   await fireEvent.click(screen.getByRole("button", { name: words.columns.units }));
   assert.deepEqual(sorted, ["units"]);
 
-  // One row an item: an item of several variations opens to show them under its name, in its
-  // column as a tree; the choice stays.
+  // One row an item: an item of several variations opens to show them under its name, indented in
+  // its column; the choice stays.
   await fireEvent.click(screen.getByRole("radio", { name: words.pickViews.items }));
   assert.deepEqual(cells().slice(1), [
     ["8", "Jok Kulit", words.variants(2)],
