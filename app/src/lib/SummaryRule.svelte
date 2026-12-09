@@ -18,7 +18,7 @@
       <tr>
         <th class="group">{words.columns.group}</th>
         <th>{words.columns.filter}</th>
-        <th class="labels">{words.columns.labels}</th>
+        <th class="labels">{words.columns.labelOrder}</th>
       </tr>
     </thead>
     <tbody>

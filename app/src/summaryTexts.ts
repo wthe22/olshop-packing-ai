@@ -33,7 +33,7 @@ export const summaryTexts = {
     variant: "Variant",
     group: "Group",
     filter: "Filter",
-    labels: "Labels",
+    labelOrder: "Label order",
   },
   // A sort rule's group without a filter, and one without a label order of its own.
   everyOrderLeft: "Every order left",

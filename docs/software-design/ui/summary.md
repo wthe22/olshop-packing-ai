@@ -48,8 +48,8 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   key starts at the card's left, and one without counts runs to its right.
 - **The sort rule** of a batch says under its head, muted as a group's line, how the labels of a group
   without an order of its own are ordered: *Labels: Legacy order*, or the rule's order in words. Then a table
-  under *Group*, *Filter*, *Labels*: each group's code and name, its filter (*Every order left*, faint, for the
-  group without one) and its own label order (*As the rule*, faint, when it has none)
+  under *Group*, *Filter*, *Label order*: each group's code and name, its filter (*Every order left*, faint,
+  for the group without one) and its own label order (*As the rule*, faint, when it has none)
   ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar)).
 - **Inputs** is a table under the heads *File*, *Shops*, *Pages*, *Hash*: each label PDF with the shops of its
   orders ([D-APP-50](../decisions/versions.md); several only for a PDF this app wrote from several shops, empty

@@ -9,7 +9,14 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-09)
 
-- **Handoff of 2026-12-09 (latest) — v0.9.0-beta.2: Migration and To do in the changelog; dates read when
+- **Handoff of 2026-12-09, later (latest) — not built yet: the Sort rule table's column *Label order*.**
+  The owner's words of 2026-12-09: strange that the column isn't named Label Order; fix it, but don't
+  build yet, the owner reviews other parts first. The summary's Sort rule table now heads its third column
+  *Label order* (was *Labels*). No stored data changed; no migration. The next build, `0.9.0-beta.3`, adds
+  to its `app/CHANGELOG.md` entry, under *Batch and day summary*: `[Improved] The sort rule's third column
+  is named Label order`. The owner's findings on beta.2 go into `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-09 — v0.9.0-beta.2: Migration and To do in the changelog; dates read when
   needed; the sort rule's label order on the summary.** The owner's words of 2026-12-09: Breaking is not
   what the owner has in mind, the owner wants a mark that a migration is required, for a version whose data
   the previous one cannot read ([D-APP-49](../../software-design/decisions/versions.md)); to start faster,

@@ -44,7 +44,7 @@ test("the sort rule says its label order, then each group's filter and label ord
   const heads = within(card)
     .getAllByRole("columnheader")
     .map((head) => head.textContent);
-  assert.deepEqual(heads, [words.columns.group, words.columns.filter, words.columns.labels]);
+  assert.deepEqual(heads, [words.columns.group, words.columns.filter, words.columns.labelOrder]);
   const rows = within(card)
     .getAllByRole("row")
     .slice(1)
