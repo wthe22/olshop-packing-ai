@@ -7,9 +7,15 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-08)
+## Status (2026-12-09)
 
-- **Handoff of 2026-12-08 (latest) — v0.9.0-beta.1: the first beta.** The owner's words of 2026-12-08:
+- **Todo of 2026-12-09 (latest) — the changelog's Migration mark in place of Breaking.** The owner's words of
+  2026-12-09, in a session of the manager app: Breaking is not what the owner has in mind; the owner wants an
+  indicator that a migration is required, for when it makes data unreadable by the previous version. Written
+  here as a task for a session in this repository, at the owner's word:
+  [changelog-migration-mark.md](changelog-migration-mark.md). Not built yet.
+
+- **Handoff of 2026-12-08 — v0.9.0-beta.1: the first beta.** The owner's words of 2026-12-08:
   bump the version to beta. The program is the same as v0.9.0-alpha.16; only the version changed, and the
   next builds of 0.9.0 are `0.9.0-beta.N`. No stored data changed; no migration. What to try: Start and
   Settings › About show *v0.9.0-beta.1*; **View Changelog** shows the beta.1 entry on top; the tries of
