@@ -32,8 +32,8 @@ const WORD_GAP: f32 = 1.2;
 const NUMBER_W: f32 = 12.0;
 /// The space kept between a row's text and its tail.
 const TAIL_GAP: f32 = 4.0;
-const GAP_ABOVE_BAR: f32 = 1.0;
-const GAP_BELOW_BAR: f32 = 1.0;
+pub(crate) const GAP_ABOVE_BAR: f32 = 1.0;
+pub(crate) const GAP_BELOW_BAR: f32 = 1.0;
 
 /// A number and the word it counts: `1 order`, `3 orders`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -188,6 +188,7 @@ fn text_right_at(builder: &mut Builder<'_, '_>, right: f32, top: f32, font: Font
 pub(crate) fn draw_section(
     builder: &mut Builder<'_, '_>,
     section: &Section,
+    columns: Columns,
     measure: &Measure<'_>,
 ) {
     draw_bar(
@@ -196,43 +197,68 @@ pub(crate) fn draw_section(
         section.right.as_deref(),
         ROW_H + 2.0 * RULE_GAP,
     );
-    draw_rows(builder, &section.rows, measure, &section.heading);
+    draw_rows(builder, &section.rows, columns, measure, &section.heading);
     builder.y += GAP_BELOW_SECTION;
 }
 
-/// The key column of `keys`, drawn bold: [`KEY_W`], or as wide as its widest key and a gap, so a
-/// long group code does not run into its text.
-pub(crate) fn key_width<'k>(keys: impl IntoIterator<Item = &'k str>, measure: &Measure<'_>) -> f32 {
-    keys.into_iter()
-        .map(|key| measure.width_mm(key, Font::ArialBold, ROW_PT) + KEY_GAP)
-        .fold(KEY_W, f32::max)
+/// Where a file's keys start and its keyed rows' texts: one key column over the whole file, so the
+/// texts of every part stand in line.
+#[derive(Clone, Copy)]
+pub(crate) struct Columns {
+    left: f32,
+    pub(crate) text: f32,
 }
 
-/// The rows of the section under `heading`, whose bar is drawn, their texts in line right of their
-/// widest key.
+impl Columns {
+    /// The key column of `keys`, drawn bold: [`KEY_W`], or as wide as the widest key and a gap,
+    /// so a long group code does not run into its text.
+    pub(crate) fn of_keys<'k>(
+        keys: impl IntoIterator<Item = &'k str>,
+        measure: &Measure<'_>,
+    ) -> Columns {
+        let key_w = keys
+            .into_iter()
+            .map(|key| measure.width_mm(key, Font::ArialBold, ROW_PT) + KEY_GAP)
+            .fold(KEY_W, f32::max);
+        Columns {
+            left: TEXT_X,
+            text: TEXT_X + key_w,
+        }
+    }
+
+    /// The columns standing `by` millimetres further in.
+    pub(crate) fn indented(self, by: f32) -> Columns {
+        Columns {
+            left: self.left + by,
+            text: self.text + by,
+        }
+    }
+}
+
+/// The rows of the section under `heading`, whose bar is drawn.
 pub(crate) fn draw_rows(
     builder: &mut Builder<'_, '_>,
     rows: &[Row],
+    columns: Columns,
     measure: &Measure<'_>,
     heading: &str,
 ) {
-    let key_w = key_width(rows.iter().filter_map(|row| row.key.as_deref()), measure);
     for row in rows {
-        draw_row(builder, row, key_w, measure, heading);
+        draw_row(builder, row, columns, measure, heading);
     }
 }
 
 fn draw_row(
     builder: &mut Builder<'_, '_>,
     row: &Row,
-    key_w: f32,
+    columns: Columns,
     measure: &Measure<'_>,
     heading: &str,
 ) {
     let x = if row.key.is_some() {
-        TEXT_X + key_w
+        columns.text
     } else {
-        TEXT_X
+        columns.left
     };
     let font = if row.bold {
         Font::ArialBold
@@ -246,7 +272,7 @@ fn draw_row(
     let top = builder.y;
     if let Some(key) = &row.key {
         builder.cell(Cell {
-            x: TEXT_X,
+            x: columns.left,
             y: top,
             h: ROW_H,
             size_pt: ROW_PT,

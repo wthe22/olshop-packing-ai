@@ -18,6 +18,7 @@ pub mod day_summary;
 mod facts;
 pub mod logo;
 mod page;
+mod picks;
 pub mod range_summary;
 pub mod read;
 pub mod summary_order;

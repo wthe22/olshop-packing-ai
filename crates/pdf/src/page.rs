@@ -1,7 +1,5 @@
-//! The A4 page the summary PDFs are drawn on: the page geometry in millimetres, the drawing
-//! operations a page is made of, and the two-column pick rows: in each column the units, the item's
-//! name and its variation, the name printed once over the variations that follow it, and an item's
-//! pick of no variation beside its others saying so.
+//! The A4 page the summary PDFs are drawn on: the page geometry in millimetres and the drawing
+//! operations a page is made of.
 //!
 //! The geometry, in millimetres: a cell's text baseline sits at `top + 0.5*h + 0.3*font_size`
 //! and a left-aligned cell indents its text by the 1 mm cell margin. Wrapping width is the
@@ -11,11 +9,8 @@ pub(crate) mod emit;
 pub(crate) mod fonts;
 pub(crate) mod measure;
 
-use std::collections::BTreeSet;
-
 use self::fonts::Font;
 use self::measure::{Measure, PT_PER_MM};
-use crate::summary_view::Pick;
 
 // Layout constants, millimetres.
 pub(crate) const PAGE_H: f32 = 297.0;
@@ -27,15 +22,6 @@ const HEADER_H: f32 = 13.0;
 /// Where the body starts on every page — below the header, never at the top margin, or the first
 /// row of the body is printed over the title and the counts line.
 pub(crate) const BODY_TOP: f32 = MARGIN + HEADER_H; // 23
-const COL_X: [f32; 2] = [10.0, 106.0]; // pick-summary column left edges
-const NAME_X: f32 = 14.0; // pick-summary item name, from the column's edge
-const NAME_W: f32 = 54.0; // pick-summary item name width
-const VARIANT_X: f32 = 70.0; // pick-summary variation, from the column's edge
-const VARIANT_W: f32 = 24.0; // pick-summary variation width
-/// An item's pick of no variation, beside the item's others.
-const NO_VARIANT: &str = "No variant";
-const ROW_H: f32 = 5.0; // pick-summary row height
-const PICK_PT: f32 = 10.0; // pick-summary name and variation size
 pub(crate) const BAR_H: f32 = 6.5; // heading bar height
 
 /// One drawing operation, in millimetres from the page's top-left.
@@ -136,160 +122,6 @@ impl<'m, 'a> Builder<'m, 'a> {
             y2: y,
         });
     }
-
-    /// The pick rows, breaking to a new page when the next chunk does not fit.
-    pub(crate) fn draw_summary_rows(&mut self, entries: &[Pick]) {
-        let several = several(entries);
-        let mut top = self.y;
-        let mut index = 0;
-        while index < entries.len() {
-            let mut take = category_fit(&entries[index..], BOTTOM - top, &several, self.measure);
-            if take == 0 {
-                self.pages.push(Vec::new());
-                self.y = BODY_TOP;
-                top = self.y;
-                take = category_fit(&entries[index..], BOTTOM - top, &several, self.measure).max(1);
-            }
-            self.draw_summary_chunk(&entries[index..index + take], top, &several);
-            index += take;
-            if index < entries.len() {
-                self.pages.push(Vec::new());
-                self.y = BODY_TOP;
-                top = self.y;
-            } else {
-                self.y = top;
-            }
-        }
-    }
-
-    /// One chunk of the pick rows, in two columns.
-    fn draw_summary_chunk(&mut self, chunk: &[Pick], top: f32, several: &Several<'_>) {
-        let half = chunk.len().div_ceil(2);
-        for (column, part) in [&chunk[..half], &chunk[half..]].into_iter().enumerate() {
-            let mut y = top;
-            let x = COL_X[column];
-            for (index, pick) in part.iter().enumerate() {
-                let lines = PickLines::new(pick, named(part, index), several, self.measure);
-                self.cell_right(
-                    Cell {
-                        x,
-                        y,
-                        h: ROW_H,
-                        size_pt: 10.5,
-                        font: Font::ArialBold,
-                        text: &grouped(pick.units),
-                    },
-                    12.0,
-                );
-                for (left, texts) in [(NAME_X, &lines.name), (VARIANT_X, &lines.variant)] {
-                    for (i, text) in texts.iter().enumerate() {
-                        self.cell(Cell {
-                            x: x + left,
-                            y: y + ROW_H * i as f32,
-                            h: ROW_H,
-                            size_pt: PICK_PT,
-                            font: Font::Arial,
-                            text,
-                        });
-                    }
-                }
-                y += lines.height();
-            }
-        }
-    }
-}
-
-/// A pick row's name and variation wrapped in their columns; no name when the row above in its
-/// column names the same item.
-struct PickLines {
-    name: Vec<String>,
-    variant: Vec<String>,
-}
-
-impl PickLines {
-    fn new(pick: &Pick, named: bool, several: &Several<'_>, measure: &Measure<'_>) -> PickLines {
-        let wrap = |text: &str, width: f32| match text {
-            "" => Vec::new(),
-            text => measure.wrap(text, width - 2.0 * CELL_MARGIN, Font::Arial, PICK_PT),
-        };
-        let variant = match pick.variant.as_str() {
-            "" if several.contains(pick.name.as_str()) => NO_VARIANT,
-            variant => variant,
-        };
-        PickLines {
-            name: if named {
-                wrap(&pick.name, NAME_W)
-            } else {
-                Vec::new()
-            },
-            variant: wrap(variant, VARIANT_W),
-        }
-    }
-
-    fn height(&self) -> f32 {
-        ROW_H * self.name.len().max(self.variant.len()).max(1) as f32 + 0.4
-    }
-}
-
-/// The items of more than one pick.
-type Several<'p> = BTreeSet<&'p str>;
-
-fn several(entries: &[Pick]) -> Several<'_> {
-    let mut seen = BTreeSet::new();
-    entries
-        .iter()
-        .filter(|pick| !seen.insert(pick.name.as_str()))
-        .map(|pick| pick.name.as_str())
-        .collect()
-}
-
-/// Whether the row at `index` of a column prints its item's name: the column's first row does, and
-/// a row naming another item than the one above.
-fn named(column: &[Pick], index: usize) -> bool {
-    index == 0 || column[index - 1].name != column[index].name
-}
-
-/// Thousands separated by commas: `1,234`.
-fn grouped(n: i64) -> String {
-    let digits = n.unsigned_abs().to_string();
-    let mut out = String::new();
-    for (index, ch) in digits.chars().enumerate() {
-        if index > 0 && (digits.len() - index).is_multiple_of(3) {
-            out.push(',');
-        }
-        out.push(ch);
-    }
-    if n < 0 { format!("-{out}") } else { out }
-}
-
-/// Largest count of the leading entries whose balanced two-column split fits `avail`.
-fn category_fit(
-    entries: &[Pick],
-    avail: f32,
-    several: &Several<'_>,
-    measure: &Measure<'_>,
-) -> usize {
-    let height = |index: usize, named: bool| {
-        PickLines::new(&entries[index], named, several, measure).height()
-    };
-    let mut prefix = vec![0.0f32];
-    for index in 0..entries.len() {
-        let below = prefix.last().copied().unwrap_or(0.0) + height(index, named(entries, index));
-        prefix.push(below);
-    }
-    for count in (1..=entries.len()).rev() {
-        let left = count.div_ceil(2);
-        // The right column's first row names its item, whatever the row above it in the list.
-        let right_total = if left < count {
-            prefix[count] - prefix[left + 1] + height(left, true)
-        } else {
-            0.0
-        };
-        if prefix[left].max(right_total) <= avail {
-            return count;
-        }
-    }
-    0
 }
 
 #[cfg(test)]

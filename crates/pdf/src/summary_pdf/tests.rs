@@ -10,7 +10,7 @@ use pdfium_render::prelude::*;
 use testkit::{TempDir, batch, vendor_dir};
 
 use super::content::{ContentRow, Counts, GroupSection, ItemLine, counts, group_sections, picks};
-use super::{SummaryFacts, inputs_section, write_summary};
+use super::{SummaryFacts, write_summary};
 use crate::facts::{Row, Section};
 use crate::summary_view::{Part, Pick, RuleGroup, SummaryView};
 
@@ -57,7 +57,18 @@ pub(crate) fn printed(part: &Part) -> Section {
             rows: super::content::rule_rows(groups),
         },
         Part::Days { heading, rows } => crate::range_summary::days_section(heading, rows),
-        Part::Inputs { heading, batches } => inputs_section(heading, batches),
+        Part::Inputs { heading, batches } => Section {
+            heading: heading.clone(),
+            right: None,
+            rows: batches
+                .iter()
+                .flat_map(|inputs| {
+                    super::content::input_head(inputs)
+                        .into_iter()
+                        .chain(super::content::input_rows(inputs))
+                })
+                .collect(),
+        },
         Part::Contents { .. } | Part::Picks { .. } => panic!("not a facts part"),
     }
 }
@@ -288,7 +299,7 @@ fn an_input_names_the_shops_of_its_orders_beside_its_file() {
         panic!("the summary has its inputs");
     };
     assert_eq!(batches[0].files[0].shops, ["Toko Alfa", "Toko Beta"]);
-    let rows = inputs_section("Inputs", batches).rows;
+    let rows = super::content::input_rows(&batches[0]);
     assert_eq!(
         rows[0],
         Row::new("labels_1.pdf · Toko Alfa, Toko Beta")
@@ -452,44 +463,6 @@ fn the_facts_then_the_groups_then_the_picks_each_from_a_new_page() {
             texts[1]
         );
         assert!(texts[2].contains("Pick summary"), "{}", texts[2]);
-    });
-}
-
-/// The picks in columns: an item's name heads its variations in each of the page's two columns,
-/// each variation apart from it, and its pick of no variation says so.
-#[test]
-fn the_picks_name_an_item_once_over_its_variations_in_a_column() {
-    let mut record = record();
-    record.contents[0].items[0].variant = String::new();
-    for (order, variant) in [(1, "suzuki"), (2, "yamaha")] {
-        let mut other = record.contents[0].clone();
-        other.items[0].variant = variant.into();
-        record.contents.push(other);
-        record.orders[order].content = record.contents.len() as u16 - 1;
-    }
-    written("summary-pick-columns", &record, |pdfium, path| {
-        let doc = pdfium.load_pdf_from_file(path, None).expect("open it");
-        let page = doc.pages().last().expect("the pick page");
-        let texts: Vec<String> = page
-            .objects()
-            .iter()
-            .filter_map(|object| {
-                object
-                    .as_text_object()
-                    .map(|text| text.text().trim().to_string())
-            })
-            .collect();
-        // Three picks: no variation and suzuki in the first column under one name, yamaha in the
-        // second under its own.
-        let named = texts
-            .iter()
-            .filter(|text| text.starts_with("Sepatu Standar"))
-            .count();
-        assert_eq!(named, 2, "{texts:?}");
-        for variant in ["No variant", "suzuki", "yamaha"] {
-            let count = texts.iter().filter(|text| text.as_str() == variant).count();
-            assert_eq!(count, 1, "{variant}: {texts:?}");
-        }
     });
 }
 

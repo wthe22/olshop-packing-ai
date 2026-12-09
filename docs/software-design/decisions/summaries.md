@@ -84,3 +84,24 @@ hold no count, so V6 still finds each group bar's.
 **Applies to.** [summary PDF › The group pages](../labels/summary-pdf.md#the-group-pages),
 [Summary](../ui/summary.md).
 
+## D-LABEL-32 — The pick pages are one table; the day summary's inputs stand under each batch
+
+**Decision.** The pick pages of every summary PDF (a batch's, the day summary, the summary of several dates)
+are one table across the page, as the [Summary](../ui/summary.md) screen shows the picks: under the bar the
+heads *Units*, *Item* and *Variant*, then each pick, its units in bold, the item's name and its variation in
+columns of their own; an item's name once over the variations that follow it, a rule under each item and
+none between its variations. An item that does not fit at the foot of a page starts on the next one; only an
+item taller than a page breaks between its variations, its name again over the rest. The table replaces the
+two columns of a page, whose narrow variation column broke a variation over two or three lines and printed
+an item's name again at the head of the second column. The day summary's inputs stand under a line in bold
+for each batch, *Batch 14 · 1 file*, its files and its ledger (plain) 4 mm in, as the Summary screen shows
+them, a batch on one page when it fits; the batch's number no longer keys each row. And a summary PDF has
+one key column, as wide as its widest key, so the texts of every part stand in line: a batch whose group
+codes are longer no longer moves its names out of line with the other batches'.
+
+**Why.** The owner's words (2026-12-09): the day summary PDF's layout breaks so badly, obviously the pick
+summary; it is way too ugly, improve the layout too. The owner left the layout to the agent. The screen's
+pick table already read well ([D-UI-28](ui-screens.md)), so the paper takes it.
+
+**Applies to.** [summary PDF](../labels/summary-pdf.md), [day summary](../labels/day-summary.md),
+[range summary PDF](../labels/range-summary.md).

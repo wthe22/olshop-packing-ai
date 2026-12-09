@@ -14,7 +14,7 @@ use packing_engine::sorting::{REST_CODE, REST_NAME};
 use packing_engine::workflows::{Courier, courier_name};
 
 use crate::PDFIUM_VERSION;
-use crate::facts::{Row, Section};
+use crate::facts::{Row, Section, count};
 use crate::summary_pdf::SummaryFacts;
 use crate::summary_view::{BatchInputs, InputFile, Ledger, Part, Pick, RuleGroup};
 
@@ -319,12 +319,10 @@ pub(crate) fn batch_inputs(
 }
 
 /// The PDF's rows of a batch's inputs: each input with its pages and its short hash, then the
-/// ledger in bold, each keyed by the batch when it is named.
+/// ledger: in bold on a batch's own summary; plain under the bold line that names the batch on the
+/// day summary.
 pub(crate) fn input_rows(inputs: &BatchInputs) -> Vec<Row> {
-    let keyed = |row: Row| match inputs.batch {
-        Some(batch) => row.key(batch.to_string()),
-        None => row,
-    };
+    let ledger = Row::new(ledger_text(inputs.ledger));
     inputs
         .files
         .iter()
@@ -336,9 +334,23 @@ pub(crate) fn input_rows(inputs: &BatchInputs) -> Vec<Row> {
             .count(0, usize::from(file.pages), "page", "pages")
             .tail(file.hash.clone())
         })
-        .chain([Row::new(ledger_text(inputs.ledger)).bold()])
-        .map(keyed)
+        .chain([match inputs.batch {
+            Some(_) => ledger,
+            None => ledger.bold(),
+        }])
         .collect()
+}
+
+/// The line over a batch's inputs on the day summary, in bold: `Batch 2 · 3 files`; none on a
+/// batch's own summary.
+pub(crate) fn input_head(inputs: &BatchInputs) -> Option<Row> {
+    inputs.batch.map(|batch| {
+        Row::new(format!(
+            "Batch {batch} · {}",
+            count(inputs.files.len(), "file", "files")
+        ))
+        .bold()
+    })
 }
 
 /// The orders per courier, by the courier's name in `couriers` (its code when the file no longer

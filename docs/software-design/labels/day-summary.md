@@ -25,11 +25,14 @@ Day summary · All accounts · 2026-10-07                                       
   Unknown                                                       3 orders
   ─────────────────────────────────────────────────────────────────────────────────────────────
 ▓ Inputs                                                                                      ▓
-  2       labels_3.pdf · Toko Alfa                           130 pages            3f1c0a9be2d4
+  Batch 2 · 1 file
   ─────────────────────────────────────────────────────────────────────────────────────────────
-  2       130 pages read = 129 written + 1 left out (1 repeats, 0 saved earlier)
+    labels_3.pdf · Toko Alfa                                 130 pages            3f1c0a9be2d4
   ─────────────────────────────────────────────────────────────────────────────────────────────
-  1       …
+    130 pages read = 129 written + 1 left out (1 repeats, 0 saved earlier)
+  ─────────────────────────────────────────────────────────────────────────────────────────────
+  Batch 1 · 3 files
+  …
 
   (from a new page: the pick pages; then from another new page:)
 ▓ Order contents (orders per content)                               212 contents · 729 orders ▓
@@ -52,9 +55,12 @@ Day summary · All accounts · 2026-10-07                                       
   orders first.
 - **Couriers**: the day's orders per courier, by name, most orders first; the orders no clue named are
   *Unknown*, last. The count the owner hands over to each courier's pickup.
-- **Inputs**: each live batch's inputs, newest batch first, the batch's number as the key: the name the
-  file had with its shops after it (*labels_3.pdf · Toko Alfa*), its pages and its short hash in Consolas, then the batch's ledger in bold, as the
-  summary PDF's facts pages show them. The paper alone names the day's files.
+- **Inputs**: each live batch's inputs, newest batch first, under a line in bold that names the batch and
+  its files (*Batch 2 · 3 files*): the name each file had with its shops after it (*labels_3.pdf · Toko
+  Alfa*), its pages and its short hash in Consolas, then the batch's ledger, plain, both 4 mm in from the
+  line, as the Summary screen shows them; a batch's line, files and ledger stay on one page when they fit
+  ([D-LABEL-32](../decisions/summaries.md#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)).
+  The paper alone names the day's files.
 - Then, from a new page, the **pick pages** of the whole day: the units per item over every live batch, as
   the summary PDF's pick pages, under the bar *Pick summary (units to take from stock)*.
 - Last, from a new page, the day's **order contents** under the bar *Order contents (orders per content)*,

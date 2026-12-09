@@ -132,19 +132,17 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
     );
     let inputs = |batch: &str| {
         [
+            Row::new(format!("Batch {batch} · 1 file")).bold(),
             Row::new("labels_1.pdf")
                 .count(0, 4, "page", "pages")
-                .tail("aaaaaaaaaaaa")
-                .key(batch),
-            Row::new("4 pages read = 3 written + 1 left out (1 repeats, 0 saved earlier)")
-                .bold()
-                .key(batch),
+                .tail("aaaaaaaaaaaa"),
+            Row::new("4 pages read = 3 written + 1 left out (1 repeats, 0 saved earlier)"),
         ]
     };
     assert_eq!(
         shown[4].rows,
         [inputs("2"), inputs("1")].concat(),
-        "each batch's inputs and ledger, newest batch first"
+        "each batch's line, its inputs and its ledger, newest batch first"
     );
     assert_eq!(
         picks(&day),

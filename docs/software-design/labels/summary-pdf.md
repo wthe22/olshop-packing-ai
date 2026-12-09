@@ -38,9 +38,10 @@ Summary · All accounts · 2026-10-07 · batch 2                                
   bar's ends, so they line up down the page.
 - **A row** is the same in every part: 10.5 pt, 5.5 mm a line, wrapped at spaces, under a thin rule
   0.6 mm below its last line, the next row 0.6 mm below the rule. A **key** (bold: `A-1`, `2-S1`, a sort
-  rule's group code) sits at the left and the text 15 mm right of it, or 3 mm right of the part's widest
-  key when that one is longer, so a long group code never runs into its text and the texts of a part stand
-  in line; a row without a key starts its text at the left. At the right, up to two **counts**, each a number ending at 152 or 178 mm with its word
+  rule's group code) sits at the left and the text 15 mm right of it, or 3 mm right of the file's widest
+  key when that one is longer: one key column over the whole file, so a long group code never runs into its
+  text and the texts of every part stand in line
+  ([D-LABEL-32](../decisions/summaries.md#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)); a row without a key starts its text at the left. At the right, up to two **counts**, each a number ending at 152 or 178 mm with its word
   after it (*86 orders*, *1 order*), so the numbers of a page stand under each other; an input's short
   hash ends at the right edge, in Consolas.
 - 1 mm above and below a bar, 3 mm after a section's last row. A section that breaks to a new page repeats
@@ -79,17 +80,28 @@ the label order line. No tracking ID.
 ## The pick pages
 
 What to take from stock for the whole batch, under the bar *Pick summary (units to take from stock)*: one
-row per item (product name and variation) in two columns of the page, each row its units in bold, the
-name up to its first `|` and the variation in a column of its own, empty for none
-([D-UI-28](../decisions/ui-screens.md)). The rows are sorted by name, then variation (on request, in the
+table across the page, as the [Summary](../ui/summary.md) screen shows the picks
+([D-LABEL-32](../decisions/summaries.md#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)).
+Under the bar the heads *Units*, *Item* and *Variant* (9 pt bold) over their columns; then one row per item
+(product name and variation): its units in bold ending at 24 mm, the name up to its first `|` from 29 mm,
+wrapped at spaces, and the variation from 129 mm, empty for none ([D-UI-28](../decisions/ui-screens.md)),
+in the row's 10.5 pt and 5.5 mm a line. The rows are sorted by name, then variation (on request, in the
 Summary screen's order: [Saved on request](#saved-on-request)). A name is printed once over the variations
-that follow it in a column, and again at the top of the next column or page; an item's pick of no
-variation beside its others reads *No variant*.
+that follow it, with a rule under the last of them and none between them; an item's pick of no variation
+beside its others reads *No variant*. An item that does not fit at the foot of a page starts on the next
+one under the bar again, *(continued)*, and the heads; only an item taller than a page breaks between its
+variations, its name again over the rest.
 
 ```
-   1  Sepatu Standar Samping Motor  No variant     12  Spion Beat
-  96                                honda           4  Tas Motor                     hitam
-  10                                yamaha
+▓ Pick summary (units to take from stock)                                                     ▓
+  Units  Item                                              Variant
+  ─────────────────────────────────────────────────────────────────────────────────────────────
+      1  Sepatu Standar Samping Motor                      No variant
+     96                                                    honda
+     10                                                    yamaha
+  ─────────────────────────────────────────────────────────────────────────────────────────────
+     12  Spion Beat
+  ─────────────────────────────────────────────────────────────────────────────────────────────
 ```
 
 ## One account

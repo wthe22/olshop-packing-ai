@@ -10,17 +10,27 @@ The status block holds the handoffs since the last release, newest first. A rele
 ## Status (2026-12-09)
 
 - **Handoff of 2026-12-09, later (latest) — not built yet: the Sort rule table's column *Label order*;
-  a long group code apart from its name.** The owner's words of 2026-12-09: strange that the column isn't
-  named Label Order; fix it. Then: the sort rule's group code and name have no space between them, as if a
-  code were only one or two characters; fix it. Both: don't build yet, the owner reviews other parts first.
+  a long group code apart from its name; the summary PDFs' pick pages and the day summary's inputs
+  reworked.** The owner's words of 2026-12-09: strange that the column isn't named Label Order; fix it.
+  Then: the sort rule's group code and name have no space between them, as if a code were only one or two
+  characters; fix it. Both: don't build yet, the owner reviews other parts first. Then: the day summary
+  PDF's layout breaks so badly, obviously the pick summary, and it is way too ugly; improve the layout too.
   The summary's Sort rule table now heads its third column *Label order* (was *Labels*), and holds a
   group's code and name in cells of their own, the names in line right of the longest code. The same fault
   was in the facts rows (a day summary's `1-PAGI-SEKALI`), in a content's number (`PAGI-SEKALI-12`, broken
-  over lines) and in the summary PDFs, whose key column was a fixed 15 mm: each now takes the room of its
-  part's longest key. No stored data changed; no migration. The next build, `0.9.0-beta.3`, adds to its
-  `app/CHANGELOG.md` entry, under *Batch and day summary*: `[Improved] The sort rule's third column is
-  named Label order` and `[Fixed] A long group code no longer runs into its name`, and under *Summary
-  PDFs*: `[Fixed] A long group code no longer runs into its text`. The owner's findings on beta.2 go into
+  over lines) and in the summary PDFs, whose key column was a fixed 15 mm: a PDF now has one key column as
+  wide as its longest key, so every part's texts stand in line. The pick pages of every summary PDF are one
+  table as on the screen, *Units*, *Item*, *Variant*, a rule under each item, an item kept whole on a page;
+  the day summary's inputs stand under a line per batch, *Batch 14 · 1 file*
+  ([D-LABEL-32](../../software-design/decisions/summaries.md)). No stored data changed; no migration. The
+  next build, `0.9.0-beta.3`, adds to its `app/CHANGELOG.md` entry, under *Batch and day summary*:
+  `[Improved] The sort rule's third column is named Label order` and `[Fixed] A long group code no longer
+  runs into its name`, and under *Summary PDFs*: `[Fixed] A long group code no longer runs into its text`,
+  `[Improved] The pick summary is one table as on the screen` (detail: units, item and variant in columns
+  of their own under their heads, a rule under each item; no more variants broken over three lines) and
+  `[Improved] The day summary's inputs stand under a line per batch`. What to try once built: **Save to
+  PDF** of a day's summary with many batches: the pick pages, the inputs, and the names of every batch in
+  line. The owner's findings on beta.2 go into
   `docs/reviews/ui.md`.
 
 - **Handoff of 2026-12-09 — v0.9.0-beta.2: Migration and To do in the changelog; dates read when

@@ -18,13 +18,14 @@ use pdfium_render::prelude::Pdfium;
 
 use crate::PdfError;
 use crate::facts::{
-    GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, Section, TEXT_RIGHT, TEXT_X, count, draw_bar,
-    draw_rows, draw_rule, draw_section, keep_together, key_width, new_page,
+    Columns, GAP_ABOVE_BAR, GAP_BELOW_BAR, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, TEXT_RIGHT,
+    TEXT_X, count, draw_bar, draw_rows, draw_rule, draw_section, keep_together, new_page,
 };
 use crate::page::emit::{emit, header_ops};
 use crate::page::fonts::{FONT_DIR, Font};
 use crate::page::measure::Measure;
-use crate::page::{Builder, CELL_MARGIN, Cell, Op};
+use crate::page::{BAR_H, BODY_TOP, BOTTOM, Builder, CELL_MARGIN, Cell, Op};
+use crate::picks::draw_picks;
 use crate::range_summary::days_section;
 use crate::summary_view::{BatchInputs, PICKS_HEADING, Part, SummaryView, Totals};
 
@@ -35,6 +36,8 @@ const COUNT_W: f32 = 20.0;
 /// A line under a group's bar, its label order: a little smaller than a row.
 const NOTE_PT: f32 = 9.5;
 const NOTE_H: f32 = 5.0;
+/// How far a batch's files and ledger stand in from the line that names the batch.
+const INPUT_INDENT: f32 = 4.0;
 
 pub struct SummaryFacts<'a> {
     pub date: Date,
@@ -109,13 +112,59 @@ pub fn write_summary(
     write_view(pdfium, path, &summary_view(facts), printed)
 }
 
-/// The inputs as the PDF prints them: a facts section of each batch's files and ledger.
-pub(crate) fn inputs_section(heading: &str, batches: &[BatchInputs]) -> Section {
-    Section {
-        heading: heading.to_string(),
-        right: None,
-        rows: batches.iter().flat_map(content::input_rows).collect(),
+/// The inputs: each batch's files and its ledger; on the day summary under a line that names the
+/// batch, standing in from it as the Summary screen shows them.
+fn draw_inputs(
+    builder: &mut Builder<'_, '_>,
+    heading: &str,
+    batches: &[BatchInputs],
+    columns: Columns,
+    measure: &Measure<'_>,
+) {
+    draw_bar(builder, heading, None, ROW_H + 2.0 * RULE_GAP);
+    for inputs in batches {
+        let rows = content::input_rows(inputs);
+        let columns = match content::input_head(inputs) {
+            Some(head) => {
+                keep_together(builder, batch_keep(rows.len()), heading);
+                draw_rows(builder, &[head], columns, measure, heading);
+                columns.indented(INPUT_INDENT)
+            }
+            None => columns,
+        };
+        draw_rows(builder, &rows, columns, measure, heading);
     }
+    builder.y += GAP_BELOW_SECTION;
+}
+
+/// The room a batch's line and its `rows` keep on one page, as rows of one line: all of them when
+/// they fit on a page, else the line and its first file.
+fn batch_keep(rows: usize) -> f32 {
+    let row = ROW_H + 2.0 * RULE_GAP;
+    let whole = row * (rows + 1) as f32;
+    match whole <= BOTTOM - BODY_TOP - (GAP_ABOVE_BAR + BAR_H + GAP_BELOW_BAR) {
+        true => whole,
+        false => 2.0 * row,
+    }
+}
+
+/// The key column of every key `view` prints: the batches' groups, the sort rule's codes and the
+/// order contents' numbers.
+fn key_columns(view: &SummaryView, measure: &Measure<'_>) -> Columns {
+    let mut keys: Vec<&str> = Vec::new();
+    for part in &view.parts {
+        match part {
+            Part::Facts(section) | Part::Counts(section) => {
+                keys.extend(section.rows.iter().filter_map(|row| row.key.as_deref()));
+            }
+            Part::Rule { groups, .. } => {
+                keys.extend(groups.iter().map(|group| group.code.as_str()))
+            }
+            Part::Contents { rows, .. } => keys.extend(rows.iter().map(|row| row.number.as_str())),
+            Part::Days { .. } | Part::Inputs { .. } | Part::Picks { .. } => {}
+        }
+    }
+    Columns::of_keys(keys, measure)
 }
 
 /// The kinds of part the PDF starts a new page between: the counts, the dates and the inputs are
@@ -150,6 +199,7 @@ pub fn write_view(
     let font_dir = Path::new(FONT_DIR);
     let measure = Measure::new(pdfium, font_dir)?;
     let mut builder = Builder::new(&measure);
+    let columns = key_columns(view, &measure);
     let mut before = None;
     for part in &view.parts {
         let kind = page_kind(part);
@@ -159,7 +209,7 @@ pub fn write_view(
         before = Some(kind);
         match part {
             Part::Facts(section) | Part::Counts(section) => {
-                draw_section(&mut builder, section, &measure)
+                draw_section(&mut builder, section, columns, &measure)
             }
             Part::Rule {
                 heading,
@@ -169,14 +219,25 @@ pub fn write_view(
                 let keep = NOTE_H + RULE_GAP + ROW_H + 2.0 * RULE_GAP;
                 draw_bar(&mut builder, heading, None, keep);
                 draw_note(&mut builder, label_order, &measure);
-                draw_rows(&mut builder, &content::rule_rows(groups), &measure, heading);
+                draw_rows(
+                    &mut builder,
+                    &content::rule_rows(groups),
+                    columns,
+                    &measure,
+                    heading,
+                );
                 builder.y += GAP_BELOW_SECTION;
             }
             Part::Days { heading, rows } => {
-                draw_section(&mut builder, &days_section(heading, rows), &measure);
+                draw_section(
+                    &mut builder,
+                    &days_section(heading, rows),
+                    columns,
+                    &measure,
+                );
             }
             Part::Inputs { heading, batches } => {
-                draw_section(&mut builder, &inputs_section(heading, batches), &measure);
+                draw_inputs(&mut builder, heading, batches, columns, &measure);
             }
             Part::Contents {
                 heading,
@@ -189,16 +250,12 @@ pub fn write_view(
                 if let Some(line) = label_order {
                     draw_note(&mut builder, line, &measure);
                 }
-                let key_w = key_width(rows.iter().map(|row| row.number.as_str()), &measure);
                 for row in rows {
-                    draw_content(&mut builder, row, key_w, &measure, heading);
+                    draw_content(&mut builder, row, columns.text, &measure, heading);
                 }
                 builder.y += GAP_BELOW_SECTION;
             }
-            Part::Picks { heading, rows } => {
-                draw_bar(&mut builder, heading, None, ROW_H);
-                builder.draw_summary_rows(rows);
-            }
+            Part::Picks { heading, rows } => draw_picks(&mut builder, heading, rows, &measure),
         }
     }
 
@@ -234,16 +291,16 @@ fn draw_note(builder: &mut Builder<'_, '_>, text: &str, measure: &Measure<'_>) {
     builder.y += RULE_GAP;
 }
 
-/// One order content: its number, its items, each wrapped at spaces, and its number of orders at
-/// the right; a content that does not fit starts on the next page under its section's bar.
+/// One order content: its number, its items from `x`, each wrapped at spaces, and its number of
+/// orders at the right; a content that does not fit starts on the next page under its section's
+/// bar.
 fn draw_content(
     builder: &mut Builder<'_, '_>,
     content: &ContentRow,
-    key_w: f32,
+    x: f32,
     measure: &Measure<'_>,
     heading: &str,
 ) {
-    let x = TEXT_X + key_w;
     let width = TEXT_RIGHT - COUNT_W - x;
     let lines: Vec<String> = content
         .items
