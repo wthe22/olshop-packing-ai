@@ -29,11 +29,12 @@
 </SummaryCard>
 
 <style>
-  /* Ruled rows: the key, as wide as the part's widest, the text taking the room left, then the
-     counts; the rows share the columns, so their texts stand in line. */
+  /* Ruled rows: the key, 3.5rem or as wide as the part's widest, the text taking the room left,
+     then two counts of 7rem; the rows share the columns, so their texts stand in line. A row's
+     side padding counts in the first and the last column, so those are 0.75rem wider. */
   .rows {
     display: grid;
-    grid-template-columns: minmax(3.5rem, max-content) minmax(0, 1fr) 7rem 7rem;
+    grid-template-columns: minmax(4.25rem, max-content) minmax(0, 1fr) 7rem 7.75rem;
     column-gap: 0.9rem;
   }
 
