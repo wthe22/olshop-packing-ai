@@ -49,6 +49,11 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
   progress line (`Read file`, not `Read file…`). Progress reads `Reading labels: page 3 of 10`, `Writing
   file 2 of 3`. Data too long for its place (a file name, a product name) may be cut short with `…`, its
   whole text on hover: the dots say the text goes on.
+- **Plain, in few words.** The main thing first, as simple as it can be without losing what matters or
+  becoming unclear; nothing that is not needed. A change is named by what it gives the owner (*Added the shop
+  names of each input PDF*), not by how it is stored. A warning stays general (*older versions of Packing may
+  not be able to open or change them*); exact versions, file names and rules go behind **Details**, closed at
+  first and short too.
 - **No walls of text.** A question or progress card says what will happen and how much in one or two lines,
   never a table or list of every item it touches. Progress is one line and a bar.
 - Daily screens (Day, the panel) show only what daily work needs. Upkeep (sizes, storage, archiving) has a
