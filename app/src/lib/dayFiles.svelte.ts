@@ -1,6 +1,6 @@
 // What the Day screen does with a date's files: the answer to a file changed
-// outside the program or missing, **Check data**, and **Read labels again**, asked first and shown
-// in the shell's dialog with its progress.
+// outside the program or missing, and **Read labels again**, asked first and shown in the shell's
+// dialog with its progress.
 
 import * as dayData from "./api/day";
 import type { Shell } from "./shell.svelte";
@@ -8,9 +8,6 @@ import { confirmBox } from "./confirm.svelte";
 import { texts } from "../texts";
 
 export class DayFiles {
-  // What the last **Check data** found on the open date; `null` until it ran there.
-  checked = $state<{ day: string; data: dayData.CheckData } | null>(null);
-
   private readonly shell: Shell;
 
   constructor(shell: Shell) {
@@ -26,18 +23,11 @@ export class DayFiles {
     await this.shell.refreshOverview();
   };
 
-  check = async () => {
-    const day = this.shell.day;
-    const data = await this.withSteps(texts.day.checking, () => dayData.checkData(day));
-    if (data) this.checked = { day, data };
-  };
-
   readAgain = async () => {
     const day = this.shell.day;
     if (!(await confirmBox.ask(texts.day.askReadAgain))) return;
     const result = await this.withSteps(texts.day.readingAgain, () => dayData.readLabelsAgain(day));
     if (result && !result.written) this.shell.error = texts.day.readAgainFailed(result.errors);
-    if (result?.written) this.checked = null;
     await Promise.all([this.shell.refreshOverview(), this.shell.refreshPanel()]);
   };
 

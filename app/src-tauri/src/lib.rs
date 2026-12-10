@@ -478,7 +478,7 @@ pub fn run() {
             commands::day::day_overview,
             commands::day::edited::accept_files,
             commands::day::edited::files_read_only,
-            commands::day::read_again::check_date_data,
+            commands::day::read_again::check_date,
             commands::day::read_again::read_labels_again_of,
             commands::day::set_printed,
             commands::day::set_sent,

@@ -8,7 +8,7 @@ column. Sketches show the English texts and made-up names, IDs and counts.
 | Screen | Content |
 |---|---|
 | [Panel](panel.md) | The side panel: the dates of every account |
-| [Day](day.md) | The start screen: the batches of the open date, printed ticks, revert, amend, the day's reprints, the day summary, Check data and Read labels again |
+| [Day](day.md) | The start screen: the batches of the open date, printed ticks, revert, amend, the day's reprints, the day summary and Read labels again |
 | [New batch](new-batch.md) | Choosing the label files, reading them with the stops under their file, the logo and shop prompts |
 | [Repeated orders](duplicates.md) | The orders that appear more than once in a batch, grouped, and the copy that stays |
 | [Plan](plan.md) | The sort rule, the label groups, the per-batch changes (*Custom*) and Save |
@@ -20,6 +20,7 @@ column. Sketches show the English texts and made-up names, IDs and counts.
 | [Accounts](accounts.md) | One account at a time: its shops, rename and delete |
 | [Archive](archive.md) | Old dates without their PDFs: each date's size, archiving by hand and on its own |
 | [Settings](settings.md) | The theme, the data folder, *About* and the changelog |
+| [Check data](check-data.md) | Every date's saved orders against their labels read again: what differs, **Fix** and **Fix all** |
 | [Start](start.md) | The first start: the data folder |
 
 ## Daily use in one picture

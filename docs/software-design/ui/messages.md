@@ -57,8 +57,8 @@ the bold words on the row, the rest when the row is opened ([D-UI-21](../decisio
 
 | Kind | When | Message |
 |---|---|---|
-| Note | **Check data** found empty cells the labels fill | *2 empty cells the labels fill ▸*, each `<Order ID> · batch <b> · <column>`, and **Read labels again**. None: *Every order has what its label holds.* |
-| Note | **Check data** on a date whose label PDFs are not all there (archived, an input missing) | *3 empty cells, not recoverable: the label PDFs are not all there ▸*; none: *No cell is empty. The label PDFs of this date are not all there.* |
+| Note | **Check** on the [Check data](check-data.md) page found orders that differ from their labels | *2 orders differ ▸*, each field `<Order ID> · <field>: <saved> → <label>`, and **Fix**; the foot *2 orders on 1 date differ from their labels* and **Fix all**. None: *Matches its labels.* |
+| Note | **Check** on a date it cannot read | *No batch*, *Archived*, *Changed outside Packing: open the date*, or *Label PDF missing: `<file>`* |
 | Stop | A batch's group PDFs do not match its labels read again | **The labels were not read again: the group PDFs do not match. Nothing was written.** `<findings>` |
 | Stop | An input of a batch is missing or changed | **`<file>`, an input of batch `<b>`, is missing or has changed.** Nothing was written. |
 | Stop | A batch's labels give other group PDF names, an unknown logo or tag, or a shop in no account | **Batch `<b>` cannot be read again: `<why>`. Nothing was written.** |

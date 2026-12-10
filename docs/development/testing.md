@@ -28,7 +28,9 @@ archiving nothing
 The start (the data folder, the question about dates with a journal), the batch flow and the Day screen's
 commands against a small fake of the back end; the panel (another date opened, a draft asked about first, the
 dates folded by month); *Open* writing a missing output again; the changed-file card's answers reaching their
-command; Check data kept for its date, and Read labels again asked first with its steps; Print, the Sent
+command; Read labels again asked first with its steps; the Check data page (every date checked newest
+first, **Stop**, **Fix** asked first and checked again, nothing fixed read-only, a date that differs
+unfolded); Print, the Sent
 mark's ✕ and the printed tick; the Day card's left-out lines and reprints; Search (the boxes as filter text,
 the rows, a tick and *Select all results*, a click that ticks and a drag or double click that does not, the
 courier list, **Reprint** written or refused, an index still being built asked again); the Accounts screen (a

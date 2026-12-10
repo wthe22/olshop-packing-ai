@@ -1,0 +1,219 @@
+//! What reading a date's labels again changes (Check data, `ui/check-data.md`): each field of a
+//! saved order that its label, read again, gives otherwise.
+
+use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::record::{BatchSaved, OrderContent, SavedOrder, Weight};
+
+/// One field of an order that its label, read again, gives otherwise.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Difference {
+    pub batch: BatchId,
+    pub order_id: OrderId,
+    pub field: Field,
+    /// As saved; none: empty.
+    pub saved: Option<String>,
+    /// As the label reads now; none: empty.
+    pub label: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Field {
+    TrackingId,
+    /// The courier's code.
+    Courier,
+    Shop,
+    Province,
+    City,
+    District,
+    /// In grams.
+    Weight,
+    TotalQuantity,
+    ShipBy,
+    /// An item's product name.
+    Product,
+    Variant,
+    Sku,
+    Quantity,
+    /// The items, when the label lists another number of them.
+    Items,
+}
+
+/// The fields of `batch` that differ between `saved` and `read` (the same batch read again), order
+/// by order. An order the read does not give is left to the read's own checks.
+pub(crate) fn differences(
+    batch: BatchId,
+    saved: &BatchSaved,
+    read: &BatchSaved,
+) -> Vec<Difference> {
+    let mut found = Vec::new();
+    for order in &saved.orders {
+        let Some(again) = read.orders.iter().find(|o| o.order_id == order.order_id) else {
+            continue;
+        };
+        let pair = (
+            (order, content(saved, order)),
+            (again, content(read, again)),
+        );
+        found.extend(
+            order_differences(pair)
+                .into_iter()
+                .map(|(field, saved, label)| Difference {
+                    batch,
+                    order_id: order.order_id.clone(),
+                    field,
+                    saved,
+                    label,
+                }),
+        );
+    }
+    found
+}
+
+/// An order as saved and as read again, each with its content.
+type Pair<'a> = (
+    (&'a SavedOrder, Option<&'a OrderContent>),
+    (&'a SavedOrder, Option<&'a OrderContent>),
+);
+
+/// Each field of one order that differs: (field, as saved, as read again).
+fn order_differences(
+    ((order, saved), (again, read)): Pair<'_>,
+) -> Vec<(Field, Option<String>, Option<String>)> {
+    let mut found = Vec::new();
+    let mut add = |field, saved: Option<String>, label: Option<String>| {
+        if saved != label {
+            found.push((field, saved, label));
+        }
+    };
+    for (field, of) in FIELDS {
+        add(field, of(order), of(again));
+    }
+    if let (Some(saved), Some(read)) = (saved, read) {
+        item_differences((saved, read), &mut add);
+    }
+    found
+}
+
+type Of = fn(&SavedOrder) -> Option<String>;
+
+/// The order's own fields, each as text.
+const FIELDS: [(Field, Of); 9] = [
+    (Field::TrackingId, |o| text(&o.tracking_id)),
+    (Field::Courier, |o| text(&o.courier)),
+    (Field::Shop, |o| o.shop.clone()),
+    (Field::Province, |o| o.area.province.clone()),
+    (Field::City, |o| o.area.city.clone()),
+    (Field::District, |o| o.area.district.clone()),
+    (Field::Weight, |o| match o.weight {
+        Weight::Grams(grams) => Some(grams.to_string()),
+        Weight::NotPrinted => None,
+    }),
+    (Field::TotalQuantity, |o| text(&o.total_quantity)),
+    (Field::ShipBy, |o| text(&o.ship_by_date)),
+];
+
+fn text<T: ToString>(value: &Option<T>) -> Option<String> {
+    value.as_ref().map(ToString::to_string)
+}
+
+fn content<'a>(batch: &'a BatchSaved, order: &SavedOrder) -> Option<&'a OrderContent> {
+    batch.contents.get(usize::from(order.content))
+}
+
+/// Item by item when both list as many (each list is sorted by name, variant and quantity);
+/// otherwise the two lists whole.
+fn item_differences(
+    (saved, label): (&OrderContent, &OrderContent),
+    add: &mut impl FnMut(Field, Option<String>, Option<String>),
+) {
+    if saved.items.len() != label.items.len() {
+        add(
+            Field::Items,
+            Some(saved.to_string()),
+            Some(label.to_string()),
+        );
+        return;
+    }
+    let filled = |text: &str| (!text.is_empty()).then(|| text.to_string());
+    for (saved, label) in saved.items.iter().zip(&label.items) {
+        add(Field::Product, filled(&saved.name), filled(&label.name));
+        add(
+            Field::Variant,
+            filled(&saved.variant),
+            filled(&label.variant),
+        );
+        add(Field::Sku, saved.sku.clone(), label.sku.clone());
+        add(
+            Field::Quantity,
+            Some(saved.quantity.to_string()),
+            Some(label.quantity.to_string()),
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use packing_engine::ids::{OrderId, PdfId};
+    use packing_engine::record::{Area, ItemPick, OrderContent, SavedOrder, Weight};
+
+    use super::{Field, order_differences};
+
+    fn order(weight: Weight) -> SavedOrder {
+        SavedOrder {
+            order_id: OrderId::new("580000000000000001"),
+            tracking_id: None,
+            courier: None,
+            shop: Some("Toko Contoh".to_string()),
+            content: 0,
+            total_quantity: None,
+            ship_by_date: None,
+            area: Area::default(),
+            weight,
+            pdf: PdfId::FIRST,
+            page_start: 1,
+            page_end: 1,
+            group: "A".to_string(),
+        }
+    }
+
+    fn content(variants: &[&str]) -> OrderContent {
+        OrderContent {
+            items: variants
+                .iter()
+                .map(|variant| ItemPick {
+                    name: "Spion Motor".to_string(),
+                    variant: variant.to_string(),
+                    quantity: 1,
+                    sku: None,
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn a_field_and_an_item_that_differ_are_named_with_both_values() {
+        let (saved, read) = (order(Weight::NotPrinted), order(Weight::Grams(450)));
+        let (one, fixed) = (content(&["Chrome,Yamah a"]), content(&["Chrome,Yamaha"]));
+        assert_eq!(
+            order_differences(((&saved, Some(&one)), (&read, Some(&fixed)))),
+            vec![
+                (Field::Weight, None, Some("450".to_string())),
+                (
+                    Field::Variant,
+                    Some("Chrome,Yamah a".to_string()),
+                    Some("Chrome,Yamaha".to_string())
+                ),
+            ]
+        );
+        assert!(order_differences(((&saved, Some(&one)), (&saved, Some(&one)))).is_empty());
+    }
+
+    #[test]
+    fn another_number_of_items_names_the_lists() {
+        let saved = order(Weight::NotPrinted);
+        let (one, two) = (content(&["Hitam"]), content(&["Hitam", "Merah"]));
+        let found = order_differences(((&saved, Some(&one)), (&saved, Some(&two))));
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].0, Field::Items);
+    }
+}

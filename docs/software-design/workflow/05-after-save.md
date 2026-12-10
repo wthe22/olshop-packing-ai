@@ -72,8 +72,9 @@ them in today's layout; verified (V2, V5 or V6), committed, moved into the date 
 ## 21. Read labels again
 
 Offered by a changed or missing `orders.csv` or `order-contents.toml` ([D-APP-40](../decisions/date-files.md))
-and by **Check data** ([D-APP-41](../decisions/date-files.md)). Asked first (*Read labels again?*, the
-question in [Day](../ui/day.md#check-data-and-read-labels-again)). It shows its progress (*Reading labels:
+and, as **Fix** and **Fix all**, by the [Check data](../ui/check-data.md) page
+([D-APP-52](../decisions/date-files.md)). Asked first (*Read labels again?*, the question in
+[Day](../ui/day.md#read-labels-again); *Fix Mon, 23 Nov?* on the page). It shows its progress (*Reading labels:
 batch 1 (1 of 2), page 3 of 24*). Read-only mode does not offer it.
 
 1. For each live batch, oldest first: read its stored inputs in `day.toml`'s order with today's

@@ -76,7 +76,6 @@ function draw(props) {
     dataFolder: "D:\\Packing\\packing-data",
     saved: null,
     reading: null,
-    checked: null,
     onOpen: record("open"),
     onOpenOutput: record("openOutput"),
     onPrint: record("print"),
@@ -88,7 +87,6 @@ function draw(props) {
     onAmend: record("amend"),
     onRevert: record("revert"),
     onFiles: record("files"),
-    onCheckData: record("checkData"),
     onReadAgain: record("readAgain"),
     ...props,
   });

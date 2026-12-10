@@ -1,46 +1,79 @@
-//! **Check data** and **Read labels again** on the Day screen: the
-//! empty cells the date's labels would fill, and the date's files written again from its stored
-//! label PDFs, with its progress.
+//! **Read labels again** and the Check data page: a date's files written again from its stored
+//! label PDFs, and each order that differs from what its labels give now, with its progress.
 
 use std::sync::mpsc::{self, Sender};
 use std::thread;
 
 use packing_batch::{
-    Column, EmptyCell, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep, commit_read_again,
-    empty_cells, read_labels_again,
+    BatchError, Difference, Field, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep,
+    commit_read_again, read_labels_again,
 };
+use packing_engine::workflows::{Workflows, courier_name};
+use packing_store::{DateFolder, view_date};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::date_of;
 use crate::{AppState, settings};
 
-/// What **Check data** found: the cells reading the labels again fills, or, when the date's label
-/// PDFs are not all there, the empty cells, which cannot be filled.
+/// What checking a date found (Check data page).
 #[derive(Debug, Serialize)]
-pub struct CheckDataView {
-    recoverable: bool,
-    cells: Vec<CellView>,
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum DateCheck {
+    /// Its labels read again: each field that differs; none, the date matches them.
+    Read { differences: Vec<DifferenceView> },
+    /// Nothing to read: no batch was saved on it.
+    NoBatch,
+    /// Its PDFs were archived.
+    Archived,
+    /// A file of it was changed outside the program: its Day screen asks what to do.
+    Changed,
+    /// A stored label PDF is missing or changed.
+    InputMissing { file: String },
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
-pub struct CellView {
+pub struct DifferenceView {
     batch: u8,
     order_id: String,
-    column: &'static str,
+    field: &'static str,
+    saved: Option<String>,
+    label: Option<String>,
 }
 
-impl From<EmptyCell> for CellView {
-    fn from(cell: EmptyCell) -> Self {
-        CellView {
-            batch: cell.batch.get(),
-            order_id: cell.order_id.to_string(),
-            column: match cell.column {
-                Column::Shop => "shop",
-                Column::Area => "area",
-                Column::Weight => "weight",
-            },
+impl DifferenceView {
+    /// A courier is shown by its name.
+    fn of(difference: Difference, workflows: &Workflows) -> Self {
+        let named = |code: Option<String>| match difference.field {
+            Field::Courier => code.map(|code| courier_name(&workflows.couriers, &code).to_string()),
+            _ => code,
+        };
+        DifferenceView {
+            batch: difference.batch.get(),
+            order_id: difference.order_id.to_string(),
+            field: field_name(difference.field),
+            saved: named(difference.saved),
+            label: named(difference.label),
         }
+    }
+}
+
+fn field_name(field: Field) -> &'static str {
+    match field {
+        Field::TrackingId => "tracking_id",
+        Field::Courier => "courier",
+        Field::Shop => "shop",
+        Field::Province => "province",
+        Field::City => "city",
+        Field::District => "district",
+        Field::Weight => "weight",
+        Field::TotalQuantity => "total_quantity",
+        Field::ShipBy => "ship_by",
+        Field::Product => "product",
+        Field::Variant => "variant",
+        Field::Sku => "sku",
+        Field::Quantity => "quantity",
+        Field::Items => "items",
     }
 }
 
@@ -68,38 +101,52 @@ impl From<ReadAgainStep> for StepEvent {
     }
 }
 
-pub(crate) fn check_data(
+/// Check `day` as its files are on disk, without opening it on the Day screen: its labels read
+/// again and compared with what was saved; nothing is written.
+pub(crate) fn check_with_labels(
     state: &AppState,
     day: &str,
     steps: Sender<ReadAgainStep>,
-) -> Result<CheckDataView, String> {
+) -> Result<DateCheck, String> {
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
     let accounts = settings::accounts(state.program())?;
-    state.with_data(|data| {
-        let open = data.open_day(date)?;
-        if open.archived || !open.inputs.is_empty() {
-            let cells = empty_cells(open.files.day());
-            return Ok(CheckDataView {
-                recoverable: false,
-                cells: cells.into_iter().map(CellView::from).collect(),
-            });
-        }
-        let read = state.with_worker(|worker| {
-            let request = ReadAgainRequest {
-                worker,
-                workflows: &workflows,
-                accounts: &accounts,
-                progress: steps,
-            };
-            read_labels_again(&request, &open.files)
-        })?;
-        let read = read.map_err(|error| error.to_string())?;
-        Ok(CheckDataView {
-            recoverable: true,
-            cells: read.filled.into_iter().map(CellView::from).collect(),
-        })
-    })
+    let (dir, accept) = state.with_data(|data| Ok((data.dir.clone(), data.is_accepted(date))))?;
+    let opened = view_date(&DateFolder::new(&dir, date), accept).map_err(|e| e.to_string())?;
+    if opened.archived {
+        return Ok(DateCheck::Archived);
+    }
+    if opened.files.damage().is_some() || !opened.files.writable() {
+        return Ok(DateCheck::Changed);
+    }
+    if opened.files.day().live.is_empty() {
+        return Ok(DateCheck::NoBatch);
+    }
+    if let Some(problem) = opened.inputs.first() {
+        return Ok(DateCheck::InputMissing {
+            file: problem.filename.clone(),
+        });
+    }
+    let read = state.with_worker(|worker| {
+        let request = ReadAgainRequest {
+            worker,
+            workflows: &workflows,
+            accounts: &accounts,
+            progress: steps,
+        };
+        read_labels_again(&request, &opened.files)
+    })?;
+    match read {
+        Ok(read) => Ok(DateCheck::Read {
+            differences: read
+                .differences
+                .into_iter()
+                .map(|difference| DifferenceView::of(difference, &workflows))
+                .collect(),
+        }),
+        Err(BatchError::InputChanged { file, .. }) => Ok(DateCheck::InputMissing { file }),
+        Err(error) => Err(error.to_string()),
+    }
 }
 
 /// What **Read labels again** did: the files written, or the verifier's findings (nothing kept).
@@ -176,11 +223,44 @@ async fn with_steps<R: Send + 'static>(
 }
 
 #[tauri::command]
-pub async fn check_date_data(app: AppHandle, day: String) -> Result<CheckDataView, String> {
-    with_steps(app, move |state, steps| check_data(state, &day, steps)).await
+pub async fn check_date(app: AppHandle, day: String) -> Result<DateCheck, String> {
+    with_steps(app, move |state, steps| {
+        check_with_labels(state, &day, steps)
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn read_labels_again_of(app: AppHandle, day: String) -> Result<ReadAgainView, String> {
     with_steps(app, move |state, steps| read_again(state, &day, steps)).await
+}
+
+#[cfg(test)]
+mod tests {
+    use packing_batch::{Difference, Field};
+    use packing_engine::ids::{BatchId, OrderId};
+    use packing_engine::workflows::load_bundled;
+
+    use super::DifferenceView;
+
+    #[test]
+    fn a_courier_that_differs_is_shown_by_its_name() {
+        let difference = Difference {
+            batch: BatchId::FIRST,
+            order_id: OrderId::new("580000000000000001"),
+            field: Field::Courier,
+            saved: None,
+            label: Some("spx".to_string()),
+        };
+        assert_eq!(
+            DifferenceView::of(difference, &load_bundled()),
+            DifferenceView {
+                batch: 1,
+                order_id: "580000000000000001".to_string(),
+                field: "courier",
+                saved: None,
+                label: Some("SPX".to_string()),
+            }
+        );
+    }
 }

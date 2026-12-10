@@ -1,9 +1,9 @@
 //! Read labels again (step 21) and Check data on the repeat fixture: the files written
-//! again from the stored label PDFs, a group PDF that does not match stopping it, and an empty
-//! shop cell named and filled.
+//! again from the stored label PDFs, a group PDF that does not match stopping it, and what
+//! differs from the labels named and put right.
 
 use packing_batch::{
-    Column, ReadAgain, ReadAgainOutcome, ReadAgainRequest, commit_read_again, empty_cells,
+    Difference, Field, ReadAgain, ReadAgainOutcome, ReadAgainRequest, commit_read_again,
     read_labels_again,
 };
 use packing_store::{DAY_TOML, ORDER_CONTENTS_TOML, ORDERS_CSV};
@@ -51,7 +51,7 @@ fn an_excel_saved_orders_csv_is_written_back_the_same_and_a_deleted_one_with_new
     let changed = DateFiles::read(&day.folder, false).unwrap();
     assert!(!changed.changed().is_empty() && !changed.writable());
     let read = day.read_again(false).unwrap();
-    assert!(read.filled.is_empty(), "nothing was empty");
+    assert!(read.differences.is_empty(), "the same orders");
     committed(commit_read_again(&mut day.files, read.next).unwrap());
     assert_eq!(day.texts(), before, "the same files");
 
@@ -90,7 +90,7 @@ fn a_group_pdf_that_does_not_match_stops_it_and_writes_nothing() {
 }
 
 #[test]
-fn check_data_names_an_empty_shop_cell_and_reading_again_fills_it() {
+fn check_data_names_what_differs_from_the_labels_and_reading_again_puts_it_right() {
     let Some(mut day) = day("batch-check-data") else {
         return skipped();
     };
@@ -103,13 +103,21 @@ fn check_data_names_an_empty_shop_cell_and_reading_again_fills_it() {
     fs::write(&csv, emptied).unwrap();
 
     let read = day.read_again(true).unwrap();
-    let empty = empty_cells(day.files.day());
-    assert_eq!(empty.len(), 1, "{empty:?}");
-    assert_eq!(empty[0].column, Column::Shop);
-    assert_eq!(read.filled, empty, "the label fills the cell");
+    let order = &day.files.day().live.values().next().unwrap().saved.orders;
+    let emptied = order.iter().find(|order| order.shop.is_none()).unwrap();
+    assert_eq!(
+        read.differences,
+        vec![Difference {
+            batch: BatchId::FIRST,
+            order_id: emptied.order_id.clone(),
+            field: Field::Shop,
+            saved: None,
+            label: Some("Toko Contoh".to_string()),
+        }]
+    );
     committed(commit_read_again(&mut day.files, read.next).unwrap());
     assert_eq!(fs::read_to_string(&csv).unwrap(), text);
-    assert!(empty_cells(day.files.day()).is_empty());
+    assert!(day.read_again(false).unwrap().differences.is_empty());
 }
 
 #[test]

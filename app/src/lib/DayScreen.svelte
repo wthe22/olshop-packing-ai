@@ -7,7 +7,6 @@
   import { formatShortDay } from "../dates";
   import type {
     BatchView,
-    CheckData,
     DayOverview,
     FilesChoice,
     GroupPdfView,
@@ -20,7 +19,6 @@
   import { access } from "./readOnly.svelte";
   import { startTexts } from "../startTexts";
   import DateFilesCard from "./DateFilesCard.svelte";
-  import CheckDataCard from "./CheckDataCard.svelte";
   import ProgressLine from "./ProgressLine.svelte";
 
   let {
@@ -39,9 +37,7 @@
     onSummary,
     onAmend,
     onRevert,
-    checked,
     onFiles,
-    onCheckData,
     onReadAgain,
   }: {
     // The open date, the screen's title, and today, which it is marked as.
@@ -71,11 +67,8 @@
     onSummary: (batch: number | null) => void;
     onAmend: (batch: BatchView) => void;
     onRevert: (batch: BatchView) => void;
-    // What **Check data** found on this date; `null` until it ran.
-    checked: CheckData | null;
     // The owner's answer to a file of the date changed outside the program.
     onFiles: (choice: FilesChoice) => void;
-    onCheckData: () => void;
     onReadAgain: () => void;
   } = $props();
 
@@ -110,10 +103,6 @@
     <button disabled={!overview || overview.batches.length === 0} onclick={() => onSummary(null)}
       >{texts.day.daySummary}</button
     >
-    <button disabled={!overview || overview.batches.length === 0 || overview.files.files.length > 0}
-      onclick={onCheckData}
-      >{texts.day.checkData}</button
-    >
     {#if !access.dateLocked}
       <!-- On a date that is not today the button is muted, and the shell asks before the batch. -->
       {#if !access.archived}
@@ -143,9 +132,6 @@
     {#each overview.problems as problem}
       <p class="problem">{problem}</p>
     {/each}
-    {#if checked}
-      <CheckDataCard data={checked} {onReadAgain} />
-    {/if}
     {#each overview.older as older (older.version)}
       <p class="muted">
         {texts.day.older(older.version, older.names)}

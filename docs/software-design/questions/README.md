@@ -10,7 +10,7 @@ used: `Q-LABEL-15`, `Q-APP-28`, `Q-UI-10`, `Q-RULES-3`); numbers are never reuse
 
 | File | Open questions |
 |---|---|
-| [app.md](app.md) | Q-APP-28 (Check data) |
+| [app.md](app.md) | none |
 | [label.md](label.md) | none |
 
 A new question goes into a file per scope (`label.md`, `app.md`, `ui.md`, `rules.md`), listed here.

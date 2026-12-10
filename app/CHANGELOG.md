@@ -39,6 +39,21 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.1 — 2026-12-10
+
+### Day screen
+- [Removed] Check data button
+  Check data is now a page of its own, in Settings.
+
+### Reading labels
+- [Fixed] A word cut across two lines no longer reads with a space inside
+  A variant printed as `Chrome,Yamah` and `a` on the next line reads `Chrome,Yamaha`.
+
+### Settings
+- [New, To do] Check your dates against their labels, and fix what differs
+  Settings › Check data › View, then Check. Each date that differs lists the field, the saved value and
+  the label's. Fix or Fix all writes those dates again from their labels.
+
 ## 0.9.0 — 2026-12-10
 
 ### Start

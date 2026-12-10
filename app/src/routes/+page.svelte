@@ -125,9 +125,7 @@
             onSummary={shell.openSummary}
             onAmend={shell.amend}
             onRevert={shell.revert}
-            checked={shell.dateFiles.checked?.day === shell.day ? shell.dateFiles.checked.data : null}
             onFiles={shell.dateFiles.answer}
-            onCheckData={shell.dateFiles.check}
             onReadAgain={shell.dateFiles.readAgain}
           />
         {:else if shell.screen === "summary" && shell.overview}

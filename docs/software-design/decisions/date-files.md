@@ -17,17 +17,22 @@ journal, the stored label PDFs are the second copy: an Order ID Excel broke is r
 
 **Applies to.** [save › When a date opens](../data/save.md#when-a-date-opens), [Day](../ui/day.md).
 
-## D-APP-41 — Check data names what this version would read, and reads labels again
+## D-APP-52 — Check data is a page of its own: what differs from the labels, and Fix
 
-**Decision.** **Check data** on the Day screen names each empty cell of the date's `orders.csv` that this
-version reads from a label (the shop, the receiver's area, the weight), and offers **Read labels again**. A
-cell the label leaves empty (no sender) is not named. A date whose input PDFs are missing names the cells as
-not recoverable. Nothing is written in read-only mode, nor without the owner's choice.
+**Decision.** **Check data** is a page opened from Settings, not a button of the Day screen. **Check** reads
+every date's stored label PDFs again, newest first, writes nothing, and names each field of a saved order
+that its label gives otherwise, with both values. **Fix** on a date and **Fix all** read the dates' labels
+again ([21](../workflow/05-after-save.md#21-read-labels-again)), asked first. Nothing is stored about a check.
+It replaces D-APP-41, whose button named only empty cells.
 
-**Why.** The owner's answer to Q-APP-24 (2026-11-27): B. A date saved by an older version can lack what a
-label holds, and only the stored label PDFs can fill it.
+**Why.** The owner (2026-12-10): the Check button was unclear in what it does and how it helps; older dates
+can hold what an older reader got wrong (a variant with a space inside a word, a tracking ID missing its
+last letter), and the owner wants to see what differs and re-read: "just add a new page dedicated to check
+data integrity so the uis are clean. check data, see whats different, then add option to
+reconstruct/reread data. per date or all at once any is fine."
 
-**Applies to.** [Day](../ui/day.md), [21 Read labels again](../workflow/05-after-save.md#21-read-labels-again).
+**Applies to.** [Check data](../ui/check-data.md), [Settings](../ui/settings.md),
+[21 Read labels again](../workflow/05-after-save.md#21-read-labels-again).
 
 ## D-APP-43 — Archive deletes a date's PDFs and keeps its data; one page holds it
 

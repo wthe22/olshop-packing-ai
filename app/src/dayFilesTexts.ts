@@ -1,7 +1,5 @@
 // The Day screen's words for a file of the date changed outside the program or missing, and for
-// **Check data** and **Read labels again** (day.md, *Check data and Read labels again*).
-
-import { count } from "./count";
+// **Read labels again** (day.md, *Read labels again*).
 
 export const dayFilesTexts = {
   // A file of the date changed outside the program or missing, and the answers, each
@@ -15,18 +13,6 @@ export const dayFilesTexts = {
   readOnly: "Read only",
   readOnlyTitle: "Show the files as they are and save nothing to this date until the program starts again",
   filesReadOnly: "Read only until the program starts again: nothing of this date is saved.",
-  // **Check data** and what it found.
-  checkData: "Check data",
-  checking: "Checking the labels",
-  checkedNone: (recoverable: boolean) =>
-    recoverable
-      ? "Every order has what its label holds."
-      : "No cell is empty. The label PDFs of this date are not all there.",
-  checkedCells: (n: number, recoverable: boolean) =>
-    recoverable
-      ? `${count(n, "empty cell", "empty cells")} the labels fill ▸`
-      : `${count(n, "empty cell", "empty cells")}, not recoverable: the label PDFs are not all there ▸`,
-  checkedCell: (order: string, batch: number, column: string) => `${order} · batch ${batch} · ${column}`,
   // **Read labels again**, asked first, then its progress in the dialog.
   askReadAgain: {
     title: "Read labels again?",

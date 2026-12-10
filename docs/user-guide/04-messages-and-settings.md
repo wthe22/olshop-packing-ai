@@ -45,6 +45,8 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
 - **Archive dates older than** a number of days (60 to begin with) and **Off** / **On**. When on, those
   dates are archived at each start. Turning it on, or a lower
   number, asks first when it would archive a date at once ([Archiving old dates](#archiving-old-dates)).
+- **Check data** — **View** opens the page that checks every date's orders against their labels and
+  fixes the ones that differ ([Checking a date's data](03-changes.md#checking-a-dates-data)).
 - The accounts and their shops are on the **Accounts** screen ([Accounts](03-changes.md#accounts)), not here.
 - **About** — what the program does, its version (**v0.9.0-alpha.2**), the time it was built, the PDFium version
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,

@@ -104,7 +104,7 @@ a missing output written again; a shop no account lists waiting for the shop pro
 checked, kept, and dropped by an amend or a revert; a draft saved after another copy's batch of other orders
 under the next number, one whose orders another copy saved after it was read refused. `read_again.rs`: a
 deleted and an Excel-saved `orders.csv` written back byte-identical; a group PDF that does not match stops it
-and writes nothing; Check data names an emptied shop cell and reading again fills it; a missing input stops it
+and writes nothing; Check data names an emptied shop cell with both values and reading again fills it; a missing input stops it
 with its name
 
 ## Rules file

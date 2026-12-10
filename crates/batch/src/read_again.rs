@@ -1,7 +1,7 @@
 //! Step 21 (05-after-save.md): each live batch's stored inputs read again with today's
 //! `parser.toml` and planned with the batch's own sort rule and left-out copies; the group PDFs stay,
 //! so the orders read must name their pages. **Check data** is the read without the
-//! commit: the empty cells it would fill.
+//! commit: what it would change.
 
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -10,14 +10,15 @@ use std::thread;
 
 use packing_engine::accounts::Account;
 use packing_engine::batch_record::{BatchFacts, batch_saved};
-use packing_engine::ids::{BatchId, OrderId};
-use packing_engine::record::{Area, BatchSaved, SavedOrder, Weight};
+use packing_engine::ids::BatchId;
+use packing_engine::record::BatchSaved;
 use packing_engine::workflows::Workflows;
 use packing_pdf::worker::{PdfWorker, Progress};
 use packing_store::{DateFiles, Day, StoreError, check_inputs, partial_dir};
 use packing_verify::{Findings, ReadAgainCheck, verify_read_again};
 
 use crate::amend::{snapshot_rule, stored_files};
+use crate::differences::{Difference, differences as differences_of};
 use crate::{BatchError, ReadRequest, read_draft};
 
 pub struct ReadAgainRequest<'a> {
@@ -38,25 +39,10 @@ pub enum ReadAgainStep {
     Page(Progress),
 }
 
-/// A cell of `orders.csv` that a label fills and the date's files hold empty.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct EmptyCell {
-    pub batch: BatchId,
-    pub order_id: OrderId,
-    pub column: Column,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Column {
-    Shop,
-    Area,
-    Weight,
-}
-
-/// The date as its labels read again give it, and the empty cells that read fills.
+/// The date as its labels read again give it, and what that changes.
 pub struct ReadAgain {
     pub next: Day,
-    pub filled: Vec<EmptyCell>,
+    pub differences: Vec<Difference>,
 }
 
 /// The date's live batches read again, oldest first; nothing is written. An input missing or
@@ -73,7 +59,7 @@ pub fn read_labels_again(
         });
     }
     let mut next = current.clone();
-    let mut filled = Vec::new();
+    let mut differences = Vec::new();
     let of = current.live.len();
     for (number, (&batch, live)) in current.live.iter().enumerate() {
         let _ = request.progress.send(ReadAgainStep::Batch {
@@ -82,25 +68,10 @@ pub fn read_labels_again(
             of,
         });
         let record = read_batch(request, files, batch, &live.saved)?;
-        filled.extend(filled_cells(batch, &live.saved, &record));
+        differences.extend(differences_of(batch, &live.saved, &record));
         next.read_again(record)?;
     }
-    Ok(ReadAgain { next, filled })
-}
-
-/// The cells of `orders.csv` held empty now: what Check data names when the labels cannot be read.
-pub fn empty_cells(day: &Day) -> Vec<EmptyCell> {
-    let mut cells = Vec::new();
-    for (&batch, live) in &day.live {
-        for order in &live.saved.orders {
-            cells.extend(empty_of(order).into_iter().map(|column| EmptyCell {
-                batch,
-                order_id: order.order_id.clone(),
-                column,
-            }));
-        }
-    }
-    cells
+    Ok(ReadAgain { next, differences })
 }
 
 /// What [`commit_read_again`] did: committed, or stopped by the verifier with nothing written.
@@ -213,40 +184,4 @@ fn read_batch(
     record.warnings.extend(verifier.cloned());
     record.errors = saved.errors.clone();
     Ok(record)
-}
-
-/// The cells empty in `before` that `after` fills, order by order.
-fn filled_cells(batch: BatchId, before: &BatchSaved, after: &BatchSaved) -> Vec<EmptyCell> {
-    let mut cells = Vec::new();
-    for order in &before.orders {
-        let Some(read) = after.orders.iter().find(|o| o.order_id == order.order_id) else {
-            continue;
-        };
-        let now_empty = empty_of(read);
-        cells.extend(
-            empty_of(order)
-                .into_iter()
-                .filter(|column| !now_empty.contains(column))
-                .map(|column| EmptyCell {
-                    batch,
-                    order_id: order.order_id.clone(),
-                    column,
-                }),
-        );
-    }
-    cells
-}
-
-fn empty_of(order: &SavedOrder) -> Vec<Column> {
-    let mut empty = Vec::new();
-    if order.shop.is_none() {
-        empty.push(Column::Shop);
-    }
-    if order.area == Area::default() {
-        empty.push(Column::Area);
-    }
-    if order.weight == Weight::NotPrinted {
-        empty.push(Column::Weight);
-    }
-    empty
 }

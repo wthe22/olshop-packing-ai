@@ -6,6 +6,7 @@
 
 mod after;
 mod amend;
+mod differences;
 mod draft;
 mod error;
 mod files;
@@ -20,13 +21,14 @@ mod written;
 
 pub use after::{Reverted, revert, set_printed, set_sent};
 pub use amend::{Amend, amend};
+pub use differences::{Difference, Field};
 pub use draft::{Draft, ReadRequest, read_draft};
 pub use error::BatchError;
 pub use files::{CheckedFiles, ChosenFile, check_files, look_at_files};
 pub use range::{RangeRequest, RangeSummary, range_summary, save_range_summary};
 pub use read_again::{
-    Column, EmptyCell, ReadAgain, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep,
-    commit_read_again, empty_cells, read_labels_again,
+    ReadAgain, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep, commit_read_again,
+    read_labels_again,
 };
 pub use reprint::{ReprintOutcome, ReprintRequest, reprint};
 pub use restore::{RestoreOutcome, RestoreRequest, restore};

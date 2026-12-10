@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Settings: the theme, the data folder with archiving old dates on its own, *About* with
+  // Settings: the theme, the data folder with archiving old dates on its own and **Check data**, *About* with
   // **View Changelog**, and *Version support*, as full-width groups of rows (the setting at the left,
   // its control at the right). Every other choice has one fixed default, shown where it acts.
   import { untrack } from "svelte";
@@ -22,6 +22,7 @@
     onChangeFolder,
     onOpenFolder,
     onChangelog,
+    onCheckData,
     archiving,
   }: {
     about: About | null;
@@ -32,6 +33,8 @@
     onOpenFolder: () => void;
     // **View Changelog**.
     onChangelog: () => void;
+    // Opens the Check data page.
+    onCheckData: () => void;
     archiving: Archiving;
   } = $props();
 
@@ -114,6 +117,13 @@
             >
           {/each}
         </div>
+      </div>
+      <div class="row">
+        <div class="what">
+          <span class="name">{texts.check.title}</span>
+          <span class="hint">{texts.check.rowHint}</span>
+        </div>
+        <button onclick={onCheckData}>{texts.check.open}</button>
       </div>
       {#if unknown.length > 0}
         <div class="row">

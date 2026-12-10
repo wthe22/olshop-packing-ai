@@ -23,7 +23,7 @@ use super::save::save_draft;
 use super::shops::answer_shop;
 use super::views::{PlanEdit, PlanView, ReadResult, SaveResultView};
 use super::{amend_start, checked, plan_view, resolve, sort_rules_of};
-use crate::commands::day::read_again::{check_data, read_again};
+use crate::commands::day::read_again::{check_with_labels, read_again};
 use crate::commands::day::{Mark, OpenView, mark, output_bytes, overview, ready_to_open, revert};
 use crate::commands::panel::panel;
 use crate::commands::rules::{
@@ -697,9 +697,15 @@ fn a_deleted_orders_csv_is_named_and_read_again_from_the_labels() {
         json!([{ "file": "orders.csv", "missing": true }])
     );
     let (steps, _) = std::sync::mpsc::channel();
-    let check = serde_json::to_value(check_data(&state, DAY, steps.clone()).unwrap()).unwrap();
-    assert_eq!(check, json!({ "recoverable": true, "cells": [] }));
-    let done = serde_json::to_value(read_again(&state, DAY, steps).unwrap()).unwrap();
+    let checked = |state: &AppState| {
+        serde_json::to_value(check_with_labels(state, DAY, steps.clone()).unwrap()).unwrap()
+    };
+    assert_eq!(
+        checked(&state),
+        json!({ "kind": "changed" }),
+        "its Day screen asks"
+    );
+    let done = serde_json::to_value(read_again(&state, DAY, steps.clone()).unwrap()).unwrap();
     assert_eq!(done, json!({ "written": true, "errors": [] }));
     let lines = |text: &str| text.lines().count();
     let again = fs::read_to_string(&csv).unwrap();
@@ -710,4 +716,9 @@ fn a_deleted_orders_csv_is_named_and_read_again_from_the_labels() {
     );
     assert_eq!(day(&state)["files"]["files"], json!([]));
     assert_eq!(day(&state)["totals"]["orders"], 4);
+    assert_eq!(
+        checked(&state),
+        json!({ "kind": "read", "differences": [] }),
+        "the orders are as their labels give them"
+    );
 }

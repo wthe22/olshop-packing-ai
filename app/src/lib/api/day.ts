@@ -92,22 +92,6 @@ export type FilesChoice = "accept" | "read_only";
 export const answerFiles = (day: string, choice: FilesChoice): Promise<void> =>
   invoke({ accept: "accept_files", read_only: "files_read_only" }[choice], { day });
 
-// A cell of `orders.csv` a label fills: **Check data** names it.
-export interface CellView {
-  batch: number;
-  order_id: string;
-  column: "shop" | "area" | "weight";
-}
-
-// What **Check data** found: the cells reading the labels again fills; or, when the date's label
-// PDFs are not all there, the empty cells, which cannot be filled.
-export interface CheckData {
-  recoverable: boolean;
-  cells: CellView[];
-}
-
-export const checkData = (day: string): Promise<CheckData> => invoke("check_date_data", { day });
-
 // What **Read labels again** did: the files written, or the verifier's findings (nothing kept).
 export interface ReadAgainResult {
   written: boolean;
@@ -117,7 +101,7 @@ export interface ReadAgainResult {
 export const readLabelsAgain = (day: string): Promise<ReadAgainResult> =>
   invoke("read_labels_again_of", { day });
 
-// How far Check data or Read labels again is (the `read-again-step` event).
+// How far a check or **Read labels again** is (the `read-again-step` event).
 export type ReadAgainStep =
   | { kind: "batch"; batch: number; number: number; of: number }
   | { kind: "page"; page: number; pages: number };

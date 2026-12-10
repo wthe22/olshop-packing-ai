@@ -4,9 +4,9 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing v0.9.0          [Search] [Summary] [Accounts] [Sort rules] [Settings]       │
+│ [☰] Packing v0.10.0-alpha.1 [Search] [Summary] [Accounts] [Sort rules] [Settings]       │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│  Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Check data] [Day summary] [+ New batch]│
+│ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs)  [Day summary] [+ New batch]│
 │                                                                                        │
 │  ┌ Batch 2  saved 09:12 · 2 files · 129 orders · 2 accounts ───────── [Amend] [Revert] │
 │  │  2-A  Sepatu            88 orders    3 contents               [✓] [Print] [Open]  │ │
@@ -84,7 +84,8 @@ The start screen: what has been saved on the open date, for every account, and t
   reverted since shows its Order ID and *no longer saved*. Reprints are made on [Search](search.md).
 - **Day summary** opens the open date's [Summary](summary.md) in the app; its **Save to PDF** saves the
   [day summary](../labels/day-summary.md) where the owner chooses. It is off while the date has no batch.
-- **Check data**, beside **Day summary**, and **Read labels again**: [below](#check-data-and-read-labels-again).
+- **Read labels again**: [below](#read-labels-again). Checking saved orders against their labels has a page of
+  its own, [Check data](check-data.md).
 - A file changed outside the program or missing (`orders.csv` or `order-contents.toml` whose hash
   `day.toml` does not hold, or that is not there; [D-APP-40](../decisions/date-files.md)) is a yellow card
   above the batches: *orders.csv was changed outside the program*, or *orders.csv is missing*. **Read labels
@@ -108,16 +109,9 @@ The start screen: what has been saved on the open date, for every account, and t
 - After **Save batch**, the new batch is on top with a green line "Batch 3 saved: 3 group PDFs and the
   summary." for a few seconds.
 
-## Check data and Read labels again
+## Read labels again
 
-- **Check data** ([D-APP-41](../decisions/date-files.md)), off while the date has no batch or a file of it is
-  named changed or missing (Read labels again is on that card), reads the labels
-  again without writing and names each empty cell (shop, area, weight) that the labels fill: *2 empty cells
-  the labels fill ▸*, each `<Order ID> · batch <b> · <column>`, with **Read labels again**. None: *Every order
-  has what its label holds.* When the date's label PDFs are not all there (archived, or an input missing):
-  *3 empty cells, not recoverable: the label PDFs are not all there ▸*, or *No cell is empty. The label PDFs
-  of this date are not all there.*
-- **Read labels again** (here or on the yellow card) asks first: "Read labels again?" — "Every batch of this
+- **Read labels again** (on the yellow card) asks first: "Read labels again?" — "Every batch of this
   date is read again from its stored label PDFs, and orders.csv and order-contents.toml are written again.
   The group PDFs, Sent marks and Printed ticks stay." [Read] [Cancel]. The waiting dialog shows *Reading
   labels: batch 1 (1 of 2), page 3 of 24*. What stops it is in

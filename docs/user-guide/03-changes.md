@@ -28,10 +28,12 @@ Only the newest batch of a date can be changed — a later batch depends on the 
 A date's orders live in `orders.csv` and `order-contents.toml` beside its `day.toml`. The labels are
 stored too, so the app can always read them again.
 
-- **Check data**, beside **Day summary**, reads the date's labels again without changing anything and names
-  each empty cell (shop, area, weight) the labels would fill: "2 empty cells the labels fill ▸", with
-  **Read labels again**. When nothing is missing: "Every order has what its label holds." When the date's
-  label PDFs are not all there (archived, or one deleted), the empty cells are listed as not recoverable.
+- **Check data**, in **Settings** › Data, **View**: a page that checks every date against its labels.
+  **Check** reads each date's labels again, newest first, and changes nothing. A date shows "Matches its
+  labels", or "2 orders differ ▸": click it to see each field, the saved value and the label's
+  (`Variant: Chrome,Yamah a → Chrome,Yamaha`). **Fix** on a date, or **Fix all** at the foot, asks first
+  ("The orders are written again from their labels. Group PDFs, Sent marks and Printed ticks stay.") and
+  then reads those dates' labels again. **Stop** ends a check after the date it is on.
 - **A yellow card** says when `orders.csv` (or `order-contents.toml`) was changed outside the program, for
   example saved by Excel, or is missing. **Read labels again** writes it again from the labels;
   **Accept** (a changed file only) keeps your change, if it still agrees with the rest of the date;

@@ -58,8 +58,7 @@ The **Day** screen shows what has been saved on the open date and is the way to 
   top opens the same file in the PC's PDF viewer; the ✕ or Escape closes it.
 - **Open folder** opens the date's folder in Explorer.
 - On the newest batch only: **Amend** and **Revert** ([Changes](03-changes.md)).
-- **Check data**, beside **Day summary**, looks for empty cells the labels could fill, and a yellow card
-  says when `orders.csv` was changed outside the program ([Checking a date's
+- A yellow card says when `orders.csv` was changed outside the program ([Checking a date's
   data](03-changes.md#checking-a-dates-data)).
 - A date with nothing saved shows "Nothing saved on this date yet."
 

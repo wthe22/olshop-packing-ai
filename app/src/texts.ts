@@ -9,6 +9,7 @@ import { rangeTexts } from "./rangeTexts";
 import { settingsTexts } from "./settingsTexts";
 import { accountsTexts } from "./accountsTexts";
 import { archiveTexts } from "./archiveTexts";
+import { checkTexts } from "./checkTexts";
 import { readTexts } from "./readTexts";
 import { dayTexts } from "./dayTexts";
 import { planTexts } from "./planTexts";
@@ -121,6 +122,7 @@ export const texts = {
   settings: settingsTexts,
   accounts: accountsTexts,
   archive: archiveTexts,
+  check: checkTexts,
   readProblems: readTexts,
 
   sortRules: sortRulesTexts,
