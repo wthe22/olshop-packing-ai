@@ -9,7 +9,19 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-10)
 
-- **Handoff of 2026-12-10 (latest) — v0.9.0-beta.4: the versions in Settings as a table, Version
+- **Handoff of 2026-12-10, later (latest) — v0.9.0-beta.5: Version support names what each file
+  migrates from.** The owner's words of 2026-12-10, after beta.4: migration should say 3.0 if the
+  program can actually migrate that version; it is a field of what the program is capable of migrating
+  from, and None means the app has no migration capability for that data. *Migration* in Settings ›
+  Version support now comes from the program: `day.toml` says *3.0* (the dates **Migrate** at the start
+  writes again as `3.1`); `orders.csv`, `order-contents.toml` and the three settings files say *None*, as
+  none of them had another version in a data folder this copy reads
+  ([D-UI-32](../../software-design/decisions/ui-screens.md)). No stored data changed; no migration. The
+  changelog entry, under *Settings*: `[Fixed] Version support names the versions each file migrates
+  from`. What to look at: Settings › Version support; the owner's answer goes into
+  `docs/reviews/ui.md`.
+
+- **Handoff of 2026-12-10 — v0.9.0-beta.4: the versions in Settings as a table, Version
   support.** The owner's words of 2026-12-10: see how the about version support is made in the
   olshop-manager repo, and adjust the about page to view versions like that too. Settings now ends with
   *Version support*, a table under its own heading as the manager's: a row a stored file, *File*,

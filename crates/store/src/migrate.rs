@@ -24,6 +24,12 @@ pub struct StaleDate {
     pub schema: String,
 }
 
+/// The `day.toml` schemas a date is migrated from, oldest first: every lower Y of this copy's X.
+/// Only `day.toml` is looked at; the date's other two files are written again with it.
+pub fn migrated_schemas() -> Vec<Schema> {
+    DAY_TOML_SCHEMA.behind()
+}
+
 /// Where a file's `schema` key is looked for: the first line `day.toml` is written with.
 const HEAD: u64 = 128;
 

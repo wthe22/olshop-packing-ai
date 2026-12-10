@@ -242,11 +242,14 @@ With the screen good, the owner asked to rework the PDF to match.
 support* under its own heading after *About*, a row a stored file, *File*, *Version* and *Migration*. The
 version is the schema this copy writes with, muted after it, the oldest Packing whose saved file it reads
 (*3.1 (v0.8.0 or later)*): the version that raised the file's major number last, as the changelog's record
-names it. *Migration* names the older major schemas this copy converts and the versions that wrote them;
-this copy converts none, so each row says *None*. *About* keeps Version, Built and PDFium; the six rows
-*day.toml schema 3.1* and the like go.
+names it. *Migration* names the older schemas of the file this copy can migrate, as the program says
+(`day.toml` *3.0*, which **Migrate** writes again as `3.1`); *None* when it can migrate none of them. *About*
+keeps Version, Built and PDFium; the six rows *day.toml schema 3.1* and the like go.
 
 **Why.** The owner's words (2026-12-10): see how the about version support is made in the olshop-manager
-repo, and adjust the about page to view versions like that too.
+repo, and adjust the about page to view versions like that too. Build `0.9.0-beta.4` named only the older
+majors converted, so every row said *None*; then: migration should say 3.0 if the program can actually
+migrate that version, a field of what the program is capable of migrating from, and *None* meaning the
+app has no migration capability for that data.
 
 **Applies to.** [Settings](../ui/settings.md#version-support).

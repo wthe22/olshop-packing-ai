@@ -14,12 +14,12 @@ name and a line under it) and its control at the right, then the table *Version 
 │ │ Data folder  C:\Packing\packing-data                                  [Open] [Change] │ │
 │ │ Archive dates older than [ 60 ] days                                       [Off] [On] │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.9.0-beta.4 — Sorts the day's label PDFs into group PDFs to print         │ │
-│ │ Version v0.9.0-beta.4 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each     │ │
+│ │ ◈ Packing v0.9.0-beta.5 — Sorts the day's label PDFs into group PDFs to print         │ │
+│ │ Version v0.9.0-beta.5 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each     │ │
 │ │ Changelog                                                            [View Changelog] │ │
 │ VERSION SUPPORT                                                                           │
 │ │ FILE                      VERSION                         MIGRATION                   │ │
-│ │ day.toml                  3.1 (v0.8.0 or later)           None                        │ │
+│ │ day.toml                  3.1 (v0.8.0 or later)           3.0                         │ │
 │ │ orders.csv                2.1 (v0.8.0 or later)           None                        │ │
 │ │ …, a row each stored file                                                             │ │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
@@ -31,7 +31,7 @@ name and a line under it) and its control at the right, then the table *Version 
 | Data | Data folder | The folder of `packing-app.toml` + **Open** + **Change** |
 | Data | *Archive dates older than [60] days* | *Off* to begin with. **On** keeps the number (at least 1), asks first when it would archive any date now ([Archive](archive.md)'s question), archives those, and writes `archive_after_days` into `packing-app.toml`; **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml` or `config.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
-| About | The program's name, version and what it does; then Version (`v0.9.0-beta.4`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
+| About | The program's name, version and what it does; then Version (`v0.9.0-beta.5`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 | Version support | A table under its own heading, as [the version support](#version-support) says | — |
 
@@ -56,10 +56,12 @@ The stored files, a row each in the program's order (`day.toml`, `orders.csv`, `
   raised the file's major number last, so the oldest Packing whose saved file this copy reads. It comes from
   the record in the note of `app/CHANGELOG.md`, which the tests hold to the code
   ([D-APP-49](../decisions/versions.md)); the schema from the program.
-- **Migration**: the older major schemas this copy converts, and the versions that wrote them. This copy
-  reads no file of an older major ([D-APP-34](../decisions/versions.md)), so every row says *None*, muted. A
-  lower Y of its own major reads as it is: **Migrate** at the start only writes it again
-  ([D-APP-51](../decisions/versions.md)).
+- **Migration**: the older schemas of the file this copy can migrate, oldest first, as the program says:
+  `day.toml` *3.0*, which **Migrate** at the start writes again as `3.1`
+  ([D-APP-51](../decisions/versions.md)); the date's other two files are written again with it. *None*,
+  muted, when this copy can migrate none of the file's older schemas: `orders.csv` and
+  `order-contents.toml` have had no other version in a data folder this copy reads, the three settings
+  files no other, and a file of an older major is not read at all ([D-APP-34](../decisions/versions.md)).
 
 ## The version
 

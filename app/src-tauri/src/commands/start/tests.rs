@@ -15,23 +15,27 @@ fn the_shown_version_comes_from_one_place() {
 }
 
 #[test]
-fn about_names_the_schema_of_every_stored_file() {
-    let schemas: Vec<(&str, String)> = about()
+fn about_names_the_schema_of_every_stored_file_and_what_it_migrates() {
+    let schemas: Vec<(&str, String, Vec<String>)> = about()
         .schemas
         .into_iter()
-        .map(|row| (row.file, row.schema))
+        .map(|row| (row.file, row.schema, row.migrates))
         .collect();
-    let want = [
-        ("day.toml", "3.1"),
-        ("orders.csv", "2.1"),
-        ("order-contents.toml", "1.1"),
-        ("parser.toml", "1.0"),
-        ("config.toml", "1.0"),
-        ("packing-app.toml", "1.0"),
+    let want: [(&str, &str, &[&str]); 6] = [
+        ("day.toml", "3.1", &["3.0"]),
+        ("orders.csv", "2.1", &[]),
+        ("order-contents.toml", "1.1", &[]),
+        ("parser.toml", "1.0", &[]),
+        ("config.toml", "1.0", &[]),
+        ("packing-app.toml", "1.0", &[]),
     ];
     assert_eq!(
         schemas,
-        want.map(|(file, schema)| (file, schema.to_string()))
+        want.map(|(file, schema, migrates)| (
+            file,
+            schema.to_string(),
+            migrates.iter().map(ToString::to_string).collect()
+        ))
     );
 }
 

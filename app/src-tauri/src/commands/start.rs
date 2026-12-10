@@ -7,7 +7,7 @@ use packing_engine::record::{ORDER_CONTENTS_SCHEMA, SCHEMA};
 use packing_engine::workflows::{CONFIG_FILE, PARSER_FILE};
 use packing_pdf::PDFIUM_VERSION;
 use packing_store::{
-    DAY_TOML, DAY_TOML_SCHEMA, ORDER_CONTENTS_TOML, ORDERS_CSV, ORDERS_CSV_SCHEMA,
+    DAY_TOML, DAY_TOML_SCHEMA, ORDER_CONTENTS_TOML, ORDERS_CSV, ORDERS_CSV_SCHEMA, migrated_schemas,
 };
 
 use serde::Serialize;
@@ -192,17 +192,19 @@ pub struct About {
 pub struct FileSchema {
     file: &'static str,
     schema: String,
+    /// The older schemas of the file this copy migrates, oldest first; none when it migrates none.
+    migrates: Vec<String>,
 }
 
 #[tauri::command]
 pub fn about() -> About {
     let schemas = [
-        (DAY_TOML, DAY_TOML_SCHEMA),
-        (ORDERS_CSV, ORDERS_CSV_SCHEMA),
-        (ORDER_CONTENTS_TOML, ORDER_CONTENTS_SCHEMA),
-        (PARSER_FILE, SCHEMA),
-        (CONFIG_FILE, SCHEMA),
-        (APP_FILE, SCHEMA),
+        (DAY_TOML, DAY_TOML_SCHEMA, migrated_schemas()),
+        (ORDERS_CSV, ORDERS_CSV_SCHEMA, Vec::new()),
+        (ORDER_CONTENTS_TOML, ORDER_CONTENTS_SCHEMA, Vec::new()),
+        (PARSER_FILE, SCHEMA, Vec::new()),
+        (CONFIG_FILE, SCHEMA, Vec::new()),
+        (APP_FILE, SCHEMA, Vec::new()),
     ];
     About {
         version: version_text(),
@@ -210,9 +212,10 @@ pub fn about() -> About {
         pdfium: PDFIUM_VERSION.to_string(),
         schemas: schemas
             .into_iter()
-            .map(|(file, schema)| FileSchema {
+            .map(|(file, schema, migrates)| FileSchema {
                 file,
                 schema: schema.to_string(),
+                migrates: migrates.iter().map(ToString::to_string).collect(),
             })
             .collect(),
     }

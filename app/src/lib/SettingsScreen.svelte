@@ -178,9 +178,11 @@
               <tr>
                 <th scope="row">{row.file}</th>
                 <td><span class="schema">{row.schema}</span><span class="muted">{words.orLater(row.since)}</span></td>
-                <!-- This copy reads no file of an older major, so it converts none; a lower Y of its own
-                     major reads as it is. -->
-                <td class="muted">{words.noMigration}</td>
+                {#if row.migrates.length > 0}
+                  <td>{row.migrates.join(", ")}</td>
+                {:else}
+                  <td class="muted">{words.noMigration}</td>
+                {/if}
               </tr>
             {/each}
           </tbody>

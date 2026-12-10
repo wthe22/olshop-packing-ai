@@ -34,7 +34,8 @@ export const settingsTexts = {
   built: "Built",
   pdfium: "PDFium",
   // A row per stored file: the schema this copy writes, then, muted, the oldest version whose file it
-  // reads ("3.1 (v0.8.0 or later)"), and the older schemas it migrates.
+  // reads ("3.1 (v0.8.0 or later)"), and the older schemas it migrates ("3.0"), or None when it can
+  // migrate none.
   support: "Version support",
   supportColumns: { file: "File", version: "Version", migration: "Migration" },
   orLater: (version: string) => `(v${version} or later)`,

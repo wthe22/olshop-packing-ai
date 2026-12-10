@@ -36,6 +36,13 @@ itself in place of its builds. The tests compare these lines with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.9.0-beta.5 — 2026-12-10
+
+### Settings
+- [Fixed] Version support names the versions each file migrates from
+  `day.toml` says 3.0, which Migrate writes again as 3.1. None means this copy cannot migrate that
+  file.
+
 ## 0.9.0-beta.4 — 2026-12-10
 
 ### Settings

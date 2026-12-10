@@ -55,8 +55,9 @@ export interface About {
   version: string;
   built: string;
   pdfium: string;
-  // The schema this copy writes, of each stored file.
-  schemas: { file: string; schema: string }[];
+  // The schema this copy writes, of each stored file, and its older schemas this copy migrates (none: it
+  // migrates none).
+  schemas: { file: string; schema: string; migrates: string[] }[];
 }
 
 export const startInfo = (): Promise<StartInfo> => invoke("start_info");

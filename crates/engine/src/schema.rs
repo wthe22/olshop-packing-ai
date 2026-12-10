@@ -53,6 +53,13 @@ impl Schema {
         found.major == self.major && found.minor < self.minor
     }
 
+    /// Every lower Y of this X, oldest first: `3.0` of `3.1`.
+    pub fn behind(self) -> Vec<Schema> {
+        (0..self.minor)
+            .map(|minor| Self::new(self.major, minor))
+            .collect()
+    }
+
     /// `2.x`: every version this copy reads.
     pub fn family(self) -> String {
         format!("{}.x", self.major)
@@ -178,6 +185,12 @@ mod tests {
         for (text, want) in cases {
             assert_eq!(ours.is_behind(Schema::parse(text).unwrap()), want, "{text}");
         }
+        assert_eq!(ours.behind(), [Schema::new(3, 0)]);
+        assert_eq!(
+            Schema::new(2, 2).behind(),
+            [Schema::new(2, 0), Schema::new(2, 1)]
+        );
+        assert_eq!(Schema::new(1, 0).behind(), []);
     }
 
     #[test]

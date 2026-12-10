@@ -23,8 +23,8 @@ const about = {
   built: "2026-12-02",
   pdfium: "chromium/7881",
   schemas: [
-    { file: "day.toml", schema: "3.1" },
-    { file: "parser.toml", schema: "1.0" },
+    { file: "day.toml", schema: "3.1", migrates: ["3.0"] },
+    { file: "parser.toml", schema: "1.0", migrates: [] },
   ],
 };
 
@@ -74,13 +74,13 @@ test("the data folder is shown with Open and Change, and About lists the facts o
   assert.ok(screen.getByText("chromium/7881"));
 });
 
-test("Version support: each stored file's schema, since the version the changelog's record names, and no migration", () => {
+test("Version support: each stored file's schema, since the version the changelog's record names, and what it migrates", () => {
   useBackend({ archive_after_days: () => null, unknown_keys: () => [] });
   draw();
   const record = schemaRecord(changelogText);
   const since = (file) => record.find((line) => line.file === file).since;
   const row = (file) => screen.getByRole("rowheader", { name: file }).closest("tr").textContent;
-  assert.equal(row("day.toml"), `day.toml3.1${words.orLater(since("day.toml"))}${words.noMigration}`);
+  assert.equal(row("day.toml"), `day.toml3.1${words.orLater(since("day.toml"))}3.0`);
   assert.equal(row("parser.toml"), `parser.toml1.0${words.orLater(since("parser.toml"))}${words.noMigration}`);
 });
 
