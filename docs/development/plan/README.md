@@ -26,15 +26,14 @@ The status block holds the handoffs since the last release, newest first. A rele
 ## By v0.10, in the owner's words
 
 - **The legacy order goes** (D-RULES-9, 2026-12-08): from v0.10 a rule or group with no label order does
-  not sort its labels; until then it uses the legacy order. It changes what a stored file means, so ask the
-  owner then whether rules without a label order get the legacy order written in by that version's
-  migration.
+  not sort its labels; until then it uses the legacy order. v0.10's migration writes the legacy order into
+  every rule and saved batch that has none (the owner's answer of 2026-12-10).
 - **Check data** (2026-12-10): it is unclear what it does and how it helps at this point; look at it
   first. It names the empty shop, area and weight cells the stored label PDFs fill, for dates converted
   from v0.7 ([D-APP-41](../../software-design/decisions/date-files.md)). In the 32 dates of the test folder
   no order lacks its shop or area; the 365 without a weight are labels that print none, which it does not
-  name, so it finds nothing. The owner is asked whether it goes, shows itself only when cells are empty,
-  or stays with clearer words.
+  name, so it finds nothing. Asked in [Q-APP-28](../../software-design/questions/app.md); the owner reads
+  it and answers there or in chat.
 
 ## Where to work
 

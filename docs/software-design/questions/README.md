@@ -6,11 +6,11 @@ blocked.
 
 A question is removed once its answer is written into the design files and recorded in
 [decisions/](../decisions/README.md). A new question takes the next free number of its scope (the last ones
-used: `Q-LABEL-15`, `Q-APP-27`, `Q-UI-10`, `Q-RULES-3`); numbers are never reused.
+used: `Q-LABEL-15`, `Q-APP-28`, `Q-UI-10`, `Q-RULES-3`); numbers are never reused.
 
 | File | Open questions |
 |---|---|
-| [app.md](app.md) | none |
+| [app.md](app.md) | Q-APP-28 (Check data) |
 | [label.md](label.md) | none |
 
 A new question goes into a file per scope (`label.md`, `app.md`, `ui.md`, `rules.md`), listed here.

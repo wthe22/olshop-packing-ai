@@ -120,7 +120,9 @@ snapshot in `day.toml`, so an amend of a batch whose rule is gone sorts as it wa
 order is written as text, `label_order = ["total_quantity desc", "name asc"]`; the rule's default is written
 as no key, and a batch saved before has none, which is the order it was printed in, so no file changes its
 schema and nothing is migrated. By v0.10 the owner phases the legacy order out: from then a rule with no
-label order does not sort its labels at all.
+label order does not sort its labels at all, and v0.10's migration writes the legacy order into every rule
+of `config.toml` and every saved batch's rule in `day.toml` that has none, so they print as before (the
+owner's answer of 2026-12-10).
 
 **Why.** The owner's words (2026-12-08): sort a group's labels by total quantity descending, then different
 items descending, then the item name ascending, the first the main sort and the next ones sub-sorts. The
