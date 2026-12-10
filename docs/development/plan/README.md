@@ -9,7 +9,17 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-10)
 
-- **Handoff of 2026-12-10 (latest) — v0.10.0-alpha.1: the Check data page.** The owner's words of
+- **Handoff of 2026-12-10 (latest) — Check data never gives up.** The owner's words of 2026-12-10: "why
+  stop at unknown courier? it doent make sense to simply give up. i clearly want every data to be
+  consistent"; the check against the latest format on this page; "when asking about a logo, can the pdf
+  page also be shown?" ([D-APP-53](../../software-design/decisions/date-files.md)). **Fix** now corrects each
+  order field by field and keeps it in its group, on its pages, in its printing order. An unknown logo or
+  tag shows **Name**, the logo question with its label page; its orders keep their courier until named. The
+  page lists saved values that look wrong, by order, and **Fix** writes an older-format date as this version
+  does. The logo question when reading labels shows the label page too. What to do: on a copy of the data
+  folder, Settings › Check data › **View**, **Check**, **Name** each logo, then **Fix all**. Write anything
+  wrong in chat.
+- **Handoff of 2026-12-10 — v0.10.0-alpha.1: the Check data page.** The owner's words of
   2026-12-10: old dates may hold variants with random spaces; check every field, and make it possible to
   re-read: "just add a new page dedicated to check data integrity so the uis are clean. check data, see
   whats different, then add option to reconstruct/reread data. per date or all at once any is fine."

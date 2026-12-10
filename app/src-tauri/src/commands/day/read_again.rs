@@ -1,20 +1,24 @@
 //! **Read labels again** and the Check data page: a date's files written again from its stored
-//! label PDFs, each order that differs from what its labels give now, with its progress, and the
+//! label PDFs, each order that differs from what its labels give now, with its progress, the
+//! courier logos and tags the rules do not know, with the label page each is on, and the
 //! batches saved with no label order, which **Fix** gives the legacy order.
 
 use std::sync::mpsc::{self, Sender};
 use std::thread;
 
 use packing_batch::{
-    BatchError, Difference, Field, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep,
-    commit_read_again, read_labels_again, without_label_order, write_legacy_orders,
+    BatchError, Difference, Field, Problem, ProblemKind, ReadAgainOutcome, ReadAgainRequest,
+    ReadAgainStep, Unseen, UnseenWhat, commit_read_again, read_labels_again, value_problems,
+    without_label_order, write_legacy_orders,
 };
 use packing_engine::workflows::{Workflows, courier_name};
-use packing_store::{DateFiles, DateFolder, view_date};
+use packing_pdf::worker::PdfWorker;
+use packing_store::{DateFiles, DateFolder, stale_schema, view_date};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use super::date_of;
+use crate::commands::batch::logo;
 use crate::{AppState, settings};
 
 /// What checking a date found (Check data page).
@@ -25,14 +29,59 @@ pub struct DateCheck {
     /// The batches saved with no label order (before v0.10): they print in the legacy order until
     /// **Fix** writes it in. None for a date changed outside the program.
     no_label_order: Vec<u8>,
+    /// The saved values that open but do not make sense; none for a date changed outside the
+    /// program.
+    problems: Vec<ProblemView>,
+    /// The older schema its `day.toml` names (`3.0`), which **Fix** migrates; none when it is the
+    /// latest.
+    old_format: Option<String>,
+}
+
+/// One saved value that does not make sense, as the page says it: `kind` is `spaces`,
+/// `unknown_courier`, `no_account`, `no_items`, `no_quantity`, `pages` or `no_weight`; `value`
+/// is the text, code, shop, product or pages it is about.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct ProblemView {
+    batch: u8,
+    order_id: String,
+    kind: &'static str,
+    field: Option<&'static str>,
+    value: Option<String>,
+}
+
+impl From<Problem> for ProblemView {
+    fn from(problem: Problem) -> Self {
+        let (kind, field, value) = match problem.kind {
+            ProblemKind::Spaces { field, value } => {
+                ("spaces", Some(field_name(field)), Some(value))
+            }
+            ProblemKind::UnknownCourier { code } => ("unknown_courier", None, Some(code)),
+            ProblemKind::NoAccount { shop } => ("no_account", None, Some(shop)),
+            ProblemKind::NoItems => ("no_items", None, None),
+            ProblemKind::NoQuantity { product } => ("no_quantity", None, Some(product)),
+            ProblemKind::Pages { start, end } => ("pages", None, Some(format!("{start}-{end}"))),
+            ProblemKind::NoWeight => ("no_weight", None, None),
+        };
+        Self {
+            batch: problem.batch.get(),
+            order_id: problem.order_id.as_str().to_string(),
+            kind,
+            field,
+            value,
+        }
+    }
 }
 
 /// What reading a date's labels again found.
 #[derive(Debug, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Found {
-    /// Its labels read again: each field that differs; none, the date matches them.
-    Read { differences: Vec<DifferenceView> },
+    /// Its labels read again: each field that differs, and the logos and tags to name; none,
+    /// the date matches them.
+    Read {
+        differences: Vec<DifferenceView>,
+        unknown: Vec<UnknownView>,
+    },
     /// Nothing to read: no batch was saved on it.
     NoBatch,
     /// Its PDFs were archived.
@@ -43,6 +92,56 @@ pub enum Found {
     InputMissing { file: String },
     /// Its labels could not be read again, and why.
     NotRead { why: String },
+}
+
+/// A courier logo or instant tag the rules do not know: its orders keep their courier until the
+/// owner names it. Pictures are PNG data URLs; none when the page could not be drawn.
+#[derive(Debug, Serialize)]
+pub struct UnknownView {
+    /// `logo` or `tag`.
+    kind: &'static str,
+    /// The logo's hash, or the tag.
+    key: String,
+    pages: usize,
+    orders: usize,
+    picture: Option<String>,
+    page: Option<String>,
+}
+
+impl UnknownView {
+    /// The unknowns of a date, each once over its batches, with their pictures.
+    pub(crate) fn of(unseen: Vec<Unseen>, worker: &PdfWorker) -> Vec<Self> {
+        let mut views: Vec<Self> = Vec::new();
+        for mark in unseen {
+            let (kind, key) = match &mark.what {
+                UnseenWhat::Logo(hash) => ("logo", hash.clone()),
+                UnseenWhat::Tag(tag) => ("tag", tag.clone()),
+            };
+            if let Some(view) = views.iter_mut().find(|view| view.key == key) {
+                view.pages += mark.pages;
+                view.orders += mark.order_ids.len();
+                continue;
+            }
+            let picture = match (&mark.what, &mark.page) {
+                (UnseenWhat::Logo(hash), Some((path, page))) => {
+                    logo::band_picture(worker, path.clone(), *page, hash)
+                }
+                _ => None,
+            };
+            let page = mark
+                .page
+                .and_then(|(path, page)| logo::page_picture(worker, path, page));
+            views.push(Self {
+                kind,
+                key,
+                pages: mark.pages,
+                orders: mark.order_ids.len(),
+                picture,
+                page,
+            });
+        }
+        views
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -125,13 +224,20 @@ pub(crate) fn check_with_labels(
     let (_, workflows) = settings::workflows(state.program())?;
     let accounts = settings::accounts(state.program())?;
     let (dir, accept) = state.with_data(|data| Ok((data.dir.clone(), data.is_accepted(date))))?;
-    let opened = view_date(&DateFolder::new(&dir, date), accept).map_err(|e| e.to_string())?;
+    let folder = DateFolder::new(&dir, date);
+    let old_format = stale_schema(&folder).map_err(|e| e.to_string())?;
+    let opened = view_date(&folder, accept).map_err(|e| e.to_string())?;
     let with = |found: Found, files: Option<&DateFiles>| DateCheck {
         found,
         no_label_order: files.map_or_else(Vec::new, |files| {
             let batches = without_label_order(files);
             batches.iter().map(|batch| batch.get()).collect()
         }),
+        problems: files.map_or_else(Vec::new, |files| {
+            let problems = value_problems(files.day(), &workflows.couriers, &accounts);
+            problems.into_iter().map(ProblemView::from).collect()
+        }),
+        old_format: old_format.clone(),
     };
     if opened.files.damage().is_some() || !opened.files.writable() {
         return Ok(with(Found::Changed, None));
@@ -153,15 +259,18 @@ pub(crate) fn check_with_labels(
             accounts: &accounts,
             progress: steps,
         };
-        read_labels_again(&request, &opened.files)
+        read_labels_again(&request, &opened.files).map(|read| {
+            let unknown = UnknownView::of(read.unseen, worker);
+            (read.differences, unknown)
+        })
     })?;
     let found = match read {
-        Ok(read) => Found::Read {
-            differences: read
-                .differences
+        Ok((differences, unknown)) => Found::Read {
+            differences: differences
                 .into_iter()
                 .map(|difference| DifferenceView::of(difference, &workflows))
                 .collect(),
+            unknown,
         },
         Err(BatchError::InputChanged { file, .. }) => Found::InputMissing { file },
         // Nothing is written on a check, so the error's last words are left out.
@@ -190,6 +299,22 @@ pub(crate) fn fix_label_orders(state: &AppState, day: &str) -> Result<(), String
 #[tauri::command]
 pub fn write_label_orders(state: State<'_, AppState>, day: String) -> Result<(), String> {
     fix_label_orders(&state, &day)
+}
+
+/// Check data's **Fix** of a date of an older format: its files written again as this copy
+/// writes them, as **Migrate** does.
+pub(crate) fn migrate_one(state: &AppState, day: &str) -> Result<(), String> {
+    let date = date_of(day)?;
+    state.write_data(|data, lock| {
+        let open = data.day_to_write(date, lock)?;
+        let same = open.files.day().clone();
+        open.files.change(same).map_err(|error| error.to_string())
+    })
+}
+
+#[tauri::command]
+pub fn migrate_day(state: State<'_, AppState>, day: String) -> Result<(), String> {
+    migrate_one(&state, &day)
 }
 
 /// What **Read labels again** did: the files written, or the verifier's findings (nothing kept).
@@ -284,7 +409,58 @@ mod tests {
     use packing_engine::ids::{BatchId, OrderId};
     use packing_engine::workflows::load_bundled;
 
-    use super::DifferenceView;
+    use super::{DifferenceView, ProblemView};
+    use packing_batch::{Problem, ProblemKind};
+
+    #[test]
+    fn a_value_to_look_at_is_sent_by_its_kind_and_what_it_is_about() {
+        let view = |kind| {
+            serde_json::to_value(ProblemView::from(Problem {
+                batch: BatchId::FIRST,
+                order_id: OrderId::new("580000000000000001"),
+                kind,
+            }))
+            .unwrap()
+        };
+        let spaces = view(ProblemKind::Spaces {
+            field: Field::City,
+            value: "Kota ".into(),
+        });
+        assert_eq!(
+            spaces,
+            serde_json::json!({
+                "batch": 1, "order_id": "580000000000000001", "kind": "spaces",
+                "field": "city", "value": "Kota "
+            })
+        );
+        let pages = view(ProblemKind::Pages { start: 3, end: 9 });
+        assert_eq!(
+            (pages["kind"].as_str(), pages["value"].as_str()),
+            (Some("pages"), Some("3-9"))
+        );
+        for (kind, name) in [
+            (
+                ProblemKind::UnknownCourier { code: "zzz".into() },
+                "unknown_courier",
+            ),
+            (
+                ProblemKind::NoAccount {
+                    shop: "Toko".into(),
+                },
+                "no_account",
+            ),
+            (ProblemKind::NoItems, "no_items"),
+            (
+                ProblemKind::NoQuantity {
+                    product: "Spion".into(),
+                },
+                "no_quantity",
+            ),
+            (ProblemKind::NoWeight, "no_weight"),
+        ] {
+            assert_eq!(view(kind)["kind"], name);
+        }
+    }
 
     #[test]
     fn a_courier_that_differs_is_shown_by_its_name() {

@@ -1,7 +1,7 @@
 <script lang="ts">
   // The logo prompt: one unseen logo of the batch, the
-  // logo as printed, how many pages and orders carry it, and the answers; or one instant tag no
-  // courier holds, asked without *Not a courier*. Only the view lives
+  // logo as printed, how many pages and orders carry it, the label page it is on, and the answers;
+  // or one instant tag no courier holds, with its page, asked without *Not a courier*. Only the view lives
   // here; the flow is in `logoPrompt.ts` and nothing is written by this component.
   import type { LogoAnswer } from "./api/batch";
   import type { Asked } from "./logoPrompt";
@@ -38,6 +38,10 @@
     <span class="counts">{texts.logo.counts(logo.pages, logo.orders)}</span>
   </div>
 
+  {#if logo.page}
+    <img class="page" src={logo.page} alt={texts.logo.page} />
+  {/if}
+
   <div class="answers">
     {#each couriers as name (name)}
       <button disabled={busy} onclick={() => onAnswer({ kind: "courier", name })}>{name}</button>
@@ -68,6 +72,17 @@
     max-width: 15rem;
     max-height: 5rem;
     /* The logo as printed, on the white it was composited onto. */
+    background: #ffffff;
+    border: 1px solid var(--border-soft);
+    border-radius: 4px;
+  }
+
+  /* The whole label, scaled to fit, so the logo is seen where it is printed. */
+  .page {
+    display: block;
+    max-width: 100%;
+    max-height: 50vh;
+    margin: 0 auto 1rem;
     background: #ffffff;
     border: 1px solid var(--border-soft);
     border-radius: 4px;

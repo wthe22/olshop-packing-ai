@@ -82,6 +82,24 @@ pub fn picture_png(rgba: &[u8], width: u32, height: u32) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
+/// A whole page drawn by PDFium, composited onto white and written as **PNG bytes** at its own
+/// size. `None` when the pixels cannot be built or encoded.
+pub fn page_png(rgba: &[u8], width: u32, height: u32) -> Option<Vec<u8>> {
+    if rgba.len() != (width as usize) * (height as usize) * 4 {
+        return None;
+    }
+    let rgb = composite_on_white(rgba, width as usize, height as usize);
+    let image = image::DynamicImage::ImageRgb8(image::RgbImage::from_raw(width, height, rgb)?);
+    let mut bytes = Vec::new();
+    image
+        .write_to(
+            &mut std::io::Cursor::new(&mut bytes),
+            image::ImageFormat::Png,
+        )
+        .ok()?;
+    Some(bytes)
+}
+
 /// XXH3-64 of an image's appearance: `rgba` is the image composited onto white, `width` x
 /// `height` pixels of straight RGBA. See the module comment for the exact steps.
 pub fn appearance_hash(rgba: &[u8], width: usize, height: usize) -> String {

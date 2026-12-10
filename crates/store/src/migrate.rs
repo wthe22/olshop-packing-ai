@@ -50,6 +50,15 @@ pub fn stale_dates(data_dir: &Path) -> Result<Vec<StaleDate>, StoreError> {
     Ok(stale)
 }
 
+/// The older schema a date's `day.toml` names, when it is behind this copy's (Check data); none
+/// when it is this copy's, or names none.
+pub fn stale_schema(folder: &DateFolder) -> Result<Option<String>, StoreError> {
+    let schema = schema_of(&folder.dir().join(DAY_TOML))?;
+    Ok(schema.filter(|schema| {
+        Schema::parse(schema).is_some_and(|found| DAY_TOML_SCHEMA.is_behind(found))
+    }))
+}
+
 /// The `schema` a `day.toml` names on its first line; none when the file is not there or says none.
 fn schema_of(path: &Path) -> Result<Option<String>, StoreError> {
     let mut file = match fs::File::open(path) {

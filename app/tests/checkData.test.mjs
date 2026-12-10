@@ -24,14 +24,20 @@ const { default: CheckDataScreen } = await import("../src/lib/CheckDataScreen.sv
 const ORDER = "580000000000000001";
 const VARIANT = { batch: 1, order_id: ORDER, field: "variant", saved: "Chrome,Yamah a", label: "Chrome,Yamaha" };
 const TRACKING = { batch: 1, order_id: ORDER, field: "tracking_id", saved: "JY0000001234", label: "JY0000001234A" };
+// A courier logo the rules do not know, on 2026-09-30.
+const LOGO = { kind: "logo", key: "0123456789abcdef", pages: 2, orders: 2, picture: null, page: "data:image/png;base64,page" };
 const LEGACY = "Orders of the same content High to low, then by Order content A to Z";
 
-// What each saved date gives at first: one whose orders differ, one archived, one that matches;
-// the first two saved with no label order in batch 1.
+// A saved city with a stray space, on the archived date.
+const SPACES = { batch: 1, order_id: ORDER, kind: "spaces", field: "city", value: "Kota Bandung " };
+
+// What each saved date gives at first: one whose orders differ, one archived of an older format
+// with a value to look at, one with a logo to name; the first two saved with no label order in
+// batch 1.
 const FOUND = {
-  "2026-11-23": { kind: "read", differences: [VARIANT, TRACKING], no_label_order: [1] },
-  "2026-10-26": { kind: "archived", no_label_order: [1] },
-  "2026-09-30": { kind: "read", differences: [], no_label_order: [] },
+  "2026-11-23": { kind: "read", differences: [VARIANT, TRACKING], unknown: [], no_label_order: [1] },
+  "2026-10-26": { kind: "archived", no_label_order: [1], problems: [SPACES], old_format: "3.0" },
+  "2026-09-30": { kind: "read", differences: [], unknown: [LOGO], no_label_order: [] },
 };
 
 // A shell whose back end lists four dates (one never saved) and one sort rule with no label order,
@@ -40,6 +46,8 @@ const FOUND = {
 function checking(onCheck = () => {}) {
   const read = new Set();
   const ordered = new Set();
+  const named = new Set();
+  const migrated = new Set();
   let rules = ["harian"];
   const calls = useBackend({
     ...backend(),
@@ -60,7 +68,14 @@ function checking(onCheck = () => {}) {
       const found = { ...FOUND[day] };
       if (read.has(day)) found.differences = [];
       if (ordered.has(day)) found.no_label_order = [];
+      if (migrated.has(day)) found.old_format = null;
+      if (found.unknown) found.unknown = found.unknown.filter((unknown) => !named.has(unknown.key));
       return found;
+    },
+    rules_list: () => ({ rules: [], text: "", couriers: [{ code: "jnt", name: "J&T Express" }], draft_rule: null }),
+    answer_check_logo: ({ hash, answer }) => {
+      if (answer.kind !== "skip") named.add(hash);
+      return null;
     },
     read_labels_again_of: ({ day }) => {
       read.add(day);
@@ -70,11 +85,16 @@ function checking(onCheck = () => {}) {
       ordered.add(day);
       return null;
     },
+    migrate_day: ({ day }) => {
+      migrated.add(day);
+      return null;
+    },
   });
   const shell = new Shell();
   shell.day = "2026-11-23";
   shell.today = "2026-12-10";
-  const commands = (name) => calls.filter((call) => call.command === name).map((call) => call.args?.day);
+  const commands = (name) =>
+    calls.filter((call) => call.command === name).map((call) => call.args?.day ?? call.args?.hash);
   return { shell, commands };
 }
 
@@ -89,7 +109,28 @@ test("check reads the sort rules, then every saved date newest first, and keeps 
   assert.deepEqual(page.rules, ["harian"]);
   assert.deepEqual(page.toFix(), ["2026-11-23", "2026-10-26"]);
   assert.equal(resultLine(page.results["2026-11-23"]), "1 order differs, no label order ▸", "two fields of one order");
-  assert.equal(resultLine(page.results["2026-10-26"]), "Archived, no label order ▸");
+  assert.equal(resultLine(page.results["2026-10-26"]), "Archived, 1 value to look at, older format, no label order ▸");
+  assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo to name ▸");
+});
+
+test("name asks about each logo the rules do not know, then checks its dates again; read-only, nothing", async () => {
+  const { shell, commands } = checking();
+  const page = new CheckDataPage(shell);
+  await page.load();
+  await page.check();
+  access.readOnly = true;
+  await page.name("2026-09-30");
+  access.readOnly = false;
+  assert.equal(page.naming, null, "read-only names nothing");
+
+  await page.name("2026-09-30");
+  assert.equal(page.naming.asking.key, LOGO.key);
+  assert.deepEqual(page.couriers, ["J&T Express"]);
+  assert.equal(page.busy(), true, "check and fix wait for the answer");
+  await page.answer({ kind: "courier", name: "J&T Express" });
+  assert.equal(page.naming, null);
+  assert.deepEqual(commands("answer_check_logo"), [LOGO.key]);
+  assert.equal(commands("check_date").filter((day) => day === "2026-09-30").length, 2, "checked again");
   assert.equal(resultLine(page.results["2026-09-30"]), "Matches its labels");
 });
 
@@ -130,8 +171,9 @@ test("fix asks first, writes the legacy order in, reads labels only where orders
   assert.deepEqual(page.rules, []);
   assert.deepEqual(commands("read_labels_again_of"), ["2026-11-23"], "the archived date's labels are not read");
   assert.deepEqual(commands("write_label_orders"), ["2026-11-23", "2026-10-26"]);
+  assert.deepEqual(commands("migrate_day"), ["2026-10-26"], "a date read again is written in the latest format");
   assert.equal(resultLine(page.results["2026-11-23"]), "Matches its labels");
-  assert.equal(resultLine(page.results["2026-10-26"]), "Archived");
+  assert.equal(resultLine(page.results["2026-10-26"]), "Archived, 1 value to look at ▸", "only listed");
   assert.deepEqual(page.toFix(), []);
 });
 
@@ -156,7 +198,7 @@ test("while fix runs, a check or another fix starts only after it", async () => 
 
 test("the words of a date's result, a difference, a missing label order and the foot", () => {
   const words = texts.check;
-  const found = (kind, extra = {}) => ({ kind, no_label_order: [], ...extra });
+  const found = (kind, extra = {}) => ({ kind, unknown: [], no_label_order: [], problems: [], old_format: null, ...extra });
   for (const [said, want] of [
     [resultLine(undefined), ""],
     [resultLine({ kind: "checking", line: words.checkingPage(3, 24) }), "Checking, page 3 of 24"],
@@ -174,6 +216,14 @@ test("the words of a date's result, a difference, a missing label order and the 
     [words.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha"), `${ORDER} · Variant: Chrome,Yamah a → Chrome,Yamaha`],
     [words.difference(ORDER, "weight", null, "450"), `${ORDER} · Weight: (empty) → 450 g`],
     [words.noOrder(words.batch(1), LEGACY), `Batch 1 · Label order: (none) → ${LEGACY}`],
+    [resultLine(found("read", { differences: [VARIANT], unknown: [LOGO, LOGO], no_label_order: [1] })), "1 order differs, 2 courier logos to name, no label order ▸"],
+    [words.unknown("logo", 3), "Courier logo not known · 3 orders keep their courier"],
+    [resultLine(found("archived", { problems: [SPACES, SPACES], old_format: "3.0" })), "Archived, 2 values to look at, older format ▸"],
+    [words.problem(ORDER, "spaces", "city", "Kota Bandung "), `${ORDER} · City: "Kota Bandung " has stray spaces`],
+    [words.problem(ORDER, "unknown_courier", null, "zzz"), `${ORDER} · Courier zzz is not in the rules`],
+    [words.problem(ORDER, "pages", null, "3-9"), `${ORDER} · Pages 3-9 are not in its label PDF`],
+    [words.oldFormat("3.0"), "Older format (3.0): Fix writes it as this version does"],
+    [words.unknown("tag", 1), "Instant tag not known · 1 order keeps its courier"],
     [words.rulesWithout(2), "2 rules have no label order ▸"],
     [words.foot(3, 2), "3 dates and 2 sort rules to fix"],
     [words.foot(1, 0), "1 date to fix"],
@@ -198,6 +248,12 @@ test("the page unfolds the sort rules and a date to fix, and fixes them all from
   assert.ok(screen.getByText(texts.check.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha")));
   assert.ok(screen.getByText(texts.check.noOrder("Batch 1", LEGACY)));
   assert.ok(screen.getByText(texts.check.foot(2, 1)));
+  // A logo to name: Name asks it with the label page it is on.
+  await fireEvent.click(screen.getByRole("button", { name: texts.check.name }));
+  await waitFor(() => assert.ok(screen.getByAltText(texts.logo.page)));
+  await fireEvent.click(screen.getByRole("button", { name: "J&T Express" }));
+  await waitFor(() => assert.equal(screen.queryByAltText(texts.logo.page), null));
+  await waitFor(() => assert.equal(screen.getByRole("button", { name: texts.check.fixAll }).disabled, false));
   answerQuestions(() => true);
   await fireEvent.click(screen.getByRole("button", { name: texts.check.fixAll }));
   await screen.findByText(texts.check.matches);

@@ -6,7 +6,19 @@
   // `checkDataPage.svelte.ts`.
   import { onMount } from "svelte";
   import type { Shell } from "./shell.svelte";
-  import { CheckDataPage, differencesOf, noOrderOf, resultLine, toFix } from "./checkDataPage.svelte";
+  import {
+    CheckDataPage,
+    asked,
+    differencesOf,
+    noOrderOf,
+    oldFormatOf,
+    problemsOf,
+    resultLine,
+    toFix,
+    unfolds,
+    unknownOf,
+  } from "./checkDataPage.svelte";
+  import LogoPrompt from "./LogoPrompt.svelte";
   import { describe, legacyOrder } from "./labelOrder";
   import { Folds } from "./folds.svelte";
   import { months } from "./panel";
@@ -41,7 +53,7 @@
   const notable = (date: string) => {
     const kind = page?.results[date]?.kind;
     if (kind === "error" || kind === "input_missing" || kind === "not_read" || page?.fixed.includes(date)) return true;
-    return toFix(page?.results[date]);
+    return unfolds(page?.results[date]);
   };
   const list = $derived(
     months(
@@ -135,17 +147,23 @@
                   {@const result = shown.results[row.date]}
                   {@const differences = differencesOf(result)}
                   {@const noOrder = noOrderOf(result)}
+                  {@const unknown = unknownOf(result)}
+                  {@const problems = problemsOf(result)}
+                  {@const oldFormat = oldFormatOf(result)}
                   {@const problem = result?.kind === "error" || result?.kind === "input_missing" || result?.kind === "not_read"}
                   <tr>
                     <td class="date">{formatShortDay(row.date)}</td>
                     <td class="result" class:problem>
-                      {#if toFix(result)}
+                      {#if unfolds(result)}
                         <button class="link" onclick={() => toggle(row.date)}>{resultLine(result)}</button>
                       {:else}
                         <span class:muted={result?.kind !== "read" && !problem}>{resultLine(result)}</span>
                       {/if}
                     </td>
                     <td class="action">
+                      {#if unknown.length > 0 && !access.readOnly}
+                        <button disabled={shown.busy()} onclick={() => shown.name(row.date)}>{words.name}</button>
+                      {/if}
                       {#if toFix(result) && !access.readOnly}
                         <button disabled={shown.busy()} onclick={() => shown.fix([row.date])}
                           >{words.fix}</button
@@ -162,6 +180,26 @@
                         >
                       </tr>
                     {/each}
+                    {#each unknown as mark (mark.key)}
+                      <tr class="difference">
+                        <td></td>
+                        <td colspan="2">{words.unknown(mark.kind, mark.orders)}</td>
+                      </tr>
+                    {/each}
+                    {#each problems as problem, at (at)}
+                      <tr class="difference">
+                        <td></td>
+                        <td colspan="2"
+                          >{words.problem(problem.order_id, problem.kind, problem.field, problem.value)}</td
+                        >
+                      </tr>
+                    {/each}
+                    {#if oldFormat !== null}
+                      <tr class="difference">
+                        <td></td>
+                        <td colspan="2">{words.oldFormat(oldFormat)}</td>
+                      </tr>
+                    {/if}
                     {#each noOrder as batch (batch)}
                       <tr class="difference">
                         <td></td>
@@ -185,6 +223,14 @@
       </div>
     </section>
   </div>
+  {#if shown.naming}
+    <LogoPrompt
+      logo={asked(shown.naming.asking)}
+      couriers={shown.couriers}
+      onAnswer={(answer) => shown.answer(answer)}
+      onSkipAll={() => shown.answer(null)}
+    />
+  {/if}
 {/if}
 
 <style>
@@ -289,6 +335,10 @@
 
   td.action {
     text-align: right;
+  }
+
+  td.action button + button {
+    margin-left: 0.5rem;
   }
 
   tr.difference td {

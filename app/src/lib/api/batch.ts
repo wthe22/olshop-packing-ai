@@ -96,6 +96,8 @@ export interface LogoView {
   pages: number;
   orders: number;
   picture: string | null;
+  // The label page carrying it, drawn whole; null when it could not be read.
+  page: string | null;
 }
 
 // One instant label's service tag no courier holds, as the logo prompt asks about it.
@@ -103,6 +105,8 @@ export interface TagView {
   tag: string;
   pages: number;
   orders: number;
+  // The label page carrying it, drawn whole; null when it could not be read.
+  page: string | null;
 }
 
 // What reading ends with.

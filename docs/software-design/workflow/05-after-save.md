@@ -79,9 +79,10 @@ batch 1 (1 of 2), page 3 of 24*). Read-only mode does not offer it.
 
 1. For each live batch, oldest first: read its stored inputs in `day.toml`'s order with today's
    `parser.toml`, then plan with the batch's own sort rule from `day.toml` and its left-out copies as chosen.
-2. A batch whose labels now give other group PDF names, an unknown logo or tag, or a shop in no account
-   stops the step: *Batch 2 cannot be read again: `<why>`. Nothing was written.* So does an input that is
-   missing or changed, with the file named.
+2. Each saved order keeps its group, pages and printing order and takes every other field from its label
+   ([D-APP-53](../decisions/date-files.md)). An order whose logo or tag the rules do not know keeps its
+   courier; one whose shop no account lists keeps its shop. An input that is missing or changed stops the
+   step, with the file named.
 3. Write the three files into `.partial/`; each content keeps the `OrderContentID` its batch's save gave it
    ([files](../data/files.md#order-contentstoml)).
 4. Verify every live batch (V2–V5) against its group PDFs in the date folder, which stay as they are

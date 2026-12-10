@@ -199,14 +199,22 @@ pub(crate) struct PlanEntry {
     pub skipped: bool,
 }
 
+/// What the logo prompt shows of an unseen logo or tag, as PNG data URLs: the logo as printed
+/// (none for a tag, or when no page could be read, and the prompt shows the hash), and the label
+/// page it is on.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Pictures {
+    pub logo: Option<String>,
+    pub page: Option<String>,
+}
+
 /// A batch read but not saved, on the date it was read for.
 pub(crate) struct OpenDraft {
     pub date: Date,
     pub draft: Draft,
     pub entries: Vec<PlanEntry>,
-    /// Each unseen logo's hash and the logo as printed (a PNG data URL); none when no page could
-    /// be read, and the prompt shows the hash.
-    pub logo_pictures: HashMap<String, Option<String>>,
+    /// Each unseen logo's hash, and each unseen tag, with what the prompt shows of it.
+    pub pictures: HashMap<String, Pictures>,
     /// Unseen logos answered *I don't know*: the prompt asks no more about them.
     pub skipped_logos: Vec<String>,
     /// Unseen instant tags answered *I don't know*: the prompt asks no more about them.
@@ -520,6 +528,9 @@ pub fn run() {
             commands::batch::cancel_read,
             commands::batch::answer_logo,
             commands::batch::answer_tag,
+            commands::batch::answer_check_logo,
+            commands::day::read_again::migrate_day,
+            commands::batch::answer_check_tag,
             commands::batch::answer_shop,
             commands::batch::check_condition,
             commands::rules::rules_list,

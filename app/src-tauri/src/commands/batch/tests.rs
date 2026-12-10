@@ -24,7 +24,9 @@ use super::save::save_draft;
 use super::shops::answer_shop;
 use super::views::{PlanEdit, PlanView, ReadResult, SaveResultView};
 use super::{amend_start, checked, plan_view, resolve, sort_rules_of};
-use crate::commands::day::read_again::{check_with_labels, fix_label_orders, read_again};
+use crate::commands::day::read_again::{
+    check_with_labels, fix_label_orders, migrate_one, read_again,
+};
 use crate::commands::day::{Mark, OpenView, mark, output_bytes, overview, ready_to_open, revert};
 use crate::commands::panel::panel;
 use crate::commands::rules::{
@@ -390,7 +392,7 @@ fn a_logo_answer_is_remembered_in_the_rules_and_the_prompt_moves_on() {
     state
         .with_draft(|open| {
             open.draft.unseen_logos = vec![unseen("0123456789abcdef"), unseen("fedcba9876543210")];
-            open.logo_pictures = state.with_worker(|worker| read_pictures(worker, &open.draft))?;
+            open.pictures = state.with_worker(|worker| read_pictures(worker, &open.draft))?;
             Ok(())
         })
         .unwrap();
@@ -703,7 +705,7 @@ fn a_deleted_orders_csv_is_named_and_read_again_from_the_labels() {
     };
     assert_eq!(
         checked(&state),
-        json!({ "kind": "changed", "no_label_order": [] }),
+        json!({ "kind": "changed", "no_label_order": [], "problems": [], "old_format": null }),
         "its Day screen asks"
     );
     let done = serde_json::to_value(read_again(&state, DAY, steps.clone()).unwrap()).unwrap();
@@ -719,42 +721,21 @@ fn a_deleted_orders_csv_is_named_and_read_again_from_the_labels() {
     assert_eq!(day(&state)["totals"]["orders"], 4);
     assert_eq!(
         checked(&state),
-        json!({ "kind": "read", "differences": [], "no_label_order": [] }),
+        json!({
+            "kind": "read", "differences": [], "unknown": [], "no_label_order": [],
+            "problems": [], "old_format": null
+        }),
         "the orders are as their labels give them, and its batch has its label order"
     );
     fix_label_orders(&state, DAY).unwrap();
     assert_eq!(fs::read_to_string(&csv).unwrap(), again, "nothing to write");
+    migrate_one(&state, DAY).unwrap();
+    assert_eq!(
+        fs::read_to_string(&csv).unwrap(),
+        again,
+        "written as it was"
+    );
+    assert_eq!(checked(&state)["old_format"], json!(null));
 }
 
-#[test]
-fn a_date_not_read_again_still_names_its_missing_label_order_and_fix_writes_it() {
-    let Some((program, state, _guard)) = started("app-not-read-again") else {
-        return skipped();
-    };
-    read(&state);
-    save(&state);
-    let folder = DateFolder::new(&program.path().join("data"), date());
-    let mut files = DateFiles::read(&folder, false).unwrap();
-    let mut before = files.day().clone();
-    for live in before.live.values_mut() {
-        live.saved.sort_rule.label_order = None;
-    }
-    files.change(before).unwrap();
-    // Its shops in no account now: its labels cannot be read again.
-    settings::change_accounts(program.path(), |accounts| {
-        *accounts = vec![account("Toko Baru", &["Toko Baru"])];
-        Ok(())
-    })
-    .unwrap();
-    let (steps, _) = std::sync::mpsc::channel();
-    let checked = |state: &AppState| {
-        serde_json::to_value(check_with_labels(state, DAY, steps.clone()).unwrap()).unwrap()
-    };
-    let found = checked(&state);
-    assert_eq!(found["kind"], "not_read");
-    let why = found["why"].as_str().unwrap();
-    assert!(why.starts_with("batch 1 cannot be read again: "), "{why}");
-    assert_eq!(found["no_label_order"], json!([1]));
-    fix_label_orders(&state, DAY).unwrap();
-    assert_eq!(checked(&state)["no_label_order"], json!([]));
-}
+mod check_data;

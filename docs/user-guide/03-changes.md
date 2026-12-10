@@ -34,7 +34,12 @@ stored too, so the app can always read them again.
   (`Variant: Chrome,Yamah a → Chrome,Yamaha`). "No label order" marks a batch, and the **Sort rules** row
   a rule, saved before v0.10: it prints in the old order until fixed. **Fix** on a row, or **Fix all** at
   the foot, asks first, then reads those dates' labels again and writes the old order in where none is
-  saved. **Stop** ends a check after the date it is on.
+  saved. Each order stays in its group and on its pages; only its fields are corrected. **Stop** ends a
+  check after the date it is on.
+  - "1 courier logo to name": **Name** asks which courier it is, with the label page shown. Until then its
+    orders keep their courier.
+  - "2 values to look at": saved values that look wrong (stray spaces, quantity 0, …), listed by order.
+  - "older format": **Fix** writes the date as this version does.
 - **A yellow card** says when `orders.csv` (or `order-contents.toml`) was changed outside the program, for
   example saved by Excel, or is missing. **Read labels again** writes it again from the labels;
   **Accept** (a changed file only) keeps your change, if it still agrees with the rest of the date;

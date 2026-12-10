@@ -228,6 +228,8 @@ pub struct LogoView {
     pub(super) pages: usize,
     pub(super) orders: usize,
     pub(super) picture: Option<String>,
+    /// The label page carrying it, drawn whole.
+    pub(super) page: Option<String>,
 }
 
 /// One unseen instant tag as the prompt shows it.
@@ -236,6 +238,8 @@ pub struct TagView {
     pub(super) tag: String,
     pub(super) pages: usize,
     pub(super) orders: usize,
+    /// The label page carrying it, drawn whole.
+    pub(super) page: Option<String>,
 }
 
 /// The Plan screen's data.

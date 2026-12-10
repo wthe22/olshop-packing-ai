@@ -91,6 +91,8 @@ QR never are. The picture is the image as printed, and the count says how many p
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+- Under them, the whole label page the image (or tag) is on, so the owner sees whose label it is
+  ([D-APP-53](../decisions/date-files.md)). The [Check data](check-data.md) page asks with the same prompt.
 - **A courier name** (the couriers of `parser.toml`) names those orders at once, and the hash is
   added to that courier's `logos` ([D-LABEL-10](../decisions/label.md)): it is never asked about again.
 - **Not a courier** answers for a buying channel's strip (`tokopedia | TikTok`, `TikTok Shop`, `Shopee`, …):

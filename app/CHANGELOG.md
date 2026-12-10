@@ -48,6 +48,7 @@ with the code:
 ### Reading labels
 - [Fixed] A word cut across two lines no longer reads with a space inside
   A variant printed as `Chrome,Yamah` and `a` on the next line reads `Chrome,Yamaha`.
+- [Improved] The logo question shows the label page the logo is on
 
 ### Sort rules
 - [New] Read order: no label order, the labels print as they were read
@@ -62,6 +63,13 @@ with the code:
 - [New, To do] Write the old label order into older dates and sort rules
   Check data lists each batch and sort rule saved before v0.10 with no label order. They still print in
   the old order; Fix writes it in, so every file says its order.
+- [New, To do] Name unknown courier logos from Check data
+  A date with a logo the rules do not know shows Name. Its orders keep their courier until then.
+- [New] Check data lists saved values that look wrong
+  Stray spaces, a courier not in the rules, a shop in no account, quantity 0 and the like, by order.
+- [New] Fix writes an older-format date as this version does
+- [Improved] Fix never gives up on a date
+  Each order stays in its group, on its pages, in its printing order; only its fields are corrected.
 
 ## 0.9.0 — 2026-12-10
 

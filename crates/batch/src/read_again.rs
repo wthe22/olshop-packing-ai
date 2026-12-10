@@ -1,23 +1,26 @@
 //! Step 21 (05-after-save.md): each live batch's stored inputs read again with today's
-//! `parser.toml` and planned with the batch's own sort rule and left-out copies; the group PDFs stay,
-//! so the orders read must name their pages. **Check data** is the read without the
-//! commit: what it would change.
+//! `parser.toml`. A batch whose orders are saved keeps them where they were printed and takes
+//! each field from its label ([`corrected`]); one whose `orders.csv` is gone is planned again with
+//! its own sort rule and left-out copies, and the orders read must name the group PDFs' pages.
+//! **Check data** is the read without the commit: what it would change.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::{self, Sender};
 use std::thread;
 
-use packing_engine::accounts::Account;
+use packing_engine::accounts::{Account, OrderAccount};
 use packing_engine::batch_record::{BatchFacts, batch_saved};
-use packing_engine::ids::BatchId;
-use packing_engine::record::BatchSaved;
+use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::record::{BatchSaved, SavedFinding};
 use packing_engine::workflows::Workflows;
 use packing_pdf::worker::{PdfWorker, Progress};
 use packing_store::{DateFiles, Day, StoreError, check_inputs, partial_dir};
 use packing_verify::{Findings, ReadAgainCheck, verify_read_again};
 
 use crate::amend::{snapshot_rule, stored_files};
+use crate::correct::{Unseen, corrected, unseen};
 use crate::differences::{Difference, differences as differences_of};
 use crate::{BatchError, ReadRequest, read_draft};
 
@@ -43,6 +46,8 @@ pub enum ReadAgainStep {
 pub struct ReadAgain {
     pub next: Day,
     pub differences: Vec<Difference>,
+    /// The courier logos and instant tags the rules do not know: their orders keep their courier.
+    pub unseen: Vec<Unseen>,
 }
 
 /// The date's live batches read again, oldest first; nothing is written. An input missing or
@@ -60,6 +65,7 @@ pub fn read_labels_again(
     }
     let mut next = current.clone();
     let mut differences = Vec::new();
+    let mut unknown = Vec::new();
     let of = current.live.len();
     for (number, (&batch, live)) in current.live.iter().enumerate() {
         let _ = request.progress.send(ReadAgainStep::Batch {
@@ -67,11 +73,16 @@ pub fn read_labels_again(
             number: number + 1,
             of,
         });
-        let record = read_batch(request, files, batch, &live.saved)?;
+        let (record, seen) = read_batch(request, files, batch, &live.saved)?;
         differences.extend(differences_of(batch, &live.saved, &record));
+        unknown.extend(seen);
         next.read_again(record)?;
     }
-    Ok(ReadAgain { next, differences })
+    Ok(ReadAgain {
+        next,
+        differences,
+        unseen: unknown,
+    })
 }
 
 /// What [`commit_read_again`] did: committed, or stopped by the verifier with nothing written.
@@ -107,7 +118,7 @@ fn read_batch(
     files: &DateFiles,
     batch: BatchId,
     saved: &BatchSaved,
-) -> Result<BatchSaved, BatchError> {
+) -> Result<(BatchSaved, Vec<Unseen>), BatchError> {
     let current = files.day();
     let rule = snapshot_rule(&saved.sort_rule)?;
     let (pages, read) = mpsc::channel::<Progress>();
@@ -132,6 +143,37 @@ fn read_batch(
     let mut draft = draft?;
     draft.keep_as_recorded(saved)?;
     let stop = |why: String| BatchError::NotReadAgain { batch, why };
+    if !saved.orders.is_empty() {
+        // A shop no account lists now cannot be named from its label: the order keeps its own.
+        for copy in draft
+            .copies
+            .iter_mut()
+            .filter(|copy| copy.account.is_none())
+        {
+            let order = saved.orders.iter().find(|o| o.order_id == copy.order_id);
+            copy.account = Some(OrderAccount {
+                account: String::new(),
+                shop: order.and_then(|order| order.shop.clone()),
+            });
+        }
+        let sorted = draft.sorted(batch);
+        let inputs = draft.inputs(current);
+        let fresh = batch_saved(BatchFacts {
+            batch,
+            inputs: &inputs,
+            rule_name: &saved.sort_rule.name,
+            plan: &draft.plan,
+            copies: &draft.copies,
+            orders: &draft.orders,
+            sorted: &sorted,
+            outputs: saved.outputs.clone(),
+        });
+        let seen = unseen(batch, &draft);
+        let keep: BTreeSet<&OrderId> = seen.iter().flat_map(|mark| &mark.order_ids).collect();
+        let mut record = corrected(saved, &fresh, &keep);
+        record.warnings.extend(verifier_findings(saved));
+        return Ok((record, seen));
+    }
     if !draft.unseen_logos.is_empty() || !draft.unseen_tags.is_empty() {
         return Err(stop(
             "a courier logo or tag on its labels is not known".into(),
@@ -176,14 +218,18 @@ fn read_batch(
         sorted: &sorted,
         outputs: saved.outputs.clone(),
     });
-    // The group PDFs stay as they are, so what the verifier found in them at the save stands.
+    record.warnings.extend(verifier_findings(saved));
+    record.errors = saved.errors.clone();
+    // The batch keeps its label order as saved, none included: Check data's Fix writes that apart.
+    record.sort_rule.label_order = saved.sort_rule.label_order.clone();
+    Ok((record, Vec::new()))
+}
+
+/// The group PDFs stay as they are, so what the verifier found in them at the save stands.
+fn verifier_findings(saved: &BatchSaved) -> Vec<SavedFinding> {
     let verifier = saved
         .warnings
         .iter()
         .filter(|finding| finding.pdf.is_none());
-    record.warnings.extend(verifier.cloned());
-    record.errors = saved.errors.clone();
-    // The batch keeps its label order as saved, none included: Check data's Fix writes that apart.
-    record.sort_rule.label_order = saved.sort_rule.label_order.clone();
-    Ok(record)
+    verifier.cloned().collect()
 }

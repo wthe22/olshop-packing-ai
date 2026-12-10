@@ -3,13 +3,21 @@
 // nothing. The markup is `CheckDataScreen.svelte`.
 
 import {
+  answerCheckLogo,
+  answerCheckTag,
   checkDate,
+  migrateDay,
   rulesWithoutLabelOrder,
   writeLabelOrders,
   writeRuleOrders,
   type DateCheck,
   type Difference,
+  type Problem,
+  type Unknown,
 } from "./api/check";
+import type { LogoAnswer } from "./api/batch";
+import { rulesList } from "./api/rules";
+import type { Asked } from "./logoPrompt";
 import { onReadAgainStep, readLabelsAgain } from "./api/day";
 import { panelDates } from "./api/panel";
 import { confirmBox } from "./confirm.svelte";
@@ -28,9 +36,30 @@ export const differencesOf = (result: Result | undefined): Difference[] =>
 export const noOrderOf = (result: Result | undefined): number[] =>
   result && "no_label_order" in result ? result.no_label_order : [];
 
-// Whether **Fix** has something to do on the date: orders that differ, or a missing label order.
+// The logos and tags of a result the rules do not know.
+export const unknownOf = (result: Result | undefined): Unknown[] =>
+  result?.kind === "read" ? result.unknown : [];
+
+// What the logo prompt shows of one, as reading labels asks it.
+export const asked = (unknown: Unknown): Asked =>
+  unknown.kind === "logo"
+    ? { hash: unknown.key, pages: unknown.pages, orders: unknown.orders, picture: unknown.picture, page: unknown.page }
+    : { tag: unknown.key, pages: unknown.pages, orders: unknown.orders, page: unknown.page };
+
+// The saved values of a result that do not make sense, and the older format it is in.
+export const problemsOf = (result: Result | undefined): Problem[] =>
+  result && "problems" in result ? result.problems : [];
+export const oldFormatOf = (result: Result | undefined): string | null =>
+  result && "old_format" in result ? result.old_format : null;
+
+// Whether the date unfolds: something to fix, a logo to name or a value to look at.
+export const unfolds = (result: Result | undefined) =>
+  toFix(result) || unknownOf(result).length > 0 || problemsOf(result).length > 0;
+
+// Whether **Fix** has something to do on the date: orders that differ, a missing label order, or
+// an older format.
 export const toFix = (result: Result | undefined) =>
-  differencesOf(result).length > 0 || noOrderOf(result).length > 0;
+  differencesOf(result).length > 0 || noOrderOf(result).length > 0 || oldFormatOf(result) !== null;
 
 // The orders a result names, each once.
 export const ordersOf = (result: Result | undefined) =>
@@ -42,7 +71,7 @@ function foundLine(result: DateCheck): string | null {
   switch (result.kind) {
     case "read":
       if (result.differences.length > 0) return words.differ(ordersOf(result));
-      return result.no_label_order.length > 0 ? null : words.matches;
+      return toFix(result) || unfolds(result) ? null : words.matches;
     case "no_batch":
       return words.noBatch;
     case "archived":
@@ -62,10 +91,17 @@ export function resultLine(result: Result | undefined): string {
   if (result === undefined) return "";
   if (result.kind === "checking") return result.line;
   if (result.kind === "error") return result.message;
-  const parts = [foundLine(result), noOrderOf(result).length > 0 ? words.noLabelOrder : null];
+  const logos = unknownOf(result).length;
+  const parts = [
+    foundLine(result),
+    logos > 0 ? words.toName(logos) : null,
+    problemsOf(result).length > 0 ? words.problems(problemsOf(result).length) : null,
+    oldFormatOf(result) !== null ? words.olderFormat : null,
+    noOrderOf(result).length > 0 ? words.noLabelOrder : null,
+  ];
   // A reason not read is a sentence of its own.
   const line = parts.filter((part) => part !== null).join(result.kind === "not_read" ? "; " : ", ");
-  return line.charAt(0).toUpperCase() + line.slice(1) + (toFix(result) ? words.unfolds : "");
+  return line.charAt(0).toUpperCase() + line.slice(1) + (unfolds(result) ? words.unfolds : "");
 }
 
 export class CheckDataPage {
@@ -79,6 +115,11 @@ export class CheckDataPage {
   error = $state<string | null>(null);
   // The sort rules with no label order; null until checked.
   rules = $state<string[] | null>(null);
+  // **Name**: the logo or tag asked about now, the date's others after it, and the courier names.
+  naming = $state<{ date: string; asking: Unknown; left: Unknown[] } | null>(null);
+  couriers = $state<string[]>([]);
+  // The logos and tags answered in this round of **Name**.
+  private named: string[] = [];
   // The dates fixed since the page opened.
   fixed = $state<string[]>([]);
   private stopping = false;
@@ -124,7 +165,53 @@ export class CheckDataPage {
   };
 
   // While a check or a fix runs, neither starts again.
-  busy = () => this.progress !== null || this.fixing;
+  busy = () => this.progress !== null || this.fixing || this.naming !== null;
+
+  // **Name** on a date: each logo and tag of it asked about in turn, as reading labels asks.
+  name = async (date: string) => {
+    const [first, ...left] = unknownOf(this.results[date]);
+    if (access.readOnly || this.busy() || first === undefined) return;
+    try {
+      this.couriers = (await rulesList()).couriers.map((courier) => courier.name);
+    } catch (e) {
+      this.error = String(e);
+      return;
+    }
+    this.named = [];
+    this.naming = { date, asking: first, left };
+  };
+
+  // The answer about the one asked: written, then the next; after the last, every date carrying
+  // one answered is checked again. *Skip all* (`answer` null) ends the round.
+  answer = async (answer: LogoAnswer | null) => {
+    const naming = this.naming;
+    if (naming === null) return;
+    const { asking, left } = naming;
+    if (answer !== null) {
+      try {
+        const send = asking.kind === "logo" ? answerCheckLogo : answerCheckTag;
+        await send(asking.key, answer);
+        if (answer.kind !== "skip") this.named.push(asking.key);
+      } catch (e) {
+        this.error = String(e);
+      }
+    }
+    const [next, ...rest] = answer === null ? [] : left;
+    if (next !== undefined) {
+      this.naming = { ...naming, asking: next, left: rest };
+      return;
+    }
+    this.naming = null;
+    const again = (this.dates ?? []).filter((date) =>
+      unknownOf(this.results[date]).some((unknown) => this.named.includes(unknown.key)),
+    );
+    this.fixing = true;
+    try {
+      for (const date of again) await this.checkOne(date);
+    } finally {
+      this.fixing = false;
+    }
+  };
 
   // The dates **Fix** has something to do on.
   toFix = () => (this.dates ?? []).filter((date) => toFix(this.results[date]));
@@ -163,6 +250,9 @@ export class CheckDataPage {
           this.results[date] = { kind: "error", message: texts.day.readAgainFailed(read.errors) };
           continue;
         }
+      }
+      if (oldFormatOf(result) !== null && differencesOf(result).length === 0) {
+        if ((await this.shell.waitFor(line, done(() => migrateDay(date)))) === null) break;
       }
       if (noOrderOf(result).length > 0) {
         if ((await this.shell.waitFor(line, done(() => writeLabelOrders(date)))) === null) break;

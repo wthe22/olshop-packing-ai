@@ -55,6 +55,8 @@ export const checkTexts = {
   matches: "Matches its labels",
   differ: (orders: number) => count(orders, "order differs", "orders differ"),
   noLabelOrder: "no label order",
+  olderFormat: "older format",
+  toName: (logos: number) => count(logos, "courier logo to name", "courier logos to name"),
   unfolds: " ▸",
   noBatch: "No batch",
   archived: "Archived",
@@ -66,7 +68,33 @@ export const checkTexts = {
   // A batch or a sort rule with no label order, and the order Fix writes in: "Batch 1 · Label
   // order: (none) → Orders of the same content High to low, then by Order content A to Z".
   batch: (batch: number) => `Batch ${batch}`,
+  // A logo or tag the rules do not know: "Courier logo not known · 3 orders keep their courier".
+  unknown: (kind: "logo" | "tag", orders: number) =>
+    `${kind === "logo" ? "Courier logo" : "Instant tag"} not known · ${count(
+      orders,
+      "order keeps its courier",
+      "orders keep their courier",
+    )}`,
+  // Asks about each of the date's logos and tags, as reading labels does.
+  name: "Name",
   noOrder: (what: string, order: string) => `${what} · Label order: (none) → ${order}`,
+  // An older format, which Fix writes as this version does.
+  oldFormat: (schema: string) => `Older format (${schema}): Fix writes it as this version does`,
+  problems: (problems: number) => count(problems, "value to look at", "values to look at"),
+  // A saved value that does not make sense, under its date: "580000000000000001 · City: "Kota
+  // Bandung " has stray spaces".
+  problem: (order: string, kind: string, field: string | null, value: string | null) => {
+    const what: Record<string, string> = {
+      spaces: `${fields[field ?? ""] ?? field}: "${value}" has stray spaces`,
+      unknown_courier: `Courier ${value} is not in the rules`,
+      no_account: `Shop ${value} is in no account`,
+      no_items: "No items",
+      no_quantity: `${value}: quantity 0`,
+      pages: `Pages ${value} are not in its label PDF`,
+      no_weight: "Weight 0 g",
+    };
+    return `${order} · ${what[kind] ?? kind}`;
+  },
 
   // The sort rules' row, over the dates.
   rulesHead: "Sort rules",
@@ -79,7 +107,7 @@ export const checkTexts = {
   // **Fix** and **Fix all** ask first; `day` is the date when there is one.
   askFix: (dates: number, rules: number, day: string): Question => ({
     title: `Fix ${(dates === 1 ? [day, ...parts(0, rules)] : parts(dates, rules)).join(" and ")}?`,
-    body: "Orders that differ are read again from their labels; a missing label order becomes the legacy order. Group PDFs, Sent marks and Printed ticks stay.",
+    body: "Orders that differ are read again from their labels; a missing label order becomes the legacy order; an older format is written as this version does. Group PDFs, Sent marks and Printed ticks stay.",
     ok: "Fix",
   }),
   // The dialog while dates and the sort rules are fixed.

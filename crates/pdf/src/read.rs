@@ -66,6 +66,17 @@ impl<'a> OpenedFile<'a> {
         page_picture(&page, &scratch, hash)
     }
 
+    /// One 0-based page drawn whole, `width` pixels wide, as PNG bytes: the logo prompt shows the
+    /// label a logo or tag is printed on. Drawn on the scratch copy, as an image is.
+    pub fn page_png(&self, index: usize, width: u32) -> Result<Option<Vec<u8>>, PdfError> {
+        let scratch = self.scratch()?;
+        let page = page_at(&scratch, &self.path, index)?;
+        let config = PdfRenderConfig::new().set_target_width(width as Pixels);
+        let bitmap = page.render_with_config(&config)?;
+        let (width, height) = (bitmap.width() as u32, bitmap.height() as u32);
+        Ok(logo::page_png(&bitmap.as_rgba_bytes(), width, height))
+    }
+
     /// A second, throw-away copy of the file for rendering an image. `get_processed_image`
     /// rewrites the image object's matrix inside the page it is called on and the change survives
     /// a page reload (the QR and barcode images grew five times over), so it must never run on

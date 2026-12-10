@@ -17,6 +17,25 @@ journal, the stored label PDFs are the second copy: an Order ID Excel broke is r
 
 **Applies to.** [save › When a date opens](../data/save.md#when-a-date-opens), [Day](../ui/day.md).
 
+## D-APP-53 — Check data never gives up: each order is corrected where it was printed
+
+**Decision.** Reading a date again on Check data, and its **Fix**, never stop at what the rules do not know.
+Each saved order keeps its group, pages and printing order and takes every other field from its label. A
+courier logo or tag the rules do not know is listed under its date and asked about with **Name**, as reading
+labels asks (the same prompt); until it is named its orders keep their saved courier. A shop no account lists
+keeps the saved one. The page also lists each saved value that opens but does not make sense (stray spaces,
+a courier not in the rules, a shop in no account, no items, quantity 0, pages outside the label PDF,
+weight 0 g), by order; and a date of an older format, which **Fix** writes as this version does. A value the
+labels give is put right by **Fix**; the others are only listed. The logo prompt, everywhere, shows the label
+page the logo or tag is on.
+
+**Why.** The owner (2026-12-10): "why stop at unknown courier? it doent make sense to simply give up. i
+clearly want every data to be consistent"; the check against the latest format on this page; "when asking
+about a logo, can the pdf page also be shown?".
+
+**Applies to.** [Check data](../ui/check-data.md), [the logo prompt](../ui/new-batch.md#the-logo-prompt),
+[21 Read labels again](../workflow/05-after-save.md#21-read-labels-again).
+
 ## D-APP-52 — Check data is a page of its own: what differs from the labels, and Fix
 
 **Decision.** **Check data** is a page opened from Settings, not a button of the Day screen. **Check** reads

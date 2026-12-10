@@ -120,13 +120,13 @@ pub(super) fn read_into_draft(
     });
     state.clear_cancel();
     let _ = forwarder.join();
-    let (draft, logo_pictures) = read??;
+    let (draft, pictures) = read??;
 
     let mut open = OpenDraft {
         date: reading.date,
         entries: entries_of(&draft.plan.groups),
         draft,
-        logo_pictures,
+        pictures,
         skipped_logos: Vec::new(),
         skipped_tags: Vec::new(),
         custom: false,

@@ -17,7 +17,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use crate::commands::day::{check_newest, date_of};
 use crate::{AppState, settings, today};
 
-mod logo;
+pub(crate) mod logo;
 mod plan_view;
 mod read;
 mod repeats;
@@ -190,6 +190,27 @@ pub fn answer_logo(
     answer: LogoAnswer,
 ) -> Result<ReadResult, String> {
     logo::answer_logo(&state, &hash, &answer)
+}
+
+/// Check data's answer about a courier logo met reading a date again: written into
+/// `parser.toml`; the page checks the dates that carry it again.
+#[tauri::command]
+pub fn answer_check_logo(
+    state: State<'_, AppState>,
+    hash: String,
+    answer: LogoAnswer,
+) -> Result<(), String> {
+    logo::remember_logo_answer(&state, &hash, &answer).map(|_| ())
+}
+
+/// The same for an instant tag.
+#[tauri::command]
+pub fn answer_check_tag(
+    state: State<'_, AppState>,
+    tag: String,
+    answer: LogoAnswer,
+) -> Result<(), String> {
+    logo::remember_tag_answer(&state, &tag, &answer).map(|_| ())
 }
 
 /// The logo prompt's answer about one unseen instant tag; the read as it now is.
