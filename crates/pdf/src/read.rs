@@ -369,15 +369,16 @@ fn build_runs_objects(page: &PdfPage, text: &PdfPageText) -> Result<Vec<Run>, Pd
             }
             _ => false,
         };
+        let right = bounds.map_or(x, |(_, right)| right);
         if touches {
-            runs.last_mut()
-                .expect("a previous run")
-                .text
-                .push_str(trimmed);
+            let previous = runs.last_mut().expect("a previous run");
+            previous.text.push_str(trimmed);
+            previous.right = previous.right.max(right);
         } else {
             runs.push(Run {
                 x,
                 y,
+                right,
                 text: trimmed.to_string(),
             });
         }
@@ -473,7 +474,7 @@ fn glyph_runs(items: Vec<PlacedChar>) -> Vec<Run> {
             || (size - run_size).abs() > 0.01;
         if new_run {
             if have {
-                push_run(&mut runs, &mut buffer, run_x, run_y);
+                push_run(&mut runs, &mut buffer, (run_x, run_y), last_right);
                 buffer.clear();
             }
             run_x = origin_x;
@@ -488,17 +489,19 @@ fn glyph_runs(items: Vec<PlacedChar>) -> Vec<Run> {
         have = true;
     }
     if have {
-        push_run(&mut runs, &mut buffer, run_x, run_y);
+        push_run(&mut runs, &mut buffer, (run_x, run_y), last_right);
     }
     runs
 }
 
-fn push_run(runs: &mut Vec<Run>, buffer: &mut str, x: f64, y: f64) {
+/// The run of `buffer` that starts at `(x, y)` and ends at `right`.
+fn push_run(runs: &mut Vec<Run>, buffer: &mut str, (x, y): (f64, f64), right: f64) {
     let trimmed = buffer.trim();
     if !trimmed.is_empty() {
         runs.push(Run {
             x,
             y,
+            right,
             text: trimmed.to_string(),
         });
     }

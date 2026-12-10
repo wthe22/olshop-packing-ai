@@ -33,6 +33,7 @@ fn run(x: f64, y: f64, text: &str) -> Run {
     Run {
         x,
         y,
+        right: x + 5.0 * text.chars().count() as f64,
         text: text.to_string(),
     }
 }

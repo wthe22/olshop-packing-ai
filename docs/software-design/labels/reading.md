@@ -75,7 +75,9 @@ The slip is read by text position, not by reading order: each text run of the pa
   column ends at the next header word's x (the last at the page's right edge).
 - **Rows**: sorted by y, a row starts at each `Qty` value. The runs inside a column's x-range at or after
   the row's y (and before the next row) are that cell. A wrapped cell joins its lines with a space, except
-  a wrap directly after `-`, which joins without one (`FI 2012-` + `2015` → `FI 2012-2015`). The
+  a wrap directly after `-`, which joins without one (`FI 2012-` + `2015` → `FI 2012-2015`), and a line
+  with no space that is full to the column's edge, which was cut inside a word too long for the column
+  (`Chrome,Yamah` + `a` → `Chrome,Yamaha`, [D-LABEL-33](../decisions/label.md)). The
   Shopee-style instant label (a Shopee slip on a page with `Kode Pengambilan`) breaks a cell at any
   character, so its lines join with nothing between (`Sa` + `mping` → `Samping`); a break that fell on a
   space loses it, and a filter compares these fields without spaces ([D-LABEL-30](../decisions/label.md)).

@@ -13,6 +13,9 @@ const COLUMN_TOLERANCE: f64 = 3.0; // a column starts this much left of its head
 const LINE_TOLERANCE: f64 = 0.6; // a run a hair above a row's y still belongs to that row
 const EXCLUDED: [&str; 3] = ["Order ID", "Qty Total", "Customer Message"];
 const DEFAULT_VARIATION: &str = "Default";
+// A cell's text stops at least this far left of the next column (the Shopee-style slip's measure):
+// a line that one more character would take past it is full.
+const EDGE_POINTS: f64 = 2.0;
 
 /// One slip row: the Product Name, the variation (``""`` when the slip says `Default`), the
 /// Seller SKU and the quantity.
@@ -76,7 +79,8 @@ const SLIP_HEADERS: [SlipHeader; 2] = [ENGLISH_SLIP, SHOPEE_SLIP];
 /// Where a slip breaks a cell's text that does not fit on one line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Wrap {
-    /// Between words: the lines join with a space, except after `-`.
+    /// Between words: the lines join with a space, except after `-` and after a line cut inside a
+    /// word too long for the column.
     Word,
     /// At any character, inside a word too (the Shopee-style instant label): the lines join with
     /// nothing between. A break that fell on a space loses that space.
@@ -288,7 +292,7 @@ fn cells(
                         && !excluded(&r.text)
                 })
                 .collect();
-            result.push(join(&mut pieces, wrap));
+            result.push(join(&mut pieces, (wrap, *right)));
         }
         out.push((result, *quantity));
     }
@@ -320,24 +324,42 @@ fn slip_line(columns: &[Column], cells: &[String], quantity: i64) -> SlipLine {
     line
 }
 
-/// Top-to-bottom, left-to-right; between lines as `wrap` says.
-fn join(pieces: &mut [&Run], wrap: Wrap) -> String {
+/// Top-to-bottom, left-to-right; between lines as `wrap` says, in a column whose next one starts
+/// at `edge`.
+fn join(pieces: &mut [&Run], (wrap, edge): (Wrap, f64)) -> String {
     pieces.sort_by(|a, b| cmp_asc(b.y, a.y).then_with(|| cmp_asc(a.x, b.x)));
     let mut out = String::new();
+    // Where the line being joined starts in `out`, and its right edge.
+    let (mut line_start, mut line_right) = (0, f64::NEG_INFINITY);
     let mut last_y: Option<f64> = None;
     for run in pieces.iter() {
         let same_line = last_y.is_some_and(|y| (y - run.y).abs() < LINE_TOLERANCE);
         let glued = match wrap {
-            Wrap::Word => out.ends_with('-'),
+            Wrap::Word => {
+                out.ends_with('-')
+                    || (!same_line && cut_in_word(&out[line_start..], line_right, (run, edge)))
+            }
             Wrap::Character => !same_line,
         };
         if !out.is_empty() && !glued {
             out.push(' ');
         }
+        if !same_line {
+            line_start = out.len();
+            line_right = run.right;
+        }
+        line_right = line_right.max(run.right);
         last_y = Some(run.y);
         out.push_str(&run.text);
     }
     out
+}
+
+/// A word-wrapped `line` ending at `right` was cut inside a word too long for the column: it holds
+/// no space, and the `next` line's first character would not have fit after it before `edge`.
+fn cut_in_word(line: &str, right: f64, (next, edge): (&Run, f64)) -> bool {
+    let first = (next.right - next.x) / next.text.chars().count().max(1) as f64;
+    !line.is_empty() && !line.contains(' ') && right + first > edge - EDGE_POINTS
 }
 
 fn customer_message(runs: &[Run]) -> String {

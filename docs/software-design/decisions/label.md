@@ -198,3 +198,17 @@ name and the Seller SKU with every space taken out of both sides, so `Standar |P
 name whose space the break dropped.
 
 **Applies to.** [reading](../labels/reading.md), [conditions](../rules-file/conditions.md).
+
+## D-LABEL-33 — A word cut at a word-wrapped cell's edge is joined with nothing
+
+**Decision.** A slip that wraps its cells between words still cuts a word too long for its column. A line of
+such a cell that holds no space and is full to the column's edge (its next character would reach within
+2 points of the next column) was cut inside that word: the next line joins it with nothing
+(`Chrome,Yamah` + `a` → `Chrome,Yamaha`). Every other line joins with a space, as before.
+
+**Why.** The owner (2026-12-10) found variants with random spaces inside a word. On the owner's labels a
+cell's text stops at least 2 points before the next column; a cut word's line reaches past that with one
+more character, a line broken at a space does not. Across 21,710 saved orders the rule changes that one
+variant and nothing else.
+
+**Applies to.** [reading](../labels/reading.md), [slip](../../../crates/engine/src/slip.rs).

@@ -19,6 +19,7 @@ fn run(x: f64, y: f64, text: &str) -> Run {
     Run {
         x,
         y,
+        right: x + 5.0 * text.chars().count() as f64,
         text: text.to_string(),
     }
 }
@@ -176,6 +177,29 @@ fn the_shopee_instant_slip_wraps_inside_words() {
             "SEPATU-HITAM",
             4
         )]
+    );
+}
+
+#[test]
+fn a_word_wrapped_line_without_a_space_full_to_its_column_was_cut_inside_a_word() {
+    // `Variasi` runs from 212.0 to 269.6: at 5 points a character, 11 fill it.
+    let rows: [Row; 2] = [
+        (
+            &["Spion Motor"],
+            &["Chrome,Yamah", "a"],
+            &["MS-MPX-", "SHO-CR-Y"],
+            1,
+        ),
+        (&["Spion Motor"], &["Galvanis,", "Yamaha"], &["MS-MPX-G"], 1),
+    ];
+    let lines = read_slip(&shopee_page(shopee_header(), &rows))
+        .unwrap()
+        .lines;
+    assert_eq!(lines[0].variation, "Chrome,Yamaha");
+    assert_eq!(lines[0].seller_sku, "MS-MPX-SHO-CR-Y");
+    assert_eq!(
+        lines[1].variation, "Galvanis, Yamaha",
+        "a line with room left broke at a space"
     );
 }
 

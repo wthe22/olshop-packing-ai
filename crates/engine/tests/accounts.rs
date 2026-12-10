@@ -26,6 +26,7 @@ fn labelled(order: &str, input: usize, sender: Option<&str>) -> Copy {
             runs: vec![Run {
                 x: 10.0,
                 y: 300.0,
+                right: 10.0 + 5.0 * line.chars().count() as f64,
                 text: line,
             }],
             ..PageText::default()

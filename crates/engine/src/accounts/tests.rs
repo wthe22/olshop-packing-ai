@@ -15,6 +15,7 @@ fn sender(line: &str) -> SenderText {
         runs: vec![Run {
             x: 10.0,
             y: 300.0,
+            right: 10.0 + 5.0 * line.chars().count() as f64,
             text: line.to_string(),
         }],
         ..PageText::default()

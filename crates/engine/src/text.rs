@@ -1,11 +1,12 @@
 //! A page's text runs with x, y (the input from `packing-pdf`).
 
-/// One piece of text on a page: `x` is the left edge, `y` the baseline, in PDF points with
-/// `y` growing upwards.
+/// One piece of text on a page: `x` is the left edge, `y` the baseline and `right` the right
+/// edge of its last glyph, in PDF points with `y` growing upwards.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Run {
     pub x: f64,
     pub y: f64,
+    pub right: f64,
     pub text: String,
 }
 

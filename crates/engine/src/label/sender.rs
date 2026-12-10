@@ -150,6 +150,7 @@ mod tests {
         Run {
             x,
             y,
+            right: x + 5.0 * text.chars().count() as f64,
             text: text.to_string(),
         }
     }
