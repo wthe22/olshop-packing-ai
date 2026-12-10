@@ -5,16 +5,16 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { Theme } from "../theme";
 
-// A file the migration writes again: its path in the data folder, the schema it names now, and,
-// after an attempt that left it, why.
+// A date the migration writes again (`2026-10-07`: its `day.toml`), the schema its `day.toml` names
+// now, and, after an attempt that left it, why.
 export interface MigrationFile {
-  file: string;
+  date: string;
   schema: string;
   reason: string | null;
 }
 
 // The dates saved by an older schema (start.md, *Older dates*): the window asks before they are
-// written again, and names each file.
+// written again, and names each date in its details.
 export interface Migration {
   to: string;
   files: MigrationFile[];

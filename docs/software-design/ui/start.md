@@ -8,7 +8,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.9.0-beta.5                                                                │
+│  ◈ Packing v0.9.0-rc.1                                                                  │
 │  Where should Packing keep its data?                                                   │
 │  The labels, group PDFs and summary PDFs are kept there, one folder per date.          │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
@@ -56,30 +56,40 @@ answer, and nothing is written.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.9.0-beta.5                                                                │
+│  ◈ Packing v0.9.0-rc.1                                                                 │
 │  Some dates are in an older format                                                     │
-│  2 dates were saved by an older version. Migrating writes their day.toml files again;   │
-│  nothing else changes. Afterwards that version opens them for viewing only.             │
+│  2 dates were saved by an older version. Migrate them to make them compatible with     │
+│  this version.                                                                         │
+│  Note: after migrating, older versions of Packing may not be able to open or change    │
+│  them.                                                                                 │
+│  Details ⌄                                                                             │
+│                                                                                        │
+│  Details opened:                                                                       │
 │  ┌────────────────────────────────────────────────────────────────────────────────┐    │
-│  │ 2026-10-07\day.toml                                                       3.0  │    │
-│  │ 2026-10-08\day.toml                                                       3.0  │    │
+│  │ WHAT CHANGES                                                                   │    │
+│  │ Added the shop names of each input PDF                                         │    │
+│  │ DATES                                                                          │    │
+│  │ Wed, 7 Oct 2026                                                      3.0 → 3.1 │    │
+│  │ Thu, 8 Oct 2026                                                      3.0 → 3.1 │    │
 │  └────────────────────────────────────────────────────────────────────────────────┘    │
-│  Open read-only to look at them without changing anything.                             │
 │                                                       [ Open read-only ]  [ Migrate ]  │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **The list** names each file as `{date}\day.toml` with the schema it names now; it scrolls when long.
-- **Afterwards**: a migration of a lower Y says that the version that saved the dates still opens them, for
-  viewing only ([D-APP-34](../decisions/versions.md)). A migration that raises an X names instead the
-  versions that will no longer open them (*v0.9.0-alpha.6 and earlier cannot open them afterwards*); no
-  migration of this app raises an X yet.
+- **Closed at first**: a line why, and a general note, muted; what changes and the dates are behind
+  **Details**, as under a stopped read, closed each time the card opens. The owner reads the question
+  without versions or file names ([D-APP-51](../decisions/versions.md)).
+- **Details**: *What changes*, a plain line per change that each `day.toml` schema above the oldest date's
+  brought, named by what it gives (`3.1`: *Added the shop names of each input PDF*); then *Dates*, each
+  date as the Day screen names it with its schema now and the one it becomes (*3.0 → 3.1*). The box
+  scrolls when long.
 - **Migrate** writes the dates again one after the other, each as an ordinary commit under the data
   folder's lock, on its own thread, the card showing *Migrating dates: 12 of 300*. Both buttons wait.
   When every date is done, the Day screen opens as at any start.
 - **A date that cannot be migrated** (damaged, a file changed outside the program, another copy writing)
-  stays as it was. The card then says *2 dates could not be migrated and stays as it is* and names each
-  with its reason; **Migrate** tries again, **Open read-only** opens every date as it is.
+  stays as it was. The card then says *2 dates could not be migrated and stay as they are* and opens
+  **Details**, each date with its reason in red; **Migrate** tries again, **Open read-only** opens every
+  date as it is.
 - **Open read-only** opens the data folder read-only ([below](#read-only)): the dates are looked at in the
   older format, their inputs' shops taken from their orders, and nothing is written.
 - The question is asked at every start until no date is of an older schema.

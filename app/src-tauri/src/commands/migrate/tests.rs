@@ -62,7 +62,7 @@ fn start_names_the_files_and_writes_nothing_before_the_answer() {
         Some(Migration {
             to: "3.1".into(),
             files: vec![MigrationFile {
-                file: r"2026-10-07\day.toml".into(),
+                date: "2026-10-07".into(),
                 schema: "3.0".into(),
                 reason: None,
             }],
@@ -113,7 +113,7 @@ fn a_date_that_cannot_be_migrated_stays_and_says_why_while_the_others_go_on() {
     start_information(&state).unwrap();
     let left = migrate(&state, &|_, _| ()).unwrap();
     assert_eq!(left.files.len(), 1);
-    assert_eq!(left.files[0].file, r"2026-10-08\day.toml");
+    assert_eq!(left.files[0].date, "2026-10-08");
     assert!(left.files[0].reason.is_some());
     assert!(day_toml(&folder).starts_with("schema = \"3.1\"\n"));
     assert!(

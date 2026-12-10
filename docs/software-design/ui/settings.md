@@ -14,8 +14,8 @@ name and a line under it) and its control at the right, then the table *Version 
 │ │ Data folder  C:\Packing\packing-data                                  [Open] [Change] │ │
 │ │ Archive dates older than [ 60 ] days                                       [Off] [On] │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.9.0-beta.5 — Sorts the day's label PDFs into group PDFs to print         │ │
-│ │ Version v0.9.0-beta.5 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each     │ │
+│ │ ◈ Packing v0.9.0-rc.1 — Sorts the day's label PDFs into group PDFs to print           │ │
+│ │ Version v0.9.0-rc.1 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each       │ │
 │ │ Changelog                                                            [View Changelog] │ │
 │ VERSION SUPPORT                                                                           │
 │ │ FILE                      VERSION                         MIGRATION                   │ │
@@ -31,7 +31,7 @@ name and a line under it) and its control at the right, then the table *Version 
 | Data | Data folder | The folder of `packing-app.toml` + **Open** + **Change** |
 | Data | *Archive dates older than [60] days* | *Off* to begin with. **On** keeps the number (at least 1), asks first when it would archive any date now ([Archive](archive.md)'s question), archives those, and writes `archive_after_days` into `packing-app.toml`; **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml` or `config.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
-| About | The program's name, version and what it does; then Version (`v0.9.0-beta.5`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
+| About | The program's name, version and what it does; then Version (`v0.9.0-rc.1`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 | Version support | A table under its own heading, as [the version support](#version-support) says | — |
 

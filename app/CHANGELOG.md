@@ -36,6 +36,13 @@ itself in place of its builds. The tests compare these lines with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.9.0-rc.1 — 2026-12-10
+
+### Start
+- [Improved] The question about dates in an older format is short and plain
+  It says why to migrate them, with a short note that older versions may not open or change them
+  afterwards. Details shows what changes and the dates.
+
 ## 0.9.0-beta.5 — 2026-12-10
 
 ### Settings

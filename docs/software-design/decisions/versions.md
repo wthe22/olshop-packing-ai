@@ -130,7 +130,7 @@ one shop unless this app generated it.
 
 **Decision.** At start, and when a data folder is chosen, the app reads the first line of every `day.toml`.
 A date whose schema has this copy's X and a lower Y is saved by an older version. Before any date opens the
-window names each such file and asks: **Migrate** or **Open read-only**. Nothing is written before the answer,
+window asks: **Migrate** or **Open read-only**. Nothing is written before the answer,
 and a migration never runs on its own. **Migrate** writes the dates again as this copy writes them, one after
 the other under the data folder's lock, each as an ordinary commit (`day.toml` changes; `orders.csv` and
 `order-contents.toml` are written whole as at any commit), showing *Migrating dates: 12 of 300* and never
@@ -138,14 +138,18 @@ holding the window. A date that cannot be migrated (damaged, a file changed outs
 copy writing) stays as it was; the window names it with its reason and asks again. **Open read-only** opens
 every date as it is and writes nothing ([D-APP-33](app.md)); the older format reads as before
 ([D-APP-34](#d-app-34--a-copy-reads-its-own-major-version-and-passes-over-what-it-does-not-know)), so a date not
-migrated is still looked at. Read-only mode never asks. The question also says what the older version can
-do afterwards: a migration of a lower Y, *Afterwards that version opens them for viewing only*; one that
-raised an X would name the versions that no longer open the dates (*v0.9.0-alpha.6 and earlier cannot open
-them afterwards*), and no migration of this app raises an X yet.
+migrated is still looked at. Read-only mode never asks. The question is plain and short: a line why
+(*Migrate them to make them compatible with this version*) and a general note (*older versions of Packing
+may not be able to open or change them*), with no versions or file names. **Details**, closed at first,
+holds a plain line per change (*Added the shop names of each input PDF*) and each date with its schema now
+and the one it becomes; a migration that left dates opens it, each with its reason.
 
 **Why.** The owner's words (2026-12-02): on open the app always shows a notice before migrating, says which
-files are affected, offers to migrate or to open read-only, and never migrates by itself. What the older
-version can do afterwards, the owner's words of 2026-12-09 ([D-APP-49](#d-app-49--the-changelog-lists-every-build-since-the-previous-minor-or-major-release)).
+files are affected, offers to migrate or to open read-only, and never migrates by itself. The owner's
+words of 2026-12-10 replace the exact line of 2026-12-09 on what the older version can do afterwards
+(*Afterwards that version opens them for viewing only*): not easily understandable, too complicated to say
+something simple; the card says why to migrate and a general warning, and the details, hidden at first,
+are brief: a mini changelog of what changes, clear and in few words.
 
 **Applies to.** [Start](../ui/start.md#older-dates), [program › Start](../app/program.md#start),
 [D-APP-33](app.md).

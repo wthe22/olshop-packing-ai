@@ -66,14 +66,14 @@ Packing again.
 
 ### When some dates are in an older format
 
-A date saved by an older version of Packing can be in an older format of its `day.toml`. When Packing starts,
-or a data folder is chosen, and finds such dates, the card *Some dates are in an older format* names each
-file (`2026-10-07\day.toml` and the format it has now) and asks. Nothing is written before your answer, and
-no date opens. **Migrate** writes those files again in the newer format, one date after another, and shows
-*Migrating dates: 12 of 300*; the rest of the date's files and its PDFs stay as they are. A date that cannot be
-migrated (a file of it was changed outside Packing, say) stays as it was and is named with its reason; **Migrate**
-tries again. **Open read-only** opens every date as it is and changes nothing. Packing never migrates on its
-own.
+A date saved by an older version of Packing can be in an older format. When Packing starts, or a data folder
+is chosen, and finds such dates, the card *Some dates are in an older format* says how many and asks you to
+migrate them. Older versions of Packing may not open or change them afterwards. **Details** shows what
+changes (*Added the shop names of each input PDF*) and the dates. Nothing is written before your answer, and
+no date opens. **Migrate** brings the dates up to date one after another and shows *Migrating dates: 12 of
+300*; their PDFs stay as they are. A date that cannot be migrated (a file of it was changed outside Packing,
+say) stays as it was, and **Details** names its reason; **Migrate** tries again. **Open read-only** opens every
+date as it is and changes nothing. Packing never migrates on its own.
 
 Data of version 0.7 and of 0.8.0-beta.4 and older (a date's `input` and `output` folders, `journal.jsonl`) is
 not read by this version.

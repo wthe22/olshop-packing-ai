@@ -248,7 +248,7 @@ test("dates an older version saved are asked about before any date opens", async
     version: "0.1",
     problem: null,
     read_only: false,
-    migration: { to: "3.1", files: [{ file: "2026-10-07\day.toml", schema: "3.0", reason: null }] },
+    migration: { to: "3.1", files: [{ date: "2026-10-07", schema: "3.0", reason: null }] },
   };
   const calls = useBackend(backend({ start_info: () => info }));
   const shell = new Shell();
@@ -269,9 +269,9 @@ test("Migrate writes the dates again and then opens the day; files left are aske
     version: "0.1",
     problem: null,
     read_only: false,
-    migration: { to: "3.1", files: [{ file: "2026-10-07\day.toml", schema: "3.0", reason: null }] },
+    migration: { to: "3.1", files: [{ date: "2026-10-07", schema: "3.0", reason: null }] },
   };
-  const left = { to: "3.1", files: [{ file: "2026-10-07\day.toml", schema: "3.0", reason: "it is damaged" }] };
+  const left = { to: "3.1", files: [{ date: "2026-10-07", schema: "3.0", reason: "it is damaged" }] };
   const answers = [left, { to: "3.1", files: [] }];
   const calls = useBackend(backend({ start_info: () => info, migrate_data: () => answers.shift() }));
   const shell = new Shell();
@@ -294,7 +294,7 @@ test("Open read-only on the question opens the dates without writing them", asyn
     version: "0.1",
     problem: null,
     read_only: false,
-    migration: { to: "3.1", files: [{ file: "2026-10-07\day.toml", schema: "3.0", reason: null }] },
+    migration: { to: "3.1", files: [{ date: "2026-10-07", schema: "3.0", reason: null }] },
   };
   const calls = useBackend(backend({ start_info: () => info, read_only: () => undefined }));
   const shell = new Shell();

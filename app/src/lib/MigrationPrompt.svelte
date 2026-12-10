@@ -1,9 +1,13 @@
 <script lang="ts">
-  // The start when dates were saved by an older version (start.md, *Older dates*): the files that
-  // would be written again are named, and the owner chooses **Migrate** or **Open read-only**. Nothing
-  // is written, and no date opens, before the answer.
+  // The start when dates were saved by an older version (start.md, *Older dates*): a line why and a
+  // general note, then *Details*, closed at first: what migrating changes in plain words, and the
+  // dates. The owner chooses **Migrate** or **Open read-only**. Nothing is written, and no date
+  // opens, before the answer. A migration that left dates opens the details, with each one's reason.
+  import { formatDay } from "../dates";
   import { startTexts } from "../startTexts";
   import type { Migration } from "./api/start";
+  import { migrationChanges } from "./migrationChanges";
+  import Icon from "./Icon.svelte";
   import StartCard from "./StartCard.svelte";
 
   let {
@@ -11,7 +15,7 @@
     migration,
     busy,
     progress,
-    // A migration that left files: each is shown with its reason.
+    // A migration that left dates: each is shown with its reason.
     attempted,
     // An answer that failed.
     error,
@@ -29,20 +33,44 @@
   } = $props();
 
   const words = startTexts.migration;
+
+  let open = $state(false);
+  $effect(() => {
+    if (attempted) open = true;
+  });
+
+  const count = $derived(migration.files.length);
+  const changes = $derived(migrationChanges(migration));
 </script>
 
 <StartCard title={words.title} {version}>
-  <p class="why">{attempted ? words.left(migration.files.length) : words.why(migration.files.length)}</p>
-  <ul class="files">
-    {#each migration.files as item (item.file)}
-      <li>
-        <span class="file">{item.file}</span>
-        <span class="schema">{item.schema}</span>
-        {#if item.reason}<span class="reason">{item.reason}</span>{/if}
-      </li>
-    {/each}
-  </ul>
-  <p class="hint">{words.readOnlyHint}</p>
+  <p class="why">{attempted ? words.left(count) : words.why(count)}</p>
+  <p class="note">{words.note(count)}</p>
+  <button class="details" class:open aria-expanded={open} onclick={() => (open = !open)}>
+    {words.details}<Icon name="chevron" size={14} />
+  </button>
+  {#if open}
+    <div class="box">
+      {#if changes.length > 0}
+        <p class="head">{words.whatChanges}</p>
+        <ul class="changes">
+          {#each changes as line (line)}
+            <li>{line}</li>
+          {/each}
+        </ul>
+      {/if}
+      <p class="head">{words.dates}</p>
+      <ul class="dates">
+        {#each migration.files as item (item.date)}
+          <li>
+            <span>{formatDay(item.date)}</span>
+            <span class="schema">{words.fromTo(item.schema, migration.to)}</span>
+            {#if item.reason}<span class="reason">{item.reason}</span>{/if}
+          </li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
   {#if progress}
     <p class="progress">{progress}</p>
   {/if}
@@ -57,47 +85,88 @@
 
 <style>
   .why {
-    margin: 0 0 0.75rem;
+    margin: 0;
   }
 
-  .files {
-    max-height: 11rem;
-    margin: 0;
-    padding: 0.4rem 0.75rem;
+  .note {
+    margin: 0.3rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+
+  /* As *Details* under a stopped read, in the muted colour. */
+  .details {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin-top: 0.6rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .details :global(svg) {
+    transform: rotate(90deg);
+    transition: transform 0.1s;
+  }
+
+  .details.open :global(svg) {
+    transform: rotate(-90deg);
+  }
+
+  .box {
+    max-height: 13rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
     overflow-y: auto;
-    list-style: none;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface-2);
+    font-size: 0.9rem;
   }
 
-  .files li {
+  /* The small heads of the Plan screen's columns. */
+  .head {
+    margin: 0;
+    color: var(--text-faint);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .changes,
+  .dates {
+    margin: 0;
+    padding: 0.15rem 0 0;
+    list-style: none;
+  }
+
+  .changes {
+    padding-bottom: 0.5rem;
+  }
+
+  .dates li {
     display: flex;
     flex-wrap: wrap;
     gap: 0.1rem 0.75rem;
-    padding: 0.15rem 0;
-  }
-
-  .file {
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
+    padding: 0.1rem 0;
   }
 
   .schema {
     margin-left: auto;
     color: var(--text-faint);
-    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .reason {
     flex-basis: 100%;
     color: var(--danger);
     font-size: 0.85rem;
-  }
-
-  .hint {
-    margin: 0.75rem 0 0;
-    color: var(--text-muted);
   }
 
   .progress {

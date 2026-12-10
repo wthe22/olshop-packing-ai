@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use packing_store::{DAY_TOML, DAY_TOML_SCHEMA, StaleDate, StoreError, migrate_date, stale_dates};
+use packing_store::{DAY_TOML_SCHEMA, StaleDate, StoreError, migrate_date, stale_dates};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -13,12 +13,12 @@ use crate::AppState;
 /// The progress event of a migration: the date being written and how many there are.
 const PROGRESS: &str = "migrate-progress";
 
-/// A file the migration would write, as the window lists it.
+/// A date the migration would write again, as the window lists it.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct MigrationFile {
-    /// `2026-10-07\day.toml`.
-    pub file: String,
-    /// The schema it names now.
+    /// `2026-10-07`: its `day.toml` is written again.
+    pub date: String,
+    /// The schema its `day.toml` names now.
     pub schema: String,
     /// Why it was not migrated, after an attempt.
     pub reason: Option<String>,
@@ -40,7 +40,7 @@ struct Progress {
 
 fn file_of(stale: &StaleDate, reason: Option<String>) -> MigrationFile {
     MigrationFile {
-        file: format!("{}\\{DAY_TOML}", stale.date),
+        date: stale.date.to_string(),
         schema: stale.schema.clone(),
         reason,
     }

@@ -9,7 +9,26 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-10)
 
-- **Handoff of 2026-12-10, later (latest) — v0.9.0-beta.5: Version support names what each file
+- **Handoff of 2026-12-10, last (latest) — v0.9.0-rc.1: the start's migration question, short and
+  plain; the draft changelog of the 0.9.0 release.** The owner's words of 2026-12-10: the question was
+  too verbose for the start and *Once migrated, that version opens them for viewing only* was not easily
+  understood; details hidden by default but viewable, brief; a general warning; the details may hold a
+  mini changelog in few, clear words (*Added input PDF's shop name*); then: make RC instead, and draft
+  the changelog of v0.8 to v0.9 for the owner's review. The card now says *2 dates were saved by an
+  older version. Migrate them to make them compatible with this version.*, then a muted note that older
+  versions of Packing may not be able to open or change them; **Details**, closed at first, shows *What
+  changes* (*Added the shop names of each input PDF*) and the dates, each *3.0 → 3.1*; a migration that
+  left dates opens it with each reason ([D-APP-51](../../software-design/decisions/versions.md),
+  start.md › *Older dates*). No stored data changed; no migration. The build is the first release
+  candidate, `0.9.0-rc.1`; its changelog entry, under *Start*: `[Improved] The question about dates in
+  an older format is short and plain`. **The draft of the release's entry** is in
+  [release-0.9.0.md](release-0.9.0.md), not yet in `app/CHANGELOG.md`: its tests let no `0.9.0` entry
+  stand beside the rc and beta entries it replaces. What to review: the start with a folder of 0.8
+  dates (Details open and closed), and the draft entry line by line; the owner's changes go into the
+  draft file, and a yes to the release follows its steps there. The owner's data is on 0.8.0's
+  `day.toml` 3.0, so the release asks to migrate it once (its first line, `[New, To do]`).
+
+- **Handoff of 2026-12-10, later — v0.9.0-beta.5: Version support names what each file
   migrates from.** The owner's words of 2026-12-10, after beta.4: migration should say 3.0 if the
   program can actually migrate that version; it is a field of what the program is capable of migrating
   from, and None means the app has no migration capability for that data. *Migration* in Settings ›
