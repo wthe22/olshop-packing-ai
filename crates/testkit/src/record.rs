@@ -3,7 +3,6 @@
 
 use jiff::civil::date;
 use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId, TrackingId};
-use packing_engine::label_order::LabelOrder;
 use packing_engine::record::{
     Area, BatchSaved, Datetime, InputPdf, ItemPick, LabelGroupRule, LabelSortRule, LeftOutCopy,
     LeftOutReason, OrderContent, OutputFile, SavedFinding, SavedOrder, Sha256, Weight,
@@ -55,7 +54,7 @@ pub fn batch(number: u8, outputs: Vec<OutputFile>) -> BatchSaved {
         }],
         sort_rule: LabelSortRule {
             name: "default".into(),
-            label_order: LabelOrder::default(),
+            label_order: None,
             label_groups: vec![
                 LabelGroupRule {
                     code: "A".into(),

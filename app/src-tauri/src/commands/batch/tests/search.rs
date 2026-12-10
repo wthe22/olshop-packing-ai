@@ -18,7 +18,7 @@ use crate::commands::search::{
 /// A filter every order matches.
 const ALL: &str = "name contains \"\"";
 
-/// What a row's details show of the first order the search finds in the saved fixtures.
+/// What a row's details show of the order of `Jok Kulit Vario | Custom` in the saved fixtures.
 fn assert_details(row: &Value) {
     let wanted = json!({
         "items": [{"name": "Jok Kulit Vario | Custom", "variant": "", "quantity": 1, "sku": "SELL-JOK-01"}],
@@ -112,7 +112,12 @@ fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
     assert!(row["input_first_page"].as_u64().unwrap() >= 1);
     let time = row["batch_time"].as_str().unwrap();
     assert!(time.len() == 5 && time.as_bytes()[2] == b':', "{time}");
-    assert_details(&found["rows"][0]);
+    let jok = found["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["items"][0]["name"] == "Jok Kulit Vario | Custom");
+    assert_details(jok.expect("the order of the Jok"));
     assert_ranges(&state);
     assert_paged_and_stopped(&state);
 

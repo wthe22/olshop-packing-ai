@@ -111,13 +111,12 @@ test("the rule's label order chains its keys, and a group's own order is saved w
   draw();
   await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
   const order = texts.labelOrder;
-  assert.equal(screen.getAllByText(order.asRule(order.legacy)).length, 2);
-  assert.equal(button(order.useLegacy).disabled, true, "the rule's order is the legacy order");
+  const legacyWords = "Orders of the same content High to low, then by Order content A to Z";
+  assert.equal(screen.getAllByText(order.asRule(legacyWords)).length, 2);
   const fields = () => screen.getAllByRole("combobox", { name: order.field });
   await fireEvent.change(fields()[0], { target: { value: "total_quantity" } });
   await fireEvent.change(fields()[1], { target: { value: "name" } });
   await waitFor(() => assert.ok(screen.getByText(words.unsaved)));
-  assert.equal(button(order.useLegacy).disabled, false);
   await fireEvent.click(button(order.addKey));
   assert.equal(fields().length, 3);
   await fireEvent.click(screen.getAllByRole("button", { name: order.removeKey })[2]);
@@ -141,23 +140,23 @@ test("the rule's label order chains its keys, and a group's own order is saved w
   assert.equal(card.groups[1].label_order, null);
 });
 
-test("Use legacy order puts the order of before back", async () => {
+test("the last key removed leaves the read order, saved as no key; Sort by adds one back", async () => {
   const calls = backend({ rules_save: () => undefined });
   draw();
   await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
   const order = texts.labelOrder;
-  await fireEvent.change(screen.getAllByRole("combobox", { name: order.field })[0], {
-    target: { value: "ship_by" },
-  });
-  await fireEvent.click(button(order.useLegacy));
-  assert.equal(button(order.useLegacy).disabled, true);
+  for (const at of [1, 0]) {
+    await fireEvent.click(screen.getAllByRole("button", { name: order.removeKey })[at]);
+  }
+  assert.ok(screen.getByText(order.readLine));
+  assert.equal(screen.getAllByText(order.asRule(order.read)).length, 2);
+  await fireEvent.click(button(order.addFirst));
+  assert.equal(screen.getAllByRole("combobox", { name: order.field }).length, 1);
+  await fireEvent.click(screen.getByRole("button", { name: order.removeKey }));
   await fireEvent.click(button(words.save));
   await waitFor(() => assert.ok(calls.some((call) => call.command === "rules_save")));
   const { card } = calls.find((call) => call.command === "rules_save").args;
-  assert.deepEqual(card.label_order, [
-    { field: "content_orders", direction: "descending" },
-    { field: "order_content", direction: "ascending" },
-  ]);
+  assert.deepEqual(card.label_order, []);
 });
 
 test("a group is deleted only when its question is answered yes", async () => {

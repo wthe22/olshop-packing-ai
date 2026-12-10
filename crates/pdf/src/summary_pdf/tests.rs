@@ -14,6 +14,9 @@ use super::{SummaryFacts, write_summary};
 use crate::facts::{Row, Section};
 use crate::summary_view::{Part, Pick, RuleGroup, SummaryView};
 
+/// The test batch's rule has no label order, as one saved before v0.10: the legacy order, in words.
+const LEGACY: &str = "Orders of the same content High to low, then by Order content A to Z";
+
 /// Toko Alfa and Toko Beta, each listing its own shop.
 /// The shops of no input: the summary names none.
 static NO_SHOPS: BTreeMap<PdfId, Vec<String>> = BTreeMap::new();
@@ -136,7 +139,7 @@ fn each_group_lists_its_order_contents_in_printing_order() {
                 name: "Sepatu".to_string(),
                 orders: 2,
                 units: 2,
-                label_order: "Legacy order".to_string(),
+                label_order: LEGACY.to_string(),
                 contents: vec![ContentRow {
                     number: "A-1".to_string(),
                     items: vec![ItemLine::new("Sepatu Standar Samping Motor", "honda", 1)],
@@ -148,7 +151,7 @@ fn each_group_lists_its_order_contents_in_printing_order() {
                 name: "Lainnya".to_string(),
                 orders: 1,
                 units: 2,
-                label_order: "Legacy order".to_string(),
+                label_order: LEGACY.to_string(),
                 contents: vec![ContentRow {
                     number: "Z-1".to_string(),
                     items: vec![ItemLine::new("Spion Beat", "", 2)],
@@ -165,7 +168,7 @@ fn each_group_lists_its_order_contents_in_printing_order() {
 fn each_group_says_its_own_label_order_or_the_rules() {
     let mut record = record();
     let rule = &mut record.sort_rule;
-    rule.label_order = LabelOrder::parse(&["ship_by asc"]).unwrap();
+    rule.label_order = Some(LabelOrder::parse(&["ship_by asc"]).unwrap());
     rule.label_groups[0].label_order =
         Some(LabelOrder::parse(&["total_quantity desc", "name asc"]).unwrap());
     record
@@ -350,7 +353,7 @@ fn a_courier_the_rules_no_longer_name_shows_its_code() {
 fn the_sort_rule_says_its_label_order_and_each_groups_own() {
     let mut record = record();
     let rule = &mut record.sort_rule;
-    rule.label_order = LabelOrder::parse(&["ship_by asc"]).unwrap();
+    rule.label_order = Some(LabelOrder::parse(&["ship_by asc"]).unwrap());
     rule.label_groups[0].label_order =
         Some(LabelOrder::parse(&["total_quantity desc", "name asc"]).unwrap());
     let of = SummaryFacts {
@@ -447,7 +450,7 @@ fn the_facts_then_the_groups_then_the_picks_each_from_a_new_page() {
             texts[0]
         );
         assert!(
-            texts[0].contains("Labels: Legacy order"),
+            texts[0].contains(&format!("Labels: {LEGACY}")),
             "the rule's order under its bar: {}",
             texts[0]
         );
@@ -457,7 +460,7 @@ fn the_facts_then_the_groups_then_the_picks_each_from_a_new_page() {
             texts[1]
         );
         assert_eq!(
-            texts[1].matches("Labels: Legacy order").count(),
+            texts[1].matches(&format!("Labels: {LEGACY}")).count(),
             2,
             "a line under each group's bar: {}",
             texts[1]
@@ -535,7 +538,7 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
     let Part::Contents { label_order, .. } = &view.parts[heads.len() - 3] else {
         panic!("a group");
     };
-    assert_eq!(label_order.as_deref(), Some("Labels: Legacy order"));
+    assert_eq!(label_order.clone(), Some(format!("Labels: {LEGACY}")));
     let Some(Part::Picks { rows, .. }) = view.parts.last() else {
         panic!("the picks come last");
     };
@@ -574,7 +577,7 @@ fn a_long_group_code_does_not_run_into_its_text() {
         parts: vec![
             Part::Rule {
                 heading: "Sort rule · harian".to_string(),
-                label_order: "Labels: Legacy order".to_string(),
+                label_order: "Labels: Read order".to_string(),
                 groups: vec![group("A", "Sepatu"), group("PAGI-SEKALI", "Pagi")],
             },
             Part::Contents {

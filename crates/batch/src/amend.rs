@@ -72,7 +72,7 @@ pub(crate) fn snapshot_rule(snapshot: &LabelSortRule) -> Result<SortRule, BatchE
     Ok(SortRule {
         name: snapshot.name.clone(),
         enabled: true,
-        label_order: snapshot.label_order.clone(),
+        label_order: snapshot.order(),
         groups,
     })
 }

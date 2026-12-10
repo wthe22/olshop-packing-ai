@@ -142,7 +142,7 @@ check the counts and press **Save batch**.
 - **Rows** are the groups of the sort rule, in order; each takes its orders from what the rows above
   left. **Use** unticked skips a group for this batch only. **↑ ↓** move a group for this batch.
 - **Label order** over the rows sorts the labels inside each group PDF; it starts as the sort rule's (see
-  [Sort rules](03-changes.md#sort-rules)) and reads in one line, such as *Legacy order*. **Change** opens
+  [Sort rules](03-changes.md#sort-rules)) and reads in one line, such as *Read order*. **Change** opens
   it for this batch, **Done** closes it. **▸** shows a group's own label order, **Own label order** to give
   it one for this batch, and its order contents in printing order: "Sepatu Standar ×1 · 96 orders".
 - **File name** is suggested as `3-A Sepatu x130`; you can change it. Two group PDFs of a batch cannot

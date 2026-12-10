@@ -135,8 +135,8 @@ fn direction_words(kind: FieldKind, direction: Direction) -> &'static str {
     }
 }
 
-/// The legacy order's name, and the words between two keys of an order said in one line.
-const LEGACY: &str = "Legacy order";
+/// The name of an order with no key, and the words between two keys of an order said in one line.
+const READ_ORDER: &str = "Read order";
 const THEN_BY: &str = "then by";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -203,18 +203,14 @@ impl fmt::Display for SortKey {
     }
 }
 
-/// The sort keys of a group's labels: at least one, each field once. The default, a rule's when its
-/// file has none, is the legacy order: the orders of the same content, most first, then the order
-/// content A to Z.
+/// The sort keys of a group's labels, each field once. None at all is the **read order**: the
+/// labels print as they were read.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Vec<String>", into = "Vec<String>")]
 pub struct LabelOrder(Vec<SortKey>);
 
 impl LabelOrder {
     pub fn new(keys: Vec<SortKey>) -> Result<LabelOrder, LabelOrderError> {
-        if keys.is_empty() {
-            return Err(LabelOrderError::Empty);
-        }
         for (at, key) in keys.iter().enumerate() {
             if keys[..at].iter().any(|before| before.field == key.field) {
                 return Err(LabelOrderError::Twice(key.field.as_str().to_string()));
@@ -240,15 +236,30 @@ impl LabelOrder {
         self.0.iter().map(SortKey::to_string).collect()
     }
 
-    pub fn is_default(&self) -> bool {
-        *self == LabelOrder::default()
+    /// No key: the labels print as read.
+    pub fn read() -> LabelOrder {
+        LabelOrder(Vec::new())
     }
 
-    /// The order in one line, as the window says it: `Legacy order`, or `Total quantity High to
+    pub fn is_read(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// The order of before v0.10, which a sort rule or a saved batch whose file holds no label
+    /// order still prints in, until Check data writes it in: the orders of the same content, most
+    /// first, then the order content A to Z.
+    pub fn legacy() -> LabelOrder {
+        LabelOrder(vec![
+            SortKey::new(SortField::ContentOrders, Direction::Descending),
+            SortKey::new(SortField::OrderContent, Direction::Ascending),
+        ])
+    }
+
+    /// The order in one line, as the window says it: `Read order`, or `Total quantity High to
     /// low, then by Product name A to Z`.
     pub fn describe(&self) -> String {
-        if self.is_default() {
-            return LEGACY.to_string();
+        if self.is_read() {
+            return READ_ORDER.to_string();
         }
         let keys: Vec<String> = self.0.iter().map(SortKey::words).collect();
         keys.join(&format!(", {THEN_BY} "))
@@ -284,15 +295,6 @@ impl LabelOrder {
     }
 }
 
-impl Default for LabelOrder {
-    fn default() -> LabelOrder {
-        LabelOrder(vec![
-            SortKey::new(SortField::ContentOrders, Direction::Descending),
-            SortKey::new(SortField::OrderContent, Direction::Ascending),
-        ])
-    }
-}
-
 impl TryFrom<Vec<String>> for LabelOrder {
     type Error = LabelOrderError;
 
@@ -312,7 +314,6 @@ impl From<LabelOrder> for Vec<String> {
 pub enum LabelOrderError {
     NotAField(String),
     NotADirection(String),
-    Empty,
     Twice(String),
 }
 
@@ -330,7 +331,6 @@ impl fmt::Display for LabelOrderError {
             LabelOrderError::NotADirection(word) => {
                 write!(f, "{word:?}: a field is followed by asc or desc only")
             }
-            LabelOrderError::Empty => f.write_str("a label order needs at least one field"),
             LabelOrderError::Twice(field) => write!(f, "{field:?} is in the label order twice"),
         }
     }

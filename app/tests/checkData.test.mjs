@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
-// The Check data page against the faked back end: **Check** reads every date newest first and
-// keeps what each gave; **Stop** ends it after the date being read; **Fix** asks first, reads the
-// date's labels again and checks it again; read-only, nothing is fixed. Then its words, and the
-// page drawn: a date that differs unfolds its orders, and closing it stops a check.
+// The Check data page against the faked back end: **Check** reads the sort rules, then every date
+// newest first, and keeps what each gave; **Stop** ends it after the date being read; **Fix** asks
+// first, writes the legacy order into the rules and batches with none, reads a date's labels again
+// only when its orders differ, and checks it again; read-only, nothing is fixed. Then its words,
+// and the page drawn: the sort rules and a date to fix unfold, and closing it stops a check.
 //
 // Run in `app/`: `npm test`.
 
@@ -23,102 +24,161 @@ const { default: CheckDataScreen } = await import("../src/lib/CheckDataScreen.sv
 const ORDER = "580000000000000001";
 const VARIANT = { batch: 1, order_id: ORDER, field: "variant", saved: "Chrome,Yamah a", label: "Chrome,Yamaha" };
 const TRACKING = { batch: 1, order_id: ORDER, field: "tracking_id", saved: "JY0000001234", label: "JY0000001234A" };
+const LEGACY = "Orders of the same content High to low, then by Order content A to Z";
 
-// A shell whose back end lists three dates (one never saved) and checks each as `found` says;
-// a date read again matches its labels from then on.
-function checking(found) {
-  const fixed = new Set();
+// What each saved date gives at first: one whose orders differ, one archived, one that matches;
+// the first two saved with no label order in batch 1.
+const FOUND = {
+  "2026-11-23": { kind: "read", differences: [VARIANT, TRACKING], no_label_order: [1] },
+  "2026-10-26": { kind: "archived", no_label_order: [1] },
+  "2026-09-30": { kind: "read", differences: [], no_label_order: [] },
+};
+
+// A shell whose back end lists four dates (one never saved) and one sort rule with no label order,
+// and checks each date as `FOUND` says; a date read again matches its labels from then on, and one
+// whose label orders were written has none missing. `onCheck` hears each date as its check starts.
+function checking(onCheck = () => {}) {
+  const read = new Set();
+  const ordered = new Set();
+  let rules = ["harian"];
   const calls = useBackend({
     ...backend(),
     panel_dates: () => ({
-      dates: [
-        { date: "2026-11-24", folder: null },
-        { date: "2026-11-23", folder: "D:/data/2026-11-23" },
-        { date: "2026-10-26", folder: "D:/data/2026-10-26" },
-      ],
+      dates: ["2026-11-24", ...Object.keys(FOUND)].map((date) => ({
+        date,
+        folder: date === "2026-11-24" ? null : `D:/data/${date}`,
+      })),
     }),
+    rules_without_label_order: () => rules,
+    write_rule_orders: () => {
+      rules = [];
+      return null;
+    },
     check_date: ({ day }) => {
+      onCheck(day);
       emitEvent("read-again-step", { kind: "page", page: 3, pages: 24 });
-      return fixed.has(day) ? { kind: "read", differences: [] } : found[day];
+      const found = { ...FOUND[day] };
+      if (read.has(day)) found.differences = [];
+      if (ordered.has(day)) found.no_label_order = [];
+      return found;
     },
     read_labels_again_of: ({ day }) => {
-      fixed.add(day);
+      read.add(day);
       return { written: true, errors: [] };
+    },
+    write_label_orders: ({ day }) => {
+      ordered.add(day);
+      return null;
     },
   });
   const shell = new Shell();
   shell.day = "2026-11-23";
-  const commands = (name) => calls.filter((call) => call.command === name).map((call) => call.args.day);
+  shell.today = "2026-12-10";
+  const commands = (name) => calls.filter((call) => call.command === name).map((call) => call.args?.day);
   return { shell, commands };
 }
 
-const FOUND = {
-  "2026-11-23": { kind: "read", differences: [VARIANT, TRACKING] },
-  "2026-10-26": { kind: "archived" },
-};
-
-test("check reads every saved date newest first and keeps what each gave", async () => {
-  const { shell, commands } = checking(FOUND);
+test("check reads the sort rules, then every saved date newest first, and keeps what each gave", async () => {
+  const { shell, commands } = checking();
   const page = new CheckDataPage(shell);
   await page.load();
-  assert.deepEqual(page.dates, ["2026-11-23", "2026-10-26"], "a date never saved is not listed");
+  assert.deepEqual(page.dates, ["2026-11-23", "2026-10-26", "2026-09-30"], "a date never saved is not listed");
   await page.check();
-  assert.deepEqual(commands("check_date"), ["2026-11-23", "2026-10-26"]);
+  assert.deepEqual(commands("check_date"), page.dates);
   assert.equal(page.progress, null);
-  assert.deepEqual(page.differing(), ["2026-11-23"]);
-  assert.equal(page.ordersDiffering(), 1, "two fields of one order");
-  assert.equal(resultLine(page.results["2026-11-23"]), "1 order differs ▸");
-  assert.equal(resultLine(page.results["2026-10-26"]), "Archived");
+  assert.deepEqual(page.rules, ["harian"]);
+  assert.deepEqual(page.toFix(), ["2026-11-23", "2026-10-26"]);
+  assert.equal(resultLine(page.results["2026-11-23"]), "1 order differs, no label order ▸", "two fields of one order");
+  assert.equal(resultLine(page.results["2026-10-26"]), "Archived, no label order ▸");
+  assert.equal(resultLine(page.results["2026-09-30"]), "Matches its labels");
 });
 
 test("stop ends the check after the date being read", async () => {
-  const { shell, commands } = checking(FOUND);
-  const page = new CheckDataPage(shell);
+  let page;
+  const { shell, commands } = checking(() => page.stop());
+  page = new CheckDataPage(shell);
   await page.load();
-  const running = page.check();
-  page.stop();
-  await running;
+  await page.check();
   assert.deepEqual(commands("check_date"), ["2026-11-23"]);
   assert.equal(page.results["2026-10-26"], undefined);
 });
 
-test("fix asks first, reads the date's labels again and checks it again; read-only, nothing", async () => {
-  const { shell, commands } = checking(FOUND);
+test("fix asks first, writes the legacy order in, reads labels only where orders differ; read-only, nothing", async () => {
+  const { shell, commands } = checking();
   const page = new CheckDataPage(shell);
   await page.load();
   await page.check();
 
   const asked = answerQuestions(() => false);
-  await page.fix(page.differing());
-  assert.equal(asked[0].title, "Fix Mon, 23 Nov?");
-  assert.deepEqual(commands("read_labels_again_of"), [], "no read on Cancel");
+  await page.fix(["2026-11-23"]);
+  await page.fix([], true);
+  assert.deepEqual(
+    asked.map((question) => question.title),
+    ["Fix Mon, 23 Nov?", "Fix 1 sort rule?"],
+  );
+  assert.deepEqual(commands("read_labels_again_of"), [], "nothing on Cancel");
 
   access.readOnly = true;
-  await page.fix(page.differing());
+  await page.fix(page.toFix(), true);
   access.readOnly = false;
-  assert.equal(asked.length, 1, "read-only asks nothing");
+  assert.equal(asked.length, 2, "read-only asks nothing");
 
-  answerQuestions(() => true);
-  await page.fix(page.differing());
-  assert.deepEqual(commands("read_labels_again_of"), ["2026-11-23"]);
+  const yes = answerQuestions(() => true);
+  await page.fix(page.toFix(), true);
+  assert.equal(yes[0].title, "Fix 2 dates and 1 sort rule?");
+  assert.equal(commands("write_rule_orders").length, 1);
+  assert.deepEqual(page.rules, []);
+  assert.deepEqual(commands("read_labels_again_of"), ["2026-11-23"], "the archived date's labels are not read");
+  assert.deepEqual(commands("write_label_orders"), ["2026-11-23", "2026-10-26"]);
   assert.equal(resultLine(page.results["2026-11-23"]), "Matches its labels");
-  assert.deepEqual(page.differing(), []);
+  assert.equal(resultLine(page.results["2026-10-26"]), "Archived");
+  assert.deepEqual(page.toFix(), []);
 });
 
-test("the words of a date's result, a difference and the foot", () => {
+test("while fix runs, a check or another fix starts only after it", async () => {
+  let page;
+  const started = [];
+  const { shell, commands } = checking(() => {
+    if (page.fixing) started.push(page.check(), page.fix(["2026-09-30"]));
+  });
+  page = new CheckDataPage(shell);
+  await page.load();
+  await page.check();
+  const checked = commands("check_date").length;
+  const asked = answerQuestions(() => true);
+  await page.fix(page.toFix(), true);
+  await Promise.all(started);
+  assert.ok(started.length > 0, "tried while the fixed dates were checked again");
+  assert.equal(asked.length, 1, "the second fix asks nothing");
+  assert.equal(commands("check_date").length, checked + 2, "only the two fixed dates checked again");
+  assert.deepEqual(page.toFix(), []);
+});
+
+test("the words of a date's result, a difference, a missing label order and the foot", () => {
   const words = texts.check;
+  const found = (kind, extra = {}) => ({ kind, no_label_order: [], ...extra });
   for (const [said, want] of [
     [resultLine(undefined), ""],
     [resultLine({ kind: "checking", line: words.checkingPage(3, 24) }), "Checking, page 3 of 24"],
-    [resultLine({ kind: "read", differences: [] }), "Matches its labels"],
-    [resultLine({ kind: "no_batch" }), "No batch"],
-    [resultLine({ kind: "changed" }), "Changed outside Packing: open the date"],
-    [resultLine({ kind: "input_missing", file: "1 Input 01 2365f9d158e9.pdf" }), "Label PDF missing: 1 Input 01 2365f9d158e9.pdf"],
+    [resultLine(found("read", { differences: [] })), "Matches its labels"],
+    [resultLine(found("read", { differences: [], no_label_order: [2] })), "No label order ▸"],
+    [resultLine(found("no_batch")), "No batch"],
+    [resultLine(found("changed")), "Changed outside Packing: open the date"],
+    [resultLine(found("input_missing", { file: "1 Input 01 2365f9d158e9.pdf" })), "Label PDF missing: 1 Input 01 2365f9d158e9.pdf"],
     [resultLine({ kind: "error", message: "the shop of order 1 is in no account" }), "the shop of order 1 is in no account"],
+    [resultLine(found("not_read", { why: "batch 1 cannot be read again: a logo is not known" })), "Batch 1 cannot be read again: a logo is not known"],
+    [
+      resultLine(found("not_read", { why: "batch 1 cannot be read again: a logo is not known", no_label_order: [1] })),
+      "Batch 1 cannot be read again: a logo is not known; no label order ▸",
+    ],
     [words.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha"), `${ORDER} · Variant: Chrome,Yamah a → Chrome,Yamaha`],
     [words.difference(ORDER, "weight", null, "450"), `${ORDER} · Weight: (empty) → 450 g`],
-    [words.foot(17, 3), "17 orders on 3 dates differ from their labels"],
-    [words.askFix(3, "Mon, 23 Nov").title, "Fix 3 dates?"],
+    [words.noOrder(words.batch(1), LEGACY), `Batch 1 · Label order: (none) → ${LEGACY}`],
+    [words.rulesWithout(2), "2 rules have no label order ▸"],
+    [words.foot(3, 2), "3 dates and 2 sort rules to fix"],
+    [words.foot(1, 0), "1 date to fix"],
+    [words.askFix(3, 0, "Mon, 23 Nov").title, "Fix 3 dates?"],
+    [words.askFix(1, 2, "Mon, 23 Nov").title, "Fix Mon, 23 Nov and 2 sort rules?"],
     [words.checkingOf(12, 32), "Checking dates: 12 of 32"],
     [words.fixing("Mon, 23 Nov", 1, 3), "Fixing: Mon, 23 Nov, 1 of 3"],
   ]) {
@@ -126,26 +186,28 @@ test("the words of a date's result, a difference and the foot", () => {
   }
 });
 
-test("the page unfolds a date's differences and fixes them all from its foot", async () => {
-  const { shell, commands } = checking(FOUND);
-  shell.today = "2026-12-10";
+test("the page unfolds the sort rules and a date to fix, and fixes them all from its foot", async () => {
+  const { shell, commands } = checking();
   render(CheckDataScreen, { shell });
   await fireEvent.click(await screen.findByRole("button", { name: texts.check.check }));
-  const differ = await screen.findByRole("button", { name: "1 order differs ▸" });
   await waitFor(() => assert.equal(screen.queryByRole("button", { name: texts.check.stop }), null));
-  assert.equal(screen.queryByText("Archived"), null, "a month with nothing to look at stays folded");
-  await fireEvent.click(differ);
+  assert.equal(screen.queryByText(texts.check.matches), null, "a month with nothing to look at stays folded");
+  await fireEvent.click(screen.getByRole("button", { name: texts.check.rulesWithout(1) }));
+  assert.ok(screen.getByText(texts.check.noOrder("harian", LEGACY)));
+  await fireEvent.click(screen.getByRole("button", { name: "1 order differs, no label order ▸" }));
   assert.ok(screen.getByText(texts.check.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha")));
-  assert.ok(screen.getByText(texts.check.foot(1, 1)));
+  assert.ok(screen.getByText(texts.check.noOrder("Batch 1", LEGACY)));
+  assert.ok(screen.getByText(texts.check.foot(2, 1)));
   answerQuestions(() => true);
   await fireEvent.click(screen.getByRole("button", { name: texts.check.fixAll }));
   await screen.findByText(texts.check.matches);
+  assert.ok(screen.getByText(texts.check.rulesFine));
   assert.deepEqual(commands("read_labels_again_of"), ["2026-11-23"]);
-  assert.equal(screen.queryByRole("button", { name: texts.check.fixAll }), null);
+  await waitFor(() => assert.equal(screen.queryByRole("button", { name: texts.check.fixAll }), null));
 });
 
 test("closing the page stops its check after the date being read", async () => {
-  const { shell, commands } = checking(FOUND);
+  const { shell, commands } = checking();
   render(CheckDataScreen, { shell });
   await fireEvent.click(await screen.findByRole("button", { name: texts.check.check }));
   cleanup();

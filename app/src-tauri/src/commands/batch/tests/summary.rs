@@ -35,7 +35,7 @@ fn a_summary_is_read_without_writing_a_file() {
         .collect();
     assert_eq!(
         orders,
-        [Some("Labels: Legacy order")],
+        [Some("Labels: Read order")],
         "under the group, the order of its labels"
     );
     let mine = of(Some(BatchId::new(1)), Some("Toko Lain")).unwrap();

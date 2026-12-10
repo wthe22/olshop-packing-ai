@@ -21,7 +21,7 @@ Account {
 LabelSortRule {
   name: String // unique
   enabled: bool // default true; false: kept, not offered on the Plan screen; at least one rule is on
-  label_order: LabelOrder // default the legacy order ["content_orders desc", "order_content asc"], written as no key
+  label_order: LabelOrder // [] is the read order; no key (before v0.10): the legacy order ["content_orders desc", "order_content asc"]
   label_groups: List<LabelGroupRule>
 }
 
@@ -87,10 +87,12 @@ name = "Lainnya"
   [D-RULES-9](../decisions/rules.md)): the first field decides, each next one orders what the ones before
   left tied, and orders still tied keep their reading position. Its fields are those of the [filter
   language](conditions.md#fields), `content_orders`, the orders of the group with the same content, and
-  `order_content`, the content as text. A group's `label_order` replaces the rule's for that group. A rule
-  without one uses the **legacy order**, `["content_orders desc", "order_content asc"]`, the order of
-  before, and the app writes that order as no key; by v0.10 no key will mean no sorting. An unknown field,
-  a word other than `asc` or `desc`, an empty list or a field twice is an error at its place in the file.
+  `order_content`, the content as text. A group's `label_order` replaces the rule's for that group. An
+  empty list is the **read order**: the labels print as read ([D-RULES-10](../decisions/rules.md)). The app
+  writes every rule's order, `[]` included. A rule without the key, written before v0.10, uses the
+  **legacy order**, `["content_orders desc", "order_content asc"]`, until [Check data](../ui/check-data.md)
+  writes it in. An unknown field, a word other than `asc` or `desc` or a field twice is an error at its
+  place in the file.
 - The bundled copy holds no rule. A config with none stands in with the built-in rule `default`: one group
   `Z Lainnya`, no filter, for every order. It is written into the file when the owner first edits the rules.
 - **Which rule a batch uses** is chosen on the [Plan](../ui/plan.md#the-sort-rule) screen among the rules

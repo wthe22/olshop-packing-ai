@@ -1,6 +1,7 @@
 // A label order as the screens edit it: said in one line with the words of each field's type, the
-// legacy order by its name, a key added with a field not used yet in its first direction, a field
-// taken from another key trading places with it, a key moved up or down, and the last key kept.
+// read order of no key by its name, a key added with a field not used yet in its first direction, a
+// field taken from another key trading places with it, a key moved up or down, and the last key
+// removed for the read order.
 // The summary's line says an order in the same words, written by the engine: its words are checked
 // against the window's here. Pure logic; no window opens and nothing is written.
 //
@@ -13,7 +14,6 @@ import { readFileSync } from "node:fs";
 import {
   describe,
   directionsOf,
-  isLegacy,
   legacyOrder,
   withChange,
   withKey,
@@ -25,9 +25,10 @@ import { texts } from "../src/texts.ts";
 
 const key = (field, direction = "ascending") => ({ field, direction });
 
-test("an order is said in one line, each direction in its field's words, the legacy order by name", () => {
+test("an order is said in one line, each direction in its field's words, the read order by name", () => {
   const cases = [
-    [legacyOrder(), "Legacy order"],
+    [[], "Read order"],
+    [legacyOrder(), "Orders of the same content High to low, then by Order content A to Z"],
     [[key("content_orders", "descending")], "Orders of the same content High to low"],
     [
       [key("total_quantity", "descending"), key("distinct_items", "descending"), key("name")],
@@ -41,9 +42,6 @@ test("an order is said in one line, each direction in its field's words, the leg
 
 test("the legacy order is the orders of the same content most first, then the order content", () => {
   assert.deepEqual(legacyOrder(), [key("content_orders", "descending"), key("order_content")]);
-  assert.equal(isLegacy(legacyOrder()), true);
-  assert.equal(isLegacy([key("content_orders", "descending")]), false);
-  assert.equal(isLegacy([key("content_orders"), key("order_content")]), false);
 });
 
 test("a number's switch shows high to low first, a text's and a date's A to Z and earliest first", () => {
@@ -52,13 +50,14 @@ test("a number's switch shows high to low first, a text's and a date's A to Z an
   assert.deepEqual(directionsOf("ship_by"), ["ascending", "descending"]);
 });
 
-test("a key is added with the first field not used, in its first direction, and the last key stays", () => {
+test("a key is added with the first field not used, in its first direction; the last removed is the read order", () => {
   assert.deepEqual(withKey(legacyOrder()), [...legacyOrder(), key("name")]);
   assert.deepEqual(withKey([key("name")]).at(-1), key("content_orders", "descending"));
   assert.deepEqual(withKey([key("name"), key("content_orders")]).at(-1), key("order_content"));
   const two = [key("name"), key("ship_by", "descending")];
   assert.deepEqual(withoutKey(two, 0), [key("ship_by", "descending")]);
-  assert.deepEqual(withoutKey([key("name")], 0), [key("name")]);
+  assert.deepEqual(withoutKey([key("name")], 0), []);
+  assert.deepEqual(withKey([]), [key("content_orders", "descending")]);
 });
 
 test("a key moves up or down past its neighbour, and not past the ends", () => {
@@ -81,7 +80,7 @@ test("a field another key sorts by trades places with it, so each field is there
   ]);
 });
 
-test("the summary says an order in the window's words: each field's name, each direction, the legacy order", () => {
+test("the summary says an order in the window's words: each field's name, each direction, the read order", () => {
   const engine = readFileSync(new URL("../../crates/engine/src/label_order.rs", import.meta.url), "utf8");
   const pascal = (snake) => snake.replace(/(^|_)(\w)/g, (_, __, letter) => letter.toUpperCase());
   for (const field of sortFields) {
@@ -93,6 +92,6 @@ test("the summary says an order in the window's words: each field's name, each d
       assert.ok(engine.includes(arm), arm);
     }
   }
-  assert.ok(engine.includes(`const LEGACY: &str = "${texts.labelOrder.legacy}";`));
+  assert.ok(engine.includes(`const READ_ORDER: &str = "${texts.labelOrder.read}";`));
   assert.ok(engine.includes(`const THEN_BY: &str = "${texts.labelOrder.thenByInLine}";`));
 });

@@ -1,25 +1,36 @@
 //! **Read labels again** and the Check data page: a date's files written again from its stored
-//! label PDFs, and each order that differs from what its labels give now, with its progress.
+//! label PDFs, each order that differs from what its labels give now, with its progress, and the
+//! batches saved with no label order, which **Fix** gives the legacy order.
 
 use std::sync::mpsc::{self, Sender};
 use std::thread;
 
 use packing_batch::{
     BatchError, Difference, Field, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep,
-    commit_read_again, read_labels_again,
+    commit_read_again, read_labels_again, without_label_order, write_legacy_orders,
 };
 use packing_engine::workflows::{Workflows, courier_name};
-use packing_store::{DateFolder, view_date};
+use packing_store::{DateFiles, DateFolder, view_date};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use super::date_of;
 use crate::{AppState, settings};
 
 /// What checking a date found (Check data page).
 #[derive(Debug, Serialize)]
+pub struct DateCheck {
+    #[serde(flatten)]
+    found: Found,
+    /// The batches saved with no label order (before v0.10): they print in the legacy order until
+    /// **Fix** writes it in. None for a date changed outside the program.
+    no_label_order: Vec<u8>,
+}
+
+/// What reading a date's labels again found.
+#[derive(Debug, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
-pub enum DateCheck {
+pub enum Found {
     /// Its labels read again: each field that differs; none, the date matches them.
     Read { differences: Vec<DifferenceView> },
     /// Nothing to read: no batch was saved on it.
@@ -30,6 +41,8 @@ pub enum DateCheck {
     Changed,
     /// A stored label PDF is missing or changed.
     InputMissing { file: String },
+    /// Its labels could not be read again, and why.
+    NotRead { why: String },
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -113,19 +126,25 @@ pub(crate) fn check_with_labels(
     let accounts = settings::accounts(state.program())?;
     let (dir, accept) = state.with_data(|data| Ok((data.dir.clone(), data.is_accepted(date))))?;
     let opened = view_date(&DateFolder::new(&dir, date), accept).map_err(|e| e.to_string())?;
-    if opened.archived {
-        return Ok(DateCheck::Archived);
-    }
+    let with = |found: Found, files: Option<&DateFiles>| DateCheck {
+        found,
+        no_label_order: files.map_or_else(Vec::new, |files| {
+            let batches = without_label_order(files);
+            batches.iter().map(|batch| batch.get()).collect()
+        }),
+    };
     if opened.files.damage().is_some() || !opened.files.writable() {
-        return Ok(DateCheck::Changed);
+        return Ok(with(Found::Changed, None));
+    }
+    if opened.archived {
+        return Ok(with(Found::Archived, Some(&opened.files)));
     }
     if opened.files.day().live.is_empty() {
-        return Ok(DateCheck::NoBatch);
+        return Ok(with(Found::NoBatch, None));
     }
     if let Some(problem) = opened.inputs.first() {
-        return Ok(DateCheck::InputMissing {
-            file: problem.filename.clone(),
-        });
+        let file = problem.filename.clone();
+        return Ok(with(Found::InputMissing { file }, Some(&opened.files)));
     }
     let read = state.with_worker(|worker| {
         let request = ReadAgainRequest {
@@ -136,17 +155,41 @@ pub(crate) fn check_with_labels(
         };
         read_labels_again(&request, &opened.files)
     })?;
-    match read {
-        Ok(read) => Ok(DateCheck::Read {
+    let found = match read {
+        Ok(read) => Found::Read {
             differences: read
                 .differences
                 .into_iter()
                 .map(|difference| DifferenceView::of(difference, &workflows))
                 .collect(),
-        }),
-        Err(BatchError::InputChanged { file, .. }) => Ok(DateCheck::InputMissing { file }),
-        Err(error) => Err(error.to_string()),
-    }
+        },
+        Err(BatchError::InputChanged { file, .. }) => Found::InputMissing { file },
+        // Nothing is written on a check, so the error's last words are left out.
+        Err(BatchError::NotReadAgain { batch, why }) => Found::NotRead {
+            why: format!("batch {batch} cannot be read again: {why}"),
+        },
+        Err(error) => Found::NotRead {
+            why: error.to_string(),
+        },
+    };
+    Ok(with(found, Some(&opened.files)))
+}
+
+/// Check data's **Fix** of a date's label orders: the legacy order written into each batch saved
+/// with none, so it prints as before; the date's labels are not read.
+pub(crate) fn fix_label_orders(state: &AppState, day: &str) -> Result<(), String> {
+    let date = date_of(day)?;
+    state.write_data(|data, lock| {
+        let open = data.day_to_write(date, lock)?;
+        write_legacy_orders(&mut open.files).map_err(|error| error.to_string())?;
+        state.summaries().refresh(open.files.day());
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub fn write_label_orders(state: State<'_, AppState>, day: String) -> Result<(), String> {
+    fix_label_orders(&state, &day)
 }
 
 /// What **Read labels again** did: the files written, or the verifier's findings (nothing kept).

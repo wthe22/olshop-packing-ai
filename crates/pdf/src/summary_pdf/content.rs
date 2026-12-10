@@ -158,7 +158,7 @@ pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
                 name: group_name(record, code).to_string(),
                 orders: contents.iter().map(|(_, orders)| orders).sum(),
                 units,
-                label_order: label_order(record, code).describe(),
+                label_order: label_order(record, code),
                 contents: contents
                     .iter()
                     .enumerate()
@@ -178,13 +178,13 @@ pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
 
 /// The order of the group's labels in the batch's sort rule: its own, or the rule's (the rest
 /// group's, and a group the rule no longer names).
-fn label_order<'r>(record: &'r BatchSaved, code: &str) -> &'r LabelOrder {
+fn label_order(record: &BatchSaved, code: &str) -> String {
     let rule = &record.sort_rule;
     rule.label_groups
         .iter()
         .find(|group| group.code == code)
         .and_then(|group| group.label_order.as_ref())
-        .unwrap_or(&rule.label_order)
+        .map_or_else(|| rule.order().describe(), LabelOrder::describe)
 }
 
 /// The group's name in the batch's sort rule; the orders no group took are *Uncategorised*.
@@ -254,7 +254,7 @@ fn rule(record: &BatchSaved) -> Part {
     let rule = &record.sort_rule;
     Part::Rule {
         heading: format!("Sort rule · {}", rule.name),
-        label_order: format!("Labels: {}", rule.label_order.describe()),
+        label_order: format!("Labels: {}", rule.order().describe()),
         groups: rule
             .label_groups
             .iter()

@@ -133,7 +133,7 @@ fn an_amend_records_the_copies_saved_earlier_and_its_contents_once() {
             file_name: None,
             label_order: None,
         }],
-        label_order: LabelOrder::default(),
+        label_order: LabelOrder::legacy(),
     };
     let sorted = sort_batch(&copies, &orders.kept, &plan, BatchId::new(2), &[]);
     let inputs = [input(1)];

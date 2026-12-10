@@ -10,7 +10,7 @@ use packing_engine::rules::{self, Tree, parse_filter};
 use packing_engine::sorting::{plan_of, sort_batch};
 use packing_engine::workflows::{
     GroupEdit, NewRule, RuleEdit, SortRule, Workflows, add_rule, delete_rule, load_workflows,
-    rename_rule, set_rule_enabled, write_rule,
+    rename_rule, rules_without_order, set_rule_enabled, write_legacy_orders, write_rule,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -78,7 +78,7 @@ pub struct GroupInput {
     origin: Option<usize>,
 }
 
-/// The keys the window sent, checked: at least one, each field once.
+/// The keys the window sent, checked: each field once; none is the read order.
 pub(crate) fn label_order(keys: &[SortKey]) -> Result<LabelOrder, String> {
     LabelOrder::new(keys.to_vec()).map_err(|error| error.to_string())
 }
@@ -355,6 +355,30 @@ pub(crate) fn new_rule(
     let from = copy_from.map_or(NewRule::Empty, NewRule::CopyOf);
     write(state, None, |parser, text| {
         add_rule(parser, text, name, from).map_err(|e| e.to_string())
+    })
+}
+
+/// Check data: the sort rules `config.toml` holds no label order for, which print in the legacy
+/// order until **Fix** writes it in.
+#[tauri::command]
+pub fn rules_without_label_order(state: State<'_, AppState>) -> Result<Vec<String>, String> {
+    without_label_order(&state)
+}
+
+pub(crate) fn without_label_order(state: &AppState) -> Result<Vec<String>, String> {
+    let (text, _) = settings::workflows(state.program())?;
+    Ok(rules_without_order(&text))
+}
+
+/// Check data's **Fix** of the sort rules: the legacy order written into each of those rules.
+#[tauri::command]
+pub fn write_rule_orders(state: State<'_, AppState>) -> Result<(), String> {
+    legacy_orders(&state)
+}
+
+pub(crate) fn legacy_orders(state: &AppState) -> Result<(), String> {
+    write(state, None, |parser, text| {
+        write_legacy_orders(parser, text).map_err(|e| e.to_string())
     })
 }
 

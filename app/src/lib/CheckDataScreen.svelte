@@ -1,10 +1,13 @@
 <script lang="ts">
-  // The Check data page (ui/check-data.md): every date by month with what **Check** found. A date
-  // whose orders differ from their labels unfolds them and has **Fix**; the foot sums them with
-  // **Fix all**. A month with a date to look at, or a date fixed, opens. The state is `checkDataPage.svelte.ts`.
+  // The Check data page (ui/check-data.md): the sort rules and every date by month with what
+  // **Check** found. A date whose orders differ from their labels, or with a batch of no label
+  // order, unfolds them and has **Fix**, as the sort rules with no label order do; the foot sums
+  // them with **Fix all**. A month with a date to look at, or a date fixed, opens. The state is
+  // `checkDataPage.svelte.ts`.
   import { onMount } from "svelte";
   import type { Shell } from "./shell.svelte";
-  import { CheckDataPage, differencesOf, resultLine } from "./checkDataPage.svelte";
+  import { CheckDataPage, differencesOf, noOrderOf, resultLine, toFix } from "./checkDataPage.svelte";
+  import { describe, legacyOrder } from "./labelOrder";
   import { Folds } from "./folds.svelte";
   import { months } from "./panel";
   import { access } from "./readOnly.svelte";
@@ -15,6 +18,10 @@
   let { shell }: { shell: Shell } = $props();
 
   const words = texts.check;
+  // The order **Fix** writes in, in words.
+  const legacy = describe(legacyOrder());
+  // The key of the sort rules' row among the dates unfolded.
+  const RULES = "rules";
   // Made as the page opens; closing it stops a check after the date being read.
   let page = $state<CheckDataPage | null>(null);
   onMount(() => {
@@ -30,11 +37,11 @@
   const toggle = (date: string) =>
     (unfolded = unfolded.includes(date) ? unfolded.filter((one) => one !== date) : [...unfolded, date]);
 
-  // A date to look at: its orders differ, the check could not read it, or it was just fixed.
+  // A date to look at: something to fix, the check could not read it, or it was just fixed.
   const notable = (date: string) => {
     const kind = page?.results[date]?.kind;
-    if (kind === "error" || kind === "input_missing" || page?.fixed.includes(date)) return true;
-    return differencesOf(page?.results[date]).length > 0;
+    if (kind === "error" || kind === "input_missing" || kind === "not_read" || page?.fixed.includes(date)) return true;
+    return toFix(page?.results[date]);
   };
   const list = $derived(
     months(
@@ -47,7 +54,8 @@
 
 {#if page}
   {@const shown = page}
-  {@const differing = shown.differing()}
+  {@const dates = shown.toFix()}
+  {@const rules = shown.rules ?? []}
   <div class="check">
     <section>
       <div class="head">
@@ -55,7 +63,10 @@
         {#if shown.progress}
           <button onclick={shown.stop}>{words.stop}</button>
         {:else}
-          <button class="primary" disabled={!shown.dates || shown.dates.length === 0} onclick={shown.check}
+          <button
+            class="primary"
+            disabled={!shown.dates || shown.dates.length === 0 || shown.fixing}
+            onclick={shown.check}
             >{words.check}</button
           >
         {/if}
@@ -81,6 +92,33 @@
               <th></th>
             </tr>
           </thead>
+          {#if shown.rules !== null}
+            <tbody>
+              <tr>
+                <td class="date">{words.rulesHead}</td>
+                <td class="result">
+                  {#if rules.length > 0}
+                    <button class="link" onclick={() => toggle(RULES)}>{words.rulesWithout(rules.length)}</button>
+                  {:else}
+                    <span>{words.rulesFine}</span>
+                  {/if}
+                </td>
+                <td class="action">
+                  {#if rules.length > 0 && !access.readOnly}
+                    <button disabled={shown.busy()} onclick={() => shown.fix([], true)}>{words.fix}</button>
+                  {/if}
+                </td>
+              </tr>
+              {#if unfolded.includes(RULES)}
+                {#each rules as rule (rule)}
+                  <tr class="difference">
+                    <td></td>
+                    <td colspan="2">{words.noOrder(rule, legacy)}</td>
+                  </tr>
+                {/each}
+              {/if}
+            </tbody>
+          {/if}
           {#each list as month (month.key)}
             {@const open = folds.isOpen(month)}
             <tbody>
@@ -96,18 +134,20 @@
                 {#each month.rows as row (row.date)}
                   {@const result = shown.results[row.date]}
                   {@const differences = differencesOf(result)}
+                  {@const noOrder = noOrderOf(result)}
+                  {@const problem = result?.kind === "error" || result?.kind === "input_missing" || result?.kind === "not_read"}
                   <tr>
                     <td class="date">{formatShortDay(row.date)}</td>
-                    <td class="result" class:problem={result?.kind === "error" || result?.kind === "input_missing"}>
-                      {#if differences.length > 0}
+                    <td class="result" class:problem>
+                      {#if toFix(result)}
                         <button class="link" onclick={() => toggle(row.date)}>{resultLine(result)}</button>
                       {:else}
-                        <span class:muted={result?.kind !== "read"}>{resultLine(result)}</span>
+                        <span class:muted={result?.kind !== "read" && !problem}>{resultLine(result)}</span>
                       {/if}
                     </td>
                     <td class="action">
-                      {#if differences.length > 0 && !access.readOnly}
-                        <button disabled={shown.progress !== null} onclick={() => shown.fix([row.date])}
+                      {#if toFix(result) && !access.readOnly}
+                        <button disabled={shown.busy()} onclick={() => shown.fix([row.date])}
                           >{words.fix}</button
                         >
                       {/if}
@@ -122,16 +162,22 @@
                         >
                       </tr>
                     {/each}
+                    {#each noOrder as batch (batch)}
+                      <tr class="difference">
+                        <td></td>
+                        <td colspan="2">{words.noOrder(words.batch(batch), legacy)}</td>
+                      </tr>
+                    {/each}
                   {/if}
                 {/each}
               {/if}
             </tbody>
           {/each}
         </table>
-        {#if differing.length > 0 && !access.readOnly}
+        {#if dates.length + rules.length > 0 && !access.readOnly}
           <div class="foot">
-            <span class="grow">{words.foot(shown.ordersDiffering(), differing.length)}</span>
-            <button class="primary" disabled={shown.progress !== null} onclick={() => shown.fix(differing)}
+            <span class="grow">{words.foot(dates.length, rules.length)}</span>
+            <button class="primary" disabled={shown.busy()} onclick={() => shown.fix(dates, true)}
               >{words.fixAll}</button
             >
           </div>
@@ -186,7 +232,8 @@
     flex: 1;
   }
 
-  .problem {
+  .problem,
+  .problem button.link {
     color: var(--danger);
   }
 
@@ -234,9 +281,10 @@
     width: 12rem;
   }
 
-  /* The result takes the free width, so the button stands at the right. */
+  /* The result takes the free width, so the button stands at the right; a long reason wraps. */
   td.result {
     width: 100%;
+    white-space: normal;
   }
 
   td.action {

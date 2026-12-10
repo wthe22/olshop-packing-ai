@@ -57,8 +57,8 @@ the bold words on the row, the rest when the row is opened ([D-UI-21](../decisio
 
 | Kind | When | Message |
 |---|---|---|
-| Note | **Check** on the [Check data](check-data.md) page found orders that differ from their labels | *2 orders differ ▸*, each field `<Order ID> · <field>: <saved> → <label>`, and **Fix**; the foot *2 orders on 1 date differ from their labels* and **Fix all**. None: *Matches its labels.* |
-| Note | **Check** on a date it cannot read | *No batch*, *Archived*, *Changed outside Packing: open the date*, or *Label PDF missing: `<file>`* |
+| Note | **Check** on the [Check data](check-data.md) page found orders that differ from their labels, or a batch or sort rule with no label order | *2 orders differ, no label order ▸*, each field `<Order ID> · <field>: <saved> → <label>`, each batch *Batch 1 · Label order: (none) → \<legacy order\>*, and **Fix**; *1 rule has no label order ▸* on the Sort rules row; the foot *3 dates and 1 sort rule to fix* and **Fix all**. None: *Matches its labels.*, *Each has its label order* |
+| Note | **Check** on a date it cannot read | *No batch*, *Archived*, *Changed outside Packing: open the date*, *Label PDF missing: `<file>`*, or *Batch 1 cannot be read again: `<why>`* |
 | Stop | A batch's group PDFs do not match its labels read again | **The labels were not read again: the group PDFs do not match. Nothing was written.** `<findings>` |
 | Stop | An input of a batch is missing or changed | **`<file>`, an input of batch `<b>`, is missing or has changed.** Nothing was written. |
 | Stop | A batch's labels give other group PDF names, an unknown logo or tag, or a shop in no account | **Batch `<b>` cannot be read again: `<why>`. Nothing was written.** |

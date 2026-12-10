@@ -1,26 +1,19 @@
-// A label order as the screens edit it: the keys in a line, the legacy order, a key added, changed,
-// moved or removed with each field once, and the order said in one line. Pure, so it is tested
-// without a window; the sorting itself is the back end's.
+// A label order as the screens edit it: the keys in a line, a key added, changed, moved or removed
+// with each field once (none at all is the read order), the order said in one line, and the legacy
+// order Check data writes in. Pure, so it is tested without a window; the sorting itself is the
+// back end's.
 
 import type { Direction, SortField, SortKey } from "./api/rules";
 import { sortFields } from "../fields";
 import { texts } from "../texts";
 
-// The order of before, and of a rule whose file has none: the orders of the same content, most
-// first, then the order content A to Z.
+// The order of before v0.10, which a rule or a saved batch with none prints in until Check data
+// writes it in: the orders of the same content, most first, then the order content A to Z.
 export function legacyOrder(): SortKey[] {
   return [
     { field: "content_orders", direction: "descending" },
     { field: "order_content", direction: "ascending" },
   ];
-}
-
-export function isLegacy(keys: SortKey[]): boolean {
-  const legacy = legacyOrder();
-  return (
-    keys.length === legacy.length &&
-    keys.every((key, at) => key.field === legacy[at].field && key.direction === legacy[at].direction)
-  );
 }
 
 export function fieldLabel(field: SortField): string {
@@ -42,10 +35,10 @@ export function directionsOf(field: SortField): Direction[] {
   return fieldType(field) === "number" ? ["descending", "ascending"] : ["ascending", "descending"];
 }
 
-// The order in one line: `Total quantity High to low, then by Product name A to Z`, or `Legacy
-// order`.
+// The order in one line: `Total quantity High to low, then by Product name A to Z`, or `Read order`
+// for none.
 export function describe(keys: SortKey[]): string {
-  if (isLegacy(keys)) return texts.labelOrder.legacy;
+  if (keys.length === 0) return texts.labelOrder.read;
   return keys
     .map((key) => `${fieldLabel(key.field)} ${directionLabel(key.field, key.direction)}`)
     .join(`, ${texts.labelOrder.thenByInLine} `);
@@ -77,7 +70,7 @@ export function withMove(keys: SortKey[], at: number, by: -1 | 1): SortKey[] {
   return moved;
 }
 
-// The keys without the one at `at`; the last key stays.
+// The keys without the one at `at`; without the last, the read order.
 export function withoutKey(keys: SortKey[], at: number): SortKey[] {
-  return keys.length > 1 ? keys.filter((_, index) => index !== at) : keys;
+  return keys.filter((_, index) => index !== at);
 }

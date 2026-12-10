@@ -1,5 +1,5 @@
-//! The sort rule chosen on the Plan screen and a plan changed for one batch, and a
-//! read's stop named under its file.
+//! The sort rule chosen on the Plan screen and a plan changed for one batch, Check data's legacy
+//! order written into the rules that hold none, and a read's stop named under its file.
 
 use std::fs;
 
@@ -13,6 +13,7 @@ use super::super::read::{Reading, read_into_draft};
 use super::super::views::PlanEdit;
 use super::{date, edit, read, save, skipped, started};
 use crate::commands::batch::{amend_start, checked, sort_rules_of};
+use crate::commands::rules::{legacy_orders, without_label_order};
 use crate::settings;
 
 const SECOND_RULE: &str = "
@@ -125,9 +126,13 @@ fn a_label_order_changed_for_one_batch_is_custom_and_its_amend_keeps_it() {
     };
     let first = read(&state);
     assert_eq!(first.plan.sort_rule, "default");
-    assert_eq!(first.plan.label_order, legacy());
+    assert_eq!(
+        first.plan.label_order,
+        [],
+        "the built-in rule prints as read"
+    );
     let by_name = vec![SortKey::new(SortField::Name, Direction::Descending)];
-    let same = edit(&state, &[PlanEdit::SetBatchOrder { order: legacy() }]).unwrap();
+    let same = edit(&state, &[PlanEdit::SetBatchOrder { order: Vec::new() }]).unwrap();
     assert_eq!(
         same.sort_rule, "default",
         "the rule's own order changes nothing"
@@ -149,8 +154,14 @@ fn a_label_order_changed_for_one_batch_is_custom_and_its_amend_keeps_it() {
     assert_eq!(changed.label_order, by_name);
     assert!(changed.rows[0].label_order.is_some());
     assert!(
-        edit(&state, &[PlanEdit::SetBatchOrder { order: Vec::new() }]).is_err(),
-        "an order of no field"
+        edit(
+            &state,
+            &[PlanEdit::SetBatchOrder {
+                order: [by_name.clone(), by_name.clone()].concat()
+            }]
+        )
+        .is_err(),
+        "an order with a field twice"
     );
 
     save(&state);
@@ -166,7 +177,38 @@ fn a_label_order_changed_for_one_batch_is_custom_and_its_amend_keeps_it() {
     );
 }
 
-/// The order of a rule whose file has none.
+#[test]
+fn check_data_writes_the_legacy_order_into_the_rules_that_hold_none() {
+    let Some((program, state, _guard)) = started("app-rule-orders") else {
+        return skipped();
+    };
+    assert!(without_label_order(&state).unwrap().is_empty(), "no rule");
+    let config = program.path().join("data").join(CONFIG_FILE);
+    let text = fs::read_to_string(&config).unwrap();
+    fs::write(&config, format!("{text}{SECOND_RULE}")).unwrap();
+    assert_eq!(without_label_order(&state).unwrap(), ["default", "harian"]);
+    assert_eq!(
+        read(&state).plan.label_order,
+        legacy(),
+        "until then, as before"
+    );
+
+    legacy_orders(&state).unwrap();
+    assert!(without_label_order(&state).unwrap().is_empty());
+    let written = fs::read_to_string(&config).unwrap();
+    let line = "label_order = [\"content_orders desc\", \"order_content asc\"]";
+    let lines = written.lines().filter(|text| *text == line).count();
+    assert_eq!(lines, 2, "{written}");
+    let (_, workflows) = settings::workflows(state.program()).unwrap();
+    let orders: Vec<&[SortKey]> = workflows
+        .sort_rules
+        .iter()
+        .map(|rule| rule.label_order.keys())
+        .collect();
+    assert_eq!(orders, [legacy(), legacy()], "each prints as before");
+}
+
+/// The order of a rule whose file has none, until Check data writes it in.
 fn legacy() -> Vec<SortKey> {
     vec![
         SortKey::new(SortField::ContentOrders, Direction::Descending),

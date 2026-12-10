@@ -78,10 +78,18 @@ pub struct InputPdf {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LabelSortRule {
     pub name: String,
-    /// The order of the labels of a group without one of its own; the default is written as no key.
-    #[serde(default, skip_serializing_if = "LabelOrder::is_default")]
-    pub label_order: LabelOrder,
+    /// The order of the labels of a group without one of its own. None: saved before v0.10 with
+    /// none, which prints in the legacy order until Check data writes it in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label_order: Option<LabelOrder>,
     pub label_groups: Vec<LabelGroupRule>,
+}
+
+impl LabelSortRule {
+    /// The order of the labels of a group without one of its own, the legacy order for none.
+    pub fn order(&self) -> LabelOrder {
+        self.label_order.clone().unwrap_or_else(LabelOrder::legacy)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

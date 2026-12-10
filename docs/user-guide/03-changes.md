@@ -31,9 +31,10 @@ stored too, so the app can always read them again.
 - **Check data**, in **Settings** › Data, **View**: a page that checks every date against its labels.
   **Check** reads each date's labels again, newest first, and changes nothing. A date shows "Matches its
   labels", or "2 orders differ ▸": click it to see each field, the saved value and the label's
-  (`Variant: Chrome,Yamah a → Chrome,Yamaha`). **Fix** on a date, or **Fix all** at the foot, asks first
-  ("The orders are written again from their labels. Group PDFs, Sent marks and Printed ticks stay.") and
-  then reads those dates' labels again. **Stop** ends a check after the date it is on.
+  (`Variant: Chrome,Yamah a → Chrome,Yamaha`). "No label order" marks a batch, and the **Sort rules** row
+  a rule, saved before v0.10: it prints in the old order until fixed. **Fix** on a row, or **Fix all** at
+  the foot, asks first, then reads those dates' labels again and writes the old order in where none is
+  saved. **Stop** ends a check after the date it is on.
 - **A yellow card** says when `orders.csv` (or `order-contents.toml`) was changed outside the program, for
   example saved by Excel, or is missing. **Read labels again** writes it again from the labels;
   **Accept** (a changed file only) keeps your change, if it still agrees with the rest of the date;
@@ -78,12 +79,13 @@ order goes to the first group whose filter matches; the last group has no filter
   *A to Z* or *Z to A*). The first field decides; the next ones only order the labels the fields before
   left tied, and labels still tied stay in the order they were read. For example *Total quantity High to
   low, then by Different items High to low, then by Product name A to Z*. **↑** and **↓** change which
-  field comes first, **×** takes one away, **+ Then by** adds one.
-- **Use legacy order** puts back the order the app always used: *Orders of the same content High to low*
-  (the orders of the group with the same items, most first), *then by Order content A to Z* (the items as
-  text). A rule that never had a label order uses it. Any field of a filter can be used too. A field such
-  as *Ship by* or *Courier* can put orders with the same items apart; each part is then a row of its own in
-  the summary PDF. Labels with no value for a field (no courier, no ship-by date) come last.
+  field comes first, **×** takes one away, **+ Then by** adds one. With none, it is **Read order**: the
+  labels print as they were read; **+ Sort by** adds the first. A new rule starts with Read order.
+- *Orders of the same content High to low* (the orders of the group with the same items, most first),
+  *then by Order content A to Z* (the items as text) is the order the app used before v0.10. A rule saved
+  before then keeps it: **Check data** in Settings writes it into the rule. Any field of a filter can be used
+  too. A field such as *Ship by* or *Courier* can put orders with the same items apart; each part is then a
+  row of its own in the summary PDF. Labels with no value for a field (no courier, no ship-by date) come last.
 - **Own label order** under a group's filter gives that group its own order instead of the rule's.
 - **In batch 3** is the count each group takes in the batch being prepared, so a change can be judged
   before saving.

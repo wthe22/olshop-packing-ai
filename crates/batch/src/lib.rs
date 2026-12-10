@@ -19,7 +19,9 @@ mod save;
 mod summaries;
 mod written;
 
-pub use after::{Reverted, revert, set_printed, set_sent};
+pub use after::{
+    Reverted, revert, set_printed, set_sent, without_label_order, write_legacy_orders,
+};
 pub use amend::{Amend, amend};
 pub use differences::{Difference, Field};
 pub use draft::{Draft, ReadRequest, read_draft};

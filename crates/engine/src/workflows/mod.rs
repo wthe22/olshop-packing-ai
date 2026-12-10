@@ -22,8 +22,8 @@ use crate::rules::Condition;
 
 pub use self::accounts::write_accounts;
 pub use self::edit::{
-    EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule, set_rule_enabled,
-    write_rule,
+    EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule,
+    rules_without_order, set_rule_enabled, write_legacy_orders, write_rule,
 };
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
 pub use self::remember::{LogoIs, remember_logo, remember_tag};
@@ -133,7 +133,8 @@ pub struct SortRule {
     pub name: String,
     /// Offered on New batch. A rule that is off is kept, and an amend still reads with it.
     pub enabled: bool,
-    /// The order of the labels of a group without one of its own.
+    /// The order of the labels of a group without one of its own; the legacy order for a rule the
+    /// file holds none for.
     pub label_order: LabelOrder,
     pub groups: Vec<GroupRule>,
 }
@@ -145,7 +146,7 @@ impl SortRule {
         SortRule {
             name: BUILT_IN_RULE.to_string(),
             enabled: true,
-            label_order: LabelOrder::default(),
+            label_order: LabelOrder::read(),
             groups: vec![GroupRule {
                 code: "Z".to_string(),
                 name: "Lainnya".to_string(),
@@ -159,7 +160,7 @@ impl SortRule {
     pub fn snapshot(&self) -> LabelSortRule {
         LabelSortRule {
             name: self.name.clone(),
-            label_order: self.label_order.clone(),
+            label_order: Some(self.label_order.clone()),
             label_groups: self
                 .groups
                 .iter()

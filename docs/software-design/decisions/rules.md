@@ -101,28 +101,22 @@ whole order. A group may set a label order of its own, which replaces the rule's
 without one, and the rest group `?`, use the rule's. The fields are the filter language's, *Orders of the
 same content* (the orders of the group with that content) and *Order content* (the content as text, item by
 item, each by name, variation, quantity, then Seller SKU; upper case before lower case; a quantity as a
-number). The **legacy order**, the order of before, is built from two of them: *Orders of the same content*
-high to low, then *Order content* A to Z. A rule without a label order uses it, and **Use legacy order**
-puts it into an editor; it has no entry of its own in the field list. A field of the order, such as *Ship
+number). No field at all is the **read order** ([D-RULES-10](#d-rules-10--no-label-order-is-the-read-order-older-data-gets-the-legacy-order-from-check-data)). A field of the order, such as *Ship
 by* or *Courier*, may split the orders of one content apart: each run of one content is then a row of its
 own on the screens and in the summary PDF (`A-1`, `A-2`, …). An order with no value for a field (no
 courier, no ship-by date) comes after those with one, in either direction. An item field compares an
 order's items one by one, in the order content's order; text compares with upper and lower case the same.
 
 The editor shows the order as numbered rows, one field a row: *Sort by*, then *Then by*, the field, its
-direction as a two-way switch (a number's *High to low* first), the row moved up or down or removed (the
-last row stays), **Then by** for one more and **Use legacy order**. The Plan screen shows the batch's order
-as one line, *Legacy order* or the fields in words, with **Change**, which opens the editor under it.
+direction as a two-way switch (a number's *High to low* first), the row moved up or down or removed, and
+**Then by** for one more. The Plan screen shows the batch's order as one line in words, with **Change**,
+which opens the editor under it.
 
 The Plan screen shows the batch's label order and each group's, and may change either for this batch only,
 which makes the plan *Custom - Batch n* (D-RULES-7). A saved batch keeps its label orders in its rule's
 snapshot in `day.toml`, so an amend of a batch whose rule is gone sorts as it was saved. In both files the
-order is written as text, `label_order = ["total_quantity desc", "name asc"]`; the rule's default is written
-as no key, and a batch saved before has none, which is the order it was printed in, so no file changes its
-schema and nothing is migrated. By v0.10 the owner phases the legacy order out: from then a rule with no
-label order does not sort its labels at all, and v0.10's migration writes the legacy order into every rule
-of `config.toml` and every saved batch's rule in `day.toml` that has none, so they print as before (the
-owner's answer of 2026-12-10).
+order is written as text, `label_order = ["total_quantity desc", "name asc"]`; a file without the key is
+D-RULES-10's.
 
 **Why.** The owner's words (2026-12-08): sort a group's labels by total quantity descending, then different
 items descending, then the item name ascending, the first the main sort and the next ones sub-sorts. The
@@ -131,9 +125,31 @@ the batch's snapshot; the rule's order the main one, a group's the override, bot
 on the Plan screen. One sort compares the fields in turn, which gives the same order as sorting by the
 last field first and again by each field before it with a stable sort, in one pass. The owner's words of
 the same day, after seeing it: the editor was ugly; the order of before is the legacy order, and it could
-not be built from the other fields. The owner's answers: a preset button for it, absent meaning it until
-v0.10 and then no order; ties after the chosen fields keep only their reading position; the editor as rows.
+not be built from the other fields. The owner's answers: ties after the chosen fields keep only their
+reading position; the editor as rows.
 
 **Applies to.** [config](../rules-file/config.md#sort-rules), [groups](../labels/groups.md#a-group-pdf),
 [03 Plan](../workflow/03-plan.md#10-order-contents-and-file-names), [Sort rules](../ui/sort-rules.md),
 [Plan](../ui/plan.md), [files](../data/files.md).
+
+## D-RULES-10 — No label order is the read order; older data gets the legacy order from Check data
+
+**Decision.** A label order of no field is the **read order**: the labels print as they were read. The
+editor allows it (its last row removed), shows *Read order: the labels print as they were read.* and
+**Sort by** to add a field; a new sort rule and the built-in rule start with it. It is written
+`label_order = []`, in `config.toml` and in a batch's rule in `day.toml`; every rule and batch saved from
+v0.10 writes its order. The **legacy order**, the order of before v0.10, is *Orders of the same content*
+high to low, then *Order content* A to Z. A sort rule or a saved batch whose file has no `label_order`
+(written before v0.10) still prints in it. The [Check data](../ui/check-data.md) page names them, and **Fix**
+writes the legacy order into them, so every file says its order; nothing is asked at start and no schema
+changes. **Use legacy order** is gone, and no screen calls an order *Legacy order*: it reads in words.
+v0.9 cannot open a date or a `config.toml` holding a read order, so every PC is updated together. It
+replaces D-RULES-9's default and its migration at start.
+
+**Why.** The owner's answers (2026-12-10): no label order named *Read order*, "basically no label
+ordering"; remove **Use legacy order**; the legacy order added to older data by the Check data page "so all
+data is consistent", not at start; v0.9 not opening a read order is fine with every PC updated together.
+
+**Applies to.** [config](../rules-file/config.md#sort-rules), [groups](../labels/groups.md#a-group-pdf),
+[Sort rules](../ui/sort-rules.md), [Plan](../ui/plan.md), [Check data](../ui/check-data.md),
+[files](../data/files.md).

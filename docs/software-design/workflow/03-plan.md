@@ -59,8 +59,9 @@ rest takes: no order is in two groups and none is in none.
   same order content are packed the same way ([D-APP-20](../decisions/app-features.md)). The
   printed `Qty Total` is stored with the order, not with its content ([D-LABEL-15](../decisions/label.md)).
 - **Inside a group**, the orders are sorted by the group's label order, or the plan's when the group has
-  none ([groups](../labels/groups.md#a-group-pdf), [D-RULES-9](../decisions/rules.md)); a rule without one
-  uses the legacy order: the orders of the same content, most first, then the content as text, name first.
+  none ([groups](../labels/groups.md#a-group-pdf), [D-RULES-9](../decisions/rules.md)); the read order, no
+  field, keeps them as read, and a rule saved before v0.10 with none uses the legacy order: the orders of
+  the same content, most first, then the content as text, name first ([D-RULES-10](../decisions/rules.md)).
   Orders still tied keep their reading position. Orders with the same content are consecutive in the legacy
   order; another order may put them apart, in runs. A run of one content carries no number.
 - **Printing order** of the batch: group by group in plan order, order content by order content, order by

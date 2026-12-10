@@ -2,7 +2,9 @@
 //! rule's groups replaced, a rule added, renamed, switched on or off, or deleted. The file is
 //! edited through `toml_edit`, so the owner's comments stay with their tables and a filter that
 //! was not changed keeps its text exactly; every edit is loaded again before it is returned, so a
-//! file that fails a check is never written.
+//! file that fails a check is never written. A rule's label order is always written, `[]` for the
+//! read order; a rule the file holds none for prints in the legacy order until Check data writes
+//! it in ([`write_legacy_orders`]).
 
 use std::fmt;
 use std::str::FromStr;
@@ -51,8 +53,7 @@ pub fn write_rule(
 ) -> Result<(String, Workflows), EditError> {
     edit(parser, text, |rules| {
         let table = rule_table(rules, rule)?;
-        let rule_order = (!card.label_order.is_default()).then_some(&card.label_order);
-        set_order(table, rule_order);
+        set_order(table, Some(&card.label_order));
         let old: Vec<Table> = table
             .get("label_groups")
             .and_then(Item::as_array_of_tables)
@@ -227,7 +228,40 @@ fn edit(
     Ok((written, workflows))
 }
 
-/// The built-in rule as tables, written into a file that had no rule when an edit touches the rules.
+/// The rules the file holds no label order for, by name, in file order; a file without rules
+/// holds none of them.
+pub fn rules_without_order(text: &str) -> Vec<String> {
+    let Ok(doc) = DocumentMut::from_str(text) else {
+        return Vec::new();
+    };
+    doc.get("label_sort_rules")
+        .and_then(Item::as_array_of_tables)
+        .map(|rules| {
+            rules
+                .iter()
+                .filter(|table| !table.contains_key("label_order"))
+                .filter_map(|table| table.get("name").and_then(Item::as_str))
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The file with the legacy order written into every rule that holds no label order, so each
+/// prints as before.
+pub fn write_legacy_orders(parser: &str, text: &str) -> Result<(String, Workflows), EditError> {
+    edit(parser, text, |rules| {
+        for table in rules.iter_mut() {
+            if !table.contains_key("label_order") {
+                set_order(table, Some(&LabelOrder::legacy()));
+            }
+        }
+        Ok(())
+    })
+}
+
+/// The built-in rule as tables, written into a file that had no rule when an edit touches the
+/// rules, and as a new empty rule: one group `Z Lainnya`, in the read order.
 fn built_in_tables() -> ArrayOfTables {
     let mut group = Table::new();
     group.insert("code", toml_edit::value("Z"));
@@ -236,6 +270,10 @@ fn built_in_tables() -> ArrayOfTables {
     groups.push(group);
     let mut rule = Table::new();
     rule.insert("name", toml_edit::value(BUILT_IN_RULE));
+    rule.insert(
+        "label_order",
+        Item::Value(Value::Array(toml_edit::Array::new())),
+    );
     rule.insert("label_groups", Item::ArrayOfTables(groups));
     let mut rules = ArrayOfTables::new();
     rules.push(rule);

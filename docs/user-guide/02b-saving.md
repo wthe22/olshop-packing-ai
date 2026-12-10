@@ -24,7 +24,7 @@ The new batch is on top with a green line "Batch 3 saved: 3 group PDFs and the s
 the orders per courier by name, the accounts of the batch with their orders and units, the warnings, the
 label files read and the sort rule with how its labels are ordered and each group's filter; then each
 group's order contents, numbered `A-1`, `A-2`, … in the
-order the group PDF prints them, under a line that says how the group's labels are ordered ("Labels: Legacy
+order the group PDF prints them, under a line that says how the group's labels are ordered ("Labels: Read
 order", or the order you set in words); then what to take from stock. The Summary screen shows the same
 line under each group.
 

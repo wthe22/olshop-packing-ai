@@ -13,18 +13,17 @@ export const labelOrderTexts = {
   thenBy: "Then by",
   // Between two keys said in one line: "Total quantity High to low, then by Product name A to Z".
   thenByInLine: "then by",
-  // Drawn after a plus icon: one more key.
+  // Drawn after a plus icon: one more key, or the first.
   addKey: "Then by",
+  addFirst: "Sort by",
   removeKey: "Remove",
-  lastKey: "A label order keeps at least one field",
   moveUp: "Move up",
   moveDown: "Move down",
   field: "Sort by",
   direction: "Direction",
-  // The preset: the order of before, built from two fields; and the order said in one line.
-  useLegacy: "Use legacy order",
-  isLegacy: "The order is the legacy order",
-  legacy: "Legacy order",
+  // No key: the labels print as read; the editor's line, and the order said in one line.
+  readLine: "Read order: the labels print as they were read.",
+  read: "Read order",
   // The Plan screen's line: the order in words, then a button that opens the editor and closes it.
   change: "Change",
   done: "Done",

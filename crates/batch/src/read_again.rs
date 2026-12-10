@@ -183,5 +183,7 @@ fn read_batch(
         .filter(|finding| finding.pdf.is_none());
     record.warnings.extend(verifier.cloned());
     record.errors = saved.errors.clone();
+    // The batch keeps its label order as saved, none included: Check data's Fix writes that apart.
+    record.sort_rule.label_order = saved.sort_rule.label_order.clone();
     Ok(record)
 }

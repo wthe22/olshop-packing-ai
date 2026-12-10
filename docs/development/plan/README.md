@@ -17,8 +17,14 @@ The status block holds the handoffs since the last release, newest first. A rele
   [D-APP-52](../../software-design/decisions/date-files.md)): **Check** reads every date's labels again and
   lists each field that differs; **Fix** and **Fix all** write those dates again from their labels. The Day
   screen's Check data button is gone. The reader joins a word cut at a cell's edge without a space
-  ([D-LABEL-33](../../software-design/decisions/label.md)). Not built yet: the Read order change below
-  comes into the same build first, so the owner tests it whole.
+  ([D-LABEL-33](../../software-design/decisions/label.md)). The same build brings the **Read order**
+  ([D-RULES-10](../../software-design/decisions/rules.md)), the owner's answers of 2026-12-10: no label
+  order, "basically no label ordering", is *Read order*, the labels print as read, and a new rule starts
+  with it; **Use legacy order** is gone; Check data lists the sort rules and batches saved before v0.10
+  with no label order, and **Fix** writes the legacy order in ("so all data is consistent"). v0.9 cannot
+  open a Read order, so every PC updates together. What to do: start the build on a copy of the data
+  folder, open Settings › Check data › **View**, **Check**, look at what differs, then **Fix all**; make a
+  rule with Read order on Sort rules. Write anything wrong in chat.
 - **Handoff of 2026-12-10 — v0.9.0 released.** The owner's words of 2026-12-10: everything
   looks good; clean up the code, release as v0.9; next is v0.10. Then: the migration from `day.toml` 3.0
   does not show what version it is on, like the Version column; find out and fill it. rc.1 is released as
@@ -32,16 +38,6 @@ The status block holds the handoffs since the last release, newest first. A rele
   program, so its last lint suppression (and an unused helper it hid) went. What to do: start v0.9.0 on
   the shop's data folder, **Migrate**, and work as usual; Settings › About says *v0.9.0*. The handoffs
   since v0.8.0 moved to the archive.
-
-## By v0.10, in the owner's words
-
-- **The legacy order goes** (D-RULES-9, 2026-12-08): from v0.10 a rule or group with no label order does
-  not sort its labels; until then it uses the legacy order. v0.10's migration writes the legacy order into
-  every rule and saved batch that has none (the owner's answer of 2026-12-10). The owner's answers of
-  2026-12-10, after: no label order is named *Read order*, "basically no label ordering": the labels
-  print as read; **Use legacy order** goes; the legacy order is written into older batches and sort rules
-  by the Check data page, not at start ("so all data is consistent"), and until then they print in it;
-  Read order is saved as an empty label order, which v0.9 cannot open, so every PC updates together.
 
 ## Where to work
 

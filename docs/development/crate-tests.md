@@ -57,8 +57,9 @@ the ones before left tied; each field sorting by its own value, both ways; the l
 its two fields, the order content as text (upper case first, a quantity as a number), a tie keeping its
 reading position; a group's own order over the rule's and the legacy order; an order field splitting a
 content into runs, an order with no value last in either direction, a courier by name; `config.toml` read with a rule's and a group's order, errors at
-their place, and written only when the order changes, the default as no key; a batch's rule snapshot
-keeping both orders as text, the default as no key
+their place, and every rule's written, the read order as `[]`; a rule with no key in the legacy order until
+Check data writes it in; a batch's rule snapshot keeping both orders as text, one saved with none printing
+in the legacy order
 
 ## The v0.2 chain
 

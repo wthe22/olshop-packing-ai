@@ -13,7 +13,7 @@ filter language: each filter is made from boxes. A text view is there for typing
 │ │ LABEL ORDER  Inside each group PDF, for the groups without an order of their own. … │ │
 │ │ 1 Sort by [Total quantity  ▾] (High to low|Low to high)  ↑ ↓ ×                      │ │
 │ │ 2 Then by [Product name    ▾] (A to Z|Z to A)            ↑ ↓ ×                      │ │
-│ │ + Then by   Use legacy order                                                        │ │
+│ │ + Then by                                                                           │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ GROUP  Order matters: an order goes to the first group …            IN BATCH 3      │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
@@ -23,7 +23,7 @@ filter language: each filter is made from boxes. A text view is there for typing
 │ │      [+ condition] [+ group]                                                        │ │
 │ │      [✓] Own label order                                                            │ │
 │ │          1 Sort by [Ship by ▾] (Earliest first|Latest first)  ↑ ↓ ×                 │ │
-│ │          + Then by   Use legacy order                                               │ │
+│ │          + Then by                                                                  │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ [B] [Spion & Knalpot ] [Boxes|Text]                                     20   ↑ ↓ 🗑 │ │
 │ │      All of these ▾ … (a box inside a box: Any of these ▾ …)                        │ │
@@ -69,12 +69,13 @@ The rule shown is one card: its head is the rule, its rows the groups.
   groups without one of their own ([D-RULES-9](../decisions/rules.md)): numbered rows, one field a row,
   *Sort by* then *Then by*, the field, and its direction as a two-way switch in the field's words: *High to
   low* / *Low to high* for a number, *A to Z* / *Z to A* for a text, *Earliest first* / *Latest first* for
-  Ship by. **↑** and **↓** move a row (greyed at the ends), **×** takes it away (greyed on the last row),
-  **+ Then by** adds the first field not used yet, and **Use legacy order** puts in *Orders of the same
-  content High to low, then by Order content A to Z*, greyed when the order is that already. A field
-  another row sorts by trades places with it, so each field is there once. The fields are *Orders of the
-  same content*, *Order content* and the condition's. The hint says labels still tied stay in the order
-  read. A rule whose file has no label order, and a new rule, show the legacy order.
+  Ship by. **↑** and **↓** move a row (greyed at the ends), **×** takes it away, and **+ Then by** adds
+  the first field not used yet. A field another row sorts by trades places with it, so each field is there
+  once. The fields are *Orders of the same content*, *Order content* and the condition's. The hint says
+  labels still tied stay in the order read. With no row, the order is the **read order**
+  ([D-RULES-10](../decisions/rules.md)): the line reads *Read order: the labels print as they were read.*
+  and **+ Sort by** adds the first field. A new rule starts with the read order; a rule whose file has no
+  label order (written before v0.10) shows the legacy order until [Check data](check-data.md) writes it in.
 - **The column head** reads *Group*, the hint on order, and *In batch 3* over the counts while a draft
   is open. No draft → no counts.
 
@@ -103,7 +104,7 @@ The rule shown is one card: its head is the rule, its rows the groups.
 - **not** (per row and per box) reverses it: a row of B reads "name does not contain sepatu".
 - **Own label order**, under the filter, gives the group a label order of its own, starting as the rule's,
   in the same rows under the tick; unticked, the line says the rule's in words: *Labels as the rule: Total
-  quantity High to low, then by …*, or *Labels as the rule: Legacy order*.
+  quantity High to low, then by …*, or *Labels as the rule: Read order*.
 - **Text** switches one group to its filter as text, checked while typing with line and column, with
   **Help: examples ▸** under it; **Boxes** switches back once the text has no error. Every valid text can be
   shown as boxes: nested boxes of one kind merge (`a and (b and c)` is one *All of these* box with three

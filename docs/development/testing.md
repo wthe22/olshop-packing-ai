@@ -29,8 +29,9 @@ The start (the data folder, the question about dates with a journal), the batch 
 commands against a small fake of the back end; the panel (another date opened, a draft asked about first, the
 dates folded by month); *Open* writing a missing output again; the changed-file card's answers reaching their
 command; Read labels again asked first with its steps; the Check data page (every date checked newest
-first, **Stop**, **Fix** asked first and checked again, nothing fixed read-only, a date that differs
-unfolded); Print, the Sent
+first after the sort rules, **Stop**, **Fix** asked first writing the legacy order in and reading labels
+only where orders differ, then checked again, no check or second fix while it runs, nothing fixed
+read-only, the sort rules and a date to fix unfolded); Print, the Sent
 mark's ✕ and the printed tick; the Day card's left-out lines and reprints; Search (the boxes as filter text,
 the rows, a tick and *Select all results*, a click that ticks and a drag or double click that does not, the
 courier list, **Reprint** written or refused, an index still being built asked again); the Accounts screen (a
@@ -52,7 +53,7 @@ the newest batch only, read-only and an archived date), Plan (a move, *Use* and 
 another sort rule, a refused change, the batch's label order in one line opened at *Change* and its edits
 and a group's own sent as plan edits, an amend's
 buttons, *Save batch* and the check before saving), Sort rules (an edit marked unsaved and saved, the rule's
-label order's rows added, removed and moved and a group's own saved with it, *Use legacy order*, a group
+label order's rows added, removed and moved and a group's own saved with it, the last removed for the read order, a group
 deleted after its question, leaving unsaved changes asked first,
 *Edit file as text*, read-only), Settings (the theme, the data folder, *Archive automatically* and its
 question, unknown keys, *About*). The back end is faked; nothing is written

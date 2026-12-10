@@ -170,7 +170,7 @@ test("the batch's label order is one line; Change opens it, and its edits and a 
   });
   draw();
   const order = texts.labelOrder;
-  assert.ok(screen.getByText(order.legacy));
+  assert.ok(screen.getByText("Orders of the same content High to low, then by Order content A to Z"));
   assert.equal(screen.queryAllByRole("radio").length, 0, "the editor opens at Change");
   await fireEvent.click(button(order.change));
   await fireEvent.click(screen.getByRole("radio", { name: "Low to high" }));
@@ -183,8 +183,11 @@ test("the batch's label order is one line; Change opens it, and its edits and a 
   await fireEvent.click(screen.getAllByTitle(words.expand)[0]);
   await fireEvent.click(screen.getByRole("checkbox", { name: order.ownOrder }));
   await waitFor(() => assert.ok(screen.getByText(order.ownTag)));
-  await fireEvent.click(button(order.useLegacy));
+  // Its two keys removed: the read order.
+  await fireEvent.click(screen.getAllByRole("button", { name: order.removeKey })[1]);
   await waitFor(() => assert.equal(calls.length, 3));
+  await fireEvent.click(screen.getAllByRole("button", { name: order.removeKey })[0]);
+  await waitFor(() => assert.ok(screen.getByText(order.readLine)));
   await fireEvent.click(screen.getByRole("checkbox", { name: order.ownOrder }));
   await waitFor(() => assert.equal(screen.queryByText(order.ownTag), null));
   const lowToHigh = [
@@ -196,7 +199,8 @@ test("the batch's label order is one line; Change opens it, and its edits and a 
     [
       { kind: "set_batch_order", order: lowToHigh },
       { kind: "set_group_order", index: 0, order: lowToHigh },
-      { kind: "set_group_order", index: 0, order: legacy },
+      { kind: "set_group_order", index: 0, order: lowToHigh.slice(0, 1) },
+      { kind: "set_group_order", index: 0, order: [] },
       { kind: "set_group_order", index: 0, order: null },
     ],
   );

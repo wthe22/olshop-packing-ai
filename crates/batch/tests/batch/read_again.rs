@@ -1,11 +1,13 @@
 //! Read labels again (step 21) and Check data on the repeat fixture: the files written
-//! again from the stored label PDFs, a group PDF that does not match stopping it, and what
-//! differs from the labels named and put right.
+//! again from the stored label PDFs, a group PDF that does not match stopping it, what
+//! differs from the labels named and put right, and a batch saved with no label order read again
+//! as it is, then given the legacy order.
 
 use packing_batch::{
     Difference, Field, ReadAgain, ReadAgainOutcome, ReadAgainRequest, commit_read_again,
-    read_labels_again,
+    read_labels_again, without_label_order, write_legacy_orders,
 };
+use packing_engine::label_order::LabelOrder;
 use packing_store::{DAY_TOML, ORDER_CONTENTS_TOML, ORDERS_CSV};
 
 use super::*;
@@ -139,4 +141,42 @@ fn an_input_that_is_gone_stops_it_with_its_name() {
         panic!("a missing input is read");
     };
     assert_eq!(file, input.filename);
+}
+
+#[test]
+fn a_batch_saved_with_no_label_order_reads_again_as_it_is_and_is_given_the_legacy_order() {
+    let Some(mut day) = day("batch-legacy-order") else {
+        return skipped();
+    };
+    // Printed in the legacy order, as a batch of before v0.10 was.
+    let paths: Vec<PathBuf> = INPUTS.iter().map(|name| testdata(name)).collect();
+    let mut rule = day.workflows.sort_rule("default").unwrap().clone();
+    rule.label_order = LabelOrder::legacy();
+    let draft = day.read(&paths, &rule, None).unwrap();
+    saved(day.save(&draft, false));
+    assert!(
+        without_label_order(&day.files).is_empty(),
+        "saved today with its order"
+    );
+    let mut before = day.files.day().clone();
+    for live in before.live.values_mut() {
+        live.saved.sort_rule.label_order = None;
+    }
+    day.files.change(before).unwrap();
+    assert_eq!(without_label_order(&day.files), [BatchId::FIRST]);
+
+    let read = day.read_again(false).unwrap();
+    assert!(read.differences.is_empty(), "the same orders");
+    committed(commit_read_again(&mut day.files, read.next).unwrap());
+    assert_eq!(
+        without_label_order(&day.files),
+        [BatchId::FIRST],
+        "read again, it keeps no label order"
+    );
+
+    write_legacy_orders(&mut day.files).unwrap();
+    let again = DateFiles::read(&day.folder, false).unwrap();
+    assert!(without_label_order(&again).is_empty());
+    let rule = &again.day().live[&BatchId::FIRST].saved.sort_rule;
+    assert_eq!(rule.label_order, Some(LabelOrder::legacy()));
 }

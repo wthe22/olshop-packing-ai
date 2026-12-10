@@ -9,7 +9,7 @@ on a normal day the owner checks the counts and presses **Save batch**.
 │  Batch 3 · Sort rule: [default ▾] · 2 files · 257 pages · 256 orders · 0 already saved [Back] │
 │  Toko Alfa 200 · Toko Beta 56                                                          │
 │  Warnings: 2 ▸                                                                         │
-│  LABEL ORDER  Legacy order  [Change]                                                   │
+│  LABEL ORDER  Total quantity High to low  [Change]                                     │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  Use  Group                    Orders  Order contents  File name                       │
 │  [✓]  3-A  Sepatu                 130               3  [3-A Sepatu x130          ]  ↑ ↓ ▸│
@@ -42,7 +42,7 @@ on a normal day the owner checks the counts and presses **Save batch**.
   owner may change it. A name Windows does not allow, or one equal to another file of the batch (upper and
   lower case count as the same), shows why beside it and **Save batch** waits.
 - **Label order** over the rows is the batch's: the rule's to start with, for the groups without one of their
-  own and the rest `?` ([D-RULES-9](../decisions/rules.md)). It is one line in words, *Legacy order* or
+  own and the rest `?` ([D-RULES-9](../decisions/rules.md)). It is one line in words, *Read order* or
   *Total quantity High to low, then by Product name A to Z*, with **Change**, which opens the editor of
   [Sort rules](sort-rules.md#the-rules-card) under the line with its hint and turns into **Done**.
 - **▸** expands a group to its label order and its runs of order contents in printing order:

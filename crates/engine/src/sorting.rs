@@ -63,7 +63,7 @@ pub fn is_custom_rule_name(name: &str) -> bool {
 pub fn plan_snapshot(rule_name: &str, plan: &Plan) -> LabelSortRule {
     LabelSortRule {
         name: rule_name.to_string(),
-        label_order: plan.label_order.clone(),
+        label_order: Some(plan.label_order.clone()),
         label_groups: plan
             .groups
             .iter()

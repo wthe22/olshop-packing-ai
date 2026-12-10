@@ -60,7 +60,7 @@ fn write_groups(
     groups: &[GroupEdit],
 ) -> Result<(String, Workflows), EditError> {
     let card = RuleEdit {
-        label_order: LabelOrder::default(),
+        label_order: LabelOrder::legacy(),
         groups: groups.to_vec(),
     };
     write_rule(BUNDLED_PARSER, text, rule, &card)

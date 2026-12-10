@@ -19,7 +19,7 @@
   }: {
     heading: string;
     right: string;
-    // `Labels: Legacy order`; none for a date's contents.
+    // `Labels: Read order`; none for a date's contents.
     labelOrder?: string | null;
     rows: ContentRow[];
     sort: Sort<ContentKey>;

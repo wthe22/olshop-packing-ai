@@ -49,10 +49,19 @@ with the code:
 - [Fixed] A word cut across two lines no longer reads with a space inside
   A variant printed as `Chrome,Yamah` and `a` on the next line reads `Chrome,Yamaha`.
 
+### Sort rules
+- [New] Read order: no label order, the labels print as they were read
+  Remove every row of a label order; Sort by adds one back. A new rule starts with Read order. Packing
+  v0.9 cannot open a date or sort rules saved with it, so update every PC together.
+- [Removed] Use legacy order button
+
 ### Settings
 - [New, To do] Check your dates against their labels, and fix what differs
   Settings › Check data › View, then Check. Each date that differs lists the field, the saved value and
   the label's. Fix or Fix all writes those dates again from their labels.
+- [New, To do] Write the old label order into older dates and sort rules
+  Check data lists each batch and sort rule saved before v0.10 with no label order. They still print in
+  the old order; Fix writes it in, so every file says its order.
 
 ## 0.9.0 — 2026-12-10
 

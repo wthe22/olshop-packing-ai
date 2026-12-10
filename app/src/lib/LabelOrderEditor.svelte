@@ -1,27 +1,17 @@
 <script lang="ts">
   // A label order as numbered rows, one key a row: *Sort by*, then *Then by*, the field, its
-  // direction as a switch, the key moved up or down or removed. *Then by* adds a key, *Use legacy
-  // order* puts in the order of before. Every change hands the whole new order to `onChange`; the
-  // Sort rules and Plan screens keep it.
+  // direction as a switch, the key moved up or down or removed. *Then by* adds a key; with none, the
+  // line says *Read order* and *Sort by* adds the first. Every change hands the whole new order to
+  // `onChange`; the Sort rules and Plan screens keep it.
   import type { Direction, SortField, SortKey } from "./api/rules";
   import { sortFields } from "../fields";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
-  import {
-    directionLabel,
-    directionsOf,
-    isLegacy,
-    legacyOrder,
-    withChange,
-    withKey,
-    withMove,
-    withoutKey,
-  } from "./labelOrder";
+  import { directionLabel, directionsOf, withChange, withKey, withMove, withoutKey } from "./labelOrder";
 
   let { keys, onChange }: { keys: SortKey[]; onChange: (keys: SortKey[]) => void } = $props();
 
   const t = texts.labelOrder;
-  const legacy = $derived(isLegacy(keys));
 
   function setField(at: number, field: SortField) {
     onChange(withChange(keys, at, { ...keys[at], field }));
@@ -33,6 +23,9 @@
 </script>
 
 <div class="order">
+  {#if keys.length === 0}
+    <p class="read">{t.readLine}</p>
+  {/if}
   <ol class="keys">
     {#each keys as key, at (at)}
       <li>
@@ -74,9 +67,8 @@
           >
           <button
             class="icon"
-            title={keys.length > 1 ? t.removeKey : t.lastKey}
+            title={t.removeKey}
             aria-label={t.removeKey}
-            disabled={keys.length === 1}
             onclick={() => onChange(withoutKey(keys, at))}><Icon name="close" size={16} /></button
           >
         </span>
@@ -85,14 +77,10 @@
   </ol>
   <div class="foot">
     {#if keys.length < sortFields.length}
-      <button class="ghost" onclick={() => onChange(withKey(keys))}><Icon name="plus" size={14} />{t.addKey}</button>
+      <button class="ghost" onclick={() => onChange(withKey(keys))}
+        ><Icon name="plus" size={14} />{keys.length === 0 ? t.addFirst : t.addKey}</button
+      >
     {/if}
-    <button
-      class="ghost"
-      disabled={legacy}
-      title={legacy ? t.isLegacy : undefined}
-      onclick={() => onChange(legacyOrder())}>{t.useLegacy}</button
-    >
   </div>
 </div>
 
@@ -111,6 +99,12 @@
 
   li {
     display: contents;
+  }
+
+  .read {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.88rem;
   }
 
   .number {

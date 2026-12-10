@@ -57,7 +57,7 @@ The first pages say what the batch is, so the paper alone can be traced:
 | Couriers | The batch's orders per courier, by the courier's **name** in `parser.toml` (its code when the file no longer names it), most first, *Unknown* last: *86 orders*. The count the owner hands over at the pickup |
 | Warnings | The read warnings. The verifier's findings come after this file is written, so they are on the Day card and in `day.toml`, not here |
 | Inputs | Each input: the name it had, then ` · ` and the shops of its orders when it has any (*labels_3.pdf · Toko Alfa*, several separated by `, `: [D-APP-50](../decisions/versions.md)), its pages, its short hash — the first 12 characters of its SHA-256, in Consolas, as its stored name ends (R-LABEL-15). Then the ledger in bold: *1000 pages read = 986 written + 14 left out (14 repeats, 0 saved earlier)* |
-| Sort rule · `<name>` | Under the bar, in 9.5 pt as under a group's bar, how the labels of a group without an order of its own are ordered: *Labels: Legacy order*, or the rule's order in words ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar)). Then each group: its code as the key, then *Sepatu · name contains "sepatu"*, *Lainnya · every order left* for the group without a filter, and after it *· Labels: Ship by Earliest first* when the group has an order of its own |
+| Sort rule · `<name>` | Under the bar, in 9.5 pt as under a group's bar, how the labels of a group without an order of its own are ordered: *Labels: Read order*, or the rule's order in words ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar)). Then each group: its code as the key, then *Sepatu · name contains "sepatu"*, *Lainnya · every order left* for the group without a filter, and after it *· Labels: Ship by Earliest first* when the group has an order of its own |
 | Versions | `schema 1.0 · Packing v0.2 · PDFium <version>` |
 
 A section with nothing to list says *none*. The group PDFs are on the group pages; an instant order's
@@ -68,7 +68,7 @@ pickup code is on its own label and is its tracking ID.
 Each group PDF in group order, as the v0.1 packing list printed it: a bar with the group's code and name
 (`A  Sepatu`) and, at its right, `<orders> orders · <units> units` (*1 order · 1 unit*); under the bar, one line in 9.5 pt that
 says how its labels are ordered, the group's own label order or the rule's as the batch saved it, in the
-Plan screen's words: *Labels: Total quantity High to low, then by Product name A to Z*, or *Labels: Legacy
+Plan screen's words: *Labels: Total quantity High to low, then by Product name A to Z*, or *Labels: Read
 order* ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar));
 it wraps when long and has no rule under it. Then each of its order contents in the
 order the group PDF prints them, as rows: its **number** in the group as the key (`A-1`, `A-2`, … — the

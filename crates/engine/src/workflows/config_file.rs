@@ -132,7 +132,7 @@ impl File<'_> {
             }
             let label_order = match &entry.label_order {
                 Some(raw) => self.label_order(raw)?,
-                None => LabelOrder::default(),
+                None => LabelOrder::legacy(),
             };
             rules.push(SortRule {
                 name: name.clone(),

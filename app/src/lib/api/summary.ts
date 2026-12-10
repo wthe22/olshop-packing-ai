@@ -100,13 +100,13 @@ export interface RuleGroup {
 
 export type SummaryPart =
   | { kind: "facts"; heading: string; right: string | null; rows: FactRow[] }
-  // The batch's sort rule: `label_order` is the line under its head, `Labels: Legacy order`.
+  // The batch's sort rule: `label_order` is the line under its head, `Labels: Read order`.
   | { kind: "rule"; heading: string; label_order: string; groups: RuleGroup[] }
   // Names with their counts that stand beside each other: the accounts, the couriers.
   | { kind: "counts"; heading: string; right: string | null; rows: FactRow[] }
   | { kind: "days"; heading: string; rows: DayRow[] }
   | { kind: "inputs"; heading: string; batches: BatchInputs[] }
-  // `label_order`: the line under a batch's group, `Labels: Legacy order`; null for a date's contents.
+  // `label_order`: the line under a batch's group, `Labels: Read order`; null for a date's contents.
   | { kind: "contents"; heading: string; right: string; label_order: string | null; rows: ContentRow[] }
   | { kind: "picks"; heading: string; rows: Pick[] };
 

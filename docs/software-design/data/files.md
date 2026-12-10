@@ -19,7 +19,7 @@ Root {
   orders_csv_sha256: Sha256     // of orders.csv as written
   order_contents_sha256: Sha256 // of order-contents.toml as written
   input_pdfs: Map<PdfID, LabelPdf>               // every input stored in the date folder, live or not
-  label_sort_rules: Map<RuleID, LabelSortRule>   // each rule a live batch used, as it was, its label orders included (rules-file/config.md)
+  label_sort_rules: Map<RuleID, LabelSortRule>   // each rule a live batch used, as it was, its label orders included (rules-file/config.md); one saved before v0.10 has no label_order: the legacy order until Check data writes it in (D-RULES-10)
   label_batches: List<LabelBatch>                // the live batches
   reprints: List<Reprint>
 }                               // then the line # sha256: <hex> of the text before it

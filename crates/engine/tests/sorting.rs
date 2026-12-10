@@ -182,7 +182,7 @@ fn a_group_that_takes_nothing_has_no_file_and_a_last_group_without_filter_leaves
     ];
     let plan = Plan {
         groups,
-        label_order: LabelOrder::default(),
+        label_order: LabelOrder::legacy(),
     };
     let sorted = sort_batch(&copies, &[0, 1], &plan, BatchId::new(2), &[]);
     assert_eq!(sorted.groups.len(), 1);

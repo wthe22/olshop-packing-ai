@@ -61,8 +61,8 @@ batch's summary does. The order contents list is long, so it is the last part.
 
 **Decision.** On a batch's summary PDF (of every account, or of one), under each group's bar, one line says
 how its labels are ordered: *Labels:* and the group's own label order, or the rule's when it has none, in the
-words of the Plan screen (*Labels: Total quantity High to low, then by Product name A to Z*); the legacy order
-reads *Labels: Legacy order*. The order is the one the batch was saved with, from the rule kept in its
+words of the Plan screen (*Labels: Total quantity High to low, then by Product name A to Z*); no field reads
+*Labels: Read order* ([D-RULES-10](rules.md)). The order is the one the batch was saved with, from the rule kept in its
 `day.toml` ([D-RULES-9](rules.md)). The line is a little smaller than a row, without a rule under it, and
 wraps when long; it is not repeated under a *(continued)* bar. The [Summary](../ui/summary.md) screen shows
 the same line under each group's head, muted. The day summary's order contents and the summary of several
@@ -75,7 +75,7 @@ window's in the tests. It holds no digit, so the verifier still reads each bar's
 
 **The rule's own order (2026-12-09).** The owner's words: in the summary view the sort rule's label order
 was not shown yet; show it, and make the part less plain. The Sort rule section says the rule's order under
-its bar, in the same words and size (*Labels: Legacy order*), and a group with an order of its own says it
+its bar, in the same words and size (*Labels: Read order*), and a group with an order of its own says it
 after its filter. On the screen the section is a table under *Group*, *Filter*, *Label order* (the owner's
 words, later that day: name the column Label order), the rule's line under its head as a group's; a group
 without a filter reads *Every order left* and one without its own order *As the rule*, both faint. Its words
