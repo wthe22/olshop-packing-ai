@@ -1,11 +1,13 @@
 <script lang="ts">
-  // Settings: the theme, the data folder with archiving old dates on its own, and *About* with
-  // **View Changelog**, as
-  // full-width groups of rows (the setting at the left, its control at the right). Every other
-  // choice has one fixed default, shown where it acts.
+  // Settings: the theme, the data folder with archiving old dates on its own, *About* with
+  // **View Changelog**, and *Version support*, as full-width groups of rows (the setting at the left,
+  // its control at the right). Every other choice has one fixed default, shown where it acts.
   import { untrack } from "svelte";
+  import changelogText from "../../CHANGELOG.md?raw";
   import { texts } from "../texts";
   import { unknownKeys, type About } from "./api/start";
+  import { schemaRecord } from "./changelog";
+  import { versionSupport } from "./versionSupport";
   import { ArchiveAuto } from "./archiveAuto.svelte";
   import type { Archiving } from "./archiving.svelte";
   import { access } from "./readOnly.svelte";
@@ -39,6 +41,9 @@
   void auto.load();
 
   const words = texts.settings;
+
+  // The version that raised each stored file's major number last.
+  const record = schemaRecord(changelogText);
 
   // Read each time Settings opens, so a rules file changed meanwhile is read again.
   let unknown: string[] = $state([]);
@@ -139,7 +144,7 @@
         </div>
       </div>
       {#if about}
-        {#each [[words.version, about.version], [words.built, about.built], [words.pdfium, about.pdfium], ...about.schemas.map((row) => [words.schema(row.file), row.schema])] as [label, value] (label)}
+        {#each [[words.version, about.version], [words.built, about.built], [words.pdfium, about.pdfium]] as [label, value] (label)}
           <div class="row fact">
             <span class="what">{label}</span>
             <span class="value">{value}</span>
@@ -155,6 +160,34 @@
       </div>
     </div>
   </section>
+
+  {#if about}
+    <section>
+      <h3>{words.support}</h3>
+      <div class="group">
+        <table class="support">
+          <thead>
+            <tr>
+              <th>{words.supportColumns.file}</th>
+              <th>{words.supportColumns.version}</th>
+              <th>{words.supportColumns.migration}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each versionSupport(about.schemas, record) as row (row.file)}
+              <tr>
+                <th scope="row">{row.file}</th>
+                <td><span class="schema">{row.schema}</span><span class="muted">{words.orLater(row.since)}</span></td>
+                <!-- This copy reads no file of an older major, so it converts none; a lower Y of its own
+                     major reads as it is. -->
+                <td class="muted">{words.noMigration}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {/if}
 </div>
 
 <style>
@@ -237,6 +270,62 @@
   .value {
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
+  }
+
+  .support {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  /* The column heads of the Plan screen. */
+  .support thead th {
+    padding: 0.4rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .support thead th:first-child {
+    width: 28%;
+    border-top-left-radius: var(--radius-lg);
+  }
+
+  .support thead th:nth-child(2) {
+    width: 36%;
+  }
+
+  .support thead th:last-child {
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  .support tbody th,
+  .support td {
+    padding: 0.45rem 1rem;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .support tbody th {
+    font-weight: 600;
+  }
+
+  .support tbody tr + tr > * {
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .schema {
+    margin-right: 0.4rem;
+  }
+
+  .muted {
+    color: var(--text-muted);
   }
 
   .controls {

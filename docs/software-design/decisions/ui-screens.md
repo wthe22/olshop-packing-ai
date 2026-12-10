@@ -235,3 +235,18 @@ With the screen good, the owner asked to rework the PDF to match.
 
 **Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md),
 [summary PDF](../labels/summary-pdf.md#the-pick-pages), [range summary PDF](../labels/range-summary.md).
+
+## D-UI-32 — About shows the versions as a table, Version support
+
+**Decision.** Settings shows the stored files' versions as olshop-manager's *About* does: a table *Version
+support* under its own heading after *About*, a row a stored file, *File*, *Version* and *Migration*. The
+version is the schema this copy writes with, muted after it, the oldest Packing whose saved file it reads
+(*3.1 (v0.8.0 or later)*): the version that raised the file's major number last, as the changelog's record
+names it. *Migration* names the older major schemas this copy converts and the versions that wrote them;
+this copy converts none, so each row says *None*. *About* keeps Version, Built and PDFium; the six rows
+*day.toml schema 3.1* and the like go.
+
+**Why.** The owner's words (2026-12-10): see how the about version support is made in the olshop-manager
+repo, and adjust the about page to view versions like that too.
+
+**Applies to.** [Settings](../ui/settings.md#version-support).

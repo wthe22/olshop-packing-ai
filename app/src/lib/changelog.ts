@@ -2,8 +2,9 @@
 // version's marks, a line each (`Migration`, `No longer opens 0.8.0-beta.4 and older`); then a
 // `### <area>` heading for each page or output the build changed; under each heading its changes as
 // `- [Kind] Headline` lines, the indented lines after one its detail. What comes before the first
-// entry is the file's own note and is not shown. A word the file gets wrong is an error, so the tests
-// catch it rather than the owner.
+// entry is the file's own note and is not shown, but for its record of the saved files' major schema
+// numbers (`schemaRecord`). A word the file gets wrong is an error, so the tests catch it rather than
+// the owner.
 
 // What a change is. Every change has one: New (added), Improved (works better), Fixed (a fault put
 // right), Changed (works differently than before), Removed (taken out).
@@ -130,6 +131,27 @@ export function parseChangelog(text: string): Release[] {
     }
   }
   return releases;
+}
+
+// A line of the note's record: `- \`day.toml\` 3 since 0.8.0`.
+const RECORD = /^- `([^`]+)` (\d+) since (\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$/;
+
+// A saved file's major schema number and the version that raised it last.
+export interface SchemaRecord {
+  // `day.toml`.
+  file: string;
+  major: number;
+  // `0.8.0`.
+  since: string;
+}
+
+// The note's record, a line a saved file, in its order; the entries' lines are not part of it.
+export function schemaRecord(text: string): SchemaRecord[] {
+  const note = text.split(/\r?\n## /)[0];
+  return note.split(/\r?\n/).flatMap((line) => {
+    const found = RECORD.exec(line);
+    return found ? [{ file: found[1], major: Number(found[2]), since: found[3] }] : [];
+  });
 }
 
 // A text as plain words and `code`: the parts between backticks are a file's name or its words. A

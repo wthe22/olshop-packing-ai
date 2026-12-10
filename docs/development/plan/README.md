@@ -7,9 +7,24 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-09)
+## Status (2026-12-10)
 
-- **Handoff of 2026-12-09, last (latest) — v0.9.0-beta.3: the picks name the item on every row, on the
+- **Handoff of 2026-12-10 (latest) — v0.9.0-beta.4: the versions in Settings as a table, Version
+  support.** The owner's words of 2026-12-10: see how the about version support is made in the
+  olshop-manager repo, and adjust the about page to view versions like that too. Settings now ends with
+  *Version support*, a table under its own heading as the manager's: a row a stored file, *File*,
+  *Version* and *Migration* ([D-UI-32](../../software-design/decisions/ui-screens.md)). *Version* is the
+  schema this copy writes and, muted, the oldest Packing whose saved file it reads, *3.1 (v0.8.0 or
+  later)*, taken from the record in the note of `app/CHANGELOG.md`; *Migration* is *None* on every row,
+  because this copy converts no file of an older major (the start's **Migrate** of a `3.0` date stays as
+  it was). *About* keeps Version, Built and PDFium; the six rows *day.toml schema 3.1* and the like are
+  gone. No stored data changed; no migration. The changelog entry, under *Settings*: `[Improved] The
+  stored files' versions are a table, Version support`. What to look at: Settings, at the end, in both
+  themes; the owner's answer (good, or what to change, such as names in place of the file names, or the
+  Migration column left out while it says only None) goes into `docs/reviews/ui.md`. The user guide's
+  picture `images/09-settings.png` still shows the old rows: it is taken again with the next screenshots.
+
+- **Handoff of 2026-12-09, last — v0.9.0-beta.3: the picks name the item on every row, on the
   screen and in the PDFs; an opened item's variants indented.** The owner's words of 2026-12-09: the
   PDF is much better now, but the pick summary still needs rework; the pick summary table in the app also
   looks ugly; improve the layout, in the app first, the PDF later when the app's is good. A first try

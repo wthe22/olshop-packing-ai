@@ -1,22 +1,27 @@
 # Settings
 
 One page over the current screen, full width: three groups of rows, each row the setting at the left (its
-name and a line under it) and its control at the right.
+name and a line under it) and its control at the right, then the table *Version support*.
 
 ```
 ┌ Settings ──────────────────────────────────────────────────────────────────────────── [×] ┐
 │ APPEARANCE                                                                                │
 │ ┌───────────────────────────────────────────────────────────────────────────────────────┐ │
-│ │ Theme                                                    [☀ Light][☾ Dark][▭ System] │ │
+│ │ Theme                                                     [☀ Light][☾ Dark][▭ System] │ │
 │ │ Light, dark, or the same as Windows.                                                  │ │
 │ └───────────────────────────────────────────────────────────────────────────────────────┘ │
 │ DATA                                                                                      │
-│ │ Data folder  C:Packingpacking-data                             [Open] [Change]     │ │
-│ │ Archive dates older than [ 60 ] days                          [Off] [On]       │ │
+│ │ Data folder  C:\Packing\packing-data                                  [Open] [Change] │ │
+│ │ Archive dates older than [ 60 ] days                                       [Off] [On] │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.9.0-beta.3 — Sorts the day's label PDFs into group PDFs to print        │ │
-│ │ Version v0.9.0-beta.3 · PDFium chromium/7881 · day.toml schema 3.1 · …, one row each    │ │
-│ │ Changelog                                                       [View Changelog]      │ │
+│ │ ◈ Packing v0.9.0-beta.4 — Sorts the day's label PDFs into group PDFs to print         │ │
+│ │ Version v0.9.0-beta.4 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each     │ │
+│ │ Changelog                                                            [View Changelog] │ │
+│ VERSION SUPPORT                                                                           │
+│ │ FILE                      VERSION                         MIGRATION                   │ │
+│ │ day.toml                  3.1 (v0.8.0 or later)           None                        │ │
+│ │ orders.csv                2.1 (v0.8.0 or later)           None                        │ │
+│ │ …, a row each stored file                                                             │ │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -26,8 +31,9 @@ name and a line under it) and its control at the right.
 | Data | Data folder | The folder of `packing-app.toml` + **Open** + **Change** |
 | Data | *Archive dates older than [60] days* | *Off* to begin with. **On** keeps the number (at least 1), asks first when it would archive any date now ([Archive](archive.md)'s question), archives those, and writes `archive_after_days` into `packing-app.toml`; **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml` or `config.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
-| About | The program's name, version and what it does; then Version (`v0.9.0-beta.3`), Built (the time the program was compiled, `2026-10-30 09:15`), PDFium, and the schema this copy writes of each stored file, one row each: *day.toml schema* `3.1`, *orders.csv schema* `2.1`, *order-contents.toml schema* `1.1`, *parser.toml schema* `1.0`, *config.toml schema* `1.0`, *packing-app.toml schema* `1.0` ([data](../data/README.md#types-versions-and-names)) | — |
+| About | The program's name, version and what it does; then Version (`v0.9.0-beta.4`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
+| Version support | A table under its own heading, as [the version support](#version-support) says | — |
 
 There are no other settings: every other choice has one fixed default, shown where it acts
 ([D-APP-16](../decisions/app-features.md)). There is no log file: a date's files hold what was saved
@@ -39,6 +45,21 @@ There are no other settings: every other choice has one fixed default, shown whe
 `<old folder>` stays where it is." It writes `packing-app.toml` (a path inside the program's folder is
 written relative to it) and opens the folder as at start
 ([program › Start](../app/program.md#start)). A draft being prepared asks first. Nothing is moved.
+
+## Version support
+
+The stored files, a row each in the program's order (`day.toml`, `orders.csv`, `order-contents.toml`,
+`parser.toml`, `config.toml`, `packing-app.toml`), under the column heads *File*, *Version* and *Migration*
+([D-UI-32](../decisions/ui-screens.md)):
+
+- **Version**: the schema this copy writes, `3.1`, and after it, muted, *(v0.8.0 or later)*: the version that
+  raised the file's major number last, so the oldest Packing whose saved file this copy reads. It comes from
+  the record in the note of `app/CHANGELOG.md`, which the tests hold to the code
+  ([D-APP-49](../decisions/versions.md)); the schema from the program.
+- **Migration**: the older major schemas this copy converts, and the versions that wrote them. This copy
+  reads no file of an older major ([D-APP-34](../decisions/versions.md)), so every row says *None*, muted. A
+  lower Y of its own major reads as it is: **Migrate** at the start only writes it again
+  ([D-APP-51](../decisions/versions.md)).
 
 ## The version
 

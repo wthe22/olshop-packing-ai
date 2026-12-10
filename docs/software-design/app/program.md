@@ -41,7 +41,7 @@
 | `reprint(selection, progress)` | One PDF of the ticked orders' pages (or under **Select all** every order found but the unticked), verified, committed ([reprint](reprint.md#reprint)) | The file, or the verifier's findings |
 | `show_in_folder(path)` | `explorer.exe "<path>"`, the path the only argument; a path that is not there is refused, since Explorer would open its home page | — |
 | `settings_get()` / `settings_set(data_dir)` | Settings ([settings](../ui/settings.md)) | — |
-| `about()` | The app version, the build time and the PDFium version | — |
+| `about()` | The app version, the build time, the PDFium version and the schema this copy writes of each stored file | — |
 | `data_changes()` | The window's look for other copies' writes, each time it gets the focus ([Several copies](#several-copies)) | Whether the open date and the panel changed |
 
 `explorer.exe /select,<path>` is not used: Explorer parses `/select,` itself and does not understand the

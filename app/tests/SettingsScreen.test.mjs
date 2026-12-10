@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Settings screen drawn and pressed: the theme's choice, the data folder's buttons, *Archive
-// automatically* with its question, the keys a file holds that this version does not know, and
-// *About*. The back end is faked; nothing is written.
+// automatically* with its question, the keys a file holds that this version does not know, *About*
+// and *Version support*. The back end is faked; nothing is written.
 //
 // Run in `app/`: `npm test`.
 
@@ -13,6 +13,8 @@ import { useBackend } from "./backend.mjs";
 
 const { default: SettingsScreen } = await import("../src/lib/SettingsScreen.svelte");
 const { texts } = await import("../src/texts.ts");
+const { schemaRecord } = await import("../src/lib/changelog.ts");
+const { default: changelogText } = await import("../CHANGELOG.md?raw");
 
 const words = texts.settings;
 
@@ -20,7 +22,10 @@ const about = {
   version: "0.9.0-alpha.9",
   built: "2026-12-02",
   pdfium: "chromium/7881",
-  schemas: [{ file: "day.toml", schema: "3" }],
+  schemas: [
+    { file: "day.toml", schema: "3.1" },
+    { file: "parser.toml", schema: "1.0" },
+  ],
 };
 
 // Settings with every callback recorded by its name, and archiving that answers `yes` to its question.
@@ -67,7 +72,16 @@ test("the data folder is shown with Open and Change, and About lists the facts o
   await fireEvent.click(screen.getByRole("button", { name: words.viewChangelog }));
   assert.deepEqual(pressed, ["open", "change", "changelog"]);
   assert.ok(screen.getByText("chromium/7881"));
-  assert.ok(screen.getByText(words.schema("day.toml")));
+});
+
+test("Version support: each stored file's schema, since the version the changelog's record names, and no migration", () => {
+  useBackend({ archive_after_days: () => null, unknown_keys: () => [] });
+  draw();
+  const record = schemaRecord(changelogText);
+  const since = (file) => record.find((line) => line.file === file).since;
+  const row = (file) => screen.getByRole("rowheader", { name: file }).closest("tr").textContent;
+  assert.equal(row("day.toml"), `day.toml3.1${words.orLater(since("day.toml"))}${words.noMigration}`);
+  assert.equal(row("parser.toml"), `parser.toml1.0${words.orLater(since("parser.toml"))}${words.noMigration}`);
 });
 
 test("keys a file holds that this version does not know get a row, each on its own line", async () => {

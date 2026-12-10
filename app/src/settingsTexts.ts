@@ -33,8 +33,12 @@ export const settingsTexts = {
   version: "Version",
   built: "Built",
   pdfium: "PDFium",
-  // One line per stored file: "day.toml schema".
-  schema: (file: string) => `${file} schema`,
+  // A row per stored file: the schema this copy writes, then, muted, the oldest version whose file it
+  // reads ("3.1 (v0.8.0 or later)"), and the older schemas it migrates.
+  support: "Version support",
+  supportColumns: { file: "File", version: "Version", migration: "Migration" },
+  orLater: (version: string) => `(v${version} or later)`,
+  noMigration: "None",
   changelog: "Changelog",
   changelogHint: "What changed in this version, build by build.",
   viewChangelog: "View Changelog",

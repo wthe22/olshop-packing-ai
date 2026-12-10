@@ -9,7 +9,16 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { AREAS, KINDS, changesSince, minorOf, parseChangelog, spans, versionBefore } from "../src/lib/changelog.ts";
+import {
+  AREAS,
+  KINDS,
+  changesSince,
+  minorOf,
+  parseChangelog,
+  schemaRecord,
+  spans,
+  versionBefore,
+} from "../src/lib/changelog.ts";
 
 const appDir = new URL("..", import.meta.url);
 const version = readFileSync(new URL("../Cargo.toml", appDir), "utf8").match(/^\s*version\s*=\s*"([^"]+)"/m)[1];
@@ -171,9 +180,6 @@ const SCHEMAS = {
   "packing-app.toml": ["crates/engine/src/record/mod.rs", "SCHEMA"],
 };
 
-// The note's record: `- \`day.toml\` 3 since 0.8.0`, a line a saved file.
-const RECORD = /^- `([^`]+)` (\d+) since (\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$/;
-
 // `[0, 9]` of `0.9.0-alpha.1`.
 const minorNumbers = (version) => minorOf(version).split(".").map(Number);
 const olderMinor = (a, b) => {
@@ -181,13 +187,27 @@ const olderMinor = (a, b) => {
   return x[0] < y[0] || (x[0] === y[0] && x[1] < y[1]);
 };
 
+test("the record is the note's lines of a saved file, its major number and the version that raised it", () => {
+  const text = [
+    "# Changelog",
+    "",
+    "- `day.toml` 3 since 0.8.0",
+    "- `orders.csv` 2 since 0.9.0-beta.4",
+    "- a line of the note",
+    "",
+    "## 0.9.0-beta.4 — 2026-12-10",
+    "",
+    "### Settings",
+    "- `config.toml` 1 since 0.9.0",
+  ].join("\n");
+  assert.deepEqual(schemaRecord(text), [
+    { file: "day.toml", major: 3, since: "0.8.0" },
+    { file: "orders.csv", major: 2, since: "0.9.0-beta.4" },
+  ]);
+});
+
 test("the saved files' major schema numbers are the code's, and each raise marks its version Migration", () => {
-  const note = changelog.split(/\r?\n## /)[0];
-  const record = note
-    .split(/\r?\n/)
-    .map((line) => RECORD.exec(line))
-    .filter((found) => found !== null)
-    .map(([, file, major, since]) => ({ file, major: Number(major), since }));
+  const record = schemaRecord(changelog);
   assert.deepEqual(record.map((line) => line.file).sort(), Object.keys(SCHEMAS).sort(), "a line a saved file");
 
   const versions = releases.map((release) => release.version);
