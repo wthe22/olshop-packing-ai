@@ -3,9 +3,6 @@
   "files": {
     "app/vite.config.js": {
       "ts_ignore": 1
-    },
-    "crates/pdf/tests/common/mod.rs": {
-      "allow": 1
     }
   }
 }

@@ -46,7 +46,6 @@ export const texts = {
   },
 
   start: {
-    welcome: "Welcome to Packing",
     ask: "Where should Packing keep its data?",
     explain:
       "The labels, group PDFs and summary PDFs are kept there, one folder per date.",

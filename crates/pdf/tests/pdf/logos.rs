@@ -1,7 +1,7 @@
 //! The page logos: which images are candidates, their byte hash and the appearance
 //! hash of a masked logo (courier.md items 1 and 3). The pictures are built in the test.
 
-mod common;
+use crate::common;
 
 use image::{DynamicImage, Rgba, RgbaImage};
 use packing_pdf::{logo, read};

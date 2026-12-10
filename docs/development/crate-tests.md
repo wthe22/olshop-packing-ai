@@ -33,7 +33,7 @@ continues it; the same order twice is two copies; the four stops (a first page t
 continuation of another order, a label part without an Order ID, plain labels); the courier and its clue
 (logo, shape, text, form, tag; disagreeing, conflicting or bare-number clues name nothing); the instant
 label's tag and its pickup code as its tracking ID; a split label's slip page continuing its label, and one
-with another tracking ID not; the printed total per copy; the page fingerprint. `crates/pdf/tests/copies.rs`:
+with another tracking ID not; the printed total per copy; the page fingerprint. `crates/pdf/tests/pdf/copies.rs`:
 `labels-slip.pdf` read through PDFium into copies gives `expected-labels.json`
 
 ## Repeats
@@ -62,7 +62,7 @@ keeping both orders as text, the default as no key
 
 ## The v0.2 chain
 
-`crates/pdf/tests/pipeline.rs`: the repeat fixture read through PDFium → copies → one copy per order (keep the
+`crates/pdf/tests/pdf/pipeline.rs`: the repeat fixture read through PDFium → copies → one copy per order (keep the
 first) → plan → the batch as saved, against `expected-repeat.json`: the copies, the kept and the left-out with
 the copy kept, the batch's orders, contents and findings, and a second save of the same files finding every
 order saved; order 104, drawn in whole strings with its product name split at a font change, read whole.

@@ -1,11 +1,9 @@
-//! What a reader passes over: the keys of a TOML file and the fields of a JSON record this version
-//! does not know (data/README.md, *Types, versions and names*). They stay in the file; this only
-//! finds them, so the owner can look.
+//! What a reader passes over: the keys of a TOML file this version does not know (data/README.md,
+//! *Types, versions and names*). They stay in the file; this only finds them, so the owner can look.
 
 use std::fmt;
 
 use serde::de::DeserializeOwned;
-use serde_json::Value;
 use toml_edit::{Document, Item, Table};
 
 /// A key of a TOML file this version does not read, with its line when it can be found.
@@ -59,38 +57,6 @@ pub fn unknown_toml_keys<T: DeserializeOwned>(text: &str) -> Vec<UnknownKey> {
     keys
 }
 
-/// The fields of `found` that `known` (the same record read and written back by this version) does
-/// not have, as paths: `orders[3].colour`. A field that holds `null` carries nothing and is not named.
-pub fn unknown_json_fields(found: &Value, known: &Value) -> Vec<String> {
-    let mut fields = Vec::new();
-    walk(found, known, &mut Vec::new(), &mut fields);
-    fields
-}
-
-fn walk(found: &Value, known: &Value, path: &mut Vec<Step>, fields: &mut Vec<String>) {
-    match (found, known) {
-        (Value::Object(found), Value::Object(known)) => {
-            for (key, value) in found {
-                path.push(Step::Key(key.clone()));
-                match known.get(key) {
-                    Some(known) => walk(value, known, path, fields),
-                    None if value.is_null() => {}
-                    None => fields.push(path_text(path)),
-                }
-                path.pop();
-            }
-        }
-        (Value::Array(found), Value::Array(known)) => {
-            for (index, (value, known)) in found.iter().zip(known).enumerate() {
-                path.push(Step::Index(index));
-                walk(value, known, path, fields);
-                path.pop();
-            }
-        }
-        _ => {}
-    }
-}
-
 fn steps(path: &serde_ignored::Path) -> Vec<Step> {
     use serde_ignored::Path;
     let (parent, step) = match path {
@@ -142,7 +108,6 @@ fn line_of(text: &str, offset: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use serde::Deserialize;
-    use serde_json::json;
 
     use super::*;
 
@@ -199,17 +164,5 @@ mod tests {
             line: Some(2),
         };
         assert_eq!(key.to_string(), "line 2: colour");
-    }
-
-    #[test]
-    fn a_json_field_the_record_written_back_lacks_is_named_by_its_path() {
-        let found =
-            json!({"seq": 2, "orders": [{"id": 1}, {"id": 2, "colour": "red"}], "note": {"a": 1}});
-        let known = json!({"seq": 2, "orders": [{"id": 1}, {"id": 2}], "area": null});
-        assert_eq!(
-            unknown_json_fields(&found, &known),
-            ["note", "orders[1].colour"]
-        );
-        assert!(unknown_json_fields(&known, &known).is_empty());
     }
 }

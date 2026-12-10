@@ -30,7 +30,6 @@ export const planTexts = {
   moveUp: "Move up",
   moveDown: "Move down",
   expand: "Label order and order contents",
-  collapse: "Hide order contents",
   addGroup: "Add Group",
   editRule: "Edit sort rule",
   addCode: "Code",

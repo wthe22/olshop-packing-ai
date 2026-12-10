@@ -9,10 +9,10 @@ import { texts } from "../src/texts.ts";
 
 test("the Day screen's counts read singular where they should", () => {
   assert.deepEqual(
-    [1, 88].map((n) => [texts.day.orderWord(n), texts.day.contentWord(n), texts.day.pageWord(n)]),
+    [1, 88].map((n) => [texts.day.orderWord(n), texts.day.contentWord(n)]),
     [
-      ["order", "content", "page"],
-      ["orders", "contents", "pages"],
+      ["order", "content"],
+      ["orders", "contents"],
     ],
   );
   assert.equal(texts.day.leftOut(14), "Left out: 14 ▸");

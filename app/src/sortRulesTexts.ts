@@ -73,7 +73,6 @@ export const sortRulesTexts = {
   addBox: "+ group",
   removeBox: "× group",
   not: "not",
-  boxEmpty: "This group is empty",
   helpExamples: "Help: examples ▸",
   // The filter language examples shown by *Help: examples ▸*.
   examples: [

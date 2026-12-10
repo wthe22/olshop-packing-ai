@@ -1,9 +1,7 @@
 //! Shared helpers for the PDF integration tests.
 
-#![allow(dead_code)]
-
 use std::ops::Deref;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use pdfium_render::prelude::Pdfium;
@@ -30,11 +28,6 @@ pub fn bind() -> Option<Bound> {
         pdfium: packing_pdf::bind(&dir).expect("bind pdfium"),
         _lock: lock,
     })
-}
-
-/// Whether the packed Arial/Consola fonts are installed.
-pub fn fonts_available() -> bool {
-    Path::new(r"C:\Windows\Fonts\arial.ttf").exists()
 }
 
 /// A unique path under the system temp directory, for written test output.

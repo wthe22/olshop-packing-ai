@@ -66,61 +66,6 @@ impl Schema {
     }
 }
 
-/// Whether app version `found` is newer than `ours` (`0.8.0-alpha.10` after `0.8.0-alpha.9`, `0.8.0`
-/// after both), by semantic version precedence; a version that does not read is not newer.
-pub fn newer_app(found: &str, ours: &str) -> bool {
-    match (AppVersion::parse(found), AppVersion::parse(ours)) {
-        (Some(found), Some(ours)) => found > ours,
-        _ => false,
-    }
-}
-
-/// An app version in semantic version order: the numbers, then a pre-release below its release.
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
-struct AppVersion {
-    numbers: Vec<u64>,
-    stage: Stage,
-}
-
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
-enum Stage {
-    PreRelease(Vec<Identifier>),
-    Release,
-}
-
-/// A pre-release identifier: a number sorts below a word, numbers by value, words by text.
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
-enum Identifier {
-    Number(u64),
-    Word(String),
-}
-
-impl AppVersion {
-    fn parse(text: &str) -> Option<Self> {
-        let (numbers, pre) = match text.split_once('-') {
-            Some((numbers, pre)) => (numbers, Some(pre)),
-            None => (text, None),
-        };
-        let numbers: Vec<u64> = numbers
-            .split('.')
-            .map(|part| part.parse().ok())
-            .collect::<Option<_>>()?;
-        let identifiers: Vec<Identifier> = pre
-            .into_iter()
-            .flat_map(|pre| pre.split('.'))
-            .map(|part| match part.parse() {
-                Ok(number) => Identifier::Number(number),
-                Err(_) => Identifier::Word(part.to_string()),
-            })
-            .collect();
-        let stage = match pre {
-            Some(_) => Stage::PreRelease(identifiers),
-            None => Stage::Release,
-        };
-        Some(Self { numbers, stage })
-    }
-}
-
 impl fmt::Display for Schema {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}.{}", self.major, self.minor)
@@ -191,25 +136,6 @@ mod tests {
             [Schema::new(2, 0), Schema::new(2, 1)]
         );
         assert_eq!(Schema::new(1, 0).behind(), []);
-    }
-
-    #[test]
-    fn an_app_version_is_newer_by_semantic_version_order() {
-        let cases = [
-            ("0.8.0-alpha.10", "0.8.0-alpha.9", true),
-            ("0.8.0-alpha.9", "0.8.0-alpha.10", false),
-            ("0.8.0-alpha.1", "0.8.0-alpha", true),
-            ("0.8.0-beta", "0.8.0-alpha.10", true),
-            ("0.8.0", "0.8.0-alpha.10", true),
-            ("0.9.0", "0.8.0", true),
-            ("0.10.0", "0.9.1", true),
-            ("0.8.0-alpha.10", "0.8.0-alpha.10", false),
-            ("0.8.0", "0.7.0", true),
-            ("next", "0.8.0", false),
-        ];
-        for (found, ours, want) in cases {
-            assert_eq!(newer_app(found, ours), want, "{found} after {ours}");
-        }
     }
 
     #[test]

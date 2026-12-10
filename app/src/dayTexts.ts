@@ -55,10 +55,9 @@ export const dayTexts = {
   // A batch's *Summary* and *Day summary* open the Summary screen.
   summary: "Summary",
   // The words of a card's counts, each count in a column of its own after its number: a group
-  // PDF's orders and their order contents ("88 orders  3 contents"), a reprint's orders and pages.
+  // PDF's orders and their order contents ("88 orders  3 contents").
   orderWord: (n: number) => (n === 1 ? "order" : "orders"),
   contentWord: (n: number) => (n === 1 ? "content" : "contents"),
-  pageWord: (n: number) => (n === 1 ? "page" : "pages"),
   // A batch's copies left out (repeats, orders saved earlier), expanding to one line each.
   leftOut: (n: number) => `Left out: ${n} ▸`,
   // "580000000000000042 · labels_3.pdf p. 12–13 · repeat in this batch: the copy in labels_1.pdf p. 4 stays".

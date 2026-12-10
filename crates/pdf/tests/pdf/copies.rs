@@ -3,7 +3,7 @@
 //! area, weight, lines and printed total — each courier with the clue the label offers, and its sender's name; the repeat
 //! inputs ask about the shop no account lists, as their answer has it; `labels-plain.pdf` stops.
 
-mod common;
+use crate::common;
 
 use std::sync::atomic::AtomicBool;
 

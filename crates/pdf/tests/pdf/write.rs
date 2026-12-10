@@ -1,6 +1,6 @@
 //! Copying pages: copied pages keep their page count and text.
 
-mod common;
+use crate::common;
 
 use packing_pdf::{read, write};
 use testkit::testdata;

@@ -2,7 +2,7 @@
 //! of its sender → orders (one copy each, the rest left out) → plan → the saved batch,
 //! against `expected-repeat.json`.
 
-mod common;
+use crate::common;
 
 use std::collections::BTreeMap;
 use std::sync::atomic::AtomicBool;

@@ -177,24 +177,6 @@ export const outputPdf = (day: string, file: string): Promise<ArrayBuffer> =>
 export const setSent = (day: string, batch: number, group: string, sent: boolean): Promise<void> =>
   invoke("set_sent", { day, batch, group, sent });
 
-// *Day summary*: write the date's summary PDF from its files, of every account or of one; the
-// file's path comes back. A day summary open in a PDF viewer that locks it stops the write with the
-// file named.
-export const writeDaySummary = (day: string, account: string | null): Promise<string> =>
-  invoke("day_summary", { day, account });
-
-// An account's summary of a batch: its path when kept, else the verifier's findings (nothing kept).
-export interface AccountSummary {
-  path: string | null;
-  errors: string[];
-}
-
-export const accountSummaryPdf = (
-  day: string,
-  batch: number,
-  account: string,
-): Promise<AccountSummary> => invoke("account_summary_pdf", { day, batch, account });
-
 // *Revert* `batch`, the newest; one that is no longer the newest (another copy of the app saved
 // since) is refused. A file open in a PDF viewer stops it with the file named.
 // The batch's PDFs are copied into a new folder of `saveTo`, or discarded when it is `null`; the new
