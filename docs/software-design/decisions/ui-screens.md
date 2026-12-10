@@ -243,13 +243,15 @@ support* under its own heading after *About*, a row a stored file, *File*, *Vers
 version is the schema this copy writes with, muted after it, the oldest Packing whose saved file it reads
 (*3.1 (v0.8.0 or later)*): the version that raised the file's major number last, as the changelog's record
 names it. *Migration* names the older schemas of the file this copy can migrate, as the program says
-(`day.toml` *3.0*, which **Migrate** writes again as `3.1`); *None* when it can migrate none of them. *About*
+(`day.toml` *3.0*, which **Migrate** writes again as `3.1`), each with the Packing versions that saved it,
+from the changelog's record (*3.0 (v0.8.0)*); *None* when it can migrate none of them. *About*
 keeps Version, Built and PDFium; the six rows *day.toml schema 3.1* and the like go.
 
 **Why.** The owner's words (2026-12-10): see how the about version support is made in the olshop-manager
 repo, and adjust the about page to view versions like that too. Build `0.9.0-beta.4` named only the older
 majors converted, so every row said *None*; then: migration should say 3.0 if the program can actually
 migrate that version, a field of what the program is capable of migrating from, and *None* meaning the
-app has no migration capability for that data.
+app has no migration capability for that data. Then: the migration from 3.0 does not show what version
+it is on, since what version, like the one in the Version column; find out and fill it.
 
 **Applies to.** [Settings](../ui/settings.md#version-support).

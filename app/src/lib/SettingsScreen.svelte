@@ -6,7 +6,6 @@
   import changelogText from "../../CHANGELOG.md?raw";
   import { texts } from "../texts";
   import { unknownKeys, type About } from "./api/start";
-  import { schemaRecord } from "./changelog";
   import { versionSupport } from "./versionSupport";
   import { ArchiveAuto } from "./archiveAuto.svelte";
   import type { Archiving } from "./archiving.svelte";
@@ -41,9 +40,6 @@
   void auto.load();
 
   const words = texts.settings;
-
-  // The version that raised each stored file's major number last.
-  const record = schemaRecord(changelogText);
 
   // Read each time Settings opens, so a rules file changed meanwhile is read again.
   let unknown: string[] = $state([]);
@@ -174,12 +170,20 @@
             </tr>
           </thead>
           <tbody>
-            {#each versionSupport(about.schemas, record) as row (row.file)}
+            {#each versionSupport(about.schemas, changelogText) as row (row.file)}
               <tr>
                 <th scope="row">{row.file}</th>
                 <td><span class="schema">{row.schema}</span><span class="muted">{words.orLater(row.since)}</span></td>
                 {#if row.migrates.length > 0}
-                  <td>{row.migrates.join(", ")}</td>
+                  <td>
+                    {#each row.migrates as older (older.schema)}
+                      <div>
+                        <span class="schema">{older.schema}</span><span class="muted"
+                          >{words.savedBy(older.from, older.to)}</span
+                        >
+                      </div>
+                    {/each}
+                  </td>
                 {:else}
                   <td class="muted">{words.noMigration}</td>
                 {/if}

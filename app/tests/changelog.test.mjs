@@ -1,7 +1,7 @@
 // The changelog's form, read as the View Changelog page reads it: builds, their marks, their page
 // headings, each change's kind, To do flag, headline and detail; every mistake the file can hold is an
 // error; and `app/CHANGELOG.md` itself keeps the rules its own note states, its record of the saved
-// files' major schema numbers the code's own.
+// files' major schema numbers, and of `day.toml`'s minor ones, the code's own.
 //
 // Run in `app/`: `npm test`.
 
@@ -14,6 +14,7 @@ import {
   KINDS,
   changesSince,
   minorOf,
+  minorRecord,
   parseChangelog,
   schemaRecord,
   spans,
@@ -192,6 +193,7 @@ test("the record is the note's lines of a saved file, its major number and the v
     "# Changelog",
     "",
     "- `day.toml` 3 since 0.8.0",
+    "- `day.toml` 3.1 since 0.9.0-alpha.7",
     "- `orders.csv` 2 since 0.9.0-beta.4",
     "- a line of the note",
     "",
@@ -199,11 +201,28 @@ test("the record is the note's lines of a saved file, its major number and the v
     "",
     "### Settings",
     "- `config.toml` 1 since 0.9.0",
+    "- `config.toml` 1.1 since 0.9.0",
   ].join("\n");
   assert.deepEqual(schemaRecord(text), [
     { file: "day.toml", major: 3, since: "0.8.0" },
     { file: "orders.csv", major: 2, since: "0.9.0-beta.4" },
   ]);
+  assert.deepEqual(minorRecord(text), [{ file: "day.toml", schema: "3.1", since: "0.9.0-alpha.7" }]);
+});
+
+test("day.toml, which Migrate writes, has a line for each minor number raised since its major", () => {
+  const code = readFileSync(new URL("../crates/store/src/day/day_toml.rs", appDir), "utf8");
+  const [, major, minor] = /const DAY_TOML_SCHEMA: Schema = Schema::new\((\d+), (\d+)\)/.exec(code);
+  const lines = minorRecord(changelog);
+  const want = Array.from({ length: Number(minor) }, (_, at) => `${major}.${at + 1}`);
+  assert.deepEqual(lines.map((line) => `${line.file} ${line.schema}`), want.map((schema) => `day.toml ${schema}`));
+  const versions = releases.map((release) => release.version);
+  for (const { schema, since } of lines) {
+    assert.ok(
+      versions.includes(since) || olderMinor(since, versions.at(-1)),
+      `day.toml ${schema}: ${since} has no entry; a release names itself for its builds`,
+    );
+  }
 });
 
 test("the saved files' major schema numbers are the code's, and each raise marks its version Migration", () => {

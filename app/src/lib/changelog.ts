@@ -133,8 +133,11 @@ export function parseChangelog(text: string): Release[] {
   return releases;
 }
 
-// A line of the note's record: `- \`day.toml\` 3 since 0.8.0`.
+// The note's record: a line a saved file for its major number, `- \`day.toml\` 3 since 0.8.0`, and a
+// line for each minor number raised since in a file **Migrate** writes, `- \`day.toml\` 3.1 since
+// 0.9.0`.
 const RECORD = /^- `([^`]+)` (\d+) since (\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$/;
+const MINOR_RECORD = /^- `([^`]+)` (\d+\.\d+) since (\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$/;
 
 // A saved file's major schema number and the version that raised it last.
 export interface SchemaRecord {
@@ -145,12 +148,30 @@ export interface SchemaRecord {
   since: string;
 }
 
-// The note's record, a line a saved file, in its order; the entries' lines are not part of it.
+// A minor schema number of a file **Migrate** writes, and the version that raised it.
+export interface MinorRecord {
+  file: string;
+  // `3.1`.
+  schema: string;
+  since: string;
+}
+
+// The lines of the note, before the first entry.
+const noteLines = (text: string) => text.split(/\r?\n## /)[0].split(/\r?\n/);
+
+// The record's major lines, in their order.
 export function schemaRecord(text: string): SchemaRecord[] {
-  const note = text.split(/\r?\n## /)[0];
-  return note.split(/\r?\n/).flatMap((line) => {
+  return noteLines(text).flatMap((line) => {
     const found = RECORD.exec(line);
     return found ? [{ file: found[1], major: Number(found[2]), since: found[3] }] : [];
+  });
+}
+
+// The record's minor lines, in their order.
+export function minorRecord(text: string): MinorRecord[] {
+  return noteLines(text).flatMap((line) => {
+    const found = MINOR_RECORD.exec(line);
+    return found ? [{ file: found[1], schema: found[2], since: found[3] }] : [];
   });
 }
 

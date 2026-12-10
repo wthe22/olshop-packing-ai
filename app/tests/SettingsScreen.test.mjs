@@ -14,6 +14,7 @@ import { useBackend } from "./backend.mjs";
 const { default: SettingsScreen } = await import("../src/lib/SettingsScreen.svelte");
 const { texts } = await import("../src/texts.ts");
 const { schemaRecord } = await import("../src/lib/changelog.ts");
+const { versionSupport } = await import("../src/lib/versionSupport.ts");
 const { default: changelogText } = await import("../CHANGELOG.md?raw");
 
 const words = texts.settings;
@@ -74,14 +75,20 @@ test("the data folder is shown with Open and Change, and About lists the facts o
   assert.ok(screen.getByText("chromium/7881"));
 });
 
-test("Version support: each stored file's schema, since the version the changelog's record names, and what it migrates", () => {
+test("Version support: each stored file's schema, since the version the changelog's record names, and what it migrates, with the versions that saved it", () => {
   useBackend({ archive_after_days: () => null, unknown_keys: () => [] });
   draw();
   const record = schemaRecord(changelogText);
   const since = (file) => record.find((line) => line.file === file).since;
-  const row = (file) => screen.getByRole("rowheader", { name: file }).closest("tr").textContent;
-  assert.equal(row("day.toml"), `day.toml3.1${words.orLater(since("day.toml"))}3.0`);
-  assert.equal(row("parser.toml"), `parser.toml1.0${words.orLater(since("parser.toml"))}${words.noMigration}`);
+  const row = (file) => screen.getByRole("rowheader", { name: file }).closest("tr").textContent.replace(/\s+/g, "");
+  const [older] = versionSupport([{ file: "day.toml", schema: "3.1", migrates: ["3.0"] }], changelogText)[0].migrates;
+  const saved = words.savedBy(older.from, older.to).replace(/\s+/g, "");
+  assert.equal(row("day.toml"), `day.toml3.1${words.orLater(since("day.toml")).replace(/\s+/g, "")}3.0${saved}`);
+  assert.equal(older.from, since("day.toml"), "3.0 runs from the version the major line names");
+  assert.equal(
+    row("parser.toml"),
+    `parser.toml1.0${words.orLater(since("parser.toml")).replace(/\s+/g, "")}${words.noMigration}`,
+  );
 });
 
 test("keys a file holds that this version does not know get a row, each on its own line", async () => {

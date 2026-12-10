@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { render, screen, within } from "@testing-library/svelte";
 
 const { default: ChangelogScreen } = await import("../src/lib/ChangelogScreen.svelte");
-const { parseChangelog, changesSince } = await import("../src/lib/changelog.ts");
+const { parseChangelog, changesSince, minorOf } = await import("../src/lib/changelog.ts");
 const { texts } = await import("../src/texts.ts");
 
 const { default: changelogText } = await import("../CHANGELOG.md?raw");
@@ -31,9 +31,13 @@ test("each build is a card: the running one marked, its pages as headings, each 
   const first = running.sections[0].changes[0];
   const row = newest.getByText(first.title, { exact: false }).closest("li");
   assert.equal(row.querySelector(".tag").textContent, first.kind, "the kind stands before the headline");
+});
 
-  const older = within(screen.getByRole("region", { name: `v${shown[1].version}` }));
-  assert.equal(older.queryByText(words.thisVersion), null, "only the running build is marked");
+test("a build other than the running one is not marked", () => {
+  const newest = releases[0];
+  render(ChangelogScreen, { version: `v${minorOf(newest.version)}.99` });
+  const card = within(screen.getByRole("region", { name: `v${newest.version}` }));
+  assert.equal(card.queryByText(words.thisVersion), null, "only the running build is marked");
 });
 
 test("the legend says what Migration, To do and each kind mean; a file's name in backticks is drawn as code", () => {
