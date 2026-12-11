@@ -10,7 +10,7 @@ use packing_engine::accounts::Account;
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{BatchSaved, LeftOutReason, OrderContent, account_counts};
 use packing_engine::sorting::{REST_CODE, REST_NAME};
-use packing_store::{InputState, LiveBatch, OlderData, OlderVersion};
+use packing_store::{InputState, LiveBatch, OlderData, OlderVersion, outputs_removed};
 use serde::Serialize;
 
 use super::damage::date_problem;
@@ -135,6 +135,9 @@ pub struct DayOverview {
     day: String,
     /// Its PDFs were removed (archive.md): nothing that needs one is offered.
     archived: bool,
+    /// Its output PDFs were removed, its label PDFs kept: **Open** and **Print** write one again,
+    /// and none is marked missing.
+    outputs_removed: bool,
     batches: Vec<BatchView>,
     totals: Totals,
     /// What keeps a part of the date from being used: damage, an input missing or changed.
@@ -165,11 +168,12 @@ pub(super) fn overview(
 ) -> DayOverview {
     let date = day.files.day();
     let output = day.folder.dir();
+    let removed = outputs_removed(output, date);
     let batches: Vec<BatchView> = date
         .live
         .iter()
         .rev()
-        .map(|(batch, live)| batch_view(day, *batch, live, output, accounts))
+        .map(|(batch, live)| batch_view(day, *batch, live, removed, accounts))
         .collect();
     let mut problems = Vec::new();
     problems.extend(date_problem(day.files.damage()));
@@ -186,6 +190,7 @@ pub(super) fn overview(
     DayOverview {
         day: date.date.to_string(),
         archived: day.archived,
+        outputs_removed: removed,
         totals: Totals {
             batches: batches.len(),
             orders: batches.iter().map(|b| b.orders).sum(),
@@ -216,15 +221,19 @@ fn batch_view(
     day: &OpenDay,
     batch: BatchId,
     live: &LiveBatch,
-    output: &Path,
+    removed: bool,
     accounts: &[Account],
 ) -> BatchView {
+    let output = day.folder.dir();
     let saved = &live.saved;
+    // Outputs removed on purpose are not missing: they are written again when asked.
     let problem = |file: &str| {
-        day.outputs
-            .iter()
-            .any(|missing| missing.batch == batch && missing.file == file)
-            .then_some(FileProblem::Missing)
+        (!removed
+            && day
+                .outputs
+                .iter()
+                .any(|missing| missing.batch == batch && missing.file == file))
+        .then_some(FileProblem::Missing)
     };
     let pdfs = saved
         .outputs

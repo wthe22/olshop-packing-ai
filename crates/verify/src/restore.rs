@@ -23,5 +23,11 @@ pub(crate) fn check_restore(check: &RestoreCheck<'_>, date: &DateFiles, findings
     let code = &checked.groups[0].code;
     checked.orders.retain(|order| &order.group == code);
     let inputs = files::check_inputs(&checked, check.date_dir, findings);
-    files::check_group_pdfs(&checked, &inputs, check.partial_dir, findings);
+    files::check_group_pdfs(
+        &checked,
+        &inputs,
+        check.partial_dir,
+        files::GroupPdfs::Every,
+        findings,
+    );
 }

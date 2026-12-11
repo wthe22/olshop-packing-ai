@@ -66,11 +66,15 @@ and no printed mark moves. The Day screen lists the day's reprints with **Open**
 ## A missing output
 
 The open-time check lists an output of a live batch that is missing
-([save](../data/save.md#when-a-date-opens)). **Open** or **Print** on a group PDF or summary PDF that is
-not there (missing when the date opened, or deleted since) writes it again first, then opens it:
+([save](../data/save.md#when-a-date-opens)). **Open** or **Print** on a group PDF, summary PDF or reprint
+that is not there (missing when the date opened, deleted since, or removed by Archive's *Output PDFs only*,
+[D-APP-54](../decisions/date-files.md)) writes it again first, then opens it:
 
 - a group PDF from the stored inputs and the files — the reprint path, its pages in `orders.csv` order;
 - the summary PDF from the batch's facts in `day.toml`, in the program's current layout: deleting an old batch's
-  summary PDF and pressing **Open** shows its data in today's layout.
+  summary PDF and pressing **Open** shows its data in today's layout;
+- a reprint from its orders' label PDFs, each order found on the newest date on or before the reprint's that
+  saved it, in the reprint's printing order, under its own number and file name; `day.toml` does not change.
+  An order no longer saved stops it: *Order `<id>` is no longer saved, so `<file>` cannot be written again.*
 
 The file is verified like the original (V2, V5 or V6), written through `.partial/` and committed like any change ([save](../data/save.md)).

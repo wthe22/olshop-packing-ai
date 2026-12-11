@@ -1,14 +1,15 @@
 //! The Archive page (ui/archive.md): every date with its orders, its size and what archiving it
 //! would delete; a date's PDFs deleted and its data kept, for the ticked dates or the dates older
-//! than `archive_after_days` (Automatic, and at start); what that would delete, asked first.
+//! than `archive_after_days` (Automatic, and at start); what that would delete, asked first. The
+//! ticked dates may lose their output PDFs only, the label PDFs kept.
 
 use std::path::Path;
 
 use jiff::ToSpan;
 use jiff::civil::Date;
 use packing_store::{
-    ArchivePlan, DateFolder, NotArchivable, StoreError, archive, dates, folder_size, holds_pdf,
-    plan_archive,
+    ArchivePlan, ArchiveWhat, DateFolder, NotArchivable, PdfFile, StoreError, archive, date_sizes,
+    dates, folder_size, holds_pdf, is_input_name, plan_archive,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -24,8 +25,12 @@ const PAGE_PROGRESS: &str = "archive-page-progress";
 #[derive(Debug, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ArchiveScope {
-    /// The ticked dates.
-    Dates { dates: Vec<String> },
+    /// The ticked dates: every PDF, or the output PDFs only.
+    Dates {
+        dates: Vec<String>,
+        #[serde(default)]
+        what: ArchiveWhat,
+    },
     /// The dates more than `days` days before today.
     OlderThan { days: u16 },
 }
@@ -40,7 +45,7 @@ impl ArchiveScope {
     /// The dates of `all` (oldest first) it covers.
     fn dates(&self, all: &[Date], today: Date) -> Result<Vec<Date>, String> {
         Ok(match self {
-            ArchiveScope::Dates { dates } => {
+            ArchiveScope::Dates { dates, .. } => {
                 let asked = dates
                     .iter()
                     .map(|date| date_of(date))
@@ -52,6 +57,14 @@ impl ArchiveScope {
             }
             ArchiveScope::OlderThan { days } => older_than(all, today, *days),
         })
+    }
+
+    /// What it deletes: *Automatic* always every PDF.
+    fn what(&self) -> ArchiveWhat {
+        match self {
+            ArchiveScope::Dates { what, .. } => *what,
+            ArchiveScope::OlderThan { .. } => ArchiveWhat::All,
+        }
     }
 }
 
@@ -98,7 +111,7 @@ fn plans(dir: &Path, scope: &ArchiveScope) -> Result<Vec<ArchivePlan>, String> {
         if !holds_pdf(folder.dir()).map_err(|error| error.to_string())? {
             continue;
         }
-        match plan_archive(&folder, today) {
+        match plan_archive(&folder, today, scope.what()) {
             Ok(plan) => plans.push(plan),
             Err(StoreError::NotArchivable(_)) => {}
             Err(error) => return Err(error.to_string()),
@@ -180,9 +193,21 @@ pub struct ArchiveRow {
     /// Every file of its folder together.
     size_bytes: u64,
     archived: bool,
+    /// Its output PDFs were removed, its label PDFs kept.
+    outputs_removed: bool,
+    /// The input PDFs and the output PDFs in its folder, and their sizes; the size of its data files
+    /// and of every other file, `size_bytes` the whole folder's.
+    input_pdfs: usize,
+    output_pdfs: usize,
+    input_bytes: u64,
+    output_bytes: u64,
+    data_bytes: u64,
+    other_bytes: u64,
     /// What archiving it would delete; none: it cannot be archived (today, nothing saved, damaged,
     /// archived, or an operation waiting in `.partial/`).
     archive: Option<PdfsView>,
+    /// What *Output PDFs only* would delete; none: it cannot, or it holds no output PDF.
+    outputs: Option<PdfsView>,
 }
 
 #[derive(Debug, Serialize)]
@@ -208,17 +233,35 @@ pub(crate) fn page(
             .summaries()
             .read(&[date])
             .map_err(|error| error.to_string())?;
-        let (archived, archive) = match plan_archive(&folder, today) {
-            Ok(plan) => (
-                false,
-                Some(PdfsView {
+        // The date's files are read once: *Output PDFs only* is every PDF but the label PDFs.
+        let (archived, archive, outputs) = match plan_archive(&folder, today, ArchiveWhat::All) {
+            Ok(plan) => {
+                let outputs: Vec<&PdfFile> = plan
+                    .pdfs
+                    .iter()
+                    .filter(|pdf| !is_input_name(&pdf.name))
+                    .collect();
+                let outputs = (!outputs.is_empty()).then(|| PdfsView {
+                    pdfs: outputs.len(),
+                    bytes: outputs.iter().map(|pdf| pdf.bytes).sum(),
+                });
+                let all = PdfsView {
                     pdfs: plan.pdfs.len(),
                     bytes: plan.bytes(),
-                }),
-            ),
-            Err(StoreError::NotArchivable(reason)) => (reason == NotArchivable::Archived, None),
+                };
+                (false, Some(all), outputs)
+            }
+            Err(StoreError::NotArchivable(reason)) => {
+                (reason == NotArchivable::Archived, None, None)
+            }
             Err(error) => return Err(error.to_string()),
         };
+        // Not archived, and no output PDF is left: they were removed.
+        let removed = archive.is_some() && outputs.is_none();
+        let counts = date_sizes(folder.dir()).map_err(|error| error.to_string())?;
+        let size_bytes = folder_size(folder.dir()).map_err(|error| error.to_string())?;
+        let other_bytes =
+            size_bytes.saturating_sub(counts.input_bytes + counts.output_bytes + counts.data_bytes);
         rows.push(ArchiveRow {
             date: date.to_string(),
             today: date == today,
@@ -226,9 +269,17 @@ pub(crate) fn page(
                 .summaries()
                 .with(|summaries| summaries.orders(date))
                 .unwrap_or(0),
-            size_bytes: folder_size(folder.dir()).map_err(|error| error.to_string())?,
+            size_bytes,
             archived,
+            outputs_removed: removed,
+            input_pdfs: counts.inputs,
+            output_pdfs: counts.outputs,
+            input_bytes: counts.input_bytes,
+            output_bytes: counts.output_bytes,
+            data_bytes: counts.data_bytes,
+            other_bytes,
             archive,
+            outputs,
         });
         read(Progress {
             done: done + 1,

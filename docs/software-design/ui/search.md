@@ -94,8 +94,9 @@ Where the results are 72 rem wide or more, the label column also holds the group
   widths so they line up from card to card. When the order has several lines, or a Qty Total its one line
   does not add up to, the slip's **Qty Total** stands at their foot under the quantities. No line or gap
   follows the items. **Open** shows the order's group PDF in the app's PDF viewer at the order's
-  first page, over Search, written again first when it is not there any more (as on the [Day](day.md)
-  screen, [D-UI-26](../decisions/ui-screens.md)); closing it returns to the cards.
+  first page, over Search; closing it returns to the cards ([D-UI-26](../decisions/ui-screens.md)). When the
+  group PDF is not there (Archive's *Output PDFs only*, or deleted), it shows the order's label PDF at the
+  order's first page there instead; its tooltip says so ([D-APP-54](../decisions/date-files.md)).
 - **An order of an archived date** ([archive](../app/archive.md)) has the archive icon in grey in place of
   its tick (its tooltip: *Archived: the PDFs were removed.*) and no **Open**; **Select all** passes it over.
 - **Order**: *Saved* is a head with an arrow: a click searches again newest first (arrow down) or oldest

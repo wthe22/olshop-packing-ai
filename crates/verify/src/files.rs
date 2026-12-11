@@ -115,10 +115,20 @@ struct Due {
     order: String,
 }
 
+/// Which group PDFs [`check_group_pdfs`] compares: every one, a missing one a finding; or only those
+/// in the folder, as reading labels again does: the records are what it fixes, and a group PDF
+/// deleted is written again from them when asked.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GroupPdfs {
+    Every,
+    Present,
+}
+
 pub(crate) fn check_group_pdfs(
     batch: &Batch,
     inputs: &BTreeMap<u8, Vec<u64>>,
     output_dir: &Path,
+    which: GroupPdfs,
     findings: &mut Findings,
 ) {
     let groups = &batch.groups;
@@ -133,6 +143,9 @@ pub(crate) fn check_group_pdfs(
     let mut due: BTreeMap<u64, Vec<Due>> = BTreeMap::new();
     let mut found: BTreeMap<u64, Vec<(usize, usize)>> = BTreeMap::new();
     for (index, group) in groups.iter().enumerate() {
+        if which == GroupPdfs::Present && !output_dir.join(&group.file).is_file() {
+            continue;
+        }
         let mut position = 0;
         for order in batch.orders.iter().filter(|o| o.group == group.code) {
             for page in order.page_start..=order.page_end {

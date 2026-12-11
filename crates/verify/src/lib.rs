@@ -133,7 +133,13 @@ pub fn verify_batch(check: &BatchCheck<'_>) -> Findings {
     ledger::check_number(batch.id, newest, &mut findings);
     ledger::check_orders(&batch, &live, &mut findings);
     ledger::check_accounts(check.accounts, &mut findings);
-    files::check_group_pdfs(&batch, &inputs, check.partial_dir, &mut findings);
+    files::check_group_pdfs(
+        &batch,
+        &inputs,
+        check.partial_dir,
+        files::GroupPdfs::Every,
+        &mut findings,
+    );
     summary::check_summary(&batch, check.partial_dir, &mut findings);
     findings
 }

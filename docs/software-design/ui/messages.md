@@ -30,6 +30,7 @@ the bold words on the row, the rest when the row is opened ([D-UI-21](../decisio
 | Stop | Disk full or folder not writable | **Cannot write to `<folder>`:** `<reason>`. Nothing was saved. |
 | Stop | The verifier found something | The dialog of [Plan › Saving](plan.md#saving): **Save anyway** or **Cancel — nothing is saved**. A reprint or an output written again has no *anyway*: **The reprint does not match its orders:** `<finding>`. Nothing was kept. / **`<file>` was not restored: the written file did not pass the check.** `<findings>` |
 | Note | Saved, but a file could not be moved into place | **Batch `<b>` is saved, but `<file>` is open in another program.** Close it; the file is put in place when this date is opened again. |
+| Stop | A reprint written again names an order no live batch holds any more | **Order `<id>` is no longer saved, so `<file>` cannot be written again.** |
 | Stop | An input an amend, reprint, read again or missing output needs is missing or changed | **`<file>` (batch `<b>`) is missing from the day's inputs, or has changed.** It cannot be used. |
 | Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of the app is still writing to the data folder** (`<computer>`, process `<pid>`, since `<time>`); try again in a moment. |
 | Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Another copy of the app saved or reverted a batch of this date after these labels were read.** Nothing was saved: read the labels again. |
@@ -51,6 +52,7 @@ the bold words on the row, the rest when the row is opened ([D-UI-21](../decisio
 | Stop | `packing-app.toml`, `parser.toml` or `config.toml` is of a newer major | **`<file>`: schema `<x.y>` is of a newer format: this copy reads `<1.x>`. Update this copy.** |
 | Warning | An input of a live batch is missing or changed | **`<file>`, an input of batch `<b>`, is missing or has changed.** Amend, reprint and reading labels again cannot use it. |
 | Warning | An output is missing | On its batch card: **⚠ missing**; **Open** and **Print** write it again and check it. |
+| Note | The date's output PDFs were removed (Archive's *Output PDFs only*) | Muted on the Day screen: *Output PDFs removed: Open and Print write them again from the label PDFs.* No **⚠ missing** marks. |
 | Note | Data of v0.1 or v0.4 in the data folder | **This folder also holds data of Packing `<v0.1 / v0.4>` (`<labels\ / Toko Contoh\, …>`). It is not read.** [Open folder] |
 
 ## Checking and reading labels again

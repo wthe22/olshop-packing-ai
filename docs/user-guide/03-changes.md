@@ -48,7 +48,8 @@ stored too, so the app can always read them again.
   stored label PDFs, and orders.csv and order-contents.toml are written again. The group PDFs, Sent marks
   and Printed ticks stay." [Read]. A window shows how far it is ("Reading labels: PDF 2 of 5, page 3
   of 24"). It writes nothing when the labels no longer give the group PDFs already printed ("The labels
-  were not read again: the group PDFs do not match. Nothing was written."), when a label file is missing
+  were not read again: the group PDFs do not match. Nothing was written."); a group PDF that was deleted
+  or archived is not needed. It also writes nothing when a label file is missing
   or changed, or when a batch now reads differently ("Batch 2 cannot be read again", with why).
 
 ## Sort rules

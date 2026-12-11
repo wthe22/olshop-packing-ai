@@ -18,13 +18,24 @@ pub fn input_path(folder: &DateFolder, batch: BatchId, pdf: PdfId, sha256: &Sha2
     folder.dir().join(input_name(batch, pdf, sha256))
 }
 
-fn input_name(batch: BatchId, pdf: PdfId, sha256: &Sha256) -> String {
+pub(crate) fn input_name(batch: BatchId, pdf: PdfId, sha256: &Sha256) -> String {
     format!(
         "{} Input {:02} {}.pdf",
         batch.get(),
         pdf.get(),
         sha256.short()
     )
+}
+
+/// Whether `name` is a stored label PDF's, `{batch} Input {pdf} {short hash}.pdf`, of any batch.
+pub fn is_input_name(name: &str) -> bool {
+    let Some(stem) = name.strip_suffix(".pdf") else {
+        return false;
+    };
+    let parts: Vec<&str> = stem.split(' ').collect();
+    let digits = |part: &str| !part.is_empty() && part.chars().all(|c| c.is_ascii_digit());
+    matches!(parts.as_slice(), [batch, "Input", pdf, hash]
+        if digits(batch) && digits(pdf) && !hash.is_empty() && hash.chars().all(|c| c.is_ascii_hexdigit()))
 }
 
 /// The file names of the live batches' inputs.

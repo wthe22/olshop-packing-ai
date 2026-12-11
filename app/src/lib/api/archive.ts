@@ -4,9 +4,14 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
-// The dates an archive is asked for: the ticked dates, or the dates more than `days` days before
-// today.
-export type ArchiveScope = { kind: "dates"; dates: string[] } | { kind: "older_than"; days: number };
+// What archiving deletes: every PDF, or every PDF but the label PDFs.
+export type ArchiveWhat = "all" | "outputs";
+
+// The dates an archive is asked for: the ticked dates (every PDF, or the output PDFs only), or the
+// dates more than `days` days before today (every PDF).
+export type ArchiveScope =
+  | { kind: "dates"; dates: string[]; what: ArchiveWhat }
+  | { kind: "older_than"; days: number };
 
 // What archiving the asked dates would delete; today, a date with no batch and an archived date
 // are passed over.
@@ -32,8 +37,20 @@ export interface ArchiveRow {
   // Every file of its folder together, in bytes.
   size_bytes: number;
   archived: boolean;
+  // Its output PDFs were removed, its label PDFs kept.
+  outputs_removed: boolean;
+  // The input PDFs and the output PDFs in its folder, and their sizes; the size of its data files
+  // (`day.toml`, `orders.csv`, `order-contents.toml`) and of every other file.
+  input_pdfs: number;
+  output_pdfs: number;
+  input_bytes: number;
+  output_bytes: number;
+  data_bytes: number;
+  other_bytes: number;
   // What archiving it would delete; `null`: it cannot be archived, and has no tick.
   archive: Pdfs | null;
+  // What *Output PDFs only* would delete; `null`: it cannot, or it holds no output PDF.
+  outputs: Pdfs | null;
 }
 
 export interface ArchivePage {

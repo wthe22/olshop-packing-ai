@@ -17,10 +17,14 @@ export class Archiving {
     this.shell = shell;
   }
 
-  // The question for archiving `dates` dates whose PDFs take `bytes`; `false` when the owner
-  // cancels.
-  ask = (dates: number, bytes: number): Promise<boolean> =>
-    confirmBox.ask(texts.archive.ask(dates, formatSize(bytes)));
+  // The question for archiving `dates` dates whose PDFs (or output PDFs) take `bytes`; `false` when
+  // the owner cancels.
+  ask = (dates: number, bytes: number, what: archive.ArchiveWhat = "all"): Promise<boolean> =>
+    confirmBox.ask(
+      what === "all"
+        ? texts.archive.ask(dates, formatSize(bytes))
+        : texts.archive.askOutputs(dates, formatSize(bytes)),
+    );
 
   // Archive what `scope` covers; when anything changed, the panel and the open date are shown
   // again. A PDF that was not deleted is named.

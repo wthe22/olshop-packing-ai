@@ -17,6 +17,27 @@ journal, the stored label PDFs are the second copy: an Order ID Excel broke is r
 
 **Applies to.** [save › When a date opens](../data/save.md#when-a-date-opens), [Day](../ui/day.md).
 
+## D-APP-54 — Archive may delete the output PDFs only; the records stay the truth
+
+**Decision.** The Archive page's foot has a choice beside **Archive**: *All PDFs* · *Output PDFs only*.
+*Output PDFs only* deletes every PDF of the ticked dates but their label PDFs: the group PDFs, summary PDFs,
+reprints and day summaries. *Automatic* always deletes every PDF. Nothing is stored to say so: a date that
+is not archived and holds none of its live batches' outputs shows that its output PDFs were removed, and no
+**⚠ missing** marks. **Open** and **Print** write a group PDF, summary PDF or reprint again from the label
+PDFs and check it, as for a missing output. Search's **Open** on an order whose group PDF is not there shows
+its label PDF at the order's first page. Reading labels again (Check data, **Fix**) checks the records
+against the label PDFs and compares only the group PDFs still in the date folder.
+
+**Why.** The owner (2026-12-11): "also for archive i think i need to add a way only to delete output pdfs.
+and also this will affect some workflow like search, where output pdf is shown. if this happens, show input
+pdf instead"; the answers: every output, the choice in the foot, a removed output written again when asked.
+On Check data: "the main purpose of check / fix data is to fix records like orders.toml and
+order-content.csv. output pdf is not important and can be reconstructed from day.toml at any time."
+
+**Applies to.** [archive](../app/archive.md), [Archive](../ui/archive.md), [Day](../ui/day.md),
+[Search](../ui/search.md), [reprint › A missing output](../app/reprint.md#a-missing-output),
+[verification](../app/verification.md#what-it-checks-when-labels-are-read-again).
+
 ## D-APP-53 — Check data never gives up: each order is corrected where it was printed
 
 **Decision.** Reading a date again on Check data, and its **Fix**, never stop at what the rules do not know.

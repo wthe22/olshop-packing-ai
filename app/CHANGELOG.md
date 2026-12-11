@@ -44,11 +44,16 @@ with the code:
 ### Day screen
 - [Removed] Check data button
   Check data is now a page of its own, in Settings.
+- [New] A date whose output PDFs were removed says so
+  Open and Print write a group PDF, summary or reprint again from the label PDFs.
 
 ### Reading labels
 - [Fixed] A word cut across two lines no longer reads with a space inside
   A variant printed as `Chrome,Yamah` and `a` on the next line reads `Chrome,Yamaha`.
 - [Improved] The logo question shows the label page the logo is on
+
+### Search
+- [Improved] Open shows the label PDF when the group PDF was removed
 
 ### Sort rules
 - [New] Read order: no label order, the labels print as they were read
@@ -76,6 +81,13 @@ with the code:
   "PDF 2 of 5, page 3 of 24", the PDFs counted over the whole date. Read labels again on the Day screen
   says the same.
 - [Improved] The sort rules have their own section above the dates
+- [New] Archive can delete the output PDFs only
+  On the Archive page, choose Output PDFs only beside Archive. The label PDFs stay, so every output can
+  be written again.
+- [Improved] The Archive page counts each date's input and output PDFs
+  Its size is split into inputs, outputs, data, others and total. A folded month adds up its dates.
+- [Improved] Check data no longer needs the group PDFs
+  A date whose output PDFs were removed is checked and fixed against its labels.
 - [Improved] Fix never gives up on a date
   Each order stays in its group, on its pages, in its printing order; only its fields are corrected.
 

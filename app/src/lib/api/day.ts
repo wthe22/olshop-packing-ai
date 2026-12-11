@@ -68,6 +68,9 @@ export interface DayOverview {
   day: string;
   // Its PDFs were removed (archive.md): nothing that needs one is offered.
   archived: boolean;
+  // Its output PDFs were removed, its label PDFs kept: *Open* and *Print* write one again, and none
+  // is marked missing.
+  outputs_removed: boolean;
   batches: BatchView[];
   totals: Totals;
   // Damage, an input missing or changed.

@@ -7,9 +7,26 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-10)
+## Status (2026-12-11)
 
-- **Handoff of 2026-12-10 (latest) — Check data never gives up.** The owner's words of 2026-12-10: "why
+- **Handoff of 2026-12-11 (latest) — Archive the output PDFs only.** The owner's words of 2026-12-11:
+  "also for archive i think i need to add a way only to delete output pdfs. and also this will affect some
+  workflow like search, where output pdf is shown. if this happens, show input pdf instead"; and "the main
+  purpose of check / fix data is to fix records like orders.toml and order-content.csv. output pdf is not
+  important and can be reconstructed from day.toml at any time"
+  ([D-APP-54](../../software-design/decisions/date-files.md)). The Archive page's foot has *All PDFs* ·
+  *Output PDFs only*; the second keeps the label PDFs. Such a date says *Outputs removed* on the Archive
+  page and *Output PDFs removed* on the Day screen, without ⚠ missing marks; **Open** and **Print** write a
+  group PDF, summary or reprint again. Search's **Open** shows the label PDF at the order's page when the
+  group PDF is gone. Check data and **Fix** no longer need the group PDFs. The owner's later words: the
+  Archive page shows each date's PDFs as inputs and outputs and its size as inputs, outputs, data, others
+  and total, a folded month adding them up. Open, asked in chat on 2026-12-11 with three drawings: what
+  the Day screen shows once some removed outputs are written back (today the grey line goes and the rest
+  show ⚠ missing); the answer is built before the next build. What to do: on a copy of the data folder,
+  tick an old date, choose *Output PDFs only*, **Archive**; open the date, **Open** a group PDF and a
+  reprint; search one of its orders and **Open** it; Check data › **Check** that date. Write anything
+  wrong in chat.
+- **Handoff of 2026-12-10 — Check data never gives up.** The owner's words of 2026-12-10: "why
   stop at unknown courier? it doent make sense to simply give up. i clearly want every data to be
   consistent"; the check against the latest format on this page; "when asking about a logo, can the pdf
   page also be shown?" ([D-APP-53](../../software-design/decisions/date-files.md)). **Fix** now corrects each

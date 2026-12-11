@@ -190,7 +190,7 @@
               onToggle={() => search.toggle(row)}
               onTrace={() => search.toggleTrace(row)}
               onClickText={(clicks, selecting) => search.clickCard(row, clicks, selecting)}
-              onOpenOutput={() => onOpenOutput(row.day, row.file, row.first_page)}
+              onOpenOutput={(file, page) => onOpenOutput(row.day, file, page)}
             />
           {/each}
         </div>

@@ -106,6 +106,10 @@ pub struct OrderRow {
     reprints: Vec<ReprintMarkView>,
     /// Its date is archived: it is not reprinted and its group PDF is not opened.
     archived: bool,
+    /// Its group PDF is not in the date folder (Archive's *Output PDFs only*): **Open** shows its
+    /// label PDF, `stored_input`, at its first page there.
+    opens_input: bool,
+    stored_input: String,
 }
 
 #[derive(Serialize)]
@@ -136,14 +140,23 @@ fn data_dir(state: &AppState) -> Result<std::path::PathBuf, String> {
     state.with_data(|data| Ok(data.dir.clone()))
 }
 
+/// What a row needs of its order's date: whether it is archived, and its folder, where its group PDF
+/// is looked for.
+pub(crate) struct OnDate<'a> {
+    pub(crate) archived: bool,
+    pub(crate) dir: &'a std::path::Path,
+}
+
 pub(crate) fn row(
     order: &FoundOrder,
     marks: Vec<ReprintMark>,
     couriers: &[Courier],
     accounts: &[Account],
-    archived: bool,
+    date: &OnDate,
 ) -> OrderRow {
     let saved = &order.order;
+    let archived = date.archived;
+    let opens_input = !archived && !date.dir.join(&order.file).is_file();
     OrderRow {
         day: order.date.to_string(),
         order_id: saved.order_id.to_string(),
@@ -191,6 +204,8 @@ pub(crate) fn row(
             })
             .collect(),
         archived,
+        opens_input,
+        stored_input: order.stored_input.clone(),
     }
 }
 
@@ -228,7 +243,10 @@ fn rows_of(state: &AppState, query: &Query, found: &DateFound) -> Result<Vec<Ord
                 marks,
                 &query.couriers,
                 &query.accounts,
-                found.archived,
+                &OnDate {
+                    archived: found.archived,
+                    dir: &found.dir,
+                },
             )
         })
         .collect())

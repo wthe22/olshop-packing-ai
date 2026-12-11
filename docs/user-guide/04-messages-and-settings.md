@@ -68,12 +68,16 @@ An old date needs its orders and summaries, not its PDFs. Archiving a date delet
 downloads, the group PDFs, the summary PDFs, the reprints and the summaries made on request. It is done on the
 Archive page: **Archive** beside *Dates* at the top of the panel. `Esc` closes it. Archiving on its own is a setting (above).
 
-- **Dates** — every date, newest first, by month, with its orders and its size; the data folder's size
-  stands at the right (*3.2 GB in all*), and an archived date says *Archived*. A date that can be archived has
+- **Dates** — every date, newest first, by month, with its orders, its PDFs (inputs, the label downloads;
+  outputs, the rest) and its size (inputs, outputs, data, others, total); a folded month adds them up. The
+  data folder's size stands at the right (*3.2 GB in all*), and an archived date says *Archived*. A date that can be archived has
   a tick: **Shift**+click ticks every date between the last tick and this one, and a month's tick ticks or
   clears its dates.
 - The foot names the dates ticked and the size of their PDFs (*1 date · 72.3 MB of PDFs*). **Archive** asks
   first: *Archive 3 dates? Their PDFs (210 MB) are deleted; their orders and summaries stay.*
+- **Output PDFs only**, beside **Archive**, keeps the label downloads and deletes the rest. The date is not
+  archived: **Open** and **Print** write a group PDF, summary or reprint again from the labels, and Search's
+  **Open** shows the label download at the order's page. The Day screen says *Output PDFs removed*.
 - In read-only mode the page shows the dates and sizes only.
 
 - What stays: the date's orders, its order contents and each batch's facts. The Day screen still shows

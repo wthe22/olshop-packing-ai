@@ -3,6 +3,8 @@
 A date kept with as little storage as possible ([D-APP-43](../decisions/date-files.md)). **Archive** deletes
 every PDF of the date folder: the label PDFs (inputs), the group PDFs, the summary PDFs, the reprints and the
 summaries made on request. Every other file stays: `day.toml`, `orders.csv` and `order-contents.toml`.
+*Output PDFs only* deletes every PDF but the label PDFs ([D-APP-54](../decisions/date-files.md)): the
+date is not archived, and every output can be written again from its label PDFs.
 
 ## Which date is archived
 
@@ -12,7 +14,8 @@ Nothing is stored to say so. A date with some inputs missing is not archived: it
 
 ## Archiving
 
-- **By hand**: ticked dates on the [Archive](../ui/archive.md) page, asked first.
+- **By hand**: ticked dates on the [Archive](../ui/archive.md) page, asked first: every PDF, or the output
+  PDFs only (the foot's choice).
 - **On its own**: when the Archive page's *Automatic* is on, every date older than its number of days
   (counted from today) that is not archived yet is archived at each start
   ([01 Start](../workflow/01-start-and-open.md#1-start)), without a question and with the same progress
@@ -36,3 +39,19 @@ Nothing is stored to say so. A date with some inputs missing is not archived: it
 - **Search**: its orders are found and shown; the archive icon stands in place of their tick for
   **Reprint**, and they have no **Open**; the trace names the input and pages they came from.
 - The already-saved guard still counts its orders as saved.
+
+## A date whose output PDFs were removed
+
+A date that is not archived and holds none of its live batches' outputs (group PDFs and summary PDFs) had
+its output PDFs removed. Nothing is stored to say so.
+
+- **Archive page**: *Outputs removed* in grey when it holds no output PDF at all; *Output PDFs only* gives
+  it no tick until it holds one again.
+- **Day screen**: a muted line *Output PDFs removed: Open and Print write them again from the label PDFs.*
+  and no **⚠ missing** marks. Everything else works as on any date. **Open** and **Print** on a group PDF,
+  summary PDF or reprint write it again and check it first
+  ([reprint › A missing output](reprint.md#a-missing-output)).
+- **Search**: **Open** on an order whose group PDF is not there shows its label PDF at the order's first
+  page.
+- **Check data**: its records are checked against the label PDFs; a group PDF that is not there is not
+  compared ([verification](verification.md#what-it-checks-when-labels-are-read-again)).

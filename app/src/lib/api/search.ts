@@ -67,6 +67,10 @@ export interface SearchRow {
   reprints: ReprintMark[];
   // Its date is archived: it has no tick and no *Open*.
   archived: boolean;
+  // Its group PDF is not in the date folder (Archive's *Output PDFs only*): *Open* shows its label
+  // PDF, `stored_input`, at its first page there.
+  opens_input: boolean;
+  stored_input: string;
 }
 
 // A reprint that printed an order again.

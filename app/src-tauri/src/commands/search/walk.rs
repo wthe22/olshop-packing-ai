@@ -40,6 +40,8 @@ pub(crate) struct DateFound {
     pub(crate) orders: Vec<FoundOrder>,
     /// The date is archived: its orders have no tick.
     pub(crate) archived: bool,
+    /// Its folder, where each order's group PDF is looked for.
+    pub(crate) dir: std::path::PathBuf,
 }
 
 impl Query {
@@ -79,6 +81,7 @@ impl Query {
             date,
             orders: Vec::new(),
             archived: false,
+            dir: folder.dir().to_path_buf(),
         };
         if files.damage().is_some() {
             return Ok(found);

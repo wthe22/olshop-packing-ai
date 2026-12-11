@@ -32,8 +32,15 @@
     onTrace: () => void;
     // A click on the card's text: its click count, and whether it ended a text selection.
     onClickText: (clicks: number, selecting: boolean) => void;
-    onOpenOutput: () => void;
+    // *Open*: the file of the order's date and the page to show; its label PDF when its group PDF
+    // was removed.
+    onOpenOutput: (file: string, page: number) => void;
   } = $props();
+
+  const open = () =>
+    row.opens_input
+      ? onOpenOutput(row.stored_input, row.input_first_page)
+      : onOpenOutput(row.file, row.first_page);
 
   const words = texts.search;
   const mark = $derived(reprintedMark(row));
@@ -85,7 +92,11 @@
   <div class="cell tools">
     {#if mark}<span class="mark" title={mark.title}>{mark.text}</span>{/if}
     {#if !row.archived}
-      <button class="small" title={words.openFile(row.file)} onclick={onOpenOutput}>{words.open}</button>
+      <button
+        class="small"
+        title={row.opens_input ? words.openInput(row.input) : words.openFile(row.file)}
+        onclick={open}>{words.open}</button
+      >
     {/if}
     <button
       class="icon expand"

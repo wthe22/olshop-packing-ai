@@ -1,5 +1,5 @@
-// The Archive page's state (ui/archive.md): every date with its size, the ticked dates and what
-// archiving them deletes. **Archive** asks first. Read-only, nothing is ticked or written. The markup is `ArchiveScreen.svelte`.
+// The Archive page's state (ui/archive.md): every date with its size, the ticked dates, what
+// archiving deletes (every PDF, or the output PDFs only) and its size. **Archive** asks first. Read-only, nothing is ticked or written. The markup is `ArchiveScreen.svelte`.
 
 import { listen } from "@tauri-apps/api/event";
 import * as api from "./api/archive";
@@ -12,6 +12,8 @@ export class ArchivePage {
   // The dates read before the page first shows; `null` until the first is told.
   progress = $state<Progress | null>(null);
   ticked = $state<string[]>([]);
+  // The foot's choice: every PDF, or the output PDFs only.
+  what = $state<api.ArchiveWhat>("all");
   error = $state<string | null>(null);
   // The date last ticked or cleared by a click without Shift: where a Shift+click's range starts.
   private anchor: string | null = null;
@@ -43,7 +45,15 @@ export class ArchivePage {
   };
 
   private rows = () => this.view?.dates ?? [];
-  private canTick = (date: string) => this.rows().some((row) => row.date === date && row.archive !== null);
+  // What the foot's choice would delete of `row`; `null`: it has no tick.
+  pdfsOf = (row: api.ArchiveRow) => (this.what === "all" ? row.archive : row.outputs);
+  private canTick = (date: string) => this.rows().some((row) => row.date === date && this.pdfsOf(row) !== null);
+
+  // The foot's choice; a ticked date it cannot delete from is cleared.
+  choose = (what: api.ArchiveWhat) => {
+    this.what = what;
+    this.ticked = this.ticked.filter((date) => this.canTick(date));
+  };
   isTicked = (date: string) => this.ticked.includes(date);
 
   // A click on a date's tick; with Shift, every date between the last click and this one is ticked.
@@ -61,8 +71,23 @@ export class ArchivePage {
     this.anchor = date;
   };
 
+  // The numbers of `rows` added up: a folded month's row.
+  sums = (rows: api.ArchiveRow[]) => {
+    const sum = (field: (row: api.ArchiveRow) => number) => rows.reduce((total, row) => total + field(row), 0);
+    return {
+      orders: sum((row) => row.orders),
+      input_pdfs: sum((row) => row.input_pdfs),
+      output_pdfs: sum((row) => row.output_pdfs),
+      input_bytes: sum((row) => row.input_bytes),
+      output_bytes: sum((row) => row.output_bytes),
+      data_bytes: sum((row) => row.data_bytes),
+      other_bytes: sum((row) => row.other_bytes),
+      size_bytes: sum((row) => row.size_bytes),
+    };
+  };
+
   // The dates of `rows` that can be archived.
-  tickable = (rows: api.ArchiveRow[]) => rows.filter((row) => row.archive !== null).map((row) => row.date);
+  tickable = (rows: api.ArchiveRow[]) => rows.filter((row) => this.pdfsOf(row) !== null).map((row) => row.date);
 
   // A month's tick is on when every date of it that can be archived is ticked.
   monthTicked = (rows: api.ArchiveRow[]) => {
@@ -83,13 +108,14 @@ export class ArchivePage {
   bytes = () =>
     this.rows()
       .filter((row) => this.isTicked(row.date))
-      .reduce((sum, row) => sum + (row.archive?.bytes ?? 0), 0);
+      .reduce((sum, row) => sum + (this.pdfsOf(row)?.bytes ?? 0), 0);
 
   // **Archive**, asked first.
   archive = async () => {
     const dates = [...this.ticked];
-    if (dates.length === 0 || !(await this.archiving.ask(dates.length, this.bytes()))) return;
-    await this.archiving.run({ kind: "dates", dates });
+    const what = this.what;
+    if (dates.length === 0 || !(await this.archiving.ask(dates.length, this.bytes(), what))) return;
+    await this.archiving.run({ kind: "dates", dates, what });
     this.ticked = [];
     this.anchor = null;
     await this.attempt(this.reread);

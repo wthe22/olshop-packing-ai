@@ -85,6 +85,7 @@ fn panel_row(state: &AppState, date: Date) -> Value {
 fn ticked(dates: &[Date]) -> ArchiveScope {
     ArchiveScope::Dates {
         dates: dates.iter().map(ToString::to_string).collect(),
+        what: ArchiveWhat::All,
     }
 }
 
@@ -184,6 +185,76 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
     assert!(
         preview(&state, &ticked(&[old])).unwrap().dates.is_empty(),
         "archived already"
+    );
+}
+
+#[test]
+fn output_pdfs_only_keeps_the_label_pdfs_and_the_date_says_so() {
+    let (_program, state, [_, recent, _]) = three_dates("app-archive-outputs");
+    let day = recent.to_string();
+    let before = page_row(&state, recent);
+    assert_eq!(
+        (&before["outputs"]["pdfs"], &before["outputs_removed"]),
+        (&Value::from(3), &Value::Bool(false)),
+        "the two group PDFs and the summary PDF, not the label PDF"
+    );
+    assert_eq!(
+        (&before["input_pdfs"], &before["output_pdfs"]),
+        (&Value::from(1), &Value::from(3))
+    );
+    assert!(before["input_bytes"].as_u64() > Some(0) && before["output_bytes"].as_u64() > Some(0));
+    assert!(before["data_bytes"].as_u64() > Some(0));
+    let parts: u64 = ["input_bytes", "output_bytes", "data_bytes", "other_bytes"]
+        .iter()
+        .map(|part| before[part].as_u64().unwrap())
+        .sum();
+    assert_eq!(
+        Some(parts),
+        before["size_bytes"].as_u64(),
+        "the parts make the whole"
+    );
+    let outputs = ArchiveScope::Dates {
+        dates: vec![day.clone()],
+        what: ArchiveWhat::Outputs,
+    };
+    assert_eq!(preview(&state, &outputs).unwrap().pdfs, 3);
+    let done = archive_dates(&state, &outputs, &|_| {}).unwrap();
+    assert!(
+        done.archived.is_empty() && done.left.is_empty(),
+        "not archived"
+    );
+
+    let after = page_row(&state, recent);
+    assert_eq!(
+        (
+            &after["archived"],
+            &after["outputs_removed"],
+            &after["outputs"]
+        ),
+        (&Value::Bool(false), &Value::Bool(true), &Value::Null)
+    );
+    assert_eq!(after["archive"]["pdfs"], 1, "the label PDF is left");
+    assert_eq!(
+        (
+            &after["input_pdfs"],
+            &after["output_pdfs"],
+            &after["output_bytes"]
+        ),
+        (&Value::from(1), &Value::from(0), &Value::from(0))
+    );
+    let shown = serde_json::to_value(overview(&state, &day).unwrap()).unwrap();
+    assert_eq!(
+        (&shown["archived"], &shown["outputs_removed"]),
+        (&Value::Bool(false), &Value::Bool(true))
+    );
+    assert_eq!(
+        shown["batches"][0]["pdfs"][0]["problem"],
+        Value::Null,
+        "removed on purpose: not missing"
+    );
+    assert!(
+        preview(&state, &outputs).unwrap().dates.is_empty(),
+        "no output PDF left"
     );
 }
 

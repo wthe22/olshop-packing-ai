@@ -54,6 +54,7 @@ const batch = (n, extra = {}) => ({
 const overview = (batches) => ({
   day: "2026-10-07",
   archived: false,
+  outputs_removed: false,
   batches,
   totals: { batches: batches.length, orders: 12, pdfs: 4 },
   problems: [],
@@ -195,6 +196,12 @@ test("an archived date offers no New batch and says it is archived", () => {
   draw({ overview: overview([batch(1)]) });
   assert.equal(screen.queryByRole("button", { name: words.newBatch }), null);
   assert.ok(screen.getByText(texts.archive.dayLine));
+});
+
+test("a date whose output PDFs were removed says Open and Print write them again", () => {
+  draw({ overview: { ...overview([batch(1)]), outputs_removed: true } });
+  assert.ok(screen.getByText(texts.archive.outputsLine));
+  assert.ok(screen.getByRole("button", { name: words.newBatch }), "it is not archived");
 });
 
 test("a saved note, Amend's read progress and the problems of the date are shown", () => {

@@ -51,18 +51,7 @@ pub fn reprint(
     let dir = today.folder().dir().to_path_buf();
     let number = next.next_reprint().ok_or(BatchError::TooManyReprints)?;
     let file = format!("Reprint {number} x{}.pdf", sources.len());
-    let mut paths: Vec<PathBuf> = Vec::new();
-    let mut pages = Vec::new();
-    for source in &sources {
-        let at = paths
-            .iter()
-            .position(|p| *p == source.path)
-            .unwrap_or_else(|| {
-                paths.push(source.path.clone());
-                paths.len() - 1
-            });
-        pages.extend((source.page_start..=source.page_end).map(|p| (at, p as usize - 1)));
-    }
+    let (paths, pages) = pages_of(&sources);
     let made = Reprint {
         number,
         file: file.clone(),
@@ -80,13 +69,7 @@ pub fn reprint(
         today.discard()?;
         return Err(error);
     }
-    let checked: Vec<ReprintSource> = sources
-        .iter()
-        .map(|source| ReprintSource {
-            order_id: source.order_id.to_string(),
-            date: source.place.0.to_string(),
-        })
-        .collect();
+    let checked = checked_of(&sources);
     let findings = verify_reprint(&ReprintCheck {
         data_dir: request.data_dir,
         partial_dir: &partial_dir(&dir),
@@ -99,6 +82,78 @@ pub fn reprint(
     }
     today.commit(next, &[])?;
     Ok(ReprintOutcome::Made(made))
+}
+
+/// Write reprint `number` of `files`' date again, its file deleted (Archive's *Output PDFs only*):
+/// `request.orders` are its orders with the dates they were saved on, put back in their original
+/// printing order, the pages copied from their label PDFs and verified as the first time. The date's
+/// records do not change.
+pub fn restore_reprint(
+    request: &ReprintRequest<'_>,
+    files: &mut DateFiles,
+    number: u8,
+) -> Result<ReprintOutcome, BatchError> {
+    let day = files.day().clone();
+    let made = day
+        .reprints
+        .iter()
+        .find(|reprint| reprint.number == number)
+        .cloned()
+        .ok_or_else(|| BatchError::NoOutput {
+            file: format!("reprint {number}"),
+        })?;
+    let mut sources = sources(request, &day)?;
+    sources.sort_by_key(|source| source.place);
+    let dir = files.folder().dir().to_path_buf();
+    let (paths, pages) = pages_of(&sources);
+    let partial = files.begin()?;
+    let written = copy_pages(request.worker, paths, pages, partial.join(&made.file))
+        .and_then(|()| Ok(files.stage(&day)?));
+    if let Err(error) = written {
+        files.discard()?;
+        return Err(error);
+    }
+    let checked = checked_of(&sources);
+    let findings = verify_reprint(&ReprintCheck {
+        data_dir: request.data_dir,
+        partial_dir: &partial_dir(&dir),
+        number,
+        orders: &checked,
+    });
+    if !findings.is_clean() {
+        files.discard()?;
+        return Ok(ReprintOutcome::Findings(findings));
+    }
+    files.commit(day, &[])?;
+    Ok(ReprintOutcome::Made(made))
+}
+
+/// The label PDFs the sources' pages come from, and each page as (PDF, 0-based page), in order.
+fn pages_of(sources: &[Source]) -> (Vec<PathBuf>, Vec<(usize, usize)>) {
+    let mut paths: Vec<PathBuf> = Vec::new();
+    let mut pages = Vec::new();
+    for source in sources {
+        let at = paths
+            .iter()
+            .position(|p| *p == source.path)
+            .unwrap_or_else(|| {
+                paths.push(source.path.clone());
+                paths.len() - 1
+            });
+        pages.extend((source.page_start..=source.page_end).map(|p| (at, p as usize - 1)));
+    }
+    (paths, pages)
+}
+
+/// The orders the verifier checks a reprint's pages against.
+fn checked_of(sources: &[Source]) -> Vec<ReprintSource> {
+    sources
+        .iter()
+        .map(|source| ReprintSource {
+            order_id: source.order_id.to_string(),
+            date: source.place.0.to_string(),
+        })
+        .collect()
 }
 
 /// Each chosen order from its date's files (not the index): the copy its live batch wrote, whose

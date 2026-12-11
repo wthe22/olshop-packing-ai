@@ -50,9 +50,11 @@ is kept.
 ## What it checks when labels are read again
 
 **Read labels again** ([21](../workflow/05-after-save.md#21-read-labels-again)) writes no output: the group
-PDFs stay. The verifier runs V2 to V5 on every live batch, with the group PDFs in the date folder (not in
-`.partial/`) and the three new files from `.partial/`. A finding stops it: *The labels were not read again:
-the group PDFs do not match. Nothing was written.*, with the findings.
+PDFs stay. It puts right the records (`orders.csv`, `order-contents.toml`, `day.toml`); the outputs can be
+written again from them at any time ([D-APP-54](../decisions/date-files.md)). The verifier runs V2 to V4 on
+every live batch with the three new files from `.partial/`, and V5 on each group PDF still in the date folder
+(not in `.partial/`); a group PDF that is not there is not looked for. A finding stops it: *The labels were
+not read again: the group PDFs do not match. Nothing was written.*, with the findings.
 
 V4 also checks the accounts: no shop name (spaces and case ignored) stands under two accounts in
 `config.toml`.

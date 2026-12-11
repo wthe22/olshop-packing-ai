@@ -33,6 +33,8 @@ const row = {
   input_last_page: 7,
   reprints: [],
   archived: false,
+  opens_input: false,
+  stored_input: "1 Input 01 3f1c0a9be2d4.pdf",
 };
 
 function card(shown) {
@@ -45,7 +47,7 @@ function card(shown) {
     onToggle: noop,
     onTrace: noop,
     onClickText: noop,
-    onOpenOutput: () => opened.push(shown.order_id),
+    onOpenOutput: (file, page) => opened.push([file, page]),
   });
   return opened;
 }
@@ -55,7 +57,15 @@ test("Open names the order's group PDF and asks for it", async () => {
   const open = screen.getByRole("button", { name: texts.search.open });
   assert.equal(open.getAttribute("title"), texts.search.openFile("1-A Sepatu x2.pdf"));
   await fireEvent.click(open);
-  assert.deepEqual(opened, ["580000000000000042"]);
+  assert.deepEqual(opened, [["1-A Sepatu x2.pdf", row.first_page]]);
+});
+
+test("Open shows the order's label PDF at its page when its group PDF was removed", async () => {
+  const opened = card({ ...row, opens_input: true });
+  const open = screen.getByRole("button", { name: texts.search.open });
+  assert.equal(open.getAttribute("title"), texts.search.openInput("labels_1.pdf"));
+  await fireEvent.click(open);
+  assert.deepEqual(opened, [["1 Input 01 3f1c0a9be2d4.pdf", 7]]);
 });
 
 test("an order of an archived date has no Open", () => {

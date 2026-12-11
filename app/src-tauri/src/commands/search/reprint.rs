@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager};
 
-use super::{OrderRow, data_dir, marks_of, on_thread, row, shown_query};
+use super::{OnDate, OrderRow, data_dir, marks_of, on_thread, row, shown_query};
 use crate::commands::day::date_of;
 use crate::summaries::Progress;
 use crate::{ARCHIVED, AppState, settings, today};
@@ -236,6 +236,36 @@ pub struct ReprintedOrdersView {
     orders: Vec<ReprintedView>,
 }
 
+/// The orders `printed` (a reprint of `date`) with the dates they were saved on: each the newest
+/// live order of its ID on `date` or before. An order no live batch holds any more is left out.
+pub(crate) fn reprint_order_dates(
+    data_dir: &Path,
+    date: Date,
+    printed: &[OrderId],
+) -> Result<Vec<(Date, OrderId)>, String> {
+    let mut found: BTreeMap<OrderId, Date> = BTreeMap::new();
+    let before = dates(data_dir).map_err(|error| error.to_string())?;
+    for at in before.into_iter().filter(|at| *at <= date).rev() {
+        if printed.iter().all(|id| found.contains_key(id)) {
+            break;
+        }
+        let files = DateFiles::read(&DateFolder::new(data_dir, at), false)
+            .map_err(|error| error.to_string())?;
+        if files.damage().is_some() {
+            continue;
+        }
+        for order in orders_of(files.day()) {
+            if printed.contains(&order.order.order_id) {
+                found.entry(order.order.order_id).or_insert(at);
+            }
+        }
+    }
+    Ok(printed
+        .iter()
+        .filter_map(|id| Some((*found.get(id)?, id.clone())))
+        .collect())
+}
+
 pub(crate) fn reprinted_orders(
     state: &AppState,
     day: &str,
@@ -277,7 +307,10 @@ pub(crate) fn reprinted_orders(
                 marks,
                 &workflows.couriers,
                 &workflows.accounts,
-                archived,
+                &OnDate {
+                    archived,
+                    dir: folder.dir(),
+                },
             );
             found.insert(order.order.order_id.clone(), row);
         }

@@ -102,6 +102,10 @@ The start screen: what has been saved on the open date, for every account, and t
 - **An archived date** ([archive](../app/archive.md#an-archived-date)) shows the muted line *Archived: the PDFs
   of this date were removed.* under its title; its cards keep their groups, counts, marks and lists, without
   **Print**, **Open**, the missing marks, **Amend**, **Revert** and **+ New batch**.
+- **A date whose output PDFs were removed**
+  ([archive](../app/archive.md#a-date-whose-output-pdfs-were-removed)) shows the muted line *Output PDFs
+  removed: Open and Print write them again from the label PDFs.* under its title, and no **⚠ missing**
+  marks; everything else is as on any date. A reprint's **Open** writes it again too.
 - A date with nothing saved shows "Nothing saved on this date yet." and **New batch**.
 - **+ New batch** saves into the open date. On a date that is not today it is muted (its tooltip says
   why) and asks first: "Add a batch to Wed, 7 Oct 2026?" — "It is not today: today is Mon, 23 Nov 2026."

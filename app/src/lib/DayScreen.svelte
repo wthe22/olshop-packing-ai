@@ -117,6 +117,8 @@
 
   {#if access.archived}
     <p class="muted">{texts.archive.dayLine}</p>
+  {:else if overview?.outputs_removed}
+    <p class="muted">{texts.archive.outputsLine}</p>
   {/if}
 
   {#if access.readOnly}

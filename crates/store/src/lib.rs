@@ -20,7 +20,8 @@ mod partial;
 mod summary;
 
 pub use archive::{
-    ArchivePlan, Archived, NotArchivable, PdfFile, archive, holds_pdf, is_archived, plan_archive,
+    ArchivePlan, ArchiveWhat, Archived, DateSizes, NotArchivable, PdfFile, archive, date_sizes,
+    holds_pdf, is_archived, outputs_removed, plan_archive,
 };
 pub use date::{ChangedFile, DateFiles, DateFolder, OpenedDate, open_date, view_date};
 pub use dates::{date_seal, dates, newest_batch_rule};
@@ -32,7 +33,8 @@ pub use error::StoreError;
 pub use files::{folder_size, sha256_of};
 pub use found::{FoundOrder, find, matching, orders_of};
 pub use inputs::{
-    InputProblem, InputState, StoredInput, check_inputs, input_path, live_inputs, store_input,
+    InputProblem, InputState, StoredInput, check_inputs, input_path, is_input_name, live_inputs,
+    store_input,
 };
 pub use lock::DataLock;
 pub use migrate::{StaleDate, migrate_date, migrated_schemas, stale_dates, stale_schema};

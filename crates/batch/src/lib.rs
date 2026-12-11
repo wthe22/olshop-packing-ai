@@ -35,7 +35,7 @@ pub use read_again::{
     ReadAgain, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep, commit_read_again,
     read_labels_again,
 };
-pub use reprint::{ReprintOutcome, ReprintRequest, reprint};
+pub use reprint::{ReprintOutcome, ReprintRequest, reprint, restore_reprint};
 pub use restore::{RestoreOutcome, RestoreRequest, restore};
 pub use reverted::RevertedPdfs;
 pub use save::{SaveOutcome, SaveProgress, SaveRequest, SaveStage, Saved, save};

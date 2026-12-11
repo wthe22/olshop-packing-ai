@@ -113,6 +113,8 @@ export const searchTexts = {
   // A card's **Open**, named for its group PDF.
   open: "Open",
   openFile: (file: string) => `Open ${file}`,
+  // Its group PDF was removed (Archive's *Output PDFs only*): its label PDF is shown.
+  openInput: (file: string) => `Open ${file}: the label PDF, as the group PDF was removed`,
   // The bar under a card's items that opens its details, and the details' heads.
   trace: "Details",
   details: {

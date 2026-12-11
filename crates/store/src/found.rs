@@ -13,6 +13,7 @@ use packing_engine::rules::{Condition, FilterFields, FilterLine, evaluate_filter
 use packing_engine::workflows::Courier;
 
 use crate::day::{Day, LiveBatch};
+use crate::inputs::input_name;
 
 /// One saved order as Search finds it.
 #[derive(Clone, Debug, PartialEq)]
@@ -34,6 +35,8 @@ pub struct FoundOrder {
     pub input: String,
     /// The short hash of that input, the one its file name carries.
     pub input_hash: String,
+    /// That input's file in the date folder, `{batch} Input {pdf} {short hash}.pdf`.
+    pub stored_input: String,
 }
 
 impl FoundOrder {
@@ -171,6 +174,13 @@ fn found(date: Date, batch: BatchId, live: &LiveBatch) -> Vec<FoundOrder> {
                 .iter()
                 .find(|input| input.pdf == order.pdf)
                 .map_or_else(String::new, |input| input.sha256.short().to_string()),
+            stored_input: saved
+                .inputs
+                .iter()
+                .find(|input| input.pdf == order.pdf)
+                .map_or_else(String::new, |input| {
+                    input_name(batch, input.pdf, &input.sha256)
+                }),
             order: order.clone(),
         })
         .collect()

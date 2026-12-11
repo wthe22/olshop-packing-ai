@@ -12,7 +12,7 @@ test("a size is in KB, MB or GB, one decimal under 10", () => {
   const MB = KB * 1024;
   const GB = MB * 1024;
   for (const [bytes, shown] of [
-    [0, "0.0 KB"],
+    [0, "0 KB"],
     [512, "0.5 KB"],
     [12 * KB, "12 KB"],
     [100 * KB, "100 KB"],

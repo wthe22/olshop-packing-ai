@@ -1,5 +1,7 @@
-//! A date's labels read again (step 21): the group PDFs stay as they are, so each live batch's
-//! orders as read again must name their pages — V2, V3, V4 and V5 against the date folder.
+//! A date's labels read again (step 21): the records are what it fixes. V2, V3 and V4 check them
+//! against the label PDFs; V5 against each group PDF still in the date folder, which stays as it
+//! is. A group PDF deleted (Archive's *Output PDFs only*) is not looked for: it is written again
+//! from the records when asked.
 
 use std::collections::BTreeMap;
 
@@ -19,6 +21,12 @@ pub(crate) fn check_read_again(
         let inputs = files::check_inputs(batch, check.date_dir, findings);
         ledger::check_ledger(batch, findings);
         ledger::check_orders(batch, &others, findings);
-        files::check_group_pdfs(batch, &inputs, check.date_dir, findings);
+        files::check_group_pdfs(
+            batch,
+            &inputs,
+            check.date_dir,
+            files::GroupPdfs::Present,
+            findings,
+        );
     }
 }

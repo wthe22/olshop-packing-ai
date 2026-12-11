@@ -93,6 +93,21 @@ fn a_group_pdf_that_does_not_match_stops_it_and_writes_nothing() {
 }
 
 #[test]
+fn a_deleted_group_pdf_is_not_looked_for() {
+    let Some(mut day) = day("batch-read-again-no-group") else {
+        return skipped();
+    };
+    let draft = day.read_inputs().unwrap();
+    saved(day.save(&draft, false));
+    fs::remove_file(day.output(GROUP_FILE)).unwrap();
+    let before = day.texts();
+    let read = day.read_again(false).unwrap();
+    assert!(read.differences.is_empty(), "the same orders");
+    committed(commit_read_again(&mut day.files, read.next).unwrap());
+    assert_eq!(day.texts(), before, "the same records");
+}
+
+#[test]
 fn check_data_names_what_differs_from_the_labels_and_reading_again_puts_it_right() {
     let Some(mut day) = day("batch-check-data") else {
         return skipped();

@@ -62,10 +62,12 @@ For "a filter was wrong, do the last batch again":
 
 ## 20. A missing output
 
-An output of a live batch that is not there (found missing when the date opened, or deleted since) is
-written again by **Open** or **Print**: a group PDF from the stored inputs by the files, the summary PDF from
-them in today's layout; verified (V2, V5 or V6), committed, moved into the date folder
-([reprint](../app/reprint.md#a-missing-output)).
+An output of a live batch or a reprint that is not there (found missing when the date opened, deleted since,
+or removed by Archive's *Output PDFs only*) is written again by **Open** or **Print**: a group PDF from the
+stored inputs by the files, the summary PDF from them in today's layout, a reprint from its orders' stored
+inputs; verified (V2, V5 or V6), committed, moved into the date folder
+([reprint](../app/reprint.md#a-missing-output)). A date whose output PDFs were removed shows no missing
+marks ([D-APP-54](../decisions/date-files.md)).
 
 **Keeps:** I5, I12 — the file written again is checked like the original.
 
@@ -85,9 +87,10 @@ PDF 2 of 5, page 3 of 24*, the PDFs counted over all the date's batches). Read-o
    step, with the file named.
 3. Write the three files into `.partial/`; each content keeps the `OrderContentID` its batch's save gave it
    ([files](../data/files.md#order-contentstoml)).
-4. Verify every live batch (V2–V5) against its group PDFs in the date folder, which stay as they are
-   ([verification](../app/verification.md#what-it-checks-when-labels-are-read-again)). A finding stops the
-   step and nothing is written.
+4. Verify every live batch (V2–V4), and each group PDF still in the date folder (V5), which stays as it is
+   ([verification](../app/verification.md#what-it-checks-when-labels-are-read-again)); a group PDF that is
+   not there is not looked for ([D-APP-54](../decisions/date-files.md)). A finding stops the step and
+   nothing is written.
 5. Commit `orders.csv`, `order-contents.toml` and `day.toml` (its content counts and picking lists); the
    group PDFs, Sent times, printed ticks and reprints stay.
 

@@ -15,7 +15,8 @@ use jiff::civil::date;
 use packing_batch::{
     BatchError, Draft, ReadRequest, ReprintOutcome, ReprintRequest, RestoreOutcome, RestoreRequest,
     RevertedPdfs, SaveOutcome, SaveRequest, Saved, SummaryOutcome, SummaryRequest, amend,
-    check_files, read_draft, reprint, restore, revert, save, save_summary, set_printed, set_sent,
+    check_files, read_draft, reprint, restore, restore_reprint, revert, save, save_summary,
+    set_printed, set_sent,
 };
 use packing_engine::account_questions::ShopQuestion;
 use packing_engine::accounts::{Account, ShopAccount, add_shop};
@@ -404,6 +405,16 @@ fn a_reprint_writes_the_chosen_orders_pages_into_today_in_printing_order() {
     let reprinted: Vec<&OrderId> = made.order_ids.iter().collect();
     assert_eq!(reprinted, in_order, "their original printing order");
     assert!(today.dir().join(&made.file).is_file());
+    fs::remove_file(today.dir().join(&made.file)).unwrap();
+    let mut files = open_date(&today, false).unwrap().files;
+    match restore_reprint(&request, &mut files, made.number).unwrap() {
+        ReprintOutcome::Made(again) => assert_eq!(again, made),
+        ReprintOutcome::Findings(findings) => panic!("the verifier found {findings:?}"),
+    }
+    assert!(
+        today.dir().join(&made.file).is_file(),
+        "written again from the label PDFs"
+    );
     let reprints = &open_date(&today, false)
         .unwrap()
         .files
