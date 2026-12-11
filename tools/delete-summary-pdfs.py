@@ -1,12 +1,16 @@
 """One-time cleanup: delete the old summary PDFs from a data folder.
 
-Saving a batch used to write `{batch} Summary.pdf` into the date folder, and the batch record in that
-date's day.toml names it in `summary_pdf_path`. The app no longer writes these files.
+Older versions wrote summary PDFs into the date folder:
+- a batch's summary, `{batch} Summary.pdf`, which the batch record in day.toml names in `summary_pdf_path`;
+- a batch's summary of one account, `{batch} Summary - {account}.pdf`;
+- the day summary, `Day Summary.pdf`, and of one account, `Day Summary - {account}.pdf`.
+The app no longer writes any of them into the data folder.
 
 Usage: python tools/delete-summary-pdfs.py <data folder> [--delete]
 
-Without --delete it only lists what it would delete. A file is deleted only when a batch record names it
-and it lies directly in its date folder. day.toml is never changed.
+Without --delete it only lists what it would delete. A file is deleted only when it lies directly in its
+date folder and a batch record names it or its name is one of the names above (any case).
+day.toml is never changed.
 """
 
 import re
@@ -16,6 +20,8 @@ from pathlib import Path
 
 USAGE = "Usage: python tools/delete-summary-pdfs.py <data folder> [--delete]"
 DATE_FOLDER = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# The names no record keeps: a batch's summary of one account, and the day summary.
+UNRECORDED_SUMMARY = re.compile(r"^(\d+ summary - .+|day summary( - .+)?)\.pdf$", re.IGNORECASE)
 
 
 def format_size(size: int) -> str:
@@ -44,6 +50,12 @@ def summary_names(day_toml: Path) -> list[str]:
     return names
 
 
+def unrecorded_summaries(date_folder: Path) -> list[Path]:
+    return sorted(
+        file for file in date_folder.iterdir() if file.is_file() and UNRECORDED_SUMMARY.match(file.name)
+    )
+
+
 def candidates_of(date_folder: Path) -> list[Path]:
     day_toml = date_folder / "day.toml"
     if not day_toml.is_file():
@@ -54,7 +66,8 @@ def candidates_of(date_folder: Path) -> list[Path]:
     except (tomllib.TOMLDecodeError, OSError, UnicodeDecodeError, AttributeError) as error:
         print(f"{date_folder.name}: day.toml cannot be read ({error}), skipped")
         return []
-    return [date_folder / name for name in names if (date_folder / name).is_file()]
+    recorded = [date_folder / name for name in names if (date_folder / name).is_file()]
+    return recorded + [file for file in unrecorded_summaries(date_folder) if file not in recorded]
 
 
 def main(argv: list[str]) -> int:

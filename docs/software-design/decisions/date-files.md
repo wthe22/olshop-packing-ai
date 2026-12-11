@@ -42,8 +42,10 @@ journal, the stored input PDFs are the second copy: an Order ID Excel broke is r
    summary from the records, and **Save to PDF** saves where the owner chooses (checked, V6). `day.toml` keeps
    `summary_pdf_path`: empty for new batches, the old name kept on older ones and ignored. **Open** and
    **Print** never write a summary PDF. A summary PDF in a date folder is an *other* file. The one-time
-   `tools/delete-summary-pdfs.py <data folder> [--delete]` removes old ones: a dry run by default, only the
-   files `day.toml` names, never changes `day.toml`, Packing closed.
+   `tools/delete-summary-pdfs.py <data folder> [--delete]` removes old ones: a dry run by default; only the
+   batch summaries `day.toml` names, and the day summaries and one-account summaries older versions wrote
+   (`Day Summary.pdf`, `Day Summary - {account}.pdf`, `{batch} Summary - {account}.pdf`); never changes
+   `day.toml`; Packing closed.
 7. The Day screen shows one row per output PDF: in the folder, **Print** and **Open**; gone with every input
    PDF it is made from there, both greyed, pressing makes it again; gone with an input PDF it is made from
    gone or changed, *⚠ missing* and no button; gone and the date holds no input PDF, *PDF deleted* and no
