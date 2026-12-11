@@ -17,6 +17,8 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Slip total differs** | A warning: check that order's packing slip when you pack it. |
 | **`<file>` is open in another program.** | Close the PDF viewer, then press the button again. |
 | **The data folder cannot be opened** | It cannot be written, or `parser.toml` or `config.toml` has an error (its line and column are named). **Open read-only** to look at the data; fix the cause, then start Packing again ([When the data folder cannot be opened](01-setup.md#when-the-data-folder-cannot-be-opened)). |
+| **Saving batch `<n>` of `<date>` did not finish** (or another change) | Packing stopped in the middle: **Resume** finishes it, **Discard** puts the date back ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |
+| **Reprint `<n>` of `<date>` holds orders of this batch** | The batch cannot be undone, or amended without those orders, while a reprint holds them. |
 | **Some dates are in an older format** | Dates saved by an older Packing: **Migrate** brings them up to date, or **Open read-only** to look at them as they are ([When some dates are in an older format](01-setup.md#when-some-dates-are-in-an-older-format)). |
 | **Sort rule `<name>` has an error** | Fix the rule in **Sort rules**. |
 | **Another copy of the app is still writing to the data folder** | Another PC is saving a big batch: try again in a moment. |

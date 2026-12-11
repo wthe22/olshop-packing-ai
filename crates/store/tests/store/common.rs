@@ -6,7 +6,9 @@ use std::path::Path;
 use jiff::civil::date;
 use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{BatchSaved, OutputFile};
-use packing_store::{DateFiles, DateFolder, Reprint, input_path};
+use packing_store::{
+    DateFiles, DateFolder, MakePdf, Operation, OperationKind, Reprint, input_path, working_of,
+};
 use testkit::TempDir;
 
 pub use testkit::{batch, sha, time};
@@ -52,23 +54,59 @@ pub fn read(folder: &DateFolder) -> DateFiles {
     DateFiles::read(folder, false).unwrap()
 }
 
-/// `saved` committed as a save (or an amend) at 09:12, its outputs written into `.partial/` with
-/// bytes naming `tag`, and the outputs an amend replaces moved aside.
-pub fn commit_batch(folder: &DateFolder, saved: BatchSaved, amends: bool, tag: &str) -> DateFiles {
-    let mut files = read(folder);
+/// `saved` as a save (or an amend) of the date at 09:12: it makes each of its outputs, and an amend
+/// takes away each output of the batch it replaces.
+pub fn save_operation(files: &DateFiles, saved: &BatchSaved, amends: bool) -> Operation {
     let mut next = files.day().clone();
     let replaced = match amends {
-        true => next.live[&saved.batch].output_files(),
+        true => next.live[&saved.batch]
+            .saved
+            .outputs
+            .iter()
+            .map(|output| output.file.clone())
+            .collect(),
         false => Vec::new(),
     };
     next.save_batch(saved.clone(), amends, time("2026-10-07T09:12:00+07:00"))
         .unwrap();
-    let partial = files.begin().unwrap();
-    write_outputs(&partial, &saved, tag);
-    files.stage(&next).unwrap();
-    let after = files.commit(next, &replaced).unwrap();
+    let kind = match amends {
+        true => OperationKind::Amend,
+        false => OperationKind::Save,
+    };
+    let mut operation = Operation::new(kind, &next);
+    operation.batch = Some(saved.batch);
+    operation.remove = replaced;
+    operation.make = saved
+        .outputs
+        .iter()
+        .map(|output| MakePdf {
+            file: output.file.clone(),
+            pages: Vec::new(),
+            sources: Vec::new(),
+        })
+        .collect();
+    operation
+}
+
+/// `saved` committed as a save (or an amend), its outputs written into the working folder with
+/// bytes naming `tag`, and the outputs an amend replaces taken away.
+pub fn commit_batch(folder: &DateFolder, saved: BatchSaved, amends: bool, tag: &str) -> DateFiles {
+    let mut files = read(folder);
+    let operation = save_operation(&files, &saved, amends);
+    let next = operation.next_day().unwrap();
+    let work = files.begin(operation).unwrap();
+    write_outputs(work.dir(), &saved, tag);
+    let after = files.commit(&work, next).unwrap();
     assert!(after.is_empty(), "{after:?}");
+    assert!(no_change_left(folder));
     files
+}
+
+/// No change of the date is left in `working/`.
+pub fn no_change_left(folder: &DateFolder) -> bool {
+    working_of(folder.data_dir(), folder.date())
+        .unwrap()
+        .is_empty()
 }
 
 /// Batch 2 of the same contents as batch 1, its orders of their own: an order ID is saved once a
@@ -87,9 +125,10 @@ pub fn commit_revert(folder: &DateFolder, number: u8) -> DateFiles {
     let mut files = read(folder);
     let mut next = files.day().clone();
     let gone = next.revert(BatchId::new(number)).unwrap();
-    files.begin().unwrap();
-    files.stage(&next).unwrap();
-    files.commit(next, &gone.output_files()).unwrap();
+    let mut operation = Operation::new(OperationKind::Undo, &next);
+    operation.remove = gone.output_files();
+    let work = files.begin(operation).unwrap();
+    files.commit(&work, next).unwrap();
     files
 }
 
@@ -104,9 +143,10 @@ pub fn commit_reprint(folder: &DateFolder, order_ids: &[&str]) -> DateFiles {
         file: file.clone(),
         order_ids: order_ids.iter().map(|id| OrderId::new(*id)).collect(),
     });
-    let partial = files.begin().unwrap();
-    fs::write(partial.join(file), b"%PDF made up").unwrap();
-    files.stage(&next).unwrap();
-    files.commit(next, &[]).unwrap();
+    let work = files
+        .begin(Operation::new(OperationKind::Reprint, &next))
+        .unwrap();
+    fs::write(work.dir().join(file), b"%PDF made up").unwrap();
+    files.commit(&work, next).unwrap();
     files
 }

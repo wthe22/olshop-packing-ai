@@ -9,8 +9,8 @@ with `<n>` errors ▸* where they apply. **Open** shows a file in the app's PDF 
 **Print** opens the print preview of an output over the app's window. For a group PDF it sets the group's
 `press_print_time` as the preview opens; the preview does not say whether Print or Cancel was pressed, so the
 *Sent* mark's ✕ clears it. The tick beside a group PDF says it has really been printed: a click sets
-`is_printed`, with or without *Sent*. Each is a commit that writes `day.toml` only
-([save](../data/save.md#a-commit)). Both are notes only: nothing is enforced or blocked
+`is_printed`, with or without *Sent*. Each is a change that writes the three files only
+([save](../data/save.md#a-change)). Both are notes only: nothing is enforced or blocked
 ([D-APP-26](../decisions/app-features.md)). An amend writes the batch afresh, so both start empty.
 
 **Keeps:** I8.
@@ -21,17 +21,22 @@ After a question that names the batch and its files and offers to save its input
 ([D-APP-31](../decisions/app-features.md)). *Save* opens the Windows folder picker; closing it reverts
 nothing.
 
-1. Saved: copy the batch's stored input files (its input PDFs) into a new folder
-   `{date} batch {n} reverted {hh.mm}` of the folder picked (` (2)` after the name when it is taken). A
-   copy that fails takes the folder away and stops the revert.
-2. Move the batch's outputs into `.partial/replaced/`. A file Windows refuses to move stops the revert:
-   the files moved go back, the copies of step 1 are taken away, and the message names the file to close.
-3. Write the three files without the batch into `.partial/` and rename `.partial/day.toml` over `day.toml`
-   ([save](../data/save.md#a-commit)); a failure takes the copies away.
-4. Move the other files in and delete `.partial/`; delete the batch's account summaries; take the date's summary from the files written.
+It is refused when a reprint holds an order of the batch: the message names the reprint and its date
+([D-APP-56](../decisions/date-files.md)).
 
-The batch's orders count as unsaved again, and the next batch takes its number. Its inputs stay in the date folder.
-The copies are the owner's: nothing reads them again.
+It is a change ([save](../data/save.md#a-change)) whose `operation.toml` lists the batch's outputs and input
+PDFs to take away:
+
+1. Saved: copy the batch's input PDFs into a new folder `{date} batch {n} reverted {hh.mm}` of the folder
+   picked (` (2)` after the name when it is taken).
+2. Set aside the batch's outputs and input PDFs. A file Windows refuses to move stops the revert: the
+   files moved go back, the copies of step 1 are taken away, and the message names the file to close.
+3. The switch: the three files without the batch. `day.toml` keeps only the inputs another live batch uses.
+4. The working folder deleted, the set-aside files with it; the date's summary taken from the files
+   written.
+
+The batch's orders count as unsaved again, the next batch takes its number, and its input numbers are free
+again. The copies are the owner's: nothing reads them again.
 
 **Keeps:** I2, I6, I7 — only the newest batch, because later numbers and the guard depend on it.
 
@@ -45,8 +50,10 @@ For "a filter was wrong, do the last batch again":
    saved set; each repeat's kept copy is preselected from `day.toml`.
 2. **Back** shows the amend's file list: the owner may add files from anywhere and take files off; a file
    taken off leaves its orders unsaved, for a later batch ([D-APP-19](../decisions/app-features.md)).
-3. **Save batch** runs steps 11–15 with `amends: true` and the same number; step 14 moves the old
-   outputs aside first. **Cancel amend** writes nothing.
+3. **Save batch** runs steps 11–15 with `amends: true` and the same number. Its inputs are numbered as if
+   the batch were undone first, and every output and input PDF of the batch's earlier save is set aside.
+   An amend that leaves out an order a reprint holds is refused, naming the reprint
+   ([D-APP-56](../decisions/date-files.md)). **Cancel amend** writes nothing.
 
 **Check:** printed labels may no longer match the batch written again; its Sent time and printed tick start empty.
 
@@ -55,8 +62,8 @@ For "a filter was wrong, do the last batch again":
 - **Search** reads the dates of a range or all of them one at a time, a page of orders at a time, and
   shows each order with its trace ([reprint](../app/reprint.md#reading-the-dates)).
 - **Reprint** writes one PDF of the ticked orders' pages: the sources read from each order's date files, the pages unchanged from the stored inputs in the original printing order, written through
-  `.partial/` of today's date, verified (V2, V5), committed with the reprint added to today's `day.toml`,
-  then moved into today's folder ([reprint](../app/reprint.md#reprint)). A finding stops it; nothing is kept.
+  today's working folder, verified (V2, V5), switched with the reprint added to today's `day.toml`, then
+  moved into today's folder ([reprint](../app/reprint.md#reprint)). A finding stops it; nothing is kept.
 
 **Keeps:** I11. A reprint changes no batch and not the already-saved guard.
 
@@ -85,18 +92,19 @@ PDF 2 of 5, page 3 of 24*, the PDFs counted over all the date's batches). Read-o
    ([D-APP-53](../decisions/date-files.md)). An order whose logo or tag the rules do not know keeps its
    courier; one whose shop no account lists keeps its shop. An input that is missing or changed stops the
    step, with the file named.
-3. Write the three files into `.partial/`; each content keeps the `OrderContentID` its batch's save gave it
+3. Write the three files into the working folder ([save](../data/save.md#a-change)); each content keeps the `OrderContentID` its batch's save gave it
    ([files](../data/files.md#order-contentstoml)).
 4. Verify every live batch (V2–V4), and each group PDF still in the date folder (V5), which stays as it is
    ([verification](../app/verification.md#what-it-checks-when-labels-are-read-again)); a group PDF that is
    not there is not looked for ([D-APP-55](../decisions/date-files.md)). A finding stops the step and
    nothing is written.
-5. Commit `orders.csv`, `order-contents.toml` and `day.toml` (its content counts and picking lists); the
-   group PDFs, Sent times, printed ticks and reprints stay.
+5. Switch in `orders.csv`, `order-contents.toml` and `day.toml` (its content counts and picking lists);
+   the group PDFs, Sent times, printed ticks and reprints stay.
 
 **Keeps:** I8, I12 — every value comes from its label page, checked against what was printed.
 
 ## Failure model
 
-Each of 16–21 is one commit: before the rename the date is as before; after it the next open settles
-`.partial/` by whether it holds `day.toml` ([save](../data/save.md#when-a-date-opens)).
+Each of 16–21 is one change: before the switch the date is as before; after it the change is saved. One
+that did not finish is asked about at the next start: **Resume** or **Discard**
+([save](../data/save.md#a-change-that-did-not-finish)).

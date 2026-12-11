@@ -39,6 +39,27 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.3 — 2026-12-11
+
+### Start
+- [New] A change that did not finish is asked about at start
+  When Packing stopped in the middle of a save, a revert, a reprint or any other change, the next start
+  says what it was doing. **Resume** finishes it and checks it again; **Discard** puts the date back as
+  it was.
+
+### Day screen
+- [Changed] Revert takes the batch's input PDFs out of the date
+  Their numbers are free again, so the next batch's input PDFs follow on with no gap. **Save** still
+  copies them into a folder you choose first.
+- [Changed] An amend numbers its input PDFs as if the batch were reverted first
+- [Changed] A batch whose orders a reprint holds cannot be reverted
+  Nor amended to leave those orders out: the message names the reprint.
+
+### Data files
+- [Changed] Each change is carried out in a folder of its own until it is done
+  `working\` in the data folder holds the change, its `operation.toml` written once with everything it
+  needs and its `progress.txt` a line a step. The date folder changes only at the end.
+
 ## 0.10.0-alpha.2 — 2026-12-11
 
 ### Day screen

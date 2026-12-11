@@ -7,8 +7,8 @@ use jiff::civil::date;
 use packing_engine::ids::BatchId;
 use packing_engine::record::BatchSaved;
 use packing_store::{
-    DAY_TOML, DateFolder, OlderData, OlderVersion, Settled, date_seal, dates, newest_batch_rule,
-    older_data, open_date,
+    DAY_TOML, DateFolder, OlderData, OlderVersion, date_seal, dates, newest_batch_rule, older_data,
+    open_date,
 };
 use testkit::TempDir;
 
@@ -123,7 +123,6 @@ fn each_date_opens_again_as_it_was_saved() {
 
         let again = open_date(&folder(day), false).unwrap();
         assert_eq!(again.files.day(), first.files.day(), "day {day}");
-        assert_eq!(again.settled, Settled::Nothing);
         assert_eq!(
             fs::read_to_string(folder(day).dir().join(DAY_TOML)).unwrap(),
             day_toml

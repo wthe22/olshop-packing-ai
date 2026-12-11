@@ -31,6 +31,58 @@ export const startTexts = {
     // Shown while the dates are written: `Migrating dates: 12 of 300`.
     progress: (done: number, all: number) => `Migrating dates: ${done} of ${all}`,
   },
+  unfinished: {
+    // The card's title: "Saving batch 5 of Mon, 23 Nov 2026 did not finish".
+    title: (what: string) => `${what} did not finish`,
+    // What the change was doing, by the operation `operation.toml` names.
+    what: (operation: string | null, day: string, batch: number | null, file: string | null) => {
+      switch (operation) {
+        case "save":
+          return `Saving batch ${batch} of ${day}`;
+        case "amend":
+          return `Amending batch ${batch} of ${day}`;
+        case "undo":
+          return `Undoing batch ${batch} of ${day}`;
+        case "reprint":
+          return `Making ${file ?? "a reprint"} on ${day}`;
+        case "make_again":
+          return `Making ${file ?? "a PDF"} of ${day} again`;
+        case "mark":
+          return `A mark on ${day}`;
+        case "read_again":
+          return `Reading the labels of ${day} again`;
+        case "fix":
+          return `Fixing ${day}`;
+        case "migrate":
+          return `Migrating ${day}`;
+        default:
+          return `A change of ${day}`;
+      }
+    },
+    before: "Packing stopped before it finished. The date is as it was before.",
+    after: "Packing stopped while moving its files. Discard puts the date back as it was before.",
+    cannotResume: (why: string) => `It cannot be resumed: ${why}.`,
+    cannotDiscard: (why: string) => `It cannot be discarded: ${why}.`,
+    // Neither is possible: the date waits, and the card can only be passed.
+    neither: "The date cannot be changed until this is fixed.",
+    findings: "The check found problems. Nothing is saved yet.",
+    errors: "Errors",
+    warnings: "Warnings",
+    // After a resume that made PDFs it could not prove whole: the date shows them missing.
+    leftOut: (count: number) =>
+      count === 1
+        ? "1 PDF could not be checked and was left out. Make it again from the date."
+        : `${count} PDFs could not be checked and were left out. Make them again from the date.`,
+    details: "Details",
+    folder: "Folder",
+    steps: "Steps done",
+    resume: "Resume",
+    discard: "Discard",
+    saveAnyway: "Save anyway",
+    skip: "Skip",
+    // More changes wait after this one.
+    more: (count: number) => (count === 1 ? "1 more change did not finish." : `${count} more changes did not finish.`),
+  },
   title: "The data folder cannot be opened",
   explain: "It can be opened read-only: everything can be looked at, and nothing is written.",
   readOnly: "Open read-only",

@@ -50,7 +50,7 @@ pub(crate) fn check_reprint(check: &ReprintCheck<'_>, today: &DateFiles, finding
         }
     }
     let file = &reprint.output_path;
-    let found = output_pages(file, due.len(), check.partial_dir, findings);
+    let found = output_pages(file, due.len(), check.work_dir, findings);
     for (at, (digest, what)) in due.iter().enumerate() {
         match (digest, found.get(at)) {
             (None, _) => {}
@@ -119,7 +119,7 @@ fn order_input(
     findings: &mut Findings,
 ) -> Option<Vec<u64>> {
     let input = format!("the input of order {} ({})", order.order_id, order.date);
-    match input_pages(&data_dir.join(&order.date), sha256) {
+    match input_pages(&[&data_dir.join(&order.date)], sha256) {
         Ok(pages) => Some(pages),
         Err(problem) => {
             let why = match problem {

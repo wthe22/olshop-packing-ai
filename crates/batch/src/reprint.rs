@@ -1,20 +1,21 @@
 //! Step 19 (reprint.md): the chosen saved orders' label pages, unchanged and in their original
-//! printing order, written into today's date as one file from the stored inputs, verified, then
+//! printing order, made into today's date as one file from the stored inputs, verified, then
 //! added to today's reprints. No batch changes.
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use jiff::civil::Date;
 use packing_engine::ids::{BatchId, OrderId};
 use packing_pdf::worker::PdfWorker;
 use packing_store::{
-    DateFiles, DateFolder, Day, Reprint, StoreError, input_path, partial_dir, sha256_of,
+    Check, CheckedOrder, DateFiles, DateFolder, Day, MakePdf, Operation, OperationKind, PdfSource,
+    Reprint, StoreError, input_name, input_path, sha256_of,
 };
-use packing_verify::{Findings, ReprintCheck, ReprintSource, verify_reprint};
+use packing_verify::Findings;
 
 use crate::BatchError;
-use crate::written::copy_pages;
+use crate::carry::{Carried, Job, OnStop, carry_and_commit};
 
 pub struct ReprintRequest<'a> {
     pub worker: &'a PdfWorker,
@@ -36,7 +37,8 @@ struct Source {
     order_id: OrderId,
     page_start: u16,
     page_end: u16,
-    path: PathBuf,
+    /// Its input PDF in its date's folder.
+    file: String,
 }
 
 /// Write, verify and commit a reprint into `today`'s files.
@@ -48,10 +50,8 @@ pub fn reprint(
     sources.sort_by_key(|source| source.place);
 
     let mut next = today.day().clone();
-    let dir = today.folder().dir().to_path_buf();
     let number = next.next_reprint().ok_or(BatchError::TooManyReprints)?;
     let file = format!("Reprint {number} x{}.pdf", sources.len());
-    let (paths, pages) = pages_of(&sources);
     let made = Reprint {
         number,
         file: file.clone(),
@@ -61,27 +61,8 @@ pub fn reprint(
             .collect(),
     };
     next.reprints.push(made.clone());
-
-    let partial = today.begin()?;
-    let written = copy_pages(request.worker, paths, pages, partial.join(&file))
-        .and_then(|()| Ok(today.stage(&next)?));
-    if let Err(error) = written {
-        today.discard()?;
-        return Err(error);
-    }
-    let checked = checked_of(&sources);
-    let findings = verify_reprint(&ReprintCheck {
-        data_dir: request.data_dir,
-        partial_dir: &partial_dir(&dir),
-        number,
-        orders: &checked,
-    });
-    if !findings.is_clean() {
-        today.discard()?;
-        return Ok(ReprintOutcome::Findings(findings));
-    }
-    today.commit(next, &[])?;
-    Ok(ReprintOutcome::Made(made))
+    let operation = operation_of(OperationKind::Reprint, &next, &made, &sources);
+    carry_out(request.worker, today, &operation, next, made)
 }
 
 /// Write reprint `number` of `files`' date again, its file deleted (Archive's *Output PDFs only*):
@@ -104,56 +85,75 @@ pub fn restore_reprint(
         })?;
     let mut sources = sources(request, &day)?;
     sources.sort_by_key(|source| source.place);
-    let dir = files.folder().dir().to_path_buf();
-    let (paths, pages) = pages_of(&sources);
-    let partial = files.begin()?;
-    let written = copy_pages(request.worker, paths, pages, partial.join(&made.file))
-        .and_then(|()| Ok(files.stage(&day)?));
-    if let Err(error) = written {
-        files.discard()?;
-        return Err(error);
-    }
-    let checked = checked_of(&sources);
-    let findings = verify_reprint(&ReprintCheck {
-        data_dir: request.data_dir,
-        partial_dir: &partial_dir(&dir),
-        number,
-        orders: &checked,
-    });
-    if !findings.is_clean() {
-        files.discard()?;
-        return Ok(ReprintOutcome::Findings(findings));
-    }
-    files.commit(day, &[])?;
-    Ok(ReprintOutcome::Made(made))
+    let mut operation = operation_of(OperationKind::MakeAgain, &day, &made, &sources);
+    operation.remove = vec![made.file.clone()];
+    carry_out(request.worker, files, &operation, day, made)
 }
 
-/// The label PDFs the sources' pages come from, and each page as (PDF, 0-based page), in order.
-fn pages_of(sources: &[Source]) -> (Vec<PathBuf>, Vec<(usize, usize)>) {
-    let mut paths: Vec<PathBuf> = Vec::new();
+/// A reprint written down whole: its file made from the sources' pages, checked against its orders.
+fn operation_of(kind: OperationKind, next: &Day, made: &Reprint, sources: &[Source]) -> Operation {
+    let mut operation = Operation::new(kind, next);
+    let (inputs, pages) = pages_of(sources);
+    operation.file = Some(made.file.clone());
+    operation.check = Check::Reprint {
+        number: made.number,
+        orders: sources
+            .iter()
+            .map(|source| CheckedOrder {
+                order_id: source.order_id.to_string(),
+                date: source.place.0,
+            })
+            .collect(),
+    };
+    operation.make = vec![MakePdf {
+        file: made.file.clone(),
+        pages,
+        sources: inputs,
+    }];
+    operation
+}
+
+fn carry_out(
+    worker: &PdfWorker,
+    files: &mut DateFiles,
+    operation: &Operation,
+    next: Day,
+    made: Reprint,
+) -> Result<ReprintOutcome, BatchError> {
+    let work = files.begin(operation.clone())?;
+    let job = Job {
+        worker: Some(worker),
+        operation,
+        save_anyway: false,
+        on_stop: OnStop::GiveUp,
+        progress: &|_| {},
+    };
+    match carry_and_commit(&job, files, work, next)? {
+        Carried::Findings(findings) => Ok(ReprintOutcome::Findings(findings)),
+        Carried::Committed(_) => Ok(ReprintOutcome::Made(made)),
+    }
+}
+
+/// The label PDFs the sources' pages come from, and each page as [PDF, page from 0], in order.
+fn pages_of(sources: &[Source]) -> (Vec<PdfSource>, Vec<[u32; 2]>) {
+    let mut inputs: Vec<PdfSource> = Vec::new();
     let mut pages = Vec::new();
     for source in sources {
-        let at = paths
+        let date = source.place.0;
+        let at = inputs
             .iter()
-            .position(|p| *p == source.path)
+            .position(|input| input.date == date && input.file == source.file)
             .unwrap_or_else(|| {
-                paths.push(source.path.clone());
-                paths.len() - 1
+                inputs.push(PdfSource {
+                    date,
+                    file: source.file.clone(),
+                });
+                inputs.len() - 1
             });
-        pages.extend((source.page_start..=source.page_end).map(|p| (at, p as usize - 1)));
+        let at = u32::try_from(at).unwrap_or(u32::MAX);
+        pages.extend((source.page_start..=source.page_end).map(|page| [at, u32::from(page) - 1]));
     }
-    (paths, pages)
-}
-
-/// The orders the verifier checks a reprint's pages against.
-fn checked_of(sources: &[Source]) -> Vec<ReprintSource> {
-    sources
-        .iter()
-        .map(|source| ReprintSource {
-            order_id: source.order_id.to_string(),
-            date: source.place.0.to_string(),
-        })
-        .collect()
+    (inputs, pages)
 }
 
 /// Each chosen order from its date's files (not the index): the copy its live batch wrote, whose
@@ -218,6 +218,6 @@ fn source(day: &Day, folder: &DateFolder, order_id: &OrderId) -> Result<Source, 
         order_id: order_id.clone(),
         page_start: order.page_start,
         page_end: order.page_end,
-        path,
+        file: input_name(batch, input.pdf, &input.sha256),
     })
 }

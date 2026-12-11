@@ -3,59 +3,59 @@
 **Save batch** runs on its own thread with its stage and a progress bar ([Plan](../ui/plan.md#saving)).
 Nothing of the date changes until step 14.
 
-## 11. Store the inputs
+## 11. Begin, and store the inputs
 
-For each input of the batch that the date folder does not hold yet: copy it to `{name}.partial` there,
-`sync_all`, hash the copy again, and rename it to `{name}`, where `{name}` is
-`{batch} Input {pdf} {short hash}.pdf` ([D-APP-10](../decisions/app.md)). A copy whose hash differs stops the
-save. From here on every page is taken from the stored inputs, never from the file the owner chose.
+The save is a change ([save](../data/save.md#a-change)): `working\{date}_{batch}\` is made in the data folder,
+and `operation.toml` written into it whole — the three files as they will be, the inputs to copy, the PDFs
+to make and their pages, what it sets aside — then the three files.
 
-An input is never deleted. One stored by a save that is then cancelled is named by no file; it is
-harmless, and the next save of the same file finds it in place.
+Each input of the batch is copied into the working folder as `{batch} Input {pdf} {short hash}.pdf`
+([D-APP-10](../decisions/app.md)): through a temporary name, `sync_all`, its size and SHA-256 checked again,
+then renamed. A copy that differs stops the save. From here on every page is taken from these copies, never
+from the file the owner chose. An amend numbers its inputs as if its batch were undone first.
 
 **Keeps:** I9 — the bytes stored are the bytes hashed and read.
 
-## 12. Write the outputs and the files
+## 12. Make the outputs
 
-Into the date folder's `.partial/` (the open-time check has settled any earlier one):
+Into the working folder, in plan order, the **group PDFs**: each order's written copy, its pages copied
+unchanged from the stored inputs and together, in printing order (step 10).
 
-1. **Group PDFs**, in plan order: each order's written copy, its pages copied unchanged from the stored inputs and
-   together, in printing order (step 10).
-2. **The three files** as they will be ([files](../data/files.md)): `orders.csv` and `order-contents.toml`
-   with the live batches' orders and contents, and `day.toml` with the batch (the inputs, the sort rule as
-   used, the groups, the copies left out, the read warnings) and its hashes of the other two.
-
-**Stops:** a full disk or a folder that cannot be written; `.partial/` is deleted and the date is as before.
+**Stops:** a full disk or a folder that cannot be written; the working folder is deleted and the date is as
+before.
 
 **Keeps:** I5 — PDFium copies pages, it does not draw them.
 
 ## 13. Verify
 
-`packing-verify` checks the three files in `.partial/` against the date's current files, the stored inputs
-and the outputs there: V2–V5 of [verification](../app/verification.md).
+`packing-verify` checks the three files in the working folder against the date's current files, the stored
+inputs and the outputs there: V2–V5 of [verification](../app/verification.md).
 
 - **No finding**: go on.
 - **A finding** (an error, or a warning alone) stops: the dialog lists errors and warnings apart.
-  **Cancel — nothing is saved** deletes `.partial/` and keeps the draft. **Save anyway** adds the findings to
-  the batch's `errors` and `warnings` in `.partial/day.toml` (nothing else in it changes) and goes on. The
-  Summary screen and `day.toml` list them.
+  **Cancel — nothing is saved** deletes the working folder and keeps the draft. **Save anyway** adds the
+  findings to the batch's `errors` and `warnings` in the working `day.toml` (nothing else in it changes) and
+  goes on. The Summary screen and `day.toml` list them.
 
 **Keeps:** proves I1–I5 and I12 on the files themselves.
 
-## 14. Commit ([save](../data/save.md#a-commit))
+## 14. Switch ([save](../data/save.md#a-change))
 
-1. **Amend only**: move the batch's old outputs into `.partial/replaced/`. A file Windows refuses to move (a
-   viewer has it open) stops the save: the files moved go back, and the message names the file to close.
-2. **Rename `.partial/day.toml` over `day.toml`.** This is the commit: before it nothing is saved, after it
-   the batch is saved.
+1. The date's three files are kept in `replaced\`.
+2. **Amend only**: every output and input PDF of the batch's earlier save is set aside in `replaced\`. A
+   file Windows refuses to move (a viewer has it open) stops the save: the files moved go back, and the
+   message names the file to close.
+3. **Rename the working `day.toml` over `day.toml`.** This is the switch: before it nothing is saved,
+   after it the batch is saved.
 
 **Keeps:** I6, I7, I8 — one rename, the files written whole.
 
 ## 15. Move the rest in
 
-1. Move every other file of `.partial/` (the outputs, `orders.csv`, `order-contents.toml`) into the date
-   folder, replacing a file of the same name; delete `.partial/` with `replaced/`. A move Windows refuses
-   leaves the batch saved: the message names the file, and the next open moves it forward.
+1. Move every other file of the working folder (the inputs, the outputs, `orders.csv`,
+   `order-contents.toml`) into the date folder, replacing a file of the same name; delete the working
+   folder with `replaced\`. A move Windows refuses leaves the batch saved: the message names the file, and
+   the next start asks to finish it.
 2. Take the date's summary from the files written. The Day screen shows the batch on top.
 
 **Keeps:** I10.
@@ -65,7 +65,6 @@ and the outputs there: V2–V5 of [verification](../app/verification.md).
 | Fails at | The date is |
 |---|---|
 | 3–10 (reading, plan) | As before: nothing was written |
-| 11 (inputs) | As before, plus an input that `day.toml` does not name (harmless) |
-| 12–13 (write, verify; **Cancel**) | As before: `.partial/` deleted, or settled back at the next open |
-| 14, before the rename | As before: `.partial/` holds `day.toml`, so the next open settles it back |
-| 14 after the rename, before 15's moves | Saved: `.partial/` holds no `day.toml`, so the next open moves the rest forward |
+| 11–13 (begin, inputs, outputs, verify; **Cancel**) | As before: the working folder is deleted, or asked about at the next start |
+| 14, before the rename | As before. The next start asks: **Resume** carries the save out again from `operation.toml`, **Discard** puts back what was set aside |
+| 14 after the rename, before 15's moves | Saved. The next start asks: **Resume** checks the files and moves them in, **Discard** takes the batch back |

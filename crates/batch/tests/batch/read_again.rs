@@ -8,7 +8,7 @@ use packing_batch::{
     read_labels_again, without_label_order, write_legacy_orders,
 };
 use packing_engine::label_order::LabelOrder;
-use packing_store::{DAY_TOML, ORDER_CONTENTS_TOML, ORDERS_CSV};
+use packing_store::{DAY_TOML, ORDER_CONTENTS_TOML, ORDERS_CSV, OperationKind};
 
 use super::*;
 
@@ -61,7 +61,7 @@ fn an_excel_saved_orders_csv_is_written_back_the_same_and_a_deleted_one_with_new
     fs::remove_file(&csv).unwrap();
     let read = day.read_again(false).unwrap();
     committed(commit_read_again(&mut day.files, read.next).unwrap());
-    assert!(day.files.writable() && !partial_dir(day.folder.dir()).exists());
+    assert!(day.files.writable() && no_change_left(&day.folder));
     let again = day.texts();
     let lines = |bytes: &[u8]| String::from_utf8_lossy(bytes).lines().count();
     assert_eq!(lines(&again[0]), lines(&before[0]));
@@ -89,7 +89,7 @@ fn a_group_pdf_that_does_not_match_stops_it_and_writes_nothing() {
     };
     assert!(!findings.errors.is_empty());
     assert_eq!(day.texts(), before, "nothing written");
-    assert!(!partial_dir(day.folder.dir()).exists());
+    assert!(no_change_left(&day.folder));
 }
 
 #[test]
@@ -178,7 +178,7 @@ fn a_batch_saved_with_no_label_order_reads_again_as_it_is_and_is_given_the_legac
     for live in before.live.values_mut() {
         live.saved.sort_rule.label_order = None;
     }
-    day.files.change(before).unwrap();
+    day.files.change(OperationKind::Fix, before).unwrap();
     assert_eq!(without_label_order(&day.files), [BatchId::FIRST]);
 
     let read = day.read_again(false).unwrap();

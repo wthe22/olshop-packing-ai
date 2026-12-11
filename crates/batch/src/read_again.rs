@@ -16,10 +16,11 @@ use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::record::{BatchSaved, SavedFinding};
 use packing_engine::workflows::Workflows;
 use packing_pdf::worker::{PdfWorker, Progress};
-use packing_store::{DateFiles, Day, StoreError, check_inputs, partial_dir};
-use packing_verify::{Findings, ReadAgainCheck, verify_read_again};
+use packing_store::{Check, DateFiles, Day, Operation, OperationKind, StoreError, check_inputs};
+use packing_verify::Findings;
 
 use crate::amend::{snapshot_rule, stored_files};
+use crate::carry::{Carried, Job, OnStop, carry_and_commit};
 use crate::correct::{Unseen, corrected, unseen};
 use crate::differences::{Difference, differences as differences_of};
 use crate::{BatchError, ReadRequest, read_draft};
@@ -98,22 +99,20 @@ pub enum ReadAgainOutcome {
 /// Commit the date as read again: the three files written whatever `orders.csv` and
 /// `order-contents.toml` hold now, after the verifier checked them against the group PDFs.
 pub fn commit_read_again(files: &mut DateFiles, next: Day) -> Result<ReadAgainOutcome, BatchError> {
-    let dir = files.folder().dir().to_path_buf();
-    files.begin_rewrite()?;
-    if let Err(error) = files.stage(&next) {
-        files.discard()?;
-        return Err(error.into());
+    let mut operation = Operation::new(OperationKind::ReadAgain, &next);
+    operation.check = Check::ReadAgain;
+    let work = files.begin(operation.clone())?;
+    let job = Job {
+        worker: None,
+        operation: &operation,
+        save_anyway: false,
+        on_stop: OnStop::GiveUp,
+        progress: &|_| {},
+    };
+    match carry_and_commit(&job, files, work, next)? {
+        Carried::Findings(findings) => Ok(ReadAgainOutcome::Findings(findings)),
+        Carried::Committed(after_commit) => Ok(ReadAgainOutcome::Committed { after_commit }),
     }
-    let findings = verify_read_again(&ReadAgainCheck {
-        date_dir: &dir,
-        partial_dir: &partial_dir(&dir),
-    });
-    if !findings.is_clean() {
-        files.discard()?;
-        return Ok(ReadAgainOutcome::Findings(findings));
-    }
-    let after_commit = files.commit(next, &[])?;
-    Ok(ReadAgainOutcome::Committed { after_commit })
 }
 
 /// Where a batch's PDFs stand among the date's: how many come before them, and how many in all.

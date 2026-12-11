@@ -240,7 +240,7 @@ export interface SaveResult {
   errors: string[];
   // The check's warnings (the dialog's second list).
   warnings: string[];
-  // What failed after the commit: the batch is saved, and the next open settles it.
+  // What failed after the commit: the batch is saved, and the next start asks to finish it.
   after_save: string[];
 }
 

@@ -3,7 +3,7 @@
 use std::fs;
 
 use packing_engine::record::BatchSaved;
-use packing_store::{DateFiles, DateFolder, StoreError};
+use packing_store::{DateFiles, DateFolder, Operation, OperationKind, StoreError};
 
 /// `saved` committed to `folder` at 09:12, each of its outputs written with its own name as bytes.
 pub(crate) fn save(folder: &DateFolder, saved: BatchSaved) {
@@ -20,10 +20,9 @@ pub(crate) fn commit(files: &mut DateFiles, saved: BatchSaved) -> Result<(), Sto
         testkit::time("2026-10-07T09:12:00+07:00"),
     )
     .expect("a batch the date can take");
-    let partial = files.begin()?;
+    let work = files.begin(Operation::new(OperationKind::Save, &next))?;
     for output in &saved.outputs {
-        fs::write(partial.join(&output.file), output.file.as_bytes()).unwrap();
+        fs::write(work.dir().join(&output.file), output.file.as_bytes()).unwrap();
     }
-    files.stage(&next)?;
-    files.commit(next, &[]).map(drop)
+    files.commit(&work, next).map(drop)
 }

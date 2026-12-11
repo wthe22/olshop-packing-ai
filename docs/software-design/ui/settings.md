@@ -16,8 +16,8 @@ name and a line under it) and its control at the right, then the table *Version 
 │ │ Their orders stay                                                                  │ │
 │ │ Check data                                                                     [View] │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.10.0-alpha.2 — Sorts the day's input PDFs into group PDFs to print       │ │
-│ │ Version v0.10.0-alpha.2 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each   │ │
+│ │ ◈ Packing v0.10.0-alpha.3 — Sorts the day's input PDFs into group PDFs to print       │ │
+│ │ Version v0.10.0-alpha.3 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each   │ │
 │ │ Changelog                                                            [View Changelog] │ │
 │ VERSION SUPPORT                                                                           │
 │ │ FILE                      VERSION                         MIGRATION                   │ │
@@ -34,7 +34,7 @@ name and a line under it) and its control at the right, then the table *Version 
 | Data | *Delete all PDFs of dates older than [60] days*, hint *Their orders stay* | *Off* to begin with. **On** keeps the number (at least 1), asks first when it would delete the PDFs of any date now ([Cleanup](archive.md)'s question for all PDFs, [D-APP-55](../decisions/date-files.md)), deletes them, and writes `archive_after_days` into `packing-app.toml`; **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Check data*, *Reads each date's labels again and shows where the saved orders differ.* | **View** opens the [Check data](check-data.md) page ([D-APP-52](../decisions/date-files.md)) |
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml` or `config.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
-| About | The program's name, version and what it does; then Version (`v0.10.0-alpha.2`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
+| About | The program's name, version and what it does; then Version (`v0.10.0-alpha.3`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 | Version support | A table under its own heading, as [the version support](#version-support) says | — |
 

@@ -31,19 +31,21 @@ fn sha256(path: &Path) -> Option<String> {
 /// The input of `date_dir` whose name holds ` Input ` and ends in a space and the first 12 characters
 /// of `sha256`: how the store names an input past its batch and number. The bytes are what V2
 /// checks, not the name.
-fn input_file(date_dir: &Path, sha256: &str) -> Option<PathBuf> {
+fn input_file(dirs: &[&Path], sha256: &str) -> Option<PathBuf> {
     let end = format!(" {}.pdf", sha256.get(..12)?);
-    let mut found: Vec<PathBuf> = fs::read_dir(date_dir)
-        .ok()?
-        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-        .filter(|path| {
-            path.file_name()
-                .and_then(|name| name.to_str())
-                .is_some_and(|name| name.contains(" Input ") && name.ends_with(&end))
-        })
-        .collect();
-    found.sort();
-    found.into_iter().next()
+    dirs.iter().find_map(|dir| {
+        let mut found: Vec<PathBuf> = fs::read_dir(dir)
+            .ok()?
+            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+            .filter(|path| {
+                path.file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| name.contains(" Input ") && name.ends_with(&end))
+            })
+            .collect();
+        found.sort();
+        found.into_iter().next()
+    })
 }
 
 /// Why an input's pages cannot be taken.
@@ -53,9 +55,9 @@ pub(crate) enum InputProblem {
     NotPdf,
 }
 
-/// The page digests of the input of `date_dir` whose bytes have `sha256` (V2).
-pub(crate) fn input_pages(date_dir: &Path, sha256: &str) -> Result<Vec<u64>, InputProblem> {
-    let path = input_file(date_dir, sha256).ok_or(InputProblem::Missing)?;
+/// The page digests of the input whose bytes have `sha256`, the first of `dirs` that has one (V2).
+pub(crate) fn input_pages(dirs: &[&Path], sha256: &str) -> Result<Vec<u64>, InputProblem> {
+    let path = input_file(dirs, sha256).ok_or(InputProblem::Missing)?;
     match self::sha256(&path) {
         None => return Err(InputProblem::Missing),
         Some(sha) if sha != sha256 => return Err(InputProblem::Changed),
@@ -68,7 +70,7 @@ pub(crate) fn input_pages(date_dir: &Path, sha256: &str) -> Result<Vec<u64>, Inp
 /// The page digests of each input of the batch, by `PdfID`, after V2.
 pub(crate) fn check_inputs(
     batch: &Batch,
-    date_dir: &Path,
+    dirs: &[&Path],
     findings: &mut Findings,
 ) -> BTreeMap<u8, Vec<u64>> {
     let mut digests = BTreeMap::new();
@@ -76,7 +78,7 @@ pub(crate) fn check_inputs(
         let changed = |findings: &mut Findings, why: &str| {
             findings.error(format!("{}, an input of the batch, {why}", input.filename))
         };
-        let pages = match input_pages(date_dir, &input.sha256) {
+        let pages = match input_pages(dirs, &input.sha256) {
             Ok(pages) => pages,
             Err(InputProblem::Missing) => {
                 changed(findings, "is not in the date's inputs");

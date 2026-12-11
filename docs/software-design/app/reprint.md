@@ -54,14 +54,16 @@ Orders of an open draft are not searched: they are not saved.
    reprint with its name.
 2. **Order.** The orders in their original printing order: by date, batch, then their place in
    `orders.csv`.
-3. **Write** the pages, unchanged, into `.partial/` of **today's** date, named
+3. **Write** the pages, unchanged, into a working folder of **today's** date, named
    `Reprint {n} x{count}.pdf`, `n` counting the reprints of today.
 4. **Verify**: the file's page *k* has the digest of the source page at *k*, and the page count adds up
    ([verification](verification.md)). A finding stops the reprint; nothing is kept.
-5. **Commit** ([save](../data/save.md)): the reprint is added to today's `day.toml` with its order IDs, and the file moves into today's date folder.
+5. **Switch** ([save](../data/save.md#a-change)): the reprint is added to today's `day.toml` with its order IDs, and the file moves into today's date folder.
 
 A reprint changes no batch: the orders stay saved where they were, the already-saved guard is unchanged,
-and no printed mark moves. The Day screen lists the day's reprints with **Open**.
+and no printed mark moves. An undo of a batch, or an amend that leaves out an order, is refused while a
+reprint holds one of its orders ([D-APP-56](../decisions/date-files.md)). The Day screen lists the day's
+reprints with **Open**.
 
 ## A missing output
 
@@ -77,4 +79,4 @@ when every input PDF the file is made from is in the folder ([Day](../ui/day.md)
   saved it, in the reprint's printing order, under its own number and file name; `day.toml` does not change.
   An order no longer saved stops it: *Order `<id>` is no longer saved, so `<file>` cannot be written again.*
 
-The file is verified like the original (V2, V5 or V6), written through `.partial/` and committed like any change ([save](../data/save.md)).
+The file is verified like the original (V2, V5 or V6), made in a working folder and switched in like any change ([save](../data/save.md#a-change)).

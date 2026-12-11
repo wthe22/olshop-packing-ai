@@ -18,6 +18,7 @@ use packing_engine::record::{BatchSaved, Datetime, InputPdf, Sha256, input_shops
 use crate::StoreError;
 
 pub(crate) use contents_toml::auto_increment_of;
+pub(crate) use day_toml::sealed;
 pub use day_toml::{DAY_TOML_SCHEMA, unseal};
 pub use orders_csv::ORDERS_CSV_SCHEMA;
 pub use read::{Damage, DateText, read_day, read_day_head};
@@ -107,9 +108,10 @@ impl Day {
             .map(|input| input.pdf)
     }
 
-    /// The batch saved as the next number, or `amends` the newest live batch, at `time`. Its
-    /// inputs join the date's; its sort rule and contents keep the IDs other live batches give
-    /// them, and a new one gets the next.
+    /// The batch saved as the next number, or `amends` the newest live batch, at `time`. An amend's
+    /// earlier inputs that no other live batch uses leave the date first, so its inputs are numbered
+    /// as if it were saved anew ([`Day::without`]). Its inputs join the date's; its sort rule and
+    /// contents keep the IDs other live batches give them, and a new one gets the next.
     pub fn save_batch(
         &mut self,
         saved: BatchSaved,
@@ -129,6 +131,7 @@ impl Day {
             };
             return Err(rejected(format!("batch {} is not {due}", saved.batch)));
         }
+        let earlier = self.take_batch(saved.batch);
         for input in &saved.inputs {
             match self.inputs.get(&input.pdf) {
                 Some(held) if held.sha256 != input.sha256 => {
@@ -149,7 +152,6 @@ impl Day {
                 }
             }
         }
-        let earlier = self.live.remove(&saved.batch);
         let others = || self.live.values();
         let rule_id = others()
             .find(|live| live.saved.sort_rule == saved.sort_rule)
@@ -226,16 +228,40 @@ impl Day {
         Ok(())
     }
 
-    /// The newest live batch reverted: it is gone from the date.
+    /// The newest live batch reverted: it is gone from the date, and its inputs that no other live
+    /// batch uses with it, so the next input takes the first number free.
     pub fn revert(&mut self, batch: BatchId) -> Result<LiveBatch, StoreError> {
         if self.newest_live() != Some(batch) {
             return Err(rejected(format!(
                 "batch {batch} reverted is not the newest live batch"
             )));
         }
-        let live = self.live.remove(&batch).expect("the newest live batch");
+        let live = self.take_batch(batch).expect("the newest live batch");
         self.refresh_input_shops();
         Ok(live)
+    }
+
+    /// The date as it would be without `batch`: how an amend of it numbers its inputs.
+    pub fn without(&self, batch: BatchId) -> Day {
+        let mut day = self.clone();
+        day.take_batch(batch);
+        day.refresh_input_shops();
+        day
+    }
+
+    /// `batch` taken out of the live batches, with each of its inputs no other live batch uses.
+    fn take_batch(&mut self, batch: BatchId) -> Option<LiveBatch> {
+        let live = self.live.remove(&batch)?;
+        for input in &live.saved.inputs {
+            let used = self
+                .live
+                .values()
+                .any(|other| other.saved.inputs.iter().any(|held| held.pdf == input.pdf));
+            if !used {
+                self.inputs.remove(&input.pdf);
+            }
+        }
+        Some(live)
     }
 
     /// A label group's *Sent* mark: the time its **Print** opened the preview, or none.

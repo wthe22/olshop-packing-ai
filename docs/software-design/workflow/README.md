@@ -35,7 +35,7 @@ each step against what the shop needs; a step that is wrong is a review item
 | **I4** | The ledger adds up: every page of every input of a batch is written exactly once or left out on purpose — *pages read = written + left out* |
 | **I5** | An output page is its source page unchanged, and an order's pages are written together in their order |
 | **I6** | Batch numbers are consecutive within a date; a `PdfID` names one input, a `sha256` one `PdfID` |
-| **I7** | A batch is saved whole or not at all: renaming `.partial/day.toml` over `day.toml` is the only commit, and the other files follow it |
+| **I7** | A batch is saved whole or not at all: renaming the working `day.toml` over `day.toml` is the only switch, and the other files follow it |
 | **I8** | The date's three files hold every saved fact once; nothing else decides |
 | **I9** | An input is used only while its bytes have the SHA-256 `day.toml` names |
 | **I10** | Each date's summary says what its `day.toml` says |
@@ -55,7 +55,7 @@ writer ([verification](../app/verification.md)); the store's checks re-read what
 | I4 | Engine and the PDF writer (steps 9, 12) | Verifier V3 and V5: ledger and page digests | Every save |
 | I5 | PDF writer (step 12) | Verifier V5: page digest at every position | Save, reprint, a missing output, read labels again |
 | I6 | Store: the batch takes the next number (step 14) | Store: the read of the three files at every open | Open, save |
-| I7 | Store: commit and move (steps 14–15) | Store: `.partial/` settled by whether it holds `day.toml` | Every open |
+| I7 | Store: switch and move (steps 14–15) | Store: a change that did not finish found by its working folder, resumed or discarded on the owner's answer | Every start |
 | I8 | Store: the three files written whole in one commit (step 14) | Store: their SHA-256 against `day.toml` at open | Open |
 | I9 | Store: inputs by content (step 11) | Store: SHA-256 at open; verifier V2 | Open, save, reprint, read labels again |
 | I10 | Store: the summary taken after every commit (step 15) | Store: every summary read at every start; a changed seal read again | Open, focus |

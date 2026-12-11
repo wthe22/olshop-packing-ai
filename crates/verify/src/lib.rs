@@ -1,5 +1,6 @@
 //! The independent verifier (verification.md): checks a change's outputs against the date's files
-//! about to be committed (`day.toml`, `orders.csv`, `order-contents.toml` in `.partial/`). It reads
+//! about to be committed (`day.toml`, `orders.csv`, `order-contents.toml` in the change's working
+//! folder). It reads
 //! them, and the date's current files, into types of its own, takes its expected side from the
 //! inputs and those files, never from the files it checks, and uses no other crate of the
 //! workspace and no PDFium.
@@ -30,23 +31,23 @@ pub struct Account {
     pub shops: Vec<String>,
 }
 
-/// What a batch is checked against: the date folder, which holds the inputs and the date's current
-/// files (none on a date's first save), and `.partial/`, which holds the new group PDFs, summary
-/// PDF and the three files as they will be. The batch is a new one (the newest live + 1, or 1) or
-/// an amend of the newest live batch.
+/// What a batch is checked against: the date folder, which holds the date's current files (none on
+/// a date's first save), and the working folder, which holds the batch's inputs, the new group PDFs
+/// and the three files as they will be. The batch is a new one (the newest live + 1, or 1) or an
+/// amend of the newest live batch.
 pub struct BatchCheck<'a> {
     pub date_dir: &'a Path,
-    pub partial_dir: &'a Path,
+    pub work_dir: &'a Path,
     pub batch: u8,
     pub accounts: &'a [Account],
 }
 
 /// What a reprint is checked against: the data folder (each order's date folder is
-/// `data_dir/<date>/`), today's `.partial/` with the reprint file and today's three files as they
+/// `data_dir/<date>/`), today's working folder with the reprint file and today's three files as they
 /// will be, the reprint's number there and its orders in printing order.
 pub struct ReprintCheck<'a> {
     pub data_dir: &'a Path,
-    pub partial_dir: &'a Path,
+    pub work_dir: &'a Path,
     pub number: u8,
     pub orders: &'a [ReprintSource],
 }
@@ -59,19 +60,19 @@ pub struct ReprintSource {
 }
 
 /// What a restored output is checked against: the date folder, which holds the inputs and the
-/// date's current files, `.partial/`, which holds the file written again, and the output's name (a
+/// date's current files, the working folder, which holds the file written again, and the output's name (a
 /// group PDF's `output_path` or a `summary_pdf_path`).
 pub struct RestoreCheck<'a> {
     pub date_dir: &'a Path,
-    pub partial_dir: &'a Path,
+    pub work_dir: &'a Path,
     pub file: &'a str,
 }
 
 /// What a date's labels read again are checked against: the date folder, which holds the inputs and
-/// the group PDFs as they are, and `.partial/`, which holds the three files as they will be.
+/// the group PDFs as they are, and the working folder, which holds the three files as they will be.
 pub struct ReadAgainCheck<'a> {
     pub date_dir: &'a Path,
-    pub partial_dir: &'a Path,
+    pub work_dir: &'a Path,
 }
 
 /// What a batch's summary saved on request is checked against: the date folder with its current
@@ -110,7 +111,7 @@ impl Findings {
 /// Run V2 to V6 on a batch before its commit.
 pub fn verify_batch(check: &BatchCheck<'_>) -> Findings {
     let mut findings = Findings::default();
-    let Some(new) = read_partial(check.partial_dir, &mut findings) else {
+    let Some(new) = read_staged(check.work_dir, &mut findings) else {
         return findings;
     };
     let Some(batch) = new.batch(check.batch) else {
@@ -128,7 +129,7 @@ pub fn verify_batch(check: &BatchCheck<'_>) -> Findings {
     if newest == Some(batch.id) {
         live.remove(&batch.id);
     }
-    let inputs = files::check_inputs(&batch, check.date_dir, &mut findings);
+    let inputs = files::check_inputs(&batch, &[check.work_dir, check.date_dir], &mut findings);
     ledger::check_ledger(&batch, &mut findings);
     ledger::check_number(batch.id, newest, &mut findings);
     ledger::check_orders(&batch, &live, &mut findings);
@@ -136,7 +137,7 @@ pub fn verify_batch(check: &BatchCheck<'_>) -> Findings {
     files::check_group_pdfs(
         &batch,
         &inputs,
-        check.partial_dir,
+        check.work_dir,
         files::GroupPdfs::Every,
         &mut findings,
     );
@@ -160,7 +161,7 @@ pub fn verify_batch_summary(check: &BatchSummaryCheck<'_>) -> Findings {
 /// V2 and V5 on a reprint before its commit.
 pub fn verify_reprint(check: &ReprintCheck<'_>) -> Findings {
     let mut findings = Findings::default();
-    if let Some(today) = read_partial(check.partial_dir, &mut findings) {
+    if let Some(today) = read_staged(check.work_dir, &mut findings) {
         reprint::check_reprint(check, &today, &mut findings);
     }
     findings
@@ -180,20 +181,20 @@ pub fn verify_restore(check: &RestoreCheck<'_>) -> Findings {
 /// V2 to V5 on every live batch of a date whose labels were read again, before its commit.
 pub fn verify_read_again(check: &ReadAgainCheck<'_>) -> Findings {
     let mut findings = Findings::default();
-    if let Some(new) = read_partial(check.partial_dir, &mut findings) {
+    if let Some(new) = read_staged(check.work_dir, &mut findings) {
         read_again::check_read_again(check, &new, &mut findings);
     }
     findings
 }
 
-/// The three files of `.partial/`; a finding when they do not read or are not there.
-fn read_partial(partial_dir: &Path, findings: &mut Findings) -> Option<DateFiles> {
-    match DateFiles::read(partial_dir) {
+/// The three files of the working folder; a finding when they do not read or are not there.
+fn read_staged(work_dir: &Path, findings: &mut Findings) -> Option<DateFiles> {
+    match DateFiles::read(work_dir) {
         Ok(Some(files)) => Some(files),
         Ok(None) => {
             findings.error(format!(
                 "{} was not written",
-                partial_dir.join(date_files::DAY).display()
+                work_dir.join(date_files::DAY).display()
             ));
             None
         }

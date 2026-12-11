@@ -1,7 +1,7 @@
 //! File helpers the store shares: a file's SHA-256, a move that names a file Windows refuses to move, and a folder's size.
 
 use std::fs;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::Path;
 
 use packing_engine::record::Sha256;
@@ -49,6 +49,20 @@ pub(crate) fn move_file(from: &Path, to: &Path) -> Result<(), StoreError> {
             StoreError::io(from, error)
         }
     })
+}
+
+/// Write `bytes` to `path` whole: into `{path}.tmp`, `sync_all`ed, then renamed over `path`, so the
+/// file is the old one or the new one, never half of either.
+pub(crate) fn write_replacing(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
+    let mut name = path.file_name().unwrap_or_default().to_os_string();
+    name.push(".tmp");
+    let temporary = path.with_file_name(name);
+    let mut file = fs::File::create(&temporary).map_err(|e| StoreError::io(&temporary, e))?;
+    file.write_all(bytes)
+        .and_then(|()| file.sync_all())
+        .map_err(|e| StoreError::io(&temporary, e))?;
+    drop(file);
+    move_file(&temporary, path)
 }
 
 /// The files directly inside `dir`, sorted by name; none when `dir` does not exist.

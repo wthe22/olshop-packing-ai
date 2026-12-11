@@ -14,7 +14,7 @@ use crate::date::{DateFiles, DateFolder};
 use crate::dates::dates;
 use crate::day::{DAY_TOML, DAY_TOML_SCHEMA};
 use crate::lock::DataLock;
-use crate::partial::settle_partial;
+use crate::working::OperationKind;
 
 /// A date whose `day.toml` is of an older schema than this copy writes.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -79,16 +79,15 @@ fn schema_of(path: &Path) -> Result<Option<String>, StoreError> {
         .map(str::to_string))
 }
 
-/// Write `date` again as this copy writes it, under the data folder's lock: `.partial/` is settled,
-/// the date's three files are read and checked, and a commit writes them whole. A date that is
-/// damaged, whose `orders.csv` or `order-contents.toml` was changed outside the program, or that
-/// another copy is writing, is not migrated and says why.
+/// Write `date` again as this copy writes it, under the data folder's lock: the date's three files
+/// are read and checked, and a change writes them whole. A date that is damaged, whose `orders.csv`
+/// or `order-contents.toml` was changed outside the program, that another copy is writing, or that
+/// has a change left unfinished, is not migrated and says why.
 pub fn migrate_date(data_dir: &Path, date: Date) -> Result<(), StoreError> {
     let _lock = DataLock::acquire(data_dir)?;
     let folder = DateFolder::new(data_dir, date);
-    settle_partial(folder.dir())?;
     let mut files = DateFiles::read(&folder, false)?;
     files.check_writable()?;
     let day = files.day().clone();
-    files.change(day)
+    files.change(OperationKind::Migrate, day)
 }

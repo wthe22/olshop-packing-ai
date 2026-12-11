@@ -6,7 +6,7 @@ reverted or amended) reads them as they are on disk. They hold what is true now:
 from them, an amended one is replaced, and no history of either is kept. Every order traces to its source,
 the pages of a stored input it was read from (`pdf_num`, `page_start`, `page_end`).
 
-How they are written together is in [save](save.md). Each is written whole, to `.partial/` first; a key or a
+How they are written together is in [save](save.md). Each is written whole, to the change's working folder first; a key or a
 column added by hand is not kept. `day.toml` holds the SHA-256 of `orders.csv` and `order-contents.toml`, and its
 last line, a TOML comment `# sha256: <hex>`, the SHA-256 of the text before it.
 
@@ -18,7 +18,7 @@ Root {
   date: Date                    // equals the folder's name
   orders_csv_sha256: Sha256     // of orders.csv as written
   order_contents_sha256: Sha256 // of order-contents.toml as written
-  input_pdfs: Map<PdfID, LabelPdf>               // every input stored in the date folder, live or not
+  input_pdfs: Map<PdfID, LabelPdf>               // the inputs stored in the date folder; an undo takes out those no other live batch uses (D-APP-56)
   label_sort_rules: Map<RuleID, LabelSortRule>   // each rule a live batch used, as it was, its label orders included (rules-file/config.md); one saved before v0.10 has no label_order: the legacy order until Check data writes it in (D-RULES-10)
   label_batches: List<LabelBatch>                // the live batches
   reprints: List<Reprint>

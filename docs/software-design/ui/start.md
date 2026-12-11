@@ -8,7 +8,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.10.0-alpha.2                                                              │
+│  ◈ Packing v0.10.0-alpha.3                                                              │
 │  Where should Packing keep its data?                                                   │
 │  The input PDFs and group PDFs are kept there, one folder per date.          │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
@@ -47,6 +47,52 @@ When the data folder cannot be opened as usual: it cannot be written (its `.lock
 **Open read-only** opens the Day screen in read-only mode; it is the only way into it. A screen that needs the
 rules (the Day screen, Search) names the file that does not load in its error line.
 
+## A change that did not finish
+
+When the data folder opens and `working\` holds a change that did not finish
+([save](../data/save.md#a-change-that-did-not-finish), [D-APP-56](../decisions/date-files.md)): one card a
+change, oldest first, before the older dates' card and before any date opens. Nothing is written before the
+answer. It is asked only while this copy can take the data folder's lock, never in read-only mode.
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│  ◈ Packing v0.10.0-alpha.3                                                             │
+│  Saving batch 5 of Mon, 23 Nov 2026 did not finish                                     │
+│  Packing stopped before it finished. The date is as it was before.                     │
+│  Details ⌄                                                                             │
+│                                                                                        │
+│  Details opened:                                                                       │
+│  ┌────────────────────────────────────────────────────────────────────────────────┐    │
+│  │ FOLDER                                                                         │    │
+│  │ working\2026-11-23_5                                                           │    │
+│  │ STEPS DONE                                                                     │    │
+│  │ 2026-11-23 07:23:00 started save                                               │    │
+│  │ 2026-11-23 07:23:01 records_written                                            │    │
+│  └────────────────────────────────────────────────────────────────────────────────┘    │
+│                                                              [ Discard ]  [ Resume ]   │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **The title** says what the change was doing, from its `operation.toml`: *Saving batch 5 of …*,
+  *Amending batch 5 of …*, *Undoing batch 5 of …*, *Making Reprint 2 x3.pdf on …*, *Making 1-A Sepatu
+  x2.pdf of … again*, *A mark on …*, *Reading the labels of … again*, *Fixing …*, *Migrating …*; *A change
+  of …* when `operation.toml` cannot be used.
+- **The line** says where it stopped: before the switch *Packing stopped before it finished. The date is as
+  it was before.*; after it *Packing stopped while moving its files. Discard puts the date back as it was
+  before.* A change waiting after this one adds *1 more change did not finish.*
+- **Details**, closed each time the card opens: the working folder and the steps `progress.txt` holds,
+  each with its date and time, its code and the file of a PDF step; a SHA-256 is not shown.
+- **Resume** carries the change out, the card showing its step. When every change is done, the older
+  dates' card or the Day screen opens as at any start. A PDF it could not prove whole is left out, and the
+  Day screen says so: *1 PDF could not be checked and was left out. Make it again from the date.*
+- **A finding** of the check on resume replaces the line: *The check found problems. Nothing is saved
+  yet.*, the errors and warnings in two lists; **Save anyway** (a save or an amend) and **Discard**.
+- **Discard** gives the change up and puts the date back as it was.
+- **One that cannot be resumed** says why in a muted line (*It cannot be resumed: the date was changed after it began.*)
+  and offers **Discard** only; one that cannot be discarded offers **Resume** only. One that can be neither
+  says *The date cannot be changed until this is fixed.* and offers **Skip**, which passes it for this run.
+- A refusal (a file open in another program) shows in red under the buttons; the card stays.
+
 ## Older dates
 
 When the data folder opens, and a date's `day.toml` was saved by an older version of this X
@@ -56,7 +102,7 @@ answer, and nothing is written.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.10.0-alpha.2                                                             │
+│  ◈ Packing v0.10.0-alpha.3                                                             │
 │  Some dates are in an older format                                                     │
 │  2 dates were saved by an older version. Migrate them to make them compatible with     │
 │  this version.                                                                         │
@@ -97,7 +143,7 @@ answer, and nothing is written.
 ## Read-only
 
 The title bar shows a red *Read-only* mark beside the version, and the Day screen shows the line *Read-only:
-this copy changes nothing in the data folder.* under its title. Nothing in the data folder is written: no lock file, no `.partial/` settled,
+this copy changes nothing in the data folder.* under its title. Nothing in the data folder is written: no lock file, no change that did not finish asked about,
 no date file, no `parser.toml` or `config.toml` written from the bundled copies. What would write is not offered:
 **+ New batch**, **Amend**, **Revert**, **Read labels again**, **Accept**, **Print**, the *Sent* and **Printed** marks, the summaries
 made on request, **Reprint** and the ticks that choose its orders, the Accounts screen's changes, and the Sort

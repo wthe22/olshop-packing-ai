@@ -14,6 +14,7 @@ use serde::Serialize;
 use tauri::State;
 
 use crate::commands::migrate::{self, Migration};
+use crate::commands::unfinished::{self, UnfinishedChange};
 use crate::settings::{self, APP_FILE, DEFAULT_DATA_DIR, Theme};
 use crate::{AppState, Data, today};
 
@@ -46,6 +47,8 @@ pub struct StartInfo {
     pub(crate) problem: Option<String>,
     /// The owner chose to look at the data folder without changing it.
     pub(crate) read_only: bool,
+    /// The changes that did not finish: the window asks about each before anything else.
+    pub(crate) unfinished: Vec<UnfinishedChange>,
     /// The dates saved by an older schema: the window asks before it writes them again.
     pub(crate) migration: Option<Migration>,
     /// Whether the PDFium worker started (its dll was found).
@@ -70,15 +73,16 @@ pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
         Ok(dir) => Some(dir),
         Err(_) => settings::data_dir(program)?,
     };
-    let migration = match problem {
-        None if state.has_data() => migrate::pending(state)?,
-        _ => None,
+    let (unfinished, migration) = match problem {
+        None if state.has_data() => (unfinished::pending(state)?, migrate::pending(state)?),
+        _ => (Vec::new(), None),
     };
     Ok(StartInfo {
         exe_dir: program.display().to_string(),
         data_folder: data_folder.map(|dir| dir.display().to_string()),
         problem,
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
+        unfinished,
         migration,
         pdfium_ready: state.ensure_worker(),
         today: today().to_string(),
@@ -106,6 +110,8 @@ pub struct FolderChoice {
     pub(crate) problem: Option<String>,
     /// The folder in use was chosen again and stays read-only.
     pub(crate) read_only: bool,
+    /// The changes that did not finish: the window asks about each before anything else.
+    pub(crate) unfinished: Vec<UnfinishedChange>,
     /// The dates saved by an older schema: the window asks before it writes them again.
     pub(crate) migration: Option<Migration>,
 }
@@ -121,14 +127,15 @@ pub(crate) fn use_folder(state: &AppState, dir: &Path) -> Result<FolderChoice, S
             state.clear_data();
         }
     }
-    let migration = match problem {
-        None => migrate::pending(state)?,
-        Some(_) => None,
+    let (unfinished, migration) = match problem {
+        None => (unfinished::pending(state)?, migrate::pending(state)?),
+        Some(_) => (Vec::new(), None),
     };
     Ok(FolderChoice {
         data_folder: dir.display().to_string(),
         problem,
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
+        unfinished,
         migration,
     })
 }

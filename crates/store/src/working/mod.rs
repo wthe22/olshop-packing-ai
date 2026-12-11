@@ -1,0 +1,245 @@
+//! The working folder (save.md, *A change*): every change of a date is carried out in
+//! `{data_dir}/working/{date}` (or `{date}_{batch}` for a batch) and switched in by the rename of its
+//! `day.toml` over the date's. `operation.toml`, written once before anything else, holds the whole
+//! change; `progress.txt` gains a line at each step. The date folder is not touched before the
+//! switch, and its three files are kept in `replaced/` until the change is done.
+
+mod operation;
+mod progress;
+mod switch;
+mod unfinished;
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use jiff::civil::Date;
+use packing_engine::ids::BatchId;
+
+use crate::StoreError;
+use crate::day::{DAY_TOML, Day, ORDER_CONTENTS_TOML, ORDERS_CSV, texts};
+use crate::files::{files_in, write_replacing};
+
+pub use operation::{
+    Check, CheckedAccount, CheckedOrder, CopyIn, MakePdf, Operation, OperationKind, PdfSource,
+    Records,
+};
+pub use progress::{Code, Step};
+pub use unfinished::{
+    CannotDiscard, CannotResume, Finished, Unfinished, discard_unfinished, finish_unfinished,
+    reopen_unfinished, unfinished,
+};
+
+pub(crate) use switch::{keep_records, move_in, put_back, remove_copies, set_aside, switch_in};
+
+/// `{data_dir}/working/`.
+pub const WORKING: &str = "working";
+pub const OPERATION_TOML: &str = "operation.toml";
+pub const PROGRESS_TXT: &str = "progress.txt";
+/// The date's three files as they were, and the files the change takes away.
+pub const REPLACED: &str = "replaced";
+
+pub fn working_dir(data_dir: &Path) -> PathBuf {
+    data_dir.join(WORKING)
+}
+
+/// `{date}`, or `{date}_{batch}` for a change of one batch.
+fn folder_name(date: Date, batch: Option<BatchId>) -> String {
+    match batch {
+        Some(batch) => format!("{date}_{}", batch.get()),
+        None => date.to_string(),
+    }
+}
+
+/// The date and batch a working folder's name gives; none for a name the program does not make.
+fn parse_name(name: &str) -> Option<(Date, Option<BatchId>)> {
+    let (date_part, batch) = match name.split_once('_') {
+        Some((date, batch)) => {
+            let number = batch.parse::<u8>().ok()?;
+            (number.to_string() == batch).then_some(())?;
+            (date, Some(BatchId::new(number)))
+        }
+        None => (name, None),
+    };
+    let date = date_part.parse::<Date>().ok()?;
+    (date.to_string() == date_part).then_some((date, batch))
+}
+
+/// The working folders of `date` left in `data_dir`, by name.
+pub fn working_of(data_dir: &Path, date: Date) -> Result<Vec<String>, StoreError> {
+    Ok(folders_in(&working_dir(data_dir))?
+        .into_iter()
+        .filter(|name| parse_name(name).is_some_and(|(of, _)| of == date))
+        .collect())
+}
+
+fn folders_in(dir: &Path) -> Result<Vec<String>, StoreError> {
+    let entries = match fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(StoreError::io(dir, error)),
+    };
+    let mut names = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(|e| StoreError::io(dir, e))?;
+        if entry
+            .file_type()
+            .map_err(|e| StoreError::io(dir, e))?
+            .is_dir()
+        {
+            names.push(entry.file_name().to_string_lossy().into_owned());
+        }
+    }
+    names.sort();
+    Ok(names)
+}
+
+/// A change being carried out: its working folder, the date folder it switches into, and the files
+/// of the date it takes away.
+#[derive(Clone, Debug)]
+pub struct Work {
+    dir: PathBuf,
+    date_dir: PathBuf,
+    remove: Vec<String>,
+    copy_out_to: Option<PathBuf>,
+}
+
+impl Work {
+    pub fn dir(&self) -> &Path {
+        &self.dir
+    }
+
+    pub fn date_dir(&self) -> &Path {
+        &self.date_dir
+    }
+
+    /// The data folder the date folder is in.
+    pub fn data_dir(&self) -> &Path {
+        self.date_dir.parent().unwrap_or(&self.date_dir)
+    }
+
+    /// A line added to `progress.txt`.
+    pub fn progress(&self, code: Code, fields: &[&str]) -> Result<(), StoreError> {
+        progress::append(&self.dir, code, fields)
+    }
+
+    /// The three files of `next` written into the working folder, `day.toml` last, each replacing
+    /// the one there whole.
+    pub fn stage(&self, next: &Day) -> Result<(), StoreError> {
+        let [
+            (orders, orders_text),
+            (contents, contents_text),
+            (day, day_text),
+        ] = texts(next);
+        write_records(
+            &self.dir,
+            [
+                (orders, &orders_text),
+                (contents, &contents_text),
+                (day, &day_text),
+            ],
+        )
+    }
+
+    /// The files written into the working folder so far, past `operation.toml` and `progress.txt`.
+    pub fn written(&self) -> Result<Vec<String>, StoreError> {
+        Ok(files_in(&self.dir)?
+            .into_iter()
+            .filter(|name| ![OPERATION_TOML, PROGRESS_TXT].contains(&name.as_str()))
+            .collect())
+    }
+
+    pub(crate) fn remove(&self) -> &[String] {
+        &self.remove
+    }
+
+    fn of(dir: PathBuf, date_dir: &Path, operation: &Operation) -> Self {
+        Work {
+            dir,
+            date_dir: date_dir.to_path_buf(),
+            remove: operation.remove.clone(),
+            copy_out_to: operation.copy_out_to.clone(),
+        }
+    }
+
+    /// Give the change up before its switch: the files it set aside put back, an undo's copies
+    /// taken away, the working folder deleted.
+    pub(crate) fn give_up(&self) -> Result<(), StoreError> {
+        put_back(&self.dir, &self.date_dir)?;
+        match &self.copy_out_to {
+            Some(folder) => remove_copies(folder, &self.remove),
+            None => Ok(()),
+        }
+    }
+}
+
+/// Start `operation` for the date folder `date_dir`: its working folder made, `operation.toml`
+/// written and named in `progress.txt`, then its three files. A date with a change left unfinished
+/// takes no other.
+pub(crate) fn start(date_dir: &Path, operation: &Operation) -> Result<Work, StoreError> {
+    let data_dir = date_dir.parent().unwrap_or(date_dir);
+    if let Some(left) = working_of(data_dir, operation.date)?.into_iter().next() {
+        return Err(StoreError::Unfinished {
+            date: operation.date,
+            folder: working_dir(data_dir).join(left),
+        });
+    }
+    let dir = working_dir(data_dir).join(folder_name(operation.date, operation.batch));
+    fs::create_dir_all(&dir).map_err(|e| StoreError::io(&dir, e))?;
+    progress::append(&dir, Code::Started, &[operation.operation.code()])?;
+    let seal = operation::write(&dir, operation)?;
+    progress::append(&dir, Code::OperationWritten, &[&seal])?;
+    let records = &operation.records;
+    write_records(
+        &dir,
+        [
+            (ORDERS_CSV, &records.orders_csv),
+            (ORDER_CONTENTS_TOML, &records.order_contents_toml),
+            (DAY_TOML, &records.day_toml),
+        ],
+    )?;
+    progress::append(&dir, Code::RecordsWritten, &[])?;
+    Ok(Work::of(dir, date_dir, operation))
+}
+
+/// The three files written into `dir` in this order, each through a temporary file and a rename.
+fn write_records(dir: &Path, files: [(&str, &String); 3]) -> Result<(), StoreError> {
+    for (name, text) in files {
+        write_replacing(&dir.join(name), text.as_bytes())?;
+    }
+    Ok(())
+}
+
+/// Delete a working folder whole; one already gone is fine.
+pub(crate) fn remove_work(dir: &Path) -> Result<(), StoreError> {
+    match fs::remove_dir_all(dir) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(StoreError::io(dir, error)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use jiff::civil::date;
+
+    #[test]
+    fn a_working_folder_name_gives_its_date_and_batch() {
+        let day = date(2026, 11, 23);
+        assert_eq!(parse_name("2026-11-23"), Some((day, None)));
+        assert_eq!(
+            parse_name("2026-11-23_5"),
+            Some((day, Some(BatchId::new(5))))
+        );
+        assert_eq!(folder_name(day, Some(BatchId::new(5))), "2026-11-23_5");
+        for other in [
+            "notes",
+            "2026-11-23_x",
+            "2026-11-23_",
+            "2026-13-01",
+            "2026-11-23 copy",
+        ] {
+            assert_eq!(parse_name(other), None, "{other}");
+        }
+    }
+}

@@ -49,8 +49,8 @@ app learns.
 ## D-APP-39 — A date's truth is day.toml, orders.csv and order-contents.toml
 
 **Decision.** The three files of the owner's draft are the truth of a date, for every account, and every
-decision reads them. A change writes them whole into `.partial/` with its outputs; renaming
-`.partial/day.toml` over `day.toml` is the commit. They hold what is true now: no history of saves,
+decision reads them. A change writes them whole into its working folder with its outputs; renaming
+the working `day.toml` over `day.toml` is the switch ([D-APP-56](date-files.md)). They hold what is true now: no history of saves,
 amends, reverts or marks is kept. `day.toml` holds the SHA-256 of the other two and of itself. It replaces
 D-APP-7 (the journal) and D-APP-38 (the screens read the views).
 
@@ -87,18 +87,18 @@ amend, a reprint or a restore reads exactly the bytes that were verified. Sorted
 them, a batch's inputs stand beside its outputs in the order they were first read, and the short hash is the one the summary
 PDF prints beside each input.
 
-**Applies to.** [02 Read](../workflow/02-read.md#3-choose-the-files), [04 Save](../workflow/04-save.md#11-store-the-inputs).
+**Applies to.** [02 Read](../workflow/02-read.md#3-choose-the-files), [04 Save](../workflow/04-save.md#11-begin-and-store-the-inputs).
 
 ## D-APP-11 — Outputs are written aside, verified, committed, then moved; a lost one is restored
 
-**Decision.** Outputs are written to `.partial/` of the date folder, verified there, then the commit,
-then moved into the date folder. On open, `.partial/` goes back when it still holds `day.toml`, else forward. A lost
-output is written again from the inputs and the date's files.
+**Decision.** Outputs are made in the change's working folder, verified there, then the switch, then
+moved into the date folder. A change that did not finish is asked about at the next start
+([D-APP-56](date-files.md)). A lost output is written again from the inputs and the date's files.
 
 **Why.** A batch is saved whole or not at all even when the app stops between two steps, and an output is
 reproducible, so losing one costs nothing.
 
-**Applies to.** [04 Save](../workflow/04-save.md), [save](../data/save.md#when-a-date-opens), [reprint](../app/reprint.md#a-missing-output).
+**Applies to.** [04 Save](../workflow/04-save.md), [save](../data/save.md#a-change), [reprint](../app/reprint.md#a-missing-output).
 
 ## D-APP-12 — An independent verifier checks every output
 
@@ -115,15 +115,15 @@ it. On 1,309 pages, every page PDFium copied kept its `lopdf` digest and every p
 
 **Decision.** Every file of a date sits directly in its date folder: `day.toml`, `orders.csv`, `order-contents.toml`, the inputs, the
 group PDFs, the summary PDF, the reprints and the summaries made on request (R-APP-12); there is no `input/`
-and no `output/`. What an operation writes waits in `.partial/` of the date folder until its commit
-(D-APP-11); an input is copied to `{name}.partial` beside its name and renamed. The names: `{batch} Input
+and no `output/`. What a change writes waits in its working folder of the data folder until the switch
+(D-APP-11, [D-APP-56](date-files.md)). The names: `{batch} Input
 {pdf} {short hash}.pdf` (D-APP-10), `{batch}-{code} {name} x{count}.pdf`, `{batch} Summary.pdf`,
 `Reprint {n} x{count}.pdf` (R-APP-14, R-APP-15); a summary made on request is saved where the owner chooses
 ([D-UI-23](ui-screens.md)). A name `day.toml` records stays as recorded. The folders of v0.7
 are not read ([D-APP-46](versions.md)).
 
 **Why.** The owner's choice: one Explorer window shows a date's whole work, a batch's files side by side by
-its number. `.partial/` keeps a save whole as before.
+its number. The working folder keeps a change whole.
 
 **Applies to.** [data](../data/README.md), [save](../data/save.md#when-a-date-opens),
 [04 Save](../workflow/04-save.md), [05 After the save](../workflow/05-after-save.md),
@@ -138,8 +138,8 @@ of an older `schema`) or data filled in from the stored PDFs. This version's onl
 nothing at all in the data folder: no lock file, no rules file from the bundled copy, no recovery of a
 stopped save, no batch, revert, amend, reprint, mark, reading labels again or summary; the screens do not
 offer them, and the back end refuses every write. It lasts until the program starts again. Outside
-read-only mode, recovery that changes no file's version stays automatic: settling `.partial/`
-([save › When a date opens](../data/save.md#when-a-date-opens)). The program's own settings, kept in
+read-only mode, a change that did not finish is asked about at start, never resumed on its own
+([D-APP-56](date-files.md)). The program's own settings, kept in
 `packing-app.toml` beside the program, still change in read-only mode: the theme, and **Change** of the
 data folder, which opens the folder chosen as at start. The accounts, sort rules and logos are the data
 folder's and do not change.

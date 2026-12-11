@@ -15,7 +15,9 @@ fn a_date_whose_shops_no_account_lists_is_still_checked_and_its_label_order_fixe
     for live in before.live.values_mut() {
         live.saved.sort_rule.label_order = None;
     }
-    files.change(before).unwrap();
+    files
+        .change(packing_store::OperationKind::Fix, before)
+        .unwrap();
     // Its shops in no account now: each order keeps its shop.
     settings::change_accounts(program.path(), |accounts| {
         *accounts = vec![account("Toko Baru", &["Toko Baru"])];

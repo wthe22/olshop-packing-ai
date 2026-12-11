@@ -1,97 +1,65 @@
-//! A change of a date written whole (save.md, *A commit*): `.partial/day.toml` first, the outputs
-//! and the three files into `.partial/`, the files replaced moved aside, then the rename of
-//! `.partial/day.toml` over `day.toml` — the commit — and the moves of the rest.
-
-use std::fs;
-use std::io::Write;
-use std::path::{Path, PathBuf};
+//! A change of a date written whole (save.md, *A change*): begun by writing its `operation.toml` and
+//! its three files into a working folder, then committed: the date's three files kept, the files it
+//! takes away set aside, the rename of the working `day.toml` over the date's — the switch — and
+//! the rest moved in.
 
 use crate::StoreError;
 use crate::date::{DateFiles, named_hashes, read_text};
-use crate::day::{DAY_TOML, Day, texts, unseal};
-use crate::files::move_file;
-use crate::partial::{move_aside, move_back, move_forward, partial_dir, settle_partial};
+use crate::day::{DAY_TOML, Day, unseal};
+use crate::working::{
+    Code, Operation, OperationKind, Work, keep_records, move_in, set_aside, start, switch_in,
+};
 
 impl DateFiles {
-    /// Start a change: `.partial/` made, with `day.toml` in it, so a stop before the commit
-    /// settles back. A date that may not be written, or that another copy committed to since it
-    /// was read, is refused.
-    pub fn begin(&self) -> Result<PathBuf, StoreError> {
-        self.check_writable()?;
-        self.start()
-    }
-
-    /// Start a change that writes `orders.csv` and `order-contents.toml` again whatever they hold
-    /// now (Read labels again): refused only on damage or another copy's commit.
-    pub fn begin_rewrite(&self) -> Result<PathBuf, StoreError> {
-        self.check_unchanged()?;
-        self.start()
-    }
-
-    fn start(&self) -> Result<PathBuf, StoreError> {
-        let dir = self.folder.dir();
-        settle_partial(dir)?;
-        let partial = partial_dir(dir);
-        fs::create_dir_all(&partial).map_err(|e| StoreError::io(&partial, e))?;
-        let now = read_text(&dir.join(DAY_TOML))?.unwrap_or_default();
-        write_synced(&partial.join(DAY_TOML), now.as_bytes())?;
-        Ok(partial)
-    }
-
-    /// The three files of `next` written into `.partial/`, `day.toml` last.
-    pub fn stage(&self, next: &Day) -> Result<(), StoreError> {
-        let partial = partial_dir(self.folder.dir());
-        for (name, text) in texts(next) {
-            write_synced(&partial.join(name), text.as_bytes())?;
+    /// Start `operation` on the date as read: refused on a date that may not be written (reading
+    /// labels again: only on damage or another copy's commit) or that has a change left unfinished.
+    pub fn begin(&self, mut operation: Operation) -> Result<Work, StoreError> {
+        match operation.operation {
+            OperationKind::ReadAgain => self.check_unchanged()?,
+            _ => self.check_writable()?,
         }
-        Ok(())
+        operation.began_from = self.seal.clone();
+        start(self.folder.dir(), &operation)
     }
 
-    /// Commit what [`DateFiles::stage`] wrote: `replaced` moved aside, the rename of
-    /// `.partial/day.toml`, then the other files moved in. What fails after the rename is
-    /// returned, not raised: the change is saved, and the next open settles it.
-    pub fn commit(
-        &mut self,
-        next: Day,
-        replaced: &[String],
-    ) -> Result<Vec<StoreError>, StoreError> {
+    /// Commit what `work` holds, `next` being its three files. An error before the switch leaves
+    /// the date as it was and the change in its working folder, to be discarded or tried again;
+    /// what fails after it is returned, not raised, as the change is saved.
+    pub fn commit(&mut self, work: &Work, next: Day) -> Result<Vec<StoreError>, StoreError> {
         let dir = self.folder.dir().to_path_buf();
-        let undo = |error: StoreError| {
-            let _ = move_back(&dir);
-            error
-        };
-        self.check_unchanged().map_err(undo)?;
-        move_aside(&dir, replaced).map_err(undo)?;
-        let staged = partial_dir(&dir).join(DAY_TOML);
-        let staged_text = read_text(&staged).map_err(undo)?.unwrap_or_default();
-        let seal = unseal(&staged_text).map(|(_, hex)| hex.to_string());
-        let seen = named_hashes(&staged_text).map_or([None, None], |hashes| hashes.map(Some));
-        move_file(&staged, &dir.join(DAY_TOML)).map_err(undo)?;
+        self.check_unchanged()?;
+        keep_records(work.dir(), &dir)?;
+        work.progress(Code::RecordsKept, &[])?;
+        set_aside(work.dir(), &dir, work.remove())?;
+        work.progress(Code::SetAside, &[])?;
+        let staged_text = read_text(&work.dir().join(DAY_TOML))?.unwrap_or_default();
+        switch_in(work.dir(), &dir)?;
+        self.seal = unseal(&staged_text).map(|(_, hex)| hex.to_string());
+        self.seen = named_hashes(&staged_text).map_or([None, None], |hashes| hashes.map(Some));
         self.day = next;
-        self.seal = seal;
-        self.seen = seen;
         self.clear_changed();
-        let mut after = Vec::new();
-        if let Err(error) = move_forward(&dir) {
-            after.push(error);
-        }
-        Ok(after)
+        let after = [
+            work.progress(Code::Switched, &[]),
+            move_in(work.dir(), &dir).map(drop),
+        ];
+        Ok(after.into_iter().filter_map(Result::err).collect())
     }
 
-    /// A change that writes only the three files (a mark): begin, stage, commit.
-    pub fn change(&mut self, next: Day) -> Result<(), StoreError> {
-        self.begin()?;
-        if let Err(error) = self.stage(&next) {
-            let _ = self.discard();
-            return Err(error);
-        }
-        self.commit(next, &[])?;
-        Ok(())
+    /// Give up a change before its switch: the date stays as it was.
+    pub fn discard(&self, work: Work) -> Result<(), StoreError> {
+        work.give_up()
     }
 
-    /// Give up a change before its commit: `.partial/` settles back.
-    pub fn discard(&self) -> Result<(), StoreError> {
-        settle_partial(self.folder.dir()).map(|_| ())
+    /// A change that writes only the three files (a mark): begun and committed, or given up.
+    pub fn change(&mut self, kind: OperationKind, next: Day) -> Result<(), StoreError> {
+        let work = self.begin(Operation::new(kind, &next))?;
+        match self.commit(&work, next) {
+            Ok(_) => Ok(()),
+            Err(error) => {
+                let _ = work.give_up();
+                Err(error)
+            }
+        }
     }
 
     /// No damage, no commit of another copy since the read, and no file changed outside the
@@ -117,12 +85,4 @@ impl DateFiles {
         }
         Ok(())
     }
-}
-
-/// Write `bytes` to `path` and `sync_all`: `.partial/` is the scratch the rename commits from.
-fn write_synced(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
-    let mut file = fs::File::create(path).map_err(|e| StoreError::io(path, e))?;
-    file.write_all(bytes)
-        .and_then(|()| file.sync_all())
-        .map_err(|e| StoreError::io(path, e))
 }

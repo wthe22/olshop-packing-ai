@@ -1,15 +1,13 @@
 //! Step 20 (reprint.md, *Restore*): a group PDF of a live batch that is not in the date folder,
-//! written again from the inputs and the date's files by the reprint path, verified, then committed
+//! made again from the inputs and the date's files by the reprint path, verified, then committed
 //! with the date's files unchanged.
 
-use std::path::PathBuf;
-
 use packing_pdf::worker::PdfWorker;
-use packing_store::{DateFiles, input_path, partial_dir};
-use packing_verify::{Findings, RestoreCheck, verify_restore};
+use packing_store::{Check, DateFiles, MakePdf, Operation, OperationKind, PdfSource, input_name};
+use packing_verify::Findings;
 
 use crate::BatchError;
-use crate::written::copy_pages;
+use crate::carry::{Carried, Job, OnStop, carry_and_commit};
 
 pub struct RestoreRequest<'a> {
     pub worker: &'a PdfWorker,
@@ -45,8 +43,6 @@ pub fn restore(
         .find(|o| o.file == request.file)
         .and_then(|o| o.group.as_ref())
         .expect("found above");
-    let dir = folder.dir();
-    let out = files.begin()?.join(request.file);
 
     // Only the inputs its orders come from: another input of the batch may be gone.
     let orders: Vec<_> = saved
@@ -59,33 +55,43 @@ pub fn restore(
         .iter()
         .filter(|input| orders.iter().any(|order| order.pdf == input.pdf))
         .collect();
-    let sources: Vec<PathBuf> = used
+    let sources: Vec<PdfSource> = used
         .iter()
-        .map(|input| input_path(&folder, *batch, input.pdf, &input.sha256))
+        .map(|input| PdfSource {
+            date: folder.date(),
+            file: input_name(*batch, input.pdf, &input.sha256),
+        })
         .collect();
-    let pages: Vec<(usize, usize)> = orders
+    let pages: Vec<[u32; 2]> = orders
         .iter()
         .flat_map(|order| {
             let at = used.iter().position(|i| i.pdf == order.pdf);
-            (order.page_start..=order.page_end)
-                .filter_map(move |p| at.map(|at| (at, p as usize - 1)))
+            (order.page_start..=order.page_end).filter_map(move |page| {
+                at.map(|at| [u32::try_from(at).unwrap_or(u32::MAX), u32::from(page) - 1])
+            })
         })
         .collect();
-    let count = pages.len();
-    let written = copy_pages(request.worker, sources, pages, out.clone()).map(|()| count);
-    if let Err(error) = written.and_then(|_| Ok(files.stage(&day)?)) {
-        files.discard()?;
-        return Err(error);
+    let mut operation = Operation::new(OperationKind::MakeAgain, &day);
+    operation.file = Some(request.file.to_string());
+    operation.remove = vec![request.file.to_string()];
+    operation.check = Check::Restore {
+        file: request.file.to_string(),
+    };
+    operation.make = vec![MakePdf {
+        file: request.file.to_string(),
+        pages,
+        sources,
+    }];
+    let work = files.begin(operation.clone())?;
+    let job = Job {
+        worker: Some(request.worker),
+        operation: &operation,
+        save_anyway: false,
+        on_stop: OnStop::GiveUp,
+        progress: &|_| {},
+    };
+    match carry_and_commit(&job, files, work, day.clone())? {
+        Carried::Findings(findings) => Ok(RestoreOutcome::Findings(findings)),
+        Carried::Committed(_) => Ok(RestoreOutcome::Restored(request.file.to_string())),
     }
-    let findings = verify_restore(&RestoreCheck {
-        date_dir: dir,
-        partial_dir: &partial_dir(dir),
-        file: request.file,
-    });
-    if !findings.is_clean() {
-        files.discard()?;
-        return Ok(RestoreOutcome::Findings(findings));
-    }
-    files.commit(day.clone(), &[request.file.to_string()])?;
-    Ok(RestoreOutcome::Restored(request.file.to_string()))
 }

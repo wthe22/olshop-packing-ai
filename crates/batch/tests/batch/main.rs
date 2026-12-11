@@ -21,16 +21,17 @@ use packing_batch::{
 use packing_engine::account_questions::ShopQuestion;
 use packing_engine::accounts::{Account, ShopAccount, add_shop};
 use packing_engine::accounts::{NO_ACCOUNT, account_of_shop};
-use packing_engine::ids::{BatchId, OrderId, PdfId};
+use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::record::BatchSaved;
 use packing_engine::workflows::{SortRule, Workflows, load_bundled};
 use packing_pdf::summary_order::SummaryOrder;
 use packing_pdf::worker::PdfWorker;
-use packing_store::{DateFiles, DateFolder, Settled, input_path, open_date, partial_dir};
+use packing_store::{DateFiles, DateFolder, input_path, open_date, working_of};
 use testkit::{PdfiumGuard, TempDir, shop_accounts, testdata, vendor_dir};
 
 mod range;
 mod read_again;
+mod resume;
 
 const INPUTS: [&str; 2] = ["labels-repeat-1.pdf", "labels-repeat-2.pdf"];
 const APP: &str = "0.3.3";
@@ -152,7 +153,7 @@ fn a_batch_is_saved_into_the_dates_files_and_opens_again() {
             output.file
         );
     }
-    assert!(!partial_dir(day.folder.dir()).exists());
+    assert!(no_change_left(&day.folder));
     for input in &record.inputs {
         assert!(input_path(&day.folder, record.batch, input.pdf, &input.sha256).is_file());
     }
@@ -160,7 +161,6 @@ fn a_batch_is_saved_into_the_dates_files_and_opens_again() {
     let opened = open_date(&day.folder, false).unwrap();
     assert_eq!(opened.files.day().live[&BatchId::new(1)].saved, record);
     assert!(opened.inputs.is_empty() && opened.outputs.is_empty());
-    assert_eq!(opened.settled, Settled::Nothing);
 }
 
 #[test]
@@ -179,7 +179,7 @@ fn saved_orders_are_left_out_until_the_batch_is_reverted() {
     assert_eq!((reverted.batch, reverted.saved_to), (BatchId::new(1), None));
     assert!(day.files.day().live.is_empty());
     assert!(!day.output(GROUP_FILE).exists());
-    assert!(!partial_dir(day.folder.dir()).exists());
+    assert!(no_change_left(&day.folder));
     assert!(matches!(
         revert(&mut day.files, RevertedPdfs::Discard),
         Err(BatchError::NoBatch)
@@ -218,11 +218,15 @@ fn saved_orders_are_left_out_until_the_batch_is_reverted() {
     for input in &inputs {
         let file = input.file_name().unwrap();
         assert!(
-            kept.join(file).is_file() && input.is_file(),
-            "{}",
+            kept.join(file).is_file() && !input.is_file(),
+            "{}: copied, and gone from the date with its batch",
             file.to_string_lossy()
         );
     }
+    assert!(
+        day.files.day().inputs.is_empty(),
+        "their numbers free again"
+    );
     assert!(!kept.join(GROUP_FILE).exists() && !day.output(GROUP_FILE).exists());
     let refused = day.try_save(&stale, false);
     assert!(
@@ -264,7 +268,7 @@ fn a_draft_saves_after_another_copys_batch_unless_that_batch_took_its_orders() {
         "its orders were saved after it was read: {refused:?}"
     );
     assert_eq!(day.files.day().live.len(), 2);
-    assert!(!partial_dir(day.folder.dir()).exists());
+    assert!(no_change_left(&day.folder));
 }
 
 #[test]
@@ -327,26 +331,19 @@ fn a_finding_stops_the_save_until_save_anyway() {
     let Some(mut day) = day("batch-finding") else {
         return skipped();
     };
-    let draft = day.read_inputs().unwrap();
-    // The date folder already holds bytes under the first input's name that are not its bytes.
-    let stored = input_path(
-        &day.folder,
-        BatchId::FIRST,
-        PdfId::FIRST,
-        &draft.files[0].sha256,
-    );
-    fs::create_dir_all(stored.parent().unwrap()).unwrap();
-    let mut bytes = fs::read(testdata(INPUTS[0])).unwrap();
-    bytes.extend_from_slice(b"\n% changed\n");
-    fs::write(&stored, bytes).unwrap();
+    let mut draft = day.read_inputs().unwrap();
+    // A shop listed under two accounts: the check names it.
+    let mut twice = draft.accounts[0].clone();
+    twice.name = "Akun Kedua".into();
+    draft.accounts.push(twice);
 
     let findings = match day.save(&draft, false) {
         SaveOutcome::Findings(findings) => findings,
-        SaveOutcome::Saved(_) => panic!("a changed input must be found"),
+        SaveOutcome::Saved(_) => panic!("a shop under two accounts must be found"),
     };
     assert!(!findings.errors.is_empty(), "{findings:?}");
     assert!(day.files.day().live.is_empty(), "nothing was saved");
-    assert!(!partial_dir(day.folder.dir()).exists());
+    assert!(no_change_left(&day.folder));
     assert!(!day.folder.dir().join(GROUP_FILE).exists());
 
     let record = saved(day.save(&draft, true)).record;
@@ -618,4 +615,11 @@ fn a_summary_is_saved_where_chosen_and_old_account_summaries_go_with_an_amend_or
         !kept.join(path.file_name().unwrap()).exists(),
         "which is not among the label PDFs a revert saves"
     );
+}
+
+/// No change of the date is left in `working/`: it was committed or given up whole.
+pub(crate) fn no_change_left(folder: &DateFolder) -> bool {
+    working_of(folder.data_dir(), folder.date())
+        .unwrap()
+        .is_empty()
 }

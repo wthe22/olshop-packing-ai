@@ -103,7 +103,7 @@ pub(super) struct Reprint {
 }
 
 /// The text with its last line: the SHA-256 of the text before it.
-pub(super) fn sealed(text: String, sha256: &Sha256) -> String {
+pub(crate) fn sealed(text: String, sha256: &Sha256) -> String {
     format!("{text}{SEAL}{sha256}\n")
 }
 

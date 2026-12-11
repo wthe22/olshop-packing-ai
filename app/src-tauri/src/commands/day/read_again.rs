@@ -16,7 +16,7 @@ use packing_batch::{
 use packing_engine::workflows::{Workflows, courier_name};
 use packing_pdf::PdfError;
 use packing_pdf::worker::PdfWorker;
-use packing_store::{DateFiles, DateFolder, stale_schema, view_date};
+use packing_store::{DateFiles, DateFolder, OperationKind, open_date, stale_schema};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 
@@ -233,7 +233,7 @@ pub(crate) fn check_with_labels(
     let (dir, accept) = state.with_data(|data| Ok((data.dir.clone(), data.is_accepted(date))))?;
     let folder = DateFolder::new(&dir, date);
     let old_format = stale_schema(&folder).map_err(|e| e.to_string())?;
-    let opened = view_date(&folder, accept).map_err(|e| e.to_string())?;
+    let opened = open_date(&folder, accept).map_err(|e| e.to_string())?;
     let with = |found: Found, files: Option<&DateFiles>| DateCheck {
         found,
         no_label_order: files.map_or_else(Vec::new, |files| {
@@ -321,7 +321,9 @@ pub(crate) fn migrate_one(state: &AppState, day: &str) -> Result<(), String> {
     state.write_data(|data, lock| {
         let open = data.day_to_write(date, lock)?;
         let same = open.files.day().clone();
-        open.files.change(same).map_err(|error| error.to_string())
+        open.files
+            .change(OperationKind::Migrate, same)
+            .map_err(|error| error.to_string())
     })
 }
 

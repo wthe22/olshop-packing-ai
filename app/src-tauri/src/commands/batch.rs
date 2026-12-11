@@ -29,9 +29,10 @@ mod views;
 use self::read::{Reading, read_into_draft, read_result};
 use self::repeats::RepeatChoices;
 use self::shops::ShopAnswer;
+pub(crate) use self::views::SaveProgressEvent;
 use self::views::{
     AmendStart, FileCheckView, PlanEdit, PlanView, ReadProgress, ReadResult, ReadStop,
-    SaveProgressEvent, SaveResultView, file_view,
+    SaveResultView, file_view,
 };
 
 /// The date a new batch is for: the one the Day screen has open.

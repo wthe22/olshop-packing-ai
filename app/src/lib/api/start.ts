@@ -4,6 +4,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { Theme } from "../theme";
+import type { SaveProgress } from "./batch";
 
 // A date the migration writes again (`2026-10-07`: its `day.toml`), the schema its `day.toml` names
 // now, and, after an attempt that left it, why.
@@ -20,6 +21,31 @@ export interface Migration {
   files: MigrationFile[];
 }
 
+// A change that did not finish (start.md, *A change that did not finish*): its folder in `working/`,
+// the date, what it was doing (none: its `operation.toml` is damaged), whether the date's files are
+// already the change's, why **Resume** or **Discard** is not offered, and its `progress.txt` lines.
+export interface UnfinishedChange {
+  name: string;
+  date: string;
+  batch: number | null;
+  operation: string | null;
+  file: string | null;
+  switched: boolean;
+  cannot_resume: string | null;
+  cannot_discard: string | null;
+  steps: string[];
+}
+
+// What a **Resume** came to: the check's findings (the change waits), the PDFs left out, what failed
+// after the save, and the changes still unfinished.
+export interface ResumeResult {
+  errors: string[];
+  warnings: string[];
+  left_out: string[];
+  after_save: string[];
+  unfinished: UnfinishedChange[];
+}
+
 // The data folder chosen, and why it could not be opened as usual (start.md, *Read-only*): then
 // the window offers **Open read-only**.
 export interface FolderChoice {
@@ -27,6 +53,8 @@ export interface FolderChoice {
   problem: string | null;
   // The folder in use was chosen again and stays read-only.
   read_only: boolean;
+  // The changes that did not finish: asked about before anything else.
+  unfinished?: UnfinishedChange[];
   // The dates saved by an older schema; none when every date is current.
   migration?: Migration | null;
 }
@@ -39,6 +67,8 @@ export interface StartInfo {
   problem: string | null;
   // The owner chose to look at the data folder without changing it.
   read_only: boolean;
+  // The changes that did not finish: asked about before anything else.
+  unfinished?: UnfinishedChange[];
   // The dates saved by an older schema: the window asks before it writes them again.
   migration?: Migration | null;
   pdfium_ready: boolean;
@@ -84,6 +114,24 @@ export async function migrateData(
     unlisten();
   }
 }
+
+// **Resume** (or *Save anyway* on its findings) of the change in `name`; `progress` is told each step.
+export async function resumeUnfinished(
+  name: string,
+  saveAnyway: boolean,
+  progress: (step: SaveProgress) => void,
+): Promise<ResumeResult> {
+  const unlisten = await listen<SaveProgress>("resume-progress", (event) => progress(event.payload));
+  try {
+    return await invoke("resume_unfinished", { name, saveAnyway });
+  } finally {
+    unlisten();
+  }
+}
+
+// **Discard** of the change in `name`: the changes still unfinished.
+export const discardUnfinished = (name: string): Promise<UnfinishedChange[]> =>
+  invoke("discard_unfinished", { name });
 
 export const showInFolder = (path: string): Promise<void> =>
   invoke("show_in_folder", { path });

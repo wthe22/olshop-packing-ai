@@ -6,6 +6,7 @@
 //! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
 
 use std::collections::BTreeMap;
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
@@ -19,7 +20,7 @@ use packing_engine::repeats::{Choices, sort_out};
 use packing_engine::sorting::{plan_of, sort_batch};
 use packing_engine::workflows::load_bundled;
 use packing_pdf::{read, write};
-use packing_store::{DateFiles, DateFolder, input_path, partial_dir, store_input};
+use packing_store::{DateFiles, DateFolder, Operation, OperationKind, input_path, sha256_of};
 use packing_verify::{BatchCheck, Findings, verify_batch};
 use pdfium_render::prelude::Pdfium;
 use testkit::{TempDir, shop_accounts, testdata, vendor_dir};
@@ -65,12 +66,14 @@ fn draft(pdfium: &Pdfium, data: &Path) -> Draft {
         .enumerate()
         .map(|(at, path)| {
             let pdf = PdfId::new(at as u8 + 1);
-            let stored = store_input(&folder, BatchId::new(1), pdf, path).unwrap();
+            let sha256 = sha256_of(path).unwrap();
+            fs::create_dir_all(folder.dir()).unwrap();
+            fs::copy(path, input_path(&folder, BatchId::new(1), pdf, &sha256)).unwrap();
             InputPdf {
                 pdf,
-                sha256: stored.sha256,
+                sha256,
                 filename: INPUTS[at].to_string(),
-                size: stored.size,
+                size: fs::metadata(path).unwrap().len(),
                 page_count: [6, 2][at],
                 create_time: time.clone(),
                 modify_time: time.clone(),
@@ -110,15 +113,8 @@ fn draft(pdfium: &Pdfium, data: &Path) -> Draft {
     }
 }
 
-fn described(path: &Path, group: Option<&str>) -> OutputFile {
-    OutputFile {
-        file: path.file_name().unwrap().to_string_lossy().into_owned(),
-        group: group.map(str::to_string),
-    }
-}
-
-/// Write the draft's group PDFs, each with `change` applied to its pages; stage the date's files as
-/// the commit would write them and verify.
+/// Begin the save of the draft's batch, then write its group PDFs into the working folder, each with
+/// `change` applied to its pages, and verify.
 fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>)) -> Findings {
     let data = TempDir::new(tag);
     let Draft {
@@ -127,7 +123,20 @@ fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>))
         pages,
     } = draft(pdfium, data.path());
     let files = DateFiles::read(&folder, false).unwrap();
-    let partial = files.begin().unwrap();
+    // A file name with characters beyond ASCII.
+    let named = |file: &str| format!("Kaca é × {file}");
+    for (file, _) in &pages {
+        record.outputs.push(OutputFile {
+            file: named(file),
+            group: Some("Z".to_string()),
+        });
+    }
+    let mut next = files.day().clone();
+    next.save_batch(record.clone(), false, Datetime::now())
+        .unwrap();
+    let work = files
+        .begin(Operation::new(OperationKind::Save, &next))
+        .unwrap();
     let mut sources: Vec<PathBuf> = record
         .inputs
         .iter()
@@ -137,17 +146,12 @@ fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>))
     let opened = read::open_all(pdfium, &sources).unwrap();
     for (file, mut group_pages) in pages {
         change(&mut group_pages);
-        // A file name with characters beyond ASCII.
-        let out = partial.join(format!("Kaca é × {file}"));
+        let out = work.dir().join(named(&file));
         write::copy_pages(pdfium, &opened, &group_pages, &out).unwrap();
-        record.outputs.push(described(&out, Some("Z")));
     }
-    let mut next = files.day().clone();
-    next.save_batch(record, false, Datetime::now()).unwrap();
-    files.stage(&next).unwrap();
     verify_batch(&BatchCheck {
         date_dir: folder.dir(),
-        partial_dir: &partial_dir(folder.dir()),
+        work_dir: work.dir(),
         batch: 1,
         accounts: &[],
     })

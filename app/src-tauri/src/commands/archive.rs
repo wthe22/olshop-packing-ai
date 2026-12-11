@@ -205,7 +205,7 @@ pub struct ArchiveRow {
     data_bytes: u64,
     other_bytes: u64,
     /// What *Delete All PDFs* would delete; none: it cannot (today, nothing saved, damaged, its
-    /// PDFs deleted already, or an operation waiting in `.partial/`).
+    /// PDFs deleted already, or a change of it that did not finish).
     archive: Option<PdfsView>,
     /// What *Delete Output PDFs* would delete; none: it cannot, or it holds no known output PDF.
     outputs: Option<PdfsView>,

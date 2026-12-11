@@ -8,8 +8,8 @@ pub mod common;
 use std::fs;
 
 use common::{
-    Files, Folder, GROUP_FILE, KEPT, accounts, draw_on, group_pdf, has, right_summary, summary_pdf,
-    testdata,
+    Files, Folder, GROUP_FILE, KEPT, accounts, draw_on, group_pdf, has, input_sha, right_summary,
+    summary_pdf, testdata,
 };
 use lopdf::{Document, Object};
 use packing_verify::{
@@ -17,8 +17,18 @@ use packing_verify::{
     verify_batch_summary,
 };
 
+/// Where a save left the batch's input, and its bytes.
+#[derive(Clone, Copy, Debug)]
+enum Input {
+    InDate,
+    InWork,
+    Changed,
+    Missing,
+}
+
 /// A save as the store leaves it before the commit: the input stored, `current` the date's files
-/// (none: an empty date), and `.partial/` holding the outputs and `new`, the files of `batch`.
+/// (none: an empty date), and the working folder holding the outputs and `new`, the files of
+/// `batch`.
 struct Save<'a> {
     batch: u8,
     current: Option<Files>,
@@ -27,6 +37,7 @@ struct Save<'a> {
     /// The group PDF's last page draws a little more than its source.
     foreign: bool,
     accounts: Vec<Account>,
+    input: Input,
 }
 
 impl Save<'_> {
@@ -38,24 +49,37 @@ impl Save<'_> {
             group: &[1, 2, 3, 6],
             foreign: false,
             accounts: accounts(),
+            input: Input::InDate,
         }
     }
 
     fn verify(&self, tag: &str) -> Findings {
         let folder = Folder::new(tag);
         folder.store_input();
+        let name = format!("1 Input 01 {}.pdf", &input_sha()[..12]);
+        let stored = folder.date().join(&name);
+        match self.input {
+            Input::InDate => {}
+            Input::InWork => fs::rename(&stored, folder.work().join(&name)).unwrap(),
+            Input::Changed => {
+                let mut bytes = fs::read(&stored).unwrap();
+                bytes.extend_from_slice(b"\n% changed\n");
+                fs::write(&stored, bytes).unwrap();
+            }
+            Input::Missing => fs::remove_file(&stored).unwrap(),
+        }
         if let Some(current) = &self.current {
             current.write(&folder.date());
         }
-        self.new.write(&folder.partial());
-        let group = folder.partial().join(GROUP_FILE);
+        self.new.write(&folder.work());
+        let group = folder.work().join(GROUP_FILE);
         group_pdf(&group, self.group);
         if self.foreign {
             draw_on(&group, self.group.len() as u32);
         }
         verify_batch(&BatchCheck {
             date_dir: &folder.date(),
-            partial_dir: &folder.partial(),
+            work_dir: &folder.work(),
             batch: self.batch,
             accounts: &self.accounts,
         })
@@ -66,6 +90,32 @@ impl Save<'_> {
 fn a_set_that_is_what_its_files_say_has_no_finding() {
     let findings = Save::right().verify("right");
     assert!(findings.is_clean(), "{findings:?}");
+}
+
+#[test]
+fn an_input_is_read_from_the_working_folder_and_one_changed_or_missing_is_found() {
+    let cases = [
+        (Input::InWork, None),
+        (Input::Changed, Some("an input of the batch, has changed")),
+        (
+            Input::Missing,
+            Some("an input of the batch, is not in the date's inputs"),
+        ),
+    ];
+    for (input, finding) in cases {
+        let findings = Save {
+            input,
+            ..Save::right()
+        }
+        .verify(&format!("input-{input:?}"));
+        match finding {
+            None => assert!(
+                findings.errors.is_empty() && findings.warnings.is_empty(),
+                "{input:?}: {findings:?}"
+            ),
+            Some(text) => assert!(has(&findings, text), "{input:?}: {findings:?}"),
+        }
+    }
 }
 
 #[test]
@@ -227,7 +277,7 @@ fn a_missing_new_day_toml_is_found() {
     let folder = Folder::new("no-partial");
     let findings = verify_batch(&BatchCheck {
         date_dir: &folder.date(),
-        partial_dir: &folder.partial(),
+        work_dir: &folder.work(),
         batch: 1,
         accounts: &[],
     });
@@ -281,7 +331,7 @@ fn a_shop_two_accounts_list_is_found() {
 #[test]
 fn a_page_has_one_digest_however_it_is_stored() {
     let folder = Folder::new("digest");
-    let stored = folder.partial().join("stored.pdf");
+    let stored = folder.work().join("stored.pdf");
     group_pdf(&stored, &[1, 2, 3, 4, 5, 6]);
     let input = testdata(common::INPUT);
     let original = page_digests(&input).unwrap();
@@ -303,11 +353,11 @@ fn a_page_has_one_digest_however_it_is_stored() {
         .unwrap();
     let tree = doc.get_object_mut(root).unwrap().as_dict_mut().unwrap();
     tree.set("MediaBox", respelled);
-    let inherited = folder.partial().join("inherited.pdf");
+    let inherited = folder.work().join("inherited.pdf");
     doc.save(&inherited).unwrap();
     assert_eq!(page_digests(&inherited).unwrap()[0], original[0]);
 
-    let changed = folder.partial().join("changed.pdf");
+    let changed = folder.work().join("changed.pdf");
     fs::copy(&input, &changed).unwrap();
     draw_on(&changed, 1);
     assert_ne!(

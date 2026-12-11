@@ -3,9 +3,9 @@
 
 use std::fs;
 
-use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{Area, Weight};
-use packing_store::{DAY_TOML, DateFolder, ORDER_CONTENTS_TOML, ORDERS_CSV};
+use packing_store::{DAY_TOML, DateFolder, ORDER_CONTENTS_TOML, ORDERS_CSV, OperationKind};
 
 use crate::common::*;
 
@@ -21,7 +21,7 @@ fn marked_batch(tag: &str) -> (testkit::TempDir, DateFolder) {
     next.set_sent(one, "A", Some(time("2026-10-07T09:14:00+07:00")))
         .unwrap();
     next.set_printed(one, "A", true).unwrap();
-    files.change(next).unwrap();
+    files.change(OperationKind::Mark, next).unwrap();
     (data, folder)
 }
 
@@ -42,7 +42,7 @@ fn the_files_of_a_small_batch_are_the_designs() {
     for name in [ORDERS_CSV, ORDER_CONTENTS_TOML, DAY_TOML] {
         assert_eq!(text(&folder, name), expected(name), "{name}");
     }
-    assert!(!folder.dir().join(".partial").exists());
+    assert!(no_change_left(&folder));
 }
 
 #[test]
@@ -56,7 +56,7 @@ fn a_date_reads_back_as_it_was_written() {
     assert_eq!(live.saved.orders[0].weight, Weight::Grams(500));
     assert!(live.printed.contains("A") && live.sent.contains_key("A"));
     assert_eq!(live.saved.warnings[0].pdf.map(|p| p.get()), Some(1));
-    files.change(day.clone()).unwrap();
+    files.change(OperationKind::Migrate, day.clone()).unwrap();
     assert_eq!(
         read(&folder).day(),
         &day,
@@ -90,8 +90,43 @@ fn an_amend_replaces_the_batch_and_a_revert_takes_it_away() {
     let day = read(&folder).day().clone();
     assert_eq!(day.live.keys().map(|b| b.get()).collect::<Vec<_>>(), [1]);
     assert!(!folder.dir().join("2-A Sepatu x2.pdf").exists());
-    assert_eq!(day.inputs.len(), 1, "the input stays numbered");
+    assert_eq!(
+        day.inputs.len(),
+        1,
+        "batch 1 uses the input too: it stays numbered"
+    );
     assert!(!text(&folder, ORDERS_CSV).contains(",2,A,"));
+}
+
+#[test]
+fn an_undone_batch_frees_the_numbers_of_the_inputs_only_it_used() {
+    let (_data, folder) = marked_batch("files-free-numbers");
+    let mut own = second();
+    own.inputs[0].pdf = PdfId::new(2);
+    own.inputs[0].sha256 = sha('b');
+    for order in &mut own.orders {
+        order.pdf = PdfId::new(2);
+    }
+    commit_batch(&folder, own, false, "two");
+    let day = read(&folder).day().clone();
+    assert_eq!((day.inputs.len(), day.next_pdf()), (2, PdfId::new(3)));
+    assert_eq!(
+        day.without(BatchId::new(2)).next_pdf(),
+        PdfId::new(2),
+        "an amend numbers from 2"
+    );
+
+    commit_revert(&folder, 2);
+    let day = read(&folder).day().clone();
+    assert_eq!(
+        day.inputs.keys().copied().collect::<Vec<_>>(),
+        [PdfId::FIRST]
+    );
+    assert_eq!(
+        day.next_pdf(),
+        PdfId::new(2),
+        "no gap: the next input is 2 again"
+    );
 }
 
 #[test]

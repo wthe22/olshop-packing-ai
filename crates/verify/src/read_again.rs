@@ -18,7 +18,7 @@ pub(crate) fn check_read_again(
     for (number, batch) in &live {
         let mut others = live.clone();
         others.remove(number);
-        let inputs = files::check_inputs(batch, check.date_dir, findings);
+        let inputs = files::check_inputs(batch, &[check.date_dir], findings);
         ledger::check_ledger(batch, findings);
         ledger::check_orders(batch, &others, findings);
         files::check_group_pdfs(

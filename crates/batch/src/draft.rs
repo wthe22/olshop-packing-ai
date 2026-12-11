@@ -99,8 +99,17 @@ impl Draft {
     }
 
     /// The inputs as a save on `day`'s date numbers them: bytes the date knows keep their
-    /// number, new ones take the next, in reading order.
+    /// number, new ones take the next, in reading order. An amend numbers them as if its batch were
+    /// undone first, so the inputs it no longer uses leave no gap.
     pub fn inputs(&self, day: &Day) -> Vec<InputPdf> {
+        let without;
+        let day = match self.redo {
+            Some(batch) => {
+                without = day.without(batch);
+                &without
+            }
+            None => day,
+        };
         let mut next = day.next_pdf();
         self.files
             .iter()

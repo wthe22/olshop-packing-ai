@@ -9,7 +9,7 @@ each check proves is the [verification matrix](../workflow/README.md#verificatio
 
 - Its only PDF library is `lopdf`; it does not use `packing-engine`, `packing-pdf`, `packing-store` or
   PDFium ([architecture](architecture.md#who-may-use-whom)).
-- It reads the three files in `.partial/`, and the date's current files for the already-saved guard, into
+- It reads the three files in the change's working folder, and the date's current files for the already-saved guard, into
   types of its own.
 - Its expected side comes from the inputs and the three files, never from the files it checks.
 
@@ -53,8 +53,8 @@ is kept.
 **Read labels again** ([21](../workflow/05-after-save.md#21-read-labels-again)) writes no output: the group
 PDFs stay. It puts right the records (`orders.csv`, `order-contents.toml`, `day.toml`); the outputs can be
 written again from them at any time ([D-APP-55](../decisions/date-files.md)). The verifier runs V2 to V4 on
-every live batch with the three new files from `.partial/`, and V5 on each group PDF still in the date folder
-(not in `.partial/`); a group PDF that is not there is not looked for. A finding stops it: *The labels were
+every live batch with the three new files from the working folder, and V5 on each group PDF still in the date
+folder; a group PDF that is not there is not looked for. A finding stops it: *The labels were
 not read again: the group PDFs do not match. Nothing was written.*, with the findings.
 
 V4 also checks the accounts: no shop name (spaces and case ignored) stands under two accounts in
@@ -67,7 +67,7 @@ once. Either stops the save ([D-APP-18](../decisions/app-features.md)):
 
 - The dialog names the findings in plain words, errors and warnings in two lists, and offers
   **Save anyway** and **Cancel — nothing is saved** ([Plan › Saving](../ui/plan.md#saving)).
-- **Cancel** deletes `.partial/` and keeps the draft.
+- **Cancel** deletes the working folder and keeps the draft.
 - **Save anyway** commits the batch with the findings in its `errors` and `warnings`; the Day card shows
   them until the batch is reverted or amended.
 

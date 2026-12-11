@@ -83,12 +83,16 @@ Packing\
 4. **The rules.** Read `parser.toml` and `config.toml` of the data folder; a missing one is written from the
    bundled copy. A file that does not parse stops the app with its name, line and column; a filter error
    opens the Sort rules screen on that rule.
-5. **Older dates.** The first line of every `day.toml` is read. Dates saved by an older schema of this copy's X
+5. **A change that did not finish.** Each change left in `working\` is named and asked about, one at a
+   time: **Resume** or **Discard** ([Start](../ui/start.md#a-change-that-did-not-finish),
+   [D-APP-56](../decisions/date-files.md)). Only while this copy can take the lock; nothing is written
+   before the answer, and no date opens.
+6. **Older dates.** The first line of every `day.toml` is read. Dates saved by an older schema of this copy's X
    are named and asked about: **Migrate**, or **Open read-only**
    ([Start](../ui/start.md#older-dates), [D-APP-51](../decisions/versions.md)). Nothing is written before the
    answer, and no date opens.
-6. **The accounts** of `config.toml` ([accounts](accounts.md#the-accounts-file)); none yet is no stop.
-7. **Today's date**, opened as in `day_open`; every date's summary is read beside it.
+7. **The accounts** of `config.toml` ([accounts](accounts.md#the-accounts-file)); none yet is no stop.
+8. **Today's date**, opened as in `day_open`; every date's summary is read beside it.
 
 ## Several copies
 

@@ -10,7 +10,7 @@ use std::process::{Command, Output};
 
 use jiff::civil::date;
 use packing_engine::workflows::BUNDLED_CONFIG;
-use packing_store::{DAY_TOML, DateFolder, Day, view_date};
+use packing_store::{DAY_TOML, DateFolder, Day, open_date};
 use testkit::{TempDir, testdata, vendor_dir};
 
 const DAY: &str = "2026-10-08";
@@ -67,7 +67,7 @@ impl Setup {
 
     fn fold(&self) -> Day {
         let folder = DateFolder::new(&self.data, date(2026, 10, 8));
-        view_date(&folder, false)
+        open_date(&folder, false)
             .expect("open the date")
             .files
             .day()

@@ -13,6 +13,7 @@
   import StartPrompt from "../lib/StartPrompt.svelte";
   import ReadOnlyPrompt from "../lib/ReadOnlyPrompt.svelte";
   import MigrationPrompt from "../lib/MigrationPrompt.svelte";
+  import UnfinishedPrompt from "../lib/UnfinishedPrompt.svelte";
   import DayScreen from "../lib/DayScreen.svelte";
   import SummaryScreen from "../lib/SummaryScreen.svelte";
   import NewBatchScreen from "../lib/NewBatchScreen.svelte";
@@ -63,6 +64,20 @@
     busy={shell.busy}
     onUse={shell.useProgramFolder}
     onChoose={shell.chooseFolder}
+  />
+{:else if shell.openProblem === null && shell.unfinished.current !== null}
+  <UnfinishedPrompt
+    version={shell.version}
+    change={shell.unfinished.current}
+    more={shell.unfinished.more}
+    busy={shell.unfinished.busy}
+    progress={shell.unfinished.progress}
+    findings={shell.unfinished.findings}
+    error={shell.error}
+    onResume={() => shell.unfinished.resume()}
+    onSaveAnyway={() => shell.unfinished.resume(true)}
+    onDiscard={shell.unfinished.discard}
+    onSkip={shell.unfinished.skip}
   />
 {:else if shell.openProblem === null && shell.migration !== null}
   <MigrationPrompt

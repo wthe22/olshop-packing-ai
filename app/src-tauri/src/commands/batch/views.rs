@@ -170,7 +170,7 @@ enum StageView {
 }
 
 impl SaveProgressEvent {
-    pub(super) fn of(progress: SaveProgress) -> Self {
+    pub(crate) fn of(progress: SaveProgress) -> Self {
         let stage = match progress.stage {
             SaveStage::CopyingInputs => StageView::CopyingInputs,
             SaveStage::Writing => StageView::Writing,
@@ -352,6 +352,6 @@ pub struct SaveResultView {
     pub(super) saved: bool,
     pub(super) errors: Vec<String>,
     pub(super) warnings: Vec<String>,
-    /// What failed after the commit: the batch is saved, and the next open settles it.
+    /// What failed after the commit: the batch is saved, and the next start asks to finish it.
     pub(super) after_save: Vec<String>,
 }

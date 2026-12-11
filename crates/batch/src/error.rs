@@ -67,6 +67,11 @@ pub enum BatchError {
         batch: BatchId,
         why: String,
     },
+    /// An undo or amend would take out orders this reprint holds.
+    Reprinted {
+        number: u8,
+        date: Date,
+    },
 }
 
 impl fmt::Display for BatchError {
@@ -118,6 +123,10 @@ impl fmt::Display for BatchError {
             BatchError::NotReadAgain { batch, why } => {
                 write!(f, "Batch {batch} cannot be read again: {why}. Nothing was written.")
             }
+            BatchError::Reprinted { number, date } => write!(
+                f,
+                "Reprint {number} of {date} holds orders of this batch, so they cannot be taken out of it."
+            ),
         }
     }
 }

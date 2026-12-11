@@ -17,7 +17,7 @@ use packing_batch::Draft;
 use packing_engine::sorting::PlanGroup;
 use packing_pdf::worker::PdfWorker;
 use packing_store::{
-    DataLock, DateFiles, DateFolder, InputProblem, MissingOutput, StoreError, open_date, view_date,
+    DataLock, DateFiles, DateFolder, InputProblem, MissingOutput, StoreError, open_date,
 };
 use tauri::Manager;
 
@@ -82,7 +82,7 @@ impl Data {
         })
     }
 
-    /// The data folder for reading only: no lock is taken and no date is settled.
+    /// The data folder for reading only: no lock is taken and no unfinished change is asked about.
     pub(crate) fn read_only(dir: PathBuf) -> Self {
         Self {
             dir,
@@ -141,13 +141,10 @@ impl Data {
         })
     }
 
-    /// Read and check `date`; holding the lock, `.partial/` is settled first.
+    /// Read and check `date`; checked alone when this copy holds the lock.
     fn open(&mut self, date: Date, lock: Option<&DataLock>) -> Result<(), String> {
         let folder = DateFolder::new(&self.dir, date);
-        let read = |accept| match lock {
-            Some(_) => open_date(&folder, accept),
-            None => view_date(&folder, accept),
-        };
+        let read = |accept| open_date(&folder, accept);
         let mut opened = read(self.is_accepted(date)).map_err(|error| error.to_string())?;
         if let Some(FileChoice::Accept(seen)) = self.file_choices.get(&date)
             && seen != opened.files.seen()
@@ -176,8 +173,7 @@ pub(crate) struct OpenDay {
     pub archived: bool,
     pub inputs: Vec<InputProblem>,
     pub outputs: Vec<MissingOutput>,
-    /// Opened while no other copy of the app wrote: `.partial/` settled and the outputs checked
-    /// after that copy's moves.
+    /// Opened while no other copy of the app wrote: the outputs checked after that copy's moves.
     pub settled: bool,
 }
 
@@ -353,6 +349,11 @@ impl AppState {
     }
 
     /// Run `f` with the PDFium worker while holding its lock.
+    /// Run `f` with the PDFium worker when there is one.
+    pub(crate) fn with_any_worker<R>(&self, f: impl FnOnce(Option<&PdfWorker>) -> R) -> R {
+        f(self.worker.lock().unwrap().as_ref())
+    }
+
     pub(crate) fn with_worker<R>(&self, f: impl FnOnce(&PdfWorker) -> R) -> Result<R, String> {
         let guard = self.worker.lock().unwrap();
         let worker = guard
@@ -483,6 +484,8 @@ pub fn run() {
             commands::start::show_in_folder,
             commands::read_only::read_only,
             commands::migrate::migrate_data,
+            commands::unfinished::resume_unfinished,
+            commands::unfinished::discard_unfinished,
             commands::day::day_overview,
             commands::day::edited::accept_files,
             commands::day::edited::files_read_only,

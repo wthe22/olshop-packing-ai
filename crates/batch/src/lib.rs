@@ -6,6 +6,7 @@
 
 mod after;
 mod amend;
+mod carry;
 mod correct;
 mod differences;
 mod draft;
@@ -14,17 +15,19 @@ mod files;
 mod range;
 mod read_again;
 mod reprint;
+mod reprinted;
 mod restore;
+mod resume;
 mod reverted;
 mod save;
 mod summaries;
 mod values;
-mod written;
 
 pub use after::{
     Reverted, revert, set_printed, set_sent, without_label_order, write_legacy_orders,
 };
 pub use amend::{Amend, amend};
+pub use carry::{SaveProgress, SaveStage};
 pub use correct::{Unseen, UnseenWhat};
 pub use differences::{Difference, Field};
 pub use draft::{Draft, ReadRequest, read_draft};
@@ -37,7 +40,8 @@ pub use read_again::{
 };
 pub use reprint::{ReprintOutcome, ReprintRequest, reprint, restore_reprint};
 pub use restore::{RestoreOutcome, RestoreRequest, restore};
+pub use resume::{ResumeRequest, Resumed, discard, resume};
 pub use reverted::RevertedPdfs;
-pub use save::{SaveOutcome, SaveProgress, SaveRequest, SaveStage, Saved, save};
+pub use save::{SaveOutcome, SaveRequest, Saved, save};
 pub use summaries::{SummaryOutcome, SummaryRequest, save_summary, summary_parts};
 pub use values::{Problem, ProblemKind, value_problems};

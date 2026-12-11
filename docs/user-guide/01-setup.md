@@ -64,6 +64,14 @@ labels again**, **Reprint**, and the changes on the Accounts and Sort rules scre
 sort rules names the file with the error. It lasts until Packing starts again; fix the cause, then start
 Packing again.
 
+### When a change did not finish
+
+If Packing stopped in the middle of a change (the PC lost power while saving, say), the next start shows a
+card such as *Saving batch 5 of Mon, 23 Nov 2026 did not finish*, before any date opens. **Resume** finishes
+the change and checks it again; **Discard** puts the date back as it was before. **Details** shows the
+steps it got through. If the check finds a problem on resume, the card lists it: **Save anyway** keeps the
+batch with the findings, **Discard** gives it up. Packing asks every time, and never decides on its own.
+
 ### When some dates are in an older format
 
 A date saved by an older version of Packing can be in an older format. When Packing starts, or a data folder

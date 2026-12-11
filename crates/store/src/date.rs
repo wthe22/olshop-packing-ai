@@ -1,6 +1,6 @@
-//! A date folder, its files as read when it opens (save.md, *When a date opens*): `.partial/`
-//! settled, the hashes of `orders.csv` and `order-contents.toml`, the three files read, the inputs
-//! and the outputs checked. An archived date has no inputs and outputs to check.
+//! A date folder, its files as read when it opens (save.md, *When a date opens*): the hashes of
+//! `orders.csv` and `order-contents.toml`, the three files read, the inputs and the outputs checked.
+//! An archived date has no inputs and outputs to check.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -17,7 +17,6 @@ use crate::day::{
 use crate::files::sha256_of_bytes;
 use crate::inputs::{InputProblem, check_inputs, live_inputs};
 use crate::outputs::{MissingOutput, missing_outputs};
-use crate::partial::{Settled, settle_partial};
 
 /// `{data_dir}/{date}/`: the work of one date for every account.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -40,6 +39,11 @@ impl DateFolder {
 
     pub fn dir(&self) -> &Path {
         &self.dir
+    }
+
+    /// The data folder the date folder is in.
+    pub fn data_dir(&self) -> &Path {
+        self.dir.parent().unwrap_or(&self.dir)
     }
 }
 
@@ -190,27 +194,13 @@ pub struct OpenedDate {
     /// Its PDFs were removed (archive.md): its inputs and outputs are not checked.
     pub archived: bool,
     pub inputs: Vec<InputProblem>,
-    pub settled: Settled,
     pub outputs: Vec<MissingOutput>,
 }
 
-/// Open a date while this copy holds the data folder's lock: `.partial/` is settled first.
+/// Open a date: its files read, and its inputs and outputs checked unless it is archived. Nothing is
+/// written: a change left unfinished is asked about at start.
 pub fn open_date(folder: &DateFolder, accept: bool) -> Result<OpenedDate, StoreError> {
-    open(folder, accept, true)
-}
-
-/// Open a date for viewing only: nothing is written, `.partial/` is left to the copy that writes.
-pub fn view_date(folder: &DateFolder, accept: bool) -> Result<OpenedDate, StoreError> {
-    open(folder, accept, false)
-}
-
-fn open(folder: &DateFolder, accept: bool, may_write: bool) -> Result<OpenedDate, StoreError> {
     let dir = folder.dir();
-    let settled = if may_write {
-        settle_partial(dir)?
-    } else {
-        Settled::Nothing
-    };
     let files = DateFiles::read(folder, accept)?;
     let day = &files.day;
     let archived = is_archived(dir, &live_inputs(day));
@@ -228,7 +218,6 @@ fn open(folder: &DateFolder, accept: bool, may_write: bool) -> Result<OpenedDate
         },
         files,
         archived,
-        settled,
     })
 }
 

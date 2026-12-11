@@ -74,7 +74,8 @@ tracking ID), an amend with a copy saved earlier, two orders differing only in S
 
 `crates/verify/tests/verify.rs` with outputs made by `lopdf` from the repeat fixture: a right set has no
 finding; a doubled, a missing, a left-out and a swapped page (a warning alone); a page in no copy or in two,
-an order twice, a repeat kept nowhere, an input or a group PDF that is not the one named; a batch number and
+an order twice, a repeat kept nowhere, an input or a group PDF that is not the one named; an input read from
+the working folder, and one changed or missing found; a batch number and
 the other live batches checked; a missing new `day.toml`; a summary printing other counts; a shop two accounts
 list; a page's digest the same however it is stored (recompressed, renumbered, a number spelled `1` or `1.0`,
 an attribute from the page tree) and another for a page that draws more; a reprint with its pages in printing
@@ -98,15 +99,17 @@ a broken rules file and an unknown command are refused. `crates/cli/src/dump.rs`
 
 `crates/batch/tests/batch/` on the repeat fixture through PDFium: read → plan → save → verify → reopen gives
 the batch in the date's files, its outputs and its inputs in the date folder; saved orders left out of a
-second read until the batch is reverted, which frees the number and the orders while an input keeps its
-number; an amend under the same number with the same copies kept and its ticks empty; a finding stops the save
+second read until the batch is reverted, which frees the number, the orders and the input PDFs, copied out
+first; an amend under the same number with the same copies kept and its ticks empty; a finding stops the save
 until *Save anyway*; a reprint of two orders written into today in their printing order, the batch unchanged;
 a missing output written again; a shop no account lists waiting for the shop prompt; an account's summary
 checked, kept, and dropped by an amend or a revert; a draft saved after another copy's batch of other orders
 under the next number, one whose orders another copy saved after it was read refused. `read_again.rs`: a
 deleted and an Excel-saved `orders.csv` written back byte-identical; a group PDF that does not match stops it
 and writes nothing; Check data names an emptied shop cell with both values and reading again fills it; a missing input stops it
-with its name
+with its name. `resume.rs`: a make-again stopped before its switch resumed from its `operation.toml`; one
+whose check finds a page missing waits and is discarded; a batch whose orders a reprint holds is not
+reverted
 
 ## Rules file
 
@@ -124,8 +127,9 @@ an empty box refused
 ## Store
 
 `crates/store/tests/store/` on a temporary data folder: a commit read back and the files of a small batch as
-designed (`expected/`); an amend replacing a batch and a revert taking it away; a change stopped at each step
-settling `.partial/` back before the rename and forward after; an `orders.csv` edited by hand named, and
+designed (`expected/`); an amend replacing a batch and a revert taking it away, its input numbers free again; a
+change stopped at each step resumed and discarded, before the switch and after, a damaged `operation.toml` or
+kept file found, and a discard run again; an `orders.csv` edited by hand named, and
 written only once accepted; a missing `orders.csv` named and never accepted; a `day.toml` edited by hand or of
 another date as damage, and an `orders.csv` row of a batch `day.toml` lacks; a copy that read the date before
 another committed refused, found by the seal; a date written as files.md shows it opening as its files show

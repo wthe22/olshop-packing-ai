@@ -18,14 +18,14 @@ use packing_verify::{
 const REPRINT_FILE: &str = "Reprint 1 x2.pdf";
 const REPRINTED: [&str; 2] = ["580000000000000103", "580000000000000101"];
 
-/// A reprint of orders 103 and 101, saved on `DATE`, into today's `.partial/`, its pages in
+/// A reprint of orders 103 and 101, saved on `DATE`, into today's working folder, its pages in
 /// `order`; `today` is the TOML of the new `day.toml`'s reprints; `tamper` runs before the check.
 fn verify_a_reprint(tag: &str, order: &[u32], today: &str, tamper: impl Fn(&Folder)) -> Findings {
     let folder = Folder::new(tag);
     folder.store_input();
     Files::of(1, "").write(&folder.date());
-    Files::of(1, today).write(&folder.partial());
-    group_pdf(&folder.partial().join(REPRINT_FILE), order);
+    Files::of(1, today).write(&folder.work());
+    group_pdf(&folder.work().join(REPRINT_FILE), order);
     tamper(&folder);
     let orders: Vec<ReprintSource> = REPRINTED
         .map(|id| ReprintSource {
@@ -35,7 +35,7 @@ fn verify_a_reprint(tag: &str, order: &[u32], today: &str, tamper: impl Fn(&Fold
         .into();
     verify_reprint(&ReprintCheck {
         data_dir: &folder.0,
-        partial_dir: &folder.partial(),
+        work_dir: &folder.work(),
         number: 1,
         orders: &orders,
     })
@@ -96,16 +96,16 @@ fn a_reprint_holds_exactly_its_orders_pages_in_their_order() {
     );
 }
 
-/// The date holds batch 1; `file` is written again into `.partial/`.
+/// The date holds batch 1; `file` is written again into the working folder.
 fn verify_a_restore(tag: &str, file: &str, write: impl Fn(&Path)) -> Findings {
     let folder = Folder::new(tag);
     folder.store_input();
     Files::of(1, "").write(&folder.date());
-    Files::of(1, "").write(&folder.partial());
-    write(&folder.partial().join(file));
+    Files::of(1, "").write(&folder.work());
+    write(&folder.work().join(file));
     verify_restore(&RestoreCheck {
         date_dir: &folder.date(),
-        partial_dir: &folder.partial(),
+        work_dir: &folder.work(),
         file,
     })
 }

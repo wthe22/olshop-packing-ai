@@ -65,7 +65,7 @@ uses a v0.1 word takes the new one when it is rewritten.
 | A name an account lists, as a label's sender prints it | `Shop` | sender, store |
 | One date of the data folder, read from the date's three files | `Day` | session, date folder |
 | The date's three files as read, with the seal of `day.toml` | `DateFiles` | journal, state |
-| A change written whole into `.partial/` and committed by the rename of `day.toml` | `commit` (after `stage`) | transaction, save point |
+| A change carried out in its working folder from its `operation.toml`, and saved by the rename of `day.toml` | `begin`, then `commit`; the rename is the switch | transaction, save point, `.partial` |
 | A named list of label groups | `SortRule` | grouping, set |
 | One entry of a sort rule | `LabelGroupRule`; its result in a batch `LabelGroup` | category, pick |
 | The output PDF of one label group | `GroupPdf` | saved PDF, output |

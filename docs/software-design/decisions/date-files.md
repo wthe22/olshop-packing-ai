@@ -17,6 +17,36 @@ journal, the stored input PDFs are the second copy: an Order ID Excel broke is r
 
 **Applies to.** [save › When a date opens](../data/save.md#when-a-date-opens), [Day](../ui/day.md).
 
+## D-APP-56 — Each change in a working folder of its own; one that did not finish is always asked about
+
+**Decision.**
+1. Every change of a date is carried out in `working\{date}_{batch}\` of the data folder
+   (`working\{date}\` for a change of no batch), never in the date folder. One change a date at a time.
+2. `operation.toml` is written first, whole, and never changed: everything the change needs, so that it
+   alone can carry the change out. `progress.txt` gets a line a step, in codes a program reads; its
+   `operation_written` line, with the SHA-256, proves `operation.toml` whole.
+3. The date's three files are kept in `replaced\` before the switch, so a change can be taken back after it.
+4. A change that did not finish is asked about at every start, whatever step it stopped at: **Resume** or
+   **Discard**. Nothing is resumed on its own. Resume checks everything again: the inputs by SHA-256, the
+   PDFs made again and checked before the switch; after it, a made PDF moves in only when its checked
+   SHA-256 holds.
+5. An undo takes its batch's input PDFs out of the date folder, and out of `day.toml` the inputs no other
+   live batch uses, so their numbers are free again. An amend numbers its inputs as if its batch were undone
+   first.
+6. An undo, and an amend that leaves out an order, is refused while a reprint holds an order of the batch;
+   the message names the reprint.
+
+It replaces the `.partial/` folder of D-APP-11 and D-APP-32, settled on open.
+
+**Why.** The owner (2026-12-11): a folder for each change right under the data folder; `operation.toml`
+written once as the source of truth, `progress.txt` in codes; a resume that finds anything half done or
+damaged, so that the data is never inconsistent and no single file is a point of failure; and always ask.
+An undo leaves no gap in the input numbers. A reprint's orders must stay where its record says.
+
+**Applies to.** [save](../data/save.md#a-change), [04 Save](../workflow/04-save.md),
+[05 After the save](../workflow/05-after-save.md#17-revert-newest-live-batch-only),
+[start](../ui/start.md#a-change-that-did-not-finish), [data](../data/README.md#the-files).
+
 ## D-APP-55 — Cleanup: known PDFs only, two buttons, no summary PDF at save
 
 **Decision.**

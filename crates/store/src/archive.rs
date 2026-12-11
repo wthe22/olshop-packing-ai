@@ -17,7 +17,7 @@ use crate::date::{DateFiles, DateFolder};
 use crate::day::{DAY_TOML, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV};
 use crate::files::files_in;
 use crate::inputs::{is_known_input, live_inputs};
-use crate::partial::partial_dir;
+use crate::working::working_of;
 
 /// Whether a date folder holding `live_inputs` (its live batches' input file names) is archived.
 pub fn is_archived(date_dir: &Path, live_inputs: &[String]) -> bool {
@@ -81,8 +81,8 @@ pub enum ArchiveWhat {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NotArchivable {
     Today,
-    /// `.partial/` holds an operation that is settled when the date opens.
-    Partial,
+    /// A change of the date did not finish: it is resumed or discarded at start.
+    Unfinished,
     NoBatch,
     Archived,
     Damaged,
@@ -94,8 +94,8 @@ impl fmt::Display for NotArchivable {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             NotArchivable::Today => "today's PDFs are never deleted",
-            NotArchivable::Partial => {
-                "an operation that did not finish waits in .partial; open the date first"
+            NotArchivable::Unfinished => {
+                "a change of it did not finish; open Packing again to resume or discard it"
             }
             NotArchivable::NoBatch => "it has no saved batch",
             NotArchivable::Archived => "its PDFs were deleted already",
@@ -170,8 +170,8 @@ pub fn look_at_date(folder: &DateFolder, today: Date) -> Result<DateLook, StoreE
     let live_inputs = live_inputs(day);
     let refusal = if folder.date() == today {
         Some(NotArchivable::Today)
-    } else if partial_dir(dir).is_dir() {
-        Some(NotArchivable::Partial)
+    } else if !working_of(folder.data_dir(), folder.date())?.is_empty() {
+        Some(NotArchivable::Unfinished)
     } else if files.damage().is_some() {
         Some(NotArchivable::Damaged)
     } else if live_inputs.is_empty() {

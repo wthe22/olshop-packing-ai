@@ -5,7 +5,7 @@ Where the app keeps what it knows. The rules that fill the files are in [../work
 | File | Content |
 |---|---|
 | [files.md](files.md) | `day.toml`, `orders.csv`, `order-contents.toml`: the truth of a date and their fields |
-| [save.md](save.md) | How a change commits, and what is checked when a date opens |
+| [save.md](save.md) | How a change is carried out and committed, a change that did not finish, and what is checked when a date opens |
 
 ## The files
 
@@ -23,7 +23,11 @@ packing-data\             the data folder (its name is the owner's choice)
     2 Input 03 61459e8a8203.pdf   an input of batch 2
     2-A Sepatu x12.pdf    a group PDF of batch 2
     Reprint 1 x4.pdf      a reprint
-    .partial\             what a change writes before its commit
+  working\               a change being carried out, until it is done
+    2026-10-07_2\         a change of batch 2 of that date; 2026-10-07\: of no batch
+      operation.toml      the change, whole, written once
+      progress.txt        its steps so far
+      replaced\           the date's three files, and the files it takes away, until it is done
 ```
 
 - `packing-app.toml` (beside the program): the app's preferences. Written at the first start
@@ -43,16 +47,17 @@ Root {
 }
 ```
 A date folder holds the work of one date for every account ([accounts](../app/accounts.md)); batch numbers
-run through a date. A date folder has no subfolder but `.partial/` ([D-APP-32](../decisions/app.md)); a file
-`day.toml` does not name is the owner's.
+run through a date. A date folder has no subfolder ([D-APP-32](../decisions/app.md)); a file `day.toml` does
+not name is the owner's. A change is carried out in `working\` and moved into the date folder when it is done
+([save](save.md)).
 
 ## What is truth, and what is derived
 
 | File | Kind | Written | Read for |
 |---|---|---|---|
 | `day.toml`, `orders.csv`, `order-contents.toml` | **Truth** | Whole, at every commit ([save](save.md)) | Every decision, the screens, the owner and other programs |
-| `{batch} Input {pdf} {short hash}.pdf` | Inputs | At save, before the commit | Reading, amend, reprint, reading labels again, a missing output, the verifier |
-| The group PDFs, `Reprint {n} x{count}.pdf` | Outputs | Written into `.partial/`, verified, moved in after the commit | Printing |
+| `{batch} Input {pdf} {short hash}.pdf` | Inputs | Copied into the working folder at save, moved in after the switch; taken out by an undo | Reading, amend, reprint, reading labels again, a missing output, the verifier |
+| The group PDFs, `Reprint {n} x{count}.pdf` | Outputs | Made in the working folder, verified, moved in after the switch | Printing |
 | `parser.toml` | The owner's parser rules | The owner, the logo prompt | Reading labels; a saved batch keeps what it used |
 | `config.toml` | The accounts and the sort rules | The owner, the Sort rules screen, the Accounts screen, the shop prompt | Planning, and an order's account when it is shown ([accounts](../app/accounts.md#the-account-of-an-order)); a saved batch keeps its own copy of the rule it used |
 | `packing-app.toml` (beside the program) | Preferences | First start, Settings | Finding the data folder; the theme |
@@ -68,7 +73,7 @@ output is reproducible from the inputs and the three files ([reprint](../app/rep
 
 Several copies of the app may use the data folder at once ([program › Several copies](../app/program.md#several-copies)).
 The data folder holds `.lock`, locked with `File::try_lock` only while a copy writes: a commit with the files
-it moves, opening a date that settles `.partial/`, a summary made on request, a write of `parser.toml` or
+it moves, Resume or Discard of a change that did not finish, a summary made on request, a write of `parser.toml` or
 `config.toml`. The copy that holds it writes its computer name, process and the time into `.lock-holder`
 (Windows refuses to read a locked file, so the holder is written beside it). Another copy's write waits for
 the lock, a minute at most, then names the holder ([Messages](../ui/messages.md)).
@@ -76,7 +81,7 @@ the lock, a minute at most, then names the holder ([Messages](../ui/messages.md)
 Reading needs no lock. A copy finds another's commit by the seal on `day.toml`'s last line and reads the
 date again, and a hand edit of `orders.csv` or `order-contents.toml` by its SHA-256 differing from what it
 read; a write reads it again under the lock before it decides. A date opened while another copy holds the
-lock is opened for viewing only — `.partial/` is that copy's — and opened again once the lock is free.
+lock is opened for viewing only — a working folder is that copy's — and opened again once the lock is free.
 
 ## Types, versions and names
 

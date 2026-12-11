@@ -10,7 +10,8 @@ use packing_engine::record::Sha256;
 use crate::StoreError;
 use crate::date::DateFolder;
 use crate::day::Day;
-use crate::files::sha256_of;
+use crate::files::{move_file, sha256_of};
+use crate::working::CopyIn;
 
 /// `{batch} Input {pdf} {short hash}.pdf`, the number in two digits, so a file list sorted by name
 /// shows a batch's inputs beside its outputs, in the order they were first read.
@@ -18,13 +19,23 @@ pub fn input_path(folder: &DateFolder, batch: BatchId, pdf: PdfId, sha256: &Sha2
     folder.dir().join(input_name(batch, pdf, sha256))
 }
 
-pub(crate) fn input_name(batch: BatchId, pdf: PdfId, sha256: &Sha256) -> String {
+pub fn input_name(batch: BatchId, pdf: PdfId, sha256: &Sha256) -> String {
     format!(
         "{} Input {:02} {}.pdf",
         batch.get(),
         pdf.get(),
         sha256.short()
     )
+}
+
+/// Whether `name` is written as a stored input PDF is: `{batch} Input {pdf} {short hash}.pdf`.
+pub fn is_input_name(name: &str) -> bool {
+    let Some(stem) = name.strip_suffix(".pdf") else {
+        return false;
+    };
+    let parts: Vec<&str> = stem.split(' ').collect();
+    matches!(parts.as_slice(), [batch, "Input", pdf, short]
+        if batch.parse::<u8>().is_ok() && pdf.parse::<u8>().is_ok() && short.len() == 12)
 }
 
 /// Whether `name` is a stored input PDF the date's records name: `{batch} Input {pdf} {short hash}.pdf`
@@ -59,46 +70,35 @@ pub fn live_inputs(day: &Day) -> Vec<String> {
         .collect()
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct StoredInput {
-    pub sha256: Sha256,
-    pub size: u64,
-}
-
-/// Store `source` in the date folder as input `pdf` of `batch` unless it is there: copied to a
-/// `.partial` file, synced, hashed again and renamed. A copy whose hash differs from the source's
-/// is not stored.
-pub fn store_input(
-    folder: &DateFolder,
-    batch: BatchId,
-    pdf: PdfId,
-    source: &Path,
-) -> Result<StoredInput, StoreError> {
-    let sha256 = sha256_of(source)?;
+/// Copy an input PDF into `dir` as `copy.file` unless a whole copy is there: copied to a `.tmp`
+/// file, synced, hashed and renamed. A source whose bytes are not the ones read is not copied.
+pub fn copy_in(copy: &CopyIn, dir: &Path) -> Result<(), StoreError> {
+    let target = dir.join(&copy.file);
+    if target.is_file() && sha256_of(&target)? == copy.sha256 {
+        return Ok(());
+    }
+    let source = copy.source.as_path();
+    let changed = || StoreError::InputChanged {
+        path: source.to_path_buf(),
+    };
     let size = fs::metadata(source)
         .map_err(|e| StoreError::io(source, e))?
         .len();
-    let target = input_path(folder, batch, pdf, &sha256);
-    if target.is_file() {
-        return Ok(StoredInput { sha256, size });
+    if size != copy.size {
+        return Err(changed());
     }
-    let dir = folder.dir();
-    fs::create_dir_all(dir).map_err(|e| StoreError::io(dir, e))?;
-    let partial = target.with_extension("pdf.partial");
+    let temporary = dir.join(format!("{}.tmp", copy.file));
     let mut from = fs::File::open(source).map_err(|e| StoreError::io(source, e))?;
-    let mut copy = fs::File::create(&partial).map_err(|e| StoreError::io(&partial, e))?;
-    std::io::copy(&mut from, &mut copy)
-        .and_then(|_| copy.sync_all())
-        .map_err(|e| StoreError::io(&partial, e))?;
-    drop(copy);
-    if sha256_of(&partial)? != sha256 {
-        let _ = fs::remove_file(&partial);
-        return Err(StoreError::InputChanged {
-            path: source.to_path_buf(),
-        });
+    let mut to = fs::File::create(&temporary).map_err(|e| StoreError::io(&temporary, e))?;
+    std::io::copy(&mut from, &mut to)
+        .and_then(|_| to.sync_all())
+        .map_err(|e| StoreError::io(&temporary, e))?;
+    drop(to);
+    if sha256_of(&temporary)? != copy.sha256 {
+        let _ = fs::remove_file(&temporary);
+        return Err(changed());
     }
-    fs::rename(&partial, &target).map_err(|e| StoreError::io(&target, e))?;
-    Ok(StoredInput { sha256, size })
+    move_file(&temporary, &target)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

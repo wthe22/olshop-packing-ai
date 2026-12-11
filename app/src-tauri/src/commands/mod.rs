@@ -1,6 +1,6 @@
 //! The window commands, grouped by screen: [`start`] (the data folder, *About*), [`read_only`] (**Open
-//! read-only** when the data folder does not open), [`migrate`] (the dates of an older schema, asked
-//! about at start), [`accounts`] (the Accounts screen), [`panel`] (the
+//! read-only** when the data folder does not open), [`unfinished`] (the changes that did not finish,
+//! asked about at start), [`migrate`] (the dates of an older schema, asked about at start), [`accounts`] (the Accounts screen), [`panel`] (the
 //! dates), [`archive`] (a date's PDFs deleted, Settings › Storage), [`day`] (the Day screen, Printed, revert, restore), [`batch`] (new batch, plan, save,
 //! amend), [`search`] (search and reprint), [`range`] (the summary of several dates), [`rules`] (the Sort rules screen) and [`changes`] (what
 //! other copies of the app wrote). Each command is a thin wrapper over a plain function the tests
@@ -18,3 +18,4 @@ pub mod read_only;
 pub mod rules;
 pub mod search;
 pub mod start;
+pub mod unfinished;

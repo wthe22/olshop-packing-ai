@@ -1,35 +1,25 @@
-//! Steps 11–15 (04-save.md): the inputs stored by content, the outputs and the date's files
-//! written into `.partial/`, verified, then committed. Nothing of the date changes before the
-//! commit; after it the batch is saved, whatever a later move says.
+//! Steps 11–15 (04-save.md): the save written down whole in its `operation.toml`, then carried out
+//! in its working folder — the inputs copied in by content, the group PDFs made, the date's files
+//! written and checked — and committed. Nothing of the date changes before the switch; after it the
+//! batch is saved, whatever a later move says.
 
-use std::path::PathBuf;
+use std::collections::BTreeSet;
 
 use packing_engine::batch_record::{BatchFacts, batch_saved};
-use packing_engine::ids::BatchId;
-use packing_engine::record::{BatchSaved, Datetime, InputPdf, SavedFinding};
+use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::record::{BatchSaved, Datetime, InputPdf, OutputFile};
 use packing_engine::sorting::{SortedBatch, check_file_names};
 use packing_pdf::worker::PdfWorker;
-use packing_store::{DateFiles, DateFolder, Day, StoreError, input_path, partial_dir, store_input};
-use packing_verify::{BatchCheck, Findings, verify_batch};
+use packing_store::{
+    Check, CheckedAccount, CopyIn, DateFiles, DateFolder, Day, MakePdf, Operation, OperationKind,
+    PdfSource, StoreError, input_name,
+};
+use packing_verify::Findings;
 
-use crate::summaries::{delete_account_summaries, for_verifier};
-use crate::written::{copy_pages, described, partial};
+use crate::carry::{Carried, Job, OnStop, SaveProgress, carry_and_commit};
+use crate::reprinted::refuse_reprinted;
+use crate::summaries::delete_account_summaries;
 use crate::{BatchError, Draft};
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum SaveStage {
-    CopyingInputs,
-    Writing,
-    Verifying,
-    Saving,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SaveProgress {
-    pub stage: SaveStage,
-    pub done: usize,
-    pub total: usize,
-}
 
 pub struct SaveRequest<'a> {
     pub worker: &'a PdfWorker,
@@ -52,17 +42,16 @@ pub enum SaveOutcome {
 #[derive(Debug)]
 pub struct Saved {
     pub record: BatchSaved,
-    /// What failed after the commit (a move Windows refused, a view): the batch is saved, and the
-    /// next open settles it.
+    /// What failed after the switch (a move Windows refused): the batch is saved, and the next
+    /// start asks to finish it.
     pub after_commit: Vec<StoreError>,
 }
 
 pub fn save(request: &SaveRequest<'_>, files: &mut DateFiles) -> Result<SaveOutcome, BatchError> {
-    let dir = request.folder.dir();
     let day = files.day().clone();
-    let batch = number(request.draft, &day)?;
-    request.draft.check_current(&day)?;
     let draft = request.draft;
+    let batch = number(draft, &day)?;
+    draft.check_current(&day)?;
     if let Some(&at) = draft
         .orders
         .kept
@@ -73,67 +62,43 @@ pub fn save(request: &SaveRequest<'_>, files: &mut DateFiles) -> Result<SaveOutc
             order_id: draft.copies[at].order_id.clone(),
         });
     }
-    let progress = |stage, done, total| (request.progress)(SaveProgress { stage, done, total });
-
-    progress(SaveStage::CopyingInputs, 0, request.draft.files.len());
-    let inputs = store_inputs(request.draft, request.folder, batch, &day)?;
-    let sorted = request.draft.sorted(batch);
+    let inputs = draft.inputs(&day);
+    let sorted = draft.sorted(batch);
     let names: Vec<String> = sorted.groups.iter().map(|g| g.file.clone()).collect();
     check_file_names(&names).map_err(BatchError::FileName)?;
 
-    files.begin()?;
+    let record = record_of(draft, &inputs, &sorted);
     let amends = draft.redo.is_some();
-    let written = write_outputs(request, &inputs, &sorted, &progress).and_then(|record| {
-        let mut next = day.clone();
-        next.save_batch(record.clone(), amends, Datetime::now())?;
-        files.stage(&next)?;
-        Ok((record, next))
-    });
-    let (mut record, mut next) = match written {
-        Ok(written) => written,
-        Err(error) => {
-            files.discard()?;
-            return Err(error);
-        }
-    };
-
-    progress(SaveStage::Verifying, 0, 1);
-    let findings = verify_batch(&BatchCheck {
-        date_dir: dir,
-        partial_dir: &partial_dir(dir),
-        batch: batch.get(),
-        accounts: &for_verifier(&request.draft.accounts),
-    });
-    if !findings.is_clean() {
-        if !request.save_anyway {
-            files.discard()?;
-            return Ok(SaveOutcome::Findings(findings));
-        }
-        record
-            .errors
-            .extend(findings.errors.iter().map(|text| verifier(text)));
-        record
-            .warnings
-            .extend(findings.warnings.iter().map(|text| verifier(text)));
-        next = day.clone();
-        let staged = next
-            .save_batch(record.clone(), amends, Datetime::now())
-            .and_then(|()| files.stage(&next));
-        if let Err(error) = staged {
-            files.discard()?;
-            return Err(error.into());
-        }
+    if let Some(earlier) = day.live.get(&batch).filter(|_| amends) {
+        let kept: BTreeSet<&OrderId> = record.orders.iter().map(|order| &order.order_id).collect();
+        let left_out = earlier
+            .saved
+            .orders
+            .iter()
+            .map(|order| order.order_id.clone())
+            .filter(|order_id| !kept.contains(order_id))
+            .collect();
+        refuse_reprinted(request.folder.data_dir(), &day, &left_out)?;
     }
-
-    progress(SaveStage::Saving, 0, 1);
-    let replaced = match amends {
-        true => day.live[&batch].output_files(),
-        false => Vec::new(),
+    let mut next = day.clone();
+    next.save_batch(record, amends, Datetime::now())?;
+    let operation = operation_of(request, &day, &next, &inputs, &sorted);
+    let work = files.begin(operation.clone())?;
+    let job = Job {
+        worker: Some(request.worker),
+        operation: &operation,
+        save_anyway: false,
+        on_stop: OnStop::GiveUp,
+        progress: request.progress,
     };
-    let mut after_commit = files.commit(next, &replaced)?;
-    if amends && let Err(error) = delete_account_summaries(dir, batch) {
+    let mut after_commit = match carry_and_commit(&job, files, work, next)? {
+        Carried::Findings(findings) => return Ok(SaveOutcome::Findings(findings)),
+        Carried::Committed(after_commit) => after_commit,
+    };
+    if amends && let Err(error) = delete_account_summaries(request.folder.dir(), batch) {
         after_commit.push(error);
     }
+    let record = files.day().live[&batch].saved.clone();
     Ok(SaveOutcome::Saved(Box::new(Saved {
         record,
         after_commit,
@@ -148,58 +113,17 @@ fn number(draft: &Draft, day: &Day) -> Result<BatchId, BatchError> {
     }
 }
 
-/// Step 11: each input in the date folder under `batch`, by its content, as it was read.
-fn store_inputs(
-    draft: &Draft,
-    folder: &DateFolder,
-    batch: BatchId,
-    day: &Day,
-) -> Result<Vec<InputPdf>, BatchError> {
-    let inputs = draft.inputs(day);
-    for (file, input) in draft.files.iter().zip(&inputs) {
-        let stored = store_input(folder, batch, input.pdf, &file.path)?;
-        if stored.sha256 != input.sha256 || stored.size != input.size {
-            return Err(BatchError::FileChanged {
-                file: file.filename.clone(),
-            });
-        }
-    }
-    Ok(inputs)
-}
-
-/// Step 12: the group PDFs, in plan order, each order's pages copied from the inputs; then the
-/// record.
-fn write_outputs(
-    request: &SaveRequest<'_>,
-    inputs: &[InputPdf],
-    sorted: &SortedBatch,
-    progress: &dyn Fn(SaveStage, usize, usize),
-) -> Result<BatchSaved, BatchError> {
-    let dir = request.folder.dir();
-    let partial = partial(dir)?;
-    let draft = request.draft;
-    let sources: Vec<PathBuf> = inputs
+/// The batch as its files record it: the group PDFs named before they are made.
+fn record_of(draft: &Draft, inputs: &[InputPdf], sorted: &SortedBatch) -> BatchSaved {
+    let outputs = sorted
+        .groups
         .iter()
-        .map(|i| input_path(request.folder, sorted.batch, i.pdf, &i.sha256))
+        .map(|group| OutputFile {
+            file: group.file.clone(),
+            group: Some(group.code.clone()),
+        })
         .collect();
-    let mut outputs = Vec::new();
-    let total = sorted.groups.len();
-    for (done, group) in sorted.groups.iter().enumerate() {
-        progress(SaveStage::Writing, done, total);
-        let pages: Vec<(usize, usize)> = group
-            .contents
-            .iter()
-            .flat_map(|block| &block.orders)
-            .flat_map(|&at| {
-                let copy = &draft.copies[at];
-                (copy.page_start..=copy.page_end).map(move |p| (copy.input, p as usize - 1))
-            })
-            .collect();
-        let out = partial.join(&group.file);
-        copy_pages(request.worker, sources.clone(), pages, out.clone())?;
-        outputs.push(described(&out, Some(&group.code)));
-    }
-    let record = batch_saved(BatchFacts {
+    batch_saved(BatchFacts {
         batch: sorted.batch,
         inputs,
         rule_name: &draft.rule_name,
@@ -208,15 +132,105 @@ fn write_outputs(
         orders: &draft.orders,
         sorted,
         outputs,
-    });
-
-    Ok(record)
+    })
 }
 
-/// A finding of the verifier as the batch keeps it when saved anyway.
-fn verifier(text: &str) -> SavedFinding {
-    SavedFinding {
-        pdf: None,
-        text: text.to_string(),
-    }
+/// The save written down whole: `next` as the date's files, each input copied in under the batch,
+/// each group PDF's pages in plan order, and an amend's earlier files it no longer names.
+fn operation_of(
+    request: &SaveRequest<'_>,
+    day: &Day,
+    next: &Day,
+    inputs: &[InputPdf],
+    sorted: &SortedBatch,
+) -> Operation {
+    let (draft, batch) = (request.draft, sorted.batch);
+    let input_files: Vec<String> = inputs
+        .iter()
+        .map(|input| input_name(batch, input.pdf, &input.sha256))
+        .collect();
+    let copy = draft
+        .files
+        .iter()
+        .zip(inputs)
+        .zip(&input_files)
+        .map(|((file, input), name)| CopyIn {
+            file: name.clone(),
+            source: file.path.clone(),
+            sha256: input.sha256.clone(),
+            size: input.size,
+        })
+        .collect();
+    let make = made_pdfs(draft, sorted, &input_files, day);
+    let kind = match draft.redo {
+        Some(_) => OperationKind::Amend,
+        None => OperationKind::Save,
+    };
+    let mut operation = Operation::new(kind, next);
+    operation.batch = Some(batch);
+    operation.save_anyway = request.save_anyway;
+    operation.remove = replaced(day, batch);
+    operation.check = Check::Batch {
+        batch,
+        accounts: draft
+            .accounts
+            .iter()
+            .map(|account| CheckedAccount {
+                name: account.name.clone(),
+                shops: account.shops.clone(),
+            })
+            .collect(),
+    };
+    operation.copy = copy;
+    operation.make = make;
+    operation
+}
+
+/// Each group PDF: its orders' pages in plan order, from the batch's inputs.
+fn made_pdfs(
+    draft: &Draft,
+    sorted: &SortedBatch,
+    input_files: &[String],
+    day: &Day,
+) -> Vec<MakePdf> {
+    let sources: Vec<PdfSource> = input_files
+        .iter()
+        .map(|file| PdfSource {
+            date: day.date,
+            file: file.clone(),
+        })
+        .collect();
+    sorted
+        .groups
+        .iter()
+        .map(|group| MakePdf {
+            file: group.file.clone(),
+            pages: group
+                .contents
+                .iter()
+                .flat_map(|block| &block.orders)
+                .flat_map(|&at| {
+                    let copy = &draft.copies[at];
+                    let input = u32::try_from(copy.input).unwrap_or(u32::MAX);
+                    (copy.page_start..=copy.page_end).map(move |page| [input, u32::from(page) - 1])
+                })
+                .collect(),
+            sources: sources.clone(),
+        })
+        .collect()
+}
+
+/// An amend's earlier input PDFs and group PDFs, every one: set aside whole, a file of the same
+/// name is put back as it was when the amend is discarded.
+pub(crate) fn replaced(day: &Day, batch: BatchId) -> Vec<String> {
+    let Some(earlier) = day.live.get(&batch) else {
+        return Vec::new();
+    };
+    earlier
+        .saved
+        .inputs
+        .iter()
+        .map(|input| input_name(batch, input.pdf, &input.sha256))
+        .chain(earlier.output_files())
+        .collect()
 }

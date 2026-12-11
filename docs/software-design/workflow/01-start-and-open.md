@@ -13,10 +13,14 @@
    app using the folder is no stop; the lock is taken only for a write ([data](../data/README.md#one-writer)).
 4. **Rules.** Read `parser.toml` and `config.toml` of the data folder; a missing one is written from the
    bundled copy. Run their checks ([rules files](../rules-file/README.md#loading)).
-5. **Older data.** If the data folder holds data of v0.1 or v0.4, the Day screen will say so; nothing of it is read, changed or deleted ([accounts](../app/accounts.md#data-of-older-versions)).
-6. **Accounts.** Read `accounts` of `config.toml` ([accounts](../app/accounts.md#the-accounts-file));
+5. **A change that did not finish.** Each change left in `working\` is asked about, before any date opens
+   and before the older dates' question: **Resume** or **Discard**
+   ([start](../ui/start.md#a-change-that-did-not-finish), [save](../data/save.md#a-change-that-did-not-finish)).
+   Only while this copy can take the lock; never in read-only mode.
+6. **Older data.** If the data folder holds data of v0.1 or v0.4, the Day screen will say so; nothing of it is read, changed or deleted ([accounts](../app/accounts.md#data-of-older-versions)).
+7. **Accounts.** Read `accounts` of `config.toml` ([accounts](../app/accounts.md#the-accounts-file));
    none is no stop: the first read asks.
-7. **Each date's summary.** Read the `day.toml` alone of each date of this month and of the open date's
+8. **Each date's summary.** Read the `day.toml` alone of each date of this month and of the open date's
    month, on its own thread; the other dates when needed ([reprint](../app/reprint.md#reading-the-dates)).
 
 **Stops:** `parser.toml` or `config.toml` that does not parse (its name, line and column); a data folder that cannot be
@@ -28,14 +32,13 @@ written. Each offers **Open read-only** (step 2).
 
 Today's date (the PC's date) at start; another from the [panel](../ui/panel.md), in this order ([save › When a date opens](../data/save.md#when-a-date-opens)):
 
-1. **`.partial/`** settled: back when it holds `day.toml`, else forward.
-2. **Hashes** of `orders.csv` and `order-contents.toml` compared with `day.toml`; a changed or missing one
+1. **Hashes** of `orders.csv` and `order-contents.toml` compared with `day.toml`; a changed or missing one
    is named ([D-APP-40](../decisions/date-files.md)).
-3. **Read** `day.toml`, `orders.csv` and `order-contents.toml`. The result: the live batches with their
+2. **Read** `day.toml`, `orders.csv` and `order-contents.toml`. The result: the live batches with their
    orders, groups, files, Sent times and printed ticks; the inputs table; the reprints; the next batch number
    (highest live + 1) and the next `PdfID` (highest held + 1).
-4. **Inputs**: SHA-256 of every input of a live batch, compared with `hash_sha256`.
-5. **Outputs**: each output of a live batch exists; a missing one is marked *⚠ missing*.
+3. **Inputs**: SHA-256 of every input of a live batch, compared with `hash_sha256`.
+4. **Outputs**: each output of a live batch exists; a missing one is marked *⚠ missing*.
 
 A date folder with none of the three files is empty: nothing is read and no file is made until its first
 commit.

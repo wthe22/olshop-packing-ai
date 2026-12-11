@@ -9,7 +9,20 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-11)
 
-- **Handoff of 2026-12-11 (latest) — Cleanup.** The owner's words of 2026-12-11: the Archive page is
+- **Handoff of 2026-12-11 (latest) — v0.10.0-alpha.3: a change that did not finish.** The owner's words
+  of 2026-12-11: a folder for each change, `{data_dir}/working/{date}_{batch}/`; `operation.toml` "write
+  once, never edited, source of truth", whole enough that "only op.toml surviving itself can do the whole
+  op", with a line in `progress.txt` proving it written; `progress.txt` in "machine friendly codes"; "make
+  sure resume op can detect half finished or overwrite corrupt stuffs. never let data inconsistency
+  happen"; "always ask if there is any op that didnt finish, regardless of case"
+  ([D-APP-56](../../software-design/decisions/date-files.md)). A **Revert** now takes the batch's input
+  PDFs out of the date so their numbers are free again, and an amend numbers its inputs as if the batch
+  were reverted first. Built as the stated default: a batch whose orders a reprint holds cannot be
+  reverted, nor amended to leave those orders out. What to do: on a copy of the data folder, save a batch
+  and close Packing from the Task Manager while it saves; start again, read the card, press **Resume**; do
+  it again and press **Discard**. Revert a batch and save the next one: its input PDFs carry on the
+  numbers. Make a reprint and try to revert its batch. Write anything wrong in chat.
+- **Handoff of 2026-12-11 — Cleanup.** The owner's words of 2026-12-11: the Archive page is
   **Cleanup**; "using slider for this job is totally unnecessary"; "just delete known PDF files, and the app
   shows input/output for only known files. the rest goes to others"; "stop writing summary PDFs"
   ([D-APP-55](../../software-design/decisions/date-files.md)). The page has the columns Date, Orders, Inputs,

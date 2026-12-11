@@ -18,6 +18,7 @@ import type { SummaryOrder } from "./api/summary";
 import { DayOutputs } from "./dayOutputs.svelte";
 import { DayFiles } from "./dayFiles.svelte";
 import { Archiving } from "./archiving.svelte";
+import { UnfinishedChanges } from "./unfinished.svelte";
 import { texts } from "../texts";
 import { startTexts } from "../startTexts";
 import { amendOpens } from "./planFlow";
@@ -107,6 +108,8 @@ export class Shell {
   readonly dateFiles = new DayFiles(this);
   // **Archive** of a date or a range, and the archive at start.
   readonly archiving = new Archiving(this);
+  // The changes that did not finish, asked about before the older dates and any date.
+  readonly unfinished = new UnfinishedChanges(this);
 
   // The batch number the next save will get (continuing the day).
   nextBatch = $derived((this.overview?.totals.batches ?? 0) + 1);
@@ -123,11 +126,10 @@ export class Shell {
       this.theme = info.theme;
       this.needsFolder = info.data_folder === null;
       this.openProblem = info.problem;
+      this.unfinished.set(info.unfinished);
       this.migration = info.migration ?? null;
       access.readOnly = info.read_only;
-      if (!this.needsFolder && this.openProblem === null && this.migration === null) {
-        await this.afterFolder();
-      }
+      if (!this.needsFolder) await this.continueStart();
     } catch (e) {
       this.error = String(e);
     }
@@ -142,6 +144,12 @@ export class Shell {
     } catch (e) {
       this.error = String(e);
     }
+  };
+
+  // The start goes on once nothing is left to ask: the date and the panel open.
+  continueStart = async () => {
+    const asking = this.unfinished.current !== null || this.migration !== null;
+    if (this.openProblem === null && !asking) await this.afterFolder();
   };
 
   private afterFolder = async () => {
@@ -200,7 +208,7 @@ export class Shell {
       });
       this.migrationLeft = left.files.length > 0;
       this.migration = this.migrationLeft ? left : null;
-      if (this.migration === null) await this.afterFolder();
+      await this.continueStart();
     } catch (e) {
       this.error = String(e);
     }
@@ -214,10 +222,11 @@ export class Shell {
     this.dataFolder = choice.data_folder;
     this.needsFolder = false;
     this.openProblem = choice.problem;
+    this.unfinished.set(choice.unfinished);
     this.migration = choice.migration ?? null;
     this.migrationLeft = false;
     access.readOnly = choice.read_only;
-    if (this.openProblem === null && this.migration === null) await this.afterFolder();
+    await this.continueStart();
   };
 
   useProgramFolder = async () => {
@@ -273,13 +282,10 @@ export class Shell {
 
   // *New batch*; on a date that is not today, only when the owner says so.
   startBatch = async () => {
-    if (
-      this.day !== this.today &&
-      !(await confirmBox.ask(
-        texts.day.askNotToday(formatDay(this.day), formatDay(this.today), this.day < this.today),
-      ))
-    )
-      return;
+    if (this.day !== this.today) {
+      const [day, today] = [formatDay(this.day), formatDay(this.today)];
+      if (!(await confirmBox.ask(texts.day.askNotToday(day, today, this.day < this.today)))) return;
+    }
     this.savedMessage = null;
     this.overlay = null;
     this.files = [];
@@ -287,10 +293,9 @@ export class Shell {
     this.screen = "new-batch";
   };
 
-  // *Back* on a Plan screen: show the PDF selection page again — the batch's own
-  // file list, or the amend's selection page — with the files still listed and the draft kept; a
-  // new *Read labels* replaces it, so the plan changes are lost. Nothing is written and nothing
-  // is asked.
+  // *Back* on a Plan screen: show the PDF selection page again — the batch's own file list, or the
+  // amend's selection page — with the files still listed and the draft kept; a new *Read labels*
+  // replaces it, so the plan changes are lost. Nothing is written and nothing is asked.
   backToFiles = () => {
     this.screen = "new-batch";
   };
@@ -422,11 +427,9 @@ export class Shell {
     }
   };
 
-  // *Amend* the newest batch: confirm, then read the batch's own
-  // inputs again and open the *Redo batch `<b>`* Plan screen at once, the draft open.
-  // The batch's file list is kept, so the Plan screen's *Back* shows the selection page with the
-  // current selection listed. The read's
-  // `read-progress` events show on the Day screen until the Plan screen opens.
+  // *Amend* the newest batch: confirm, then read the batch's own inputs again and open the *Redo
+  // batch `<b>`* Plan screen at once, the draft open. The batch's file list is kept, so *Back* shows
+  // the selection page; the read's `read-progress` events show on the Day screen until then.
   amend = async (row: dayData.BatchView) => {
     if (!(await confirmBox.ask(texts.day.askAmend(row.batch, row.sort_rule)))) return;
     this.busy = true;
@@ -492,5 +495,4 @@ export class Shell {
     }
     return chosen;
   };
-
 }

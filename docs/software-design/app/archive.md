@@ -44,7 +44,7 @@ A date with some input PDFs missing is not cleaned up: it shows the missing inpu
   first: the outputs first, the inputs last, so a date that stops half way can be cleaned again. A file
   Windows refuses to delete (open in a viewer) is left and named; the rest go on. More than one date shows
   its progress.
-- A date with `.partial/`, with no live batch, damaged, or opened read-only is not cleaned. Read-only mode
+- A date with a change that did not finish, with no live batch, damaged, or opened read-only is not cleaned. Read-only mode
   cleans nothing.
 
 ## A date with all PDFs deleted

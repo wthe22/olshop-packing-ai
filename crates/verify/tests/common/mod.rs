@@ -47,15 +47,15 @@ impl Folder {
         let dir = std::env::temp_dir().join(format!("packing-verify-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join(DATE)).unwrap();
-        fs::create_dir_all(dir.join("partial")).unwrap();
+        fs::create_dir_all(dir.join("working")).unwrap();
         Folder(dir)
     }
     /// The date folder, which holds the inputs and the date's current files.
     pub fn date(&self) -> PathBuf {
         self.0.join(DATE)
     }
-    pub fn partial(&self) -> PathBuf {
-        self.0.join("partial")
+    pub fn work(&self) -> PathBuf {
+        self.0.join("working")
     }
     /// The input stored in the date folder by its batch, number and short hash.
     pub fn store_input(&self) {

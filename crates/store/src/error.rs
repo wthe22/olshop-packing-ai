@@ -1,6 +1,8 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use jiff::civil::Date;
+
 use crate::archive::NotArchivable;
 use crate::day::Damage;
 
@@ -29,6 +31,8 @@ pub enum StoreError {
     FileInUse { path: PathBuf },
     /// The date is not archived, for this reason.
     NotArchivable(NotArchivable),
+    /// A change of the date did not finish: it is resumed or discarded first.
+    Unfinished { date: Date, folder: PathBuf },
 }
 
 impl StoreError {
@@ -66,6 +70,11 @@ impl fmt::Display for StoreError {
                 write!(f, "{} is open in another program", path.display())
             }
             StoreError::NotArchivable(reason) => write!(f, "the date is not archived: {reason}"),
+            StoreError::Unfinished { date, folder } => write!(
+                f,
+                "a change of {date} did not finish ({}); open Packing again to resume or discard it",
+                folder.display()
+            ),
         }
     }
 }

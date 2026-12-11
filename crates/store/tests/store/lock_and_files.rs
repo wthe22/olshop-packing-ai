@@ -5,7 +5,8 @@ use std::fs;
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::Sha256;
 use packing_store::{
-    DataLock, InputState, Settled, check_inputs, input_path, open_date, sha256_of, store_input,
+    CopyIn, DataLock, InputState, StoreError, check_inputs, copy_in, input_name, input_path,
+    open_date, sha256_of,
 };
 use testkit::TempDir;
 
@@ -32,24 +33,60 @@ fn one_copy_at_a_time_holds_the_lock_and_says_so() {
     );
 }
 
+/// `source` stored as input `pdf` of batch 1 in the date folder, as a save moves it in.
+fn store(folder: &packing_store::DateFolder, pdf: u8, source: &std::path::Path) -> Sha256 {
+    let sha256 = sha256_of(source).unwrap();
+    fs::create_dir_all(folder.dir()).unwrap();
+    fs::copy(
+        source,
+        input_path(folder, BatchId::FIRST, PdfId::new(pdf), &sha256),
+    )
+    .unwrap();
+    sha256
+}
+
 #[test]
-fn an_input_is_stored_once_by_its_content() {
-    let (data, folder) = date_folder("inputs-store");
+fn an_input_is_copied_in_once_by_its_content_and_never_when_it_changed() {
+    let (data, _folder) = date_folder("inputs-copy");
     let source = data.path().join("labels_1.pdf");
     fs::write(&source, b"%PDF-1.4 made up").unwrap();
-
-    let stored = store_input(&folder, BatchId::new(2), PdfId::new(3), &source).unwrap();
-    assert_eq!(stored.sha256, sha256_of(&source).unwrap());
-    assert_eq!(stored.size, 16);
-    let path = input_path(&folder, BatchId::new(2), PdfId::new(3), &stored.sha256);
-    assert_eq!(fs::read(&path).unwrap(), b"%PDF-1.4 made up");
+    let sha256 = sha256_of(&source).unwrap();
+    let copy = CopyIn {
+        file: input_name(BatchId::new(2), PdfId::new(3), &sha256),
+        source: source.clone(),
+        sha256,
+        size: 16,
+    };
+    let into = data.path().join("working");
+    fs::create_dir_all(&into).unwrap();
+    copy_in(&copy, &into).unwrap();
     assert_eq!(
-        store_input(&folder, BatchId::new(2), PdfId::new(3), &source).unwrap(),
-        stored,
-        "stored again: the same"
+        fs::read(into.join(&copy.file)).unwrap(),
+        b"%PDF-1.4 made up"
     );
-    let names: Vec<_> = fs::read_dir(path.parent().unwrap()).unwrap().collect();
-    assert_eq!(names.len(), 1, "no .partial left");
+    copy_in(&copy, &into).unwrap();
+    let names: Vec<_> = fs::read_dir(&into).unwrap().collect();
+    assert_eq!(names.len(), 1, "copied once, no temporary file left");
+
+    fs::write(into.join(&copy.file), b"%PDF-1.4 cut sh").unwrap();
+    copy_in(&copy, &into).unwrap();
+    assert_eq!(
+        fs::read(into.join(&copy.file)).unwrap(),
+        b"%PDF-1.4 made up",
+        "a bad copy replaced"
+    );
+
+    fs::write(&source, b"%PDF-1.4 made uP").unwrap();
+    fs::remove_file(into.join(&copy.file)).unwrap();
+    let changed = copy_in(&copy, &into);
+    assert!(
+        matches!(changed, Err(StoreError::InputChanged { .. })),
+        "{changed:?}"
+    );
+    assert!(
+        fs::read_dir(&into).unwrap().next().is_none(),
+        "nothing copied"
+    );
 }
 
 #[test]
@@ -73,19 +110,19 @@ fn an_input_missing_or_changed_is_named_at_open() {
     let (data, folder) = date_folder("inputs-check");
     let source = data.path().join("labels_1.pdf");
     fs::write(&source, b"%PDF-1.4 made up").unwrap();
-    let stored = store_input(&folder, BatchId::FIRST, PdfId::FIRST, &source).unwrap();
+    let stored = store(&folder, 1, &source);
     let second = data.path().join("labels_2.pdf");
     fs::write(&second, b"%PDF-1.4 the second").unwrap();
-    let kept = store_input(&folder, BatchId::FIRST, PdfId::new(2), &second).unwrap();
+    let kept = store(&folder, 2, &second);
     let mut saved = batch(1, outputs(1));
-    saved.inputs[0].sha256 = stored.sha256.clone();
+    saved.inputs[0].sha256 = stored.clone();
     let mut other = saved.inputs[0].clone();
-    (other.pdf, other.sha256, other.filename) = (PdfId::new(2), kept.sha256, "labels_2.pdf".into());
+    (other.pdf, other.sha256, other.filename) = (PdfId::new(2), kept, "labels_2.pdf".into());
     saved.inputs.push(other);
     let files = commit_batch(&folder, saved, false, "one");
     assert!(check_inputs(&folder, files.day()).unwrap().is_empty());
 
-    let path = input_path(&folder, BatchId::FIRST, PdfId::FIRST, &stored.sha256);
+    let path = input_path(&folder, BatchId::FIRST, PdfId::FIRST, &stored);
     fs::write(&path, b"%PDF-1.4 changed").unwrap();
     let opened = open_date(&folder, false).unwrap();
     assert_eq!(opened.inputs.len(), 1);
@@ -104,6 +141,5 @@ fn a_date_without_its_files_is_empty_and_makes_no_folder() {
     let opened = open_date(&folder, false).unwrap();
     assert!(opened.files.day().live.is_empty() && opened.files.damage().is_none());
     assert!(opened.files.writable());
-    assert_eq!(opened.settled, Settled::Nothing);
     assert!(!folder.dir().exists());
 }

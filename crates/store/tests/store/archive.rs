@@ -10,7 +10,7 @@ use packing_engine::ids::{BatchId, PdfId};
 use packing_store::{
     ArchiveWhat, DAY_TOML, DateFolder, DateSizes, NotArchivable, StoreError, Summaries, archive,
     folder_size, holds_pdf, input_path, is_archived, is_known_input, look_at_date, open_date,
-    plan_archive,
+    plan_archive, working_dir,
 };
 
 use crate::common::*;
@@ -211,14 +211,14 @@ fn a_pdf_windows_refuses_to_delete_is_left_and_the_date_is_not_archived() {
 }
 
 #[test]
-fn today_a_partial_date_a_date_without_a_batch_and_a_damaged_one_are_not_archived() {
+fn today_an_unfinished_date_a_date_without_a_batch_and_a_damaged_one_are_not_archived() {
     let (_data, folder) = saved_date("archive-refusals");
     assert_eq!(refusal(&folder, folder.date()), Some(NotArchivable::Today));
 
-    let partial = folder.dir().join(".partial");
-    fs::create_dir_all(&partial).unwrap();
-    assert_eq!(refusal(&folder, TODAY), Some(NotArchivable::Partial));
-    fs::remove_dir_all(&partial).unwrap();
+    let unfinished = working_dir(folder.data_dir()).join(format!("{}_2", folder.date()));
+    fs::create_dir_all(&unfinished).unwrap();
+    assert_eq!(refusal(&folder, TODAY), Some(NotArchivable::Unfinished));
+    fs::remove_dir_all(&unfinished).unwrap();
     assert_eq!(refusal(&folder, TODAY), None);
 
     commit_revert(&folder, 1);
