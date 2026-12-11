@@ -46,7 +46,7 @@ stored too, so the app can always read them again.
   **Read only** shows the date as it is and changes nothing in it until Packing starts again.
 - **Read labels again** asks first: "Read labels again? Every batch of this date is read again from its
   stored label PDFs, and orders.csv and order-contents.toml are written again. The group PDFs, Sent marks
-  and Printed ticks stay." [Read]. A window shows how far it is ("Reading labels: batch 1 (1 of 2), page 3
+  and Printed ticks stay." [Read]. A window shows how far it is ("Reading labels: PDF 2 of 5, page 3
   of 24"). It writes nothing when the labels no longer give the group PDFs already printed ("The labels
   were not read again: the group PDFs do not match. Nothing was written."), when a label file is missing
   or changed, or when a batch now reads differently ("Batch 2 cannot be read again", with why).

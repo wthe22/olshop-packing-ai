@@ -33,10 +33,8 @@ export class DayFiles {
 
   // `job` in the shell's dialog, its line following the `read-again-step` event.
   private withSteps = async <T>(first: string, job: () => Promise<T>): Promise<T | null> => {
-    let batch = "";
     const stop = await dayData.onReadAgainStep((step) => {
-      if (step.kind === "batch") batch = texts.day.readBatch(step.batch, step.number, step.of);
-      else this.shell.working = texts.day.readPage(batch, step.page, step.pages);
+      this.shell.working = texts.day.readPage(step.pdf, step.pdfs, step.page, step.pages);
     });
     try {
       return await this.shell.waitFor(first, job);

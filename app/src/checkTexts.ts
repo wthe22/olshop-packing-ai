@@ -35,7 +35,7 @@ const parts = (dates: number, rules: number) => [
 export const checkTexts = {
   title: "Check data",
   // The Settings row that opens the page.
-  rowHint: "Reads each date's labels again and shows where the saved orders differ.",
+  rowHint: "Reads each date's labels again: what differs, logos to name, values to look at.",
   open: "View",
   dates: "Dates",
   check: "Check",
@@ -45,11 +45,16 @@ export const checkTexts = {
   dateHead: "Date",
   resultHead: "Result",
   // While the page reads the list of dates.
-  reading: "Reading dates",
+  readingDates: "Reading dates",
   // While **Check** goes through the dates.
   checkingOf: (done: number, all: number) => `Checking dates: ${done} of ${all}`,
-  checkingPage: (page: number, pages: number) => `Checking, page ${page} of ${pages}`,
+  // How far the date being read is, its label PDFs counted over all its batches.
+  reading: (pdf: number, pdfs: number, page: number, pages: number) =>
+    `PDF ${pdf} of ${pdfs}, page ${page} of ${pages}`,
+  checkingPage: (where: string) => `Checking, ${where}`,
   checking: "Checking",
+  checkingDay: (day: string, where: string | null) => `Checking ${day}${where === null ? "" : `: ${where}`}`,
+  stopped: "Stopped: not checked",
 
   // A date's result: its parts joined with a comma, and ▸ when it unfolds.
   matches: "Matches its labels",
@@ -96,10 +101,14 @@ export const checkTexts = {
     return `${order} · ${what[kind] ?? kind}`;
   },
 
-  // The sort rules' row, over the dates.
+  // The sort rules' section, over the dates, once checked.
   rulesHead: "Sort rules",
-  rulesFine: "Each has its label order",
-  rulesWithout: (rules: number) => `${count(rules, "rule has", "rules have")} no label order ▸`,
+  rulesFine: "Each sort rule has its label order.",
+  rulesWithout: (rules: number) =>
+    `${count(rules, "rule has no label order and prints", "rules have no label order and print")} in the legacy order.`,
+  ruleHead: "Rule",
+  orderHead: "Label order",
+  ruleOrder: (order: string) => `(none) → ${order}`,
 
   // The foot: what there is to fix.
   foot: (dates: number, rules: number) => `${parts(dates, rules).join(" and ")} to fix`,

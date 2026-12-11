@@ -42,8 +42,7 @@ test("read labels again asks first and shows its steps", async () => {
   const calls = useBackend({
     ...backend(),
     read_labels_again_of: () => {
-      emitEvent("read-again-step", { kind: "batch", batch: 1, number: 1, of: 2 });
-      emitEvent("read-again-step", { kind: "page", page: 3, pages: 24 });
+      emitEvent("read-again-step", { pdf: 2, pdfs: 5, page: 3, pages: 24 });
       lines.push(shell.working);
       return written ? { written: true, errors: [] } : { written: false, errors: ["page 3 is in no output."] };
     },
@@ -57,7 +56,7 @@ test("read labels again asks first and shows its steps", async () => {
 
   answerQuestions(() => true);
   await shell.dateFiles.readAgain();
-  assert.deepEqual(lines, [texts.day.readPage(texts.day.readBatch(1, 1, 2), 3, 24)]);
+  assert.deepEqual(lines, ["Reading labels: PDF 2 of 5, page 3 of 24"]);
 
   written = false;
   await shell.dateFiles.readAgain();
@@ -69,8 +68,7 @@ test("the words of a changed file, of Read labels again and of read-only mode", 
   for (const [said, want] of [
     [day.fileChanged("orders.csv", true), "orders.csv is missing"],
     [day.fileChanged("orders.csv", false), "orders.csv was changed outside the program"],
-    [day.readBatch(2, 1, 3), "batch 2 (1 of 3)"],
-    [day.readPage("batch 2 (1 of 3)", 4, 9), "Reading labels: batch 2 (1 of 3), page 4 of 9"],
+    [day.readPage(4, 7, 4, 9), "Reading labels: PDF 4 of 7, page 4 of 9"],
   ]) {
     assert.equal(said, want);
   }

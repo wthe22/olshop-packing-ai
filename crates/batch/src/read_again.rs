@@ -29,17 +29,18 @@ pub struct ReadAgainRequest<'a> {
     pub workflows: &'a Workflows,
     pub accounts: &'a [Account],
     pub progress: Sender<ReadAgainStep>,
+    /// Set to stop between pages: the read ends with [`PdfError::Cancelled`] and gives nothing.
+    pub cancel: Arc<AtomicBool>,
 }
 
-/// How far the read is: the batch it starts, then its pages.
+/// How far the read is: the label PDF being read, counted over the whole date (all its batches),
+/// and the page of that PDF; both counted from 1.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ReadAgainStep {
-    Batch {
-        batch: BatchId,
-        number: usize,
-        of: usize,
-    },
-    Page(Progress),
+pub struct ReadAgainStep {
+    pub pdf: usize,
+    pub pdfs: usize,
+    pub page: usize,
+    pub pages: usize,
 }
 
 /// The date as its labels read again give it, and what that changes.
@@ -66,14 +67,16 @@ pub fn read_labels_again(
     let mut next = current.clone();
     let mut differences = Vec::new();
     let mut unknown = Vec::new();
-    let of = current.live.len();
-    for (number, (&batch, live)) in current.live.iter().enumerate() {
-        let _ = request.progress.send(ReadAgainStep::Batch {
-            batch,
-            number: number + 1,
-            of,
-        });
-        let (record, seen) = read_batch(request, files, batch, &live.saved)?;
+    let pdfs: usize = current
+        .live
+        .values()
+        .map(|live| live.saved.inputs.len())
+        .sum();
+    let mut before = 0;
+    for (&batch, live) in &current.live {
+        let at = PdfsAt { before, pdfs };
+        let (record, seen) = read_batch(request, files, batch, &live.saved, at)?;
+        before += live.saved.inputs.len();
         differences.extend(differences_of(batch, &live.saved, &record));
         unknown.extend(seen);
         next.read_again(record)?;
@@ -113,19 +116,56 @@ pub fn commit_read_again(files: &mut DateFiles, next: Day) -> Result<ReadAgainOu
     Ok(ReadAgainOutcome::Committed { after_commit })
 }
 
+/// Where a batch's PDFs stand among the date's: how many come before them, and how many in all.
+#[derive(Clone, Copy)]
+struct PdfsAt {
+    before: usize,
+    pdfs: usize,
+}
+
+impl PdfsAt {
+    /// The step at `done` pages read of the batch, whose PDFs have `counts` pages each.
+    fn step(self, counts: &[usize], done: usize) -> ReadAgainStep {
+        let mut left = done;
+        for (index, &pages) in counts.iter().enumerate() {
+            if left <= pages {
+                return ReadAgainStep {
+                    pdf: self.before + index + 1,
+                    pdfs: self.pdfs,
+                    page: left,
+                    pages,
+                };
+            }
+            left -= pages;
+        }
+        ReadAgainStep {
+            pdf: self.before + counts.len(),
+            pdfs: self.pdfs,
+            page: counts.last().copied().unwrap_or(0),
+            pages: counts.last().copied().unwrap_or(0),
+        }
+    }
+}
+
 fn read_batch(
     request: &ReadAgainRequest<'_>,
     files: &DateFiles,
     batch: BatchId,
     saved: &BatchSaved,
+    at: PdfsAt,
 ) -> Result<(BatchSaved, Vec<Unseen>), BatchError> {
     let current = files.day();
     let rule = snapshot_rule(&saved.sort_rule)?;
     let (pages, read) = mpsc::channel::<Progress>();
     let out = request.progress.clone();
+    let counts: Vec<usize> = saved
+        .inputs
+        .iter()
+        .map(|input| usize::from(input.page_count))
+        .collect();
     let forwarder = thread::spawn(move || {
         for page in read {
-            let _ = out.send(ReadAgainStep::Page(page));
+            let _ = out.send(at.step(&counts, page.page));
         }
     });
     let draft = read_draft(ReadRequest {
@@ -136,7 +176,7 @@ fn read_batch(
         day: current,
         accounts: request.accounts,
         redo: Some(batch),
-        cancel: Arc::new(AtomicBool::new(false)),
+        cancel: request.cancel.clone(),
         progress: pages,
     });
     let _ = forwarder.join();
@@ -232,4 +272,31 @@ fn verifier_findings(saved: &BatchSaved) -> Vec<SavedFinding> {
         .iter()
         .filter(|finding| finding.pdf.is_none());
     verifier.cloned().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{PdfsAt, ReadAgainStep};
+
+    #[test]
+    fn the_pdf_being_read_is_counted_over_the_date_and_its_page_within_it() {
+        // The second batch: three PDFs of 2, 10 and 1 pages, after a batch of one PDF.
+        let at = PdfsAt { before: 1, pdfs: 4 };
+        let counts = [2, 10, 1];
+        let step = |done| {
+            let ReadAgainStep {
+                pdf,
+                pdfs,
+                page,
+                pages,
+            } = at.step(&counts, done);
+            (pdf, pdfs, page, pages)
+        };
+        assert_eq!(step(1), (2, 4, 1, 2));
+        assert_eq!(step(2), (2, 4, 2, 2));
+        assert_eq!(step(3), (3, 4, 1, 10));
+        assert_eq!(step(12), (3, 4, 10, 10));
+        assert_eq!(step(13), (4, 4, 1, 1));
+        assert_eq!(step(14), (4, 4, 1, 1), "past the end: the last page");
+    }
 }

@@ -20,9 +20,8 @@ export const dayFilesTexts = {
     ok: "Read",
   },
   readingAgain: "Reading labels",
-  readBatch: (batch: number, number: number, of: number) => `batch ${batch} (${number} of ${of})`,
-  readPage: (batch: string, page: number, pages: number) =>
-    `Reading labels: ${batch}, page ${page} of ${pages}`,
+  readPage: (pdf: number, pdfs: number, page: number, pages: number) =>
+    `Reading labels: PDF ${pdf} of ${pdfs}, page ${page} of ${pages}`,
   readAgainFailed: (errors: string[]) =>
     `The labels were not read again: the group PDFs do not match. Nothing was written. ${errors.join(" ")}`,
 };

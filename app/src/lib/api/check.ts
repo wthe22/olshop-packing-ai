@@ -28,6 +28,7 @@ export interface Unknown {
 // What reading a date's labels again found.
 export type Found =
   | { kind: "read"; differences: Difference[]; unknown: Unknown[] }
+  | { kind: "stopped" }
   | { kind: "no_batch" }
   | { kind: "archived" }
   | { kind: "changed" }

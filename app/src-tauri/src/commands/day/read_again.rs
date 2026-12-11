@@ -3,6 +3,8 @@
 //! courier logos and tags the rules do not know, with the label page each is on, and the
 //! batches saved with no label order, which **Fix** gives the legacy order.
 
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::{self, Sender};
 use std::thread;
 
@@ -12,6 +14,7 @@ use packing_batch::{
     without_label_order, write_legacy_orders,
 };
 use packing_engine::workflows::{Workflows, courier_name};
+use packing_pdf::PdfError;
 use packing_pdf::worker::PdfWorker;
 use packing_store::{DateFiles, DateFolder, stale_schema, view_date};
 use serde::Serialize;
@@ -92,6 +95,8 @@ pub enum Found {
     InputMissing { file: String },
     /// Its labels could not be read again, and why.
     NotRead { why: String },
+    /// **Stop** ended the read before it was done: nothing was found.
+    Stopped,
 }
 
 /// A courier logo or instant tag the rules do not know: its orders keep their courier until the
@@ -191,24 +196,26 @@ fn field_name(field: Field) -> &'static str {
 
 /// How far a read is, as the `read-again-step` event sends it.
 #[derive(Clone, Debug, Serialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum StepEvent {
-    Batch { batch: u8, number: usize, of: usize },
-    Page { page: usize, pages: usize },
+pub struct StepEvent {
+    pdf: usize,
+    pdfs: usize,
+    page: usize,
+    pages: usize,
 }
 
 impl From<ReadAgainStep> for StepEvent {
     fn from(step: ReadAgainStep) -> Self {
-        match step {
-            ReadAgainStep::Batch { batch, number, of } => StepEvent::Batch {
-                batch: batch.get(),
-                number,
-                of,
-            },
-            ReadAgainStep::Page(page) => StepEvent::Page {
-                page: page.page,
-                pages: page.pages,
-            },
+        let ReadAgainStep {
+            pdf,
+            pdfs,
+            page,
+            pages,
+        } = step;
+        StepEvent {
+            pdf,
+            pdfs,
+            page,
+            pages,
         }
     }
 }
@@ -252,19 +259,24 @@ pub(crate) fn check_with_labels(
         let file = problem.filename.clone();
         return Ok(with(Found::InputMissing { file }, Some(&opened.files)));
     }
+    // **Stop** sets the flag: the read ends at the next page.
+    let cancel = Arc::new(AtomicBool::new(false));
+    state.set_cancel(cancel.clone());
     let read = state.with_worker(|worker| {
         let request = ReadAgainRequest {
             worker,
             workflows: &workflows,
             accounts: &accounts,
             progress: steps,
+            cancel,
         };
         read_labels_again(&request, &opened.files).map(|read| {
             let unknown = UnknownView::of(read.unseen, worker);
             (read.differences, unknown)
         })
-    })?;
-    let found = match read {
+    });
+    state.clear_cancel();
+    let found = match read? {
         Ok((differences, unknown)) => Found::Read {
             differences: differences
                 .into_iter()
@@ -272,6 +284,7 @@ pub(crate) fn check_with_labels(
                 .collect(),
             unknown,
         },
+        Err(BatchError::Pdf(PdfError::Cancelled)) => Found::Stopped,
         Err(BatchError::InputChanged { file, .. }) => Found::InputMissing { file },
         // Nothing is written on a check, so the error's last words are left out.
         Err(BatchError::NotReadAgain { batch, why }) => Found::NotRead {
@@ -341,6 +354,7 @@ pub(crate) fn read_again(
                 workflows: &workflows,
                 accounts: &accounts,
                 progress: steps,
+                cancel: Arc::default(),
             };
             read_labels_again(&request, &open.files)
         })?;

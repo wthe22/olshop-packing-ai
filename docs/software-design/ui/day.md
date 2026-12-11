@@ -114,7 +114,7 @@ The start screen: what has been saved on the open date, for every account, and t
 - **Read labels again** (on the yellow card) asks first: "Read labels again?" — "Every batch of this
   date is read again from its stored label PDFs, and orders.csv and order-contents.toml are written again.
   The group PDFs, Sent marks and Printed ticks stay." [Read] [Cancel]. The waiting dialog shows *Reading
-  labels: batch 1 (1 of 2), page 3 of 24*. What stops it is in
+  labels: PDF 2 of 5, page 3 of 24*, the date's label PDFs counted over all its batches. What stops it is in
   [21 Read labels again](../workflow/05-after-save.md#21-read-labels-again) and
   [Messages](messages.md#checking-and-reading-labels-again).
 - Read-only mode offers neither **Read labels again** nor the yellow card's buttons.

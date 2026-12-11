@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 // The Check data page against the faked back end: **Check** reads the sort rules, then every date
-// newest first, and keeps what each gave; **Stop** ends it after the date being read; **Fix** asks
+// newest first, and keeps what each gave; **Stop** ends the date being read; **Fix** asks
 // first, writes the legacy order into the rules and batches with none, reads a date's labels again
 // only when its orders differ, and checks it again; read-only, nothing is fixed. Then its words,
 // and the page drawn: the sort rules and a date to fix unfold, and closing it stops a check.
@@ -48,6 +48,7 @@ function checking(onCheck = () => {}) {
   const ordered = new Set();
   const named = new Set();
   const migrated = new Set();
+  let cancelled = false;
   let rules = ["harian"];
   const calls = useBackend({
     ...backend(),
@@ -63,14 +64,20 @@ function checking(onCheck = () => {}) {
       return null;
     },
     check_date: ({ day }) => {
+      cancelled = false;
       onCheck(day);
-      emitEvent("read-again-step", { kind: "page", page: 3, pages: 24 });
+      emitEvent("read-again-step", { pdf: 2, pdfs: 5, page: 3, pages: 24 });
+      if (cancelled) return { kind: "stopped", unknown: [], no_label_order: [], problems: [], old_format: null };
       const found = { ...FOUND[day] };
       if (read.has(day)) found.differences = [];
       if (ordered.has(day)) found.no_label_order = [];
       if (migrated.has(day)) found.old_format = null;
       if (found.unknown) found.unknown = found.unknown.filter((unknown) => !named.has(unknown.key));
       return found;
+    },
+    cancel_read: () => {
+      cancelled = true;
+      return null;
     },
     rules_list: () => ({ rules: [], text: "", couriers: [{ code: "jnt", name: "J&T Express" }], draft_rule: null }),
     answer_check_logo: ({ hash, answer }) => {
@@ -134,13 +141,53 @@ test("name asks about each logo the rules do not know, then checks its dates aga
   assert.equal(resultLine(page.results["2026-09-30"]), "Matches its labels");
 });
 
-test("stop ends the check after the date being read", async () => {
+test("check on a date's row checks it alone, and the others keep what they gave", async () => {
+  const { shell, commands } = checking();
+  const page = new CheckDataPage(shell);
+  await page.load();
+  let during = null;
+  const checked = page.checkDay("2026-10-26");
+  during = { ...page.progress };
+  await checked;
+  assert.deepEqual(during, { done: 0, all: 1, day: "2026-10-26" }, "Checking Mon, 26 Oct");
+  assert.deepEqual(commands("check_date"), ["2026-10-26"]);
+  assert.equal(page.progress, null);
+  await page.check();
+  const before = page.results["2026-11-23"];
+  await page.checkDay("2026-09-30");
+  assert.equal(page.results["2026-11-23"], before);
+  assert.equal(commands("check_date").filter((day) => day === "2026-09-30").length, 2);
+});
+
+test("the dates checked again after naming run as a check does: its progress line and Stop", async () => {
+  let page;
+  let named = false;
+  let during = null;
+  const { shell, commands } = checking(() => {
+    if (named) during = { ...page.progress };
+  });
+  page = new CheckDataPage(shell);
+  await page.load();
+  await page.check();
+  const checks = commands("check_date").length;
+  await page.name("2026-09-30");
+  named = true;
+  await page.answer({ kind: "courier", name: "J&T Express" });
+  assert.deepEqual(during, { done: 0, all: 1, day: "2026-09-30" }, "its line, with Stop");
+  assert.equal(commands("check_date").length, checks + 1);
+  assert.equal(page.progress, null);
+  assert.equal(page.busy(), false);
+});
+
+test("stop ends the date being read, which says so, and starts no other", async () => {
   let page;
   const { shell, commands } = checking(() => page.stop());
   page = new CheckDataPage(shell);
   await page.load();
   await page.check();
   assert.deepEqual(commands("check_date"), ["2026-11-23"]);
+  assert.equal(commands("cancel_read").length, 1, "the read ends at its next page");
+  assert.equal(resultLine(page.results["2026-11-23"]), "Stopped: not checked");
   assert.equal(page.results["2026-10-26"], undefined);
 });
 
@@ -201,7 +248,9 @@ test("the words of a date's result, a difference, a missing label order and the 
   const found = (kind, extra = {}) => ({ kind, unknown: [], no_label_order: [], problems: [], old_format: null, ...extra });
   for (const [said, want] of [
     [resultLine(undefined), ""],
-    [resultLine({ kind: "checking", line: words.checkingPage(3, 24) }), "Checking, page 3 of 24"],
+    [resultLine({ kind: "checking", line: words.checkingPage(words.reading(2, 5, 3, 24)) }), "Checking, PDF 2 of 5, page 3 of 24"],
+    [words.checkingDay("Mon, 23 Nov", null), "Checking Mon, 23 Nov"],
+    [words.checkingDay("Mon, 23 Nov", words.reading(2, 5, 3, 24)), "Checking Mon, 23 Nov: PDF 2 of 5, page 3 of 24"],
     [resultLine(found("read", { differences: [] })), "Matches its labels"],
     [resultLine(found("read", { differences: [], no_label_order: [2] })), "No label order ▸"],
     [resultLine(found("no_batch")), "No batch"],
@@ -224,7 +273,9 @@ test("the words of a date's result, a difference, a missing label order and the 
     [words.problem(ORDER, "pages", null, "3-9"), `${ORDER} · Pages 3-9 are not in its label PDF`],
     [words.oldFormat("3.0"), "Older format (3.0): Fix writes it as this version does"],
     [words.unknown("tag", 1), "Instant tag not known · 1 order keeps its courier"],
-    [words.rulesWithout(2), "2 rules have no label order ▸"],
+    [words.rulesWithout(1), "1 rule has no label order and prints in the legacy order."],
+    [words.rulesWithout(2), "2 rules have no label order and print in the legacy order."],
+    [words.ruleOrder(LEGACY), `(none) → ${LEGACY}`],
     [words.foot(3, 2), "3 dates and 2 sort rules to fix"],
     [words.foot(1, 0), "1 date to fix"],
     [words.askFix(3, 0, "Mon, 23 Nov").title, "Fix 3 dates?"],
@@ -236,14 +287,15 @@ test("the words of a date's result, a difference, a missing label order and the 
   }
 });
 
-test("the page unfolds the sort rules and a date to fix, and fixes them all from its foot", async () => {
+test("the page lists the sort rules over the dates, unfolds a date to fix, and fixes them all from its foot", async () => {
   const { shell, commands } = checking();
   render(CheckDataScreen, { shell });
   await fireEvent.click(await screen.findByRole("button", { name: texts.check.check }));
   await waitFor(() => assert.equal(screen.queryByRole("button", { name: texts.check.stop }), null));
   assert.equal(screen.queryByText(texts.check.matches), null, "a month with nothing to look at stays folded");
-  await fireEvent.click(screen.getByRole("button", { name: texts.check.rulesWithout(1) }));
-  assert.ok(screen.getByText(texts.check.noOrder("harian", LEGACY)));
+  assert.ok(screen.getByText(texts.check.rulesWithout(1)));
+  assert.ok(screen.getByText("harian"));
+  assert.ok(screen.getByText(texts.check.ruleOrder(LEGACY)));
   await fireEvent.click(screen.getByRole("button", { name: "1 order differs, no label order ▸" }));
   assert.ok(screen.getByText(texts.check.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha")));
   assert.ok(screen.getByText(texts.check.noOrder("Batch 1", LEGACY)));

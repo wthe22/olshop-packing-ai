@@ -22,6 +22,7 @@ impl Day {
             workflows: &self.workflows,
             accounts: &self.accounts,
             progress,
+            cancel: Default::default(),
         };
         read_labels_again(&request, &self.files)
     }

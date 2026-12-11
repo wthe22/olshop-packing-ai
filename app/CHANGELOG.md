@@ -68,6 +68,14 @@ with the code:
 - [New] Check data lists saved values that look wrong
   Stray spaces, a courier not in the rules, a shop in no account, quantity 0 and the like, by order.
 - [New] Fix writes an older-format date as this version does
+- [New] Check one date from its row
+  Each date has its own Check; the rest keep their results.
+- [Improved] Stop ends the date being read at once
+  It also stops the check that runs after Name.
+- [Improved] A check shows which label PDF and page it is on
+  "PDF 2 of 5, page 3 of 24", the PDFs counted over the whole date. Read labels again on the Day screen
+  says the same.
+- [Improved] The sort rules have their own section above the dates
 - [Improved] Fix never gives up on a date
   Each order stays in its group, on its pages, in its printing order; only its fields are corrected.
 

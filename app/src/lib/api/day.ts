@@ -101,10 +101,14 @@ export interface ReadAgainResult {
 export const readLabelsAgain = (day: string): Promise<ReadAgainResult> =>
   invoke("read_labels_again_of", { day });
 
-// How far a check or **Read labels again** is (the `read-again-step` event).
-export type ReadAgainStep =
-  | { kind: "batch"; batch: number; number: number; of: number }
-  | { kind: "page"; page: number; pages: number };
+// How far a check or **Read labels again** is (the `read-again-step` event): the label PDF being
+// read, counted over the whole date, and its page; each from 1.
+export interface ReadAgainStep {
+  pdf: number;
+  pdfs: number;
+  page: number;
+  pages: number;
+}
 
 export const onReadAgainStep = (handler: (step: ReadAgainStep) => void): Promise<UnlistenFn> =>
   listen<ReadAgainStep>("read-again-step", (event) => handler(event.payload));

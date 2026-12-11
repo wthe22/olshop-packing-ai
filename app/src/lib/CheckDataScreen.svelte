@@ -33,8 +33,7 @@
   // The order **Fix** writes in, in words.
   const legacy = describe(legacyOrder());
   // The key of the sort rules' row among the dates unfolded.
-  const RULES = "rules";
-  // Made as the page opens; closing it stops a check after the date being read.
+  // Made as the page opens; closing it stops a check, ending the date being read.
   let page = $state<CheckDataPage | null>(null);
   onMount(() => {
     const opened = new CheckDataPage(shell);
@@ -69,6 +68,37 @@
   {@const dates = shown.toFix()}
   {@const rules = shown.rules ?? []}
   <div class="check">
+    {#if shown.rules !== null}
+      <section>
+        <div class="head">
+          <h3>{words.rulesHead}</h3>
+          {#if rules.length > 0 && !access.readOnly}
+            <button disabled={shown.busy()} onclick={() => shown.fix([], true)}>{words.fix}</button>
+          {/if}
+        </div>
+        <p class="hint">{rules.length > 0 ? words.rulesWithout(rules.length) : words.rulesFine}</p>
+        {#if rules.length > 0}
+          <div class="group">
+            <table>
+              <thead>
+                <tr>
+                  <th>{words.ruleHead}</th>
+                  <th>{words.orderHead}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each rules as rule (rule)}
+                  <tr>
+                    <td class="date">{rule}</td>
+                    <td class="result wrap">{words.ruleOrder(legacy)}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        {/if}
+      </section>
+    {/if}
     <section>
       <div class="head">
         <h3>{words.dates}</h3>
@@ -77,7 +107,7 @@
         {:else}
           <button
             class="primary"
-            disabled={!shown.dates || shown.dates.length === 0 || shown.fixing}
+            disabled={!shown.dates || shown.dates.length === 0 || shown.busy()}
             onclick={shown.check}
             >{words.check}</button
           >
@@ -87,13 +117,27 @@
       {#if shown.error}
         <p class="problem">{shown.error}</p>
       {:else if !shown.dates}
-        <ProgressLine text={words.reading} />
+        <ProgressLine text={words.readingDates} />
       {:else if shown.progress}
-        <ProgressLine
-          text={words.checkingOf(shown.progress.done, shown.progress.all)}
-          done={shown.progress.done}
-          all={shown.progress.all}
-        />
+        {@const one = shown.progress.day}
+        {@const at = shown.reading}
+        {#if one === null}
+          <ProgressLine
+            text={words.checkingOf(shown.progress.done, shown.progress.all)}
+            done={shown.progress.done}
+            all={shown.progress.all}
+          />
+        {:else}
+          <!-- One date: its PDFs, each its share of the bar, filled by its own pages. -->
+          <ProgressLine
+            text={words.checkingDay(
+              formatShortDay(one),
+              at === null ? null : words.reading(at.pdf, at.pdfs, at.page, at.pages),
+            )}
+            done={at === null ? 0 : at.pdf - 1 + at.page / Math.max(at.pages, 1)}
+            all={at === null ? undefined : at.pdfs}
+          />
+        {/if}
       {/if}
       <div class="group">
         <table>
@@ -104,33 +148,6 @@
               <th></th>
             </tr>
           </thead>
-          {#if shown.rules !== null}
-            <tbody>
-              <tr>
-                <td class="date">{words.rulesHead}</td>
-                <td class="result">
-                  {#if rules.length > 0}
-                    <button class="link" onclick={() => toggle(RULES)}>{words.rulesWithout(rules.length)}</button>
-                  {:else}
-                    <span>{words.rulesFine}</span>
-                  {/if}
-                </td>
-                <td class="action">
-                  {#if rules.length > 0 && !access.readOnly}
-                    <button disabled={shown.busy()} onclick={() => shown.fix([], true)}>{words.fix}</button>
-                  {/if}
-                </td>
-              </tr>
-              {#if unfolded.includes(RULES)}
-                {#each rules as rule (rule)}
-                  <tr class="difference">
-                    <td></td>
-                    <td colspan="2">{words.noOrder(rule, legacy)}</td>
-                  </tr>
-                {/each}
-              {/if}
-            </tbody>
-          {/if}
           {#each list as month (month.key)}
             {@const open = folds.isOpen(month)}
             <tbody>
@@ -161,6 +178,10 @@
                       {/if}
                     </td>
                     <td class="action">
+                      <!-- Kept while its date is read, so the row keeps its height. -->
+                      <button disabled={shown.busy()} onclick={() => shown.checkDay(row.date)}
+                        >{words.check}</button
+                      >
                       {#if unknown.length > 0 && !access.readOnly}
                         <button disabled={shown.busy()} onclick={() => shown.name(row.date)}>{words.name}</button>
                       {/if}
@@ -249,10 +270,12 @@
     text-transform: uppercase;
   }
 
+  /* As tall with a button as without, so both sections line up. */
   .head {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-height: 2.6rem;
     margin-bottom: 0.3rem;
   }
 
@@ -323,8 +346,10 @@
     white-space: nowrap;
   }
 
+  /* Wide enough for the longest date, so the column stays put while results come and go. */
+  th:first-child,
   td.date {
-    width: 12rem;
+    min-width: 9.5rem;
   }
 
   /* The result takes the free width, so the button stands at the right; a long reason wraps. */

@@ -15,10 +15,10 @@ import {
   type Problem,
   type Unknown,
 } from "./api/check";
-import type { LogoAnswer } from "./api/batch";
+import { cancelRead, type LogoAnswer } from "./api/batch";
 import { rulesList } from "./api/rules";
 import type { Asked } from "./logoPrompt";
-import { onReadAgainStep, readLabelsAgain } from "./api/day";
+import { onReadAgainStep, readLabelsAgain, type ReadAgainStep } from "./api/day";
 import { panelDates } from "./api/panel";
 import { confirmBox } from "./confirm.svelte";
 import { access } from "./readOnly.svelte";
@@ -82,6 +82,8 @@ function foundLine(result: DateCheck): string | null {
       return words.inputMissing(result.file);
     case "not_read":
       return result.why;
+    case "stopped":
+      return words.stopped;
   }
 }
 
@@ -109,7 +111,10 @@ export class CheckDataPage {
   dates = $state<string[] | null>(null);
   results = $state<Record<string, Result>>({});
   // While **Check** goes through the dates.
-  progress = $state<{ done: number; all: number } | null>(null);
+  // `day`: the one date a row's **Check** reads; null for more.
+  progress = $state<{ done: number; all: number; day: string | null } | null>(null);
+  // How far the date being read is, for a one-date check's bar.
+  reading = $state<ReadAgainStep | null>(null);
   // While **Fix** goes through its dates, a fixed date checked again between them.
   fixing = $state(false);
   error = $state<string | null>(null);
@@ -143,25 +148,41 @@ export class CheckDataPage {
   // the date being read.
   check = async () => {
     if (this.busy()) return;
-    const dates = this.dates ?? [];
-    this.stopping = false;
     this.results = {};
-    this.progress = { done: 0, all: dates.length };
     try {
       this.rules = await rulesWithoutLabelOrder();
     } catch (e) {
       this.error = String(e);
     }
-    for (const [at, date] of dates.entries()) {
-      if (this.stopping) break;
-      await this.checkOne(date);
-      this.progress = { done: at + 1, all: dates.length };
-    }
-    this.progress = null;
+    await this.checkDates(this.dates ?? []);
   };
 
+  // **Check** on one date's row: that date alone; the others keep what they gave.
+  checkDay = async (date: string) => {
+    if (this.busy()) return;
+    await this.checkDates([date]);
+  };
+
+  // `dates` checked one at a time, with the progress line and **Stop**.
+  private checkDates = async (dates: string[]) => {
+    this.stopping = false;
+    const day = dates.length === 1 ? dates[0] : null;
+    this.progress = { done: 0, all: dates.length, day };
+    try {
+      for (const [at, date] of dates.entries()) {
+        if (this.stopping) break;
+        await this.checkOne(date);
+        this.progress = { done: at + 1, all: dates.length, day };
+      }
+    } finally {
+      this.progress = null;
+    }
+  };
+
+  // **Stop**: the date being read ends at its next page, and no other starts.
   stop = () => {
     this.stopping = true;
+    cancelRead().catch((e) => (this.error = String(e)));
   };
 
   // While a check or a fix runs, neither starts again.
@@ -182,7 +203,8 @@ export class CheckDataPage {
   };
 
   // The answer about the one asked: written, then the next; after the last, every date carrying
-  // one answered is checked again. *Skip all* (`answer` null) ends the round.
+  // one answered is checked again, as **Check** does, with **Stop**. *Skip all* (`answer` null)
+  // ends the round.
   answer = async (answer: LogoAnswer | null) => {
     const naming = this.naming;
     if (naming === null) return;
@@ -205,12 +227,7 @@ export class CheckDataPage {
     const again = (this.dates ?? []).filter((date) =>
       unknownOf(this.results[date]).some((unknown) => this.named.includes(unknown.key)),
     );
-    this.fixing = true;
-    try {
-      for (const date of again) await this.checkOne(date);
-    } finally {
-      this.fixing = false;
-    }
+    await this.checkDates(again);
   };
 
   // The dates **Fix** has something to do on.
@@ -264,11 +281,13 @@ export class CheckDataPage {
 
   private checkOne = async (date: string) => {
     this.results[date] = { kind: "checking", line: texts.check.checking };
+    this.reading = null;
     // A step that comes after the result is late: the result stays.
     const stop = await onReadAgainStep((step) => {
-      if (step.kind === "page" && this.results[date]?.kind === "checking") {
-        this.results[date] = { kind: "checking", line: texts.check.checkingPage(step.page, step.pages) };
-      }
+      if (this.results[date]?.kind !== "checking") return;
+      this.reading = step;
+      const where = texts.check.reading(step.pdf, step.pdfs, step.page, step.pages);
+      this.results[date] = { kind: "checking", line: texts.check.checkingPage(where) };
     });
     try {
       this.results[date] = await checkDate(date);

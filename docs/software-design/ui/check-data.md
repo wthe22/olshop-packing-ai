@@ -7,20 +7,26 @@ writing the legacy label order into the sort rules and batches saved before v0.1
 
 ```
 ┌ Check data ─────────────────────────────────────────────────────────────────────── [×] ┐
+│ SORT RULES                                                                      [Fix]  │
+│ 1 rule has no label order and prints in the legacy order.                              │
+│ ┌────────────────────────────────────────────────────────────────────────────────────┐ │
+│ │ RULE              LABEL ORDER                                                      │ │
+│ │ harian            (none) → Orders of the same content High to low, then by Order…  │ │
+│ └────────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                        │
 │ DATES                                                                         [Check]  │
-│ Reads each date's labels again and shows where the saved orders differ.                │
+│ Reads each date's labels again: what differs, logos to name, values to look at.        │
 │ Checking dates: 12 of 32 ▓▓▓▓▓▓▓░░░░░░░░░                                              │
 │ ┌────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │ DATE              RESULT                                                           │ │
-│ │ Sort rules        1 rule has no label order ▸                              [Fix]   │ │
 │ │ ▾ November 2026                                                                    │ │
-│ │ Mon, 23 Nov       2 orders differ, 1 courier logo to name, no label order ▸ [Name] [Fix] │
+│ │ Mon, 23 Nov   2 orders differ, 1 courier logo to name, no label order ▸ [Check] [Name] [Fix] │
 │ │                   580000000000000001 · Variant: Chrome,Yamah a → Chrome,Yamaha     │ │
 │ │                   580000000000000002 · Courier: (empty) → SPX                      │ │
 │ │                   Courier logo not known · 3 orders keep their courier             │ │
 │ │                   580000000000000003 · City: "Kota Bandung " has stray spaces      │ │
 │ │                   Batch 1 · Label order: (none) → Orders of the same content High… │ │
-│ │ Fri, 20 Nov       Matches its labels                                               │ │
+│ │ Fri, 20 Nov       Matches its labels                                       [Check] │ │
 │ │ ▸ October 2026                                                                     │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ 3 dates and 1 sort rule to fix                                          [Fix all]  │ │
@@ -28,15 +34,20 @@ writing the legacy label order into the sort rules and batches saved before v0.1
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Sort rules**, over the dates once checked: *Each has its label order*, or *1 rule has no label order ▸*,
-  which unfolds a line a rule: *harian · Label order: (none) → Orders of the same content High to low, then
-  by Order content A to Z*, the legacy order those rules print in.
+- **Sort rules**, a section over the dates once checked: *Each sort rule has its label order.*, or *1 rule has
+  no label order and prints in the legacy order.* with **Fix** and a row a rule: its name and *(none) →
+  Orders of the same content High to low, then by Order content A to Z*.
 - **Dates**: every date with saved files, newest first, under month heads that fold as on the
   [Archive](archive.md) page. A month opens when a date of it has something to look at (something to fix,
   a date that could not be checked, a date just fixed); the current month starts open.
 - **Check** looks at the sort rules, then reads each date's stored label PDFs again, newest first, one
   date at a time, and writes nothing. The line above the dates says *Checking dates: 12 of 32* with a bar; the date being read says
-  *Checking, page 3 of 24*. **Stop**, in place of **Check** while it runs, ends it after the date being read.
+  *Checking, PDF 2 of 5, page 3 of 24*: its label PDFs counted over all its batches, the page within the PDF.
+  **Stop**, in place of **Check** while it runs, ends the date being read at its next page (*Stopped: not
+  checked*) and starts no other.
+- **Check** on a date's row checks that date alone: the line says *Checking Mon, 23 Nov: PDF 2 of 5, page 3
+  of 24*, and its bar gives each PDF an equal share, filled by its pages; **Stop** as above. The other dates
+  keep what they gave.
 - **Result** of a date:
   - *Matches its labels*: every saved order is what its label gives now, and each batch has its label order.
   - *2 orders differ ▸*: unfolds each field that differs, one line each: the order ID, the field, the saved
@@ -45,7 +56,8 @@ writing the legacy label order into the sort rules and batches saved before v0.1
     (the items whole when the label lists another number of them).
   - *1 courier logo to name ▸*: a logo or instant tag the rules do not know; its orders keep their saved
     courier. **Name** asks about each with the [logo prompt](new-batch.md#the-logo-prompt), the label page
-    shown; the dates that carry an answered one are checked again ([D-APP-53](../decisions/date-files.md)).
+    shown; the dates that carry an answered one are checked again as **Check** does, with its line and
+    **Stop** ([D-APP-53](../decisions/date-files.md)).
   - *2 values to look at ▸*: saved values that open but do not make sense, one line each by order: stray
     spaces in a text (at an end, two together, a tab or line break; any space in a tracking ID), a courier
     not in the rules, a shop in no account, no items, an item of quantity 0, pages not in the label PDF,

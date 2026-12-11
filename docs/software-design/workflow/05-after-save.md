@@ -75,7 +75,7 @@ Offered by a changed or missing `orders.csv` or `order-contents.toml` ([D-APP-40
 and, as **Fix** and **Fix all**, by the [Check data](../ui/check-data.md) page
 ([D-APP-52](../decisions/date-files.md)). Asked first (*Read labels again?*, the question in
 [Day](../ui/day.md#read-labels-again); *Fix Mon, 23 Nov?* on the page). It shows its progress (*Reading labels:
-batch 1 (1 of 2), page 3 of 24*). Read-only mode does not offer it.
+PDF 2 of 5, page 3 of 24*, the PDFs counted over all the date's batches). Read-only mode does not offer it.
 
 1. For each live batch, oldest first: read its stored inputs in `day.toml`'s order with today's
    `parser.toml`, then plan with the batch's own sort rule from `day.toml` and its left-out copies as chosen.
