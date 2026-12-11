@@ -48,7 +48,6 @@ struct BatchToml {
     result_groups: Vec<GroupToml>,
     #[serde(default)]
     left_out: Vec<LeftOut>,
-    summary_pdf_path: String,
 }
 
 #[derive(Deserialize)]
@@ -131,7 +130,6 @@ impl DateFiles {
                     file: group.output_path.clone(),
                 })
                 .collect(),
-            summary_pdf: batch.summary_pdf_path.clone(),
             contents: self.contents.clone(),
         })
     }

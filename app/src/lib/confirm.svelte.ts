@@ -4,8 +4,12 @@
 
 export interface Question {
   title: string;
+  // Short lines in a box under the title: what the question is about ("24–26 Nov 2026").
+  facts?: string[];
   // One short line under the title; `null` when the title says it all.
   body: string | null;
+  // A line set apart under the body: what cannot be undone.
+  note?: string;
   // The button that does it, named for what it does ("Undo batch 2").
   ok: string;
 }

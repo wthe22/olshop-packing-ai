@@ -1,8 +1,7 @@
 # PC app
 
 The PC app is a Windows program with windows and buttons: the owner adds the label downloads of every shop,
-sees the label groups with their counts, adjusts them if needed, and saves one label PDF per group and a
-summary PDF, without a terminal. The screens are in [ui/](../ui/README.md); the reading and sorting rules
+sees the label groups with their counts, adjusts them if needed, and saves one output PDF per group without a terminal. The screens are in [ui/](../ui/README.md); the reading and sorting rules
 are in [labels/](../labels/README.md); the files are in [data/](../data/README.md); every step in order is
 in [workflow/](../workflow/README.md).
 
@@ -15,9 +14,9 @@ in [workflow/](../workflow/README.md).
 | The truth | `day.toml`, `orders.csv` and `order-contents.toml` per date, for all accounts; every other file is an input or an output ([data](../data/README.md)) |
 | Order data | All of it comes from the label and its packing slip ([D-APP-4](../decisions/app.md)) |
 | Plain labels (no packing slip) | **Refused**: the batch stops and asks for the *Shipping label + Packing slip* download |
-| Archive | A date's PDFs deleted, its data kept; by hand, for a range, or on its own after a number of days ([archive](archive.md)) |
+| Cleanup | A date's known PDFs deleted, its data kept; by hand, for a range, or on its own after a number of days ([cleanup](archive.md)) |
 | Sorting | A sort rule from `config.toml`, chosen per batch, applied as a proposal; the owner can skip, move or add a group for this batch before saving ([Plan](../ui/plan.md)) |
-| Outputs | One PDF per label group, `{batch}-{code} {name} x{count}.pdf`, and one summary PDF per batch; an account's summary on request ([groups](../labels/groups.md), [summary PDF](../labels/summary-pdf.md)) |
+| Outputs | One PDF per label group, `{batch}-{code} {name} x{count}.pdf`, and no summary PDF: a summary is made from the records, saved on request ([groups](../labels/groups.md), [summary PDF](../labels/summary-pdf.md)) |
 | Correctness | An independent verifier checks every output before it is committed ([verification](verification.md)) |
 | Undo | **Revert** (undo the newest batch of a date) and **Amend** (redo it in place) |
 | Printing again | Search, tick, **Reprint**; a lost output is written again from the stored inputs ([reprint](reprint.md)) |

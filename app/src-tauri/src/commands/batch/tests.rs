@@ -134,7 +134,10 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
         "the row's ▸ lists the Plan screen's contents"
     );
     assert!(!planned.as_array().unwrap().is_empty());
-    assert_eq!(batch["summary"], "1 Summary.pdf");
+    assert!(
+        batch.get("summary").is_none(),
+        "no summary PDF: it is made from the records"
+    );
     assert_eq!(batch["orders"], 4);
     let left_out = batch["left_out"].as_array().unwrap();
     assert_eq!(left_out.len(), 2);
@@ -428,35 +431,35 @@ fn a_logo_answer_is_remembered_in_the_rules_and_the_prompt_moves_on() {
 }
 
 #[test]
-fn open_writes_a_deleted_summary_again_from_the_dates_files() {
+fn open_writes_a_deleted_group_pdf_again_from_the_dates_files() {
     let Some((program, state, _guard)) = started("app-open") else {
         return skipped();
     };
     read(&state);
     save(&state);
     let output = program.path().join("data").join(DAY);
-    let summary = output.join("1 Summary.pdf");
-    fs::remove_file(&summary).unwrap();
-    let (path, view) = ready_to_open(&state, DAY, "1 Summary.pdf").unwrap();
+    let group = output.join(GROUP_FILE);
+    fs::remove_file(&group).unwrap();
+    let (path, view) = ready_to_open(&state, DAY, GROUP_FILE).unwrap();
     assert_eq!(
         (path.as_path(), view),
-        (summary.as_path(), OpenView::WrittenAgain)
+        (group.as_path(), OpenView::WrittenAgain)
     );
-    assert!(summary.is_file());
+    assert!(group.is_file());
     assert_eq!(
-        ready_to_open(&state, DAY, "1 Summary.pdf").unwrap().1,
+        ready_to_open(&state, DAY, GROUP_FILE).unwrap().1,
         OpenView::Opened
     );
-    let bytes = output_bytes(&state, DAY, "1 Summary.pdf").unwrap();
+    let bytes = output_bytes(&state, DAY, GROUP_FILE).unwrap();
     assert_eq!(
         (bytes.len() as u64, &bytes[..5]),
-        (fs::metadata(&summary).unwrap().len(), &b"%PDF-"[..])
+        (fs::metadata(&group).unwrap().len(), &b"%PDF-"[..])
     );
     assert!(output_bytes(&state, DAY, "9 Summary.pdf").is_err());
-    assert!(ready_to_open(&state, DAY, "..\\1 Summary.pdf").is_err());
+    assert!(ready_to_open(&state, DAY, "..\\1-Z Lainnya x4.pdf").is_err());
     assert!(
-        ready_to_open(&state, DAY, "9 Summary.pdf").is_err(),
-        "a file no batch wrote is not written"
+        ready_to_open(&state, DAY, "1 Summary.pdf").is_err(),
+        "a file no batch wrote is not written: no summary PDF"
     );
 }
 

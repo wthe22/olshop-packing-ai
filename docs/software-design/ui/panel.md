@@ -8,7 +8,7 @@ or hides it.
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ [▯] ◈ Packing v0.7                            Search  Accounts  Sort rules  Settings    │
 ├──────────────────────────┬─────────────────────────────────────────────────────────────┤
-│ DATES        [Archive]   │  Wed, 21 Oct 2026 (today) (2 batches) (729 orders)          │
+│ DATES        [Cleanup]   │  Wed, 21 Oct 2026 (today) (2 batches) (729 orders)          │
 │ ▾ October 2026           │                                         [ + New batch ]     │
 │ ▌ Wed, 21 Oct · today 729│  ┌ Batch 2  saved 09:12 · 129 orders ── [Amend] ┐           │
 │   Tue, 20 Oct        530 │  │  2-A  Sepatu         88 orders  [✓] [Open]   │           │
@@ -20,14 +20,14 @@ or hides it.
 
 ## The panel
 
-- **Archive** beside the *Dates* head opens the [Archive](archive.md) page.
+- **Cleanup** (trash icon) beside the *Dates* head opens the [Cleanup](archive.md) page.
 - **Dates** of the data folder, newest first (*Wed, 21 Oct*), each with its number of orders of every
   account, from the date's summary ([reprint](../app/reprint.md#reading-the-dates)). Today is always listed, with *· today*, even before it has a folder. The
   open date is marked ▌ and shaded. One account's orders are on the [Summary](range-summary.md) page, its account chosen.
 - A date's row shows only the date and its orders: whether its group PDFs are printed is on the
-  [Day](day.md) screen, its size on the [Archive](archive.md) page.
-- **An archived date** ([archive](../app/archive.md)) shows the archive mark ▣ before the date, and its row
-  is muted; its tooltip says *Archived: the PDFs were removed.*
+  [Day](day.md) screen, its size on the [Cleanup](archive.md) page.
+- **A date with all PDFs deleted** ([cleanup](../app/archive.md)) shows the mark ▣ before the date, and its
+  row is muted; its tooltip says *All PDFs deleted*.
 - **Months fold**: the month of the open date and the current month start open, the others closed. Only
   the dates of an open month are read; a month is read the first time it is unfolded, and kept
   ([reprint › Reading the dates](../app/reprint.md#reading-the-dates)).

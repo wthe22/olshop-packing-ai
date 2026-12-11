@@ -54,7 +54,6 @@ const batch = (n, extra = {}) => ({
 const overview = (batches) => ({
   day: "2026-10-07",
   archived: false,
-  outputs_removed: false,
   batches,
   totals: { batches: batches.length, orders: 12, pdfs: 4 },
   problems: [],
@@ -198,10 +197,30 @@ test("an archived date offers no New batch and says it is archived", () => {
   assert.ok(screen.getByText(texts.archive.dayLine));
 });
 
-test("a date whose output PDFs were removed says Open and Print write them again", () => {
-  draw({ overview: { ...overview([batch(1)]), outputs_removed: true } });
-  assert.ok(screen.getByText(texts.archive.outputsLine));
-  assert.ok(screen.getByRole("button", { name: words.newBatch }), "it is not archived");
+test("an output not in the folder greys its Print and Open, which still make it again", async () => {
+  const gone = pdf("JX", { problem: "gone" });
+  const pressed = draw({ overview: overview([batch(1, { pdfs: [pdf("SN"), gone] })]) });
+  const greyed = screen.getAllByTitle(words.notInFolder("1-JX.pdf"));
+  assert.deepEqual(
+    greyed.map((button) => [button.textContent, button.classList.contains("muted")]),
+    [
+      [words.print, true],
+      [words.open, true],
+    ],
+  );
+  assert.equal(screen.queryByText(/⚠/), null, "no warning mark");
+  await fireEvent.click(greyed[1]);
+  assert.deepEqual(pressed.at(-1), ["openOutput", "1-JX.pdf"]);
+});
+
+test("an output that cannot be made again says missing, and one of a cleaned-up date deleted, with no button", () => {
+  const missing = pdf("JX", { problem: "missing" });
+  const deleted = pdf("SN", { problem: "deleted" });
+  draw({ overview: overview([batch(1, { pdfs: [deleted, missing] })]) });
+  assert.ok(screen.getByTitle(words.missingTitle("1-JX.pdf")).textContent.includes(words.missing));
+  assert.ok(screen.getByText(words.deleted));
+  assert.equal(screen.queryByRole("button", { name: words.open }), null, "nothing to do");
+  assert.equal(screen.queryByRole("button", { name: words.print }), null);
 });
 
 test("a saved note, Amend's read progress and the problems of the date are shown", () => {

@@ -64,9 +64,9 @@ export const checkTexts = {
   toName: (logos: number) => count(logos, "courier logo to name", "courier logos to name"),
   unfolds: " ▸",
   noBatch: "No batch",
-  archived: "Archived",
+  archived: "All PDFs deleted",
   changed: "Changed outside Packing: open the date",
-  inputMissing: (file: string) => `Label PDF missing: ${file}`,
+  inputMissing: (file: string) => `Input PDF missing: ${file}`,
   // One field that differs, under its date: "580000000000000001 · Variant: Chrome,Yamah a → Chrome,Yamaha".
   difference: (order: string, field: string, saved: string | null, label: string | null) =>
     `${order} · ${fields[field] ?? field}: ${value(field, saved)} → ${value(field, label)}`,
@@ -95,7 +95,7 @@ export const checkTexts = {
       no_account: `Shop ${value} is in no account`,
       no_items: "No items",
       no_quantity: `${value}: quantity 0`,
-      pages: `Pages ${value} are not in its label PDF`,
+      pages: `Pages ${value} are not in its input PDF`,
       no_weight: "Weight 0 g",
     };
     return `${order} · ${what[kind] ?? kind}`;

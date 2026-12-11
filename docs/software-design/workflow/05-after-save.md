@@ -1,7 +1,7 @@
 # Steps 16–21: after the save
 
 The [Day](../ui/day.md) screen shows the live batches of the open date, newest first: each
-group PDF with **Open** and its printed tick, the summary PDF, and *Left out ▸*, *Warnings ▸* and *Saved
+group PDF with **Open** and its printed tick, and *Left out ▸*, *Warnings ▸* and *Saved
 with `<n>` errors ▸* where they apply. **Open** shows a file in the app's PDF viewer, whose **Open with default app** sends it to the PC's PDF viewer.
 
 ## 16. Print, Sent and Printed
@@ -17,11 +17,11 @@ with `<n>` errors ▸* where they apply. **Open** shows a file in the app's PDF 
 
 ## 17. Revert (newest live batch only)
 
-After a question that names the batch and its files and offers to save its label PDFs or discard them
+After a question that names the batch and its files and offers to save its input PDFs or discard them
 ([D-APP-31](../decisions/app-features.md)). *Save* opens the Windows folder picker; closing it reverts
 nothing.
 
-1. Saved: copy the batch's stored input files (its label PDFs) into a new folder
+1. Saved: copy the batch's stored input files (its input PDFs) into a new folder
    `{date} batch {n} reverted {hh.mm}` of the folder picked (` (2)` after the name when it is taken). A
    copy that fails takes the folder away and stops the revert.
 2. Move the batch's outputs into `.partial/replaced/`. A file Windows refuses to move stops the revert:
@@ -63,11 +63,11 @@ For "a filter was wrong, do the last batch again":
 ## 20. A missing output
 
 An output of a live batch or a reprint that is not there (found missing when the date opened, deleted since,
-or removed by Archive's *Output PDFs only*) is written again by **Open** or **Print**: a group PDF from the
-stored inputs by the files, the summary PDF from them in today's layout, a reprint from its orders' stored
-inputs; verified (V2, V5 or V6), committed, moved into the date folder
-([reprint](../app/reprint.md#a-missing-output)). A date whose output PDFs were removed shows no missing
-marks ([D-APP-54](../decisions/date-files.md)).
+or deleted by Cleanup) is written again by **Open** or **Print** when every input PDF it is made from is
+there: a group PDF from only the stored inputs its own orders come from, by the files, a reprint from its
+orders' stored inputs; verified (V2 or V5), committed, moved into the date folder
+([reprint](../app/reprint.md#a-missing-output)). A gone output whose input PDF is gone or changed shows
+*⚠ missing* and no button; on a date with no input PDF, *PDF deleted* ([D-APP-55](../decisions/date-files.md)).
 
 **Keeps:** I5, I12 — the file written again is checked like the original.
 
@@ -89,7 +89,7 @@ PDF 2 of 5, page 3 of 24*, the PDFs counted over all the date's batches). Read-o
    ([files](../data/files.md#order-contentstoml)).
 4. Verify every live batch (V2–V4), and each group PDF still in the date folder (V5), which stays as it is
    ([verification](../app/verification.md#what-it-checks-when-labels-are-read-again)); a group PDF that is
-   not there is not looked for ([D-APP-54](../decisions/date-files.md)). A finding stops the step and
+   not there is not looked for ([D-APP-55](../decisions/date-files.md)). A finding stops the step and
    nothing is written.
 5. Commit `orders.csv`, `order-contents.toml` and `day.toml` (its content counts and picking lists); the
    group PDFs, Sent times, printed ticks and reprints stay.

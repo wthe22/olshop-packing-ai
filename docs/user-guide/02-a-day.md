@@ -16,8 +16,8 @@ The **panel** at the left lists the dates of the data folder, for every account 
   download just after midnight that belongs to the evening before. A batch being prepared asks first.
 - **⋯** on a date opens a small menu: **Open folder** shows its folder in Explorer. `Esc` or a click
   elsewhere closes the menu. A date marked **⚠ damaged** opens for viewing only.
-- An archived date is muted, with the archive mark before it ([Archiving old
-  dates](04-messages-and-settings.md#archiving-old-dates)).
+- A date whose PDFs were all deleted is muted, with a mark before it ([Cleaning up old
+  dates](04-messages-and-settings.md#cleaning-up-old-dates)).
 - The panel button in the title bar (or `Ctrl+B`) hides and shows the panel.
 
 ## A normal batch, step by step

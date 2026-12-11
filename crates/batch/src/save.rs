@@ -6,9 +6,8 @@ use std::path::PathBuf;
 
 use packing_engine::batch_record::{BatchFacts, batch_saved};
 use packing_engine::ids::BatchId;
-use packing_engine::record::{BatchSaved, Datetime, InputPdf, SavedFinding, input_shops};
+use packing_engine::record::{BatchSaved, Datetime, InputPdf, SavedFinding};
 use packing_engine::sorting::{SortedBatch, check_file_names};
-use packing_pdf::summary_pdf::{SummaryFacts, write_summary};
 use packing_pdf::worker::PdfWorker;
 use packing_store::{DateFiles, DateFolder, Day, StoreError, input_path, partial_dir, store_input};
 use packing_verify::{BatchCheck, Findings, verify_batch};
@@ -79,13 +78,12 @@ pub fn save(request: &SaveRequest<'_>, files: &mut DateFiles) -> Result<SaveOutc
     progress(SaveStage::CopyingInputs, 0, request.draft.files.len());
     let inputs = store_inputs(request.draft, request.folder, batch, &day)?;
     let sorted = request.draft.sorted(batch);
-    let mut names: Vec<String> = sorted.groups.iter().map(|g| g.file.clone()).collect();
-    names.push(sorted.summary_file());
+    let names: Vec<String> = sorted.groups.iter().map(|g| g.file.clone()).collect();
     check_file_names(&names).map_err(BatchError::FileName)?;
 
     files.begin()?;
     let amends = draft.redo.is_some();
-    let written = write_outputs(request, &inputs, &sorted, &day, &progress).and_then(|record| {
+    let written = write_outputs(request, &inputs, &sorted, &progress).and_then(|record| {
         let mut next = day.clone();
         next.save_batch(record.clone(), amends, Datetime::now())?;
         files.stage(&next)?;
@@ -169,13 +167,12 @@ fn store_inputs(
     Ok(inputs)
 }
 
-/// Step 12: the group PDFs, in plan order, each order's pages copied from the inputs; the record;
-/// then the summary PDF from it.
+/// Step 12: the group PDFs, in plan order, each order's pages copied from the inputs; then the
+/// record.
 fn write_outputs(
     request: &SaveRequest<'_>,
     inputs: &[InputPdf],
     sorted: &SortedBatch,
-    day: &Day,
     progress: &dyn Fn(SaveStage, usize, usize),
 ) -> Result<BatchSaved, BatchError> {
     let dir = request.folder.dir();
@@ -186,7 +183,7 @@ fn write_outputs(
         .map(|i| input_path(request.folder, sorted.batch, i.pdf, &i.sha256))
         .collect();
     let mut outputs = Vec::new();
-    let total = sorted.groups.len() + 1;
+    let total = sorted.groups.len();
     for (done, group) in sorted.groups.iter().enumerate() {
         progress(SaveStage::Writing, done, total);
         let pages: Vec<(usize, usize)> = group
@@ -202,7 +199,7 @@ fn write_outputs(
         copy_pages(request.worker, sources.clone(), pages, out.clone())?;
         outputs.push(described(&out, Some(&group.code)));
     }
-    let mut record = batch_saved(BatchFacts {
+    let record = batch_saved(BatchFacts {
         batch: sorted.batch,
         inputs,
         rule_name: &draft.rule_name,
@@ -213,32 +210,6 @@ fn write_outputs(
         outputs,
     });
 
-    progress(SaveStage::Writing, total - 1, total);
-    let out = partial.join(sorted.summary_file());
-    let target = out.clone();
-    let (date, app) = (day.date, request.app.to_string());
-    let printed = jiff::Zoned::now().strftime("%H:%M").to_string();
-    let snapshot = record.clone();
-    let input_shops = input_shops([&snapshot]);
-    let couriers = draft.couriers.clone();
-    let accounts = draft.accounts.clone();
-    request.worker.run(move |pdfium| {
-        write_summary(
-            pdfium,
-            &target,
-            &SummaryFacts {
-                date,
-                record: &snapshot,
-                account: None,
-                app: &app,
-                couriers: &couriers,
-                accounts: &accounts,
-                input_shops: &input_shops,
-            },
-            &printed,
-        )
-    })??;
-    record.outputs.push(described(&out, None));
     Ok(record)
 }
 

@@ -15,7 +15,6 @@ pub(crate) struct Batch {
     pub left_out: Vec<LeftOut>,
     /// In printing order.
     pub groups: Vec<Group>,
-    pub summary_pdf: String,
     pub contents: BTreeMap<u16, Content>,
 }
 

@@ -1,19 +1,19 @@
-// The Archive page's state (ui/archive.md): every date with its size, the ticked dates, what
-// archiving deletes (every PDF, or the output PDFs only) and its size. **Archive** asks first. Read-only, nothing is ticked or written. The markup is `ArchiveScreen.svelte`.
+// The Cleanup page's state (ui/archive.md): every date with its size, the ticked dates and what
+// **Delete Output PDFs** and **Delete All PDFs** would delete of them; each asks first. Read-only,
+// nothing is ticked or written. The markup is `ArchiveScreen.svelte`.
 
 import { listen } from "@tauri-apps/api/event";
 import * as api from "./api/archive";
 import type { Progress } from "./api/progress";
 import type { Archiving } from "./archiving.svelte";
 import { access } from "./readOnly.svelte";
+import { formatDateRuns } from "../dates";
 
 export class ArchivePage {
   view = $state<api.ArchivePage | null>(null);
   // The dates read before the page first shows; `null` until the first is told.
   progress = $state<Progress | null>(null);
   ticked = $state<string[]>([]);
-  // The foot's choice: every PDF, or the output PDFs only.
-  what = $state<api.ArchiveWhat>("all");
   error = $state<string | null>(null);
   // The date last ticked or cleared by a click without Shift: where a Shift+click's range starts.
   private anchor: string | null = null;
@@ -28,7 +28,7 @@ export class ArchivePage {
     await this.attempt(this.reread);
   };
 
-  // The dates as the data folder is now; a ticked date that can no longer be archived is cleared.
+  // The dates as the data folder is now; a ticked date that no longer holds a PDF is cleared.
   private reread = async () => {
     const unlisten = await listen<Progress>("archive-page-progress", (event) => {
       if (this.view === null) this.progress = event.payload;
@@ -41,30 +41,26 @@ export class ArchivePage {
     }
     this.view = view;
     this.progress = null;
-    this.ticked = this.ticked.filter((date) => this.canTick(date));
+    this.ticked = this.ticked.filter(this.tickableDate);
   };
 
   private rows = () => this.view?.dates ?? [];
-  // What the foot's choice would delete of `row`; `null`: it has no tick.
-  pdfsOf = (row: api.ArchiveRow) => (this.what === "all" ? row.archive : row.outputs);
-  private canTick = (date: string) => this.rows().some((row) => row.date === date && this.pdfsOf(row) !== null);
-
-  // The foot's choice; a ticked date it cannot delete from is cleared.
-  choose = (what: api.ArchiveWhat) => {
-    this.what = what;
-    this.ticked = this.ticked.filter((date) => this.canTick(date));
-  };
+  // What deleting `what` would delete of `row`; `null`: nothing.
+  private pdfsOf = (row: api.ArchiveRow, what: api.ArchiveWhat) => (what === "all" ? row.archive : row.outputs);
+  // A date that holds a PDF it can delete has a tick.
+  canTick = (row: api.ArchiveRow) => row.archive !== null;
+  private tickableDate = (date: string) => this.rows().some((row) => row.date === date && this.canTick(row));
   isTicked = (date: string) => this.ticked.includes(date);
 
   // A click on a date's tick; with Shift, every date between the last click and this one is ticked.
   tick = (date: string, shift: boolean) => {
-    if (access.readOnly || !this.canTick(date)) return;
+    if (access.readOnly || !this.tickableDate(date)) return;
     const dates = this.rows().map((row) => row.date);
     const from = this.anchor === null ? -1 : dates.indexOf(this.anchor);
     if (shift && from >= 0) {
       const to = dates.indexOf(date);
       const between = dates.slice(Math.min(from, to), Math.max(from, to) + 1);
-      this.ticked = [...new Set([...this.ticked, ...between.filter(this.canTick)])];
+      this.ticked = [...new Set([...this.ticked, ...between.filter(this.tickableDate)])];
       return;
     }
     this.ticked = this.isTicked(date) ? this.ticked.filter((one) => one !== date) : [...this.ticked, date];
@@ -86,16 +82,16 @@ export class ArchivePage {
     };
   };
 
-  // The dates of `rows` that can be archived.
-  tickable = (rows: api.ArchiveRow[]) => rows.filter((row) => this.pdfsOf(row) !== null).map((row) => row.date);
+  // The dates of `rows` that hold a PDF.
+  tickable = (rows: api.ArchiveRow[]) => rows.filter(this.canTick).map((row) => row.date);
 
-  // A month's tick is on when every date of it that can be archived is ticked.
+  // A month's tick is on when every date of it that holds a PDF is ticked.
   monthTicked = (rows: api.ArchiveRow[]) => {
     const dates = this.tickable(rows);
     return dates.length > 0 && dates.every(this.isTicked);
   };
 
-  // A click on a month's tick ticks its dates that can be archived, or clears them when all are.
+  // A click on a month's tick ticks its dates that hold a PDF, or clears them when all are.
   tickMonth = (rows: api.ArchiveRow[]) => {
     if (access.readOnly) return;
     const dates = this.tickable(rows);
@@ -104,17 +100,33 @@ export class ArchivePage {
       : [...new Set([...this.ticked, ...dates])];
   };
 
-  // What the foot shows: the ticked dates and their PDFs' size.
-  bytes = () =>
-    this.rows()
-      .filter((row) => this.isTicked(row.date))
-      .reduce((sum, row) => sum + (this.pdfsOf(row)?.bytes ?? 0), 0);
+  // The ticked dates that hold what deleting `what` deletes, those PDFs and their bytes.
+  chosen = (what: api.ArchiveWhat) => {
+    const rows = this.rows().filter((row) => this.isTicked(row.date) && this.pdfsOf(row, what) !== null);
+    return {
+      dates: rows.map((row) => row.date),
+      pdfs: rows.reduce((sum, row) => sum + (this.pdfsOf(row, what)?.pdfs ?? 0), 0),
+      bytes: rows.reduce((sum, row) => sum + (this.pdfsOf(row, what)?.bytes ?? 0), 0),
+    };
+  };
 
-  // **Archive**, asked first.
-  archive = async () => {
-    const dates = [...this.ticked];
-    const what = this.what;
-    if (dates.length === 0 || !(await this.archiving.ask(dates.length, this.bytes(), what))) return;
+  // Every date that holds what deleting `what` deletes: the spans of the chosen dates are counted
+  // among them, so a date that holds none of it breaks no span.
+  private among = (what: api.ArchiveWhat) =>
+    this.rows()
+      .filter((row) => this.pdfsOf(row, what) !== null)
+      .map((row) => row.date);
+
+  // The foot: the ticked dates, as spans, and the size of their PDFs.
+  foot = () => {
+    const { dates, bytes } = this.chosen("all");
+    return { dates: dates.length, range: formatDateRuns(dates, this.among("all")), bytes };
+  };
+
+  // **Delete Output PDFs** or **Delete All PDFs** of the ticked dates, asked first.
+  remove = async (what: api.ArchiveWhat) => {
+    const { dates, pdfs, bytes } = this.chosen(what);
+    if (dates.length === 0 || !(await this.archiving.ask(what, dates, this.among(what), pdfs, bytes))) return;
     await this.archiving.run({ kind: "dates", dates, what });
     this.ticked = [];
     this.anchor = null;

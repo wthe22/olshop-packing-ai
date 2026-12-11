@@ -22,3 +22,39 @@ export function formatDay(day: string): string {
 export function formatMonth(key: string): string {
   return monthFormat.format(new Date(`${key}-01T00:00:00`));
 }
+
+// The dates a cleanup deletes, from `chosen` among `among` (every date that holds those PDFs, in
+// any order): each run of dates next to each other in `among` as one span, a date missing from the
+// data folder breaking none. "24–26 Nov, 28 Nov, 1–3 Dec 2026"; more than three spans, the first
+// and the last date and how many of the dates between: "2 Sep – 26 Nov 2026 (40 of 58 dates)".
+export function formatDateRuns(chosen: string[], among: string[]): string {
+  const picked = new Set(chosen);
+  const all = [...new Set([...among, ...chosen])].sort();
+  const runs: [string, string][] = [];
+  let open = false;
+  for (const date of all) {
+    if (!picked.has(date)) open = false;
+    else if (open) runs[runs.length - 1][1] = date;
+    else {
+      runs.push([date, date]);
+      open = true;
+    }
+  }
+  if (runs.length === 0) return "";
+  const year = (day: string) => day.slice(0, 4);
+  const oneYear = year(runs[0][0]) === year(runs[runs.length - 1][1]);
+  const day = (date: string, withYear: boolean) =>
+    `${dayMonthFormat.format(dateOf(date))}${withYear ? ` ${year(date)}` : ""}`;
+  const span = ([from, to]: [string, string], withYear: boolean) => {
+    if (from === to) return day(from, withYear);
+    if (from.slice(0, 7) === to.slice(0, 7)) return `${Number(from.slice(8))}–${day(to, withYear)}`;
+    return `${day(from, withYear && year(from) !== year(to))} – ${day(to, withYear)}`;
+  };
+  if (runs.length > 3) {
+    const [first, last] = [runs[0][0], runs[runs.length - 1][1]];
+    const between = all.filter((date) => date >= first && date <= last).length;
+    return `${span([first, last], true)} (${chosen.length} of ${between} dates)`;
+  }
+  const parts = runs.map((run) => span(run, !oneYear));
+  return oneYear ? `${parts.join(", ")} ${year(runs[0][0])}` : parts.join(", ");
+}

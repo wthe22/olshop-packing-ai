@@ -16,7 +16,7 @@
 | `total_quantity` | The slip's printed `Qty Total`; none on the Shopee-style slip (a filter counts the lines instead: [conditions](../rules-file/conditions.md)) |
 
 An item is identified by its product name and variation ([D-APP-20](../decisions/app-features.md)); the platform's
-`SKU ID` is not on the label PDFs.
+`SKU ID` is not on the input PDFs.
 
 ## Every page must carry a packing slip
 

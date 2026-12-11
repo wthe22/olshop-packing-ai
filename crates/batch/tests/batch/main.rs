@@ -139,7 +139,12 @@ fn a_batch_is_saved_into_the_dates_files_and_opens_again() {
     assert_eq!(record.batch, BatchId::new(1));
     assert_eq!((record.orders.len(), record.left_out.len()), (4, 2));
     let files: Vec<&str> = record.outputs.iter().map(|o| o.file.as_str()).collect();
-    assert_eq!(files, [GROUP_FILE, "1 Summary.pdf"]);
+    assert_eq!(
+        files,
+        [GROUP_FILE],
+        "no summary PDF: the summary is made from the records"
+    );
+    assert!(!day.output("1 Summary.pdf").exists());
     for output in &record.outputs {
         assert!(
             day.output(&output.file).is_file(),
@@ -173,7 +178,7 @@ fn saved_orders_are_left_out_until_the_batch_is_reverted() {
     let reverted = revert(&mut day.files, RevertedPdfs::Discard).unwrap();
     assert_eq!((reverted.batch, reverted.saved_to), (BatchId::new(1), None));
     assert!(day.files.day().live.is_empty());
-    assert!(!day.output(GROUP_FILE).exists() && !day.output("1 Summary.pdf").exists());
+    assert!(!day.output(GROUP_FILE).exists());
     assert!(!partial_dir(day.folder.dir()).exists());
     assert!(matches!(
         revert(&mut day.files, RevertedPdfs::Discard),
@@ -218,12 +223,7 @@ fn saved_orders_are_left_out_until_the_batch_is_reverted() {
             file.to_string_lossy()
         );
     }
-    for file in [GROUP_FILE, "1 Summary.pdf"] {
-        assert!(
-            !kept.join(file).exists() && !day.output(file).exists(),
-            "{file}"
-        );
-    }
+    assert!(!kept.join(GROUP_FILE).exists() && !day.output(GROUP_FILE).exists());
     let refused = day.try_save(&stale, false);
     assert!(
         matches!(refused, Err(BatchError::NotNewest)),
@@ -449,32 +449,25 @@ fn a_missing_output_is_restored() {
     };
     let draft = day.read_inputs().unwrap();
     let record = saved(day.save(&draft, false)).record;
-    for file in [GROUP_FILE, "1 Summary.pdf"] {
-        fs::remove_file(day.output(file)).unwrap();
-        let request = RestoreRequest {
-            worker: &day.worker,
-            file,
-            app: APP,
-            couriers: &day.workflows.couriers,
-            accounts: &day.accounts,
-        };
-        let restored = match restore(&request, &mut day.files).unwrap() {
-            RestoreOutcome::Restored(restored) => restored,
-            RestoreOutcome::Findings(findings) => panic!("{file}: the verifier found {findings:?}"),
-        };
-        assert_eq!(restored, file);
-        assert!(day.output(file).is_file());
-        assert_eq!(day.files.day().live[&record.batch].saved, record);
-    }
+    let file = GROUP_FILE;
+    fs::remove_file(day.output(file)).unwrap();
+    let request = RestoreRequest {
+        worker: &day.worker,
+        file,
+    };
+    let restored = match restore(&request, &mut day.files).unwrap() {
+        RestoreOutcome::Restored(restored) => restored,
+        RestoreOutcome::Findings(findings) => panic!("{file}: the verifier found {findings:?}"),
+    };
+    assert_eq!(restored, file);
+    assert!(day.output(file).is_file());
+    assert_eq!(day.files.day().live[&record.batch].saved, record);
     let opened = open_date(&day.folder, false).unwrap();
     assert!(opened.outputs.is_empty(), "{:?}", opened.outputs);
     let refused = restore(
         &RestoreRequest {
             worker: &day.worker,
             file: "nothing.pdf",
-            app: APP,
-            couriers: &day.workflows.couriers,
-            accounts: &day.accounts,
         },
         &mut day.files,
     );

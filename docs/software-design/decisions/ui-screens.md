@@ -66,7 +66,7 @@ after every operation.
 **Decision.** **Export** beside the result count saves the found orders, in the order shown, into a CSV file
 the owner names (*Search 2026-12-01.csv* to begin with): UTF-8 with a byte-order mark, one line per item
 line, heads in title case. The columns: Read Time (the date folder and the batch's last save), Batch,
-Input Hash (the short hash of the label PDF it was read from), Input Page, Shop, Order ID, Courier,
+Input Hash (the short hash of the input PDF it was read from), Input Page, Shop, Order ID, Courier,
 Tracking ID, Qty, Product Name, Variant, SKU, Weight (g), Ship By, Province, City, District. The item
 columns are on every line; the order's are on its first line and blank on the rest. An order of two pages
 is `4..5`. No account, group, group-PDF page, Qty Total or times reprinted. It writes only the file

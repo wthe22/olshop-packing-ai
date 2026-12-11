@@ -2,7 +2,7 @@
 
 The app **Packing** runs on a Windows PC. It takes the *Shipping label + Packing slip* PDFs of one
 download from the seller centre, sorts the orders into label groups, and writes one group PDF per group
-plus one summary PDF to print. No terminal is needed.
+to print. No terminal is needed.
 
 ## Set up the program folder
 

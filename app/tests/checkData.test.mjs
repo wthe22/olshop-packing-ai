@@ -116,7 +116,7 @@ test("check reads the sort rules, then every saved date newest first, and keeps 
   assert.deepEqual(page.rules, ["harian"]);
   assert.deepEqual(page.toFix(), ["2026-11-23", "2026-10-26"]);
   assert.equal(resultLine(page.results["2026-11-23"]), "1 order differs, no label order ▸", "two fields of one order");
-  assert.equal(resultLine(page.results["2026-10-26"]), "Archived, 1 value to look at, older format, no label order ▸");
+  assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 value to look at, older format, no label order ▸");
   assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo to name ▸");
 });
 
@@ -220,7 +220,7 @@ test("fix asks first, writes the legacy order in, reads labels only where orders
   assert.deepEqual(commands("write_label_orders"), ["2026-11-23", "2026-10-26"]);
   assert.deepEqual(commands("migrate_day"), ["2026-10-26"], "a date read again is written in the latest format");
   assert.equal(resultLine(page.results["2026-11-23"]), "Matches its labels");
-  assert.equal(resultLine(page.results["2026-10-26"]), "Archived, 1 value to look at ▸", "only listed");
+  assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 value to look at ▸", "only listed");
   assert.deepEqual(page.toFix(), []);
 });
 
@@ -255,7 +255,7 @@ test("the words of a date's result, a difference, a missing label order and the 
     [resultLine(found("read", { differences: [], no_label_order: [2] })), "No label order ▸"],
     [resultLine(found("no_batch")), "No batch"],
     [resultLine(found("changed")), "Changed outside Packing: open the date"],
-    [resultLine(found("input_missing", { file: "1 Input 01 2365f9d158e9.pdf" })), "Label PDF missing: 1 Input 01 2365f9d158e9.pdf"],
+    [resultLine(found("input_missing", { file: "1 Input 01 2365f9d158e9.pdf" })), "Input PDF missing: 1 Input 01 2365f9d158e9.pdf"],
     [resultLine({ kind: "error", message: "the shop of order 1 is in no account" }), "the shop of order 1 is in no account"],
     [resultLine(found("not_read", { why: "batch 1 cannot be read again: a logo is not known" })), "Batch 1 cannot be read again: a logo is not known"],
     [
@@ -267,10 +267,10 @@ test("the words of a date's result, a difference, a missing label order and the 
     [words.noOrder(words.batch(1), LEGACY), `Batch 1 · Label order: (none) → ${LEGACY}`],
     [resultLine(found("read", { differences: [VARIANT], unknown: [LOGO, LOGO], no_label_order: [1] })), "1 order differs, 2 courier logos to name, no label order ▸"],
     [words.unknown("logo", 3), "Courier logo not known · 3 orders keep their courier"],
-    [resultLine(found("archived", { problems: [SPACES, SPACES], old_format: "3.0" })), "Archived, 2 values to look at, older format ▸"],
+    [resultLine(found("archived", { problems: [SPACES, SPACES], old_format: "3.0" })), "All PDFs deleted, 2 values to look at, older format ▸"],
     [words.problem(ORDER, "spaces", "city", "Kota Bandung "), `${ORDER} · City: "Kota Bandung " has stray spaces`],
     [words.problem(ORDER, "unknown_courier", null, "zzz"), `${ORDER} · Courier zzz is not in the rules`],
-    [words.problem(ORDER, "pages", null, "3-9"), `${ORDER} · Pages 3-9 are not in its label PDF`],
+    [words.problem(ORDER, "pages", null, "3-9"), `${ORDER} · Pages 3-9 are not in its input PDF`],
     [words.oldFormat("3.0"), "Older format (3.0): Fix writes it as this version does"],
     [words.unknown("tag", 1), "Instant tag not known · 1 order keeps its courier"],
     [words.rulesWithout(1), "1 rule has no label order and prints in the legacy order."],

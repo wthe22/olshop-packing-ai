@@ -119,16 +119,15 @@ fn a_restored_output_is_checked_as_at_the_save() {
     let summary = verify_a_restore("restore-summary", SUMMARY_FILE, |path| {
         summary_pdf(path, &right_summary())
     });
-    assert!(summary.is_clean(), "{summary:?}");
+    assert!(
+        has(&summary, "1 Summary.pdf is not an output of a live batch"),
+        "a summary PDF an older save wrote is not made again: {summary:?}"
+    );
 
     let missing = verify_a_restore("restore-missing", GROUP_FILE, |path| {
         group_pdf(path, &[1, 2, 6])
     });
     assert!(has(&missing, "is in no output"), "{missing:?}");
-    let counts = verify_a_restore("restore-counts", SUMMARY_FILE, |path| {
-        summary_pdf(path, &right_summary()[..3])
-    });
-    assert!(has(&counts, "prints no ledger"), "{counts:?}");
     let not_live = verify_a_restore("restore-not-live", "2-Z Lainnya x3.pdf", |path| {
         group_pdf(path, &[1, 2, 3, 6])
     });

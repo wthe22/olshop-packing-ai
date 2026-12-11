@@ -1,7 +1,8 @@
 # Summary
 
-The summary of a batch or of the open date, shown in the app from the date's files, so it can be read
-without writing or opening a PDF ([D-UI-19](../decisions/ui-screens.md)). It shows what the PDF shows, in the
+The summary of a batch or of the open date, shown in the app from the date's records, so it can be read
+without writing or opening a PDF ([D-UI-19](../decisions/ui-screens.md)). It is always made from the records:
+no summary PDF is kept in the date folder ([D-APP-55](../decisions/date-files.md)). It shows what the PDF shows, in the
 same order: the [summary PDF](../labels/summary-pdf.md) of a batch, the [day summary](../labels/day-summary.md)
 of a date. Its tables sort, and **Save to PDF** saves it as shown where the owner chooses
 ([D-UI-23](../decisions/ui-screens.md)).
@@ -54,7 +55,7 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   stand in line apart from the longest code, its filter (*Every order left*, faint, for the group without
   one) and its own label order (*As the rule*, faint, when it has none)
   ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar)).
-- **Inputs** is a table under the heads *File*, *Shops*, *Pages*, *Hash*: each label PDF with the shops of its
+- **Inputs** is a table under the heads *File*, *Shops*, *Pages*, *Hash*: each input PDF with the shops of its
   orders ([D-APP-50](../decisions/versions.md); several only for a PDF this app wrote from several shops, empty
   when no order names a sender), its pages and short hash, then a line of where the batch's pages went (*130 pages read · 129 written · 1 left out (1 repeat,
   0 saved earlier)*). On the day summary each batch's files stand under the line *Batch 2 · 1 file*, newest
@@ -90,5 +91,5 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   beside the button until the summary shown changes. Nothing is written into the data folder. A batch's
   summary is checked before it is kept (V6, [summary PDF](../labels/summary-pdf.md#what-the-verifier-reads));
   a finding keeps nothing and is shown. Like Search's export it writes only the file chosen, so it works in
-  read-only mode, on a date made read only and on an archived date. Closing the dialog saves nothing.
+  read-only mode, on a date made read only and on a date with all PDFs deleted. Closing the dialog saves nothing.
 - **Back** returns to the Day screen as it was.

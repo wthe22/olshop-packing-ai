@@ -1,5 +1,6 @@
-// Settings › *Archive automatically* (ui/settings.md): the number of days and Off / On. Turning it on
-// and a changed number ask first when they would archive any date now; **Off** removes the number.
+// Settings › *Delete all PDFs of dates older than* (ui/settings.md): the number of days and Off / On.
+// Turning it on and a changed number ask first when they would delete any now; **Off** removes the
+// number.
 
 import * as api from "./api/archive";
 import type { Archiving } from "./archiving.svelte";
@@ -47,14 +48,15 @@ export class ArchiveAuto {
     if (this.auto) await this.apply(days);
   };
 
-  // Write `days`, asking first when it would archive any date now, and archive those at once.
+  // Write `days`, asking first when it would delete any date's PDFs now, and delete those at once.
   // Cancelled, the number written before stays.
   private apply = async (days: number) => {
     await this.attempt(async () => {
       const scope: api.ArchiveScope = { kind: "older_than", days };
       const preview = await api.archivePreview(scope);
       const archives = preview.dates.length > 0;
-      if (archives && !(await this.archiving.ask(preview.dates.length, preview.bytes))) {
+      const { dates, pdfs, bytes } = preview;
+      if (archives && !(await this.archiving.ask("all", dates, dates, pdfs, bytes))) {
         await this.load();
         return;
       }

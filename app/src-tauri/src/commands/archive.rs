@@ -1,15 +1,15 @@
-//! The Archive page (ui/archive.md): every date with its orders, its size and what archiving it
-//! would delete; a date's PDFs deleted and its data kept, for the ticked dates or the dates older
-//! than `archive_after_days` (Automatic, and at start); what that would delete, asked first. The
-//! ticked dates may lose their output PDFs only, the label PDFs kept.
+//! The Cleanup page (ui/archive.md): every date with its orders, its size by part and what each
+//! cleanup would delete; a date's known PDFs deleted and its data kept, for the ticked dates (all
+//! its PDFs or its output PDFs) or the dates older than `archive_after_days` (Settings, and at
+//! start); what that would delete, asked first.
 
 use std::path::Path;
 
 use jiff::ToSpan;
 use jiff::civil::Date;
 use packing_store::{
-    ArchivePlan, ArchiveWhat, DateFolder, NotArchivable, PdfFile, StoreError, archive, date_sizes,
-    dates, folder_size, holds_pdf, is_input_name, plan_archive,
+    ArchivePlan, ArchiveWhat, DateFolder, NotArchivable, StoreError, archive, dates, folder_size,
+    holds_pdf, look_at_date, plan_archive,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -183,7 +183,7 @@ pub struct PdfsView {
     bytes: u64,
 }
 
-/// One date of the Archive page.
+/// One date of the Cleanup page.
 #[derive(Debug, Serialize)]
 pub struct ArchiveRow {
     date: String,
@@ -192,21 +192,22 @@ pub struct ArchiveRow {
     orders: usize,
     /// Every file of its folder together.
     size_bytes: u64,
+    /// Its PDFs were all deleted.
     archived: bool,
-    /// Its output PDFs were removed, its label PDFs kept.
+    /// Its output PDFs were deleted, its input PDFs kept.
     outputs_removed: bool,
-    /// The input PDFs and the output PDFs in its folder, and their sizes; the size of its data files
-    /// and of every other file, `size_bytes` the whole folder's.
+    /// The known input PDFs and output PDFs in its folder, and their sizes; the size of its data
+    /// files and of every other file, `size_bytes` the whole folder's.
     input_pdfs: usize,
     output_pdfs: usize,
     input_bytes: u64,
     output_bytes: u64,
     data_bytes: u64,
     other_bytes: u64,
-    /// What archiving it would delete; none: it cannot be archived (today, nothing saved, damaged,
-    /// archived, or an operation waiting in `.partial/`).
+    /// What *Delete All PDFs* would delete; none: it cannot (today, nothing saved, damaged, its
+    /// PDFs deleted already, or an operation waiting in `.partial/`).
     archive: Option<PdfsView>,
-    /// What *Output PDFs only* would delete; none: it cannot, or it holds no output PDF.
+    /// What *Delete Output PDFs* would delete; none: it cannot, or it holds no known output PDF.
     outputs: Option<PdfsView>,
 }
 
@@ -233,32 +234,18 @@ pub(crate) fn page(
             .summaries()
             .read(&[date])
             .map_err(|error| error.to_string())?;
-        // The date's files are read once: *Output PDFs only* is every PDF but the label PDFs.
-        let (archived, archive, outputs) = match plan_archive(&folder, today, ArchiveWhat::All) {
-            Ok(plan) => {
-                let outputs: Vec<&PdfFile> = plan
-                    .pdfs
-                    .iter()
-                    .filter(|pdf| !is_input_name(&pdf.name))
-                    .collect();
-                let outputs = (!outputs.is_empty()).then(|| PdfsView {
-                    pdfs: outputs.len(),
-                    bytes: outputs.iter().map(|pdf| pdf.bytes).sum(),
-                });
-                let all = PdfsView {
-                    pdfs: plan.pdfs.len(),
-                    bytes: plan.bytes(),
-                };
-                (false, Some(all), outputs)
-            }
-            Err(StoreError::NotArchivable(reason)) => {
-                (reason == NotArchivable::Archived, None, None)
-            }
-            Err(error) => return Err(error.to_string()),
+        let look = look_at_date(&folder, today).map_err(|error| error.to_string())?;
+        let view = |plan: &Result<ArchivePlan, NotArchivable>| {
+            plan.as_ref().ok().map(|plan| PdfsView {
+                pdfs: plan.pdfs.len(),
+                bytes: plan.bytes(),
+            })
         };
-        // Not archived, and no output PDF is left: they were removed.
+        let (archive, outputs) = (view(&look.all), view(&look.outputs));
+        let archived = matches!(look.all, Err(NotArchivable::Archived));
+        // Its PDFs not all deleted, and no known output PDF left: they were deleted.
         let removed = archive.is_some() && outputs.is_none();
-        let counts = date_sizes(folder.dir()).map_err(|error| error.to_string())?;
+        let counts = look.sizes;
         let size_bytes = folder_size(folder.dir()).map_err(|error| error.to_string())?;
         let other_bytes =
             size_bytes.saturating_sub(counts.input_bytes + counts.output_bytes + counts.data_bytes);

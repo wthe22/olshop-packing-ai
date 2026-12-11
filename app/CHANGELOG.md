@@ -39,6 +39,36 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.2 — 2026-12-11
+
+### Day screen
+- [Changed] Each output PDF row shows what the folder holds
+  In the folder: Print and Open. Gone, its input PDFs there: both greyed, and pressing makes it again.
+  Gone, an input PDF it is made from gone or changed: ⚠ missing. Gone, the date's PDFs deleted: PDF deleted.
+- [Improved] A group PDF is made again from its own orders' input PDFs
+- [Removed] The grey line Output PDFs removed
+
+### Summary PDFs
+- [Changed] Saving a batch writes no summary PDF
+  The Summary screen makes the summary from the saved orders; Save to PDF saves it where you choose. A
+  summary PDF in a date folder is an other file.
+- [New, To do] Remove old summary PDFs with a tool
+  Run `tools/delete-summary-pdfs.py <data folder>` to list them, then add `--delete`. Close Packing first.
+
+### Settings
+- [Changed] The Archive page is now Cleanup, with two buttons
+  Delete Output PDFs keeps the input PDFs; Delete All PDFs deletes every PDF. Each asks first what goes,
+  what stays and what no longer works. The choice beside Archive is gone. Settings reads Delete all PDFs
+  of dates older than 60 days; their orders stay.
+- [Changed] Cleanup's columns sit in one row
+  Date, Orders, Inputs, Outputs, Data, Other, Total and a state: All PDFs deleted or Output PDFs deleted.
+  Inputs and Outputs show the size with the PDF count under it.
+- [Improved] Dates that are not next to each other show as spans
+  The foot and the question say 24–26 Nov, 28 Nov, 1–3 Dec 2026; many spans give the first and last date
+  and how many.
+- [Changed] Cleanup deletes only the PDFs the records name
+  Every other file stays and counts under Other.
+
 ## 0.10.0-alpha.1 — 2026-12-10
 
 ### Day screen

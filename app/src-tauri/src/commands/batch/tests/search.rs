@@ -206,17 +206,17 @@ fn assert_reprinted(state: &AppState, rows: &[Value]) {
     fs::remove_file(&path).unwrap();
     let restored = serde_json::to_value(restore_file(state, &today, file).unwrap()).unwrap();
     assert_eq!(restored["restored"], true, "{restored}");
-    assert!(path.is_file(), "written again from the label PDFs");
+    assert!(path.is_file(), "written again from the input PDFs");
     let shown = serde_json::to_value(overview(state, &today).unwrap()).unwrap();
     assert_eq!(shown["reprints"][0]["orders"], 2, "the record unchanged");
 }
 
-/// A group PDF deleted from the date folder is named missing and written again.
+/// A group PDF deleted from the date folder, its input there, is shown gone and written again.
 fn assert_restored(state: &AppState, output: &Path) {
     fs::remove_file(output.join(GROUP_FILE)).unwrap();
     let missing = day(state);
     assert_eq!(
-        missing["batches"][0]["pdfs"][0]["problem"], "missing",
+        missing["batches"][0]["pdfs"][0]["problem"], "gone",
         "the reprint opened today, so the date is checked again when it opens"
     );
     let found = find(state, ALL, None).unwrap();
@@ -226,7 +226,7 @@ fn assert_restored(state: &AppState, output: &Path) {
     let input = output.join(row["stored_input"].as_str().unwrap());
     assert!(
         input.is_file(),
-        "Open shows its label PDF: {}",
+        "Open shows its input PDF: {}",
         input.display()
     );
     let restored = serde_json::to_value(restore_file(state, DAY, GROUP_FILE).unwrap()).unwrap();

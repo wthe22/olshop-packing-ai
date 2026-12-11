@@ -4,7 +4,7 @@
 
 | Tool | Runs on | Does |
 |---|---|---|
-| **PC app** | Windows PC, Rust + Tauri window | The label PDFs with packing slip of every shop → label groups shown and adjusted on screen, one PDF per group and a summary PDF per batch, each verified before it is saved; revert and amend of the newest batch; search and reprint ([PC app](app/README.md), [Screens](ui/README.md)) |
+| **PC app** | Windows PC, Rust + Tauri window | The input PDFs with packing slip of every shop → label groups shown and adjusted on screen, one PDF per group, each verified before it is saved, and a summary made from the records; revert and amend of the newest batch; search and reprint ([PC app](app/README.md), [Screens](ui/README.md)) |
 
 The owner of the app prepares the labels of one or more shop owners, each an **account** with its shops
 ([accounts](app/accounts.md)); one batch may hold the labels of several accounts.
@@ -19,7 +19,7 @@ The owner of the app prepares the labels of one or more shop owners, each an **a
 | **Sort rule** | A named list of label group rules in `config.toml`; a batch is sorted by one ([rules file](rules-file/README.md)) |
 | **Label group** | One entry of a sort rule: code, name and **filter**. Its filter takes orders from what is left; its orders are written as one **group PDF** |
 | **Group PDF** | The output of one label group: `{batch}-{code} {name} x{count}.pdf`, its orders' label pages re-ordered by **order content** ([groups](labels/groups.md)) |
-| **Summary PDF** | One per batch: the units to take from stock and a page of facts ([summary PDF](labels/summary-pdf.md)) |
+| **Summary PDF** | A batch's summary saved on request: the units to take from stock and a page of facts ([summary PDF](labels/summary-pdf.md)) |
 | **Order content** | An order's lines as (product name, variation, quantity), sorted. Orders with the same order content are packed the same way and are consecutive in their group PDF |
 | **Copy** | One appearance of an order's label in the inputs: its label page and the continuation pages right after it. An order with two or more copies is a **repeat** ([repeated orders](app/duplicates.md)) |
 | **Filter** | A condition in the filter language (free AND / OR / NOT), e.g. `name contains "sepatu" and total_quantity = 1` |
@@ -34,7 +34,7 @@ Each requirement has a scoped ID `F-<SCOPE>-n` ([scopes](../README.md#scopes)).
 
 ### Labels and groups (LABEL, RULES)
 
-- **F-LABEL-1** Read the label PDFs (*Shipping label + Packing slip*); per order take each value from the label
+- **F-LABEL-1** Read the input PDFs (*Shipping label + Packing slip*); per order take each value from the label
   and its slip ([reading](labels/reading.md)).
 - **F-LABEL-2** Find each order's pages and its item lines; an order can span several pages. A page's Order ID
   comes from the label text (three-step search); a page without a label part continues the copy right before it.
@@ -43,8 +43,8 @@ Each requirement has a scoped ID `F-<SCOPE>-n` ([scopes](../README.md#scopes)).
 - **F-LABEL-4** Write one PDF per label group (pages unchanged), its orders re-ordered by order content, sorted
   by (orders descending, order content ascending), inside one order content in reading order. An order already
   saved on the same date is left out and warned.
-- **F-LABEL-5** Write one A4 summary PDF per batch: the units to take from stock and the facts of the batch;
-  one account's summary of a batch or of a day on request.
+- **F-LABEL-5** Make a summary of a batch or a day from the records: the units to take from stock and the facts;
+  saved as an A4 PDF, for all accounts or one, only on request ([D-APP-55](decisions/date-files.md)).
 - **F-LABEL-6** Find the orders that appear more than once in a batch, count them, and let the owner choose
   which copy stays; every order is written once.
 

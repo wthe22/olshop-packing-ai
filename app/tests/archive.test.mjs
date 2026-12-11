@@ -1,8 +1,8 @@
-// Archiving against the faked back end: the question names the dates and the size of their PDFs;
-// more than one date shows its progress; a PDF that stayed is named; at start the dates older than
-// the Automatic number go without a question; the Archive page ticks dates (one, a Shift range, a
-// month), archives them or their output PDFs only, and turns Automatic on and off; read-only, it
-// changes nothing.
+// Cleanup against the faked back end: the question names the dates as spans, the PDFs and their
+// size, what stays and what goes; more than one date shows its progress; a PDF that stayed is named;
+// at start the dates older than Settings' number go without a question; the Cleanup page ticks dates
+// (one, a Shift range, a month), deletes their output PDFs or all their PDFs, and Settings turns the
+// number on and off; read-only, it changes nothing.
 //
 // Run in `app/`: `npm test`.
 
@@ -17,6 +17,7 @@ import { texts } from "../src/texts.ts";
 const { ArchivePage } = await import("../src/lib/archivePage.svelte.ts");
 const { ArchiveAuto } = await import("../src/lib/archiveAuto.svelte.ts");
 const { access } = await import("../src/lib/readOnly.svelte.ts");
+const { formatDateRuns } = await import("../src/dates.ts");
 
 const MB = 1024 * 1024;
 const THREE = { dates: ["2026-09-01", "2026-09-02", "2026-09-03"], pdfs: 30, bytes: 210 * MB };
@@ -78,29 +79,60 @@ function archiving({ preview = THREE, left = [], days = null } = {}) {
   return { shell, calls, commands, shown };
 }
 
-test("the question names the dates and the size of their PDFs", () => {
-  assert.deepEqual(texts.archive.ask(3, "210 MB"), {
-    title: "Archive 3 dates?",
-    body: "Their PDFs (210 MB) are deleted; their orders and summaries stay.",
-    ok: "Archive",
+test("the question names the dates, the PDFs and their size, what stays and what goes", () => {
+  assert.deepEqual(texts.archive.ask("all", 3, "24–26 Nov 2026", 78, "42 MB"), {
+    title: "Permanently delete all PDFs of 3 dates?",
+    facts: ["24–26 Nov 2026", "78 PDFs, 42 MB"],
+    body: "The orders stay: Search finds them, and Summary and Day summary count them.",
+    note: "Note: their PDFs can never be made again: no Open, Print, Reprint, Amend, Revert or Check data for these dates.",
+    ok: "Delete",
   });
-  assert.equal(texts.archive.ask(1, "72.3 MB").body, "Its PDFs (72.3 MB) are deleted; its orders and summaries stay.");
-  assert.equal(texts.archive.foot(1, "72.3 MB", false), "1 date · 72.3 MB of PDFs");
-  assert.equal(texts.archive.foot(2, "40 MB", true), "2 dates · 40 MB of output PDFs");
-  assert.equal(
-    texts.archive.askOutputs(2, "40 MB").body,
-    "Their output PDFs (40 MB) are deleted; their label PDFs, orders and summaries stay.",
+  const outputs = texts.archive.ask("outputs", 1, "26 Nov 2026", 1, "40 MB");
+  assert.deepEqual(
+    [outputs.title, outputs.facts, outputs.note],
+    [
+      "Permanently delete output PDFs of 1 date?",
+      ["26 Nov 2026", "1 PDF, 40 MB"],
+      "Note: Open and Print make an output PDF again from its input PDFs.",
+    ],
   );
+  assert.equal(texts.archive.foot(1, "26 Nov 2026", "58 MB"), "1 date ticked · 26 Nov 2026 · 58 MB of PDFs");
   assert.equal(texts.archive.total("3.2 GB"), "3.2 GB in all");
+});
+
+test("the dates are told as spans: a gap only where a date that holds the PDFs is left", () => {
+  const among = ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-30", "2026-12-01"];
+  assert.deepEqual(
+    [
+      formatDateRuns(["2026-11-26"], among),
+      formatDateRuns(["2026-11-24", "2026-11-25", "2026-11-26"], among),
+      formatDateRuns(["2026-11-24", "2026-11-25", "2026-11-28", "2026-12-01"], among),
+      formatDateRuns(["2026-11-28", "2026-11-30", "2026-12-01"], among),
+      formatDateRuns(["2026-11-24", "2026-11-26", "2026-11-28", "2026-12-01"], among),
+      formatDateRuns(["2026-12-30", "2027-01-02"], ["2026-12-30", "2027-01-02"]),
+      formatDateRuns(["2026-12-30", "2027-01-03"], ["2026-12-30", "2027-01-02", "2027-01-03"]),
+      formatDateRuns([], among),
+    ],
+    [
+      "26 Nov 2026",
+      "24–26 Nov 2026",
+      "24–25 Nov, 28 Nov, 1 Dec 2026",
+      "28 Nov – 1 Dec 2026",
+      "24 Nov – 1 Dec 2026 (4 of 7 dates)",
+      "30 Dec 2026 – 2 Jan 2027",
+      "30 Dec 2026, 3 Jan 2027",
+      "",
+    ],
+  );
 });
 
 test("more than one date shows its progress, a PDF that stayed is named, and the panel follows", async () => {
   const { shell, shown, commands } = archiving({ left: [{ date: "2026-09-02", file: "1 Input 01 abc.pdf" }] });
   await shell.archiving.run({ kind: "dates", dates: THREE.dates });
   assert.deepEqual(shown, [
-    "Archiving: 2026-09-01, 1 of 3",
-    "Archiving: 2026-09-02, 2 of 3",
-    "Archiving: 2026-09-03, 3 of 3",
+    "Deleting PDFs: 2026-09-01, 1 of 3",
+    "Deleting PDFs: 2026-09-02, 2 of 3",
+    "Deleting PDFs: 2026-09-03, 3 of 3",
   ]);
   assert.equal(shell.working, null);
   assert.equal(shell.writing, false);
@@ -131,7 +163,7 @@ test("at start the dates older than the number go without a question; read-only,
   assert.equal(readOnly.commands("archive_after_days").length, 0);
 });
 
-test("a tick only on a date that can be archived; Shift ticks a range, a month tick its dates", async () => {
+test("a tick only on a date that holds a PDF; Shift ticks a range, a month tick its dates", async () => {
   const { shell } = archiving();
   const page = new ArchivePage(shell.archiving);
   await page.load();
@@ -148,7 +180,11 @@ test("a tick only on a date that can be archived; Shift ticks a range, a month t
     ["2026-11-26", "2026-10-27", "2026-10-25", "2026-10-24"],
     "the archived date is passed over",
   );
-  assert.equal(page.bytes(), 4 * 70 * MB);
+  assert.deepEqual(
+    page.foot(),
+    { dates: 4, range: "24 Oct – 26 Nov 2026", bytes: 4 * 70 * MB },
+    "the date whose PDFs were all deleted breaks no span",
+  );
   page.tick("2026-10-27", false);
   assert.deepEqual(page.ticked, ["2026-11-26", "2026-10-25", "2026-10-24"], "a click clears");
 
@@ -161,7 +197,7 @@ test("a tick only on a date that can be archived; Shift ticks a range, a month t
   assert.equal(page.monthTicked([PAGE.dates[0]]), false, "a month with nothing to tick");
 });
 
-test("Archive asks first, archives the ticked dates and reads the page again", async () => {
+test("Delete All PDFs asks first, deletes the ticked dates' PDFs and reads the page again", async () => {
   const { shell, commands } = archiving();
   const page = new ArchivePage(shell.archiving);
   await page.load();
@@ -169,12 +205,12 @@ test("Archive asks first, archives the ticked dates and reads the page again", a
   page.tick("2026-10-24", false);
 
   const asked = answerQuestions(() => false);
-  await page.archive();
-  assert.deepEqual(asked, [texts.archive.ask(2, "140 MB")]);
+  await page.remove("all");
+  assert.deepEqual(asked, [texts.archive.ask("all", 2, "24–25 Oct 2026", 8, "140 MB")]);
   assert.equal(commands("archive_scope").length, 0, "cancelled");
 
   answerQuestions(() => true);
-  await page.archive();
+  await page.remove("all");
   assert.deepEqual(commands("archive_scope")[0].args.scope, {
     kind: "dates",
     dates: ["2026-10-25", "2026-10-24"],
@@ -184,29 +220,23 @@ test("Archive asks first, archives the ticked dates and reads the page again", a
   assert.equal(commands("archive_page").length, 2);
 });
 
-test("Output PDFs only ticks the dates that hold one, asks with their size and sends the choice", async () => {
+test("Delete Output PDFs deletes from the ticked dates that hold one, asking with those", async () => {
   const { shell, commands } = archiving();
   const page = new ArchivePage(shell.archiving);
   await page.load();
   page.tick("2026-10-25", false);
   page.tick("2026-10-24", false);
-  page.choose("outputs");
-  assert.deepEqual(page.ticked, ["2026-10-24"], "its output PDFs were removed already: cleared");
-  page.tick("2026-10-25", false);
-  assert.deepEqual(page.ticked, ["2026-10-24"], "no tick");
-  assert.equal(page.bytes(), 50 * MB);
+  assert.deepEqual(page.chosen("outputs"), { dates: ["2026-10-24"], pdfs: 3, bytes: 50 * MB }, "25 Oct has none");
 
   const asked = answerQuestions(() => true);
-  await page.archive();
-  assert.deepEqual(asked, [texts.archive.askOutputs(1, "50 MB")]);
+  await page.remove("outputs");
+  assert.deepEqual(asked, [texts.archive.ask("outputs", 1, "24 Oct 2026", 3, "50 MB")]);
   assert.deepEqual(commands("archive_scope")[0].args.scope, {
     kind: "dates",
     dates: ["2026-10-24"],
     what: "outputs",
   });
-  page.choose("all");
-  page.tick("2026-10-25", false);
-  assert.deepEqual(page.ticked, ["2026-10-25"], "every PDF: it has a tick again");
+  assert.deepEqual(page.ticked, []);
   assert.deepEqual(
     page.sums(PAGE.dates.slice(1, 3)),
     {
@@ -223,7 +253,7 @@ test("Output PDFs only ticks the dates that hold one, asks with their size and s
   );
 });
 
-test("Automatic asks when it would archive now, keeps at least one day, and Off removes it", async () => {
+test("Settings' number asks when it would delete now, keeps at least one day, and Off removes it", async () => {
   const { shell, commands } = archiving();
   const page = new ArchiveAuto(shell.archiving);
   await page.load();
@@ -231,7 +261,7 @@ test("Automatic asks when it would archive now, keeps at least one day, and Off 
 
   const asked = answerQuestions(() => false);
   await page.turn(true);
-  assert.deepEqual(asked, [texts.archive.ask(3, "210 MB")]);
+  assert.deepEqual(asked, [texts.archive.ask("all", 3, "1–3 Sept 2026", 30, "210 MB")]);
   assert.equal(commands("set_archive_after_days").length, 0, "cancelled, nothing is written");
   assert.equal(page.auto, false);
 

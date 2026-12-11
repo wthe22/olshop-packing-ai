@@ -1,6 +1,7 @@
-//! V6: the summary PDF's printed counts, read back as text, equal the date files' — the orders, units
-//! and groups of its header, the ledger of its facts page, and each group bar's orders and units,
-//! in group order. An account's summary counts that account's orders and the whole batch's ledger.
+//! V6: a summary PDF saved on request, its printed counts read back as text, equal the date files':
+//! the orders, units and groups of its header, the ledger of its facts page, and each group bar's
+//! orders and units, in group order. An account's summary counts that account's orders and the whole
+//! batch's ledger.
 
 use std::path::Path;
 use std::sync::OnceLock;
@@ -37,17 +38,6 @@ fn ledger_re() -> &'static Regex {
         Regex::new(r"(\d+) pages read\D+(\d+) written\D+(\d+) left out")
             .expect("built-in ledger regex")
     })
-}
-
-/// The batch's summary PDF in `output_dir`, printing the batch's counts.
-pub(crate) fn check_summary(batch: &Batch, output_dir: &Path, findings: &mut Findings) {
-    let file = &batch.summary_pdf;
-    let path = output_dir.join(file);
-    if !path.is_file() {
-        findings.error(format!("{file} was not written"));
-        return;
-    }
-    check_counts(batch, batch, &path, file, findings);
 }
 
 /// A summary of `batch` saved on request: its header and group bars count the account's orders and

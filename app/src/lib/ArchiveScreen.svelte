@@ -1,9 +1,8 @@
 <script lang="ts">
-  // The Archive page (ui/archive.md): every date by month with its orders, its input and output PDFs
-  // and its size by part (a folded month adds them up), a tick on each date that can be archived, and
-  // a foot with what the ticked dates' PDFs take, every PDF or the outputs only, and **Archive**.
-  // Read-only, the dates and sizes only. The state is
-  // `archivePage.svelte.ts`.
+  // The Cleanup page (ui/archive.md): every date by month with its orders and its size by part, the
+  // input and output PDFs each with its count under it (a folded month adds them up), a tick on each
+  // date that holds a PDF, and a foot with the ticked dates, their PDFs' size, **Delete Output PDFs**
+  // and **Delete All PDFs**. Read-only, the dates and sizes only. The state is `archivePage.svelte.ts`.
   import { onMount } from "svelte";
   import type { Archiving } from "./archiving.svelte";
   import { ArchivePage } from "./archivePage.svelte";
@@ -13,7 +12,6 @@
   import { texts } from "../texts";
   import { formatMonth, formatShortDay } from "../dates";
   import { formatSize } from "../size";
-  import Icon from "./Icon.svelte";
   import ProgressLine from "./ProgressLine.svelte";
 
   let { archiving, today }: { archiving: Archiving; today: string } = $props();
@@ -57,22 +55,16 @@
       <div class="group">
         <table>
           <thead>
-            <tr class="over">
-              <th class="tick" rowspan="2"></th>
-              <th rowspan="2">{words.dateHead}</th>
-              <th class="number" rowspan="2">{words.ordersHead}</th>
-              <th class="group-head" colspan="2">{words.pdfsHead}</th>
-              <th class="group-head" colspan="5">{words.sizeHead}</th>
-              <th class="state" rowspan="2"></th>
-            </tr>
-            <tr class="under">
-              <th class="number">{words.inputsHead}</th>
-              <th class="number">{words.outputsHead}</th>
+            <tr>
+              <th class="tick"></th>
+              <th>{words.dateHead}</th>
+              <th class="number">{words.ordersHead}</th>
               <th class="number">{words.inputsHead}</th>
               <th class="number">{words.outputsHead}</th>
               <th class="number">{words.dataHead}</th>
-              <th class="number">{words.othersHead}</th>
+              <th class="number">{words.otherHead}</th>
               <th class="number">{words.totalHead}</th>
+              <th class="state"></th>
             </tr>
           </thead>
           {#each list as month (month.key)}
@@ -97,7 +89,7 @@
                     />
                   {/if}
                 </td>
-                <td colspan={open ? 10 : 1}>
+                <td colspan={open ? 8 : 1}>
                   <button class="month" onclick={() => folds.toggle(month)}>
                     <span class="chevron" class:open>▸</span>
                     {formatMonth(month.key)}
@@ -106,10 +98,12 @@
                 {#if !open}
                   {@const sums = shown.sums(month.rows)}
                   <td class="number">{sums.orders}</td>
-                  <td class="number">{sums.input_pdfs}</td>
-                  <td class="number">{sums.output_pdfs}</td>
-                  <td class="number">{formatSize(sums.input_bytes)}</td>
-                  <td class="number">{formatSize(sums.output_bytes)}</td>
+                  <td class="number"
+                    >{formatSize(sums.input_bytes)}<small>{words.pdfCount(sums.input_pdfs)}</small></td
+                  >
+                  <td class="number"
+                    >{formatSize(sums.output_bytes)}<small>{words.pdfCount(sums.output_pdfs)}</small></td
+                  >
                   <td class="number">{formatSize(sums.data_bytes)}</td>
                   <td class="number">{formatSize(sums.other_bytes)}</td>
                   <td class="number">{formatSize(sums.size_bytes)}</td>
@@ -120,7 +114,7 @@
                 {#each month.rows as row (row.date)}
                   <tr class:archived={row.archived}>
                     <td class="tick">
-                      {#if shown.pdfsOf(row) && !access.readOnly}
+                      {#if shown.canTick(row) && !access.readOnly}
                         <input
                           type="checkbox"
                           aria-label={words.tickDate(row.date)}
@@ -137,10 +131,12 @@
                         >{/if}</td
                     >
                     <td class="number">{row.orders}</td>
-                    <td class="number">{row.input_pdfs}</td>
-                    <td class="number">{row.output_pdfs}</td>
-                    <td class="number">{formatSize(row.input_bytes)}</td>
-                    <td class="number">{formatSize(row.output_bytes)}</td>
+                    <td class="number"
+                      >{formatSize(row.input_bytes)}<small>{words.pdfCount(row.input_pdfs)}</small></td
+                    >
+                    <td class="number"
+                      >{formatSize(row.output_bytes)}<small>{words.pdfCount(row.output_pdfs)}</small></td
+                    >
                     <td class="number">{formatSize(row.data_bytes)}</td>
                     <td class="number">{formatSize(row.other_bytes)}</td>
                     <td class="number">{formatSize(row.size_bytes)}</td>
@@ -154,25 +150,15 @@
           {/each}
         </table>
         {#if !access.readOnly}
+          {@const foot = shown.foot()}
           <div class="foot">
             <span class="grow"
-              >{shown.ticked.length > 0
-                ? words.foot(shown.ticked.length, formatSize(shown.bytes()), shown.what === "outputs")
-                : ""}</span
+              >{foot.dates > 0 ? words.foot(foot.dates, foot.range, formatSize(foot.bytes)) : ""}</span
             >
-            <div class="segmented" role="radiogroup" aria-label={words.what}>
-              {#each ["all", "outputs"] as const as what (what)}
-                <button
-                  role="radio"
-                  aria-checked={shown.what === what}
-                  class:chosen={shown.what === what}
-                  onclick={() => shown.choose(what)}>{what === "all" ? words.allPdfs : words.outputPdfs}</button
-                >
-              {/each}
-            </div>
-            <button class="primary" disabled={shown.ticked.length === 0} onclick={shown.archive}
-              ><Icon name="archive" size={16} />{words.archive}</button
+            <button disabled={shown.chosen("outputs").dates.length === 0} onclick={() => shown.remove("outputs")}
+              >{words.deleteOutputs}</button
             >
+            <button disabled={foot.dates === 0} onclick={() => shown.remove("all")}>{words.deleteAll}</button>
           </div>
         {/if}
       </div>
@@ -254,24 +240,19 @@
     border-top-right-radius: var(--radius-lg);
   }
 
-  /* The heads under PDFs and Size: no corner of the box is theirs. */
-  tr.under th {
-    border-radius: 0;
-  }
-
-  th.group-head {
-    text-align: center;
-  }
-
-  /* The heads beside the two rows of heads stand on the same line as the lower row. */
-  th {
-    vertical-align: bottom;
-  }
-
   td {
-    padding: 0.3rem 0.4rem;
+    padding: 0.35rem 0.4rem;
     border-top: 1px solid var(--border-soft);
     white-space: nowrap;
+    vertical-align: top;
+  }
+
+  /* A size's count of PDFs, small under it. */
+  td small {
+    display: block;
+    color: var(--text-faint);
+    font-size: 0.75rem;
+    line-height: 1.2;
   }
 
   /* A number keeps its width whatever its month shows, so the columns never move. */
@@ -351,9 +332,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .foot button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+  .foot button + button {
+    margin-left: -0.5rem;
   }
 </style>

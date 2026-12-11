@@ -27,15 +27,23 @@ pub(crate) fn input_name(batch: BatchId, pdf: PdfId, sha256: &Sha256) -> String 
     )
 }
 
-/// Whether `name` is a stored label PDF's, `{batch} Input {pdf} {short hash}.pdf`, of any batch.
-pub fn is_input_name(name: &str) -> bool {
+/// Whether `name` is a stored input PDF the date's records name: `{batch} Input {pdf} {short hash}.pdf`
+/// of an input of `day`, live or not. A copy under another name is not.
+pub fn is_known_input(name: &str, day: &Day) -> bool {
     let Some(stem) = name.strip_suffix(".pdf") else {
         return false;
     };
     let parts: Vec<&str> = stem.split(' ').collect();
-    let digits = |part: &str| !part.is_empty() && part.chars().all(|c| c.is_ascii_digit());
-    matches!(parts.as_slice(), [batch, "Input", pdf, hash]
-        if digits(batch) && digits(pdf) && !hash.is_empty() && hash.chars().all(|c| c.is_ascii_hexdigit()))
+    let [batch, "Input", pdf, _] = parts.as_slice() else {
+        return false;
+    };
+    let (Ok(batch), Ok(pdf)) = (batch.parse::<u8>(), pdf.parse::<u8>()) else {
+        return false;
+    };
+    let pdf = PdfId::new(pdf);
+    day.inputs
+        .get(&pdf)
+        .is_some_and(|input| name == input_name(BatchId::new(batch), pdf, &input.sha256))
 }
 
 /// The file names of the live batches' inputs.

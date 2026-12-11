@@ -1,6 +1,5 @@
 //! The Day screen's data from a date's files: the live batches, newest first, each with its group
-//! PDFs, accounts, Sent marks, Printed ticks and summary PDF, the copies left out, its warnings and
-//! errors; the outputs the open-time checks found missing, the inputs that cannot be used, and a date
+//! PDFs, accounts, Sent marks and Printed ticks, the copies left out, its warnings and errors; the outputs the open-time checks found missing, the inputs that cannot be used, and a date
 //! that cannot be written.
 
 use std::collections::BTreeSet;
@@ -10,7 +9,7 @@ use packing_engine::accounts::Account;
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{BatchSaved, LeftOutReason, OrderContent, account_counts};
 use packing_engine::sorting::{REST_CODE, REST_NAME};
-use packing_store::{InputState, LiveBatch, OlderData, OlderVersion, outputs_removed};
+use packing_store::{InputState, LiveBatch, OlderData, OlderVersion};
 use serde::Serialize;
 
 use super::damage::date_problem;
@@ -62,11 +61,17 @@ fn content_runs(contents: &[OrderContent], orders: &[u16]) -> Vec<ContentRun> {
         .collect()
 }
 
-/// What the open-time check found of an output: its card offers **Restore**.
+/// An output PDF not in the folder, as the open-time checks found it.
 #[derive(Clone, Copy, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FileProblem {
+    /// Every input PDF its orders come from is there: its **Print** and **Open**, greyed, make it
+    /// again.
+    Gone,
+    /// An input PDF its orders come from is gone too: it cannot be made; no button.
     Missing,
+    /// The date holds no input PDF: its PDFs were deleted; no button.
+    Deleted,
 }
 
 /// One copy left out of a batch: where it is, and why.
@@ -114,7 +119,6 @@ pub struct BatchView {
     accounts: Vec<AccountOrders>,
     left_out: Vec<LeftOutView>,
     pdfs: Vec<GroupPdfView>,
-    summary: String,
     /// The read's warnings, then the verifier's on a batch saved anyway.
     warnings: Vec<String>,
     /// The verifier's errors: only on a batch saved anyway.
@@ -133,11 +137,8 @@ pub struct Totals {
 #[derive(Serialize)]
 pub struct DayOverview {
     day: String,
-    /// Its PDFs were removed (archive.md): nothing that needs one is offered.
+    /// Its PDFs were all deleted (archive.md): nothing that needs one is offered.
     archived: bool,
-    /// Its output PDFs were removed, its label PDFs kept: **Open** and **Print** write one again,
-    /// and none is marked missing.
-    outputs_removed: bool,
     batches: Vec<BatchView>,
     totals: Totals,
     /// What keeps a part of the date from being used: damage, an input missing or changed.
@@ -168,12 +169,11 @@ pub(super) fn overview(
 ) -> DayOverview {
     let date = day.files.day();
     let output = day.folder.dir();
-    let removed = outputs_removed(output, date);
     let batches: Vec<BatchView> = date
         .live
         .iter()
         .rev()
-        .map(|(batch, live)| batch_view(day, *batch, live, removed, accounts))
+        .map(|(batch, live)| batch_view(day, *batch, live, accounts))
         .collect();
     let mut problems = Vec::new();
     problems.extend(date_problem(day.files.damage()));
@@ -190,7 +190,6 @@ pub(super) fn overview(
     DayOverview {
         day: date.date.to_string(),
         archived: day.archived,
-        outputs_removed: removed,
         totals: Totals {
             batches: batches.len(),
             orders: batches.iter().map(|b| b.orders).sum(),
@@ -217,23 +216,31 @@ pub(super) fn overview(
     }
 }
 
-fn batch_view(
-    day: &OpenDay,
-    batch: BatchId,
-    live: &LiveBatch,
-    removed: bool,
-    accounts: &[Account],
-) -> BatchView {
+fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, accounts: &[Account]) -> BatchView {
     let output = day.folder.dir();
     let saved = &live.saved;
-    // Outputs removed on purpose are not missing: they are written again when asked.
-    let problem = |file: &str| {
-        (!removed
-            && day
-                .outputs
-                .iter()
-                .any(|missing| missing.batch == batch && missing.file == file))
-        .then_some(FileProblem::Missing)
+    let problem = |file: &str, group: &str| {
+        if day.archived {
+            return (!output.join(file).is_file()).then_some(FileProblem::Deleted);
+        }
+        if !day
+            .outputs
+            .iter()
+            .any(|missing| missing.batch == batch && missing.file == file)
+        {
+            return None;
+        }
+        let input_gone = day.inputs.iter().any(|input| {
+            input.batch == batch
+                && saved
+                    .orders
+                    .iter()
+                    .any(|order| order.group == group && order.pdf == input.pdf)
+        });
+        Some(match input_gone {
+            true => FileProblem::Missing,
+            false => FileProblem::Gone,
+        })
     };
     let pdfs = saved
         .outputs
@@ -269,15 +276,10 @@ fn batch_view(
                     .get(group)
                     .map(|time| time.zoned().strftime("%H:%M").to_string()),
                 printed: live.printed.contains(group),
-                problem: problem(&file.file),
+                problem: problem(&file.file, group),
             })
         })
         .collect();
-    let summary = saved
-        .outputs
-        .iter()
-        .find(|file| file.group.is_none())
-        .map_or_else(String::new, |file| file.file.clone());
     BatchView {
         batch,
         time: live.modify_time.zoned().strftime("%H:%M").to_string(),
@@ -293,7 +295,6 @@ fn batch_view(
             .collect(),
         left_out: left_out(saved),
         pdfs,
-        summary,
         warnings: saved.warnings.iter().map(|f| f.text.clone()).collect(),
         errors: saved.errors.iter().map(|f| f.text.clone()).collect(),
         folder: output.display().to_string(),

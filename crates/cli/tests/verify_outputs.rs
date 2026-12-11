@@ -18,7 +18,6 @@ use packing_engine::record::{BatchSaved, Datetime, InputPdf, OutputFile};
 use packing_engine::repeats::{Choices, sort_out};
 use packing_engine::sorting::{plan_of, sort_batch};
 use packing_engine::workflows::load_bundled;
-use packing_pdf::summary_pdf::{SummaryFacts, write_summary};
 use packing_pdf::{read, write};
 use packing_store::{DateFiles, DateFolder, input_path, partial_dir, store_input};
 use packing_verify::{BatchCheck, Findings, verify_batch};
@@ -118,8 +117,8 @@ fn described(path: &Path, group: Option<&str>) -> OutputFile {
     }
 }
 
-/// Write the draft's group PDFs, each with `change` applied to its pages, then its summary; stage
-/// the date's files as the commit would write them and verify.
+/// Write the draft's group PDFs, each with `change` applied to its pages; stage the date's files as
+/// the commit would write them and verify.
 fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>)) -> Findings {
     let data = TempDir::new(tag);
     let Draft {
@@ -138,32 +137,11 @@ fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>))
     let opened = read::open_all(pdfium, &sources).unwrap();
     for (file, mut group_pages) in pages {
         change(&mut group_pages);
-        // A name with characters the summary draws in its CID font, whose text lopdf cannot read.
+        // A file name with characters beyond ASCII.
         let out = partial.join(format!("Kaca é × {file}"));
         write::copy_pages(pdfium, &opened, &group_pages, &out).unwrap();
         record.outputs.push(described(&out, Some("Z")));
     }
-    // The group bar names the group with characters drawn in the CID font too; the verifier reads
-    // the bar's counts, not its name.
-    record.sort_rule.label_groups[0].name = "Kaca é ×".into();
-    let summary_path = partial.join("1 Summary.pdf");
-    write_summary(
-        pdfium,
-        &summary_path,
-        &SummaryFacts {
-            date: folder.date(),
-            record: &record,
-            account: None,
-            app: "0.3.3",
-            couriers: &[],
-            accounts: &[],
-            input_shops: &Default::default(),
-        },
-        "07:00",
-    )
-    .unwrap();
-    record.outputs.push(described(&summary_path, None));
-
     let mut next = files.day().clone();
     next.save_batch(record, false, Datetime::now()).unwrap();
     files.stage(&next).unwrap();

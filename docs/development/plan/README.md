@@ -9,23 +9,22 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-11)
 
-- **Handoff of 2026-12-11 (latest) — Archive the output PDFs only.** The owner's words of 2026-12-11:
-  "also for archive i think i need to add a way only to delete output pdfs. and also this will affect some
-  workflow like search, where output pdf is shown. if this happens, show input pdf instead"; and "the main
-  purpose of check / fix data is to fix records like orders.toml and order-content.csv. output pdf is not
-  important and can be reconstructed from day.toml at any time"
-  ([D-APP-54](../../software-design/decisions/date-files.md)). The Archive page's foot has *All PDFs* ·
-  *Output PDFs only*; the second keeps the label PDFs. Such a date says *Outputs removed* on the Archive
-  page and *Output PDFs removed* on the Day screen, without ⚠ missing marks; **Open** and **Print** write a
-  group PDF, summary or reprint again. Search's **Open** shows the label PDF at the order's page when the
-  group PDF is gone. Check data and **Fix** no longer need the group PDFs. The owner's later words: the
-  Archive page shows each date's PDFs as inputs and outputs and its size as inputs, outputs, data, others
-  and total, a folded month adding them up. Open, asked in chat on 2026-12-11 with three drawings: what
-  the Day screen shows once some removed outputs are written back (today the grey line goes and the rest
-  show ⚠ missing); the answer is built before the next build. What to do: on a copy of the data folder,
-  tick an old date, choose *Output PDFs only*, **Archive**; open the date, **Open** a group PDF and a
-  reprint; search one of its orders and **Open** it; Check data › **Check** that date. Write anything
-  wrong in chat.
+- **Handoff of 2026-12-11 (latest) — Cleanup.** The owner's words of 2026-12-11: the Archive page is
+  **Cleanup**; "using slider for this job is totally unnecessary"; "just delete known PDF files, and the app
+  shows input/output for only known files. the rest goes to others"; "stop writing summary PDFs"
+  ([D-APP-55](../../software-design/decisions/date-files.md)). The page has the columns Date, Orders, Inputs,
+  Outputs, Data, Other, Total and a state, and two buttons, **Delete Output PDFs** and **Delete All PDFs**,
+  each asking first what goes, what stays and what no longer works. Dates apart show as spans. A saved batch
+  writes no summary PDF. The Day screen shows each output PDF by what the folder holds: **Print** and
+  **Open**; greyed (pressing makes it again); *⚠ missing*; or *PDF deleted*. What to do: on a copy of the
+  data folder, open Cleanup, tick some dates (some apart), press both buttons and read both questions; on a
+  date with Output PDFs deleted, open the Day screen, **Open** a group PDF and a reprint; delete one input
+  PDF and look at ⚠ missing; save a batch and see that no summary PDF is written; run
+  `python tools/delete-summary-pdfs.py <copy of the data folder>` (a dry run) and read what it lists. Write
+  anything wrong in chat.
+- **Question for the owner (open).** Drop `summary_pdf_path` from `day.toml` in the same migration as the
+  planned `orders.csv` column change? It is empty for new batches and ignored on older ones. Default: yes,
+  once the owner confirms the `orders.csv` columns.
 - **Handoff of 2026-12-10 — Check data never gives up.** The owner's words of 2026-12-10: "why
   stop at unknown courier? it doent make sense to simply give up. i clearly want every data to be
   consistent"; the check against the latest format on this page; "when asking about a logo, can the pdf

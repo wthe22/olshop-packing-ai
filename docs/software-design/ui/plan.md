@@ -20,7 +20,7 @@ on a normal day the owner checks the counts and presses **Save batch**.
 │                                                                                        │
 │  [Add Group]                                         [Edit sort rule]                  │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│  Summary PDF (all accounts): 3 Summary.pdf                         [ Save batch ]      │
+│                                                                    [ Save batch ]      │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 

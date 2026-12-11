@@ -4,8 +4,7 @@ Continues [A day's batches](02-a-day.md#a-normal-batch-step-by-step).
 
 ## Saving and the check
 
-**Save batch** copies the label files into the date's folder, writes the group PDFs and the
-summary PDF, and then a separate checker reads every written page back and compares it with the
+**Save batch** copies the label files into the date's folder, writes the group PDFs, and then a separate checker reads every written page back and compares it with the
 source pages and the plan: a doubled, missing, swapped or foreign page is caught before you print.
 The stage and a progress bar show while it runs (*Copying inputs*, *Writing*, *Verifying*, *Saving*).
 
@@ -19,8 +18,9 @@ When the checker finds something, a dialog lists the errors and the warnings apa
 
 ![The Day screen after saving](images/05-day.png)
 
-The new batch is on top with a green line "Batch 3 saved: 3 group PDFs and the summary PDF." **Print** or
-**Open** each group PDF, and **Open** the summary PDF, and print them. The summary PDF's first page lists
+The new batch is on top with a green line "Batch 3 saved: 3 group PDFs." **Print** or
+**Open** each group PDF and print them. Press **Summary** to see the summary, made from the saved orders;
+**Save to PDF** there saves it where you choose. Its first page lists
 the orders per courier by name, the accounts of the batch with their orders and units, the warnings, the
 label files read and the sort rule with how its labels are ordered and each group's filter; then each
 group's order contents, numbered `A-1`, `A-2`, … in the
@@ -30,10 +30,10 @@ line under each group.
 
 - **Left out: 3 ▸** on a card lists each copy left out and why: a repeat (and the copy that stays) or
   an order saved earlier in another batch.
-- **Open** or **Print** on a file that is gone from the date's folder writes it again from the stored
-  labels, checks it like the original, then opens it. To see an old batch's summary PDF in the current
-  layout, delete it in Explorer and press **Open**. **⚠ missing** before **Open** says the file was gone
-  when the date opened.
+- A group PDF that is gone from the date's folder shows **Print** and **Open** greyed: press one and the
+  file is made again from the stored input PDFs, checked like the original, then opened. *⚠ missing* with no
+  button says an input PDF it is made from is gone or changed. *PDF deleted* says the date's PDFs were
+  deleted on the Cleanup page.
 
 ## Several batches a day
 

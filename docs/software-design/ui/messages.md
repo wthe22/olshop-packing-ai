@@ -51,8 +51,8 @@ the bold words on the row, the rest when the row is opened ([D-UI-21](../decisio
 | Note | `packing-app.toml`, `parser.toml` or `config.toml` of this version or older holds a key this version does not know | In Settings › *Data*, row *Kept, not read*: *`<file>`, line `<n>`: `<key>` is not a key this version knows. It is kept and not used.* |
 | Stop | `packing-app.toml`, `parser.toml` or `config.toml` is of a newer major | **`<file>`: schema `<x.y>` is of a newer format: this copy reads `<1.x>`. Update this copy.** |
 | Warning | An input of a live batch is missing or changed | **`<file>`, an input of batch `<b>`, is missing or has changed.** Amend, reprint and reading labels again cannot use it. |
-| Warning | An output is missing | On its batch card: **⚠ missing**; **Open** and **Print** write it again and check it. |
-| Note | The date's output PDFs were removed (Archive's *Output PDFs only*) | Muted on the Day screen: *Output PDFs removed: Open and Print write them again from the label PDFs.* No **⚠ missing** marks. |
+| Warning | An output is gone and an input PDF it is made from is gone or changed | On its row: **⚠ missing**, no button. When every input PDF it is made from is there, **Print** and **Open** are greyed and make it again (tooltip *`<file>` is not in the folder: Open and Print make it again.*). |
+| Note | The date holds no input PDF (Cleanup) | On each output PDF row of the Day screen: *PDF deleted*, no button. On the Cleanup page: *All PDFs deleted* or *Output PDFs deleted*. |
 | Note | Data of v0.1 or v0.4 in the data folder | **This folder also holds data of Packing `<v0.1 / v0.4>` (`<labels\ / Toko Contoh\, …>`). It is not read.** [Open folder] |
 
 ## Checking and reading labels again
@@ -61,8 +61,8 @@ the bold words on the row, the rest when the row is opened ([D-UI-21](../decisio
 |---|---|---|
 | Note | **Check** on the [Check data](check-data.md) page found orders that differ from their labels, or a batch or sort rule with no label order | *2 orders differ, no label order ▸*, each field `<Order ID> · <field>: <saved> → <label>`, each batch *Batch 1 · Label order: (none) → \<legacy order\>*, and **Fix**; *1 rule has no label order and prints in the legacy order.* in the Sort rules section; the foot *3 dates and 1 sort rule to fix* and **Fix all**. None: *Matches its labels.*, *Each sort rule has its label order.* |
 | Note | **Stop** on the Check data page | *Stopped: not checked* on the date being read |
-| Note | **Check** found a logo or tag the rules do not know, values that look wrong, or an older format | *1 courier logo to name*, each *Courier logo not known · 3 orders keep their courier* and **Name**; *2 values to look at*, each `<Order ID> · City: "Kota Bandung " has stray spaces` (or *Courier zzz is not in the rules*, *Shop … is in no account*, *No items*, *`<product>`: quantity 0*, *Pages 3-9 are not in its label PDF*, *Weight 0 g*); *older format*, *Older format (3.0): Fix writes it as this version does* |
-| Note | **Check** on a date it cannot read | *No batch*, *Archived*, *Changed outside Packing: open the date*, *Label PDF missing: `<file>`*, or why |
+| Note | **Check** found a logo or tag the rules do not know, values that look wrong, or an older format | *1 courier logo to name*, each *Courier logo not known · 3 orders keep their courier* and **Name**; *2 values to look at*, each `<Order ID> · City: "Kota Bandung " has stray spaces` (or *Courier zzz is not in the rules*, *Shop … is in no account*, *No items*, *`<product>`: quantity 0*, *Pages 3-9 are not in its input PDF*, *Weight 0 g*); *older format*, *Older format (3.0): Fix writes it as this version does* |
+| Note | **Check** on a date it cannot read | *No batch*, *All PDFs deleted*, *Changed outside Packing: open the date*, *Input PDF missing: `<file>`*, or why |
 | Stop | A batch's group PDFs do not match its labels read again | **The labels were not read again: the group PDFs do not match. Nothing was written.** `<findings>` |
 | Stop | An input of a batch is missing or changed | **`<file>`, an input of batch `<b>`, is missing or has changed.** Nothing was written. |
 | Stop | Reading labels again with no saved orders to correct, and the labels give other group PDF names, an unknown logo or tag, or a shop in no account | **Batch `<b>` cannot be read again: `<why>`. Nothing was written.** |

@@ -5,7 +5,7 @@ Every change to a date — a save, an amend, a revert, a reprint, a missing outp
 
 ## A commit
 
-1. Write what the change makes into `.partial/` of the date folder: the outputs (group PDFs, summary PDF,
+1. Write what the change makes into `.partial/` of the date folder: the outputs (group PDFs,
    reprint), then `orders.csv`, `order-contents.toml` and `day.toml` as they will be. A mark (Print, the
    printed tick) writes only `day.toml`.
 2. Verify the outputs there when the change has any ([verification](../app/verification.md)).

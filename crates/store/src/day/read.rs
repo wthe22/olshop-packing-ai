@@ -311,10 +311,13 @@ fn batch_saved(
             group: Some(group.code.clone()),
         })
         .collect();
-    outputs.push(OutputFile {
-        file: batch.summary_pdf_path.clone(),
-        group: None,
-    });
+    // A summary PDF an older save wrote: kept in the record as it was, never an output.
+    if !batch.summary_pdf_path.is_empty() {
+        outputs.push(OutputFile {
+            file: batch.summary_pdf_path.clone(),
+            group: None,
+        });
+    }
     let findings = |texts: &[String], of_input: fn(&LabelPdf) -> &Vec<String>| {
         texts
             .iter()

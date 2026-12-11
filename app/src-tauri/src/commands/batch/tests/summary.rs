@@ -19,7 +19,6 @@ fn a_summary_is_read_without_writing_a_file() {
     read(&state);
     save(&state);
     let output = program.path().join("data").join(DAY);
-    fs::remove_file(output.join("1 Summary.pdf")).unwrap();
 
     let of = |batch, account| summary_of(&state, DAY, (batch, account), SummaryOrder::default());
     let batch = of(Some(BatchId::new(1)), None).unwrap();

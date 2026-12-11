@@ -39,7 +39,8 @@ fn date(year: i16, month: i8, day: i8) -> Date {
     jiff::civil::date(year, month, day)
 }
 
-/// Batch 1 saved `days_ago` days before today, with its input and its two outputs in its folder.
+/// Batch 1 saved `days_ago` days before today, with its input, its two group PDFs and the summary
+/// PDF an older save wrote in its folder.
 fn saved_date(data_dir: &std::path::Path, days_ago: i64) -> Date {
     let date = today().saturating_sub(days_ago.days());
     let folder = DateFolder::new(data_dir, date);
@@ -132,8 +133,8 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
             &before["orders"],
             &before["archive"]["pdfs"]
         ),
-        (&Value::Bool(false), &Value::from(3), &Value::from(4)),
-        "three orders; the input and two outputs to delete"
+        (&Value::Bool(false), &Value::from(3), &Value::from(3)),
+        "three orders; the input and the two group PDFs to delete, not the summary PDF"
     );
     assert_eq!(
         page_row(&state, today)["archive"],
@@ -143,7 +144,7 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
 
     let asked = preview(&state, &ArchiveScope::OlderThan { days: 60 }).unwrap();
     assert_eq!(asked.dates, [old.to_string()]);
-    assert_eq!(asked.pdfs, 4);
+    assert_eq!(asked.pdfs, 3);
     let all = preview(&state, &ticked(&[old, recent, today])).unwrap();
     assert_eq!(
         all.dates,
@@ -177,7 +178,7 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
         serde_json::json!([]),
         "no missing input is named"
     );
-    assert_eq!(shown["batches"][0]["pdfs"][0]["problem"], Value::Null);
+    assert_eq!(shown["batches"][0]["pdfs"][0]["problem"], "deleted");
     assert_eq!(
         revert(&state, &old.to_string(), BatchId::new(1), None),
         Err(ARCHIVED.to_string())
@@ -189,18 +190,22 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
 }
 
 #[test]
-fn output_pdfs_only_keeps_the_label_pdfs_and_the_date_says_so() {
+fn delete_output_pdfs_keeps_the_input_pdfs_and_the_date_says_so() {
     let (_program, state, [_, recent, _]) = three_dates("app-archive-outputs");
     let day = recent.to_string();
     let before = page_row(&state, recent);
     assert_eq!(
         (&before["outputs"]["pdfs"], &before["outputs_removed"]),
-        (&Value::from(3), &Value::Bool(false)),
-        "the two group PDFs and the summary PDF, not the label PDF"
+        (&Value::from(2), &Value::Bool(false)),
+        "the two group PDFs: not the input PDF, nor the summary PDF an older save wrote"
     );
     assert_eq!(
         (&before["input_pdfs"], &before["output_pdfs"]),
-        (&Value::from(1), &Value::from(3))
+        (&Value::from(1), &Value::from(2))
+    );
+    assert!(
+        before["other_bytes"].as_u64() > Some(0),
+        "the summary PDF is other"
     );
     assert!(before["input_bytes"].as_u64() > Some(0) && before["output_bytes"].as_u64() > Some(0));
     assert!(before["data_bytes"].as_u64() > Some(0));
@@ -217,7 +222,7 @@ fn output_pdfs_only_keeps_the_label_pdfs_and_the_date_says_so() {
         dates: vec![day.clone()],
         what: ArchiveWhat::Outputs,
     };
-    assert_eq!(preview(&state, &outputs).unwrap().pdfs, 3);
+    assert_eq!(preview(&state, &outputs).unwrap().pdfs, 2);
     let done = archive_dates(&state, &outputs, &|_| {}).unwrap();
     assert!(
         done.archived.is_empty() && done.left.is_empty(),
@@ -233,7 +238,7 @@ fn output_pdfs_only_keeps_the_label_pdfs_and_the_date_says_so() {
         ),
         (&Value::Bool(false), &Value::Bool(true), &Value::Null)
     );
-    assert_eq!(after["archive"]["pdfs"], 1, "the label PDF is left");
+    assert_eq!(after["archive"]["pdfs"], 1, "the input PDF is left");
     assert_eq!(
         (
             &after["input_pdfs"],
@@ -243,14 +248,11 @@ fn output_pdfs_only_keeps_the_label_pdfs_and_the_date_says_so() {
         (&Value::from(1), &Value::from(0), &Value::from(0))
     );
     let shown = serde_json::to_value(overview(&state, &day).unwrap()).unwrap();
-    assert_eq!(
-        (&shown["archived"], &shown["outputs_removed"]),
-        (&Value::Bool(false), &Value::Bool(true))
-    );
+    assert_eq!(shown["archived"], Value::Bool(false));
     assert_eq!(
         shown["batches"][0]["pdfs"][0]["problem"],
-        Value::Null,
-        "removed on purpose: not missing"
+        Value::from("missing"),
+        "not in the folder, and its made-up input is not the one the record hashes: no button"
     );
     assert!(
         preview(&state, &outputs).unwrap().dates.is_empty(),

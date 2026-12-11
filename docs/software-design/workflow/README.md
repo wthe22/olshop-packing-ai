@@ -60,7 +60,7 @@ writer ([verification](../app/verification.md)); the store's checks re-read what
 | I9 | Store: inputs by content (step 11) | Store: SHA-256 at open; verifier V2 | Open, save, reprint, read labels again |
 | I10 | Store: the summary taken after every commit (step 15) | Store: every summary read at every start; a changed seal read again | Open, focus |
 | I11 | PDF writer (step 19) | Verifier V5 on the reprint | Every reprint |
-| I12 | Summary writer (step 12, and on request) | Verifier V6: the counts read back as text | Save, a missing output, a batch's summary saved on request |
+| I12 | Summary writer (on request) | Verifier V6: the counts read back as text | A summary saved on request |
 
 What no check can prove — a label missing from the download, a filter that says the wrong thing — is what
 the owner checks on the Plan screen, and what the known-answer tests pin

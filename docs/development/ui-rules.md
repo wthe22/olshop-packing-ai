@@ -45,6 +45,9 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
   question's title names the thing; its one line says plainly what will happen and any side effect.
   Where a short word could be read two ways beside another button, the button may say how in a few words:
   *Open with default app* in the PDF viewer, beside the app's own *Open* (D-UI-26, the owner's words).
+- **Input PDF and output PDF.** The PDFs the owner downloads and the app reads are *input PDFs*; the group
+  PDFs and reprints the app writes are *output PDFs*. Never *label PDF*, in the app, the docs or the code's
+  texts.
 - **No trailing dots** on the app's own words: a button, a menu item, an option, a prompt, a state, a
   progress line (`Read file`, not `Read file…`). Progress reads `Reading labels: page 3 of 10`, `Writing
   file 2 of 3`. Data too long for its place (a file name, a product name) may be cut short with `…`, its
@@ -56,7 +59,7 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
   first and short too.
 - **No walls of text.** A question or progress card says what will happen and how much in one or two lines,
   never a table or list of every item it touches. Progress is one line and a bar.
-- Daily screens (Day, the panel) show only what daily work needs. Upkeep (sizes, storage, archiving) has a
+- Daily screens (Day, the panel) show only what daily work needs. Upkeep (sizes, storage, cleanup) has a
   page of its own.
 - No technical words: no table name, file format, hash or engine text in front of the owner unless the
   design asks for it.

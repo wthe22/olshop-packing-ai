@@ -28,13 +28,17 @@ test("the Day screen's counts read singular where they should", () => {
   );
   assert.deepEqual(
     [
-      texts.day.problem("missing"),
+      texts.day.notInFolder("1-SN.pdf"),
       texts.day.reprints(1, 3),
       texts.day.reprints(2, 1),
     ],
-    ["⚠ missing", "Reprints · 1 file · 3 orders", "Reprints · 2 files · 1 order"],
+    [
+      "1-SN.pdf is not in the folder: Open and Print make it again.",
+      "Reprints · 1 file · 3 orders",
+      "Reprints · 2 files · 1 order",
+    ],
   );
-  assert.equal(texts.day.saved(2, 1), "Batch 2 saved: 1 group PDF and the summary PDF.");
+  assert.equal(texts.day.saved(2, 1), "Batch 2 saved: 1 group PDF.");
   const stats = (...counts) => texts.day.stats(...counts).map(({ n, word }) => `${n} ${word}`);
   assert.deepEqual(
     [stats(1, 2, 3, 0), stats(2, 729, 5, 1)],

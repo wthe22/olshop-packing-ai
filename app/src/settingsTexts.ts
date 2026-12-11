@@ -29,7 +29,7 @@ export const settingsTexts = {
 
   about: "About",
   tagline:
-    "Sorts the day's label PDFs into group PDFs to print, with a summary PDF to pick and pack by.",
+    "Sorts the day's input PDFs into group PDFs to print, with a summary to pick and pack by.",
   version: "Version",
   built: "Built",
   pdfium: "PDFium",

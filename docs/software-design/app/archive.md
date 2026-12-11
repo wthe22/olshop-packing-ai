@@ -1,57 +1,69 @@
-# Archive
+# Cleanup
 
-A date kept with as little storage as possible ([D-APP-43](../decisions/date-files.md)). **Archive** deletes
-every PDF of the date folder: the label PDFs (inputs), the group PDFs, the summary PDFs, the reprints and the
-summaries made on request. Every other file stays: `day.toml`, `orders.csv` and `order-contents.toml`.
-*Output PDFs only* deletes every PDF but the label PDFs ([D-APP-54](../decisions/date-files.md)): the
-date is not archived, and every output can be written again from its label PDFs.
+A date kept with as little storage as possible ([D-APP-43](../decisions/date-files.md),
+[D-APP-55](../decisions/date-files.md)). **Cleanup** deletes the PDFs of a date's records and nothing else.
+The page is [Cleanup](../ui/archive.md); the file is still `archive.md`, and the code and
+`archive_after_days` keep the old word.
 
-## Which date is archived
+## Known PDFs only
 
-A date is **archived** when it has a live batch and none of its live batches' inputs is in the date folder.
-Nothing is stored to say so. A date with some inputs missing is not archived: it shows the missing input
-([Messages](../ui/messages.md)). Today is never archived, by hand or on its own.
+A cleanup deletes only the PDFs the date's records name:
 
-## Archiving
+- **Input PDFs**: the stored inputs `day.toml` names by number and fingerprint, live batches' or not.
+- **Output PDFs**: the live batches' group PDFs and the reprints.
 
-- **By hand**: ticked dates on the [Archive](../ui/archive.md) page, asked first: every PDF, or the output
-  PDFs only (the foot's choice).
-- **On its own**: when the Archive page's *Automatic* is on, every date older than its number of days
-  (counted from today) that is not archived yet is archived at each start
+Every other file stays and counts under *Other*: backups, copies, summaries saved by hand, old summary PDFs
+(a summary PDF in a date folder is not a thing any more, [summary PDF](../labels/summary-pdf.md)). `day.toml`,
+`orders.csv` and `order-contents.toml` always stay.
+
+- **Delete All PDFs**: every known input and output PDF.
+- **Delete Output PDFs**: every known output PDF; the input PDFs stay, so each can be made again.
+
+## Which date was cleaned up
+
+Nothing is stored. The app looks in the folder:
+
+- no live input PDF left: **All PDFs deleted**;
+- live input PDFs there but no known output PDF: **Output PDFs deleted** (Cleanup page only).
+
+A date with some input PDFs missing is not cleaned up: it shows the missing input
+([Messages](../ui/messages.md)). Today is never cleaned up, by hand or on its own.
+
+## Cleaning up
+
+- **By hand**: ticked dates on the [Cleanup](../ui/archive.md) page, asked first
+  ([D-APP-55](../decisions/date-files.md)). A date with any known PDF has a tick; **Delete Output PDFs** acts
+  on the ticked dates that hold a known output PDF.
+- **On its own**: when Settings' *Delete all PDFs of dates older than [60] days* is on, every older date
+  (counted from today) that still holds a known PDF is cleaned of all its PDFs at each start
   ([01 Start](../workflow/01-start-and-open.md#1-start)), without a question and with the same progress
   dialog. The number is `archive_after_days` of `packing-app.toml` ([data](../data/README.md#the-files));
-  missing: off. A date folder that holds no PDF is passed over without reading its files: nothing of it
-  can be archived ([D-APP-48](../decisions/app.md)).
+  missing: off. A date folder that holds no PDF is passed over without reading its files
+  ([D-APP-48](../decisions/app.md)).
 - **How**: under the data folder's lock ([One writer](../data/README.md#one-writer)), date by date, oldest
-  first: the outputs first, the inputs last, so a date that stops half way is not archived and can be archived
-  again. A file Windows refuses to delete (open in a viewer) is left and named; the rest go on. More than one
-  date shows its progress: *Archiving: 2026-10-07, 3 of 18*.
-- A date with `.partial/`, with no live batch, damaged, or opened read-only is not archived. Read-only mode
-  archives nothing.
+  first: the outputs first, the inputs last, so a date that stops half way can be cleaned again. A file
+  Windows refuses to delete (open in a viewer) is left and named; the rest go on. More than one date shows
+  its progress.
+- A date with `.partial/`, with no live batch, damaged, or opened read-only is not cleaned. Read-only mode
+  cleans nothing.
 
-## An archived date
+## A date with all PDFs deleted
 
-- **Panel**: its row is muted with the archive mark ([panel](../ui/panel.md)).
-- **Day screen**: a muted line *Archived: the PDFs of this date were removed.* Each batch card keeps its
-  groups, counts, order contents, Sent times, printed ticks, warnings and **Left out**; **Print**, **Open**,
-  the missing marks, **Read labels again**, **Amend**, **Revert** and **+ New batch** are not shown. **Day summary** and
-  the summaries still work: they are read from the date's files.
-- **Search**: its orders are found and shown; the archive icon stands in place of their tick for
-  **Reprint**, and they have no **Open**; the trace names the input and pages they came from.
+- **Panel**: its row is muted with the mark; tooltip *All PDFs deleted* ([panel](../ui/panel.md)).
+- **Day screen**: each batch card keeps its groups, counts, order contents, Sent times, printed ticks,
+  warnings and **Left out**. Every output PDF row says *PDF deleted* with no button; **Read labels again**,
+  **Amend**, **Revert** and **+ New batch** are not shown. **Day summary** and the summaries still work: they
+  are read from the date's files.
+- **Search**: its orders are found and shown; the mark stands in place of their tick for **Reprint**, and
+  they have no **Open**; the trace names the input and pages they came from. Tooltip *All PDFs deleted*.
+- **Check data**: *All PDFs deleted*: nothing to read.
 - The already-saved guard still counts its orders as saved.
 
-## A date whose output PDFs were removed
+## A date with Output PDFs deleted
 
-A date that is not archived and holds none of its live batches' outputs (group PDFs and summary PDFs) had
-its output PDFs removed. Nothing is stored to say so.
-
-- **Archive page**: *Outputs removed* in grey when it holds no output PDF at all; *Output PDFs only* gives
-  it no tick until it holds one again.
-- **Day screen**: a muted line *Output PDFs removed: Open and Print write them again from the label PDFs.*
-  and no **⚠ missing** marks. Everything else works as on any date. **Open** and **Print** on a group PDF,
-  summary PDF or reprint write it again and check it first
-  ([reprint › A missing output](reprint.md#a-missing-output)).
-- **Search**: **Open** on an order whose group PDF is not there shows its label PDF at the order's first
-  page.
-- **Check data**: its records are checked against the label PDFs; a group PDF that is not there is not
-  compared ([verification](verification.md#what-it-checks-when-labels-are-read-again)).
+Its input PDFs are there, so everything works. The Day screen shows each gone output PDF by the table in
+[Day](../ui/day.md): greyed **Print** and **Open** that make it again
+([reprint › A missing output](reprint.md#a-missing-output)), *⚠ missing* only where an input PDF it is made
+from is gone or changed. Search's **Open** on an order whose group PDF is not there shows its input PDF at the
+order's first page. Check data compares only the group PDFs still in the folder
+([verification](verification.md#what-it-checks-when-labels-are-read-again)).

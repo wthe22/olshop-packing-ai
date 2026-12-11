@@ -4,7 +4,7 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing v0.10.0-alpha.1 [Search] [Summary] [Accounts] [Sort rules] [Settings]       │
+│ [☰] Packing v0.10.0-alpha.2 [Search] [Summary] [Accounts] [Sort rules] [Settings]       │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs)  [Day summary] [+ New batch]│
 │                                                                                        │
@@ -15,7 +15,7 @@ The start screen: what has been saved on the open date, for every account, and t
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
 │  ┌ Batch 1  saved 07:40 · 3 files · 600 orders · 1 account ──────────────────────────┐ │
 │  │  1-A  Sepatu           172 orders    4 contents               [ ] [Print] [Open]  │ │
-│  │  1-B  Spion & Knalpot   35 orders    4 contents    [ ]  ⚠ missing [Print] [Open]  │ │
+│  │  1-B  Spion & Knalpot   35 orders    4 contents    [ ]  ⚠ missing                 │ │
 │  │  1-Z  Lainnya          393 orders   38 contents               [ ] [Print] [Open]  │ │
 │  │  [Summary]                Warnings: none   Left out: 3 ▸           [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
@@ -48,29 +48,38 @@ The start screen: what has been saved on the open date, for every account, and t
   ([05 After the save](../workflow/05-after-save.md#16-print-sent-and-printed)), so they survive a restart.
   They are notes only: nothing is enforced or blocked. A batch written again by an **Amend** starts with
   neither.
-- **Open** shows the group PDF, or the batch's summary PDF of all accounts, in the app's PDF viewer over the
+- **Open** shows the group PDF in the app's PDF viewer over the
   screen, titled with the date and the file and as wide as the page, and never narrower than
   44 rem, so the web view keeps **Print** on its toolbar; its **Open with default app** sends the
   file to the PC's PDF viewer, and its close or Escape returns to the screen ([D-UI-26](../decisions/ui-screens.md)). A print from either viewer
-  marks nothing. A summary PDF has no **Print** ([D-APP-29](../decisions/accounts.md)). Before **Print** or **Open**, a file that is not there any more (deleted in Explorer)
-  is written again and checked ([reprint › A missing output](../app/reprint.md#a-missing-output)), with the
-  dialog *Writing `<file>` again*; a summary PDF written again has the program's current layout. **Open
-  folder** opens the date folder in Explorer.
+  marks nothing. Before **Print** or **Open**, an output PDF that is not there any more is written again and
+  checked ([reprint › A missing output](../app/reprint.md#a-missing-output)), with the dialog *Writing `<file>`
+  again*. **Open folder** opens the date folder in Explorer.
 - **Summary** opens the batch's [Summary](summary.md) in the app, read from the date's files; its **Save to
   PDF** saves it where the owner chooses.
 - **▸** on a group PDF's row lists its order contents in printing order, as on the Plan screen
   (`Sepatu Standar Samping Motor ×1 · 80 orders`), read from the date's files.
 - **Amend** and **Revert** appear only on the newest batch ([05 After the save](../workflow/05-after-save.md)):
-  - Revert asks: "Undo batch 2?" — "Its 2 group PDFs and summary PDF are removed. Save asks for a folder
-    to copy its label PDFs into; Discard keeps no copy. Throw away its printed labels." [Save] [Discard]
-    [Cancel]. **Save** opens the Windows folder picker, titled *Choose where to keep the label PDFs of batch
-    2*; closing it reverts nothing. Saved, the green line reads *Batch 2 undone. Its label PDFs are in
+  - Revert asks: "Undo batch 2?" — "Its 2 group PDFs are removed. Save asks for a folder
+    to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels." [Save] [Discard]
+    [Cancel]. **Save** opens the Windows folder picker, titled *Choose where to keep the input PDFs of batch
+    2*; closing it reverts nothing. Saved, the green line reads *Batch 2 undone. Its input PDFs are in
     D:\Kept\2026-10-07 batch 2 reverted 14.05.* (R-APP-11)
   - Amend asks: "Redo batch 2?" — "Its labels are read again with the sort rule default. After saving,
     print its PDFs again." [Redo] [Cancel], then reads the batch's inputs again, with a progress bar, and opens the Plan screen titled
     *Redo batch 2* ([Plan](plan.md)).
-- **⚠ missing** stands before the button of an output the open-time check found missing; **Open** and
-  **Print** write it again.
+- **One row per output PDF**, by what the folder holds ([D-APP-55](../decisions/date-files.md)); a button
+  appears only if there is something to do:
+
+  | The output PDF | The row shows |
+  |---|---|
+  | is in the folder | **Print** and **Open** as usual |
+  | is gone, every input PDF it is made from is there | **Print** and **Open** greyed, like **+ New batch** on a past date; pressing makes it again (tooltip *`<file>` is not in the folder: Open and Print make it again.*) |
+  | is gone, an input PDF it is made from is gone or changed (the date still has other inputs) | *⚠ missing*, no button |
+  | is gone, the date holds no input PDF (cleaned up) | *PDF deleted*, no button |
+
+  A group PDF is made again from only the input PDFs its own orders come from; another input of the batch
+  may be gone. A reprint row follows the same table.
 - **Warnings ▸** expands the batch's warnings (the same texts as on the Plan screen).
 - **Left out: `<n>` ▸** appears when copies were left out: each order, its input and pages, the reason
   (*repeat in this batch* or *saved earlier*) and the copy that stays.
@@ -89,7 +98,7 @@ The start screen: what has been saved on the open date, for every account, and t
 - A file changed outside the program or missing (`orders.csv` or `order-contents.toml` whose hash
   `day.toml` does not hold, or that is not there; [D-APP-40](../decisions/date-files.md)) is a yellow card
   above the batches: *orders.csv was changed outside the program*, or *orders.csv is missing*. **Read labels
-  again** writes both files from the stored label PDFs ([21](../workflow/05-after-save.md#21-read-labels-again));
+  again** writes both files from the stored input PDFs ([21](../workflow/05-after-save.md#21-read-labels-again));
   **Accept** (a changed file only) takes the file as it is when it is UTF-8 text, reads and agrees with the
   other two, and the next save writes its hash; a file changed again after that is named again; a file that does not agree with `day.toml` is refused with the disagreement named; **Read only** shows what is there, hides every write of the date and refuses it
   until the program starts again. Each button's tooltip says so. Once Read only, the card's foot is the line *Read only
@@ -99,13 +108,11 @@ The start screen: what has been saved on the open date, for every account, and t
 - A data folder that also holds data of an older version shows one line: *This folder also holds data of
   Packing v0.4 (`Toko Contoh\`, …). It is not read.* [Open folder]
   ([accounts](../app/accounts.md#data-of-older-versions)).
-- **An archived date** ([archive](../app/archive.md#an-archived-date)) shows the muted line *Archived: the PDFs
-  of this date were removed.* under its title; its cards keep their groups, counts, marks and lists, without
-  **Print**, **Open**, the missing marks, **Amend**, **Revert** and **+ New batch**.
-- **A date whose output PDFs were removed**
-  ([archive](../app/archive.md#a-date-whose-output-pdfs-were-removed)) shows the muted line *Output PDFs
-  removed: Open and Print write them again from the label PDFs.* under its title, and no **⚠ missing**
-  marks; everything else is as on any date. A reprint's **Open** writes it again too.
+- **A date with all PDFs deleted** ([cleanup](../app/archive.md#a-date-with-all-pdfs-deleted)) has no line
+  of its own: each output PDF row says *PDF deleted*, and its cards keep their groups, counts, marks and
+  lists, without **Amend**, **Revert** and **+ New batch**.
+- **A date with Output PDFs deleted** ([cleanup](../app/archive.md#a-date-with-output-pdfs-deleted)) has no
+  line either: its rows follow the table above, and everything else is as on any date.
 - A date with nothing saved shows "Nothing saved on this date yet." and **New batch**.
 - **+ New batch** saves into the open date. On a date that is not today it is muted (its tooltip says
   why) and asks first: "Add a batch to Wed, 7 Oct 2026?" — "It is not today: today is Mon, 23 Nov 2026."
@@ -116,9 +123,9 @@ The start screen: what has been saved on the open date, for every account, and t
 ## Read labels again
 
 - **Read labels again** (on the yellow card) asks first: "Read labels again?" — "Every batch of this
-  date is read again from its stored label PDFs, and orders.csv and order-contents.toml are written again.
+  date is read again from its stored input PDFs, and orders.csv and order-contents.toml are written again.
   The group PDFs, Sent marks and Printed ticks stay." [Read] [Cancel]. The waiting dialog shows *Reading
-  labels: PDF 2 of 5, page 3 of 24*, the date's label PDFs counted over all its batches. What stops it is in
+  labels: PDF 2 of 5, page 3 of 24*, the date's input PDFs counted over all its batches. What stops it is in
   [21 Read labels again](../workflow/05-after-save.md#21-read-labels-again) and
   [Messages](messages.md#checking-and-reading-labels-again).
 - Read-only mode offers neither **Read labels again** nor the yellow card's buttons.

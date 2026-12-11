@@ -34,8 +34,8 @@ function draw({ yes = true, theme = "light" } = {}) {
   const pressed = [];
   const archived = [];
   const archiving = {
-    ask: async (dates) => {
-      pressed.push(`ask ${dates}`);
+    ask: async (what, dates) => {
+      pressed.push(`ask ${what} ${dates.length}`);
       return yes;
     },
     run: async (scope) => archived.push(scope),
@@ -117,7 +117,7 @@ test("Archive automatically: On asks first when dates would go, then writes the 
   await waitFor(() => assert.equal(radio(texts.archive.off).getAttribute("aria-checked"), "true"));
   await fireEvent.click(radio(texts.archive.on));
   await waitFor(() => assert.equal(radio(texts.archive.on).getAttribute("aria-checked"), "true"));
-  assert.deepEqual(pressed, ["ask 2"]);
+  assert.deepEqual(pressed, ["ask all 2"]);
   assert.deepEqual(archived, [{ kind: "older_than", days: 60 }]);
   const written = calls.find((call) => call.command === "set_archive_after_days");
   assert.deepEqual(written.args, { days: 60 });

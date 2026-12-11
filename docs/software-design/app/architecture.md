@@ -43,7 +43,7 @@ is read as written, not as meant.
 | Language | Rust (stable, edition 2024) | One language for every crate and the window's back end |
 | Window | Tauri 2 | Uses the Edge WebView2 that comes with Windows 11 |
 | Screens | Svelte 5 + SvelteKit (static adapter) + TypeScript + Vite | Plain CSS, no component library |
-| Read, copy, write PDFs | `pdfium-render` 0.9.4 + `pdfium.dll` (bblanchon/pdfium-binaries, `chromium/7881`) | Text with positions, image bytes, page copy, the summary PDF ([D-APP-1](../decisions/app.md)) |
+| Read, copy, write PDFs | `pdfium-render` 0.9.4 + `pdfium.dll` (bblanchon/pdfium-binaries, `chromium/7881`) | Text with positions, image bytes, page copy, a summary PDF saved on request ([D-APP-1](../decisions/app.md)) |
 | Verify PDFs | `lopdf` | The verifier's only PDF library: page objects, content streams, the summary's text |
 | TOML | `toml` (read) + `toml_edit` (write back keeping comments) | `packing-app.toml`, `parser.toml`, `config.toml`, `day.toml`, `order-contents.toml` |
 | Dates | `jiff` | Dates of the labels, `*_time` |

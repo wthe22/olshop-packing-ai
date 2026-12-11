@@ -21,8 +21,7 @@ Into the date folder's `.partial/` (the open-time check has settled any earlier 
 
 1. **Group PDFs**, in plan order: each order's written copy, its pages copied unchanged from the stored inputs and
    together, in printing order (step 10).
-2. **The summary PDF** of all the batch's accounts from the plan ([summary PDF](../labels/summary-pdf.md)).
-3. **The three files** as they will be ([files](../data/files.md)): `orders.csv` and `order-contents.toml`
+2. **The three files** as they will be ([files](../data/files.md)): `orders.csv` and `order-contents.toml`
    with the live batches' orders and contents, and `day.toml` with the batch (the inputs, the sort rule as
    used, the groups, the copies left out, the read warnings) and its hashes of the other two.
 
@@ -33,13 +32,13 @@ Into the date folder's `.partial/` (the open-time check has settled any earlier 
 ## 13. Verify
 
 `packing-verify` checks the three files in `.partial/` against the date's current files, the stored inputs
-and the outputs there: V2–V6 of [verification](../app/verification.md).
+and the outputs there: V2–V5 of [verification](../app/verification.md).
 
 - **No finding**: go on.
 - **A finding** (an error, or a warning alone) stops: the dialog lists errors and warnings apart.
   **Cancel — nothing is saved** deletes `.partial/` and keeps the draft. **Save anyway** adds the findings to
   the batch's `errors` and `warnings` in `.partial/day.toml` (nothing else in it changes) and goes on. The
-  summary PDF, written before the verifier ran, does not list them; the Day card and `day.toml` do.
+  Summary screen and `day.toml` list them.
 
 **Keeps:** proves I1–I5 and I12 on the files themselves.
 

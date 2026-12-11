@@ -13,20 +13,72 @@ again; **Read labels again** writes both files again from the stored inputs of t
 D-APP-38's Rebuild and Ignore.
 
 **Why.** The owner's answer to Q-APP-25 (2026-11-27): B, and read again when a file is missing too. With no
-journal, the stored label PDFs are the second copy: an Order ID Excel broke is read again from its label.
+journal, the stored input PDFs are the second copy: an Order ID Excel broke is read again from its label.
 
 **Applies to.** [save › When a date opens](../data/save.md#when-a-date-opens), [Day](../ui/day.md).
 
+## D-APP-55 — Cleanup: known PDFs only, two buttons, no summary PDF at save
+
+**Decision.**
+1. The Archive page is **Cleanup** (panel button *Cleanup*, trash icon). The word archive is gone from the
+   screens: a date whose PDFs were all deleted says *All PDFs deleted*; one whose output PDFs were deleted,
+   *Output PDFs deleted* (Cleanup page). Settings reads *Delete all PDFs of dates older than [60] days*, hint
+   *Their orders stay*. Code names and `archive_after_days` stay; nothing stored changes.
+2. The page has one row of column heads: Date, Orders, Inputs, Outputs, Data, Other, Total, then a state
+   column. Inputs and Outputs show the size with the PDF count small under it. The foot names the dates
+   ticked, their span and the size, and has **Delete Output PDFs** and **Delete All PDFs**; the *All PDFs* ·
+   *Output PDFs only* choice is gone. A date with any known PDF has a tick; **Delete Output PDFs** acts on the
+   ticked dates that hold a known output PDF.
+3. Each button asks first: *Permanently delete all PDFs of 3 dates?* or *… output PDFs of 3 dates?*, a box
+   with the dates and *78 PDFs, 42 MB*, a line of what still works, a note of what no longer works, **Delete**
+   and **Cancel**. Settings' number asks the all-PDFs question when it would delete dates now.
+4. Dates that are not next to each other show as spans (*24–26 Nov, 28 Nov, 1–3 Dec 2026*); a span breaks only
+   where a date that holds those PDFs is left unticked. More than three spans: the first and last date and
+   how many (*2 Sep – 26 Nov 2026 (40 of 58 dates)*). The foot says the same.
+5. A cleanup deletes only known PDFs: the date's input PDFs (the stored inputs its records name by number and
+   fingerprint, live or not) and its output PDFs (the live batches' group PDFs and the reprints). Every other
+   file stays and counts under *Other*.
+6. Saving a batch writes no summary PDF and the verifier checks none at save; the Summary screen makes the
+   summary from the records, and **Save to PDF** saves where the owner chooses (checked, V6). `day.toml` keeps
+   `summary_pdf_path`: empty for new batches, the old name kept on older ones and ignored. **Open** and
+   **Print** never write a summary PDF. A summary PDF in a date folder is an *other* file. The one-time
+   `tools/delete-summary-pdfs.py <data folder> [--delete]` removes old ones: a dry run by default, only the
+   files `day.toml` names, never changes `day.toml`, Packing closed.
+7. The Day screen shows one row per output PDF: in the folder, **Print** and **Open**; gone with every input
+   PDF it is made from there, both greyed, pressing makes it again; gone with an input PDF it is made from
+   gone or changed, *⚠ missing* and no button; gone and the date holds no input PDF, *PDF deleted* and no
+   button. A group PDF is made again from only the input PDFs its own orders come from. The grey line
+   *Output PDFs removed* and the date's *outputs removed* state are gone. A reprint row not in the folder is
+   greyed (its input PDFs, on other dates, are looked at only when pressed); on a cleaned-up date, *PDF
+   deleted*.
+   A cleaned-up date is told by the folder, nothing stored: no live input PDF left, *All PDFs deleted*; input
+   PDFs there but no known output PDF, *Output PDFs deleted*.
+
+**Why.** The owner (2026-12-11): "using slider for this job is totally unnecessary"; on dates that are not
+next to each other: "what if the dates are discontinuous?"; "just delete known PDF files, and the app shows
+input/output for only known files. the rest goes to others. so we dont cause unexpected behavior"; "stop
+writing summary PDFs"; "summary is always generated from data. summary pdf in folder is not a thing anymore,
+should be considered as 'other files' or foreign object"; on the Day screen, a button "only appears if there
+is something actionable". The owner chose layout A for the page.
+
+**Changes.** [D-APP-54](#d-app-54--archive-may-delete-the-output-pdfs-only-the-records-stay-the-truth)'s foot
+choice and Day line; [D-APP-16](app-features.md)'s summary PDF at save.
+
+**Applies to.** [cleanup](../app/archive.md), [Cleanup](../ui/archive.md), [Day](../ui/day.md),
+[panel](../ui/panel.md), [Search](../ui/search.md), [Settings](../ui/settings.md),
+[summary PDF](../labels/summary-pdf.md), [verification](../app/verification.md),
+[reprint](../app/reprint.md#a-missing-output).
+
 ## D-APP-54 — Archive may delete the output PDFs only; the records stay the truth
 
-**Decision.** The Archive page's foot has a choice beside **Archive**: *All PDFs* · *Output PDFs only*.
-*Output PDFs only* deletes every PDF of the ticked dates but their label PDFs: the group PDFs, summary PDFs,
+**Decision.** *(The foot choice and the Day line are changed by [D-APP-55](#d-app-55--cleanup-known-pdfs-only-two-buttons-no-summary-pdf-at-save).)* The Archive page's foot has a choice beside **Archive**: *All PDFs* · *Output PDFs only*.
+*Output PDFs only* deletes every PDF of the ticked dates but their input PDFs: the group PDFs, summary PDFs,
 reprints and day summaries. *Automatic* always deletes every PDF. Nothing is stored to say so: a date that
 is not archived and holds none of its live batches' outputs shows that its output PDFs were removed, and no
 **⚠ missing** marks. **Open** and **Print** write a group PDF, summary PDF or reprint again from the label
 PDFs and check it, as for a missing output. Search's **Open** on an order whose group PDF is not there shows
-its label PDF at the order's first page. Reading labels again (Check data, **Fix**) checks the records
-against the label PDFs and compares only the group PDFs still in the date folder.
+its input PDF at the order's first page. Reading labels again (Check data, **Fix**) checks the records
+against the input PDFs and compares only the group PDFs still in the date folder.
 
 **Why.** The owner (2026-12-11): "also for archive i think i need to add a way only to delete output pdfs.
 and also this will affect some workflow like search, where output pdf is shown. if this happens, show input
@@ -45,7 +97,7 @@ Each saved order keeps its group, pages and printing order and takes every other
 courier logo or tag the rules do not know is listed under its date and asked about with **Name**, as reading
 labels asks (the same prompt); until it is named its orders keep their saved courier. A shop no account lists
 keeps the saved one. The page also lists each saved value that opens but does not make sense (stray spaces,
-a courier not in the rules, a shop in no account, no items, quantity 0, pages outside the label PDF,
+a courier not in the rules, a shop in no account, no items, quantity 0, pages outside the input PDF,
 weight 0 g), by order; and a date of an older format, which **Fix** writes as this version does. A value the
 labels give is put right by **Fix**; the others are only listed. The logo prompt, everywhere, shows the label
 page the logo or tag is on.
@@ -60,7 +112,7 @@ about a logo, can the pdf page also be shown?".
 ## D-APP-52 — Check data is a page of its own: what differs from the labels, and Fix
 
 **Decision.** **Check data** is a page opened from Settings, not a button of the Day screen. **Check** reads
-every date's stored label PDFs again, newest first, writes nothing, and names each field of a saved order
+every date's stored input PDFs again, newest first, writes nothing, and names each field of a saved order
 that its label gives otherwise, with both values. **Fix** on a date and **Fix all** read the dates' labels
 again ([21](../workflow/05-after-save.md#21-read-labels-again)), asked first. Nothing is stored about a check.
 It replaces D-APP-41, whose button named only empty cells.

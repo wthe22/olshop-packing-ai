@@ -20,7 +20,7 @@ export interface GroupPdfView {
 }
 
 // What the open-time check found of an output: *Open* writes a missing one again.
-export type FileProblem = "missing";
+export type FileProblem = "gone" | "missing" | "deleted";
 
 // One copy left out of a batch: where it is, and why.
 export type LeftOutView = {
@@ -50,7 +50,6 @@ export interface BatchView {
   accounts: AccountOrders[];
   left_out: LeftOutView[];
   pdfs: GroupPdfView[];
-  summary: string;
   warnings: string[];
   // The verifier's errors: only on a batch saved anyway.
   errors: string[];
@@ -66,11 +65,8 @@ export interface Totals {
 
 export interface DayOverview {
   day: string;
-  // Its PDFs were removed (archive.md): nothing that needs one is offered.
+  // Its PDFs were all deleted (archive.md): nothing that needs one is offered.
   archived: boolean;
-  // Its output PDFs were removed, its label PDFs kept: *Open* and *Print* write one again, and none
-  // is marked missing.
-  outputs_removed: boolean;
   batches: BatchView[];
   totals: Totals;
   // Damage, an input missing or changed.

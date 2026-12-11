@@ -42,9 +42,9 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
 - **Kept, not read** — shown only when `packing-app.toml`, `parser.toml` or `config.toml` holds a key this
   version does not know (a typing slip such as `enabeld`, say): the file, the line and the key. The key stays
   in the file and does nothing; fix or delete it in the file if it was a slip.
-- **Archive dates older than** a number of days (60 to begin with) and **Off** / **On**. When on, those
-  dates are archived at each start. Turning it on, or a lower
-  number, asks first when it would archive a date at once ([Archiving old dates](#archiving-old-dates)).
+- **Delete all PDFs of dates older than** a number of days (60 to begin with) and **Off** / **On**; *Their
+  orders stay*. When on, the PDFs of those dates are deleted at each start. Turning it on, or a lower
+  number, asks first when it would delete the PDFs of a date at once ([Cleaning up old dates](#cleaning-up-old-dates)).
 - **Check data** — **View** opens the page that checks every date's orders against their labels and
   fixes the ones that differ, and the label orders saved before v0.10
   ([Checking a date's data](03-changes.md#checking-a-dates-data)).
@@ -57,36 +57,39 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
   the version before cannot open: copy the data folder before you update, and update every PC together.
   **Close** returns to Settings.
 
-There are no other settings but the Archive page's: the sort rule you used last is preselected, the summary PDF is
-always written, and the couriers live in `parser.toml` and the sort rules in `config.toml`, both in the data folder.
+There are no other settings but the Cleanup page's: the sort rule you used last is preselected, a summary is
+always made from the saved orders, and the couriers live in `parser.toml` and the sort rules in `config.toml`, both in the data folder.
 
 The app is in English. Every screen text is in one file, so another language can be added.
 
-## Archiving old dates
+## Cleaning up old dates
 
-An old date needs its orders and summaries, not its PDFs. Archiving a date deletes every PDF of it: the label
-downloads, the group PDFs, the summary PDFs, the reprints and the summaries made on request. It is done on the
-Archive page: **Archive** beside *Dates* at the top of the panel. `Esc` closes it. Archiving on its own is a setting (above).
+An old date needs its orders, not its PDFs. **Cleanup** (the trash icon beside *Dates* at the top of the
+panel) deletes the PDFs the date's records name: its input PDFs (the downloads) and its output PDFs (the group
+PDFs and reprints). Every other file stays and counts under *Other*: backups, copies, summaries you saved
+yourself. `Esc` closes the page. Doing it on its own is a setting (above).
 
-- **Dates** — every date, newest first, by month, with its orders, its PDFs (inputs, the label downloads;
-  outputs, the rest) and its size (inputs, outputs, data, others, total); a folded month adds them up. The
-  data folder's size stands at the right (*3.2 GB in all*), and an archived date says *Archived*. A date that can be archived has
-  a tick: **Shift**+click ticks every date between the last tick and this one, and a month's tick ticks or
-  clears its dates.
-- The foot names the dates ticked and the size of their PDFs (*1 date · 72.3 MB of PDFs*). **Archive** asks
-  first: *Archive 3 dates? Their PDFs (210 MB) are deleted; their orders and summaries stay.*
-- **Output PDFs only**, beside **Archive**, keeps the label downloads and deletes the rest. The date is not
-  archived: **Open** and **Print** write a group PDF, summary or reprint again from the labels, and Search's
-  **Open** shows the label download at the order's page. The Day screen says *Output PDFs removed*.
+- **Dates** — every date, newest first, by month, with its orders and its size by part: *Inputs* and
+  *Outputs* (the size, the number of PDFs small under it), *Data*, *Other* and *Total*; a folded month adds
+  them up. The data folder's size stands at the right (*3.2 GB in all*). A date whose PDFs were all deleted
+  says *All PDFs deleted*; one whose output PDFs were deleted, *Output PDFs deleted*. A date with a PDF to
+  delete has a tick: **Shift**+click ticks every date between the last tick and this one, and a month's tick
+  ticks or clears its dates.
+- The foot names the dates ticked, which they are and the size of their PDFs (*1 date ticked · 26 Nov 2026 ·
+  58 MB of PDFs*; dates apart show as *24–26 Nov, 28 Nov*), with two buttons:
+- **Delete Output PDFs** keeps the input PDFs and deletes the output PDFs. **Open** and **Print** make an
+  output PDF again from its input PDFs, and Search's **Open** shows the input PDF at the order's page.
+- **Delete All PDFs** deletes every PDF of the dates. Both ask first, with the dates, the number of PDFs and
+  their size, what still works and what no longer does, and **Delete** or **Cancel**.
 - In read-only mode the page shows the dates and sizes only.
 
 - What stays: the date's orders, its order contents and each batch's facts. The Day screen still shows
   the batches with their groups, counts, Sent times, Printed ticks, warnings and **Left out**; **Day summary**
   and an account's summary still work; Search still finds the orders.
-- What goes: the date can no longer be printed, amended, reverted, reprinted or read again. The Day screen
-  says *Archived: the PDFs of this date were removed.* and shows no **Print**, **Open**,
-  **Amend**, **Revert** or **+ New batch**; in Search its orders show the archive icon in place of their tick.
-- Today is never archived, and neither is a date with nothing saved.
-- A PDF open in a viewer cannot be deleted: it is named and stays. The label downloads go last, so such a
-  date is not archived yet; close the viewer and archive it again.
-- More than one date shows its progress: *Archiving: 2026-10-07, 2 of 3*.
+- What goes with **Delete All PDFs**: the date can no longer be printed, amended, reverted, reprinted or read
+  again. Each output PDF row on the Day screen says *PDF deleted*, with no **Amend**, **Revert** or
+  **+ New batch**; in Search its orders show the mark in place of their tick.
+- Today is never cleaned up, and neither is a date with nothing saved.
+- A PDF open in a viewer cannot be deleted: it is named and stays. The input PDFs go last, so close the viewer
+  and delete again.
+- More than one date shows its progress.

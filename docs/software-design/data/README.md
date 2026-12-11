@@ -12,7 +12,7 @@ Where the app keeps what it knows. The rules that fill the files are in [../work
 ```
 Packing.exe
 pdfium.dll
-packing-app.toml          where the data folder is, the theme, archiving on its own
+packing-app.toml          where the data folder is, the theme, deleting old PDFs on its own
 packing-data\             the data folder (its name is the owner's choice)
   parser.toml             how labels are read: couriers, courier clues
   config.toml             the accounts and the sort rules
@@ -22,13 +22,12 @@ packing-data\             the data folder (its name is the owner's choice)
     order-contents.toml
     2 Input 03 61459e8a8203.pdf   an input of batch 2
     2-A Sepatu x12.pdf    a group PDF of batch 2
-    2 Summary.pdf         the summary PDF of batch 2
     Reprint 1 x4.pdf      a reprint
     .partial\             what a change writes before its commit
 ```
 
 - `packing-app.toml` (beside the program): the app's preferences. Written at the first start
-  ([Start](../ui/start.md)), by Settings › **Change**, **Theme** and **Archive automatically**; each write keeps
+  ([Start](../ui/start.md)), by Settings › **Change**, **Theme** and **Delete all PDFs of dates older than**; each write keeps
   the other values.
 - `parser.toml` and `config.toml` (in the data folder): the owner's rules
   ([rules files](../rules-file/README.md)). Written from the copies bundled in the program when missing;
@@ -40,7 +39,7 @@ Root {
   schema: String // X.Y version, starts at 1.0
   data_dir: Path // absolute, or relative to the program's folder
   theme: Theme   // system (missing: system) | light | dark ([D-UI-8](../decisions/ui.md))
-  archive_after_days: Option<u16> // archive dates older than this ([archive](../app/archive.md)); missing: off
+  archive_after_days: Option<u16> // delete the PDFs of dates older than this ([cleanup](../app/archive.md)); missing: off
 }
 ```
 A date folder holds the work of one date for every account ([accounts](../app/accounts.md)); batch numbers
@@ -53,7 +52,7 @@ run through a date. A date folder has no subfolder but `.partial/` ([D-APP-32](.
 |---|---|---|---|
 | `day.toml`, `orders.csv`, `order-contents.toml` | **Truth** | Whole, at every commit ([save](save.md)) | Every decision, the screens, the owner and other programs |
 | `{batch} Input {pdf} {short hash}.pdf` | Inputs | At save, before the commit | Reading, amend, reprint, reading labels again, a missing output, the verifier |
-| The group PDFs, `{batch} Summary.pdf`, `Reprint {n} x{count}.pdf` | Outputs | Written into `.partial/`, verified, moved in after the commit | Printing |
+| The group PDFs, `Reprint {n} x{count}.pdf` | Outputs | Written into `.partial/`, verified, moved in after the commit | Printing |
 | `parser.toml` | The owner's parser rules | The owner, the logo prompt | Reading labels; a saved batch keeps what it used |
 | `config.toml` | The accounts and the sort rules | The owner, the Sort rules screen, the Accounts screen, the shop prompt | Planning, and an order's account when it is shown ([accounts](../app/accounts.md#the-account-of-an-order)); a saved batch keeps its own copy of the rule it used |
 | `packing-app.toml` (beside the program) | Preferences | First start, Settings | Finding the data folder; the theme |

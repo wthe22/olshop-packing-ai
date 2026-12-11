@@ -24,7 +24,7 @@ use tauri::{AppHandle, Manager, State};
 
 use crate::commands::search::reprint::reprint_order_dates;
 use crate::commands::start::open_with_explorer;
-use crate::{APP_VERSION, AppState, settings};
+use crate::{AppState, settings};
 
 pub use self::edited::FilesNote;
 pub use self::view::{BatchView, DayOverview, GroupPdfView, Totals};
@@ -114,7 +114,6 @@ pub struct RestoreView {
 
 pub(crate) fn restore_file(state: &AppState, day: &str, file: &str) -> Result<RestoreView, String> {
     let date = date_of(day)?;
-    let (_, workflows) = settings::workflows(state.program())?;
     let data_dir = state.with_data(|data| Ok(data.dir.clone()))?;
     state.write_day(date, |open| {
         open.not_archived()?;
@@ -161,18 +160,7 @@ pub(crate) fn restore_file(state: &AppState, day: &str, file: &str) -> Result<Re
             });
         }
         let outcome = state
-            .with_worker(|worker| {
-                restore(
-                    &RestoreRequest {
-                        worker,
-                        file,
-                        app: APP_VERSION,
-                        couriers: &workflows.couriers,
-                        accounts: &workflows.accounts,
-                    },
-                    &mut open.files,
-                )
-            })?
+            .with_worker(|worker| restore(&RestoreRequest { worker, file }, &mut open.files))?
             .map_err(|error| error.to_string())?;
         Ok(match outcome {
             RestoreOutcome::Restored(_) => {

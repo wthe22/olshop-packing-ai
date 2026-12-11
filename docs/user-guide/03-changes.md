@@ -4,10 +4,10 @@
 
 Only the newest batch of a date can be changed — a later batch depends on the ones before it.
 
-- **Revert** — undo the last batch. It asks: "Undo batch 2? Its 2 group PDFs and summary PDF are removed.
-  Save asks for a folder to copy its label PDFs into; Discard keeps no copy. Throw away its printed labels."
+- **Revert** — undo the last batch. It asks: "Undo batch 2? Its 2 group PDFs are removed.
+  Save asks for a folder to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels."
   [Save] [Discard] [Cancel]. **Save** asks where to keep them; close that window to leave the batch as it
-  is. The batch's label PDFs (the files it was read from, not its group PDFs or summaries) go into a new
+  is. The batch's input PDFs (the files it was read from, not its group PDFs or summaries) go into a new
   folder there, such as `2026-10-07 batch 2 reverted 14.05`, which the green line names; the app never reads
   them again, so keep or delete them as you like. Its orders count as not saved again and the next batch takes its number. If a file is
   open in a PDF viewer, the app names the file to close and changes nothing.
@@ -45,11 +45,11 @@ stored too, so the app can always read them again.
   **Accept** (a changed file only) keeps your change, if it still agrees with the rest of the date;
   **Read only** shows the date as it is and changes nothing in it until Packing starts again.
 - **Read labels again** asks first: "Read labels again? Every batch of this date is read again from its
-  stored label PDFs, and orders.csv and order-contents.toml are written again. The group PDFs, Sent marks
+  stored input PDFs, and orders.csv and order-contents.toml are written again. The group PDFs, Sent marks
   and Printed ticks stay." [Read]. A window shows how far it is ("Reading labels: PDF 2 of 5, page 3
   of 24"). It writes nothing when the labels no longer give the group PDFs already printed ("The labels
   were not read again: the group PDFs do not match. Nothing was written."); a group PDF that was deleted
-  or archived is not needed. It also writes nothing when a label file is missing
+  or deleted is not needed. It also writes nothing when a label file is missing
   or changed, or when a batch now reads differently ("Batch 2 cannot be read again", with why).
 
 ## Sort rules

@@ -8,7 +8,7 @@ What to build is in [../software-design/](../software-design/README.md); what th
 |---|---|
 | [setup.md](setup.md) | From a fresh clone to a working build: tools to install and the commands in order |
 | [app.md](app.md) | Run the app in development, build the portable program folder, the gates |
-| [cli.md](cli.md) | The command-line tools: `packing-cli` (batch steps for tests and sample runs, the read as JSON) and `packing-fixtures` (the made-up label PDFs) |
+| [cli.md](cli.md) | The command-line tools: `packing-cli` (batch steps for tests and sample runs, the read as JSON) and `packing-fixtures` (the made-up input PDFs) |
 | [code-rules.md](code-rules.md) | The seven code rules, how they are applied, the glossary, the test rules, the checks and changing code. Binding for every task |
 | [ui-rules.md](ui-rules.md) | How to build a screen, a dialog or a text: the shared parts, the words, the sizes, a slow PC. Binding for every change the owner sees |
 | [testing.md](testing.md) | The test levels of the app, the shared test code and the commands that run them |
@@ -42,7 +42,7 @@ push after each task, the handoff. This file adds the rules of the build itself.
   procedure, with the exact command or click path. `setup.md` is a procedure, not a log.
 - Commits are small and their message says what works. The remote is `origin main`
   (`https://github.com/wthe22/olshop-packing-ai`).
-- **Version numbers** follow semantic versioning: now `0.10.0-alpha.1`, then `0.10.0-alpha.2` (`0.9.0` is
+- **Version numbers** follow semantic versioning: now `0.10.0-alpha.2`, then `0.10.0-alpha.3` (`0.9.0` is
   released). Before a version is released, every build is a pre-release of it; only the number after
   `alpha.`, `beta.` or `rc.` goes up, never the patch or minor number (`0.9.10-alpha` is wrong). The
   version is set in `Cargo.toml` and `app/package.json`, and the docs that show it follow; a release is
@@ -69,7 +69,7 @@ crates/cli/                developer command line (tests, sample runs, the sampl
 crates/store/              the data folder: lock, a date's three files and their commit, inputs and outputs, each date's summary, the orders of a date as Search finds them
 crates/batch/              the batch steps over the crates above: read, save, revert, amend, Printed
 crates/verify/             the independent verifier: lopdf only, page digests, the checks of a batch
-crates/fixtures/           writes the made-up label PDFs of testdata/ and their answer (lopdf only)
+crates/fixtures/           writes the made-up input PDFs of testdata/ and their answer (lopdf only)
 crates/testkit/            fixtures the tests share (never built into the app)
 app/                       Tauri app: Svelte screens (src/), Rust commands (src-tauri/), the changelog (CHANGELOG.md)
 tools/get-pdfium.sh        downloads the pinned pdfium.dll into vendor/ (git-ignored)

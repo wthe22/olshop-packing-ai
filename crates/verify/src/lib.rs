@@ -140,7 +140,6 @@ pub fn verify_batch(check: &BatchCheck<'_>) -> Findings {
         files::GroupPdfs::Every,
         &mut findings,
     );
-    summary::check_summary(&batch, check.partial_dir, &mut findings);
     findings
 }
 

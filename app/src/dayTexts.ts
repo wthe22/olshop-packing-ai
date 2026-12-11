@@ -69,8 +69,14 @@ export const dayTexts = {
   // "labels_3.pdf p. 12–13".
   pages: (input: string, start: number, end: number) =>
     start === end ? `${input} p. ${start}` : `${input} p. ${start}–${end}`,
-  // An output found missing when the date opened; *Open* and **Print** write it again.
-  problem: (kind: "missing") => `⚠ ${kind}`,
+  // An output PDF not in the folder: the tooltip of its greyed **Print** and **Open**, which make it
+  // again; the mark, and its tooltip, when an input PDF it is made from is gone too; and the mark on
+  // a date whose PDFs were deleted.
+  notInFolder: (file: string) => `${file} is not in the folder: Open and Print make it again.`,
+  missing: "⚠ missing",
+  missingTitle: (file: string) =>
+    `${file} is missing, and an input PDF it is made from is gone too: it cannot be made again.`,
+  deleted: "PDF deleted",
   ...dayFilesTexts,
   restoreFailed: (file: string, errors: string[]) =>
     `${file} was not restored: the written file did not pass the check. ${errors.join(" ")}`,
@@ -96,11 +102,11 @@ export const dayTexts = {
   savedWithErrors: (n: number) => `Saved with ${count(n, "error", "errors")} ▸`,
   // The green line after *Save batch*, shown for a few seconds.
   saved: (n: number, pdfs: number) =>
-    `Batch ${n} saved: ${count(pdfs, "group PDF", "group PDFs")} and the summary PDF.`,
+    `Batch ${n} saved: ${count(pdfs, "group PDF", "group PDFs")}.`,
   // The same line after a revert that saved the batch's PDFs: the folder, in the date folder.
-  revertSaved: (n: number, folder: string) => `Batch ${n} undone. Its label PDFs are in ${folder}.`,
+  revertSaved: (n: number, folder: string) => `Batch ${n} undone. Its input PDFs are in ${folder}.`,
   // The title of the folder picker after *Save*.
-  revertFolder: (n: number) => `Choose where to keep the label PDFs of batch ${n}`,
+  revertFolder: (n: number) => `Choose where to keep the input PDFs of batch ${n}`,
   loading: "Loading",
   // *Amend* and *Revert*, on the newest batch only.
   amend: "Amend",
@@ -110,7 +116,7 @@ export const dayTexts = {
   // question names it.
   askRevert: (n: number, pdfs: number): Choice => ({
     title: `Undo batch ${n}?`,
-    body: `Its ${count(pdfs, "group PDF", "group PDFs")} and summary PDF are removed. Save asks for a folder to copy its label PDFs into; Discard keeps no copy. Throw away its printed labels.`,
+    body: `Its ${count(pdfs, "group PDF", "group PDFs")} are removed. Save asks for a folder to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels.`,
     ok: "Save",
     other: "Discard",
   }),

@@ -10,12 +10,12 @@ No index of the orders is kept ([D-APP-15](../decisions/app-features.md)); what 
 reads its files when asked.
 
 - **Each date's summary.** A date's `day.toml` alone is read for it ([files](../data/files.md)), and only
-  its number of orders, its live inputs (which tell an archived date) and its reprints (which orders, by
+  its number of orders, its live inputs (which tell a date whose PDFs were deleted) and its reprints (which orders, by
   Order ID, each printed) are kept. A date is read the first time it is needed, on a thread of its own, and
   kept: when the data folder opens, the dates of the months the panel shows open (this month and the open
-  date's); a month's dates when the panel unfolds it; each date the Archive page lists, as it reads it; for
+  date's); a month's dates when the panel unfolds it; each date the Cleanup page lists, as it reads it; for
   Search's *Reprinted* mark, the dates from the oldest order found on; for a reprint, its orders' dates. No
-  date is read twice while its `day.toml` is unchanged. The panel's and the Archive page's counts and
+  date is read twice while its `day.toml` is unchanged. The panel's and the Cleanup page's counts and
   Search's *Reprinted* mark come from them; a reprint marks an order only when it was made on or after the
   order's date. After each commit its date's summary is taken from the files written; a date read before
   that another copy of the app changed is read again when the window regains focus. A date whose `day.toml`
@@ -66,14 +66,14 @@ and no printed mark moves. The Day screen lists the day's reprints with **Open**
 ## A missing output
 
 The open-time check lists an output of a live batch that is missing
-([save](../data/save.md#when-a-date-opens)). **Open** or **Print** on a group PDF, summary PDF or reprint
-that is not there (missing when the date opened, deleted since, or removed by Archive's *Output PDFs only*,
-[D-APP-54](../decisions/date-files.md)) writes it again first, then opens it:
+([save](../data/save.md#when-a-date-opens)). **Open** or **Print** on a group PDF or reprint that is not
+there (missing when the date opened, deleted since, or deleted by Cleanup,
+[D-APP-55](../decisions/date-files.md)) writes it again first, then opens it. The Day screen offers it only
+when every input PDF the file is made from is in the folder ([Day](../ui/day.md)):
 
-- a group PDF from the stored inputs and the files — the reprint path, its pages in `orders.csv` order;
-- the summary PDF from the batch's facts in `day.toml`, in the program's current layout: deleting an old batch's
-  summary PDF and pressing **Open** shows its data in today's layout;
-- a reprint from its orders' label PDFs, each order found on the newest date on or before the reprint's that
+- a group PDF from only the stored inputs its own orders come from (another input of the batch may be gone)
+  and the files — the reprint path, its pages in `orders.csv` order;
+- a reprint from its orders' input PDFs, each order found on the newest date on or before the reprint's that
   saved it, in the reprint's printing order, under its own number and file name; `day.toml` does not change.
   An order no longer saved stops it: *Order `<id>` is no longer saved, so `<file>` cannot be written again.*
 

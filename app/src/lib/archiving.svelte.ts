@@ -1,13 +1,14 @@
-// Archiving (archive.md) as the shell runs it: the ticked dates and the dates of *Automatic* from
-// the Archive page, and the dates older than that number at each start. Each asks first, naming
-// the dates and the size of their PDFs, except the one at start, which the owner chose on the
-// page. More than one date shows its progress in the shell's dialog.
+// Cleanup (archive.md) as the shell runs it: the ticked dates of the Cleanup page, the dates older
+// than Settings' number when it is turned on, and those at each start. Each asks first, naming the
+// dates, the PDFs and their size, except the one at start, which the owner chose in Settings. More
+// than one date shows its progress in the shell's dialog.
 
 import * as archive from "./api/archive";
 import type { Shell } from "./shell.svelte";
 import { access } from "./readOnly.svelte";
 import { confirmBox } from "./confirm.svelte";
 import { formatSize } from "../size";
+import { formatDateRuns } from "../dates";
 import { texts } from "../texts";
 
 export class Archiving {
@@ -17,14 +18,10 @@ export class Archiving {
     this.shell = shell;
   }
 
-  // The question for archiving `dates` dates whose PDFs (or output PDFs) take `bytes`; `false` when
-  // the owner cancels.
-  ask = (dates: number, bytes: number, what: archive.ArchiveWhat = "all"): Promise<boolean> =>
-    confirmBox.ask(
-      what === "all"
-        ? texts.archive.ask(dates, formatSize(bytes))
-        : texts.archive.askOutputs(dates, formatSize(bytes)),
-    );
+  // The question for deleting `what` of `dates`, `pdfs` PDFs taking `bytes`; the dates' spans are
+  // counted among `among`. `false` when the owner cancels.
+  ask = (what: archive.ArchiveWhat, dates: string[], among: string[], pdfs: number, bytes: number): Promise<boolean> =>
+    confirmBox.ask(texts.archive.ask(what, dates.length, formatDateRuns(dates, among), pdfs, formatSize(bytes)));
 
   // Archive what `scope` covers; when anything changed, the panel and the open date are shown
   // again. A PDF that was not deleted is named.

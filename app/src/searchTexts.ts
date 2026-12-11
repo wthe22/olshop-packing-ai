@@ -114,7 +114,7 @@ export const searchTexts = {
   open: "Open",
   openFile: (file: string) => `Open ${file}`,
   // Its group PDF was removed (Archive's *Output PDFs only*): its label PDF is shown.
-  openInput: (file: string) => `Open ${file}: the label PDF, as the group PDF was removed`,
+  openInput: (file: string) => `Open ${file}: the input PDF, as the group PDF was deleted`,
   // The bar under a card's items that opens its details, and the details' heads.
   trace: "Details",
   details: {

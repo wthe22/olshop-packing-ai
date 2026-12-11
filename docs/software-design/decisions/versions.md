@@ -111,7 +111,7 @@ accepted that proposal.
 ## D-APP-50 — An input in `day.toml` names its shops
 
 **Decision.** Each input of `day.toml` has `shops`: the shop names of the orders written from it, each once,
-sorted; empty when no order of it names a sender. A label PDF holds one shop, except one this app wrote
+sorted; empty when no order of it names a sender. An input PDF holds one shop, except one this app wrote
 from several, which lists each. Like an input's `order_count` and `couriers`, it counts the orders written
 (an order left out names no shop of it), and the app writes it with every change from the date's orders.
 The Summary screen and the summary PDFs show an input's shops beside its file name. `day.toml` is `3.1`: an

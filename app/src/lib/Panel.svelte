@@ -55,7 +55,7 @@
 <aside>
   <div class="head">
     <h2>{texts.panel.dates}</h2>
-    <button class="ghost archive" onclick={onOpenArchive}><Icon name="archive" size={14} />{texts.archive.title}</button>
+    <button class="ghost archive" onclick={onOpenArchive}><Icon name="trash" size={14} />{texts.archive.title}</button>
   </div>
   <ul class="months">
     {#each list as month (month.key)}

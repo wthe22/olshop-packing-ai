@@ -295,11 +295,13 @@ impl Day {
 }
 
 impl LiveBatch {
-    /// The file names of its outputs: the group PDFs in group order, then the summary PDF.
+    /// The file names of its output PDFs: the group PDFs in group order. A summary PDF an older save
+    /// wrote is not one: the summary is made from the records.
     pub fn output_files(&self) -> Vec<String> {
         self.saved
             .outputs
             .iter()
+            .filter(|output| output.group.is_some())
             .map(|output| output.file.clone())
             .collect()
     }

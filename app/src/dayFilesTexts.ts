@@ -7,7 +7,7 @@ export const dayFilesTexts = {
   fileChanged: (file: string, missing: boolean) =>
     missing ? `${file} is missing` : `${file} was changed outside the program`,
   readAgain: "Read labels again",
-  readAgainTitle: "Write orders.csv and order-contents.toml again from the stored label PDFs",
+  readAgainTitle: "Write orders.csv and order-contents.toml again from the stored input PDFs",
   accept: "Accept",
   acceptTitle: "Take the changed file as it is; the next save to this date writes it again",
   readOnly: "Read only",
@@ -16,7 +16,7 @@ export const dayFilesTexts = {
   // **Read labels again**, asked first, then its progress in the dialog.
   askReadAgain: {
     title: "Read labels again?",
-    body: "Every batch of this date is read again from its stored label PDFs, and orders.csv and order-contents.toml are written again. The group PDFs, Sent marks and Printed ticks stay.",
+    body: "Every batch of this date is read again from its stored input PDFs, and orders.csv and order-contents.toml are written again. The group PDFs, Sent marks and Printed ticks stay.",
     ok: "Read",
   },
   readingAgain: "Reading labels",

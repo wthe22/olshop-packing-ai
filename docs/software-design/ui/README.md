@@ -18,7 +18,7 @@ column. Sketches show the English texts and made-up names, IDs and counts.
 | [Search](search.md) | Finding saved orders, their trace, and **Reprint** |
 | [Summary of several dates](range-summary.md) | The orders of a week, a month or every date: figures, orders per day, accounts, couriers, items |
 | [Accounts](accounts.md) | One account at a time: its shops, rename and delete |
-| [Archive](archive.md) | Old dates without their PDFs: each date's size, archiving by hand and on its own |
+| [Cleanup](archive.md) | Old dates without their PDFs: each date's size, deleting PDFs by hand and on its own |
 | [Settings](settings.md) | The theme, the data folder, *About* and the changelog |
 | [Check data](check-data.md) | Every date's saved orders against their labels read again: what differs, **Fix** and **Fix all** |
 | [Start](start.md) | The first start: the data folder |

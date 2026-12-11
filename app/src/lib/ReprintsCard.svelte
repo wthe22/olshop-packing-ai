@@ -44,13 +44,20 @@
         onclick={() => list.toggle(reprint.number)}
         >{texts.day.reprintOrders} {list.isOpen(reprint.number) ? "▾" : "▸"}</button
       >
-      {#if !access.archived}
+      {#if access.archived && reprint.time === null}
+        <span class="deleted">{texts.day.deleted}</span>
+      {:else}
+        {@const gone = reprint.time === null}
         {#if !access.dateLocked}
-          <button title={texts.day.printTitle(reprint.file)} onclick={() => onPrint(reprint.file)}
-            >{texts.day.print}</button
+          <button
+            class:muted={gone}
+            title={gone ? texts.day.notInFolder(reprint.file) : texts.day.printTitle(reprint.file)}
+            onclick={() => onPrint(reprint.file)}>{texts.day.print}</button
           >
         {/if}
-        <button onclick={() => onOpen(reprint.file)}>{texts.day.open}</button>
+        <button class:muted={gone} title={gone ? texts.day.notInFolder(reprint.file) : undefined} onclick={() => onOpen(reprint.file)}
+          >{texts.day.open}</button
+        >
       {/if}
     </div>
     {#if list.isOpen(reprint.number)}
@@ -84,6 +91,10 @@
 </section>
 
 <style>
+  .deleted {
+    color: var(--text-faint);
+  }
+
   .card {
     margin-bottom: 0.9rem;
     border: 1px solid var(--border);

@@ -1,17 +1,21 @@
 //! The verifier on a batch's save: a right set passes; an input, a ledger, an order, a batch
-//! number, a group PDF or a summary that is not what the date's files say is found, and so is a
-//! shop under two accounts of `config.toml` and a new `day.toml` that does not read.
+//! number or a group PDF that is not what the date's files say is found, and so is a shop under two
+//! accounts of `config.toml` and a new `day.toml` that does not read; a summary saved on request
+//! that prints other counts is found.
 
 pub mod common;
 
 use std::fs;
 
 use common::{
-    Files, Folder, GROUP_FILE, KEPT, SUMMARY_FILE, accounts, draw_on, group_pdf, has,
-    right_summary, summary_pdf, testdata,
+    Files, Folder, GROUP_FILE, KEPT, accounts, draw_on, group_pdf, has, right_summary, summary_pdf,
+    testdata,
 };
 use lopdf::{Document, Object};
-use packing_verify::{Account, BatchCheck, Findings, page_digests, verify_batch};
+use packing_verify::{
+    Account, BatchCheck, BatchSummaryCheck, Findings, page_digests, verify_batch,
+    verify_batch_summary,
+};
 
 /// A save as the store leaves it before the commit: the input stored, `current` the date's files
 /// (none: an empty date), and `.partial/` holding the outputs and `new`, the files of `batch`.
@@ -22,7 +26,6 @@ struct Save<'a> {
     group: &'a [u32],
     /// The group PDF's last page draws a little more than its source.
     foreign: bool,
-    summary: Vec<String>,
     accounts: Vec<Account>,
 }
 
@@ -34,7 +37,6 @@ impl Save<'_> {
             new: Files::of(1, ""),
             group: &[1, 2, 3, 6],
             foreign: false,
-            summary: right_summary(),
             accounts: accounts(),
         }
     }
@@ -51,7 +53,6 @@ impl Save<'_> {
         if self.foreign {
             draw_on(&group, self.group.len() as u32);
         }
-        summary_pdf(&folder.partial().join(SUMMARY_FILE), &self.summary);
         verify_batch(&BatchCheck {
             date_dir: &folder.date(),
             partial_dir: &folder.partial(),
@@ -247,11 +248,17 @@ fn a_summary_that_prints_other_counts_is_found() {
         ("summary-units", other_units, GROUP_FILE),
     ];
     for (tag, summary, finding) in cases {
-        let findings = Save {
-            summary,
-            ..Save::right()
-        }
-        .verify(tag);
+        let folder = Folder::new(tag);
+        Files::of(1, "").write(&folder.date());
+        let path = folder.date().join("saved summary.pdf");
+        summary_pdf(&path, &summary);
+        let findings = verify_batch_summary(&BatchSummaryCheck {
+            date_dir: &folder.date(),
+            batch: 1,
+            account: None,
+            accounts: &accounts(),
+            path: &path,
+        });
         assert!(has(&findings, finding), "{tag}: {findings:?}");
     }
 }

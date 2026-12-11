@@ -27,7 +27,7 @@ for each release the owner's data moves to, never for a development step between
 
 **Applies to.** [data](../data/README.md#types-versions-and-names), [conventions](../conventions.md).
 
-## D-APP-4 — Order data comes from the label PDFs only
+## D-APP-4 — Order data comes from the input PDFs only
 
 **Decision.** The platform's order export is not read, by the app or by any rule. Every order field comes from
 the label and its packing slip; `orders.csv` is written by the app.

@@ -95,10 +95,10 @@ Where the results are 72 rem wide or more, the label column also holds the group
   does not add up to, the slip's **Qty Total** stands at their foot under the quantities. No line or gap
   follows the items. **Open** shows the order's group PDF in the app's PDF viewer at the order's
   first page, over Search; closing it returns to the cards ([D-UI-26](../decisions/ui-screens.md)). When the
-  group PDF is not there (Archive's *Output PDFs only*, or deleted), it shows the order's label PDF at the
-  order's first page there instead; its tooltip says so ([D-APP-54](../decisions/date-files.md)).
-- **An order of an archived date** ([archive](../app/archive.md)) has the archive icon in grey in place of
-  its tick (its tooltip: *Archived: the PDFs were removed.*) and no **Open**; **Select all** passes it over.
+  group PDF is not there (deleted by Cleanup, or in Explorer), it shows the order's input PDF at the
+  order's first page there instead; its tooltip says so ([D-APP-55](../decisions/date-files.md)).
+- **An order of a date with all PDFs deleted** ([cleanup](../app/archive.md)) has the mark in grey in place
+  of its tick (its tooltip: *All PDFs deleted*) and no **Open**; **Select all** passes it over.
 - **Order**: *Saved* is a head with an arrow: a click searches again newest first (arrow down) or oldest
   first (arrow up), by the date and batch the orders were saved in; the orders of one batch keep their
   printing order. Each Search opens oldest first.
@@ -131,7 +131,7 @@ the rest:
 |---|---|---|
 | Read Time | the date folder and the batch's last save, `2026-10-07 09:12` | first line |
 | Batch | the batch's number | first line |
-| Input Hash | the short hash of the label PDF it was read from, `e731bbe96035` | first line |
+| Input Hash | the short hash of the input PDF it was read from, `e731bbe96035` | first line |
 | Input Page | its page there: `3`, or `4..5` for an order of two pages (Excel reads `4-5` as a date and `4:5` as a time) | first line |
 | Shop, Order ID, Courier (its name), Tracking ID | as on the card | first line |
 | Qty, Product Name, Variant, SKU | the item line: its quantity, name, variation and Seller SKU | every line |

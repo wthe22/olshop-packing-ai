@@ -161,6 +161,13 @@ button.primary:disabled {
   box-shadow: none;
 }
 
+/* Greyed but pressable: **New batch** on a date that is not today, and **Print** and **Open** of an
+   output not in the folder, which they write again. */
+button.muted {
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
 input:where(:not([type="checkbox"], [type="radio"])),
 select,
 textarea {
@@ -273,7 +280,7 @@ button.ghost:disabled {
   opacity: 0.6;
 }
 
-/* Choices side by side (Settings, Archive); the chosen one is raised. */
+/* Choices side by side (Settings); the chosen one is raised. */
 .segmented {
   display: inline-flex;
   flex: none;

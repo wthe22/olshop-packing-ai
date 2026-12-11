@@ -55,7 +55,7 @@ LabelBatch {
   errors: List<String>          // the verifier's, only on a batch saved anyway
   left_out: List<LeftOutCopy>
   order_count: u16
-  summary_pdf_path: Path        // {batch} Summary.pdf, in the date folder
+  summary_pdf_path: Path        // empty for a new batch; an older batch keeps its name, ignored (D-APP-55)
 }
 
 LabelGroup {
@@ -149,4 +149,5 @@ A summary is saved on request only where the owner chooses, never into the data 
 the [Summary](../ui/summary.md) screen ([D-UI-23](../decisions/ui-screens.md)) and on the
 [Summary page](../ui/range-summary.md) of several dates ([D-UI-27](../decisions/ui-screens.md)). It says what the files said
 when it was made ([day summary](../labels/day-summary.md)). A `{batch} Summary - {account}.pdf` in a date
-folder is no output of the batch: a revert or an amend deletes the batch's.
+folder is not an output of any batch: it is an *other* file, left alone by a cleanup, a revert and an amend
+([D-APP-55](../decisions/date-files.md)).

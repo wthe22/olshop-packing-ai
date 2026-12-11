@@ -1,8 +1,9 @@
 # Summary PDF (A4)
 
-One per batch, `{batch} Summary.pdf` in the date folder, of all the batch's accounts, written with the group PDFs and
-checked by the verifier ([D-APP-16](../decisions/app-features.md)). One account's summary is made on request
-([below](#one-account)). There is no other packing list and no layout or scope to choose.
+The summary of a batch, of all its accounts, always made from the records when the Summary screen opens
+([D-APP-55](../decisions/date-files.md)); no summary PDF is written at save and none is kept in the date
+folder: one found there is an *other* file. **Save to PDF** saves it where the owner chooses, checked by the
+verifier (V6). One account's summary is made the same way ([below](#one-account)). There is no other packing list and no layout or scope to choose.
 Three parts, each starting on a new page, in this order ([D-LABEL-16](../decisions/summaries.md)): the **facts
 pages**, the **group pages**, the **pick pages**. Every page has the same header and every part the same
 rows ([D-LABEL-19](../decisions/summaries.md)). The [day summary](day-summary.md) is drawn in the same layout.

@@ -49,7 +49,7 @@ export const texts = {
   start: {
     ask: "Where should Packing keep its data?",
     explain:
-      "The labels, group PDFs and summary PDFs are kept there, one folder per date.",
+      "The input PDFs and group PDFs are kept there, one folder per date.",
     // The suggested folder: `packing-data` beside the program, so the program folder can be copied whole.
     nextToProgram: "Next to the program",
     folder: (exeDir: string) => `${exeDir}\\packing-data`,
@@ -65,7 +65,7 @@ export const texts = {
     // the same screen, titled *Redo batch `<b>`*.
     amendTitle: (n: number) => `Redo batch ${n}`,
     cancel: "Cancel",
-    dropHint: "Drop label PDFs here, or",
+    dropHint: "Drop input PDFs here, or",
     addFiles: "Add files",
     pages: (n: number) => `${count(n, "page", "pages")}`,
     // A file's modify time, which is when it was downloaded: "downloaded 11:02".

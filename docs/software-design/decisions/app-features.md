@@ -3,16 +3,16 @@
 D-APP-14 to D-APP-26, D-APP-30 and D-APP-31. Sources, data and checks are in [app.md](app.md); accounts in [accounts.md](accounts.md). Where a record names a former
 question (`Q-…`), the owner accepted its default.
 
-## D-APP-31 — A revert can keep copies of the batch's label PDFs
+## D-APP-31 — A revert can keep copies of the batch's input PDFs
 
-**Decision.** The revert's question offers to save the batch's label PDFs or discard them (R-APP-11). *Save*
+**Decision.** The revert's question offers to save the batch's input PDFs or discard them (R-APP-11). *Save*
 opens the Windows folder picker on every revert, and closing it reverts nothing (Q-APP-19, the owner's choice
-B). The batch's stored input files (its label PDFs) are copied into a new folder
+B). The batch's stored input files (its input PDFs) are copied into a new folder
 `{date} batch {n} reverted {hh.mm}` of the folder picked before the outputs are moved aside; the group PDFs,
 summary PDF and account summaries are not copied. A revert that stops after the copy takes the copies away.
 The copies are the owner's: nothing reads them.
 
-**Why.** The owner's choice: the label PDFs are what the batch was made from, so keeping them keeps the batch
+**Why.** The owner's choice: the input PDFs are what the batch was made from, so keeping them keeps the batch
 (the group PDFs and summaries can be made again from them). A folder of their own keeps two reverts apart.
 Copied before the commit, `day.toml` is unchanged and a stop at any step leaves the batch live or reverted,
 at most with a spare copy.
@@ -75,7 +75,7 @@ month takes about 30 ms.
 
 ## D-APP-16 — One summary PDF per batch, and no output options
 
-**Decision.** Each batch writes `{batch} Summary.pdf`: facts, groups with their order contents, picks
+**Decision.** *(Changed by [D-APP-55](date-files.md): a batch no longer writes a summary PDF; the Summary screen makes it from the records.)* Each batch writes `{batch} Summary.pdf`: facts, groups with their order contents, picks
 ([D-LABEL-16](summaries.md)). The packing-list
 scopes and layouts, and their setting, are gone.
 
@@ -107,7 +107,7 @@ read again.
 **Decision.** Name, variation and Seller SKU identify an item (Q-APP-8): the order content of a group PDF and the units of
 the pick pages. The same name and variation with another Seller SKU is another item.
 
-**Why.** The platform's `SKU ID` is not on the label PDFs, and one item can come with or without a Seller SKU.
+**Why.** The platform's `SKU ID` is not on the input PDFs, and one item can come with or without a Seller SKU.
 
 **Applies to.** [groups](../labels/groups.md#a-group-pdf), [03 Plan](../workflow/03-plan.md#10-order-contents-and-file-names), [conventions](../conventions.md).
 

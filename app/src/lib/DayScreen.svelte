@@ -117,8 +117,6 @@
 
   {#if access.archived}
     <p class="muted">{texts.archive.dayLine}</p>
-  {:else if overview?.outputs_removed}
-    <p class="muted">{texts.archive.outputsLine}</p>
   {/if}
 
   {#if access.readOnly}
@@ -259,12 +257,6 @@
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.9rem;
-  }
-
-  /* *New batch* on a date that is not today. */
-  button.muted {
-    border-color: var(--border);
-    color: var(--text-muted);
   }
 
   /* The day's counts as pills beside the title, each number in bold. */

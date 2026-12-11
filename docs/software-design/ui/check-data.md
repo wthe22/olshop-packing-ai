@@ -38,11 +38,11 @@ writing the legacy label order into the sort rules and batches saved before v0.1
   no label order and prints in the legacy order.* with **Fix** and a row a rule: its name and *(none) →
   Orders of the same content High to low, then by Order content A to Z*.
 - **Dates**: every date with saved files, newest first, under month heads that fold as on the
-  [Archive](archive.md) page. A month opens when a date of it has something to look at (something to fix,
+  [Cleanup](archive.md) page. A month opens when a date of it has something to look at (something to fix,
   a date that could not be checked, a date just fixed); the current month starts open.
-- **Check** looks at the sort rules, then reads each date's stored label PDFs again, newest first, one
+- **Check** looks at the sort rules, then reads each date's stored input PDFs again, newest first, one
   date at a time, and writes nothing. The line above the dates says *Checking dates: 12 of 32* with a bar; the date being read says
-  *Checking, PDF 2 of 5, page 3 of 24*: its label PDFs counted over all its batches, the page within the PDF.
+  *Checking, PDF 2 of 5, page 3 of 24*: its input PDFs counted over all its batches, the page within the PDF.
   **Stop**, in place of **Check** while it runs, ends the date being read at its next page (*Stopped: not
   checked*) and starts no other.
 - **Check** on a date's row checks that date alone: the line says *Checking Mon, 23 Nov: PDF 2 of 5, page 3
@@ -60,19 +60,19 @@ writing the legacy label order into the sort rules and batches saved before v0.1
     **Stop** ([D-APP-53](../decisions/date-files.md)).
   - *2 values to look at ▸*: saved values that open but do not make sense, one line each by order: stray
     spaces in a text (at an end, two together, a tab or line break; any space in a tracking ID), a courier
-    not in the rules, a shop in no account, no items, an item of quantity 0, pages not in the label PDF,
+    not in the rules, a shop in no account, no items, an item of quantity 0, pages not in the input PDF,
     weight 0 g. Those the labels give are among the orders that differ, which **Fix** reads again; the rest
     are only listed.
   - *older format*: its `day.toml` is of an older schema (*Older format (3.0): Fix writes it as this version
     does*); **Fix** writes it as **Migrate** would, unless its labels are read again anyway.
-  - *No batch*, *Archived* (its label PDFs were removed): nothing to read.
+  - *No batch*, *All PDFs deleted*: nothing to read.
   - *, no label order ▸* after any of these (*No label order ▸* alone): a batch saved before v0.10 has none
     and prints in the legacy order; it unfolds a line a batch: *Batch 1 · Label order: (none) → Orders of
     the same content High to low, then by Order content A to Z*. A date changed outside Packing is not
     looked at for it.
   - *Changed outside Packing: open the date*: its Day screen's yellow card answers it
     ([D-APP-40](../decisions/date-files.md)).
-  - *Label PDF missing: `<file>`*, or another reason the labels could not be read, in red; its batches with
+  - *Input PDF missing: `<file>`*, or another reason the labels could not be read, in red; its batches with
     no label order still follow (*…; no label order ▸*), and **Fix** writes the legacy order into them.
 - **Fix** on a date or on the sort rules, and **Fix all** in the foot (all of them), ask first: *Fix Mon, 23
   Nov?* (or *Fix 1 sort rule?*, *Fix 3 dates and 1 sort rule?*) — *Orders that differ are read again from

@@ -77,7 +77,7 @@ fn a_change_stopped_at_each_step_settles_back_before_the_rename_and_forward_afte
         (Stop::Begun, Settled::Back { restored: 0 }),
         (Stop::OutputsWritten, Settled::Back { restored: 0 }),
         (Stop::Staged, Settled::Back { restored: 0 }),
-        (Stop::MovedAside, Settled::Back { restored: 3 }),
+        (Stop::MovedAside, Settled::Back { restored: 2 }),
         (Stop::Renamed, Settled::Forward { moved: 5 }),
         (Stop::PartlyMoved, Settled::Forward { moved: 3 }),
     ];

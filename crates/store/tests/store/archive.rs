@@ -1,5 +1,6 @@
-//! Archive: a date's PDFs deleted, the live inputs last, everything else kept; the dates refused;
-//! an archived date told from its folder; the size of a folder.
+//! Cleanup: a date's known PDFs deleted, the live inputs last, every other file kept; its output
+//! PDFs only; the dates refused; a date whose PDFs were deleted told from its folder; the known
+//! input PDFs; the size of a folder.
 
 use std::fs;
 use std::path::Path;
@@ -8,8 +9,8 @@ use jiff::civil::{Date, date};
 use packing_engine::ids::{BatchId, PdfId};
 use packing_store::{
     ArchiveWhat, DAY_TOML, DateFolder, DateSizes, NotArchivable, StoreError, Summaries, archive,
-    date_sizes, folder_size, holds_pdf, input_path, is_archived, is_input_name, open_date,
-    outputs_removed, plan_archive,
+    folder_size, holds_pdf, input_path, is_archived, is_known_input, look_at_date, open_date,
+    plan_archive,
 };
 
 use crate::common::*;
@@ -22,17 +23,20 @@ fn input_name(folder: &DateFolder) -> String {
     path.file_name().unwrap().to_string_lossy().into_owned()
 }
 
-/// Batch 1 saved on 2026-10-07 with its input, its outputs, a reprint, the summaries made on
-/// request, an owner's note and an update folder holding a PDF.
+/// Batch 1 saved on 2026-10-07 with its input, its group PDFs and the summary PDF an older save
+/// wrote, and a reprint; and files that are not the app's: summaries saved by hand, a backup copy,
+/// an owner's note and an update folder holding a PDF.
 fn saved_date(tag: &str) -> (testkit::TempDir, DateFolder) {
     let (data, folder) = date_folder(tag);
     let dir = folder.dir().to_path_buf();
     commit_batch(&folder, batch(1, outputs(1)), false, "first");
+    commit_reprint(&folder, &["580000000000000001"]);
     for name in [
         input_name(&folder).as_str(),
         "R1 x3.pdf",
         "Day Summary.pdf",
         "1 Summary - Toko Alfa.pdf",
+        "backup.pdf",
     ] {
         fs::write(dir.join(name), b"%PDF made up").unwrap();
     }
@@ -61,13 +65,17 @@ fn refusal(folder: &DateFolder, today: Date) -> Option<NotArchivable> {
 }
 
 #[test]
-fn archive_deletes_every_pdf_of_the_date_and_keeps_the_rest() {
+fn a_cleanup_deletes_the_known_pdfs_and_keeps_every_other_file() {
     let (_data, folder) = saved_date("archive");
     let dir = folder.dir();
     let input = input_name(&folder);
     let plan = plan_archive(&folder, TODAY, ArchiveWhat::All).unwrap();
     let planned: Vec<&str> = plan.pdfs.iter().map(|pdf| pdf.name.as_str()).collect();
-    assert_eq!(planned.len(), 7);
+    assert_eq!(
+        planned.len(),
+        4,
+        "the group PDFs, the reprint and the input"
+    );
     assert_eq!(planned.last(), Some(&input.as_str()), "the input goes last");
     assert_eq!(
         plan.bytes(),
@@ -77,10 +85,15 @@ fn archive_deletes_every_pdf_of_the_date_and_keeps_the_rest() {
     let done = archive(plan);
     assert!(done.archived);
     assert!(done.left.is_empty());
-    assert_eq!(done.deleted.len(), 7);
+    assert_eq!(done.deleted.len(), 4);
     assert_eq!(
         names(dir),
         [
+            "1 Summary - Toko Alfa.pdf",
+            "1 Summary.pdf",
+            "Day Summary.pdf",
+            "R1 x3.pdf",
+            "backup.pdf",
             "day.toml",
             "notes.txt",
             "order-contents.toml",
@@ -100,51 +113,46 @@ fn archive_deletes_every_pdf_of_the_date_and_keeps_the_rest() {
 }
 
 #[test]
-fn output_pdfs_only_keeps_the_label_pdfs_and_the_date_is_not_archived() {
+fn delete_output_pdfs_keeps_the_input_pdfs_and_every_other_file() {
     let (_data, folder) = saved_date("archive-outputs");
     let dir = folder.dir();
     let input = input_name(&folder);
-    let opened = open_date(&folder, false).unwrap();
-    assert!(!outputs_removed(dir, opened.files.day()));
-
     let pdf = b"%PDF made up".len() as u64;
-    let counts = date_sizes(dir).unwrap();
+    let before = look_at_date(&folder, TODAY).unwrap();
+    let sizes = before.sizes;
     assert_eq!(
-        (counts.inputs, counts.outputs, counts.input_bytes),
-        (1, 6, pdf),
-        "the update folder's PDF is not counted"
+        (sizes.inputs, sizes.outputs, sizes.input_bytes),
+        (1, 3, pdf),
+        "the group PDFs and the reprint; no file the records do not name"
     );
-    assert!(counts.output_bytes > 0);
+    assert!(sizes.output_bytes > 0);
     assert!(
-        counts.data_bytes > 0,
+        sizes.data_bytes > 0,
         "day.toml, orders.csv and order-contents.toml"
     );
-    let data = counts.data_bytes;
-    let plan = plan_archive(&folder, TODAY, ArchiveWhat::Outputs).unwrap();
-    assert_eq!(plan.pdfs.len(), 6, "every PDF but the label PDF");
+    let plan = before.outputs.unwrap();
+    assert_eq!(plan.pdfs.len(), 3);
     assert!(plan.pdfs.iter().all(|pdf| pdf.name != input));
     let done = archive(plan);
-    assert!(!done.archived, "its label PDFs stay");
-    assert!(dir.join(&input).is_file());
-    assert!(
-        names(dir)
-            .iter()
-            .all(|name| !name.ends_with(".pdf") || *name == input)
-    );
+    assert!(!done.archived, "its input PDFs stay");
+    for kept in [input.as_str(), "1 Summary.pdf", "backup.pdf", "R1 x3.pdf"] {
+        assert!(dir.join(kept).is_file(), "{kept}");
+    }
+    assert!(!dir.join("1-A Sepatu x2.pdf").exists() && !dir.join("Reprint 1 x1.pdf").exists());
 
-    let opened = open_date(&folder, false).unwrap();
-    assert!(!opened.archived);
-    assert!(outputs_removed(dir, opened.files.day()));
+    assert!(!open_date(&folder, false).unwrap().archived);
+    let after = look_at_date(&folder, TODAY).unwrap();
     assert_eq!(
-        date_sizes(dir).unwrap(),
+        after.sizes,
         DateSizes {
             inputs: 1,
             outputs: 0,
             input_bytes: pdf,
             output_bytes: 0,
-            data_bytes: data
+            data_bytes: sizes.data_bytes
         }
     );
+    assert_eq!(after.outputs.err(), Some(NotArchivable::NoOutputs));
     assert_eq!(
         plan_archive(&folder, TODAY, ArchiveWhat::Outputs)
             .err()
@@ -154,25 +162,28 @@ fn output_pdfs_only_keeps_the_label_pdfs_and_the_date_is_not_archived() {
     assert_eq!(
         refusal(&folder, TODAY),
         None,
-        "it can still be archived whole"
+        "all its PDFs can still be deleted"
     );
     archive(plan_archive(&folder, TODAY, ArchiveWhat::All).unwrap());
-    let opened = open_date(&folder, false).unwrap();
-    assert!(
-        !outputs_removed(dir, opened.files.day()),
-        "archived, not only its outputs"
-    );
+    assert!(open_date(&folder, false).unwrap().archived);
 }
 
 #[test]
-fn a_label_pdf_is_told_by_its_name() {
-    assert!(is_input_name("1 Input 01 0123456789ab.pdf"));
-    assert!(is_input_name("12 Input 03 abcdef012345.pdf"));
-    assert!(!is_input_name("1 Summary.pdf"));
-    assert!(!is_input_name("1-A Group.pdf"));
-    assert!(!is_input_name("1 Input 01 0123456789ab.csv"));
-    assert!(!is_input_name("x Input 01 0123456789ab.pdf"));
-    assert!(!is_input_name("1 Input 01 not-a-hash.pdf"));
+fn an_input_pdf_is_known_by_its_name_and_its_record() {
+    let (_data, folder) = saved_date("archive-known");
+    let day = open_date(&folder, false).unwrap().files.day().clone();
+    let input = input_name(&folder);
+    assert!(is_known_input(&input, &day));
+    for name in [
+        input.replace(".pdf", " - copy.pdf"),
+        "1 Input 01 0123456789ab.pdf".to_string(),
+        input.replace(" 01 ", " 09 "),
+        "1 Summary.pdf".to_string(),
+        "1-A Sepatu x2.pdf".to_string(),
+        input.replace(".pdf", ".csv"),
+    ] {
+        assert!(!is_known_input(&name, &day), "{name}");
+    }
 }
 
 #[cfg(windows)]
@@ -189,7 +200,7 @@ fn a_pdf_windows_refuses_to_delete_is_left_and_the_date_is_not_archived() {
         .unwrap();
     let done = archive(plan_archive(&folder, TODAY, ArchiveWhat::All).unwrap());
     assert_eq!(done.left, [input_name(&folder)]);
-    assert_eq!(done.deleted.len(), 6, "the rest went on");
+    assert_eq!(done.deleted.len(), 3, "the rest went on");
     assert!(!done.archived);
     assert_eq!(refusal(&folder, TODAY), None, "it can be archived again");
 

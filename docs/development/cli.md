@@ -1,7 +1,7 @@
 # Command line tools
 
 `packing-cli` runs the batch steps of the PC app from the command line, for tests and sample runs;
-`packing-fixtures` writes the made-up label PDFs of `testdata/`. Neither is part of the app the owner
+`packing-fixtures` writes the made-up input PDFs of `testdata/`. Neither is part of the app the owner
 uses ([app.md](app.md)).
 
 ## `packing-cli`
@@ -18,7 +18,7 @@ data folder (one folder per date, [data/](../software-design/data/README.md)).
 
 | Option | Meaning |
 |---|---|
-| `--labels <file>...` | One or more label PDFs of this batch (`prepare`, `dump`); read in file-name order |
+| `--labels <file>...` | One or more input PDFs of this batch (`prepare`, `dump`); read in file-name order |
 | `--day YYYY-MM-DD` | The date (default: today) |
 | `--data <dir>` | The data folder, which holds `parser.toml` (the couriers) and `config.toml` (the accounts and the sort rules); a missing file means the bundled copy (default: the `data_dir` of `packing-app.toml`, else `packing-data`, inside `--program`) |
 | `--program <dir>` | The folder with `packing-app.toml`; the command writes no config file (default: `.`) |
