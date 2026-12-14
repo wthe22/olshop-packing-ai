@@ -18,7 +18,7 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 ```
 
 - **The open date** stands over the bar as on the Day screen, with *today*, or *not today* in amber: the batch
-  is saved into it ([D-UI-15](../decisions/ui.md)). Repeated orders and Plan show it the same way.
+  is saved into it ([D-UI-15](../decisions/ui.md)). The Plan screen shows it the same way.
 - **Add files** opens the Windows file dialog (several files at once, in the folder used last). Dropping
   files onto the window does the same.
 - Each listed file shows its page count and *downloaded* with its modify time; its SHA-256 is taken at once
@@ -29,13 +29,15 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
   and with it only what was about that file ([D-UI-33](../decisions/ui-screens.md)).
 - Files are read in the order of the list, sorted by file name (= download time and part number). **Read
   labels** needs at least one file.
-- After a read, a file that holds an order appearing more than once is marked with its group chip (▌G1) and
-  **Review the repeats** opens [Repeated orders](duplicates.md). The marks follow their files: with a file
-  taken off or added, a repeat stays while two of its copies are listed, the files numbered and grouped as
-  the list now stands. **Review the repeats** shows only while the list is the one read; a read that stops
-  or is cancelled lets the earlier read go.
-- **Read labels** opens the Plan screen ([Plan](plan.md)), or Repeated orders first when the batch holds a
-  repeat. **Cancel** leaves the batch and returns to the Day screen; **Back** on the Plan screen returns here
+- Two files that hold the same orders (a download printed again) stop the read, each marked *Same 200
+  orders as file 2*: one is taken off first ([Repeated orders](duplicates.md#a-file-printed-again)).
+- After a read that holds a repeated order, the batch stays here: each file that holds one says how many of
+  its orders are also in which other files, and under the list stand the copies left out and the changed
+  orders to pick ([Repeated orders](duplicates.md#after-the-read)). **Continue to the plan** takes the place
+  of **Read labels** while the list is the one read. The file lines follow their files: with a file taken off
+  or added, a repeat stays while two of its copies are listed, the files numbered as the list now stands; a
+  read that stops or is cancelled lets the earlier read go.
+- **Read labels** opens the Plan screen ([Plan](plan.md)) when the batch holds no repeat. **Cancel** leaves the batch and returns to the Day screen; **Back** on the Plan screen returns here
   with the files still listed, and **Read labels** reads them again from the start (plan changes are lost).
 
 ## The amend's file list

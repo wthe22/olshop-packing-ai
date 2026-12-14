@@ -66,7 +66,7 @@
   let view = $state<batch.PlanView>(untrack(() => read.plan));
   let showWarnings = $state(false);
   let showLeftOut = $state(false);
-  const leftOut = $derived(read.repeats ? leftOutLines(read.repeats) : []);
+  const leftOut = $derived(leftOutLines(read.repeats));
   const warningGroups = $derived(warningsByFile(read.warnings));
   let expanded = $state<string[]>([]);
   // The batch's label order opened for a change under its line.

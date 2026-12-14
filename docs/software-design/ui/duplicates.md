@@ -1,65 +1,65 @@
 # Repeated orders
 
-A batch can hold the same order more than once: two downloads that overlap, or a label printed twice into one
-file. The app finds these after reading, shows which files hold them and how many there are, groups the files
-that repeat each other, and lets the owner choose which copy stays. How they are found is in
-[duplicates](../app/duplicates.md), with the words *copy*, *repeat* and *group*. Only the label files of the
-batch being prepared are looked at: a saved batch cannot hold a repeat, because the verifier proves it
-([D-UI-6](../decisions/ui.md)).
+A batch can hold the same order more than once. The owner knows two causes: a download **printed again**
+(the seller centre prints the same orders again in another order, so the file's bytes differ), and an
+order **changed after printing** (its shipping changed, so it is printed again with another courier and
+tracking ID). How the copies are found is in [duplicates](../app/duplicates.md), with the words *copy* and
+*repeat*. Both are settled on the [New batch](new-batch.md) file list after **Read labels**, before the
+[Plan](plan.md): the batch goes on only once nothing is left open ([D-UI-35](../decisions/ui-screens.md)).
+Only the label files of the batch being prepared are looked at: a saved batch cannot hold a repeat, because
+the verifier proves it ([D-UI-6](../decisions/ui.md)).
 
-## Where it appears
+## A file printed again
 
-**Read labels** → the logo prompt, if any ([New batch](new-batch.md#the-logo-prompt)) → **Repeated orders**,
-only when the batch holds a repeat → [Plan](plan.md).
+Two files that hold the same orders, every copy printing the same, stop the read like any other read
+problem: each is marked *Same 200 orders as file 2* and, opened, says "One of them may be a reprint. Take
+one off and read again." There is no **Continue**: the owner takes one off and presses **Read labels**
+again. Taking one off takes the other's mark too, as the mark is about the pair.
+
+## After the read
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  Repeated orders in this batch                                               [ Back ]  │
-│  14 orders appear more than once · 14 extra copies · 14 extra pages · 3 of 5 files     │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│  ┌ Group 1 · files 1 and 3 · 10 orders ─────────────────────────────────────────────┐  │
-│  │ File                       Pages   Copies   Kept   Left out                      │  │
-│  │ 1  labels_1.pdf              200       10     10          0                      │  │
-│  │ 3  labels_3.pdf              198       10      0         10                      │  │
-│  │ (•) Keep the first copies ( ) Keep the last copies ( ) Take file 3 out           │  │
-│  │ ( ) Leave out every copy                                                         │  │
-│  │ ▾ 10 orders                                         file 1  file 3   none        │  │
-│  │   580000000000000042  JY0000001234  same on both      (•)    ( )     ( )         │  │
-│  │ ⚠ 580000000000000099  JY0000001400  differs: JY…999   (•)    ( )     ( )         │  │
-│  │   … 8 more                                                                       │  │
-│  └──────────────────────────────────────────────────────────────────────────────────┘  │
-│  ┌ Group 2 · file 2 only · 4 orders ────────────────────────────────────────────────┐  │
-│  │ (•) Keep the first copies ( ) Keep the last copies ( ) Leave out every copy      │  │
-│  │ ▸ 4 orders, each twice in this file                                              │  │
-│  └──────────────────────────────────────────────────────────────────────────────────┘  │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│  14 copies are left out; 986 of 1000 pages go on to the plan.  [ Continue to the plan ] │
+│  New batch 3                                                            [Cancel]       │
+│  1  10-07_09-02-10_Shipping label+Packing slip_1.pdf  12 orders also in file 2        │
+│                                                        200 pages  downloaded 09:02 [×] │
+│  2  10-07_14-30-05_Shipping label+Packing slip_1.pdf  12 orders also in file 1        │
+│                                                         60 pages  downloaded 14:30 [×] │
+│  11 orders repeat, every copy the same: 11 copies left out (file 2: 11).               │
+│  ┌ Changed orders ──────────────────────────────────────────────────────────────────┐  │
+│  │ Printed again with something else, as after a change of shipping. Check the     │  │
+│  │ order in the seller centre and pick the copy to save, or leave it out and save   │  │
+│  │ it in a later batch.                                                              │  │
+│  │ 580000000000000042   Differs: the tracking ID                                     │  │
+│  │   ( ) File 1 p. 5     J&T Express   JY0000001234                                  │  │
+│  │   ( ) File 2 p. 3     SPX           SPXID000000000042                             │  │
+│  │   ( ) Leave out, save it later                                                    │  │
+│  └───────────────────────────────────────────────────────────────────────────────────┘  │
+│  Selected: 2 files · 260 pages   Pick a copy of each changed order. [Continue to the plan] │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Summary line**: orders that appear more than once · extra copies · extra pages · files that hold a repeat.
-- **A group card** is a set of files that repeat each other: one card is one problem solved on its own.
-- **The file table**: the file's number in the batch, its pages, its copies of repeated orders, how many stay
-  and how many are left out, following the choice below it.
-- **The choice**: *Keep the first copies* (the default: the first in reading order), *Keep the last copies*,
-  or *Take file 3 out*, offered for each file whose repeated orders all have a copy in another file. A file
-  that also holds orders found nowhere else shows it disabled: "File 3 also holds 12 orders that are in no
-  other file." *Leave out every copy* writes none of the group's repeated orders, for orders the owner
-  wants to check first ([D-APP-44](../decisions/app-features.md)).
-- **▾ orders** lists the repeated orders: Order ID, tracking ID, *same* or *differs*, one radio per copy and
-  *none*. A radio set by hand overrides the card's choice for that order (the card then reads *Chosen by
-  hand*). A **⚠ differs** row names what differs; at most one copy stays, there is no *keep both*
-  ([D-APP-23](../decisions/app-features.md)).
-- **Continue to the plan** applies every card's choice. The cards start on their defaults, so it works at
-  once ([D-APP-22](../decisions/app-features.md)).
-- **Back** returns to the file list with the files still listed; nothing is written. Choices made here are
-  lost when **Read labels** is pressed again.
+- **Each file** that holds a repeat says how many of its orders are also in which other files, or *twice in
+  this file*; the files are numbered as listed.
+- **Copies that print the same** are kept once, the first in reading order, without asking. One line under
+  the list counts the copies left out, by file; **Continue to the plan** is the owner's yes to it.
+- **Changed orders**: an order whose copies differ (the tracking ID, the item lines, the pages) lists each
+  copy with its file and page, courier and tracking ID. Nothing is picked for the owner: the owner checks
+  the order in the seller centre and picks the copy to save, or **Leave out, save it later**. At most one
+  copy is saved ([D-APP-23](../decisions/app-features.md)). **Continue to the plan** waits until each changed
+  order has its pick, and says so beside it. A pick that would leave out every order of the batch is
+  refused, its message above the card.
+- **An order left out** is not saved. Once it is checked, the file that holds its right copy is read as a
+  later batch: the other orders of that file are already saved, so only that order goes in. Until then the
+  Day card's **Left out ▸** names it.
+- **A file taken off or added** hides the repeats and **Continue to the plan**: **Read labels** reads the list
+  again, and the picks go with the old read. The file lines follow their files meanwhile, a repeat staying
+  while two of its copies are listed.
+- **Back** on the Plan screen, or **Change** beside its copies left out, returns here with the picks kept.
 
 ## After the choice
 
 - The Plan header counts the copies left out: `… · 242 orders · 0 already saved · 14 copies left out ▸`;
-  **▸** lists them (order, file, page, the copy kept); **Change** returns here (plan edits are lost).
-- The file list of [New batch](new-batch.md) marks each file that holds a repeat with its group chip (▌G1,
-  an amber bar and the label, never colour alone) and the text "10 orders also in file 3".
+  **▸** lists them (order, file, page, the copy kept); **Change** returns to the file list.
 - `day.toml` keeps every copy the saved batch left out; its Day card shows **Left out: 14 ▸**, and an amend
-  preselects the kept copies.
+  opens with each repeat's kept copy picked.

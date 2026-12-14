@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 // New batch after a read (new-batch.md › Reading): taking one file off takes only what was about
 // it. A stopped read's problems of the other files stay on their rows and in the line under the
-// list; the repeats across files stay while two copies are still listed, numbered as the list now
-// stands; a line about a file chosen twice goes with the listed one.
+// list, and two files with the same orders name each other only while both are listed; the repeats
+// across files stay while two copies are still listed, numbered as the list now stands; a line about
+// a file chosen twice goes with the listed one. A read with repeats stays on the list until each
+// changed order has its pick.
 //
 // Run in `app/`: `npm test`.
 
@@ -45,7 +47,8 @@ function renderScreen(overrides) {
     draftOpen: false,
     onPlan: () => assert.fail("no read goes through here"),
     onStopped: () => {},
-    onReviewRepeats: () => {},
+    onResult: () => assert.fail("nothing is picked"),
+    onContinue: () => assert.fail("nothing goes on to the plan"),
     onCancel: () => {},
     ...overrides,
   };
@@ -85,8 +88,27 @@ test("taking a file off keeps every other file's problems", async () => {
   assert.equal(screen.queryByText(texts.readProblems.problemName.no_slip, { exact: false }), null);
 });
 
-const copy = (n, file) => ({ copy: n, file, page_start: 1 });
-const repeated = (id, copies) => ({ order_id: id, tracking_id: null, difference: null, copies, kept: copies[0].copy, by_hand: false });
+test("two files with the same orders name each other until one is taken off", async () => {
+  const same = (name, other) => ({ path: `C:/labels/${name}`, pages: [], kind: "same_orders", orders: 12, others: [`C:/labels/${other}`] });
+  useBackend({
+    read_labels: () => {
+      throw { problems: [same("b.pdf", "c.pdf"), same("c.pdf", "b.pdf")] };
+    },
+  });
+  inWindow();
+  renderScreen();
+  await fireEvent.click(screen.getByText(texts.newBatch.read));
+  await screen.findByText(texts.readProblems.sameOrders(12, [3]));
+  assert.ok(screen.getByText(texts.readProblems.sameOrders(12, [2])));
+
+  await removeFile("c.pdf");
+  assert.equal(screen.queryByText(texts.readProblems.sameOrders(12, [2])), null, "b holds the same orders as no file listed");
+  assert.equal(screen.queryByText(texts.readProblems.stopped(1, 1), { exact: false }), null);
+  assert.ok(screen.getByText(texts.newBatch.read), "read again");
+});
+
+const copy = (n, file) => ({ copy: n, file, page_start: 1, courier: "J&T Express", tracking_id: "JY0000001234" });
+const repeated = (id, copies, extra = {}) => ({ order_id: id, difference: null, copies, kept: copies[0].copy, picked: false, ...extra });
 
 test("repeats across files follow their files, and a file chosen twice is named while both are", async () => {
   useBackend({
@@ -95,24 +117,17 @@ test("repeats across files follow their files, and a file chosen twice is named 
   });
   inWindow();
   // Read from a, b, c: order 1 in a and b, order 2 in b and c, order 3 twice in c.
-  const group = {
-    number: 1,
-    files: [],
-    choice: { kind: "keep_first" },
-    by_hand: false,
-    take_out: [],
-    orders: [
+  const lastRead = {
+    inputs: ["a.pdf", "b.pdf", "c.pdf"].map(file),
+    repeats: [
       repeated("580000000000000001", [copy(1, 1), copy(2, 2)]),
       repeated("580000000000000002", [copy(3, 2), copy(4, 3)]),
       repeated("580000000000000003", [copy(5, 3), copy(6, 3)]),
     ],
   };
-  const lastRead = {
-    inputs: ["a.pdf", "b.pdf", "c.pdf"].map(file),
-    repeats: { orders: 3, extra_copies: 3, extra_pages: 3, files: 3, all_files: 3, groups: [group] },
-  };
   renderScreen({ lastRead, draftOpen: true });
-  assert.ok(screen.getByText(texts.repeats.review));
+  assert.ok(screen.getByText(texts.repeats.continue));
+  assert.ok(screen.getByText(texts.repeats.sameLeftOut(3, 3, [[2, 1], [3, 2]])));
   assert.ok(screen.getByText(texts.repeats.alsoIn(2, [1, 3])), "b's orders are in a and c");
 
   await fireEvent.click(screen.getByText(texts.newBatch.addFiles));
@@ -121,8 +136,44 @@ test("repeats across files follow their files, and a file chosen twice is named 
 
   await removeFile("a.pdf");
   assert.equal(screen.queryByText(same), null, "a is no longer listed, so the line is not true");
-  assert.equal(screen.queryByText(texts.repeats.review), null, "the open draft read another list");
+  assert.equal(screen.queryByText(texts.repeats.continue), null, "the open draft read another list");
+  assert.ok(screen.getByText(texts.newBatch.read));
   assert.ok(screen.getByText(texts.repeats.alsoIn(1, [2])), "b, now file 1: order 2 also in c");
   assert.ok(screen.getByText(texts.repeats.alsoIn(2, [1])), "c, now file 2: orders 2 and 3");
-  assert.equal(screen.getAllByText("▌G1").length, 2);
+});
+
+test("a changed order waits for its pick, and Continue goes on once it has one", async () => {
+  const changed = repeated("580000000000000004", [copy(1, 1), copy(2, 2)], { difference: "tracking_id" });
+  const lastRead = { inputs: ["a.pdf", "b.pdf"].map(file), repeats: [changed] };
+  const calls = useBackend({
+    pick_copy: ({ pick }) => ({ ...lastRead, repeats: [{ ...changed, kept: pick.copy, picked: true }] }),
+  });
+  inWindow();
+  let continued = 0;
+  const view = renderScreen({
+    files: [file("a.pdf"), file("b.pdf")],
+    lastRead,
+    draftOpen: true,
+    onResult: (result) => view.rerender({ lastRead: result }),
+    onContinue: () => (continued += 1),
+  });
+  assert.ok(screen.getByText(texts.repeats.changedHead));
+  assert.ok(screen.getByText(texts.repeats.pickAll));
+  const go = screen.getByRole("button", { name: texts.repeats.continue });
+  assert.equal(go.disabled, true, "the first copy is not taken for a pick");
+  assert.equal(
+    screen.getAllByRole("radio").some((radio) => radio.checked),
+    false,
+    "nothing is picked for the owner",
+  );
+
+  await fireEvent.click(screen.getByLabelText(texts.repeats.leaveOut));
+  await waitFor(() => assert.equal(screen.getByRole("button", { name: texts.repeats.continue }).disabled, false));
+  assert.deepEqual(
+    calls.filter((call) => call.command === "pick_copy").map((call) => call.args),
+    [{ pick: { order_id: "580000000000000004", copy: null } }],
+  );
+  assert.equal(screen.queryByText(texts.repeats.pickAll), null);
+  await fireEvent.click(screen.getByRole("button", { name: texts.repeats.continue }));
+  assert.equal(continued, 1);
 });

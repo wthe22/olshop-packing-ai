@@ -34,7 +34,7 @@ export function read(overrides = {}) {
     couriers: ["J&T Express"],
     logos: [],
     tags: [],
-    repeats: null,
+    repeats: [],
     plan: { rows: [], has_duplicate_names: false, add_at: 0, no_groups: false, sort_rule: "default" },
     ...overrides,
   };

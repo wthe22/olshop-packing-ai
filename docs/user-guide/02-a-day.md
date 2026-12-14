@@ -114,20 +114,22 @@ for each file whose labels show no shop name.
 
 ### Repeated orders
 
-![Repeated orders](images/03-repeats.png)
+![Repeated orders on the file list](images/03-repeats.png)
 
-When an order is in the files more than once — two downloads that overlap, or a label printed twice —
-**Repeated orders** opens before the plan: "14 orders appear more than once · 14 extra copies · …".
+An order can be in the files more than once: a download printed again from the seller centre, or an
+order printed again after its shipping changed. After **Read labels** the batch then stays on the file
+list until it is settled.
 
-- One card per group of files that repeat each other, with each file's copies kept and left out.
-- **Keep the first copies** is chosen already; **Keep the last copies** and **Take file 3 out** are the
-  other choices. A file that also holds orders of its own cannot be taken out, and the card says so.
-  **Leave out every copy** writes none of them: for orders to look at, or check on the platform, first.
-  They are not saved, so a later batch with their labels takes them.
-- **▸ 10 orders** lists the repeated orders, *same* or *differs: the tracking ID*, with one choice per
-  copy and *none*; a choice there overrides the card for that order (*Chosen by hand*).
-- **Continue to the plan** keeps one copy of each order, or none where so chosen. **Back** returns to the file list,
-  where each file with a repeat shows its group (▌G1) and **Review the repeats**.
+- **The same orders in two files** (one may be a reprint): both files are marked *Same 200 orders as file
+  2*. Take one off and press **Read labels** again.
+- **Copies that print the same** are kept once, the first; a line counts the copies left out, by file.
+  Each file with a repeat says how many of its orders are also in which file.
+- **Changed orders** lists each copy of an order printed again with something else: its file and page,
+  courier and tracking ID. Check the order in the seller centre and pick the copy to save, or **Leave out,
+  save it later**. An order left out is not saved: once checked, read the file with its right copy as a
+  later batch; its other orders are already saved, so only that order goes in.
+- **Continue to the plan** goes on once each changed order has its pick. **Back** on the Plan screen
+  returns here with the picks kept.
 
 ### Plan
 
@@ -138,7 +140,7 @@ check the counts and press **Save batch**.
 
 - The header: "Batch 3 · Sort rule: default · 2 files · 257 pages · 256 orders · 0 already saved". The
   **Sort rule** is the rule you used last; another one from the list builds the plan again (changes made
-  here go). Only the rules that are on are listed. When copies were left out: "14 copies left out ▸" lists them, **Change** returns to Repeated orders.
+  here go). Only the rules that are on are listed. When copies were left out: "14 copies left out ▸" lists them, **Change** returns to the file list.
 - Under it, the shops and their orders: "3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50". A shop
   missing means its download is not in the batch: **Back**, add it and read again. **Inputs ▸** lists each
   input PDF with its shops, pages and orders.

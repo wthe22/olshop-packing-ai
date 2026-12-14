@@ -79,8 +79,9 @@ Each requirement has a scoped ID `F-<SCOPE>-n` ([scopes](../README.md#scopes)).
   PDF; a group PDF has **Print** (the print preview inside the app) and **Open**, a summary **Open**; a group PDF has a *Sent* mark that **Print**
   sets and a printed tick ([Day](ui/day.md)).
 - **F-UI-4** The sort rules are edited in the app with live checks and counts.
-- **F-UI-6** The files that hold repeated orders are marked; a screen shows how many repeats there are, groups
-  the files that repeat each other and lets the owner choose which copy stays ([Repeated orders](ui/duplicates.md)).
+- **F-UI-6** The files that hold repeated orders are marked; a file printed again stops the read, a copy that
+  prints the same is kept once, and the owner picks the copy of an order printed again otherwise, or leaves
+  it out, before the plan ([Repeated orders](ui/duplicates.md)).
 - **F-UI-7** A side panel lists the dates of every account and opens another date ([Panel](ui/panel.md)).
 - **F-UI-8** Search finds saved orders of every account by any filter field, the account and shop among them,
   shows each one's trace, and reprints the ticked

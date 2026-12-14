@@ -13,7 +13,7 @@ use packing_engine::batch_record::{BatchFacts, batch_saved, saved_orders};
 use packing_engine::copies::read_copies;
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{Datetime, InputPdf, LeftOutReason, Sha256};
-use packing_engine::repeats::{Choices, sort_out};
+use packing_engine::repeats::{Choices, same_inputs, sort_out};
 use packing_engine::sorting::{plan_of, sort_batch};
 use packing_engine::workflows::load_bundled;
 use packing_pdf::read;
@@ -97,7 +97,10 @@ fn the_repeat_fixture_reads_plans_and_records_as_its_answer() {
         (2, 2, 3),
         "2 repeats, 2 extra copies, 3 pages"
     );
-    assert_eq!(orders.groups.len(), 1, "one order joins the two inputs");
+    assert!(
+        same_inputs(&copies).is_empty(),
+        "the two inputs overlap; neither is the other printed again"
+    );
 
     let rule = workflows.sort_rule("default").unwrap();
     let plan = plan_of(rule);

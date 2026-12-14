@@ -1,5 +1,6 @@
 //! The sort rule chosen on the Plan screen and a plan changed for one batch, Check data's legacy
-//! order written into the rules that hold none, and a read's stop named under its file.
+//! order written into the rules that hold none, and a read's stop named under its file, two files
+//! with the same orders included.
 
 use std::fs;
 
@@ -257,4 +258,34 @@ fn a_stop_names_every_problem_of_every_file_at_once_and_leaves_no_draft() {
         state.with_draft(|_| Ok(())).is_err(),
         "the draft of the earlier read is not left to be saved"
     );
+}
+
+#[test]
+fn two_files_with_the_same_orders_stop_the_read_each_naming_the_other() {
+    let Some((_program, state, _guard)) = started("app-reprint") else {
+        return skipped();
+    };
+    let first = testdata("labels-repeat-1.pdf");
+    let second = testdata("labels-repeat-2.pdf");
+    let reprint = testdata("labels-reprint.pdf");
+    let path = |file: &std::path::Path| file.display().to_string();
+    let reading = Reading {
+        paths: vec![first, second.clone(), reprint.clone()],
+        rule: "default".into(),
+        redo: None,
+        date: date(),
+    };
+    let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
+        panic!("a file printed again reads");
+    };
+    assert_eq!(
+        serde_json::to_value(&stop).unwrap()["problems"],
+        serde_json::json!([
+            { "path": path(&second), "pages": [], "kind": "same_orders", "orders": 2, "others": [path(&reprint)] },
+            { "path": path(&reprint), "pages": [], "kind": "same_orders", "orders": 2, "others": [path(&second)] },
+        ]),
+        "{}",
+        stop.message
+    );
+    assert!(state.with_draft(|_| Ok(())).is_err(), "nothing to save");
 }

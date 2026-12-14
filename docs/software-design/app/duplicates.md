@@ -40,29 +40,26 @@ about.
 For every order with two or more copies the app compares the copies page by page with the **page
 fingerprint** ([reading](../labels/reading.md#page-fingerprint)): the copies are **the same** when every
 page matches, else the order **differs**, and the app names the first difference it can (tracking ID, the
-number of item lines, the page count). The numbers shown: orders that repeat, extra copies (beyond one per
-order), extra pages, inputs that hold a repeat.
+number of item lines, the page count). The file list shows, by file, how many of its orders are also in
+which other files, and the copies left out of the orders that print the same.
 
-## Groups
+## Files printed again
 
-An input holds a repeat when one of its copies belongs to a repeated order. Inputs are joined into a group
-when one repeated order has copies in both; the groups are the connected sets, numbered `G1`, `G2`, … by
-their lowest input. Every copy of an order lies in that order's group, so the groups never overlap and can
-be solved one by one.
+Two inputs hold **the same orders** when each holds the same Order IDs and every copy of those orders
+prints the same: a download printed again. The read stops with a problem on each of them that names the
+others ([New batch](../ui/new-batch.md)); one is taken off before the batch goes on
+([D-UI-35](../decisions/ui-screens.md)).
 
 ## Choosing
 
-| Choice | What it leaves out |
+| Repeat | The copy kept |
 |---|---|
-| **Keep the first copies** (default) | For every order of the group, every copy but the first in reading order |
-| **Keep the last copies** | Every copy but the last |
-| **Take input *f* out** | Every copy of the group's repeated orders that lies in input *f*; an order whose only copy is in *f* stays. Offered only when each repeated order of *f* has a copy in another input of the group |
-| **Leave out every copy** | Every copy of the group's repeated orders: none is written ([D-APP-44](../decisions/app-features.md)) |
-| **By hand** (an order's radio) | For that order, every copy but the chosen one; *none* leaves out every copy |
+| **Every copy prints the same** | The first in reading order, without asking; the others are left out |
+| **The copies differ** | The one the owner picks; nothing is picked for the owner, and the batch goes on to the plan only once each such order has a pick ([D-UI-35](../decisions/ui-screens.md)) |
+| **Left out** (picked) | None: every copy is left out and the order is not saved, so a later batch that reads its right copy saves it |
 
 At most one copy of each repeated order stays; the app never writes two and never merges them
-([D-APP-23](../decisions/app-features.md)). A choice that leaves out every order of the batch is refused. The screen opens with every group on its default, so **Continue** works
-at once ([D-APP-22](../decisions/app-features.md)).
+([D-APP-23](../decisions/app-features.md)). A pick that leaves out every order of the batch is refused.
 
 ## What the plan receives, and what is stored
 

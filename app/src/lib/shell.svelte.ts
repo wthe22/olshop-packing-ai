@@ -28,7 +28,7 @@ import { formatDay } from "../dates";
 import type { Theme } from "./theme";
 
 // The screens the shell routes between; the batch flow's screens are not in the nav.
-export type Screen = "day" | "summary" | "new-batch" | "repeats" | "plan";
+export type Screen = "day" | "summary" | "new-batch" | "plan";
 export type OverlayId =
   | "search"
   | "summary"
@@ -300,22 +300,18 @@ export class Shell {
     this.screen = "new-batch";
   };
 
-  // A read ended (after the logo prompt): Repeated orders first when the batch holds a repeat.
+  // A read ended (after the logo prompt): a batch that holds repeated orders stays on the file list
+  // with them, to be settled there first.
   onPlan = (result: batch.ReadResult) => {
     this.readResult = result;
     this.draftOpen = true;
     this.overlay = null;
-    this.screen = result.repeats ? "repeats" : "plan";
+    this.screen = result.repeats.length > 0 ? "new-batch" : "plan";
   };
 
-  // A choice on Repeated orders: the read as it now is.
-  onRepeats = (result: batch.ReadResult) => {
+  // A changed order's copy picked on the file list: the read as it now is.
+  onPicked = (result: batch.ReadResult) => {
     this.readResult = result;
-  };
-
-  // *Review the repeats* on the file list and *Change* on the Plan screen.
-  reviewRepeats = () => {
-    this.screen = "repeats";
   };
 
   continueToPlan = () => {

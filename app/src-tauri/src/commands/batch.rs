@@ -28,7 +28,7 @@ mod shops;
 mod views;
 
 use self::read::{Reading, read_into_draft, read_result};
-use self::repeats::RepeatChoices;
+use self::repeats::Pick;
 use self::shops::ShopAnswer;
 pub(crate) use self::views::SaveProgressEvent;
 use self::views::{
@@ -240,21 +240,19 @@ pub fn check_condition(condition: String) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
-/// Repeated orders: keep the copies the choices name; the read as it now is. A choice that cannot
-/// apply changes nothing.
+/// A repeated order's copy picked on the file list, or none: the read as it now is. A pick that
+/// cannot apply changes nothing.
 #[tauri::command]
-pub fn resolve_repeats(
-    state: State<'_, AppState>,
-    choices: RepeatChoices,
-) -> Result<ReadResult, String> {
-    resolve(&state, &choices)
+pub fn pick_copy(state: State<'_, AppState>, pick: Pick) -> Result<ReadResult, String> {
+    picked(&state, &pick)
 }
 
-pub(crate) fn resolve(state: &AppState, choices: &RepeatChoices) -> Result<ReadResult, String> {
+pub(crate) fn picked(state: &AppState, pick: &Pick) -> Result<ReadResult, String> {
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
+        let choices = pick.applied_to(&open.draft.choices);
         open.draft
-            .choose(choices.choices())
+            .choose(choices)
             .map_err(|error| error.to_string())?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;

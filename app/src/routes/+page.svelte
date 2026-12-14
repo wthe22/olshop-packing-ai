@@ -18,7 +18,6 @@
   import SummaryScreen from "../lib/SummaryScreen.svelte";
   import NewBatchScreen from "../lib/NewBatchScreen.svelte";
   import PlanScreen from "../lib/PlanScreen.svelte";
-  import RepeatsScreen from "../lib/RepeatsScreen.svelte";
   import Overlays from "../lib/Overlays.svelte";
   import PdfViewer from "../lib/PdfViewer.svelte";
   import ConfirmDialog from "../lib/ConfirmDialog.svelte";
@@ -165,17 +164,9 @@
             draftOpen={shell.draftOpen}
             onPlan={shell.onPlan}
             onStopped={() => (shell.draftOpen = false)}
-            onReviewRepeats={shell.reviewRepeats}
-            onCancel={shell.cancelBatch}
-          />
-        {:else if shell.screen === "repeats" && shell.readResult}
-          <RepeatsScreen
-            day={shell.day}
-            today={shell.today}
-            read={shell.readResult}
-            onResult={shell.onRepeats}
+            onResult={shell.onPicked}
             onContinue={shell.continueToPlan}
-            onBack={shell.backToFiles}
+            onCancel={shell.cancelBatch}
           />
         {:else if shell.screen === "plan" && shell.readResult}
           {#key shell.planVersion}
@@ -186,7 +177,7 @@
               read={shell.readResult}
               onSaved={shell.onSaved}
               onBack={shell.backToFiles}
-              onChangeRepeats={shell.reviewRepeats}
+              onChangeRepeats={shell.backToFiles}
               onEditRule={() => shell.navigate("sort-rules")}
               onCancel={shell.cancelBatch}
             />

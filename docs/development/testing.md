@@ -35,9 +35,10 @@ read-only, the sort rules and a date to fix unfolded); Print, the Sent
 mark's ✕ and the printed tick; the Day card's left-out lines and reprints; Search (the boxes as filter text,
 the rows, a tick and *Select all results*, a click that ticks and a drag or double click that does not, the
 courier list, **Reprint** written or refused, an index still being built asked again); the Accounts screen (a
-rename or a shop refused, a delete asked first, the shop prompt's rows); Repeated orders (a card's choice
-clears its orders chosen by hand, a copy chosen by hand, the Plan's list of copies left out, the file chips,
-the route Repeated orders → Plan → *Change* → Back); the sort rule preselected, the Sort rules screen's
+rename or a shop refused, a delete asked first, the shop prompt's rows); repeated orders (the copies left out by file, a
+changed order waiting for its pick and *Continue to the plan* once it has one, files with the same orders
+naming each other until one is taken off, the Plan's list of copies left out, the file lines, the route file
+list → Plan → *Change* → file list); the sort rule preselected, the Sort rules screen's
 opening rule, a rule name refused, the open plan rebuilt after a rules save, the *No groups yet* rule; the Day
 screen's counts singular and plural; the logo prompt's flow (a courier name, *Not a courier*, *I don't know*,
 *Skip all*, Esc) and the counts it shows; a read's problems under their files; the check before saving's

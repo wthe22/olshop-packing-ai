@@ -25,7 +25,7 @@ test("pages are listed with a run of three or more as its ends", () => {
 });
 
 test("each problem is worded short, with its pages and what to do", () => {
-  assert.deepEqual(problemLine({ path: "C:/labels/a.pdf", pages: [1, 2, 3], kind: "no_slip" }), {
+  assert.deepEqual(problemLine({ path: "C:/labels/a.pdf", pages: [1, 2, 3], kind: "no_slip" }, []), {
     name: "No packing slip",
     pages: "pages 1–3",
     help: "In the seller centre, download the labels again with Shipping label + Packing slip.",
@@ -36,10 +36,10 @@ test("each problem is worded short, with its pages and what to do", () => {
     kind: "continues_another",
     order_id: "580000000000000002",
     copy_of: "580000000000000001",
-  });
+  }, []);
   assert.equal(mixed.pages, "page 4");
   assert.match(mixed.help, /580000000000000002 follows the label of order 580000000000000001/);
-  assert.deepEqual(problemLine({ path: null, pages: [], kind: "other", message: "All 3 orders were already saved today." }), {
+  assert.deepEqual(problemLine({ path: null, pages: [], kind: "other", message: "All 3 orders were already saved today." }, []), {
     name: "All 3 orders were already saved today.",
     pages: "",
     help: "",
@@ -91,4 +91,29 @@ test("a file taken off takes only its own problems; one about the whole selectio
   assert.equal(stillListed(stop, []), null);
   assert.equal(stillListed({ problems: [stop.problems[0]] }, [file("b.pdf")]), null);
   assert.equal(stillListed(null, [file("b.pdf")]), null);
+});
+
+test("files with the same orders name each other while both are listed", () => {
+  const same = (name, others, orders = 2) => ({
+    path: `C:/labels/${name}`,
+    pages: [],
+    kind: "same_orders",
+    orders,
+    others: others.map((other) => `C:/labels/${other}`),
+  });
+  const stop = { problems: [same("b.pdf", ["d.pdf"]), same("d.pdf", ["b.pdf"])] };
+  const listed = [file("a.pdf"), file("b.pdf"), file("c.pdf"), file("d.pdf")];
+  assert.deepEqual(problemLine(stop.problems[0], listed), {
+    name: "Same 2 orders as file 4",
+    pages: "",
+    help: "One of them may be a reprint. Take one off and read again.",
+  });
+  assert.equal(problemLine(same("a.pdf", ["b.pdf", "c.pdf"], 1), listed).name, "Same 1 order as files 2 and 3");
+  assert.equal(
+    stillListed(stop, [file("a.pdf"), file("b.pdf"), file("c.pdf")]),
+    null,
+    "with d taken off, b holds the same orders as no file listed",
+  );
+  const three = { problems: [same("a.pdf", ["b.pdf", "c.pdf"])] };
+  assert.deepEqual(stillListed(three, [file("a.pdf"), file("c.pdf")]).problems[0].others, ["C:/labels/c.pdf"]);
 });

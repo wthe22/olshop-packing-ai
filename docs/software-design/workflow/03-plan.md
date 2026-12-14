@@ -20,10 +20,11 @@ An order that still has two or more copies is a **repeat** ([duplicates](../app/
 
 1. Count them (orders, extra copies, extra pages) and compare the copies by page fingerprint (*same* or
    *differs*).
-2. Inputs that repeat each other form **groups**; the [Repeated orders](../ui/duplicates.md) screen opens
-   with every group on *Keep the first copies*.
-3. One copy of each repeat stays — the first in reading order, or the one the owner picks. The others are
-   listed as left out with the reason `repeat` and the copy kept.
+2. Two inputs that hold the same orders, every copy printing the same, stop the read: one is taken off
+   first ([Repeated orders](../ui/duplicates.md#a-file-printed-again)).
+3. One copy of each repeat stays — the first in reading order when every copy prints the same, else the
+   one the owner picks — or none, when the owner leaves the order out. The others are listed as left out
+   with the reason `repeat` and the copy kept (`repeat_none_kept` when none is).
 4. Each order is rebuilt from its kept copy alone: its pages, item lines and `Qty Total` check, so a doubled
    sum never shows as a false mismatch.
 

@@ -9,7 +9,17 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-14)
 
-- **Handoff of 2026-12-14 (latest) — v0.10.0-alpha.5: the Plan screen names the shops read.** The owner's
+- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.6: repeated orders are settled on the file list.** The
+  owner's words of 2026-12-15: the Repeated orders screen was confusing and did not fit the two cases the
+  owner knows, a download printed again and an order whose shipping changed; a read problem keeps the batch
+  on the read screen until everything is settled ([D-UI-35](../../software-design/decisions/ui-screens.md)).
+  Now: two files with the same orders stop the read, each marked *Same n orders as file m*; copies that
+  print the same are kept once with a line counting those left out; an order printed again otherwise lists
+  each copy (file, page, courier, tracking ID) with nothing picked, and **Continue to the plan** waits for a
+  pick or **Leave out, save it later**. Each listed file shows its number. What to do: read a download with
+  its reprint and see both marked; read two overlapping downloads and see the line; if an order with a
+  changed shipping comes up, pick its copy there. Write anything wrong in chat.
+- **Handoff of 2026-12-14 — v0.10.0-alpha.5: the Plan screen names the shops read.** The owner's
   words of 2026-12-14: the sort rule page when adding a batch should show the number of shops, maybe their
   names, "for easier verification that i have selected the files correctly, no missing files", "just
   enough"; and the Stats page's PDF named Stats too ([D-UI-34](../../software-design/decisions/ui-screens.md)).

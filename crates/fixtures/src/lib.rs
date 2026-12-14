@@ -13,13 +13,17 @@ use std::fs;
 use std::path::Path;
 
 /// The files this crate writes, in the order it writes them.
-pub const FILES: [&str; 6] = [
+pub const FILES: [&str; 8] = [
     "labels-slip.pdf",
     "labels-plain.pdf",
     "expected-labels.json",
     "labels-repeat-1.pdf",
     "labels-repeat-2.pdf",
     "expected-repeat.json",
+    // `labels-repeat-2.pdf` printed again in the reverse order: the same orders, other bytes.
+    "labels-reprint.pdf",
+    // Order 103 of `labels-repeat-1.pdf` and `-2.pdf` printed again after its shipping changed.
+    "labels-changed.pdf",
 ];
 
 /// Write the fixtures and their answers into `dir`.
@@ -27,20 +31,26 @@ pub fn write_all(dir: &Path) -> std::io::Result<()> {
     fs::create_dir_all(dir)?;
     let slip = orders::slip_labels();
     let plain = orders::plain_labels();
-    pdf::write(&dir.join(FILES[0]), &pages(&slip))?;
-    pdf::write(&dir.join(FILES[1]), &pages(&plain))?;
+    let repeat = orders::repeat_inputs();
+    let pdfs = [
+        (FILES[0], pages(&slip)),
+        (FILES[1], pages(&plain)),
+        (FILES[3], pages(&repeat[0])),
+        (FILES[4], pages(&repeat[1])),
+        (FILES[6], pages(repeat[1].iter().rev())),
+        (FILES[7], pages(&repeat[2])),
+    ];
+    for (name, drawn) in &pdfs {
+        pdf::write(&dir.join(name), drawn)?;
+    }
     let all: Vec<&orders::Label> = slip.iter().chain(&plain).collect();
     fs::write(dir.join(FILES[2]), answer::expected_labels(&all))?;
-
-    let repeat = orders::repeat_inputs();
-    pdf::write(&dir.join(FILES[3]), &pages(&repeat[0]))?;
-    pdf::write(&dir.join(FILES[4]), &pages(&repeat[1]))?;
     fs::write(
         dir.join(FILES[5]),
-        answer::expected_repeat(&repeat, &FILES[3..5]),
+        answer::expected_repeat(&repeat[..2], &FILES[3..5]),
     )
 }
 
-fn pages(labels: &[orders::Label]) -> Vec<draw::Page> {
-    labels.iter().flat_map(draw::label_pages).collect()
+fn pages<'a>(labels: impl IntoIterator<Item = &'a orders::Label>) -> Vec<draw::Page> {
+    labels.into_iter().flat_map(draw::label_pages).collect()
 }

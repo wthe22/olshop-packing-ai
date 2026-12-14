@@ -1,8 +1,9 @@
 <script lang="ts">
   // A batch's file list: the drop hint with *Add files*, the chosen label PDFs and the foot with
-  // the selection summary and *Read labels*. Every row keeps its name, pages, download time and
-  // *Remove* in the same columns; the marks (a repeat's group, *used in batch n*, a problem) stand
-  // after the name in the room it leaves. A row's problem mark opens its pages and what to do
+  // the selection summary and *Read labels*, or *Continue to the plan* while the read's repeats
+  // stand under the list. Every row keeps its name, pages, download time and *Remove* in the same
+  // columns; the marks (the orders also in other files, *used in batch n*, a problem) stand after
+  // the name in the room it leaves. A row's problem mark opens its pages and what to do
   // under it. After a stopped read a line under the list counts the problems; *Details* opens
   // them all. While the labels are read the screen's progress stands in the foot's place. The
   // screen keeps the list and runs the commands; nothing is read or written here.
@@ -18,9 +19,11 @@
     busy,
     error,
     note,
-    chips,
+    alsoIn,
     stop,
     reading,
+    after,
+    next,
     onAdd,
     onRemove,
     onRead,
@@ -31,11 +34,15 @@
     error: string | null;
     // The files just chosen that were already listed by their bytes, named with the listed one.
     note: string | null;
-    // A file's group chip and line when it holds a repeat, by its path.
-    chips: Map<string, { chip: string; line: string }>;
+    // A file's line when it holds a repeat, by its path.
+    alsoIn: Map<string, string>;
     stop: ReadStop | null;
     // The progress while the labels are read, in the foot's place; `null` when not reading.
     reading: Snippet | null;
+    // What stands between the list and the foot: the read's repeats.
+    after: Snippet | null;
+    // *Continue to the plan* in place of *Read labels*, `ready` once nothing waits for a pick.
+    next: { ready: boolean; onContinue: () => void } | null;
     onAdd: () => void;
     onRemove: (path: string) => void;
     onRead: () => void;
@@ -68,15 +75,15 @@
 
 {#if listed.length > 0}
   <ul class="files">
-    {#each listed as file (file.path)}
-      {@const chip = chips.get(file.path)}
+    {#each listed as file, index (file.path)}
+      {@const line = alsoIn.get(file.path)}
       {@const lines = problems.byFile.get(file.path)}
       {@const open = opened.includes(file.path)}
       <li class:stopped={lines !== undefined}>
         <div class="row">
           <span class="lead">
-            <span class="name">{file.name}</span>
-            {#if chip}<span class="chip">▌{chip.chip}</span><span class="used">{chip.line}</span>{/if}
+            <span class="name"><span class="number">{index + 1}</span>{file.name}</span>
+            {#if line}<span class="used">{line}</span>{/if}
             {#if file.used_in_batch !== null}
               <span class="used">{texts.newBatch.usedInBatch(file.used_in_batch)}</span>
             {/if}
@@ -122,6 +129,10 @@
   {/each}
 {/if}
 
+{#if after && !reading}
+  {@render after()}
+{/if}
+
 {#if reading}
   {@render reading()}
 {:else}
@@ -131,9 +142,14 @@
         {texts.newBatch.selected(listed.length, totalPages)}
       {/if}
     </span>
-    <button class="primary" disabled={listed.length === 0} onclick={onRead}>
-      {texts.newBatch.read}
-    </button>
+    {#if next}
+      {#if !next.ready}<span class="muted">{texts.repeats.pickAll}</span>{/if}
+      <button class="primary" disabled={!next.ready} onclick={next.onContinue}>{texts.repeats.continue}</button>
+    {:else}
+      <button class="primary" disabled={listed.length === 0} onclick={onRead}>
+        {texts.newBatch.read}
+      </button>
+    {/if}
   </div>
 {/if}
 
@@ -196,9 +212,12 @@
     overflow-wrap: anywhere;
   }
 
-  .chip {
-    color: var(--warn);
-    font-weight: 600;
+  /* The file's number, which the lines about repeats and problems name. */
+  .number {
+    display: inline-block;
+    min-width: 1.5rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .used {
@@ -304,5 +323,9 @@
   .selected {
     flex: 1;
     font-weight: 600;
+  }
+
+  .muted {
+    color: var(--text-muted);
   }
 </style>

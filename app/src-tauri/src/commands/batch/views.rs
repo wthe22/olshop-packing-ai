@@ -9,7 +9,7 @@ use packing_engine::record::Sha256;
 use serde::{Deserialize, Serialize};
 
 use super::inputs::{InputView, ShopOrdersView};
-use super::repeats::RepeatsView;
+use super::repeats::RepeatView;
 use super::shops::ShopPromptView;
 
 /// One chosen file as the file list shows it.
@@ -81,6 +81,12 @@ pub enum ProblemKind {
     },
     NoSlip,
     PackingList,
+    /// The file holds the same orders as the `others`, every copy printing the same: one may be a
+    /// reprint, and one is taken off before the batch goes on.
+    SameOrders {
+        orders: usize,
+        others: Vec<String>,
+    },
     /// Any other stop, in the back end's words.
     Other {
         message: String,
@@ -135,6 +141,36 @@ impl ReadStop {
                 .collect(),
             message: BatchError::Unreadable { files: names }.to_string(),
         }
+    }
+
+    /// Each file that holds the same orders as another, by the sets of such files (their numbers in
+    /// `inputs`, the paths of the files read in reading order); none when no file is such.
+    pub(super) fn same_orders(
+        sets: &[Vec<usize>],
+        orders: &[usize],
+        inputs: &[String],
+    ) -> Option<Self> {
+        let problems: Vec<ReadProblem> = sets
+            .iter()
+            .flat_map(|set| {
+                set.iter().map(move |&input| ReadProblem {
+                    path: inputs.get(input).cloned(),
+                    pages: Vec::new(),
+                    kind: ProblemKind::SameOrders {
+                        orders: orders[input],
+                        others: set
+                            .iter()
+                            .filter(|&&other| other != input)
+                            .filter_map(|&other| inputs.get(other).cloned())
+                            .collect(),
+                    },
+                })
+            })
+            .collect();
+        (!problems.is_empty()).then(|| Self {
+            message: "Two files hold the same orders: take one off.".to_string(),
+            problems,
+        })
     }
 
     /// The pages a batch cannot place; `inputs` are the paths of the files read, in reading order.
@@ -226,8 +262,8 @@ pub struct ReadResult {
     /// The shop prompt, asked after the logos.
     pub(super) shops: ShopPromptView,
 
-    /// The orders that appear more than once; none when every order has one copy.
-    pub(super) repeats: Option<RepeatsView>,
+    /// The orders that appear more than once, in reading order.
+    pub(super) repeats: Vec<RepeatView>,
     pub(super) plan: PlanView,
 }
 

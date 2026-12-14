@@ -550,7 +550,7 @@ pub fn run() {
             commands::rules::rules_save_text,
             commands::rules::filter_to_tree,
             commands::rules::tree_to_filter,
-            commands::batch::resolve_repeats,
+            commands::batch::pick_copy,
             commands::batch::plan,
             commands::batch::save_batch,
             commands::batch::discard_draft,

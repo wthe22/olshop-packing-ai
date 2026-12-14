@@ -39,6 +39,22 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.6 — 2026-12-15
+
+### Reading labels
+- [Changed] Repeated orders are settled on the file list
+  After **Read labels** the batch stays on the file list until nothing is left open, then **Continue to
+  the plan**. The Repeated orders screen and its choices are gone.
+- [New] A file printed again stops the read
+  Two files with the same orders are both marked "Same 12 orders as file 2": take one off and read again.
+- [Changed] Copies that print the same are kept once without asking
+  A line under the list counts the copies left out, by file.
+- [New] A changed order waits for your pick
+  An order printed again with another courier or tracking ID lists each copy. Pick the one to save, or
+  **Leave out, save it later** and read its right file as a later batch.
+- [Improved] Each file in the list shows its number
+  The lines about repeats and problems name files by these numbers.
+
 ## 0.10.0-alpha.5 — 2026-12-14
 
 ### Plan screen

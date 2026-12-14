@@ -292,22 +292,22 @@ test("Amend reads the batch's own files and opens the Plan with that batch", asy
   assert.equal(failing.busy, false, "and the busy flag is cleared");
 });
 
-test("a batch with a repeat opens Repeated orders before the plan, and comes back to it", () => {
+test("a batch with a repeat stays on the file list until it goes on to the plan, and comes back to it", () => {
   useBackend(backend());
   const shell = new Shell();
-  const repeats = { orders: 1, extra_copies: 1, extra_pages: 1, files: 1, all_files: 1, groups: [] };
+  shell.screen = "new-batch";
+  const repeats = [{ order_id: "580000000000000001", difference: null, copies: [], kept: 1, picked: false }];
   shell.onPlan(read({ repeats }));
-  assert.equal(shell.screen, "repeats");
-  shell.onRepeats(read({ repeats, orders: 22 }));
-  assert.equal(shell.readResult.orders, 22, "a choice recounts the read");
+  assert.equal(shell.screen, "new-batch", "the repeats are settled under the file list");
+  assert.equal(shell.draftOpen, true);
+  shell.onPicked(read({ repeats, orders: 22 }));
+  assert.equal(shell.readResult.orders, 22, "a pick recounts the read");
   shell.continueToPlan();
   assert.equal(shell.screen, "plan");
-  shell.reviewRepeats();
-  assert.equal(shell.screen, "repeats", "Change on the Plan screen");
   shell.backToFiles();
-  assert.equal(shell.screen, "new-batch");
+  assert.equal(shell.screen, "new-batch", "Back and Change on the Plan screen");
   assert.equal(shell.draftOpen, true, "Back keeps the draft");
-  shell.onPlan(read({ repeats: null }));
+  shell.onPlan(read({ repeats: [] }));
   assert.equal(shell.screen, "plan", "no repeat: the plan at once");
 });
 

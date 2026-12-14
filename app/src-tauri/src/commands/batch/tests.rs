@@ -1,7 +1,7 @@
 //! The app over `packing-batch` on the repeat fixture: a batch read and saved shows the same Day
 //! screen to a second copy of the app, and writes its day summary; Printed, amend and revert through the commands; the plan's
 //! edits for this batch; the sort rule preselected and *used in batch n*; the logo prompt's answers;
-//! the Repeated orders choices; the shop prompt; restore and the panel. Search is [`search`], the summary of several dates [`range`].
+//! the shop prompt; restore and the panel. Search is [`search`], the summary of several dates [`range`].
 //!
 //! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
 
@@ -19,11 +19,10 @@ use testkit::{PdfiumGuard, TempDir, testdata, vendor_dir};
 
 use super::logo::{answer_logo, read_pictures};
 use super::read::{Reading, read_into_draft};
-use super::repeats::RepeatChoices;
 use super::save::save_draft;
 use super::shops::answer_shop;
 use super::views::{PlanEdit, PlanView, ReadResult, SaveResultView};
-use super::{amend_start, checked, plan_view, resolve, sort_rules_of};
+use super::{amend_start, checked, plan_view, sort_rules_of};
 use crate::commands::day::read_again::{
     check_with_labels, fix_label_orders, migrate_one, read_again,
 };
@@ -544,96 +543,6 @@ fn the_panel_lists_the_dates_with_the_orders_of_the_months_shown() {
 }
 
 #[test]
-fn the_last_copies_are_kept_when_chosen_and_the_batch_saves() {
-    let Some((_program, state, _guard)) = started("app-repeats") else {
-        return skipped();
-    };
-    let first = serde_json::to_value(read(&state)).unwrap();
-    let group = &first["repeats"]["groups"][0];
-    assert_eq!(first["repeats"]["groups"].as_array().unwrap().len(), 1);
-    assert_eq!(group["choice"]["kind"], "keep_first");
-    assert_eq!(
-        group["take_out"],
-        serde_json::json!([{ "file": 2, "only_here": 1 }]),
-        "file 1 holds a repeat with no copy elsewhere; file 2 also holds an order of its own"
-    );
-
-    let choices = |value: Value| -> RepeatChoices { serde_json::from_value(value).unwrap() };
-    let wrong = choices(serde_json::json!({
-        "groups": [],
-        "by_hand": [{ "order_id": "580000000000000103", "copy": 0 }]
-    }));
-    assert!(
-        resolve(&state, &wrong).is_err(),
-        "a copy of another order is refused"
-    );
-    let by_hand = choices(serde_json::json!({
-        "groups": [],
-        "by_hand": [{ "order_id": "580000000000000103", "copy": 3 }]
-    }));
-    let chosen = serde_json::to_value(resolve(&state, &by_hand).unwrap()).unwrap();
-    assert_eq!(chosen["repeats"]["groups"][0]["by_hand"], true);
-
-    let last = choices(serde_json::json!({
-        "groups": [{ "group": 1, "choice": { "kind": "keep_last" } }],
-        "by_hand": []
-    }));
-    let resolved = serde_json::to_value(resolve(&state, &last).unwrap()).unwrap();
-    let files = &resolved["repeats"]["groups"][0]["files"];
-    assert_eq!(
-        (files[0]["kept"].clone(), files[0]["left_out"].clone()),
-        (1.into(), 2.into())
-    );
-    save(&state);
-    let shown = day(&state);
-    let left_out = shown["batches"][0]["left_out"].as_array().unwrap();
-    let spion = left_out
-        .iter()
-        .find(|copy| copy["order_id"] == "580000000000000102")
-        .unwrap();
-    assert_eq!(
-        (spion["page_start"].clone(), spion["kept_page"].clone()),
-        (2.into(), 4.into()),
-        "the first copy left out, the last kept"
-    );
-}
-
-#[test]
-fn a_repeat_left_out_whole_saves_with_none_of_its_copies() {
-    let Some((_program, state, _guard)) = started("app-repeats-none") else {
-        return skipped();
-    };
-    read(&state);
-    let none: RepeatChoices = serde_json::from_value(serde_json::json!({
-        "groups": [],
-        "by_hand": [{ "order_id": "580000000000000102", "copy": null }]
-    }))
-    .unwrap();
-    let resolved = serde_json::to_value(resolve(&state, &none).unwrap()).unwrap();
-    let orders = resolved["repeats"]["groups"][0]["orders"]
-        .as_array()
-        .unwrap();
-    let left = orders
-        .iter()
-        .find(|order| order["order_id"] == "580000000000000102")
-        .unwrap();
-    assert_eq!(left["kept"], Value::Null);
-    save(&state);
-    let shown = day(&state);
-    let left_out = shown["batches"][0]["left_out"].as_array().unwrap();
-    let copies: Vec<&Value> = left_out
-        .iter()
-        .filter(|copy| copy["order_id"] == "580000000000000102")
-        .collect();
-    assert_eq!(copies.len(), 2, "both copies left out");
-    assert!(
-        copies
-            .iter()
-            .all(|copy| copy["reason"] == "repeat_none_kept")
-    );
-}
-
-#[test]
 fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
     let Some((program, state, _guard)) = started("app-rules") else {
         return skipped();
@@ -714,6 +623,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
 
 mod custom;
 mod range;
+mod repeats;
 mod search;
 mod shops;
 mod summary;

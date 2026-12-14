@@ -12,7 +12,8 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **`<file>` cannot be read as a PDF.** | It may be damaged or still downloading: download it again. |
 | **All `<n>` orders were already saved today** | These labels were done in an earlier batch of this date. Nothing to do. |
 | **`<n>` orders were already saved today** and are left out | A warning: those orders are skipped. Take the file off the list if you did not mean to read it again. |
-| **`<n>` orders are in the files more than once** | A warning: one copy of each order is kept ([Repeated orders](02-a-day.md#repeated-orders)). |
+| **`<n>` orders are in the files more than once** | A warning: the copies left out are counted; the copy of each order was settled on the file list ([Repeated orders](02-a-day.md#repeated-orders)). |
+| **Same `<n>` orders as file `<f>`** | Two files hold the same orders: one may be a reprint. Take one off and read again. |
 | **Courier unknown** for some orders | A warning: they are sorted normally; only a filter on the courier cannot see them. |
 | **Slip total differs** | A warning: check that order's packing slip when you pack it. |
 | **`<file>` is open in another program.** | Close the PDF viewer, then press the button again. |

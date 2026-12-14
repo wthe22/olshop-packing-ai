@@ -430,8 +430,9 @@ pub fn plain_labels() -> Vec<Label> {
 /// The two inputs of `labels-repeat-1.pdf` and `labels-repeat-2.pdf`: order 102 printed twice in a
 /// row, each copy a label page and a continuation page; order 103 at the end of the first input
 /// and again at the start of the second. Order 104 is drawn in whole strings, its product name
-/// switching font inside a word, as the Shopee-style label prints it.
-pub fn repeat_inputs() -> [Vec<Label>; 2] {
+/// switching font inside a word, as the Shopee-style label prints it. The third input is order 103
+/// printed again after its shipping changed: another courier and tracking ID.
+pub fn repeat_inputs() -> [Vec<Label>; 3] {
     let label = |suffix: &str, tracking_id, courier, product: &Product, quantity, message| Label {
         order_id: order_id(suffix),
         tracking_id,
@@ -474,5 +475,6 @@ pub fn repeat_inputs() -> [Vec<Label>; 2] {
             last(),
         ],
         vec![last(), split],
+        vec![label("103", "TKP0000000303", "IDX", &JOK, 1, None)],
     ]
 }

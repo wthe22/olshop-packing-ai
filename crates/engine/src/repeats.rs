@@ -1,8 +1,8 @@
 //! Steps 7 and 8 of the workflow (03-plan.md, duplicates.md): the copies of a batch become its
 //! orders. An order saved in a live batch of the date loses every copy; an order with two or more
-//! copies is a repeat, and one of its copies stays — by the owner's choice per group of inputs,
-//! the first by default — or none, while the owner checks the order first. Every other copy is
-//! left out, and why is kept.
+//! copies is a repeat, and one of its copies stays — the one the owner picks, else the first — or
+//! none, while the owner checks the order first. Every other copy is left out, and why is kept.
+//! Inputs that hold the same orders, every copy printing the same, are found for the read to stop.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -29,32 +29,10 @@ pub struct Repeat {
     pub difference: Option<Difference>,
 }
 
-/// Inputs that repeat each other: one repeated order has copies in two of them.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RepeatGroup {
-    /// `G1`, `G2`, … by the group's lowest input.
-    pub number: usize,
-    pub inputs: Vec<usize>,
-    pub repeats: Vec<usize>,
-}
-
-/// The owner's choice for one group of inputs.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
-pub enum GroupChoice {
-    #[default]
-    KeepFirst,
-    KeepLast,
-    /// Leave out the copies of the group's repeated orders that lie in this input.
-    TakeOut(usize),
-    /// Leave out every copy of the group's repeated orders.
-    LeaveOutAll,
-}
-
-/// The choices of a batch: one per group (by number), and an order's copy chosen by hand, which
-/// overrides its group's choice; `None` there leaves out every copy of the order.
+/// The copy the owner picked for a repeated order, by the order; `None` there leaves out every copy
+/// of the order. A repeat not picked keeps its first copy.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Choices {
-    pub groups: BTreeMap<usize, GroupChoice>,
     pub by_hand: BTreeMap<OrderId, Option<usize>>,
 }
 
@@ -79,7 +57,6 @@ pub struct Orders {
     pub kept: Vec<usize>,
     pub left_out: Vec<LeftOut>,
     pub repeats: Vec<Repeat>,
-    pub groups: Vec<RepeatGroup>,
 }
 
 impl Orders {
@@ -104,8 +81,6 @@ impl Orders {
 /// A choice that cannot apply; nothing is chosen.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ChoiceError {
-    /// A repeated order of the input has no copy in another input of the group.
-    CannotTakeOut { group: usize, input: usize },
     /// The copy chosen by hand is not a copy of that order.
     NotACopy { order_id: OrderId, copy: usize },
     /// The choices leave out every order of the batch.
@@ -115,11 +90,6 @@ pub enum ChoiceError {
 impl fmt::Display for ChoiceError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ChoiceError::CannotTakeOut { group, input } => write!(
-                f,
-                "input {} of G{group} cannot be taken out: an order of it has no other copy",
-                input + 1
-            ),
             ChoiceError::NotACopy { order_id, copy } => {
                 write!(f, "copy {copy} is not a copy of order {order_id}")
             }
@@ -164,38 +134,29 @@ pub fn sort_out(
             });
         }
     }
-    let groups = groups(copies, &repeats);
-    for group in &groups {
-        let choice = choices
-            .groups
-            .get(&group.number)
-            .copied()
-            .unwrap_or_default();
-        for &at in &group.repeats {
-            let repeat = &repeats[at];
-            let keep = match choices.by_hand.get(&repeat.order_id) {
-                Some(&None) => None,
-                Some(&Some(copy)) if repeat.copies.contains(&copy) => Some(copy),
-                Some(&Some(copy)) => {
-                    return Err(ChoiceError::NotACopy {
-                        order_id: repeat.order_id.clone(),
-                        copy,
-                    });
-                }
-                None => chosen(copies, repeat, group, choice)?,
-            };
-            kept.extend(keep);
-            left_out.extend(
-                repeat
-                    .copies
-                    .iter()
-                    .filter(|&&copy| Some(copy) != keep)
-                    .map(|&copy| LeftOut {
-                        copy,
-                        because: LeftOutBecause::Repeat { kept: keep },
-                    }),
-            );
-        }
+    for repeat in &repeats {
+        let keep = match choices.by_hand.get(&repeat.order_id) {
+            Some(&None) => None,
+            Some(&Some(copy)) if repeat.copies.contains(&copy) => Some(copy),
+            Some(&Some(copy)) => {
+                return Err(ChoiceError::NotACopy {
+                    order_id: repeat.order_id.clone(),
+                    copy,
+                });
+            }
+            None => Some(repeat.copies[0]),
+        };
+        kept.extend(keep);
+        left_out.extend(
+            repeat
+                .copies
+                .iter()
+                .filter(|&&copy| Some(copy) != keep)
+                .map(|&copy| LeftOut {
+                    copy,
+                    because: LeftOutBecause::Repeat { kept: keep },
+                }),
+        );
     }
     if kept.is_empty() && !repeats.is_empty() {
         return Err(ChoiceError::NothingKept);
@@ -206,31 +167,35 @@ pub fn sort_out(
         kept,
         left_out,
         repeats,
-        groups,
     })
 }
 
-fn chosen(
-    copies: &[Copy],
-    repeat: &Repeat,
-    group: &RepeatGroup,
-    choice: GroupChoice,
-) -> Result<Option<usize>, ChoiceError> {
-    match choice {
-        GroupChoice::KeepFirst => Ok(Some(repeat.copies[0])),
-        GroupChoice::KeepLast => Ok(repeat.copies.last().copied()),
-        GroupChoice::TakeOut(input) => repeat
-            .copies
-            .iter()
-            .copied()
-            .find(|&copy| copies[copy].input != input)
-            .map(Some)
-            .ok_or(ChoiceError::CannotTakeOut {
-                group: group.number,
-                input,
-            }),
-        GroupChoice::LeaveOutAll => Ok(None),
+/// The inputs that hold the same orders as another input, every copy of those orders printing the
+/// same: a download printed again. Each set of such inputs in reading order, the sets by their first
+/// input.
+pub fn same_inputs(copies: &[Copy]) -> Vec<Vec<usize>> {
+    let mut by_order: BTreeMap<&OrderId, Vec<usize>> = BTreeMap::new();
+    let mut held: BTreeMap<usize, BTreeSet<&OrderId>> = BTreeMap::new();
+    for (index, copy) in copies.iter().enumerate() {
+        by_order.entry(&copy.order_id).or_default().push(index);
+        held.entry(copy.input).or_default().insert(&copy.order_id);
     }
+    let mut sets: Vec<(BTreeSet<&OrderId>, Vec<usize>)> = Vec::new();
+    for (input, orders) in held {
+        match sets.iter_mut().find(|(known, _)| *known == orders) {
+            Some((_, inputs)) => inputs.push(input),
+            None => sets.push((orders, vec![input])),
+        }
+    }
+    sets.into_iter()
+        .filter(|(orders, inputs)| {
+            inputs.len() > 1
+                && orders
+                    .iter()
+                    .all(|order| difference(copies, &by_order[order]).is_none())
+        })
+        .map(|(_, inputs)| inputs)
+        .collect()
 }
 
 fn difference(copies: &[Copy], list: &[usize]) -> Option<Difference> {
@@ -252,34 +217,4 @@ fn difference(copies: &[Copy], list: &[usize]) -> Option<Difference> {
         found = found.or(this);
     }
     found
-}
-
-/// The connected sets of inputs that repeated orders join, numbered by their lowest input.
-fn groups(copies: &[Copy], repeats: &[Repeat]) -> Vec<RepeatGroup> {
-    let mut sets: Vec<(BTreeSet<usize>, Vec<usize>)> = Vec::new();
-    for (at, repeat) in repeats.iter().enumerate() {
-        let inputs: BTreeSet<usize> = repeat.copies.iter().map(|&c| copies[c].input).collect();
-        let (joined, apart): (Vec<_>, Vec<_>) = sets
-            .into_iter()
-            .partition(|(set, _)| !set.is_disjoint(&inputs));
-        let mut merged = (inputs, vec![at]);
-        for (set, members) in joined {
-            merged.0.extend(set);
-            merged.1.extend(members);
-        }
-        sets = apart;
-        sets.push(merged);
-    }
-    sets.sort_by_key(|(set, _)| *set.iter().next().expect("a group has an input"));
-    sets.into_iter()
-        .enumerate()
-        .map(|(index, (inputs, mut members))| {
-            members.sort_unstable();
-            RepeatGroup {
-                number: index + 1,
-                inputs: inputs.into_iter().collect(),
-                repeats: members,
-            }
-        })
-        .collect()
 }

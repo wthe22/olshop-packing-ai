@@ -15,7 +15,9 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const IMAGES = path.join(ROOT, "docs", "user-guide", "images");
 const PORT = 9222;
-const LABELS = ["labels-repeat-1.pdf", "labels-repeat-2.pdf"].map((name) => path.join(ROOT, "testdata", name));
+const LABELS = ["labels-repeat-1.pdf", "labels-repeat-2.pdf", "labels-changed.pdf"].map((name) =>
+  path.join(ROOT, "testdata", name),
+);
 
 const program = fs.mkdtempSync(path.join(os.tmpdir(), "packing-pictures-"));
 for (const file of ["Packing.exe", "pdfium.dll"]) {
@@ -129,9 +131,14 @@ try {
   await wait(400);
   await picture("10-shop-prompt.png");
   await click("Continue");
-  await until(shows("Repeated orders in this batch"));
-  await click("▸");
+  // The repeats stay on the file list: the copies that print the same, and order 103 printed again
+  // with another courier, which waits for a pick.
+  await until(shows("Changed orders"));
   await picture("03-repeats.png");
+  await run(`document.querySelectorAll('input[type="radio"]')[2].click()`);
+  await until(
+    `[...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Continue to the plan" && !b.disabled)`,
+  );
   await click("Continue to the plan");
   await until(shows("Save batch"));
   await click("▸");

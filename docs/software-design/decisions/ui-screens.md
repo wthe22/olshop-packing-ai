@@ -263,10 +263,12 @@ it is on, since what version, like the one in the Version column; find out and f
 problems are each about one file's pages, so every other file keeps its own, under its row and counted
 again in the line under the list; adding a file keeps them too. A problem about no one file (*All 3 orders
 were already saved*) was about the whole selection read, so any change of the list takes it off, and the
-next read says it again if it still holds. A repeat is about several files: its marks (▌G1) follow each
-file, it stays while two of its copies are still listed, and the files are numbered and grouped as the list
-now stands, as the next read would find them. **Review the repeats** shows only while the list is the one
-read, its choices being that read's; a read that stops or is cancelled lets the earlier read go. The line
+next read says it again if it still holds. A repeat is about several files: its lines follow each file,
+it stays while two of its copies are still listed, and the files are numbered as the list now stands, as
+the next read would find them. *Same orders as file n* stays while that file is listed too. The repeats to
+settle and **Continue to the plan** show only while the list is the one read, the picks being that read's
+([D-UI-35](#d-ui-35--repeated-orders-are-settled-on-the-file-list)); a read that stops or is cancelled lets
+the earlier read go. The line
 *the same file as* goes when the listed file it names is taken off. A problem names its file by the path
 it was chosen from: two files may share a name.
 
@@ -293,3 +295,36 @@ dont make it too verbose or too lacking usefulness. just enough". The shops line
 the inputs, by file, stay behind a press.
 
 **Applies to.** [Plan](../ui/plan.md).
+
+## D-UI-35 — Repeated orders are settled on the file list
+
+**Decision.** After **Read labels**, repeated orders stand under the New batch file list, and the batch goes
+on to the Plan screen only once nothing is left open; the Repeated orders screen, its groups and its card
+choices are gone.
+
+- **A file printed again**: two files that hold the same orders, every copy printing the same, stop the read
+  with a problem on each, *Same 200 orders as file 2*: one is taken off and the files are read again. The
+  mark goes with the other file.
+- **Copies that print the same** keep the first copy in reading order without asking. One line counts the
+  copies left out by file; **Continue to the plan** is the owner's yes.
+- **An order whose copies differ** lists each copy with its file and page, courier and tracking ID, and
+  nothing is picked for the owner: a copy, or **Leave out, save it later**. **Continue to the plan** waits
+  for each. An order left out is stored as left out with the reason `repeat_none_kept` and is not saved; a
+  later batch that reads the file with its right copy saves it, the file's other orders being already
+  saved.
+
+It replaces D-APP-22 (the screen opening on *Keep the first copies*) and D-APP-44 (*Leave out every copy*
+on a group card, *none* on an order's row).
+
+**Why.** The owner's words (2026-12-15): the screen's choices were unclear, and "this ui doesnt fit well"
+for the two cases the owner knows: "reprint of the same batch through the platform. produces the exact same
+content but with different order", and "an order's shipping method changed. so only that order is
+duplicated, but knowing which one to choose is not possible without checking the platform first". "In
+every case if there is a read problem, the app will stay at read screen ... only move to next view after
+everything is settled". For a whole file printed again the owner chose *take one off first*; for a copy
+that matches, a warning that it is left out and a confirm; for a changed order, a pick or leaving it out to
+"choose later", saved in a later batch. Earlier (2026-11-29): an order in the files twice may need a look
+at the platform before deciding which copy is right.
+
+**Applies to.** [Repeated orders](../ui/duplicates.md), [New batch](../ui/new-batch.md),
+[duplicates](../app/duplicates.md#choosing).

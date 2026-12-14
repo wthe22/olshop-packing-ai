@@ -12,7 +12,7 @@ use std::thread;
 use jiff::civil::Date;
 use packing_batch::{BatchError, Draft, ReadRequest, amend, look_at_files, read_draft};
 use packing_engine::ids::{BatchId, OrderId};
-use packing_engine::repeats::LeftOutBecause;
+use packing_engine::repeats::{LeftOutBecause, same_inputs};
 
 use packing_engine::workflows::Workflows;
 use packing_pdf::worker::Progress;
@@ -41,7 +41,8 @@ pub(super) struct Reading {
 /// Read into a new open draft. The earlier draft goes as the read starts: it was read from another
 /// selection, so a read that stops or is cancelled leaves no draft. A stop returns every problem
 /// found: a file that does not open as a PDF stops the read, and the other files are read all the
-/// same for the problems of their pages.
+/// same for the problems of their pages. Two files that hold the same orders, every copy printing
+/// the same, stop it too: one is taken off first.
 pub(super) fn read_into_draft(
     state: &AppState,
     reading: Reading,
@@ -115,8 +116,18 @@ pub(super) fn read_into_draft(
                     both.add(ReadStop::pages(stop, &inputs));
                     return Err(both);
                 }
-                (false, _) => return Err(ReadStop::unreadable(&unreadable)),
+                (false, Ok(draft)) => {
+                    let mut both = ReadStop::unreadable(&unreadable);
+                    if let Some(same) = same_orders(&draft, &inputs) {
+                        both.add(same);
+                    }
+                    return Err(both);
+                }
+                (false, Err(_)) => return Err(ReadStop::unreadable(&unreadable)),
             };
+            if let Some(same) = same_orders(&draft, &inputs) {
+                return Err(same);
+            }
             if let Some(record) = &record {
                 draft.keep_as_recorded(record)?;
             }
@@ -172,9 +183,22 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         logos: logo_views(open),
         tags: tag_views(open),
         shops: shop_prompt(draft),
-        repeats: repeats_view(draft),
+        repeats: repeats_view(draft, &workflows.couriers),
         plan: plan_view(open, day, workflows),
     }
+}
+
+/// The files read that hold the same orders as another, as a stop; `inputs` are their paths in
+/// reading order.
+fn same_orders(draft: &Draft, inputs: &[String]) -> Option<ReadStop> {
+    let mut held: Vec<BTreeSet<&OrderId>> = vec![BTreeSet::new(); inputs.len()];
+    for copy in &draft.copies {
+        if let Some(orders) = held.get_mut(copy.input) {
+            orders.insert(&copy.order_id);
+        }
+    }
+    let orders: Vec<usize> = held.iter().map(BTreeSet::len).collect();
+    ReadStop::same_orders(&same_inputs(&draft.copies), &orders, inputs)
 }
 
 /// Each order's own warnings under the file it is about, in the files' order; then those about no
@@ -210,8 +234,8 @@ fn warnings(draft: &Draft, day: &Day, saved_earlier: usize) -> Vec<ReadWarning> 
     let (repeats, extra, pages) = draft.orders.repeat_counts(&draft.copies);
     if repeats > 0 {
         lines.push(unfiled(format!(
-            "{repeats} orders are in the files more than once: {extra} extra copies \
-             ({pages} pages) are left out, one copy of each order is kept."
+            "{repeats} orders are in the files more than once: {extra} copies \
+             ({pages} pages) are left out."
         )));
     }
     lines

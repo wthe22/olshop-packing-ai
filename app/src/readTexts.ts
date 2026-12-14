@@ -2,7 +2,7 @@
 // its file's row, its pages and what to do when opened, and the line under the list; part of
 // `texts` (`texts.readProblems`).
 
-import { count } from "./count";
+import { count, listed } from "./count";
 
 export const readTexts = {
   problemName: {
@@ -20,6 +20,10 @@ export const readTexts = {
     no_slip: "In the seller centre, download the labels again with Shipping label + Packing slip.",
     packing_list: "The shop's list is no shipping label. Remove it from the file and read again.",
   },
+  // Two files that hold the same orders, every copy printing the same: "Same 200 orders as file 17".
+  sameOrders: (orders: number, files: number[]) =>
+    `Same ${count(orders, "order", "orders")} as ${files.length === 1 ? "file" : "files"} ${listed(files)}`,
+  sameOrdersHelp: "One of them may be a reprint. Take one off and read again.",
   mixedUp: (order: string, copyOf: string) =>
     `Order ${order} follows the label of order ${copyOf}. Download the labels again.`,
   // "page 3", "pages 1–4, 7".

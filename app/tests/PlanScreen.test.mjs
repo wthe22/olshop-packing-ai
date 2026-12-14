@@ -74,7 +74,7 @@ const read = (extra = {}) => ({
   logos: [],
   tags: [],
   shops: { accounts: [], shops: [] },
-  repeats: null,
+  repeats: [],
   plan: planView([row(0, "SN"), row(1, "JX")]),
   ...extra,
 });

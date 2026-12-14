@@ -86,6 +86,8 @@ export interface ReadStop {
 export type ReadProblem = { path: string | null; pages: number[] } & (
   | { kind: "not_pdf" | "no_order_id" | "continues_nothing" | "no_slip" | "packing_list" }
   | { kind: "continues_another"; order_id: string; copy_of: string }
+  // The file holds the same orders as the `others` (paths), every copy printing the same.
+  | { kind: "same_orders"; orders: number; others: string[] }
   | { kind: "other"; message: string }
 );
 
@@ -150,8 +152,8 @@ export interface ReadResult {
   tags: TagView[];
   // The account question, asked after the logos; no rows when every order has an account.
   shops: ShopPromptView;
-  // The orders that appear more than once; `null` when every order has one copy.
-  repeats: RepeatsView | null;
+  // The orders that appear more than once, in reading order.
+  repeats: RepeatView[];
   plan: PlanView;
 }
 
@@ -176,61 +178,27 @@ export interface ShopAnswer {
   shops: { read: string; account: ShopAccount }[];
 }
 
-// Repeated orders: the groups of files that repeat each other, and the copy of each order that
-// stays.
-export interface RepeatsView {
-  orders: number;
-  extra_copies: number;
-  extra_pages: number;
-  // Files that hold a repeat, of all the batch's files.
-  files: number;
-  all_files: number;
-  groups: RepeatGroupView[];
-}
-
-export interface RepeatGroupView {
-  number: number;
-  files: RepeatFileView[];
-  choice: ChoiceView;
-  // An order of the group has its copy chosen by hand.
-  by_hand: boolean;
-  // *Take file f out*, for each file whose repeated orders all have a copy in another file.
-  take_out: { file: number; only_here: number }[];
-  orders: RepeatOrderView[];
-}
-
-// One file of a group, by its number in the batch (from 1).
-export interface RepeatFileView {
-  file: number;
-  name: string;
-  pages: number;
-  copies: number;
-  kept: number;
-  left_out: number;
-}
-
-export interface RepeatOrderView {
+// A repeated order, as the file list shows it after a read. Copies that print the same keep the
+// first without asking; an order whose copies differ waits for the owner's pick.
+export interface RepeatView {
   order_id: string;
-  tracking_id: string | null;
-  // `null`: every page of every copy prints the same.
+  // `null`: every page of every copy prints the same, and the first is kept without asking.
   difference: "tracking_id" | "line_count" | "page_count" | "pages" | null;
-  copies: { copy: number; file: number; page_start: number }[];
+  copies: RepeatCopy[];
   // The copy that stays, by its `copy`; `null` when every copy is left out.
   kept: number | null;
-  by_hand: boolean;
+  // The owner picked the copy kept, or none.
+  picked: boolean;
 }
 
-export type ChoiceView =
-  | { kind: "keep_first" }
-  | { kind: "keep_last" }
-  | { kind: "take_out"; file: number }
-  | { kind: "leave_out_all" };
-
-// The owner's choices: one per group, and the orders chosen by hand.
-export interface RepeatChoices {
-  groups: { group: number; choice: ChoiceView }[];
-  // `copy` is `null` for an order left out whole.
-  by_hand: { order_id: string; copy: number | null }[];
+export interface RepeatCopy {
+  // Its place in the batch's copies: what a pick names.
+  copy: number;
+  // The file's number in the batch, from 1.
+  file: number;
+  page_start: number;
+  courier: string | null;
+  tracking_id: string | null;
 }
 
 // What *Amend* opens with: the batch being redone, its `download/`
@@ -336,9 +304,9 @@ export const checkCondition = (condition: string): Promise<void> =>
 export const plan = (edits: PlanEdit[]): Promise<PlanView> =>
   invoke("plan", { edits });
 
-// Apply the Repeated orders choices to the open draft; the read as it now is.
-export const resolveRepeats = (choices: RepeatChoices): Promise<ReadResult> =>
-  invoke("resolve_repeats", { choices });
+// A repeated order's copy picked, or `null` to leave every copy out: the read as it now is.
+export const pickCopy = (orderId: string, copy: number | null): Promise<ReadResult> =>
+  invoke("pick_copy", { pick: { order_id: orderId, copy } });
 
 // *Save batch*: `saveAnyway` is the findings dialog's *Save anyway*, `false`
 // (the default) for a normal save.
