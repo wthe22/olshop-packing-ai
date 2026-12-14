@@ -277,3 +277,19 @@ pdf) and problems that depend on other pdfs (duplicate pdfs within a batch). in 
 correctly reported and dismissed."
 
 **Applies to.** [New batch](../ui/new-batch.md).
+
+## D-UI-34 — The Plan screen names the shops read, and each input PDF
+
+**Decision.** Under the Plan screen's header one line names the batch's shops, each with the orders it
+saves, the most first (*3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50*), the labels that name no
+shop last as *No shop name*. **Inputs ▸**, closed at first, opens each input PDF in reading order with its
+shops, its pages and the orders it holds a label of (saved earlier or a repeat's copy left out included),
+in the card and columns of the Summary screen's inputs. The shop is the one its account lists.
+
+**Why.** The owner's words (2026-12-14): the sort rule page when adding a batch should show the number of
+shops, maybe also their names, "for easier verification that i have selected the files correctly, no
+missing files"; "show some infos on PDFs read to help me check after reading but before adding batch, but
+dont make it too verbose or too lacking usefulness. just enough". The shops line is the check at a glance;
+the inputs, by file, stay behind a press.
+
+**Applies to.** [Plan](../ui/plan.md).

@@ -139,6 +139,9 @@ check the counts and press **Save batch**.
 - The header: "Batch 3 · Sort rule: default · 2 files · 257 pages · 256 orders · 0 already saved". The
   **Sort rule** is the rule you used last; another one from the list builds the plan again (changes made
   here go). Only the rules that are on are listed. When copies were left out: "14 copies left out ▸" lists them, **Change** returns to Repeated orders.
+- Under it, the shops and their orders: "3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50". A shop
+  missing means its download is not in the batch: **Back**, add it and read again. **Inputs ▸** lists each
+  input PDF with its shops, pages and orders.
 - **Rows** are the groups of the sort rule, in order; each takes its orders from what the rows above
   left. **Use** unticked skips a group for this batch only. **↑ ↓** move a group for this batch.
 - **Label order** over the rows sorts the labels inside each group PDF; it starts as the sort rule's (see

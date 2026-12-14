@@ -7,7 +7,7 @@ on a normal day the owner checks the counts and presses **Save batch**.
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Wed, 7 Oct 2026 (today)                                                               │
 │  Batch 3 · Sort rule: [default ▾] · 2 files · 257 pages · 256 orders · 0 already saved [Back] │
-│  Toko Alfa 200 · Toko Beta 56                                                          │
+│  3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50   Inputs ▸                       │
 │  Warnings: 2 ▸                                                                         │
 │  LABEL ORDER  Total quantity High to low  [Change]                                     │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
@@ -25,8 +25,12 @@ on a normal day the owner checks the counts and presses **Save batch**.
 ```
 
 - **Rows** are the groups of the chosen sort rule ([The sort rule](#the-sort-rule)), in order; each takes its orders from what the rows above left ([03 Plan](../workflow/03-plan.md#9-the-plan)).
-  Under the header the batch's accounts, each with its orders, most first. When the batch held repeats it also says `· 14 copies left out ▸`, with
-  **Change** back to [Repeated orders](duplicates.md).
+  When the batch held repeats it also says `· 14 copies left out ▸`, with **Change** back to
+  [Repeated orders](duplicates.md).
+- **Shops** under the header: the batch's shops, each with the orders it saves, the most first, and *No
+  shop name* last for the labels that name none, so a download left out shows as a shop missing.
+  **Inputs ▸** opens each input PDF in reading order with its shops, its pages and the orders it holds a
+  label of, in the card of the [Summary](summary.md) screen's inputs ([D-UI-34](../decisions/ui-screens.md)).
 - **Use** unticked skips the group for this batch only: its orders fall to the rows below. Unticking the
   rest row sends its orders to a new last row `? Uncategorised`, so every order is still saved
   ([D-UI-1](../decisions/ui.md)).

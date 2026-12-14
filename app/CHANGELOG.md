@@ -39,6 +39,18 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.5 — 2026-12-14
+
+### Plan screen
+- [New] The shops read, each with its orders
+  One line under the header: "3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50". A shop missing
+  means its download is not in the batch. **Inputs ▸** lists each input PDF with its shops, pages and
+  orders.
+
+### Stats page
+- [Changed] Its PDF is named Stats
+  The header reads "Stats · All accounts · …", and the file offered is "… Stats.pdf".
+
 ## 0.10.0-alpha.4 — 2026-12-14
 
 ### Reading labels

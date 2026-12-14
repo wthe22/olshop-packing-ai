@@ -21,6 +21,7 @@ use packing_store::Day;
 use crate::settings;
 use crate::{AppState, OpenDraft};
 
+use super::inputs::{inputs, shop_orders};
 use super::logo::{logo_views, read_pictures, tag_views};
 use super::plan_view::{entries_of, plan_view};
 use super::repeats::repeats_view;
@@ -159,11 +160,8 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         .collect();
     ReadResult {
         files: draft.files.len(),
-        paths: draft
-            .files
-            .iter()
-            .map(|file| file.path.display().to_string())
-            .collect(),
+        inputs: inputs(draft),
+        shop_orders: shop_orders(draft),
         pages: draft.files.iter().map(|f| usize::from(f.page_count)).sum(),
         orders: draft.orders.kept.len(),
         total_orders: order_ids.len(),

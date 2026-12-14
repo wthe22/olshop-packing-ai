@@ -35,12 +35,12 @@ export const rangeTexts = {
       : `${from.slice(0, 4) === to.slice(0, 4) ? formatShortDay(from) : formatDay(from)} – ${formatDay(to)}`,
   reading: (done: number, all: number) => (all === 0 ? "Reading the dates" : `Reading the dates: date ${done} of ${all}`),
   cancel: "Cancel",
-  cancelled: "Summary cancelled",
+  cancelled: "Stats cancelled",
   none: "No saved orders on these dates.",
-  // The name the save dialog offers: `2026-12-01 to 2026-12-07 Summary - Toko Alfa.pdf`.
+  // The name the save dialog offers: `2026-12-01 to 2026-12-07 Stats - Toko Alfa.pdf`.
   fileName: (from: string, to: string, account: string | null) =>
-    `${from} to ${to} Summary${account === null ? "" : ` - ${account}`}.pdf`,
-  saveTitle: "Save this summary as a PDF where you choose, sorted as shown",
+    `${from} to ${to} Stats${account === null ? "" : ` - ${account}`}.pdf`,
+  saveTitle: "Save these stats as a PDF where you choose, sorted as shown",
   // The orders per day as a chart or a table.
   views: { chart: "Chart", table: "Table" },
   view: "Show as",

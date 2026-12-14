@@ -32,7 +32,7 @@ const row = (text, orders, units) => ({
 
 const shown = {
   view: {
-    title: "Summary · All accounts · 2026-12-01 to 2026-12-07",
+    title: "Stats · All accounts · 2026-12-01 to 2026-12-07",
     counts: "30 orders · 45 units · 4 batches",
     totals: { orders: 30, units: 45, batches: 4, groups: 0 },
     parts: [

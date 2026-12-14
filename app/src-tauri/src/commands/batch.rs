@@ -17,6 +17,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use crate::commands::day::{check_newest, date_of};
 use crate::{AppState, settings, today};
 
+mod inputs;
 pub(crate) mod logo;
 mod plan_view;
 mod read;

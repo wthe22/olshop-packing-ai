@@ -55,6 +55,15 @@ const planView = (rows, extra = {}) => ({
 
 const read = (extra = {}) => ({
   files: 2,
+  inputs: [
+    { path: "C:/labels/1.pdf", name: "labels_1.pdf", pages: 5, orders: 5, shops: ["Toko Alfa"] },
+    { path: "C:/labels/2.pdf", name: "labels_2.pdf", pages: 3, orders: 3, shops: ["Toko Beta", "Toko Gamma"] },
+  ],
+  shop_orders: [
+    { shop: "Toko Alfa", orders: 5 },
+    { shop: "Toko Beta", orders: 2 },
+    { shop: "Toko Gamma", orders: 1 },
+  ],
   pages: 8,
   orders: 8,
   total_orders: 8,
@@ -204,6 +213,22 @@ test("the batch's label order is one line; Change opens it, and its edits and a 
       { kind: "set_group_order", index: 0, order: null },
     ],
   );
+});
+
+test("the shops of the batch with their orders, and Inputs opening each input PDF", async () => {
+  useBackend({});
+  draw({ read: read({ shop_orders: [...read().shop_orders, { shop: null, orders: 1 }] }) });
+  assert.ok(screen.getByText(words.shops(3)));
+  assert.ok(screen.getByText("Toko Alfa 5 · Toko Beta 2 · Toko Gamma 1 · No shop name 1"));
+  assert.equal(screen.queryByText("labels_1.pdf"), null, "the inputs stay closed at first");
+  await fireEvent.click(button(words.inputs));
+  const rows = [...document.querySelectorAll(".part tbody tr")].map((row) =>
+    [...row.querySelectorAll("td")].map((cell) => cell.textContent),
+  );
+  assert.deepEqual(rows, [
+    ["labels_1.pdf", "Toko Alfa", "5", "5"],
+    ["labels_2.pdf", "Toko Beta, Toko Gamma", "3", "3"],
+  ]);
 });
 
 test("warnings open by file at a press", async () => {

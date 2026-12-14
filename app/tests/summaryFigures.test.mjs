@@ -68,10 +68,10 @@ test("the page's title, the name the save dialog offers and a column's tooltip",
   assert.equal(words.span("2026-12-01", "2026-12-07"), "Tue, 1 Dec – Mon, 7 Dec 2026");
   assert.equal(words.span("2025-12-30", "2026-01-02"), "Tue, 30 Dec 2025 – Fri, 2 Jan 2026");
   assert.equal(words.span("2026-12-07", "2026-12-07"), "Mon, 7 Dec 2026");
-  assert.equal(words.fileName("2026-12-01", "2026-12-07", null), "2026-12-01 to 2026-12-07 Summary.pdf");
+  assert.equal(words.fileName("2026-12-01", "2026-12-07", null), "2026-12-01 to 2026-12-07 Stats.pdf");
   assert.equal(
     words.fileName("2026-12-01", "2026-12-07", "Toko Alfa"),
-    "2026-12-01 to 2026-12-07 Summary - Toko Alfa.pdf",
+    "2026-12-01 to 2026-12-07 Stats - Toko Alfa.pdf",
   );
   assert.equal(words.dayTip(0, 0, 0), "No orders");
   assert.equal(words.dayTip(1, 1, 1), "1 order · 1 unit · 1 batch");

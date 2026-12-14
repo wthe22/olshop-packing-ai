@@ -1,4 +1,4 @@
-# Summary of several dates (A4)
+# Stats of several dates (A4)
 
 One file for a span of dates, of all accounts or of one, made on request: **Save to PDF** on the
 [Stats page](../ui/range-summary.md) saves it where the owner chooses, never into the data folder
@@ -8,7 +8,7 @@ when it was made, is never read back and is not checked by the verifier. It is d
 shows.
 
 ```
-Summary · All accounts · 2026-12-01 to 2026-12-07                                       page 1/3
+Stats · All accounts · 2026-12-01 to 2026-12-07                                         page 1/3
 1,284 orders · 2,071 units · 9 batches · printed 17:05
 ▓ Orders per day                                                                              ▓
   Tue, 1 Dec 2026 · 2 batches                                 180 orders          290 units
@@ -21,7 +21,7 @@ Summary · All accounts · 2026-12-01 to 2026-12-07                             
   (from a new page:) ▓ Items (units packed) ▓ …   (from another new page:) ▓ Order contents ▓ …
 ```
 
-- Header `Summary · <All accounts | account> · <first> to <last>`, then its orders, units and batches, not
+- Header `Stats · <All accounts | account> · <first> to <last>`, then its orders, units and batches, not
   its dates ([D-UI-28](../decisions/ui-screens.md)). Only live batches with an order count; a date without
   one is left out.
 - **Orders per day**: each date with an order, oldest first, with its batches, orders and units.

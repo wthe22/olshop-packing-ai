@@ -132,7 +132,7 @@ test("Save to PDF saves the summary shown, as sorted, where the owner chooses", 
   summary.account = "Toko Alfa";
   await summary.save();
   const options = calls.find((call) => call.command === "plugin:dialog|save").args.options;
-  assert.equal(options.defaultPath, "2026-12-01 to 2026-12-07 Summary - Toko Alfa.pdf");
+  assert.equal(options.defaultPath, "2026-12-01 to 2026-12-07 Stats - Toko Alfa.pdf");
   assert.deepEqual(calls.at(-1), {
     command: "save_range_summary_pdf",
     args: { choice: { range: { from: "2026-12-01", to: "2026-12-07" }, account: "Toko Alfa" }, order: RANGE_ORDER, path: picked },

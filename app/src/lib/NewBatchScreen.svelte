@@ -92,13 +92,14 @@
     amend === null ? [...files].sort((a, b) => a.name.localeCompare(b.name)) : [...files],
   );
 
-  const chips = $derived(lastRead?.repeats ? fileChips(lastRead.repeats, lastRead.paths, listed) : new Map());
+  const readPaths = $derived(lastRead?.inputs.map((input) => input.path) ?? []);
+  const chips = $derived(lastRead?.repeats ? fileChips(lastRead.repeats, readPaths, listed) : new Map());
   // *Review the repeats* opens the open draft's choices: only while the list is the one it read.
   const reviewable = $derived(
     draftOpen &&
       lastRead?.repeats != null &&
-      lastRead.paths.length === listed.length &&
-      lastRead.paths.every((path, index) => path === listed[index].path),
+      readPaths.length === listed.length &&
+      readPaths.every((path, index) => path === listed[index].path),
   );
   const sameLines = $derived(
     same

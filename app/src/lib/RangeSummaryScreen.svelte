@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Summary page (range-summary.md): the summary of several dates, opened from the title bar.
+  // The Stats page (range-summary.md): the figures of several dates, opened from the title bar.
   // The dates and the account are chosen in the bar at the top; the dates are read one at a time
   // with their progress and **Cancel**; the figures, the orders per day and the parts of the summary
   // follow. **Save to PDF** saves it as shown where the owner chooses. The state is

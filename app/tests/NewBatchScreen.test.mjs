@@ -108,7 +108,7 @@ test("repeats across files follow their files, and a file chosen twice is named 
     ],
   };
   const lastRead = {
-    paths: ["C:/labels/a.pdf", "C:/labels/b.pdf", "C:/labels/c.pdf"],
+    inputs: ["a.pdf", "b.pdf", "c.pdf"].map(file),
     repeats: { orders: 3, extra_copies: 3, extra_pages: 3, files: 3, all_files: 3, groups: [group] },
   };
   renderScreen({ lastRead, draftOpen: true });

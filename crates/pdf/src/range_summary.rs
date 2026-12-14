@@ -89,7 +89,7 @@ impl RangeTally {
         .join(" · ");
         SummaryView {
             title: format!(
-                "Summary · {} · {} to {}",
+                "Stats · {} · {} to {}",
                 facts.account.unwrap_or("All accounts"),
                 facts.from,
                 facts.to

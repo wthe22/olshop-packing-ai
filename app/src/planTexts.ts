@@ -11,6 +11,14 @@ export const planTexts = {
   sortRule: "Sort rule",
   counts: (files: number, pages: number, orders: number, alreadySaved: number) =>
     `${count(files, "file", "files")} · ${count(pages, "page", "pages")} · ${count(orders, "order", "orders")} · ${alreadySaved} already saved`,
+  // Under the header, the batch's orders by shop, the most first: "3 shops: Toko Alfa 120 · Toko Beta 80".
+  shops: (n: number) => `${count(n, "shop", "shops")}:`,
+  shopOrders: (shop: string, orders: number) => `${shop} ${orders}`,
+  // The orders whose label names no shop.
+  noShop: "No shop name",
+  // Opens each input PDF with its shops, pages and orders, in the card the Summary screen's inputs use.
+  inputs: "Inputs ▸",
+  inputsHead: "Inputs",
   // Under **Warnings ▸**, the warnings about no one file.
   otherWarnings: "Other",
   // After the header when the batch held repeats: "14 copies left out ▸".

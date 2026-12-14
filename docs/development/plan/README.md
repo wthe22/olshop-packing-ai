@@ -9,7 +9,16 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-14)
 
-- **Handoff of 2026-12-14 (latest) — v0.10.0-alpha.4: a file taken off takes only its own problems.**
+- **Handoff of 2026-12-14 (latest) — v0.10.0-alpha.5: the Plan screen names the shops read.** The owner's
+  words of 2026-12-14: the sort rule page when adding a batch should show the number of shops, maybe their
+  names, "for easier verification that i have selected the files correctly, no missing files", "just
+  enough"; and the Stats page's PDF named Stats too ([D-UI-34](../../software-design/decisions/ui-screens.md)).
+  Under the Plan screen's header: "3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50", each shop with
+  the orders it saves, the most first; **Inputs ▸**, closed at first, lists each input PDF with its shops,
+  pages and orders. The Stats PDF's header and file name say Stats. What to do: read a day's downloads of
+  every shop and check the line; leave one shop's download out and see that shop missing; open **Inputs**.
+  Save a PDF from Stats. Write anything wrong in chat.
+- **Handoff of 2026-12-14 — v0.10.0-alpha.4: a file taken off takes only its own problems.**
   The owner's words of 2026-12-14: removing one file after a read with several problems made every other
   message disappear; "every problem that are still valid after removing a PDF from the list must still
   remain visible"; then "problems that depend on other pdfs (duplicate pdfs within a batch). in any case

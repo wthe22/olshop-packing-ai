@@ -113,6 +113,37 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
     assert_eq!(day(&state)["batches"], Value::Array(Vec::new()));
     let read = read(&state);
     assert_eq!((read.orders, read.total_orders, read.files), (4, 4, 2));
+    let shown = serde_json::to_value(&read).unwrap();
+    assert_eq!(
+        shown["shop_orders"],
+        json!([
+            { "shop": "Toko Contoh", "orders": 3 },
+            { "shop": "Toko Lain", "orders": 1 },
+        ]),
+        "the batch's orders by shop, the most first"
+    );
+    let inputs: Vec<(&Value, &Value, &Value)> = shown["inputs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|input| (&input["name"], &input["orders"], &input["shops"]))
+        .collect();
+    assert_eq!(
+        inputs,
+        [
+            (
+                &json!("labels-repeat-1.pdf"),
+                &json!(3),
+                &json!(["Toko Contoh"])
+            ),
+            (
+                &json!("labels-repeat-2.pdf"),
+                &json!(2),
+                &json!(["Toko Contoh", "Toko Lain"])
+            ),
+        ],
+        "each input with the orders it holds a label of, a repeated one in both"
+    );
     assert!(read.logos.is_empty());
     assert!(
         read.warnings

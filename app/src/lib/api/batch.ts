@@ -110,11 +110,30 @@ export interface TagView {
   page: string | null;
 }
 
+// One input PDF as read: the path it was chosen from (a repeat's file number counts in the list of
+// them), its name and pages, the orders it holds a label of (saved earlier or a repeat's copy left
+// out included) and their shops.
+export interface InputView {
+  path: string;
+  name: string;
+  pages: number;
+  orders: number;
+  shops: string[];
+}
+
+// A shop of the batch and its orders; `null` for the orders whose label names no shop.
+export interface ShopOrders {
+  shop: string | null;
+  orders: number;
+}
+
 // What reading ends with.
 export interface ReadResult {
   files: number;
-  // The files read, by path, in reading order: a repeat's file number counts in this list.
-  paths: string[];
+  // The input PDFs read, in reading order, and the batch's orders by shop: what the Plan screen
+  // shows to check the files chosen.
+  inputs: InputView[];
+  shop_orders: ShopOrders[];
   pages: number;
   orders: number;
   total_orders: number;

@@ -16,6 +16,7 @@
   import AddGroupForm from "./AddGroupForm.svelte";
   import LabelOrderEditor from "./LabelOrderEditor.svelte";
   import { describe } from "./labelOrder";
+  import PlanInputs from "./PlanInputs.svelte";
   import PlanRow from "./PlanRow.svelte";
   import SaveProgress from "./SaveProgress.svelte";
   import { findingsOf, type Findings } from "./saveCheck";
@@ -197,6 +198,8 @@
     <span class="grow"></span>
     <button onclick={back}>{buttons.top}</button>
   </div>
+
+  <PlanInputs shops={read.shop_orders} inputs={read.inputs} />
 
   {#if leftOut.length > 0}
     <div class="warnings">

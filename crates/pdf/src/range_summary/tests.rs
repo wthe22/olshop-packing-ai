@@ -62,7 +62,7 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
     let view = view(None);
     assert_eq!(
         view.title,
-        "Summary · All accounts · 2026-10-01 to 2026-10-09"
+        "Stats · All accounts · 2026-10-01 to 2026-10-09"
     );
     assert_eq!(view.counts, "9 orders · 12 units · 3 batches");
     assert_eq!(
@@ -131,7 +131,7 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
 #[test]
 fn an_accounts_summary_has_no_accounts_part_and_no_date_has_none() {
     let mine = view(Some("Toko Alfa"));
-    assert_eq!(mine.title, "Summary · Toko Alfa · 2026-10-01 to 2026-10-09");
+    assert_eq!(mine.title, "Stats · Toko Alfa · 2026-10-01 to 2026-10-09");
     assert!(
         !mine
             .parts
@@ -167,7 +167,7 @@ fn the_pdf_lists_the_dates_then_the_items_then_the_order_contents_from_new_pages
         .map(|page| page.text().expect("the page's text").all())
         .collect();
     for shown in [
-        "Summary · All accounts · 2026-10-01 to 2026-10-09",
+        "Stats · All accounts · 2026-10-01 to 2026-10-09",
         "Orders per day",
         "Wed, 7 Oct 2026 · 2 batches",
         "Fri, 9 Oct 2026 · 1 batch",

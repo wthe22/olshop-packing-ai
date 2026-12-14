@@ -8,6 +8,7 @@ use packing_engine::label_order::SortKey;
 use packing_engine::record::Sha256;
 use serde::{Deserialize, Serialize};
 
+use super::inputs::{InputView, ShopOrdersView};
 use super::repeats::RepeatsView;
 use super::shops::ShopPromptView;
 
@@ -203,9 +204,10 @@ impl SaveProgressEvent {
 #[derive(Serialize)]
 pub struct ReadResult {
     pub(super) files: usize,
-    /// The files read, by the path each was chosen from, in reading order: a repeat's file number
-    /// counts in this list.
-    pub(super) paths: Vec<String>,
+    /// The input PDFs read, in reading order, and the batch's orders by shop: what the Plan screen
+    /// shows to check the files chosen.
+    pub(super) inputs: Vec<InputView>,
+    pub(super) shop_orders: Vec<ShopOrdersView>,
     pub(super) pages: usize,
     /// The orders of the batch, one copy each.
     pub(super) orders: usize,

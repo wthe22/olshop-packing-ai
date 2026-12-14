@@ -64,6 +64,6 @@ in read-only mode and on dates with all PDFs deleted. **Save to PDF** saves it a
 - **Items (units packed)**: the units per item, the most packed first, in the columns and the two views of
   the [Summary](summary.md) screen's picks; **Order contents**: each content with its number (1 is the most
   ordered), its items as Search's and its orders. Their heads sort them as on the Summary screen.
-- **Save to PDF** asks where to save, offering `{first} to {last} Summary.pdf` or
-  `{first} to {last} Summary - {account}.pdf`, and saves the summary shown there, sorted as shown; the line
+- **Save to PDF** asks where to save, offering `{first} to {last} Stats.pdf` or
+  `{first} to {last} Stats - {account}.pdf`, and saves the figures shown there, sorted as shown; the line
   *Saved {file}* shows beside the button until the summary shown changes. Closing the dialog saves nothing.

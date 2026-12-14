@@ -73,7 +73,8 @@ async function run(expression) {
   return reply.result?.result?.value;
 }
 
-const shows = (text) => `document.body.innerText.includes(${JSON.stringify(text)})`;
+// `body` is null until the page has loaded.
+const shows = (text) => `document.body?.innerText.includes(${JSON.stringify(text)})`;
 
 async function until(expression) {
   for (let tries = 0; tries < 240; tries += 1) {
