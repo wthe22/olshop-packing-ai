@@ -7,9 +7,24 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-11)
+## Status (2026-12-14)
 
-- **Handoff of 2026-12-11 (latest) — v0.10.0-alpha.3: a change that did not finish.** The owner's words
+- **Handoff of 2026-12-14 (latest) — v0.10.0-alpha.4: a file taken off takes only its own problems.**
+  The owner's words of 2026-12-14: removing one file after a read with several problems made every other
+  message disappear; "every problem that are still valid after removing a PDF from the list must still
+  remain visible"; then "problems that depend on other pdfs (duplicate pdfs within a batch). in any case
+  error must be correctly reported and dismissed"; and rename the title bar's **Summary** to stats
+  ([D-UI-33](../../software-design/decisions/ui-screens.md)). On New batch, **×** now takes off only that
+  file's problems; the others stay and are counted again, and adding a file keeps them too. A problem about
+  the whole selection (*All 3 orders were already saved*) goes with any change: the next read says it
+  again. The repeat marks (▌G1) follow their files and are worked out again for the list as it stands;
+  **Review the repeats** shows only for the files that were read. *The same file as* goes with the file it
+  names. The title bar says **Stats**, and so does the page it opens. What to do: start a new batch with
+  three files where two have problems (one without packing slips), **Read labels**, take one bad file off
+  and see the other's problem stay; read two downloads that share orders, **Back** from the Plan screen,
+  take one off and read the marks; add a file twice from two folders, then take the listed one off. Write
+  anything wrong in chat.
+- **Handoff of 2026-12-11 — v0.10.0-alpha.3: a change that did not finish.** The owner's words
   of 2026-12-11: a folder for each change, `{data_dir}/working/{date}_{batch}/`; `operation.toml` "write
   once, never edited, source of truth", whole enough that "only op.toml surviving itself can do the whole
   op", with a line in `progress.txt` proving it written; `progress.txt` in "machine friendly codes"; "make

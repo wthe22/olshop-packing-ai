@@ -37,7 +37,7 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 - **The account list** shows *All accounts*, then each account of the batch or date; choosing one shows that
   account's orders only, as its summary PDF does ([summary PDF › One account](../labels/summary-pdf.md#one-account)).
   It is not shown when there is one account.
-- **The figures** stand on top as tiles, as on the [Summary page](range-summary.md) ([D-UI-27](../decisions/ui-screens.md)):
+- **The figures** stand on top as tiles, as on the [Stats page](range-summary.md) ([D-UI-27](../decisions/ui-screens.md)):
   the orders (on a date's, in how many batches), the units and the units an order, the group PDFs.
 - **The parts** are those of the PDF, one under the other, each a card under its shaded head: the facts,
   each group with its order contents, the picks; for a date, the batches as their Day cards show them, the

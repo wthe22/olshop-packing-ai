@@ -23,7 +23,7 @@ or hides it.
 - **Cleanup** (trash icon) beside the *Dates* head opens the [Cleanup](archive.md) page.
 - **Dates** of the data folder, newest first (*Wed, 21 Oct*), each with its number of orders of every
   account, from the date's summary ([reprint](../app/reprint.md#reading-the-dates)). Today is always listed, with *· today*, even before it has a folder. The
-  open date is marked ▌ and shaded. One account's orders are on the [Summary](range-summary.md) page, its account chosen.
+  open date is marked ▌ and shaded. One account's orders are on the [Stats](range-summary.md) page, its account chosen.
 - A date's row shows only the date and its orders: whether its group PDFs are printed is on the
   [Day](day.md) screen, its size on the [Cleanup](archive.md) page.
 - **A date with all PDFs deleted** ([cleanup](../app/archive.md)) shows the mark ▣ before the date, and its

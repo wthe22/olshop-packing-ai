@@ -20,6 +20,7 @@ export const overview = (batches = 2) => ({
 export function read(overrides = {}) {
   return {
     files: 2,
+    paths: ["C:/labels/1.pdf", "C:/labels/2.pdf"],
     pages: 24,
     orders: 23,
     total_orders: 23,

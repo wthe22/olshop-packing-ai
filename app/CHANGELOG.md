@@ -15,7 +15,7 @@ How to write an entry (the tests check the form):
     only. A release is marked when any of its builds was.
   - `No longer opens <version> and older` when this version stops reading the data of an older one.
 - Under it, a `### <area>` heading for each page or output the build changed, in this order: Start, Day
-  screen, Reading labels, Plan screen, Group PDFs, Batch and day summary, Summary page, Summary PDFs,
+  screen, Reading labels, Plan screen, Group PDFs, Batch and day summary, Stats page, Summary PDFs,
   Search, Accounts, Sort rules, Settings, PDF viewer, Changelog, Data files, Whole app.
 - Under an area, one `- [Kind] Headline` line per change: what the owner sees, in plain words, short,
   without a full stop. The kind is one of New (added), Improved (works better), Fixed (a fault put right),
@@ -38,6 +38,22 @@ with the code:
 - `parser.toml` 1 since 0.8.0
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
+
+## 0.10.0-alpha.4 — 2026-12-14
+
+### Reading labels
+- [Fixed] Taking a file off keeps the other files' problems
+  After a read that stopped, **×** takes off only that file's problems; the others stay on their files
+  and the line under the list counts them again. Adding a file keeps them too.
+- [Fixed] Repeated orders stay on the right files
+  Their G1 marks follow each file when one is taken off or added. A repeat stays while two of its
+  copies are still listed, and the files are numbered as the list now stands. **Review the repeats**
+  shows only for the files that were read.
+- [Fixed] *Same file as* goes when that file is taken off
+
+### Stats page
+- [Changed] Summary in the title bar is now Stats
+  The page it opens is titled Stats. A batch's **Summary** and **Day summary** stay as they were.
 
 ## 0.10.0-alpha.3 — 2026-12-11
 
@@ -176,7 +192,7 @@ with the code:
 - [Fixed] Counts and long codes read right
   "1 order · 1 unit", and a long group code no longer runs into its name.
 
-### Summary page
+### Stats page
 - [New] Summary of several dates
   Summary in the title bar adds up any dates, for all accounts or one: totals, orders per day as a
   chart, accounts, couriers and items. Save to PDF saves it.

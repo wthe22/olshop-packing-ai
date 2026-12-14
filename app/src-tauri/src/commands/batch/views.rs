@@ -2,7 +2,7 @@
 //! TypeScript interfaces in `app/src/lib/api/batch.ts` mirror these by hand.
 
 use packing_batch::{BatchError, ChosenFile, SaveProgress, SaveStage};
-use packing_engine::copies::PageFault;
+use packing_engine::copies::{CopiesStop, PageFault};
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::label_order::SortKey;
 use packing_engine::record::Sha256;
@@ -56,11 +56,12 @@ pub struct ReadStop {
     pub(super) message: String,
 }
 
-/// One problem of a stopped read: the chosen file it is about by name (none when it is about no
-/// one file), its pages counted from 1, and what is wrong.
+/// One problem of a stopped read: the chosen file it is about, by the path it was chosen from as
+/// the file list holds it (none when it is about no one file), its pages counted from 1, and what
+/// is wrong. Two chosen files may share a name, never a path.
 #[derive(Debug, Serialize)]
 pub struct ReadProblem {
-    pub(super) file: Option<String>,
+    pub(super) path: Option<String>,
     pub(super) pages: Vec<u16>,
     #[serde(flatten)]
     pub(super) kind: ProblemKind,
@@ -101,7 +102,7 @@ impl From<String> for ReadStop {
     fn from(message: String) -> Self {
         Self {
             problems: vec![ReadProblem {
-                file: None,
+                path: None,
                 pages: Vec::new(),
                 kind: ProblemKind::Other {
                     message: message.clone(),
@@ -114,13 +115,36 @@ impl From<String> for ReadStop {
 
 impl From<BatchError> for ReadStop {
     fn from(error: BatchError) -> Self {
-        let message = error.to_string();
-        let problems = match error {
-            BatchError::Stop(stop) => stop
+        Self::from(error.to_string())
+    }
+}
+
+impl ReadStop {
+    /// The chosen files that do not open as a PDF.
+    pub(super) fn unreadable(files: &[ChosenFile]) -> Self {
+        let names = files.iter().map(|file| file.filename.clone()).collect();
+        Self {
+            problems: files
+                .iter()
+                .map(|file| ReadProblem {
+                    path: Some(file.path.display().to_string()),
+                    pages: Vec::new(),
+                    kind: ProblemKind::NotPdf,
+                })
+                .collect(),
+            message: BatchError::Unreadable { files: names }.to_string(),
+        }
+    }
+
+    /// The pages a batch cannot place; `inputs` are the paths of the files read, in reading order.
+    pub(super) fn pages(stop: CopiesStop, inputs: &[String]) -> Self {
+        Self {
+            message: stop.to_string(),
+            problems: stop
                 .problems
                 .into_iter()
                 .map(|problem| ReadProblem {
-                    file: Some(problem.name),
+                    path: inputs.get(problem.input).cloned(),
                     pages: problem.pages,
                     kind: match problem.fault {
                         PageFault::NoOrderId => ProblemKind::NoOrderId,
@@ -133,17 +157,7 @@ impl From<BatchError> for ReadStop {
                     },
                 })
                 .collect(),
-            BatchError::Unreadable { files } => files
-                .into_iter()
-                .map(|file| ReadProblem {
-                    file: Some(file),
-                    pages: Vec::new(),
-                    kind: ProblemKind::NotPdf,
-                })
-                .collect(),
-            _ => return Self::from(message),
-        };
-        Self { problems, message }
+        }
     }
 }
 
@@ -189,6 +203,9 @@ impl SaveProgressEvent {
 #[derive(Serialize)]
 pub struct ReadResult {
     pub(super) files: usize,
+    /// The files read, by the path each was chosen from, in reading order: a repeat's file number
+    /// counts in this list.
+    pub(super) paths: Vec<String>,
     pub(super) pages: usize,
     /// The orders of the batch, one copy each.
     pub(super) orders: usize,

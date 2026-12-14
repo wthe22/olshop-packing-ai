@@ -120,7 +120,7 @@ Four example filters (more in [the rules file](../software-design/rules-file/con
 ![The Accounts screen](images/11-accounts.png)
 
 **Accounts** in the title bar opens one account at a time: its shops and its name. An account's orders
-are on the [Summary](05-search.md#how-much-was-packed-over-several-dates-summary) page, with that account chosen. **×**, a
+are on the [Stats](05-search.md#how-much-was-packed-over-several-dates-stats) page, with that account chosen. **×**, a
 click beside it or `Esc` closes it.
 
 - **The tabs** are the accounts, in the order they were made; **+ New account** asks for a name in a dialog. A name

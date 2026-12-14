@@ -28,7 +28,7 @@ export const texts = {
 
   nav: {
     search: "Search",
-    summary: "Summary",
+    stats: "Stats",
     accounts: "Accounts",
     sortRules: "Sort rules",
     settings: "Settings",
@@ -88,7 +88,7 @@ export const texts = {
   // *Skip all*; Esc skips only the one logo shown.
   // The shop prompt: an account for each sender no account lists, and for the labels with no sender.
   summary: summaryTexts,
-  // The Summary page of the title bar: the summary of several dates.
+  // The Stats page of the title bar: the figures of several dates.
   range: rangeTexts,
 
   shops: {

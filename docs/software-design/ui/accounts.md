@@ -1,7 +1,7 @@
 # Accounts
 
 One account at a time: its shops and its name ([D-UI-13](../decisions/ui.md),
-[accounts](../app/accounts.md)). Its orders are on the [Summary](range-summary.md) page, its account chosen
+[accounts](../app/accounts.md)). Its orders are on the [Stats](range-summary.md) page, its account chosen
 ([D-UI-29](../decisions/ui-screens.md)); the page shows no dates. **Accounts** in the title bar opens it
 over the current screen, in the look of [Sort rules](sort-rules.md); **×**, a click beside it or `Esc`
 returns.

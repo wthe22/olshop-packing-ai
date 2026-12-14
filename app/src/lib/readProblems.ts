@@ -42,7 +42,7 @@ export function problemLine(problem: ReadProblem): ProblemLine {
   }
 }
 
-// Each listed file's problems by its name: the stop's, else *Not a readable PDF* for a file listed
+// Each listed file's problems by its path: the stop's, else *Not a readable PDF* for a file listed
 // without pages; and the stop's problems about no file listed.
 export function problemsByFile(
   listed: FileCheck[],
@@ -50,20 +50,30 @@ export function problemsByFile(
 ): { byFile: Map<string, ProblemLine[]>; unfiled: ProblemLine[] } {
   const byFile = new Map<string, ProblemLine[]>();
   const unfiled: ProblemLine[] = [];
-  const names = new Set(listed.map((file) => file.name));
+  const paths = new Set(listed.map((file) => file.path));
   for (const problem of stop?.problems ?? []) {
-    if (problem.file !== null && names.has(problem.file)) {
-      byFile.set(problem.file, [...(byFile.get(problem.file) ?? []), problemLine(problem)]);
+    if (problem.path !== null && paths.has(problem.path)) {
+      byFile.set(problem.path, [...(byFile.get(problem.path) ?? []), problemLine(problem)]);
     } else {
       unfiled.push(problemLine(problem));
     }
   }
   for (const file of listed) {
-    if (file.pages === null && !byFile.has(file.name)) {
-      byFile.set(file.name, [problemLine({ file: file.name, pages: [], kind: "not_pdf" })]);
+    if (file.pages === null && !byFile.has(file.path)) {
+      byFile.set(file.path, [problemLine({ path: file.path, pages: [], kind: "not_pdf" })]);
     }
   }
   return { byFile, unfiled };
+}
+
+// The stop once files are taken off or added: each file's problems stay while it is listed, as the
+// read found them (a file's pages are read on their own, so another file changes none of them); a
+// problem about no one file goes, as it was about the whole selection read (*All 3 orders were
+// already saved*) and the next read says it again if it still holds. `null` once none is left.
+export function stillListed(stop: ReadStop | null, listed: FileCheck[]): ReadStop | null {
+  const paths = new Set(listed.map((file) => file.path));
+  const problems = (stop?.problems ?? []).filter((problem) => problem.path !== null && paths.has(problem.path));
+  return problems.length === 0 ? null : { problems };
 }
 
 // A row's marker: the one problem's name, or how many.

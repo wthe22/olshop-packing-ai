@@ -54,9 +54,9 @@
 
 ![The Reprints card with a reprint's orders open](images/08-reprints.png)
 
-## How much was packed over several dates (Summary)
+## How much was packed over several dates (Stats)
 
-**Summary** in the title bar, beside **Search**, opens the totals of several dates over the screen; **Close**
+**Stats** in the title bar, beside **Search**, opens the totals of several dates over the screen; **Close**
 returns. It changes nothing.
 
 - Choose the dates at the top: **Last 7 days** (the default), **Last 30 days**, **This month**, **Last

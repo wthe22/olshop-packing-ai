@@ -1,5 +1,6 @@
 // The Repeated orders choices and lines: a card's choice clears its orders chosen by hand, an
-// order's radio sets its copy, and the Plan's list and the file chips read from the back end's view.
+// order's radio sets its copy, and the Plan's list and the file chips read from the back end's view;
+// the chips follow each file, and hold for the list as it stands after a file is taken off or added.
 //
 // Run in `app/`: `npm test`.
 
@@ -10,6 +11,8 @@ import { texts } from "../src/texts.ts";
 const { choicesOf, fileChips, leftOutLines, sameChoice, withCopy, withGroupChoice } = await import(
   "../src/lib/repeats.ts"
 );
+
+const listedFile = (path) => ({ path, name: path.slice(3), sha256: path, size: 1, time: "09:00", pages: 4, used_in_batch: null });
 
 const order = (order_id, copies, kept, by_hand = false) => ({
   order_id,
@@ -66,10 +69,47 @@ test("the Plan's list of copies left out and the file list's chips", () => {
     "580000000000000102 · file 1 p. 4 · the copy in file 1 p. 2 stays",
     "580000000000000103 · file 1 p. 6 · the copy in file 2 p. 1 stays",
   ]);
-  const chips = fileChips(view);
-  assert.deepEqual(chips.get(1), { chip: "G1", line: "2 orders also in file 2" });
-  assert.deepEqual(chips.get(2), { chip: "G1", line: "1 order also in file 1" });
+  const chips = fileChips(view, ["C:/a.pdf", "C:/b.pdf"], [listedFile("C:/a.pdf"), listedFile("C:/b.pdf")]);
+  assert.deepEqual(chips.get("C:/a.pdf"), { chip: "G1", line: "2 orders also in file 2" });
+  assert.deepEqual(chips.get("C:/b.pdf"), { chip: "G1", line: "1 order also in file 1" });
   assert.equal(texts.repeats.alsoIn(4, []), "4 orders twice in this file");
+});
+
+// Read from files a, b, c, d: order 201 in a and b, 202 in b and c (so a, b and c are G1), 203
+// twice in d (G2).
+const spread = {
+  ...view,
+  groups: [
+    { ...view.groups[0], orders: [order("580000000000000201", [[1, 1, 1], [2, 2, 1]], 1), order("580000000000000202", [[3, 2, 2], [4, 3, 1]], 3)] },
+    { ...view.groups[0], number: 2, orders: [order("580000000000000203", [[5, 4, 1], [6, 4, 2]], 5)] },
+  ],
+};
+const read = ["C:/a.pdf", "C:/b.pdf", "C:/c.pdf", "C:/d.pdf"];
+const marks = (listed) =>
+  Object.fromEntries([...fileChips(spread, read, listed.map(listedFile)).entries()].map(([path, mark]) => [path, `${mark.chip} ${mark.line}`]));
+
+test("a file taken off takes its repeats along; the rest stay, numbered as the list now stands", () => {
+  const twice = `G2 ${texts.repeats.alsoIn(1, [])}`;
+  assert.deepEqual(marks(read), {
+    "C:/a.pdf": `G1 ${texts.repeats.alsoIn(1, [2])}`,
+    "C:/b.pdf": `G1 ${texts.repeats.alsoIn(2, [1, 3])}`,
+    "C:/c.pdf": `G1 ${texts.repeats.alsoIn(1, [2])}`,
+    "C:/d.pdf": twice,
+  });
+  assert.deepEqual(marks(["C:/b.pdf", "C:/c.pdf", "C:/d.pdf"]), {
+    "C:/b.pdf": `G1 ${texts.repeats.alsoIn(1, [2])}`,
+    "C:/c.pdf": `G1 ${texts.repeats.alsoIn(1, [1])}`,
+    "C:/d.pdf": twice,
+  }, "a's order has one copy left: no repeat");
+  assert.deepEqual(marks(["C:/a.pdf", "C:/c.pdf", "C:/d.pdf"]), {
+    "C:/d.pdf": `G1 ${texts.repeats.alsoIn(1, [])}`,
+  }, "without b no order of a or c repeats; d's group is now the first");
+  assert.deepEqual(marks(["C:/0.pdf", ...read]), {
+    "C:/a.pdf": `G1 ${texts.repeats.alsoIn(1, [3])}`,
+    "C:/b.pdf": `G1 ${texts.repeats.alsoIn(2, [2, 4])}`,
+    "C:/c.pdf": `G1 ${texts.repeats.alsoIn(1, [3])}`,
+    "C:/d.pdf": twice,
+  }, "a file added ahead moves the numbers");
 });
 
 test("an order left out whole is sent with no copy and listed with none kept", () => {

@@ -19,6 +19,7 @@
   import ShopPrompt from "./ShopPrompt.svelte";
   import { needsShopPrompt } from "./shopPrompt";
   import BatchFiles from "./BatchFiles.svelte";
+  import { stillListed } from "./readProblems";
   import { fileChips } from "./repeats";
   import DayTitle from "./DayTitle.svelte";
   import { texts } from "../texts";
@@ -30,8 +31,10 @@
     amend,
     files,
     onFiles,
-    repeats,
+    lastRead,
+    draftOpen,
     onPlan,
+    onStopped,
     onReviewRepeats,
     onCancel,
   }: {
@@ -47,22 +50,25 @@
     // with the files still there.
     files: batch.FileCheck[];
     onFiles: (files: batch.FileCheck[]) => void;
-    // The repeats of the read still open: each file that holds one gets its group chip.
-    repeats: batch.RepeatsView | null;
+    // The last read that went through: each listed file that still holds one of its repeats gets
+    // its group chip. `draftOpen`: the back end still holds its draft, which a stopped read lets go.
+    lastRead: batch.ReadResult | null;
+    draftOpen: boolean;
     onPlan: (result: batch.ReadResult) => void;
+    // A read stopped or was cancelled: the earlier draft is gone with it.
+    onStopped: () => void;
     onReviewRepeats: () => void;
     onCancel: () => void;
   } = $props();
-
-  const chips = $derived(repeats ? fileChips(repeats) : new Map());
 
   let busy = $state(false);
   let reading = $state(false);
   let progress = $state<{ page: number; pages: number } | null>(null);
   let stop = $state<batch.ReadStop | null>(null);
   let error = $state<string | null>(null);
-  // The files of the last *Add files* or drop already listed by their bytes.
-  let note = $state<string | null>(null);
+  // The files of the last *Add files* or drop already listed by their bytes, each with the listed
+  // file; its line goes when that file is taken off.
+  let same = $state<{ name: string; listed: batch.FileCheck }[]>([]);
   // Set while *Cancel* is pressed: the read then returns to the file list, not to a stop message.
   let cancelling = false;
 
@@ -86,6 +92,21 @@
     amend === null ? [...files].sort((a, b) => a.name.localeCompare(b.name)) : [...files],
   );
 
+  const chips = $derived(lastRead?.repeats ? fileChips(lastRead.repeats, lastRead.paths, listed) : new Map());
+  // *Review the repeats* opens the open draft's choices: only while the list is the one it read.
+  const reviewable = $derived(
+    draftOpen &&
+      lastRead?.repeats != null &&
+      lastRead.paths.length === listed.length &&
+      lastRead.paths.every((path, index) => path === listed[index].path),
+  );
+  const sameLines = $derived(
+    same
+      .filter((item) => files.some((file) => file.path === item.listed.path))
+      .map((item) => texts.newBatch.sameFile(item.name, item.listed.name)),
+  );
+  const note = $derived(sameLines.length === 0 ? null : sameLines.join(" "));
+
   // The file a page falls into, from the per-file page counts (the read order is the list's).
   // `page` counts from 1.
   const readingFile = $derived.by(() => {
@@ -107,26 +128,26 @@
     if (fresh.length === 0) return;
     busy = true;
     error = null;
-    note = null;
+    same = [];
     try {
       const checks = await batch.checkFiles(fresh, amend);
       // One file by its bytes: the same download chosen again from another folder — on an amend,
       // a file the batch already reads from `input\` — is listed once, and a line names both.
-      const listedNames = new Map(files.map((file) => [file.sha256, file.name]));
+      const bySha = new Map(files.map((file) => [file.sha256, file]));
       const added: batch.FileCheck[] = [];
-      const same: string[] = [];
+      const found: { name: string; listed: batch.FileCheck }[] = [];
       for (const check of checks) {
-        const listed = listedNames.get(check.sha256);
+        const listed = bySha.get(check.sha256);
         if (listed === undefined) {
-          listedNames.set(check.sha256, check.name);
+          bySha.set(check.sha256, check);
           added.push(check);
         } else {
-          same.push(texts.newBatch.sameFile(check.name, listed));
+          found.push({ name: check.name, listed });
         }
       }
-      note = same.join(" ");
+      same = found;
       if (added.length > 0) {
-        stop = null;
+        stop = stillListed(stop, [...files, ...added]);
         onFiles([...files, ...added]);
       }
     } catch (e) {
@@ -144,9 +165,11 @@
     await addPaths(typeof picked === "string" ? [picked] : picked);
   }
 
+  // The file's own problems go with it; every other file's stay (`stillListed`).
   function remove(path: string) {
-    stop = null;
-    onFiles(files.filter((file) => file.path !== path));
+    const rest = files.filter((file) => file.path !== path);
+    stop = stillListed(stop, rest);
+    onFiles(rest);
   }
 
   async function read() {
@@ -168,6 +191,7 @@
     } catch (e) {
       // *Cancel* returns to the file list; any other stop stands under its file.
       if (!cancelling) stop = batch.readStopOf(e);
+      onStopped();
     }
     unlisten();
     reading = false;
@@ -300,7 +324,7 @@
     </div>
   {/snippet}
 
-  {#if repeats && !reading}
+  {#if reviewable && !reading}
     <p class="repeats">
       <button onclick={onReviewRepeats}>{texts.repeats.review}</button>
     </p>

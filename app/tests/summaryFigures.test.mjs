@@ -78,5 +78,5 @@ test("the page's title, the name the save dialog offers and a column's tooltip",
   assert.equal(words.dayTip(301, 480, 2), "301 orders · 480 units · 2 batches");
   assert.deepEqual([words.dayLabel("2026-12-07"), words.monthLabel("2026-12-01")], ["7 Dec", "Dec 2026"]);
   assert.deepEqual([words.reading(0, 0), words.reading(3, 30)], ["Reading the dates", "Reading the dates: date 3 of 30"]);
-  assert.equal(texts.nav.summary, "Summary");
+  assert.equal(texts.nav.stats, "Stats");
 });

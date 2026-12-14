@@ -1,4 +1,4 @@
-// The Summary page's texts, part of `texts` (`texts.range`): the summary of several dates, opened
+// The Stats page's texts, part of `texts` (`texts.range`): the figures of several dates, opened
 // from the title bar (range-summary.md).
 
 import { count } from "./count";
@@ -10,7 +10,7 @@ const monthYear = new Intl.DateTimeFormat("en-GB", { month: "short", year: "nume
 const dateOf = (day: string) => new Date(`${day}T00:00:00`);
 
 export const rangeTexts = {
-  title: "Summary",
+  title: "Stats",
   // The dates summed: ranges that end today, this month or the last, a range of the owner's own, or
   // every date.
   dates: "Dates",

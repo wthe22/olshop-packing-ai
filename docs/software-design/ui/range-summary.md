@@ -1,13 +1,13 @@
-# Summary of several dates
+# Stats: several dates
 
-**Summary** in the title bar opens the summary of several dates over the current screen
+**Stats** in the title bar opens the figures of several dates over the current screen
 ([D-UI-27](../decisions/ui-screens.md)): how much was packed over a week, a month or every date, of every
 account or of one. It is read from the dates' files and writes nothing into the data folder, so it also works
 in read-only mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where the owner chooses
 ([range summary PDF](../labels/range-summary.md)).
 
 ```
-┌─ Summary ─────────────────────────────────────────────────────────────────────────────────────────── × ┐
+┌─ Stats ─────────────────────────────────────────────────────────────────────────────────────────────── × ┐
 │ ┌────────────────────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │ [Last 7 days│Last 30 days│This month│Last month│All days│Custom]  [All accounts ▾]  [Save to PDF]  │ │
 │ └────────────────────────────────────────────────────────────────────────────────────────────────────┘ │

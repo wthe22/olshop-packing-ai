@@ -146,7 +146,7 @@ code, as its print preview does ([D-APP-26](app-features.md)); the PC's viewer c
 
 ## D-UI-27 — A summary of several dates, and figures on every summary
 
-**Decision.** **Summary** in the title bar opens the [summary of several dates](../ui/range-summary.md): the
+**Decision.** **Stats** in the title bar opens the [figures of several dates](../ui/range-summary.md): the
 last 7 or 30 days, this month, last month, every date or a range of the owner's own, of every account or of
 one. Its dates are read one at a time with their progress and **Cancel**, and only their counts are kept. It
 shows the figures as tiles (orders, units, orders a day; days packed until [D-UI-28](#d-ui-28--items-in-columns-one-row-a-variation-or-one-row-an-item)), the orders per day as a chart or a
@@ -160,9 +160,10 @@ content, layout and style and consistent with the other screens, and for the exi
 the new design where its contents differ rather than be replaced. The chart has one series, so it needs no
 legend; the table carries the same numbers for reading and printing. Counts per date keep a year of dates
 small ([D-APP-48](app.md)); the summary read last is kept while the page is open, so a sort or a save reads
-no date again.
+no date again. It was **Summary** until the owner's words (2026-12-14): rename it to stats or statistics,
+"since its not exactly a summary, more like stats".
 
-**Applies to.** [Summary of several dates](../ui/range-summary.md), [Summary](../ui/summary.md),
+**Applies to.** [Stats](../ui/range-summary.md), [Summary](../ui/summary.md),
 [range summary PDF](../labels/range-summary.md), [window frame](../ui/README.md#window-frame).
 
 ## D-UI-28 — Items in columns, one row a variation or one row an item
@@ -183,13 +184,13 @@ with the variants opened and closed, Search taken as the reference and the layou
 The owner chose the PDF's columns one row a variation, the list stock is taken from, whatever the screen
 shows, and the variations as the first view everywhere (2026-12-07).
 
-**Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md),
+**Applies to.** [Summary](../ui/summary.md), [Stats](../ui/range-summary.md),
 [summary PDF](../labels/summary-pdf.md#the-pick-pages), [range summary PDF](../labels/range-summary.md).
 
 ## D-UI-29 — The Accounts page shows no dates
 
 **Decision.** The Accounts page shows an account's name and shops only: no dates, no orders or batches per
-date. An account's orders are read on the [Summary](../ui/range-summary.md) page with its account chosen.
+date. An account's orders are read on the [Stats](../ui/range-summary.md) page with its account chosen.
 The dates are no longer counted by shop when the data folder opens.
 
 **Why.** The owner's words (2026-12-08): the order counts need not show on Accounts, as the summary of
@@ -233,7 +234,7 @@ of the variations, the name on top and the variation under it, was tried on the 
 cards side by side, and one card a row); the owner found it uglier than expected and kept the table.
 With the screen good, the owner asked to rework the PDF to match.
 
-**Applies to.** [Summary](../ui/summary.md), [Summary of several dates](../ui/range-summary.md),
+**Applies to.** [Summary](../ui/summary.md), [Stats](../ui/range-summary.md),
 [summary PDF](../labels/summary-pdf.md#the-pick-pages), [range summary PDF](../labels/range-summary.md).
 
 ## D-UI-32 — About shows the versions as a table, Version support
@@ -255,3 +256,24 @@ app has no migration capability for that data. Then: the migration from 3.0 does
 it is on, since what version, like the one in the Version column; find out and fill it.
 
 **Applies to.** [Settings](../ui/settings.md#version-support).
+
+## D-UI-33 — A file taken off takes only what was about it
+
+**Decision.** On New batch, **×** takes off a file and only what was about that file. A stopped read's
+problems are each about one file's pages, so every other file keeps its own, under its row and counted
+again in the line under the list; adding a file keeps them too. A problem about no one file (*All 3 orders
+were already saved*) was about the whole selection read, so any change of the list takes it off, and the
+next read says it again if it still holds. A repeat is about several files: its marks (▌G1) follow each
+file, it stays while two of its copies are still listed, and the files are numbered and grouped as the list
+now stands, as the next read would find them. **Review the repeats** shows only while the list is the one
+read, its choices being that read's; a read that stops or is cancelled lets the earlier read go. The line
+*the same file as* goes when the listed file it names is taken off. A problem names its file by the path
+it was chosen from: two files may share a name.
+
+**Why.** The owner's words (2026-12-14): with several problems after a read, removing one of the files made
+every other message disappear; "every problem that are still valid after removing a PDF from the list must
+still remain visible". Then: "consider the case where problems are independent of each other (problem per
+pdf) and problems that depend on other pdfs (duplicate pdfs within a batch). in any case error must be
+correctly reported and dismissed."
+
+**Applies to.** [New batch](../ui/new-batch.md).

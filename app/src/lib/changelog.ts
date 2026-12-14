@@ -30,7 +30,7 @@ export const AREAS = [
   "Plan screen",
   "Group PDFs",
   "Batch and day summary",
-  "Summary page",
+  "Stats page",
   "Summary PDFs",
   "Search",
   "Accounts",

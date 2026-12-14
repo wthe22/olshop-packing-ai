@@ -23,13 +23,17 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
   files onto the window does the same.
 - Each listed file shows its page count and *downloaded* with its modify time; its SHA-256 is taken at once
   ([02 Read](../workflow/02-read.md#3-choose-the-files)). A file whose bytes equal a listed file is not listed
-  again: a line names both. A file that is an input of a live batch of this date shows *used in batch n*
-  in orange: it can be read, its orders are then found as already saved. On an amend's selection page the
-  batch being redone is never named so. **×** takes a file off the list.
+  again: a line names both, until that listed file is taken off. A file that is an input of a live batch of
+  this date shows *used in batch n* in orange: it can be read, its orders are then found as already saved.
+  On an amend's selection page the batch being redone is never named so. **×** takes a file off the list,
+  and with it only what was about that file ([D-UI-33](../decisions/ui-screens.md)).
 - Files are read in the order of the list, sorted by file name (= download time and part number). **Read
   labels** needs at least one file.
 - After a read, a file that holds an order appearing more than once is marked with its group chip (▌G1) and
-  **Review the repeats** opens [Repeated orders](duplicates.md).
+  **Review the repeats** opens [Repeated orders](duplicates.md). The marks follow their files: with a file
+  taken off or added, a repeat stays while two of its copies are listed, the files numbered and grouped as
+  the list now stands. **Review the repeats** shows only while the list is the one read; a read that stops
+  or is cancelled lets the earlier read go.
 - **Read labels** opens the Plan screen ([Plan](plan.md)), or Repeated orders first when the batch holds a
   repeat. **Cancel** leaves the batch and returns to the Day screen; **Back** on the Plan screen returns here
   with the files still listed, and **Read labels** reads them again from the start (plan changes are lost).
@@ -65,7 +69,9 @@ it, one line each: the short name, its pages (*pages 1–41*) and what to do. Un
 them, *Not read: 3 problems in 2 files*, with **Details ▸**, which opens every row; a stop about no one file
 (every order saved already) stands under that line. A file that does not open as a PDF is marked *Not a
 readable PDF* as soon as it is added, with no page count. The files stay listed, so one can be taken off or
-added and **Read labels** pressed again.
+added and **Read labels** pressed again. A file taken off takes its problems along; every other file keeps
+its own, counted again in the line. A stop about no one file goes with any change of the list: the next read
+says it again if it still holds.
 
 ```
 │  10-07_11-02-10_Shipping label+Packing slip_1.pdf             200 pages  downloaded 11:02  [×] │

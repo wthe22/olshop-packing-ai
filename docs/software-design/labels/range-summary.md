@@ -1,7 +1,7 @@
 # Summary of several dates (A4)
 
 One file for a span of dates, of all accounts or of one, made on request: **Save to PDF** on the
-[Summary page](../ui/range-summary.md) saves it where the owner chooses, never into the data folder
+[Stats page](../ui/range-summary.md) saves it where the owner chooses, never into the data folder
 ([D-UI-27](../decisions/ui-screens.md)). Like the [day summary](day-summary.md) it says what the files said
 when it was made, is never read back and is not checked by the verifier. It is drawn in the
 [summary PDF](summary-pdf.md#the-layout)'s layout; its items and order contents print in the order the page

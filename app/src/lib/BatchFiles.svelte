@@ -31,8 +31,8 @@
     error: string | null;
     // The files just chosen that were already listed by their bytes, named with the listed one.
     note: string | null;
-    // A file's group chip and line when it holds a repeat, by its number in the list (from 1).
-    chips: Map<number, { chip: string; line: string }>;
+    // A file's group chip and line when it holds a repeat, by its path.
+    chips: Map<string, { chip: string; line: string }>;
     stop: ReadStop | null;
     // The progress while the labels are read, in the foot's place; `null` when not reading.
     reading: Snippet | null;
@@ -45,12 +45,12 @@
   const problemCount = $derived(
     [...problems.byFile.values()].reduce((sum, lines) => sum + lines.length, 0) + problems.unfiled.length,
   );
-  // The files whose problems are open, by name.
+  // The files whose problems are open, by path.
   let opened = $state<string[]>([]);
-  const allOpen = $derived(problems.byFile.size > 0 && [...problems.byFile.keys()].every((name) => opened.includes(name)));
+  const allOpen = $derived(problems.byFile.size > 0 && [...problems.byFile.keys()].every((path) => opened.includes(path)));
 
-  const toggle = (name: string) =>
-    (opened = opened.includes(name) ? opened.filter((item) => item !== name) : [...opened, name]);
+  const toggle = (path: string) =>
+    (opened = opened.includes(path) ? opened.filter((item) => item !== path) : [...opened, path]);
   const toggleAll = () => (opened = allOpen ? [] : [...problems.byFile.keys()]);
 </script>
 
@@ -68,10 +68,10 @@
 
 {#if listed.length > 0}
   <ul class="files">
-    {#each listed as file, i (file.path)}
-      {@const chip = chips.get(i + 1)}
-      {@const lines = problems.byFile.get(file.name)}
-      {@const open = opened.includes(file.name)}
+    {#each listed as file (file.path)}
+      {@const chip = chips.get(file.path)}
+      {@const lines = problems.byFile.get(file.path)}
+      {@const open = opened.includes(file.path)}
       <li class:stopped={lines !== undefined}>
         <div class="row">
           <span class="lead">
@@ -81,7 +81,7 @@
               <span class="used">{texts.newBatch.usedInBatch(file.used_in_batch)}</span>
             {/if}
             {#if lines}
-              <button class="mark" class:open aria-expanded={open} onclick={() => toggle(file.name)}>
+              <button class="mark" class:open aria-expanded={open} onclick={() => toggle(file.path)}>
                 {marker(lines)}<Icon name="chevron" size={14} />
               </button>
             {/if}

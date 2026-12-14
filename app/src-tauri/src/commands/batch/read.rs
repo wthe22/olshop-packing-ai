@@ -37,14 +37,16 @@ pub(super) struct Reading {
     pub date: Date,
 }
 
-/// Read into a new open draft, replacing any earlier one. A stop returns every problem found and
-/// keeps nothing: a file that does not open as a PDF stops the read, and the other files are read
-/// all the same for the problems of their pages.
+/// Read into a new open draft. The earlier draft goes as the read starts: it was read from another
+/// selection, so a read that stops or is cancelled leaves no draft. A stop returns every problem
+/// found: a file that does not open as a PDF stops the read, and the other files are read all the
+/// same for the problems of their pages.
 pub(super) fn read_into_draft(
     state: &AppState,
     reading: Reading,
     on_progress: impl Fn(Progress) + Send + 'static,
 ) -> Result<ReadResult, ReadStop> {
+    state.clear_draft();
     if reading.paths.is_empty() {
         return Err("Choose at least one label file first.".to_string().into());
     }
@@ -82,15 +84,15 @@ pub(super) fn read_into_draft(
         state.with_worker(|worker| -> Result<_, ReadStop> {
             let checked =
                 look_at_files(worker, &reading.paths, &day.folder, current, reading.redo)?;
-            let unreadable: Vec<String> = checked
-                .unreadable
-                .into_iter()
-                .map(|file| file.filename)
-                .collect();
+            let unreadable = checked.unreadable;
             let files = checked.readable;
             if !unreadable.is_empty() && files.is_empty() {
-                return Err(BatchError::Unreadable { files: unreadable }.into());
+                return Err(ReadStop::unreadable(&unreadable));
             }
+            let inputs: Vec<String> = files
+                .iter()
+                .map(|file| file.path.display().to_string())
+                .collect();
             let read = read_draft(ReadRequest {
                 worker,
                 files,
@@ -103,13 +105,16 @@ pub(super) fn read_into_draft(
                 progress,
             });
             let mut draft = match (unreadable.is_empty(), read) {
+                (true, Err(BatchError::Stop(stop))) => {
+                    return Err(ReadStop::pages(stop, &inputs));
+                }
                 (true, read) => read?,
                 (false, Err(BatchError::Stop(stop))) => {
-                    let mut both = ReadStop::from(BatchError::Unreadable { files: unreadable });
-                    both.add(ReadStop::from(BatchError::Stop(stop)));
+                    let mut both = ReadStop::unreadable(&unreadable);
+                    both.add(ReadStop::pages(stop, &inputs));
                     return Err(both);
                 }
-                (false, _) => return Err(BatchError::Unreadable { files: unreadable }.into()),
+                (false, _) => return Err(ReadStop::unreadable(&unreadable)),
             };
             if let Some(record) = &record {
                 draft.keep_as_recorded(record)?;
@@ -154,6 +159,11 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         .collect();
     ReadResult {
         files: draft.files.len(),
+        paths: draft
+            .files
+            .iter()
+            .map(|file| file.path.display().to_string())
+            .collect(),
         pages: draft.files.iter().map(|f| usize::from(f.page_count)).sum(),
         orders: draft.orders.kept.len(),
         total_orders: order_ids.len(),

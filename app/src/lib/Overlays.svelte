@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The screens that open over the current one: Search, the Summary of several dates, Accounts, Sort rules, Settings, Archive, and
+  // The screens that open over the current one: Search, Stats, Accounts, Sort rules, Settings, Archive, and
   // Check data and the changelog (whose Close returns to Settings), in the shared
   // frame with their titles. An open draft is kept; whether it shows is the shell's own state.
   import type { Shell } from "./shell.svelte";

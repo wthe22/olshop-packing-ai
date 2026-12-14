@@ -217,13 +217,15 @@ fn legacy() -> Vec<SortKey> {
 }
 
 #[test]
-fn a_stop_names_every_problem_of_every_file_at_once() {
+fn a_stop_names_every_problem_of_every_file_at_once_and_leaves_no_draft() {
     let Some((program, state, _guard)) = started("app-stop") else {
         return skipped();
     };
+    read(&state);
     let broken = program.path().join("broken.pdf");
     std::fs::write(&broken, b"not a PDF").unwrap();
-    let paths = vec![testdata("labels-plain.pdf"), broken];
+    let plain = testdata("labels-plain.pdf");
+    let paths = vec![plain.clone(), broken.clone()];
     let listed = checked(&state, &paths, None).unwrap();
     let pages: Vec<Option<u16>> = listed.iter().map(|file| file.pages).collect();
     assert_eq!(
@@ -245,10 +247,14 @@ fn a_stop_names_every_problem_of_every_file_at_once() {
     assert_eq!(
         shown["problems"],
         serde_json::json!([
-            { "file": "broken.pdf", "pages": [], "kind": "not_pdf" },
-            { "file": "labels-plain.pdf", "pages": [1, 2, 3], "kind": "no_slip" },
+            { "path": broken.display().to_string(), "pages": [], "kind": "not_pdf" },
+            { "path": plain.display().to_string(), "pages": [1, 2, 3], "kind": "no_slip" },
         ]),
         "{}",
         stop.message
+    );
+    assert!(
+        state.with_draft(|_| Ok(())).is_err(),
+        "the draft of the earlier read is not left to be saved"
     );
 }

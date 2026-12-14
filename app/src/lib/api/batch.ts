@@ -80,9 +80,10 @@ export interface ReadStop {
   problems: ReadProblem[];
 }
 
-// One problem of a stopped read: the chosen file it is about by name (`null` when about no one
-// file), its pages counted from 1, and what is wrong; the screen words each kind.
-export type ReadProblem = { file: string | null; pages: number[] } & (
+// One problem of a stopped read: the chosen file it is about, by its path as the file list holds
+// it (`null` when about no one file; two files may share a name, never a path), its pages counted
+// from 1, and what is wrong; the screen words each kind.
+export type ReadProblem = { path: string | null; pages: number[] } & (
   | { kind: "not_pdf" | "no_order_id" | "continues_nothing" | "no_slip" | "packing_list" }
   | { kind: "continues_another"; order_id: string; copy_of: string }
   | { kind: "other"; message: string }
@@ -112,6 +113,8 @@ export interface TagView {
 // What reading ends with.
 export interface ReadResult {
   files: number;
+  // The files read, by path, in reading order: a repeat's file number counts in this list.
+  paths: string[];
   pages: number;
   orders: number;
   total_orders: number;
@@ -286,7 +289,7 @@ export function readStopOf(error: unknown): ReadStop {
   if (typeof error === "object" && error !== null && "problems" in error) {
     return error as ReadStop;
   }
-  return { problems: [{ file: null, pages: [], kind: "other", message: String(error) }] };
+  return { problems: [{ path: null, pages: [], kind: "other", message: String(error) }] };
 }
 
 // The Plan screen's **Sort rule**: the plan built again from another rule.

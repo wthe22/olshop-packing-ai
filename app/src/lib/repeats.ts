@@ -1,8 +1,8 @@
-// The Repeated orders screen's choices, pure so they are tested without a window: the choices the
-// back end holds, read from its view, and one changed — a card's choice clears that card's orders
-// chosen by hand; an order's radio sets its copy by hand.
+// The Repeated orders screen's choices and the file list's repeat marks, pure so they are tested
+// without a window: the choices the back end holds, read from its view, and one changed — a card's
+// choice clears that card's orders chosen by hand; an order's radio sets its copy by hand.
 
-import type { ChoiceView, RepeatChoices, RepeatsView } from "./api/batch";
+import type { ChoiceView, FileCheck, RepeatChoices, RepeatsView } from "./api/batch";
 import { texts } from "../texts";
 
 export function choicesOf(view: RepeatsView): RepeatChoices {
@@ -52,18 +52,39 @@ export function leftOutLines(view: RepeatsView): string[] {
   );
 }
 
-// The file list's chip for each file that holds a repeat, by its number in the batch: its group
-// and how many of its orders are also in which other files.
-export function fileChips(view: RepeatsView): Map<number, { chip: string; line: string }> {
-  const chips = new Map<number, { chip: string; line: string }>();
-  for (const group of view.groups) {
-    for (const file of group.files) {
-      const orders = group.orders.filter((order) => order.copies.some((copy) => copy.file === file.file));
-      const others = [
-        ...new Set(orders.flatMap((order) => order.copies.map((copy) => copy.file)).filter((n) => n !== file.file)),
-      ].sort((a, b) => a - b);
-      chips.set(file.file, { chip: texts.repeats.chip(group.number), line: texts.repeats.alsoIn(orders.length, others) });
-    }
+// The file list's chip for each file that holds a repeat, by its path: its group and how many of
+// its orders are also in which other files. `read` is the paths the repeats were read from, in
+// reading order. The list may have changed since: a repeat stays while two of its copies are in
+// files still listed, and the files are numbered and grouped as the list now stands, the groups
+// numbered by their first file, as the next read would find them.
+export function fileChips(
+  view: RepeatsView,
+  read: string[],
+  listed: FileCheck[],
+): Map<string, { chip: string; line: string }> {
+  const at = new Map(listed.map((file, index) => [file.path, index + 1]));
+  // Each repeated order by the files of its copies, as the list numbers them now.
+  const repeats = view.groups
+    .flatMap((group) => group.orders)
+    .map((order) => order.copies.flatMap((copy) => at.get(read[copy.file - 1]) ?? []))
+    .filter((files) => files.length > 1);
+  // The files a repeat joins, each set ending up with every file joined to it.
+  let groups: Set<number>[] = [];
+  for (const files of repeats) {
+    const joined = groups.filter((group) => files.some((file) => group.has(file)));
+    groups = [...groups.filter((group) => !joined.includes(group)), new Set([...files, ...joined.flatMap((group) => [...group])])];
   }
+  groups.sort((a, b) => Math.min(...a) - Math.min(...b));
+  const chips = new Map<string, { chip: string; line: string }>();
+  groups.forEach((group, index) => {
+    for (const file of group) {
+      const own = repeats.filter((files) => files.includes(file));
+      const others = [...new Set(own.flat())].filter((other) => other !== file).sort((a, b) => a - b);
+      chips.set(listed[file - 1].path, {
+        chip: texts.repeats.chip(index + 1),
+        line: texts.repeats.alsoIn(own.length, others),
+      });
+    }
+  });
   return chips;
 }

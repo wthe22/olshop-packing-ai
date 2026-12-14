@@ -161,8 +161,10 @@
             amend={shell.amendBatch}
             files={shell.files}
             onFiles={(next) => (shell.files = next)}
-            repeats={shell.draftOpen ? (shell.readResult?.repeats ?? null) : null}
+            lastRead={shell.readResult}
+            draftOpen={shell.draftOpen}
             onPlan={shell.onPlan}
+            onStopped={() => (shell.draftOpen = false)}
             onReviewRepeats={shell.reviewRepeats}
             onCancel={shell.cancelBatch}
           />
