@@ -24,6 +24,7 @@ each step against what the shop needs; a step that is wrong is a review item
 | 7–10 | [03 Plan](03-plan.md) | Orders → one copy each → label groups → order contents and file names |
 | 11–15 | [04 Save](04-save.md) | Plan → inputs stored, outputs and files written and verified, the commit |
 | 16–21 | [05 After the save](05-after-save.md) | Print marks, revert, amend, search and reprint, a missing output, read labels again |
+| 3–21 | [What stops, what is left out, what is saved](outcomes.md) | Every rule a batch meets in one list, today and as [Q-APP-29](../questions/app.md) proposes |
 
 ## What must always hold
 

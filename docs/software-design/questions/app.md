@@ -25,6 +25,8 @@ Kept as they are, as they protect the print: *Not a readable PDF*, two files wit
 order already saved, a file or the date changed meanwhile, the amend's reprint guard, a group PDF name the
 owner typed, and **Save anyway** for the checker's errors.
 
+The whole rule set, today and as proposed here, is in [What stops, what is left out, what is saved](../workflow/outcomes.md).
+
 **Stored data.** 4 stores pages left out that have no Order ID: a new kind of left-out entry in
 `day.toml`, which an older copy cannot open, so one migration.
 
