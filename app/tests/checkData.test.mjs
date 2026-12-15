@@ -80,6 +80,10 @@ function checking(onCheck = () => {}) {
       return null;
     },
     rules_list: () => ({ rules: [], text: "", couriers: [{ code: "jnt", name: "J&T Express" }], draft_rule: null }),
+    courier_add: ({ name, trackingId }) => [
+      { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", instant_tags: [] },
+      { code: "jne", name, tracking_id: trackingId, instant_tags: [] },
+    ],
     answer_check_logo: ({ hash, answer }) => {
       if (answer.kind !== "skip") named.add(hash);
       return null;
@@ -138,6 +142,19 @@ test("name asks about each logo the rules do not know, then checks its dates aga
   assert.equal(page.naming, null);
   assert.deepEqual(commands("answer_check_logo"), [LOGO.key]);
   assert.equal(commands("check_date").filter((day) => day === "2026-09-30").length, 2, "checked again");
+  assert.equal(resultLine(page.results["2026-09-30"]), "Matches its labels");
+});
+
+test("New courier while naming writes the courier, then names the logo with it", async () => {
+  const { shell, commands } = checking();
+  const page = new CheckDataPage(shell);
+  await page.load();
+  await page.check();
+  await page.name("2026-09-30");
+  assert.equal(await page.newCourier({ name: "JNE", tracking_id: "TG\\d{10}" }), null);
+  assert.deepEqual(page.couriers, ["J&T Express", "JNE"]);
+  assert.deepEqual(commands("answer_check_logo"), [LOGO.key]);
+  assert.equal(page.naming, null);
   assert.equal(resultLine(page.results["2026-09-30"]), "Matches its labels");
 });
 

@@ -2,6 +2,7 @@
 // sort rule. The Rust side sends snake_case fields; the interfaces here match it.
 
 import { invoke } from "@tauri-apps/api/core";
+import type { Courier } from "./couriers";
 
 // The sort rules New batch offers (those that are on) and the one to preselect: the open draft's
 // rule, else the rule of the newest batch on whichever date, else the first.
@@ -13,11 +14,6 @@ export interface SortRules {
 }
 
 export const sortRules = (): Promise<SortRules> => invoke("sort_rules");
-
-export interface Courier {
-  code: string;
-  name: string;
-}
 
 // A sort rule of the file and whether New batch offers it.
 export interface RuleSummary {

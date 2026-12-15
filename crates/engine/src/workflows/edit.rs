@@ -310,7 +310,7 @@ fn rule_table<'a>(rules: &'a mut ArrayOfTables, rule: &str) -> Result<&'a mut Ta
 }
 
 /// Set a text key only when it changes, so an unchanged value keeps its spelling.
-fn set_text(table: &mut Table, key: &str, value: &str) {
+pub(super) fn set_text(table: &mut Table, key: &str, value: &str) {
     if table.get(key).and_then(Item::as_str) != Some(value) {
         set_value(table, key, value.into());
     }
@@ -332,15 +332,20 @@ pub(super) fn set_value(table: &mut Table, key: &str, mut value: Value) {
     }
 }
 
-/// A filter as a literal string (`'…'`), so its double quotes need no escaping; a basic string
-/// when it holds a `'` or a line break.
+/// A filter as a literal string, so its double quotes need no escaping.
 fn filter_item(text: &str) -> Item {
+    Item::Value(literal(text))
+}
+
+/// Text as a literal string (`'…'`), so its double quotes and backslashes need no escaping; a
+/// basic string when it holds a `'` or a line break.
+pub(super) fn literal(text: &str) -> Value {
     if !text.contains(['\'', '\n'])
-        && let Ok(value) = format!("'{text}'").parse::<toml_edit::Value>()
+        && let Ok(value) = format!("'{text}'").parse::<Value>()
     {
-        return Item::Value(value);
+        return value;
     }
-    toml_edit::value(text)
+    text.into()
 }
 
 /// Why an edit was not made; the file is as it was.

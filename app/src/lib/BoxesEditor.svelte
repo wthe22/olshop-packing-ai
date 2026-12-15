@@ -5,7 +5,7 @@
   import { texts } from "../texts";
   import { conditionFields, numberOperators, textOperators } from "../fields";
   import type { FieldType } from "../fields";
-  import type { Courier } from "./api/rules";
+  import type { Courier } from "./api/couriers";
   import {
     IS_EMPTY,
     accountValue,

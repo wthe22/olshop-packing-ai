@@ -23,6 +23,8 @@ export interface Unknown {
   orders: number;
   picture: string | null;
   page: string | null;
+  // A logo's: the token of its page most like a tracking ID; null: none, or a tag.
+  tracking_id: string | null;
 }
 
 // What reading a date's labels again found.

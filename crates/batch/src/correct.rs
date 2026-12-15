@@ -10,6 +10,7 @@ use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::record::{BatchSaved, OrderContent};
 
 use packing_engine::copies::Copy;
+use packing_engine::label::guess_tracking_id;
 use packing_engine::orders::{PageItem, UnseenLogo, UnseenTag};
 
 use crate::Draft;
@@ -24,6 +25,8 @@ pub struct Unseen {
     pub order_ids: Vec<OrderId>,
     /// The stored label PDF and the 0-based page it is first on; none when no page was found.
     pub page: Option<(PathBuf, usize)>,
+    /// A logo's: the token of that page most like its tracking ID, for a new courier's form.
+    pub tracking_id: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -64,17 +67,17 @@ fn unseen_in(
 ) -> Vec<Unseen> {
     let path = |file: usize| read.paths.get(file).cloned();
     let logos = logos.iter().map(|logo| {
-        let page = read
+        let first = read
             .pages
             .iter()
-            .find(|(_, _, text)| text.logos.iter().any(|seen| seen.hash == logo.hash))
-            .and_then(|(file, page, _)| Some((path(*file)?, *page)));
+            .find(|(_, _, text)| text.logos.iter().any(|seen| seen.hash == logo.hash));
         Unseen {
             batch,
             what: UnseenWhat::Logo(logo.hash.clone()),
             pages: logo.pages,
             order_ids: logo.order_ids.clone(),
-            page,
+            page: first.and_then(|(file, page, _)| Some((path(*file)?, *page))),
+            tracking_id: first.and_then(|(_, _, text)| guess_tracking_id(&text.text)),
         }
     });
     let tags = tags.iter().map(|tag| {
@@ -95,6 +98,7 @@ fn unseen_in(
             pages: tag.pages,
             order_ids: tag.order_ids.clone(),
             page,
+            tracking_id: None,
         }
     });
     logos.chain(tags).collect()

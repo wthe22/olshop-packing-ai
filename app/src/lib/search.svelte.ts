@@ -7,7 +7,8 @@
 
 import { save } from "@tauri-apps/plugin-dialog";
 import * as api from "./api/search";
-import { rulesList, treeToFilter, type Courier } from "./api/rules";
+import { rulesList, treeToFilter } from "./api/rules";
+import type { Courier } from "./api/couriers";
 import { accountsList } from "./api/accounts";
 import { newRow, newTree, toRustTree, type UiTree } from "./conditions";
 import { texts } from "../texts";

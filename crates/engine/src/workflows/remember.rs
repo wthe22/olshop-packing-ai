@@ -60,7 +60,7 @@ pub fn remember_tag(
 }
 
 /// The courier's classifier table, added when the courier has none.
-fn classifier<'a>(doc: &'a mut DocumentMut, code: &CourierCode) -> &'a mut Table {
+pub(super) fn classifier<'a>(doc: &'a mut DocumentMut, code: &CourierCode) -> &'a mut Table {
     let classifiers = doc
         .entry("courier_classifier")
         .or_insert_with(|| Item::ArrayOfTables(ArrayOfTables::new()))

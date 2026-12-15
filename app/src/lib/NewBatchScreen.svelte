@@ -19,6 +19,7 @@
   import * as batch from "../lib/api/batch";
   import { type Asked, LogoPrompt, needsLogoPrompt } from "../lib/logoPrompt";
   import LogoPromptDialog from "./LogoPrompt.svelte";
+  import { addCourier, type CourierEdit } from "./api/couriers";
   import ShopPrompt from "./ShopPrompt.svelte";
   import { needsShopPrompt } from "./shopPrompt";
   import BatchFiles from "./BatchFiles.svelte";
@@ -269,6 +270,17 @@
     answering = false;
   }
 
+  // *New courier*: written into `parser.toml`, then named the answer; the error, or null.
+  async function newCourier(edit: CourierEdit): Promise<string | null> {
+    try {
+      couriers = (await addCourier(edit)).map((courier) => courier.name);
+    } catch (e) {
+      return String(e);
+    }
+    await answer({ kind: "courier", name: edit.name });
+    return null;
+  }
+
   // *Skip all*: stop the prompts for the rest of this batch; nothing is sent, the last result
   // opens the Plan screen.
   function skipAll() {
@@ -397,6 +409,7 @@
       {couriers}
       busy={answering}
       onAnswer={answer}
+      onNewCourier={newCourier}
       onSkipAll={skipAll}
     />
   {/if}

@@ -2,10 +2,13 @@
   // The logo prompt: one unseen logo of the batch, the
   // logo as printed, how many pages and orders carry it, the label page it is on, and the answers;
   // or one instant tag no courier holds, with its page, asked without *Not a courier*. Only the view lives
-  // here; the flow is in `logoPrompt.ts` and nothing is written by this component.
+  // here; the flow is in `logoPrompt.ts` and nothing is written by this component. **New courier**
+  // swaps the answers for the courier form, the label page still shown above it.
   import type { LogoAnswer } from "./api/batch";
+  import type { CourierEdit } from "./api/couriers";
   import type { Asked } from "./logoPrompt";
   import { texts } from "../texts";
+  import CourierForm from "./CourierForm.svelte";
   import Dialog from "./Dialog.svelte";
 
   let {
@@ -13,6 +16,7 @@
     couriers,
     busy = false,
     onAnswer,
+    onNewCourier,
     onSkipAll,
   }: {
     logo: Asked;
@@ -21,8 +25,15 @@
     // An answer is on its way; the buttons wait.
     busy?: boolean;
     onAnswer: (answer: LogoAnswer) => void;
+    // The courier made, then named the answer; the error to show, or null.
+    onNewCourier: (edit: CourierEdit) => Promise<string | null>;
     onSkipAll: () => void;
   } = $props();
+
+  // The logo or tag the courier form is open for, by its hash or tag: the next one asked opens on
+  // the answers.
+  let making = $state<string | null>(null);
+  const key = $derived("hash" in logo ? logo.hash : logo.tag);
 </script>
 
 <Dialog title={"hash" in logo ? texts.logo.title : texts.logo.tagTitle(logo.tag)} width="46rem">
@@ -42,10 +53,21 @@
     <img class="page" src={logo.page} alt={texts.logo.page} />
   {/if}
 
+  {#if making === key}
+    <CourierForm
+      token={"hash" in logo ? logo.tracking_id : null}
+      asks={"hash" in logo ? "required" : "none"}
+      submit={texts.couriers.add}
+      cancel={texts.couriers.back}
+      onSubmit={onNewCourier}
+      onCancel={() => (making = null)}
+    />
+  {:else}
   <div class="answers">
     {#each couriers as name (name)}
       <button disabled={busy} onclick={() => onAnswer({ kind: "courier", name })}>{name}</button>
     {/each}
+    <button disabled={busy} onclick={() => (making = key)}>{texts.couriers.newCourier}</button>
     <span class="grow"></span>
     {#if "hash" in logo}
       <button disabled={busy} onclick={() => onAnswer({ kind: "not_courier" })}>
@@ -57,6 +79,7 @@
     </button>
     <button disabled={busy} onclick={onSkipAll}>{texts.logo.skipAll}</button>
   </div>
+  {/if}
 </Dialog>
 
 <style>

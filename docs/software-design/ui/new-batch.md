@@ -96,7 +96,7 @@ QR never are. The picture is the image as printed, and the count says how many p
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Which courier is this logo?                                                           │
 │    [ SICEPAT EKSPRES ]                                 4 pages · 4 orders               │
-│    [J&T Express] [SiCepat] [J&T Cargo] [IDX] [SPX]   [Not a courier] [I don't know] [Skip all] │
+│    [J&T Express] [SiCepat] [J&T Cargo] [IDX] [SPX] [New courier]   [Not a courier] [I don't know] [Skip all] │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -104,6 +104,28 @@ QR never are. The picture is the image as printed, and the count says how many p
   ([D-APP-53](../decisions/date-files.md)). The [Check data](check-data.md) page asks with the same prompt.
 - **A courier name** (the couriers of `parser.toml`) names those orders at once, and the hash is
   added to that courier's `logos` ([D-LABEL-10](../decisions/label.md)): it is never asked about again.
+- **New courier** puts the courier form in place of the buttons, the label page still above it
+  ([D-UI-38](../decisions/ui-screens.md)):
+
+  ```
+  ┌────────────────────────────────────────────────────────────────────────────────────────┐
+  │  Which courier is this logo?                                                           │
+  │    [ JNE ]                                              1 page · 1 order               │
+  │    Name         [JNE                                  ]                                │
+  │    Tracking ID  [TG\d{10}                             ]                                │
+  │                 Fits TG0000001234 on this label                                        │
+  │    [Add] [Back]                                                                        │
+  └────────────────────────────────────────────────────────────────────────────────────────┘
+  ```
+
+  *Tracking ID* is a regex the whole tracking ID fits, drafted from the token of the page most like a
+  tracking ID (the one printed most often with eight digits or more in a row, not the order ID): its
+  letters as they are, each run of digits `\d{n}` (`TG0000001234` → `TG\d{10}`). The owner puts it right
+  when it is wrong; the line under it says *Fits TG0000001234 on this label*, *Does not fit …* or *Not a
+  regex*. **Add** is off until both have something; it writes the courier into `parser.toml`
+  ([parser](../rules-file/parser.md)), then names the image with it as a courier name does. A refused name
+  or form is said under the boxes and nothing is written. **Back** (and Esc) returns to the buttons. A
+  tag's form asks only the name: an instant label prints no tracking ID.
 - **Not a courier** answers for a buying channel's strip (`tokopedia | TikTok`, `TikTok Shop`, `Shopee`, …):
   the hash goes to `not_courier.logos` and the image is never asked about again.
 - **I don't know** writes nothing: those orders save with no courier and are in the warning, and the image

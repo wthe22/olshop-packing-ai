@@ -101,6 +101,8 @@ export interface LogoView {
   picture: string | null;
   // The label page carrying it, drawn whole; null when it could not be read.
   page: string | null;
+  // The token of that page most like its tracking ID, for a new courier's form; null: none.
+  tracking_id: string | null;
 }
 
 // One instant label's service tag no courier holds, as the logo prompt asks about it.

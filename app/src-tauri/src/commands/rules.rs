@@ -15,6 +15,7 @@ use packing_engine::workflows::{
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
+use super::couriers::CourierView;
 use crate::{AppState, OpenDraft, PlanEntry, settings};
 
 #[derive(Serialize)]
@@ -33,12 +34,6 @@ pub struct RulesView {
 pub struct RuleView {
     name: String,
     enabled: bool,
-}
-
-#[derive(Serialize)]
-pub struct CourierView {
-    code: String,
-    name: String,
 }
 
 /// A rule's card: the label order of its groups without one of their own, and its groups.
@@ -127,14 +122,7 @@ pub(crate) fn rules_view(state: &AppState) -> Result<RulesView, String> {
             })
             .collect(),
         text,
-        couriers: workflows
-            .couriers
-            .iter()
-            .map(|courier| CourierView {
-                code: courier.code.as_str().to_string(),
-                name: courier.name.clone(),
-            })
-            .collect(),
+        couriers: CourierView::all(&workflows),
         draft_rule,
     })
 }

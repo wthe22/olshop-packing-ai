@@ -89,6 +89,9 @@ courier, **Not a courier**, **I don't know** and **Skip all**.
 
 - **A courier name** names those orders and is remembered in `parser.toml`, in the
   data folder.
+- **New courier** is for a courier not in the list: type its name; the *Tracking ID* box is filled from
+  the label (`TG\d{10}` is TG and ten digits), so put it right if the line under it says it does not fit.
+  Couriers can also be added and changed in **Settings › Couriers**.
 - **Not a courier** is for a buying channel's strip (`TikTok Shop`, `Shopee`, …); it is remembered too.
   The known strips are already in the file. An instant (same-day) label is named by its tag (`GKS`
   Gojek, `Sameday` or `Same-day` Grab), so its strip is never asked about. A tag the app does not know

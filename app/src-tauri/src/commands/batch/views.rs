@@ -291,6 +291,8 @@ pub struct LogoView {
     pub(super) picture: Option<String>,
     /// The label page carrying it, drawn whole.
     pub(super) page: Option<String>,
+    /// The token of that page most like its tracking ID, for a new courier's form.
+    pub(super) tracking_id: Option<String>,
 }
 
 /// One unseen instant tag as the prompt shows it.

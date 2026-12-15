@@ -9,6 +9,8 @@ mod weight;
 pub use self::area::find_area;
 
 pub(crate) use self::fields::whitespace_re;
-pub use self::fields::{Form, find_order_id, find_ship_by, find_tracking_id, is_instant};
+pub use self::fields::{
+    Form, find_order_id, find_ship_by, find_tracking_id, guess_tracking_id, is_instant,
+};
 pub use self::sender::{Sender, SenderText, find_sender};
 pub use self::weight::find_weight;

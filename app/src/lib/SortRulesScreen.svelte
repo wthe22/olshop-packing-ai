@@ -8,6 +8,7 @@
   import { onMount } from "svelte";
   import { confirmBox } from "./confirm.svelte";
   import * as api from "./api/rules";
+  import type { Courier } from "./api/couriers";
   import { openingRule } from "./sortRules";
   import { texts } from "../texts";
   import GroupRow from "./GroupRow.svelte";
@@ -39,7 +40,7 @@
   let rules = $state<api.RuleSummary[]>([]);
   let lastUsed = $state<string | null>(null);
   let current = $state("");
-  let couriers = $state<api.Courier[]>([]);
+  let couriers = $state<Courier[]>([]);
   let generalError = $state<string | null>(null);
   let loadError = $state<string | null>(null);
   let busy = $state(false);

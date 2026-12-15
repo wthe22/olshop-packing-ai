@@ -6,6 +6,7 @@
 mod accounts;
 mod cleanup;
 mod config_file;
+mod couriers;
 mod edit;
 mod load;
 mod parser_file;
@@ -24,6 +25,7 @@ use crate::rules::Condition;
 
 pub use self::accounts::write_accounts;
 pub use self::cleanup::write_delete_output_pdfs_after_days;
+pub use self::couriers::{CourierEdit, CourierError, add_courier, change_courier};
 pub use self::edit::{
     EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule,
     rules_without_order, set_rule_enabled, write_legacy_orders, write_rule,

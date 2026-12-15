@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Settings: the theme, the data folder with deleting old output PDFs and **Check data**, *About* with
-  // **View Changelog**, and *Version support*, as full-width groups of rows (the setting at the left,
+  // Settings: the theme, the data folder with deleting old output PDFs and **Check data**, the
+  // couriers with **Add** and **Change**, *About* with **View Changelog**, and *Version support*, as full-width groups of rows (the setting at the left,
   // its control at the right). Every other choice has one fixed default, shown where it acts.
   import { untrack } from "svelte";
   import changelogText from "../../CHANGELOG.md?raw";
@@ -10,7 +10,10 @@
   import { ArchiveAuto } from "./archiveAuto.svelte";
   import type { Archiving } from "./archiving.svelte";
   import { access } from "./readOnly.svelte";
+  import { asksOf, CourierList } from "./courierList.svelte";
   import { themes, type Theme } from "./theme";
+  import CourierForm from "./CourierForm.svelte";
+  import Dialog from "./Dialog.svelte";
   import Icon from "./Icon.svelte";
   import Logo from "./Logo.svelte";
 
@@ -43,10 +46,13 @@
   void auto.load();
 
   const words = texts.settings;
+  const courierWords = texts.couriers;
+  const couriers = new CourierList();
 
   // Read each time Settings opens, so a rules file changed meanwhile is read again.
   let unknown: string[] = $state([]);
   $effect(() => {
+    void couriers.load();
     unknownKeys()
       .then((found) => (unknown = found))
       .catch(() => (unknown = []));
@@ -140,6 +146,32 @@
   </section>
 
   <section>
+    <h3>{courierWords.group}</h3>
+    <div class="group">
+      {#each couriers.list as courier (courier.code)}
+        <div class="row courier">
+          <div class="what">
+            <span class="name">{courier.name}</span>
+            {#if courier.tracking_id !== null}<span class="path">{courier.tracking_id}</span>{/if}
+            {#if courier.instant_tags.length > 0}
+              <span class="hint">{courierWords.instant(courier.instant_tags)}</span>
+            {:else if courier.tracking_id === null}
+              <span class="hint">{courierWords.noForm}</span>
+            {/if}
+          </div>
+          <button disabled={access.readOnly} onclick={() => (couriers.editing = courier)}
+            >{courierWords.change}</button
+          >
+        </div>
+      {/each}
+      <div class="row">
+        <span class="what hint" class:off={couriers.error !== null}>{couriers.error ?? courierWords.groupHint}</span>
+        <button disabled={access.readOnly} onclick={() => (couriers.editing = "new")}>{courierWords.add}</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
     <h3>{words.about}</h3>
     <div class="group">
       <div class="row">
@@ -206,6 +238,21 @@
   {/if}
 </div>
 
+{#if couriers.editing !== null}
+  {@const editing = couriers.editing}
+  <Dialog title={editing === "new" ? courierWords.newTitle : courierWords.changeTitle(editing.name)} width="36rem">
+    <CourierForm
+      name={editing === "new" ? "" : editing.name}
+      form={editing === "new" ? null : editing.tracking_id}
+      asks={asksOf(editing)}
+      submit={courierWords.save}
+      cancel={courierWords.cancel}
+      onSubmit={couriers.save}
+      onCancel={() => (couriers.editing = null)}
+    />
+  </Dialog>
+{/if}
+
 <style>
   .settings {
     display: flex;
@@ -254,6 +301,10 @@
     border-top: 1px solid var(--border-soft);
   }
 
+  .row.courier {
+    min-height: 0;
+  }
+
   .row.fact {
     min-height: 0;
     padding-top: 0.45rem;
@@ -274,6 +325,10 @@
   .hint {
     color: var(--text-muted);
     font-size: 0.9rem;
+  }
+
+  .hint.off {
+    color: var(--danger);
   }
 
   .path {

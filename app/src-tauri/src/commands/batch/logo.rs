@@ -8,6 +8,7 @@ use std::path::PathBuf;
 
 use packing_batch::Draft;
 use packing_engine::ids::CourierCode;
+use packing_engine::label::guess_tracking_id;
 use packing_engine::orders::LogoAnswer;
 use packing_engine::workflows::{LogoIs, Workflows, remember_logo, remember_tag};
 use packing_pdf::read;
@@ -37,6 +38,12 @@ pub(super) fn logo_views(open: &OpenDraft) -> Vec<LogoView> {
                 .pictures
                 .get(&logo.hash)
                 .and_then(|seen| seen.page.clone()),
+            tracking_id: open
+                .draft
+                .pages
+                .iter()
+                .find(|(_, _, text)| text.logos.iter().any(|seen| seen.hash == logo.hash))
+                .and_then(|(_, _, text)| guess_tracking_id(&text.text)),
         })
         .collect()
 }

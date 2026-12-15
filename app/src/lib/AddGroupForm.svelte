@@ -3,7 +3,8 @@
   // (the same as Sort rules) with a text view toggle.
   import { onMount } from "svelte";
   import { checkCondition as validateCondition } from "./api/batch";
-  import { filterToTree, rulesList, treeToFilter, type Courier } from "./api/rules";
+  import { filterToTree, rulesList, treeToFilter } from "./api/rules";
+  import type { Courier } from "./api/couriers";
   import { texts } from "../texts";
   import BoxesEditor from "./BoxesEditor.svelte";
   import { fromRustTree, newTree, toRustTree, type UiTree } from "./conditions";

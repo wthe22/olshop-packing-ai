@@ -1,18 +1,19 @@
 // @vitest-environment jsdom
 // The Settings screen drawn and pressed: the theme's choice, the data folder's buttons, deleting old
 // output PDFs with its question and what it tells under it, the keys a file holds that this version does not know, *About*
-// and *Version support*. The back end is faked; nothing is written.
+// and *Version support*, the couriers with Add and Change. The back end is faked; nothing is written.
 //
 // Run in `app/`: `npm test`.
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
 
 import { useBackend } from "./backend.mjs";
 
 const { default: SettingsScreen } = await import("../src/lib/SettingsScreen.svelte");
 const { texts } = await import("../src/texts.ts");
+const { access } = await import("../src/lib/readOnly.svelte.ts");
 const { schemaRecord } = await import("../src/lib/changelog.ts");
 const { versionSupport } = await import("../src/lib/versionSupport.ts");
 const { default: changelogText } = await import("../CHANGELOG.md?raw");
@@ -168,4 +169,78 @@ test("a refused read shows its reason in place of the hint", async () => {
   });
   draw();
   await waitFor(() => assert.ok(screen.getByText(/packing-app.toml cannot be read/)));
+});
+
+const cw = texts.couriers;
+const couriers = [
+  { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", instant_tags: [] },
+  { code: "gojek", name: "Gojek", tracking_id: null, instant_tags: ["GKS"] },
+  { code: "kilat", name: "Kurir Kilat", tracking_id: null, instant_tags: [] },
+];
+const courierBackend = () =>
+  useBackend({
+    delete_output_pdfs_after_days: () => null,
+    unknown_keys: () => [],
+    couriers_list: () => couriers,
+    courier_change: ({ code, name, trackingId }) =>
+      couriers.map((courier) => (courier.code === code ? { ...courier, name, tracking_id: trackingId } : courier)),
+    courier_add: ({ name, trackingId }) => [
+      ...couriers,
+      { code: "jne", name, tracking_id: trackingId, instant_tags: [] },
+    ],
+  });
+const courierRow = (name) => screen.getByText(name).closest(".row");
+
+test("Couriers: each with its form or tags; Change keeps a form, Add makes one, Esc closes the dialog only", async () => {
+  const calls = courierBackend();
+  draw();
+  await screen.findByText("J&T Express");
+  assert.ok(screen.getByText("J[XY]\\d{10}"));
+  assert.ok(screen.getByText(cw.instant(["GKS"])));
+  assert.ok(screen.getByText(cw.noForm));
+
+  await fireEvent.click(within(courierRow("Gojek")).getByRole("button", { name: cw.change }));
+  await fireEvent.keyDown(window, { key: "Escape" });
+  assert.equal(screen.queryByRole("dialog"), null);
+  assert.ok(screen.getByText("Gojek"), "Settings stays open");
+
+  await fireEvent.click(within(courierRow("J&T Express")).getByRole("button", { name: cw.change }));
+  const dialog = screen.getByRole("dialog", { name: cw.changeTitle("J&T Express") });
+  const [name, form] = within(dialog).getAllByRole("textbox");
+  assert.equal(name.value, "J&T Express");
+  assert.equal(form.value, "J[XY]\\d{10}");
+  await fireEvent.input(form, { target: { value: "" } });
+  assert.equal(within(dialog).getByRole("button", { name: cw.save }).disabled, true, "a courier with a form keeps one");
+  await fireEvent.input(form, { target: { value: "J[XY]\\d{11}" } });
+  await fireEvent.click(within(dialog).getByRole("button", { name: cw.save }));
+  await waitFor(() => assert.equal(screen.queryByRole("dialog"), null));
+  assert.ok(screen.getByText("J[XY]\\d{11}"));
+
+  await fireEvent.click(screen.getByRole("button", { name: cw.add }));
+  const added = screen.getByRole("dialog", { name: cw.newTitle });
+  const [newName, newForm] = within(added).getAllByRole("textbox");
+  await fireEvent.input(newName, { target: { value: "JNE" } });
+  await fireEvent.input(newForm, { target: { value: "TG\\d{10}" } });
+  await fireEvent.click(within(added).getByRole("button", { name: cw.save }));
+  await screen.findByText("JNE");
+  const sent = calls.filter((call) => call.command.startsWith("courier_")).map((call) => call.args);
+  assert.deepEqual(sent, [
+    { code: "jnt", name: "J&T Express", trackingId: "J[XY]\\d{11}" },
+    { name: "JNE", trackingId: "TG\\d{10}" },
+  ]);
+});
+
+test("Couriers in read-only mode are shown and cannot be changed", async () => {
+  courierBackend();
+  access.readOnly = true;
+  try {
+    draw();
+    await screen.findByText("Kurir Kilat");
+    for (const { name } of couriers) {
+      assert.equal(within(courierRow(name)).getByRole("button", { name: cw.change }).disabled, true, name);
+    }
+    assert.equal(screen.getByRole("button", { name: cw.add }).disabled, true);
+  } finally {
+    access.readOnly = false;
+  }
 });

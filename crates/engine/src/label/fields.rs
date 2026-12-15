@@ -188,6 +188,28 @@ pub fn find_tracking_id(text: &str, order_id: &OrderId, forms: &[Form<'_>]) -> O
     most_frequent(&counts).map(TrackingId::new)
 }
 
+/// The token most like a tracking ID on a page whose courier no form names, for the owner to make
+/// a form from: the most frequent token of capital letters, digits and `-` with eight digits in a
+/// row, other than the page's Order ID. Dates, phone numbers and SKUs fall out by those rules.
+pub fn guess_tracking_id(text: &str) -> Option<String> {
+    let order_id = find_order_id(text);
+    let mut counts: Vec<(String, usize)> = Vec::new();
+    for raw in text.split_whitespace() {
+        let token = raw.trim_matches(|c| TOKEN_TRIM.contains(c));
+        let shaped = token
+            .chars()
+            .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '-');
+        let digits = token
+            .split(|c: char| !c.is_ascii_digit())
+            .any(|run| run.len() >= 8);
+        let is_order = order_id.as_ref().is_some_and(|id| id.as_str() == token);
+        if shaped && digits && !is_order {
+            bump(&mut counts, token);
+        }
+    }
+    most_frequent(&counts).map(str::to_string)
+}
+
 /// A label deadline from its parts; an impossible date or time is `None`.
 fn datetime(year: i64, month: i64, day: i64, hour: i64, minute: i64) -> Option<DateTime> {
     DateTime::new(

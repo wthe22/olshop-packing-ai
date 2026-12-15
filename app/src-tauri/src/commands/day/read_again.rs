@@ -111,6 +111,8 @@ pub struct UnknownView {
     orders: usize,
     picture: Option<String>,
     page: Option<String>,
+    /// A logo's: the token of its page most like a tracking ID, for a new courier's form.
+    tracking_id: Option<String>,
 }
 
 impl UnknownView {
@@ -143,6 +145,7 @@ impl UnknownView {
                 orders: mark.order_ids.len(),
                 picture,
                 page,
+                tracking_id: mark.tracking_id,
             });
         }
         views

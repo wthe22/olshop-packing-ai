@@ -3,7 +3,7 @@
 // `{"Group": …}` or `{"Row": …}` (serde's external tagging); the window uses a friendlier shape.
 
 import { conditionFields, type FieldType } from "../fields";
-import type { Courier } from "./api/rules";
+import type { Courier } from "./api/couriers";
 
 export type GroupKind = "all" | "any";
 

@@ -1,7 +1,9 @@
 //! label.rs: Order ID, tracking ID and ship_by search, on plain text.
 
 use packing_engine::ids::{OrderId, TrackingId};
-use packing_engine::label::{Form, find_order_id, find_ship_by, find_tracking_id};
+use packing_engine::label::{
+    Form, find_order_id, find_ship_by, find_tracking_id, guess_tracking_id,
+};
 use packing_engine::workflows::load_bundled;
 
 #[test]
@@ -103,6 +105,29 @@ fn a_tracking_id_is_the_most_frequent_token_and_never_the_order_id() {
             expected,
             "{text}"
         );
+    }
+}
+
+#[test]
+fn the_guessed_tracking_id_is_the_label_number_no_form_names() {
+    let cases = [
+        // Printed once, beside the Order ID, the date, a masked phone number and a Seller SKU.
+        (
+            "AWB Number TG0000001234 TT Order Id: 580000000000000001 Ship: 15-12-2026 \
+             (+62)88*******13 TBM-HX-WOOL-CY- 580000000000000001",
+            Some("TG0000001234"),
+        ),
+        // The most frequent wins, a hyphen kept.
+        (
+            "TSA-00000000001 TSA-00000000001 XY000000009",
+            Some("TSA-00000000001"),
+        ),
+        // Seven digits in a row, lower-case letters, a slash: none.
+        ("AB1234567 tg00000012345 12/12/20261234", None),
+        ("Order ID: 580000000000000001", None),
+    ];
+    for (text, expected) in cases {
+        assert_eq!(guess_tracking_id(text).as_deref(), expected, "{text}");
     }
 }
 

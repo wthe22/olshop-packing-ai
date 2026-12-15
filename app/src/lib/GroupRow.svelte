@@ -9,7 +9,8 @@
   import Icon from "./Icon.svelte";
   import LabelOrderEditor from "./LabelOrderEditor.svelte";
   import { describe } from "./labelOrder";
-  import type { Courier, SortKey } from "./api/rules";
+  import type { SortKey } from "./api/rules";
+  import type { Courier } from "./api/couriers";
   import { boxesToFilter, textToTree, type GroupEntry } from "./groupEntry";
   import { newTree } from "./conditions";
 

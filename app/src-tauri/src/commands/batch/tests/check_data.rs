@@ -61,7 +61,8 @@ fn check_data_names_a_tag_and_lists_an_unknown_logo_with_its_pictures() {
     assert!(rules.contains("ZZQ"), "{rules}");
 
     let ids = vec![OrderId::new("580000000000000101")];
-    let mark = |what, page| Unseen {
+    let mark = |what: UnseenWhat, page| Unseen {
+        tracking_id: matches!(what, UnseenWhat::Logo(_)).then(|| "TG0000001234".to_string()),
         batch: BatchId::FIRST,
         what,
         pages: 1,
@@ -90,6 +91,8 @@ fn check_data_names_a_tag_and_lists_an_unknown_logo_with_its_pictures() {
         "a logo once over its batches"
     );
     assert_eq!(views[0]["orders"], 2);
+    assert_eq!(views[0]["tracking_id"], "TG0000001234");
+    assert_eq!(views[1]["tracking_id"], Value::Null);
     assert_eq!(views[0]["picture"], Value::Null);
     assert!(
         views[0]["page"]

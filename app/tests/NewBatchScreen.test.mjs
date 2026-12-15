@@ -261,3 +261,38 @@ test("Skip on the shop question goes on to the plan and writes nothing", async (
     "nothing is written into the accounts",
   );
 });
+
+test("New courier on the logo question writes the courier, then names the logo with it", async () => {
+  const logo = { hash: "0123456789abcdef", pages: 1, orders: 1, picture: null, page: null, tracking_id: "TG0000001234" };
+  const result = readOf(["a.pdf"], {
+    logos: [logo],
+    tags: [],
+    couriers: ["J&T Express"],
+    shops: { accounts: [], shops: [] },
+  });
+  const named = { ...result, logos: [], couriers: ["J&T Express", "JNE"] };
+  const calls = useBackend({
+    read_labels: () => result,
+    courier_add: ({ name, trackingId }) => [
+      { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", instant_tags: [] },
+      { code: "jne", name, tracking_id: trackingId, instant_tags: [] },
+    ],
+    answer_logo: () => named,
+  });
+  inWindow();
+  let planned = null;
+  renderScreen({ files: [file("a.pdf")], onPlan: (read) => (planned = read) });
+  await fireEvent.click(screen.getByRole("button", { name: texts.newBatch.read }));
+  await fireEvent.click(await screen.findByRole("button", { name: texts.couriers.newCourier }));
+  const [name] = screen.getAllByRole("textbox");
+  await fireEvent.input(name, { target: { value: "JNE" } });
+  await fireEvent.click(screen.getByRole("button", { name: texts.couriers.add }));
+  await waitFor(() => assert.deepEqual(planned, named));
+  const sent = calls.filter((call) => ["courier_add", "answer_logo"].includes(call.command));
+  assert.deepEqual(
+    sent.map((call) => call.command),
+    ["courier_add", "answer_logo"],
+  );
+  assert.deepEqual(sent[0].args, { name: "JNE", trackingId: "TG\\d{10}" });
+  assert.deepEqual(sent[1].args.answer, { kind: "courier", name: "JNE" });
+});

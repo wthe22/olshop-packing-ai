@@ -9,7 +9,15 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-15)
 
-- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.10: JNE labels; a shop question can be skipped.**
+- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.11: New courier, and couriers in Settings.** The
+  owner's words of 2026-12-15: "i want a ui for creating new courier"; "you draft the regex then i fix it
+  if its wrong"; "Also a Couriers card in Settings"
+  ([D-UI-38](../../software-design/decisions/ui-screens.md)). The logo question has **New courier**: a name and a tracking ID regex drafted from the label, with a
+  line saying whether it fits; **Add** writes the courier into `parser.toml` and names the logo. Settings
+  has **Couriers**: each with its form, **Change** and **Add**. What to do: on a copy of the data folder,
+  take a courier's logo out of `parser.toml`, read one of its labels, press **New courier** and check the
+  drafted form; in Settings, change a courier's form and add one. Write anything wrong in chat.
+- **Handoff of 2026-12-15 — v0.10.0-alpha.10: JNE labels; a shop question can be skipped.**
   The owner's input PDF of 2026-12-15 held a JNE label whose shop, already in an account, was asked about
   after every answer ([D-LABEL-34](../../software-design/decisions/label.md)); and the owner's words: "it
   should be savable even if no account match right? order.csv, day.toml, order-contents.toml doesnt require

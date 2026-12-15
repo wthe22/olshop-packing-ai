@@ -66,3 +66,9 @@ The bundled copy holds J&T Express (`jnt`), SiCepat (`sicepat`), J&T Cargo (`jnt
 (`spx`), Anteraja (`anteraja`), JNE (`jne`), Gojek (`gojek`, tag `GKS`) and Grab (`grab`, tags `Sameday` and `Same-day`) with the hashes,
 forms and tags of [courier deduction](../labels/courier.md), and the buying channels' strips in
 `not_courier`. A list field left out is empty.
+
+A courier is added by the logo prompt's **New courier** or Settings' **Add**, after the others: its `code`
+is its name in lower-case letters and digits, each run of other characters a `-` (`J&T Express` →
+`j-t-express`), with `-2`, `-3`, … when another courier has it; its classifier holds its `tracking_id`
+form, and none is made without one. Settings' **Change** renames it and changes its form; the code stays
+([D-UI-38](../decisions/ui-screens.md)). The file keeps its comments and its spelling elsewhere.

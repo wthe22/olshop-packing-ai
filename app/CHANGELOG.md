@@ -39,6 +39,17 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.11 — 2026-12-15
+
+### Reading labels
+- [New] **New courier** on the logo question
+  Type its name; the tracking ID box is filled from the label as a regex, with a line saying whether it
+  fits. **Add** names the logo with it. Check data's **Name** has it too.
+
+### Settings
+- [New] A Couriers group
+  Each courier with its tracking ID form. **Change** renames it or puts its form right; **Add** makes one.
+
 ## 0.10.0-alpha.10 — 2026-12-15
 
 ### Reading labels

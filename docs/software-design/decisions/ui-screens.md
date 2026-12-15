@@ -371,3 +371,19 @@ think im shifting the concept to be more like an order print history instead".
 
 **Applies to.** [Repeated orders](../ui/duplicates.md), [New batch](../ui/new-batch.md), [Plan](../ui/plan.md),
 [Search](../ui/search.md), [`orders.csv`](../data/files.md#orderscsv), [Steps 7–10](../workflow/03-plan.md).
+
+## D-UI-38 — A new courier from the logo prompt, its tracking ID a drafted regex; couriers in Settings
+
+**Decision.** The logo prompt has **New courier**: the courier form in place of the buttons, with *Name*
+and *Tracking ID*, a regex the whole tracking ID fits, drafted from the label's tracking ID (`TG\d{10}`)
+with a line saying whether it fits. **Add** writes the courier into `parser.toml`, its code made from its
+name, and names the logo with it. A tag asks only the name. Settings has a **Couriers** group: each courier
+with its form or tags, **Change** (name and form; a form stays once there) and **Add**.
+
+**Why.** The owner's words (2026-12-15): "at the read page, the app will ask a new logo, then there is no
+option yet to define a new courier. i want a ui for creating new courier"; on the form, "its regex right?
+how about making the input regex, you draft the regex then i fix it if its wrong?"; and "Also a Couriers
+card in Settings".
+
+**Applies to.** [New batch › The logo prompt](../ui/new-batch.md#the-logo-prompt),
+[Settings](../ui/settings.md), [Check data](../ui/check-data.md), [parser](../rules-file/parser.md).

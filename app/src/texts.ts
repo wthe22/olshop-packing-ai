@@ -10,6 +10,7 @@ import { settingsTexts } from "./settingsTexts";
 import { accountsTexts } from "./accountsTexts";
 import { archiveTexts } from "./archiveTexts";
 import { checkTexts } from "./checkTexts";
+import { courierTexts } from "./courierTexts";
 import { readTexts } from "./readTexts";
 import { dayTexts } from "./dayTexts";
 import { planTexts } from "./planTexts";
@@ -118,6 +119,7 @@ export const texts = {
     dontKnow: "I don't know",
     skipAll: "Skip all",
   },
+  couriers: courierTexts,
 
   plan: planTexts,
   repeats: repeatsTexts,

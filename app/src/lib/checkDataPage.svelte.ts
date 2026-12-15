@@ -16,6 +16,7 @@ import {
   type Unknown,
 } from "./api/check";
 import { cancelRead, type LogoAnswer } from "./api/batch";
+import { addCourier, type CourierEdit } from "./api/couriers";
 import { rulesList } from "./api/rules";
 import type { Asked } from "./logoPrompt";
 import { onReadAgainStep, readLabelsAgain, type ReadAgainStep } from "./api/day";
@@ -43,7 +44,14 @@ export const unknownOf = (result: Result | undefined): Unknown[] =>
 // What the logo prompt shows of one, as reading labels asks it.
 export const asked = (unknown: Unknown): Asked =>
   unknown.kind === "logo"
-    ? { hash: unknown.key, pages: unknown.pages, orders: unknown.orders, picture: unknown.picture, page: unknown.page }
+    ? {
+        hash: unknown.key,
+        pages: unknown.pages,
+        orders: unknown.orders,
+        picture: unknown.picture,
+        page: unknown.page,
+        tracking_id: unknown.tracking_id,
+      }
     : { tag: unknown.key, pages: unknown.pages, orders: unknown.orders, page: unknown.page };
 
 // The saved values of a result that do not make sense, and the older format it is in.
@@ -228,6 +236,17 @@ export class CheckDataPage {
       unknownOf(this.results[date]).some((unknown) => this.named.includes(unknown.key)),
     );
     await this.checkDates(again);
+  };
+
+  // *New courier*: written into `parser.toml`, then the answer naming it; the error, or null.
+  newCourier = async (edit: CourierEdit): Promise<string | null> => {
+    try {
+      this.couriers = (await addCourier(edit)).map((courier) => courier.name);
+    } catch (e) {
+      return String(e);
+    }
+    await this.answer({ kind: "courier", name: edit.name });
+    return null;
   };
 
   // The dates **Fix** has something to do on.
