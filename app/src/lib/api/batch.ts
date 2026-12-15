@@ -152,9 +152,25 @@ export interface ReadResult {
   tags: TagView[];
   // The account question, asked after the logos; no rows when every order has an account.
   shops: ShopPromptView;
-  // The orders that appear more than once, in reading order.
+  // The orders that appear more than once, or that a batch of the date saved with another label,
+  // in reading order.
   repeats: RepeatView[];
+  // The orders a batch of the date saved that the files print the same: left out.
+  saved_today: { order_id: string; batch: number }[];
+  // What *Check* found on the 7 dates before; `null` until it is pressed.
+  earlier: EarlierView[] | null;
   plan: PlanView;
+}
+
+// What two copies of an order differ in, the first that can be named.
+export type Difference = "tracking_id" | "courier" | "line_count" | "page_count" | "pages";
+
+// An order of the batch that a batch of an earlier date saved; `difference` `null`: the same label.
+export interface EarlierView {
+  order_id: string;
+  day: string;
+  batch: number;
+  difference: Difference | null;
 }
 
 // The account question: each shop name no account has.
@@ -183,12 +199,22 @@ export interface ShopAnswer {
 export interface RepeatView {
   order_id: string;
   // `null`: every page of every copy prints the same, and the first is kept without asking.
-  difference: "tracking_id" | "line_count" | "page_count" | "pages" | null;
+  difference: Difference | null;
   copies: RepeatCopy[];
   // The copy that stays, by its `copy`; `null` when every copy is left out.
   kept: number | null;
   // The owner picked the copy kept, or none.
   picked: boolean;
+  // A batch of the date saved the order with another label: a copy picked is saved again in this
+  // batch, none keeps that batch's. `null` for an order only repeated in the files.
+  saved: SavedLabel | null;
+}
+
+// The batch of the date that saved the order, its label as saved there.
+export interface SavedLabel {
+  batch: number;
+  courier: string | null;
+  tracking_id: string | null;
 }
 
 export interface RepeatCopy {
@@ -307,6 +333,9 @@ export const plan = (edits: PlanEdit[]): Promise<PlanView> =>
 // A repeated order's copy picked, or `null` to leave every copy out: the read as it now is.
 export const pickCopy = (orderId: string, copy: number | null): Promise<ReadResult> =>
   invoke("pick_copy", { pick: { order_id: orderId, copy } });
+
+// *Check*: the read, with the batch's orders saved on the 7 dates before.
+export const checkEarlier = (): Promise<ReadResult> => invoke("check_earlier");
 
 // *Save batch*: `saveAnyway` is the findings dialog's *Save anyway*, `false`
 // (the default) for a normal save.

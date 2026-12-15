@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use jiff::civil::Date;
-use packing_engine::ids::{OrderId, PdfId};
+use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{
     BatchSaved, InputPdf, OrderContent, OutputFile, SavedFinding, SavedOrder,
 };
@@ -145,12 +145,15 @@ fn assemble(date: Date, files: Files) -> Result<Day, Damage> {
             u8::try_from(*pdf).map_err(|_| day_damage(format!("input PDF {pdf} is above 255")))?;
         inputs.insert(PdfId::new(pdf), input_pdf(pdf, input));
     }
-    let mut seen: BTreeSet<&OrderId> = BTreeSet::new();
+    let mut seen: BTreeSet<(BatchId, &OrderId)> = BTreeSet::new();
     for row in rows {
-        if !seen.insert(&row.order.order_id) {
+        if !seen.insert((row.batch, &row.order.order_id)) {
             return Err(row_damage(
                 row,
-                format!("{} is there twice", row.order.order_id),
+                format!(
+                    "{} is there twice in batch {}",
+                    row.order.order_id, row.batch
+                ),
             ));
         }
         if !root.label_batches.iter().any(|batch| batch.id == row.batch) {

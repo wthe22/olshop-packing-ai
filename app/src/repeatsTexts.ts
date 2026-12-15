@@ -1,7 +1,16 @@
-// The texts of the orders that appear more than once in a batch, part of `texts` (`texts.repeats`):
-// shown on the New batch screen after a read, and the Plan screen's list of the copies left out.
+// The texts of the orders that appear more than once in a batch or were saved before, part of
+// `texts` (`texts.repeats`): shown on the New batch screen after a read, and on the Plan screen.
 
 import { count, listed } from "./count";
+import type { Difference } from "./lib/api/batch";
+
+const DIFFERS: Record<Difference, string> = {
+  tracking_id: "the tracking ID",
+  courier: "the courier",
+  line_count: "the item lines",
+  page_count: "the page count",
+  pages: "the pages",
+};
 
 export const repeatsTexts = {
   // The file list's line beside a file that holds a repeat.
@@ -16,9 +25,11 @@ export const repeatsTexts = {
   // The card of the orders whose copies differ.
   changedHead: "Changed orders",
   changedHelp:
-    "Printed again with something else, as after a change of shipping. Check the order in the seller centre and pick the copy to save, or leave it out and save it in a later batch.",
-  difference: (what: "tracking_id" | "line_count" | "page_count" | "pages") =>
-    `Differs: ${{ tracking_id: "the tracking ID", line_count: "the item lines", page_count: "the page count", pages: "the pages" }[what]}`,
+    "Printed again with something else, as after a change of shipping. Check the order in the seller centre and pick the copy to save, or leave it out and save it in a later batch. An order saved earlier today keeps its batch's copy, or saves a new one too.",
+  difference: (what: Difference) => `Differs: ${DIFFERS[what]}`,
+  // A changed order that a batch of the date saved: its legend, and the choice that leaves it so.
+  savedIn: (batch: number) => `Saved in batch ${batch}`,
+  keep: (batch: number) => `Keep batch ${batch}'s`,
   copy: (file: number, page: number) => `File ${file} p. ${page}`,
   leaveOut: "Leave out, save it later",
   // Beside *Continue to the plan* while a changed order has no pick.
@@ -28,4 +39,19 @@ export const repeatsTexts = {
   leftOutLine: (order: string, file: number, page: number, keptFile: number, keptPage: number) =>
     `${order} · file ${file} p. ${page} · the copy in file ${keptFile} p. ${keptPage} stays`,
   leftOutNone: (order: string, file: number, page: number) => `${order} · file ${file} p. ${page} · every copy left out`,
+  leftOutKept: (order: string, file: number, page: number, batch: number) =>
+    `${order} · file ${file} p. ${page} · batch ${batch}'s copy stays`,
+  // Under the list: the orders a batch of the date saved, printing the same.
+  savedToday: (orders: number) => `${count(orders, "order", "orders")} already saved today, the same label: left out`,
+  savedTodayOrder: (order: string, batch: number) => `${order} · batch ${batch}`,
+  // *Check*: the batch's orders saved on the dates before, a warning only.
+  earlierHead: "Saved on the 7 dates before",
+  earlierNotChecked: "not checked",
+  earlierNone: "none",
+  check: "Check",
+  earlierFound: (orders: number) => count(orders, "order", "orders"),
+  earlierLine: (order: string, day: string, batch: number, what: Difference | null) =>
+    `${order} · ${day}, batch ${batch} · ${what ? `differs: ${DIFFERS[what]}` : "the same label"}`,
+  // The Plan screen's line of them.
+  earlierPlan: (orders: number) => `${count(orders, "order", "orders")} saved on the 7 dates before ▸`,
 } as const;

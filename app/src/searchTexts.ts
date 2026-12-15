@@ -84,6 +84,8 @@ export const searchTexts = {
   // An order printed again before, and its tooltip, one line per reprint.
   reprinted: (n: number) => (n === 1 ? "Reprinted" : `Reprinted ${n}×`),
   reprintOn: (n: number, day: string) => `Reprint ${n} on ${day}`,
+  // An order a newer batch of its date saved again, its shipping changed: this copy is not printed.
+  savedAgain: (batch: number) => `Saved again in batch ${batch}`,
   // The reprint bar at the foot of the screen: "2 of 40 selected", "2 of 200+ selected" while more
   // dates are to be read, and under Select all until they are, "All selected" or "All but 2 selected".
   selected: (n: number, all: number, finished: boolean) =>

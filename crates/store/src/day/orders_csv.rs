@@ -9,7 +9,7 @@ use packing_engine::record::{Area, SavedOrder, Weight};
 use packing_engine::schema::Schema;
 
 /// The shape of a row has not changed since 2.1.
-pub const ORDERS_CSV_SCHEMA: Schema = Schema::new(2, 1);
+pub const ORDERS_CSV_SCHEMA: Schema = Schema::new(2, 2);
 
 const HEADER: [&str; 16] = [
     "pdf_num",

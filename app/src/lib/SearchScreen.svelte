@@ -182,7 +182,7 @@
             <span>{words.columns.label}</span>
             <span></span>
           </div>
-          {#each search.rows as row (row.day + row.order_id)}
+          {#each search.rows as row (`${row.day} ${row.batch} ${row.order_id}`)}
             <SearchRow
               {row}
               ticked={search.isTicked(row)}

@@ -15,7 +15,7 @@ use packing_engine::copies::{Copy, read_copies};
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::orders::{PageItem, UnseenLogo, UnseenTag};
 use packing_engine::record::{Finding, InputPdf};
-use packing_engine::repeats::{Choices, Orders, sort_out};
+use packing_engine::repeats::{Choices, Orders, SavedCopy, sort_out};
 use packing_engine::sorting::{Plan, SortedBatch, plan_of, sort_batch};
 use packing_engine::workflows::{Courier, SortRule, Workflows};
 use packing_pdf::read;
@@ -48,7 +48,7 @@ pub struct Draft {
     pub unseen_logos: Vec<UnseenLogo>,
     pub unseen_tags: Vec<UnseenTag>,
     /// The orders of the date's other live batches.
-    pub saved: BTreeMap<OrderId, BatchId>,
+    pub saved: BTreeMap<OrderId, SavedCopy>,
     pub choices: Choices,
     pub orders: Orders,
     pub rule_name: String,
@@ -188,7 +188,7 @@ pub fn read_draft(request: ReadRequest<'_>) -> Result<Draft, BatchError> {
     let saved = saved_on(request.day, request.redo);
     let choices = Choices::default();
     let orders = sort_out(&read.copies, &saved, &choices)?;
-    if orders.kept.is_empty() {
+    if orders.kept.is_empty() && orders.repeats.is_empty() {
         let ids: BTreeSet<&OrderId> = read.copies.iter().map(|c| &c.order_id).collect();
         return Err(BatchError::AllSavedEarlier { orders: ids.len() });
     }
@@ -212,7 +212,7 @@ pub fn read_draft(request: ReadRequest<'_>) -> Result<Draft, BatchError> {
 }
 
 /// The orders of the date's live batches other than the one an amend redoes.
-fn saved_on(day: &Day, redo: Option<BatchId>) -> BTreeMap<OrderId, BatchId> {
+fn saved_on(day: &Day, redo: Option<BatchId>) -> BTreeMap<OrderId, SavedCopy> {
     saved_orders(
         day.live
             .iter()

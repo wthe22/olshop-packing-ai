@@ -183,6 +183,8 @@ fn sources(request: &ReprintRequest<'_>, today: &Day) -> Result<Vec<Source>, Bat
     Ok(sources)
 }
 
+/// Where `order_id` is on its date: an order saved again, its shipping changed, as the newest batch
+/// saved it.
 fn source(day: &Day, folder: &DateFolder, order_id: &OrderId) -> Result<Source, BatchError> {
     let not_saved = || BatchError::NotSaved {
         order_id: order_id.clone(),
@@ -191,6 +193,7 @@ fn source(day: &Day, folder: &DateFolder, order_id: &OrderId) -> Result<Source, 
     let (batch, place, saved) = day
         .live
         .iter()
+        .rev()
         .find_map(|(batch, live)| {
             let place = live
                 .saved

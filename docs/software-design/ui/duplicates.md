@@ -7,7 +7,8 @@ tracking ID). How the copies are found is in [duplicates](../app/duplicates.md),
 *repeat*. Both are settled on the [New batch](new-batch.md) file list after **Read labels**, before the
 [Plan](plan.md): the batch goes on only once nothing is left open ([D-UI-35](../decisions/ui-screens.md)).
 Only the label files of the batch being prepared are looked at: a saved batch cannot hold a repeat, because
-the verifier proves it ([D-UI-6](../decisions/ui.md)).
+the verifier proves it ([D-UI-6](../decisions/ui.md)). An order a batch of the date saved, and those of the 7
+dates before, are under the same list ([D-UI-37](../decisions/ui-screens.md)).
 
 ## A file printed again
 
@@ -21,21 +22,28 @@ again. Taking one off takes the other's mark too, as the mark is about the pair.
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  New batch 3                                                            [Cancel]       │
-│  1  10-07_09-02-10_Shipping label+Packing slip_1.pdf  12 orders also in file 2        │
+│  1  10-07_09-02-10_Shipping label+Packing slip_1.pdf  12 orders also in file 2         │
 │                                                        200 pages  downloaded 09:02 [×] │
-│  2  10-07_14-30-05_Shipping label+Packing slip_1.pdf  12 orders also in file 1        │
+│  2  10-07_14-30-05_Shipping label+Packing slip_1.pdf  12 orders also in file 1         │
 │                                                         60 pages  downloaded 14:30 [×] │
 │  11 orders repeat, every copy the same: 11 copies left out (file 2: 11).               │
 │  ┌ Changed orders ──────────────────────────────────────────────────────────────────┐  │
-│  │ Printed again with something else, as after a change of shipping. Check the     │  │
+│  │ Printed again with something else, as after a change of shipping. Check the      │  │
 │  │ order in the seller centre and pick the copy to save, or leave it out and save   │  │
-│  │ it in a later batch.                                                              │  │
-│  │ 580000000000000042   Differs: the tracking ID                                     │  │
-│  │   ( ) File 1 p. 5     J&T Express   JY0000001234                                  │  │
-│  │   ( ) File 2 p. 3     SPX           SPXID000000000042                             │  │
-│  │   ( ) Leave out, save it later                                                    │  │
-│  └───────────────────────────────────────────────────────────────────────────────────┘  │
-│  Selected: 2 files · 260 pages   Pick a copy of each changed order. [Continue to the plan] │
+│  │ it in a later batch.                                                             │  │
+│  │ 580000000000000042   Differs: the tracking ID                                    │  │
+│  │   ( ) File 1 p. 5     J&T Express   JY0000001234                                 │  │
+│  │   ( ) File 2 p. 3     SPX           SPXID000000000042                            │  │
+│  │   ( ) Leave out, save it later                                                   │  │
+│  │ 580000000000000043   Saved in batch 1   Differs: the courier                     │  │
+│  │   ( ) Keep batch 1's  J&T Express   JY0000001235                                 │  │
+│  │   ( ) File 2 p. 9     SPX           SPXID000000000043                            │  │
+│  └──────────────────────────────────────────────────────────────────────────────────┘  │
+│  1 order already saved today, the same label: left out                                 │
+│  • 580000000000000044 · batch 1                                                        │
+│  Saved on the 7 dates before: not checked [Check]                                      │
+│  Selected: 2 files · 260 pages                                                         │
+│                             Pick a copy of each changed order.  [Continue to the plan] │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -49,13 +57,39 @@ again. Taking one off takes the other's mark too, as the mark is about the pair.
   copy is saved ([D-APP-23](../decisions/app-features.md)). **Continue to the plan** waits until each changed
   order has its pick, and says so beside it. A pick that would leave out every order of the batch is
   refused, its message above the card.
+- **An order saved earlier today** ([below](#an-order-saved-earlier-today)) is named, or waits in Changed
+  orders with **Keep batch 1's**.
+- **Check** looks at the 7 dates before ([below](#check-the-dates-before)).
 - **An order left out** is not saved. Once it is checked, the file that holds its right copy is read as a
   later batch: the other orders of that file are already saved, so only that order goes in. Until then the
   Day card's **Left out ▸** names it.
+- **Every read** stays here, with or without a repeat: **Continue to the plan** goes on.
 - **A file taken off or added** hides the repeats and **Continue to the plan**: **Read labels** reads the list
   again, and the picks go with the old read. The file lines follow their files meanwhile, a repeat staying
   while two of its copies are listed.
 - **Back** on the Plan screen, or **Change** beside its copies left out, returns here with the picks kept.
+
+## An order saved earlier today
+
+An order that a live batch of the date saved (of any account; an amend leaves out its own batch):
+
+- **Its copies print the same** as the saved one (tracking ID, courier, page count): every copy is left out
+  with the reason `saved_earlier` and that batch. A line under the list counts them, and each order is
+  named with its batch: *580… · batch 1*; more than five stay behind a closed **Details**. A read of
+  nothing else stops: *All 12 orders were already saved today*.
+- **A copy prints otherwise** (as after a change of shipping): the order joins **Changed orders**, marked
+  *Saved in batch 1* and what differs. **Keep batch 1's**, with that batch's courier and tracking ID, leaves
+  every copy out; a copy picked is saved in this batch too, and the date then holds the order twice, once
+  per batch, as its print history ([D-UI-37](../decisions/ui-screens.md)). Nothing is picked for the owner.
+
+## Check: the dates before
+
+*Saved on the 7 dates before: not checked* **Check** stands under the list after every read. **Check** looks
+for the batch's orders (each kept order, and each changed order) on the 7 dates before the batch's date,
+newest first, and lists each found: *580… · Mon, 14 Dec, batch 2 · the same label*, or *differs: the
+tracking ID*. Nothing found says *none*. It only warns: nothing is left out for it, and the Plan screen lists
+it too (*2 orders saved on the 7 dates before ▸*). The result is not stored: a read again forgets it, and a
+pick keeps it. A date that cannot be read is passed over.
 
 ## After the choice
 

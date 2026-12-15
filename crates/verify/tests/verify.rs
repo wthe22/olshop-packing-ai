@@ -262,6 +262,29 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
         ),
         "{again:?}"
     );
+    // The owner saved an order again whose shipping changed: its label differs from batch 1's.
+    let mut changed = Files::of(2, "");
+    changed.orders = changed
+        .orders
+        .replace("JY0000000101,jnt-express", "TKP0000000301,idx");
+    let saved_again = Save {
+        batch: 2,
+        current: Some(Files::of(1, "")),
+        new: changed,
+        ..Save::right()
+    }
+    .verify("saved again");
+    assert!(
+        !has(
+            &saved_again,
+            "order 580000000000000101 is saved in batch 1 already"
+        ),
+        "{saved_again:?}"
+    );
+    assert!(has(
+        &saved_again,
+        "order 580000000000000102 is saved in batch 1 already"
+    ));
     let mut broken = Files::of(1, "");
     broken.orders = "pdf_num\n".into();
     let current = Save {

@@ -2,8 +2,9 @@
   // The read's repeated orders under the New batch file list, while the list is the one read: one
   // line for the orders whose copies print the same (the first kept, the other copies left out), and
   // a card of the orders whose copies differ, each copy with its file, page, courier and tracking
-  // ID, to pick the one to save or to leave the order out and save it in a later batch. Nothing is
-  // picked for a changed order until the owner picks.
+  // ID, to pick the one to save or to leave the order out and save it in a later batch; an order a
+  // batch of the date saved shows that batch's label instead, to keep it so. Nothing is picked for a
+  // changed order until the owner picks.
   import type { RepeatView } from "./api/batch";
   import { changed, sameLeftOut } from "./repeats";
   import SummaryCard from "./SummaryCard.svelte";
@@ -38,7 +39,23 @@
     <p class="help">{words.changedHelp}</p>
     {#each differing as order (order.order_id)}
       <fieldset class="order" disabled={busy}>
-        <legend><span class="id">{order.order_id}</span><span class="muted">{words.difference(order.difference)}</span></legend>
+        <legend
+          ><span class="id">{order.order_id}</span>{#if order.saved}<span class="muted">{words.savedIn(order.saved.batch)}</span
+            >{/if}<span class="muted">{words.difference(order.difference)}</span></legend
+        >
+        {#if order.saved}
+          <label>
+            <input
+              type="radio"
+              name="pick-{order.order_id}"
+              checked={order.picked && order.kept === null}
+              onchange={() => onPick(order.order_id, null)}
+            />
+            <span>{words.keep(order.saved.batch)}</span>
+            <span>{order.saved.courier ?? ""}</span>
+            <span class="id">{order.saved.tracking_id ?? ""}</span>
+          </label>
+        {/if}
         {#each order.copies as copy (copy.copy)}
           <label>
             <input
@@ -52,15 +69,17 @@
             <span class="id">{copy.tracking_id ?? ""}</span>
           </label>
         {/each}
-        <label>
-          <input
-            type="radio"
-            name="pick-{order.order_id}"
-            checked={order.picked && order.kept === null}
-            onchange={() => onPick(order.order_id, null)}
-          />
-          <span class="wide">{words.leaveOut}</span>
-        </label>
+        {#if !order.saved}
+          <label>
+            <input
+              type="radio"
+              name="pick-{order.order_id}"
+              checked={order.picked && order.kept === null}
+              onchange={() => onPick(order.order_id, null)}
+            />
+            <span class="wide">{words.leaveOut}</span>
+          </label>
+        {/if}
       </fieldset>
     {/each}
   </SummaryCard>

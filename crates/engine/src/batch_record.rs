@@ -8,7 +8,7 @@ use crate::record::{
     BatchSaved, Finding, FindingKind, InputPdf, LeftOutCopy, LeftOutReason, OrderContent,
     OutputFile, SavedFinding, SavedOrder,
 };
-use crate::repeats::{LeftOutBecause, Orders};
+use crate::repeats::{LeftOutBecause, Orders, SavedCopy};
 use crate::sorting::{Plan, SortedBatch, content_of, plan_snapshot};
 
 /// What a batch's record is built from.
@@ -150,17 +150,18 @@ pub fn read_findings(copies: &[Copy], kept: &[usize], inputs: &[InputPdf]) -> Ve
     findings
 }
 
-/// The orders a date's live batches saved, for the already-saved guard.
+/// The orders a date's live batches saved, for the already-saved guard; an order two batches
+/// hold, as the newer saved it.
 pub fn saved_orders<'a>(
     batches: impl IntoIterator<Item = &'a BatchSaved>,
-) -> std::collections::BTreeMap<OrderId, BatchId> {
+) -> std::collections::BTreeMap<OrderId, SavedCopy> {
     batches
         .into_iter()
         .flat_map(|saved| {
             saved
                 .orders
                 .iter()
-                .map(move |order| (order.order_id.clone(), saved.batch))
+                .map(move |order| (order.order_id.clone(), SavedCopy::of(saved.batch, order)))
         })
         .collect()
 }

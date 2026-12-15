@@ -84,12 +84,14 @@ fn date_files(data_dir: &Path, date: &str, findings: &mut Findings) -> Option<Da
     }
 }
 
-/// The order's row in its date's `orders.csv` and its input in that date's `day.toml`.
+/// The order's row in its date's `orders.csv`, the newest batch's when it was saved again, and its
+/// input in that date's `day.toml`.
 fn source(date: &DateFiles, order: &ReprintSource, findings: &mut Findings) -> Option<Source> {
     let Some(row) = date
         .orders
         .iter()
-        .find(|row| row.order_id == order.order_id)
+        .filter(|row| row.order_id == order.order_id)
+        .max_by_key(|row| row.batch)
     else {
         findings.error(format!(
             "order {} is not in the orders of {}",

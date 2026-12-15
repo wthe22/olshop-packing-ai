@@ -90,8 +90,9 @@ the highest held. A sort rule or a content no live batch names is left out at th
 
 ## `orders.csv`
 
-One row per order of a live batch, in printing order; `order_id` is unique. The field names are the CSV
-headers; an absent value is an empty cell. The last column's header is `schema:2.1` and its cells are
+One row per order of a live batch, in printing order; an `order_id` stands once per batch, so twice on a date
+only when a later batch saved it again with another label ([D-UI-37](../decisions/ui-screens.md)). The field
+names are the CSV headers; an absent value is an empty cell. The last column's header is `schema:2.2` and its cells are
 empty: a reader finds a column by its header and passes over that one; a new column goes before it
 ([D-APP-35](../decisions/versions.md)).
 

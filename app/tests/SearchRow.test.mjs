@@ -33,6 +33,7 @@ const row = {
   input_last_page: 7,
   reprints: [],
   archived: false,
+  saved_again: null,
   opens_input: false,
   stored_input: "1 Input 01 3f1c0a9be2d4.pdf",
 };
@@ -71,4 +72,10 @@ test("Open shows the order's label PDF at its page when its group PDF was remove
 test("an order of an archived date has no Open", () => {
   card({ ...row, archived: true });
   assert.equal(screen.queryByRole("button", { name: texts.search.open }), null);
+});
+
+test("the older copy of an order saved again is marked and has no tick", () => {
+  card({ ...row, saved_again: 2 });
+  assert.ok(screen.getByText(texts.search.savedAgain(2)));
+  assert.equal(screen.queryByRole("checkbox"), null);
 });

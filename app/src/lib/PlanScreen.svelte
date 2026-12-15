@@ -20,7 +20,7 @@
   import PlanRow from "./PlanRow.svelte";
   import SaveProgress from "./SaveProgress.svelte";
   import { findingsOf, type Findings } from "./saveCheck";
-  import { leftOutLines } from "./repeats";
+  import { earlierLines, leftOutLines } from "./repeats";
   import DayTitle from "./DayTitle.svelte";
 
   let {
@@ -67,6 +67,9 @@
   let showWarnings = $state(false);
   let showLeftOut = $state(false);
   const leftOut = $derived(leftOutLines(read.repeats));
+  // What *Check* on the file list found on the dates before: a warning, also here.
+  let showEarlier = $state(false);
+  const earlier = $derived(read.earlier ? earlierLines(read.earlier) : []);
   const warningGroups = $derived(warningsByFile(read.warnings));
   let expanded = $state<string[]>([]);
   // The batch's label order opened for a change under its line.
@@ -210,6 +213,21 @@
       {#if showLeftOut}
         <ul>
           {#each leftOut as line}
+            <li>{line}</li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+  {/if}
+
+  {#if earlier.length > 0}
+    <div class="warnings">
+      <button class="link" onclick={() => (showEarlier = !showEarlier)}>
+        {texts.repeats.earlierPlan(earlier.length)}
+      </button>
+      {#if showEarlier}
+        <ul>
+          {#each earlier as line}
             <li>{line}</li>
           {/each}
         </ul>

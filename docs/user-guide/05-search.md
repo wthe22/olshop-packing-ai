@@ -44,6 +44,8 @@
   District) are filled on its first line only. An order of two label pages has Input Page `4..5`. It works
   in read-only mode too.
 - An order printed again before carries **Reprinted** beside **Open**; point at it to see which reprint and when.
+- An order saved again in a later batch of its date, its label changed, shows twice: the older carries
+  *Saved again in batch 2* and has no tick. A reprint prints the newer.
 - Tick the orders to print again with their ticks; the tick in the heads' row (**Select all**) ticks every
   order found, those not shown yet too, or none; untick a card to leave it out. A search that finds one
   order ticks it. Under **Select all**, **Reprint** first counts the orders and asks with the number. A double click or a drag on a card selects text to

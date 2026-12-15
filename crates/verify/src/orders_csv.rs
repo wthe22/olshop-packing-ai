@@ -22,6 +22,8 @@ pub(crate) fn read(text: &str) -> Result<Vec<Order>, String> {
         page_start: column("page_start")?,
         page_end: column("page_end")?,
         order_id: column("order_id")?,
+        tracking_id: column("tracking_id")?,
+        courier: column("courier_code")?,
         content: column("content_id")?,
         batch: column("batch_id")?,
         group: column("group_code")?,
@@ -39,6 +41,8 @@ struct Columns {
     page_start: usize,
     page_end: usize,
     order_id: usize,
+    tracking_id: usize,
+    courier: usize,
     content: usize,
     batch: usize,
     group: usize,
@@ -57,6 +61,8 @@ impl Columns {
         let shop = cell(self.shop, "shop")?;
         Ok(Order {
             order_id: cell(self.order_id, "order_id")?.to_string(),
+            tracking_id: cell(self.tracking_id, "tracking_id")?.to_string(),
+            courier: cell(self.courier, "courier_code")?.to_string(),
             content: number(self.content, "content_id")?,
             pdf: parse(cell(self.pdf, "pdf_num")?, "pdf_num")?,
             page_start: number(self.page_start, "page_start")?,
@@ -133,9 +139,8 @@ mod tests {
     #[test]
     fn an_unclosed_quote_or_a_bad_number_names_its_line() {
         assert!(rows("a\n\"open").unwrap_err().contains("line 2"));
-        let header =
-            "pdf_num,page_start,page_end,order_id,content_id,batch_id,group_code,shop,schema:3.0\n";
-        let err = read(&format!("{header}1,1,x,580000000000000001,1,1,A,,\n")).unwrap_err();
+        let header = "pdf_num,page_start,page_end,order_id,tracking_id,courier_code,content_id,batch_id,group_code,shop,schema:3.0\n";
+        let err = read(&format!("{header}1,1,x,580000000000000001,,,1,1,A,,\n")).unwrap_err();
         assert!(err.contains("line 2") && err.contains("page_end"), "{err}");
         assert!(
             read("pdf_num\n")

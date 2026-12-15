@@ -30,7 +30,7 @@ each step against what the shop needs; a step that is wrong is a review item
 | # | Always true |
 |---|---|
 | **I1** | Every page of an input belongs to exactly one copy, every copy to one order, and a copy's pages are consecutive in one input |
-| **I2** | An order is written by at most one live batch of a date; a repeat or an order saved earlier is left out, never doubled |
+| **I2** | An order is written once per batch; a repeat or an order saved earlier with the same label is left out, never doubled; a later batch saves it again only with another label, on the owner's pick |
 | **I3** | Every order of a batch is in exactly one label group, so in one group PDF |
 | **I4** | The ledger adds up: every page of every input of a batch is written exactly once or left out on purpose — *pages read = written + left out* |
 | **I5** | An output page is its source page unchanged, and an order's pages are written together in their order |
@@ -50,7 +50,7 @@ writer ([verification](../app/verification.md)); the store's checks re-read what
 | # | Made true by | Proved by | When |
 |---|---|---|---|
 | I1 | Engine: copies (step 5) | Verifier V3: the ledger over every input page | Every save |
-| I2 | Engine: guard and repeats (steps 7–8) | Verifier V4: order IDs unique in `orders.csv` and the date's live batches | Every save |
+| I2 | Engine: guard and repeats (steps 7–8) | Verifier V4: order IDs unique in a batch, and in the date's live batches unless the labels differ | Every save |
 | I3 | Engine: the plan (step 9) | Verifier V4 and V5: each order in one group, its pages in that group's PDF only | Every save |
 | I4 | Engine and the PDF writer (steps 9, 12) | Verifier V3 and V5: ledger and page digests | Every save |
 | I5 | PDF writer (step 12) | Verifier V5: page digest at every position | Save, reprint, a missing output, read labels again |

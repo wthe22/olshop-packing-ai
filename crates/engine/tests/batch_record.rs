@@ -7,7 +7,7 @@ use packing_engine::batch_record::{BatchFacts, batch_saved, read_findings};
 use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId, TrackingId};
 use packing_engine::label_order::LabelOrder;
 use packing_engine::record::{Datetime, InputPdf, LeftOutReason, Sha256};
-use packing_engine::repeats::{Choices, sort_out};
+use packing_engine::repeats::{Choices, SavedCopy, sort_out};
 use packing_engine::sorting::{Plan, PlanGroup, sort_batch};
 use testkit::{copy, slip_line};
 
@@ -123,7 +123,13 @@ fn an_amend_records_the_copies_saved_earlier_and_its_contents_once() {
             vec![slip_line("Jok", "", "", 1)],
         ),
     ];
-    let saved = BTreeMap::from([(OrderId::new("580000000000000003"), BatchId::new(1))]);
+    let as_saved = SavedCopy {
+        batch: BatchId::new(1),
+        tracking_id: copies[2].tracking_id.clone(),
+        courier: copies[2].courier.clone(),
+        pages: 1,
+    };
+    let saved = BTreeMap::from([(OrderId::new("580000000000000003"), as_saved)]);
     let orders = sort_out(&copies, &saved, &Choices::default()).unwrap();
     let plan = Plan {
         groups: vec![PlanGroup {

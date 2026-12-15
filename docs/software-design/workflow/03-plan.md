@@ -2,14 +2,18 @@
 
 ## 7. Orders already saved
 
-- Every order whose Order ID is in a live batch of this date, of any account, (the files read in step 2) is taken
-  out with all its copies, each listed as left out with the reason `saved_earlier` and that batch. A
-  repeat of such an order is not asked about. An amend leaves its own batch out of this set.
+- Every order whose Order ID is in a live batch of this date, of any account, (the files read in step 2) and
+  whose every copy prints as saved (tracking ID, courier, page count) is taken out with all its copies, each
+  listed as left out with the reason `saved_earlier` and that batch, and named under the file list. An
+  amend leaves its own batch out of this set; the newest batch that holds the order is the one compared.
+- Such an order with a copy that prints otherwise waits for the owner's pick, as a changed repeat does:
+  **Keep batch 1's** leaves every copy out as `saved_earlier`; a copy picked is saved in this batch too
+  ([D-UI-37](../decisions/ui-screens.md)).
 - The orders taken out are one warning: tracking ID, batch, group and time.
 
 **Stops:** every order of the batch was saved earlier: "All `<n>` orders were already saved today".
 
-**Keeps:** I2 — no order is written by two live batches of a date.
+**Keeps:** I2 — no order is written by two live batches of a date with the same label.
 
 **Check:** the guard is by Order ID, within one date. A cancelled order that the platform
 reissues with the same Order ID on the same date would be left out as already saved.

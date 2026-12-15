@@ -37,6 +37,9 @@ pub struct FoundOrder {
     pub input_hash: String,
     /// That input's file in the date folder, `{batch} Input {pdf} {short hash}.pdf`.
     pub stored_input: String,
+    /// A newer live batch of the date saved the order again, its shipping changed: this label is
+    /// not the one to print.
+    pub saved_again: Option<BatchId>,
 }
 
 impl FoundOrder {
@@ -97,12 +100,23 @@ impl FilterFields for Filtered<'_> {
     }
 }
 
-/// The orders of a date's live batches, batch by batch in printing order.
+/// The orders of a date's live batches, batch by batch in printing order; an order a newer batch
+/// saved again names it.
 pub fn orders_of(day: &Day) -> Vec<FoundOrder> {
-    day.live
+    let mut orders: Vec<FoundOrder> = day
+        .live
         .iter()
         .flat_map(|(batch, live)| found(day.date, *batch, live))
-        .collect()
+        .collect();
+    let newest: BTreeMap<OrderId, BatchId> = orders
+        .iter()
+        .map(|order| (order.order.order_id.clone(), order.batch))
+        .collect();
+    for order in &mut orders {
+        let latest = newest[&order.order.order_id];
+        order.saved_again = (latest != order.batch).then_some(latest);
+    }
+    orders
 }
 
 /// The orders of a date that `filter` matches, in printing order. `couriers` name the couriers the
@@ -122,11 +136,11 @@ pub fn matching(
         .collect()
 }
 
-/// The order of a date saved under `order_id`, while a live batch holds it.
+/// The order of a date saved under `order_id`, as the newest live batch that holds it saved it.
 pub fn find(day: &Day, order_id: &OrderId) -> Option<FoundOrder> {
     orders_of(day)
         .into_iter()
-        .find(|order| &order.order.order_id == order_id)
+        .find(|order| &order.order.order_id == order_id && order.saved_again.is_none())
 }
 
 /// The orders of a batch; they are in printing order, so each one's pages in its group PDF follow
@@ -182,6 +196,7 @@ fn found(date: Date, batch: BatchId, live: &LiveBatch) -> Vec<FoundOrder> {
                     input_name(batch, input.pdf, &input.sha256)
                 }),
             order: order.clone(),
+            saved_again: None,
         })
         .collect()
 }

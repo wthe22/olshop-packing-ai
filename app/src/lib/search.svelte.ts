@@ -219,7 +219,7 @@ export class Search {
     this.running = null;
     this.progress = null;
     if (job === "search" && this.rows.length > 0) {
-      const tickable = this.rows.filter((row) => !row.archived).length;
+      const tickable = this.rows.filter(isTickable).length;
       this.page = { found: this.rows.length, tickable, batches: 0, finished: false, more: false };
     }
     if (job === "more" && this.page) this.page = { ...this.page, more: false };
@@ -275,7 +275,8 @@ export class Search {
     if (this.page) await this.find();
   };
 
-  isTicked = (row: api.SearchRow) => !row.archived && (this.all ? !this.ticked.has(key(row)) : this.ticked.has(key(row)));
+  isTicked = (row: api.SearchRow) =>
+    isTickable(row) && (this.all ? !this.ticked.has(key(row)) : this.ticked.has(key(row)));
   isTraced = (row: api.SearchRow) => this.traced.has(key(row));
 
   toggle = (row: api.SearchRow) => {
@@ -300,7 +301,7 @@ export class Search {
   };
 
   // The rows handed over that a tick can take: an order of an archived date has none.
-  private tickable = () => this.rows.filter((row) => !row.archived);
+  private tickable = () => this.rows.filter(isTickable);
 
   // **Select all**: every order the search finds that can be ticked, the ones not handed over yet
   // too; after **Cancel**, the rows shown. Or none.
@@ -388,6 +389,11 @@ function firstTree(): UiTree {
   const tree = newTree();
   tree.root.children.push(newRow("order_id"), newRow("tracking_id"));
   return tree;
+}
+
+// A row a tick can take: not of an archived date, and not a copy a newer batch saved again.
+export function isTickable(row: api.SearchRow): boolean {
+  return !row.archived && row.saved_again === null;
 }
 
 function flip(set: Set<string>, item: string): Set<string> {

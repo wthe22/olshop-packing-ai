@@ -4,9 +4,10 @@
 use std::collections::BTreeMap;
 
 use packing_engine::copies::Copy;
-use packing_engine::ids::{BatchId, OrderId, TrackingId};
+use packing_engine::ids::{BatchId, CourierCode, OrderId, TrackingId};
 use packing_engine::repeats::{
-    ChoiceError, Choices, Difference, LeftOut, LeftOutBecause, same_inputs, sort_out,
+    ChoiceError, Choices, Difference, LeftOut, LeftOutBecause, Repeat, SavedCopy, same_inputs,
+    sort_out,
 };
 use testkit::slip_line;
 
@@ -26,6 +27,25 @@ fn copy(order: u32, input: usize, page: u16, print: u64) -> Copy {
     copy.total_quantity = Some(1);
     copy.fingerprints = vec![print];
     copy
+}
+
+/// `copy` as batch 1 of the date saved it.
+fn saved_as(copy: &Copy) -> SavedCopy {
+    SavedCopy {
+        batch: BatchId::new(1),
+        tracking_id: copy.tracking_id.clone(),
+        courier: copy.courier.clone(),
+        pages: copy.page_end - copy.page_start + 1,
+    }
+}
+
+fn saved_earlier(copy: usize) -> LeftOut {
+    LeftOut {
+        copy,
+        because: LeftOutBecause::SavedEarlier {
+            batch: BatchId::new(1),
+        },
+    }
 }
 
 fn repeat_left_out(copy: usize, kept: usize) -> LeftOut {
@@ -147,19 +167,80 @@ fn a_pick_of_another_orders_copy_is_refused() {
 }
 
 #[test]
-fn an_order_saved_earlier_loses_every_copy_and_is_no_repeat() {
+fn an_order_saved_earlier_as_it_prints_loses_every_copy_and_is_no_repeat() {
     let copies = [copy(1, 0, 1, 10), copy(1, 0, 2, 10), copy(2, 0, 3, 20)];
-    let saved = BTreeMap::from([(id(1), BatchId::new(1))]);
+    let saved = BTreeMap::from([(id(1), saved_as(&copies[0]))]);
     let orders = sort_out(&copies, &saved, &Choices::default()).unwrap();
     assert_eq!(orders.kept, [2]);
-    let earlier = |copy| LeftOut {
-        copy,
-        because: LeftOutBecause::SavedEarlier {
-            batch: BatchId::new(1),
-        },
-    };
-    assert_eq!(orders.left_out, [earlier(0), earlier(1)]);
+    assert_eq!(orders.left_out, [saved_earlier(0), saved_earlier(1)]);
     assert!(orders.repeats.is_empty());
+}
+
+#[test]
+fn an_order_saved_earlier_with_another_label_keeps_none_until_the_owner_saves_it_again() {
+    let mut changed = copy(1, 0, 1, 10);
+    changed.tracking_id = Some(TrackingId::new("TKP0000000301"));
+    let copies = [changed, copy(2, 0, 2, 20)];
+    let saved = BTreeMap::from([(id(1), saved_as(&copy(1, 0, 1, 10)))]);
+    let orders = sort_out(&copies, &saved, &Choices::default()).unwrap();
+    assert_eq!(orders.kept, [1]);
+    assert_eq!(orders.left_out, [saved_earlier(0)]);
+    assert_eq!(
+        orders.repeats,
+        [Repeat {
+            order_id: id(1),
+            copies: vec![0],
+            difference: Some(Difference::TrackingId),
+            saved: Some(BatchId::new(1)),
+        }]
+    );
+    assert_eq!(
+        orders.repeat_counts(&copies),
+        (0, 0, 0),
+        "no repeat in the files"
+    );
+
+    let pick = |copy| Choices {
+        by_hand: BTreeMap::from([(id(1), copy)]),
+    };
+    let again = sort_out(&copies, &saved, &pick(Some(0))).unwrap();
+    assert_eq!((again.kept, again.left_out), (vec![0, 1], vec![]));
+    let kept_there = sort_out(&copies, &saved, &pick(None)).unwrap();
+    assert_eq!(kept_there.left_out, [saved_earlier(0)]);
+}
+
+#[test]
+fn a_batch_of_only_a_changed_saved_order_opens_but_cannot_leave_it_out() {
+    let mut changed = copy(1, 0, 1, 10);
+    changed.courier = Some(CourierCode::new("idx"));
+    let copies = [changed];
+    let saved = BTreeMap::from([(id(1), saved_as(&copy(1, 0, 1, 10)))]);
+    let orders = sort_out(&copies, &saved, &Choices::default()).unwrap();
+    assert!(orders.kept.is_empty());
+    assert_eq!(orders.repeats[0].difference, Some(Difference::Courier));
+    let none = Choices {
+        by_hand: BTreeMap::from([(id(1), None)]),
+    };
+    assert_eq!(
+        sort_out(&copies, &saved, &none).unwrap_err(),
+        ChoiceError::NothingKept
+    );
+}
+
+#[test]
+fn a_saved_copy_names_what_a_copy_prints_otherwise() {
+    let saved = saved_as(&copy(1, 0, 1, 10));
+    let mut longer = copy(1, 0, 1, 10);
+    longer.page_end = 2;
+    let mut courier = copy(1, 0, 1, 10);
+    courier.courier = Some(CourierCode::new("idx"));
+    assert_eq!(
+        saved.difference(&copy(1, 3, 7, 99)),
+        None,
+        "the same label, elsewhere"
+    );
+    assert_eq!(saved.difference(&longer), Some(Difference::PageCount));
+    assert_eq!(saved.difference(&courier), Some(Difference::Courier));
 }
 
 #[test]

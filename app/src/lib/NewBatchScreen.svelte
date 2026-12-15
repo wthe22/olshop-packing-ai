@@ -3,9 +3,10 @@
   // keeps the list, so the Plan screen's *Back* shows it again with the files still there — read
   // them with a progress bar under the list and Cancel, and open the Plan screen; the top *Cancel*
   // discards the draft. A stop stands under the file it is about, and the files stay listed. A read
-  // that holds repeated orders stays here with them under the list: a changed order's copy is
-  // picked here, and *Continue to the plan* goes on once each is. The sort rule is chosen on the
-  // Plan screen.
+  // that went through stays here with what it found under the list: the repeated orders, where a
+  // changed order's copy is picked, the orders saved earlier today, and *Check* of the dates before;
+  // *Continue to the plan* goes on once each changed order has a pick. The sort rule is chosen on
+  // the Plan screen.
   //
   // The same screen is the amend's selection page, reached
   // from the amend's Plan screen's *Back*: titled *Redo batch `<b>`*, with the current selection
@@ -24,6 +25,7 @@
   import { stillListed } from "./readProblems";
   import { fileLines, settled } from "./repeats";
   import ReadRepeats from "./ReadRepeats.svelte";
+  import ReadSaved from "./ReadSaved.svelte";
   import DayTitle from "./DayTitle.svelte";
   import { texts } from "../texts";
 
@@ -61,7 +63,7 @@
     onPlan: (result: batch.ReadResult) => void;
     // A read stopped or was cancelled: the earlier draft is gone with it.
     onStopped: () => void;
-    // A changed order's copy picked: the read as it now is.
+    // A changed order's copy picked, or *Check* pressed: the read as it now is.
     onResult: (result: batch.ReadResult) => void;
     onContinue: () => void;
     onCancel: () => void;
@@ -100,18 +102,19 @@
 
   const readPaths = $derived(lastRead?.inputs.map((input) => input.path) ?? []);
   const lines = $derived(lastRead ? fileLines(lastRead.repeats, readPaths, listed) : new Map<string, string>());
-  // The open draft's repeats stand under the list only while the list is the one it read.
-  const repeats = $derived(
+  // The open draft's read stands under the list only while the list is the one it read.
+  const opened = $derived(
     draftOpen &&
       lastRead !== null &&
-      lastRead.repeats.length > 0 &&
       readPaths.length === listed.length &&
       readPaths.every((path, index) => path === listed[index].path)
-      ? lastRead.repeats
+      ? lastRead
       : null,
   );
   let picking = $state(false);
   let pickError = $state<string | null>(null);
+  let checking = $state(false);
+  let checkError = $state<string | null>(null);
   const sameLines = $derived(
     same
       .filter((item) => files.some((file) => file.path === item.listed.path))
@@ -193,6 +196,17 @@
       pickError = String(e);
     }
     picking = false;
+  }
+
+  async function check() {
+    checking = true;
+    checkError = null;
+    try {
+      onResult(await batch.checkEarlier());
+    } catch (e) {
+      checkError = String(e);
+    }
+    checking = false;
   }
 
   async function read() {
@@ -347,8 +361,11 @@
     </div>
   {/snippet}
 
-  {#snippet repeatsPanel()}
-    <ReadRepeats repeats={repeats ?? []} busy={picking} error={pickError} onPick={pick} />
+  {#snippet readPanel()}
+    {#if opened}
+      <ReadRepeats repeats={opened.repeats} busy={picking} error={pickError} onPick={pick} />
+      <ReadSaved read={opened} {checking} error={checkError} onCheck={check} />
+    {/if}
   {/snippet}
 
   <BatchFiles
@@ -360,8 +377,8 @@
     alsoIn={lines}
     {stop}
     reading={reading ? readingProgress : null}
-    after={repeats ? repeatsPanel : null}
-    next={repeats ? { ready: settled(repeats), onContinue } : null}
+    after={opened ? readPanel : null}
+    next={opened ? { ready: settled(opened.repeats), onContinue } : null}
     onAdd={pickFiles}
     onRemove={remove}
     onRead={read}

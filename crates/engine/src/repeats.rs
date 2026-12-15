@@ -1,32 +1,74 @@
 //! Steps 7 and 8 of the workflow (03-plan.md, duplicates.md): the copies of a batch become its
-//! orders. An order saved in a live batch of the date loses every copy; an order with two or more
-//! copies is a repeat, and one of its copies stays — the one the owner picks, else the first — or
-//! none, while the owner checks the order first. Every other copy is left out, and why is kept.
-//! Inputs that hold the same orders, every copy printing the same, are found for the read to stop.
+//! orders. An order saved in a live batch of the date loses every copy that prints as it was saved;
+//! when a copy differs, the order waits for the owner, who saves that copy too or keeps the batch's.
+//! An order with two or more copies is a repeat, and one of its copies stays — the one the owner
+//! picks, else the first — or none, while the owner checks the order first. Every other copy is left
+//! out, and why is kept. Inputs that hold the same orders, every copy printing the same, are found
+//! for the read to stop.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::copies::Copy;
-use crate::ids::{BatchId, OrderId};
+use crate::ids::{BatchId, CourierCode, OrderId, TrackingId};
+use crate::record::SavedOrder;
 
 /// What the copies of a repeated order differ in, the first difference that can be named.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Difference {
     TrackingId,
+    Courier,
     LineCount,
     PageCount,
     /// The pages print something else, but none of the above.
     Pages,
 }
 
-/// An order with two or more copies, by their indexes in the batch's copies (reading order).
+/// An order with two or more copies, or an order a live batch of the date saved with a copy that
+/// differs from it; the copies by their indexes in the batch's copies (reading order).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Repeat {
     pub order_id: OrderId,
     pub copies: Vec<usize>,
     /// None: every page of every copy prints the same.
     pub difference: Option<Difference>,
+    /// The live batch that saved the order. Until the owner picks a copy, the order keeps none.
+    pub saved: Option<BatchId>,
+}
+
+/// What a live batch of the date saved of an order: enough to tell a copy printed again from one
+/// whose shipping changed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SavedCopy {
+    pub batch: BatchId,
+    pub tracking_id: Option<TrackingId>,
+    pub courier: Option<CourierCode>,
+    pub pages: u16,
+}
+
+impl SavedCopy {
+    /// `order` as live batch `batch` saved it.
+    pub fn of(batch: BatchId, order: &SavedOrder) -> Self {
+        SavedCopy {
+            batch,
+            tracking_id: order.tracking_id.clone(),
+            courier: order.courier.clone(),
+            pages: order.page_end - order.page_start + 1,
+        }
+    }
+
+    /// What `copy` prints otherwise than the copy saved; none when it is the same label.
+    pub fn difference(&self, copy: &Copy) -> Option<Difference> {
+        if copy.tracking_id != self.tracking_id {
+            Some(Difference::TrackingId)
+        } else if copy.courier != self.courier {
+            Some(Difference::Courier)
+        } else if copy.page_end - copy.page_start + 1 != self.pages {
+            Some(Difference::PageCount)
+        } else {
+            None
+        }
+    }
 }
 
 /// The copy the owner picked for a repeated order, by the order; `None` there leaves out every copy
@@ -40,7 +82,8 @@ pub struct Choices {
 pub enum LeftOutBecause {
     /// A copy of a repeat; the copy kept instead, none when every copy is left out.
     Repeat { kept: Option<usize> },
-    /// The order is in this live batch of the date already.
+    /// The order is in this live batch of the date already, as this copy prints it or kept there
+    /// by the owner.
     SavedEarlier { batch: BatchId },
 }
 
@@ -60,7 +103,7 @@ pub struct Orders {
 }
 
 impl Orders {
-    /// The orders that repeat, the copies beyond one per order, and their pages.
+    /// The orders that repeat in the files, the copies beyond one per order, and their pages.
     pub fn repeat_counts(&self, copies: &[Copy]) -> (usize, usize, usize) {
         let extra: Vec<&LeftOut> = self
             .left_out
@@ -74,7 +117,8 @@ impl Orders {
                 (copy.page_end - copy.page_start + 1) as usize
             })
             .sum();
-        (self.repeats.len(), extra.len(), pages)
+        let repeats = self.repeats.iter().filter(|r| r.saved.is_none()).count();
+        (repeats, extra.len(), pages)
     }
 }
 
@@ -104,7 +148,7 @@ impl fmt::Display for ChoiceError {
 /// The batch's orders from its copies. `saved` holds the orders of the date's live batches.
 pub fn sort_out(
     copies: &[Copy],
-    saved: &BTreeMap<OrderId, BatchId>,
+    saved: &BTreeMap<OrderId, SavedCopy>,
     choices: &Choices,
 ) -> Result<Orders, ChoiceError> {
     let mut by_order: Vec<(OrderId, Vec<usize>)> = Vec::new();
@@ -118,11 +162,21 @@ pub fn sort_out(
     let mut left_out = Vec::new();
     let mut repeats = Vec::new();
     for (order_id, list) in by_order {
-        if let Some(batch) = saved.get(&order_id) {
-            left_out.extend(list.iter().map(|&copy| LeftOut {
-                copy,
-                because: LeftOutBecause::SavedEarlier { batch: *batch },
-            }));
+        if let Some(earlier) = saved.get(&order_id) {
+            match list.iter().find_map(|&at| earlier.difference(&copies[at])) {
+                None => left_out.extend(list.iter().map(|&copy| LeftOut {
+                    copy,
+                    because: LeftOutBecause::SavedEarlier {
+                        batch: earlier.batch,
+                    },
+                })),
+                Some(difference) => repeats.push(Repeat {
+                    order_id,
+                    copies: list,
+                    difference: Some(difference),
+                    saved: Some(earlier.batch),
+                }),
+            }
         } else if list.len() == 1 {
             kept.push(list[0]);
         } else {
@@ -131,6 +185,7 @@ pub fn sort_out(
                 order_id,
                 copies: list,
                 difference,
+                saved: None,
             });
         }
     }
@@ -144,9 +199,14 @@ pub fn sort_out(
                     copy,
                 });
             }
+            None if repeat.saved.is_some() => None,
             None => Some(repeat.copies[0]),
         };
         kept.extend(keep);
+        let because = match (keep, repeat.saved) {
+            (None, Some(batch)) => LeftOutBecause::SavedEarlier { batch },
+            _ => LeftOutBecause::Repeat { kept: keep },
+        };
         left_out.extend(
             repeat
                 .copies
@@ -154,11 +214,14 @@ pub fn sort_out(
                 .filter(|&&copy| Some(copy) != keep)
                 .map(|&copy| LeftOut {
                     copy,
-                    because: LeftOutBecause::Repeat { kept: keep },
+                    because: because.clone(),
                 }),
         );
     }
-    if kept.is_empty() && !repeats.is_empty() {
+    let picked = repeats
+        .iter()
+        .any(|repeat| choices.by_hand.contains_key(&repeat.order_id));
+    if kept.is_empty() && picked {
         return Err(ChoiceError::NothingKept);
     }
     kept.sort_unstable();
@@ -205,6 +268,8 @@ fn difference(copies: &[Copy], list: &[usize]) -> Option<Difference> {
     for other in others {
         let this = if other.tracking_id != first.tracking_id {
             Some(Difference::TrackingId)
+        } else if other.courier != first.courier {
+            Some(Difference::Courier)
         } else if other.lines.len() != first.lines.len() {
             Some(Difference::LineCount)
         } else if other.fingerprints.len() != first.fingerprints.len() {

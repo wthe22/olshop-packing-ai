@@ -62,7 +62,7 @@
     <span class="tick archived" role="img" title={texts.archive.archivedRow} aria-label={texts.archive.archivedRow}
       ><Icon name="archive" size={16} /></span
     >
-  {:else if access.readOnly}
+  {:else if access.readOnly || row.saved_again !== null}
     <span class="tick"></span>
   {:else}
     <input class="tick" type="checkbox" aria-label={words.tick(row.order_id)} checked={ticked} onchange={onToggle} />
@@ -90,6 +90,7 @@
     <span class="roomy strong">{words.pages(row.first_page, row.last_page)}</span>
   </div>
   <div class="cell tools">
+    {#if row.saved_again !== null}<span class="mark">{words.savedAgain(row.saved_again)}</span>{/if}
     {#if mark}<span class="mark" title={mark.title}>{mark.text}</span>{/if}
     {#if !row.archived}
       <button

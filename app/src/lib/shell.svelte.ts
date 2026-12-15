@@ -300,16 +300,16 @@ export class Shell {
     this.screen = "new-batch";
   };
 
-  // A read ended (after the logo prompt): a batch that holds repeated orders stays on the file list
-  // with them, to be settled there first.
+  // A read ended (after the logo prompt): the batch stays on the file list with what the read
+  // found, settled there before *Continue to the plan*.
   onPlan = (result: batch.ReadResult) => {
     this.readResult = result;
     this.draftOpen = true;
     this.overlay = null;
-    this.screen = result.repeats.length > 0 ? "new-batch" : "plan";
+    this.screen = "new-batch";
   };
 
-  // A changed order's copy picked on the file list: the read as it now is.
+  // A changed order's copy picked, or *Check* pressed, on the file list: the read as it now is.
   onPicked = (result: batch.ReadResult) => {
     this.readResult = result;
   };

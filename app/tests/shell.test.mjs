@@ -84,9 +84,11 @@ test("a new batch goes New batch → Plan → Save → the day screen", async ()
   assert.equal(shell.amendBatch, null, "a new batch, not an amend");
   assert.equal(shell.savedMessage, null, "the older line is gone");
 
-  // *Read labels* ends on the Plan screen with the draft open.
+  // *Read labels* stays on the file list with the draft open; *Continue to the plan* goes on.
   const plan = read();
   shell.onPlan(plan);
+  assert.equal(shell.screen, "new-batch");
+  shell.continueToPlan();
   assert.equal(shell.screen, "plan");
   assert.equal(shell.readResult, plan);
   assert.equal(shell.draftOpen, true);
@@ -292,7 +294,7 @@ test("Amend reads the batch's own files and opens the Plan with that batch", asy
   assert.equal(failing.busy, false, "and the busy flag is cleared");
 });
 
-test("a batch with a repeat stays on the file list until it goes on to the plan, and comes back to it", () => {
+test("every read stays on the file list until it goes on to the plan, and comes back to it", () => {
   useBackend(backend());
   const shell = new Shell();
   shell.screen = "new-batch";
@@ -308,7 +310,7 @@ test("a batch with a repeat stays on the file list until it goes on to the plan,
   assert.equal(shell.screen, "new-batch", "Back and Change on the Plan screen");
   assert.equal(shell.draftOpen, true, "Back keeps the draft");
   shell.onPlan(read({ repeats: [] }));
-  assert.equal(shell.screen, "plan", "no repeat: the plan at once");
+  assert.equal(shell.screen, "new-batch", "no repeat: still the file list, for Check");
 });
 
 test("a saved sort rule rebuilds the open plan, which the Plan screen opens again on", async () => {

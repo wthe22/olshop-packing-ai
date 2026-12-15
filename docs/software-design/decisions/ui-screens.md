@@ -326,6 +326,9 @@ that matches, a warning that it is left out and a confirm; for a changed order, 
 "choose later", saved in a later batch. Earlier (2026-11-29): an order in the files twice may need a look
 at the platform before deciding which copy is right.
 
+**Applies to.** [Repeated orders](../ui/duplicates.md), [New batch](../ui/new-batch.md),
+[duplicates](../app/duplicates.md#choosing).
+
 ## D-UI-36 — Search starts with the last 7 days and both ID boxes
 
 **Decision.** Search opens, and **Reset** sets it back, with the dates *Last 7 days* (today and the six
@@ -337,5 +340,34 @@ started from the viewed day.
 **Why.** The owner's words (2026-12-15): "make date search last 7 days by default on today's date, and show
 order id contains and tracking id contains by default".
 
-**Applies to.** [Repeated orders](../ui/duplicates.md), [New batch](../ui/new-batch.md),
-[duplicates](../app/duplicates.md#choosing).
+**Applies to.** [Search](../ui/search.md).
+
+## D-UI-37 — Orders saved before: named, chosen, or checked
+
+**Decision.** Every read stays on the New batch file list with what it found, and **Continue to the plan**
+goes on. An order of the batch that a live batch of the date saved:
+
+- **printing the same** (tracking ID, courier, page count) is left out as before, and named under the list
+  with its batch: *1 order already saved today, the same label: left out*, then `580… · batch 1`.
+- **printing otherwise** joins **Changed orders** as *Saved in batch 1*: **Keep batch 1's** leaves it out, a
+  copy picked saves it in this batch too. Nothing is picked for the owner.
+
+**Check**, under the list, looks for the batch's orders on the 7 dates before and lists each with its date,
+batch and *the same label* or what differs. It only warns, and the Plan screen lists it too. Its result
+stays with the open batch, is never stored, and goes with a read again.
+
+A date may hold an order once per batch: `orders.csv` `2.2`, and the verifier allows an order in two live
+batches of a date only when its labels differ. Search shows both copies: the older is marked *Saved again in
+batch 2* and takes no tick, and a reprint prints the newer. An older copy of the app sees such a date as
+damaged.
+
+**Why.** The owner's words (2026-12-15): an order saved in batch A that comes again "with different shipping"
+would be "impossible to input" with no option; "if its within the same day, exact same orders labels will
+be left out (and say which order and which batch), if different, will be offered an option to include or
+exclude". For other dates: "a button to check. i need this feature but not all the time", "warning only",
+over *the last 7 days*, on the file list, "then sort screen will still show the warning". On the stored
+data: "allowing it is fine, since different dates can also contain same orders anyway. by allowing this i
+think im shifting the concept to be more like an order print history instead".
+
+**Applies to.** [Repeated orders](../ui/duplicates.md), [New batch](../ui/new-batch.md), [Plan](../ui/plan.md),
+[Search](../ui/search.md), [`orders.csv`](../data/files.md#orderscsv), [Steps 7–10](../workflow/03-plan.md).

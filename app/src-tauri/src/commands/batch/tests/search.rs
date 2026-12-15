@@ -16,7 +16,7 @@ use crate::commands::search::{
 };
 
 /// A filter every order matches.
-const ALL: &str = "name contains \"\"";
+pub(super) const ALL: &str = "name contains \"\"";
 
 /// What a row's details show of the order of `Jok Kulit Vario | Custom` in the saved fixtures.
 fn assert_details(row: &Value) {
@@ -30,9 +30,13 @@ fn assert_details(row: &Value) {
     }
 }
 
-/// A whole search, oldest first, page after page until no more come: its rows, and its orders and
-/// batches at its end.
-fn find(state: &AppState, filter: &str, range: Option<&DateRange>) -> Result<Value, String> {
+/// A whole search, oldest first, page after page until no more come: its rows, and its orders,
+/// those a tick can take and its batches at its end.
+pub(super) fn find(
+    state: &AppState,
+    filter: &str,
+    range: Option<&DateRange>,
+) -> Result<Value, String> {
     let stop = AtomicBool::new(false);
     let mut rows = Vec::new();
     let mut take = |news: News| rows.extend(news.rows.iter().map(|row| json!(row)));
@@ -46,7 +50,9 @@ fn find(state: &AppState, filter: &str, range: Option<&DateRange>) -> Result<Val
         view = more(state, &stop, &mut take)?;
     }
     assert!(view.finished);
-    Ok(json!({ "orders": view.found, "batches": view.batches, "rows": rows }))
+    Ok(
+        json!({ "orders": view.found, "tickable": view.tickable, "batches": view.batches, "rows": rows }),
+    )
 }
 
 /// Export writes every order found, one line per item line, the order's columns on its first; a

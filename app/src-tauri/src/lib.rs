@@ -218,6 +218,8 @@ pub(crate) struct OpenDraft {
     /// A tick, a move, an added group or a label order changed the plan for this batch: it is saved as
     /// `Custom - Batch n`, and `draft.rule_name` stays the rule it came from.
     pub custom: bool,
+    /// What **Check** found of the batch's orders on the dates before; none until it is pressed.
+    pub earlier: Option<Vec<commands::batch::earlier::EarlierView>>,
 }
 
 impl OpenDraft {
@@ -551,6 +553,7 @@ pub fn run() {
             commands::rules::filter_to_tree,
             commands::rules::tree_to_filter,
             commands::batch::pick_copy,
+            commands::batch::earlier::check_earlier,
             commands::batch::plan,
             commands::batch::save_batch,
             commands::batch::discard_draft,

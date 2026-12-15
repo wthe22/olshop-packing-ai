@@ -222,7 +222,11 @@ impl Walk {
     fn count(&mut self, found: &DateFound) {
         self.found += found.orders.len();
         if !found.archived {
-            self.tickable += found.orders.len();
+            self.tickable += found
+                .orders
+                .iter()
+                .filter(|o| o.saved_again.is_none())
+                .count();
         }
         let batches = found.orders.iter().map(|order| (found.date, order.batch));
         self.batches.extend(batches);

@@ -35,6 +35,8 @@ export function read(overrides = {}) {
     logos: [],
     tags: [],
     repeats: [],
+    saved_today: [],
+    earlier: null,
     plan: { rows: [], has_duplicate_names: false, add_at: 0, no_groups: false, sort_rule: "default" },
     ...overrides,
   };

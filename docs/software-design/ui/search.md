@@ -101,6 +101,9 @@ Where the results are 72 rem wide or more, the label column also holds the group
   order's first page there instead; its tooltip says so ([D-APP-55](../decisions/date-files.md)).
 - **An order of a date with all PDFs deleted** ([cleanup](../app/archive.md)) has the mark in grey in place
   of its tick (its tooltip: *All PDFs deleted*) and no **Open**; **Select all** passes it over.
+- **An order saved again** in a newer batch of its date, its label changed ([D-UI-37](../decisions/ui-screens.md)),
+  shows both copies: the older carries the mark *Saved again in batch 2* and no tick, and is not counted
+  among the orders to reprint; **Select all** passes it over. A reprint prints the newer.
 - **Order**: *Saved* is a head with an arrow: a click searches again newest first (arrow down) or oldest
   first (arrow up), by the date and batch the orders were saved in; the orders of one batch keep their
   printing order. Each Search opens oldest first.

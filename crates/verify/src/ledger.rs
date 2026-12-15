@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::record::{Batch, Kept, Reason};
+use crate::record::{Batch, Kept, Order, Reason};
 use crate::{Account, Findings, NO_ACCOUNT};
 
 /// The input's file name in a message, by its `PdfID`.
@@ -129,7 +129,8 @@ pub(crate) fn check_orders(batch: &Batch, live: &BTreeMap<u8, Batch>, findings: 
             findings.error(format!("order {} is written twice", order.order_id));
         }
         for (number, other) in live {
-            if other.orders.iter().any(|o| o.order_id == order.order_id) {
+            let same = |o: &Order| o.order_id == order.order_id && o.same_label(order);
+            if other.orders.iter().any(same) {
                 findings.error(format!(
                     "order {} is saved in batch {number} already",
                     order.order_id

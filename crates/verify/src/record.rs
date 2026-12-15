@@ -30,6 +30,9 @@ pub(crate) struct Input {
 #[derive(Clone, Debug)]
 pub(crate) struct Order {
     pub order_id: String,
+    /// The label as printed: its tracking ID and courier code, empty when none.
+    pub tracking_id: String,
+    pub courier: String,
     pub content: u16,
     pub pdf: u8,
     pub page_start: u16,
@@ -37,6 +40,15 @@ pub(crate) struct Order {
     pub batch: u8,
     pub group: String,
     pub shop: Option<String>,
+}
+
+impl Order {
+    /// Whether `other` is the same label: an order saved again on its date must differ.
+    pub fn same_label(&self, other: &Order) -> bool {
+        self.tracking_id == other.tracking_id
+            && self.courier == other.courier
+            && self.page_end - self.page_start == other.page_end - other.page_start
+    }
 }
 
 #[derive(Clone, Debug)]

@@ -39,6 +39,29 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.9 — 2026-12-15
+
+### Reading labels
+- [Changed] Every read stays on the file list
+  **Continue to the plan** goes on, so what the read found can be looked at first.
+- [Improved] Orders already saved today are named with their batch
+  They print the same, so they are left out as before.
+- [New] An order saved earlier today with another label can be saved again
+  It waits under **Changed orders**: **Keep batch 1's** leaves it out, or pick the new copy.
+- [New] **Check** looks for the batch's orders on the 7 dates before
+  Each is listed with its date, batch and whether the label is the same. It only warns.
+
+### Plan screen
+- [New] The orders **Check** found are listed above the warnings
+
+### Search
+- [Changed] An order saved again shows both copies
+  The older one says *Saved again in batch 2* and has no tick; a reprint prints the newer.
+
+### Data files
+- [Changed] `orders.csv` 2.2: a date may hold an order once per batch
+  Alpha.8 and older see a date with an order saved again as damaged.
+
 ## 0.10.0-alpha.8 — 2026-12-15
 
 ### Search

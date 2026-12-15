@@ -31,13 +31,14 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
   labels** needs at least one file.
 - Two files that hold the same orders (a download printed again) stop the read, each marked *Same 200
   orders as file 2*: one is taken off first ([Repeated orders](duplicates.md#a-file-printed-again)).
-- After a read that holds a repeated order, the batch stays here: each file that holds one says how many of
-  its orders are also in which other files, and under the list stand the copies left out and the changed
-  orders to pick ([Repeated orders](duplicates.md#after-the-read)). **Continue to the plan** takes the place
+- After a read the batch stays here ([D-UI-37](../decisions/ui-screens.md)): each file that holds a repeat
+  says how many of its orders are also in which other files, and under the list stand the copies left out,
+  the changed orders to pick, the orders saved earlier today and **Check** of the 7 dates before
+  ([Repeated orders](duplicates.md#after-the-read)). **Continue to the plan** takes the place
   of **Read labels** while the list is the one read. The file lines follow their files: with a file taken off
   or added, a repeat stays while two of its copies are listed, the files numbered as the list now stands; a
   read that stops or is cancelled lets the earlier read go.
-- **Read labels** opens the Plan screen ([Plan](plan.md)) when the batch holds no repeat. **Cancel** leaves the batch and returns to the Day screen; **Back** on the Plan screen returns here
+- **Continue to the plan** opens the Plan screen ([Plan](plan.md)). **Cancel** leaves the batch and returns to the Day screen; **Back** on the Plan screen returns here
   with the files still listed, and **Read labels** reads them again from the start (plan changes are lost).
 
 ## The amend's file list

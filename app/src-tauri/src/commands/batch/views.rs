@@ -8,8 +8,9 @@ use packing_engine::label_order::SortKey;
 use packing_engine::record::Sha256;
 use serde::{Deserialize, Serialize};
 
+use super::earlier::EarlierView;
 use super::inputs::{InputView, ShopOrdersView};
-use super::repeats::RepeatView;
+use super::repeats::{RepeatView, SavedTodayView};
 use super::shops::ShopPromptView;
 
 /// One chosen file as the file list shows it.
@@ -262,8 +263,13 @@ pub struct ReadResult {
     /// The shop prompt, asked after the logos.
     pub(super) shops: ShopPromptView,
 
-    /// The orders that appear more than once, in reading order.
+    /// The orders that appear more than once, or that a batch of the date saved with another label,
+    /// in reading order.
     pub(super) repeats: Vec<RepeatView>,
+    /// The orders a batch of the date saved that the files print the same: left out.
+    pub(super) saved_today: Vec<SavedTodayView>,
+    /// What **Check** found on the dates before; none until it is pressed.
+    pub(super) earlier: Option<Vec<EarlierView>>,
     pub(super) plan: PlanView,
 }
 

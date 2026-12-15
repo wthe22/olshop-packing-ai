@@ -9,7 +9,19 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-15)
 
-- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.8: Search starts with the last 7 days and both ID
+- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.9: orders saved before are named, chosen or checked.**
+  The owner's words of 2026-12-15: "if its within the same day, exact same orders labels will be left out
+  (and say which order and which batch), if different, will be offered an option to include or exclude";
+  for other dates "a button to check ... warning only"; on the stored data, "allowing it is fine ... more
+  like an order print history" ([D-UI-37](../../software-design/decisions/ui-screens.md)). Every read now
+  stays on the file list. An order saved earlier today that prints the same is left out and named with its
+  batch; one that prints otherwise waits in **Changed orders** with **Keep batch 1's** or its new copy.
+  **Check** lists the batch's orders found on the 7 dates before, on the Plan screen too. `orders.csv` is
+  2.2: an order may stand once per batch; Search shows both copies, the older without a tick. What to do:
+  on a copy of the data folder, read a file already saved today, then the same order with another label;
+  press **Check** after reading a file from yesterday; search the order and see both copies. Write anything
+  wrong in chat.
+- **Handoff of 2026-12-15 — v0.10.0-alpha.8: Search starts with the last 7 days and both ID
   boxes.** The owner's words of 2026-12-15: "make date search last 7 days by default on today's date, and
   show order id contains and tracking id contains by default"
   ([D-UI-36](../../software-design/decisions/ui-screens.md)). Search opens, and **Reset** sets it back, with

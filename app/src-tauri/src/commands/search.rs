@@ -106,6 +106,9 @@ pub struct OrderRow {
     reprints: Vec<ReprintMarkView>,
     /// Its date is archived: it is not reprinted and its group PDF is not opened.
     archived: bool,
+    /// A newer batch of its date saved the order again, its shipping changed: this copy has no
+    /// tick.
+    saved_again: Option<BatchId>,
     /// Its group PDF is not in the date folder (Archive's *Output PDFs only*): **Open** shows its
     /// label PDF, `stored_input`, at its first page there.
     opens_input: bool,
@@ -204,6 +207,7 @@ pub(crate) fn row(
             })
             .collect(),
         archived,
+        saved_again: order.saved_again,
         opens_input,
         stored_input: order.stored_input.clone(),
     }

@@ -1,7 +1,7 @@
 // The repeated orders after a read: the copies that print the same and are left out by file, the
-// changed orders that wait for a pick, the Plan's list of the copies left out, and the file list's
+// changed orders that wait for a pick, the Plan's list of the copies left out, the file list's
 // lines, which follow each file and hold for the list as it stands after a file is taken off or
-// added.
+// added, and the lines of the orders saved today and on the dates before.
 //
 // Run in `app/`: `npm test`.
 
@@ -9,16 +9,19 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { texts } from "../src/texts.ts";
-const { changed, fileLines, leftOutLines, sameLeftOut, settled } = await import("../src/lib/repeats.ts");
+const { changed, earlierLines, fileLines, leftOutLines, sameLeftOut, savedTodayLines, settled } = await import(
+  "../src/lib/repeats.ts"
+);
 
 const listedFile = (path) => ({ path, name: path.slice(3), sha256: path, size: 1, time: "09:00", pages: 4, used_in_batch: null });
 
-const order = (order_id, copies, kept, { difference = null, picked = false } = {}) => ({
+const order = (order_id, copies, kept, { difference = null, picked = false, saved = null } = {}) => ({
   order_id,
   difference,
   copies: copies.map(([copy, file, page_start]) => ({ copy, file, page_start, courier: "J&T Express", tracking_id: "JY0000001234" })),
   kept,
   picked,
+  saved,
 });
 
 // Files 1 and 2: order 102 twice in file 1, order 103 in both, the same each time; order 104 in both,
@@ -51,6 +54,25 @@ test("the Plan's list of copies left out names the copy kept, or none", () => {
     "580000000000000104 · file 1 p. 7 · every copy left out",
     "580000000000000104 · file 2 p. 2 · every copy left out",
   ]);
+  const saved = { batch: 1, courier: "J&T Express", tracking_id: "JY0000001234" };
+  const kept = order("580000000000000105", [[0, 1, 3]], null, { difference: "courier", picked: true, saved });
+  assert.deepEqual(leftOutLines([kept]), ["580000000000000105 · file 1 p. 3 · batch 1's copy stays"]);
+  assert.deepEqual(leftOutLines([{ ...kept, kept: 0 }]), [], "saved again: no copy left out");
+});
+
+test("orders saved today are named with their batch; those found before with their date and label", () => {
+  const read = { saved_today: [{ order_id: "580000000000000106", batch: 2 }] };
+  assert.deepEqual(savedTodayLines(read), ["580000000000000106 · batch 2"]);
+  assert.equal(texts.repeats.savedToday(1), "1 order already saved today, the same label: left out");
+  const earlier = [
+    { order_id: "580000000000000107", day: "2026-12-14", batch: 2, difference: null },
+    { order_id: "580000000000000108", day: "2026-12-09", batch: 1, difference: "tracking_id" },
+  ];
+  assert.deepEqual(earlierLines(earlier), [
+    "580000000000000107 · Mon, 14 Dec, batch 2 · the same label",
+    "580000000000000108 · Wed, 9 Dec, batch 1 · differs: the tracking ID",
+  ]);
+  assert.equal(texts.repeats.difference("courier"), "Differs: the courier");
 });
 
 // Read from files a, b, c, d: order 201 in a and b, 202 in b and c, 203 twice in d.

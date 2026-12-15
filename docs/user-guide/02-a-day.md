@@ -128,8 +128,13 @@ list until it is settled.
   courier and tracking ID. Check the order in the seller centre and pick the copy to save, or **Leave out,
   save it later**. An order left out is not saved: once checked, read the file with its right copy as a
   later batch; its other orders are already saved, so only that order goes in.
-- **Continue to the plan** goes on once each changed order has its pick. **Back** on the Plan screen
-  returns here with the picks kept.
+- **An order saved earlier today**: printed the same, it is left out and named with its batch (*580… ·
+  batch 1*). Printed otherwise, it waits in **Changed orders** as *Saved in batch 1*: **Keep batch 1's**
+  leaves it out, or pick the new copy to save it again in this batch.
+- **Check**, under the list, looks for the batch's orders on the 7 dates before and lists each with its
+  date, batch and whether the label is the same. It only warns; the Plan screen lists them too.
+- Every read stays on the file list. **Continue to the plan** goes on once each changed order has its
+  pick. **Back** on the Plan screen returns here with the picks kept.
 
 ### Plan
 

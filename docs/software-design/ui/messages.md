@@ -16,6 +16,8 @@ the bold words on the row, the rest when the row is opened ([D-UI-21](../decisio
 | Stop | A file cannot be opened | **Not a readable PDF** · `<file>`. It may be damaged or still downloading. Download it again. |
 | Stop | Every order already saved on this date | **All `<n>` orders were already saved today** (batch `<b>`). These labels were prepared before; nothing to do. |
 | Warning | Orders already saved on this date | **`<n>` orders were already saved today** and are left out: `<tracking ID>` (batch `<b>`, `<b>-<code>`, `<time>`), … |
+| Warning | **Check** found the batch's orders on the 7 dates before | **Saved on the 7 dates before: `<n>` orders**, then `<order ID>` · `<date>`, batch `<b>` · *the same label* / *differs: the tracking ID* |
+| Refused | The open batch changed while **Check** ran | **The batch changed while it was checked. Check again.** |
 | Warning | Orders that appear more than once | **`<n>` orders appear more than once in this batch:** `<m>` copies are left out (`<file>` page `<p>`, kept: `<file>` page `<p>`), … |
 | Warning | Courier not recognised | **Courier unknown for `<n>` orders:** `<tracking IDs>`. They are sorted normally; only a filter on `courier` cannot see them. |
 | Warning | `Qty Total` differs from the lines | **Slip total differs** for `<tracking ID>`: printed `<a>`, lines add up to `<b>`. Check that order's slip when packing. |

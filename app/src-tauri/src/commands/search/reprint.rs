@@ -66,7 +66,7 @@ fn every_ticked(
             let marks = marks_of(state, &found.orders)?;
             for (order, marks) in found.orders.iter().zip(marks) {
                 let key = (found.date, order.order.order_id.clone());
-                if !except.contains(&key) {
+                if order.saved_again.is_none() && !except.contains(&key) {
                     each(key, !marks.is_empty());
                 }
             }
@@ -298,7 +298,7 @@ pub(crate) fn reprinted_orders(
         let archived = is_archived(folder.dir(), &live_inputs(files.day()));
         let orders: Vec<_> = orders_of(files.day())
             .into_iter()
-            .filter(|order| printed.contains(&order.order.order_id))
+            .filter(|order| printed.contains(&order.order.order_id) && order.saved_again.is_none())
             .filter(|order| !found.contains_key(&order.order.order_id))
             .collect();
         for (order, marks) in orders.iter().zip(marks_of(state, &orders)?) {

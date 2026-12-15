@@ -15,6 +15,7 @@ import { useBackend } from "./backend.mjs";
 
 const { default: NewBatchScreen } = await import("../src/lib/NewBatchScreen.svelte");
 const { texts } = await import("../src/texts.ts");
+const { formatShortDay } = await import("../src/dates.ts");
 
 const file = (name) => ({
   path: `C:/labels/${name}`,
@@ -108,7 +109,16 @@ test("two files with the same orders name each other until one is taken off", as
 });
 
 const copy = (n, file) => ({ copy: n, file, page_start: 1, courier: "J&T Express", tracking_id: "JY0000001234" });
-const repeated = (id, copies, extra = {}) => ({ order_id: id, difference: null, copies, kept: copies[0].copy, picked: false, ...extra });
+const repeated = (id, copies, extra = {}) => ({
+  order_id: id,
+  difference: null,
+  copies,
+  kept: copies[0].copy,
+  picked: false,
+  saved: null,
+  ...extra,
+});
+const readOf = (names, extra) => ({ inputs: names.map(file), repeats: [], saved_today: [], earlier: null, ...extra });
 
 test("repeats across files follow their files, and a file chosen twice is named while both are", async () => {
   useBackend({
@@ -117,14 +127,13 @@ test("repeats across files follow their files, and a file chosen twice is named 
   });
   inWindow();
   // Read from a, b, c: order 1 in a and b, order 2 in b and c, order 3 twice in c.
-  const lastRead = {
-    inputs: ["a.pdf", "b.pdf", "c.pdf"].map(file),
+  const lastRead = readOf(["a.pdf", "b.pdf", "c.pdf"], {
     repeats: [
       repeated("580000000000000001", [copy(1, 1), copy(2, 2)]),
       repeated("580000000000000002", [copy(3, 2), copy(4, 3)]),
       repeated("580000000000000003", [copy(5, 3), copy(6, 3)]),
     ],
-  };
+  });
   renderScreen({ lastRead, draftOpen: true });
   assert.ok(screen.getByText(texts.repeats.continue));
   assert.ok(screen.getByText(texts.repeats.sameLeftOut(3, 3, [[2, 1], [3, 2]])));
@@ -144,7 +153,7 @@ test("repeats across files follow their files, and a file chosen twice is named 
 
 test("a changed order waits for its pick, and Continue goes on once it has one", async () => {
   const changed = repeated("580000000000000004", [copy(1, 1), copy(2, 2)], { difference: "tracking_id" });
-  const lastRead = { inputs: ["a.pdf", "b.pdf"].map(file), repeats: [changed] };
+  const lastRead = readOf(["a.pdf", "b.pdf"], { repeats: [changed] });
   const calls = useBackend({
     pick_copy: ({ pick }) => ({ ...lastRead, repeats: [{ ...changed, kept: pick.copy, picked: true }] }),
   });
@@ -176,4 +185,58 @@ test("a changed order waits for its pick, and Continue goes on once it has one",
   assert.equal(screen.queryByText(texts.repeats.pickAll), null);
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.continue }));
   assert.equal(continued, 1);
+});
+
+test("a read stays on the list: orders saved today are named, a changed one offers Keep, and Check warns", async () => {
+  const changed = repeated("580000000000000103", [copy(0, 1)], {
+    difference: "courier",
+    kept: null,
+    saved: { batch: 1, courier: null, tracking_id: "000000000203" },
+  });
+  const lastRead = readOf(["a.pdf"], {
+    repeats: [changed],
+    saved_today: [{ order_id: "580000000000000101", batch: 1 }],
+  });
+  const earlier = [{ order_id: "580000000000000104", day: "2026-12-14", batch: 2, difference: null }];
+  const calls = useBackend({
+    check_earlier: () => ({ ...lastRead, earlier }),
+    pick_copy: ({ pick }) => ({ ...lastRead, repeats: [{ ...changed, kept: pick.copy, picked: true }] }),
+  });
+  inWindow();
+  const view = renderScreen({
+    files: [file("a.pdf")],
+    lastRead,
+    draftOpen: true,
+    onResult: (result) => view.rerender({ lastRead: result }),
+  });
+  assert.ok(screen.getByText(texts.repeats.savedToday(1)));
+  assert.ok(screen.getByText(texts.repeats.savedTodayOrder("580000000000000101", 1)));
+  assert.ok(screen.getByText(texts.repeats.savedIn(1)));
+  assert.equal(screen.queryByLabelText(texts.repeats.leaveOut), null, "Keep stands in its place");
+
+  await fireEvent.click(screen.getByLabelText(texts.repeats.keep(1), { exact: false }));
+  await waitFor(() => assert.equal(screen.getByRole("button", { name: texts.repeats.continue }).disabled, false));
+  assert.deepEqual(calls.find((call) => call.command === "pick_copy").args, {
+    pick: { order_id: "580000000000000103", copy: null },
+  });
+
+  assert.ok(screen.getByText(texts.repeats.earlierNotChecked));
+  await fireEvent.click(screen.getByRole("button", { name: texts.repeats.check }));
+  const line = texts.repeats.earlierLine("580000000000000104", formatShortDay("2026-12-14"), 2, null);
+  await screen.findByText(line);
+  assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "checked once per read");
+});
+
+test("a read with nothing to settle still stays on the list, Continue ready and nothing found", async () => {
+  useBackend({ check_earlier: () => readOf(["a.pdf"], { earlier: [] }) });
+  inWindow();
+  const view = renderScreen({
+    files: [file("a.pdf")],
+    lastRead: readOf(["a.pdf"]),
+    draftOpen: true,
+    onResult: (result) => view.rerender({ lastRead: result }),
+  });
+  assert.equal(screen.getByRole("button", { name: texts.repeats.continue }).disabled, false);
+  await fireEvent.click(screen.getByRole("button", { name: texts.repeats.check }));
+  await screen.findByText(texts.repeats.earlierNone);
 });

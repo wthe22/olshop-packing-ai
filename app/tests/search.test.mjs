@@ -27,6 +27,7 @@ const row = (order_id, group = "1-A") => ({
   file: `${group} Sepatu x2.pdf`,
   reprints: [],
   archived: false,
+  saved_again: null,
 });
 
 const page = (found, more = false, finished = !more) => ({
@@ -466,6 +467,16 @@ test("an order of an archived date takes no tick: Select all passes it over, one
   useBackend({ tree_to_filter: () => "", search_orders: sends([archived], { ...page(1), tickable: 0 }) });
   await search.run();
   assert.equal(search.ticked.size, 0);
+});
+
+test("the older copy of an order saved again takes no tick: Select all passes it over", async () => {
+  const older = { ...row("580000000000000099"), saved_again: 2 };
+  useBackend({ tree_to_filter: () => "", search_orders: sends([...two, older], { ...page(3), tickable: 2 }) });
+  const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
+  await search.run();
+  search.selectAll(true);
+  assert.equal(search.isTicked(older), false);
+  assert.deepEqual([search.allTicked(), search.selectedText()], [true, "2 of 3 selected"]);
 });
 
 test("the Saved head searches again newest first", async () => {
