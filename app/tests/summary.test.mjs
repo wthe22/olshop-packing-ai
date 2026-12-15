@@ -29,8 +29,12 @@ test("the save dialog offers a name of the date, the batch and the account", () 
   assert.equal(texts.summary.fileName("2026-10-07", null, null), "2026-10-07 Day Summary.pdf");
   assert.equal(texts.summary.fileName("2026-10-07", 2, "Toko Alfa"), "2026-10-07 Batch 2 Summary - Toko Alfa.pdf");
   assert.equal(
-    texts.summary.ledger({ read: 8, written: 5, repeats: 3, earlier: 0 }),
+    texts.summary.ledger({ read: 8, written: 5, repeats: 3, earlier: 0, unread: 0 }),
     "8 pages read · 5 written · 3 left out (3 repeats, 0 saved earlier)",
+  );
+  assert.equal(
+    texts.summary.ledger({ read: 9, written: 5, repeats: 3, earlier: 0, unread: 1 }),
+    "9 pages read · 5 written · 4 left out (3 repeats, 0 saved earlier, 1 not read)",
   );
 });
 

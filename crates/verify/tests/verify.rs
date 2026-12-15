@@ -1,7 +1,7 @@
 //! The verifier on a batch's save: a right set passes; an input, a ledger, an order, a batch
 //! number or a group PDF that is not what the date's files say is found, and so is a shop under two
 //! accounts of `config.toml` and a new `day.toml` that does not read; a summary saved on request
-//! that prints other counts is found.
+//! that prints other counts is found; pages left out as not read close the ledger.
 
 pub mod common;
 
@@ -349,6 +349,48 @@ fn a_shop_two_accounts_list_is_found() {
         has(&findings, "stands under 2 accounts: Toko Alfa, Toko Beta"),
         "{findings:?}"
     );
+}
+
+/// Pages 4 and 5 left out as a run the reader could not read, not as a repeat of order 102.
+fn left_out_unread(files: &mut Files) {
+    let start = files.day.find("[[label_batches.left_out]]").unwrap();
+    let end = files.day.find("# sha256").unwrap();
+    let pages = "[[label_batches.left_out_pages]]\npdf = 1\npage_start = 4\npage_end = 5\nreason = \"not_a_label\"\n";
+    files.day.replace_range(start..end, pages);
+}
+
+#[test]
+fn pages_left_out_as_not_read_close_the_ledger_and_count_as_left_out() {
+    let mut save = Save::right();
+    left_out_unread(&mut save.new);
+    let findings = save.verify("unread-pages");
+    assert!(findings.is_clean(), "{findings:?}");
+
+    let mut summary = right_summary();
+    summary[3] =
+        "6 pages read = 4 written + 2 left out (0 repeats, 0 saved earlier, 2 not read)".into();
+    let mut miscounted = summary.clone();
+    miscounted[3] = "6 pages read = 4 written + 0 left out (0 repeats, 0 saved earlier)".into();
+    for (tag, summary, clean) in [
+        ("unread-summary", summary, true),
+        ("unread-miscounted", miscounted, false),
+    ] {
+        let folder = Folder::new(tag);
+        let mut files = Files::of(1, "");
+        left_out_unread(&mut files);
+        files.write(&folder.date());
+        let path = folder.date().join("saved summary.pdf");
+        summary_pdf(&path, &summary);
+        let findings = verify_batch_summary(&BatchSummaryCheck {
+            date_dir: &folder.date(),
+            batch: 1,
+            account: None,
+            accounts: &accounts(),
+            path: &path,
+        });
+        assert_eq!(findings.is_clean(), clean, "{tag}: {findings:?}");
+        assert_eq!(has(&findings, "ledger"), !clean, "{tag}: {findings:?}");
+    }
 }
 
 #[test]

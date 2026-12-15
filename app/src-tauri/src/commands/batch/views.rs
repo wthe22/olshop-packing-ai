@@ -1,16 +1,17 @@
 //! What the New batch, Plan and save screens are sent, and the edits they send back. The
 //! TypeScript interfaces in `app/src/lib/api/batch.ts` mirror these by hand.
 
-use packing_batch::{BatchError, ChosenFile, SaveProgress, SaveStage};
-use packing_engine::copies::{CopiesStop, PageFault};
-use packing_engine::ids::{BatchId, OrderId};
+use packing_batch::{ChosenFile, FileProblem, SaveProgress, SaveStage};
+use packing_engine::ids::BatchId;
 use packing_engine::label_order::SortKey;
 use packing_engine::record::Sha256;
 use serde::{Deserialize, Serialize};
 
 use super::earlier::EarlierView;
 use super::inputs::{InputView, ShopOrdersView};
+use super::questions::QuestionsView;
 use super::repeats::{RepeatView, SavedTodayView};
+use super::report::ReportView;
 use super::shops::ShopPromptView;
 
 /// One chosen file as the file list shows it.
@@ -25,177 +26,36 @@ pub struct FileCheckView {
     pub(super) time: String,
     /// None: the file does not open as a PDF.
     pub(super) pages: Option<u16>,
+    /// Why it does not open; none when it does.
+    pub(super) problem: Option<FileProblemView>,
     /// *used in batch n*: a live batch of the date read the same bytes.
     pub(super) used_in_batch: Option<BatchId>,
 }
 
-pub(super) fn file_view(file: &ChosenFile, readable: bool) -> FileCheckView {
+/// Why a chosen file does not open, as the list marks it.
+#[derive(Clone, Copy, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FileProblemView {
+    NotPdf,
+    Locked,
+    Damaged,
+}
+
+/// `problem`: why the file does not open; none when it opens.
+pub(super) fn file_view(file: &ChosenFile, problem: Option<FileProblem>) -> FileCheckView {
     FileCheckView {
         path: file.path.display().to_string(),
         name: file.filename.clone(),
         sha256: file.sha256.clone(),
         size: file.size,
         time: file.modify_time.zoned().strftime("%H:%M").to_string(),
-        pages: readable.then_some(file.page_count),
+        pages: problem.is_none().then_some(file.page_count),
+        problem: problem.map(|problem| match problem {
+            FileProblem::NotPdf => FileProblemView::NotPdf,
+            FileProblem::Locked => FileProblemView::Locked,
+            FileProblem::Damaged => FileProblemView::Damaged,
+        }),
         used_in_batch: file.used_in,
-    }
-}
-
-/// One warning of a read, and the chosen file it is about by name; none when it is about no one
-/// file.
-#[derive(Debug, Serialize)]
-pub struct ReadWarning {
-    pub(super) file: Option<String>,
-    pub(super) text: String,
-}
-
-/// A read that stopped, with every problem it found; the file list shows each under its file.
-#[derive(Debug, Serialize)]
-pub struct ReadStop {
-    pub(super) problems: Vec<ReadProblem>,
-    /// The whole stop in the back end's words, for a caller that shows one line.
-    #[serde(skip)]
-    pub(super) message: String,
-}
-
-/// One problem of a stopped read: the chosen file it is about, by the path it was chosen from as
-/// the file list holds it (none when it is about no one file), its pages counted from 1, and what
-/// is wrong. Two chosen files may share a name, never a path.
-#[derive(Debug, Serialize)]
-pub struct ReadProblem {
-    pub(super) path: Option<String>,
-    pub(super) pages: Vec<u16>,
-    #[serde(flatten)]
-    pub(super) kind: ProblemKind,
-}
-
-/// What is wrong, tagged by `kind`; the screen words each kind.
-#[derive(Debug, Serialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum ProblemKind {
-    NotPdf,
-    NoOrderId,
-    ContinuesNothing,
-    ContinuesAnother {
-        order_id: OrderId,
-        copy_of: OrderId,
-    },
-    NoSlip,
-    PackingList,
-    /// The file holds the same orders as the `others`, every copy printing the same: one may be a
-    /// reprint, and one is taken off before the batch goes on.
-    SameOrders {
-        orders: usize,
-        others: Vec<String>,
-    },
-    /// Any other stop, in the back end's words.
-    Other {
-        message: String,
-    },
-}
-
-impl ReadStop {
-    /// The problems of `other` after these.
-    pub(super) fn add(&mut self, other: ReadStop) {
-        self.problems.extend(other.problems);
-        self.message = format!(
-            "{}
-{}",
-            self.message, other.message
-        );
-    }
-}
-
-impl From<String> for ReadStop {
-    fn from(message: String) -> Self {
-        Self {
-            problems: vec![ReadProblem {
-                path: None,
-                pages: Vec::new(),
-                kind: ProblemKind::Other {
-                    message: message.clone(),
-                },
-            }],
-            message,
-        }
-    }
-}
-
-impl From<BatchError> for ReadStop {
-    fn from(error: BatchError) -> Self {
-        Self::from(error.to_string())
-    }
-}
-
-impl ReadStop {
-    /// The chosen files that do not open as a PDF.
-    pub(super) fn unreadable(files: &[ChosenFile]) -> Self {
-        let names = files.iter().map(|file| file.filename.clone()).collect();
-        Self {
-            problems: files
-                .iter()
-                .map(|file| ReadProblem {
-                    path: Some(file.path.display().to_string()),
-                    pages: Vec::new(),
-                    kind: ProblemKind::NotPdf,
-                })
-                .collect(),
-            message: BatchError::Unreadable { files: names }.to_string(),
-        }
-    }
-
-    /// Each file that holds the same orders as another, by the sets of such files (their numbers in
-    /// `inputs`, the paths of the files read in reading order); none when no file is such.
-    pub(super) fn same_orders(
-        sets: &[Vec<usize>],
-        orders: &[usize],
-        inputs: &[String],
-    ) -> Option<Self> {
-        let problems: Vec<ReadProblem> = sets
-            .iter()
-            .flat_map(|set| {
-                set.iter().map(move |&input| ReadProblem {
-                    path: inputs.get(input).cloned(),
-                    pages: Vec::new(),
-                    kind: ProblemKind::SameOrders {
-                        orders: orders[input],
-                        others: set
-                            .iter()
-                            .filter(|&&other| other != input)
-                            .filter_map(|&other| inputs.get(other).cloned())
-                            .collect(),
-                    },
-                })
-            })
-            .collect();
-        (!problems.is_empty()).then(|| Self {
-            message: "Two files hold the same orders: take one off.".to_string(),
-            problems,
-        })
-    }
-
-    /// The pages a batch cannot place; `inputs` are the paths of the files read, in reading order.
-    pub(super) fn pages(stop: CopiesStop, inputs: &[String]) -> Self {
-        Self {
-            message: stop.to_string(),
-            problems: stop
-                .problems
-                .into_iter()
-                .map(|problem| ReadProblem {
-                    path: inputs.get(problem.input).cloned(),
-                    pages: problem.pages,
-                    kind: match problem.fault {
-                        PageFault::NoOrderId => ProblemKind::NoOrderId,
-                        PageFault::ContinuesNothing => ProblemKind::ContinuesNothing,
-                        PageFault::ContinuesAnother { order_id, copy_of } => {
-                            ProblemKind::ContinuesAnother { order_id, copy_of }
-                        }
-                        PageFault::NoSlip => ProblemKind::NoSlip,
-                        PageFault::PackingList => ProblemKind::PackingList,
-                    },
-                })
-                .collect(),
-        }
     }
 }
 
@@ -251,7 +111,10 @@ pub struct ReadResult {
     /// The orders read, those saved earlier included.
     pub(super) total_orders: usize,
     pub(super) already_saved: usize,
-    pub(super) warnings: Vec<ReadWarning>,
+    /// What the read could not do, counted and per file.
+    pub(super) report: ReportView,
+    /// The Order IDs, tracking IDs and couriers to ask about, after the logos and tags.
+    pub(super) questions: QuestionsView,
     /// The batch an amend redoes: the Plan screen is titled *Redo batch `<b>`*.
     pub(super) amend: Option<BatchId>,
     /// The courier names the logo prompt's buttons show, in file order.

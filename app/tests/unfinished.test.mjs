@@ -38,6 +38,7 @@ const result = (overrides = {}) => ({
   errors: [],
   warnings: [],
   left_out: [],
+  left_out_pages: [],
   after_save: [],
   unfinished: [],
   ...overrides,

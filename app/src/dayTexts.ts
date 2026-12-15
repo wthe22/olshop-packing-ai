@@ -5,6 +5,15 @@ import type { Choice, Question } from "./lib/confirm.svelte";
 import { count } from "./count";
 import { formatShortDay } from "./dates";
 import { dayFilesTexts } from "./dayFilesTexts";
+import type { PageReason } from "./lib/api/read";
+
+// Why pages are in no copy, after their place on a Day card.
+const pageReasons: Record<PageReason, string> = {
+  packing_list: "packing list",
+  not_a_label: "not a label",
+  no_order_id: "no Order ID read",
+  other_order: "names another order",
+};
 
 export const dayTexts = {
   // A group row's **▸**: the orders of one order content.
@@ -58,7 +67,8 @@ export const dayTexts = {
   // PDF's orders and their order contents ("88 orders  3 contents").
   orderWord: (n: number) => (n === 1 ? "order" : "orders"),
   contentWord: (n: number) => (n === 1 ? "content" : "contents"),
-  // A batch's copies left out (repeats, orders saved earlier), expanding to one line each.
+  // A batch's copies and pages left out (repeats, orders saved earlier, pages in no copy),
+  // expanding to one line each.
   leftOut: (n: number) => `Left out: ${n} ▸`,
   // "580000000000000042 · labels_3.pdf p. 12–13 · repeat in this batch: the copy in labels_1.pdf p. 4 stays".
   leftOutRepeat: (order: string, where: string, keptInput: string, keptPage: number) =>
@@ -66,6 +76,8 @@ export const dayTexts = {
   leftOutNone: (order: string, where: string) => `${order} · ${where} · repeat in this batch: every copy left out`,
   leftOutSaved: (order: string, where: string, batch: number) =>
     `${order} · ${where} · saved earlier in batch ${batch}`,
+  // "labels_3.pdf p. 1 · not a label": pages in no copy.
+  leftOutPages: (where: string, reason: PageReason) => `${where} · ${pageReasons[reason]}`,
   // "labels_3.pdf p. 12–13".
   pages: (input: string, start: number, end: number) =>
     start === end ? `${input} p. ${start}` : `${input} p. ${start}–${end}`,

@@ -2,9 +2,11 @@
 
 use packing_engine::ids::{OrderId, TrackingId};
 use packing_engine::label::{
-    Form, find_order_id, find_ship_by, find_tracking_id, guess_tracking_id,
+    Form, find_order_id, find_ship_by, find_tracking_id, guess_order_id, guess_tracking_id,
 };
-use packing_engine::workflows::load_bundled;
+use packing_engine::workflows::{
+    BUNDLED_CONFIG, BUNDLED_PARSER, FormError, add_order_id_form, load_bundled,
+};
 
 #[test]
 fn an_order_id_is_the_eighteen_digits_between_boundaries() {
@@ -27,7 +29,7 @@ fn an_order_id_is_the_eighteen_digits_between_boundaries() {
 
     for (text, expected) in cases {
         assert_eq!(
-            find_order_id(text).as_ref().map(OrderId::as_str),
+            find_order_id(text, &[]).as_ref().map(OrderId::as_str),
             expected,
             "{text}"
         );
@@ -54,7 +56,7 @@ fn the_shopee_style_label_is_keyed_by_its_own_order_number() {
     ];
     for (text, expected) in cases {
         assert_eq!(
-            find_order_id(text).as_ref().map(OrderId::as_str),
+            find_order_id(text, &[]).as_ref().map(OrderId::as_str),
             expected,
             "{text}"
         );
@@ -62,7 +64,7 @@ fn the_shopee_style_label_is_keyed_by_its_own_order_number() {
 
     // A TikTok-style page is still keyed by its 18-digit Order ID.
     assert_eq!(
-        find_order_id("JY0000001234\n580000000000000001")
+        find_order_id("JY0000001234\n580000000000000001", &[])
             .as_ref()
             .map(OrderId::as_str),
         Some("580000000000000001")
@@ -165,5 +167,53 @@ fn ship_by_is_read_from_the_label_and_from_a_spaced_page() {
             .unwrap()
             .to_string(),
         "2026-10-15T00:00:00"
+    );
+}
+
+#[test]
+fn an_order_id_form_the_owner_adds_finds_what_no_built_in_search_does() {
+    let bundled = load_bundled();
+    assert!(bundled.order_id_forms.is_empty());
+    let (written, workflows) =
+        add_order_id_form(BUNDLED_PARSER, BUNDLED_CONFIG, " ORD-\\d{8} ").expect("a regex");
+    assert!(
+        written.contains("[order_id]\nforms = ['ORD-\\d{8}']"),
+        "{written}"
+    );
+    let forms: Vec<Form> = workflows
+        .order_id_forms
+        .iter()
+        .map(|form| form.form())
+        .collect();
+    let found = |text: &str| find_order_id(text, &forms).map(|id| id.as_str().to_string());
+    assert_eq!(
+        found("Pesanan ORD-00000001 dikirim").as_deref(),
+        Some("ORD-00000001")
+    );
+    assert_eq!(
+        found("ORD-00000001\n580000000000000001").as_deref(),
+        Some("580000000000000001"),
+        "a built-in search comes first"
+    );
+    assert_eq!(
+        found("ORD-1234").as_deref(),
+        None,
+        "matched fully, never in part"
+    );
+
+    let refused = |form: &str| add_order_id_form(&written, BUNDLED_CONFIG, form).unwrap_err();
+    assert_eq!(refused("ORD-\\d{8}"), FormError::Known);
+    assert_eq!(refused("  "), FormError::Empty);
+    assert!(matches!(refused("ORD-(\\d"), FormError::NotRegex(_)));
+}
+
+#[test]
+fn an_order_id_guess_passes_over_the_tracking_id() {
+    let text = "JY0000001234 JY0000001234\nNO 12345678 99887766554";
+    assert_eq!(guess_tracking_id(text).as_deref(), Some("JY0000001234"));
+    let tracking = TrackingId::new("JY0000001234");
+    assert_eq!(
+        guess_order_id(text, Some(&tracking)).as_deref(),
+        Some("12345678")
     );
 }

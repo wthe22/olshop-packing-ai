@@ -9,7 +9,7 @@ use std::sync::atomic::AtomicBool;
 
 use packing_engine::account_questions::{ShopQuestion, account_questions, assign_accounts};
 
-use packing_engine::copies::{PageFault, read_copies};
+use packing_engine::copies::{Given, read_copies};
 use packing_engine::record::{CourierClueKind, Weight};
 
 use packing_engine::workflows::load_bundled;
@@ -33,7 +33,7 @@ fn the_fixture_reads_into_one_copy_per_order_as_its_answer() {
         &mut |_, _| {},
     )
     .expect("read labels-slip.pdf");
-    let read = read_copies(pages, &["labels-slip.pdf"], &workflows).expect("copies");
+    let read = read_copies(pages, &workflows, &Given::default());
     let answer: Value =
         serde_json::from_str(&std::fs::read_to_string(testdata("expected-labels.json")).unwrap())
             .unwrap();
@@ -119,14 +119,10 @@ fn the_plain_fixture_stops_with_no_slip() {
         &mut |_, _| {},
     )
     .expect("read labels-plain.pdf");
-    match read_copies(pages, &["labels-plain.pdf"], &workflows) {
-        Err(stop) => {
-            assert_eq!(stop.problems.len(), 1);
-            assert_eq!(stop.problems[0].fault, PageFault::NoSlip);
-            assert_eq!(stop.problems[0].pages.len(), 3);
-        }
-        other => panic!("expected the no-slip stop, got {other:?}"),
-    }
+    let read = read_copies(pages, &workflows, &Given::default());
+    assert!(read.left_out.is_empty());
+    let missing = read.copies.iter().filter(|copy| copy.slip_missing).count();
+    assert_eq!(missing, 3, "every label is read, with no slip");
 }
 
 #[test]
@@ -146,9 +142,7 @@ fn the_repeat_inputs_ask_about_the_shop_no_account_lists() {
         &mut |_, _| {},
     )
     .expect("read the repeat inputs");
-    let mut copies = read_copies(pages, &names, &workflows)
-        .expect("copies")
-        .copies;
+    let mut copies = read_copies(pages, &workflows, &Given::default()).copies;
     let answer: Value =
         serde_json::from_str(&std::fs::read_to_string(testdata("expected-repeat.json")).unwrap())
             .unwrap();

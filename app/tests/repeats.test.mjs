@@ -9,7 +9,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { texts } from "../src/texts.ts";
-const { changed, earlierLines, fileLines, leftOutLines, sameLeftOut, savedTodayLines, settled } = await import(
+const { changed, earlierLines, fileLines, leftOutLines, sameLeftOut, settled } = await import(
   "../src/lib/repeats.ts"
 );
 
@@ -60,10 +60,7 @@ test("the Plan's list of copies left out names the copy kept, or none", () => {
   assert.deepEqual(leftOutLines([{ ...kept, kept: 0 }]), [], "saved again: no copy left out");
 });
 
-test("orders saved today are named with their batch; those found before with their date and label", () => {
-  const read = { saved_today: [{ order_id: "580000000000000106", batch: 2 }] };
-  assert.deepEqual(savedTodayLines(read), ["580000000000000106 · batch 2"]);
-  assert.equal(texts.repeats.savedToday(1), "1 order already saved today, the same label: left out");
+test("the orders found on the dates before are named with their date and label", () => {
   const earlier = [
     { order_id: "580000000000000107", day: "2026-12-14", batch: 2, difference: null },
     { order_id: "580000000000000108", day: "2026-12-09", batch: 1, difference: "tracking_id" },

@@ -12,7 +12,8 @@ use std::thread;
 
 use packing_engine::accounts::{Account, NO_ACCOUNT, OrderAccount};
 use packing_engine::batch_record::{BatchFacts, batch_saved};
-use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::copies::{Given, PageAt};
+use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{BatchSaved, SavedFinding};
 use packing_engine::workflows::Workflows;
 use packing_pdf::worker::{PdfWorker, Progress};
@@ -175,6 +176,7 @@ fn read_batch(
         day: current,
         accounts: request.accounts,
         redo: Some(batch),
+        given: saved_given(saved),
         cancel: request.cancel.clone(),
         progress: pages,
     });
@@ -204,6 +206,7 @@ fn read_batch(
             rule_name: &saved.sort_rule.name,
             plan: &draft.plan,
             copies: &draft.copies,
+            left_out_pages: &draft.left_out_pages,
             orders: &draft.orders,
             sorted: &sorted,
             outputs: saved.outputs.clone(),
@@ -245,6 +248,7 @@ fn read_batch(
         rule_name: &saved.sort_rule.name,
         plan: &draft.plan,
         copies: &draft.copies,
+        left_out_pages: &draft.left_out_pages,
         orders: &draft.orders,
         sorted: &sorted,
         outputs: saved.outputs.clone(),
@@ -254,6 +258,37 @@ fn read_batch(
     // The batch keeps its label order as saved, none included: Check data's Fix writes that apart.
     record.sort_rule.label_order = saved.sort_rule.label_order.clone();
     Ok((record, Vec::new()))
+}
+
+/// The batch's own values, for what its labels do not print: an Order ID or tracking ID typed at
+/// its read and a courier chosen there are kept, as nothing on the label gives them.
+fn saved_given(saved: &BatchSaved) -> Given {
+    let at = |pdf: PdfId, page: u16| {
+        saved
+            .inputs
+            .iter()
+            .position(|input| input.pdf == pdf)
+            .map(|input| PageAt { input, page })
+    };
+    let mut given = Given::default();
+    for order in &saved.orders {
+        let Some(at) = at(order.pdf, order.page_start) else {
+            continue;
+        };
+        given.order_ids.insert(at, order.order_id.clone());
+        if let Some(tracking_id) = &order.tracking_id {
+            given.tracking_ids.insert(at, tracking_id.clone());
+        }
+        if let Some(courier) = &order.courier {
+            given.couriers.insert(at, courier.clone());
+        }
+    }
+    for left in &saved.left_out {
+        if let Some(at) = at(left.pdf, left.page_start) {
+            given.order_ids.insert(at, left.order_id.clone());
+        }
+    }
+    given
 }
 
 /// The group PDFs stay as they are, so what the verifier found in them at the save stands.

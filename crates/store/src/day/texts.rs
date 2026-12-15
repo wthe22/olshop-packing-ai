@@ -145,6 +145,7 @@ fn label_batch(live: &LiveBatch) -> LabelBatch {
         warnings: texts(&saved.warnings),
         errors: texts(&saved.errors),
         left_out: saved.left_out.clone(),
+        left_out_pages: saved.left_out_pages.clone(),
         order_count: orders.len() as u16,
         summary_pdf_path: saved
             .outputs

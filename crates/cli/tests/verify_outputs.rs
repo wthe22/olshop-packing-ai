@@ -13,7 +13,7 @@ use std::sync::atomic::AtomicBool;
 use jiff::civil::date;
 use packing_engine::account_questions::assign_accounts;
 use packing_engine::batch_record::{BatchFacts, batch_saved};
-use packing_engine::copies::read_copies;
+use packing_engine::copies::{Given, read_copies};
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{BatchSaved, Datetime, InputPdf, OutputFile};
 use packing_engine::repeats::{Choices, sort_out};
@@ -47,7 +47,7 @@ fn draft(pdfium: &Pdfium, data: &Path) -> Draft {
         &mut |_, _| {},
     )
     .unwrap();
-    let mut copies = read_copies(pages, &INPUTS, &workflows).unwrap().copies;
+    let mut copies = read_copies(pages, &workflows, &Given::default()).copies;
     let accounts = shop_accounts(&["Toko Contoh", "Toko Lain"]);
     assign_accounts(&mut copies, &accounts);
     let orders = sort_out(&copies, &BTreeMap::new(), &Choices::default()).unwrap();
@@ -86,6 +86,7 @@ fn draft(pdfium: &Pdfium, data: &Path) -> Draft {
         rule_name: &rule.name,
         plan: &plan,
         copies: &copies,
+        left_out_pages: &[],
         orders: &orders,
         sorted: &sorted,
         outputs: Vec::new(),

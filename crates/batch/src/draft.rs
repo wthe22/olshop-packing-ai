@@ -2,7 +2,7 @@
 //! account, the copies into orders by the already-saved guard and the repeat choices, and the orders
 //! into the plan's label groups. A choice works out the orders again from the copies.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -11,7 +11,7 @@ use std::sync::mpsc::Sender;
 use packing_engine::account_questions::{ShopQuestion, account_questions, assign_accounts};
 use packing_engine::accounts::Account;
 use packing_engine::batch_record::{read_findings, saved_orders};
-use packing_engine::copies::{Copy, read_copies};
+use packing_engine::copies::{Copy, Given, LeftOutPage, read_copies};
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::orders::{PageItem, UnseenLogo, UnseenTag};
 use packing_engine::record::{Finding, InputPdf};
@@ -35,6 +35,9 @@ pub struct ReadRequest<'a> {
     pub accounts: &'a [Account],
     /// The batch an amend redoes: its own orders are not saved earlier.
     pub redo: Option<BatchId>,
+    /// What the labels do not print: none for a new read; a saved batch's own values when its
+    /// labels are read again.
+    pub given: Given,
     pub cancel: Arc<AtomicBool>,
     pub progress: Sender<Progress>,
 }
@@ -45,6 +48,10 @@ pub struct Draft {
     /// Every page as read, so the copies can be read again with new rules.
     pub pages: Vec<PageItem>,
     pub copies: Vec<Copy>,
+    /// The pages in no copy, in reading order.
+    pub left_out_pages: Vec<LeftOutPage>,
+    /// The values the owner gave for what the labels do not print.
+    pub given: Given,
     pub unseen_logos: Vec<UnseenLogo>,
     pub unseen_tags: Vec<UnseenTag>,
     /// The orders of the date's other live batches.
@@ -150,12 +157,12 @@ impl Draft {
         }
     }
 
-    /// Read the copies again with `workflows` (a logo or a tag answered): the owner's choices stay where
-    /// they still apply.
+    /// Read the copies again with `workflows` (a logo, a tag or a form answered) and the values given:
+    /// the owner's choices stay where they still apply.
     pub fn reclassify(&mut self, workflows: &Workflows) -> Result<(), BatchError> {
-        let names: Vec<&str> = self.files.iter().map(|f| f.filename.as_str()).collect();
-        let read = read_copies(self.pages.clone(), &names, workflows)?;
+        let read = read_copies(self.pages.clone(), workflows, &self.given);
         self.copies = read.copies;
+        self.left_out_pages = read.left_out;
         self.assign_accounts();
         self.unseen_logos = read.unseen_logos;
         self.unseen_tags = read.unseen_tags;
@@ -171,8 +178,8 @@ impl Draft {
     }
 }
 
-/// Read the chosen files on the worker and work out the draft. A page that cannot be placed, or a
-/// batch whose every order was saved earlier, stops it.
+/// Read the chosen files on the worker and work out the draft. A page that cannot be placed is
+/// left out; only a cancel or a file that cannot be read stops it.
 pub fn read_draft(request: ReadRequest<'_>) -> Result<Draft, BatchError> {
     let paths: Vec<PathBuf> = request.files.iter().map(|f| f.path.clone()).collect();
     let cancel = request.cancel;
@@ -183,19 +190,16 @@ pub fn read_draft(request: ReadRequest<'_>) -> Result<Draft, BatchError> {
             let _ = progress.send(Progress { page, pages });
         })
     })??;
-    let names: Vec<&str> = request.files.iter().map(|f| f.filename.as_str()).collect();
-    let read = read_copies(pages.clone(), &names, request.workflows)?;
+    let read = read_copies(pages.clone(), request.workflows, &request.given);
     let saved = saved_on(request.day, request.redo);
     let choices = Choices::default();
     let orders = sort_out(&read.copies, &saved, &choices)?;
-    if orders.kept.is_empty() && orders.repeats.is_empty() {
-        let ids: BTreeSet<&OrderId> = read.copies.iter().map(|c| &c.order_id).collect();
-        return Err(BatchError::AllSavedEarlier { orders: ids.len() });
-    }
     let mut draft = Draft {
         files: request.files,
         pages,
         copies: read.copies,
+        left_out_pages: read.left_out,
+        given: request.given,
         unseen_logos: read.unseen_logos,
         unseen_tags: read.unseen_tags,
         saved,

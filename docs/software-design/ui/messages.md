@@ -1,28 +1,40 @@
 # Messages
 
-Every message says what happened and what to do. A read's stops are all named at once, each under its file:
-the bold words on the row, the rest when the row is opened ([D-UI-21](../decisions/ui-screens.md)). A **stop** ends the step with nothing written; a
-**warning** is listed and the batch can still be saved.
+Every message says what happened and what to do. A **block** marks its file on the New batch list, short
+until opened, and greys **Read labels** until the file is taken off; a **stop** ends the step with nothing
+written; a **warning** is counted on the Warnings card and the batch can still be saved
+([D-APP-59](../decisions/app.md), [D-UI-39](../decisions/ui-screens.md)).
 
 ## Reading a batch
 
 | Kind | When | Message |
 |---|---|---|
-| Stop | Pages without a packing slip | **No packing slip** · `<file>`, pages `<list>`. In the seller centre, download the labels again with Shipping label + Packing slip. |
-| Stop | A label part without an Order ID | **No Order ID** · `<file>`, pages `<list>`. It does not look like a label download the app knows. Check the file. |
-| Stop | A page with no label and no label before it in its file | **Page without a label** · `<file>`, pages `<list>`. It carries no label and continues none. Download the labels again. |
-| Stop | A continuation page of another order than the label before it | **Order mixed up** · `<file>`, page `<p>`. Order `<id>` follows the label of order `<id>`. Download the labels again. |
-| Stop | A page headed *Packing List* | **Packing list, not a label** · `<file>`, pages `<list>`. The shop's list is no shipping label. Remove it from the file and read again. |
-| Stop | A file cannot be opened | **Not a readable PDF** · `<file>`. It may be damaged or still downloading. Download it again. |
-| Stop | Every order already saved on this date | **All `<n>` orders were already saved today** (batch `<b>`). These labels were prepared before; nothing to do. |
-| Warning | Orders already saved on this date | **`<n>` orders were already saved today** and are left out: `<tracking ID>` (batch `<b>`, `<b>-<code>`, `<time>`), … |
+| Not added | A dropped file that is no PDF | Under the list: *Not a PDF, not added: `<names>`* |
+| Block | A file that does not start as a PDF | **Not a PDF** · The file is no PDF. Take it off. |
+| Block | A file locked by a password | **Password protected** · Open it in a PDF reader, save a copy without the password, and add that copy. |
+| Block | A file that does not open | **Damaged PDF** · It may be damaged or still downloading. Download it again. |
+| Block | The same bytes as a file above it | **Same file as file `<n>`** · The same file is listed twice. Take one off. |
+| Block | An input of a live batch of this date | **Used in batch `<b>`** · A saved batch of this date read this file. Take it off. |
+| Block | Any of the above, under the list | *`<n>` files cannot be read. Take them off to read the labels.*; **Read labels**' tooltip *Take off the files marked in red first* |
+| Stop | `parser.toml` or `config.toml` has a mistake | A card: **`<file>` has a mistake**, *Line `<n>`* and the line as written, the reason, *Fix this line, then read again.*, **Show** |
+| Question | A label page with no Order ID, an order with no tracking ID, orders the clues name no courier for | [The read questions](new-batch.md#the-read-questions) |
+| Warning | Pages left out | *Cannot read `<n>` pages*; per page *Not a label*, *No Order ID*, *Names another order*, each *, left out* |
+| Warning | Packing list pages | *`<n>` packing list pages left out*; per page *Packing list, left out* |
+| Warning | No tracking ID or courier after the questions | *Cannot read all info of `<n>` orders*; per order *No tracking ID read*, *Courier unknown*, or one clue alone: *Courier unclear: the tracking ID fits `<B>`, no logo* |
+| Warning | The clues name two couriers: logo (or the printed site) and tracking ID, or a tracking ID two forms fit | *`<n>` orders with conflicting courier clues*; per order *Courier unclear: the logo says `<A>`, the tracking ID fits `<B>`* |
+| Warning | Values typed or picked | *`<n>` orders with values given by hand*; per order *Order ID typed*, *Tracking ID typed*, *Courier chosen* |
+| Warning | A label without a packing slip | *`<n>` orders have no packing list*; per order *No packing list* |
+| Warning | The slip on the page after the label | *`<n>` labels have the packing list on the next page*; per order *Packing list on the next page* |
+| Warning | No area read | Per order *No area read* |
+| Warning | `Qty Total` differs from the lines | *`<n>` orders whose slip total differs*; per order *Slip total `<a>`, its lines add up to `<b>`* |
+| Warning | Repeated copies | *`<n>` repeated copies left out*; per copy *Repeated copy, left out* |
+| Warning | Orders already saved on this date, the same label | *`<n>` orders already saved in batch `<b>`, left out*; per copy *Already saved in batch `<b>`, left out*; a file whose every order was, marked *Used in batch `<b>`* |
+| Warning | Two files with the same orders | *2 files hold the same orders*; each marked *Same orders as file `<n>`* |
+| Refused | **Save batch** of a batch with no order left | **No order is left to save.** |
 | Warning | **Check** found the batch's orders on the 7 dates before | **Saved on the 7 dates before: `<n>` orders**, then `<order ID>` · `<date>`, batch `<b>` · *the same label* / *differs: the tracking ID* |
 | Refused | The open batch changed while **Check** ran | **The batch changed while it was checked. Check again.** |
-| Warning | Orders that appear more than once | **`<n>` orders appear more than once in this batch:** `<m>` copies are left out (`<file>` page `<p>`, kept: `<file>` page `<p>`), … |
-| Warning | Courier not recognised | **Courier unknown for `<n>` orders:** `<tracking IDs>`. They are sorted normally; only a filter on `courier` cannot see them. |
-| Warning | `Qty Total` differs from the lines | **Slip total differs** for `<tracking ID>`: printed `<a>`, lines add up to `<b>`. Check that order's slip when packing. |
 | Refused | A shop name another account lists, or an account name taken | Under the field: **`<name>` is already a shop of `<account>`.** / **There is already an account `<name>`.** |
-| Warning | No tracking ID on a label | **No tracking ID read** for order `<order ID>`. Its label is saved as usual; only a filter on `tracking_id` cannot see it. |
+| Refused | A value typed that is empty or holds other than letters, digits and `-` | Under the box, and nothing is used |
 
 ## Saving, reverting, reprinting
 

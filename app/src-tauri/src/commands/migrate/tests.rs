@@ -36,7 +36,7 @@ fn as_schema_3_0(folder: &DateFolder) {
     let text = fs::read_to_string(&path).unwrap();
     let (body, _) = unseal(&text).unwrap();
     let old: String = body
-        .replace("schema = \"3.1\"", "schema = \"3.0\"")
+        .replace("schema = \"3.2\"", "schema = \"3.0\"")
         .lines()
         .filter(|line| !line.starts_with("shops = "))
         .map(|line| format!("{line}\n"))
@@ -60,7 +60,7 @@ fn start_names_the_files_and_writes_nothing_before_the_answer() {
     assert_eq!(
         info.migration,
         Some(Migration {
-            to: "3.1".into(),
+            to: "3.2".into(),
             files: vec![MigrationFile {
                 date: "2026-10-07".into(),
                 schema: "3.0".into(),
@@ -95,7 +95,7 @@ fn migrate_writes_each_date_again_and_tells_its_progress() {
     assert_eq!(left.files, []);
     assert_eq!(*told.borrow(), [(0, 1)]);
     let text = day_toml(&folder);
-    assert!(text.starts_with("schema = \"3.1\"\n"), "{text}");
+    assert!(text.starts_with("schema = \"3.2\"\n"), "{text}");
     assert!(text.contains("shops = [\"Toko Alfa\"]"), "{text}");
     assert_eq!(pending(&state).unwrap(), None);
 }
@@ -115,7 +115,7 @@ fn a_date_that_cannot_be_migrated_stays_and_says_why_while_the_others_go_on() {
     assert_eq!(left.files.len(), 1);
     assert_eq!(left.files[0].date, "2026-10-08");
     assert!(left.files[0].reason.is_some());
-    assert!(day_toml(&folder).starts_with("schema = \"3.1\"\n"));
+    assert!(day_toml(&folder).starts_with("schema = \"3.2\"\n"));
     assert!(
         fs::read_to_string(other.dir().join("day.toml"))
             .unwrap()

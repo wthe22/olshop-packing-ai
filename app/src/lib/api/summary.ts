@@ -80,6 +80,8 @@ export interface Ledger {
   written: number;
   repeats: number;
   earlier: number;
+  // Pages that could not be read as labels.
+  unread: number;
 }
 
 // A batch's label PDFs and its ledger; `batch` is named on the day summary only.

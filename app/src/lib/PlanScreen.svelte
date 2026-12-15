@@ -12,7 +12,8 @@
   import type { SortKey } from "../lib/api/rules";
   import { listen } from "@tauri-apps/api/event";
   import { texts } from "../texts";
-  import { planButtons, ruleChoices, warningsByFile } from "./planFlow";
+  import { planButtons, ruleChoices } from "./planFlow";
+  import ReadReport from "./ReadReport.svelte";
   import AddGroupForm from "./AddGroupForm.svelte";
   import LabelOrderEditor from "./LabelOrderEditor.svelte";
   import { describe } from "./labelOrder";
@@ -64,13 +65,11 @@
   // The read result is fixed for the life of the screen; the view is then updated by `plan`.
   // (`untrack`: the screen starts from it once; it is not a value the read keeps in step.)
   let view = $state<batch.PlanView>(untrack(() => read.plan));
-  let showWarnings = $state(false);
   let showLeftOut = $state(false);
   const leftOut = $derived(leftOutLines(read.repeats));
   // What *Check* on the file list found on the dates before: a warning, also here.
   let showEarlier = $state(false);
   const earlier = $derived(read.earlier ? earlierLines(read.earlier) : []);
-  const warningGroups = $derived(warningsByFile(read.warnings));
   let expanded = $state<string[]>([]);
   // The batch's label order opened for a change under its line.
   let changingOrder = $state(false);
@@ -235,25 +234,7 @@
     </div>
   {/if}
 
-  <div class="warnings">
-    {#if read.warnings.length === 0}
-      <span class="muted">{texts.plan.warningsNone}</span>
-    {:else}
-      <button class="link" onclick={() => (showWarnings = !showWarnings)}>
-        {texts.plan.warnings(read.warnings.length)}
-      </button>
-      {#if showWarnings}
-        {#each warningGroups as group (group.file)}
-          <p class="warning-file">{group.file ?? texts.plan.otherWarnings}</p>
-          <ul>
-            {#each group.lines as line}
-              <li>{line}</li>
-            {/each}
-          </ul>
-        {/each}
-      {/if}
-    {/if}
-  </div>
+  <ReadReport report={read.report} />
 
   {#if error}
     <p class="error">{error}</p>
@@ -362,24 +343,6 @@
 
   .grow {
     flex: 1;
-  }
-
-  .warnings {
-    margin-bottom: 0.75rem;
-    font-size: 0.95rem;
-  }
-
-  .warnings ul {
-    margin: 0.2rem 0 0;
-    padding-left: 1.2rem;
-  }
-
-  /* The name of the file the warnings under it are about. */
-  .warning-file {
-    margin: 0.5rem 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
   }
 
   .rule {

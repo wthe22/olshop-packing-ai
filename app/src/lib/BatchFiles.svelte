@@ -1,15 +1,18 @@
 <script lang="ts">
   // A batch's file list: the drop hint with *Add files*, the chosen label PDFs and the foot with
-  // the selection summary and *Read labels*, or *Continue to the plan* while the read's repeats
-  // stand under the list. Every row keeps its name, pages, download time and *Remove* in the same
-  // columns; the marks (the orders also in other files, *used in batch n*, a problem) stand after
-  // the name in the room it leaves. A row's problem mark opens its pages and what to do
-  // under it. After a stopped read a line under the list counts the problems; *Details* opens
-  // them all. While the labels are read the screen's progress stands in the foot's place. The
-  // screen keeps the list and runs the commands; nothing is read or written here.
+  // the selection summary and *Read labels*, or *Continue to the plan* while the read stands under
+  // the list. Every row keeps its name, pages, download time and *Remove* in the same columns; the
+  // marks (the orders also in other files, a file that cannot be read, what the read found of a
+  // file) stand after the name in the room it leaves, and a mark opens what to do under it. A file
+  // that cannot be read greys *Read labels*, and a line under the list says so. After a read that
+  // found something, the files it found nothing in are listed first. While the labels are read the
+  // screen's progress stands in the foot's place. The screen keeps the list and runs the commands;
+  // nothing is read or written here.
   import type { Snippet } from "svelte";
   import type { FileCheck, ReadStop } from "../lib/api/batch";
-  import { marker, problemsByFile } from "./readProblems";
+  import type { ReportView } from "../lib/api/read";
+  import { showInFolder } from "../lib/api/start";
+  import { blockedFiles, marker, marksByFile, shownOrder, unfiledLines } from "./readProblems";
   import Icon from "./Icon.svelte";
   import { texts } from "../texts";
 
@@ -21,6 +24,7 @@
     note,
     alsoIn,
     stop,
+    report,
     reading,
     after,
     next,
@@ -32,14 +36,17 @@
     totalPages: number;
     busy: boolean;
     error: string | null;
-    // The files just chosen that were already listed by their bytes, named with the listed one.
+    // The files just dropped that are no PDF, named: they are not listed.
     note: string | null;
-    // A file's line when it holds a repeat, by its path.
+    // A file's line when it holds a repeat, by its path; a file that holds the same orders as
+    // another says so by its mark alone.
     alsoIn: Map<string, string>;
     stop: ReadStop | null;
+    // What the open read found, for the marks and the order; `null` before a read.
+    report: ReportView | null;
     // The progress while the labels are read, in the foot's place; `null` when not reading.
     reading: Snippet | null;
-    // What stands between the list and the foot: the read's repeats.
+    // What stands between the list and the foot: the read's warnings and repeats.
     after: Snippet | null;
     // *Continue to the plan* in place of *Read labels*, `ready` once nothing waits for a pick.
     next: { ready: boolean; onContinue: () => void } | null;
@@ -48,17 +55,26 @@
     onRead: () => void;
   } = $props();
 
-  const problems = $derived(problemsByFile(listed, stop));
-  const problemCount = $derived(
-    [...problems.byFile.values()].reduce((sum, lines) => sum + lines.length, 0) + problems.unfiled.length,
-  );
-  // The files whose problems are open, by path.
+  const words = texts.readProblems;
+  const marks = $derived(marksByFile(listed, stop, report));
+  const blocked = $derived(blockedFiles(marks));
+  const unfiled = $derived(unfiledLines(stop, listed));
+  const shown = $derived(shownOrder(listed, marks, report));
+  // The files whose marks are open, by path.
   let opened = $state<string[]>([]);
-  const allOpen = $derived(problems.byFile.size > 0 && [...problems.byFile.keys()].every((path) => opened.includes(path)));
+  let showError = $state<string | null>(null);
 
   const toggle = (path: string) =>
     (opened = opened.includes(path) ? opened.filter((item) => item !== path) : [...opened, path]);
-  const toggleAll = () => (opened = allOpen ? [] : [...problems.byFile.keys()]);
+
+  async function show(path: string) {
+    showError = null;
+    try {
+      await showInFolder(path);
+    } catch (e) {
+      showError = String(e);
+    }
+  }
 </script>
 
 <div class="drop">
@@ -75,19 +91,21 @@
 
 {#if listed.length > 0}
   <ul class="files">
-    {#each listed as file, index (file.path)}
-      {@const line = alsoIn.get(file.path)}
-      {@const lines = problems.byFile.get(file.path)}
+    {#each shown as { file, number } (file.path)}
+      {@const same = report?.files.some((found) => found.path === file.path && found.same_orders_as.length > 0)}
+      {@const line = same ? undefined : alsoIn.get(file.path)}
+      {@const lines = marks.get(file.path) ?? []}
+      {@const blocks = lines.some((mark) => mark.blocks)}
+      {@const helps = lines.filter((mark) => mark.help !== "")}
       {@const open = opened.includes(file.path)}
-      <li class:stopped={lines !== undefined}>
+      <li class:stopped={blocks}>
         <div class="row">
           <span class="lead">
-            <span class="name"><span class="number">{index + 1}</span>{file.name}</span>
+            <span class="name"><span class="number">{number}</span>{file.name}</span>
             {#if line}<span class="used">{line}</span>{/if}
-            {#if file.used_in_batch !== null}
-              <span class="used">{texts.newBatch.usedInBatch(file.used_in_batch)}</span>
-            {/if}
-            {#if lines}
+            {#if lines.length > 0 && helps.length === 0}
+              <span class="used">{lines.map((mark) => mark.name).join(" · ")}</span>
+            {:else if lines.length > 0}
               <button class="mark" class:open aria-expanded={open} onclick={() => toggle(file.path)}>
                 {marker(lines)}<Icon name="chevron" size={14} />
               </button>
@@ -102,11 +120,11 @@
             onclick={() => onRemove(file.path)}>{texts.newBatch.remove}</button
           >
         </div>
-        {#if lines && open}
+        {#if helps.length > 0 && open}
           <dl class="problems">
-            {#each lines as line}
-              <dt>{line.name}{#if line.pages}<span class="where">{line.pages}</span>{/if}</dt>
-              <dd>{line.help}</dd>
+            {#each lines as mark}
+              <dt>{mark.name}</dt>
+              <dd>{mark.help}</dd>
             {/each}
           </dl>
         {/if}
@@ -115,19 +133,27 @@
   </ul>
 {/if}
 
-{#if stop}
-  <div class="stopped-line">
-    <span>{texts.readProblems.stopped(problemCount, problems.byFile.size)}</span>
-    {#if problems.byFile.size > 0}
-      <button class="mark" class:open={allOpen} aria-expanded={allOpen} onclick={toggleAll}>
-        {texts.readProblems.details}<Icon name="chevron" size={14} />
-      </button>
-    {/if}
-  </div>
-  {#each problems.unfiled as line}
-    <p class="unfiled">{line.name}{#if line.pages}<span class="where">{line.pages}</span>{/if}</p>
-  {/each}
+{#if blocked > 0 && !reading}
+  <p class="stopped-line">{words.blocked(blocked)}</p>
 {/if}
+
+{#if stop?.rules}
+  {@const rules = stop.rules}
+  <div class="rules">
+    <div class="rules-head">
+      <span class="rules-title">{words.rules.title(rules.file)}</span>
+      <button onclick={() => show(rules.path)}>{words.rules.show}</button>
+    </div>
+    <div class="rules-line"><span class="at">{words.rules.line(rules.line)}</span><code>{rules.text}</code></div>
+    <p>{rules.reason}</p>
+    <p class="muted">{words.rules.help}</p>
+    {#if showError}<p class="error">{showError}</p>{/if}
+  </div>
+{/if}
+
+{#each unfiled as line}
+  <p class="unfiled">{line}</p>
+{/each}
 
 {#if after && !reading}
   {@render after()}
@@ -146,7 +172,12 @@
       {#if !next.ready}<span class="muted">{texts.repeats.pickAll}</span>{/if}
       <button class="primary" disabled={!next.ready} onclick={next.onContinue}>{texts.repeats.continue}</button>
     {:else}
-      <button class="primary" disabled={listed.length === 0} onclick={onRead}>
+      <button
+        class="primary"
+        disabled={listed.length === 0 || blocked > 0}
+        title={blocked > 0 ? words.readBlocked : undefined}
+        onclick={onRead}
+      >
         {texts.newBatch.read}
       </button>
     {/if}
@@ -289,18 +320,54 @@
     color: var(--text-muted);
   }
 
-  .where {
-    margin-left: 0.5rem;
-    font-weight: 400;
+  .stopped-line {
+    margin: -0.25rem 0 0.75rem;
+    color: var(--danger);
+  }
+
+  /* A rules file that does not load: the file, its line as written, why, and what to do. */
+  .rules {
+    margin: 0 0 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-lg);
+    background: var(--danger-bg);
+  }
+
+  .rules p {
+    margin: 0.35rem 0 0;
+  }
+
+  .rules-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .rules-title {
+    color: var(--danger);
+    font-weight: 600;
+  }
+
+  .rules-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+  }
+
+  .rules-line .at {
+    color: var(--text-muted);
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
-  .stopped-line {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: -0.25rem 0 0.75rem;
-    color: var(--danger);
+  .rules-line code {
+    padding: 0.1rem 0.4rem;
+    background: var(--surface);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
   }
 
   .unfiled {

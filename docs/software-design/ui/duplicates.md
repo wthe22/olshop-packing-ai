@@ -12,12 +12,15 @@ dates before, are under the same list ([D-UI-37](../decisions/ui-screens.md)).
 
 ## A file printed again
 
-Two files that hold the same orders, every copy printing the same, stop the read like any other read
-problem: each is marked *Same 200 orders as file 2* and, opened, says "One of them may be a reprint. Take
-one off and read again." There is no **Continue**: the owner takes one off and presses **Read labels**
-again. Taking one off takes the other's mark too, as the mark is about the pair.
+Two files that hold the same orders, every copy printing the same, are read like any repeat
+([D-APP-59](../decisions/app.md)): the first file's copies are kept, the second's left out. Each file is
+marked *Same orders as file 2*, and the Warnings card counts *2 files hold the same orders*. The owner may
+take one off and read again. Taking one off takes the other's mark too, as the mark is about the pair. The
+same bytes under two paths are a block instead: *Same file as file 1* ([New batch](new-batch.md)).
 
 ## After the read
+
+A file that holds the same orders as another is marked *Same orders as file `<n>`* and has no *also in* line.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -74,9 +77,9 @@ again. Taking one off takes the other's mark too, as the mark is about the pair.
 An order that a live batch of the date saved (of any account; an amend leaves out its own batch):
 
 - **Its copies print the same** as the saved one (tracking ID, courier, page count): every copy is left out
-  with the reason `saved_earlier` and that batch. A line under the list counts them, and each order is
-  named with its batch: *580… · batch 1*; more than five stay behind a closed **Details**. A read of
-  nothing else stops: *All 12 orders were already saved today*.
+  with the reason `saved_earlier` and that batch. The Warnings card counts them, *12 orders already saved
+  in batch 1, left out*, and **Details** names each with its pages; a file whose every order was saved is
+  marked *Used in batch 1*. **Save batch** of nothing else is refused: *No order is left to save.*
 - **A copy prints otherwise** (as after a change of shipping): the order joins **Changed orders**, marked
   *Saved in batch 1* and what differs. **Keep batch 1's**, with that batch's courier and tracking ID, leaves
   every copy out; a copy picked is saved in this batch too, and the date then holds the order twice, once

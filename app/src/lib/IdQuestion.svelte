@@ -1,0 +1,254 @@
+<script lang="ts">
+  // The Order ID or tracking-ID question: the label page beside the answers. The ID is typed for
+  // this batch only, or a form is added that finds it on every read: an Order ID form, or the form
+  // of the courier the label names; with no courier named, *New courier* makes one with its form.
+  // Only the view lives here; the flow is in `readQuestions.ts` and the answers are sent by the
+  // caller.
+  import { untrack } from "svelte";
+  import type { CourierEdit } from "./api/couriers";
+  import type { Question } from "./readQuestions";
+  import { draftForm, fits } from "./courierForm";
+  import CourierForm from "./CourierForm.svelte";
+  import Dialog from "./Dialog.svelte";
+  import QuestionPage from "./QuestionPage.svelte";
+  import { texts } from "../texts";
+
+  let {
+    question,
+    busy,
+    error,
+    onUse,
+    onForm,
+    onNewCourier,
+    onSkip,
+    onSkipAll,
+    onAbort,
+  }: {
+    question: Extract<Question, { kind: "order_id" | "tracking_id" }>;
+    busy: boolean;
+    error: string | null;
+    onUse: (value: string) => void;
+    // The form written; the error to show, or null.
+    onForm: (form: string) => Promise<string | null>;
+    onNewCourier: (edit: CourierEdit) => Promise<string | null>;
+    onSkip: () => void;
+    onSkipAll: () => void;
+    onAbort: () => void;
+  } = $props();
+
+  const words = texts.questions;
+  const asked = $derived(question.asked);
+  const guess = $derived(asked.guess);
+  const courier = $derived(question.kind === "tracking_id" ? question.asked.courier : null);
+  const last = $derived(question.kind === "order_id" ? question.asked.last : question.asked.at.page);
+
+  // What is open: the typed ID, the form, or a new courier.
+  let mode = $state<"type" | "form" | "courier">("type");
+  let typed = $state(untrack(() => question.asked.guess ?? ""));
+  let form = $state("");
+  let formError = $state<string | null>(null);
+  let saving = $state(false);
+
+  // Another question opens on its typed ID, drafted from its guess.
+  let shownKey = $state(untrack(() => question.key));
+  $effect(() => {
+    if (question.key !== shownKey) {
+      shownKey = question.key;
+      mode = "type";
+      typed = question.asked.guess ?? "";
+      formError = null;
+    }
+  });
+
+  const fit = $derived(form.trim() === "" ? undefined : fits(form.trim(), guess ?? ""));
+  const hint = $derived.by(() => {
+    if (fit === null) return words.form.notRegex;
+    if (guess === null || fit === undefined) return words.form.hint;
+    return fit ? words.form.fits(guess) : words.form.fitsNot(guess);
+  });
+
+  function openForm() {
+    form = courier?.form ?? (guess === null ? "" : draftForm(guess));
+    formError = null;
+    mode = "form";
+  }
+
+  async function saveForm() {
+    if (form.trim() === "" || fit === null) return;
+    saving = true;
+    formError = await onForm(form.trim());
+    saving = false;
+    if (formError === null) mode = "type";
+  }
+
+  // Esc leaves the form only, before the question sees the key.
+  function onKey(event: KeyboardEvent) {
+    if (event.key !== "Escape" || mode !== "form") return;
+    event.preventDefault();
+    event.stopPropagation();
+    mode = "type";
+  }
+</script>
+
+<svelte:window onkeydowncapture={onKey} />
+
+<Dialog
+  title={question.kind === "order_id" ? words.orderId.title : words.trackingId.title(question.asked.order_id)}
+  width="52rem"
+>
+  <div class="question">
+    <QuestionPage at={asked.at} />
+    <div class="answers">
+      <p class="where">{words.where(asked.file, asked.at.page, last)}</p>
+      <p>{question.kind === "order_id" ? words.orderId.intro : words.trackingId.intro}</p>
+
+      {#if mode === "courier"}
+        <CourierForm
+          token={guess}
+          asks="required"
+          submit={texts.couriers.add}
+          cancel={words.back}
+          onSubmit={onNewCourier}
+          onCancel={() => (mode = "type")}
+        />
+      {:else if mode === "form"}
+        <form
+          onsubmit={(event) => {
+            event.preventDefault();
+            saveForm();
+          }}
+        >
+          <label>
+            <span>{words.form.field}</span>
+            <input class="mono" bind:value={form} spellcheck="false" />
+          </label>
+          <span class="hint" class:off={fit === null || (guess !== null && fit === false)}>{hint}</span>
+          {#if courier}<span class="hint">{words.trackingId.courierForm(courier.name)}</span>{/if}
+          {#if formError}<p class="refused">{formError}</p>{/if}
+          <div class="row">
+            <button class="primary" type="submit" disabled={saving || form.trim() === "" || fit === null}>{words.save}</button>
+            <button type="button" onclick={() => (mode = "type")}>{words.back}</button>
+          </div>
+        </form>
+      {:else}
+        <form
+          onsubmit={(event) => {
+            event.preventDefault();
+            if (typed.trim() !== "") onUse(typed.trim());
+          }}
+        >
+          <label>
+            <span>{question.kind === "order_id" ? words.orderId.field : words.trackingId.field}</span>
+            <input class="mono" bind:value={typed} spellcheck="false" />
+          </label>
+          <span class="hint">{words.thisBatch}</span>
+          {#if error}<p class="refused">{error}</p>{/if}
+          <div class="row">
+            <button class="primary" type="submit" disabled={busy || typed.trim() === ""}>{words.use}</button>
+            {#if question.kind === "order_id" || courier}
+              <button type="button" disabled={busy} onclick={openForm}>{courier ? words.changeForm : words.addForm}</button>
+            {:else}
+              <button type="button" disabled={busy} onclick={() => (mode = "courier")}>{words.newCourier}</button>
+            {/if}
+          </div>
+        </form>
+      {/if}
+
+      <div class="leave">
+        <button disabled={busy} onclick={onSkip}>{words.skip}</button>
+        <button disabled={busy} onclick={onSkipAll}>{words.skipAll}</button>
+        <span class="grow"></span>
+        <button disabled={busy} title={words.abortTitle} onclick={onAbort}>{words.abort}</button>
+      </div>
+    </div>
+  </div>
+</Dialog>
+
+<style>
+  /* The label page on the left, the answers beside it; one above the other in a narrow window. */
+  .question {
+    display: grid;
+    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .question {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .answers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-height: 100%;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .where {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+
+  .hint {
+    margin-left: 7.25rem;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+
+  .hint.off,
+  .refused {
+    color: var(--danger);
+  }
+
+  .refused {
+    margin-left: 7.25rem;
+    font-size: 0.88rem;
+  }
+
+  .row {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: 7.25rem;
+  }
+
+  /* Skip, Skip all and Abort at the foot, apart from the answer. */
+  .leave {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .grow {
+    flex: 1;
+  }
+</style>

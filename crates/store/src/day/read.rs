@@ -341,6 +341,7 @@ fn batch_saved(
         contents: batch_contents,
         orders,
         left_out: batch.left_out.clone(),
+        left_out_pages: batch.left_out_pages.clone(),
         outputs,
         warnings: findings(&batch.warnings, |input| &input.warnings),
         errors: findings(&batch.errors, |input| &input.errors),

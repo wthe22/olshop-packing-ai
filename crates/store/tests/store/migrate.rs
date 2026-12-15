@@ -19,7 +19,7 @@ fn written_by_3_0(folder: &DateFolder) {
     let text = fs::read_to_string(&path).unwrap();
     let (body, _) = unseal(&text).unwrap();
     let old: String = body
-        .replace("schema = \"3.1\"", "schema = \"3.0\"")
+        .replace("schema = \"3.2\"", "schema = \"3.0\"")
         .lines()
         .filter(|line| !line.starts_with("shops = "))
         .map(|line| format!("{line}\n"))

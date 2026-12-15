@@ -44,9 +44,6 @@ export function leftOutLines(repeats: RepeatView[]): string[] {
   });
 }
 
-// Each order saved earlier today that printed the same: "580… · batch 1".
-export const savedTodayLines = (read: ReadResult): string[] =>
-  read.saved_today.map((order) => texts.repeats.savedTodayOrder(order.order_id, order.batch));
 
 // Each order *Check* found on the dates before: "580… · Mon, 14 Dec, batch 1 · the same label".
 export const earlierLines = (earlier: EarlierView[]): string[] =>

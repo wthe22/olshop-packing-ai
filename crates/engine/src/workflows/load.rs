@@ -81,6 +81,7 @@ pub fn load_workflows(parser: &str, config: &str) -> Result<Workflows, Workflows
         couriers: parser.couriers,
         classifiers: parser.classifiers,
         not_courier_logos: parser.not_courier_logos,
+        order_id_forms: parser.order_id_forms,
         delete_output_pdfs_after_days: config.delete_output_pdfs_after_days,
         accounts: config.accounts,
         sort_rules: config.sort_rules,

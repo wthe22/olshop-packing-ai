@@ -25,6 +25,7 @@ export const startTexts = {
     // migration lists those above the oldest date's schema.
     changes: {
       "3.1": ["Added the shop names of each input PDF"],
+      "3.2": ["Added the pages each batch left out"],
     } as Record<string, readonly string[]>,
     migrate: "Migrate",
     readOnly: "Open read-only",

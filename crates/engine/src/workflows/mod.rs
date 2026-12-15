@@ -9,6 +9,7 @@ mod config_file;
 mod couriers;
 mod edit;
 mod load;
+mod order_ids;
 mod parser_file;
 mod remember;
 
@@ -31,6 +32,7 @@ pub use self::edit::{
     rules_without_order, set_rule_enabled, write_legacy_orders, write_rule,
 };
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
+pub use self::order_ids::{FormError, add_order_id_form};
 pub use self::remember::{LogoIs, remember_logo, remember_tag};
 
 pub const PARSER_FILE: &str = "parser.toml";
@@ -55,6 +57,8 @@ pub struct Workflows {
     pub classifiers: Vec<Classifier>,
     /// Header images answered *Not a courier*, by their byte hash.
     pub not_courier_logos: Vec<String>,
+    /// The owner's Order ID forms, tried after the built-in ones.
+    pub order_id_forms: Vec<IdForm>,
     /// The output PDFs of the dates older than this many days (at least 1) are deleted at each
     /// start; none: never.
     pub delete_output_pdfs_after_days: Option<u16>,
@@ -105,23 +109,23 @@ pub struct Classifier {
     pub logos: Vec<String>,
     /// XXH3-64 of a masked logo's 64 × 64 appearance.
     pub shapes: Vec<String>,
-    pub tracking_id: Option<TrackingForm>,
+    pub tracking_id: Option<IdForm>,
     /// Printed text that stands in for the logo where no header image can be read.
     pub text: Vec<String>,
     /// The service tags of an instant-service label.
     pub instant_tags: Vec<String>,
 }
 
-/// A tracking-ID form: a token must match it fully.
+/// A tracking-ID or Order ID form: a token must match it fully.
 #[derive(Clone, Debug)]
-pub struct TrackingForm {
+pub struct IdForm {
     pub source: String,
     pub full: Regex,
     /// For the whitespace-collapsed text of a spaced-out page.
     pub unanchored: Regex,
 }
 
-impl TrackingForm {
+impl IdForm {
     pub fn matches(&self, token: &str) -> bool {
         self.full.is_match(token)
     }

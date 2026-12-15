@@ -33,11 +33,45 @@ with the code:
 
 - `day.toml` 3 since 0.8.0
 - `day.toml` 3.1 since 0.9.0
+- `day.toml` 3.2 since 0.10.0-alpha.12
 - `orders.csv` 2 since 0.8.0
 - `order-contents.toml` 1 since 0.8.0
 - `parser.toml` 1 since 0.8.0
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
+
+## 0.10.0-alpha.12 — 2026-12-15
+
+### Day screen
+- [New] **Left out ▸** lists the pages left out
+  By file and page, to print by hand from the input PDF.
+
+### Reading labels
+- [Changed] A page the app cannot read no longer stops the batch
+  It is asked about, or left out with a warning: a packing list page, a page that is no label, a label
+  with no Order ID. A label without a packing slip saves with no items.
+- [New] Questions for what a label does not print
+  A page with no Order ID, an order with no tracking ID, orders whose courier is unclear: type the value
+  for this batch, or teach the app a form. **Skip**, **Skip all** or **Abort**.
+- [New] A file that cannot be read is marked as soon as it is added
+  *Not a PDF*, *Password protected*, *Damaged PDF*, the same file twice, or a file a saved batch read.
+  **Read labels** stays grey until it is taken off.
+- [New] A Warnings card counts what the read found
+  **Details** opens a table of each file's pages and orders. With nothing to warn about, the Plan screen
+  opens at once; otherwise the files with something found move to the bottom.
+- [Improved] A mistake in `parser.toml` names its line, with **Show**
+
+### Plan screen
+- [Changed] The warnings are the same card as on New batch
+
+### Summary PDFs
+- [Improved] The figures count the pages not read
+
+### Data files
+- [New] `day.toml` keeps each batch's pages left out
+  Schema 3.2. A date saved before has none, and **Migrate** writes it as 3.2.
+- [New] `parser.toml` can hold Order ID forms
+  **Add form** on the Order ID question writes them under `[order_id]`.
 
 ## 0.10.0-alpha.11 — 2026-12-15
 

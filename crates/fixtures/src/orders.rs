@@ -272,6 +272,53 @@ const SLIP_ORDERS: [Spec; 21] = [
     ),
 ];
 
+/// The orders of `labels-problems.pdf`, each with one thing the reader cannot do: a label read
+/// whole, one with no Order ID, one with no tracking ID, one whose tracking ID fits no courier, one
+/// whose J&T site and 12-digit SiCepat ID name two couriers, one with no packing slip, and one
+/// whose slip is on the next page.
+pub fn problem_labels() -> Vec<Label> {
+    let label =
+        |suffix: &str, tracking_id: &'static str, courier: &'static str, slip: bool| Label {
+            order_id: if suffix.is_empty() {
+                String::new()
+            } else {
+                order_id(suffix)
+            },
+            tracking_id,
+            courier,
+            prints_jet_site: courier == "J&T Express",
+            ship_by: Some("09/10/2026 12:00".into()),
+            spaced: false,
+            sender: Sender::Right(SHOP),
+            area: Some(AREAS[1]),
+            weight_grams: Some(WEIGHTS[1]),
+            slip: slip.then(|| Slip {
+                rows: vec![row(&SPION, 1, "Kanan")],
+                qty_total: 1,
+                message: None,
+            }),
+            style: Style::Glyphs,
+        };
+    vec![
+        label("801", "JY0000000801", "J&T Express", true),
+        label("", "JY0000000802", "J&T Express", true),
+        label("803", "", "", true),
+        label("804", "ZZ0000000804", "", true),
+        label("805", "000000000805", "J&T Express", true),
+        label("806", "JY0000000806", "J&T Express", false),
+        label("807", "JY0000000807", "J&T Express", false),
+    ]
+}
+
+/// The slip of the split label of `labels-problems.pdf`, printed on the page after it.
+pub fn split_slip() -> Slip {
+    Slip {
+        rows: vec![row(&COVER, 2, "Hitam")],
+        qty_total: 2,
+        message: None,
+    }
+}
+
 fn order_id(suffix: &str) -> String {
     format!("580000000000000{suffix}")
 }

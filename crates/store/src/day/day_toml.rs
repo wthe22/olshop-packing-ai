@@ -4,14 +4,17 @@
 
 use jiff::civil::Date;
 use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId};
-use packing_engine::record::{Datetime, ItemPick, LabelSortRule, LeftOutCopy, Sha256};
+use packing_engine::record::{
+    Datetime, ItemPick, LabelSortRule, LeftOutCopy, LeftOutPages, Sha256,
+};
 use packing_engine::schema::Schema;
 use serde::{Deserialize, Serialize};
 
 use super::numbered::Numbered;
 
 /// 3.1: the date's truth; a group's `press_print_time` and `is_printed`; an input's `shops`.
-pub const DAY_TOML_SCHEMA: Schema = Schema::new(3, 1);
+/// 3.2: a batch's `left_out_pages`.
+pub const DAY_TOML_SCHEMA: Schema = Schema::new(3, 2);
 
 const SEAL: &str = "# sha256: ";
 
@@ -73,6 +76,8 @@ pub(super) struct LabelBatch {
     pub errors: Vec<String>,
     #[serde(default)]
     pub left_out: Vec<LeftOutCopy>,
+    #[serde(default)]
+    pub left_out_pages: Vec<LeftOutPages>,
     pub order_count: u16,
     pub summary_pdf_path: String,
 }

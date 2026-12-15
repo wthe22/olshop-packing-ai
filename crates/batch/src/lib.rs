@@ -32,7 +32,9 @@ pub use correct::{Unseen, UnseenWhat};
 pub use differences::{Difference, Field};
 pub use draft::{Draft, ReadRequest, read_draft};
 pub use error::BatchError;
-pub use files::{CheckedFiles, ChosenFile, check_files, look_at_files};
+pub use files::{
+    CheckedFiles, ChosenFile, FileProblem, UnreadableFile, check_files, look_at_files,
+};
 pub use range::{RangeRequest, RangeSummary, range_summary, save_range_summary};
 pub use read_again::{
     ReadAgain, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep, commit_read_again,

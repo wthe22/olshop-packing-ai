@@ -9,7 +9,7 @@ use std::path::Path;
 use serde::Deserialize;
 
 use crate::orders_csv;
-use crate::record::{Batch, Content, Group, Input, LeftOut, Order};
+use crate::record::{Batch, Content, Group, Input, LeftOut, LeftOutPages, Order};
 
 pub(crate) const DAY: &str = "day.toml";
 const ORDERS: &str = "orders.csv";
@@ -48,6 +48,8 @@ struct BatchToml {
     result_groups: Vec<GroupToml>,
     #[serde(default)]
     left_out: Vec<LeftOut>,
+    #[serde(default)]
+    left_out_pages: Vec<LeftOutPages>,
 }
 
 #[derive(Deserialize)]
@@ -124,6 +126,7 @@ impl DateFiles {
                 .cloned()
                 .collect(),
             left_out: batch.left_out.clone(),
+            left_out_pages: batch.left_out_pages.clone(),
             groups: (batch.result_groups.iter())
                 .map(|group| Group {
                     code: group.code.clone(),

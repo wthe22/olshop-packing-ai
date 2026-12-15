@@ -2,20 +2,23 @@
 
 ## The messages you will meet
 
-A **stop** ends the step and writes nothing. A **warning** is listed under **Warnings ▸**; the batch
+A **stop** ends the step and writes nothing. A **warning** is counted on the **Warnings** card; the batch
 can still be saved. The full list is in [the screens' messages](../software-design/ui/messages.md).
 
 | Message | What to do |
 |---|---|
-| **These labels have no packing slip.** | You downloaded plain labels. In the seller centre, download again with **Shipping label + Packing slip**. |
-| **Page `<p>` of `<file>` has no Order ID.** | The file does not look like a label download. Take it off the list and use the right file. |
-| **`<file>` cannot be read as a PDF.** | It may be damaged or still downloading: download it again. |
-| **All `<n>` orders were already saved today** | These labels were done in an earlier batch of this date. Nothing to do. |
-| **`<n>` orders were already saved today** and are left out | A warning: those orders are skipped. Take the file off the list if you did not mean to read it again. |
-| **`<n>` orders are in the files more than once** | A warning: the copies left out are counted; the copy of each order was settled on the file list ([Repeated orders](02-a-day.md#repeated-orders)). |
-| **Same `<n>` orders as file `<f>`** | Two files hold the same orders: one may be a reprint. Take one off and read again. |
-| **Courier unknown** for some orders | A warning: they are sorted normally; only a filter on the courier cannot see them. |
-| **Slip total differs** | A warning: check that order's packing slip when you pack it. |
+| **Not a PDF**, **Password protected**, **Damaged PDF** on a file | Click the mark: it says what to do. Take the file off to read the others. |
+| **Same file as file `<f>`** | The same file is listed twice. Take one off. |
+| **Used in batch `<b>`** | A saved batch of this date read this file. Take it off. |
+| **parser.toml has a mistake** | Fix the line it names (**Show** opens the folder), then read again. |
+| **`<n>` orders have no packing list** | You downloaded plain labels: those orders go to the rest group with no items. Download again with **Shipping label + Packing slip** if you need them sorted. |
+| **Cannot read `<n>` pages** | Those pages are left out: open **Details** to see which, and print them by hand from the input PDF. |
+| **`<n>` orders already saved in batch `<b>`, left out** | Those labels were done in an earlier batch of this date. Take the file off if you did not mean to read it again. |
+| **No order is left to save.** | Every order of the files was saved already. Nothing to do. |
+| **`<n>` repeated copies left out** | The copy of each order was settled on the file list ([Repeated orders](02-a-day.md#repeated-orders)). |
+| **Same orders as file `<f>`** | Two files hold the same orders: one may be a reprint. Only the first file's copies are kept. |
+| **Cannot read all info of `<n>` orders** | No tracking ID or courier: they are sorted normally; only a filter on those cannot see them. |
+| **Slip total differs** | Check that order's packing slip when you pack it. |
 | **`<file>` is open in another program.** | Close the PDF viewer, then press the button again. |
 | **The data folder cannot be opened** | It cannot be written, or `parser.toml` or `config.toml` has an error (its line and column are named). **Open read-only** to look at the data; fix the cause, then start Packing again ([When the data folder cannot be opened](01-setup.md#when-the-data-folder-cannot-be-opened)). |
 | **Saving batch `<n>` of `<date>` did not finish** (or another change) | Packing stopped in the middle: **Resume** finishes it, **Discard** puts the date back ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |

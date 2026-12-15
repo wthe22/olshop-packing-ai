@@ -1,4 +1,5 @@
-//! V3, the ledger — every page of every input in exactly one written or left-out copy — and V4,
+//! V3, the ledger — every page of every input in exactly one written or left-out copy, or left out
+//! as a page that could not be read as a label — and V4,
 //! the orders: unique in the batch and in the date's other live batches, each left-out copy
 //! naming what it was left out for, no shop under two accounts; and the batch's number.
 
@@ -27,6 +28,12 @@ pub(crate) fn check_ledger(batch: &Batch, findings: &mut Findings) {
                 .left_out
                 .iter()
                 .map(|l| (l.pdf, l.page_start, l.page_end, l.order_id.as_str())),
+        )
+        .chain(
+            batch
+                .left_out_pages
+                .iter()
+                .map(|l| (l.pdf, l.page_start, l.page_end, "none")),
         );
     for (pdf, start, end, order) in copies {
         if !batch.inputs.iter().any(|input| input.pdf == pdf) {

@@ -1,9 +1,11 @@
 //! Pages → copies (02-read.md step 5, duplicates.md): the label-part rule, a copy's values and
-//! the clue that named its courier, and the pages that stop the batch.
+//! the clue that named its courier, the pages left out and the values the owner gives.
 
-use packing_engine::copies::{CopiesStop, PageFault, page_fingerprint, page_list, read_copies};
+use packing_engine::copies::{
+    Given, LeftOutPage, PageAt, PageLeftOut, page_fingerprint, page_list, read_copies,
+};
 use packing_engine::ids::CourierCode;
-use packing_engine::ids::OrderId;
+use packing_engine::ids::{OrderId, TrackingId};
 use packing_engine::orders::PageItem;
 use packing_engine::record::CourierClueKind;
 use packing_engine::text::{LogoImage, PageText, Run};
@@ -137,7 +139,7 @@ fn a_label_page_starts_a_copy_and_a_page_without_a_label_part_continues_it() {
             &[(SICEPAT_LOGO, None)],
         ),
     ];
-    let read = read_copies(pages(vec![input]), &["labels_1.pdf"], &workflows()).unwrap();
+    let read = read_copies(pages(vec![input]), &workflows(), &Given::default());
     assert_eq!(read.pages, 3);
     let copies = &read.copies;
     assert_eq!(copies.len(), 2);
@@ -184,26 +186,28 @@ fn a_split_label_takes_its_slip_and_deadline_from_the_next_page() {
     };
     let read = read_copies(
         pages(vec![vec![label_half(), slip_half("JY0000000001")]]),
-        &["split.pdf"],
         &workflows(),
-    )
-    .unwrap();
+        &Given::default(),
+    );
     assert_eq!(read.copies.len(), 1, "the slip half is no second copy");
     let copy = &read.copies[0];
     assert_eq!((copy.page_start, copy.page_end), (1, 2));
     assert_eq!(copy.tracking_id.as_ref().unwrap().as_str(), "JY0000000001");
     assert_eq!((copy.lines.len(), copy.total_quantity), (1, Some(2)));
     assert_eq!(copy.ship_by_date.unwrap().to_string(), "2026-10-08");
+    assert!(copy.split && !copy.slip_missing);
 
     let other = read_copies(
         pages(vec![vec![label_half(), slip_half("JY0000000009")]]),
-        &["split.pdf"],
         &workflows(),
+        &Given::default(),
     );
-    assert!(
-        matches!(&other, Err(stop) if stop.problems[0].fault == PageFault::NoSlip),
-        "a page with another tracking ID starts its own copy: {other:?}"
+    assert_eq!(
+        other.copies.len(),
+        2,
+        "a page with another tracking ID starts its own copy"
     );
+    assert!(other.copies[0].slip_missing && !other.copies[0].split);
 }
 
 #[test]
@@ -216,10 +220,9 @@ fn the_same_order_twice_is_two_copies_never_one_longer_order() {
     };
     let read = read_copies(
         pages(vec![vec![one(), one()], vec![one()]]),
-        &["a.pdf", "b.pdf"],
         &workflows(),
-    )
-    .unwrap();
+        &Given::default(),
+    );
     let places: Vec<(usize, u16)> = read
         .copies
         .iter()
@@ -229,22 +232,39 @@ fn the_same_order_twice_is_two_copies_never_one_longer_order() {
     assert_eq!(read.copies[0].fingerprints, read.copies[2].fingerprints);
 }
 
+/// The pages left out of a read, as (input, page, reason).
+/// A page left out: its input, its page and why.
+type PageOut = (usize, u16, PageLeftOut);
+
+/// A case of pages left out: what it is, the pages of each input, and the pages left out.
+type LeftOutCase = (&'static str, Vec<Vec<PageText>>, Vec<PageOut>);
+
+fn left_out(read: &[LeftOutPage]) -> Vec<PageOut> {
+    read.iter()
+        .map(|left| (left.at.input, left.at.page, left.reason.clone()))
+        .collect()
+}
+
 #[test]
-fn a_page_that_cannot_be_placed_stops_the_batch() {
+fn a_page_that_cannot_be_placed_is_left_out_and_the_read_goes_on() {
     let good = || {
         page(
             label("1", Some("JY0000000001"), &[], slip("Sepatu", 1, None)),
             &[],
         )
     };
-    let cases: Vec<(&str, Vec<Vec<PageText>>, &str)> = vec![
+    let other = PageLeftOut::OtherOrder {
+        order_id: OrderId::new("580000000000000002"),
+        after: OrderId::new("580000000000000001"),
+    };
+    let cases: Vec<LeftOutCase> = vec![
         (
             "a first page that continues nothing",
             vec![
                 vec![good()],
                 vec![page(continuation("1", "Sepatu", 1, None), &[])],
             ],
-            "b.pdf, page 1: no label, and no label before it",
+            vec![(1, 1, PageLeftOut::NotLabel)],
         ),
         (
             "a continuation of another order",
@@ -252,71 +272,115 @@ fn a_page_that_cannot_be_placed_stops_the_batch() {
                 good(),
                 page(continuation("2", "Sepatu", 1, None), &[]),
             ]],
-            "a.pdf, page 2: order 580000000000000002, but follows the label of order",
+            vec![(0, 2, other)],
         ),
         (
             "a packing list after a label of its own order",
             vec![vec![good(), page(packing_list("1", "Sepatu"), &[])]],
-            "a.pdf, page 2: a packing list, not a shipping label",
+            vec![(0, 2, PageLeftOut::PackingList)],
         ),
         (
-            "a packing list alone",
-            vec![vec![page(packing_list("1", "Sepatu"), &[])]],
-            "a.pdf, page 1: a packing list, not a shipping label",
-        ),
-        (
-            "a label part without an Order ID",
-            vec![vec![page(vec![run(5.8, 380.0, "JY0000000001")], &[])]],
-            "a.pdf, page 1: no Order ID",
-        ),
-        (
-            "plain labels",
+            "a label part without an Order ID, and the page that continues it",
             vec![vec![
-                page(label("2", Some("JY0000000002"), &[], Vec::new()), &[]),
+                page(vec![run(5.8, 380.0, "JY0000000001")], &[]),
+                page(slip("Sepatu", 1, None), &[]),
                 good(),
             ]],
-            "a.pdf, page 1: no packing slip",
+            vec![
+                (0, 1, PageLeftOut::NoOrderId),
+                (0, 2, PageLeftOut::NoOrderId),
+            ],
         ),
     ];
-    for (what, inputs, message) in cases {
-        let stop = read_copies(pages(inputs), &["a.pdf", "b.pdf"], &workflows()).expect_err(what);
-        assert!(stop.to_string().contains(message), "{what}: {stop}");
-        assert_eq!(stop.problems.len(), 1, "{what}: {stop}");
+    for (what, inputs, expected) in cases {
+        let read = read_copies(pages(inputs), &workflows(), &Given::default());
+        assert_eq!(left_out(&read.left_out), expected, "{what}");
+        assert_eq!(read.copies.len(), 1, "{what}: the label is read");
     }
 }
 
 #[test]
-fn every_page_that_cannot_be_placed_is_named_at_once() {
+fn a_label_without_a_slip_is_read_with_no_lines() {
     let plain = |order: &str| page(label(order, Some("JY0000000001"), &[], Vec::new()), &[]);
-    let inputs = vec![
-        vec![plain("1"), plain("2"), plain("3"), plain("4")],
-        vec![
-            page(packing_list("5", "Sepatu"), &[]),
-            page(continuation("5", "Sepatu", 1, None), &[]),
-            page(vec![run(5.8, 380.0, "JY0000000006")], &[]),
-        ],
+    let read = read_copies(
+        pages(vec![vec![plain("1"), plain("2")]]),
+        &workflows(),
+        &Given::default(),
+    );
+    assert!(read.left_out.is_empty());
+    assert!(
+        read.copies
+            .iter()
+            .all(|copy| copy.slip_missing && copy.lines.is_empty())
+    );
+}
+
+#[test]
+fn the_receivers_area_or_the_sender_makes_a_label_of_a_page_with_no_other_clue() {
+    let runs = vec![
+        run(5.8, 400.0, "580000000000000001"),
+        run(5.8, 380.0, "AB0000000001"),
+        run(5.8, 360.0, "Pengirim: Toko Alfa"),
     ];
-    let stop: CopiesStop =
-        read_copies(pages(inputs), &["a.pdf", "b.pdf"], &workflows()).expect_err("three faults");
-    let found: Vec<(&str, &PageFault, &[u16])> = stop
-        .problems
+    let read = read_copies(
+        pages(vec![vec![page(runs, &[])]]),
+        &workflows(),
+        &Given::default(),
+    );
+    assert_eq!(read.copies.len(), 1, "a new courier's label is an order");
+    assert!(read.copies[0].tracking_id.is_none() && read.copies[0].courier.is_none());
+}
+
+#[test]
+fn a_value_given_fills_only_what_the_label_does_not_print() {
+    let no_id = page(vec![run(5.8, 380.0, "JY0000000001")], &[(JNT_LOGO, None)]);
+    let no_tracking = page(
+        label("2", None, &[], slip("Sepatu", 1, None)),
+        &[(JNT_LOGO, None)],
+    );
+    let read_both = page(
+        label("3", Some("JY0000000003"), &[], slip("Sepatu", 1, None)),
+        &[(JNT_LOGO, None)],
+    );
+    let at = |page: u16| PageAt { input: 0, page };
+    let mut given = Given::default();
+    given
+        .order_ids
+        .insert(at(1), OrderId::new("580000000000000099"));
+    given
+        .order_ids
+        .insert(at(3), OrderId::new("580000000000000077"));
+    given.tracking_ids.insert(at(2), TrackingId::new("JZ123"));
+    given.tracking_ids.insert(at(3), TrackingId::new("JZ777"));
+    let read = read_copies(
+        pages(vec![vec![no_id, no_tracking, read_both]]),
+        &workflows(),
+        &given,
+    );
+    let found: Vec<(&str, Option<&str>, bool, bool)> = read
+        .copies
         .iter()
-        .map(|p| (p.name.as_str(), &p.fault, p.pages.as_slice()))
+        .map(|copy| {
+            (
+                copy.order_id.as_str(),
+                copy.tracking_id.as_ref().map(|id| id.as_str()),
+                copy.given.order_id,
+                copy.given.tracking_id,
+            )
+        })
         .collect();
     assert_eq!(
         found,
         [
-            ("a.pdf", &PageFault::NoSlip, &[1, 2, 3, 4][..]),
-            ("b.pdf", &PageFault::PackingList, &[1][..]),
-            ("b.pdf", &PageFault::NoOrderId, &[3][..]),
-        ],
-        "the page after the packing list continues it and is not named"
+            ("580000000000000099", Some("JY0000000001"), true, false),
+            ("580000000000000002", Some("JZ123"), false, true),
+            ("580000000000000003", Some("JY0000000003"), false, false),
+        ]
     );
-    assert_eq!(stop.inputs(), ["a.pdf", "b.pdf"]);
-    assert!(
-        stop.to_string()
-            .starts_with("a.pdf, pages 1–4: no packing slip"),
-        "{stop}"
+    assert_eq!(
+        read.copies[1].courier.as_ref().map(|c| c.as_str()),
+        Some("jnt-express"),
+        "a tracking ID typed by hand takes the logo's courier"
     );
 }
 
@@ -449,7 +513,7 @@ fn the_courier_and_the_clue_that_named_it() {
     ];
     for (what, tracking, logos, extra, courier, kind, value) in cases {
         let one = page(label("1", tracking, extra, slip("Sepatu", 1, None)), &logos);
-        let read = read_copies(pages(vec![vec![one]]), &["a.pdf"], &workflows()).expect(what);
+        let read = read_copies(pages(vec![vec![one]]), &workflows(), &Given::default());
         let copy = &read.copies[0];
         assert_eq!(copy.courier.as_ref().map(|c| c.as_str()), courier, "{what}");
         assert_eq!(copy.courier_clue.kind, kind, "{what}");
@@ -480,10 +544,9 @@ fn an_instant_label_is_named_by_its_tag_and_its_pickup_code_is_its_tracking_id()
         runs.push(run(250.0, 405.0, tag));
         let read = read_copies(
             pages(vec![vec![page(runs, &[(strip, None)])]]),
-            &["a.pdf"],
             &workflows(),
-        )
-        .unwrap();
+            &Given::default(),
+        );
         let copy = &read.copies[0];
         assert_eq!(copy.courier.as_ref().map(|c| c.as_str()), courier, "{tag}");
         if courier.is_some() {
@@ -524,7 +587,7 @@ fn an_unknown_instant_tag_is_asked_once_and_its_answer_names_every_order_with_it
             vec![instant("3", "GKS")],
         ])
     };
-    let read = read_copies(batch(), &["a.pdf", "b.pdf"], &workflows()).unwrap();
+    let read = read_copies(batch(), &workflows(), &Given::default());
     assert_eq!(read.unseen_tags.len(), 1, "asked once per batch");
     let unseen = &read.unseen_tags[0];
     assert_eq!((unseen.tag.as_str(), unseen.pages), ("GRB", 2));
@@ -534,7 +597,7 @@ fn an_unknown_instant_tag_is_asked_once_and_its_answer_names_every_order_with_it
 
     let grab = CourierCode::new("grab");
     let (_, rules) = remember_tag(BUNDLED_PARSER, BUNDLED_CONFIG, "GRB", &grab).unwrap();
-    let read = read_copies(batch(), &["a.pdf", "b.pdf"], &rules).unwrap();
+    let read = read_copies(batch(), &rules, &Given::default());
     assert!(read.unseen_tags.is_empty());
     let couriers: Vec<Option<&str>> = read
         .copies
@@ -555,10 +618,9 @@ fn a_shopee_instant_label_prints_its_pickup_code_in_the_caption_run() {
     runs.push(run(120.0, 398.0, "Same-day"));
     let read = read_copies(
         pages(vec![vec![page(runs, &[(TIKTOK_STRIP, None)])]]),
-        &["a.pdf"],
         &workflows(),
-    )
-    .unwrap();
+        &Given::default(),
+    );
     let copy = &read.copies[0];
     assert_eq!(copy.courier.as_ref().map(|c| c.as_str()), Some("grab"));
     assert_eq!(copy.pickup_code.as_deref(), Some("12AB"));
@@ -571,7 +633,7 @@ fn a_printed_total_that_differs_from_the_lines_is_found_per_copy() {
         label("1", Some("JY0000000001"), &[], slip("Sepatu", 1, Some(3))),
         &[],
     );
-    let read = read_copies(pages(vec![vec![one]]), &["a.pdf"], &workflows()).unwrap();
+    let read = read_copies(pages(vec![vec![one]]), &workflows(), &Given::default());
     assert_eq!(read.copies[0].total_differs(), Some((3, 1)));
 }
 

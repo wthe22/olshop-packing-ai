@@ -93,6 +93,12 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
         .left_out
         .iter()
         .map(|l| pages(l.page_start, l.page_end))
+        .chain(
+            whole
+                .left_out_pages
+                .iter()
+                .map(|l| pages(l.page_start, l.page_end)),
+        )
         .sum();
 
     let mut compare = |what: &str, re: &Regex, want: [u64; 3]| match re.captures(&text) {

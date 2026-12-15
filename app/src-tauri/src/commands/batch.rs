@@ -21,20 +21,25 @@ pub(crate) mod earlier;
 mod inputs;
 pub(crate) mod logo;
 mod plan_view;
+mod questions;
 mod read;
 mod repeats;
+mod report;
 mod save;
 mod shops;
+mod stop;
 
 mod views;
 
+use self::questions::PageView;
 use self::read::{Reading, read_into_draft, read_result};
 use self::repeats::Pick;
 use self::shops::ShopAnswer;
+use self::stop::ReadStop;
 pub(crate) use self::views::SaveProgressEvent;
 use self::views::{
-    AmendStart, FileCheckView, PlanEdit, PlanView, ReadProgress, ReadResult, ReadStop,
-    SaveResultView, file_view,
+    AmendStart, FileCheckView, PlanEdit, PlanView, ReadProgress, ReadResult, SaveResultView,
+    file_view,
 };
 
 /// The date a new batch is for: the one the Day screen has open.
@@ -47,8 +52,9 @@ fn open_date(state: &AppState) -> Result<Date, String> {
     })
 }
 
-/// *Add files* / a drop: each file's page count, size, time and *used in batch n*; on an amend's
-/// selection page (`redo`), never the batch being redone.
+/// *Add files* / a drop: each file's page count, size, time, why it does not open and *used in
+/// batch n*; on an amend's selection page (`redo`), never the batch being redone. Two paths of
+/// the same bytes are both listed: the screen marks the second.
 #[tauri::command]
 pub fn check_files(
     state: State<'_, AppState>,
@@ -77,8 +83,12 @@ pub(crate) fn checked(
                 let found =
                     |list: &[ChosenFile]| list.iter().find(|file| &file.path == path).cloned();
                 found(&checked.readable)
-                    .map(|file| file_view(&file, true))
-                    .or_else(|| found(&checked.unreadable).map(|file| file_view(&file, false)))
+                    .map(|file| file_view(&file, None))
+                    .or_else(|| {
+                        (checked.unreadable.iter())
+                            .find(|unreadable| &unreadable.file.path == path)
+                            .map(|unreadable| file_view(&unreadable.file, Some(unreadable.problem)))
+                    })
             })
             .collect();
         Ok(files)
@@ -142,6 +152,10 @@ pub async fn read_labels(
     let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
+        // The sort rules are read from the rules files: a mistake there is named with its line.
+        if let Some(fault) = settings::rules_fault(state.program()) {
+            return Err(fault.into());
+        }
         let reading = Reading {
             paths,
             rule: sort_rules_of(&state)?.preselected,
@@ -224,6 +238,56 @@ pub fn answer_tag(
     answer: LogoAnswer,
 ) -> Result<ReadResult, String> {
     logo::answer_tag(&state, &tag, &answer)
+}
+
+/// The Order ID question's *Use*: the ID typed for the page `at`, for this batch only; the read as
+/// it now is.
+#[tauri::command]
+pub fn give_order_id(
+    state: State<'_, AppState>,
+    at: PageView,
+    order_id: String,
+) -> Result<ReadResult, String> {
+    questions::give_order_id(&state, at, &order_id)
+}
+
+/// The Order ID question's form, written into `parser.toml`; the read as it now is.
+#[tauri::command]
+pub fn add_order_id_form(state: State<'_, AppState>, form: String) -> Result<ReadResult, String> {
+    questions::add_order_form(&state, &form)
+}
+
+/// The tracking-ID question's *Use*: the ID typed for the order, for this batch only.
+#[tauri::command]
+pub fn give_tracking_id(
+    state: State<'_, AppState>,
+    order_id: String,
+    tracking_id: String,
+) -> Result<ReadResult, String> {
+    questions::give_tracking_id(&state, &order_id, &tracking_id)
+}
+
+/// The courier question's answer: the courier named for these orders, for this batch only.
+#[tauri::command]
+pub fn give_courier(
+    state: State<'_, AppState>,
+    order_ids: Vec<String>,
+    courier: String,
+) -> Result<ReadResult, String> {
+    questions::give_courier(&state, &order_ids, &courier)
+}
+
+/// The draft read again with the rules as they now are: after a courier's form was set from a
+/// question.
+#[tauri::command]
+pub fn read_draft_again(state: State<'_, AppState>) -> Result<ReadResult, String> {
+    questions::read_with_rules(&state)
+}
+
+/// A question's label page, drawn whole; none when it cannot be drawn.
+#[tauri::command]
+pub fn question_page(state: State<'_, AppState>, at: PageView) -> Result<Option<String>, String> {
+    questions::question_page(&state, at)
 }
 
 /// The shop prompt's *Continue*: the shops written into `config.toml` and every order
@@ -340,7 +404,7 @@ pub(crate) fn amend_start(
     let read = read_into_draft(state, reading, on_progress).map_err(|stop| stop.message)?;
     Ok(AmendStart {
         batch,
-        files: files.iter().map(|file| file_view(file, true)).collect(),
+        files: files.iter().map(|file| file_view(file, None)).collect(),
         read,
     })
 }

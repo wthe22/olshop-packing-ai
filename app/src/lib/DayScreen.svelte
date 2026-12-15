@@ -184,9 +184,9 @@
           <span class="packing">
             <button onclick={() => onSummary(batch.batch)}>{texts.day.summary}</button>
           </span>
-          {#if batch.left_out.length > 0}
+          {#if batch.left_out.length + batch.left_out_pages.length > 0}
             <button class="link" onclick={() => (openLeftOut = toggled(openLeftOut, batch.batch))}>
-              {texts.day.leftOut(batch.left_out.length)}
+              {texts.day.leftOut(batch.left_out.length + batch.left_out_pages.length)}
             </button>
           {/if}
           {#if batch.errors.length > 0}
@@ -227,6 +227,9 @@
           <ul class="warnings">
             {#each batch.left_out as copy}
               <li>{leftOutLine(copy)}</li>
+            {/each}
+            {#each batch.left_out_pages as pages}
+              <li>{texts.day.leftOutPages(texts.day.pages(pages.input, pages.page_start, pages.page_end), pages.reason)}</li>
             {/each}
           </ul>
         {/if}

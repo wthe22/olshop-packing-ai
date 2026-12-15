@@ -4,7 +4,7 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing v0.10.0-alpha.11 [Search] [Stats] [Accounts] [Sort rules] [Settings]      │
+│ [☰] Packing v0.10.0-alpha.12 [Search] [Stats] [Accounts] [Sort rules] [Settings]      │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs)  [Day summary] [+ New batch]│
 │                                                                                        │
@@ -81,8 +81,10 @@ The start screen: what has been saved on the open date, for every account, and t
   A group PDF is made again from only the input PDFs its own orders come from; another input of the batch
   may be gone. A reprint row follows the same table.
 - **Warnings ▸** expands the batch's warnings (the same texts as on the Plan screen).
-- **Left out: `<n>` ▸** appears when copies were left out: each order, its input and pages, the reason
-  (*repeat in this batch* or *saved earlier*) and the copy that stays.
+- **Left out: `<n>` ▸** appears when copies or pages were left out: each order, its input and pages, the
+  reason (*repeat in this batch* or *saved earlier*) and the copy that stays; then each run of pages in no
+  copy, *labels_1.pdf p. 3 · no Order ID read* (or *packing list*, *not a label*, *names another order*), to
+  print by hand from the input PDF ([D-APP-59](../decisions/app.md)).
 - **Saved with `<n>` errors ▸** appears on a batch saved anyway and lists the verifier's errors; its
   warnings are under **Warnings ▸**. They stay until the batch is reverted or amended.
 - **Reprints**, a card under the batches when the date has any: one row per reprint like a group PDF's —

@@ -53,6 +53,8 @@ pub struct BatchSaved {
     /// In printing order: group by group, content by content, then reading position.
     pub orders: Vec<SavedOrder>,
     pub left_out: Vec<LeftOutCopy>,
+    /// The pages of its inputs in no copy, in reading order.
+    pub left_out_pages: Vec<LeftOutPages>,
     /// The group PDFs in group order, then the summary PDF.
     pub outputs: Vec<OutputFile>,
     pub warnings: Vec<SavedFinding>,
@@ -177,6 +179,11 @@ impl Area {
             .collect::<Vec<_>>()
             .join(", ")
     }
+
+    /// Whether the label prints no part of it.
+    pub fn is_empty(&self) -> bool {
+        self.province.is_none() && self.city.is_none() && self.district.is_none()
+    }
 }
 
 /// The parcel's weight as the label prints it.
@@ -241,6 +248,29 @@ pub enum LeftOutReason {
     Repeat { pdf: PdfId, page_start: u16 },
     RepeatNoneKept,
     SavedEarlier { batch: BatchId },
+}
+
+/// A run of an input's pages in no copy, all for one reason.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LeftOutPages {
+    pub pdf: PdfId,
+    pub page_start: u16,
+    pub page_end: u16,
+    pub reason: PageReason,
+}
+
+/// Why a page is in no copy.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PageReason {
+    /// The shop's packing list, not a shipping label.
+    PackingList,
+    /// No label, and no label before it to continue.
+    NotALabel,
+    /// A label whose Order ID was neither found nor typed.
+    NoOrderId,
+    /// A page naming another order than the label before it.
+    OtherOrder,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

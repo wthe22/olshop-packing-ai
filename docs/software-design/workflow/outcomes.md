@@ -1,91 +1,123 @@
 # What stops, what is left out, what is saved
 
-Every rule a batch meets, from the files chosen to after the save, in one list: what the app does today, and
-what [Q-APP-29](../questions/app.md) proposes where it would change it. The detail of each rule is in the
-step it links to. A version in brackets marks a rule that changed since alpha.9.
+Every rule a batch meets, from the files chosen to after the save, in one list
+([D-APP-59](../decisions/app.md)). The detail of each rule is in the step it links to. A version in
+brackets marks a rule that changed since alpha.9.
 
-The words: a **stop** shows under its file and nothing goes on until the file is fixed or taken off; a
-**question** is asked once and always has a way past; a **warning** is listed and the batch is saved; **left
-out** is not saved and is listed on the Day card; **refused** changes nothing.
+The words: a **block** marks its file and greys **Read labels** until the file is taken off; a **question**
+is asked once and always has a way past (**Skip**, **Skip all**, **Abort**); a **warning** is counted on the
+Warnings card and the batch is saved; **left out** is not saved and is listed on the Day card under **Left
+out ▸**; **refused** changes nothing.
 
 ## Choosing the files ([step 3](02-read.md#3-choose-the-files))
 
-| Case | Today | Proposed |
-|---|---|---|
-| A file that is not a `.pdf` | Not added | — |
-| The same path or the same bytes as a listed file | Listed once, a line naming the other | — |
-| A file read by a saved batch of the date | *used in batch 2*; it can be read, its orders are found as already saved | — |
-| A file that does not open as a PDF | Marked *Not a readable PDF* as soon as it is added. **Read labels** still reads the other files, so all their problems show too, then stops before the Plan screen; with no other file it stops at once | — |
+| Case | What happens |
+|---|---|
+| A dropped file that is not a `.pdf` | Not listed; a line names it (alpha.12) |
+| The same path as a listed file | Listed once, nothing said |
+| The same bytes as a listed file, from another path | Listed and marked *Same file as file 1*: a block (alpha.12) |
+| A file read by a saved batch of the date (not the amend's own) | Marked *Used in batch 2*: a block (alpha.12) |
+| A file that does not start as a PDF, one locked by a password, one that does not open | Marked *Not a PDF*, *Password protected* or *Damaged PDF* as soon as it is added, with what to do: a block (alpha.12) |
+| A mistake in `parser.toml` or `config.toml` | A card names the file, its line and the mistake, with **Show**; every read stops until it is fixed |
 
 ## Reading the pages ([steps 4–5](02-read.md#5-copies-and-orders))
 
-| Case | Today | Proposed |
-|---|---|---|
-| A page headed *Packing List* | Stop: *Packing list, not a label* | Left out on its own, with a warning |
-| A label page with no Order ID | Stop: *No Order ID* | A few such pages: left out on their own, with a warning, listed under **Left out ▸** to print by hand. Most of a file: a stop as today |
-| A page with no label and no label before it | Stop: *Page without a label* | As *No Order ID* |
-| A page after a label that names another order | Stop: *Order mixed up* | With label fields of its own: a new order. Otherwise as *No Order ID* |
-| A label whose tracking ID fits no courier and that has no header image (a new courier) | Taken as the page before's next page, so mostly one of the three stops above | A new order when it has its own Order ID and label fields (address, weight, ship-by); its courier unknown, with a warning |
-| A label without a packing slip | Stop: *No packing slip* | A few labels: a warning; saved with no items, so they go to the rest group. Most of a file (downloaded without slips): a stop as today |
-| Two files with the same orders, every copy the same | Stop on both: *Same 200 orders as file 2*; take one off | — |
+| Case | What happens |
+|---|---|
+| A page headed *Packing List* | Left out, a warning (alpha.12) |
+| A page with no label part and no label before it | Left out as *Not a label*, a warning (alpha.12) |
+| A label page with no Order ID | A question; skipped, left out as *No Order ID* (alpha.12) |
+| A page after a label that names another order | Left out as *Names another order*, a warning (alpha.12) |
+| A label of a courier no clue names (a new courier) | A new order when it has an Order ID and a label part (tracking ID, header image, area or sender); its courier a question (alpha.12) |
+| A label without a packing slip | Saved with no items, so it goes to the rest group; a warning (alpha.12) |
+| A label whose packing slip is on the next page | Read as one order; a warning (alpha.12) |
+| Two files with the same orders | Both marked *Same orders as file 2*, a warning; the second copies are repeats (alpha.12) |
 
-## Questions after the read ([step 6](02-read.md#6-checks-and-the-logo-prompt))
+## Questions after the read ([step 6](02-read.md#6-checks-and-the-questions))
 
-| Case | Today | Proposed |
-|---|---|---|
-| A header image never seen | *Which courier is this logo?*: a courier, **New courier** (alpha.11), *Not a courier*, *I don't know*, **Skip all**. The answer goes into `parser.toml`; *I don't know* leaves those orders' courier unknown | — |
-| An instant label's tag no courier holds | *Which courier serves instant labels tagged …?*, answered the same way | — |
-| A shop name no account lists | *Which account are these orders for?*: an account, a new account, or **Skip** (alpha.10): those orders are saved under **No account**, their shop as read | — |
-| `parser.toml` does not load (a mistake in a hand edit) | Every read stops, naming its line and column | The read uses the bundled `parser.toml` and a red line names the mistake; the owner's own couriers are unknown and logo answers are not saved until it is fixed |
-| `config.toml` does not load | Every read stops, naming its line and column | — |
+Asked in this order, one at a time; Esc is **Skip**. **Abort** discards the read and keeps the files.
 
-## Each order's fields ([step 6](02-read.md#6-checks-and-the-logo-prompt))
+| Case | What happens |
+|---|---|
+| A header image never seen | *Which courier is this logo?*: a courier, **New courier**, *Not a courier*, *I don't know*, **Skip all**. The answer goes into `parser.toml` |
+| An instant label's tag no courier holds | *Which courier serves instant labels tagged …?*, answered the same way |
+| A label page with no Order ID (alpha.12) | *Which order is this page?*: type it (this batch only), or **Add form**: a regex every Order ID fits, saved in `parser.toml` for every read |
+| An order with no tracking ID read (alpha.12) | *What is the tracking ID of order …?*: type it (this batch only), or **Add form** to the order's courier, or **New courier** when it has none |
+| Orders whose logo and tracking ID name different couriers, or none (alpha.12) | *Which courier are these orders?*, with what the clues say: a courier (this batch only), or **New courier** |
+| A shop name no account lists | *Which account are these orders for?*: an account, a new account, or **Skip**: saved under **No account**, the shop as read (alpha.10) |
 
-| Case | Today | Proposed |
-|---|---|---|
-| The logo and the tracking ID's form name different couriers, or none | Courier unknown: a warning; sorted normally, only a filter on `courier` cannot see it | — |
-| No tracking ID read | A warning; none for an instant label, whose pickup code stands in | — |
-| `Qty Total` differs from the item lines | A warning: check the slip when packing | — |
-| No sender on the label | Saved under **No account** | — |
-| Ship-by, area or weight not read | Left empty, no warning; a filter on it cannot see the order | — |
+A value typed or chosen is kept with the batch: **Read labels again** uses it; an amend asks again.
+
+## Done reading
+
+As [New batch › After the read](../ui/new-batch.md#after-the-read) shows it: with nothing to warn about,
+the Plan screen opens. Otherwise the file list stays, the files the read found
+nothing in on top, and the Warnings card counts each kind (alpha.12):
+
+| Kind | The line |
+|---|---|
+| Pages left out | *Cannot read 2 pages*, *1 packing list page left out* |
+| An order missing its tracking ID or courier | *Cannot read all info of 3 orders* |
+| Logo and tracking ID name different couriers | *2 orders with conflicting courier clues* |
+| Values typed or chosen | *3 orders with values given by hand* |
+| No packing list | *1 order has no packing list* |
+| The packing list on the next page | *1 label has the packing list on the next page* |
+| `Qty Total` differs from the item lines | *1 order whose slip total differs* |
+| Repeated copies | *4 repeated copies left out* |
+| Saved earlier today, the same label | *12 orders already saved in batch 1, left out* |
+| Two files with the same orders | *2 files hold the same orders* |
+
+**Details**, closed, has a table per file: the pages, the Order ID, and each thing wrong with it.
+
+## Each order's fields ([step 6](02-read.md#6-checks-and-the-questions))
+
+| Case | What happens |
+|---|---|
+| No tracking ID read | A question, then a warning while it has none; none for an instant label, whose pickup code stands in |
+| Courier unknown | A question, then a warning; sorted normally, only a filter on `courier` cannot see it |
+| `Qty Total` differs from the item lines | A warning: check the slip when packing |
+| No sender on the label | Saved under **No account** |
+| No area read | A warning |
+| Ship-by or weight not read | Left empty, no warning (many labels print none); a filter on it cannot see the order |
 
 ## Each Order ID ([steps 7–8](03-plan.md#7-orders-already-saved), [Repeated orders](../ui/duplicates.md))
 
-| Case | Today | Proposed |
-|---|---|---|
-| One copy, not saved today | Saved | — |
-| Several copies, all printing the same | The first in reading order is saved, the rest left out; a line counts them by file | — |
-| Several copies that differ | *Changed orders*: pick the copy to save, or **Leave out, save it later**. **Continue to the plan** waits for each pick | — |
-| Saved earlier today, the same label (tracking ID, courier, page count) | Left out, named with its batch (alpha.9). A batch of nothing else stops: *All 12 orders were already saved today* | — |
-| Saved earlier today, another label | *Changed orders*, *Saved in batch 1*: **Keep batch 1's** leaves it out, a copy picked is saved again in this batch (alpha.9) | — |
-| Picks that would leave the batch empty | Refused | — |
-| Saved on the 7 dates before | Saved. **Check** under the file list warns with the date, batch and label; the Plan screen lists it too; never stored (alpha.9) | — |
+| Case | What happens |
+|---|---|
+| One copy, not saved today | Saved |
+| Several copies, all printing the same | The first in reading order is saved, the rest left out; a line counts them by file |
+| Several copies that differ | *Changed orders*: pick the copy to save, or **Leave out, save it later**. **Continue to the plan** waits for each pick |
+| Saved earlier today, the same label (tracking ID, courier, page count) | Left out, named with its batch (alpha.9). A batch of nothing else is refused at **Save batch**: *No order is left to save* (alpha.12) |
+| Saved earlier today, another label | *Changed orders*, *Saved in batch 1*: **Keep batch 1's** leaves it out, a copy picked is saved again in this batch (alpha.9) |
+| Picks that would leave the batch empty | Refused |
+| Saved on the 7 dates before | Saved. **Check** under the file list warns with the date, batch and label; the Plan screen lists it too; never stored (alpha.9) |
 
 An amend leaves its own batch out of *saved earlier today*.
 
 ## The plan ([steps 9–10](03-plan.md#9-the-plan))
 
-| Case | Today | Proposed |
-|---|---|---|
-| An order no group takes | The rest group takes it: no order is lost | — |
-| An unknown field under a group's filter | The filter does not take it; it falls to a later group or the rest | — |
-| A group PDF name the owner typed that Windows refuses, or used twice | Refused at **Save batch** | — |
+| Case | What happens |
+|---|---|
+| An order no group takes | The rest group takes it: no order is lost |
+| An unknown field under a group's filter | The filter does not take it; it falls to a later group or the rest |
+| A group PDF name the owner typed that Windows refuses, or used twice | Refused at **Save batch** |
 
 ## Saving ([steps 11–15](04-save.md#13-verify))
 
-| Case | Today | Proposed |
-|---|---|---|
-| The checker finds an error (a page doubled, missing, swapped or foreign; an order in two groups; an order twice in a batch, or in two batches of the date with the same label) | **Save anyway** (the card then says *Saved with 2 errors*) or **Cancel** | — |
-| An order with no account | Saved under **No account** (alpha.10; it was refused) | — |
-| An input file changed or gone since the read | The save stops, nothing saved: read the labels again ([step 11](04-save.md#11-begin-and-store-the-inputs)) | — |
-| Another copy of the app saved or reverted a batch of the date meanwhile | Refused: read the labels again | — |
-| An amend whose batch is no longer the newest, or that would take out an order a reprint holds | Refused | — |
-| The disk fails partway | Nothing half-saved: the change is resumed or discarded whole ([failure model](04-save.md#failure-model-in-one-table)) | — |
+| Case | What happens |
+|---|---|
+| The checker finds an error (a page doubled, missing, swapped or foreign; an order in two groups; an order twice in a batch, or in two batches of the date with the same label) | **Save anyway** (the card then says *Saved with 2 errors*) or **Cancel** |
+| An order with no account | Saved under **No account** (alpha.10) |
+| Pages left out | Kept with the batch in `day.toml` and listed on the Day card by file and page, to print by hand from the input PDF (alpha.12) |
+| An input file changed or gone since the read | The save stops, nothing saved: read the labels again ([step 11](04-save.md#11-begin-and-store-the-inputs)) |
+| Another copy of the app saved or reverted a batch of the date meanwhile | Refused: read the labels again |
+| An amend whose batch is no longer the newest, or that would take out an order a reprint holds | Refused |
+| The disk fails partway | Nothing half-saved: the change is resumed or discarded whole ([failure model](04-save.md#failure-model-in-one-table)) |
 
 ## After the save ([steps 16–21](05-after-save.md))
 
-| Case | Today | Proposed |
-|---|---|---|
-| An order saved in two batches of a date | Search shows both; the older says *Saved again in batch 2* and has no tick; a reprint prints the newer (alpha.9) | — |
-| A reprint whose input PDF is missing or changed | Refused: it cannot be printed again | — |
-| **Read labels again** of a batch that no longer reads the same | Refused, saying why; nothing is written | — |
+| Case | What happens |
+|---|---|
+| An order saved in two batches of a date | Search shows both; the older says *Saved again in batch 2* and has no tick; a reprint prints the newer (alpha.9) |
+| A reprint whose input PDF is missing or changed | Refused: it cannot be printed again |
+| **Read labels again** of a batch that no longer reads the same | Refused, saying why; nothing is written |

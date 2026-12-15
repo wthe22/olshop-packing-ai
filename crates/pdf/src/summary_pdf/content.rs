@@ -412,25 +412,36 @@ fn ledger(record: &BatchSaved) -> Ledger {
             LeftOutReason::SavedEarlier { .. } => earlier += pages(left.page_start, left.page_end),
         }
     }
+    let unread = record
+        .left_out_pages
+        .iter()
+        .map(|left| pages(left.page_start, left.page_end))
+        .sum();
     Ledger {
         read,
         written,
         repeats,
         earlier,
+        unread,
     }
 }
 
-/// `<read> pages read = <written> written + <left> left out (<r> repeats, <s> saved earlier)`: the
-/// verifier reads it back.
+/// `<read> pages read = <written> written + <left> left out (<r> repeats, <s> saved earlier)`, and
+/// `, <n> not read` when pages could not be read as labels: the verifier reads it back.
 fn ledger_text(ledger: Ledger) -> String {
     let Ledger {
         read,
         written,
         repeats,
         earlier,
+        unread,
     } = ledger;
+    let unread_text = match unread {
+        0 => String::new(),
+        n => format!(", {n} not read"),
+    };
     format!(
-        "{read} pages read = {written} written + {} left out ({repeats} repeats, {earlier} saved earlier)",
-        repeats + earlier
+        "{read} pages read = {written} written + {} left out ({repeats} repeats, {earlier} saved earlier{unread_text})",
+        repeats + earlier + unread
     )
 }

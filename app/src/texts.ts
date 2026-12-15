@@ -12,6 +12,8 @@ import { archiveTexts } from "./archiveTexts";
 import { checkTexts } from "./checkTexts";
 import { courierTexts } from "./courierTexts";
 import { readTexts } from "./readTexts";
+import { reportTexts } from "./reportTexts";
+import { questionTexts } from "./questionTexts";
 import { dayTexts } from "./dayTexts";
 import { planTexts } from "./planTexts";
 import { repeatsTexts } from "./repeatsTexts";
@@ -71,9 +73,6 @@ export const texts = {
     pages: (n: number) => `${count(n, "page", "pages")}`,
     // A file's modify time, which is when it was downloaded: "downloaded 11:02".
     downloaded: (time: string) => `downloaded ${time}`,
-    usedInBatch: (n: number) => `used in batch ${n}`,
-    // A file whose bytes equal a listed file: it is not listed again.
-    sameFile: (name: string, listed: string) => `${name} is the same file as ${listed}: listed once.`,
     remove: "×",
     removeTitle: "Remove this file",
     selected: (files: number, pages: number) =>
@@ -102,7 +101,6 @@ export const texts = {
     made: (name: string) => `New: ${name}`,
     newName: "Name of the new account",
     accountOf: (who: string) => `Account of ${who}`,
-    back: "Back",
     skip: "Skip",
     continue: "Continue",
   },
@@ -129,6 +127,8 @@ export const texts = {
   archive: archiveTexts,
   check: checkTexts,
   readProblems: readTexts,
+  report: reportTexts,
+  questions: questionTexts,
 
   sortRules: sortRulesTexts,
   labelOrder: labelOrderTexts,

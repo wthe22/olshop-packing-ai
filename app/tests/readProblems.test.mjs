@@ -1,119 +1,120 @@
-// A stopped read's problems on the file list: grouped under their files, a file that does not
-// open marked before any read, the rest under the list, and the words of each.
+// The marks on the New batch file list: a file that cannot be read, one listed twice by its bytes
+// and one a saved batch read, each greying *Read labels*; what a read found of a file; the stop
+// once files are taken off; and the list as shown after a read that found something.
 //
 // Run in `app/`: `npm test`.
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
 
-const { marker, pageList, problemLine, problemsByFile, stillListed } = await import("../src/lib/readProblems.ts");
+const { blockedFiles, marker, marksByFile, shownOrder, stillListed, unfiledLines } = await import(
+  "../src/lib/readProblems.ts"
+);
 
-const file = (name, pages = 4) => ({
+const file = (name, extra = {}) => ({
   path: `C:/labels/${name}`,
   name,
   sha256: name,
   size: 1,
   time: "09:00",
-  pages,
+  pages: 4,
   used_in_batch: null,
+  problem: null,
+  ...extra,
 });
 
-test("pages are listed with a run of three or more as its ends", () => {
-  assert.equal(pageList([1, 2, 3, 4, 7, 9, 10]), "1–4, 7, 9, 10");
-  assert.equal(pageList([5]), "5");
-  assert.equal(pageList([]), "");
+const names = (marks, path) => (marks.get(path) ?? []).map((mark) => mark.name);
+const report = (files, summary = [{ kind: "no_slip", count: 1, batches: [] }]) => ({ summary, files });
+const fileReport = (name, extra = {}) => ({
+  path: `C:/labels/${name}`,
+  name,
+  same_orders_as: [],
+  used_in: [],
+  rows: [],
+  ...extra,
 });
 
-test("each problem is worded short, with its pages and what to do", () => {
-  assert.deepEqual(problemLine({ path: "C:/labels/a.pdf", pages: [1, 2, 3], kind: "no_slip" }, []), {
-    name: "No packing slip",
-    pages: "pages 1–3",
-    help: "In the seller centre, download the labels again with Shipping label + Packing slip.",
-  });
-  const mixed = problemLine({
-    path: "C:/labels/a.pdf",
-    pages: [4],
-    kind: "continues_another",
-    order_id: "580000000000000002",
-    copy_of: "580000000000000001",
-  }, []);
-  assert.equal(mixed.pages, "page 4");
-  assert.match(mixed.help, /580000000000000002 follows the label of order 580000000000000001/);
-  assert.deepEqual(problemLine({ path: null, pages: [], kind: "other", message: "All 3 orders were already saved today." }, []), {
-    name: "All 3 orders were already saved today.",
-    pages: "",
-    help: "",
-  });
+test("before a read: a file that cannot be read, the same bytes listed again and a file a batch used", () => {
+  const listed = [
+    file("a.pdf"),
+    file("b.pdf", { problem: "locked" }),
+    file("a copy.pdf", { sha256: "a.pdf" }),
+    file("c.pdf", { used_in_batch: 2 }),
+  ];
+  const marks = marksByFile(listed, null, null);
+  assert.deepEqual(names(marks, "C:/labels/a.pdf"), [], "the first of two is not marked");
+  assert.deepEqual(names(marks, "C:/labels/b.pdf"), ["Password protected"]);
+  assert.deepEqual(names(marks, "C:/labels/a copy.pdf"), ["Same file as file 1"]);
+  assert.deepEqual(names(marks, "C:/labels/c.pdf"), ["Used in batch 2"]);
+  assert.equal(blockedFiles(marks), 3);
+  assert.match(marks.get("C:/labels/b.pdf")[0].help, /without the password/);
 });
 
-test("problems stand under their files; a file without pages is marked before any read", () => {
-  const listed = [file("a.pdf"), file("b.pdf", null), file("c.pdf")];
-  const before = problemsByFile(listed, null);
-  assert.deepEqual([...before.byFile.keys()], ["C:/labels/b.pdf"]);
-  assert.equal(marker(before.byFile.get("C:/labels/b.pdf")), "Not a readable PDF");
-
+test("a stopped read marks its files once, and what it says about no listed file stands under the list", () => {
+  const listed = [file("a.pdf", { problem: "not_pdf" }), file("b.pdf"), file("c.pdf")];
   const stop = {
     problems: [
-      { path: "C:/labels/b.pdf", pages: [], kind: "not_pdf" },
-      { path: "C:/labels/c.pdf", pages: [1, 2], kind: "no_slip" },
-      { path: "C:/labels/c.pdf", pages: [5], kind: "packing_list" },
-      { path: null, pages: [], kind: "other", message: "The batch stopped." },
+      { path: "C:/labels/a.pdf", kind: "not_pdf" },
+      { path: "C:/labels/b.pdf", kind: "damaged" },
+      { path: "C:/labels/c.pdf", kind: "same_file", other: "C:/labels/b.pdf" },
+      { path: null, kind: "other", message: "The batch could not be read." },
     ],
+    rules: null,
   };
-  const after = problemsByFile(listed, stop);
-  assert.equal(after.byFile.get("C:/labels/b.pdf").length, 1, "not marked twice");
-  assert.equal(marker(after.byFile.get("C:/labels/c.pdf")), "2 problems");
-  assert.deepEqual(after.unfiled.map((line) => line.name), ["The batch stopped."]);
-  assert.equal(after.byFile.has("C:/labels/a.pdf"), false);
+  const marks = marksByFile(listed, stop, null);
+  assert.deepEqual(names(marks, "C:/labels/a.pdf"), ["Not a PDF"], "not marked twice");
+  assert.deepEqual(names(marks, "C:/labels/b.pdf"), ["Damaged PDF"]);
+  assert.deepEqual(names(marks, "C:/labels/c.pdf"), ["Same file as file 2"]);
+  assert.deepEqual(unfiledLines(stop, listed), ["The batch could not be read."]);
+  assert.equal(marker(marks.get("C:/labels/b.pdf")), "Damaged PDF");
+  assert.equal(marker([...marks.get("C:/labels/a.pdf"), ...marks.get("C:/labels/b.pdf")]), "2 problems");
 });
 
-test("two files of one name keep their own problems", () => {
-  const listed = [file("a.pdf"), { ...file("a.pdf"), path: "D:/other/a.pdf", sha256: "other" }];
-  const stop = { problems: [{ path: "D:/other/a.pdf", pages: [2], kind: "no_slip" }] };
-  const { byFile } = problemsByFile(listed, stop);
-  assert.deepEqual([...byFile.keys()], ["D:/other/a.pdf"]);
-  assert.equal(stillListed(stop, [listed[0]]), null, "the file taken off takes its problem along");
+test("after a read: files with the same orders name each other by number, and a file whose orders were saved", () => {
+  const listed = [file("a.pdf"), file("b.pdf"), file("c.pdf")];
+  const found = report([
+    fileReport("a.pdf", { same_orders_as: ["c.pdf"] }),
+    fileReport("b.pdf", { used_in: [1, 2] }),
+    fileReport("c.pdf", { same_orders_as: ["a.pdf"] }),
+  ]);
+  const marks = marksByFile(listed, null, found);
+  assert.deepEqual(names(marks, "C:/labels/a.pdf"), ["Same orders as file 3"]);
+  assert.deepEqual(names(marks, "C:/labels/c.pdf"), ["Same orders as file 1"]);
+  assert.deepEqual(names(marks, "C:/labels/b.pdf"), ["Used in batch 1 and 2"]);
+  assert.equal(blockedFiles(marks), 0, "a read went through: nothing greys Read labels");
 });
 
-test("a file taken off takes only its own problems; one about the whole selection goes", () => {
+test("a file taken off takes its own problems, and a Same file goes with either file", () => {
   const stop = {
     problems: [
-      { path: "C:/labels/a.pdf", pages: [1], kind: "no_slip" },
-      { path: "C:/labels/b.pdf", pages: [2], kind: "packing_list" },
-      { path: null, pages: [], kind: "other", message: "All 3 orders were already saved today." },
+      { path: "C:/labels/a.pdf", kind: "locked" },
+      { path: "C:/labels/c.pdf", kind: "same_file", other: "C:/labels/b.pdf" },
+      { path: null, kind: "other", message: "The batch could not be read." },
     ],
+    rules: null,
   };
+  const all = [file("a.pdf"), file("b.pdf"), file("c.pdf")];
+  assert.deepEqual(stillListed(stop, all).problems.map((problem) => problem.path), ["C:/labels/a.pdf", "C:/labels/c.pdf"]);
+  assert.deepEqual(stillListed(stop, [file("a.pdf"), file("c.pdf")]).problems.length, 1, "b is gone");
+  assert.equal(stillListed(stop, [file("b.pdf")]), null);
+  assert.equal(stillListed(null, all), null);
+  const rules = { file: "parser.toml", path: "D:/data/parser.toml", line: 3, text: "x =", reason: "expected a value" };
+  assert.deepEqual(stillListed({ problems: [], rules }, all), { problems: [], rules }, "the rules file stays wrong");
+});
+
+test("after a read that found something, the files it found nothing in come first, keeping their numbers", () => {
+  const listed = [file("a.pdf"), file("b.pdf"), file("c.pdf")];
+  const found = report([fileReport("a.pdf", { rows: [{ pages: [2, 2], order_id: null, what: [] }] }), fileReport("b.pdf"), fileReport("c.pdf")]);
+  const marks = marksByFile(listed, null, found);
   assert.deepEqual(
-    stillListed(stop, [file("b.pdf")]).problems.map((problem) => problem.path),
-    ["C:/labels/b.pdf"],
+    shownOrder(listed, marks, found).map((item) => [item.file.name, item.number]),
+    [["b.pdf", 2], ["c.pdf", 3], ["a.pdf", 1]],
   );
-  assert.deepEqual(stillListed(stop, [file("a.pdf"), file("b.pdf"), file("c.pdf")]).problems.length, 2, "a file added");
-  assert.equal(stillListed(stop, []), null);
-  assert.equal(stillListed({ problems: [stop.problems[0]] }, [file("b.pdf")]), null);
-  assert.equal(stillListed(null, [file("b.pdf")]), null);
-});
-
-test("files with the same orders name each other while both are listed", () => {
-  const same = (name, others, orders = 2) => ({
-    path: `C:/labels/${name}`,
-    pages: [],
-    kind: "same_orders",
-    orders,
-    others: others.map((other) => `C:/labels/${other}`),
-  });
-  const stop = { problems: [same("b.pdf", ["d.pdf"]), same("d.pdf", ["b.pdf"])] };
-  const listed = [file("a.pdf"), file("b.pdf"), file("c.pdf"), file("d.pdf")];
-  assert.deepEqual(problemLine(stop.problems[0], listed), {
-    name: "Same 2 orders as file 4",
-    pages: "",
-    help: "One of them may be a reprint. Take one off and read again.",
-  });
-  assert.equal(problemLine(same("a.pdf", ["b.pdf", "c.pdf"], 1), listed).name, "Same 1 order as files 2 and 3");
-  assert.equal(
-    stillListed(stop, [file("a.pdf"), file("b.pdf"), file("c.pdf")]),
-    null,
-    "with d taken off, b holds the same orders as no file listed",
+  const quiet = report([], []);
+  assert.deepEqual(
+    shownOrder(listed, marks, quiet).map((item) => item.number),
+    [1, 2, 3],
+    "nothing found: the reading order",
   );
-  const three = { problems: [same("a.pdf", ["b.pdf", "c.pdf"])] };
-  assert.deepEqual(stillListed(three, [file("a.pdf"), file("c.pdf")]).problems[0].others, ["C:/labels/c.pdf"]);
+  assert.deepEqual(shownOrder(listed, marks, null).map((item) => item.number), [1, 2, 3]);
 });

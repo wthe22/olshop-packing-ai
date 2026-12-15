@@ -10,7 +10,7 @@ use std::sync::atomic::AtomicBool;
 use packing_engine::account_questions::assign_accounts;
 
 use packing_engine::batch_record::{BatchFacts, batch_saved, saved_orders};
-use packing_engine::copies::read_copies;
+use packing_engine::copies::{Given, read_copies};
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{Datetime, InputPdf, LeftOutReason, Sha256};
 use packing_engine::repeats::{Choices, same_inputs, sort_out};
@@ -59,9 +59,7 @@ fn the_repeat_fixture_reads_plans_and_records_as_its_answer() {
     )
     .expect("read the repeat fixture");
 
-    let mut copies = read_copies(pages, &names, &workflows)
-        .expect("copies")
-        .copies;
+    let mut copies = read_copies(pages, &workflows, &Given::default()).copies;
     let accounts = shop_accounts(&["Toko Contoh", "Toko Lain"]);
     assign_accounts(&mut copies, &accounts);
     let got: Vec<Value> = copies
@@ -118,6 +116,7 @@ fn the_repeat_fixture_reads_plans_and_records_as_its_answer() {
         rule_name: &rule.name,
         plan: &plan,
         copies: &copies,
+        left_out_pages: &[],
         orders: &orders,
         sorted: &sorted,
         outputs: Vec::new(),

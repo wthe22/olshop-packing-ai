@@ -93,6 +93,7 @@ pub fn batch(number: u8, outputs: Vec<OutputFile>) -> BatchSaved {
             saved_order("580000000000000003", 0, "A", 3),
             saved_order("580000000000000002", 1, "Z", 2),
         ],
+        left_out_pages: Vec::new(),
         left_out: vec![LeftOutCopy {
             order_id: OrderId::new("580000000000000001"),
             pdf: PdfId::new(1),

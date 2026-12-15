@@ -119,14 +119,15 @@ pub struct InputFile {
     pub shops: Vec<String>,
 }
 
-/// Where a batch's pages went: every page read is written or left out, as a repeat or as saved
-/// earlier.
+/// Where a batch's pages went: every page read is written or left out, as a repeat, as saved
+/// earlier, or as a page that could not be read as a label.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Ledger {
     pub read: u32,
     pub written: u32,
     pub repeats: u32,
     pub earlier: u32,
+    pub unread: u32,
 }
 
 impl Part {

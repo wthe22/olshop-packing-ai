@@ -29,6 +29,7 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
     let named = |mut c: packing_engine::copies::Copy| {
         c.courier = Some(CourierCode::new("jnt"));
         c.tracking_id = Some(TrackingId::new("JY0000000001"));
+        c.area.city = Some("Kota Contoh".into());
         c
     };
     let mut wrong_total = named(copy(
@@ -66,9 +67,16 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
         2,
         vec![slip_line("A", "", "", 1)],
     ));
-    let copies = [wrong_total, no_courier, no_tracking, instant, fine];
+    let mut no_area = named(copy(
+        "580000000000000006",
+        1,
+        3,
+        vec![slip_line("A", "", "", 1)],
+    ));
+    no_area.area.city = None;
+    let copies = [wrong_total, no_courier, no_tracking, instant, fine, no_area];
 
-    let findings = read_findings(&copies, &[0, 1, 2, 3, 4], &[input(1), input(2)]);
+    let findings = read_findings(&copies, &[0, 1, 2, 3, 4, 5], &[input(1), input(2)]);
     let found: Vec<(&str, &str, Option<u8>, Option<u16>)> = findings
         .iter()
         .map(|f| {
@@ -91,6 +99,7 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
                 Some(1),
                 Some(3)
             ),
+            ("580000000000000006", "area_missing", Some(2), Some(3)),
         ],
         "an instant label prints no tracking ID and is not warned for it"
     );
@@ -149,6 +158,7 @@ fn an_amend_records_the_copies_saved_earlier_and_its_contents_once() {
         rule_name: "default",
         plan: &plan,
         copies: &copies,
+        left_out_pages: &[],
         orders: &orders,
         sorted: &sorted,
         outputs: Vec::new(),

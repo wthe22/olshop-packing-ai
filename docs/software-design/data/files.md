@@ -14,7 +14,7 @@ last line, a TOML comment `# sha256: <hex>`, the SHA-256 of the text before it.
 
 ```
 Root {
-  schema: String                // "3.1"
+  schema: String                // "3.2"
   date: Date                    // equals the folder's name
   orders_csv_sha256: Sha256     // of orders.csv as written
   order_contents_sha256: Sha256 // of order-contents.toml as written
@@ -54,6 +54,7 @@ LabelBatch {
   warnings: List<String>
   errors: List<String>          // the verifier's, only on a batch saved anyway
   left_out: List<LeftOutCopy>
+  left_out_pages: List<LeftOutPages>  // 3.2: pages in no copy (D-APP-59); none on a batch of 3.1 or older
   order_count: u16
   summary_pdf_path: Path        // empty for a new batch; an older batch keeps its name, ignored (D-APP-55)
 }
@@ -76,6 +77,13 @@ LeftOutCopy {                   // a copy of an order not written
   reason: LeftOutReason         // repeat | repeat_none_kept | saved_earlier
   kept: Option<Kept>            // repeat: { pdf, page_start } of the copy written; saved_earlier: { batch };
                                 // none for repeat_none_kept: no copy of the order was written
+}
+
+LeftOutPages {                  // a run of pages of one input in no copy, for one reason
+  pdf: PdfID
+  page_start: u16
+  page_end: u16
+  reason: PageReason            // packing_list | not_a_label | no_order_id | other_order
 }
 
 Reprint {

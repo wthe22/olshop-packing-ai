@@ -42,8 +42,6 @@ export const repeatsTexts = {
   leftOutKept: (order: string, file: number, page: number, batch: number) =>
     `${order} · file ${file} p. ${page} · batch ${batch}'s copy stays`,
   // Under the list: the orders a batch of the date saved, printing the same.
-  savedToday: (orders: number) => `${count(orders, "order", "orders")} already saved today, the same label: left out`,
-  savedTodayOrder: (order: string, batch: number) => `${order} · batch ${batch}`,
   // *Check*: the batch's orders saved on the dates before, a warning only.
   earlierHead: "Saved on the 7 dates before",
   earlierNotChecked: "not checked",

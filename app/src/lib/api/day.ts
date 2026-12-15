@@ -3,6 +3,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { PageReason } from "./read";
 
 export interface GroupPdfView {
   // The label group's code: the **Printed** tick names it.
@@ -34,6 +35,14 @@ export type LeftOutView = {
   | { reason: "saved_earlier"; batch: number }
 );
 
+// Pages of a batch's input that are in no copy.
+export interface PagesLeftOutView {
+  input: string;
+  page_start: number;
+  page_end: number;
+  reason: PageReason;
+}
+
 // An account of a batch and its orders there.
 export interface AccountOrders {
   account: string;
@@ -49,6 +58,7 @@ export interface BatchView {
   // Its accounts, most orders first.
   accounts: AccountOrders[];
   left_out: LeftOutView[];
+  left_out_pages: PagesLeftOutView[];
   pdfs: GroupPdfView[];
   warnings: string[];
   // The verifier's errors: only on a batch saved anyway.

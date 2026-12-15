@@ -19,13 +19,9 @@ export const planTexts = {
   // Opens each input PDF with its shops, pages and orders, in the card the Summary screen's inputs use.
   inputs: "Inputs ▸",
   inputsHead: "Inputs",
-  // Under **Warnings ▸**, the warnings about no one file.
-  otherWarnings: "Other",
   // After the header when the batch held repeats: "14 copies left out ▸".
   leftOut: (n: number) => `${count(n, "copy", "copies")} left out ▸`,
   changeRepeats: "Change",
-  warnings: (n: number) => `Warnings: ${n} ▸`,
-  warningsNone: "Warnings: none",
   use: "Use",
   group: "Group",
   orders: "Orders",

@@ -59,6 +59,6 @@ export const summaryTexts = {
   share: (part: number) => (part > 0 && part < 0.005 ? "<1%" : `${Math.round(part * 100)}%`),
   // The inputs of one batch of the day summary.
   inputsOf: (batch: number, files: number) => `Batch ${batch} · ${count(files, "file", "files")}`,
-  ledger: ({ read, written, repeats, earlier }: Ledger) =>
-    `${count(read, "page", "pages")} read · ${written} written · ${repeats + earlier} left out (${count(repeats, "repeat", "repeats")}, ${earlier} saved earlier)`,
+  ledger: ({ read, written, repeats, earlier, unread }: Ledger) =>
+    `${count(read, "page", "pages")} read · ${written} written · ${repeats + earlier + unread} left out (${count(repeats, "repeat", "repeats")}, ${earlier} saved earlier${unread > 0 ? `, ${unread} not read` : ""})`,
 };

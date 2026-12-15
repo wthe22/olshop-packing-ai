@@ -24,8 +24,8 @@ An order that still has two or more copies is a **repeat** ([duplicates](../app/
 
 1. Count them (orders, extra copies, extra pages) and compare the copies by page fingerprint (*same* or
    *differs*).
-2. Two inputs that hold the same orders, every copy printing the same, stop the read: one is taken off
-   first ([Repeated orders](../ui/duplicates.md#a-file-printed-again)).
+2. Two inputs that hold the same orders, every copy printing the same, are each marked, with a warning;
+   the second's copies are repeats ([Repeated orders](../ui/duplicates.md#a-file-printed-again)).
 3. One copy of each repeat stays — the first in reading order when every copy prints the same, else the
    one the owner picks — or none, when the owner leaves the order out. The others are listed as left out
    with the reason `repeat` and the copy kept (`repeat_none_kept` when none is).

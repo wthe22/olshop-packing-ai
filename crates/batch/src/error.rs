@@ -1,7 +1,6 @@
 use std::fmt;
 
 use jiff::civil::Date;
-use packing_engine::copies::CopiesStop;
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::repeats::ChoiceError;
 use packing_engine::rules::RulesError;
@@ -14,12 +13,9 @@ use packing_store::StoreError;
 pub enum BatchError {
     Pdf(PdfError),
     Store(StoreError),
-    /// A page that cannot be placed.
-    Stop(CopiesStop),
     Choice(ChoiceError),
-    AllSavedEarlier {
-        orders: usize,
-    },
+    /// The draft keeps no order: each was saved earlier, left out or not read.
+    NoOrders,
     /// Chosen files that do not open as a PDF, by name.
     Unreadable {
         files: Vec<String>,
@@ -75,14 +71,11 @@ impl fmt::Display for BatchError {
         match self {
             BatchError::Pdf(error) => error.fmt(f),
             BatchError::Store(error) => error.fmt(f),
-            BatchError::Stop(stop) => stop.fmt(f),
             BatchError::Choice(error) => error.fmt(f),
-            BatchError::AllSavedEarlier { orders } => {
-                write!(f, "All {orders} orders were already saved today.")
-            }
+            BatchError::NoOrders => f.write_str("No order is left to save."),
             BatchError::Unreadable { files } => write!(
                 f,
-                "{} cannot be read as a PDF. It may be damaged or still downloading. Download it again.",
+                "{} cannot be read as a PDF. Take it off to read the labels.",
                 files.join(", ")
             ),
             BatchError::FileChanged { file } => write!(
@@ -135,12 +128,6 @@ impl From<PdfError> for BatchError {
 impl From<StoreError> for BatchError {
     fn from(error: StoreError) -> Self {
         BatchError::Store(error)
-    }
-}
-
-impl From<CopiesStop> for BatchError {
-    fn from(stop: CopiesStop) -> Self {
-        BatchError::Stop(stop)
     }
 }
 

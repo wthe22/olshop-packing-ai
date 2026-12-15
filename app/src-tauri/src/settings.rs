@@ -227,6 +227,43 @@ pub(crate) fn workflows(program: &Path) -> Result<(String, Workflows), String> {
     Ok((config, rules))
 }
 
+/// A rules file that does not load, as New batch shows it: the file, where it is, the line, that
+/// line as written and why.
+#[derive(Debug, Serialize)]
+pub(crate) struct RulesFault {
+    pub file: &'static str,
+    pub path: String,
+    pub line: usize,
+    pub text: String,
+    pub reason: String,
+}
+
+/// What is wrong in the rules files, or none when they load.
+pub(crate) fn rules_fault(program: &Path) -> Option<RulesFault> {
+    let (parser, config) = texts(program).ok()?;
+    let error = load_workflows(&parser, &config).err()?;
+    let written = if error.file == PARSER_FILE {
+        &parser
+    } else {
+        &config
+    };
+    let text = written
+        .lines()
+        .nth(error.line.saturating_sub(1))
+        .unwrap_or_default();
+    Some(RulesFault {
+        file: error.file,
+        path: data_folder(program)
+            .ok()?
+            .join(error.file)
+            .display()
+            .to_string(),
+        line: error.line,
+        text: text.trim().to_string(),
+        reason: error.message.lines().next().unwrap_or_default().to_string(),
+    })
+}
+
 /// The text of `parser.toml`, which the checks of `config.toml` read.
 pub(crate) fn parser_text(program: &Path) -> Result<String, String> {
     texts(program).map(|(parser, _)| parser)

@@ -9,12 +9,17 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-15)
 
-- **Handoff of 2026-12-15 (latest) — a question: one page the app cannot read must not stop the batch.**
-  The owner's rule of thumb: "if most page passes withuot errors, but one page couldnt be parsed, the
-  program should handle this unknown gracefully". What to review: the five changes and the options in
-  [Q-APP-29](../../software-design/questions/app.md). Where to answer: in chat. With the answer, build the
-  chosen changes in full (with the `day.toml` migration if 4 is in), record it in `decisions/` and remove
-  the question.
+- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.12: one page the app cannot read never stops the
+  batch.** The owner's rule set of 2026-12-15, which replaced Q-APP-29
+  ([D-APP-59](../../software-design/decisions/app.md), [D-UI-39](../../software-design/decisions/ui-screens.md),
+  all of it in [outcomes](../../software-design/workflow/outcomes.md)). A file that cannot be read is
+  marked and greys **Read labels**; a page that cannot be read is asked about (Order ID, tracking ID,
+  courier: **Skip**, **Skip all**, **Abort**) or left out and listed on the Day card (`day.toml` 3.2, one
+  migration); the warnings are one card counted by kind, with **Details**; nothing to warn about opens the
+  Plan screen. What to review: the screenshots sent in chat, then on a copy of the data folder: read
+  `testdata/labels-problems.pdf`, answer and skip the questions, save, and see **Left out ▸**; add a text
+  file renamed `.pdf` and the same file twice. Where to answer: in chat. With each answer: change the
+  screen or rule named, in the next alpha.
 - **Handoff of 2026-12-15 — v0.10.0-alpha.11: New courier, and couriers in Settings.** The
   owner's words of 2026-12-15: "i want a ui for creating new courier"; "you draft the regex then i fix it
   if its wrong"; "Also a Couriers card in Settings"

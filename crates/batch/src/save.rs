@@ -50,6 +50,9 @@ pub struct Saved {
 pub fn save(request: &SaveRequest<'_>, files: &mut DateFiles) -> Result<SaveOutcome, BatchError> {
     let day = files.day().clone();
     let draft = request.draft;
+    if draft.orders.kept.is_empty() {
+        return Err(BatchError::NoOrders);
+    }
     let batch = number(draft, &day)?;
     draft.check_current(&day)?;
     let inputs = draft.inputs(&day);
@@ -114,6 +117,7 @@ fn record_of(draft: &Draft, inputs: &[InputPdf], sorted: &SortedBatch) -> BatchS
         })
         .collect();
     batch_saved(BatchFacts {
+        left_out_pages: &draft.left_out_pages,
         batch: sorted.batch,
         inputs,
         rule_name: &draft.rule_name,

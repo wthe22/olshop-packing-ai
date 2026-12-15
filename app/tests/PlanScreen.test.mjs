@@ -68,7 +68,8 @@ const read = (extra = {}) => ({
   orders: 8,
   total_orders: 8,
   already_saved: 0,
-  warnings: [],
+  report: { summary: [], files: [] },
+  questions: { order_ids: [], tracking_ids: [], couriers: [] },
   amend: null,
   couriers: [],
   logos: [],
@@ -108,7 +109,7 @@ test("the header names the batch and its counts, and the groups are listed in or
   assert.ok(screen.getByText(words.counts(2, 8, 8, 0), { exact: false }));
   const codes = [...document.querySelectorAll("tbody .code")].map((cell) => cell.textContent);
   assert.deepEqual(codes, ["SN", "JX"]);
-  assert.ok(screen.getByText(words.warningsNone));
+  assert.ok(screen.getByText(texts.report.none));
 });
 
 test("a move sends its edit and draws the plan the back end answers", async () => {
@@ -233,19 +234,26 @@ test("the shops of the batch with their orders, and Inputs opening each input PD
   ]);
 });
 
-test("warnings open by file at a press", async () => {
+test("the warnings are counted, and Details opens a table of each file's pages", async () => {
   useBackend({});
-  draw({
-    read: read({
-      warnings: [
-        { file: "labels.pdf", text: "Page 2 has no tracking ID" },
-        { file: null, text: "One logo is new" },
-      ],
-    }),
-  });
-  await fireEvent.click(button(words.warnings(2)));
-  assert.ok(screen.getByText("labels.pdf"));
-  assert.ok(screen.getByText(words.otherWarnings));
+  const report = {
+    summary: [{ kind: "missing_info", count: 1, batches: [] }],
+    files: [
+      {
+        path: "C:/labels/1.pdf",
+        name: "labels_1.pdf",
+        same_orders_as: [],
+        used_in: [],
+        rows: [{ pages: [2, 2], order_id: "580000000000000001", what: [{ kind: "no_tracking_id" }] }],
+      },
+    ],
+  };
+  draw({ read: read({ report }) });
+  assert.ok(screen.getByText(texts.report.summary.missing_info(1)));
+  assert.equal(screen.queryByText(texts.report.noTrackingId), null, "Details starts closed");
+  await fireEvent.click(button(texts.report.details));
+  assert.ok(screen.getByText(texts.report.noTrackingId));
+  assert.ok(screen.getByText("580000000000000001"));
 });
 
 test("Back, Edit sort rule and an amend's Cancel amend are handed to the shell", async () => {

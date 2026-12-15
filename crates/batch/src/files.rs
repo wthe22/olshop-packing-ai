@@ -1,9 +1,12 @@
 //! The files chosen for a batch (step 3): each one's SHA-256, size, times and page count, and the
 //! live batch of the date that read the same bytes — never the batch an amend redoes, whose own
-//! files they may be. One file chosen twice is listed once. A file chosen from the date's own
-//! inputs, named by batch, number and hash, keeps the name the record of that batch gives it.
+//! files they may be. One path chosen twice is listed once; two paths of the same bytes are both
+//! listed, and only the first is read. A file that does not open says why. A file chosen from the
+//! date's own inputs, named by batch, number and hash, keeps the name the record of that batch
+//! gives it.
 
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -31,27 +34,49 @@ pub struct ChosenFile {
     pub used_in: Option<BatchId>,
 }
 
+/// Why a chosen file does not open as a PDF.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FileProblem {
+    /// Its first bytes are not a PDF's.
+    NotPdf,
+    /// It asks for a password.
+    Locked,
+    /// It starts as a PDF but does not open: damaged, or still downloading.
+    Damaged,
+}
+
+/// A chosen file that does not open, and why.
+#[derive(Clone, Debug, PartialEq)]
+pub struct UnreadableFile {
+    pub file: ChosenFile,
+    pub problem: FileProblem,
+}
+
 /// The chosen files split by whether they open as a PDF, each list in the order chosen. A file that
 /// does not open has no page count: its `page_count` is 0 and is never read.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CheckedFiles {
     pub readable: Vec<ChosenFile>,
-    pub unreadable: Vec<ChosenFile>,
+    pub unreadable: Vec<UnreadableFile>,
 }
 
 impl CheckedFiles {
-    /// The files to read, or the stop naming every file that does not open.
+    /// The files to read, the bytes of each once, or the stop naming every file that does not open.
     pub fn to_read(self) -> Result<Vec<ChosenFile>, BatchError> {
-        if self.unreadable.is_empty() {
-            return Ok(self.readable);
+        if !self.unreadable.is_empty() {
+            return Err(BatchError::Unreadable {
+                files: (self.unreadable.into_iter())
+                    .map(|unreadable| unreadable.file.filename)
+                    .collect(),
+            });
         }
-        Err(BatchError::Unreadable {
-            files: self
-                .unreadable
-                .into_iter()
-                .map(|file| file.filename)
-                .collect(),
-        })
+        let mut files: Vec<ChosenFile> = Vec::new();
+        for file in self.readable {
+            if !files.iter().any(|read| read.sha256 == file.sha256) {
+                files.push(file);
+            }
+        }
+        Ok(files)
     }
 }
 
@@ -77,10 +102,10 @@ pub fn look_at_files(
 ) -> Result<CheckedFiles, BatchError> {
     let mut files: Vec<ChosenFile> = Vec::new();
     for path in paths {
-        let sha256 = sha256_of(path)?;
-        if files.iter().any(|file| file.sha256 == sha256) {
+        if files.iter().any(|file| &file.path == path) {
             continue;
         }
+        let sha256 = sha256_of(path)?;
         let meta = fs::metadata(path).map_err(|error| StoreError::Io {
             path: path.clone(),
             error,
@@ -105,8 +130,8 @@ pub fn look_at_files(
         paths
             .iter()
             .map(|path| match read::open(pdfium, path) {
-                Ok(opened) => Ok(Some(opened.pages)),
-                Err(PdfError::Open { .. }) => Ok(None),
+                Ok(opened) => Ok(Ok(opened.pages)),
+                Err(PdfError::Open { message, .. }) => Ok(Err(problem_of(path, &message))),
                 Err(error) => Err(error),
             })
             .collect::<Result<Vec<_>, PdfError>>()
@@ -117,14 +142,30 @@ pub fn look_at_files(
     };
     for (mut file, pages) in files.into_iter().zip(counts) {
         match pages {
-            Some(pages) => {
+            Ok(pages) => {
                 file.page_count = u16::try_from(pages).unwrap_or(u16::MAX);
                 checked.readable.push(file);
             }
-            None => checked.unreadable.push(file),
+            Err(problem) => checked.unreadable.push(UnreadableFile { file, problem }),
         }
     }
     Ok(checked)
+}
+
+/// Why the file at `path` did not open, PDFium having said `message`: a PDF's first kilobyte holds
+/// `%PDF-`.
+fn problem_of(path: &Path, message: &str) -> FileProblem {
+    let mut head = Vec::new();
+    let starts_as_pdf = fs::File::open(path)
+        .and_then(|file| file.take(1024).read_to_end(&mut head))
+        .is_ok_and(|_| head.windows(5).any(|window| window == b"%PDF-"));
+    if !starts_as_pdf {
+        FileProblem::NotPdf
+    } else if message.contains("Password") {
+        FileProblem::Locked
+    } else {
+        FileProblem::Damaged
+    }
 }
 
 /// The name a live batch's record gives the bytes `sha256` when `path` is that batch's stored input.

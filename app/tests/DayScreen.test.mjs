@@ -43,6 +43,7 @@ const batch = (n, extra = {}) => ({
   orders: 6,
   accounts: [{ account: "Main", orders: 6 }],
   left_out: [],
+  left_out_pages: [],
   pdfs: [pdf("SN"), pdf("JX")],
   summary: `${n}-summary.pdf`,
   warnings: [],
@@ -147,7 +148,7 @@ test("a group PDF's ▸ lists its order contents in printing order", async () =>
   assert.ok(screen.getByText("Blue cup x1"));
 });
 
-test("warnings, errors and left-out copies open under the card at a press", async () => {
+test("warnings, errors and left-out copies and pages open under the card at a press", async () => {
   const card = batch(1, {
     warnings: ["A page has no tracking ID"],
     errors: ["1-SN.pdf has one page too few"],
@@ -161,15 +162,17 @@ test("warnings, errors and left-out copies open under the card at a press", asyn
         batch: 1,
       },
     ],
+    left_out_pages: [{ input: "labels.pdf", page_start: 1, page_end: 2, reason: "not_a_label" }],
   });
   draw({ overview: overview([card]) });
   assert.equal(screen.queryByText("A page has no tracking ID"), null);
   await fireEvent.click(button(words.warnings(1)));
   await fireEvent.click(button(words.savedWithErrors(1)));
-  await fireEvent.click(button(words.leftOut(1)));
+  await fireEvent.click(button(words.leftOut(2)));
   assert.ok(screen.getByText("A page has no tracking ID"));
   assert.ok(screen.getByText("1-SN.pdf has one page too few"));
   assert.ok(screen.getByText(/580000000000000001/));
+  assert.ok(screen.getByText("labels.pdf p. 1–2 · not a label"));
 });
 
 test("a batch with no warnings says none", () => {

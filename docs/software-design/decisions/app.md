@@ -179,3 +179,35 @@ CPU slowed 4×: Select all had hung, and the Archive page was blank for seconds 
 
 **Applies to.** [Search](../ui/search.md), [Archive](../ui/archive.md), [archive](../app/archive.md),
 [Accounts](../ui/accounts.md).
+
+## D-APP-59 — One page the app cannot read never stops the batch
+
+**Decision.** The read's rule set ([outcomes](../workflow/outcomes.md)):
+
+- **Files.** A dropped file that is no PDF is not listed. One path is listed once. A file that does not
+  start as a PDF, is locked by a password or does not open, the same bytes as a listed file, and an input
+  of a live batch of the date are marked and grey **Read labels** until taken off. A mistake in
+  `parser.toml` or `config.toml` stops the read, naming the line, with what to do.
+- **Pages.** A page that cannot be placed is left out on its own, with its reason (a packing list, not a
+  label, no Order ID, another order's page), and stored with the batch (`day.toml` 3.2,
+  `left_out_pages`, one migration) to show on the Day card. A label of a courier no clue names starts its
+  own order. A label without a packing slip, or with it on the next page, is saved with a warning.
+- **Questions**, after the logos and tags: a label page with no Order ID (type it, or **Add form** to
+  `[order_id] forms` in `parser.toml`), an order with no tracking ID (type it, change its courier's form,
+  or **New courier**), orders whose clues name no courier or two (pick one, or **New courier**). A value
+  typed or picked is for this batch only: kept with it for **Read labels again**, asked again by a new
+  read or an amend. Each question has **Skip**, **Skip all** (the rest of its kind) and **Abort** (the read
+  is discarded).
+- **Warnings** are counted by kind ([D-UI-39](ui-screens.md)). Ship-by and weight not read are not
+  warned: many labels print none.
+- **Every order saved earlier today** no longer stops the read: those copies are left out, and **Save
+  batch** of nothing is refused.
+
+**Why.** The owner's words (2026-12-15): "order processing is time critical and should not wait until fix
+to land"; then the owner's rule set, which replaced Q-APP-29, with the answers: a duplicate file greys
+**Read labels**; a bad file greys it; the pages left out are on the Day card; typed IDs are always asked;
+*Skip all* passes over the rest of that kind only.
+
+**Applies to.** [02 Read](../workflow/02-read.md), [outcomes](../workflow/outcomes.md),
+[New batch](../ui/new-batch.md), [Day](../ui/day.md), [Messages](../ui/messages.md),
+[files](../data/files.md), [parser](../rules-file/parser.md).

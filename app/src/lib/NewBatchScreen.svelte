@@ -1,12 +1,12 @@
 <script lang="ts">
   // New batch: choose the label PDFs — the shell
   // keeps the list, so the Plan screen's *Back* shows it again with the files still there — read
-  // them with a progress bar under the list and Cancel, and open the Plan screen; the top *Cancel*
-  // discards the draft. A stop stands under the file it is about, and the files stay listed. A read
-  // that went through stays here with what it found under the list: the repeated orders, where a
-  // changed order's copy is picked, the orders saved earlier today, and *Check* of the dates before;
-  // *Continue to the plan* goes on once each changed order has a pick. The sort rule is chosen on
-  // the Plan screen.
+  // them with a progress bar under the list and Cancel; the top *Cancel* discards the draft. A file
+  // that cannot be read greys *Read labels* until it is taken off. After the read its questions are
+  // asked (`AfterRead.svelte`); a read with nothing to warn about then opens the Plan screen. One
+  // that found something stays here with it under the list: the Warnings card, the repeated orders,
+  // where a changed order's copy is picked, and *Check* of the dates before; *Continue to the plan*
+  // goes on once each changed order has a pick. The sort rule is chosen on the Plan screen.
   //
   // The same screen is the amend's selection page, reached
   // from the amend's Plan screen's *Back*: titled *Redo batch `<b>`*, with the current selection
@@ -17,14 +17,12 @@
   import { listen } from "@tauri-apps/api/event";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import * as batch from "../lib/api/batch";
-  import { type Asked, LogoPrompt, needsLogoPrompt } from "../lib/logoPrompt";
-  import LogoPromptDialog from "./LogoPrompt.svelte";
-  import { addCourier, type CourierEdit } from "./api/couriers";
-  import ShopPrompt from "./ShopPrompt.svelte";
-  import { needsShopPrompt } from "./shopPrompt";
+  import AfterRead from "./AfterRead.svelte";
   import BatchFiles from "./BatchFiles.svelte";
   import { stillListed } from "./readProblems";
   import { fileLines, settled } from "./repeats";
+  import { nothingToWarn } from "./report";
+  import ReadReport from "./ReadReport.svelte";
   import ReadRepeats from "./ReadRepeats.svelte";
   import ReadSaved from "./ReadSaved.svelte";
   import DayTitle from "./DayTitle.svelte";
@@ -75,23 +73,12 @@
   let progress = $state<{ page: number; pages: number } | null>(null);
   let stop = $state<batch.ReadStop | null>(null);
   let error = $state<string | null>(null);
-  // The files of the last *Add files* or drop already listed by their bytes, each with the listed
-  // file; its line goes when that file is taken off.
-  let same = $state<{ name: string; listed: batch.FileCheck }[]>([]);
+  // The files of the last drop that are no PDF, by name: they are not listed.
+  let notAdded = $state<string[]>([]);
   // Set while *Cancel* is pressed: the read then returns to the file list, not to a stop message.
   let cancelling = false;
-
-  // The logo prompt: after a read, before the Plan screen, each unseen
-  // logo, then each unknown instant tag, is asked about once. `asking` is the one shown now; the
-  // flow itself is in logoPrompt.ts.
-  let prompt = $state<LogoPrompt | null>(null);
-  let asking = $state<Asked | null>(null);
-  let couriers = $state<string[]>([]);
-  let answering = $state(false);
-
-  // The shop prompt: the read with orders that have no account yet, until the owner answers or
-  // goes back to the file list.
-  let shopCheck = $state<batch.ReadResult | null>(null);
+  // The read whose questions are being asked.
+  let asked = $state<batch.ReadResult | null>(null);
 
   const totalPages = $derived(files.reduce((sum, file) => sum + (file.pages ?? 0), 0));
   // A new batch lists (and reads) its files by name = download time and part number; an amend
@@ -116,12 +103,7 @@
   let pickError = $state<string | null>(null);
   let checking = $state(false);
   let checkError = $state<string | null>(null);
-  const sameLines = $derived(
-    same
-      .filter((item) => files.some((file) => file.path === item.listed.path))
-      .map((item) => texts.newBatch.sameFile(item.name, item.listed.name)),
-  );
-  const note = $derived(sameLines.length === 0 ? null : sameLines.join(" "));
+  const note = $derived(notAdded.length === 0 ? null : texts.readProblems.notAdded(notAdded));
 
   // The file a page falls into, from the per-file page counts (the read order is the list's).
   // `page` counts from 1.
@@ -137,31 +119,19 @@
 
   const isPdf = (path: string) => path.toLowerCase().endsWith(".pdf");
 
+  // A path listed already is listed once, and nothing is said; a file of the same bytes from another
+  // path is listed and marked, and greys *Read labels* until one is taken off. A dropped file that
+  // is no PDF is not listed: a line names it.
   async function addPaths(paths: string[]) {
+    notAdded = paths.filter((path) => !isPdf(path)).map((path) => path.split(/[\\/]/).pop() ?? path);
     const fresh = paths.filter(isPdf).filter(
       (path) => !files.some((file) => file.path.toLowerCase() === path.toLowerCase()),
     );
     if (fresh.length === 0) return;
     busy = true;
     error = null;
-    same = [];
     try {
-      const checks = await batch.checkFiles(fresh, amend);
-      // One file by its bytes: the same download chosen again from another folder — on an amend,
-      // a file the batch already reads from `input\` — is listed once, and a line names both.
-      const bySha = new Map(files.map((file) => [file.sha256, file]));
-      const added: batch.FileCheck[] = [];
-      const found: { name: string; listed: batch.FileCheck }[] = [];
-      for (const check of checks) {
-        const listed = bySha.get(check.sha256);
-        if (listed === undefined) {
-          bySha.set(check.sha256, check);
-          added.push(check);
-        } else {
-          found.push({ name: check.name, listed });
-        }
-      }
-      same = found;
+      const added = await batch.checkFiles(fresh, amend);
       if (added.length > 0) {
         stop = stillListed(stop, [...files, ...added]);
         onFiles([...files, ...added]);
@@ -183,6 +153,7 @@
 
   // The file's own problems go with it; every other file's stay (`stillListed`).
   function remove(path: string) {
+    notAdded = [];
     const rest = files.filter((file) => file.path !== path);
     stop = stillListed(stop, rest);
     onFiles(rest);
@@ -237,83 +208,24 @@
     if (result) begin(result);
   }
 
-  // A read ended: ask about the unseen logos first, then about the shops no account lists, then open the
-  // Plan screen.
+  // A read ended: its questions are asked first (`AfterRead.svelte`).
   function begin(result: batch.ReadResult) {
-    if (!needsLogoPrompt(result)) {
-      toPlan(result);
-      return;
-    }
-    prompt = new LogoPrompt(result, batch.answerLogo, batch.answerTag);
-    couriers = result.couriers;
-    asking = prompt.current;
+    asked = result;
   }
 
-  // One answer (a courier name, *Not a courier*, or *I don't know*/Esc, which both send `skip`).
-  async function answer(reply: batch.LogoAnswer) {
-    if (!prompt || answering) return;
-    answering = true;
-    error = null;
-    try {
-      await prompt.answer(reply);
-    } catch (e) {
-      error = String(e);
-    }
-    const next = prompt.current;
-    asking = next;
-    if (next === null) {
-      // The list is done: the Plan screen opens with the latest result.
-      const done = prompt.latest;
-      prompt = null;
-      toPlan(done);
-    }
-    answering = false;
+  // The questions are done: a read with nothing to warn about opens the Plan screen; one that found
+  // something stays on the list with it.
+  function done(result: batch.ReadResult) {
+    asked = null;
+    onPlan(result);
+    if (nothingToWarn(result.report, result.repeats)) onContinue();
   }
 
-  // *New courier*: written into `parser.toml`, then named the answer; the error, or null.
-  async function newCourier(edit: CourierEdit): Promise<string | null> {
-    try {
-      couriers = (await addCourier(edit)).map((courier) => courier.name);
-    } catch (e) {
-      return String(e);
-    }
-    await answer({ kind: "courier", name: edit.name });
-    return null;
-  }
-
-  // *Skip all*: stop the prompts for the rest of this batch; nothing is sent, the last result
-  // opens the Plan screen.
-  function skipAll() {
-    if (!prompt) return;
-    prompt.skipAll();
-    const done = prompt.latest;
-    prompt = null;
-    asking = null;
-    toPlan(done);
-  }
-
-  function toPlan(result: batch.ReadResult) {
-    if (needsShopPrompt(result.shops)) shopCheck = result;
-    else onPlan(result);
-  }
-
-  // *Skip* on the shop prompt: nothing is written; the orders go to the plan under No account.
-  function skipShops() {
-    const result = shopCheck;
-    shopCheck = null;
-    if (result) onPlan(result);
-  }
-
-  // *Continue* on the shop prompt: the answers are written and the read goes on to the plan.
-  async function answerShops(answer: batch.ShopAnswer): Promise<string | null> {
-    try {
-      const result = await batch.answerShop(answer);
-      shopCheck = null;
-      onPlan(result);
-      return null;
-    } catch (e) {
-      return String(e);
-    }
+  // *Abort* on a question: the read is discarded, the files stay listed.
+  async function abort() {
+    asked = null;
+    await batch.discardDraft();
+    onStopped();
   }
 
   async function cancel() {
@@ -335,23 +247,7 @@
         }
       })
       .then((fn) => (unlisten = fn));
-    // Esc skips only the logo shown: the next unseen logo still asks. On the shop prompt it is
-    // Back.
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      if (shopCheck) {
-        event.preventDefault();
-        shopCheck = null;
-      } else if (asking) {
-        event.preventDefault();
-        answer({ kind: "skip" });
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      unlisten?.();
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => unlisten?.();
   });
 </script>
 
@@ -382,6 +278,7 @@
 
   {#snippet readPanel()}
     {#if opened}
+      <ReadReport report={opened.report} />
       <ReadRepeats repeats={opened.repeats} busy={picking} error={pickError} onPick={pick} />
       <ReadSaved read={opened} {checking} error={checkError} onCheck={check} />
     {/if}
@@ -395,6 +292,7 @@
     {note}
     alsoIn={lines}
     {stop}
+    report={opened?.report ?? null}
     reading={reading ? readingProgress : null}
     after={opened ? readPanel : null}
     next={opened ? { ready: settled(opened.repeats), onContinue } : null}
@@ -403,28 +301,8 @@
     onRead={read}
   />
 
-  {#if asking}
-    <LogoPromptDialog
-      logo={asking}
-      {couriers}
-      busy={answering}
-      onAnswer={answer}
-      onNewCourier={newCourier}
-      onSkipAll={skipAll}
-    />
-  {/if}
-
-  {#if shopCheck}
-    <ShopPrompt
-      prompt={shopCheck.shops}
-      onBack={() => (shopCheck = null)}
-      onSkip={skipShops}
-      onContinue={answerShops}
-    />
-  {/if}
-
-  {#if error && asking}
-    <p class="answer-error">{error}</p>
+  {#if asked}
+    <AfterRead result={asked} onDone={done} onAbort={abort} />
   {/if}
 </main>
 
@@ -470,20 +348,5 @@
   .muted {
     margin: 0;
     color: var(--text-muted);
-  }
-
-  /* An answer to the logo prompt that failed: shown over the prompt's backdrop. */
-  .answer-error {
-    position: fixed;
-    left: 50%;
-    bottom: 2rem;
-    transform: translateX(-50%);
-    margin: 0;
-    padding: 0.5rem 1rem;
-    background: var(--danger-bg);
-    border: 1px solid var(--danger-border);
-    border-radius: 6px;
-    color: var(--danger);
-    z-index: 12;
   }
 </style>

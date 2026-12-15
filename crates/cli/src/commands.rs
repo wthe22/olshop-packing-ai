@@ -11,6 +11,7 @@ use packing_batch::{
     BatchError, Draft, ReadRequest, RevertedPdfs, SaveOutcome, SaveRequest, Saved, amend,
     check_files, read_draft, revert, save,
 };
+use packing_engine::copies::Given;
 use packing_engine::ids::BatchId;
 use packing_engine::workflows::{SortRule, Workflows};
 use packing_pdf::worker::PdfWorker;
@@ -68,6 +69,7 @@ impl OpenDay {
             day,
             accounts: &self.workflows.accounts,
             redo,
+            given: Given::default(),
             cancel: Arc::new(AtomicBool::new(false)),
             progress,
         })

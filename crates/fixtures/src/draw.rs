@@ -75,6 +75,24 @@ pub fn label_pages(label: &Label) -> Vec<Page> {
     pages
 }
 
+/// A page that prints only `lines`, one under another: a page that is no label.
+pub fn loose_page(lines: &[&str]) -> Page {
+    Page {
+        style: Style::Glyphs,
+        texts: (lines.iter().enumerate())
+            .map(|(at, line)| regular(LEFT, 40.0 + at as f64 * 14.0, *line))
+            .collect(),
+    }
+}
+
+/// The slip half of a split label: the slip table alone, with its Order ID.
+pub fn slip_page(slip: &Slip, order_id: &str) -> Page {
+    Page {
+        style: Style::Glyphs,
+        texts: slip_table(slip, order_id),
+    }
+}
+
 fn regular(x: f64, top: f64, text: impl Into<String>) -> Text {
     Text {
         font: Font::Regular,

@@ -144,13 +144,16 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
         "each input with the orders it holds a label of, a repeated one in both"
     );
     assert!(read.logos.is_empty());
+    let report = serde_json::to_value(&read.report).unwrap();
     assert!(
-        read.warnings
-            .last()
-            .is_some_and(|last| last.file.is_none() && last.text.contains("more than once")),
-        "{:?}",
-        read.warnings
+        (report["summary"].as_array().unwrap().iter()).any(|line| line["kind"] == "repeats"),
+        "the repeat is counted: {report}"
     );
+    let repeat_rows = (report["files"].as_array().unwrap().iter())
+        .flat_map(|file| file["rows"].as_array().unwrap())
+        .filter(|row| row["what"][0]["kind"] == "repeat")
+        .count();
+    assert!(repeat_rows > 0, "and listed under its file: {report}");
     assert_eq!(read.plan.rows[0].file_name, GROUP_FILE);
     let planned = serde_json::to_value(&read.plan.rows[0].runs).unwrap();
 
@@ -622,6 +625,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
 }
 
 mod custom;
+mod questions;
 mod range;
 mod repeats;
 mod saved;

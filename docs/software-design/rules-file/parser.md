@@ -12,6 +12,7 @@ Root {
   couriers: List<Courier>
   courier_classifier: List<CourierClassifier>
   not_courier: NotCourier
+  order_id: OrderIdForms        // optional
 }
 
 Courier {
@@ -30,6 +31,10 @@ CourierClassifier {
 
 NotCourier {
   logos: List<String> // hashes of header images that are not a courier, e.g. a channel strip
+}
+
+OrderIdForms {
+  forms: List<String> // Order ID regexes, each matched fully, tried after the built-in searches
 }
 ```
 
@@ -60,6 +65,9 @@ instant_tags = ["GKS"]
 
 [not_courier]
 logos = []
+
+[order_id]
+forms = ['ZZ\d{10}']
 ```
 
 The bundled copy holds J&T Express (`jnt`), SiCepat (`sicepat`), J&T Cargo (`jnt-cargo`), IDX (`idx`), SPX
@@ -72,3 +80,9 @@ is its name in lower-case letters and digits, each run of other characters a `-`
 `j-t-express`), with `-2`, `-3`, … when another courier has it; its classifier holds its `tracking_id`
 form, and none is made without one. Settings' **Change** renames it and changes its form; the code stays
 ([D-UI-38](../decisions/ui-screens.md)). The file keeps its comments and its spelling elsewhere.
+
+`[order_id] forms` is written by **Add form** on the question *Which order is this page?*
+([New batch](../ui/new-batch.md#the-read-questions)): a page none of the three built-in searches finds an
+Order ID on takes the first token that fits a form fully ([D-APP-59](../decisions/app.md)). The bundled copy
+has none. An older copy of this major version passes the table over
+([D-APP-34](../decisions/versions.md)).

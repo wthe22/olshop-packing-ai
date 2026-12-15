@@ -38,7 +38,7 @@ never drops data silently; what it does not expect, it names without getting in 
 
 **Decision.** A date's batches are in `day.toml`, the glossary's word for one date, not `session.toml`.
 `orders.csv` carries its schema as its last column: the header `schema:2.2`, every cell of it empty. A reader
-finds the columns by their headers and passes over that one; a new column goes before it. Each file has its own version and changes it only when its own shape changes: `day.toml` is `3.1`,
+finds the columns by their headers and passes over that one; a new column goes before it. Each file has its own version and changes it only when its own shape changes: `day.toml` is `3.2` (a batch's pages left out, [D-APP-59](app.md)),
 `orders.csv` is `2.2` (no `account`, `courier_clue` or `seller_skus` column; `2.2` lets an order stand once per batch, [D-UI-37](ui-screens.md)), and `order-contents.toml` is `1.1` (an item has its `sku`).
 
 **Why.** The owner's choice: *session* is a word of v0.1; the CSV tells its version alone and still opens in

@@ -4,6 +4,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type { SortKey } from "./rules";
+import type { QuestionsView, ReportView } from "./read";
 
 // One chosen label file as *New batch* shows it.
 export interface FileCheck {
@@ -16,8 +17,14 @@ export interface FileCheck {
   time: string;
   // `null`: the file does not open as a PDF.
   pages: number | null;
+  // Why it does not open; `null` when it does.
+  problem: FileProblem | null;
   used_in_batch: number | null;
 }
+
+// Why a chosen file does not open: its first bytes are not a PDF's, it asks for a password, or it
+// starts as a PDF but is damaged or still downloading.
+export type FileProblem = "not_pdf" | "locked" | "damaged";
 
 // One order content of a group, for the expanded row: its items and how many orders have it.
 export interface RunView {
@@ -69,25 +76,30 @@ export interface PlanView {
   rules: string[];
 }
 
-// One read warning and the chosen file it is about, by name; `null` when about no one file.
-export interface ReadWarning {
-  file: string | null;
-  text: string;
-}
-
-// A read that stopped, with every problem it found.
+// A read that stopped: the chosen files it cannot read, or a rules file that does not load.
 export interface ReadStop {
   problems: ReadProblem[];
+  rules: RulesFault | null;
+}
+
+// A rules file that does not load: the file, its full path, the line, that line as written and why.
+export interface RulesFault {
+  file: string;
+  path: string;
+  line: number;
+  text: string;
+  reason: string;
 }
 
 // One problem of a stopped read: the chosen file it is about, by its path as the file list holds
-// it (`null` when about no one file; two files may share a name, never a path), its pages counted
-// from 1, and what is wrong; the screen words each kind.
-export type ReadProblem = { path: string | null; pages: number[] } & (
-  | { kind: "not_pdf" | "no_order_id" | "continues_nothing" | "no_slip" | "packing_list" }
-  | { kind: "continues_another"; order_id: string; copy_of: string }
-  // The file holds the same orders as the `others` (paths), every copy printing the same.
-  | { kind: "same_orders"; orders: number; others: string[] }
+// it (`null` when about no one file; two files may share a name, never a path), and what is wrong;
+// the screen words each kind.
+export type ReadProblem = { path: string | null } & (
+  | { kind: FileProblem }
+  // The same bytes as the file listed at `other`.
+  | { kind: "same_file"; other: string }
+  // The same bytes as an input of a saved batch of the date.
+  | { kind: "used_in"; batch: number }
   | { kind: "other"; message: string }
 );
 
@@ -142,7 +154,10 @@ export interface ReadResult {
   orders: number;
   total_orders: number;
   already_saved: number;
-  warnings: ReadWarning[];
+  // What the read could not do, counted and per file.
+  report: ReportView;
+  // The Order IDs, tracking IDs and couriers to ask about, after the logos and tags.
+  questions: QuestionsView;
   // The batch being redone when this read is an amend; `null` for a new batch.
   amend: number | null;
   // The courier names the prompt's buttons show, in `parser.toml` order.
@@ -304,7 +319,7 @@ export function readStopOf(error: unknown): ReadStop {
   if (typeof error === "object" && error !== null && "problems" in error) {
     return error as ReadStop;
   }
-  return { problems: [{ path: null, pages: [], kind: "other", message: String(error) }] };
+  return { problems: [{ path: null, kind: "other", message: String(error) }], rules: null };
 }
 
 // The Plan screen's **Sort rule**: the plan built again from another rule.

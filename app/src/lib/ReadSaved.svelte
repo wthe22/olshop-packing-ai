@@ -1,10 +1,9 @@
 <script lang="ts">
-  // Under the New batch file list after a read: the orders a batch of the date saved that the files
-  // print the same, left out and named with their batch; and *Check*, which looks for the batch's
-  // orders on the 7 dates before and only warns. Its result stays with the open batch and is never
-  // saved.
+  // Under the New batch file list after a read: *Check*, which looks for the batch's orders on the 7
+  // dates before and only warns. Its result stays with the open batch and is never saved. The orders
+  // a batch of this date saved are in the Warnings card.
   import type { ReadResult } from "./api/batch";
-  import { earlierLines, savedTodayLines } from "./repeats";
+  import { earlierLines } from "./repeats";
   import { texts } from "../texts";
 
   let {
@@ -19,28 +18,10 @@
     onCheck: () => void;
   } = $props();
 
-  // Up to this many orders are listed under their line; more stay behind *Details*.
-  const SHOWN = 5;
   const words = texts.repeats;
-  const saved = $derived(savedTodayLines(read));
   const earlier = $derived(read.earlier === null ? null : earlierLines(read.earlier));
 </script>
 
-{#if saved.length > 0}
-  <p class="warn">{words.savedToday(saved.length)}</p>
-  {#if saved.length <= SHOWN}
-    <ul class="warn">
-      {#each saved as line}<li>{line}</li>{/each}
-    </ul>
-  {:else}
-    <details>
-      <summary>{texts.readProblems.details}</summary>
-      <ul class="warn">
-        {#each saved as line}<li>{line}</li>{/each}
-      </ul>
-    </details>
-  {/if}
-{/if}
 <p class="earlier">
   <span>{words.earlierHead}:</span>
   {#if earlier === null}
@@ -70,10 +51,6 @@
     margin: -0.25rem 0 0.75rem;
     padding-left: 1.25rem;
     font-variant-numeric: tabular-nums;
-  }
-
-  details {
-    margin: -0.25rem 0 0.75rem;
   }
 
   .earlier {

@@ -13,6 +13,8 @@ pub(crate) struct Batch {
     /// In printing order.
     pub orders: Vec<Order>,
     pub left_out: Vec<LeftOut>,
+    /// The pages in no copy.
+    pub left_out_pages: Vec<LeftOutPages>,
     /// In printing order.
     pub groups: Vec<Group>,
     pub contents: BTreeMap<u16, Content>,
@@ -76,6 +78,14 @@ pub(crate) struct LeftOut {
     pub reason: Reason,
     /// None for a repeat left out whole.
     pub kept: Option<Kept>,
+}
+
+/// A run of an input's pages in no copy.
+#[derive(Clone, Debug, Deserialize)]
+pub(crate) struct LeftOutPages {
+    pub pdf: u8,
+    pub page_start: u16,
+    pub page_end: u16,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]

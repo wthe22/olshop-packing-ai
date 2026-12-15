@@ -71,14 +71,17 @@ The **Day** screen shows what has been saved on the open date and is the way to 
 2. Add the label files: **Add files** and choose the *Shipping label + Packing slip* PDFs of this
    download, or drop them onto the window. Add the files of every shop at once: the account of each order
    is found from the shop name printed on its label.
-   - Each file shows its page count and time. A file read in an earlier batch of this date shows
-     *used in batch n* in orange: its orders are found as already saved.
+   - Each file shows its page count and time. A file that cannot be read is marked red as soon as it is
+     added: *Not a PDF*, *Password protected*, *Damaged PDF*, *Same file as file 1* or *Used in batch 2*.
+     Click the mark to see what to do. **Read labels** stays grey until those files are taken off.
    - **×** takes a file off the list.
 3. Click **Read labels**. "Reading labels: page 143 of 257 (file 1 of 2)" and a progress bar stand under
-   the list; **Cancel** stops and writes nothing. Every file with a problem is marked red, with a short
-   word after its name (*No packing slip*, *Not a readable PDF*, *2 problems*); click it, or **Details**
-   under the list for all of them, to see the pages and what to do. The files stay listed: take one off
-   or add the right one, then **Read labels** again.
+   the list; **Cancel** stops and writes nothing. A page that cannot be read never stops the batch: the
+   app asks about it, or leaves it out and says so.
+4. When nothing needs a look, the Plan screen opens. Otherwise the batch stays on the file list with a
+   **Warnings** card: one line per kind (*Cannot read 2 pages*, *1 order has no packing list*). **Details**
+   opens a table of each file's pages and orders and what is wrong with each. Files with something found
+   move to the bottom, keeping their numbers. **Continue to the plan** goes on.
 
 ### The logo prompt
 
@@ -100,11 +103,27 @@ courier, **Not a courier**, **I don't know** and **Skip all**.
 - **I don't know** (or **Esc**) writes nothing: the orders save without a courier and the logo is asked
   about again next batch. **Skip all** does that for the rest of the batch.
 
+### Questions about the labels
+
+After the logos, the app asks about what a label does not print, one question at a time, with the label
+page beside it:
+
+- **Which order is this page?** No Order ID was read. Type it and **Use** (this batch only), or **Add
+  form** to teach the app this kind of Order ID for every read.
+- **What is the tracking ID of order …?** Type it and **Use**, or **Change form** of its courier, or
+  **New courier** when it has none.
+- **Which courier are these orders?** The logo and the tracking ID disagree, or say nothing: pick the
+  courier (this batch only), or **New courier**.
+
+**Skip** (or **Esc**) leaves it as read: the page is left out, the order keeps no tracking ID or courier.
+**Skip all** skips the rest of that kind. **Abort** drops the read; the files stay listed. Pages left out
+are listed on the Day card under **Left out ▸**, to print by hand from the input PDF.
+
 ### The shop prompt
 
 ![The shop prompt](images/10-shop-prompt.png)
 
-An order belongs to the account that lists the shop name on its label. After the logo prompt and before
+An order belongs to the account that lists the shop name on its label. After the questions and before
 the plan, **Which account are these orders for?** has a row for each shop name no account lists, and a row
 for each file whose labels show no shop name.
 
@@ -112,8 +131,8 @@ for each file whose labels show no shop name.
   another row names (*New: Toko Gamma*), and **New account**, which opens a box for the name, starting on
   the shop name. The shop is remembered with its account in `config.toml` and never asked about again.
 - With no account yet, every shop starts on **New account** named after the shop: **Continue** makes them.
-- **Continue** is off until every row has an account. **Back** (or `Esc`) returns to the file list and
-  remembers nothing.
+- **Continue** is off until every row has an account. **Skip** (or `Esc`) goes on and remembers nothing:
+  those orders are saved under **No account**. **Abort** drops the read and returns to the file list.
 
 ### Repeated orders
 
@@ -123,16 +142,16 @@ An order can be in the files more than once: a download printed again from the s
 order printed again after its shipping changed. After **Read labels** the batch then stays on the file
 list until it is settled.
 
-- **The same orders in two files** (one may be a reprint): both files are marked *Same 200 orders as file
-  2*. Take one off and press **Read labels** again.
+- **The same orders in two files** (one may be a reprint): both files are marked *Same orders as file 2*,
+  and only the first file's copies are kept. Take one off and read again if one was a mistake.
 - **Copies that print the same** are kept once, the first; a line counts the copies left out, by file.
   Each file with a repeat says how many of its orders are also in which file.
 - **Changed orders** lists each copy of an order printed again with something else: its file and page,
   courier and tracking ID. Check the order in the seller centre and pick the copy to save, or **Leave out,
   save it later**. An order left out is not saved: once checked, read the file with its right copy as a
   later batch; its other orders are already saved, so only that order goes in.
-- **An order saved earlier today**: printed the same, it is left out and named with its batch (*580… ·
-  batch 1*). Printed otherwise, it waits in **Changed orders** as *Saved in batch 1*: **Keep batch 1's**
+- **An order saved earlier today**: printed the same, it is left out and counted on the Warnings card
+  (*12 orders already saved in batch 1, left out*). Printed otherwise, it waits in **Changed orders** as *Saved in batch 1*: **Keep batch 1's**
   leaves it out, or pick the new copy to save it again in this batch.
 - **Check**, under the list, looks for the batch's orders on the 7 dates before and lists each with its
   date, batch and whether the label is the same. It only warns; the Plan screen lists them too.

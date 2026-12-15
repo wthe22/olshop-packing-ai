@@ -16,26 +16,13 @@ How New batch, the boxes and the summaries look. The window and the other screen
 
 **Decision.** While labels are read, New batch keeps its drop area and file list, and the progress bar
 stands under the list. A stop stands under the file it is about, whose row is marked red, and the files stay
-listed; a stop about no one file stands under the list. The Plan screen's warnings stand under the name of
-the file each is about.
+listed; a stop about no one file stands under the list. The warnings are a card counted by kind
+([D-UI-39](#d-ui-39--a-reads-warnings-counted-by-kind-the-details-a-table-per-file)).
 
 **Why.** The owner's words (2026-11-27): a screen that moves away and a wall of messages with no place make
 it hard to see which file is wrong and what to do.
 
 **Applies to.** [New batch › Reading](../ui/new-batch.md#reading), [Plan](../ui/plan.md).
-
-## D-UI-21 — A stopped read names every problem at once, short until opened
-
-**Decision.** A read that stops names every problem of every file together: each file's pages that cannot be
-placed and each file that does not open as a PDF (the other files are still read for theirs). A row shows
-only a short name after the file's name (*No packing slip*, *2 problems*); its chevron, or **Details** under
-the list for all rows, opens one line per problem: the name, the pages and what to do. The row's name, pages,
-time and **×** keep their columns; the marks use the room after the name.
-
-**Why.** The owner's words (2026-11-29): many bad files made a wall of messages, and only one showed at a
-time though every file is read; the mark before the file's name moved the row.
-
-**Applies to.** [New batch › Reading](../ui/new-batch.md#reading).
 
 ## D-UI-19 — A summary is read in the app, without a PDF
 
@@ -302,9 +289,9 @@ the inputs, by file, stay behind a press.
 on to the Plan screen only once nothing is left open; the Repeated orders screen, its groups and its card
 choices are gone.
 
-- **A file printed again**: two files that hold the same orders, every copy printing the same, stop the read
-  with a problem on each, *Same 200 orders as file 2*: one is taken off and the files are read again. The
-  mark goes with the other file.
+- **A file printed again**: two files that hold the same orders, every copy printing the same, are each
+  marked *Same orders as file 2*; the second's copies are repeats ([D-APP-59](app.md)). The mark goes with
+  the other file.
 - **Copies that print the same** keep the first copy in reading order without asking. One line counts the
   copies left out by file; **Continue to the plan** is the owner's yes.
 - **An order whose copies differ** lists each copy with its file and page, courier and tracking ID, and
@@ -387,3 +374,20 @@ card in Settings".
 
 **Applies to.** [New batch › The logo prompt](../ui/new-batch.md#the-logo-prompt),
 [Settings](../ui/settings.md), [Check data](../ui/check-data.md), [parser](../rules-file/parser.md).
+
+## D-UI-39 — A read's warnings counted by kind, the details a table per file
+
+**Decision.** This replaces D-UI-21, whose stops are gone ([D-APP-59](app.md)). A file that cannot be read
+is marked on its row as soon as it is added, a short red mark that opens what to do, and a line under the
+list counts them while **Read labels** is grey. After a read, its warnings are one card, on New batch and on
+the Plan screen: a line per kind with its count, and **Details**, closed, with a table per file (pages,
+Order ID, and each thing wrong a line of its row). A read with nothing to warn about opens the Plan screen;
+one that found something stays on the list, the files it found nothing in on top, each keeping its number.
+The questions after the read show the label page beside the answers.
+
+**Why.** The owner's words (2026-12-15): "if no warnings or errors, go to the sort rule page. if any
+warnings or errors, re-order the PDF, with the one with no problems on top, the one with problems on the
+bottom"; "warning summary: … warning details per page or order id"; and "WHEN SHOWING WARNINGS OR ERROR,
+NEVER SHOW A WALL OF TEXT OR MESSY TEXT. IT HAS TO BE DISPLAYED NICELY."
+
+**Applies to.** [New batch](../ui/new-batch.md), [Plan](../ui/plan.md), [Messages](../ui/messages.md).

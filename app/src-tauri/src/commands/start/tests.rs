@@ -22,7 +22,7 @@ fn about_names_the_schema_of_every_stored_file_and_what_it_migrates() {
         .map(|row| (row.file, row.schema, row.migrates))
         .collect();
     let want: [(&str, &str, &[&str]); 6] = [
-        ("day.toml", "3.1", &["3.0"]),
+        ("day.toml", "3.2", &["3.0", "3.1"]),
         ("orders.csv", "2.2", &[]),
         ("order-contents.toml", "1.1", &[]),
         ("parser.toml", "1.0", &[]),

@@ -1,12 +1,12 @@
 //! A batch as its date's files will hold it, from what the read and the plan decided: its
-//! inputs, the plan as used, the distinct contents, the orders in printing order, the copies left
-//! out and the read's findings. The outputs come from whoever wrote them.
+//! inputs, the plan as used, the distinct contents, the orders in printing order, the copies and
+//! pages left out and the read's findings. The outputs come from whoever wrote them.
 
-use crate::copies::Copy;
+use crate::copies::{Copy, LeftOutPage, PageLeftOut};
 use crate::ids::{BatchId, OrderId};
 use crate::record::{
-    BatchSaved, Finding, FindingKind, InputPdf, LeftOutCopy, LeftOutReason, OrderContent,
-    OutputFile, SavedFinding, SavedOrder,
+    BatchSaved, Finding, FindingKind, InputPdf, LeftOutCopy, LeftOutPages, LeftOutReason,
+    OrderContent, OutputFile, PageReason, SavedFinding, SavedOrder,
 };
 use crate::repeats::{LeftOutBecause, Orders, SavedCopy};
 use crate::sorting::{Plan, SortedBatch, content_of, plan_snapshot};
@@ -19,6 +19,8 @@ pub struct BatchFacts<'a> {
     pub rule_name: &'a str,
     pub plan: &'a Plan,
     pub copies: &'a [Copy],
+    /// The pages in no copy, in reading order.
+    pub left_out_pages: &'a [LeftOutPage],
     pub orders: &'a Orders,
     pub sorted: &'a SortedBatch,
     /// The group PDFs in group order, then the summary PDF.
@@ -87,6 +89,7 @@ pub fn batch_saved(facts: BatchFacts<'_>) -> BatchSaved {
         contents,
         orders,
         left_out,
+        left_out_pages: page_runs(facts.left_out_pages, facts.inputs),
         outputs: facts.outputs,
         warnings: read_findings(facts.copies, &facts.orders.kept, facts.inputs)
             .iter()
@@ -96,9 +99,42 @@ pub fn batch_saved(facts: BatchFacts<'_>) -> BatchSaved {
     }
 }
 
+/// The pages in no copy as runs of one input and one reason, in reading order.
+fn page_runs(pages: &[LeftOutPage], inputs: &[InputPdf]) -> Vec<LeftOutPages> {
+    let mut runs: Vec<LeftOutPages> = Vec::new();
+    for left in pages {
+        let pdf = inputs[left.at.input].pdf;
+        let reason = page_reason(&left.reason);
+        match runs.last_mut() {
+            Some(run)
+                if run.pdf == pdf && run.reason == reason && run.page_end + 1 == left.at.page =>
+            {
+                run.page_end = left.at.page;
+            }
+            _ => runs.push(LeftOutPages {
+                pdf,
+                page_start: left.at.page,
+                page_end: left.at.page,
+                reason,
+            }),
+        }
+    }
+    runs
+}
+
+pub fn page_reason(reason: &PageLeftOut) -> PageReason {
+    match reason {
+        PageLeftOut::PackingList => PageReason::PackingList,
+        PageLeftOut::NotLabel => PageReason::NotALabel,
+        PageLeftOut::NoOrderId => PageReason::NoOrderId,
+        PageLeftOut::OtherOrder { .. } => PageReason::OtherOrder,
+    }
+}
+
 /// The read's warnings of the orders kept, one per order and kind, in reading order: a printed
 /// total that differs from the lines, a courier not named, no tracking ID (an instant-service
-/// label prints none and is not warned).
+/// label prints none and is not warned), no packing slip, a split label, a value the owner gave,
+/// and a ship-by date, area or weight not read.
 pub fn read_findings(copies: &[Copy], kept: &[usize], inputs: &[InputPdf]) -> Vec<Finding> {
     let mut findings = Vec::new();
     for &at in kept {
@@ -142,8 +178,42 @@ pub fn read_findings(copies: &[Copy], kept: &[usize], inputs: &[InputPdf]) -> Ve
                 ),
             ));
         }
+        for (kind, text) in more_findings(copy, &label) {
+            findings.push(finding(kind, text));
+        }
     }
     findings
+}
+
+/// The warnings an order's label gives beyond the three above.
+fn more_findings(copy: &Copy, label: &str) -> Vec<(&'static str, String)> {
+    let mut found = Vec::new();
+    if copy.slip_missing {
+        found.push((
+            "slip_missing",
+            format!("No packing slip for {label}: its items are not known."),
+        ));
+    }
+    if copy.split {
+        found.push((
+            "split_label",
+            format!("The slip of {label} is on the page after its label."),
+        ));
+    }
+    let given = [
+        (copy.given.order_id, "order_id_typed", "Order ID"),
+        (copy.given.tracking_id, "tracking_id_typed", "tracking ID"),
+        (copy.given.courier, "courier_chosen", "courier"),
+    ];
+    for (_, kind, field) in given.into_iter().filter(|(given, ..)| *given) {
+        found.push((kind, format!("The {field} of {label} was given by hand.")));
+    }
+    // The ship-by date and the weight are not warned: many labels print no ship-by date, and an
+    // instant label prints no weight.
+    if copy.area.is_empty() {
+        found.push(("area_missing", format!("No area read for {label}.")));
+    }
+    found
 }
 
 /// The orders a date's live batches saved, for the already-saved guard; an order two batches

@@ -1,6 +1,6 @@
 //! The sort rule chosen on the Plan screen and a plan changed for one batch, Check data's legacy
-//! order written into the rules that hold none, and a read's stop named under its file, two files
-//! with the same orders included.
+//! order written into the rules that hold none, a read's stop named under its file, and two files
+//! with the same orders marked.
 
 use std::fs;
 
@@ -218,21 +218,32 @@ fn legacy() -> Vec<SortKey> {
 }
 
 #[test]
-fn a_stop_names_every_problem_of_every_file_at_once_and_leaves_no_draft() {
+fn a_file_that_cannot_be_read_stops_the_read_and_leaves_no_draft() {
     let Some((program, state, _guard)) = started("app-stop") else {
         return skipped();
     };
     read(&state);
     let broken = program.path().join("broken.pdf");
-    std::fs::write(&broken, b"not a PDF").unwrap();
+    fs::write(&broken, b"not a PDF").unwrap();
     let plain = testdata("labels-plain.pdf");
-    let paths = vec![plain.clone(), broken.clone()];
+    let again = program.path().join("again.pdf");
+    fs::copy(&plain, &again).unwrap();
+    let paths = vec![plain.clone(), broken.clone(), again.clone()];
     let listed = checked(&state, &paths, None).unwrap();
-    let pages: Vec<Option<u16>> = listed.iter().map(|file| file.pages).collect();
+    let shown: Vec<serde_json::Value> = (listed.iter())
+        .map(|file| {
+            let file = serde_json::to_value(file).unwrap();
+            serde_json::json!([file["pages"], file["problem"]])
+        })
+        .collect();
     assert_eq!(
-        pages,
-        [Some(3), None],
-        "a file that does not open is listed without pages"
+        shown,
+        [
+            serde_json::json!([3, null]),
+            serde_json::json!([null, "not_pdf"]),
+            serde_json::json!([3, null]),
+        ],
+        "a file that does not open says why; the same bytes again are listed too"
     );
 
     let reading = Reading {
@@ -242,14 +253,14 @@ fn a_stop_names_every_problem_of_every_file_at_once_and_leaves_no_draft() {
         date: date(),
     };
     let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
-        panic!("a file of plain labels reads");
+        panic!("a file that does not open reads");
     };
-    let shown = serde_json::to_value(&stop).unwrap();
+    let path = |file: &std::path::Path| file.display().to_string();
     assert_eq!(
-        shown["problems"],
+        serde_json::to_value(&stop).unwrap()["problems"],
         serde_json::json!([
-            { "path": broken.display().to_string(), "pages": [], "kind": "not_pdf" },
-            { "path": plain.display().to_string(), "pages": [1, 2, 3], "kind": "no_slip" },
+            { "path": path(&broken), "kind": "not_pdf" },
+            { "path": path(&again), "kind": "same_file", "other": path(&plain) },
         ]),
         "{}",
         stop.message
@@ -261,31 +272,74 @@ fn a_stop_names_every_problem_of_every_file_at_once_and_leaves_no_draft() {
 }
 
 #[test]
-fn two_files_with_the_same_orders_stop_the_read_each_naming_the_other() {
+fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
+    let Some((program, state, _guard)) = started("app-rules-fault") else {
+        return skipped();
+    };
+    let parser = program.path().join("data").join("parser.toml");
+    let text = fs::read_to_string(&parser)
+        .unwrap_or_else(|_| packing_engine::workflows::BUNDLED_PARSER.to_string());
+    fs::write(
+        &parser,
+        format!(
+            "{text}
+[order_id]
+forms = [\"(\"]
+"
+        ),
+    )
+    .unwrap();
+    let reading = Reading {
+        paths: vec![testdata("labels-slip.pdf")],
+        rule: "default".into(),
+        redo: None,
+        date: date(),
+    };
+    let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
+        panic!("a form that is no regex reads");
+    };
+    let rules = &serde_json::to_value(&stop).unwrap()["rules"];
+    assert_eq!(rules["file"], "parser.toml", "{rules}");
+    assert_eq!(
+        rules["text"], "forms = [\"(\"]",
+        "the line as written: {rules}"
+    );
+    assert!(
+        rules["reason"].as_str().unwrap().contains("not a regex"),
+        "{rules}"
+    );
+}
+
+#[test]
+fn two_files_with_the_same_orders_are_read_and_each_names_the_other() {
     let Some((_program, state, _guard)) = started("app-reprint") else {
         return skipped();
     };
     let first = testdata("labels-repeat-1.pdf");
     let second = testdata("labels-repeat-2.pdf");
     let reprint = testdata("labels-reprint.pdf");
-    let path = |file: &std::path::Path| file.display().to_string();
     let reading = Reading {
-        paths: vec![first, second.clone(), reprint.clone()],
+        paths: vec![first, second, reprint],
         rule: "default".into(),
         redo: None,
         date: date(),
     };
-    let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
-        panic!("a file printed again reads");
-    };
+    let read = read_into_draft(&state, reading, |_| {}).expect("a file printed again reads");
+    let report = serde_json::to_value(&read.report).unwrap();
+    let same: Vec<&serde_json::Value> = (report["files"].as_array().unwrap().iter())
+        .map(|file| &file["same_orders_as"])
+        .collect();
     assert_eq!(
-        serde_json::to_value(&stop).unwrap()["problems"],
-        serde_json::json!([
-            { "path": path(&second), "pages": [], "kind": "same_orders", "orders": 2, "others": [path(&reprint)] },
-            { "path": path(&reprint), "pages": [], "kind": "same_orders", "orders": 2, "others": [path(&second)] },
-        ]),
-        "{}",
-        stop.message
+        same,
+        [
+            &serde_json::json!([]),
+            &serde_json::json!(["labels-reprint.pdf"]),
+            &serde_json::json!(["labels-repeat-2.pdf"]),
+        ]
     );
-    assert!(state.with_draft(|_| Ok(())).is_err(), "nothing to save");
+    assert!(
+        (report["summary"].as_array().unwrap().iter())
+            .any(|line| line["kind"] == "same_orders" && line["count"] == 2),
+        "{report}"
+    );
 }

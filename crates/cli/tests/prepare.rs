@@ -143,7 +143,7 @@ fn prepare_revert_amend_round_trip() {
 
     let written = setup.day_text();
     let said = failed(&run_labels(&setup, "prepare", &REPEAT, &[]));
-    assert!(said.contains("already saved"), "{said}");
+    assert!(said.contains("No order is left to save"), "{said}");
     assert_eq!(setup.day_text(), written, "nothing new is written");
 
     let said = succeeded(&setup.run("revert", &[]));
@@ -168,10 +168,12 @@ fn prepare_revert_amend_round_trip() {
         files(&first)
     );
 
-    let amended_text = setup.day_text();
-    let said = failed(&run_labels(&setup, "prepare", &["labels-plain.pdf"], &[]));
-    assert!(said.contains("no packing slip"), "{said}");
-    assert_eq!(setup.day_text(), amended_text, "plain labels write nothing");
+    let said = succeeded(&run_labels(&setup, "prepare", &["labels-plain.pdf"], &[]));
+    assert!(
+        said.contains("saved batch 2"),
+        "labels with no slip are saved: {said}"
+    );
+    assert!(said.contains("No packing slip for"), "and warned: {said}");
 }
 
 #[test]

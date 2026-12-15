@@ -9,7 +9,7 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use packing_engine::accounts::{Account, OrderAccount};
-use packing_engine::copies::Copy;
+use packing_engine::copies::{Copy, GivenFields};
 use packing_engine::ids::OrderId;
 use packing_engine::record::{Area, CourierClue, CourierClueKind, Weight};
 use packing_engine::slip::SlipLine;
@@ -121,6 +121,9 @@ pub fn copy(order_id: &str, input: usize, page: u16, lines: Vec<SlipLine>) -> Co
             account: "Toko Alfa".into(),
             shop: Some("Toko Alfa".into()),
         }),
+        given: GivenFields::default(),
+        slip_missing: false,
+        split: false,
     }
 }
 

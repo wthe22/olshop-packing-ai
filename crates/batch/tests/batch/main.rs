@@ -21,8 +21,10 @@ use packing_batch::{
 use packing_engine::account_questions::ShopQuestion;
 use packing_engine::accounts::{Account, ShopAccount, add_shop};
 use packing_engine::accounts::{NO_ACCOUNT, account_of_shop};
+use packing_engine::copies::Given;
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::record::BatchSaved;
+use packing_engine::repeats::LeftOutBecause;
 use packing_engine::workflows::{SortRule, Workflows, load_bundled};
 use packing_pdf::summary_order::SummaryOrder;
 use packing_pdf::worker::PdfWorker;
@@ -83,6 +85,7 @@ impl Day {
             day: self.files.day(),
             accounts: &self.accounts,
             redo,
+            given: Given::default(),
             cancel: Arc::new(AtomicBool::new(false)),
             progress,
         })
@@ -170,10 +173,19 @@ fn saved_orders_are_left_out_until_the_batch_is_reverted() {
     };
     let draft = day.read_inputs().unwrap();
     let first = saved(day.save(&draft, false)).record;
-    match day.read_inputs() {
-        Err(BatchError::AllSavedEarlier { orders }) => assert_eq!(orders, 4),
-        other => panic!("a second read of the same files: {other:?}"),
-    }
+    let again = day.read_inputs().unwrap();
+    assert!(
+        again.orders.kept.is_empty() && again.orders.repeats.is_empty(),
+        "a second read of the same files keeps nothing"
+    );
+    let earlier: std::collections::BTreeSet<&OrderId> = again
+        .orders
+        .left_out
+        .iter()
+        .filter(|left| matches!(left.because, LeftOutBecause::SavedEarlier { .. }))
+        .map(|left| &again.copies[left.copy].order_id)
+        .collect();
+    assert_eq!(earlier.len(), 4, "every order, each copy of it left out");
 
     let reverted = revert(&mut day.files, RevertedPdfs::Discard).unwrap();
     assert_eq!((reverted.batch, reverted.saved_to), (BatchId::new(1), None));

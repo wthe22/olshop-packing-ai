@@ -1,11 +1,14 @@
 //! `packing-cli dump`: what reading the label files gives, as JSON, with nothing saved — the
 //! local baseline of the owner's sample files is made of it. Read with the bundled rules, whatever
-//! the program folder holds, so the same files always give the same text.
+//! the program folder holds, so the same files always give the same text. A key that is mostly
+//! empty (pages left out, a missing slip, a split label) is written only when it holds something,
+//! so the baseline of a file it does not touch stays as it was.
 
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use packing_engine::copies::{Copy, read_copies};
+use packing_engine::batch_record::page_reason;
+use packing_engine::copies::{Copy, Given, LeftOutPage, read_copies};
 use packing_engine::record::Weight;
 use packing_engine::workflows::{Workflows, courier_name, load_bundled};
 use packing_pdf::read;
@@ -44,7 +47,6 @@ pub fn dump_json(worker: &PdfWorker, paths: &[PathBuf]) -> Result<String, CliErr
                 .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
         })
         .collect();
-    let name_refs: Vec<&str> = names.iter().map(String::as_str).collect();
     let files: Vec<Value> = names
         .iter()
         .enumerate()
@@ -54,8 +56,7 @@ pub fn dump_json(worker: &PdfWorker, paths: &[PathBuf]) -> Result<String, CliErr
         })
         .collect();
     let page_count = pages.len();
-    let read =
-        read_copies(pages, &name_refs, &workflows).map_err(|stop| CliError::Batch(stop.into()))?;
+    let read = read_copies(pages, &workflows, &Given::default());
     let copies: Vec<Value> = read
         .copies
         .iter()
@@ -77,13 +78,16 @@ pub fn dump_json(worker: &PdfWorker, paths: &[PathBuf]) -> Result<String, CliErr
         .iter()
         .map(|logo| logo.hash.as_str())
         .collect();
-    let value = json!({
+    let mut value = json!({
         "files": files,
         "pages": page_count,
         "copies": copies,
         "unseen_logos": unseen_logos,
         "warnings": warnings,
     });
+    if !read.left_out.is_empty() {
+        value["left_out_pages"] = read.left_out.iter().map(left_out_json).collect();
+    }
     let mut text = serde_json::to_string_pretty(&value).expect("JSON of plain values");
     text.push('\n');
     Ok(text)
@@ -98,7 +102,7 @@ fn copy_json(copy: &Copy, workflows: &Workflows) -> Value {
         .iter()
         .map(|line| json!([line.name, line.variation, line.seller_sku, line.quantity]))
         .collect();
-    json!({
+    let mut value = json!({
         "order_id": copy.order_id.as_str(),
         "pages": pages,
         "tracking_id": copy.tracking_id.as_ref().map(|id| id.as_str()),
@@ -115,7 +119,18 @@ fn copy_json(copy: &Copy, workflows: &Workflows) -> Value {
         },
         "lines": lines,
         "qty_total": copy.total_quantity,
-    })
+    });
+    if copy.slip_missing {
+        value["slip_missing"] = json!(true);
+    }
+    if copy.split {
+        value["split"] = json!(true);
+    }
+    value
+}
+
+fn left_out_json(left: &LeftOutPage) -> Value {
+    json!({ "page": [left.at.input, left.at.page], "reason": page_reason(&left.reason) })
 }
 
 #[cfg(test)]

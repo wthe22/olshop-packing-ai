@@ -24,8 +24,8 @@ name and a line under it) and its control at the right, then the table *Version 
 │ │ …, a row each courier of parser.toml                                                  │ │
 │ │ A label's courier is named when its logo and its tracking ID both fit.          [Add] │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.10.0-alpha.11 — Sorts the day's input PDFs into group PDFs to print      │ │
-│ │ Version v0.10.0-alpha.11 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each  │ │
+│ │ ◈ Packing v0.10.0-alpha.12 — Sorts the day's input PDFs into group PDFs to print      │ │
+│ │ Version v0.10.0-alpha.12 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each  │ │
 │ │ Changelog                                                            [View Changelog] │ │
 │ VERSION SUPPORT                                                                           │
 │ │ FILE                      VERSION                         MIGRATION                   │ │
@@ -44,7 +44,7 @@ name and a line under it) and its control at the right, then the table *Version 
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml` or `config.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
 | Couriers | Each courier of `parser.toml`, in file order: its name, and under it its tracking-ID form, *Instant labels: GKS* for the tags it serves, or *No tracking ID* when it has neither | **Change** opens the courier form ([New batch › The logo prompt](new-batch.md#the-logo-prompt)) on its name and form, with no label to fit; a courier with a form keeps one, since its logos name it only with a form. **Save** writes `parser.toml`; its code, logos and tags stay, so saved orders and sort rules keep it ([D-UI-38](../decisions/ui-screens.md)). Esc closes the form only. Read-only: not changeable |
 | Couriers | *A label's courier is named when its logo and its tracking ID both fit.* | **Add** opens the courier form empty; the form may stay empty for a courier only instant tags name. **Save** adds it after the others. Its logos come from the [logo prompt](new-batch.md#the-logo-prompt). Read-only: off |
-| About | The program's name, version and what it does; then Version (`v0.10.0-alpha.11`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
+| About | The program's name, version and what it does; then Version (`v0.10.0-alpha.12`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 | Version support | A table under its own heading, as [the version support](#version-support) says | — |
 

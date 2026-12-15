@@ -7,7 +7,7 @@ use std::path::Path;
 
 use packing_engine::accounts::Account;
 use packing_engine::ids::{BatchId, PdfId};
-use packing_engine::record::{BatchSaved, LeftOutReason, OrderContent, account_counts};
+use packing_engine::record::{BatchSaved, LeftOutReason, OrderContent, PageReason, account_counts};
 use packing_engine::sorting::{REST_CODE, REST_NAME};
 use packing_store::{InputState, LiveBatch, OlderData, OlderVersion};
 use serde::Serialize;
@@ -85,6 +85,15 @@ pub struct LeftOutView {
     because: LeftOutBecause,
 }
 
+/// Pages of a batch's input that are in no copy: where they are, and why.
+#[derive(Serialize)]
+pub struct PagesLeftOutView {
+    input: String,
+    page_start: u16,
+    page_end: u16,
+    reason: PageReason,
+}
+
 #[derive(Serialize)]
 #[serde(tag = "reason", rename_all = "snake_case")]
 pub enum LeftOutBecause {
@@ -118,6 +127,7 @@ pub struct BatchView {
     /// Its accounts, most orders first.
     accounts: Vec<AccountOrders>,
     left_out: Vec<LeftOutView>,
+    left_out_pages: Vec<PagesLeftOutView>,
     pdfs: Vec<GroupPdfView>,
     /// The read's warnings, then the verifier's on a batch saved anyway.
     warnings: Vec<String>,
@@ -294,6 +304,7 @@ fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, accounts: &[Accou
             })
             .collect(),
         left_out: left_out(saved),
+        left_out_pages: left_out_pages(saved),
         pdfs,
         warnings: saved.warnings.iter().map(|f| f.text.clone()).collect(),
         errors: saved.errors.iter().map(|f| f.text.clone()).collect(),
@@ -312,14 +323,30 @@ fn modify_time(path: &Path) -> Option<String> {
     )
 }
 
+/// The file name of a batch's input.
+fn input_name(saved: &BatchSaved, pdf: &PdfId) -> String {
+    saved
+        .inputs
+        .iter()
+        .find(|input| &input.pdf == pdf)
+        .map_or_else(String::new, |input| input.filename.clone())
+}
+
+fn left_out_pages(saved: &BatchSaved) -> Vec<PagesLeftOutView> {
+    saved
+        .left_out_pages
+        .iter()
+        .map(|pages| PagesLeftOutView {
+            input: input_name(saved, &pages.pdf),
+            page_start: pages.page_start,
+            page_end: pages.page_end,
+            reason: pages.reason,
+        })
+        .collect()
+}
+
 fn left_out(saved: &BatchSaved) -> Vec<LeftOutView> {
-    let input = |pdf: &PdfId| {
-        saved
-            .inputs
-            .iter()
-            .find(|input| &input.pdf == pdf)
-            .map_or_else(String::new, |input| input.filename.clone())
-    };
+    let input = |pdf: &PdfId| input_name(saved, pdf);
     saved
         .left_out
         .iter()

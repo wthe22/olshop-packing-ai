@@ -60,13 +60,9 @@ pub(super) fn name_courier(
         };
     }
     // No header image at all: printed text stands in for the logo.
-    let lowered = page.text.to_lowercase();
-    let collapsed = whitespace_re().replace_all(&page.text, "").to_lowercase();
+    let printed = Printed::of(page);
     for classifier in &candidates {
-        if let Some(text) = classifier.text.iter().find(|text| {
-            let text = text.to_lowercase();
-            lowered.contains(&text) || collapsed.contains(&text)
-        }) {
+        if let Some(text) = printed.found(classifier) {
             let found = clue(CourierClueKind::Text, Some(text.clone()), form(classifier));
             return (Some(classifier.courier.clone()), found);
         }
@@ -83,6 +79,84 @@ pub(super) fn name_courier(
         }
     }
     none
+}
+
+/// The courier a page's header images name, when they name exactly one: a copy whose tracking ID
+/// the owner gave takes it, as the given ID may fit no form.
+pub(super) fn logo_named(
+    workflows: &Workflows,
+    page: &PageText,
+) -> Option<(CourierCode, CourierClue)> {
+    match logo_courier(workflows, &page.logos)? {
+        Named::Courier(classifier, kind, value) => {
+            Some((classifier.courier.clone(), clue(kind, Some(value), None)))
+        }
+        Named::Conflict => None,
+    }
+}
+
+/// What a page's clues say when they name no courier, for the owner's question: the courier its
+/// header images name, if exactly one, and the couriers whose tracking-ID form `tracking_id` fits.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct CourierDoubt {
+    pub logo: Option<CourierCode>,
+    pub forms: Vec<CourierCode>,
+}
+
+pub fn courier_doubt(
+    workflows: &Workflows,
+    page: &PageText,
+    tracking_id: &TrackingId,
+) -> CourierDoubt {
+    // On a page with no header image, the printed text that stands in for a logo says it.
+    let printed = || {
+        let printed = Printed::of(page);
+        (workflows.classifiers.iter())
+            .find(|classifier| printed.found(classifier).is_some())
+            .map(|classifier| classifier.courier.clone())
+    };
+    let logo = if page.logos.is_empty() {
+        printed()
+    } else {
+        logo_named(workflows, page).map(|(courier, _)| courier)
+    };
+    CourierDoubt {
+        logo,
+        forms: workflows
+            .classifiers
+            .iter()
+            .filter(|c| {
+                c.tracking_id
+                    .as_ref()
+                    .is_some_and(|form| form.matches(tracking_id.as_str()))
+            })
+            .map(|c| c.courier.clone())
+            .collect(),
+    }
+}
+
+/// A page's text as a courier's printed text is looked for in it: lower-case, and also without
+/// whitespace, as a site name may be broken over runs.
+struct Printed {
+    lowered: String,
+    collapsed: String,
+}
+
+impl Printed {
+    fn of(page: &PageText) -> Self {
+        Self {
+            lowered: page.text.to_lowercase(),
+            collapsed: whitespace_re().replace_all(&page.text, "").to_lowercase(),
+        }
+    }
+
+    /// The first of a courier's printed texts on the page.
+    fn found<'a>(&self, classifier: &'a Classifier) -> Option<&'a String> {
+        classifier.text.iter().find(|text| {
+            let text = text.to_lowercase();
+            self.lowered.contains(&text) || self.collapsed.contains(&text)
+        })
+    }
 }
 
 fn clue(kind: CourierClueKind, value: Option<String>, form: Option<String>) -> CourierClue {

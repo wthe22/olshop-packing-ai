@@ -10,9 +10,10 @@ use std::sync::mpsc;
 use std::thread;
 
 use jiff::civil::Date;
-use packing_batch::{BatchError, Draft, ReadRequest, amend, look_at_files, read_draft};
+use packing_batch::{ReadRequest, amend, look_at_files, read_draft};
+use packing_engine::copies::Given;
 use packing_engine::ids::{BatchId, OrderId};
-use packing_engine::repeats::{LeftOutBecause, same_inputs};
+use packing_engine::repeats::LeftOutBecause;
 
 use packing_engine::workflows::Workflows;
 use packing_pdf::worker::Progress;
@@ -24,10 +25,12 @@ use crate::{AppState, OpenDraft};
 use super::inputs::{inputs, shop_orders};
 use super::logo::{logo_views, read_pictures, tag_views};
 use super::plan_view::{entries_of, plan_view};
+use super::questions::questions;
 use super::repeats::{repeats_view, saved_today};
+use super::report::report;
 use super::shops::shop_prompt;
-
-use super::views::{ReadResult, ReadStop, ReadWarning};
+use super::stop::ReadStop;
+use super::views::ReadResult;
 
 /// What to read: the files in reading order, the sort rule's name, the batch an amend redoes,
 /// and the date the batch is for.
@@ -39,10 +42,10 @@ pub(super) struct Reading {
 }
 
 /// Read into a new open draft. The earlier draft goes as the read starts: it was read from another
-/// selection, so a read that stops or is cancelled leaves no draft. A stop returns every problem
-/// found: a file that does not open as a PDF stops the read, and the other files are read all the
-/// same for the problems of their pages. Two files that hold the same orders, every copy printing
-/// the same, stop it too: one is taken off first.
+/// selection, so a read that stops or is cancelled leaves no draft. A page never stops it: one that
+/// cannot be placed is left out, and the read result says so. What stops it is a rules file that
+/// does not load, and a chosen file it cannot read: one that does not open, the second of the same
+/// bytes, or one a saved batch of the date read; every such file is named.
 pub(super) fn read_into_draft(
     state: &AppState,
     reading: Reading,
@@ -51,6 +54,9 @@ pub(super) fn read_into_draft(
     state.clear_draft();
     if reading.paths.is_empty() {
         return Err("Choose at least one label file first.".to_string().into());
+    }
+    if let Some(fault) = settings::rules_fault(state.program()) {
+        return Err(fault.into());
     }
     let (_, workflows) = settings::workflows(state.program())?;
     let accounts = settings::accounts(state.program())?;
@@ -86,16 +92,11 @@ pub(super) fn read_into_draft(
         state.with_worker(|worker| -> Result<_, ReadStop> {
             let checked =
                 look_at_files(worker, &reading.paths, &day.folder, current, reading.redo)?;
-            let unreadable = checked.unreadable;
-            let files = checked.readable;
-            if !unreadable.is_empty() && files.is_empty() {
-                return Err(ReadStop::unreadable(&unreadable));
+            if let Some(stop) = ReadStop::files(&checked.readable, &checked.unreadable) {
+                return Err(stop);
             }
-            let inputs: Vec<String> = files
-                .iter()
-                .map(|file| file.path.display().to_string())
-                .collect();
-            let read = read_draft(ReadRequest {
+            let files = checked.readable;
+            let mut draft = read_draft(ReadRequest {
                 worker,
                 files,
                 workflows: &workflows,
@@ -103,31 +104,10 @@ pub(super) fn read_into_draft(
                 day: current,
                 accounts: &accounts,
                 redo: reading.redo,
+                given: Given::default(),
                 cancel,
                 progress,
-            });
-            let mut draft = match (unreadable.is_empty(), read) {
-                (true, Err(BatchError::Stop(stop))) => {
-                    return Err(ReadStop::pages(stop, &inputs));
-                }
-                (true, read) => read?,
-                (false, Err(BatchError::Stop(stop))) => {
-                    let mut both = ReadStop::unreadable(&unreadable);
-                    both.add(ReadStop::pages(stop, &inputs));
-                    return Err(both);
-                }
-                (false, Ok(draft)) => {
-                    let mut both = ReadStop::unreadable(&unreadable);
-                    if let Some(same) = same_orders(&draft, &inputs) {
-                        both.add(same);
-                    }
-                    return Err(both);
-                }
-                (false, Err(_)) => return Err(ReadStop::unreadable(&unreadable)),
-            };
-            if let Some(same) = same_orders(&draft, &inputs) {
-                return Err(same);
-            }
+            })?;
             if let Some(record) = &record {
                 draft.keep_as_recorded(record)?;
             }
@@ -158,8 +138,8 @@ pub(super) fn read_into_draft(
     Ok(result)
 }
 
-/// The read as the screens show it: the counts, the warnings, the logos and shops still to ask
-/// about and the plan.
+/// The read as the screens show it: the counts, what the read could not do, the logos, IDs,
+/// couriers and shops still to ask about and the plan.
 pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) -> ReadResult {
     let draft = &open.draft;
     let order_ids: BTreeSet<&OrderId> = draft.copies.iter().map(|c| &c.order_id).collect();
@@ -178,7 +158,8 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         orders: draft.orders.kept.len(),
         total_orders: order_ids.len(),
         already_saved: saved_earlier.len(),
-        warnings: warnings(draft, day, saved_earlier.len()),
+        report: report(draft, workflows),
+        questions: questions(draft, workflows),
         amend: draft.redo,
         couriers: workflows.couriers.iter().map(|c| c.name.clone()).collect(),
         logos: logo_views(open),
@@ -189,57 +170,4 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         earlier: open.earlier.clone(),
         plan: plan_view(open, day, workflows),
     }
-}
-
-/// The files read that hold the same orders as another, as a stop; `inputs` are their paths in
-/// reading order.
-fn same_orders(draft: &Draft, inputs: &[String]) -> Option<ReadStop> {
-    let mut held: Vec<BTreeSet<&OrderId>> = vec![BTreeSet::new(); inputs.len()];
-    for copy in &draft.copies {
-        if let Some(orders) = held.get_mut(copy.input) {
-            orders.insert(&copy.order_id);
-        }
-    }
-    let orders: Vec<usize> = held.iter().map(BTreeSet::len).collect();
-    ReadStop::same_orders(&same_inputs(&draft.copies), &orders, inputs)
-}
-
-/// Each order's own warnings under the file it is about, in the files' order; then those about no
-/// one file: the orders already saved and the repeats.
-fn warnings(draft: &Draft, day: &Day, saved_earlier: usize) -> Vec<ReadWarning> {
-    let inputs = draft.inputs(day);
-    let mut lines: Vec<(usize, ReadWarning)> = draft
-        .findings(day)
-        .into_iter()
-        .map(|finding| {
-            let at = finding
-                .pdf
-                .and_then(|pdf| inputs.iter().position(|input| input.pdf == pdf))
-                .unwrap_or(inputs.len());
-            let file = inputs.get(at).map(|input| input.filename.clone());
-            (
-                at,
-                ReadWarning {
-                    file,
-                    text: finding.text,
-                },
-            )
-        })
-        .collect();
-    lines.sort_by_key(|(at, _)| *at);
-    let mut lines: Vec<ReadWarning> = lines.into_iter().map(|(_, line)| line).collect();
-    let unfiled = |text: String| ReadWarning { file: None, text };
-    if saved_earlier > 0 {
-        lines.push(unfiled(format!(
-            "{saved_earlier} orders were already saved today and are left out."
-        )));
-    }
-    let (repeats, extra, pages) = draft.orders.repeat_counts(&draft.copies);
-    if repeats > 0 {
-        lines.push(unfiled(format!(
-            "{repeats} orders are in the files more than once: {extra} copies \
-             ({pages} pages) are left out."
-        )));
-    }
-    lines
 }

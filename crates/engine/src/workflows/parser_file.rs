@@ -1,12 +1,12 @@
-//! Reading `parser.toml` (rules-file/parser.md): the couriers, the clues that name them and the
-//! header images that are not couriers.
+//! Reading `parser.toml` (rules-file/parser.md): the couriers, the clues that name them, the
+//! header images that are not couriers and the owner's own Order ID forms.
 
 use regex::Regex;
 use serde::Deserialize;
 use toml::Spanned;
 
 use super::load::File;
-use super::{Classifier, Courier, TrackingForm, WorkflowsError};
+use super::{Classifier, Courier, IdForm, WorkflowsError};
 use crate::ids::CourierCode;
 use crate::unknown::{UnknownKey, unknown_toml_keys};
 
@@ -19,6 +19,14 @@ struct RawParser {
     courier_classifier: Vec<RawClassifier>,
     #[serde(default)]
     not_courier: RawNotCourier,
+    #[serde(default)]
+    order_id: RawOrderId,
+}
+
+#[derive(Default, Deserialize)]
+struct RawOrderId {
+    #[serde(default)]
+    forms: Vec<Spanned<String>>,
 }
 
 #[derive(Deserialize)]
@@ -52,6 +60,7 @@ pub(super) struct Parser {
     pub(super) couriers: Vec<Courier>,
     pub(super) classifiers: Vec<Classifier>,
     pub(super) not_courier_logos: Vec<String>,
+    pub(super) order_id_forms: Vec<IdForm>,
 }
 
 /// The keys of `parser.toml` this version does not read.
@@ -71,10 +80,17 @@ pub(super) fn read(file: &File) -> Result<Parser, WorkflowsError> {
         .iter()
         .map(|hash| file.hash(hash))
         .collect::<Result<_, _>>()?;
+    let order_id_forms = raw
+        .order_id
+        .forms
+        .iter()
+        .map(|form| file.id_form("forms", form))
+        .collect::<Result<_, _>>()?;
     Ok(Parser {
         couriers,
         classifiers,
         not_courier_logos,
+        order_id_forms,
     })
 }
 
@@ -128,7 +144,7 @@ impl File<'_> {
                 ));
             }
             let tracking_id = match &entry.tracking_id {
-                Some(form) => Some(self.tracking_form(form)?),
+                Some(form) => Some(self.id_form("tracking_id", form)?),
                 None => None,
             };
             classifiers.push(Classifier {
@@ -167,17 +183,17 @@ impl File<'_> {
         }
     }
 
-    fn tracking_form(&self, form: &Spanned<String>) -> Result<TrackingForm, WorkflowsError> {
+    fn id_form(&self, key: &str, form: &Spanned<String>) -> Result<IdForm, WorkflowsError> {
         let source = form.get_ref();
         let full = Regex::new(&format!("^(?:{source})$")).map_err(|error| {
             self.error(
                 &form.span(),
-                format!("tracking_id {source:?} is not a regex: {error}"),
+                format!("{key} {source:?} is not a regex: {error}"),
             )
         })?;
         let unanchored =
             Regex::new(source).expect("a pattern that compiles anchored compiles bare");
-        Ok(TrackingForm {
+        Ok(IdForm {
             source: source.clone(),
             full,
             unanchored,

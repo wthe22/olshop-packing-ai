@@ -8,7 +8,9 @@ on a normal day the owner checks the counts and presses **Save batch**.
 │  Wed, 7 Oct 2026 (today)                                                               │
 │  Batch 3 · Sort rule: [default ▾] · 2 files · 257 pages · 256 orders · 0 already saved [Back] │
 │  3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50   Inputs ▸                       │
-│  Warnings: 2 ▸                                                                         │
+│  ┌ Warnings ─────────────────────────────────────────────────────── Details ▸ ┐       │
+│  │ • Cannot read all info of 1 order  • 1 order has no packing list             │       │
+│  └──────────────────────────────────────────────────────────────────────────────┘       │
 │  LABEL ORDER  Total quantity High to low  [Change]                                     │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  Use  Group                    Orders  Order contents  File name                       │
@@ -55,8 +57,9 @@ on a normal day the owner checks the counts and presses **Save batch**.
   `Sepatu Standar Samping Motor ×1 · 96 orders`, the count on one line. **Own label order** gives the group
   an order of its own, starting as the batch's, in the editor's rows under the tick; unticked, the line
   reads *Labels as the batch: …*. A group with its own order carries *own label order* beside its name.
-- **Warnings ▸** lists the read warnings in plain words ([Messages](messages.md)), under the name of the file
-  each is about (*labels_2.pdf, page 13*); one about no one file comes last.
+- **The Warnings card** is the one under the New batch list ([New batch › After the read](new-batch.md#after-the-read)):
+  a line per kind with its count, and **Details**, closed, with a table per file; *No warnings* when the
+  read found nothing.
 - When the sort rule is one group with no filter, a line above the rows reads **No groups yet: all orders go
   into one PDF** ([D-UI-4](../decisions/ui.md)).
 - Every change (tick, move, add, a label order, edit the sort rule) recounts all rows at once.

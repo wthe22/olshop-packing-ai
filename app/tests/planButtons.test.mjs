@@ -11,7 +11,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { texts } from "../src/texts.ts";
-const { planButtons, amendOpens, ruleChoices, warningsByFile } = await import("../src/lib/planFlow.ts");
+const { planButtons, amendOpens, ruleChoices } = await import("../src/lib/planFlow.ts");
 
 test("the Plan screen's buttons depend only on whether it is an amend", () => {
   // A new batch: *Back* to its file list, and no bottom discard button.
@@ -65,21 +65,6 @@ test("the Plan screen's words are the designed words", () => {
   assert.equal("saveAgain" in texts.plan, false);
 });
 
-test("the warnings stand under the file each is about, those about no one file last", () => {
-  const warnings = [
-    { file: "labels_2.pdf", text: "page 13: the slip total differs" },
-    { file: null, text: "2 orders were already saved today and are left out." },
-    { file: "labels_1.pdf", text: "page 4: no courier" },
-    { file: "labels_2.pdf", text: "page 20: no courier" },
-  ];
-  assert.deepEqual(warningsByFile(warnings), [
-    { file: "labels_2.pdf", lines: ["page 13: the slip total differs", "page 20: no courier"] },
-    { file: "labels_1.pdf", lines: ["page 4: no courier"] },
-    { file: null, lines: ["2 orders were already saved today and are left out."] },
-  ]);
-  assert.deepEqual(warningsByFile([]), []);
-});
-
 test("the Sort rule list offers the rules that are on, and a Custom plan's name first", () => {
   const rules = ["default", "harian"];
   assert.deepEqual(ruleChoices({ sort_rule: "harian", rules }), rules);
@@ -88,9 +73,10 @@ test("the Sort rule list offers the rules that are on, and a Custom plan's name 
 
 test("a read's stop names its files; any other failure is a stop about no one file", async () => {
   const { readStopOf } = await import("../src/lib/api/batch.ts");
-  const stop = { problems: [{ path: "C:/labels/labels (3).pdf", pages: [1, 2], kind: "no_slip" }] };
+  const stop = { problems: [{ path: "C:/labels/labels (3).pdf", kind: "locked" }], rules: null };
   assert.deepEqual(readStopOf(stop), stop);
   assert.deepEqual(readStopOf("the reading task stopped"), {
-    problems: [{ path: null, pages: [], kind: "other", message: "the reading task stopped" }],
+    problems: [{ path: null, kind: "other", message: "the reading task stopped" }],
+    rules: null,
   });
 });

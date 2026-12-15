@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-// New batch after a read (new-batch.md › Reading): taking one file off takes only what was about
-// it. A stopped read's problems of the other files stay on their rows and in the line under the
-// list, and two files with the same orders name each other only while both are listed; the repeats
-// across files stay while two copies are still listed, numbered as the list now stands; a line about
-// a file chosen twice goes with the listed one. A read with repeats stays on the list until each
-// changed order has its pick.
+// New batch (new-batch.md › Choosing the files, Reading): a file that cannot be read greys *Read
+// labels* until it is taken off, and taking one file off takes only what was about it; two files
+// with the same orders name each other only while both are listed; the repeats across files stay
+// while two copies are still listed, numbered as the list now stands. After a read its questions
+// are asked, one at a time; a read with nothing to warn about then opens the plan, and one that
+// found something stays on the list until each changed order has its pick.
 //
 // Run in `app/`: `npm test`.
 
@@ -25,6 +25,7 @@ const file = (name) => ({
   time: "09:00",
   pages: 4,
   used_in_batch: null,
+  problem: null,
 });
 
 // The screen's drop listener asks for the webview it runs in.
@@ -63,14 +64,28 @@ const removeFile = async (name) => {
   await waitFor(() => assert.equal(screen.queryByText(name), null));
 };
 
-test("taking a file off keeps every other file's problems", async () => {
+test("a file that cannot be read greys Read labels until it is taken off", async () => {
+  useBackend({});
+  inWindow();
+  renderScreen({ files: [file("a.pdf"), { ...file("b.pdf"), problem: "damaged" }] });
+  assert.ok(screen.getByText(texts.readProblems.mark.damaged));
+  assert.ok(screen.getByText(texts.readProblems.blocked(1)));
+  assert.equal(screen.getByRole("button", { name: texts.newBatch.read }).disabled, true);
+
+  await removeFile("b.pdf");
+  assert.equal(screen.queryByText(texts.readProblems.blocked(1)), null);
+  assert.equal(screen.getByRole("button", { name: texts.newBatch.read }).disabled, false);
+});
+
+test("a stopped read marks its files, and taking one off keeps every other file's marks", async () => {
   useBackend({
     read_labels: () => {
       throw {
         problems: [
-          { path: "C:/labels/a.pdf", pages: [1, 2], kind: "no_slip" },
-          { path: "C:/labels/c.pdf", pages: [3], kind: "packing_list" },
+          { path: "C:/labels/a.pdf", kind: "locked" },
+          { path: "C:/labels/c.pdf", kind: "used_in", batch: 2 },
         ],
+        rules: null,
       };
     },
   });
@@ -79,32 +94,51 @@ test("taking a file off keeps every other file's problems", async () => {
   renderScreen({ onStopped: () => (stopped += 1) });
 
   await fireEvent.click(screen.getByText(texts.newBatch.read));
-  await screen.findByText(texts.readProblems.stopped(2, 2), { exact: false });
+  await screen.findByText(texts.readProblems.blocked(2));
   assert.equal(stopped, 1, "the shell hears the earlier draft is gone");
 
   await removeFile("a.pdf");
-
-  assert.ok(screen.getByText(texts.readProblems.stopped(1, 1), { exact: false }));
-  assert.ok(screen.getByText(texts.readProblems.problemName.packing_list, { exact: false }));
-  assert.equal(screen.queryByText(texts.readProblems.problemName.no_slip, { exact: false }), null);
+  assert.ok(screen.getByText(texts.readProblems.blocked(1)));
+  assert.ok(screen.getByText(texts.readProblems.mark.used_in(2)));
+  assert.equal(screen.queryByText(texts.readProblems.mark.locked), null);
 });
 
-test("two files with the same orders name each other until one is taken off", async () => {
-  const same = (name, other) => ({ path: `C:/labels/${name}`, pages: [], kind: "same_orders", orders: 12, others: [`C:/labels/${other}`] });
+test("a rules file with a mistake stops the read and names its line", async () => {
   useBackend({
     read_labels: () => {
-      throw { problems: [same("b.pdf", "c.pdf"), same("c.pdf", "b.pdf")] };
+      throw {
+        problems: [],
+        rules: { file: "parser.toml", path: "D:/data/parser.toml", line: 7, text: "forms = [", reason: "unclosed array" },
+      };
     },
   });
   inWindow();
-  renderScreen();
+  renderScreen({ onStopped: () => {} });
   await fireEvent.click(screen.getByText(texts.newBatch.read));
-  await screen.findByText(texts.readProblems.sameOrders(12, [3]));
-  assert.ok(screen.getByText(texts.readProblems.sameOrders(12, [2])));
+  await screen.findByText(texts.readProblems.rules.title("parser.toml"));
+  assert.ok(screen.getByText(texts.readProblems.rules.line(7), { exact: false }));
+  assert.ok(screen.getByText("forms = [", { exact: false }));
+});
+
+test("two files with the same orders name each other until one is taken off", async () => {
+  useBackend({});
+  inWindow();
+  const same = (name, other) => ({ path: `C:/labels/${name}`, name, same_orders_as: [other], used_in: [], rows: [] });
+  const lastRead = readOf(["a.pdf", "b.pdf", "c.pdf"], {
+    report: {
+      summary: [{ kind: "same_orders", count: 2, batches: [] }],
+      files: [same("b.pdf", "c.pdf"), same("c.pdf", "b.pdf")],
+    },
+    repeats: [repeated("580000000000000002", [copy(1, 2), copy(2, 3)])],
+  });
+  renderScreen({ lastRead, draftOpen: true });
+  assert.ok(screen.getByText(texts.readProblems.sameOrders([3])));
+  assert.ok(screen.getByText(texts.readProblems.sameOrders([2])));
+  assert.equal(screen.queryByText(texts.repeats.alsoIn(1, [3])), null, "the mark says it already");
+  assert.ok(screen.getByText(texts.report.summary.same_orders(2)), "the Warnings card counts them");
 
   await removeFile("c.pdf");
-  assert.equal(screen.queryByText(texts.readProblems.sameOrders(12, [2])), null, "b holds the same orders as no file listed");
-  assert.equal(screen.queryByText(texts.readProblems.stopped(1, 1), { exact: false }), null);
+  assert.equal(screen.queryByText(texts.readProblems.sameOrders([3])), null, "b holds the same orders as no file listed");
   assert.ok(screen.getByText(texts.newBatch.read), "read again");
 });
 
@@ -118,9 +152,21 @@ const repeated = (id, copies, extra = {}) => ({
   saved: null,
   ...extra,
 });
-const readOf = (names, extra) => ({ inputs: names.map(file), repeats: [], saved_today: [], earlier: null, ...extra });
+const readOf = (names, extra) => ({
+  inputs: names.map(file),
+  repeats: [],
+  saved_today: [],
+  earlier: null,
+  logos: [],
+  tags: [],
+  couriers: ["J&T Express", "SiCepat"],
+  shops: { accounts: [], shops: [] },
+  report: { summary: [], files: [] },
+  questions: { order_ids: [], tracking_ids: [], couriers: [] },
+  ...extra,
+});
 
-test("repeats across files follow their files, and a file chosen twice is named while both are", async () => {
+test("repeats across files follow their files, and a file chosen twice is marked while both are", async () => {
   useBackend({
     "plugin:dialog|open": () => ["C:/downloads/a again.pdf"],
     check_files: () => [{ ...file("a again.pdf"), path: "C:/downloads/a again.pdf", sha256: "a.pdf" }],
@@ -140,11 +186,13 @@ test("repeats across files follow their files, and a file chosen twice is named 
   assert.ok(screen.getByText(texts.repeats.alsoIn(2, [1, 3])), "b's orders are in a and c");
 
   await fireEvent.click(screen.getByText(texts.newBatch.addFiles));
-  const same = texts.newBatch.sameFile("a again.pdf", "a.pdf");
+  const same = texts.readProblems.mark.same_file(1);
   await screen.findByText(same);
+  assert.equal(screen.getByRole("button", { name: texts.newBatch.read }).disabled, true);
 
   await removeFile("a.pdf");
-  assert.equal(screen.queryByText(same), null, "a is no longer listed, so the line is not true");
+  assert.equal(screen.queryByText(same), null, "a is no longer listed, so the mark is not true");
+  await removeFile("a again.pdf");
   assert.equal(screen.queryByText(texts.repeats.continue), null, "the open draft read another list");
   assert.ok(screen.getByText(texts.newBatch.read));
   assert.ok(screen.getByText(texts.repeats.alsoIn(1, [2])), "b, now file 1: order 2 also in c");
@@ -187,16 +235,13 @@ test("a changed order waits for its pick, and Continue goes on once it has one",
   assert.equal(continued, 1);
 });
 
-test("a read stays on the list: orders saved today are named, a changed one offers Keep, and Check warns", async () => {
+test("a read stays on the list: a changed order saved today offers Keep, and Check warns", async () => {
   const changed = repeated("580000000000000103", [copy(0, 1)], {
     difference: "courier",
     kept: null,
     saved: { batch: 1, courier: null, tracking_id: "000000000203" },
   });
-  const lastRead = readOf(["a.pdf"], {
-    repeats: [changed],
-    saved_today: [{ order_id: "580000000000000101", batch: 1 }],
-  });
+  const lastRead = readOf(["a.pdf"], { repeats: [changed] });
   const earlier = [{ order_id: "580000000000000104", day: "2026-12-14", batch: 2, difference: null }];
   const calls = useBackend({
     check_earlier: () => ({ ...lastRead, earlier }),
@@ -209,8 +254,6 @@ test("a read stays on the list: orders saved today are named, a changed one offe
     draftOpen: true,
     onResult: (result) => view.rerender({ lastRead: result }),
   });
-  assert.ok(screen.getByText(texts.repeats.savedToday(1)));
-  assert.ok(screen.getByText(texts.repeats.savedTodayOrder("580000000000000101", 1)));
   assert.ok(screen.getByText(texts.repeats.savedIn(1)));
   assert.equal(screen.queryByLabelText(texts.repeats.leaveOut), null, "Keep stands in its place");
 
@@ -227,7 +270,7 @@ test("a read stays on the list: orders saved today are named, a changed one offe
   assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "checked once per read");
 });
 
-test("a read with nothing to settle still stays on the list, Continue ready and nothing found", async () => {
+test("a read shown again with nothing to settle has Continue ready, and Check finds nothing", async () => {
   useBackend({ check_earlier: () => readOf(["a.pdf"], { earlier: [] }) });
   inWindow();
   const view = renderScreen({
@@ -241,19 +284,19 @@ test("a read with nothing to settle still stays on the list, Continue ready and 
   await screen.findByText(texts.repeats.earlierNone);
 });
 
-test("Skip on the shop question goes on to the plan and writes nothing", async () => {
+test("Skip on the shop question goes on, and a read with nothing to warn about opens the plan", async () => {
   const result = readOf(["a.pdf"], {
-    logos: [],
-    tags: [],
     shops: { accounts: ["Toko Contoh"], shops: [{ name: "Toko Lain", orders: 1 }] },
   });
   const calls = useBackend({ read_labels: () => result });
   inWindow();
   let planned = null;
-  renderScreen({ files: [file("a.pdf")], onPlan: (read) => (planned = read) });
+  let continued = 0;
+  renderScreen({ files: [file("a.pdf")], onPlan: (read) => (planned = read), onContinue: () => (continued += 1) });
   await fireEvent.click(screen.getByRole("button", { name: texts.newBatch.read }));
   await fireEvent.click(await screen.findByRole("button", { name: texts.shops.skip }));
   assert.deepEqual(planned, result);
+  assert.equal(continued, 1, "nothing to warn about: straight to the plan");
   assert.equal(screen.queryByText(texts.shops.title), null);
   assert.equal(
     calls.some((call) => call.command === "answer_shop"),
@@ -266,9 +309,8 @@ test("New courier on the logo question writes the courier, then names the logo w
   const logo = { hash: "0123456789abcdef", pages: 1, orders: 1, picture: null, page: null, tracking_id: "TG0000001234" };
   const result = readOf(["a.pdf"], {
     logos: [logo],
-    tags: [],
     couriers: ["J&T Express"],
-    shops: { accounts: [], shops: [] },
+    report: { summary: [{ kind: "no_slip", count: 1, batches: [] }], files: [] },
   });
   const named = { ...result, logos: [], couriers: ["J&T Express", "JNE"] };
   const calls = useBackend({
@@ -295,4 +337,77 @@ test("New courier on the logo question writes the courier, then names the logo w
   );
   assert.deepEqual(sent[0].args, { name: "JNE", trackingId: "TG\\d{10}" });
   assert.deepEqual(sent[1].args.answer, { kind: "courier", name: "JNE" });
+});
+
+const at = (input, page) => ({ input, page });
+
+test("a page with no Order ID is asked about; Use sends the ID typed and the next question follows", async () => {
+  const pageQuestion = { at: at(0, 2), file: "a.pdf", last: 2, guess: null };
+  const courierQuestion = {
+    key: "|J&T Express,SiCepat",
+    logo: null,
+    forms: ["J&T Express", "SiCepat"],
+    order_ids: ["580000000000000001"],
+    at: at(0, 4),
+    file: "a.pdf",
+    tracking_id: "000000001234",
+  };
+  const asking = readOf(["a.pdf"], { questions: { order_ids: [pageQuestion], tracking_ids: [], couriers: [courierQuestion] } });
+  const typed = { ...asking, questions: { order_ids: [], tracking_ids: [], couriers: [courierQuestion] } };
+  const answered = readOf(["a.pdf"], { report: { summary: [{ kind: "typed", count: 2, batches: [] }], files: [] } });
+  const calls = useBackend({
+    read_labels: () => asking,
+    question_page: () => null,
+    give_order_id: () => typed,
+    give_courier: () => answered,
+  });
+  inWindow();
+  let planned = null;
+  const view = renderScreen({
+    files: [file("a.pdf")],
+    onPlan: (read) => {
+      planned = read;
+      view.rerender({ lastRead: read, draftOpen: true });
+    },
+  });
+  await fireEvent.click(screen.getByRole("button", { name: texts.newBatch.read }));
+  await screen.findByText(texts.questions.orderId.title);
+  await fireEvent.input(screen.getByRole("textbox"), { target: { value: " 580000000000000009 " } });
+  await fireEvent.click(screen.getByRole("button", { name: texts.questions.use }));
+
+  await screen.findByText(texts.questions.courier.title(1));
+  assert.ok(screen.getByText(texts.questions.courier.clues(null, ["J&T Express", "SiCepat"])));
+  await fireEvent.click(screen.getByRole("button", { name: "SiCepat" }));
+  await waitFor(() => assert.deepEqual(planned, answered));
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  assert.deepEqual(plain(calls.find((call) => call.command === "give_order_id").args), {
+    at: at(0, 2),
+    orderId: "580000000000000009",
+  });
+  assert.deepEqual(plain(calls.find((call) => call.command === "give_courier").args), {
+    orderIds: ["580000000000000001"],
+    courier: "SiCepat",
+  });
+  assert.ok(screen.getByText(texts.report.summary.typed(2)), "the read found something: it stays on the list");
+});
+
+test("Abort on a question discards the read and keeps the files", async () => {
+  const asking = readOf(["a.pdf"], {
+    questions: {
+      order_ids: [],
+      tracking_ids: [{ order_id: "580000000000000001", at: at(0, 1), file: "a.pdf", courier: null, guess: null }],
+      couriers: [],
+    },
+  });
+  const calls = useBackend({ read_labels: () => asking, question_page: () => null, discard_draft: () => null });
+  inWindow();
+  let stopped = 0;
+  renderScreen({ files: [file("a.pdf")], onStopped: () => (stopped += 1) });
+  await fireEvent.click(screen.getByRole("button", { name: texts.newBatch.read }));
+  await screen.findByText(texts.questions.trackingId.title("580000000000000001"));
+  await fireEvent.click(screen.getByRole("button", { name: texts.questions.abort }));
+  await waitFor(() => assert.equal(stopped, 1));
+  assert.ok(calls.some((call) => call.command === "discard_draft"));
+  assert.equal(screen.queryByText(texts.questions.trackingId.title("580000000000000001")), null);
+  assert.ok(screen.getByText("a.pdf"));
 });

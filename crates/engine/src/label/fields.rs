@@ -89,8 +89,9 @@ pub fn is_instant(text: &str) -> bool {
         .contains("KodePengambilan")
 }
 
-/// `labels.find_order_id`: the Order ID on a page, or `None`.
-pub fn find_order_id(text: &str) -> Option<OrderId> {
+/// `labels.find_order_id`: the Order ID on a page, or `None`. The owner's `forms` are tried last,
+/// so no built-in read changes.
+pub fn find_order_id(text: &str, forms: &[Form<'_>]) -> Option<OrderId> {
     for m in order_id_re().find_iter(text) {
         let (start, end) = (m.start(), m.end());
         if !has_digit_left(text, start) && !has_digit_right(text, end) {
@@ -108,7 +109,9 @@ pub fn find_order_id(text: &str) -> Option<OrderId> {
     // Last, so no other style's read changes. The raw text is searched first: dropping the
     // whitespace would glue the caption's number to the word printed below it, and the guard
     // that rejects a longer token would then reject every page.
-    shopee_order_id(text).or_else(|| shopee_order_id(&collapsed))
+    shopee_order_id(text)
+        .or_else(|| shopee_order_id(&collapsed))
+        .or_else(|| find_form_token(text, None, forms).map(|token| OrderId::new(&token)))
 }
 
 /// The number of the Shopee-style label's `No.Pesanan:` caption in `text`, or `None` when the
@@ -156,10 +159,19 @@ pub struct Form<'a> {
 /// The owner's file decides which forms name a courier, so a form added there is read without a
 /// program change.
 pub fn find_tracking_id(text: &str, order_id: &OrderId, forms: &[Form<'_>]) -> Option<TrackingId> {
+    find_form_token(text, Some(order_id.as_str()), forms).map(|token| TrackingId::new(&token))
+}
+
+/// The most frequent token of the text, other than `except`, that one of `forms` matches fully;
+/// else the most frequent match in the whitespace-collapsed text.
+fn find_form_token(text: &str, except: Option<&str>, forms: &[Form<'_>]) -> Option<String> {
+    if forms.is_empty() {
+        return None;
+    }
     let mut counts: Vec<(String, usize)> = Vec::new();
     for raw in text.split_whitespace() {
         let token = raw.trim_matches(|c| TOKEN_TRIM.contains(c));
-        if token.is_empty() || token == order_id.as_str() {
+        if token.is_empty() || Some(token) == except {
             continue;
         }
         if forms.iter().any(|form| form.full.is_match(token)) {
@@ -179,20 +191,30 @@ pub fn find_tracking_id(text: &str, order_id: &OrderId, forms: &[Form<'_>]) -> O
                 if has_digit_right(&collapsed, m.end()) {
                     continue;
                 }
-                if m.as_str() != order_id.as_str() {
+                if Some(m.as_str()) != except {
                     bump(&mut counts, m.as_str());
                 }
             }
         }
     }
-    most_frequent(&counts).map(TrackingId::new)
+    most_frequent(&counts).map(str::to_string)
 }
 
 /// The token most like a tracking ID on a page whose courier no form names, for the owner to make
 /// a form from: the most frequent token of capital letters, digits and `-` with eight digits in a
 /// row, other than the page's Order ID. Dates, phone numbers and SKUs fall out by those rules.
 pub fn guess_tracking_id(text: &str) -> Option<String> {
-    let order_id = find_order_id(text);
+    let order_id = find_order_id(text, &[]);
+    guess_id(text, order_id.as_ref().map(OrderId::as_str))
+}
+
+/// The token most like an Order ID on a label page where none is found, for the owner to make a
+/// form from or to type: shaped as a tracking ID's guess, other than the page's `tracking_id`.
+pub fn guess_order_id(text: &str, tracking_id: Option<&TrackingId>) -> Option<String> {
+    guess_id(text, tracking_id.map(TrackingId::as_str))
+}
+
+fn guess_id(text: &str, except: Option<&str>) -> Option<String> {
     let mut counts: Vec<(String, usize)> = Vec::new();
     for raw in text.split_whitespace() {
         let token = raw.trim_matches(|c| TOKEN_TRIM.contains(c));
@@ -202,8 +224,7 @@ pub fn guess_tracking_id(text: &str) -> Option<String> {
         let digits = token
             .split(|c: char| !c.is_ascii_digit())
             .any(|run| run.len() >= 8);
-        let is_order = order_id.as_ref().is_some_and(|id| id.as_str() == token);
-        if shaped && digits && !is_order {
+        if shaped && digits && Some(token) != except {
             bump(&mut counts, token);
         }
     }

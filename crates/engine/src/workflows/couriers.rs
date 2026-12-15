@@ -139,7 +139,7 @@ fn checked(
 }
 
 /// The regex crate's message without the pattern and caret lines it draws above it.
-fn plain_error(error: &regex::Error) -> String {
+pub(super) fn plain_error(error: &regex::Error) -> String {
     let text = error.to_string();
     text.lines()
         .find_map(|line| line.strip_prefix("error: "))
