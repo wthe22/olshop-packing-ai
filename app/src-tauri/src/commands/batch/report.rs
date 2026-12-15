@@ -231,7 +231,7 @@ fn page_rows(left_out: &[LeftOutPage]) -> Vec<(usize, ReportRow)> {
 /// What is wrong with a kept order's copy; none when nothing is.
 fn copy_what(draft: &Draft, copy: &Copy, workflows: &Workflows) -> Vec<What> {
     let mut what = Vec::new();
-    if copy.tracking_id.is_none() && copy.pickup_code.is_none() {
+    if copy.tracking_id.is_none() {
         what.push(What::NoTrackingId);
     }
     if copy.courier.is_none() {

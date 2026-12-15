@@ -632,7 +632,6 @@ mod saved;
 mod search;
 mod shops;
 mod summary;
-mod tags;
 
 #[test]
 fn a_deleted_orders_csv_is_named_and_read_again_from_the_labels() {

@@ -1,5 +1,5 @@
 //! The couriers of `parser.toml` (settings.md, new-batch.md): listed with their tracking-ID forms
-//! and instant tags, made by the logo prompt's *New courier* and Settings' **Add**, changed by
+//! and captions, made by the logo prompt's *New courier* and Settings' **Add**, changed by
 //! Settings' **Change**, under the data folder's lock. A batch already read keeps the couriers it
 //! was read with until a logo answer reads it again; the next read uses the change.
 
@@ -15,9 +15,10 @@ use crate::{AppState, settings};
 pub struct CourierView {
     code: String,
     name: String,
-    /// Its tracking-ID form as written; none when only an instant label's tag names it.
+    /// Its tracking-ID form as written; none when it has none.
     tracking_id: Option<String>,
-    instant_tags: Vec<String>,
+    /// The caption its instant label's tracking ID is read after, as written; none when it has none.
+    tracking_caption: Option<String>,
 }
 
 impl CourierView {
@@ -37,9 +38,9 @@ impl CourierView {
                     tracking_id: classifier
                         .and_then(|classifier| classifier.tracking_id.as_ref())
                         .map(|form| form.source.clone()),
-                    instant_tags: classifier
-                        .map(|classifier| classifier.instant_tags.clone())
-                        .unwrap_or_default(),
+                    tracking_caption: classifier
+                        .and_then(|classifier| classifier.tracking_caption.as_ref())
+                        .map(|caption| caption.words.clone()),
                 }
             })
             .collect()

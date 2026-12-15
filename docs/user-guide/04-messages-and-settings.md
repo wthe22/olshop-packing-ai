@@ -11,6 +11,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Same file as file `<f>`** | The same file is listed twice. Take one off. |
 | **Used in batch `<b>`** | A saved batch of this date read this file. Take it off. |
 | **parser.toml has a mistake** | Fix the line it names (**Show** opens the folder), then read again. |
+| **parser.toml needs new lines** | Open the file (**Show**), take out the line it names and add the lines it lists, save, then read again. The app never edits this file for you. |
 | **`<n>` orders have no packing list** | You downloaded plain labels: those orders go to the rest group with no items. Download again with **Shipping label + Packing slip** if you need them sorted. |
 | **Cannot read `<n>` pages** | Those pages are left out: open **Details** to see which, and print them by hand from the input PDF. |
 | **`<n>` orders already saved in batch `<b>`, left out** | Those labels were done in an earlier batch of this date. Take the file off if you did not mean to read it again. |

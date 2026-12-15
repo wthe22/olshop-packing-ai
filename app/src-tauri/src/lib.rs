@@ -213,8 +213,6 @@ pub(crate) struct OpenDraft {
     pub pictures: HashMap<String, Pictures>,
     /// Unseen logos answered *I don't know*: the prompt asks no more about them.
     pub skipped_logos: Vec<String>,
-    /// Unseen instant tags answered *I don't know*: the prompt asks no more about them.
-    pub skipped_tags: Vec<String>,
     /// A tick, a move, an added group or a label order changed the plan for this batch: it is saved as
     /// `Custom - Batch n`, and `draft.rule_name` stays the rule it came from.
     pub custom: bool,
@@ -532,10 +530,8 @@ pub fn run() {
             commands::batch::choose_rule,
             commands::batch::cancel_read,
             commands::batch::answer_logo,
-            commands::batch::answer_tag,
             commands::batch::answer_check_logo,
             commands::day::read_again::migrate_day,
-            commands::batch::answer_check_tag,
             commands::batch::answer_shop,
             commands::batch::give_order_id,
             commands::batch::add_order_id_form,

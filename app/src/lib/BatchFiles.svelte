@@ -141,12 +141,17 @@
   {@const rules = stop.rules}
   <div class="rules">
     <div class="rules-head">
-      <span class="rules-title">{words.rules.title(rules.file)}</span>
+      <span class="rules-title"
+        >{rules.add ? words.rules.addTitle(rules.file) : words.rules.title(rules.file)}</span
+      >
       <button onclick={() => show(rules.path)}>{words.rules.show}</button>
     </div>
-    <div class="rules-line"><span class="at">{words.rules.line(rules.line)}</span><code>{rules.text}</code></div>
+    {#if rules.line > 0}
+      <div class="rules-line"><span class="at">{words.rules.line(rules.line)}</span><code>{rules.text}</code></div>
+    {/if}
     <p>{rules.reason}</p>
-    <p class="muted">{words.rules.help}</p>
+    {#if rules.add}<pre class="rules-add">{rules.add}</pre>{/if}
+    <p class="muted">{rules.add ? words.rules.addHelp : words.rules.help}</p>
     {#if showError}<p class="error">{showError}</p>{/if}
   </div>
 {/if}
@@ -361,6 +366,16 @@
     color: var(--text-muted);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+
+  .rules-add {
+    margin: 0.5rem 0 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    border-radius: 4px;
+    font-size: 0.85rem;
+    overflow-x: auto;
+    user-select: text;
   }
 
   .rules-line code {

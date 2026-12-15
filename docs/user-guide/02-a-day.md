@@ -96,10 +96,9 @@ courier, **Not a courier**, **I don't know** and **Skip all**.
   the label (`TG\d{10}` is TG and ten digits), so put it right if the line under it says it does not fit.
   Couriers can also be added and changed in **Settings › Couriers**.
 - **Not a courier** is for a buying channel's strip (`TikTok Shop`, `Shopee`, …); it is remembered too.
-  The known strips are already in the file. An instant (same-day) label is named by its tag (`GKS`
-  Gojek, `Sameday` or `Same-day` Grab), so its strip is never asked about. A tag the app does not know
-  is asked after the logos: **Which courier serves instant labels tagged GRB?**, without **Not a
-  courier**; the answer is remembered in `parser.toml`.
+  The known strips are already in the file. An instant (same-day) label is read by its pickup code
+  after `Kode Pengambilan`: Gojek when it prints `GKS`, otherwise the courier Instant. Its strip is never
+  asked about.
 - **I don't know** (or **Esc**) writes nothing: the orders save without a courier and the logo is asked
   about again next batch. **Skip all** does that for the rest of the batch.
 

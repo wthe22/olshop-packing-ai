@@ -107,11 +107,10 @@ export const texts = {
 
   logo: {
     title: "Which courier is this logo?",
-    tagTitle: (tag: string) => `Which courier serves instant labels tagged ${tag}?`,
     // The doc's counts line: "4 pages · 4 orders".
     counts: (pages: number, orders: number) =>
       `${count(pages, "page", "pages")} · ${count(orders, "order", "orders")}`,
-    // The label page the logo or tag is on, read by a screen reader.
+    // The label page the logo is on, read by a screen reader.
     page: "The label page",
     notCourier: "Not a courier",
     dontKnow: "I don't know",

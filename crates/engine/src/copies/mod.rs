@@ -13,11 +13,11 @@ use jiff::civil::Date;
 use crate::accounts::{NO_ACCOUNT, OrderAccount};
 use crate::ids::{CourierCode, OrderId, TrackingId};
 use crate::label::{
-    Form, Sender, find_area, find_order_id, find_sender, find_ship_by, find_tracking_id,
+    Caption, Captioned, Form, Sender, find_area, find_order_id, find_sender, find_ship_by,
     find_weight,
 };
-use crate::orders::{PageItem, UnseenLogo, UnseenTag};
-use crate::record::{Area, CourierClue, CourierClueKind, Weight};
+use crate::orders::{PageItem, UnseenLogo};
+use crate::record::{Area, CourierClue, Weight};
 use crate::rules::{FilterFields, FilterLine};
 use crate::slip::{SlipLine, read_slip};
 use crate::text::PageText;
@@ -40,7 +40,6 @@ pub struct Copy {
     pub courier: Option<CourierCode>,
     pub courier_clue: CourierClue,
     pub ship_by_date: Option<Date>,
-    pub pickup_code: Option<String>,
     /// The receiver's area its first page prints.
     pub area: Area,
     /// The weight its first page prints.
@@ -98,7 +97,6 @@ pub struct Copies {
     /// In reading order.
     pub left_out: Vec<LeftOutPage>,
     pub unseen_logos: Vec<UnseenLogo>,
-    pub unseen_tags: Vec<UnseenTag>,
     pub pages: usize,
 }
 
@@ -107,9 +105,11 @@ fn forms<'a>(forms: impl Iterator<Item = &'a IdForm>) -> Vec<Form<'a>> {
 }
 
 /// What one page gives before it is placed.
-struct Found {
+struct Found<'a> {
     order_id: Option<OrderId>,
     tracking_id: Option<TrackingId>,
+    /// The caption its tracking ID was read after.
+    caption: Option<&'a Caption>,
     slip: Option<crate::slip::Slip>,
     area: Area,
     sender: Option<Sender>,
@@ -120,18 +120,18 @@ pub fn read_copies<P>(pages: P, workflows: &Workflows, given: &Given) -> Copies
 where
     P: IntoIterator<Item = PageItem>,
 {
-    let tracking_forms = forms(
-        workflows
-            .classifiers
-            .iter()
-            .filter_map(|c| c.tracking_id.as_ref()),
-    );
+    let tracking_forms = courier::TrackingForms::of(workflows);
     let order_forms = forms(workflows.order_id_forms.iter());
+    let order_captioned: Vec<Captioned<'_>> = (workflows.order_id_captioned.iter())
+        .map(|by| Captioned {
+            caption: &by.caption,
+            form: by.form.form(),
+        })
+        .collect();
     let mut read = Copies {
         copies: Vec::new(),
         left_out: Vec::new(),
         unseen_logos: Vec::new(),
-        unseen_tags: Vec::new(),
         pages: 0,
     };
     let mut no_slip: Vec<(usize, usize)> = Vec::new();
@@ -144,7 +144,7 @@ where
             input,
             page: index as u16 + 1,
         };
-        if is_packing_list(&page) {
+        if is_packing_list(&page, &workflows.packing_list_text) {
             read.left_out.push(LeftOutPage {
                 at,
                 reason: PageLeftOut::PackingList,
@@ -152,16 +152,16 @@ where
             (current, passing) = (None, Some((input, PageLeftOut::PackingList)));
             continue;
         }
-        let order_id = find_order_id(&page.text, &order_forms);
-        let no_id = OrderId::new("");
+        let order_id = find_order_id(&page.text, &order_forms, &order_captioned);
+        let (tracking_id, caption) = match tracking_forms.read(&page, order_id.as_ref()) {
+            Some((id, caption)) => (Some(id), caption),
+            None => (None, None),
+        };
         let found = Found {
-            tracking_id: find_tracking_id(
-                &page.text,
-                order_id.as_ref().unwrap_or(&no_id),
-                &tracking_forms,
-            ),
+            tracking_id,
+            caption,
             order_id,
-            slip: read_slip(&page),
+            slip: read_slip(&page, caption.is_some()),
             area: find_area(&page),
             sender: find_sender(&page),
         };
@@ -224,7 +224,7 @@ where
         copy.page_end = at.page;
         copy.fingerprints.push(page_fingerprint(&page));
         if copy.ship_by_date.is_none() {
-            copy.ship_by_date = find_ship_by(&page.text).map(|time| time.date());
+            copy.ship_by_date = find_ship_by(&page.text, &workflows.ship_by_captions);
         }
         if let Some(slip) = found.slip {
             let label_page = (copy.input, usize::from(copy.page_start) - 1);
@@ -241,33 +241,25 @@ where
     read
 }
 
-/// The copy a label page starts, its unseen logo or tag noted for the owner's question.
+/// The copy a label page starts, its unseen logo noted for the owner's question.
 fn start_copy(
     (workflows, given): (&Workflows, &Given),
     (at, page): (PageAt, &PageText),
     (order_id, order_id_given): (OrderId, bool),
-    found: Found,
+    found: Found<'_>,
     read: &mut Copies,
 ) -> Copy {
     let (mut courier, mut courier_clue) =
-        courier::name_courier(workflows, page, found.tracking_id.as_ref());
-    // An instant label's header images are the buying channel's strips: its tag names the courier,
-    // and a strip named as a courier would unname every such label.
-    if found.tracking_id.is_some() || !crate::label::is_instant(&page.text) {
+        courier::name_courier(workflows, page, found.tracking_id.as_ref(), found.caption);
+    // A captioned label's header images are the buying channel's strips: its caption names the
+    // courier, and a strip named as a courier would unname every such label.
+    if found.caption.is_none() {
         note_unseen(&mut read.unseen_logos, workflows, page, &order_id);
-    } else if courier_clue.kind != CourierClueKind::Tag
-        && let Some(tag) = courier::instant_tag(page)
-    {
-        note_unseen_tag(&mut read.unseen_tags, tag, &order_id);
     }
-    let pickup_code = courier::pickup_code(page);
-    // An instant label prints no tracking ID: its pickup code is the one the courier uses.
-    let read_id = found
-        .tracking_id
-        .or_else(|| pickup_code.as_deref().map(TrackingId::new));
+    let read_id = found.tracking_id;
     let given_id = given.tracking_ids.get(&at).filter(|_| read_id.is_none());
     if let Some(id) = given_id {
-        (courier, courier_clue) = courier::name_courier(workflows, page, Some(id));
+        (courier, courier_clue) = courier::name_courier(workflows, page, Some(id), None);
         if courier.is_none()
             && let Some((logo, clue)) = courier::logo_named(workflows, page)
         {
@@ -283,8 +275,7 @@ fn start_copy(
         tracking_id: read_id.or_else(|| given_id.cloned()),
         courier: courier.or_else(|| given_courier.cloned()),
         courier_clue,
-        ship_by_date: find_ship_by(&page.text).map(|time| time.date()),
-        pickup_code,
+        ship_by_date: find_ship_by(&page.text, &workflows.ship_by_captions),
         area: found.area,
         weight: find_weight(page),
         lines: found
@@ -307,9 +298,9 @@ fn start_copy(
 }
 
 /// A packing list is the shop's own page: it prints no tracking ID and no courier, and it must
-/// never join a copy as a slip.
-fn is_packing_list(page: &PageText) -> bool {
-    page.text.contains("Packing List")
+/// never join a copy as a slip. `parser.toml` names the text that marks it.
+fn is_packing_list(page: &PageText, marks: &[String]) -> bool {
+    marks.iter().any(|mark| page.text.contains(mark.as_str()))
 }
 
 /// The slip half of a split label: a page right after a label page that had no slip, in the same
@@ -362,23 +353,6 @@ fn note_unseen(
                 order_ids: vec![order_id.clone()],
             }),
         }
-    }
-}
-
-/// Count an instant tag no courier's `instant_tags` hold, for the logo prompt.
-fn note_unseen_tag(unseen: &mut Vec<UnseenTag>, tag: String, order_id: &OrderId) {
-    match unseen.iter_mut().find(|entry| entry.tag == tag) {
-        Some(entry) => {
-            entry.pages += 1;
-            if !entry.order_ids.contains(order_id) {
-                entry.order_ids.push(order_id.clone());
-            }
-        }
-        None => unseen.push(UnseenTag {
-            tag,
-            pages: 1,
-            order_ids: vec![order_id.clone()],
-        }),
     }
 }
 

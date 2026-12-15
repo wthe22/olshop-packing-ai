@@ -17,6 +17,7 @@ written; a **warning** is counted on the Warnings card and the batch can still b
 | Block | An input of a live batch of this date | **Used in batch `<b>`** · A saved batch of this date read this file. Take it off. |
 | Block | Any of the above, under the list | *`<n>` files cannot be read. Take them off to read the labels.*; **Read labels**' tooltip *Take off the files marked in red first* |
 | Stop | `parser.toml` or `config.toml` has a mistake | A card: **`<file>` has a mistake**, *Line `<n>`* and the line as written, the reason, *Fix this line, then read again.*, **Show** |
+| Stop | `parser.toml` still holds `instant_tags` or lacks `[order_id] captioned`, `[ship_by] captions` or `[packing_list] text` | A card: **parser.toml needs new lines**, the line to take out, a short reason, the lines to add in a block, *Save the file, then read again.* ([D-APP-60](../decisions/app.md)) |
 | Question | A label page with no Order ID, an order with no tracking ID, orders the clues name no courier for | [The read questions](new-batch.md#the-read-questions) |
 | Warning | Pages left out | *Cannot read `<n>` pages*; per page *Not a label*, *No Order ID*, *Names another order*, each *, left out* |
 | Warning | Packing list pages | *`<n>` packing list pages left out*; per page *Packing list, left out* |

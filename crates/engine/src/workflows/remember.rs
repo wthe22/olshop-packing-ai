@@ -43,22 +43,6 @@ pub fn remember_logo(
     Ok((written, workflows))
 }
 
-/// The parser's text with an instant label's service tag added to the courier's `instant_tags`,
-/// and the rules it now holds with `config`. A tag already there changes nothing.
-pub fn remember_tag(
-    text: &str,
-    config: &str,
-    tag: &str,
-    courier: &CourierCode,
-) -> Result<(String, Workflows), WorkflowsError> {
-    load_workflows(text, config)?;
-    let mut doc = DocumentMut::from_str(text).expect("a file the rules loaded from is TOML");
-    push_word(classifier(&mut doc, courier), "instant_tags", tag);
-    let written = doc.to_string();
-    let workflows = load_workflows(&written, config)?;
-    Ok((written, workflows))
-}
-
 /// The courier's classifier table, added when the courier has none.
 pub(super) fn classifier<'a>(doc: &'a mut DocumentMut, code: &CourierCode) -> &'a mut Table {
     let classifiers = doc

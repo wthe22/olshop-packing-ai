@@ -13,17 +13,16 @@ export interface Difference {
   label: string | null;
 }
 
-// A courier logo or instant tag the rules do not know, met reading a date again: its orders keep
+// A courier logo the rules do not know, met reading a date again: its orders keep
 // their courier until it is named. The pictures are PNG data URLs; null when not drawn.
 export interface Unknown {
-  kind: "logo" | "tag";
-  // The logo's hash, or the tag.
+  // The logo's hash.
   key: string;
   pages: number;
   orders: number;
   picture: string | null;
   page: string | null;
-  // A logo's: the token of its page most like a tracking ID; null: none, or a tag.
+  // The token of its page most like a tracking ID; null: none.
   tracking_id: string | null;
 }
 
@@ -62,11 +61,9 @@ export const writeLabelOrders = (day: string): Promise<void> => invoke("write_la
 // **Fix** of a date of an older format: its files written as this version writes them.
 export const migrateDay = (day: string): Promise<void> => invoke("migrate_day", { day });
 
-// **Name**: the owner's answer about a logo or tag, written into `parser.toml`.
+// **Name**: the owner's answer about a logo, written into `parser.toml`.
 export const answerCheckLogo = (hash: string, answer: LogoAnswer): Promise<void> =>
   invoke("answer_check_logo", { hash, answer });
-export const answerCheckTag = (tag: string, answer: LogoAnswer): Promise<void> =>
-  invoke("answer_check_tag", { tag, answer });
 
 // The sort rules `config.toml` holds no label order for, and their **Fix**.
 export const rulesWithoutLabelOrder = (): Promise<string[]> => invoke("rules_without_label_order");

@@ -23,7 +23,7 @@ use crate::settings;
 use crate::{AppState, OpenDraft};
 
 use super::inputs::{inputs, shop_orders};
-use super::logo::{logo_views, read_pictures, tag_views};
+use super::logo::{logo_views, read_pictures};
 use super::plan_view::{entries_of, plan_view};
 use super::questions::questions;
 use super::repeats::{repeats_view, saved_today};
@@ -125,7 +125,6 @@ pub(super) fn read_into_draft(
         draft,
         pictures,
         skipped_logos: Vec::new(),
-        skipped_tags: Vec::new(),
         custom: false,
         earlier: None,
     };
@@ -163,7 +162,6 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         amend: draft.redo,
         couriers: workflows.couriers.iter().map(|c| c.name.clone()).collect(),
         logos: logo_views(open),
-        tags: tag_views(open),
         shops: shop_prompt(draft),
         repeats: repeats_view(draft, &workflows.couriers),
         saved_today: saved_today(draft),

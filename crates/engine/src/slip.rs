@@ -6,7 +6,6 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::label::is_instant;
 use crate::text::{PageText, Run};
 
 const COLUMN_TOLERANCE: f64 = 3.0; // a column starts this much left of its header word
@@ -47,7 +46,8 @@ enum ColumnRole {
 /// A slip's table header: its four words left to right, each with the role of its column.
 struct SlipHeader {
     words: [(&'static str, ColumnRole); 4],
-    /// How the style's instant-service label wraps a cell.
+    /// How the style's instant-service label, whose tracking ID is read after a caption, wraps a
+    /// cell.
     instant_wrap: Wrap,
 }
 
@@ -100,12 +100,13 @@ fn cmp_asc(a: f64, b: f64) -> Ordering {
     a.total_cmp(&b)
 }
 
-/// The slip table of one page, or `None` when the page carries no slip header.
+/// The slip table of one page, or `None` when the page carries no slip header. `captioned`: the
+/// page's tracking ID was read after a caption (an instant-service label).
 /// Mirrors `slip.Slip` / `slip._slip`.
-pub fn read_slip(page: &PageText) -> Option<Slip> {
+pub fn read_slip(page: &PageText, captioned: bool) -> Option<Slip> {
     let runs = &page.runs;
     let (header_y, columns, header) = find_header(runs, page.width)?;
-    let wrap = if is_instant(&page.text) {
+    let wrap = if captioned {
         header.instant_wrap
     } else {
         Wrap::Word

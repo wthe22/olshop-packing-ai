@@ -40,6 +40,28 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.13 — 2026-12-16
+
+### Reading labels
+- [Changed, To do] Add the new lines to parser.toml
+  **Read labels** stops and shows the lines to add: delete the gojek and grab `instant_tags`, add the
+  Instant courier, `[order_id]`, `[ship_by]` and `[packing_list]`. **Show** opens the file.
+- [Changed] An instant label is Gojek or Instant
+  Its pickup code is its tracking ID. *GKS* on the label means Gojek; every other instant label is
+  Instant, as its courier often changes after printing.
+- [Removed] The question about an instant label's tag word
+
+### Sort rules
+- [Changed, To do] Add Instant where a filter names Gojek and Grab
+  Instant labels are no longer Grab, so such a filter no longer catches them.
+
+### Settings
+- [Changed] Couriers shows *Read after Kode Pengambilan* under Gojek and Instant
+
+### Data files
+- [Changed] `parser.toml` holds the Order ID, ship-by and packing-list rules
+  The program held them before. `instant_tags` is no longer read.
+
 ## 0.10.0-alpha.12 — 2026-12-15
 
 ### Day screen

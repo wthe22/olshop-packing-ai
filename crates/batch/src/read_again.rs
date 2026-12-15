@@ -217,10 +217,8 @@ fn read_batch(
         record.warnings.extend(verifier_findings(saved));
         return Ok((record, seen));
     }
-    if !draft.unseen_logos.is_empty() || !draft.unseen_tags.is_empty() {
-        return Err(stop(
-            "a courier logo or tag on its labels is not known".into(),
-        ));
+    if !draft.unseen_logos.is_empty() {
+        return Err(stop("a courier logo on its labels is not known".into()));
     }
     let sorted = draft.sorted(batch);
     let groups: Vec<&str> = sorted

@@ -46,8 +46,8 @@ fn a_courier_is_added_and_changed_in_the_data_folders_parser_file() {
     assert_eq!(changed.name, "Kurir Dua");
     assert_eq!(changed.tracking_id, None);
 
-    // The instant couriers show their tags and no form.
+    // The instant couriers show the caption their tracking ID is read after.
     let gojek = state_now.iter().find(|c| c.code == "gojek").unwrap();
-    assert_eq!(gojek.instant_tags, ["GKS"]);
-    assert_eq!(gojek.tracking_id, None);
+    assert_eq!(gojek.tracking_caption.as_deref(), Some("Kode Pengambilan"));
+    assert!(state_now.iter().any(|c| c.code == "instant"));
 }

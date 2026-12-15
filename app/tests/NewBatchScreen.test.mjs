@@ -108,7 +108,7 @@ test("a rules file with a mistake stops the read and names its line", async () =
     read_labels: () => {
       throw {
         problems: [],
-        rules: { file: "parser.toml", path: "D:/data/parser.toml", line: 7, text: "forms = [", reason: "unclosed array" },
+        rules: { file: "parser.toml", path: "D:/data/parser.toml", line: 7, text: "forms = [", reason: "unclosed array", add: "" },
       };
     },
   });
@@ -118,6 +118,25 @@ test("a rules file with a mistake stops the read and names its line", async () =
   await screen.findByText(texts.readProblems.rules.title("parser.toml"));
   assert.ok(screen.getByText(texts.readProblems.rules.line(7), { exact: false }));
   assert.ok(screen.getByText("forms = [", { exact: false }));
+});
+
+test("a parser.toml without this version's new parts shows the lines to add", async () => {
+  const add = '[ship_by]\ncaptions = ["In transit by", "Batas Kirim"]';
+  useBackend({
+    read_labels: () => {
+      throw {
+        problems: [],
+        rules: { file: "parser.toml", path: "D:/data/parser.toml", line: 0, text: "", reason: "[ship_by] missing. Add these lines at the end.", add },
+      };
+    },
+  });
+  inWindow();
+  renderScreen({ onStopped: () => {} });
+  await fireEvent.click(screen.getByText(texts.newBatch.read));
+  await screen.findByText(texts.readProblems.rules.addTitle("parser.toml"));
+  assert.equal(screen.queryByText(texts.readProblems.rules.line(0), { exact: false }), null);
+  assert.equal(document.querySelector(".rules-add").textContent, add);
+  assert.ok(screen.getByText(texts.readProblems.rules.addHelp));
 });
 
 test("two files with the same orders name each other until one is taken off", async () => {
@@ -158,7 +177,6 @@ const readOf = (names, extra) => ({
   saved_today: [],
   earlier: null,
   logos: [],
-  tags: [],
   couriers: ["J&T Express", "SiCepat"],
   shops: { accounts: [], shops: [] },
   report: { summary: [], files: [] },
@@ -316,8 +334,8 @@ test("New courier on the logo question writes the courier, then names the logo w
   const calls = useBackend({
     read_labels: () => result,
     courier_add: ({ name, trackingId }) => [
-      { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", instant_tags: [] },
-      { code: "jne", name, tracking_id: trackingId, instant_tags: [] },
+      { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", tracking_caption: null },
+      { code: "jne", name, tracking_id: trackingId, tracking_caption: null },
     ],
     answer_logo: () => named,
   });

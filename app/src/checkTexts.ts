@@ -73,14 +73,14 @@ export const checkTexts = {
   // A batch or a sort rule with no label order, and the order Fix writes in: "Batch 1 · Label
   // order: (none) → Orders of the same content High to low, then by Order content A to Z".
   batch: (batch: number) => `Batch ${batch}`,
-  // A logo or tag the rules do not know: "Courier logo not known · 3 orders keep their courier".
-  unknown: (kind: "logo" | "tag", orders: number) =>
-    `${kind === "logo" ? "Courier logo" : "Instant tag"} not known · ${count(
+  // A logo the rules do not know: "Courier logo not known · 3 orders keep their courier".
+  unknown: (orders: number) =>
+    `Courier logo not known · ${count(
       orders,
       "order keeps its courier",
       "orders keep their courier",
     )}`,
-  // Asks about each of the date's logos and tags, as reading labels does.
+  // Asks about each of the date's logos, as reading labels does.
   name: "Name",
   noOrder: (what: string, order: string) => `${what} · Label order: (none) → ${order}`,
   // An older format, which Fix writes as this version does.

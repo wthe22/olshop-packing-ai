@@ -54,7 +54,7 @@ writing the legacy label order into the sort rules and batches saved before v0.1
     value and the label's (*(empty)* for none). The fields: tracking ID, courier, shop, province, city,
     district, weight, total quantity, ship-by date, and each item's product, variant, SKU and quantity
     (the items whole when the label lists another number of them).
-  - *1 courier logo to name ▸*: a logo or instant tag the rules do not know; its orders keep their saved
+  - *1 courier logo to name ▸*: a logo the rules do not know; its orders keep their saved
     courier. **Name** asks about each with the [logo prompt](new-batch.md#the-logo-prompt), **New courier**
     too, the label page shown; the dates that carry an answered one are checked again as **Check** does,
     with its line and **Stop** ([D-APP-53](../decisions/date-files.md)).

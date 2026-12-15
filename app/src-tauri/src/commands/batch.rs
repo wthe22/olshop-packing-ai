@@ -220,26 +220,6 @@ pub fn answer_check_logo(
     logo::remember_logo_answer(&state, &hash, &answer).map(|_| ())
 }
 
-/// The same for an instant tag.
-#[tauri::command]
-pub fn answer_check_tag(
-    state: State<'_, AppState>,
-    tag: String,
-    answer: LogoAnswer,
-) -> Result<(), String> {
-    logo::remember_tag_answer(&state, &tag, &answer).map(|_| ())
-}
-
-/// The logo prompt's answer about one unseen instant tag; the read as it now is.
-#[tauri::command]
-pub fn answer_tag(
-    state: State<'_, AppState>,
-    tag: String,
-    answer: LogoAnswer,
-) -> Result<ReadResult, String> {
-    logo::answer_tag(&state, &tag, &answer)
-}
-
 /// The Order ID question's *Use*: the ID typed for the page `at`, for this batch only; the read as
 /// it now is.
 #[tauri::command]

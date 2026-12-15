@@ -4,7 +4,6 @@
 
 import {
   answerCheckLogo,
-  answerCheckTag,
   checkDate,
   migrateDay,
   rulesWithoutLabelOrder,
@@ -37,22 +36,19 @@ export const differencesOf = (result: Result | undefined): Difference[] =>
 export const noOrderOf = (result: Result | undefined): number[] =>
   result && "no_label_order" in result ? result.no_label_order : [];
 
-// The logos and tags of a result the rules do not know.
+// The logos of a result the rules do not know.
 export const unknownOf = (result: Result | undefined): Unknown[] =>
   result?.kind === "read" ? result.unknown : [];
 
 // What the logo prompt shows of one, as reading labels asks it.
-export const asked = (unknown: Unknown): Asked =>
-  unknown.kind === "logo"
-    ? {
-        hash: unknown.key,
-        pages: unknown.pages,
-        orders: unknown.orders,
-        picture: unknown.picture,
-        page: unknown.page,
-        tracking_id: unknown.tracking_id,
-      }
-    : { tag: unknown.key, pages: unknown.pages, orders: unknown.orders, page: unknown.page };
+export const asked = (unknown: Unknown): Asked => ({
+  hash: unknown.key,
+  pages: unknown.pages,
+  orders: unknown.orders,
+  picture: unknown.picture,
+  page: unknown.page,
+  tracking_id: unknown.tracking_id,
+});
 
 // The saved values of a result that do not make sense, and the older format it is in.
 export const problemsOf = (result: Result | undefined): Problem[] =>
@@ -128,10 +124,10 @@ export class CheckDataPage {
   error = $state<string | null>(null);
   // The sort rules with no label order; null until checked.
   rules = $state<string[] | null>(null);
-  // **Name**: the logo or tag asked about now, the date's others after it, and the courier names.
+  // **Name**: the logo asked about now, the date's others after it, and the courier names.
   naming = $state<{ date: string; asking: Unknown; left: Unknown[] } | null>(null);
   couriers = $state<string[]>([]);
-  // The logos and tags answered in this round of **Name**.
+  // The logos answered in this round of **Name**.
   private named: string[] = [];
   // The dates fixed since the page opened.
   fixed = $state<string[]>([]);
@@ -196,7 +192,7 @@ export class CheckDataPage {
   // While a check or a fix runs, neither starts again.
   busy = () => this.progress !== null || this.fixing || this.naming !== null;
 
-  // **Name** on a date: each logo and tag of it asked about in turn, as reading labels asks.
+  // **Name** on a date: each logo of it asked about in turn, as reading labels asks.
   name = async (date: string) => {
     const [first, ...left] = unknownOf(this.results[date]);
     if (access.readOnly || this.busy() || first === undefined) return;
@@ -219,8 +215,7 @@ export class CheckDataPage {
     const { asking, left } = naming;
     if (answer !== null) {
       try {
-        const send = asking.kind === "logo" ? answerCheckLogo : answerCheckTag;
-        await send(asking.key, answer);
+        await answerCheckLogo(asking.key, answer);
         if (answer.kind !== "skip") this.named.push(asking.key);
       } catch (e) {
         this.error = String(e);

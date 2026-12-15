@@ -153,8 +153,8 @@
           <div class="what">
             <span class="name">{courier.name}</span>
             {#if courier.tracking_id !== null}<span class="path">{courier.tracking_id}</span>{/if}
-            {#if courier.instant_tags.length > 0}
-              <span class="hint">{courierWords.instant(courier.instant_tags)}</span>
+            {#if courier.tracking_caption !== null}
+              <span class="hint">{courierWords.caption(courier.tracking_caption)}</span>
             {:else if courier.tracking_id === null}
               <span class="hint">{courierWords.noForm}</span>
             {/if}

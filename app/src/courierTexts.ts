@@ -5,8 +5,8 @@ export const courierTexts = {
   group: "Couriers",
   // The group's last row, beside **Add**.
   groupHint: "A label's courier is named when its logo and its tracking ID both fit.",
-  // Under a courier's name: its tracking-ID form, its instant tags, or neither.
-  instant: (tags: string[]) => `Instant labels: ${tags.join(", ")}`,
+  // Under a courier's name: its tracking-ID form, the caption it is read after, or neither.
+  caption: (caption: string) => `Read after ${caption}`,
   noForm: "No tracking ID",
   add: "Add",
   change: "Change",

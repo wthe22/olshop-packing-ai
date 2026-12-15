@@ -114,7 +114,7 @@ creator handle, …) are not needed for packing.
 - **A Grab instant label** (`2026-10-26 grab.pdf`, 1 page; the owner's word, 2026-10-27: Grab) is the
   instant-service style again, with the `TikTok Shop` strip 326×59 — byte-identical to the Gojek page's —
   and the pickup code, but its header tag reads **`Sameday`** where the Gojek pages read `GKS`, and its
-  `In transit by` is `23:59`. So the strip names the channel only; the tag names the courier.
+  `In transit by` is `23:59`. So the strip names the channel only. Later `Sameday` labels went out by Grab, Gojek and Anteraja, so that tag names no courier either ([D-APP-60](../software-design/decisions/app.md)).
 - **The Shopee-style instant label** (`2026-11-11 grab-express.pdf`, 1 page; the owner's word: Grab Express)
   is the Shopee label's *Same-day* service: the header tag reads **`Same-day`**, and the page prints
   `No. Pesanan:` (with a space after the dot) beside `Kode Pengambilan:` and its pickup code in **one

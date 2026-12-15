@@ -199,7 +199,7 @@ pub enum Weight {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CourierClue {
     pub kind: CourierClueKind,
-    /// The hash, text or tag that named the courier.
+    /// The hash, text or caption that named the courier.
     pub value: Option<String>,
     /// The tracking-ID form that agreed with it.
     pub form: Option<String>,
@@ -212,7 +212,7 @@ pub enum CourierClueKind {
     Shape,
     Text,
     Form,
-    Tag,
+    Caption,
     None,
 }
 
@@ -223,7 +223,7 @@ impl CourierClueKind {
             CourierClueKind::Shape => "shape",
             CourierClueKind::Text => "text",
             CourierClueKind::Form => "form",
-            CourierClueKind::Tag => "tag",
+            CourierClueKind::Caption => "caption",
             CourierClueKind::None => "none",
         }
     }

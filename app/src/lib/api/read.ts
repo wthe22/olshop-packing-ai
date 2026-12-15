@@ -1,4 +1,4 @@
-// What a read could not do, and the questions it asks after the logos and tags: the back end's
+// What a read could not do, and the questions it asks after the logos: the back end's
 // `ReportView` and `QuestionsView`, and the commands that answer them. Each answer returns the read
 // as it now is. A skip is the screen's own: nothing is sent for it.
 

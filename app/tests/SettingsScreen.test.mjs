@@ -173,9 +173,9 @@ test("a refused read shows its reason in place of the hint", async () => {
 
 const cw = texts.couriers;
 const couriers = [
-  { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", instant_tags: [] },
-  { code: "gojek", name: "Gojek", tracking_id: null, instant_tags: ["GKS"] },
-  { code: "kilat", name: "Kurir Kilat", tracking_id: null, instant_tags: [] },
+  { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", tracking_caption: null },
+  { code: "gojek", name: "Gojek", tracking_id: null, tracking_caption: "Kode Pengambilan" },
+  { code: "kilat", name: "Kurir Kilat", tracking_id: null, tracking_caption: null },
 ];
 const courierBackend = () =>
   useBackend({
@@ -186,17 +186,17 @@ const courierBackend = () =>
       couriers.map((courier) => (courier.code === code ? { ...courier, name, tracking_id: trackingId } : courier)),
     courier_add: ({ name, trackingId }) => [
       ...couriers,
-      { code: "jne", name, tracking_id: trackingId, instant_tags: [] },
+      { code: "jne", name, tracking_id: trackingId, tracking_caption: null },
     ],
   });
 const courierRow = (name) => screen.getByText(name).closest(".row");
 
-test("Couriers: each with its form or tags; Change keeps a form, Add makes one, Esc closes the dialog only", async () => {
+test("Couriers: each with its form or caption; Change keeps a form, Add makes one, Esc closes the dialog only", async () => {
   const calls = courierBackend();
   draw();
   await screen.findByText("J&T Express");
   assert.ok(screen.getByText("J[XY]\\d{10}"));
-  assert.ok(screen.getByText(cw.instant(["GKS"])));
+  assert.ok(screen.getByText(cw.caption("Kode Pengambilan")));
   assert.ok(screen.getByText(cw.noForm));
 
   await fireEvent.click(within(courierRow("Gojek")).getByRole("button", { name: cw.change }));

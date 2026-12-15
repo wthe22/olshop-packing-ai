@@ -1,8 +1,7 @@
 <script lang="ts">
   // The logo prompt: one unseen logo of the batch, the
-  // logo as printed, how many pages and orders carry it, the label page it is on, and the answers;
-  // or one instant tag no courier holds, with its page, asked without *Not a courier*. Only the view lives
-  // here; the flow is in `logoPrompt.ts` and nothing is written by this component. **New courier**
+  // logo as printed, how many pages and orders carry it, the label page it is on, and the answers.
+  // Only the view lives here; the flow is in `logoPrompt.ts` and nothing is written by this component. **New courier**
   // swaps the answers for the courier form, the label page still shown above it.
   import type { LogoAnswer } from "./api/batch";
   import type { CourierEdit } from "./api/couriers";
@@ -30,17 +29,13 @@
     onSkipAll: () => void;
   } = $props();
 
-  // The logo or tag the courier form is open for, by its hash or tag: the next one asked opens on
-  // the answers.
+  // The logo the courier form is open for, by its hash: the next one asked opens on the answers.
   let making = $state<string | null>(null);
-  const key = $derived("hash" in logo ? logo.hash : logo.tag);
 </script>
 
-<Dialog title={"hash" in logo ? texts.logo.title : texts.logo.tagTitle(logo.tag)} width="46rem">
+<Dialog title={texts.logo.title} width="46rem">
   <div class="logo">
-    {#if !("hash" in logo)}
-      <code class="hash">{logo.tag}</code>
-    {:else if logo.picture}
+    {#if logo.picture}
       <img src={logo.picture} alt="" />
     {:else}
       <!-- No page carried the image: the hash is what can still be recognised. -->
@@ -53,10 +48,10 @@
     <img class="page" src={logo.page} alt={texts.logo.page} />
   {/if}
 
-  {#if making === key}
+  {#if making === logo.hash}
     <CourierForm
-      token={"hash" in logo ? logo.tracking_id : null}
-      asks={"hash" in logo ? "required" : "none"}
+      token={logo.tracking_id}
+      asks="required"
       submit={texts.couriers.add}
       cancel={texts.couriers.back}
       onSubmit={onNewCourier}
@@ -67,13 +62,11 @@
     {#each couriers as name (name)}
       <button disabled={busy} onclick={() => onAnswer({ kind: "courier", name })}>{name}</button>
     {/each}
-    <button disabled={busy} onclick={() => (making = key)}>{texts.couriers.newCourier}</button>
+    <button disabled={busy} onclick={() => (making = logo.hash)}>{texts.couriers.newCourier}</button>
     <span class="grow"></span>
-    {#if "hash" in logo}
-      <button disabled={busy} onclick={() => onAnswer({ kind: "not_courier" })}>
-        {texts.logo.notCourier}
-      </button>
-    {/if}
+    <button disabled={busy} onclick={() => onAnswer({ kind: "not_courier" })}>
+      {texts.logo.notCourier}
+    </button>
     <button disabled={busy} onclick={() => onAnswer({ kind: "skip" })}>
       {texts.logo.dontKnow}
     </button>

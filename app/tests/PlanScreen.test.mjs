@@ -73,7 +73,6 @@ const read = (extra = {}) => ({
   amend: null,
   couriers: [],
   logos: [],
-  tags: [],
   shops: { accounts: [], shops: [] },
   repeats: [],
   saved_today: [],

@@ -1,6 +1,6 @@
 //! **Read labels again** and the Check data page: a date's files written again from its stored
 //! label PDFs, each order that differs from what its labels give now, with its progress, the
-//! courier logos and tags the rules do not know, with the label page each is on, and the
+//! courier logos the rules do not know, with the label page each is on, and the
 //! batches saved with no label order, which **Fix** gives the legacy order.
 
 use std::sync::Arc;
@@ -10,7 +10,7 @@ use std::thread;
 
 use packing_batch::{
     BatchError, Difference, Field, Problem, ProblemKind, ReadAgainOutcome, ReadAgainRequest,
-    ReadAgainStep, Unseen, UnseenWhat, commit_read_again, read_labels_again, value_problems,
+    ReadAgainStep, Unseen, commit_read_again, read_labels_again, value_problems,
     without_label_order, write_legacy_orders,
 };
 use packing_engine::workflows::{Workflows, courier_name};
@@ -79,7 +79,7 @@ impl From<Problem> for ProblemView {
 #[derive(Debug, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Found {
-    /// Its labels read again: each field that differs, and the logos and tags to name; none,
+    /// Its labels read again: each field that differs, and the logos to name; none,
     /// the date matches them.
     Read {
         differences: Vec<DifferenceView>,
@@ -99,19 +99,17 @@ pub enum Found {
     Stopped,
 }
 
-/// A courier logo or instant tag the rules do not know: its orders keep their courier until the
+/// A courier logo the rules do not know: its orders keep their courier until the
 /// owner names it. Pictures are PNG data URLs; none when the page could not be drawn.
 #[derive(Debug, Serialize)]
 pub struct UnknownView {
-    /// `logo` or `tag`.
-    kind: &'static str,
-    /// The logo's hash, or the tag.
+    /// The logo's hash.
     key: String,
     pages: usize,
     orders: usize,
     picture: Option<String>,
     page: Option<String>,
-    /// A logo's: the token of its page most like a tracking ID, for a new courier's form.
+    /// The token of its page most like a tracking ID, for a new courier's form.
     tracking_id: Option<String>,
 }
 
@@ -120,27 +118,20 @@ impl UnknownView {
     pub(crate) fn of(unseen: Vec<Unseen>, worker: &PdfWorker) -> Vec<Self> {
         let mut views: Vec<Self> = Vec::new();
         for mark in unseen {
-            let (kind, key) = match &mark.what {
-                UnseenWhat::Logo(hash) => ("logo", hash.clone()),
-                UnseenWhat::Tag(tag) => ("tag", tag.clone()),
-            };
-            if let Some(view) = views.iter_mut().find(|view| view.key == key) {
+            if let Some(view) = views.iter_mut().find(|view| view.key == mark.hash) {
                 view.pages += mark.pages;
                 view.orders += mark.order_ids.len();
                 continue;
             }
-            let picture = match (&mark.what, &mark.page) {
-                (UnseenWhat::Logo(hash), Some((path, page))) => {
-                    logo::band_picture(worker, path.clone(), *page, hash)
-                }
-                _ => None,
+            let picture = match &mark.page {
+                Some((path, page)) => logo::band_picture(worker, path.clone(), *page, &mark.hash),
+                None => None,
             };
             let page = mark
                 .page
                 .and_then(|(path, page)| logo::page_picture(worker, path, page));
             views.push(Self {
-                kind,
-                key,
+                key: mark.hash,
                 pages: mark.pages,
                 orders: mark.order_ids.len(),
                 picture,

@@ -45,16 +45,16 @@ the label to be wrong in the same way. The clues are the owner's data: `courier_
    image can be read at all. J&T Cargo prints `FastTrack` in its header strip; SiCepat and IDX print no name.
 6. **The service tag is not used** on a normal label (the owner: it is weak for some couriers). The
    measured tags stay in [business-process 02](../../business-process/02-data-sources.md).
-7. **An instant-service label is named by its tag** ([D-LABEL-21](../decisions/label.md)). The platform's
+7. **An instant-service label is named by its caption** ([D-APP-60](../decisions/app.md)). The platform's
    *Instant / Same Day* label ([business-process 02](../../business-process/02-data-sources.md)) is the only
-   style with no courier logo and no tracking ID. It is recognised by the caption `Kode Pengambilan` with no
-   tracking ID and no courier logo; its tag is looked up in `instant_tags`: `GKS` names Gojek, `Sameday`
-   and `Same-day` (the Shopee-style instant label) Grab. Its header images are the buying channel's strips and are **never asked about**: a strip named as
-   a courier would leave every instant label of that channel unnamed. A tag in no list is asked about once
-   in the logo prompt, like an unseen logo, and the answer is added to that courier's `instant_tags`. The
-   style is known from three pages: each of these marks is re-checked on the next instant labels before it
-   is relied on. The courier is named from the label as printed; the order's tracking ID is then its pickup
-   code ([D-LABEL-24](../decisions/label.md)).
+   style with no courier logo and no tracking ID. Its pickup code, printed after the caption
+   `Kode Pengambilan`, is the tracking ID (a courier's `tracking_caption`), and the caption names the
+   courier: Gojek when the label prints `GKS` (the courier's `text`), every other instant label
+   **Instant**. Grab stays a courier with no clue, for older orders. Its header images are the buying
+   channel's strips and are **never asked about**: a strip named as a courier would leave every instant
+   label of that channel unnamed. A real courier logo on an instant label that names another courier
+   gives the courier question ([New batch](../ui/new-batch.md#the-read-questions)). There is no tag
+   question.
 8. **The Shopee-style label carries both clues**: the small red `SPX` wordmark (68×27, masked, bytes
    `4583097ef370a670`, or `7f0d33c143e2ab14` on the `No. Resi` layout) and `SPXID` + 11 digits + a letter,
    which no other courier uses
@@ -71,5 +71,5 @@ A courier's answer appends the hash to that courier's `logos`; *Not a courier* a
 ## The clue that named it
 
 A saved order does not record the clue that named its courier ([D-LABEL-29](../decisions/label.md)). To trace a courier named wrong, the page is read again from the stored
-input, and the clue it gives (`logo`, `shape`, `text`, `form` for a page with no header image, `tag`, or
-`none`, with the hash, text or tag and the tracking-ID form that agreed) explains it. Search does not show it.
+input, and the clue it gives (`logo`, `shape`, `text`, `form` for a page with no header image, `caption`, or
+`none`, with the hash, text or caption and the tracking-ID form that agreed) explains it. Search does not show it.

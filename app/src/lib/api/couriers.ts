@@ -8,10 +8,10 @@ import { invoke } from "@tauri-apps/api/core";
 export interface Courier {
   code: string;
   name: string;
-  // Its tracking-ID form, a regex the whole tracking ID fits; null when only an instant label's tag
-  // names it.
+  // Its tracking-ID form, a regex the whole tracking ID fits; null when it has none.
   tracking_id: string | null;
-  instant_tags: string[];
+  // The caption its instant label's tracking ID is read after, as written; null when it has none.
+  tracking_caption: string | null;
 }
 
 // A courier as the owner types it; `tracking_id` null: no form.

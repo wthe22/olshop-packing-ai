@@ -1,4 +1,4 @@
-// The questions after the logos and tags, before the accounts: each page that names no Order ID,
+// The questions after the logos, before the accounts: each page that names no Order ID,
 // then each order whose tracking ID was not read, then each group of orders whose courier the clues
 // do not name. The screen renders `current`; this class decides what comes next, so the flow is
 // tested without a window.

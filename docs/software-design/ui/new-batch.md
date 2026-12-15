@@ -74,6 +74,12 @@ stops it before the first page, with a card under the list:
 
 **Show** opens the folder with the file selected.
 
+A `parser.toml` of the owner's that still holds `instant_tags`, or lacks `[order_id] captioned`,
+`[ship_by] captions` or `[packing_list] text`, stops the read the same way
+([D-APP-60](../decisions/app.md)). The card's title is *parser.toml needs new lines*, with the line for
+`instant_tags`, a short reason, the exact lines to add in a block, and *Save the file, then read again.*
+The owner edits the file by hand; the program never does.
+
 ## After the read
 
 A read that found something stays on the file list ([D-UI-39](../decisions/ui-screens.md)). The files it
@@ -149,16 +155,15 @@ QR never are. The picture is the image as printed, and the count says how many p
   when it is wrong; the line under it says *Fits TG0000001234 on this label*, *Does not fit …* or *Not a
   regex*. **Add** is off until both have something; it writes the courier into `parser.toml`
   ([parser](../rules-file/parser.md)), then names the image with it as a courier name does. A refused name
-  or form is said under the boxes and nothing is written. **Back** (and Esc) returns to the buttons. A
-  tag's form asks only the name: an instant label prints no tracking ID.
+  or form is said under the boxes and nothing is written. **Back** (and Esc) returns to the buttons.
 - **Not a courier** answers for a buying channel's strip (`tokopedia | TikTok`, `TikTok Shop`, `Shopee`, …):
   the hash goes to `not_courier.logos` and the image is never asked about again.
 - **I don't know** writes nothing: those orders save with no courier and are in the warning, and the image
   is asked about again in the next batch. **Skip all** answers *I don't know* for the rest of this batch.
   Esc skips that one image. The prompt never blocks the work.
-- An instant-service label's **tag** that names no courier is asked the same way, *Which courier serves
-  instant labels tagged `GRB`?*, without *Not a courier*; the answer goes to that courier's `instant_tags`
-  ([D-LABEL-21](../decisions/label.md)). An instant label's header images are never asked about.
+- An instant-service label's header images are never asked about: they are channel strips. A real courier
+  logo on an instant label that names another courier gives the courier question
+  ([D-APP-60](../decisions/app.md)). There is no question about a tag.
 
 ## The read questions
 

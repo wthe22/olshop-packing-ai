@@ -117,25 +117,12 @@ order; the summary PDF numbers them ([D-LABEL-19](summaries.md#d-label-19--the-s
 
 **Applies to.** [groups](../labels/groups.md#a-group-pdf), [03 Plan](../workflow/03-plan.md#10-order-contents-and-file-names), [files](../data/files.md), [Plan](../ui/plan.md).
 
-## D-LABEL-21 — An instant label is named by its tag; its header images are never asked about
-
-**Decision.** A courier's `instant_tags` name the courier of an instant-service label, which has no logo and no
-tracking ID: `GKS` is Gojek, `Sameday` and `Same-day` are Grab. Its header images are the buying channel's strips: none of them
-is asked about in the logo prompt. A tag in no list is asked about once in the logo prompt. It replaces
-D-LABEL-7.
-
-**Why.** Nothing else on the page names the courier, and a new tag is a file edit, not a program change. The
-prompt once showed an instant label's `TikTok Shop` strip, the owner answered *Grab*, and from then on no
-TikTok instant label of Gojek or Grab could be named (a courier logo on an instant label names nothing).
-
-**Applies to.** [courier deduction](../labels/courier.md), item 7; [rules file](../rules-file/README.md#couriers).
-
 ## D-LABEL-24 — An instant label's pickup code is its tracking ID
 
 **Decision.** An order whose label prints no tracking ID and a pickup code under `Kode Pengambilan` takes the
 pickup code as its tracking ID (R-LABEL-16): `BC0000` on the TikTok Shop instant label, `12AB` on the
-Shopee-style one, as the owner chose (Q-LABEL-15). The pickup code has no field of its own: the tracking ID is the only one. The courier is named before,
-from the label as printed (D-LABEL-21), so an instant label is still known by its missing tracking ID.
+Shopee-style one, as the owner chose (Q-LABEL-15). The pickup code has no field of its own: the tracking ID is the only one. The caption names its courier
+([D-APP-60](app.md)).
 
 **Why.** The owner's request: the courier's rider asks for that code, so Search and a `tracking_id` filter
 must find it, and an instant order no longer shows *no tracking ID*. (R-LABEL-18).

@@ -19,12 +19,13 @@ out ▸**; **refused** changes nothing.
 | A file read by a saved batch of the date (not the amend's own) | Marked *Used in batch 2*: a block (alpha.12) |
 | A file that does not start as a PDF, one locked by a password, one that does not open | Marked *Not a PDF*, *Password protected* or *Damaged PDF* as soon as it is added, with what to do: a block (alpha.12) |
 | A mistake in `parser.toml` or `config.toml` | A card names the file, its line and the mistake, with **Show**; every read stops until it is fixed |
+| A `parser.toml` with `instant_tags`, or without `[order_id] captioned`, `[ship_by] captions` or `[packing_list] text` | A card *parser.toml needs new lines* with the lines to add; every read stops until the owner saves them ([D-APP-60](../decisions/app.md)) |
 
 ## Reading the pages ([steps 4–5](02-read.md#5-copies-and-orders))
 
 | Case | What happens |
 |---|---|
-| A page headed *Packing List* | Left out, a warning (alpha.12) |
+| A page printing a `[packing_list] text` (*Packing List*) | Left out, a warning (alpha.12) |
 | A page with no label part and no label before it | Left out as *Not a label*, a warning (alpha.12) |
 | A label page with no Order ID | A question; skipped, left out as *No Order ID* (alpha.12) |
 | A page after a label that names another order | Left out as *Names another order*, a warning (alpha.12) |
@@ -40,7 +41,7 @@ Asked in this order, one at a time; Esc is **Skip**. **Abort** discards the read
 | Case | What happens |
 |---|---|
 | A header image never seen | *Which courier is this logo?*: a courier, **New courier**, *Not a courier*, *I don't know*, **Skip all**. The answer goes into `parser.toml` |
-| An instant label's tag no courier holds | *Which courier serves instant labels tagged …?*, answered the same way |
+| A real courier logo on an instant label that names another courier | *Which courier is this logo?*, answered the same way ([D-APP-60](../decisions/app.md)) |
 | A label page with no Order ID (alpha.12) | *Which order is this page?*: type it (this batch only), or **Add form**: a regex every Order ID fits, saved in `parser.toml` for every read |
 | An order with no tracking ID read (alpha.12) | *What is the tracking ID of order …?*: type it (this batch only), or **Add form** to the order's courier, or **New courier** when it has none |
 | Orders whose logo and tracking ID name different couriers, or none (alpha.12) | *Which courier are these orders?*, with what the clues say: a courier (this batch only), or **New courier** |

@@ -59,8 +59,8 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
         1,
         vec![slip_line("A", "", "", 1)],
     ));
-    instant.tracking_id = None;
-    instant.pickup_code = Some("WX1234".into());
+    // Its pickup code, read after its caption, is its tracking ID.
+    instant.tracking_id = Some(packing_engine::ids::TrackingId::new("WX1234"));
     let fine = named(copy(
         "580000000000000005",
         1,
@@ -101,7 +101,7 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
             ),
             ("580000000000000006", "area_missing", Some(2), Some(3)),
         ],
-        "an instant label prints no tracking ID and is not warned for it"
+        "an instant label's pickup code is its tracking ID: not warned for"
     );
     assert!(findings[0].text.contains("printed 2, lines add up to 1"));
     assert!(

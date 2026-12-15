@@ -62,18 +62,3 @@ test("New courier drafts the form from the label, says it fits, and sends the na
   assert.ok(screen.getByRole("button", { name: "J&T Express" }), "Esc goes back to the answers");
   cleanup();
 });
-
-test("a tag's New courier asks only the name", async () => {
-  const sent = [];
-  draw({ tag: "SAMEDAY", pages: 1, orders: 1, page: null }, async (edit) => {
-    sent.push(edit);
-    return null;
-  });
-  await fireEvent.click(screen.getByRole("button", { name: words.newCourier }));
-  const boxes = screen.getAllByRole("textbox");
-  assert.equal(boxes.length, 1);
-  await fireEvent.input(boxes[0], { target: { value: "Kurir Kilat" } });
-  await fireEvent.click(screen.getByRole("button", { name: words.add }));
-  assert.deepEqual(sent, [{ name: "Kurir Kilat", tracking_id: null }]);
-  cleanup();
-});

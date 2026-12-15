@@ -1,38 +1,76 @@
 //! Naming a copy's courier from its first page (courier.md), with the clue that named it: the
 //! logo and the tracking-ID form must agree; text stands in for the logo only on a page with no
-//! header image; an instant-service label is named by its service tag.
+//! header image; a tracking ID read after a caption is named by the caption.
 
-use std::sync::OnceLock;
-
-use regex::Regex;
-
-use crate::ids::{CourierCode, TrackingId};
-use crate::label::{is_instant, whitespace_re};
+use crate::ids::{CourierCode, OrderId, TrackingId};
+use crate::label::{Caption, Form, find_tracking_id, read_after_caption, whitespace_re};
 use crate::record::{CourierClue, CourierClueKind};
 use crate::text::{LogoImage, PageText};
-use crate::workflows::{Classifier, Workflows};
+use crate::workflows::{Classifier, IdForm, Workflows};
 
-/// How far down from the top of the page the header band reaches, in points.
-const BAND_POINTS: f64 = 40.0;
+/// The tracking-ID forms of a read: those read anywhere on the page, and per caption those read
+/// only right after it.
+pub(super) struct TrackingForms<'a> {
+    anywhere: Vec<Form<'a>>,
+    captioned: Vec<(&'a Caption, Vec<Form<'a>>)>,
+}
+
+impl<'a> TrackingForms<'a> {
+    pub(super) fn of(workflows: &'a Workflows) -> Self {
+        let mut forms = Self {
+            anywhere: Vec::new(),
+            captioned: Vec::new(),
+        };
+        for classifier in &workflows.classifiers {
+            let Some(form) = classifier.tracking_id.as_ref().map(IdForm::form) else {
+                continue;
+            };
+            let Some(caption) = &classifier.tracking_caption else {
+                forms.anywhere.push(form);
+                continue;
+            };
+            match (forms.captioned.iter_mut()).find(|(known, _)| known.words == caption.words) {
+                Some((_, held)) => held.push(form),
+                None => forms.captioned.push((caption, vec![form])),
+            }
+        }
+        forms
+    }
+
+    /// The page's tracking ID: a token a form read anywhere fits, else the ID after a caption, with
+    /// that caption.
+    pub(super) fn read(
+        &self,
+        page: &PageText,
+        order_id: Option<&OrderId>,
+    ) -> Option<(TrackingId, Option<&'a Caption>)> {
+        let no_id = OrderId::new("");
+        if let Some(id) = find_tracking_id(&page.text, order_id.unwrap_or(&no_id), &self.anywhere) {
+            return Some((id, None));
+        }
+        self.captioned.iter().find_map(|(caption, forms)| {
+            let id = read_after_caption(page, caption, forms)?;
+            Some((TrackingId::new(&id), Some(*caption)))
+        })
+    }
+}
 
 /// The courier of a page and the clue that named it; `None` and a clue of kind `none` when the
-/// clues do not agree.
+/// clues do not agree. `caption`: the caption the tracking ID was read after.
 pub(super) fn name_courier(
     workflows: &Workflows,
     page: &PageText,
     tracking_id: Option<&TrackingId>,
+    caption: Option<&Caption>,
 ) -> (Option<CourierCode>, CourierClue) {
     let none = (None, clue(CourierClueKind::None, None, None));
-    let named_logo = logo_courier(workflows, &page.logos);
-    if tracking_id.is_none() && is_instant(&page.text) {
-        if let Some(Named::Courier(..)) = named_logo {
-            return none;
-        }
-        return instant_courier(workflows, page).unwrap_or(none);
-    }
     let Some(tracking_id) = tracking_id else {
         return none;
     };
+    if let Some(caption) = caption {
+        return captioned_courier(workflows, page, tracking_id, caption).unwrap_or(none);
+    }
+    let named_logo = logo_courier(workflows, &page.logos);
     let candidates: Vec<&Classifier> = workflows
         .classifiers
         .iter()
@@ -79,6 +117,54 @@ pub(super) fn name_courier(
         }
     }
     none
+}
+
+/// The courier of a tracking ID read after `caption`, of those with that caption whose form fits:
+/// the one a header image names, else the one whose text the page prints, else the one with no
+/// text. A header image naming a courier without the caption names none, and so do two texts.
+fn captioned_courier(
+    workflows: &Workflows,
+    page: &PageText,
+    tracking_id: &TrackingId,
+    caption: &Caption,
+) -> Option<(Option<CourierCode>, CourierClue)> {
+    let candidates: Vec<&Classifier> = (workflows.classifiers.iter())
+        .filter(|c| (c.tracking_caption.as_ref()).is_some_and(|own| own.words == caption.words))
+        .filter(|c| (c.tracking_id.as_ref()).is_some_and(|f| f.matches(tracking_id.as_str())))
+        .collect();
+    let named = |classifier: &Classifier, kind, value| {
+        let form = classifier
+            .tracking_id
+            .as_ref()
+            .map(|form| form.source.clone());
+        Some((Some(classifier.courier.clone()), clue(kind, value, form)))
+    };
+    match logo_courier(workflows, &page.logos) {
+        Some(Named::Courier(by_logo, kind, value)) => {
+            let found = candidates.iter().find(|c| c.courier == by_logo.courier)?;
+            return named(found, kind, Some(value));
+        }
+        Some(Named::Conflict) => return None,
+        None => {}
+    }
+    let printed = Printed::of(page);
+    let by_text: Vec<(&Classifier, &String)> = (candidates.iter())
+        .filter_map(|c| printed.found(c).map(|text| (*c, text)))
+        .collect();
+    match by_text.as_slice() {
+        [(found, text)] => return named(found, CourierClueKind::Text, Some((*text).clone())),
+        [] => {}
+        _ => return None,
+    }
+    match candidates
+        .iter()
+        .filter(|c| c.text.is_empty())
+        .collect::<Vec<_>>()
+        .as_slice()
+    {
+        [found] => named(found, CourierClueKind::Caption, Some(caption.words.clone())),
+        _ => None,
+    }
 }
 
 /// The courier a page's header images name, when they name exactly one: a copy whose tracking ID
@@ -206,74 +292,4 @@ fn logo_courier<'a>(workflows: &'a Workflows, logos: &[LogoImage]) -> Option<Nam
         };
     }
     named
-}
-
-fn pickup_re() -> &'static Regex {
-    static R: OnceLock<Regex> = OnceLock::new();
-    // Two capital letters and four digits on the TikTok and Tokopedia labels, two digits and two
-    // capital letters on the Shopee-style one.
-    R.get_or_init(|| Regex::new(r"^([A-Z]{2}\d{4}|\d{2}[A-Z]{2})$").expect("built-in pickup regex"))
-}
-
-/// How far from the caption's line the pickup code may sit, in points: it is printed beside it
-/// in large type.
-const PICKUP_REACH: f64 = 30.0;
-
-/// The pickup code of an instant-service label: printed after its `Kode Pengambilan` caption in
-/// the caption's own run (the Shopee-style label), or as a run of its own beside it.
-pub(super) fn pickup_code(page: &PageText) -> Option<String> {
-    let caption = page.runs.iter().find(|run| {
-        whitespace_re()
-            .replace_all(&run.text, "")
-            .contains("KodePengambilan")
-    })?;
-    let inline = caption
-        .text
-        .split_once("Pengambilan")
-        .map(|(_, rest)| rest.trim_start_matches(':').trim());
-    if let Some(code) = inline.filter(|code| pickup_re().is_match(code)) {
-        return Some(code.to_string());
-    }
-    page.runs
-        .iter()
-        .find(|run| {
-            (run.y - caption.y).abs() <= PICKUP_REACH && pickup_re().is_match(run.text.trim())
-        })
-        .map(|run| run.text.trim().to_string())
-}
-
-/// An instant label's service tag, printed top right: the last word of the header band's
-/// rightmost run.
-pub(super) fn instant_tag(page: &PageText) -> Option<String> {
-    let band = page.height - BAND_POINTS;
-    page.runs
-        .iter()
-        .filter(|run| run.y >= band && !run.text.trim().is_empty())
-        .max_by(|a, b| a.x.total_cmp(&b.x))
-        .and_then(|run| run.text.split_whitespace().last())
-        .map(str::to_string)
-}
-
-/// The courier whose `instant_tags` hold a word of the page's header band.
-fn instant_courier(
-    workflows: &Workflows,
-    page: &PageText,
-) -> Option<(Option<CourierCode>, CourierClue)> {
-    let band = page.height - BAND_POINTS;
-    let words = page
-        .runs
-        .iter()
-        .filter(|run| run.y >= band)
-        .flat_map(|run| run.text.split_whitespace());
-    for word in words {
-        if let Some(classifier) = workflows
-            .classifiers
-            .iter()
-            .find(|c| c.instant_tags.iter().any(|tag| tag == word))
-        {
-            let found = clue(CourierClueKind::Tag, Some(word.to_string()), None);
-            return Some((Some(classifier.courier.clone()), found));
-        }
-    }
-    None
 }

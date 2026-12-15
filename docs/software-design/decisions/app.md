@@ -211,3 +211,33 @@ to land"; then the owner's rule set, which replaced Q-APP-29, with the answers: 
 **Applies to.** [02 Read](../workflow/02-read.md), [outcomes](../workflow/outcomes.md),
 [New batch](../ui/new-batch.md), [Day](../ui/day.md), [Messages](../ui/messages.md),
 [files](../data/files.md), [parser](../rules-file/parser.md).
+
+## D-APP-60 — One Instant courier; the reading rules in `parser.toml`
+
+**Decision.**
+
+- **Instant labels.** The pickup code is the tracking ID, read after the caption `Kode Pengambilan`
+  (`tracking_caption`), and the caption names the courier. Gojek is named by the `GKS` printed on its
+  label (`text`); every other instant label is **Instant**. The service tag, its question and
+  `instant_tags` go. Grab stays as a courier with no clue, for older orders. Its header images are the
+  buying channel's strips, never asked about; a real courier logo among them that names another courier
+  asks the courier question. It replaces D-LABEL-21.
+- **Rules moved into `parser.toml`**: the Order ID forms (`[order_id] forms` and `captioned`), the
+  ship-by captions (`[ship_by]`) and the packing-list text (`[packing_list]`). The layout stays in the
+  program: the header band, the slip table, the sender, area and weight captions.
+- **The owner's own `parser.toml`** is edited by hand: **Read labels** stops and shows the lines to add
+  while it still holds `instant_tags` or lacks one of the new tables. `config.toml` is not checked: a sort
+  rule filtering on `gojek` and `grab` needs `instant` added by hand.
+- Nothing stored changes: an instant order's pickup code was already saved as its tracking ID.
+
+**Why.** The owner (2026-12-15): instant couriers share one layout, "a new courier \[could be\]
+incorrectly detected as existing ones", so merge them into one Instant courier; "kode pengambilan is a
+tracking ID, just in other form of words"; more rules belong in `parser.toml`. The owner chose to edit
+the files by hand. Checked against the platform's own export (46 instant orders, 26 Oct – 8 Dec 2026):
+every `GKS` label was Gojek's *Instan* service, but `Sameday` labels went out by Grab, Gojek and
+Anteraja, the courier often changed after printing. Read again with the new rules, the owner's 27,054
+saved copies changed only in those 28 `Sameday` labels, from Grab to Instant.
+
+**Applies to.** [parser](../rules-file/parser.md), [courier deduction](../labels/courier.md),
+[reading](../labels/reading.md), [02 Read](../workflow/02-read.md), [outcomes](../workflow/outcomes.md),
+[New batch](../ui/new-batch.md), [Settings](../ui/settings.md), [Check data](../ui/check-data.md).

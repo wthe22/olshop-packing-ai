@@ -162,15 +162,15 @@ fn the_shopee_instant_slip_wraps_inside_words() {
         &["SEPATU-HITA", "M"],
         4,
     )];
-    let mut page = shopee_page(shopee_header(), &rows);
+    let page = shopee_page(shopee_header(), &rows);
     // The same cells on the word-wrapped layout join with a space.
     assert_eq!(
-        read_slip(&page).unwrap().lines[0].name,
+        read_slip(&page, false).unwrap().lines[0].name,
         "Sepatu Standar Sa mping Motor"
     );
-    page.text = "Kode Pengambilan: 12AB".to_string();
+    // A label whose tracking ID is read after a caption: the instant label.
     assert_eq!(
-        read_slip(&page).unwrap().lines,
+        read_slip(&page, true).unwrap().lines,
         vec![line(
             "Sepatu Standar Samping Motor",
             "Hitam",
@@ -192,7 +192,7 @@ fn a_word_wrapped_line_without_a_space_full_to_its_column_was_cut_inside_a_word(
         ),
         (&["Spion Motor"], &["Galvanis,", "Yamaha"], &["MS-MPX-G"], 1),
     ];
-    let lines = read_slip(&shopee_page(shopee_header(), &rows))
+    let lines = read_slip(&shopee_page(shopee_header(), &rows), false)
         .unwrap()
         .lines;
     assert_eq!(lines[0].variation, "Chrome,Yamaha");
@@ -215,7 +215,7 @@ fn the_shopee_style_slip_reads_its_cells_by_column_role() {
     // The Indonesian header names the same cells, so the wrapped seller-SKU cell and the
     // variation cell land in the fields the style prints them in.
     assert_eq!(
-        read_slip(&shopee_page(shopee_header(), &rows)),
+        read_slip(&shopee_page(shopee_header(), &rows), false),
         Some(Slip {
             lines: vec![line(
                 "Sepatu Standar Samping Motor | Pelindung Rantai",
@@ -230,7 +230,10 @@ fn the_shopee_style_slip_reads_its_cells_by_column_role() {
 
     // The same cells under the English header: the two middle columns swap.
     assert_eq!(
-        read_slip(&shopee_page(english_header_at_shopee_positions(), &rows)),
+        read_slip(
+            &shopee_page(english_header_at_shopee_positions(), &rows),
+            false
+        ),
         Some(Slip {
             lines: vec![line(
                 "Sepatu Standar Samping Motor | Pelindung Rantai",
@@ -363,7 +366,7 @@ fn the_slip_rows_come_from_the_header_columns_top_to_bottom() {
     ];
 
     for (label, page, expected) in cases {
-        assert_eq!(read_slip(&page), Some(expected), "{label}");
+        assert_eq!(read_slip(&page, false), Some(expected), "{label}");
     }
 }
 
@@ -377,11 +380,11 @@ fn a_page_without_the_header_or_without_rows_reads_as_no_slip_or_an_empty_one() 
         height: 420.0,
         logos: Vec::new(),
     };
-    assert_eq!(read_slip(&plain), None);
+    assert_eq!(read_slip(&plain, false), None);
 
     // The header alone.
     assert_eq!(
-        read_slip(&make_slip(&[], None, None)),
+        read_slip(&make_slip(&[], None, None), false),
         Some(Slip {
             lines: Vec::new(),
             qty_total: None,
@@ -390,11 +393,10 @@ fn a_page_without_the_header_or_without_rows_reads_as_no_slip_or_an_empty_one() 
     );
 
     // A continuation page has the header and the message, but no rows and no total.
-    let slip = read_slip(&make_slip(
-        &[],
-        None,
-        Some("Tolong bubble wrap, jangan dilipat"),
-    ))
+    let slip = read_slip(
+        &make_slip(&[], None, Some("Tolong bubble wrap, jangan dilipat")),
+        false,
+    )
     .unwrap();
     assert!(slip.lines.is_empty());
     assert_eq!(slip.qty_total, None);
@@ -405,5 +407,5 @@ fn a_page_without_the_header_or_without_rows_reads_as_no_slip_or_an_empty_one() 
     page.runs.push(run(10.5, 100.0, "Customer Message"));
     page.runs.push(run(78.0, 100.0, "\u{FF1A}"));
     page.runs.push(run(86.6, 100.0, "Halo"));
-    assert_eq!(read_slip(&page).unwrap().customer_message, "Halo");
+    assert_eq!(read_slip(&page, false).unwrap().customer_message, "Halo");
 }

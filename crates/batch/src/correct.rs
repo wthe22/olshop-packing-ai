@@ -11,33 +11,26 @@ use packing_engine::record::{BatchSaved, OrderContent};
 
 use packing_engine::copies::Copy;
 use packing_engine::label::guess_tracking_id;
-use packing_engine::orders::{PageItem, UnseenLogo, UnseenTag};
+use packing_engine::orders::{PageItem, UnseenLogo};
 
 use crate::Draft;
 
-/// A courier logo or an instant tag the rules do not know, met reading a batch again.
+/// A header image the rules do not know, met reading a batch again.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Unseen {
     pub batch: BatchId,
-    pub what: UnseenWhat,
+    /// The image, by the hash of its bytes.
+    pub hash: String,
     /// The pages carrying it.
     pub pages: usize,
     pub order_ids: Vec<OrderId>,
     /// The stored label PDF and the 0-based page it is first on; none when no page was found.
     pub page: Option<(PathBuf, usize)>,
-    /// A logo's: the token of that page most like its tracking ID, for a new courier's form.
+    /// The token of that page most like its tracking ID, for a new courier's form.
     pub tracking_id: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum UnseenWhat {
-    /// A header image, by the hash of its bytes.
-    Logo(String),
-    /// An instant label's service tag.
-    Tag(String),
-}
-
-/// The logos and tags of `draft` the rules do not know.
+/// The header images of `draft` the rules do not know.
 pub(crate) fn unseen(batch: BatchId, draft: &Draft) -> Vec<Unseen> {
     let paths: Vec<PathBuf> = draft
         .files
@@ -49,7 +42,7 @@ pub(crate) fn unseen(batch: BatchId, draft: &Draft) -> Vec<Unseen> {
         pages: &draft.pages,
         copies: &draft.copies,
     };
-    unseen_in(batch, &read, &draft.unseen_logos, &draft.unseen_tags)
+    unseen_in(batch, &read, &draft.unseen_logos)
 }
 
 /// The files, pages and copies of a read.
@@ -59,49 +52,29 @@ struct Read<'a> {
     copies: &'a [Copy],
 }
 
-fn unseen_in(
-    batch: BatchId,
-    read: &Read<'_>,
-    logos: &[UnseenLogo],
-    tags: &[UnseenTag],
-) -> Vec<Unseen> {
+fn unseen_in(batch: BatchId, read: &Read<'_>, logos: &[UnseenLogo]) -> Vec<Unseen> {
     let path = |file: usize| read.paths.get(file).cloned();
     let logos = logos.iter().map(|logo| {
         let first = read
             .pages
             .iter()
             .find(|(_, _, text)| text.logos.iter().any(|seen| seen.hash == logo.hash));
+        // The copy that page starts: its Order ID is no tracking ID.
+        let order_id = first.and_then(|(file, page, _)| {
+            (read.copies.iter())
+                .find(|copy| copy.input == *file && usize::from(copy.page_start) == page + 1)
+                .map(|copy| &copy.order_id)
+        });
         Unseen {
             batch,
-            what: UnseenWhat::Logo(logo.hash.clone()),
+            hash: logo.hash.clone(),
             pages: logo.pages,
             order_ids: logo.order_ids.clone(),
             page: first.and_then(|(file, page, _)| Some((path(*file)?, *page))),
-            tracking_id: first.and_then(|(_, _, text)| guess_tracking_id(&text.text)),
+            tracking_id: first.and_then(|(_, _, text)| guess_tracking_id(&text.text, order_id)),
         }
     });
-    let tags = tags.iter().map(|tag| {
-        let page = read
-            .copies
-            .iter()
-            .find(|copy| tag.order_ids.contains(&copy.order_id))
-            // Counted from 1 on a copy, from 0 on a page.
-            .and_then(|copy| {
-                Some((
-                    path(copy.input)?,
-                    usize::from(copy.page_start.saturating_sub(1)),
-                ))
-            });
-        Unseen {
-            batch,
-            what: UnseenWhat::Tag(tag.tag.clone()),
-            pages: tag.pages,
-            order_ids: tag.order_ids.clone(),
-            page,
-            tracking_id: None,
-        }
-    });
-    logos.chain(tags).collect()
+    logos.collect()
 }
 
 /// `saved` with each order's fields as `fresh` (the same batch read again) gives them; its groups,
@@ -209,23 +182,11 @@ mod tests {
             pages: 1,
             order_ids: ids.clone(),
         }];
-        let tags = [UnseenTag {
-            tag: "GRB".into(),
-            pages: 1,
-            order_ids: ids,
-        }];
-        let found = unseen_in(BatchId::FIRST, &read, &logos, &tags);
+        let found = unseen_in(BatchId::FIRST, &read, &logos);
         let at: Vec<_> = found
             .iter()
-            .map(|u| (u.what.clone(), u.page.clone()))
+            .map(|u| (u.hash.clone(), u.page.clone()))
             .collect();
-        let second = Some((paths[0].clone(), 1));
-        assert_eq!(
-            at,
-            [
-                (UnseenWhat::Logo("bbbb".into()), second.clone()),
-                (UnseenWhat::Tag("GRB".into()), second),
-            ]
-        );
+        assert_eq!(at, [("bbbb".to_string(), Some((paths[0].clone(), 1)))]);
     }
 }

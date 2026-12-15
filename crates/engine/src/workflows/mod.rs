@@ -8,6 +8,7 @@ mod cleanup;
 mod config_file;
 mod couriers;
 mod edit;
+mod gap;
 mod load;
 mod order_ids;
 mod parser_file;
@@ -19,7 +20,7 @@ use regex::Regex;
 
 use crate::accounts::Account;
 use crate::ids::CourierCode;
-use crate::label::Form;
+use crate::label::{Caption, Form};
 use crate::label_order::LabelOrder;
 use crate::record::{LabelGroupRule, LabelSortRule};
 use crate::rules::Condition;
@@ -31,14 +32,16 @@ pub use self::edit::{
     EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule,
     rules_without_order, set_rule_enabled, write_legacy_orders, write_rule,
 };
+pub use self::gap::{INSTANT_PART, ParserGap, parser_gap};
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
 pub use self::order_ids::{FormError, add_order_id_form};
-pub use self::remember::{LogoIs, remember_logo, remember_tag};
+pub use self::remember::{LogoIs, remember_logo};
 
 pub const PARSER_FILE: &str = "parser.toml";
 pub const CONFIG_FILE: &str = "config.toml";
 
-/// The parser the program carries: the eight couriers and the channel strips that are not couriers.
+/// The parser the program carries: its couriers, the channel strips that are not couriers, the
+/// Order ID forms, the ship-by captions and the packing-list text.
 pub const BUNDLED_PARSER: &str = include_str!("../../parser.toml");
 /// The config the program carries: no account and no sort rule.
 pub const BUNDLED_CONFIG: &str = include_str!("../../config.toml");
@@ -57,8 +60,14 @@ pub struct Workflows {
     pub classifiers: Vec<Classifier>,
     /// Header images answered *Not a courier*, by their byte hash.
     pub not_courier_logos: Vec<String>,
-    /// The owner's Order ID forms, tried after the built-in ones.
+    /// The Order ID's forms: a token one matches fully, anywhere on the page.
     pub order_id_forms: Vec<IdForm>,
+    /// Order ID forms read only right after their caption, when no token fits `order_id_forms`.
+    pub order_id_captioned: Vec<CaptionedForm>,
+    /// The captions the ship-by date is printed after.
+    pub ship_by_captions: Vec<Caption>,
+    /// Text that marks a page as the shop's packing list.
+    pub packing_list_text: Vec<String>,
     /// The output PDFs of the dates older than this many days (at least 1) are deleted at each
     /// start; none: never.
     pub delete_output_pdfs_after_days: Option<u16>,
@@ -110,10 +119,19 @@ pub struct Classifier {
     /// XXH3-64 of a masked logo's 64 × 64 appearance.
     pub shapes: Vec<String>,
     pub tracking_id: Option<IdForm>,
-    /// Printed text that stands in for the logo where no header image can be read.
+    /// The caption the tracking ID is printed after: the ID is read only there, and the caption
+    /// names the courier.
+    pub tracking_caption: Option<Caption>,
+    /// Printed text that stands in for the logo where no header image can be read, and picks one
+    /// courier of those that share a caption.
     pub text: Vec<String>,
-    /// The service tags of an instant-service label.
-    pub instant_tags: Vec<String>,
+}
+
+/// An ID form read only right after the caption the label prints.
+#[derive(Clone, Debug)]
+pub struct CaptionedForm {
+    pub caption: Caption,
+    pub form: IdForm,
 }
 
 /// A tracking-ID or Order ID form: a token must match it fully.

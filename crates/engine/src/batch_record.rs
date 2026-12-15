@@ -168,7 +168,7 @@ pub fn read_findings(copies: &[Copy], kept: &[usize], inputs: &[InputPdf]) -> Ve
                 ),
             ));
         }
-        if copy.tracking_id.is_none() && copy.pickup_code.is_none() {
+        if copy.tracking_id.is_none() {
             findings.push(finding(
                 "tracking_id_missing",
                 format!(

@@ -4,14 +4,11 @@
 use packing_engine::copies::{
     Given, LeftOutPage, PageAt, PageLeftOut, page_fingerprint, page_list, read_copies,
 };
-use packing_engine::ids::CourierCode;
 use packing_engine::ids::{OrderId, TrackingId};
 use packing_engine::orders::PageItem;
 use packing_engine::record::CourierClueKind;
 use packing_engine::text::{LogoImage, PageText, Run};
-use packing_engine::workflows::{
-    BUNDLED_CONFIG, BUNDLED_PARSER, Workflows, load_bundled, remember_tag,
-};
+use packing_engine::workflows::{BUNDLED_CONFIG, BUNDLED_PARSER, Workflows, load_bundled};
 
 const JNT_LOGO: &str = "39b9b7b9f61d0e7f";
 const SICEPAT_LOGO: &str = "cf33ed60daa291b1";
@@ -518,7 +515,7 @@ fn the_courier_and_the_clue_that_named_it() {
         assert_eq!(copy.courier.as_ref().map(|c| c.as_str()), courier, "{what}");
         assert_eq!(copy.courier_clue.kind, kind, "{what}");
         assert_eq!(copy.courier_clue.value.as_deref(), value, "{what}");
-        if courier.is_some() && kind != CourierClueKind::Tag {
+        if courier.is_some() {
             assert!(
                 copy.courier_clue.form.is_some(),
                 "{what}: the form that agreed"
@@ -528,83 +525,78 @@ fn the_courier_and_the_clue_that_named_it() {
 }
 
 #[test]
-fn an_instant_label_is_named_by_its_tag_and_its_pickup_code_is_its_tracking_id() {
+fn an_instant_label_is_named_by_its_caption_and_its_pickup_code_is_its_tracking_id() {
+    let caption = Some("Kode Pengambilan");
     let cases = [
-        ("GKS", TIKTOK_STRIP, Some("gojek")),
-        ("Sameday", TIKTOK_STRIP, Some("grab")),
-        ("GKS", "bbbbbbbbbbbbbbbb", Some("gojek")),
-        ("XYZ", TIKTOK_STRIP, None),
+        (
+            "GKS",
+            TIKTOK_STRIP,
+            Some("gojek"),
+            CourierClueKind::Text,
+            Some("GKS"),
+        ),
+        (
+            "Sameday",
+            TIKTOK_STRIP,
+            Some("instant"),
+            CourierClueKind::Caption,
+            caption,
+        ),
+        (
+            "XYZ",
+            TIKTOK_STRIP,
+            Some("instant"),
+            CourierClueKind::Caption,
+            caption,
+        ),
+        // An image no list knows is never asked about on a captioned label.
+        (
+            "GKS",
+            "bbbbbbbbbbbbbbbb",
+            Some("gojek"),
+            CourierClueKind::Text,
+            Some("GKS"),
+        ),
+        // A courier's own logo that names no courier with the caption: the courier question.
+        ("Sameday", JNT_LOGO, None, CourierClueKind::None, None),
     ];
-    for (tag, strip, courier) in cases {
+    for (word, image, courier, kind, value) in cases {
         // The code is printed in large type beside its caption; a Seller SKU of the same form
         // further down is not it.
         let mut runs = label("1", None, &["Kode Pengambilan"], slip("Sepatu", 1, Some(1)));
         runs.push(run(5.8, 115.0, "AB1234"));
         runs.push(run(146.3, 347.0, "WX1234"));
-        runs.push(run(250.0, 405.0, tag));
+        runs.push(run(250.0, 405.0, word));
         let read = read_copies(
-            pages(vec![vec![page(runs, &[(strip, None)])]]),
+            pages(vec![vec![page(runs, &[(image, None)])]]),
             &workflows(),
             &Given::default(),
         );
         let copy = &read.copies[0];
-        assert_eq!(copy.courier.as_ref().map(|c| c.as_str()), courier, "{tag}");
-        if courier.is_some() {
-            assert_eq!(copy.courier_clue.kind, CourierClueKind::Tag);
-            assert_eq!(copy.courier_clue.value.as_deref(), Some(tag));
-        }
-        assert_eq!(copy.pickup_code.as_deref(), Some("WX1234"));
+        let what = format!("{word} {image}");
+        assert_eq!(copy.courier.as_ref().map(|c| c.as_str()), courier, "{what}");
+        assert_eq!(copy.courier_clue.kind, kind, "{what}");
+        assert_eq!(copy.courier_clue.value.as_deref(), value, "{what}");
         assert_eq!(
             copy.tracking_id.as_ref().map(|t| t.as_str()),
             Some("WX1234"),
             "an instant label's pickup code is its tracking ID"
         );
-        assert!(
-            read.unseen_logos.is_empty(),
-            "{tag}: an instant label's header image is a channel strip, never asked about"
-        );
+        assert!(read.unseen_logos.is_empty(), "{what}: never asked about");
     }
 }
 
 #[test]
-fn an_unknown_instant_tag_is_asked_once_and_its_answer_names_every_order_with_it() {
-    // The tag is the header band's rightmost word; the Order ID printed left of it in the band is
-    // not.
-    let instant = |order: &str, tag: &str| {
-        let mut runs = label(
-            order,
-            None,
-            &["Kode Pengambilan"],
-            slip("Sepatu", 1, Some(1)),
-        );
-        runs.push(run(146.3, 347.0, "WX1234"));
-        runs.push(run(250.0, 405.0, tag));
-        page(runs, &[(TIKTOK_STRIP, None)])
-    };
-    let batch = || {
-        pages(vec![
-            vec![instant("1", "GRB"), instant("2", "GRB")],
-            vec![instant("3", "GKS")],
-        ])
-    };
-    let read = read_copies(batch(), &workflows(), &Given::default());
-    assert_eq!(read.unseen_tags.len(), 1, "asked once per batch");
-    let unseen = &read.unseen_tags[0];
-    assert_eq!((unseen.tag.as_str(), unseen.pages), ("GRB", 2));
-    let ids: Vec<&str> = unseen.order_ids.iter().map(|id| id.as_str()).collect();
-    assert_eq!(ids, ["580000000000000001", "580000000000000002"]);
-    assert!(read.unseen_logos.is_empty());
-
-    let grab = CourierCode::new("grab");
-    let (_, rules) = remember_tag(BUNDLED_PARSER, BUNDLED_CONFIG, "GRB", &grab).unwrap();
-    let read = read_copies(batch(), &rules, &Given::default());
-    assert!(read.unseen_tags.is_empty());
-    let couriers: Vec<Option<&str>> = read
-        .copies
-        .iter()
-        .map(|copy| copy.courier.as_ref().map(|c| c.as_str()))
-        .collect();
-    assert_eq!(couriers, [Some("grab"), Some("grab"), Some("gojek")]);
+fn a_form_read_after_a_caption_is_never_read_elsewhere_on_the_page() {
+    // A token of the pickup code's form on a page without the caption is no tracking ID.
+    let runs = label("1", None, &["Ref AB1234"], slip("Sepatu", 1, Some(1)));
+    let read = read_copies(
+        pages(vec![vec![page(runs, &[])]]),
+        &workflows(),
+        &Given::default(),
+    );
+    assert_eq!(read.copies.len(), 0);
+    assert_eq!(read.left_out.len(), 1, "no label part: left out");
 }
 
 #[test]
@@ -622,9 +614,19 @@ fn a_shopee_instant_label_prints_its_pickup_code_in_the_caption_run() {
         &Given::default(),
     );
     let copy = &read.copies[0];
-    assert_eq!(copy.courier.as_ref().map(|c| c.as_str()), Some("grab"));
-    assert_eq!(copy.pickup_code.as_deref(), Some("12AB"));
+    assert_eq!(copy.courier.as_ref().map(|c| c.as_str()), Some("instant"));
     assert_eq!(copy.tracking_id.as_ref().map(|t| t.as_str()), Some("12AB"));
+}
+
+#[test]
+fn the_packing_list_text_comes_from_parser_toml() {
+    let list = || page(vec![run(5.8, 400.0, "Daftar Kemas")], &[]);
+    let read = read_copies(pages(vec![vec![list()]]), &workflows(), &Given::default());
+    assert_eq!(read.left_out[0].reason, PageLeftOut::NotLabel);
+    let marked = BUNDLED_PARSER.replace(r#"text = ["Packing List"]"#, r#"text = ["Daftar Kemas"]"#);
+    let rules = packing_engine::workflows::load_workflows(&marked, BUNDLED_CONFIG).unwrap();
+    let read = read_copies(pages(vec![vec![list()]]), &rules, &Given::default());
+    assert_eq!(read.left_out[0].reason, PageLeftOut::PackingList);
 }
 
 #[test]

@@ -7,9 +7,18 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-15)
+## Status (2026-12-16)
 
-- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.12: one page the app cannot read never stops the
+- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.13: one Instant courier; the reading rules in
+  `parser.toml`.** The owner's words of 2026-12-15: merge the instant couriers "as a single courier:
+  instant"; "kode pengambilan is a tracking ID"; more rules into `parser.toml`; Gojek its own courier,
+  checked against the platform's export ([D-APP-60](../../software-design/decisions/app.md)). An instant
+  label's pickup code is read after `Kode Pengambilan`; `GKS` names Gojek, every other instant label is
+  Instant. The Order ID forms, ship-by captions and packing-list text are in `parser.toml`; the tag
+  question is gone. What to do: add the lines **Read labels** shows to `parser.toml`, add `instant`
+  where a sort rule filters on Gojek and Grab, then read an instant label. Where to answer: in chat. With
+  each answer: change the rule named, in the next alpha.
+- **Handoff of 2026-12-15 — v0.10.0-alpha.12: one page the app cannot read never stops the
   batch.** The owner's rule set of 2026-12-15, which replaced Q-APP-29
   ([D-APP-59](../../software-design/decisions/app.md), [D-UI-39](../../software-design/decisions/ui-screens.md),
   all of it in [outcomes](../../software-design/workflow/outcomes.md)). A file that cannot be read is

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn the_bundled_copy_holds_nine_couriers_and_one_rule() {
+fn the_bundled_copy_holds_ten_couriers_and_one_rule() {
     let workflows = load_bundled();
     let codes: Vec<&str> = workflows.couriers.iter().map(|c| c.code.as_str()).collect();
     assert_eq!(
@@ -14,6 +14,7 @@ fn the_bundled_copy_holds_nine_couriers_and_one_rule() {
             "spx",
             "gojek",
             "grab",
+            "instant",
             "anteraja",
             "jne"
         ]
@@ -22,22 +23,27 @@ fn the_bundled_copy_holds_nine_couriers_and_one_rule() {
     let jnt = &workflows.classifiers[0];
     assert!(jnt.tracking_id.as_ref().unwrap().matches("JY0000001234"));
     assert!(!jnt.tracking_id.as_ref().unwrap().matches("JY0000001234X"));
-    let tags: Vec<(&str, &[String])> = workflows
-        .classifiers
-        .iter()
-        .filter(|c| !c.instant_tags.is_empty())
-        .map(|c| (c.courier.as_str(), c.instant_tags.as_slice()))
+    let captioned: Vec<(&str, &str, &[String])> = (workflows.classifiers.iter())
+        .filter_map(|c| {
+            let caption = c.tracking_caption.as_ref()?;
+            Some((
+                c.courier.as_str(),
+                caption.words.as_str(),
+                c.text.as_slice(),
+            ))
+        })
         .collect();
     assert_eq!(
-        tags,
+        captioned,
         [
-            ("gojek", ["GKS".to_string()].as_slice()),
-            (
-                "grab",
-                ["Sameday".to_string(), "Same-day".to_string()].as_slice()
-            )
+            ("gojek", "Kode Pengambilan", ["GKS".to_string()].as_slice()),
+            ("instant", "Kode Pengambilan", [].as_slice()),
         ]
     );
+    assert_eq!(workflows.order_id_forms.len(), 1);
+    assert_eq!(workflows.order_id_captioned.len(), 2);
+    assert_eq!(workflows.ship_by_captions.len(), 2);
+    assert_eq!(workflows.packing_list_text, ["Packing List"]);
     assert_eq!(workflows.not_courier_logos.len(), 5);
 
     let rule = workflows.sort_rule("default").expect("rule default");

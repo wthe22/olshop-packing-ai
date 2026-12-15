@@ -28,7 +28,7 @@ pub use after::{
 };
 pub use amend::{Amend, amend};
 pub use carry::{SaveProgress, SaveStage};
-pub use correct::{Unseen, UnseenWhat};
+pub use correct::Unseen;
 pub use differences::{Difference, Field};
 pub use draft::{Draft, ReadRequest, read_draft};
 pub use error::BatchError;

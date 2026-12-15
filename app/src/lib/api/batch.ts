@@ -82,13 +82,16 @@ export interface ReadStop {
   rules: RulesFault | null;
 }
 
-// A rules file that does not load: the file, its full path, the line, that line as written and why.
+// A rules file that does not load, or a parser.toml that still needs this version's new parts: the
+// file, its full path, the line (0: none), that line as written, why, and the lines to add (empty
+// for a mistake).
 export interface RulesFault {
   file: string;
   path: string;
   line: number;
   text: string;
   reason: string;
+  add: string;
 }
 
 // One problem of a stopped read: the chosen file it is about, by its path as the file list holds
@@ -115,15 +118,6 @@ export interface LogoView {
   page: string | null;
   // The token of that page most like its tracking ID, for a new courier's form; null: none.
   tracking_id: string | null;
-}
-
-// One instant label's service tag no courier holds, as the logo prompt asks about it.
-export interface TagView {
-  tag: string;
-  pages: number;
-  orders: number;
-  // The label page carrying it, drawn whole; null when it could not be read.
-  page: string | null;
 }
 
 // One input PDF as read: the path it was chosen from (a repeat's file number counts in the list of
@@ -156,7 +150,7 @@ export interface ReadResult {
   already_saved: number;
   // What the read could not do, counted and per file.
   report: ReportView;
-  // The Order IDs, tracking IDs and couriers to ask about, after the logos and tags.
+  // The Order IDs, tracking IDs and couriers to ask about, after the logos.
   questions: QuestionsView;
   // The batch being redone when this read is an amend; `null` for a new batch.
   amend: number | null;
@@ -165,8 +159,6 @@ export interface ReadResult {
   // The header-band images the courier data does not know; empty when every logo is
   // known and no prompt is needed.
   logos: LogoView[];
-  // The instant tags no courier holds, asked after the logos.
-  tags: TagView[];
   // The account question, asked after the logos; no rows when every order has an account.
   shops: ShopPromptView;
   // The orders that appear more than once, or that a batch of the date saved with another label,
@@ -331,10 +323,6 @@ export const cancelRead = (): Promise<void> => invoke("cancel_read");
 // applies it to the open draft and returns the refreshed read result.
 export const answerLogo = (hash: string, answer: LogoAnswer): Promise<ReadResult> =>
   invoke("answer_logo", { hash, answer });
-
-// Answer the logo prompt about one instant tag: *Not a courier* is refused.
-export const answerTag = (tag: string, answer: LogoAnswer): Promise<ReadResult> =>
-  invoke("answer_tag", { tag, answer });
 
 // *Continue* on the shop prompt: the shops are written into the accounts and the draft's orders
 // get their accounts; the refreshed read result.

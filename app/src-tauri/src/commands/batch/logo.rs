@@ -1,6 +1,5 @@
 //! The logo prompt (new-batch.md): the header images the rules do not know, each with the logo as
-//! printed and the label page it is on, then the instant tags no courier holds with their page, and
-//! the owner's answer written into
+//! printed and the label page it is on, and the owner's answer written into
 //! `parser.toml`, after which the draft's copies are read again with the rules it now holds.
 
 use std::collections::HashMap;
@@ -10,7 +9,7 @@ use packing_batch::Draft;
 use packing_engine::ids::CourierCode;
 use packing_engine::label::guess_tracking_id;
 use packing_engine::orders::LogoAnswer;
-use packing_engine::workflows::{LogoIs, Workflows, remember_logo, remember_tag};
+use packing_engine::workflows::{LogoIs, Workflows, remember_logo};
 use packing_pdf::read;
 use packing_pdf::worker::PdfWorker;
 
@@ -18,7 +17,7 @@ use crate::settings;
 use crate::{AppState, OpenDraft, Pictures};
 
 use super::read::read_result;
-use super::views::{LogoView, ReadResult, TagView};
+use super::views::{LogoView, ReadResult};
 
 /// The unseen logos the owner has not passed over, in first-seen order.
 pub(super) fn logo_views(open: &OpenDraft) -> Vec<LogoView> {
@@ -43,25 +42,18 @@ pub(super) fn logo_views(open: &OpenDraft) -> Vec<LogoView> {
                 .pages
                 .iter()
                 .find(|(_, _, text)| text.logos.iter().any(|seen| seen.hash == logo.hash))
-                .and_then(|(_, _, text)| guess_tracking_id(&text.text)),
-        })
-        .collect()
-}
-
-/// The unseen instant tags the owner has not passed over, in first-seen order.
-pub(super) fn tag_views(open: &OpenDraft) -> Vec<TagView> {
-    open.draft
-        .unseen_tags
-        .iter()
-        .filter(|tag| !open.skipped_tags.contains(&tag.tag))
-        .map(|tag| TagView {
-            tag: tag.tag.clone(),
-            pages: tag.pages,
-            orders: tag.order_ids.len(),
-            page: open
-                .pictures
-                .get(&tag.tag)
-                .and_then(|seen| seen.page.clone()),
+                .and_then(|(file, page, text)| {
+                    // The page carrying the logo starts a copy (pages count from 0, copies from 1).
+                    let order_id = open
+                        .draft
+                        .copies
+                        .iter()
+                        .find(|copy| {
+                            copy.input == *file && usize::from(copy.page_start) == page + 1
+                        })
+                        .map(|copy| &copy.order_id);
+                    guess_tracking_id(&text.text, order_id)
+                }),
         })
         .collect()
 }
@@ -69,36 +61,25 @@ pub(super) fn tag_views(open: &OpenDraft) -> Vec<TagView> {
 /// The width a label page is drawn at for the prompt, in pixels.
 const PAGE_WIDTH: u32 = 640;
 
-/// Each unseen logo read back from the first page carrying it, with that page drawn whole, and
-/// each unseen tag's first page, as PNG data URLs keyed by the logo's hash or the tag; a picture
-/// is none when its page cannot be read.
+/// Each unseen logo read back from the first page carrying it, with that page drawn whole, as PNG
+/// data URLs keyed by the logo's hash; a picture is none when its page cannot be read.
 pub(crate) fn read_pictures(worker: &PdfWorker, draft: &Draft) -> HashMap<String, Pictures> {
-    let logos = draft.unseen_logos.iter().map(|logo| {
-        let at = draft
-            .pages
-            .iter()
-            .find(|(_, _, text)| text.logos.iter().any(|seen| seen.hash == logo.hash))
-            .map(|(file, page, _)| (*file, *page));
-        let pictures = Pictures {
-            logo: at.and_then(|(file, page)| band(worker, draft, file, page, &logo.hash)),
-            page: at.and_then(|(file, page)| page_of(worker, draft, file, page)),
-        };
-        (logo.hash.clone(), pictures)
-    });
-    let tags = draft.unseen_tags.iter().map(|tag| {
-        let at = draft
-            .copies
-            .iter()
-            .find(|copy| tag.order_ids.contains(&copy.order_id))
-            // Counted from 1 on a copy, from 0 on a page.
-            .map(|copy| (copy.input, usize::from(copy.page_start.saturating_sub(1))));
-        let pictures = Pictures {
-            logo: None,
-            page: at.and_then(|(file, page)| page_of(worker, draft, file, page)),
-        };
-        (tag.tag.clone(), pictures)
-    });
-    logos.chain(tags).collect()
+    draft
+        .unseen_logos
+        .iter()
+        .map(|logo| {
+            let at = draft
+                .pages
+                .iter()
+                .find(|(_, _, text)| text.logos.iter().any(|seen| seen.hash == logo.hash))
+                .map(|(file, page, _)| (*file, *page));
+            let pictures = Pictures {
+                logo: at.and_then(|(file, page)| band(worker, draft, file, page, &logo.hash)),
+                page: at.and_then(|(file, page)| page_of(worker, draft, file, page)),
+            };
+            (logo.hash.clone(), pictures)
+        })
+        .collect()
 }
 
 fn band(worker: &PdfWorker, draft: &Draft, file: usize, page: usize, hash: &str) -> Option<String> {
@@ -148,22 +129,6 @@ pub(super) fn answer_logo(
     })
 }
 
-/// Apply the owner's answer about the instant tag `tag` and return the read as it now is. A tag
-/// is always a courier's: *Not a courier* is refused.
-pub(super) fn answer_tag(
-    state: &AppState,
-    tag: &str,
-    answer: &LogoAnswer,
-) -> Result<ReadResult, String> {
-    let (workflows, remembered) = remember_tag_answer(state, tag, answer)?;
-    state.with_draft(|open| {
-        if !remembered {
-            open.skipped_tags.push(tag.to_string());
-        }
-        read_again(state, open, &workflows, remembered)
-    })
-}
-
 /// The owner's answer about the image `hash` written into `parser.toml` (none for *I don't
 /// know*): the rules as they now are, and whether anything was written. The logo prompt of a
 /// read and Check data's both answer here.
@@ -182,27 +147,6 @@ pub(crate) fn remember_logo_answer(
     let workflows = state.write_data(|_, _| {
         settings::change_parser(program, |parser, config| {
             remember_logo(parser, config, hash, &logo).map_err(|error| error.to_string())
-        })
-    })?;
-    Ok((workflows, true))
-}
-
-/// The same for the instant tag `tag`. A tag is always a courier's: *Not a courier* is refused.
-pub(crate) fn remember_tag_answer(
-    state: &AppState,
-    tag: &str,
-    answer: &LogoAnswer,
-) -> Result<(Workflows, bool), String> {
-    let program = state.program();
-    let (_, workflows) = settings::workflows(program)?;
-    let courier = match answer {
-        LogoAnswer::Courier { name } => courier_code(&workflows, name)?,
-        LogoAnswer::NotCourier => return Err("An instant label's tag names its courier.".into()),
-        LogoAnswer::Skip => return Ok((workflows, false)),
-    };
-    let workflows = state.write_data(|_, _| {
-        settings::change_parser(program, |parser, config| {
-            remember_tag(parser, config, tag, &courier).map_err(|error| error.to_string())
         })
     })?;
     Ok((workflows, true))

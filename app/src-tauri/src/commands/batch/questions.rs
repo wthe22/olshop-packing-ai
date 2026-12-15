@@ -1,4 +1,4 @@
-//! The questions New batch asks after the logos and tags, before the shops: a page that names no
+//! The questions New batch asks after the logos, before the shops: a page that names no
 //! Order ID, an order whose tracking ID was not read, and the orders whose courier the clues do not
 //! name. An answer gives a value for this batch only, or writes a form into `parser.toml`; the draft
 //! is then read again. A value typed is not remembered: a read of the same files asks again. A skip
@@ -140,7 +140,7 @@ fn order_id_questions(draft: &Draft) -> Vec<OrderIdQuestion> {
             continue;
         }
         let guess = page_text(draft, left.at).and_then(|page| {
-            let tracking_id = guess_tracking_id(&page.text).map(TrackingId::new);
+            let tracking_id = guess_tracking_id(&page.text, None).map(TrackingId::new);
             guess_order_id(&page.text, tracking_id.as_ref())
         });
         asked.push(OrderIdQuestion {
@@ -159,7 +159,7 @@ fn kept(draft: &Draft) -> impl Iterator<Item = &Copy> {
 
 fn tracking_id_questions(draft: &Draft, workflows: &Workflows) -> Vec<TrackingIdQuestion> {
     kept(draft)
-        .filter(|copy| copy.tracking_id.is_none() && copy.pickup_code.is_none())
+        .filter(|copy| copy.tracking_id.is_none())
         .map(|copy| {
             let courier = copy.courier.as_ref().and_then(|code| {
                 let courier = workflows.courier(code)?;
@@ -181,7 +181,7 @@ fn tracking_id_questions(draft: &Draft, workflows: &Workflows) -> Vec<TrackingId
                 file: file_name(draft, copy.input),
                 courier,
                 guess: page_text(draft, copy.first_page())
-                    .and_then(|page| guess_tracking_id(&page.text)),
+                    .and_then(|page| guess_tracking_id(&page.text, Some(&copy.order_id))),
             }
         })
         .collect()

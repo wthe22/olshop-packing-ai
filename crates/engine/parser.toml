@@ -6,6 +6,9 @@
 #   shapes  of its 64 x 64 appearance, for a masked logo whose bytes name nothing
 # tracking_id is the tracking-ID form, matched fully against a token of the label.
 # A courier is named only when its logo (or shape) and its tracking-ID form agree.
+# tracking_caption: the tracking ID is read only right after this caption, and the caption names
+# the courier; where several couriers share a caption, the one whose text the page prints, else the
+# one with no text.
 
 schema = "1.0"
 
@@ -36,6 +39,10 @@ name = "Gojek"
 [[couriers]]
 code = "grab"
 name = "Grab"
+
+[[couriers]]
+code = "instant"
+name = "Instant"
 
 [[couriers]]
 code = "anteraja"
@@ -84,16 +91,39 @@ courier_code = "jne"
 logos = ["84bbaa262c855a7e"]     # 640x358 px
 tracking_id = 'TG\d{10}'         # one sample page: TG and ten digits
 
-# An instant-service label prints no logo and no tracking ID: its service tag names the courier.
+# An instant-service label prints no courier logo and no tracking ID: its pickup code, after the
+# caption, stands in. GKS is printed top right on Gojek's instant service; every other instant
+# label is Instant, as the courier is often changed after printing. Grab keeps no clue.
 [[courier_classifier]]
 courier_code = "gojek"
-instant_tags = ["GKS"]
+tracking_caption = "Kode Pengambilan"
+tracking_id = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}'
+text = ["GKS"]
 
 [[courier_classifier]]
-courier_code = "grab"
-instant_tags = ["Sameday", "Same-day"]
+courier_code = "instant"
+tracking_caption = "Kode Pengambilan"
+tracking_id = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}'   # two letters and four digits; the Shopee style: two digits and two letters
 
 # The buying channels' strips: tokopedia | Shop 905x118, tokopedia | TikTok 527x73, the Shopee
 # wordmark 800x253, TikTok Shop 326x59, tokopedia PLUS 618x78.
 [not_courier]
 logos = ["6c1340227db55be4", "c2230c3c5d8c560d", "07fea99cbec66ae7", "f2cf7019646c955b", "330b79a3b29d4646"]
+
+# The Order ID: a token one of forms matches fully, anywhere on the page; else the ID right after a
+# caption the label prints, which captioned forms read.
+[order_id]
+forms = ['5\d{17}']   # TikTok Shop and Tokopedia: 18 digits from 5
+captioned = [
+  { caption = "Order ID", form = '\d{18}' },              # where the page is spaced out
+  { caption = "No. Pesanan", form = '\d{6}[0-9A-Z]{8}' },  # the Shopee style
+]
+
+# The date a label must be handed over by, printed right after one of these captions as
+# dd/mm/yyyy or dd-mm-yyyy.
+[ship_by]
+captions = ["In transit by", "Batas Kirim"]
+
+# A page that prints one of these is the shop's packing list, not a label.
+[packing_list]
+text = ["Packing List"]

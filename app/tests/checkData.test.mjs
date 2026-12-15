@@ -25,7 +25,7 @@ const ORDER = "580000000000000001";
 const VARIANT = { batch: 1, order_id: ORDER, field: "variant", saved: "Chrome,Yamah a", label: "Chrome,Yamaha" };
 const TRACKING = { batch: 1, order_id: ORDER, field: "tracking_id", saved: "JY0000001234", label: "JY0000001234A" };
 // A courier logo the rules do not know, on 2026-09-30.
-const LOGO = { kind: "logo", key: "0123456789abcdef", pages: 2, orders: 2, picture: null, page: "data:image/png;base64,page" };
+const LOGO = { key: "0123456789abcdef", pages: 2, orders: 2, picture: null, page: "data:image/png;base64,page" };
 const LEGACY = "Orders of the same content High to low, then by Order content A to Z";
 
 // A saved city with a stray space, on the archived date.
@@ -81,8 +81,8 @@ function checking(onCheck = () => {}) {
     },
     rules_list: () => ({ rules: [], text: "", couriers: [{ code: "jnt", name: "J&T Express" }], draft_rule: null }),
     courier_add: ({ name, trackingId }) => [
-      { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", instant_tags: [] },
-      { code: "jne", name, tracking_id: trackingId, instant_tags: [] },
+      { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", tracking_caption: null },
+      { code: "jne", name, tracking_id: trackingId, tracking_caption: null },
     ],
     answer_check_logo: ({ hash, answer }) => {
       if (answer.kind !== "skip") named.add(hash);
@@ -283,13 +283,12 @@ test("the words of a date's result, a difference, a missing label order and the 
     [words.difference(ORDER, "weight", null, "450"), `${ORDER} · Weight: (empty) → 450 g`],
     [words.noOrder(words.batch(1), LEGACY), `Batch 1 · Label order: (none) → ${LEGACY}`],
     [resultLine(found("read", { differences: [VARIANT], unknown: [LOGO, LOGO], no_label_order: [1] })), "1 order differs, 2 courier logos to name, no label order ▸"],
-    [words.unknown("logo", 3), "Courier logo not known · 3 orders keep their courier"],
+    [words.unknown(3), "Courier logo not known · 3 orders keep their courier"],
     [resultLine(found("archived", { problems: [SPACES, SPACES], old_format: "3.0" })), "All PDFs deleted, 2 values to look at, older format ▸"],
     [words.problem(ORDER, "spaces", "city", "Kota Bandung "), `${ORDER} · City: "Kota Bandung " has stray spaces`],
     [words.problem(ORDER, "unknown_courier", null, "zzz"), `${ORDER} · Courier zzz is not in the rules`],
     [words.problem(ORDER, "pages", null, "3-9"), `${ORDER} · Pages 3-9 are not in its input PDF`],
     [words.oldFormat("3.0"), "Older format (3.0): Fix writes it as this version does"],
-    [words.unknown("tag", 1), "Instant tag not known · 1 order keeps its courier"],
     [words.rulesWithout(1), "1 rule has no label order and prints in the legacy order."],
     [words.rulesWithout(2), "2 rules have no label order and print in the legacy order."],
     [words.ruleOrder(LEGACY), `(none) → ${LEGACY}`],

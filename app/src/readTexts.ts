@@ -36,8 +36,11 @@ export const readTexts = {
   // A rules file that does not load.
   rules: {
     title: (file: string) => `${file} has a mistake`,
+    // A parser.toml from before this version's new parts.
+    addTitle: (file: string) => `${file} needs new lines`,
     line: (line: number) => `Line ${line}`,
     help: "Fix this line, then read again.",
+    addHelp: "Save the file, then read again.",
     show: "Show",
   },
   // A row's marker when its file has more than one mark.

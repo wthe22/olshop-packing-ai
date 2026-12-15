@@ -1,4 +1,4 @@
-// The texts of the questions asked after the logos and tags, before the accounts (new-batch.md ›
+// The texts of the questions asked after the logos, before the accounts (new-batch.md ›
 // Questions): a page with no Order ID, an order with no tracking ID, and orders whose courier the
 // clues do not name; part of `texts` (`texts.questions`).
 

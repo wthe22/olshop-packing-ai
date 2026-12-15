@@ -31,8 +31,8 @@ Shopee-style label. Expected: `expected-labels.json`, page counts, text found in
 `crates/engine/tests/copies.rs` on hand-made pages: a label page starts a copy and a page without a label part
 continues it; the same order twice is two copies; the four stops (a first page that continues nothing, a
 continuation of another order, a label part without an Order ID, plain labels); the courier and its clue
-(logo, shape, text, form, tag; disagreeing, conflicting or bare-number clues name nothing); the instant
-label's tag and its pickup code as its tracking ID; a split label's slip page continuing its label, and one
+(logo, shape, text, form, caption; disagreeing, conflicting or bare-number clues name nothing); the instant
+label's caption (Gojek by `GKS`, else Instant) and its pickup code as its tracking ID; a split label's slip page continuing its label, and one
 with another tracking ID not; the printed total per copy; the page fingerprint. `crates/pdf/tests/pdf/copies.rs`:
 `labels-slip.pdf` read through PDFium into copies gives `expected-labels.json`
 

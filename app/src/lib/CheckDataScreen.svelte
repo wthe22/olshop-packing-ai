@@ -204,7 +204,7 @@
                     {#each unknown as mark (mark.key)}
                       <tr class="difference">
                         <td></td>
-                        <td colspan="2">{words.unknown(mark.kind, mark.orders)}</td>
+                        <td colspan="2">{words.unknown(mark.orders)}</td>
                       </tr>
                     {/each}
                     {#each problems as problem, at (at)}

@@ -21,7 +21,9 @@
 
 **Blocks:** each mark above greys **Read labels** until the file is taken off
 ([D-APP-59](../decisions/app.md)). A mistake in `parser.toml` or `config.toml` stops every read with a card
-naming the file, the line and the mistake.
+naming the file, the line and the mistake. A `parser.toml` that still holds `instant_tags` or lacks
+`[order_id] captioned`, `[ship_by] captions` or `[packing_list] text` stops it too, with the lines to add
+([D-APP-60](../decisions/app.md)).
 
 **Check:** is name order always the order the owner wants? (A file renamed by hand moves its orders inside
 their order contents.)
@@ -33,11 +35,11 @@ The worker thread opens the files in reading order and reads every page, with a 
 
 | Value | How |
 |---|---|
-| **Order ID** | Three searches in order: an 18-digit number starting with 5; `OrderId:` + 18 digits with whitespace removed; `No.Pesanan:` + 14 characters; then each form of `[order_id] forms` in `parser.toml`, fully ([parser.toml](../rules-file/parser.md)) |
+| **Order ID** | The forms of `[order_id]` in `parser.toml`: each of `forms` as a whole token, then the collapsed text, then each `captioned` form after its caption ([reading](../labels/reading.md#order-id-from-the-label), [parser.toml](../rules-file/parser.md)) |
 | **Label part** | A tracking ID, or an image in the header band (top 40 pt); not the slip page of a split label ([reading](../labels/reading.md#copies-and-multi-page-orders)) |
-| **Tracking ID** | A token matching a form of `parser.toml`, fully; on an instant label, which prints none, the pickup code |
-| **Courier and clue** | Logo bytes, else appearance, against the tracking form; text where no image can be read; the tag on an instant label ([courier](../labels/courier.md)) |
-| **Ship by** | The date of `In transit by: dd/mm/yyyy hh:mm` or `Batas Kirim: dd-mm-yyyy` |
+| **Tracking ID** | A token matching a form of `parser.toml`, fully; on an instant label, which prints none, the pickup code after its courier's `tracking_caption` |
+| **Courier and clue** | Logo bytes, else appearance, against the tracking form; text where no image can be read; the caption on an instant label ([courier](../labels/courier.md)) |
+| **Ship by** | The date after a caption of `[ship_by] captions`: `In transit by: dd/mm/yyyy hh:mm` or `Batas Kirim: dd-mm-yyyy` |
 | **Pickup code** | `Kode Pengambilan` on an instant label |
 | **Sender** | The text around the `Pengirim` caption, and the name read there ([reading](../labels/reading.md#the-sender)) |
 | **Slip** | The table by text position: name, variation, Seller SKU, quantity per row; `Qty Total` |

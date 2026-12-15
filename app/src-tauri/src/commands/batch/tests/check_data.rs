@@ -1,4 +1,4 @@
-//! Check data: a date checked whose shops no account lists, and a logo or tag named from the page.
+//! Check data: a date checked whose shops no account lists, and an unknown logo listed from the page.
 
 use super::*;
 
@@ -37,48 +37,34 @@ fn a_date_whose_shops_no_account_lists_is_still_checked_and_its_label_order_fixe
 }
 
 #[test]
-fn check_data_names_a_tag_and_lists_an_unknown_logo_with_its_pictures() {
-    use packing_batch::{Unseen, UnseenWhat};
+fn check_data_lists_an_unknown_logo_with_its_pictures() {
+    use packing_batch::Unseen;
     use packing_engine::ids::BatchId;
 
-    use crate::commands::batch::logo::remember_tag_answer;
     use crate::commands::day::read_again::UnknownView;
 
-    let Some((program, state, _guard)) = started("app-check-name") else {
+    let Some((_program, state, _guard)) = started("app-check-name") else {
         return skipped();
     };
-    let jnt = LogoAnswer::Courier {
-        name: "J&T Express".into(),
-    };
-    assert!(
-        !remember_tag_answer(&state, "ZZQ", &LogoAnswer::Skip)
-            .unwrap()
-            .1
-    );
-    assert!(remember_tag_answer(&state, "ZZQ", &LogoAnswer::NotCourier).is_err());
-    assert!(remember_tag_answer(&state, "ZZQ", &jnt).unwrap().1);
-    let rules = fs::read_to_string(program.path().join("data").join(PARSER_FILE)).unwrap();
-    assert!(rules.contains("ZZQ"), "{rules}");
-
     let ids = vec![OrderId::new("580000000000000101")];
-    let mark = |what: UnseenWhat, page| Unseen {
-        tracking_id: matches!(what, UnseenWhat::Logo(_)).then(|| "TG0000001234".to_string()),
+    let mark = |hash: &str, page| Unseen {
+        tracking_id: (hash == "0123456789abcdef").then(|| "TG0000001234".to_string()),
         batch: BatchId::FIRST,
-        what,
+        hash: hash.to_string(),
         pages: 1,
         order_ids: ids.clone(),
         page,
     };
     // The test labels carry no header image: the logo has no picture, its page has.
-    let hash = "0123456789abcdef".to_string();
+    let hash = "0123456789abcdef";
     let page = Some((inputs()[0].clone(), 0));
     let views = state
         .with_worker(|worker| {
             UnknownView::of(
                 vec![
-                    mark(UnseenWhat::Logo(hash.clone()), page.clone()),
-                    mark(UnseenWhat::Logo(hash), None),
-                    mark(UnseenWhat::Tag("GRB".into()), page.clone()),
+                    mark(hash, page.clone()),
+                    mark(hash, None),
+                    mark("fedcba9876543210", page.clone()),
                 ],
                 worker,
             )
@@ -100,7 +86,6 @@ fn check_data_names_a_tag_and_lists_an_unknown_logo_with_its_pictures() {
             .unwrap()
             .starts_with("data:image/png")
     );
-    assert_eq!(views[1]["kind"], "tag");
     assert_eq!(views[1]["picture"], Value::Null);
     assert!(views[1]["page"].as_str().is_some());
 }

@@ -110,7 +110,6 @@ pub fn copy(order_id: &str, input: usize, page: u16, lines: Vec<SlipLine>) -> Co
             form: None,
         },
         ship_by_date: None,
-        pickup_code: None,
         area: Area::default(),
         weight: Weight::NotPrinted,
         lines,

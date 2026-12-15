@@ -23,9 +23,8 @@
     form?: string | null;
     // The tracking ID found on the label; null: no label, or none found.
     token?: string | null;
-    // Whether the form is asked: `required` for a logo (no form, no name), `optional` in Settings,
-    // `none` for an instant tag (its label prints no tracking ID).
-    asks: "required" | "optional" | "none";
+    // Whether the form is asked: `required` for a logo (no form, no name), `optional` in Settings.
+    asks: "required" | "optional";
     submit: string;
     cancel: string;
     // The error to show, or null when it was written.
@@ -66,7 +65,7 @@
     const formText = typedForm.trim();
     error = await onSubmit({
       name: typedName.trim(),
-      tracking_id: asks === "none" || formText === "" ? null : formText,
+      tracking_id: formText === "" ? null : formText,
     });
     busy = false;
   }
@@ -84,13 +83,11 @@
     <span>{words.name}</span>
     <input bind:this={nameInput} bind:value={typedName} maxlength="40" />
   </label>
-  {#if asks !== "none"}
-    <label>
-      <span>{words.trackingId}</span>
-      <input class="form" bind:value={typedForm} spellcheck="false" />
-    </label>
-    <span class="hint" class:off={fit === null || (token !== null && fit === false)}>{hint}</span>
-  {/if}
+  <label>
+    <span>{words.trackingId}</span>
+    <input class="form" bind:value={typedForm} spellcheck="false" />
+  </label>
+  <span class="hint" class:off={fit === null || (token !== null && fit === false)}>{hint}</span>
   {#if error}<p class="refused">{error}</p>{/if}
   <div class="buttons">
     <button class="primary" type="submit" disabled={!ready}>{submit}</button>

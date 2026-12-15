@@ -7,8 +7,8 @@
 | `order_id` | The label text (three-step search below) |
 | `tracking_id` | The label text, in one of the tracking-ID forms of `parser.toml` ([courier](courier.md)); on an instant-service label, which prints none, its `pickup_code` ([D-LABEL-24](../decisions/label.md)) |
 | `courier`, `courier_clue` | Deduced from the label: the courier and the clue that named it ([courier](courier.md)) |
-| `ship_by_date` | The date of the label's `In transit by: dd/mm/yyyy hh:mm`, or of the Shopee-style label's `Batas Kirim: dd-mm-yyyy` ([D-APP-21](../decisions/app-features.md)) |
-| `pickup_code` | The instant-service label's code: two capital letters and 4 digits printed in large type beside its `Kode Pengambilan` caption, within 30 pt of its line (the page text does not keep the two together); on the Shopee-style instant label two digits and two capital letters after the caption in its own text run (its label prints it; it is stored as the tracking ID) |
+| `ship_by_date` | The date printed right after a caption of `[ship_by] captions` (`In transit by: dd/mm/yyyy hh:mm`, `Batas Kirim: dd-mm-yyyy`; [D-APP-21](../decisions/app-features.md), [D-APP-60](../decisions/app.md)) |
+| `pickup_code` | The instant-service label's code (the tracking ID, read after the courier's `tracking_caption`): two capital letters and 4 digits printed in large type beside its `Kode Pengambilan` caption, within 30 pt of its line (the page text does not keep the two together); on the Shopee-style instant label two digits and two capital letters after the caption in its own text run (its label prints it; it is stored as the tracking ID) |
 | `account`, `shop` | The listed shop name found in the sender, and the account that lists it ([accounts](../app/accounts.md#the-account-of-an-order)) |
 | `area` | The receiver's province, city and district as printed ([below](#the-receivers-area)) |
 | `weight` | The parcel's weight as printed, in grams ([below](#the-weight)) |
@@ -27,11 +27,13 @@ seller centre, download the labels again with **Shipping label + Packing slip**
 
 ## Order ID from the label
 
-On the page text, first search `(?<!\d)(5\d{17})(?!\d)`; if nothing is found, drop all whitespace and
-search `OrderI[dD][:：](\d{18})` (the second colon is fullwidth U+FF1A); if nothing is found again, search
-`No\.Pesanan:\s*(\d{6}[0-9A-Z]{8})` on the raw text, with a guard against a longer token. The raw search
-must come first: on J&T labels the Order ID sits on its own line under the tracking ID, and dropping
-whitespace first would glue the two into one number. The third step also runs on the raw text: dropping the
+The forms are the lines of `[order_id]` in `parser.toml` ([D-APP-60](../decisions/app.md),
+[parser](../rules-file/parser.md)): the bundled `forms` hold `5\d{17}`, and `captioned` holds `Order ID` →
+`\d{18}` and `No. Pesanan` → `\d{6}[0-9A-Z]{8}`. On the page text, first each form of `forms` is searched in
+turn as a whole token, on the raw text; if nothing is found, on the whitespace-collapsed text; then each
+captioned form is read right after its caption, with a guard against a longer token. The raw search must
+come first: on J&T labels the Order ID sits on its own line under the tracking ID, and dropping whitespace
+first would glue the two into one number. A captioned form also runs on the raw text: dropping the
 whitespace glues the number to the word printed below its caption.
 
 The **Shopee-style label** ([business-process 02](../../business-process/02-data-sources.md)) prints no
@@ -50,7 +52,7 @@ when the label page printed none, its deadline ([D-LABEL-12](../decisions/label.
 order. Two copies of one Order ID are a **repeat**, never one longer order
 ([duplicates](../app/duplicates.md), [D-LABEL-12](../decisions/label.md)).
 
-A page headed `Packing List` is a packing list the shop prints, not a shipping label. The reader stops the batch on it, whatever order it names ([D-LABEL-28](../decisions/label.md)).
+A page that prints a text of `[packing_list] text` (`Packing List`, [D-APP-60](../decisions/app.md)) is a packing list the shop prints, not a shipping label. The reader stops the batch on it, whatever order it names ([D-LABEL-28](../decisions/label.md)).
 
 ## Page fingerprint
 

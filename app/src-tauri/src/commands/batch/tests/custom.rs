@@ -279,16 +279,14 @@ fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
     let parser = program.path().join("data").join("parser.toml");
     let text = fs::read_to_string(&parser)
         .unwrap_or_else(|_| packing_engine::workflows::BUNDLED_PARSER.to_string());
-    fs::write(
-        &parser,
-        format!(
-            "{text}
-[order_id]
-forms = [\"(\"]
-"
-        ),
-    )
-    .unwrap();
+    // The rules hold an `[order_id]` table: its forms line becomes the broken one.
+    let table = text
+        .find("[order_id]")
+        .expect("the rules hold an order_id table");
+    let forms = table + text[table..].find("forms = ").unwrap();
+    let end = forms + text[forms..].find('\n').unwrap();
+    let broken = format!("{}forms = [\"(\"]{}", &text[..forms], &text[end..]);
+    fs::write(&parser, broken).unwrap();
     let reading = Reading {
         paths: vec![testdata("labels-slip.pdf")],
         rule: "default".into(),
@@ -306,6 +304,35 @@ forms = [\"(\"]
     );
     assert!(
         rules["reason"].as_str().unwrap().contains("not a regex"),
+        "{rules}"
+    );
+}
+
+#[test]
+fn a_parser_without_this_versions_new_parts_stops_the_read_with_the_lines_to_add() {
+    let Some((program, state, _guard)) = started("app-rules-gap") else {
+        return skipped();
+    };
+    let parser = program.path().join("data").join("parser.toml");
+    let text = packing_engine::workflows::BUNDLED_PARSER;
+    let table = text
+        .find("[packing_list]")
+        .expect("the bundled rules hold it");
+    fs::write(&parser, &text[..table]).unwrap();
+    let reading = Reading {
+        paths: vec![testdata("labels-slip.pdf")],
+        rule: "default".into(),
+        redo: None,
+        date: date(),
+    };
+    let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
+        panic!("a parser without [packing_list] reads");
+    };
+    let rules = &serde_json::to_value(&stop).unwrap()["rules"];
+    assert_eq!(rules["file"], "parser.toml", "{rules}");
+    assert_eq!(rules["line"], 0, "{rules}");
+    assert_eq!(
+        rules["add"], "[packing_list]\ntext = [\"Packing List\"]",
         "{rules}"
     );
 }

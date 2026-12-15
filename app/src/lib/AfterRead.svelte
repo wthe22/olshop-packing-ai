@@ -1,6 +1,6 @@
 <script lang="ts">
-  // What a read asks before the file list shows it, one question at a time: each unseen logo, then
-  // each unknown instant tag (`logoPrompt.ts`); then each page with no Order ID, each order with no
+  // What a read asks before the file list shows it, one question at a time: each unseen logo
+  // (`logoPrompt.ts`), then each page with no Order ID, each order with no
   // tracking ID and each group of orders whose courier the clues do not name (`readQuestions.ts`);
   // then the accounts of the shops no account lists. `onDone` gets the read as it then is. *Abort*
   // on a question, or on the accounts, discards the read. Esc skips the question shown.
@@ -31,7 +31,7 @@
   let busy = $state(false);
   let error = $state<string | null>(null);
 
-  // The logos and tags.
+  // The logos.
   let logos = $state<LogoPrompt | null>(null);
   let asking = $state<Asked | null>(null);
   // The IDs and couriers.
@@ -42,7 +42,7 @@
 
   function start(read: batch.ReadResult) {
     if (!needsLogoPrompt(read)) return toQuestions(read);
-    logos = new LogoPrompt(read, batch.answerLogo, batch.answerTag);
+    logos = new LogoPrompt(read, batch.answerLogo);
     asking = logos.current;
   }
 
