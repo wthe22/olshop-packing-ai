@@ -22,9 +22,9 @@ pub struct Sender {
 }
 
 /// The text around a page's `Pengirim` caption, its spaces taken out and in lower case: the
-/// caption's line of the page text and the runs beside and under the caption. The page text's
-/// spaces are not reliable and a digit of the vertical tracking ID may stick to the name, so a name
-/// is looked for inside this text, never compared with it.
+/// caption's line of the page text, the caption's run and the runs beside and under it. The page
+/// text's spaces are not reliable and a digit of the vertical tracking ID may stick to the name, so
+/// a name is looked for inside this text, never compared with it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SenderText(String);
 
@@ -42,6 +42,8 @@ pub fn find_sender(page: &PageText) -> Option<Sender> {
     let mut text = line.to_string();
     let mut name = String::new();
     if let Some(caption) = page.runs.iter().find(|run| run.text.contains(CAPTION)) {
+        // The caption's own run can hold the name while the page text prints it lines away (JNE).
+        text.push_str(&caption.text);
         for run in page.runs.iter().filter(|run| beside_or_under(caption, run)) {
             text.push_str(&run.text);
         }
@@ -182,6 +184,17 @@ mod tests {
                 page(
                     "Pengirim : Toko Contoh",
                     vec![run(10.0, 300.0, "Pengirim : Toko Contoh")],
+                ),
+                true,
+            ),
+            (
+                "in the caption's run only: the page text prints the name lines away",
+                page(
+                    "Pengirim :\nPenerima :\nToko Contoh (+62)88*******13",
+                    vec![
+                        run(9.0, 300.0, "Pengirim : Toko Contoh"),
+                        run(150.0, 299.7, "(+62)88*******13"),
+                    ],
                 ),
                 true,
             ),

@@ -10,7 +10,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::{self, Sender};
 use std::thread;
 
-use packing_engine::accounts::{Account, OrderAccount};
+use packing_engine::accounts::{Account, NO_ACCOUNT, OrderAccount};
 use packing_engine::batch_record::{BatchFacts, batch_saved};
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::record::{BatchSaved, SavedFinding};
@@ -183,7 +183,8 @@ fn read_batch(
     draft.keep_as_recorded(saved)?;
     let stop = |why: String| BatchError::NotReadAgain { batch, why };
     if !saved.orders.is_empty() {
-        // A shop no account lists now cannot be named from its label: the order keeps its own.
+        // A shop no account lists now cannot be named from its label: the order keeps its own, under
+        // No account.
         for copy in draft
             .copies
             .iter_mut()
@@ -191,7 +192,7 @@ fn read_batch(
         {
             let order = saved.orders.iter().find(|o| o.order_id == copy.order_id);
             copy.account = Some(OrderAccount {
-                account: String::new(),
+                account: NO_ACCOUNT.to_string(),
                 shop: order.and_then(|order| order.shop.clone()),
             });
         }
@@ -217,15 +218,6 @@ fn read_batch(
         return Err(stop(
             "a courier logo or tag on its labels is not known".into(),
         ));
-    }
-    if let Some(&at) = draft
-        .orders
-        .kept
-        .iter()
-        .find(|&&at| draft.copies[at].account.is_none())
-    {
-        let order = &draft.copies[at].order_id;
-        return Err(stop(format!("the shop of order {order} is in no account")));
     }
     let sorted = draft.sorted(batch);
     let groups: Vec<&str> = sorted

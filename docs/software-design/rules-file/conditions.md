@@ -72,7 +72,7 @@ date       = '"' digit digit digit digit "-" digit digit "-" digit digit '"'
 | `courier` | text | order | label | The courier's **code** in `parser.toml` (`jnt`) for `equals`, its **name** (`J&T Express`) for `contains` and `starts_with`; empty when no courier is named ([courier](../labels/courier.md)) |
 | `order_id` | text | order | label | The Order ID |
 | `account` | text | order | label | The order's account: the one that lists the shop on its label now; `No account` when none does or the label has no sender |
-| `shop` | text | order | label | The listed shop name found on the label; empty when it printed no sender |
+| `shop` | text | order | label | The listed shop name found on the label, else the sender as read when no account lists it; empty when it printed no sender |
 | `tracking_id` | text | order | label | The tracking ID (also the barcode and QR value) |
 | `ship_by` | date | order | label | `ship_by_date` ([reading](../labels/reading.md)) |
 | `address` | text | order | label | The receiver's province, city and district as printed, joined by `, ` (`JAWA BARAT, KOTA CONTOH`); empty when none is printed ([D-RULES-8](../decisions/rules.md)) |

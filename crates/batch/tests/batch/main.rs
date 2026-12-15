@@ -491,10 +491,12 @@ fn a_shop_no_account_lists_waits_for_the_shop_prompt_and_no_sender_is_no_account
         [shop],
         "the label with no sender is not asked about"
     );
-    assert!(matches!(
-        day.try_save(&draft, false),
-        Err(BatchError::NoAccount { .. })
-    ));
+    let unanswered = draft.copies.iter().find(|copy| copy.account.is_none());
+    assert_eq!(
+        unanswered.and_then(|copy| copy.saved_shop()),
+        Some("Toko Lain"),
+        "an order not answered yet keeps the shop as read"
+    );
 
     let mut accounts = draft.accounts.clone();
     add_shop(

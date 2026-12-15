@@ -104,7 +104,7 @@ Order {
   order_id: String
   tracking_id: String           // an instant label's pickup code when it prints no tracking ID (D-LABEL-24)
   courier_code: CourierCode
-  shop: String                  // empty: no sender on the label
+  shop: String                  // the listed shop found, else the sender as read; empty: no sender
   province: String              // the receiver's area as printed (reading.md); empty: not printed or not read
   city: String
   district: String

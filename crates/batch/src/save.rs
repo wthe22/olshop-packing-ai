@@ -52,16 +52,6 @@ pub fn save(request: &SaveRequest<'_>, files: &mut DateFiles) -> Result<SaveOutc
     let draft = request.draft;
     let batch = number(draft, &day)?;
     draft.check_current(&day)?;
-    if let Some(&at) = draft
-        .orders
-        .kept
-        .iter()
-        .find(|&&at| draft.copies[at].account.is_none())
-    {
-        return Err(BatchError::NoAccount {
-            order_id: draft.copies[at].order_id.clone(),
-        });
-    }
     let inputs = draft.inputs(&day);
     let sorted = draft.sorted(batch);
     let names: Vec<String> = sorted.groups.iter().map(|g| g.file.clone()).collect();

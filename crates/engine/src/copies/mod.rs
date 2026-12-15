@@ -9,7 +9,7 @@ mod stop;
 
 use jiff::civil::Date;
 
-use crate::accounts::OrderAccount;
+use crate::accounts::{NO_ACCOUNT, OrderAccount};
 use crate::ids::{CourierCode, OrderId, TrackingId};
 use crate::label::{
     Form, Sender, find_area, find_order_id, find_sender, find_ship_by, find_tracking_id,
@@ -51,11 +51,22 @@ pub struct Copy {
     pub fingerprints: Vec<u64>,
     /// The sender its first page prints with the `Pengirim` caption; none without the caption.
     pub sender: Option<Sender>,
-    /// Its account and shop, once its label or the shop prompt names them.
+    /// Its account and shop, once its label or the shop prompt names them; none while a sender no
+    /// account lists is not answered, and then it is under No account.
     pub account: Option<OrderAccount>,
 }
 
 impl Copy {
+    /// The shop its saved order keeps: the listed shop its account names, else the sender's name as
+    /// read (a shop no account lists); none for a label with no sender.
+    pub fn saved_shop(&self) -> Option<&str> {
+        match &self.account {
+            Some(found) => found.shop.as_deref(),
+            None => self.sender.as_ref().map(|sender| sender.name.as_str()),
+        }
+        .filter(|shop| !shop.is_empty())
+    }
+
     /// Whether the printed `Qty Total` differs from the sum of the copy's lines.
     pub fn total_differs(&self) -> Option<(i64, i64)> {
         let printed = self.total_quantity?;
@@ -319,14 +330,13 @@ impl FilterFields for Copy {
     }
 
     fn account(&self) -> &str {
-        self.account.as_ref().map_or("", |found| &found.account)
+        self.account
+            .as_ref()
+            .map_or(NO_ACCOUNT, |found| &found.account)
     }
 
     fn shop(&self) -> &str {
-        self.account
-            .as_ref()
-            .and_then(|found| found.shop.as_deref())
-            .unwrap_or_default()
+        self.saved_shop().unwrap_or_default()
     }
 
     fn address(&self) -> String {

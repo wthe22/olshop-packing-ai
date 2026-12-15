@@ -212,3 +212,16 @@ more character, a line broken at a space does not. Across 21,710 saved orders th
 variant and nothing else.
 
 **Applies to.** [reading](../labels/reading.md), [slip](../../../crates/engine/src/slip.rs).
+
+## D-LABEL-34 — JNE is bundled; a sender is also looked for in the caption's own run
+
+**Decision.** The bundled `parser.toml` names JNE (`jne`): its logo `84bbaa262c855a7e` and the form `TG` +
+10 digits. The text a listed shop is looked for in also holds the caption's own run: a JNE label prints
+`Pengirim :` and the shop as one run, while its page text holds the caption alone and the name lines away.
+
+**Why.** The owner's input PDF of 2026-12-15 held a JNE label: its logo was asked about, and its shop,
+listed in an account, was asked about again after every answer, because the name was not in the text looked
+in. The form comes from one label; a wrong one is a line of `parser.toml`.
+
+**Applies to.** [courier](../labels/courier.md), [reading](../labels/reading.md#the-sender),
+[parser](../rules-file/parser.md).

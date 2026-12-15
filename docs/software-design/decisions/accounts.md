@@ -1,6 +1,6 @@
 # Decisions: app — accounts
 
-D-APP-27, D-APP-29, D-APP-37: accounts, an order's account, the summaries of one account. The other APP records are
+D-APP-27, D-APP-29, D-APP-37, D-APP-58: accounts, an order's account, the summaries of one account. The other APP records are
 in [app.md](app.md) and [app-features.md](app-features.md). Where a record names a former question (`Q-…`),
 the owner chose that option.
 
@@ -38,6 +38,21 @@ list, which stops the batch (D-LABEL-28). An order no account claims must still 
 
 **Applies to.** [accounts](../app/accounts.md#the-account-of-an-order), [reading](../labels/reading.md#the-sender),
 [02 Read](../workflow/02-read.md), [New batch](../ui/new-batch.md#the-shop-prompt), [files](../data/files.md).
+
+## D-APP-58 — An order whose shop no account lists is saved under *No account*, its shop as read
+
+**Decision.** The shop prompt has **Skip**: it goes on to the plan and writes nothing. A batch saves the
+orders whose shop no account lists: they are under **No account**, and `orders.csv` keeps the sender's name
+as read as their shop. Listing that name in an account later (spaces and upper and lower case ignored) moves
+them to it; the shop is asked about again at the next read. Saving no longer waits for the shop prompt's
+answers (D-APP-37).
+
+**Why.** The owner's words (2026-12-15): an order should be savable even when no account matches, since
+`orders.csv`, `day.toml` and `order-contents.toml` do not need one. The owner chose to keep the shop as the
+label prints it.
+
+**Applies to.** [accounts](../app/accounts.md#the-account-of-an-order), [New batch](../ui/new-batch.md#the-shop-prompt),
+[02 Read](../workflow/02-read.md), [files](../data/files.md), [conditions](../rules-file/conditions.md).
 
 ## D-APP-29 — One account's summary is made on request; a summary is opened, not printed in the app
 

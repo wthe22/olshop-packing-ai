@@ -93,7 +93,7 @@ export const texts = {
 
   shops: {
     title: "Which account are these orders for?",
-    intro: "A shop is remembered with its account.",
+    intro: "A shop is remembered with its account. Skip saves these orders under No account.",
     orders: (n: number) => count(n, "order", "orders"),
     choose: "Choose an account",
     newAccount: "New account",
@@ -102,6 +102,7 @@ export const texts = {
     newName: "Name of the new account",
     accountOf: (who: string) => `Account of ${who}`,
     back: "Back",
+    skip: "Skip",
     continue: "Continue",
   },
 

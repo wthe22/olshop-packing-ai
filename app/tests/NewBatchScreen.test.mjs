@@ -240,3 +240,24 @@ test("a read with nothing to settle still stays on the list, Continue ready and 
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.check }));
   await screen.findByText(texts.repeats.earlierNone);
 });
+
+test("Skip on the shop question goes on to the plan and writes nothing", async () => {
+  const result = readOf(["a.pdf"], {
+    logos: [],
+    tags: [],
+    shops: { accounts: ["Toko Contoh"], shops: [{ name: "Toko Lain", orders: 1 }] },
+  });
+  const calls = useBackend({ read_labels: () => result });
+  inWindow();
+  let planned = null;
+  renderScreen({ files: [file("a.pdf")], onPlan: (read) => (planned = read) });
+  await fireEvent.click(screen.getByRole("button", { name: texts.newBatch.read }));
+  await fireEvent.click(await screen.findByRole("button", { name: texts.shops.skip }));
+  assert.deepEqual(planned, result);
+  assert.equal(screen.queryByText(texts.shops.title), null);
+  assert.equal(
+    calls.some((call) => call.command === "answer_shop"),
+    false,
+    "nothing is written into the accounts",
+  );
+});

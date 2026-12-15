@@ -38,11 +38,7 @@ pub fn batch_saved(facts: BatchFacts<'_>) -> BatchSaved {
                 contents.len() - 1
             }
         };
-        let shop = copy
-            .account
-            .clone()
-            .expect("a batch is saved once every order has an account")
-            .shop;
+        let shop = copy.saved_shop().map(str::to_string);
         orders.push(SavedOrder {
             order_id: copy.order_id.clone(),
             tracking_id: copy.tracking_id.clone(),

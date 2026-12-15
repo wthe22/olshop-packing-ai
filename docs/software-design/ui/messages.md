@@ -69,4 +69,4 @@ the bold words on the row, the rest when the row is opened ([D-UI-21](../decisio
 | Note | **Check** on a date it cannot read | *No batch*, *All PDFs deleted*, *Changed outside Packing: open the date*, *Input PDF missing: `<file>`*, or why |
 | Stop | A batch's group PDFs do not match its labels read again | **The labels were not read again: the group PDFs do not match. Nothing was written.** `<findings>` |
 | Stop | An input of a batch is missing or changed | **`<file>`, an input of batch `<b>`, is missing or has changed.** Nothing was written. |
-| Stop | Reading labels again with no saved orders to correct, and the labels give other group PDF names, an unknown logo or tag, or a shop in no account | **Batch `<b>` cannot be read again: `<why>`. Nothing was written.** |
+| Stop | Reading labels again with no saved orders to correct, and the labels give other group PDF names, or an unknown logo or tag | **Batch `<b>` cannot be read again: `<why>`. Nothing was written.** |

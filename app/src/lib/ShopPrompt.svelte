@@ -1,7 +1,8 @@
 <script lang="ts">
   // The account question: after the logo prompt, before the Plan screen, one row per shop name no
-  // account has, each with one list (`shopPrompt.ts`). *New account* shows a box for its name. **Back** (also Esc, the caller's)
-  // returns to the file list; **Continue** writes the answers and goes on to the plan.
+  // account has, each with one list (`shopPrompt.ts`). *New account* shows a box for its name.
+  // **Back** (also Esc, the caller's) returns to the file list; **Skip** goes on to the plan and
+  // writes nothing, its orders under No account; **Continue** writes the answers and goes on.
   import { untrack } from "svelte";
   import type { ShopAnswer, ShopPromptView } from "./api/batch";
   import { accountRows, canContinue, choiceOf, listOf, shopAnswer, valueOf, type AccountRow } from "./shopPrompt";
@@ -11,10 +12,12 @@
   let {
     prompt,
     onBack,
+    onSkip,
     onContinue,
   }: {
     prompt: ShopPromptView;
     onBack: () => void;
+    onSkip: () => void;
     // Resolves to why the answers were refused, or `null` when the read went on.
     onContinue: (answer: ShopAnswer) => Promise<string | null>;
   } = $props();
@@ -65,6 +68,7 @@
   {#if refused}<p class="refused">{refused}</p>{/if}
   <div class="answers">
     <button onclick={onBack}>{words.back}</button>
+    <button disabled={busy} onclick={onSkip}>{words.skip}</button>
     <button class="primary" disabled={!ready || busy} onclick={go}>{words.continue}</button>
   </div>
 </Dialog>

@@ -54,8 +54,9 @@ shops = ["Toko Beta"]
   wins (`Toko Alfa Official` before `Toko Alfa`), then the one listed first. Its **account** is the account
   that lists that shop in `config.toml` now: not stored, looked up wherever an order is shown, counted,
   filtered or summarised ([files](../data/files.md)).
-- **No account** holds every order whose shop no account lists: a shop taken off its account, a label with
-  no sender. An order saved before shops were kept (v0.4) gets its shop from its label by **Fix** on the
+- **No account** holds every order whose shop no account lists: a shop taken off its account, a shop the
+  shop prompt skipped, a label with no sender. An order saved before shops were kept (v0.4) gets its shop
+  from its label by **Fix** on the
   [Check data](../ui/check-data.md) page ([D-APP-52](../decisions/date-files.md)). It is not in `config.toml`, cannot be made,
   renamed or deleted, and no account can take its name; Search, the counts and the summaries show it like
   any account, and only while it has orders.
@@ -64,7 +65,9 @@ shops = ["Toko Beta"]
   asked about once ever ([New batch](../ui/new-batch.md#the-shop-prompt)).
 - **A label with no sender** (no `Pengirim` caption) is not asked about: its order has no shop and is under
   **No account**.
-- The plan waits for the answers to the shop prompt.
+- **Skip** on the shop prompt goes on to the plan and writes nothing: those orders are under **No account**,
+  their shop kept in `orders.csv` as read. Listing that shop in an account later moves them to it; it is
+  asked about again at the next read ([D-APP-58](../decisions/accounts.md)).
 
 ## Creating, renaming and deleting
 

@@ -9,7 +9,16 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-15)
 
-- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.9: orders saved before are named, chosen or checked.**
+- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.10: JNE labels; a shop question can be skipped.**
+  The owner's input PDF of 2026-12-15 held a JNE label whose shop, already in an account, was asked about
+  after every answer ([D-LABEL-34](../../software-design/decisions/label.md)); and the owner's words: "it
+  should be savable even if no account match right? order.csv, day.toml, order-contents.toml doesnt require
+  it" ([D-APP-58](../../software-design/decisions/accounts.md)). The sender is now also looked for in the
+  caption's own run, so the JNE label finds its shop. The shop question has **Skip**: its orders save under
+  No account with the shop as read. A new data folder knows JNE (`TG` + 10 digits, from one label). What to
+  do: read the 2026-12-15 input PDF again and see no shop question; read a file with a shop no account
+  lists, press **Skip**, save, and see the orders under No account in Search. Write anything wrong in chat.
+- **Handoff of 2026-12-15 — v0.10.0-alpha.9: orders saved before are named, chosen or checked.**
   The owner's words of 2026-12-15: "if its within the same day, exact same orders labels will be left out
   (and say which order and which batch), if different, will be offered an option to include or exclude";
   for other dates "a button to check ... warning only"; on the stored data, "allowing it is fine ... more

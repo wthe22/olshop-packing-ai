@@ -27,12 +27,9 @@ pub struct InputView {
     shops: Vec<String>,
 }
 
-/// The shop a copy's account names; none when its label names none.
+/// The shop its order keeps; none when its label names none.
 fn shop(copy: &Copy) -> Option<&str> {
-    copy.account
-        .as_ref()
-        .and_then(|account| account.shop.as_deref())
-        .filter(|shop| !shop.is_empty())
+    copy.saved_shop()
 }
 
 /// The batch's orders (those it saves, one copy each) by shop, the most first, then by name; the

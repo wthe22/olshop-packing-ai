@@ -285,6 +285,13 @@
     else onPlan(result);
   }
 
+  // *Skip* on the shop prompt: nothing is written; the orders go to the plan under No account.
+  function skipShops() {
+    const result = shopCheck;
+    shopCheck = null;
+    if (result) onPlan(result);
+  }
+
   // *Continue* on the shop prompt: the answers are written and the read goes on to the plan.
   async function answerShops(answer: batch.ShopAnswer): Promise<string | null> {
     try {
@@ -398,6 +405,7 @@
     <ShopPrompt
       prompt={shopCheck.shops}
       onBack={() => (shopCheck = null)}
+      onSkip={skipShops}
       onContinue={answerShops}
     />
   {/if}

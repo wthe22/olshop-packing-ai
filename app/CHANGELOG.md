@@ -39,6 +39,17 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.10 — 2026-12-15
+
+### Reading labels
+- [Fixed] A JNE label finds its shop in its account
+  The shop question no longer asks about a shop an account already lists.
+- [New] **Skip** on the shop question
+  Its orders save under No account, the shop as the label prints it. Listing that shop in an account later
+  moves them there.
+- [New] A new data folder knows JNE labels
+  By its logo and its tracking ID, `TG` and 10 digits. A data folder made before keeps its own `parser.toml`.
+
 ## 0.10.0-alpha.9 — 2026-12-15
 
 ### Reading labels

@@ -122,11 +122,12 @@ prompt, before the Plan screen, one question has a row for each shop name no acc
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │  Which account are these orders for?                                         │
-│  A shop is remembered with its account.                                      │
+│  A shop is remembered with its account. Skip saves these orders under        │
+│  No account.                                                                 │
 │  ──────────────────────────────────────────────────────────────────────────  │
 │  Toko Gamma                                  12 orders   [New account     ▾] │
 │                                                          [Toko Gamma       ] │
-│                                                            [Back] [Continue] │
+│                                                     [Back] [Skip] [Continue] │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -138,7 +139,9 @@ prompt, before the Plan screen, one question has a row for each shop name no acc
   meanwhile keeps that account.
 - **Where a row starts**: with no account yet, a shop on **New account** with its name.
 - **Continue** is off until every row has an account and every new account a name; a name refused
-  ([accounts › Names](../app/accounts.md#names)) is said above the buttons. **Back** (and `Esc`) returns
-  to the file list and writes nothing, where a file can be taken off.
+  ([accounts › Names](../app/accounts.md#names)) is said above the buttons. **Skip** goes on to the plan
+  and writes nothing: the rows' orders are under **No account**, their shop saved as read, and asked about
+  again at the next read ([D-APP-58](../decisions/accounts.md)). **Back** (and `Esc`) returns to the file
+  list and writes nothing, where a file can be taken off.
 - The plan is then counted with every order's account; a label with no sender is not asked about and its
   order is under **No account**.

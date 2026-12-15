@@ -15,6 +15,7 @@ const JNT_LOGO: &str = "39b9b7b9f61d0e7f";
 const SICEPAT_LOGO: &str = "cf33ed60daa291b1";
 const CARGO_SHAPE: &str = "753ccbd14749befa";
 const ANTERAJA_LOGO: &str = "556e376839c5805d";
+const JNE_LOGO: &str = "84bbaa262c855a7e";
 /// The `REGULAR SERVICE` badge of the regular SPX layout.
 const SPX_REGULAR_BADGE: &str = "c622a9c866f1abf4";
 const SPX_THIRD_WORDMARK: &str = "bcd088663588a246";
@@ -354,6 +355,15 @@ fn the_courier_and_the_clue_that_named_it() {
             Some("anteraja"),
             CourierClueKind::Logo,
             Some(ANTERAJA_LOGO),
+        ),
+        (
+            "a JNE label, its tracking ID printed once",
+            Some("TG0000001234"),
+            vec![(JNE_LOGO, None), (TOKOPEDIA_STRIP, None)],
+            &[],
+            Some("jne"),
+            CourierClueKind::Logo,
+            Some(JNE_LOGO),
         ),
         (
             "the regular SPX layout's badge, beside the Shopee wordmark",

@@ -73,8 +73,9 @@ Order ID; a page that starts a copy and has no slip table (plain labels). Each n
   is the account that lists that shop ([accounts](../app/accounts.md#the-account-of-an-order)). After the logo
   prompt, *Which account are these orders for?* asks about each sender no account lists, once per name
   ([New batch](../ui/new-batch.md#the-shop-prompt)). The answer is written into `config.toml` at once.
-  **Back** returns to the file list. A label with no sender is under **No account**
-  ([D-APP-37](../decisions/accounts.md)).
+  **Back** returns to the file list. **Skip** writes nothing and goes on with those orders under **No
+  account**, their shop as read ([D-APP-58](../decisions/accounts.md)). A label with no sender is under
+  **No account** ([D-APP-37](../decisions/accounts.md)).
 
 **Check:** these are warnings, not stops; the owner may disagree for *no tracking ID*. Every listed shop has an
-account before the plan.
+account before the plan, unless the shop prompt is skipped.

@@ -5,7 +5,7 @@ use std::fs;
 use packing_engine::workflows::CONFIG_FILE;
 use serde_json::{Value, json};
 
-use super::{account, answer_shop, read, save, save_draft, skipped, started};
+use super::{DAY, account, answer_shop, read, save, skipped, started};
 use crate::settings;
 use packing_engine::accounts::Account;
 
@@ -29,8 +29,11 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
         "shops": [{"name": "Toko Lain", "orders": 1}],
     });
     assert_eq!(shown["shops"], prompt);
-    let refused = save_draft(&state, false, &|_| {}).err().unwrap();
-    assert!(refused.contains("has no account yet"), "{refused}");
+    assert_eq!(
+        shown["shop_orders"][1],
+        json!({"shop": "Toko Lain", "orders": 1}),
+        "a shop not answered yet is named as read"
+    );
 
     let answer = |account: Value| {
         let answer = json!({
@@ -74,4 +77,26 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
     let text = fs::read_to_string(program.path().join("data").join(CONFIG_FILE)).unwrap();
     assert!(text.contains("[[accounts]]"), "{text}");
     save(&state);
+}
+
+#[test]
+fn a_shop_left_unanswered_saves_its_orders_with_the_name_read() {
+    let Some((program, state, _guard)) = started("app-shops-skip") else {
+        return skipped();
+    };
+    settings::change_accounts(program.path(), |now| {
+        *now = vec![account("Toko Contoh", &["Toko Contoh"])];
+        Ok(())
+    })
+    .unwrap();
+    read(&state);
+    save(&state);
+    let orders = program.path().join("data").join(DAY).join("orders.csv");
+    let text = fs::read_to_string(orders).unwrap();
+    assert!(text.contains(",Toko Lain,"), "{text}");
+    assert_eq!(
+        settings::accounts(program.path()).unwrap(),
+        [account("Toko Contoh", &["Toko Contoh"])],
+        "nothing is written into the accounts"
+    );
 }

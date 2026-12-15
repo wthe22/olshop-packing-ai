@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn the_bundled_copy_holds_eight_couriers_and_one_rule() {
+fn the_bundled_copy_holds_nine_couriers_and_one_rule() {
     let workflows = load_bundled();
     let codes: Vec<&str> = workflows.couriers.iter().map(|c| c.code.as_str()).collect();
     assert_eq!(
@@ -14,10 +14,11 @@ fn the_bundled_copy_holds_eight_couriers_and_one_rule() {
             "spx",
             "gojek",
             "grab",
-            "anteraja"
+            "anteraja",
+            "jne"
         ]
     );
-    assert_eq!(workflows.classifiers.len(), 8);
+    assert_eq!(workflows.classifiers.len(), 9);
     let jnt = &workflows.classifiers[0];
     assert!(jnt.tracking_id.as_ref().unwrap().matches("JY0000001234"));
     assert!(!jnt.tracking_id.as_ref().unwrap().matches("JY0000001234X"));

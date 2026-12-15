@@ -41,6 +41,10 @@ name = "Grab"
 code = "anteraja"
 name = "Anteraja"
 
+[[couriers]]
+code = "jne"
+name = "JNE"
+
 [[courier_classifier]]
 courier_code = "jnt-express"
 logos = ["39b9b7b9f61d0e7f"]     # 975x377 px, the same asset in every sample file
@@ -74,6 +78,11 @@ tracking_id = 'SPXID\d{11}[A-Z]|CM\d{11}'   # SPXID: the letter after the digits
 courier_code = "anteraja"
 logos = ["556e376839c5805d"]     # 354x142 px
 tracking_id = 'TSA-\d{11}'
+
+[[courier_classifier]]
+courier_code = "jne"
+logos = ["84bbaa262c855a7e"]     # 640x358 px
+tracking_id = 'TG\d{10}'         # one sample page: TG and ten digits
 
 # An instant-service label prints no logo and no tracking ID: its service tag names the courier.
 [[courier_classifier]]
