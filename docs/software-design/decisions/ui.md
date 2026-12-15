@@ -126,7 +126,8 @@ Total at their foot when there are several lines. A click on the card opens its 
 head does not: the receiver's address, the ship-by date, the weight, the input PDF with its pages and its
 hash named *SHA256*; the pickup code and the account only when the head does not show them already; not the
 clue that named the courier. Only the tick ticks a card. The filter and the dates share one box side by
-side. The first box is *Order ID contains* (R-UI-50), not *starts with* (R-UI-33). It replaces D-UI-12, one
+side. The first box is *Order ID contains* (R-UI-50), not *starts with* (R-UI-33); [D-UI-36](ui-screens.md)
+adds *Tracking ID contains* under it. It replaces D-UI-12, one
 row per order with its items between the IDs and the label.
 
 **Why.** The owner drew the card (2026-11-26) and then put its head back in one row under heads (R-UI-58):

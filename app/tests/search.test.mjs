@@ -113,14 +113,19 @@ test("a search finds rows, ticks choose them and Reprint writes them into today"
         : { made: { number: 1, file: "Reprint 1 x2.pdf", path: "C:/r.pdf", orders: args.selection.orders.length }, errors: [] },
   });
   const search = new Search(() => "2026-10-07", () => "2026-10-27", () => (reprinted += 1));
-  const [first] = search.tree.root.children;
-  assert.deepEqual([first.field, first.operator], ["order_id", "contains"], "the first box: Order ID contains");
+  const boxes = search.tree.root.children.map((box) => [box.field, box.operator, box.value]);
+  assert.deepEqual(
+    boxes,
+    [["order_id", "contains", ""], ["tracking_id", "contains", ""]],
+    "the first boxes: Order ID and Tracking ID, contains",
+  );
+  assert.deepEqual([search.preset, search.range], ["week", { from: "2026-10-21", to: "2026-10-27" }], "the last 7 days");
 
   await search.run();
   const asked = calls.find((call) => call.command === "search_orders").args;
   assert.deepEqual([asked.filter, asked.range, asked.newestFirst], [
     'tracking_id starts_with "JY"',
-    { from: "2026-10-07", to: "2026-10-07" },
+    { from: "2026-10-21", to: "2026-10-27" },
     false,
   ]);
   assert.deepEqual([search.page.found, search.rows.length, search.running], [2, 2, null]);
@@ -159,9 +164,9 @@ test("a search finds rows, ticks choose them and Reprint writes them into today"
   assert.equal(reprinted, 1, "nothing was kept, nothing to recount");
 
   // A change of dates clears the rows, so they always match what is shown.
-  search.setPreset("week");
+  search.setPreset("month");
   assert.deepEqual([search.page, search.rows], [null, []]);
-  assert.deepEqual(search.range, { from: "2026-10-21", to: "2026-10-27" }, "seven dates ending today");
+  assert.deepEqual(search.range, { from: "2026-09-28", to: "2026-10-27" }, "thirty dates ending today");
   await search.reprint();
   assert.equal(calls.filter((call) => call.command === "reprint").length, 2, "no rows, no reprint");
 
@@ -170,7 +175,7 @@ test("a search finds rows, ticks choose them and Reprint writes them into today"
   await search.run();
   assert.equal(calls.findLast((call) => call.command === "search_orders").args.range, null);
   search.setPreset("custom");
-  assert.deepEqual(search.range, { from: "2026-10-21", to: "2026-10-27" });
+  assert.deepEqual(search.range, { from: "2026-09-28", to: "2026-10-27" });
   // A date picked by hand makes the range the owner's own.
   search.setPreset("yesterday");
   search.setRange({ ...search.range, from: "2026-10-01" });
@@ -427,7 +432,7 @@ test("a card shows the Qty Total only when it says more; its details say what th
   assert.deepEqual(lines({ ...order, shop: null, area: empty, weight: "not_printed" }), []);
 });
 
-test("Search opens again with the boxes it was left with, the dates from the viewed day; Reset starts over", () => {
+test("Search opens again with the boxes it was left with, the dates the last 7 days; Reset starts over", () => {
   useBackend({});
   const first = new Search(() => "2026-10-07", () => "2026-10-27", () => {});
   first.reset();
@@ -436,14 +441,14 @@ test("Search opens again with the boxes it was left with, the dates from the vie
 
   const again = new Search(() => "2026-10-08", () => "2026-10-27", () => {});
   assert.equal(again.tree.root.children[0].value, "JY0000001234", "the boxes are kept");
-  assert.equal(again.preset, again.presets()[0], "the dates are not");
-  assert.deepEqual(again.range, { from: "2026-10-08", to: "2026-10-08" });
+  assert.equal(again.preset, "week", "the dates are not");
+  assert.deepEqual(again.range, { from: "2026-10-21", to: "2026-10-27" });
 
   again.setPreset("all");
   again.reset();
   const [box] = again.tree.root.children;
-  assert.deepEqual([again.tree.root.children.length, box.field, box.operator, box.value], [1, "order_id", "contains", ""]);
-  assert.equal(again.preset, again.presets()[0]);
+  assert.deepEqual([again.tree.root.children.length, box.field, box.operator, box.value], [2, "order_id", "contains", ""]);
+  assert.equal(again.preset, "week");
   assert.equal(again.page, null);
   const third = new Search(() => "2026-10-08", () => "2026-10-27", () => {});
   assert.equal(third.tree.root.children[0].value, "", "what Reset left is kept");

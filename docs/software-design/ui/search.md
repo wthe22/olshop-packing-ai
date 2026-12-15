@@ -8,8 +8,9 @@ the current screen; **Close** returns to it. Searching changes nothing; **Reprin
 ┌ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────── [×] ┐
 │ ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │ [All of these ▾]  [ ] not                                                         │ Dates [Last 7 days          ▾]   │ │
-│ │ [Tracking ID ▾] [contains ▾] [00000012                    ] [ ] not [×]           │ [21/10/2026] to [27/10/2026]     │ │
-│ │ [+ condition] [+ group]                                                           │ [Reset] [       Search       ]   │ │
+│ │ [Order ID ▾]    [contains ▾] [                            ] [ ] not [×]           │ [21/10/2026] to [27/10/2026]     │ │
+│ │ [Tracking ID ▾] [contains ▾] [00000012                    ] [ ] not [×]           │ [Reset] [       Search       ]   │ │
+│ │ [+ condition] [+ group]                                                           │                                  │ │
 │ └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ │
 │ 3 orders in 2 batches                                                                                         [Export]   │
 │   [–] Order                         Tracking                        Saved ↑            Label                             │
@@ -51,16 +52,17 @@ Where the results are 72 rem wide or more, the label column also holds the group
 - **The filter** is made with the boxes of [Sort rules](sort-rules.md), in one box with the dates: the
   boxes at the left, the dates and **Search** at the right; when Search is narrower than 60 rem, the dates
   and **Search** stand in one line under the boxes, so the box stays low. The fields are those of the
-  filter language ([fields](../rules-file/conditions.md#fields)). The first box is *Order ID contains*,
-  so part of an ID finds its order ([D-UI-16](../decisions/ui.md)). *Account* and *Shop* narrow it to one
+  filter language ([fields](../rules-file/conditions.md#fields)). The first boxes are *Order ID contains*
+  and *Tracking ID contains*, so part of either ID finds its order; a box left empty holds every order
+  ([D-UI-16](../decisions/ui.md), [D-UI-36](../decisions/ui-screens.md)). *Account* and *Shop* narrow it to one
   account or one shop: *Account equals* picks an account from the list ([D-RULES-6](../decisions/rules.md)). Matching ignores case; an item field
   matches when one line matches. The Courier row works as there: *equals* picks a courier from the list,
   *contains* and *starts with* take typed text matched against the couriers' names
   ([D-RULES-4](../decisions/rules.md)). Search opens again with the boxes as the owner left them, for as
-  long as the program runs; the dates start from *Viewed day* each time (R-UI-56). **Reset**, left of
-  **Search**, empties the boxes to the first one and sets the dates back.
-- **Dates**: *Viewed day* (the date the Day screen shows, the default; left out while that date is today),
-  *Today*, *Yesterday*, *Last 7 days* and *Last 30 days* (today and the dates before it), *Custom range* or
+  long as the program runs; the dates start as *Last 7 days* each time. **Reset**, left of
+  **Search**, empties the boxes to the first two and sets the dates back.
+- **Dates**: *Viewed day* (the date the Day screen shows; left out while that date is today), *Today*,
+  *Yesterday*, *Last 7 days* (the default) and *Last 30 days* (today and the dates before it), *Custom range* or
   *All days* ([D-UI-3](../decisions/ui.md)). Every account is searched unless the filter names one.
   The range's first and last date stand beside the list, so each choice shows what it covers; picking a date
   there makes the range the owner's own (*Custom range*). *All days* hides them. The back end reads the

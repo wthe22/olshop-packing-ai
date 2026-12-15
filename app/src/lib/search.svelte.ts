@@ -28,12 +28,12 @@ export type Job = "search" | "more" | "export" | "count" | "reprint";
 export type SearchProgress = api.Progress & { stage: Job };
 
 // The boxes as the owner left them: Search opens with them again while the program runs. The dates
-// are not kept; they start from the viewed day each time.
+// are not kept; they start as the last 7 days each time.
 let keptTree: UiTree | null = null;
 
 export class Search {
   tree = $state<UiTree>(keptTree ?? firstTree());
-  preset = $state<RangePreset>("viewed");
+  preset = $state<RangePreset>(FIRST_PRESET);
   // The range's two dates as shown; kept under *All days*, so *Custom range* finds them again.
   range = $state<DateRange>({ from: "", to: "" });
   // The work running: **Cancel** stands in **Search**'s place.
@@ -88,8 +88,8 @@ export class Search {
   }
 
   private setFirstDates = () => {
-    this.preset = this.presets()[0];
-    this.range = { from: this.day(), to: this.day() };
+    this.preset = FIRST_PRESET;
+    this.range = presetRange(FIRST_PRESET, this.day(), this.today(), this.range) ?? this.range;
   };
 
   // The Dates list.
@@ -379,10 +379,14 @@ export class Search {
   };
 }
 
-// One row: the Order ID, the box the owner fills first; *contains*, so part of an ID finds it.
+// The dates Search starts with: the last 7 days, today among them.
+const FIRST_PRESET: RangePreset = "week";
+
+// The two IDs the owner looks up, Order ID and Tracking ID, each *contains*, so part of an ID finds
+// it. A box left empty holds every order.
 function firstTree(): UiTree {
   const tree = newTree();
-  tree.root.children.push(newRow("order_id"));
+  tree.root.children.push(newRow("order_id"), newRow("tracking_id"));
   return tree;
 }
 

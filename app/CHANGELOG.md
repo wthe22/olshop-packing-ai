@@ -39,6 +39,14 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.8 — 2026-12-15
+
+### Search
+- [Changed] Search starts with the last 7 days
+  **Reset** sets the dates back to it too. The viewed day is still in the Dates list.
+- [Changed] Order ID and Tracking ID boxes are both there from the start
+  Fill either one; a box left empty does not narrow the search.
+
 ## 0.10.0-alpha.7 — 2026-12-15
 
 ### Settings

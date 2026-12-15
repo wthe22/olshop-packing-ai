@@ -9,7 +9,14 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-15)
 
-- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.7: old dates lose only their output PDFs.** The
+- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.8: Search starts with the last 7 days and both ID
+  boxes.** The owner's words of 2026-12-15: "make date search last 7 days by default on today's date, and
+  show order id contains and tracking id contains by default"
+  ([D-UI-36](../../software-design/decisions/ui-screens.md)). Search opens, and **Reset** sets it back, with
+  *Last 7 days* and the boxes *Order ID contains* and *Tracking ID contains*; a box left empty holds every
+  order. What to do: open Search from an older date and see the last 7 days; find an order by part of its
+  tracking ID in the second box. Write anything wrong in chat.
+- **Handoff of 2026-12-15 — v0.10.0-alpha.7: old dates lose only their output PDFs.** The
   owner's words of 2026-12-15: the Settings option should "delete output PDFs only instead", "show a better
   info below it", "by default, 30 days"; the number goes into `config.toml` as
   `delete_output_pdfs_after_days`; "data related settings should go to config. app related (not touching

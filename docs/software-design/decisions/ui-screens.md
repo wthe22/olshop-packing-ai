@@ -326,5 +326,16 @@ that matches, a warning that it is left out and a confirm; for a changed order, 
 "choose later", saved in a later batch. Earlier (2026-11-29): an order in the files twice may need a look
 at the platform before deciding which copy is right.
 
+## D-UI-36 — Search starts with the last 7 days and both ID boxes
+
+**Decision.** Search opens, and **Reset** sets it back, with the dates *Last 7 days* (today and the six
+dates before it) and two boxes, *Order ID contains* and *Tracking ID contains*. A box left empty holds every
+order, an order without a tracking ID too, so filling one box searches as a single box did. The boxes are
+still kept while the program runs; the dates are not. It changes D-UI-16's first box and the dates that
+started from the viewed day.
+
+**Why.** The owner's words (2026-12-15): "make date search last 7 days by default on today's date, and show
+order id contains and tracking id contains by default".
+
 **Applies to.** [Repeated orders](../ui/duplicates.md), [New batch](../ui/new-batch.md),
 [duplicates](../app/duplicates.md#choosing).

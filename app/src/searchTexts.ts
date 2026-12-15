@@ -29,7 +29,7 @@ export const searchTexts = {
   rangeUntil: "Last date",
   search: "Search",
   reset: "Reset",
-  resetTitle: "Empty the boxes and set the dates back to the viewed day",
+  resetTitle: "Empty the boxes and set the dates back to the last 7 days",
   // Running work and how far it has come: the dates read by the search (at the top, or under the
   // cards for the next page), the export, Select all's count, or the reprint's gathering of every
   // order.

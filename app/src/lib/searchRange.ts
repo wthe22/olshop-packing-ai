@@ -9,8 +9,7 @@ export interface DateRange {
   to: string;
 }
 
-// The Dates list, its first choice the default. *Viewed day* is left out while the viewed date is
-// today: it would be *Today* twice.
+// The Dates list. *Viewed day* is left out while the viewed date is today: it would be *Today* twice.
 export function rangePresets(viewedDay: string, today: string): RangePreset[] {
   const ending: RangePreset[] = ["today", "yesterday", "week", "month", "custom", "all"];
   return viewedDay === today ? ending : ["viewed", ...ending];

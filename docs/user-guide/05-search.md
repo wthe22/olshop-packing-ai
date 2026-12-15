@@ -4,14 +4,15 @@
 
 **Search** opens over the screen; **Close** returns. Searching changes nothing.
 
-- Build the filter with the same boxes as the sort rules. The first box is *Order ID contains*, so a
-  part of an ID is enough, e.g. *Order ID contains 00000012*.
-  The first box has the cursor when Search opens, and **Enter** searches: scan an Order ID barcode and
-  its order is found at once. For a tracking ID, switch the box to *Tracking ID* first.
+- Build the filter with the same boxes as the sort rules. The first boxes are *Order ID contains* and
+  *Tracking ID contains*, so a part of either ID is enough, e.g. *Tracking ID contains 00000012*; a box
+  left empty does not narrow the search.
+  The Order ID box has the cursor when Search opens, and **Enter** searches: scan an Order ID barcode and
+  its order is found at once. For a tracking ID, click the *Tracking ID* box first.
   Search opens again with the boxes as they were left, until the program is closed; **Reset** empties them
-  and sets the dates back to the viewed day.
-- **Dates**: **Viewed day** (the date the Day screen shows, the default; not listed when that is today),
-  **Today**, **Yesterday**, **Last 7 days**, **Last 30 days**, **Custom range** (pick the first and last
+  and sets the dates back to the last 7 days.
+- **Dates**: **Last 7 days** (the default), **Viewed day** (the date the Day screen shows; not listed when
+  that is today), **Today**, **Yesterday**, **Last 30 days**, **Custom range** (pick the first and last
   date) or **All days**, of every account, then **Search**: "3 orders in 2 batches" and one card per order.
 - The orders come 100 at a time: scroll down near the end for the next 100. While dates are still to be
   read the count says *200+ orders found*, and the full count comes once every date is read. A long search
