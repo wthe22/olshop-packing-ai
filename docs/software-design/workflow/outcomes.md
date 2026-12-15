@@ -15,7 +15,7 @@ out** is not saved and is listed on the Day card; **refused** changes nothing.
 | A file that is not a `.pdf` | Not added | — |
 | The same path or the same bytes as a listed file | Listed once, a line naming the other | — |
 | A file read by a saved batch of the date | *used in batch 2*; it can be read, its orders are found as already saved | — |
-| A file that does not open as a PDF | Stop: *Not a readable PDF* | — |
+| A file that does not open as a PDF | Marked *Not a readable PDF* as soon as it is added. **Read labels** still reads the other files, so all their problems show too, then stops before the Plan screen; with no other file it stops at once | — |
 
 ## Reading the pages ([steps 4–5](02-read.md#5-copies-and-orders))
 
