@@ -9,7 +9,13 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-15)
 
-- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.11: New courier, and couriers in Settings.** The
+- **Handoff of 2026-12-15 (latest) — a question: one page the app cannot read must not stop the batch.**
+  The owner's rule of thumb: "if most page passes withuot errors, but one page couldnt be parsed, the
+  program should handle this unknown gracefully". What to review: the five changes and the options in
+  [Q-APP-29](../../software-design/questions/app.md). Where to answer: in chat. With the answer, build the
+  chosen changes in full (with the `day.toml` migration if 4 is in), record it in `decisions/` and remove
+  the question.
+- **Handoff of 2026-12-15 — v0.10.0-alpha.11: New courier, and couriers in Settings.** The
   owner's words of 2026-12-15: "i want a ui for creating new courier"; "you draft the regex then i fix it
   if its wrong"; "Also a Couriers card in Settings"
   ([D-UI-38](../../software-design/decisions/ui-screens.md)). The logo question has **New courier**: a name and a tracking ID regex drafted from the label, with a
