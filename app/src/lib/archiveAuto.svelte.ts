@@ -1,17 +1,17 @@
-// Settings › *Delete all PDFs of dates older than* (ui/settings.md): the number of days and Off / On.
-// Turning it on and a changed number ask first when they would delete any now; **Off** removes the
-// number.
+// Settings › *Delete output PDFs of dates older than* (ui/settings.md): the number of days and Off /
+// On. Turning it on and a changed number ask first when they would delete any now; **Off** removes
+// the number.
 
 import * as api from "./api/archive";
 import type { Archiving } from "./archiving.svelte";
 
 // The number the box starts with.
-export const FIRST_DAYS = 60;
+export const FIRST_DAYS = 30;
 
 export class ArchiveAuto {
   // The number box.
   days = $state(FIRST_DAYS);
-  // On: `packing-app.toml` holds the number.
+  // On: `config.toml` holds the number.
   auto = $state(false);
   error = $state<string | null>(null);
 
@@ -23,7 +23,7 @@ export class ArchiveAuto {
 
   load = async () => {
     await this.attempt(async () => {
-      const days = await api.archiveAfterDays();
+      const days = await api.deleteOutputPdfsAfterDays();
       this.auto = days !== null;
       this.days = days ?? FIRST_DAYS;
     });
@@ -36,7 +36,7 @@ export class ArchiveAuto {
       return;
     }
     await this.attempt(async () => {
-      await api.setArchiveAfterDays(null);
+      await api.setDeleteOutputPdfsAfterDays(null);
       this.auto = false;
     });
   };
@@ -48,19 +48,19 @@ export class ArchiveAuto {
     if (this.auto) await this.apply(days);
   };
 
-  // Write `days`, asking first when it would delete any date's PDFs now, and delete those at once.
-  // Cancelled, the number written before stays.
+  // Write `days`, asking first when it would delete any date's output PDFs now, and delete those at
+  // once. Cancelled, the number written before stays.
   private apply = async (days: number) => {
     await this.attempt(async () => {
       const scope: api.ArchiveScope = { kind: "older_than", days };
       const preview = await api.archivePreview(scope);
       const archives = preview.dates.length > 0;
       const { dates, pdfs, bytes } = preview;
-      if (archives && !(await this.archiving.ask("all", dates, dates, pdfs, bytes))) {
+      if (archives && !(await this.archiving.ask("outputs", dates, dates, pdfs, bytes))) {
         await this.load();
         return;
       }
-      await api.setArchiveAfterDays(days);
+      await api.setDeleteOutputPdfsAfterDays(days);
       this.auto = true;
       if (archives) await this.archiving.run(scope);
     });

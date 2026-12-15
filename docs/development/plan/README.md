@@ -7,9 +7,20 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-14)
+## Status (2026-12-15)
 
-- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.6: repeated orders are settled on the file list.** The
+- **Handoff of 2026-12-15 (latest) — v0.10.0-alpha.7: old dates lose only their output PDFs.** The
+  owner's words of 2026-12-15: the Settings option should "delete output PDFs only instead", "show a better
+  info below it", "by default, 30 days"; the number goes into `config.toml` as
+  `delete_output_pdfs_after_days`; "data related settings should go to config. app related (not touching
+  data) should go to app" ([D-APP-57](../../software-design/decisions/date-files.md)). Settings reads
+  *Delete output PDFs of dates older than [30] days*, off until turned on, and under it *Done each time
+  Packing starts. The input PDFs and the orders stay: Open and Print make an output PDF again.* Turning it
+  on asks the output PDFs question; each start then deletes the old dates' output PDFs, and the open Day
+  screen shows it at once. What to do: on a copy of the data folder, turn it on and read the question; open
+  Cleanup and see the old dates as *Output PDFs deleted* with their inputs; open one and **Open** a group
+  PDF; look at `config.toml`. Write anything wrong in chat.
+- **Handoff of 2026-12-15 — v0.10.0-alpha.6: repeated orders are settled on the file list.** The
   owner's words of 2026-12-15: the Repeated orders screen was confusing and did not fit the two cases the
   owner knows, a download printed again and an order whose shipping changed; a read problem keeps the batch
   on the read screen until everything is settled ([D-UI-35](../../software-design/decisions/ui-screens.md)).

@@ -4,11 +4,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
-// What archiving deletes: every PDF, or every PDF but the label PDFs.
+// What a cleanup deletes: every known PDF, or the output PDFs only.
 export type ArchiveWhat = "all" | "outputs";
 
 // The dates an archive is asked for: the ticked dates (every PDF, or the output PDFs only), or the
-// dates more than `days` days before today (every PDF).
+// dates more than `days` days before today (their output PDFs).
 export type ArchiveScope =
   | { kind: "dates"; dates: string[]; what: ArchiveWhat }
   | { kind: "older_than"; days: number };
@@ -37,7 +37,7 @@ export interface ArchiveRow {
   // Every file of its folder together, in bytes.
   size_bytes: number;
   archived: boolean;
-  // Its output PDFs were removed, its label PDFs kept.
+  // Its output PDFs were removed, its input PDFs kept.
   outputs_removed: boolean;
   // The input PDFs and the output PDFs in its folder, and their sizes; the size of its data files
   // (`day.toml`, `orders.csv`, `order-contents.toml`) and of every other file.
@@ -74,8 +74,8 @@ export interface LeftPdf {
 }
 
 export interface ArchiveOutcome {
-  // The dates archived now.
-  archived: string[];
+  // The dates any PDF was deleted of now.
+  cleaned: string[];
   left: LeftPdf[];
 }
 
@@ -90,8 +90,9 @@ export const archiveScope = (scope: ArchiveScope): Promise<ArchiveOutcome> =>
 export const onArchiveStep = (handler: (step: ArchiveStep) => void): Promise<UnlistenFn> =>
   listen<ArchiveStep>("archive-step", (event) => handler(event.payload));
 
-// *Automatic*: its number of days; `null`: off.
-export const archiveAfterDays = (): Promise<number | null> => invoke("archive_after_days");
+// Settings' *Delete output PDFs of dates older than*, kept in the data folder's `config.toml`: its
+// number of days; `null`: off.
+export const deleteOutputPdfsAfterDays = (): Promise<number | null> => invoke("delete_output_pdfs_after_days");
 
-export const setArchiveAfterDays = (days: number | null): Promise<void> =>
-  invoke("set_archive_after_days", { days });
+export const setDeleteOutputPdfsAfterDays = (days: number | null): Promise<void> =>
+  invoke("set_delete_output_pdfs_after_days", { days });

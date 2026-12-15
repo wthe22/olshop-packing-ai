@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Settings: the theme, the data folder with archiving old dates on its own and **Check data**, *About* with
+  // Settings: the theme, the data folder with deleting old output PDFs and **Check data**, *About* with
   // **View Changelog**, and *Version support*, as full-width groups of rows (the setting at the left,
   // its control at the right). Every other choice has one fixed default, shown where it acts.
   import { untrack } from "svelte";

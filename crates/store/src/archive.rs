@@ -16,7 +16,7 @@ use crate::StoreError;
 use crate::date::{DateFiles, DateFolder};
 use crate::day::{DAY_TOML, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV};
 use crate::files::files_in;
-use crate::inputs::{is_known_input, live_inputs};
+use crate::inputs::{is_input_name, is_known_input, live_inputs};
 use crate::working::working_of;
 
 /// Whether a date folder holding `live_inputs` (its live batches' input file names) is archived.
@@ -137,12 +137,13 @@ pub struct Archived {
     pub archived: bool,
 }
 
-/// The folder holds a PDF: without one, nothing of it can be archived. A cheap look before
-/// [`plan_archive`] reads the date's files, as an archived date stays without its PDFs.
-pub fn holds_pdf(dir: &Path) -> Result<bool, StoreError> {
-    Ok(files_in(dir)?
-        .iter()
-        .any(|name| name.to_lowercase().ends_with(".pdf")))
+/// The folder holds a PDF a cleanup of `what` might delete: any PDF, or for the outputs one not named
+/// as a stored input. Without one, nothing of it is cleaned up. A cheap look before [`plan_archive`]
+/// reads the date's files, as a cleaned-up date stays without those PDFs.
+pub fn holds_pdf(dir: &Path, what: ArchiveWhat) -> Result<bool, StoreError> {
+    Ok(files_in(dir)?.iter().any(|name| {
+        name.to_lowercase().ends_with(".pdf") && (what == ArchiveWhat::All || !is_input_name(name))
+    }))
 }
 
 /// A date folder looked at once: the sizes the Cleanup page shows, and what each cleanup would

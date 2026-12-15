@@ -17,6 +17,35 @@ journal, the stored input PDFs are the second copy: an Order ID Excel broke is r
 
 **Applies to.** [save › When a date opens](../data/save.md#when-a-date-opens), [Day](../ui/day.md).
 
+## D-APP-57 — Old dates lose only their output PDFs on their own, by a number in `config.toml`
+
+**Decision.**
+1. Settings' row reads *Delete output PDFs of dates older than [30] days*, *Off* to begin with. When on,
+   each start deletes the known output PDFs of the dates older than the number; their input PDFs and orders
+   stay, so **Open** and **Print** make an output PDF again. Turning it on, or a changed number, asks the
+   Cleanup page's output-PDFs question when it would delete any now.
+2. Under it: *Done each time Packing starts. The input PDFs and the orders stay: Open and Print make an
+   output PDF again.*
+3. The number is `delete_output_pdfs_after_days` of the data folder's `config.toml`, at least 1; missing:
+   off. `archive_after_days` of `packing-app.toml` is gone (it was never set). No schema changes.
+4. A setting that touches the data goes into `config.toml`; one that only touches the program (where its
+   data folder is, the theme) into `packing-app.toml`.
+
+**Why.** The owner (2026-12-15): "i want this to be adjusted to delete output PDFs only instead. then show
+a better info below it. by default, 30 days"; "it should be put at config.toml. rename the key too, since
+its not archive anymore"; "data related settings should go to config. app related (not touching data)
+should go to app". *By default, 30 days* is built as the number the box starts with; the setting stays off
+until turned on, so nothing is deleted before the owner chooses it. A cleanup setting changes the data, so it
+travels with the data folder, as the rules do ([D-APP-30](app-features.md)).
+
+**Changes.** [D-APP-55](#d-app-55--cleanup-known-pdfs-only-two-buttons-no-summary-pdf-at-save)'s Settings
+row and its all-PDFs question; [D-APP-54](#d-app-54--archive-may-delete-the-output-pdfs-only-the-records-stay-the-truth)'s
+and [D-APP-43](#d-app-43--archive-deletes-a-dates-pdfs-and-keeps-its-data-one-page-holds-it)'s *Automatic*.
+
+**Applies to.** [Settings](../ui/settings.md), [cleanup](../app/archive.md#cleaning-up),
+[Cleanup](../ui/archive.md), [config](../rules-file/config.md#deleting-old-output-pdfs),
+[data](../data/README.md#the-files).
+
 ## D-APP-56 — Each change in a working folder of its own; one that did not finish is always asked about
 
 **Decision.**
@@ -49,7 +78,7 @@ An undo leaves no gap in the input numbers. A reprint's orders must stay where i
 
 ## D-APP-55 — Cleanup: known PDFs only, two buttons, no summary PDF at save
 
-**Decision.**
+**Decision.** *(Settings' row and its question are changed by [D-APP-57](#d-app-57--old-dates-lose-only-their-output-pdfs-on-their-own-by-a-number-in-configtoml).)*
 1. The Archive page is **Cleanup** (panel button *Cleanup*, trash icon). The word archive is gone from the
    screens: a date whose PDFs were all deleted says *All PDFs deleted*; one whose output PDFs were deleted,
    *Output PDFs deleted* (Cleanup page). Settings reads *Delete all PDFs of dates older than [60] days*, hint
@@ -103,7 +132,7 @@ choice and Day line; [D-APP-16](app-features.md)'s summary PDF at save.
 
 ## D-APP-54 — Archive may delete the output PDFs only; the records stay the truth
 
-**Decision.** *(The foot choice and the Day line are changed by [D-APP-55](#d-app-55--cleanup-known-pdfs-only-two-buttons-no-summary-pdf-at-save).)* The Archive page's foot has a choice beside **Archive**: *All PDFs* · *Output PDFs only*.
+**Decision.** *(The foot choice and the Day line are changed by [D-APP-55](#d-app-55--cleanup-known-pdfs-only-two-buttons-no-summary-pdf-at-save); *Automatic* by [D-APP-57](#d-app-57--old-dates-lose-only-their-output-pdfs-on-their-own-by-a-number-in-configtoml).)* The Archive page's foot has a choice beside **Archive**: *All PDFs* · *Output PDFs only*.
 *Output PDFs only* deletes every PDF of the ticked dates but their input PDFs: the group PDFs, summary PDFs,
 reprints and day summaries. *Automatic* always deletes every PDF. Nothing is stored to say so: a date that
 is not archived and holds none of its live batches' outputs shows that its output PDFs were removed, and no

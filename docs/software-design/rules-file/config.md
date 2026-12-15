@@ -1,7 +1,7 @@
 # The config file: `config.toml`
 
-The accounts and the sort rules ([D-APP-30](../decisions/app-features.md),
-[D-APP-27](../decisions/accounts.md)). In the data folder; see [the two files](README.md) for how it is
+The accounts, the sort rules and deleting old output PDFs ([D-APP-30](../decisions/app-features.md),
+[D-APP-27](../decisions/accounts.md), [D-APP-57](../decisions/date-files.md)). In the data folder; see [the two files](README.md) for how it is
 written, edited and checked. Its courier filters name the couriers of [`parser.toml`](parser.md).
 
 ## Schema
@@ -9,6 +9,7 @@ written, edited and checked. Its courier filters name the couriers of [`parser.t
 ```
 Root {
   schema: String // X.Y version, starts at 1.0
+  delete_output_pdfs_after_days: Option<u16> // at least 1; missing: off
   accounts: List<Account> // in the order they were made; missing: none
   label_sort_rules: List<LabelSortRule> // missing: the built-in rule `default`
 }
@@ -34,6 +35,16 @@ LabelGroupRule {
 
 LabelOrder = List<String> // "field asc" or "field desc" ("field" alone: asc); at least one, each field once
 ```
+
+## Deleting old output PDFs
+
+```toml
+delete_output_pdfs_after_days = 30
+```
+
+Each start deletes the output PDFs of the dates older than this many days; their input PDFs and orders
+stay ([cleanup](../app/archive.md#cleaning-up)). Settings writes and removes it; 0 is an error at its
+place. Missing: nothing is deleted on its own. The bundled copy has none.
 
 ## Accounts
 

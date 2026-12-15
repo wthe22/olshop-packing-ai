@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The Settings screen drawn and pressed: the theme's choice, the data folder's buttons, *Archive
-// automatically* with its question, the keys a file holds that this version does not know, *About*
+// The Settings screen drawn and pressed: the theme's choice, the data folder's buttons, deleting old
+// output PDFs with its question and what it tells under it, the keys a file holds that this version does not know, *About*
 // and *Version support*. The back end is faked; nothing is written.
 //
 // Run in `app/`: `npm test`.
@@ -56,7 +56,7 @@ function draw({ yes = true, theme = "light" } = {}) {
 const radio = (name) => screen.getByRole("radio", { name });
 
 test("the chosen theme is checked, and a press on another names it", async () => {
-  useBackend({ archive_after_days: () => null, unknown_keys: () => [] });
+  useBackend({ delete_output_pdfs_after_days: () => null, unknown_keys: () => [] });
   const { pressed } = draw({ theme: "dark" });
   assert.equal(radio(words.themes.dark).getAttribute("aria-checked"), "true");
   assert.equal(radio(words.themes.light).getAttribute("aria-checked"), "false");
@@ -65,7 +65,7 @@ test("the chosen theme is checked, and a press on another names it", async () =>
 });
 
 test("the data folder is shown with Open and Change, and About lists the facts of this copy", async () => {
-  useBackend({ archive_after_days: () => null, unknown_keys: () => [] });
+  useBackend({ delete_output_pdfs_after_days: () => null, unknown_keys: () => [] });
   const { pressed } = draw();
   assert.ok(screen.getByText("D:\\Packing\\packing-data"));
   await fireEvent.click(screen.getByRole("button", { name: words.open }));
@@ -76,7 +76,7 @@ test("the data folder is shown with Open and Change, and About lists the facts o
 });
 
 test("Version support: each stored file's schema, since the version the changelog's record names, and what it migrates, with the versions that saved it", () => {
-  useBackend({ archive_after_days: () => null, unknown_keys: () => [] });
+  useBackend({ delete_output_pdfs_after_days: () => null, unknown_keys: () => [] });
   draw();
   const record = schemaRecord(changelogText);
   const since = (file) => record.find((line) => line.file === file).since;
@@ -92,7 +92,7 @@ test("Version support: each stored file's schema, since the version the changelo
 });
 
 test("keys a file holds that this version does not know get a row, each on its own line", async () => {
-  useBackend({ archive_after_days: () => null, unknown_keys: () => ["config.toml: colour", "parser.toml: speed"] });
+  useBackend({ delete_output_pdfs_after_days: () => null, unknown_keys: () => ["config.toml: colour", "parser.toml: speed"] });
   draw();
   await waitFor(() => assert.ok(screen.getByText(words.unknownKeys)));
   assert.ok(screen.getByText("config.toml: colour"));
@@ -100,66 +100,68 @@ test("keys a file holds that this version does not know get a row, each on its o
 });
 
 test("no unknown key, no row", async () => {
-  useBackend({ archive_after_days: () => null, unknown_keys: () => [] });
+  useBackend({ delete_output_pdfs_after_days: () => null, unknown_keys: () => [] });
   draw();
   await waitFor(() => assert.equal(radio(texts.archive.off).getAttribute("aria-checked"), "true"));
   assert.equal(screen.queryByText(words.unknownKeys), null);
 });
 
-test("Archive automatically: On asks first when dates would go, then writes the number and archives", async () => {
+test("Old output PDFs: On asks first when dates would lose them, then writes the number and deletes", async () => {
   const calls = useBackend({
-    archive_after_days: () => null,
+    delete_output_pdfs_after_days: () => null,
     unknown_keys: () => [],
     archive_preview: () => ({ dates: ["2026-01-01", "2026-01-02"], bytes: 2048 }),
-    set_archive_after_days: () => undefined,
+    set_delete_output_pdfs_after_days: () => undefined,
   });
   const { pressed, archived } = draw();
   await waitFor(() => assert.equal(radio(texts.archive.off).getAttribute("aria-checked"), "true"));
+  assert.equal(screen.getByRole("spinbutton").value, "30", "30 days to begin with");
+  assert.ok(screen.getByText(texts.archive.autoHint), "what it does is told under it");
   await fireEvent.click(radio(texts.archive.on));
   await waitFor(() => assert.equal(radio(texts.archive.on).getAttribute("aria-checked"), "true"));
-  assert.deepEqual(pressed, ["ask all 2"]);
-  assert.deepEqual(archived, [{ kind: "older_than", days: 60 }]);
-  const written = calls.find((call) => call.command === "set_archive_after_days");
-  assert.deepEqual(written.args, { days: 60 });
+  assert.deepEqual(pressed, ["ask outputs 2"]);
+  assert.deepEqual(archived, [{ kind: "older_than", days: 30 }]);
+  const written = calls.find((call) => call.command === "set_delete_output_pdfs_after_days");
+  assert.deepEqual(written.args, { days: 30 });
 });
 
-test("Archive automatically: cancelled, it stays off and writes nothing", async () => {
+test("Old output PDFs: cancelled, it stays off and writes nothing", async () => {
   const calls = useBackend({
-    archive_after_days: () => null,
+    delete_output_pdfs_after_days: () => null,
     unknown_keys: () => [],
     archive_preview: () => ({ dates: ["2026-01-01"], bytes: 1024 }),
   });
   const { archived } = draw({ yes: false });
   await waitFor(() => assert.equal(radio(texts.archive.off).getAttribute("aria-checked"), "true"));
   await fireEvent.click(radio(texts.archive.on));
-  await waitFor(() => assert.ok(calls.filter((call) => call.command === "archive_after_days").length >= 2));
+  await waitFor(() => assert.ok(calls.filter((call) => call.command === "delete_output_pdfs_after_days").length >= 2));
   assert.equal(radio(texts.archive.off).getAttribute("aria-checked"), "true");
   assert.deepEqual(archived, []);
   assert.equal(
-    calls.some((call) => call.command === "set_archive_after_days"),
+    calls.some((call) => call.command === "set_delete_output_pdfs_after_days"),
     false,
   );
 });
 
-test("Archive automatically: a number typed while on is written when the box is left", async () => {
+test("Old output PDFs: a number typed while on is written when the box is left", async () => {
   const calls = useBackend({
-    archive_after_days: () => 30,
+    delete_output_pdfs_after_days: () => 30,
     unknown_keys: () => [],
     archive_preview: () => ({ dates: [], bytes: 0 }),
-    set_archive_after_days: () => undefined,
+    set_delete_output_pdfs_after_days: () => undefined,
   });
   draw();
   const box = screen.getByRole("spinbutton");
   await waitFor(() => assert.equal(box.value, "30"));
   box.value = "45";
   await fireEvent.blur(box);
-  await waitFor(() => assert.ok(calls.some((call) => call.command === "set_archive_after_days")));
-  assert.deepEqual(calls.find((call) => call.command === "set_archive_after_days").args, { days: 45 });
+  await waitFor(() => assert.ok(calls.some((call) => call.command === "set_delete_output_pdfs_after_days")));
+  assert.deepEqual(calls.find((call) => call.command === "set_delete_output_pdfs_after_days").args, { days: 45 });
 });
 
 test("a refused read shows its reason in place of the hint", async () => {
   useBackend({
-    archive_after_days: () => {
+    delete_output_pdfs_after_days: () => {
       throw new Error("packing-app.toml cannot be read");
     },
     unknown_keys: () => [],

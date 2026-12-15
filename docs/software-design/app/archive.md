@@ -2,8 +2,7 @@
 
 A date kept with as little storage as possible ([D-APP-43](../decisions/date-files.md),
 [D-APP-55](../decisions/date-files.md)). **Cleanup** deletes the PDFs of a date's records and nothing else.
-The page is [Cleanup](../ui/archive.md); the file is still `archive.md`, and the code and
-`archive_after_days` keep the old word.
+The page is [Cleanup](../ui/archive.md); the file is still `archive.md`, and the code keeps the old word.
 
 ## Known PDFs only
 
@@ -34,12 +33,14 @@ A date with some input PDFs missing is not cleaned up: it shows the missing inpu
 - **By hand**: ticked dates on the [Cleanup](../ui/archive.md) page, asked first
   ([D-APP-55](../decisions/date-files.md)). A date with any known PDF has a tick; **Delete Output PDFs** acts
   on the ticked dates that hold a known output PDF.
-- **On its own**: when Settings' *Delete all PDFs of dates older than [60] days* is on, every older date
-  (counted from today) that still holds a known PDF is cleaned of all its PDFs at each start
+- **On its own**: when Settings' *Delete output PDFs of dates older than [30] days* is on, every older
+  date (counted from today) that still holds a known output PDF loses its output PDFs at each start
   ([01 Start](../workflow/01-start-and-open.md#1-start)), without a question and with the same progress
-  dialog. The number is `archive_after_days` of `packing-app.toml` ([data](../data/README.md#the-files));
-  missing: off. A date folder that holds no PDF is passed over without reading its files
-  ([D-APP-48](../decisions/app.md)).
+  dialog ([D-APP-57](../decisions/date-files.md)). Its input PDFs stay, so it is a date with output PDFs
+  deleted (below); an output PDF that **Open** or **Print** made again goes at the next start. The number is
+  `delete_output_pdfs_after_days` of the data folder's `config.toml`
+  ([config](../rules-file/config.md#deleting-old-output-pdfs)); missing: off. A date folder that holds no
+  PDF but its stored input PDFs is passed over without reading its files ([D-APP-48](../decisions/app.md)).
 - **How**: under the data folder's lock ([One writer](../data/README.md#one-writer)), date by date, oldest
   first: the outputs first, the inputs last, so a date that stops half way can be cleaned again. A file
   Windows refuses to delete (open in a viewer) is left and named; the rest go on. More than one date shows

@@ -1,7 +1,7 @@
 //! The files the app keeps (data/README.md): `packing-app.toml` beside the program, the app's own
-//! preferences (the data folder, the theme and archiving on its own); and, inside the data folder, `parser.toml` (how
-//! labels are read) and `config.toml` (the accounts and the sort rules), each written from the
-//! bundled copy when it is missing and from then on the owner's.
+//! preferences (the data folder and the theme); and, inside the data folder, `parser.toml` (how
+//! labels are read) and `config.toml` (the accounts, the sort rules and deleting old output PDFs),
+//! each written from the bundled copy when it is missing and from then on the owner's.
 
 use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};
@@ -48,7 +48,6 @@ struct Root {
     data_dir: Option<PathBuf>,
     #[serde(default)]
     theme: Theme,
-    archive_after_days: Option<u16>,
 }
 
 /// `packing-app.toml`'s text; empty when the file is missing.
@@ -143,21 +142,6 @@ pub(crate) fn theme(program: &Path) -> Result<Theme, String> {
 pub(crate) fn set_theme(program: &Path, theme: Theme) -> Result<(), String> {
     read_root(program)?;
     write_key(program, "theme", Some(theme.as_str().into()))
-}
-
-/// The number of days after which a date is archived at start; none: off.
-pub(crate) fn archive_after_days(program: &Path) -> Result<Option<u16>, String> {
-    Ok(read_root(program)?.archive_after_days)
-}
-
-/// Write `archive_after_days` into `packing-app.toml`, or remove it with `None`, the rest kept.
-pub(crate) fn set_archive_after_days(program: &Path, days: Option<u16>) -> Result<(), String> {
-    read_root(program)?;
-    write_key(
-        program,
-        "archive_after_days",
-        days.map(|days| i64::from(days).into()),
-    )
 }
 
 /// The keys of `packing-app.toml`, `parser.toml` and `config.toml` this version does not know, as

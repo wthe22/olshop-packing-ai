@@ -14,7 +14,7 @@ in [workflow/](../workflow/README.md).
 | The truth | `day.toml`, `orders.csv` and `order-contents.toml` per date, for all accounts; every other file is an input or an output ([data](../data/README.md)) |
 | Order data | All of it comes from the label and its packing slip ([D-APP-4](../decisions/app.md)) |
 | Plain labels (no packing slip) | **Refused**: the batch stops and asks for the *Shipping label + Packing slip* download |
-| Cleanup | A date's known PDFs deleted, its data kept; by hand, for a range, or on its own after a number of days ([cleanup](archive.md)) |
+| Cleanup | A date's known PDFs deleted, its data kept; by hand, for a range; its output PDFs on their own after a number of days ([cleanup](archive.md)) |
 | Sorting | A sort rule from `config.toml`, chosen per batch, applied as a proposal; the owner can skip, move or add a group for this batch before saving ([Plan](../ui/plan.md)) |
 | Outputs | One PDF per label group, `{batch}-{code} {name} x{count}.pdf`, and no summary PDF: a summary is made from the records, saved on request ([groups](../labels/groups.md), [summary PDF](../labels/summary-pdf.md)) |
 | Correctness | An independent verifier checks every output before it is committed ([verification](verification.md)) |

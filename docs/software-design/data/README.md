@@ -12,10 +12,10 @@ Where the app keeps what it knows. The rules that fill the files are in [../work
 ```
 Packing.exe
 pdfium.dll
-packing-app.toml          where the data folder is, the theme, deleting old PDFs on its own
+packing-app.toml          where the data folder is, the theme
 packing-data\             the data folder (its name is the owner's choice)
   parser.toml             how labels are read: couriers, courier clues
-  config.toml             the accounts and the sort rules
+  config.toml             the accounts, the sort rules, deleting old output PDFs on its own
   2026-10-07\ …           one folder per date, every file of the date directly in it:
     day.toml              the truth, with orders.csv and order-contents.toml
     orders.csv
@@ -30,9 +30,12 @@ packing-data\             the data folder (its name is the owner's choice)
       replaced\           the date's three files, and the files it takes away, until it is done
 ```
 
-- `packing-app.toml` (beside the program): the app's preferences. Written at the first start
-  ([Start](../ui/start.md)), by Settings › **Change**, **Theme** and **Delete all PDFs of dates older than**; each write keeps
-  the other values.
+- `packing-app.toml` (beside the program): the program's own preferences, nothing that touches the data.
+  Written at the first start ([Start](../ui/start.md)), by Settings › **Change** and **Theme**; each write
+  keeps the other values.
+- A setting that touches the data goes into the data folder's `config.toml`, one that only touches the
+  program into `packing-app.toml` ([D-APP-30](../decisions/app-features.md),
+  [D-APP-57](../decisions/date-files.md)).
 - `parser.toml` and `config.toml` (in the data folder): the owner's rules
   ([rules files](../rules-file/README.md)). Written from the copies bundled in the program when missing;
   from then on they are the owner's. They travel with the data folder, so a copy on another PC that uses
@@ -43,7 +46,6 @@ Root {
   schema: String // X.Y version, starts at 1.0
   data_dir: Path // absolute, or relative to the program's folder
   theme: Theme   // system (missing: system) | light | dark ([D-UI-8](../decisions/ui.md))
-  archive_after_days: Option<u16> // delete the PDFs of dates older than this ([cleanup](../app/archive.md)); missing: off
 }
 ```
 A date folder holds the work of one date for every account ([accounts](../app/accounts.md)); batch numbers

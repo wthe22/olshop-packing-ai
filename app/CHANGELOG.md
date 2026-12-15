@@ -39,6 +39,19 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.7 — 2026-12-15
+
+### Settings
+- [Changed] Old dates lose only their output PDFs on their own
+  *Delete output PDFs of dates older than* starts at 30 days and stays off until you turn it on. Each start
+  deletes those output PDFs; the input PDFs and orders stay, so **Open** and **Print** make them again.
+- [Improved] The line under it says when it runs and what stays
+
+### Data files
+- [Changed] That number is kept in the data folder's `config.toml`
+  As `delete_output_pdfs_after_days`, so every PC on the data folder does the same. `packing-app.toml`
+  keeps only what touches the program: the data folder and the theme.
+
 ## 0.10.0-alpha.6 — 2026-12-15
 
 ### Reading labels

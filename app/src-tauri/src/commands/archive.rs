@@ -1,12 +1,14 @@
 //! The Cleanup page (ui/archive.md): every date with its orders, its size by part and what each
 //! cleanup would delete; a date's known PDFs deleted and its data kept, for the ticked dates (all
-//! its PDFs or its output PDFs) or the dates older than `archive_after_days` (Settings, and at
-//! start); what that would delete, asked first.
+//! its PDFs or its output PDFs) or the output PDFs of the dates older than
+//! `delete_output_pdfs_after_days` of `config.toml` (Settings, and at start); what that would
+//! delete, asked first.
 
 use std::path::Path;
 
 use jiff::ToSpan;
 use jiff::civil::Date;
+use packing_engine::workflows::write_delete_output_pdfs_after_days;
 use packing_store::{
     ArchivePlan, ArchiveWhat, DateFolder, NotArchivable, StoreError, archive, dates, folder_size,
     holds_pdf, look_at_date, plan_archive,
@@ -31,7 +33,7 @@ pub enum ArchiveScope {
         #[serde(default)]
         what: ArchiveWhat,
     },
-    /// The dates more than `days` days before today.
+    /// The dates more than `days` days before today: their output PDFs.
     OlderThan { days: u16 },
 }
 
@@ -59,11 +61,11 @@ impl ArchiveScope {
         })
     }
 
-    /// What it deletes: *Automatic* always every PDF.
+    /// What it deletes: Settings' number, the output PDFs only.
     fn what(&self) -> ArchiveWhat {
         match self {
             ArchiveScope::Dates { what, .. } => *what,
-            ArchiveScope::OlderThan { .. } => ArchiveWhat::All,
+            ArchiveScope::OlderThan { .. } => ArchiveWhat::Outputs,
         }
     }
 }
@@ -95,8 +97,8 @@ pub struct LeftPdf {
 
 #[derive(Debug, Serialize)]
 pub struct ArchiveOutcome {
-    /// The dates archived now.
-    archived: Vec<String>,
+    /// The dates any PDF was deleted of now: the screens that show them are read again.
+    cleaned: Vec<String>,
     left: Vec<LeftPdf>,
 }
 
@@ -108,7 +110,7 @@ fn plans(dir: &Path, scope: &ArchiveScope) -> Result<Vec<ArchivePlan>, String> {
     let mut plans = Vec::new();
     for date in scope.dates(&all, today)? {
         let folder = DateFolder::new(dir, date);
-        if !holds_pdf(folder.dir()).map_err(|error| error.to_string())? {
+        if !holds_pdf(folder.dir(), scope.what()).map_err(|error| error.to_string())? {
             continue;
         }
         match plan_archive(&folder, today, scope.what()) {
@@ -144,7 +146,7 @@ pub(crate) fn archive_dates(
         let plans = plans(&data.dir, scope)?;
         let of = plans.len();
         let mut outcome = ArchiveOutcome {
-            archived: Vec::new(),
+            cleaned: Vec::new(),
             left: Vec::new(),
         };
         for (at, plan) in plans.into_iter().enumerate() {
@@ -162,8 +164,8 @@ pub(crate) fn archive_dates(
             {
                 data.day = None;
             }
-            if done.archived {
-                outcome.archived.push(date.to_string());
+            if !done.deleted.is_empty() {
+                outcome.cleaned.push(date.to_string());
             }
             outcome
                 .left
@@ -316,18 +318,32 @@ pub async fn archive_page(app: AppHandle) -> Result<ArchivePage, String> {
     .map_err(|error| format!("the Archive page stopped: {error}"))?
 }
 
-/// The Archive page's *Automatic*: its number of days; none: off.
+/// Write Settings' number into the data folder's `config.toml`, or remove it with `None`, under
+/// the data folder's lock so another copy's change to the file is kept. Read-only, nothing.
+pub(crate) fn set_days(state: &AppState, days: Option<u16>) -> Result<(), String> {
+    state.write_data(|_, _| {
+        settings::change_config(state.program(), |parser, config| {
+            write_delete_output_pdfs_after_days(parser, config, days)
+                .map_err(|error| error.to_string())
+        })
+    })?;
+    Ok(())
+}
+
+/// Settings' *Delete output PDFs of dates older than*: its number of days; none: off.
 #[tauri::command]
-pub fn archive_after_days(state: State<'_, AppState>) -> Result<Option<u16>, String> {
-    settings::archive_after_days(state.program())
+pub fn delete_output_pdfs_after_days(state: State<'_, AppState>) -> Result<Option<u16>, String> {
+    Ok(settings::workflows(state.program())?
+        .1
+        .delete_output_pdfs_after_days)
 }
 
 #[tauri::command]
-pub fn set_archive_after_days(state: State<'_, AppState>, days: Option<u16>) -> Result<(), String> {
-    if days == Some(0) {
-        return Err("Automatic archiving takes at least 1 day.".to_string());
-    }
-    settings::set_archive_after_days(state.program(), days)
+pub fn set_delete_output_pdfs_after_days(
+    state: State<'_, AppState>,
+    days: Option<u16>,
+) -> Result<(), String> {
+    set_days(&state, days)
 }
 
 #[cfg(test)]

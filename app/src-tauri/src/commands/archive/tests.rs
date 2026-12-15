@@ -11,7 +11,7 @@ use super::*;
 use crate::commands::day::{overview, revert};
 use crate::commands::panel::panel;
 use crate::commands::start::use_folder;
-use crate::settings::{self, DEFAULT_DATA_DIR, Theme};
+use crate::settings::{self, DEFAULT_DATA_DIR};
 use crate::{ARCHIVED, testing};
 
 #[test]
@@ -142,9 +142,6 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
         "today has no tick"
     );
 
-    let asked = preview(&state, &ArchiveScope::OlderThan { days: 60 }).unwrap();
-    assert_eq!(asked.dates, [old.to_string()]);
-    assert_eq!(asked.pdfs, 3);
     let all = preview(&state, &ticked(&[old, recent, today])).unwrap();
     assert_eq!(
         all.dates,
@@ -160,7 +157,7 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
             .push((step.date, step.number, step.of));
     })
     .unwrap();
-    assert_eq!(done.archived, [old.to_string()]);
+    assert_eq!(done.cleaned, [old.to_string()]);
     assert!(done.left.is_empty());
     assert_eq!(*steps.lock().unwrap(), [(old.to_string(), 1, 1)]);
 
@@ -224,10 +221,12 @@ fn delete_output_pdfs_keeps_the_input_pdfs_and_the_date_says_so() {
     };
     assert_eq!(preview(&state, &outputs).unwrap().pdfs, 2);
     let done = archive_dates(&state, &outputs, &|_| {}).unwrap();
-    assert!(
-        done.archived.is_empty() && done.left.is_empty(),
-        "not archived"
+    assert_eq!(
+        done.cleaned,
+        [day.as_str()],
+        "told, so the Day screen is read again"
     );
+    assert!(done.left.is_empty());
 
     let after = page_row(&state, recent);
     assert_eq!(
@@ -261,6 +260,39 @@ fn delete_output_pdfs_keeps_the_input_pdfs_and_the_date_says_so() {
 }
 
 #[test]
+fn settings_number_deletes_only_the_output_pdfs_of_the_older_dates() {
+    let (_program, state, [old, recent, _]) = three_dates("app-archive-older");
+    let older = ArchiveScope::OlderThan { days: 30 };
+    let asked = preview(&state, &older).unwrap();
+    assert_eq!(
+        (asked.dates, asked.pdfs),
+        (vec![old.to_string()], 2),
+        "the two group PDFs of the date 100 days ago"
+    );
+    let done = archive_dates(&state, &older, &|_| {}).unwrap();
+    assert_eq!(done.cleaned, [old.to_string()]);
+    let row = page_row(&state, old);
+    assert_eq!(
+        (
+            &row["archived"],
+            &row["outputs_removed"],
+            &row["input_pdfs"]
+        ),
+        (&Value::Bool(false), &Value::Bool(true), &Value::from(1)),
+        "its input PDF stays"
+    );
+    assert_eq!(
+        page_row(&state, recent)["output_pdfs"],
+        2,
+        "10 days ago: kept"
+    );
+    assert!(
+        preview(&state, &older).unwrap().dates.is_empty(),
+        "nothing left to delete at the next start"
+    );
+}
+
+#[test]
 fn read_only_archives_nothing() {
     let (_program, state, [old, ..]) = three_dates("app-archive-read-only");
     state
@@ -275,21 +307,45 @@ fn read_only_archives_nothing() {
 }
 
 #[test]
-fn archive_after_days_is_written_and_removed_with_the_other_settings_kept() {
-    let program = TempDir::new("app-archive-setting");
-    let dir = program.path().join(DEFAULT_DATA_DIR);
-    settings::set_data_dir(program.path(), &dir).unwrap();
-    settings::set_theme(program.path(), Theme::Dark).unwrap();
-    assert_eq!(settings::archive_after_days(program.path()).unwrap(), None);
-    for days in [Some(60), Some(1), None] {
-        settings::set_archive_after_days(program.path(), days).unwrap();
-        assert_eq!(settings::archive_after_days(program.path()).unwrap(), days);
-        assert_eq!(settings::theme(program.path()).unwrap(), Theme::Dark);
-        assert_eq!(
-            settings::data_dir(program.path()).unwrap(),
-            Some(dir.clone())
-        );
-    }
-    let written = fs::read_to_string(program.path().join(settings::APP_FILE)).unwrap();
-    assert!(!written.contains("archive_after_days"), "{written}");
+fn settings_number_is_kept_in_the_data_folders_config_and_read_only_writes_none() {
+    let (program, state, _) = three_dates("app-archive-setting");
+    let days = || {
+        settings::workflows(program.path())
+            .unwrap()
+            .1
+            .delete_output_pdfs_after_days
+    };
+    assert_eq!(days(), None);
+    set_days(&state, Some(30)).unwrap();
+    assert_eq!(days(), Some(30));
+    let config = program.path().join(DEFAULT_DATA_DIR).join("config.toml");
+    assert!(
+        fs::read_to_string(&config)
+            .unwrap()
+            .contains("delete_output_pdfs_after_days = 30")
+    );
+    assert!(
+        !fs::read_to_string(program.path().join(settings::APP_FILE))
+            .unwrap()
+            .contains("days"),
+        "not a setting of the program"
+    );
+    assert!(set_days(&state, Some(0)).is_err(), "at least 1 day");
+    assert_eq!(days(), Some(30));
+
+    state
+        .with_data(|data| {
+            data.read_only = true;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(set_days(&state, None), Err(crate::READ_ONLY.to_string()));
+    state
+        .with_data(|data| {
+            data.read_only = false;
+            Ok(())
+        })
+        .unwrap();
+    set_days(&state, None).unwrap();
+    assert_eq!(days(), None);
 }

@@ -282,17 +282,24 @@ fn a_folders_size_is_every_file_in_it_and_its_subfolders() {
 #[test]
 fn a_folder_holds_a_pdf_whatever_the_case_of_its_extension() {
     let dir = testkit::TempDir::new("holds-pdf");
+    let holds = |what| holds_pdf(dir.path(), what).unwrap();
     assert!(
-        !holds_pdf(&dir.path().join("missing")).unwrap(),
+        !holds_pdf(&dir.path().join("missing"), ArchiveWhat::All).unwrap(),
         "no folder"
     );
-    assert!(!holds_pdf(dir.path()).unwrap(), "an empty folder");
+    assert!(!holds(ArchiveWhat::All), "an empty folder");
     fs::write(dir.path().join("day.toml"), "").unwrap();
     fs::create_dir(dir.path().join("notes.pdf")).unwrap();
     assert!(
-        !holds_pdf(dir.path()).unwrap(),
+        !holds(ArchiveWhat::All),
         "a folder named like a PDF is not one"
     );
-    fs::write(dir.path().join("1 Input 01 E731BBE96035.PDF"), "").unwrap();
-    assert!(holds_pdf(dir.path()).unwrap());
+    fs::write(dir.path().join("1 Input 01 E731BBE96035.pdf"), "").unwrap();
+    assert!(holds(ArchiveWhat::All));
+    assert!(
+        !holds(ArchiveWhat::Outputs),
+        "a stored input PDF is not an output PDF"
+    );
+    fs::write(dir.path().join("1-A Sepatu x2.PDF"), "").unwrap();
+    assert!(holds(ArchiveWhat::Outputs));
 }

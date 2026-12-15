@@ -45,9 +45,11 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
 - **Kept, not read** — shown only when `packing-app.toml`, `parser.toml` or `config.toml` holds a key this
   version does not know (a typing slip such as `enabeld`, say): the file, the line and the key. The key stays
   in the file and does nothing; fix or delete it in the file if it was a slip.
-- **Delete all PDFs of dates older than** a number of days (60 to begin with) and **Off** / **On**; *Their
-  orders stay*. When on, the PDFs of those dates are deleted at each start. Turning it on, or a lower
-  number, asks first when it would delete the PDFs of a date at once ([Cleaning up old dates](#cleaning-up-old-dates)).
+- **Delete output PDFs of dates older than** a number of days (30 to begin with) and **Off** / **On**. When
+  on, each start deletes the output PDFs of those dates; their input PDFs and orders stay, so **Open** and
+  **Print** make an output PDF again. Turning it on, or a lower number, asks first when it would delete any
+  at once ([Cleaning up old dates](#cleaning-up-old-dates)). It is kept in the data folder's `config.toml`,
+  so every PC on that folder does the same.
 - **Check data** — **View** opens the page that checks every date's orders against their labels and
   fixes the ones that differ, and the label orders saved before v0.10
   ([Checking a date's data](03-changes.md#checking-a-dates-data)).
@@ -70,7 +72,7 @@ The app is in English. Every screen text is in one file, so another language can
 An old date needs its orders, not its PDFs. **Cleanup** (the trash icon beside *Dates* at the top of the
 panel) deletes the PDFs the date's records name: its input PDFs (the downloads) and its output PDFs (the group
 PDFs and reprints). Every other file stays and counts under *Other*: backups, copies, summaries you saved
-yourself. `Esc` closes the page. Doing it on its own is a setting (above).
+yourself. `Esc` closes the page. Deleting old output PDFs on its own is a setting (above).
 
 - **Dates** — every date, newest first, by month, with its orders and its size by part: *Inputs* and
   *Outputs* (the size, the number of PDFs small under it), *Data*, *Other* and *Total*; a folded month adds

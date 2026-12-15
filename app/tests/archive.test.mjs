@@ -1,8 +1,8 @@
 // Cleanup against the faked back end: the question names the dates as spans, the PDFs and their
 // size, what stays and what goes; more than one date shows its progress; a PDF that stayed is named;
-// at start the dates older than Settings' number go without a question; the Cleanup page ticks dates
-// (one, a Shift range, a month), deletes their output PDFs or all their PDFs, and Settings turns the
-// number on and off; read-only, it changes nothing.
+// at start the output PDFs of the dates older than Settings' number go without a question; the Cleanup
+// page ticks dates (one, a Shift range, a month), deletes their output PDFs or all their PDFs, and
+// Settings turns the number on and off; read-only, it changes nothing.
 //
 // Run in `app/`: `npm test`.
 
@@ -61,8 +61,8 @@ function archiving({ preview = THREE, left = [], days = null } = {}) {
   const calls = useBackend({
     ...backend(),
     archive_preview: () => preview,
-    archive_after_days: () => days,
-    set_archive_after_days: () => undefined,
+    delete_output_pdfs_after_days: () => days,
+    set_delete_output_pdfs_after_days: () => undefined,
     archive_page: () => PAGE,
     archive_scope: (args) => {
       const dates = args.scope.kind === "dates" ? args.scope.dates : preview.dates;
@@ -70,7 +70,7 @@ function archiving({ preview = THREE, left = [], days = null } = {}) {
         emitEvent("archive-step", { date, number: i + 1, of: dates.length });
         shown.push(shell.working);
       });
-      return { archived: dates, left };
+      return { cleaned: dates, left };
     },
   });
   shell = new Shell();
@@ -145,22 +145,22 @@ test("more than one date shows its progress, a PDF that stayed is named, and the
   assert.deepEqual(one.shown, [null], "one date shows no progress");
 });
 
-test("at start the dates older than the number go without a question; read-only, nothing", async () => {
+test("at start the output PDFs of the dates older than the number go without a question; read-only, nothing", async () => {
   const off = archiving();
   await off.shell.archiving.atStart();
   assert.equal(off.commands("archive_scope").length, 0, "off");
 
-  const on = archiving({ days: 60 });
+  const on = archiving({ days: 30 });
   const asked = answerQuestions(() => true);
   await on.shell.archiving.atStart();
-  assert.deepEqual(on.commands("archive_scope")[0].args.scope, { kind: "older_than", days: 60 });
+  assert.deepEqual(on.commands("archive_scope")[0].args.scope, { kind: "older_than", days: 30 });
   assert.deepEqual(asked, []);
 
-  const readOnly = archiving({ days: 60 });
+  const readOnly = archiving({ days: 30 });
   access.readOnly = true;
   await readOnly.shell.archiving.atStart();
   access.readOnly = false;
-  assert.equal(readOnly.commands("archive_after_days").length, 0);
+  assert.equal(readOnly.commands("delete_output_pdfs_after_days").length, 0);
 });
 
 test("a tick only on a date that holds a PDF; Shift ticks a range, a month tick its dates", async () => {
@@ -253,31 +253,31 @@ test("Delete Output PDFs deletes from the ticked dates that hold one, asking wit
   );
 });
 
-test("Settings' number asks when it would delete now, keeps at least one day, and Off removes it", async () => {
+test("Settings' number asks with the output PDFs question, keeps at least one day, and Off removes it", async () => {
   const { shell, commands } = archiving();
   const page = new ArchiveAuto(shell.archiving);
   await page.load();
-  assert.deepEqual([page.auto, page.days], [false, 60]);
+  assert.deepEqual([page.auto, page.days], [false, 30]);
 
   const asked = answerQuestions(() => false);
   await page.turn(true);
-  assert.deepEqual(asked, [texts.archive.ask("all", 3, "1–3 Sept 2026", 30, "210 MB")]);
-  assert.equal(commands("set_archive_after_days").length, 0, "cancelled, nothing is written");
+  assert.deepEqual(asked, [texts.archive.ask("outputs", 3, "1–3 Sept 2026", 30, "210 MB")]);
+  assert.equal(commands("set_delete_output_pdfs_after_days").length, 0, "cancelled, nothing is written");
   assert.equal(page.auto, false);
 
   answerQuestions(() => true);
   await page.turn(true);
-  assert.deepEqual(commands("set_archive_after_days")[0].args, { days: 60 });
-  assert.deepEqual(commands("archive_scope")[0].args.scope, { kind: "older_than", days: 60 });
+  assert.deepEqual(commands("set_delete_output_pdfs_after_days")[0].args, { days: 30 });
+  assert.deepEqual(commands("archive_scope")[0].args.scope, { kind: "older_than", days: 30 });
   assert.equal(page.auto, true);
 
   await page.changeDays(0);
-  assert.deepEqual(commands("set_archive_after_days")[1].args, { days: 1 }, "at least one day");
+  assert.deepEqual(commands("set_delete_output_pdfs_after_days")[1].args, { days: 1 }, "at least one day");
   await page.changeDays(Number.NaN);
-  assert.equal(page.days, 60);
+  assert.equal(page.days, 30);
 
   await page.turn(false);
-  assert.deepEqual(commands("set_archive_after_days").at(-1).args, { days: null });
+  assert.deepEqual(commands("set_delete_output_pdfs_after_days").at(-1).args, { days: null });
   assert.equal(page.auto, false);
 });
 

@@ -7,7 +7,7 @@ Two files in the data folder hold the owner's rules ([D-APP-30](../decisions/app
 | File | Holds | Edited by |
 |---|---|---|
 | [`parser.toml`](parser.md) | How labels are read: the couriers, the clues that name them, the header images that are not couriers | The logo prompt, the owner |
-| [`config.toml`](config.md) | The accounts and the **sort rules** | The Accounts screen, the shop prompt, the Sort rules screen, the owner |
+| [`config.toml`](config.md) | The accounts, the **sort rules** and deleting old output PDFs | The Accounts screen, the shop prompt, the Sort rules screen, Settings, the owner |
 
 Each is written from the copy bundled in the program when it is missing, and from then on it is the
 owner's. The app edits them keeping comments and order. The filter language is in

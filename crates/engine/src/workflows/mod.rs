@@ -1,8 +1,10 @@
 //! The two files of the data folder (rules-file/README.md): `parser.toml`, the couriers, the clues
-//! that name them and the images that are not couriers, and `config.toml`, the accounts and the
-//! sort rules. Both are the owner's; a bundled copy is written when one is missing.
+//! that name them and the images that are not couriers, and `config.toml`, the accounts, the sort
+//! rules and the days after which old output PDFs are deleted. Both are the owner's; a bundled copy
+//! is written when one is missing.
 
 mod accounts;
+mod cleanup;
 mod config_file;
 mod edit;
 mod load;
@@ -21,6 +23,7 @@ use crate::record::{LabelGroupRule, LabelSortRule};
 use crate::rules::Condition;
 
 pub use self::accounts::write_accounts;
+pub use self::cleanup::write_delete_output_pdfs_after_days;
 pub use self::edit::{
     EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule,
     rules_without_order, set_rule_enabled, write_legacy_orders, write_rule,
@@ -50,6 +53,9 @@ pub struct Workflows {
     pub classifiers: Vec<Classifier>,
     /// Header images answered *Not a courier*, by their byte hash.
     pub not_courier_logos: Vec<String>,
+    /// The output PDFs of the dates older than this many days (at least 1) are deleted at each
+    /// start; none: never.
+    pub delete_output_pdfs_after_days: Option<u16>,
     /// In the order they were made.
     pub accounts: Vec<Account>,
     pub sort_rules: Vec<SortRule>,

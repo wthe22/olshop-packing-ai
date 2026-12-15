@@ -1,5 +1,6 @@
-//! Reading `config.toml` (rules-file/config.md): the accounts and the sort rules. A sort rule's
-//! courier filters are checked against the couriers of `parser.toml`.
+//! Reading `config.toml` (rules-file/config.md): the accounts, the sort rules and the days after
+//! which a date's output PDFs are deleted. A sort rule's courier filters are checked against the
+//! couriers of `parser.toml`.
 
 use std::ops::Range;
 
@@ -17,6 +18,7 @@ use crate::unknown::{UnknownKey, unknown_toml_keys};
 #[derive(Deserialize)]
 struct RawConfig {
     schema: Spanned<String>,
+    delete_output_pdfs_after_days: Option<Spanned<u16>>,
     #[serde(default)]
     accounts: Vec<RawAccount>,
     #[serde(default)]
@@ -56,6 +58,7 @@ struct RawGroup {
 
 /// What `config.toml` holds, every check passed.
 pub(super) struct Config {
+    pub(super) delete_output_pdfs_after_days: Option<u16>,
     pub(super) accounts: Vec<Account>,
     pub(super) sort_rules: Vec<SortRule>,
 }
@@ -69,12 +72,23 @@ pub(super) fn read(file: &File, codes: &[&CourierCode]) -> Result<Config, Workfl
     let raw: RawConfig = file.parse()?;
     file.check_schema(&raw.schema)?;
     Ok(Config {
+        delete_output_pdfs_after_days: file.days(raw.delete_output_pdfs_after_days.as_ref())?,
         accounts: file.accounts(&raw.accounts)?,
         sort_rules: file.sort_rules(&raw.label_sort_rules, codes)?,
     })
 }
 
 impl File<'_> {
+    fn days(&self, raw: Option<&Spanned<u16>>) -> Result<Option<u16>, WorkflowsError> {
+        match raw {
+            Some(days) if *days.get_ref() == 0 => Err(self.error(
+                &days.span(),
+                "delete_output_pdfs_after_days: at least 1 day".to_string(),
+            )),
+            raw => Ok(raw.map(|days| *days.get_ref())),
+        }
+    }
+
     fn accounts(&self, raw: &[RawAccount]) -> Result<Vec<Account>, WorkflowsError> {
         let mut accounts: Vec<Account> = Vec::new();
         for entry in raw {
