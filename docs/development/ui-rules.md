@@ -9,9 +9,22 @@ reading, presses and waiting. The owner is not a developer.
 
 ## Before building
 
-- Open the screens most like the one being built (Settings, Sort and Day are the models) and do what they
-  do: the same part, in the same place, with the same word. Never a second way to do what another screen
-  already does.
+- **Start from what the owner does there,** never from the file or the list behind it. Write it into the
+  screen's design page first, in a few lines: what the owner comes to do, what is looked for first, the most
+  it must hold, how two that look alike are told apart. A page that shows a file part by part is not a design.
+- **Pick the model by what is shown,** then do what it does: the same part, in the same place, with the same
+  word. Never a second way to do what another screen already does.
+
+  | Shown | Model |
+  |---|---|
+  | A few different settings, each there once | Settings: the name at the left, its control at the right |
+  | Many of one kind (couriers, shops, dates, items) | A table with column heads, as Cleanup, Check data and the Stats picks: what tells the rows apart is in the columns |
+  | Orders and files of a batch | Day and Sort |
+  | Counts by kind (warnings, totals) | The numbers under each other (`Count`), then the words |
+- **The owner's list in chat says what to show, not how it looks.** Lines typed with dashes are not a bulleted
+  list on the screen.
+- **Words that can be drawn in two ways:** draw both and send both pictures, or ask in one line. The
+  arrangement itself is not a question: build the best one and show it.
 - Read the screen's design page and build every rule in it.
 - A layout oddity found on the screen being changed is fixed in the same change.
 
@@ -71,12 +84,52 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
 - Keep actions in view (a sticky foot on a long screen), cap the reading width of a long input, show a
   state plainly (*On* / *Off*, *Unsaved changes*), grey out what cannot be done with the reason as its
   tooltip.
-- Look at it in the built program before the commit: tests do not see a layout. The program can be driven
-  through the WebView2 DevTools as `tools/guide-pictures.mjs` does (a fresh copy in a temp folder,
-  `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=<port>`, then `Runtime.evaluate`), with
-  `Emulation.setDeviceMetricsOverride` at `deviceScaleFactor: 1.25` for the owner's screens and
-  `document.documentElement.dataset.theme` for the theme. A driven **Open** or **Day summary** opens the
-  real PDF viewer; leave those clicks to the tests.
+- Look at it in the running program before the commit: tests do not see a layout. `node tools/look.mjs <name>`
+  takes the four pictures (both screens, light and dark) from the dev build, with no release build
+  ([app.md](app.md#look-at-a-screen)). **Open with default app** opens the real PDF viewer; leave that click
+  to the tests.
+
+## Small parts
+
+What the owner sends back is mostly a small part, not a whole screen. Check these in the picture, zoomed in:
+
+- **What belongs together stands together.** A number is beside what it counts, a button near what it acts on.
+  The eye never crosses an empty card to join the two.
+- **A line that reads the same on every row** is taken out, or says what differs.
+- **A tick, a radio or an icon and its words** stand on one middle line with at least 6 px between them. What
+  belongs together is closer than what does not: 6 px in a pair, 8 in a group, 16 between groups.
+- **Colour marks one thing.** Amber goes on the mark or the number, not on whole lines of text.
+- **One thing scrolls.** No scrolling box inside a page that scrolls.
+- **Left edges line up** down the whole card, and a head stands over its column's own edge.
+- Things of one kind have one size. Nothing is bigger or bolder than its neighbours unless it is what to see
+  first.
+
+| The owner says | Change first |
+|---|---|
+| ugly, messy | The list above, fault by fault; then the arrangement itself, from another screen or another program |
+| confusing | What it is for and the order it is in, then fewer things; never the sizes |
+| weird beside the rest | The same part on another screen, and match it |
+| too far, too big, too small | That one gap or size, and the same one everywhere on the screen |
+| not what was expected | The owner's first words again, line by line, against the picture |
+
+## Few looks
+
+A screen is right within **two** of the owner's looks; four or more is a failure to learn from. A look is one
+message, or a run of them, that asks for changes to a screen already shown.
+
+1. Read the screen's entry in the [UI log](ui-log.md): what was dropped is not drawn again.
+2. Take the pictures with **hard data**: a busy day's worth of rows, the longest names, every kind of warning at
+   once, several alike, and none. `testdata/` is the easy case. A copy of real data stays in `tmp/`, and so do
+   its pictures.
+3. **A new or reworked screen or part** goes to the `ui-reviewer` agent before the owner sees it (where it is
+   missing, a subagent on Opus, never a dearer model): the pictures, what the owner does there, the owner's own
+   words, and this page; never what was intended. Fix, take the pictures again. A changed word or one moved
+   button needs no reviewer.
+4. On the owner's words, fix what was named, then the same fault everywhere else on the screen, and compare
+   with the pictures of before: nothing the owner could read or do is lost.
+5. **The same part sent back twice for its looks:** stop adjusting it. Send pictures of three different
+   arrangements in one message, the best first, before any release build.
+6. Write each look and each choice into the [UI log](ui-log.md), in the commit that answers it.
 
 ## A slow PC, for years
 
@@ -98,7 +151,10 @@ file (it rewraps whole files to 80 columns). The guards are `npm run check` and 
 
 ## Checklist
 
-- [ ] Matched Settings, Sort and Day; used the shared parts; no value written outside `app.css`'s tokens.
+- [ ] Drawn from what the owner does there, on the model that fits; used the shared parts; no value written
+      outside `app.css`'s tokens.
 - [ ] Every text in a texts module; buttons one short word or two; no trailing dots; no wall of text.
-- [ ] Looked at in the built program at 1536 × 800 and 1093 × 580, light and dark.
+- [ ] Looked at with hard data at 1536 × 800 and 1093 × 580, light and dark (`tools/look.mjs`), small parts
+      zoomed in.
+- [ ] A new or reworked part went to the reviewer before the owner; the look is in the UI log.
 - [ ] Nothing that can take seconds holds the window; long work shows progress and **Cancel**.

@@ -9,6 +9,8 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-16)
 
+- **Open from the owner's first look:** Parse rules is ugly and the warnings are not as expected,
+  [R-UI-60 and R-UI-61](../../reviews/ui.md), drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
 - **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.16: `parser.toml` 2.0, label profiles.** The
   owner's words of 2026-12-16: a product name "might contain this word"
   ([D-LABEL-35](../../software-design/decisions/label.md)); ship by "use format", "use description

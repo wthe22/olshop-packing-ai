@@ -38,6 +38,27 @@ in [coverage.md](coverage.md).
 `cargo test --workspace` runs the engine, PDF and app tests; the test levels and their expected
 sample numbers are in [testing.md](testing.md).
 
+## Look at a screen
+
+The dev build starts in about a minute and shows a changed screen at once; no release build is needed. From
+Git Bash, on ports of its own, so the sister app's dev build can stay open:
+
+```bash
+cd app && WEBVIEW2_USER_DATA_FOLDER='D:\workspace\software\olshop-packing-ai\tmp\look\webview' WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=9334' npm run tauri dev -- --config ../tools/look-dev.json
+```
+
+Then, from the repository root, with the screen to look at open:
+
+```bash
+node tools/look.mjs parse-rules
+```
+
+It writes `tmp/look/parse-rules-<width>x<height>-<light|dark>.png` for the owner's two screens, light and dark.
+`--eval "<script>"` runs a script in the page first (press a button, open a dialog); the window stays open
+between runs, so one picture's press leads to the next. Close the window to stop the dev build. `--sizes` and `--looks` take fewer. The dev build keeps
+its data beside itself, in `target/debug/`, never in `var/`. Files are dropped on it as
+`tools/guide-pictures.mjs` does.
+
 ## Build the portable folder
 
 | Task | Command |

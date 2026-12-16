@@ -11,6 +11,7 @@ What to build is in [../software-design/](../software-design/README.md); what th
 | [cli.md](cli.md) | The command-line tools: `packing-cli` (batch steps for tests and sample runs, the read as JSON) and `packing-fixtures` (the made-up input PDFs) |
 | [code-rules.md](code-rules.md) | The seven code rules, how they are applied, the glossary, the test rules, the checks and changing code. Binding for every task |
 | [ui-rules.md](ui-rules.md) | How to build a screen, a dialog or a text: the shared parts, the words, the sizes, a slow PC. Binding for every change the owner sees |
+| [ui-log.md](ui-log.md) | How many of the owner's looks each screen took, why, and the designs tried and dropped. Read a screen's entry before changing it |
 | [testing.md](testing.md) | The test levels of the app, the shared test code and the commands that run them |
 | [crate-tests.md](crate-tests.md) | The test levels of the crates: what each covers and expects |
 | [coverage.md](coverage.md) | Test coverage per language and where no test reaches, and the floor the gate holds |
@@ -77,6 +78,7 @@ tools/make-portable.sh     builds Packing.exe and pdfium.dll into var/
 tools/make-portable.bat    the same, for Explorer or cmd (runs the .sh through Git's bash)
 tools/run-dev.bat          run the app as a debug build with the Vite dev server (no release build)
 tools/guide-pictures.mjs   the user guide's pictures from the built program on testdata/ (WebView2 DevTools)
+tools/look.mjs             pictures of the dev build at the owner's screens, light and dark (look-dev.json: its ports)
 tools/check.sh, *.mjs      the gates of code-rules.md
 testdata/                  made-up fixtures for the tests
 categories.toml            an example picks file: the grouping `default` (a data folder without one uses the one catch-all pick)

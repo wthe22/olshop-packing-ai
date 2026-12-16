@@ -16,4 +16,4 @@ owner sees, what the owner wants. A resolved item is deleted; its answer is writ
 [../development/plan/](../development/plan/README.md). Numbers are never reused. A scope file stays in
 place when it holds no item, so the next finding of that scope has a home.
 
-Open items: `app.md` (R-APP-2, the owner's reading of [the workflow](../software-design/workflow/README.md)).
+Open items: `ui.md` (R-UI-60 Parse rules, R-UI-61 the warnings) and `app.md` (R-APP-2, the owner's reading of [the workflow](../software-design/workflow/README.md)).
