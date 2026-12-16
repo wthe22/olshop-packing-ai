@@ -83,7 +83,7 @@ fn the_page_shows_every_part_and_a_list_is_written_into_the_data_folder() {
 }
 
 #[test]
-fn a_parser_of_1_x_says_to_move_it_aside() {
+fn a_parser_of_1_x_says_to_rename_it() {
     let (program, state) = started("app-parser-older");
     let file = program.path().join(DEFAULT_DATA_DIR).join(PARSER_FILE);
     let now = fs::read_to_string(&file).unwrap();
@@ -97,8 +97,8 @@ fn a_parser_of_1_x_says_to_move_it_aside() {
     );
     assert_eq!(
         fault.reason,
-        "schema 1.0 is of an older format: this copy reads 2.x. Move parser.toml out of the data \
-         folder: Packing writes a new one when it starts"
+        "schema 1.0 is of an older format: this copy reads 2.x. Rename parser.toml to keep it as a \
+         backup: Packing writes a new one when it starts"
     );
     let edit = ListEdit::PackingList(vec!["Packing List".into()]);
     assert!(write_one_list(&state, &edit).is_err(), "nothing is written");

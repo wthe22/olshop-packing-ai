@@ -116,7 +116,7 @@ pub(super) fn unknown_keys(text: &str) -> Vec<UnknownKey> {
 
 /// What the owner does with a `parser.toml` of an older format.
 const OLDER: &str =
-    "Move parser.toml out of the data folder: Packing writes a new one when it starts";
+    "Rename parser.toml to keep it as a backup: Packing writes a new one when it starts";
 
 pub(super) fn read(file: &File) -> Result<Parser, WorkflowsError> {
     let version: RawVersion = file.parse()?;

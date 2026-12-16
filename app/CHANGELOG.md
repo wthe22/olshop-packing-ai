@@ -36,9 +36,38 @@ with the code:
 - `day.toml` 3.2 since 0.10.0-alpha.12
 - `orders.csv` 2 since 0.8.0
 - `order-contents.toml` 1 since 0.8.0
-- `parser.toml` 1 since 0.8.0
+- `parser.toml` 2 since 0.10.0-alpha.16
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
+
+## 0.10.0-alpha.16 — 2026-12-16
+
+Migration
+
+### Start
+- [Changed, To do] Rename parser.toml to keep it as a backup
+  The start and **Read labels** ask for it once: Packing then writes a new one. Logos named before are
+  asked about again.
+
+### Reading labels
+- [Improved] Product names and buyer messages no longer change how labels read
+  *Packing List*, *instant* or a SKU like *GKS-01* in a product row is passed over.
+- [Changed] The logo question's buttons are the label profiles
+
+### Parse rules
+- [New] Label profiles: a courier's label layouts, each with its own clues
+  **Off** reads labels as if the profile were not there, and its logos are asked about again.
+- [New] Order ID and ship-by rules are tried in order; rows move up and down
+- [New] Each rule and logo can have a description
+- [Changed] A courier's form holds only its name
+  Its tracking IDs and keywords are in its label profiles. **Delete** takes its profiles out too.
+- [Changed] A logo is forgotten on its own, with its × in its profile
+- [Changed] *Prints* is now *Keywords*
+
+### Data files
+- [Changed] `parser.toml` 2.0: label profiles, rules in order, ship-by formats
+  A ship-by rule names its format as `%d/%m/%Y`. A rule written wrong is refused at its line. A newer
+  2.x file is read, its new keys passed over and kept.
 
 ## 0.10.0-alpha.15 — 2026-12-16
 

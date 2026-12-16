@@ -75,7 +75,7 @@ stops it before the first page, with a card under the list:
 **Show** opens the folder with the file selected.
 
 A `parser.toml` of 1.x (v0.10.0-alpha.15 and older) stops the read the same way, at its `schema` line,
-saying *Move parser.toml out of the data folder: Packing writes a new one when it starts*
+saying *Rename parser.toml to keep it as a backup: Packing writes a new one when it starts*
 ([D-APP-62](../decisions/app.md)). The start says the same and offers **Open read-only**.
 
 ## After the read

@@ -176,7 +176,7 @@ const SCHEMAS = {
   "day.toml": ["crates/store/src/day/day_toml.rs", "DAY_TOML_SCHEMA"],
   "orders.csv": ["crates/store/src/day/orders_csv.rs", "ORDERS_CSV_SCHEMA"],
   "order-contents.toml": ["crates/engine/src/record/mod.rs", "ORDER_CONTENTS_SCHEMA"],
-  "parser.toml": ["crates/engine/src/record/mod.rs", "SCHEMA"],
+  "parser.toml": ["crates/engine/src/workflows/mod.rs", "PARSER_SCHEMA"],
   "config.toml": ["crates/engine/src/record/mod.rs", "SCHEMA"],
   "packing-app.toml": ["crates/engine/src/record/mod.rs", "SCHEMA"],
 };

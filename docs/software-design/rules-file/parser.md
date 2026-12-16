@@ -158,8 +158,8 @@ caption are told apart by their `keywords`; the one with none takes the rest.
 
 **Versions.** A file of 2.x is read whatever its minor: a key or table this copy does not know is passed
 over ([D-APP-34](../decisions/versions.md)), and an edit on the Parse rules page keeps it where it is. A
-file of 1.x (v0.10.0-alpha.15 and older) is refused, at start and at **Read labels**, with *Move
-parser.toml out of the data folder: Packing writes a new one when it starts* ([D-APP-62](../decisions/app.md)).
+file of 1.x (v0.10.0-alpha.15 and older) is refused, at start and at **Read labels**, with *Rename
+parser.toml to keep it as a backup: Packing writes a new one when it starts* ([D-APP-62](../decisions/app.md)).
 
 Every part of the file is also edited on [Parse rules](../ui/parse-rules.md)
 ([D-UI-40](../decisions/ui-screens.md)): a courier renamed, added with a profile of its name or deleted

@@ -181,8 +181,8 @@ fn a_parser_of_1_x_is_refused_with_the_way_out() {
         assert_eq!((error.line, error.col), (1, 10), "{error}");
         assert_eq!(
             error.message,
-            "schema 1.0 is of an older format: this copy reads 2.x. Move parser.toml out of the \
-             data folder: Packing writes a new one when it starts"
+            "schema 1.0 is of an older format: this copy reads 2.x. Rename parser.toml to keep it \
+             as a backup: Packing writes a new one when it starts"
         );
     }
 }
@@ -229,7 +229,7 @@ fn every_check_names_its_line_and_column() {
             In::Parser,
             "schema = \"0.9\"\n".into(),
             (1, 10),
-            "schema 0.9 is of an older format: this copy reads 2.x. Move parser.toml",
+            "schema 0.9 is of an older format: this copy reads 2.x. Rename parser.toml",
         ),
         (
             "a config of the parser's new major",

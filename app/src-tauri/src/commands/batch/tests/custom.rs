@@ -309,7 +309,7 @@ fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
 }
 
 #[test]
-fn a_parser_of_1_x_stops_the_read_saying_to_move_it_aside() {
+fn a_parser_of_1_x_stops_the_read_saying_to_rename_it() {
     let Some((program, state, _guard)) = started("app-rules-older") else {
         return skipped();
     };
@@ -335,7 +335,7 @@ fn a_parser_of_1_x_stops_the_read_saying_to_move_it_aside() {
     let reason = rules["reason"].as_str().unwrap();
     assert!(
         reason.ends_with(
-            "Move parser.toml out of the data folder: Packing writes a new one when it starts"
+            "Rename parser.toml to keep it as a backup: Packing writes a new one when it starts"
         ),
         "{reason}"
     );

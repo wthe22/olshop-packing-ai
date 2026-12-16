@@ -270,16 +270,16 @@ Couriers are named by label profiles, `text` is `keywords` and `[[ship_by]]` nam
 - **Schema 2.0, read in every minor.** `parser.toml` goes to 2.0, once for every change since 1.0.
   `config.toml` stays 1.x. A file of 2.x is read whatever its minor: keys and tables this copy does not
   know are passed over, and an edit keeps them where they are written. A 1.x `parser.toml` is refused, at
-  start and at **Read labels**, with *Move parser.toml out of the data folder: Packing writes a new one
-  when it starts*; there are no steps to convert it.
+  start and at **Read labels**, with *Rename parser.toml to keep it as a backup: Packing writes a new one when it starts*; there are no steps to convert it.
 
 **Why.** The owner (2026-12-16) wrote the shape out: profiles with a name, ordered `[[order_id]]` and
 `[[ship_by]]`, "use format", "use description everywhere", "enabled = false as if that entry doesnt
 exists for testing purposes"; ship by was "defined without its form, like order id does", and "double
 parsing is not good"; *Prints* was "an unintuitive term"; "make sure invalid/badly written parse rules
 cant crash the program or cause unexpected behaviors"; "bump version but only once", since the owner's
-live install still runs v0.10.0-alpha.10; and "make sure app can read future schemas, ignoring unknown
-keys or tables as long as major version is still the same".
+live install still runs v0.10.0-alpha.10; "make sure app can read future schemas, ignoring unknown
+keys or tables as long as major version is still the same"; and for the old file, "just say rename/backup
+file. no need to say move out".
 
 **Applies to.** [parser](../rules-file/parser.md), [reading](../labels/reading.md),
 [courier](../labels/courier.md), [Parse rules](../ui/parse-rules.md), [New batch](../ui/new-batch.md),

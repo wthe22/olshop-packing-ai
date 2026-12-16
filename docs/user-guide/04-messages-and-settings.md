@@ -11,7 +11,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Same file as file `<f>`** | The same file is listed twice. Take one off. |
 | **Used in batch `<b>`** | A saved batch of this date read this file. Take it off. |
 | **parser.toml has a mistake** | Fix the line it names (**Show** opens the folder), then read again. |
-| **parser.toml … Move parser.toml out of the data folder** | The file is from an older version (v0.10.0-alpha.15 or before). Close Packing, move `parser.toml` out of the data folder (**Show** opens it), and start Packing again: it writes a new one. Logos you named before are asked about again. |
+| **parser.toml … Rename parser.toml to keep it as a backup** | The file is from an older version (v0.10.0-alpha.15 or before). Close Packing, rename `parser.toml` (**Show** opens its folder), for example to `parser-old.toml`, and start Packing again: it writes a new one. Logos you named before are asked about again. |
 | **`<n>` orders have no packing list** | You downloaded plain labels: those orders go to the rest group with no items. Download again with **Shipping label + Packing slip** if you need them sorted. |
 | **Cannot read `<n>` pages** | Those pages are left out: open **Details** to see which, and print them by hand from the input PDF. |
 | **`<n>` orders already saved in batch `<b>`, left out** | Those labels were done in an earlier batch of this date. Take the file off if you did not mean to read it again. |
