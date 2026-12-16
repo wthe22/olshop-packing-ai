@@ -3,27 +3,28 @@
 
 use packing_engine::ids::{OrderId, TrackingId};
 use packing_engine::label::{
-    Captioned, Form, find_order_id, find_ship_by, find_tracking_id, guess_order_id,
-    guess_tracking_id,
+    Form, find_order_id, find_ship_by, find_tracking_id, guess_order_id, guess_tracking_id,
 };
+use packing_engine::text::PageText;
 use packing_engine::workflows::{
     BUNDLED_CONFIG, BUNDLED_PARSER, FormError, Workflows, add_order_id_form, load_bundled,
 };
 
+/// A page that prints `text` and has no slip, so all of it is label.
+fn page(text: &str) -> PageText {
+    PageText {
+        text: text.into(),
+        ..PageText::default()
+    }
+}
+
 /// The Order ID on `text` as `workflows` read it.
 fn order_id(workflows: &Workflows, text: &str) -> Option<String> {
-    let forms: Vec<Form<'_>> = workflows.order_id_forms.iter().map(|f| f.form()).collect();
-    let captioned: Vec<Captioned<'_>> = (workflows.order_id_captioned.iter())
-        .map(|by| Captioned {
-            caption: &by.caption,
-            form: by.form.form(),
-        })
-        .collect();
-    find_order_id(text, &forms, &captioned).map(|id| id.as_str().to_string())
+    find_order_id(&page(text), &workflows.order_id_rules()).map(|id| id.as_str().to_string())
 }
 
 fn ship_by(text: &str) -> Option<String> {
-    find_ship_by(text, &load_bundled().ship_by_captions).map(|date| date.to_string())
+    find_ship_by(&page(text), &load_bundled().ship_by).map(|date| date.to_string())
 }
 
 #[test]
@@ -87,15 +88,15 @@ fn the_shopee_style_label_is_keyed_by_its_own_order_number() {
 fn a_tracking_id_is_the_most_frequent_token_and_never_the_order_id() {
     // The forms of the bundled parser.toml.
     let workflows = load_bundled();
-    let forms: Vec<Form<'_>> = workflows
-        .classifiers
-        .iter()
-        .filter_map(|c| c.tracking_id.as_ref().map(|form| form.form()))
+    let forms: Vec<Form<'_>> = (workflows.profiles.iter())
+        .flat_map(|profile| &profile.tracking_ids)
+        .filter(|rule| rule.caption.is_none())
+        .map(|rule| rule.form.form())
         .collect();
     let order_id = OrderId::new("580000000000000001");
     // The Order ID printed twice is not a tracking ID.
     assert_eq!(
-        find_tracking_id(&format!("{order_id} {order_id}"), &order_id, &forms),
+        find_tracking_id(&page(&format!("{order_id} {order_id}")), &order_id, &forms),
         None
     );
 
@@ -113,7 +114,7 @@ fn a_tracking_id_is_the_most_frequent_token_and_never_the_order_id() {
     ];
     for (text, expected) in cases {
         assert_eq!(
-            find_tracking_id(text, &OrderId::new(""), &forms)
+            find_tracking_id(&page(text), &OrderId::new(""), &forms)
                 .as_ref()
                 .map(TrackingId::as_str),
             expected,
@@ -143,13 +144,13 @@ fn the_guessed_tracking_id_is_the_label_number_no_form_names() {
     let order_id = OrderId::new("580000000000000001");
     for (text, expected) in cases {
         assert_eq!(
-            guess_tracking_id(text, Some(&order_id)).as_deref(),
+            guess_tracking_id(&page(text), Some(&order_id)).as_deref(),
             expected,
             "{text}"
         );
     }
     assert_eq!(
-        guess_tracking_id("Order ID: 580000000000000001", None).as_deref(),
+        guess_tracking_id(&page("Order ID: 580000000000000001"), None).as_deref(),
         Some("580000000000000001"),
         "only the Order ID given is passed over"
     );
@@ -178,8 +179,9 @@ fn ship_by_is_read_from_the_label_and_from_a_spaced_page() {
             "Berat:\nBatas Kirim:\n-\n15-10-2026\n300 gr",
             Some("2026-10-15"),
         ),
-        // A date that cannot be is none.
+        // A date that cannot be is none, and so is one in the other caption's form.
         ("In transit by: 31/02/2026 10:00", None),
+        ("In transit by: 07-10-2026 15:30", None),
     ];
     for (text, expected) in cases {
         assert_eq!(ship_by(text).as_deref(), expected, "{text}");
@@ -190,10 +192,14 @@ fn ship_by_is_read_from_the_label_and_from_a_spaced_page() {
 fn an_order_id_form_the_owner_adds_finds_what_no_form_before_it_does() {
     let (written, workflows) =
         add_order_id_form(BUNDLED_PARSER, BUNDLED_CONFIG, " ORD-\\d{8} ").expect("a regex");
-    assert!(
-        written.contains("forms = ['5\\d{17}', 'ORD-\\d{8}']"),
-        "{written}"
-    );
+    let after_the_first = "description = \"TikTok Shop and Tokopedia: 18 digits from 5\"
+
+[[order_id]]
+pattern = 'ORD-\\d{8}'
+
+[[order_id]]
+caption = \"Order ID\"";
+    assert!(written.contains(after_the_first), "{written}");
     let found = |text: &str| order_id(&workflows, text);
     assert_eq!(
         found("Pesanan ORD-00000001 dikirim").as_deref(),
@@ -213,19 +219,47 @@ fn an_order_id_form_the_owner_adds_finds_what_no_form_before_it_does() {
     let refused = |form: &str| add_order_id_form(&written, BUNDLED_CONFIG, form).unwrap_err();
     assert_eq!(refused("ORD-\\d{8}"), FormError::Known);
     assert_eq!(refused("  "), FormError::Empty);
-    assert!(matches!(refused("ORD-(\\d"), FormError::NotRegex(_)));
+    assert!(matches!(refused("ORD-(\\d"), FormError::BadForm(_)));
+    assert_eq!(
+        refused(r"ORD-\d*|"),
+        FormError::BadForm("fits an empty text, so it would fit every word".into())
+    );
+    // Compiled as written first: wrapped whole, a stray `)` would make another regex of it.
+    assert_eq!(
+        refused(r"ORD)|(X").to_string(),
+        "The form is not a regex: unopened group."
+    );
 }
 
 #[test]
 fn an_order_id_guess_passes_over_the_tracking_id() {
     let text = "JY0000001234 JY0000001234\nNO 12345678 99887766554";
     assert_eq!(
-        guess_tracking_id(text, None).as_deref(),
+        guess_tracking_id(&page(text), None).as_deref(),
         Some("JY0000001234")
     );
     let tracking = TrackingId::new("JY0000001234");
     assert_eq!(
-        guess_order_id(text, Some(&tracking)).as_deref(),
+        guess_order_id(&page(text), Some(&tracking)).as_deref(),
         Some("12345678")
+    );
+}
+
+#[test]
+fn the_order_id_rules_are_tried_in_the_files_order() {
+    let text = "No. Pesanan: 261102ABCD1234\n580000000000000001";
+    assert_eq!(
+        order_id(&load_bundled(), text).as_deref(),
+        Some("580000000000000001")
+    );
+    let shopee_first = BUNDLED_PARSER.replace(
+        "[[order_id]]\npattern = '5\\d{17}'",
+        "[[order_id]]\ncaption = \"No. Pesanan\"\npattern = '\\d{6}[0-9A-Z]{8}'\n\n[[order_id]]\npattern = '5\\d{17}'",
+    );
+    let workflows =
+        packing_engine::workflows::load_workflows(&shopee_first, BUNDLED_CONFIG).unwrap();
+    assert_eq!(
+        order_id(&workflows, text).as_deref(),
+        Some("261102ABCD1234")
     );
 }

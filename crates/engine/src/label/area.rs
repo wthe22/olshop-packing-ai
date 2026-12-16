@@ -2,6 +2,7 @@
 //! district as printed, found by the captions around them. A part the layout does not print is
 //! none; nothing is guessed.
 
+use super::part::LabelPart;
 use crate::record::Area;
 use crate::text::{PageText, Run};
 
@@ -80,8 +81,10 @@ const PROVINCES: [&str; 41] = [
     "NANGGROE ACEH DARUSSALAM",
 ];
 
-/// The receiver's area of a label's first page.
+/// The receiver's area of a label's first page, read in its label part.
 pub fn find_area(page: &PageText) -> Area {
+    let label = LabelPart::of(page);
+    let page = &label.page;
     let receiver = caption(page, RECEIVER);
     if let Some(address) = caption(page, ADDRESS) {
         // A J&T label prints its area line under the receiver and an `Alamat :` too.

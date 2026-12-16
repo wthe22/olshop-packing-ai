@@ -108,7 +108,7 @@ test("a rules file with a mistake stops the read and names its line", async () =
     read_labels: () => {
       throw {
         problems: [],
-        rules: { file: "parser.toml", path: "D:/data/parser.toml", line: 7, text: "forms = [", reason: "unclosed array", add: "" },
+        rules: { file: "parser.toml", path: "D:/data/parser.toml", line: 7, text: "forms = [", reason: "unclosed array" },
       };
     },
   });
@@ -118,25 +118,6 @@ test("a rules file with a mistake stops the read and names its line", async () =
   await screen.findByText(texts.readProblems.rules.title("parser.toml"));
   assert.ok(screen.getByText(texts.readProblems.rules.line(7), { exact: false }));
   assert.ok(screen.getByText("forms = [", { exact: false }));
-});
-
-test("a parser.toml without this version's new parts shows the lines to add", async () => {
-  const add = '[ship_by]\ncaptions = ["In transit by", "Batas Kirim"]';
-  useBackend({
-    read_labels: () => {
-      throw {
-        problems: [],
-        rules: { file: "parser.toml", path: "D:/data/parser.toml", line: 0, text: "", reason: "[ship_by] missing. Add these lines at the end.", add },
-      };
-    },
-  });
-  inWindow();
-  renderScreen({ onStopped: () => {} });
-  await fireEvent.click(screen.getByText(texts.newBatch.read));
-  await screen.findByText(texts.readProblems.rules.addTitle("parser.toml"));
-  assert.equal(screen.queryByText(texts.readProblems.rules.line(0), { exact: false }), null);
-  assert.equal(document.querySelector(".rules-add").textContent, add);
-  assert.ok(screen.getByText(texts.readProblems.rules.addHelp));
 });
 
 test("two files with the same orders name each other until one is taken off", async () => {
@@ -178,6 +159,7 @@ const readOf = (names, extra) => ({
   earlier: null,
   logos: [],
   couriers: ["J&T Express", "SiCepat"],
+  profiles: ["J&T Express", "SiCepat"],
   shops: { accounts: [], shops: [] },
   report: { summary: [], files: [] },
   questions: { order_ids: [], tracking_ids: [], couriers: [] },
@@ -333,10 +315,7 @@ test("New courier on the logo question writes the courier, then names the logo w
   const named = { ...result, logos: [], couriers: ["J&T Express", "JNE"] };
   const calls = useBackend({
     read_labels: () => result,
-    courier_add: ({ edit }) => [
-      { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", tracking_caption: null },
-      { code: "jne", name: edit.name, tracking_id: edit.tracking_id, tracking_caption: null },
-    ],
+    courier_add: ({ edit }) => ({ couriers: [], profiles: [{ name: edit.name, enabled: true }] }),
     answer_logo: () => named,
   });
   inWindow();
@@ -353,8 +332,8 @@ test("New courier on the logo question writes the courier, then names the logo w
     sent.map((call) => call.command),
     ["courier_add", "answer_logo"],
   );
-  assert.deepEqual(sent[0].args.edit, { name: "JNE", tracking_id: "TG\\d{10}", tracking_caption: null, text: [] });
-  assert.deepEqual(sent[1].args.answer, { kind: "courier", name: "JNE" });
+  assert.deepEqual(sent[0].args.edit, { name: "JNE", tracking_id: "TG\\d{10}" });
+  assert.deepEqual(sent[1].args.answer, { kind: "profile", name: "JNE" });
 });
 
 const at = (input, page) => ({ input, page });

@@ -2,6 +2,7 @@
 //! account's shop names are looked for in, and the name read, which the shop prompt shows for a
 //! sender no account lists. The record keeps the shop name found, not this text.
 
+use super::part::LabelPart;
 use crate::text::{PageText, Run};
 
 const CAPTION: &str = "Pengirim";
@@ -36,9 +37,16 @@ impl SenderText {
     }
 }
 
-/// The sender of a page; none when the page has no caption.
+/// The sender of a page, read in its label part; none when that part prints no caption.
 pub fn find_sender(page: &PageText) -> Option<Sender> {
-    let line = page.text.lines().find(|line| line.contains(CAPTION))?;
+    let label = LabelPart::of(page);
+    if !label.prints(CAPTION) {
+        return None;
+    }
+    let page = &label.page;
+    let mut lines = page.text.lines().filter(|line| line.contains(CAPTION));
+    let first = lines.clone().next()?;
+    let line = lines.find(|line| label.prints(line)).unwrap_or(first);
     let mut text = line.to_string();
     let mut name = String::new();
     if let Some(caption) = page.runs.iter().find(|run| run.text.contains(CAPTION)) {

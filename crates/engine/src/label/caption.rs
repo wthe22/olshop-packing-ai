@@ -1,13 +1,14 @@
 //! What a label prints right after a caption `parser.toml` names (parser.md): an ID a form fits,
 //! or the ship-by date. A caption is found whatever its spacing and case, so a spaced-out page,
-//! which prints one letter per run, finds it too.
+//! which prints one letter per run, finds it too; what follows it counts only where the page's
+//! label part prints it.
 
-use std::sync::OnceLock;
-
-use jiff::civil::Date;
+use jiff::civil::{Date, date};
+use jiff::fmt::strtime::{self, BrokenDownTime};
 use regex::Regex;
 
-use super::fields::{Form, TOKEN_TRIM, whitespace_re};
+use super::fields::{Form, TOKEN_TRIM, has_digit_right, whitespace_re};
+use super::part::LabelPart;
 use crate::text::PageText;
 
 /// How far from the caption's line an ID printed beside it in large type may sit, in points.
@@ -25,18 +26,24 @@ pub struct Caption {
 }
 
 impl Caption {
+    /// The caption of `words`; one the program writes, whose regex always builds.
     pub fn new(words: &str) -> Self {
+        Self::try_new(words).expect("a caption the program writes builds")
+    }
+
+    /// The caption of `words` from the owner's file: `None` when its regex is too large to build.
+    pub fn try_new(words: &str) -> Option<Self> {
         let letters: Vec<char> = words.chars().filter(|c| !c.is_whitespace()).collect();
         let escaped: Vec<String> = letters
             .iter()
             .map(|c| regex::escape(&c.to_string()))
             .collect();
         let pattern = format!("(?i){}[\\s:\u{FF1A}-]*", escaped.join("\\s*"));
-        Self {
+        Some(Self {
             words: words.to_string(),
-            found: Regex::new(&pattern).expect("escaped letters make a regex"),
+            found: Regex::new(&pattern).ok()?,
             letters: letters.iter().collect::<String>().to_lowercase(),
-        }
+        })
     }
 
     /// Where the text after each place `text` prints the caption starts.
@@ -53,10 +60,18 @@ impl Caption {
     }
 }
 
-/// The ID one of `forms` fits right after the caption in the page's text; on a spaced-out page the
-/// letters of several tokens joined, ending where a token ends, so a longer token is never cut.
-pub fn after_caption(text: &str, caption: &Caption, forms: &[Form<'_>]) -> Option<String> {
-    caption.ends(text).find_map(|at| id_at(&text[at..], forms))
+/// The ID one of `forms` fits right after the caption in the page's text, where the label part
+/// prints it; on a spaced-out page the letters of several tokens joined, ending where a token ends,
+/// so a longer token is never cut.
+pub(super) fn after_caption(
+    label: &LabelPart,
+    caption: &Caption,
+    forms: &[Form<'_>],
+) -> Option<String> {
+    let text = &label.page.text;
+    caption
+        .ends(text)
+        .find_map(|at| id_at(&text[at..], forms).filter(|id| label.prints(id)))
 }
 
 fn id_at(rest: &str, forms: &[Form<'_>]) -> Option<String> {
@@ -94,16 +109,19 @@ fn ends_a_token(rest: &str, len: usize) -> bool {
         .is_none_or(|c| c.is_whitespace() || TOKEN_TRIM.contains(c))
 }
 
-/// The ID one of `forms` fits after the caption: in the text, else a run of its own on the
-/// caption's line, where an instant label prints its pickup code beside the caption in large type.
+/// The ID one of `forms` fits after the caption, in the page's label part: in the text, else a run
+/// of its own on the caption's line, where an instant label prints its pickup code beside the
+/// caption in large type.
 pub fn read_after_caption(
     page: &PageText,
     caption: &Caption,
     forms: &[Form<'_>],
 ) -> Option<String> {
-    if let Some(id) = after_caption(&page.text, caption, forms) {
+    let label = LabelPart::of(page);
+    if let Some(id) = after_caption(&label, caption, forms) {
         return Some(id);
     }
+    let page = &label.page;
     let line = page.runs.iter().find(|run| caption.in_run(&run.text))?;
     page.runs
         .iter()
@@ -113,25 +131,71 @@ pub fn read_after_caption(
         .map(str::to_string)
 }
 
-fn date_re() -> &'static Regex {
-    static R: OnceLock<Regex> = OnceLock::new();
-    R.get_or_init(|| Regex::new(r"^(\d{2})[/-](\d{2})[/-](\d{4})").expect("built-in date regex"))
+/// A date's format as `strptime` writes it (`%d/%m/%Y`), read with no other parser. It is tried
+/// on a known date and time when the file is read, so a format that cannot give a whole date back is
+/// refused there, never met while labels are read.
+#[derive(Clone, Debug)]
+pub struct DateFormat {
+    pub source: String,
 }
 
-/// The date printed right after one of the ship-by captions, as dd/mm/yyyy or dd-mm-yyyy: in the
-/// text, then in the whitespace-collapsed text of a spaced-out page. `None` when absent.
-pub fn find_ship_by(text: &str, captions: &[Caption]) -> Option<Date> {
-    let collapsed = whitespace_re().replace_all(text, "");
-    captions
-        .iter()
-        .find_map(|caption| date_after(text, caption).or_else(|| date_after(&collapsed, caption)))
+impl DateFormat {
+    /// The format, or `None` when writing a known date and time with it and reading it back does
+    /// not give that day: an unknown directive, or no day, month or year.
+    pub fn new(source: &str) -> Option<Self> {
+        let known = date(2026, 12, 31).at(23, 59, 58, 0);
+        let written = strtime::format(source, known).ok()?;
+        let back = BrokenDownTime::parse(source, &written)
+            .ok()?
+            .to_date()
+            .ok()?;
+        (back == known.date()).then(|| Self {
+            source: source.to_string(),
+        })
+    }
+
+    /// The date this format reads at the start of `text`, and the length of text it took.
+    fn read(&self, text: &str) -> Option<(Date, usize)> {
+        let (time, len) = BrokenDownTime::parse_prefix(&self.source, text).ok()?;
+        Some((time.to_date().ok()?, len))
+    }
 }
 
-fn date_after(text: &str, caption: &Caption) -> Option<Date> {
-    caption.ends(text).find_map(|at| {
-        let caps = date_re().captures(&text[at..])?;
-        let part = |i: usize| caps[i].parse::<i16>().ok();
-        let (day, month) = (i8::try_from(part(1)?).ok()?, i8::try_from(part(2)?).ok()?);
-        Date::new(part(3)?, month, day).ok()
+/// A ship-by caption and the format of the date printed right after it.
+#[derive(Clone, Debug)]
+pub struct ShipBy {
+    pub caption: Caption,
+    pub format: DateFormat,
+    pub description: String,
+}
+
+/// How much of the text after a ship-by caption a spaced-out page's date is looked for in.
+const DATE_REACH: usize = 80;
+
+/// The date printed right after one of the ship-by captions, in its format, where the label part
+/// prints it; the captions are tried in order. `None` when absent.
+pub fn find_ship_by(page: &PageText, ship_by: &[ShipBy]) -> Option<Date> {
+    let label = LabelPart::of(page);
+    ship_by.iter().find_map(|by| date_after(&label, by))
+}
+
+/// The date after the caption: in the text, ending where no digit follows, as a format that takes two
+/// digits of a four-digit year would read another year; else, on a spaced-out page, in the
+/// whitespace-collapsed text, ending where a token ends.
+fn date_after(label: &LabelPart, by: &ShipBy) -> Option<Date> {
+    let text = &label.page.text;
+    by.caption.ends(text).find_map(|at| {
+        let rest = &text[at..];
+        let (date, printed) = match by.format.read(rest) {
+            Some((date, len)) if !has_digit_right(rest, len) => (date, rest[..len].to_string()),
+            _ => {
+                let head: String = rest.chars().take(DATE_REACH).collect();
+                let collapsed = whitespace_re().replace_all(&head, "");
+                let (date, len) = by.format.read(&collapsed)?;
+                ends_a_token(rest, len).then_some(())?;
+                (date, collapsed[..len].to_string())
+            }
+        };
+        label.prints(&printed).then_some(date)
     })
 }

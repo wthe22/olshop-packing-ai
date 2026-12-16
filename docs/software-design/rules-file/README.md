@@ -6,7 +6,7 @@ Two files in the data folder hold the owner's rules ([D-APP-30](../decisions/app
 
 | File | Holds | Edited by |
 |---|---|---|
-| [`parser.toml`](parser.md) | How labels are read: the couriers, the clues that name them, the header images that are not couriers | The logo prompt, the owner |
+| [`parser.toml`](parser.md) | How labels are read: the couriers, the label profiles that name them, the header images that are not couriers | The logo prompt, the owner |
 | [`config.toml`](config.md) | The accounts, the **sort rules** and deleting old output PDFs | The Accounts screen, the shop prompt, the Sort rules screen, Settings, the owner |
 
 Each is written from the copy bundled in the program when it is missing, and from then on it is the
@@ -27,10 +27,11 @@ owner's. The app edits them keeping comments and order. The filter language is i
 Both files are read together, so the checks across them hold. Each check names its **file**, line and
 column; a file that does not parse stops the start.
 
-A missing required field; a schema of another major than `1.x` (a key this copy does not know is kept,
-not used, and named in Settings unless the file is of a newer version, [D-APP-34](../decisions/versions.md)); a duplicate courier code,
-classifier, account, rule name, or group code or name within a rule; a courier code that is not
-lower-case letters, digits and `-`; a group code that is not 1–3 letters or digits; a classifier, a
+A missing required field; a schema of another major than `config.toml`'s `1.x` or `parser.toml`'s `2.x` (a
+key or table this copy does not know is kept, not used, and named in Settings unless the file is of a newer
+version, [D-APP-34](../decisions/versions.md), [D-APP-62](../decisions/app.md)); a duplicate courier code,
+label profile name, account, rule name, or group code or name within a rule; a courier code that is not
+lower-case letters, digits and `-`; a group code that is not 1–3 letters or digits; a label profile, a
 `courier equals` value or a logo answer naming no courier; a hash that is not 16 lower-case hex
 characters; a tracking-ID regex that does not compile; an account or shop name that
 [the Accounts screen would refuse](../app/accounts.md#names); a rule with no group;

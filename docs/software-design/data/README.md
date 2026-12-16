@@ -93,8 +93,8 @@ lock is opened for viewing only — a working folder is that copy's — and open
   `OrderContentID: u16` and `RuleID: u8`. `CourierCode` is `Courier.code` of `parser.toml`.
 - Every TOML file and `orders.csv` (its last column's header, `schema:2.2`) carry `schema` as an `X.Y`
   version, starting at `1.0`. The schema version is not the app version: `day.toml` `3.2`, `orders.csv` `2.2`
-  (a date for all accounts), `packing-app.toml`, `parser.toml`, `config.toml` and `order-contents.toml`
-  `1.1` ([D-APP-3](../decisions/app.md)).
+  (a date for all accounts), `packing-app.toml`, `config.toml` and `order-contents.toml` `1.1`, `parser.toml`
+  `2.0` ([D-APP-3](../decisions/app.md), [D-APP-62](../decisions/app.md)).
 - **A copy reads every version of its own X** and passes over what it does not know: a key, a field, a
   column. A change an older copy of the same X can pass over keeps X; one that needs another way of reading
   or changes what data means raises X. A file of a higher X is not read: the copy says it is of a newer

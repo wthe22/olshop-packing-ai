@@ -212,3 +212,28 @@ in. The form comes from one label; a wrong one is a line of `parser.toml`.
 
 **Applies to.** [courier](../labels/courier.md), [reading](../labels/reading.md#the-sender),
 [parser](../rules-file/parser.md).
+
+## D-LABEL-35 — A label is read from its label part; keywords whole; a packing list by its heading
+
+**Decision.**
+
+- **The label part.** A page's slip holds the seller's words (the product rows) and the buyer's (the
+  message), and any word may stand there: a product named `Packing List`, a SKU `GKS-01`, a number of a
+  tracking-ID form. Every label field (the courier's keywords, the tracking ID, the Order ID, the
+  captions, the ship-by date, the sender, the area, the weight) is read from the rest of the page only.
+  Left out are the rows between the slip's header row and the caption that ends its table (`Qty Total`,
+  `Pesan:`, or the page's foot where the table runs off it) and the text right of `Customer Message` or
+  `Pesan:` on its line. The slip's own lines in that band (`Order ID`, `Qty Total`, `Customer
+  Message`) stay, so a continuation page still names its order.
+- **Keywords** (were `text`) are matched whole and as written: a letter, digit, `-` or `_` beside one
+  makes it another word (`GKS` is not in `GKS-01`); a dot does not (`jet.co.id` in `www.jet.co.id`).
+- **A packing list** is a page with no header image, receiver or sender that has an entry of
+  `[packing_list] text` as a line of its own.
+- A table ends at the first `Qty Total` or `Pesan:` under its header, in either slip style.
+
+**Why.** The owner (2026-12-16): a product name is free text, and sellers add any word to sell a product
+("instant", "sameday", "same day", SKUs like `GKS-ASDAD`); a sticker or packing-list paper can be the
+product itself. Read again with these rules, the sample input PDFs read exactly as before.
+
+**Applies to.** [reading](../labels/reading.md#the-label-part), [courier](../labels/courier.md),
+[parser](../rules-file/parser.md).

@@ -82,16 +82,14 @@ export interface ReadStop {
   rules: RulesFault | null;
 }
 
-// A rules file that does not load, or a parser.toml that still needs this version's new parts: the
-// file, its full path, the line (0: none), that line as written, why, and the lines to add (empty
-// for a mistake).
+// A rules file that does not load: the file, its full path, the line (0: none), that line as
+// written, and why.
 export interface RulesFault {
   file: string;
   path: string;
   line: number;
   text: string;
   reason: string;
-  add: string;
 }
 
 // One problem of a stopped read: the chosen file it is about, by its path as the file list holds
@@ -154,8 +152,10 @@ export interface ReadResult {
   questions: QuestionsView;
   // The batch being redone when this read is an amend; `null` for a new batch.
   amend: number | null;
-  // The courier names the prompt's buttons show, in `parser.toml` order.
+  // The courier names the courier questions offer, in `parser.toml` order.
   couriers: string[];
+  // The names of the label profiles that are on: the logo prompt's buttons.
+  profiles: string[];
   // The header-band images the courier data does not know; empty when every logo is
   // known and no prompt is needed.
   logos: LogoView[];
@@ -249,7 +249,7 @@ export interface AmendStart {
 // The owner's answer about one unseen logo, as Rust's `LogoAnswer`
 // reads it (`kind` is the tag). *Skip all* is the screen's alone: it sends nothing.
 export type LogoAnswer =
-  | { kind: "courier"; name: string }
+  | { kind: "profile"; name: string }
   | { kind: "not_courier" }
   | { kind: "skip" };
 

@@ -1,21 +1,21 @@
 # The parser file: `parser.toml`
 
-How labels are read ([D-APP-30](../decisions/app-features.md), [D-APP-60](../decisions/app.md)): the
-couriers, the clues that name them, the header images that are not couriers, the Order ID forms, the
-ship-by captions and the packing-list text. In the data folder; see [the two files](README.md) for how it
-is written, edited and checked. Only the layout stays in the program: the header band, the slip table,
-and the sender, area and weight captions.
+How labels are read ([D-APP-30](../decisions/app-features.md), [D-APP-60](../decisions/app.md),
+[D-APP-62](../decisions/app.md)): the couriers, the label profiles that name them, the header images
+that are not couriers, the Order ID and ship-by rules, and the packing-list text. In the data folder; see
+[the two files](README.md) for how it is written, edited and checked. Only the layout stays in the
+program: the header band, the slip table, and the sender, area and weight captions.
 
 ## Schema
 
 ```
 Root {
-  schema: String // X.Y version, starts at 1.0
+  schema: String // X.Y version, 2.0 since v0.10.0-alpha.16
   couriers: List<Courier>
-  courier_classifier: List<CourierClassifier>
+  label_profile: List<LabelProfile>
   not_courier: NotCourier
-  order_id: OrderIdForms
-  ship_by: ShipBy
+  order_id: List<IdRule> // tried in order
+  ship_by: List<ShipByRule> // tried in order
   packing_list: PackingList
 }
 
@@ -24,113 +24,154 @@ Courier {
   name: String // display name
 }
 
-CourierClassifier {
-  courier_code: CourierCode // unique
-  logos: List<String> // logo hash (XXH3-64 of the image's encoded bytes, 16 hex)
-  shapes: List<String> // shape hash (XXH3-64 of the 64 x 64 appearance)
-  tracking_id: Option<String> // tracking-ID regex, matched fully; none for a courier without one
-  tracking_caption: Option<String> // the tracking ID is read only right after this caption
-  text: List<String> // printed text that stands in for the logo
+LabelProfile {
+  name: String // unique, whatever its case
+  courier_code: CourierCode
+  logos: List<Logo>
+  tracking_id: List<IdRule> // tried in order
+  keywords: List<String> // words on the label that name it, each matched whole and as written
+  enabled: bool // default true; false: read as if the profile were not written
+}
+
+Logo {
+  hash: String // XXH3-64 of the image's bytes or, for a masked logo, of its 64 x 64 appearance; 16 hex
+  description: Option<String>
+}
+
+IdRule {
+  caption: Option<String> // read only right after it; none: a token anywhere the pattern fits whole
+  pattern: String // regex, matched fully
+  description: Option<String>
+}
+
+ShipByRule {
+  caption: String // the date right after it
+  format: String // strptime: %d/%m/%Y
+  description: Option<String>
 }
 
 NotCourier {
-  logos: List<String> // hashes of header images that are not a courier, e.g. a channel strip
-}
-
-OrderIdForms {
-  forms: List<String> // Order ID regexes, a token anywhere matched fully, tried in order
-  captioned: List<{ caption: String, form: String }> // read right after the caption, after forms
-}
-
-ShipBy {
-  captions: List<String> // the ship-by date is printed right after one: dd/mm/yyyy or dd-mm-yyyy
+  logos: List<Logo> // header images that are not a courier, e.g. a channel strip
 }
 
 PackingList {
-  text: List<String> // a page that prints one is the shop's packing list
+  text: List<String> // a line of its own on a page with no header image, receiver or sender
 }
 ```
+
+A `description` is the owner's own note: the program keeps it and reads nothing in it. A list left out is
+empty.
 
 ## Example
 
 ```toml
-schema = "1.0"
+schema = "2.0"
 
 [[couriers]]
-code = "jnt"
+code = "jnt-express"
 name = "J&T Express"
 
-[[courier_classifier]]
-courier_code = "jnt"
-logos = ["39b9b7b9f61d0e7f"]     # 975x377 px, the same asset in every sample file
-tracking_id = 'J[XY]\d{10}'
-text = ["jet.co.id"]
+[[label_profile]]
+name = "J&T Express"
+courier_code = "jnt-express"
+logos = [{ hash = "39b9b7b9f61d0e7f", description = "975x377 px" }]
+tracking_id = [{ pattern = 'J[XY]\d{10}' }]
+keywords = ["jet.co.id"]
 
-[[courier_classifier]]
+[[label_profile]]
+name = "J&T Cargo"
 courier_code = "jnt-cargo"
-shapes = ["753ccbd14749befa"]    # masked wordmark: its bytes name nothing
-tracking_id = '57\d{10}'
-text = ["FastTrack"]
+logos = [{ hash = "753ccbd14749befa", description = "masked wordmark, by its appearance" }]
+tracking_id = [{ pattern = '57\d{10}' }]
 
-[[courier_classifier]]
+[[label_profile]]
+name = "Gojek instant"
 courier_code = "gojek"
-tracking_caption = "Kode Pengambilan"
-tracking_id = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}'
-text = ["GKS"]
+tracking_id = [{ caption = "Kode Pengambilan", pattern = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}' }]
+keywords = ["GKS"]
 
-[[courier_classifier]]
-courier_code = "instant"
-tracking_caption = "Kode Pengambilan"
-tracking_id = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}'
+[[label_profile]]
+name = "J&T Express test"
+courier_code = "jnt-express"
+tracking_id = [{ pattern = 'JZ\d{10}' }]
+enabled = false
 
 [not_courier]
-logos = []
+logos = [{ hash = "07fea99cbec66ae7", description = "Shopee wordmark" }]
 
-[order_id]
-forms = ['5\d{17}', 'ZZ\d{10}']
-captioned = [
-  { caption = "Order ID", form = '\d{18}' },
-  { caption = "No. Pesanan", form = '\d{6}[0-9A-Z]{8}' },
-]
+[[order_id]]
+pattern = '5\d{17}'
 
-[ship_by]
-captions = ["In transit by", "Batas Kirim"]
+[[order_id]]
+caption = "No. Pesanan"
+pattern = '\d{6}[0-9A-Z]{8}'
+description = "the Shopee style"
+
+[[ship_by]]
+caption = "In transit by"
+format = "%d/%m/%Y"
 
 [packing_list]
 text = ["Packing List"]
 ```
 
-The bundled copy holds J&T Express (`jnt`), SiCepat (`sicepat`), J&T Cargo (`jnt-cargo`), IDX (`idx`), SPX
-(`spx`), Gojek (`gojek`), Grab (`grab`, no clue: kept for older orders), Instant (`instant`), Anteraja
-(`anteraja`) and JNE (`jne`) with the hashes, forms, captions and text of
-[courier deduction](../labels/courier.md), the buying channels' strips in `not_courier`, and the
-`order_id`, `ship_by` and `packing_list` above. A list field left out is empty.
+The bundled copy holds the couriers J&T Express, SiCepat, J&T Cargo, IDX, SPX, Gojek, Grab (no profile:
+kept for older orders), Instant, Anteraja and JNE, a profile for each but Grab with the hashes, patterns,
+captions and keywords of [courier deduction](../labels/courier.md), the buying channels' strips in
+`not_courier`, three `order_id` rules, two `ship_by` rules and `packing_list`.
+
+**Profiles.** A label profile is one label layout of a courier; a courier may have several, and a profile
+names its courier. A page is named by a profile when one of its logos is on the page and one of its
+tracking IDs fits, or when its tracking ID is read after its caption ([courier](../labels/courier.md)). A
+logo's hash is matched against both the image's bytes and its appearance, so a masked logo whose bytes
+name nothing is written like any other. A profile with `enabled = false` is read as if it were not
+written: it names nothing, its logos are asked about again, and a hash or keyword it shares with another
+courier's profile is no conflict.
+
+**Rules in order.** `order_id`, `ship_by` and a profile's `tracking_id` are tried top to bottom, the
+first that reads a value winning. Without a caption, an ID rule's pattern is matched against each token
+of the label, the most frequent fitting one winning, then against the collapsed text of a spaced-out
+page; with one, it reads the ID right after the caption.
+
+**The label part.** Every rule is matched in a page's label part only: the page without the slip's
+product rows and the buyer's message, where the seller and the buyer may print any word
+([reading](../labels/reading.md#the-label-part), [D-LABEL-35](../decisions/label.md)). A keyword is
+found whole and as written: a letter, digit, `-` or `_` beside it makes it another word (`GKS` is not in
+`GKS-01`), a dot does not (`jet.co.id` in `www.jet.co.id`).
+
+**Ship-by formats** are written as strptime writes them: `%d` the day, `%m` the month, `%Y` the year of
+four digits, `%y` of two; the date is read with the format directly, and no digit may follow it. A format
+that does not read a whole date is refused.
+
+**Checks.** No rule can stop the program or read something else than meant ([D-APP-62](../decisions/app.md)).
+A pattern that is not a regex, or that fits an empty text (it would fit every word), is refused; so are
+an empty or too long caption, a profile name given twice, a `courier_code` that names no courier, and a
+logo hash or keyword given to profiles of two couriers that are on, or to a profile and `[not_courier]`,
+each at its second place. Every refusal names its line.
 
 **Captions.** A caption is found whatever its spacing and case, followed by spaces, a colon (also the
 fullwidth one) or the `-` of an empty box. The value is the token right after it; on a spaced-out page
 the letters of the next tokens joined, ending where a token ends, so a longer token is never cut. A
-`tracking_caption`'s ID may also be a run of its own on the caption's line, where an instant label prints
-it beside the caption in large type. A courier with a `tracking_caption` needs a `tracking_id`; its
-form is read nowhere else on the page. Couriers that share a caption are told apart by their `text`;
-the one with no `text` takes the rest.
+tracking ID after a caption may also be a run of its own on the caption's line, where an instant label
+prints it beside the caption in large type; it is read nowhere else on the page. Profiles that share a
+caption are told apart by their `keywords`; the one with none takes the rest.
 
-**Read labels** stops while `parser.toml` still holds `instant_tags`, or has no `[order_id] captioned`,
-`[ship_by] captions` or `[packing_list] text`, and shows the lines to add
-([D-APP-60](../decisions/app.md)). The owner edits the file; the program never does.
+**Versions.** A file of 2.x is read whatever its minor: a key or table this copy does not know is passed
+over ([D-APP-34](../decisions/versions.md)), and an edit on the Parse rules page keeps it where it is. A
+file of 1.x (v0.10.0-alpha.15 and older) is refused, at start and at **Read labels**, with *Move
+parser.toml out of the data folder: Packing writes a new one when it starts* ([D-APP-62](../decisions/app.md)).
 
-Every part of the file is also edited in boxes on [Parse rules](../ui/parse-rules.md)
-([D-UI-40](../decisions/ui-screens.md)): a courier's name, form, caption and `text`, its logos and the
-`not_courier` logos forgotten, a courier deleted unless a sort rule picks it, and each list written whole.
-The file keeps its comments: a list keeps the note after each entry it still holds.
+Every part of the file is also edited on [Parse rules](../ui/parse-rules.md)
+([D-UI-40](../decisions/ui-screens.md)): a courier renamed, added with a profile of its name or deleted
+with its profiles unless a sort rule picks it; a profile added, changed, switched off or deleted, a logo
+forgotten; the `not_courier` logos forgotten; each list written whole. The file keeps its comments, its
+spelling and the keys this copy does not know: a row sent back writes into the entry it was read from.
 
-A courier is added by the logo prompt's **New courier** or the Parse rules page's **Add**, after the others: its `code`
-is its name in lower-case letters and digits, each run of other characters a `-` (`J&T Express` →
-`j-t-express`), with `-2`, `-3`, … when another courier has it; its classifier holds its `tracking_id`
-form, and none is made without one. **Change** there renames it and changes its clues; the code stays
-([D-UI-38](../decisions/ui-screens.md)). The file keeps its comments and its spelling elsewhere.
+A courier is added by the logo prompt's **New courier** or the Parse rules page's **Add**, after the
+others: its `code` is its name in lower-case letters and digits, each run of other characters a `-`
+(`J&T Express` → `j-t-express`), with `-2`, `-3`, … when another courier has it; a profile of its name
+comes with it, holding its tracking-ID pattern when one was typed ([D-UI-38](../decisions/ui-screens.md)).
+The tracking-ID question's **Save** sets the pattern of the courier's first profile that is on.
 
 **Add form** on the question *Which order is this page?* ([New batch](../ui/new-batch.md#the-read-questions))
-adds a form after those of `[order_id] forms` ([D-APP-59](../decisions/app.md)): each form is tried in
-turn, the most frequent token it fits fully winning, then the collapsed text of a spaced-out page; only
-then the `captioned` forms. An older copy of this major version passes the new tables over
-([D-APP-34](../decisions/versions.md)).
+adds an `[[order_id]]` rule after the last one without a caption ([D-APP-59](../decisions/app.md)).

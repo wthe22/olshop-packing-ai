@@ -140,8 +140,8 @@ fn order_id_questions(draft: &Draft) -> Vec<OrderIdQuestion> {
             continue;
         }
         let guess = page_text(draft, left.at).and_then(|page| {
-            let tracking_id = guess_tracking_id(&page.text, None).map(TrackingId::new);
-            guess_order_id(&page.text, tracking_id.as_ref())
+            let tracking_id = guess_tracking_id(page, None).map(TrackingId::new);
+            guess_order_id(page, tracking_id.as_ref())
         });
         asked.push(OrderIdQuestion {
             at: left.at.into(),
@@ -163,12 +163,12 @@ fn tracking_id_questions(draft: &Draft, workflows: &Workflows) -> Vec<TrackingId
         .map(|copy| {
             let courier = copy.courier.as_ref().and_then(|code| {
                 let courier = workflows.courier(code)?;
-                let form = workflows
-                    .classifiers
-                    .iter()
-                    .find(|classifier| &classifier.courier == code)
-                    .and_then(|classifier| classifier.tracking_id.as_ref())
-                    .map(|form| form.source.clone());
+                // The pattern the question sets: the first read anywhere of the courier's first
+                // profile that is on.
+                let form = (workflows.profiles_on())
+                    .find(|profile| &profile.courier == code)
+                    .and_then(|profile| profile.tracking_ids.iter().find(|r| r.caption.is_none()))
+                    .map(|rule| rule.form.source.clone());
                 Some(CourierRef {
                     code: code.as_str().to_string(),
                     name: courier.name.clone(),
@@ -181,7 +181,7 @@ fn tracking_id_questions(draft: &Draft, workflows: &Workflows) -> Vec<TrackingId
                 file: file_name(draft, copy.input),
                 courier,
                 guess: page_text(draft, copy.first_page())
-                    .and_then(|page| guess_tracking_id(&page.text, Some(&copy.order_id))),
+                    .and_then(|page| guess_tracking_id(page, Some(&copy.order_id))),
             }
         })
         .collect()

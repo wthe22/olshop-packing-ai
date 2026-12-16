@@ -3,7 +3,7 @@
   // order's label page, and a button for each courier. The courier picked is for these orders in
   // this batch only; *New courier* writes one into `parser.toml` and picks it. Only the view lives
   // here; the answers are sent by the caller.
-  import type { CourierEdit } from "./api/couriers";
+  import type { NewCourier } from "./api/couriers";
   import type { Question } from "./readQuestions";
   import CourierForm from "./CourierForm.svelte";
   import Dialog from "./Dialog.svelte";
@@ -27,7 +27,7 @@
     busy: boolean;
     error: string | null;
     onPick: (courier: string) => void;
-    onNewCourier: (edit: CourierEdit) => Promise<string | null>;
+    onNewCourier: (edit: NewCourier) => Promise<string | null>;
     onSkip: () => void;
     onSkipAll: () => void;
     onAbort: () => void;

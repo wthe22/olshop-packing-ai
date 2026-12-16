@@ -117,8 +117,10 @@ pub struct ReadResult {
     pub(super) questions: QuestionsView,
     /// The batch an amend redoes: the Plan screen is titled *Redo batch `<b>`*.
     pub(super) amend: Option<BatchId>,
-    /// The courier names the logo prompt's buttons show, in file order.
+    /// The courier names the courier questions offer, in file order.
     pub(super) couriers: Vec<String>,
+    /// The names of the label profiles that are on, which the logo prompt's buttons show.
+    pub(super) profiles: Vec<String>,
     /// The header images the rules do not know and the owner has not passed over.
     pub(super) logos: Vec<LogoView>,
     /// The shop prompt, asked after the logos.

@@ -111,7 +111,7 @@ pub fn read_slip(page: &PageText, captioned: bool) -> Option<Slip> {
     } else {
         Wrap::Word
     };
-    let table_end = table_end(runs);
+    let table_end = table_end(runs, header_y);
     let rows = rows(runs, &columns, header_y, table_end);
     let lower_bound = table_end.unwrap_or(f64::NEG_INFINITY);
     let lines = cells(runs, &columns, &rows, (lower_bound, wrap))
@@ -211,14 +211,44 @@ fn run_at<'a>(starts: &[(&'a Run, usize)], offset: usize) -> &'a Run {
         .expect("the line's first run holds the first character")
 }
 
-/// The caption that ends the slip's table and its y: `Qty Total:` on the TikTok and Tokopedia
-/// slips, `Pesan:` on the Shopee-style one, whose table prints no total. The runs below it — the
-/// caption's value and the footer's tracking IDs — are not part of the last row.
-fn table_end(runs: &[Run]) -> Option<f64> {
+/// The y of the caption that ends the slip's table: `Qty Total:` on the TikTok and Tokopedia
+/// slips, `Pesan:` on the Shopee-style one, whose table prints no total: the first under the
+/// header, so nothing the label prints above it ends the table. The runs below it — the caption's value and the footer's tracking IDs — are not
+/// part of the last row.
+fn table_end(runs: &[Run], header_y: f64) -> Option<f64> {
     runs.iter()
-        .filter(|run| run.text.starts_with("Qty Total") || run.text.starts_with("Pesan:"))
+        .filter(|run| {
+            run.y < header_y - LINE_TOLERANCE
+                && (run.text.starts_with("Qty Total") || run.text.starts_with("Pesan:"))
+        })
         .map(|run| run.y)
         .reduce(f64::max)
+}
+
+/// Which of the page's runs are the seller's and the buyer's own words, `None` on a page with no
+/// slip: the rows of the table, between its header row and the caption that ends it (the page's
+/// foot on a page the table runs off), and the buyer's message on its caption's line. The slip's
+/// own lines in that band — `Order ID`, `Qty Total`, `Customer Message` — are not, nor what the
+/// rest of the page prints.
+pub(crate) fn free_words(page: &PageText) -> Option<Vec<bool>> {
+    let runs = &page.runs;
+    let (header_y, ..) = find_header(runs, page.width)?;
+    let end = table_end(runs, header_y);
+    let same_line = |a: &Run, b: &Run| (a.y - b.y).abs() < LINE_TOLERANCE;
+    let own: Vec<&Run> = (runs.iter())
+        .filter(|run| EXCLUDED.iter().any(|caption| run.text.starts_with(caption)))
+        .collect();
+    let message: Vec<&Run> = (runs.iter())
+        .filter(|run| run.text == "Customer Message" || run.text.starts_with("Pesan:"))
+        .collect();
+    let free = runs.iter().map(|run| {
+        let in_rows = run.y < header_y - LINE_TOLERANCE
+            && end.is_none_or(|end| run.y > end + LINE_TOLERANCE)
+            && !own.iter().any(|caption| same_line(caption, run));
+        let said = (message.iter()).any(|caption| same_line(caption, run) && run.x >= caption.x);
+        in_rows || said
+    });
+    Some(free.collect())
 }
 
 /// The number the slip prints beside its `Qty Total:` caption; the cross-check against the sum of

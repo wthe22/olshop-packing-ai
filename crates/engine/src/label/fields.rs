@@ -5,7 +5,9 @@ use std::sync::OnceLock;
 use regex::Regex;
 
 use super::caption::{Caption, after_caption};
+use super::part::LabelPart;
 use crate::ids::{OrderId, TrackingId};
+use crate::text::PageText;
 
 /// The characters trimmed from both ends of a tracking token.
 pub(super) const TOKEN_TRIM: &str = " \t.,;:";
@@ -29,26 +31,24 @@ pub(super) fn has_digit_right(text: &str, end: usize) -> bool {
     text[end..].chars().next().is_some_and(|c| c.is_numeric())
 }
 
-/// An Order ID form read only right after its caption.
-pub struct Captioned<'a> {
-    pub caption: &'a Caption,
+/// How an Order ID is read: with no caption, a token its form fits anywhere on the label part; with
+/// one, the ID right after the caption.
+pub struct OrderIdRule<'a> {
+    pub caption: Option<&'a Caption>,
     pub form: Form<'a>,
 }
 
-/// The Order ID on a page, or `None`: a token one of `forms` fits, anywhere on the page, each form
-/// in turn, so a form the owner adds comes after those already there; else the ID right after one
-/// of the `captioned` captions.
-pub fn find_order_id(
-    text: &str,
-    forms: &[Form<'_>],
-    captioned: &[Captioned<'_>],
-) -> Option<OrderId> {
-    (forms.iter())
-        .find_map(|form| find_form_token(text, None, std::slice::from_ref(form)))
-        .or_else(|| {
-            captioned
-                .iter()
-                .find_map(|by| after_caption(text, by.caption, std::slice::from_ref(&by.form)))
+/// The Order ID on a page, or `None`: the first of `rules`, in order, that finds one in the page's
+/// label part.
+pub fn find_order_id(page: &PageText, rules: &[OrderIdRule<'_>]) -> Option<OrderId> {
+    let label = LabelPart::of(page);
+    (rules.iter())
+        .find_map(|rule| {
+            let form = std::slice::from_ref(&rule.form);
+            match rule.caption {
+                None => find_form_token(&label, None, form),
+                Some(caption) => after_caption(&label, caption, form),
+            }
         })
         .map(|id| OrderId::new(&id))
 }
@@ -79,23 +79,29 @@ pub struct Form<'a> {
     pub unanchored: &'a Regex,
 }
 
-/// The most frequent token of the text that one of `forms` matches fully, `None` when none does.
-/// The owner's file decides which forms name a courier, so a form added there is read without a
-/// program change.
-pub fn find_tracking_id(text: &str, order_id: &OrderId, forms: &[Form<'_>]) -> Option<TrackingId> {
-    find_form_token(text, Some(order_id.as_str()), forms).map(|token| TrackingId::new(&token))
+/// The most frequent token of the page's label part that one of `forms` matches fully, `None`
+/// when none does. The owner's file decides which forms name a courier, so a form added there is
+/// read without a program change.
+pub fn find_tracking_id(
+    page: &PageText,
+    order_id: &OrderId,
+    forms: &[Form<'_>],
+) -> Option<TrackingId> {
+    let label = LabelPart::of(page);
+    find_form_token(&label, Some(order_id.as_str()), forms).map(|token| TrackingId::new(&token))
 }
 
-/// The most frequent token of the text, other than `except`, that one of `forms` matches fully;
-/// else the most frequent match in the whitespace-collapsed text.
-fn find_form_token(text: &str, except: Option<&str>, forms: &[Form<'_>]) -> Option<String> {
+/// The most frequent token of the text the label part prints, other than `except`, that one of
+/// `forms` matches fully; else the most frequent such match in the whitespace-collapsed text.
+fn find_form_token(label: &LabelPart, except: Option<&str>, forms: &[Form<'_>]) -> Option<String> {
     if forms.is_empty() {
         return None;
     }
+    let text = &label.page.text;
     let mut counts: Vec<(String, usize)> = Vec::new();
     for raw in text.split_whitespace() {
         let token = raw.trim_matches(|c| TOKEN_TRIM.contains(c));
-        if token.is_empty() || Some(token) == except {
+        if token.is_empty() || Some(token) == except || !label.prints(token) {
             continue;
         }
         if forms.iter().any(|form| form.full.is_match(token)) {
@@ -115,7 +121,7 @@ fn find_form_token(text: &str, except: Option<&str>, forms: &[Form<'_>]) -> Opti
                 if has_digit_right(&collapsed, m.end()) {
                     continue;
                 }
-                if Some(m.as_str()) != except {
+                if Some(m.as_str()) != except && label.prints(m.as_str()) {
                     bump(&mut counts, m.as_str());
                 }
             }
@@ -126,20 +132,22 @@ fn find_form_token(text: &str, except: Option<&str>, forms: &[Form<'_>]) -> Opti
 
 /// The token most like a tracking ID on a page whose courier no form names, for the owner to make
 /// a form from: the most frequent token of capital letters, digits and `-` with eight digits in a
-/// row, other than the page's Order ID. Dates, phone numbers and SKUs fall out by those rules.
-pub fn guess_tracking_id(text: &str, order_id: Option<&OrderId>) -> Option<String> {
-    guess_id(text, order_id.map(OrderId::as_str))
+/// row, other than the page's Order ID, in the label part. Dates and phone numbers fall out by
+/// those rules, a product's SKU by the label part.
+pub fn guess_tracking_id(page: &PageText, order_id: Option<&OrderId>) -> Option<String> {
+    guess_id(page, order_id.map(OrderId::as_str))
 }
 
 /// The token most like an Order ID on a label page where none is found, for the owner to make a
 /// form from or to type: shaped as a tracking ID's guess, other than the page's `tracking_id`.
-pub fn guess_order_id(text: &str, tracking_id: Option<&TrackingId>) -> Option<String> {
-    guess_id(text, tracking_id.map(TrackingId::as_str))
+pub fn guess_order_id(page: &PageText, tracking_id: Option<&TrackingId>) -> Option<String> {
+    guess_id(page, tracking_id.map(TrackingId::as_str))
 }
 
-fn guess_id(text: &str, except: Option<&str>) -> Option<String> {
+fn guess_id(page: &PageText, except: Option<&str>) -> Option<String> {
+    let label = LabelPart::of(page);
     let mut counts: Vec<(String, usize)> = Vec::new();
-    for raw in text.split_whitespace() {
+    for raw in label.page.text.split_whitespace() {
         let token = raw.trim_matches(|c| TOKEN_TRIM.contains(c));
         let shaped = token
             .chars()
@@ -147,7 +155,7 @@ fn guess_id(text: &str, except: Option<&str>) -> Option<String> {
         let digits = token
             .split(|c: char| !c.is_ascii_digit())
             .any(|run| run.len() >= 8);
-        if shaped && digits && Some(token) != except {
+        if shaped && digits && Some(token) != except && label.prints(token) {
             bump(&mut counts, token);
         }
     }

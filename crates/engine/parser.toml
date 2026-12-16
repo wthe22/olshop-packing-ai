@@ -1,16 +1,23 @@
-# How labels are read: the couriers, the clues that name them, and the header images that are not
-# couriers. Written into the data folder when missing; from then on it is the owner's.
+# How labels are read: the couriers, the label profiles that name them, the header images that are
+# not couriers, and how the Order ID and the ship-by date are read. Written into the data folder when
+# missing; from then on it is the owner's.
 #
-# A hash is XXH3-64 (seed 0) of an image, 16 lower-case hex characters:
-#   logos   of the image's encoded bytes (one stable value per courier asset)
-#   shapes  of its 64 x 64 appearance, for a masked logo whose bytes name nothing
-# tracking_id is the tracking-ID form, matched fully against a token of the label.
-# A courier is named only when its logo (or shape) and its tracking-ID form agree.
-# tracking_caption: the tracking ID is read only right after this caption, and the caption names
-# the courier; where several couriers share a caption, the one whose text the page prints, else the
-# one with no text.
+# Everything here is read in the label part of a page: never in the slip's product rows or the
+# buyer's message, which may print any word.
+#
+# A label profile is one label layout of a courier. A page is named by a profile when one of its logos
+# is on the page and one of its tracking IDs fits, or when its tracking ID is read after its caption.
+#   logos        each image by a hash (XXH3-64, 16 lower-case hex characters) of its bytes or, for a
+#                masked logo whose bytes name nothing, of its 64 x 64 appearance
+#   tracking_id  a pattern (a regex) the whole tracking ID fits, tried in order; with a caption it is
+#                read only right after the caption, and the caption names the profile; where several
+#                profiles share a caption, the one whose keyword the page prints, else the one with none
+#   keywords     words that stand in for the logo where no header image can be read, each found whole
+#                and as written (GKS is not in GKS-01)
+#   enabled      false: read as if the profile were not written
+# A description is the owner's own note; the program keeps it and reads nothing in it.
 
-schema = "1.0"
+schema = "2.0"
 
 [[couriers]]
 code = "jnt-express"
@@ -52,78 +59,115 @@ name = "Anteraja"
 code = "jne"
 name = "JNE"
 
-[[courier_classifier]]
+[[label_profile]]
+name = "J&T Express"
 courier_code = "jnt-express"
-logos = ["39b9b7b9f61d0e7f"]     # 975x377 px, the same asset in every sample file
-tracking_id = 'J[XY]\d{10}'
-text = ["jet.co.id"]
+logos = [{ hash = "39b9b7b9f61d0e7f", description = "975x377 px, the same asset in every sample file" }]
+tracking_id = [{ pattern = 'J[XY]\d{10}' }]
+keywords = ["jet.co.id"]
 
-[[courier_classifier]]
+[[label_profile]]
+name = "SiCepat"
 courier_code = "sicepat"
-logos = ["cf33ed60daa291b1"]     # 184x60 px
-tracking_id = '00\d{10}'
+logos = [{ hash = "cf33ed60daa291b1", description = "184x60 px" }]
+tracking_id = [{ pattern = '00\d{10}' }]
 
-[[courier_classifier]]
+[[label_profile]]
+name = "J&T Cargo"
 courier_code = "jnt-cargo"
-shapes = ["753ccbd14749befa"]    # masked wordmark: its bytes name nothing
-tracking_id = '57\d{10}'
-text = ["FastTrack"]
+logos = [{ hash = "753ccbd14749befa", description = "masked wordmark, by its appearance" }]
+tracking_id = [{ pattern = '57\d{10}' }]
+keywords = ["FastTrack"]
 
-[[courier_classifier]]
+[[label_profile]]
+name = "IDX"
 courier_code = "idx"
-logos = ["9131c1f94ad363d4"]     # 1200x859 px
-tracking_id = 'TKP\d{10}'
+logos = [{ hash = "9131c1f94ad363d4", description = "1200x859 px" }]
+tracking_id = [{ pattern = 'TKP\d{10}' }]
 
-[[courier_classifier]]
+[[label_profile]]
+name = "SPX"
 courier_code = "spx"
-logos = ["4583097ef370a670", "7f0d33c143e2ab14", "bcd088663588a246", "c622a9c866f1abf4"]   # the small red SPX
-# wordmark, 68x27 px, masked, in three exports; the REGULAR SERVICE badge of the regular layout, which prints
-# no SPX wordmark
-tracking_id = 'SPXID\d{11}[A-Z]|CM\d{11}'   # SPXID: the letter after the digits is part of the ID; CM: the regular layout
+logos = [
+  { hash = "4583097ef370a670", description = "small red SPX wordmark, 68x27 px, masked" },
+  { hash = "7f0d33c143e2ab14", description = "small red SPX wordmark, another export" },
+  { hash = "bcd088663588a246", description = "small red SPX wordmark, another export" },
+  { hash = "c622a9c866f1abf4", description = "REGULAR SERVICE badge of the regular layout, with no wordmark" },
+]
+tracking_id = [
+  { pattern = 'SPXID\d{11}[A-Z]', description = "the letter after the digits is part of the ID" },
+  { pattern = 'CM\d{11}', description = "the regular layout" },
+]
 
-[[courier_classifier]]
+[[label_profile]]
+name = "Anteraja"
 courier_code = "anteraja"
-logos = ["556e376839c5805d"]     # 354x142 px
-tracking_id = 'TSA-\d{11}'
+logos = [{ hash = "556e376839c5805d", description = "354x142 px" }]
+tracking_id = [{ pattern = 'TSA-\d{11}' }]
 
-[[courier_classifier]]
+[[label_profile]]
+name = "JNE"
 courier_code = "jne"
-logos = ["84bbaa262c855a7e"]     # 640x358 px
-tracking_id = 'TG\d{10}'         # one sample page: TG and ten digits
+logos = [{ hash = "84bbaa262c855a7e", description = "640x358 px" }]
+tracking_id = [{ pattern = 'TG\d{10}', description = "one sample page: TG and ten digits" }]
 
 # An instant-service label prints no courier logo and no tracking ID: its pickup code, after the
 # caption, stands in. GKS is printed top right on Gojek's instant service; every other instant
-# label is Instant, as the courier is often changed after printing. Grab keeps no clue.
-[[courier_classifier]]
+# label is Instant, as the courier is often changed after printing. Grab has no profile: it is kept
+# for older orders.
+[[label_profile]]
+name = "Gojek instant"
 courier_code = "gojek"
-tracking_caption = "Kode Pengambilan"
-tracking_id = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}'
-text = ["GKS"]
+tracking_id = [{ caption = "Kode Pengambilan", pattern = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}' }]
+keywords = ["GKS"]
 
-[[courier_classifier]]
+[[label_profile]]
+name = "Instant"
 courier_code = "instant"
-tracking_caption = "Kode Pengambilan"
-tracking_id = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}'   # two letters and four digits; the Shopee style: two digits and two letters
-
-# The buying channels' strips: tokopedia | Shop 905x118, tokopedia | TikTok 527x73, the Shopee
-# wordmark 800x253, TikTok Shop 326x59, tokopedia PLUS 618x78.
-[not_courier]
-logos = ["6c1340227db55be4", "c2230c3c5d8c560d", "07fea99cbec66ae7", "f2cf7019646c955b", "330b79a3b29d4646"]
-
-# The Order ID: a token one of forms matches fully, anywhere on the page; else the ID right after a
-# caption the label prints, which captioned forms read.
-[order_id]
-forms = ['5\d{17}']   # TikTok Shop and Tokopedia: 18 digits from 5
-captioned = [
-  { caption = "Order ID", form = '\d{18}' },              # where the page is spaced out
-  { caption = "No. Pesanan", form = '\d{6}[0-9A-Z]{8}' },  # the Shopee style
+tracking_id = [
+  { caption = "Kode Pengambilan", pattern = '[A-Z]{2}\d{4}', description = "two letters and four digits" },
+  { caption = "Kode Pengambilan", pattern = '\d{2}[A-Z]{2}', description = "the Shopee style: two digits and two letters" },
 ]
 
-# The date a label must be handed over by, printed right after one of these captions as
-# dd/mm/yyyy or dd-mm-yyyy.
-[ship_by]
-captions = ["In transit by", "Batas Kirim"]
+# The buying channels' strips, never asked about.
+[not_courier]
+logos = [
+  { hash = "6c1340227db55be4", description = "tokopedia | Shop, 905x118 px" },
+  { hash = "c2230c3c5d8c560d", description = "tokopedia | TikTok, 527x73 px" },
+  { hash = "07fea99cbec66ae7", description = "Shopee wordmark, 800x253 px" },
+  { hash = "f2cf7019646c955b", description = "TikTok Shop, 326x59 px" },
+  { hash = "330b79a3b29d4646", description = "tokopedia PLUS, 618x78 px" },
+]
 
-# A page that prints one of these is the shop's packing list, not a label.
+# The Order ID, tried in order: without a caption, a token the pattern fits whole, anywhere on the
+# label; with one, the ID right after the caption.
+[[order_id]]
+pattern = '5\d{17}'
+description = "TikTok Shop and Tokopedia: 18 digits from 5"
+
+[[order_id]]
+caption = "Order ID"
+pattern = '\d{18}'
+description = "TikTok Shop and Tokopedia, where the page is spaced out"
+
+[[order_id]]
+caption = "No. Pesanan"
+pattern = '\d{6}[0-9A-Z]{8}'
+description = "the Shopee style"
+
+# The date a label must be handed over by, printed right after the caption in its format, written as
+# strptime does: %d the day, %m the month, %Y the four-digit year. Tried in order.
+[[ship_by]]
+caption = "In transit by"
+format = "%d/%m/%Y"
+description = "TikTok Shop and Tokopedia"
+
+[[ship_by]]
+caption = "Batas Kirim"
+format = "%d-%m-%Y"
+description = "the Shopee style"
+
+# A page that prints one of these as a line of its own, with no header image, receiver or sender,
+# is the shop's packing list, not a label.
 [packing_list]
 text = ["Packing List"]

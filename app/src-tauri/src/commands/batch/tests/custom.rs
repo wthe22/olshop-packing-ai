@@ -279,13 +279,13 @@ fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
     let parser = program.path().join("data").join("parser.toml");
     let text = fs::read_to_string(&parser)
         .unwrap_or_else(|_| packing_engine::workflows::BUNDLED_PARSER.to_string());
-    // The rules hold an `[order_id]` table: its forms line becomes the broken one.
+    // The rules hold an `[[order_id]]`: its pattern line becomes the broken one.
     let table = text
-        .find("[order_id]")
-        .expect("the rules hold an order_id table");
-    let forms = table + text[table..].find("forms = ").unwrap();
-    let end = forms + text[forms..].find('\n').unwrap();
-    let broken = format!("{}forms = [\"(\"]{}", &text[..forms], &text[end..]);
+        .find("[[order_id]]")
+        .expect("the rules hold an order_id");
+    let pattern = table + text[table..].find("pattern = ").unwrap();
+    let end = pattern + text[pattern..].find('\n').unwrap();
+    let broken = format!("{}pattern = '('{}", &text[..pattern], &text[end..]);
     fs::write(&parser, broken).unwrap();
     let reading = Reading {
         paths: vec![testdata("labels-slip.pdf")],
@@ -299,7 +299,7 @@ fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
     let rules = &serde_json::to_value(&stop).unwrap()["rules"];
     assert_eq!(rules["file"], "parser.toml", "{rules}");
     assert_eq!(
-        rules["text"], "forms = [\"(\"]",
+        rules["text"], "pattern = '('",
         "the line as written: {rules}"
     );
     assert!(
@@ -309,16 +309,17 @@ fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
 }
 
 #[test]
-fn a_parser_without_this_versions_new_parts_stops_the_read_with_the_lines_to_add() {
-    let Some((program, state, _guard)) = started("app-rules-gap") else {
+fn a_parser_of_1_x_stops_the_read_saying_to_move_it_aside() {
+    let Some((program, state, _guard)) = started("app-rules-older") else {
         return skipped();
     };
     let parser = program.path().join("data").join("parser.toml");
     let text = packing_engine::workflows::BUNDLED_PARSER;
-    let table = text
-        .find("[packing_list]")
-        .expect("the bundled rules hold it");
-    fs::write(&parser, &text[..table]).unwrap();
+    fs::write(
+        &parser,
+        text.replace("schema = \"2.0\"", "schema = \"1.0\""),
+    )
+    .unwrap();
     let reading = Reading {
         paths: vec![testdata("labels-slip.pdf")],
         rule: "default".into(),
@@ -326,14 +327,17 @@ fn a_parser_without_this_versions_new_parts_stops_the_read_with_the_lines_to_add
         date: date(),
     };
     let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
-        panic!("a parser without [packing_list] reads");
+        panic!("a parser of 1.0 reads");
     };
     let rules = &serde_json::to_value(&stop).unwrap()["rules"];
     assert_eq!(rules["file"], "parser.toml", "{rules}");
-    assert_eq!(rules["line"], 0, "{rules}");
-    assert_eq!(
-        rules["add"], "[packing_list]\ntext = [\"Packing List\"]",
-        "{rules}"
+    assert_eq!(rules["text"], "schema = \"1.0\"", "{rules}");
+    let reason = rules["reason"].as_str().unwrap();
+    assert!(
+        reason.ends_with(
+            "Move parser.toml out of the data folder: Packing writes a new one when it starts"
+        ),
+        "{reason}"
     );
 }
 

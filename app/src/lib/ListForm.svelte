@@ -1,26 +1,29 @@
 <script lang="ts">
-  // A list form of the Parse rules page (parse-rules.md): the list's line, a box each entry (a
-  // caption and a form each for the Order ID after a caption), and **Save** and **Cancel**. Empty
-  // boxes are left out; sending is the caller's, and an error it gives back is shown and the form
-  // stays.
+  // A list form of the Parse rules page (parse-rules.md): the list's line, its rows, and **Save** and
+  // **Cancel**. The Order ID and the ship-by date are rules tried in order (`RuleRows`), the packing
+  // list a box each heading. Empty rows are left out; sending is the caller's, and an error it gives
+  // back is shown and the form stays.
   import { onMount, untrack } from "svelte";
-  import type { Captioned, ListEdit, ListKind } from "./api/parseRules";
+  import type { IdRule, ListEdit, ListKind, ShipByRule } from "./api/parseRules";
   import { fits } from "./courierForm";
+  import { idRows, idRules, shipByRows, shipByRules } from "./ruleRows";
   import { texts } from "../texts";
-  import Icon from "./Icon.svelte";
   import ListBoxes from "./ListBoxes.svelte";
+  import RuleRows from "./RuleRows.svelte";
 
   let {
     kind,
     words: shownWords = [],
-    pairs: shownPairs = [],
+    orderIds = [],
+    shipBy = [],
     onSubmit,
     onCancel,
   }: {
     kind: ListKind;
-    // The list as written now: words for every list but the Order ID after a caption, pairs for it.
+    // The list as written now: the one of `kind` is used.
     words?: string[];
-    pairs?: Captioned[];
+    orderIds?: IdRule[];
+    shipBy?: ShipByRule[];
     // The error to show, or null when it was written.
     onSubmit: (edit: ListEdit) => Promise<string | null>;
     onCancel: () => void;
@@ -28,17 +31,13 @@
 
   const t = texts.parseRules;
   let words = $state(untrack(() => [...shownWords]));
-  let pairs = $state(untrack(() => shownPairs.map((pair) => ({ ...pair }))));
+  let rows = $state(untrack(() => (kind === "ship_by" ? shipByRows(shipBy) : idRows(orderIds))));
   let error = $state<string | null>(null);
   let busy = $state(false);
   let form: HTMLFormElement | undefined = $state();
 
   const notRegex = (entry: string) => entry.trim() !== "" && fits(entry.trim(), "") === null;
-  const ready = $derived(
-    !busy &&
-      (kind === "order_id_forms" ? words.every((entry) => !notRegex(entry)) : true) &&
-      pairs.every((pair) => !notRegex(pair.form)),
-  );
+  const ready = $derived(!busy && (kind !== "order_id" || rows.every((row) => !notRegex(row.value))));
 
   onMount(() => form?.querySelector("input")?.focus());
 
@@ -51,7 +50,8 @@
   }
 
   function edit(): ListEdit {
-    if (kind === "order_id_captioned") return { kind, entries: pairs };
+    if (kind === "order_id") return { kind, entries: idRules(rows) };
+    if (kind === "ship_by") return { kind, entries: shipByRules(rows) };
     return { kind, entries: words };
   }
 
@@ -73,29 +73,15 @@
   }}
 >
   <p class="hint">{t.lists[kind].hint}</p>
-  {#if kind === "order_id_captioned"}
-    <div class="pairs">
-      <span class="head">{t.caption}</span>
-      <span class="head">{t.form}</span>
-      <span></span>
-      {#each pairs as pair, at (at)}
-        <input bind:value={pair.caption} aria-label={t.caption} />
-        <input class="form" bind:value={pair.form} spellcheck="false" aria-label={t.form} />
-        <button
-          type="button"
-          class="icon"
-          title={t.remove}
-          aria-label={t.remove}
-          onclick={() => pairs.splice(at, 1)}><Icon name="close" size={16} /></button
-        >
-        {#if notRegex(pair.form)}<span></span><span class="off">{t.notRegex}</span><span></span>{/if}
-      {/each}
-    </div>
-    <button type="button" class="ghost add" onclick={() => pairs.push({ caption: "", form: "" })}
-      >{t.addEntry}</button
-    >
+  {#if kind === "packing_list"}
+    <ListBoxes bind:entries={words} label={t.lists[kind].title} />
   {:else}
-    <ListBoxes bind:entries={words} regex={kind === "order_id_forms"} label={t.lists[kind].title} />
+    <RuleRows
+      bind:rows
+      caption={t.readAfter}
+      value={kind === "ship_by" ? t.format : t.pattern}
+      regex={kind === "order_id"}
+    />
   {/if}
   {#if error}<p class="refused">{error}</p>{/if}
   <div class="buttons">
@@ -117,40 +103,10 @@
     font-size: 0.88rem;
   }
 
-  .pairs {
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    align-items: center;
-    gap: 0.35rem 0.5rem;
-  }
-
-  .head {
-    color: var(--text-muted);
-    font-size: 0.8rem;
-  }
-
-  input {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-  }
-
-  input.form {
-    font-family: var(--font-mono);
-  }
-
-  .off,
-  .refused {
-    color: var(--danger);
-    font-size: 0.88rem;
-  }
-
   .refused {
     margin: 0.4rem 0 0;
-  }
-
-  .add {
-    align-self: flex-start;
+    color: var(--danger);
+    font-size: 0.88rem;
   }
 
   .buttons {

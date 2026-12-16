@@ -4,7 +4,7 @@
 use std::fmt;
 
 use serde::de::DeserializeOwned;
-use toml_edit::{Document, Item, Table};
+use toml_edit::{Document, InlineTable, Item, Table, Value};
 
 /// A key of a TOML file this version does not read, with its line when it can be found.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -84,7 +84,8 @@ fn path_text(path: &[Step]) -> String {
     text
 }
 
-/// Where the last key of `path` is written, following tables and arrays of tables.
+/// Where the last key of `path` is written, following tables, arrays of tables, inline tables and
+/// lists.
 fn key_offset(table: &Table, path: &[Step]) -> Option<usize> {
     let (Step::Key(key), rest) = path.split_first()? else {
         return None;
@@ -97,8 +98,29 @@ fn key_offset(table: &Table, path: &[Step]) -> Option<usize> {
         (Item::ArrayOfTables(array), [Step::Index(index), rest @ ..]) => {
             key_offset(array.get(*index)?, rest)
         }
+        (Item::Value(value), _) => value_key_offset(value, rest),
         _ => None,
     }
+}
+
+/// Where the last key of `path` is written inside a value: an inline table or a list.
+fn value_key_offset(value: &Value, path: &[Step]) -> Option<usize> {
+    match (value, path.split_first()?) {
+        (Value::InlineTable(table), (Step::Key(key), [])) => {
+            inline_key(table, key)?.span().map(|span| span.start)
+        }
+        (Value::InlineTable(table), (Step::Key(key), rest)) => {
+            value_key_offset(table.get(key)?, rest)
+        }
+        (Value::Array(list), (Step::Index(index), rest)) => {
+            value_key_offset(list.get(*index)?, rest)
+        }
+        _ => None,
+    }
+}
+
+fn inline_key<'a>(table: &'a InlineTable, key: &str) -> Option<&'a toml_edit::Key> {
+    table.get_key_value(key).map(|(key, _)| key)
 }
 
 fn line_of(text: &str, offset: usize) -> usize {

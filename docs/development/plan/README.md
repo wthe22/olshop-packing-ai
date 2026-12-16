@@ -9,7 +9,15 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-16)
 
-- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.15: Check data closes its gaps.** The owner's words of
+- **Handoff of 2026-12-16 (latest) — `parser.toml` 2.0, label profiles; not built yet.** The owner's
+  words of 2026-12-16: a product name "might contain this word" ([D-LABEL-35](../../software-design/decisions/label.md)); ship by "use format", "use
+  description everywhere", "enabled = false as if that entry doesnt exists", "add name", "bump version but
+  only once", "make sure app can read future schemas" ([D-APP-62](../../software-design/decisions/app.md)),
+  and "wait dont build yet. i still want to change things". Committed and checked, with no version, changelog
+  or build. What to do: send the next changes, or say to build. Where to answer: in chat. With each answer:
+  build it in; on "build", bump to v0.10.0-alpha.16 with its changelog entry and send the .7z, whose start
+  asks to move a 1.x `parser.toml` out of the data folder.
+- **Handoff of 2026-12-16 — v0.10.0-alpha.15: Check data closes its gaps.** The owner's words of
   2026-12-16: "the check should allow fixing any records that the previous app doenst parse correctly",
   then "sure, close the gaps" ([D-APP-61](../../software-design/decisions/date-files.md)). Check data pairs
   each order with its label by its page: an Order ID read wrong shows as *Order ID: … → …* and **Fix**

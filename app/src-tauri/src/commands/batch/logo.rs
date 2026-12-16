@@ -6,7 +6,6 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use packing_batch::Draft;
-use packing_engine::ids::CourierCode;
 use packing_engine::label::guess_tracking_id;
 use packing_engine::orders::LogoAnswer;
 use packing_engine::workflows::{LogoIs, Workflows, remember_logo};
@@ -52,7 +51,7 @@ pub(super) fn logo_views(open: &OpenDraft) -> Vec<LogoView> {
                             copy.input == *file && usize::from(copy.page_start) == page + 1
                         })
                         .map(|copy| &copy.order_id);
-                    guess_tracking_id(&text.text, order_id)
+                    guess_tracking_id(text, order_id)
                 }),
         })
         .collect()
@@ -140,7 +139,12 @@ pub(crate) fn remember_logo_answer(
     let program = state.program();
     let (_, workflows) = settings::workflows(program)?;
     let logo = match answer {
-        LogoAnswer::Courier { name } => LogoIs::Courier(courier_code(&workflows, name)?),
+        LogoAnswer::Profile { name } => {
+            if workflows.profiles_on().all(|profile| &profile.name != name) {
+                return Err(format!("There is no label profile \"{name}\"."));
+            }
+            LogoIs::Profile(name.clone())
+        }
         LogoAnswer::NotCourier => LogoIs::NotCourier,
         LogoAnswer::Skip => return Ok((workflows, false)),
     };
@@ -150,15 +154,6 @@ pub(crate) fn remember_logo_answer(
         })
     })?;
     Ok((workflows, true))
-}
-
-fn courier_code(workflows: &Workflows, name: &str) -> Result<CourierCode, String> {
-    workflows
-        .couriers
-        .iter()
-        .find(|courier| courier.name == name)
-        .map(|courier| courier.code.clone())
-        .ok_or_else(|| format!("There is no courier \"{name}\"."))
 }
 
 /// The read after an answer: the copies read again with the rules when they changed.

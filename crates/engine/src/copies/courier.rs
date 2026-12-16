@@ -1,15 +1,16 @@
-//! Naming a copy's courier from its first page (courier.md), with the clue that named it: the
-//! logo and the tracking-ID form must agree; text stands in for the logo only on a page with no
-//! header image; a tracking ID read after a caption is named by the caption.
+//! Naming a copy's courier from its first page (courier.md), with the clue that named it, by the
+//! label profiles that are on: a profile's logo and a tracking ID a profile of the same courier
+//! reads must agree; a keyword stands in for the logo only on a page with no header image; a
+//! tracking ID read after a caption is named by the caption.
 
 use crate::ids::{CourierCode, OrderId, TrackingId};
-use crate::label::{Caption, Form, find_tracking_id, read_after_caption, whitespace_re};
+use crate::label::{Caption, Form, LabelPart, find_tracking_id, read_after_caption};
 use crate::record::{CourierClue, CourierClueKind};
 use crate::text::{LogoImage, PageText};
-use crate::workflows::{Classifier, IdForm, Workflows};
+use crate::workflows::{IdRule, Profile, Workflows};
 
-/// The tracking-ID forms of a read: those read anywhere on the page, and per caption those read
-/// only right after it.
+/// The tracking-ID forms of a read, of the profiles that are on: those read anywhere on the page,
+/// and per caption those read only right after it.
 pub(super) struct TrackingForms<'a> {
     anywhere: Vec<Form<'a>>,
     captioned: Vec<(&'a Caption, Vec<Form<'a>>)>,
@@ -21,11 +22,12 @@ impl<'a> TrackingForms<'a> {
             anywhere: Vec::new(),
             captioned: Vec::new(),
         };
-        for classifier in &workflows.classifiers {
-            let Some(form) = classifier.tracking_id.as_ref().map(IdForm::form) else {
-                continue;
-            };
-            let Some(caption) = &classifier.tracking_caption else {
+        for rule in workflows
+            .profiles_on()
+            .flat_map(|profile| &profile.tracking_ids)
+        {
+            let form = rule.form.form();
+            let Some(caption) = &rule.caption else {
                 forms.anywhere.push(form);
                 continue;
             };
@@ -45,7 +47,7 @@ impl<'a> TrackingForms<'a> {
         order_id: Option<&OrderId>,
     ) -> Option<(TrackingId, Option<&'a Caption>)> {
         let no_id = OrderId::new("");
-        if let Some(id) = find_tracking_id(&page.text, order_id.unwrap_or(&no_id), &self.anywhere) {
+        if let Some(id) = find_tracking_id(page, order_id.unwrap_or(&no_id), &self.anywhere) {
             return Some((id, None));
         }
         self.captioned.iter().find_map(|(caption, forms)| {
@@ -53,6 +55,31 @@ impl<'a> TrackingForms<'a> {
             Some((TrackingId::new(&id), Some(*caption)))
         })
     }
+}
+
+/// A profile that is on with the tracking rule of it that fits the page's tracking ID.
+type Fit<'a> = (&'a Profile, &'a IdRule);
+
+/// The profiles that are on whose rule read after `caption` (none: anywhere) fits `tracking_id`.
+fn fits<'a>(
+    workflows: &'a Workflows,
+    tracking_id: &TrackingId,
+    caption: Option<&Caption>,
+) -> Vec<Fit<'a>> {
+    (workflows.profiles_on())
+        .filter_map(|profile| Some((profile, profile.fitting(tracking_id.as_str(), caption)?)))
+        .collect()
+}
+
+/// The couriers of `fits`, each once, in order.
+fn couriers_of<'a>(fits: impl IntoIterator<Item = &'a Profile>) -> Vec<&'a CourierCode> {
+    let mut couriers: Vec<&CourierCode> = Vec::new();
+    for profile in fits {
+        if !couriers.contains(&&profile.courier) {
+            couriers.push(&profile.courier);
+        }
+    }
+    couriers
 }
 
 /// The courier of a page and the clue that named it; `None` and a clue of kind `none` when the
@@ -70,99 +97,86 @@ pub(super) fn name_courier(
     if let Some(caption) = caption {
         return captioned_courier(workflows, page, tracking_id, caption).unwrap_or(none);
     }
-    let named_logo = logo_courier(workflows, &page.logos);
-    let candidates: Vec<&Classifier> = workflows
-        .classifiers
-        .iter()
-        .filter(|c| {
-            c.tracking_id
-                .as_ref()
-                .is_some_and(|f| f.matches(tracking_id.as_str()))
-        })
-        .collect();
-    let form = |classifier: &Classifier| {
-        classifier
-            .tracking_id
-            .as_ref()
-            .map(|form| form.source.clone())
+    let candidates = fits(workflows, tracking_id, None);
+    let named = |(profile, rule): &Fit<'_>, kind, value| {
+        let form = Some(rule.form.source.clone());
+        (Some(profile.courier.clone()), clue(kind, value, form))
     };
     if !page.logos.is_empty() {
-        return match named_logo {
-            Some(Named::Courier(classifier, kind, value)) => candidates
-                .iter()
-                .find(|c| c.courier == classifier.courier)
-                .map_or(none.clone(), |c| {
-                    (Some(c.courier.clone()), clue(kind, Some(value), form(c)))
-                }),
+        return match logo_courier(workflows, &page.logos) {
+            Some(Named::Courier(by_logo, kind, value)) => (candidates.iter())
+                .find(|(c, _)| c.courier == by_logo.courier)
+                .map_or(none.clone(), |fit| named(fit, kind, Some(value))),
             _ => none,
         };
     }
-    // No header image at all: printed text stands in for the logo.
-    let printed = Printed::of(page);
-    for classifier in &candidates {
-        if let Some(text) = printed.found(classifier) {
-            let found = clue(CourierClueKind::Text, Some(text.clone()), form(classifier));
-            return (Some(classifier.courier.clone()), found);
+    // No header image at all: a keyword stands in for the logo.
+    let keywords = Keywords::of(page);
+    for fit in &candidates {
+        if let Some(text) = keywords.found(fit.0) {
+            return named(fit, CourierClueKind::Text, Some(text.clone()));
         }
     }
     // A lettered form that fits one courier names it; a bare-number form never does.
-    if let [only] = candidates.as_slice() {
-        let lettered =
-            form(only).is_some_and(|source| source.starts_with(|c: char| c.is_ascii_alphabetic()));
+    if let ([_], Some(first)) = (
+        couriers_of(candidates.iter().map(|fit| fit.0)).as_slice(),
+        candidates.first(),
+    ) {
+        let lettered = (first.1.form.source).starts_with(|c: char| c.is_ascii_alphabetic());
         if lettered {
-            return (
-                Some(only.courier.clone()),
-                clue(CourierClueKind::Form, None, form(only)),
-            );
+            return named(first, CourierClueKind::Form, None);
         }
     }
     none
 }
 
-/// The courier of a tracking ID read after `caption`, of those with that caption whose form fits:
-/// the one a header image names, else the one whose text the page prints, else the one with no
-/// text. A header image naming a courier without the caption names none, and so do two texts.
+/// The courier of a tracking ID read after `caption`, of the profiles with that caption whose form
+/// fits: the one a header image names, else the one whose keyword the page prints, else the one
+/// with no keywords. A header image naming a courier without the caption names none, and so do two
+/// couriers' keywords.
 fn captioned_courier(
     workflows: &Workflows,
     page: &PageText,
     tracking_id: &TrackingId,
     caption: &Caption,
 ) -> Option<(Option<CourierCode>, CourierClue)> {
-    let candidates: Vec<&Classifier> = (workflows.classifiers.iter())
-        .filter(|c| (c.tracking_caption.as_ref()).is_some_and(|own| own.words == caption.words))
-        .filter(|c| (c.tracking_id.as_ref()).is_some_and(|f| f.matches(tracking_id.as_str())))
-        .collect();
-    let named = |classifier: &Classifier, kind, value| {
-        let form = classifier
-            .tracking_id
-            .as_ref()
-            .map(|form| form.source.clone());
-        Some((Some(classifier.courier.clone()), clue(kind, value, form)))
+    let candidates = fits(workflows, tracking_id, Some(caption));
+    let named = |(profile, rule): &Fit<'_>, kind, value| {
+        let form = Some(rule.form.source.clone());
+        Some((Some(profile.courier.clone()), clue(kind, value, form)))
     };
     match logo_courier(workflows, &page.logos) {
         Some(Named::Courier(by_logo, kind, value)) => {
-            let found = candidates.iter().find(|c| c.courier == by_logo.courier)?;
+            let found = candidates
+                .iter()
+                .find(|(c, _)| c.courier == by_logo.courier)?;
             return named(found, kind, Some(value));
         }
         Some(Named::Conflict) => return None,
         None => {}
     }
-    let printed = Printed::of(page);
-    let by_text: Vec<(&Classifier, &String)> = (candidates.iter())
-        .filter_map(|c| printed.found(c).map(|text| (*c, text)))
+    let keywords = Keywords::of(page);
+    let by_text: Vec<(&Fit<'_>, &String)> = (candidates.iter())
+        .filter_map(|fit| keywords.found(fit.0).map(|text| (fit, text)))
         .collect();
-    match by_text.as_slice() {
-        [(found, text)] => return named(found, CourierClueKind::Text, Some((*text).clone())),
-        [] => {}
+    match (
+        couriers_of(by_text.iter().map(|(fit, _)| fit.0)).as_slice(),
+        by_text.first(),
+    ) {
+        ([_], Some((found, text))) => {
+            return named(found, CourierClueKind::Text, Some((*text).clone()));
+        }
+        ([], _) => {}
         _ => return None,
     }
-    match candidates
-        .iter()
-        .filter(|c| c.text.is_empty())
-        .collect::<Vec<_>>()
-        .as_slice()
-    {
-        [found] => named(found, CourierClueKind::Caption, Some(caption.words.clone())),
+    let plain: Vec<&Fit<'_>> = (candidates.iter())
+        .filter(|(profile, _)| profile.keywords.is_empty())
+        .collect();
+    match (
+        couriers_of(plain.iter().map(|fit| fit.0)).as_slice(),
+        plain.first(),
+    ) {
+        ([_], Some(found)) => named(found, CourierClueKind::Caption, Some(caption.words.clone())),
         _ => None,
     }
 }
@@ -174,15 +188,15 @@ pub(super) fn logo_named(
     page: &PageText,
 ) -> Option<(CourierCode, CourierClue)> {
     match logo_courier(workflows, &page.logos)? {
-        Named::Courier(classifier, kind, value) => {
-            Some((classifier.courier.clone(), clue(kind, Some(value), None)))
+        Named::Courier(profile, kind, value) => {
+            Some((profile.courier.clone(), clue(kind, Some(value), None)))
         }
         Named::Conflict => None,
     }
 }
 
 /// What a page's clues say when they name no courier, for the owner's question: the courier its
-/// header images name, if exactly one, and the couriers whose tracking-ID form `tracking_id` fits.
+/// header images name, if exactly one, and the couriers a tracking-ID form of `tracking_id` fits.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CourierDoubt {
     pub logo: Option<CourierCode>,
@@ -194,55 +208,55 @@ pub fn courier_doubt(
     page: &PageText,
     tracking_id: &TrackingId,
 ) -> CourierDoubt {
-    // On a page with no header image, the printed text that stands in for a logo says it.
+    // On a page with no header image, the keyword that stands in for a logo says it.
     let printed = || {
-        let printed = Printed::of(page);
-        (workflows.classifiers.iter())
-            .find(|classifier| printed.found(classifier).is_some())
-            .map(|classifier| classifier.courier.clone())
+        let keywords = Keywords::of(page);
+        (workflows.profiles_on())
+            .find(|profile| keywords.found(profile).is_some())
+            .map(|profile| profile.courier.clone())
     };
     let logo = if page.logos.is_empty() {
         printed()
     } else {
         logo_named(workflows, page).map(|(courier, _)| courier)
     };
+    let fitting =
+        (workflows.profiles_on()).filter(|profile| profile.fits_any(tracking_id.as_str()));
     CourierDoubt {
         logo,
-        forms: workflows
-            .classifiers
-            .iter()
-            .filter(|c| {
-                c.tracking_id
-                    .as_ref()
-                    .is_some_and(|form| form.matches(tracking_id.as_str()))
-            })
-            .map(|c| c.courier.clone())
-            .collect(),
+        forms: couriers_of(fitting).into_iter().cloned().collect(),
     }
 }
 
-/// A page's text as a courier's printed text is looked for in it: lower-case, and also without
-/// whitespace, as a site name may be broken over runs.
-struct Printed {
-    lowered: String,
-    collapsed: String,
+/// The runs of a page's label part, where a profile's keywords are looked for: never the product
+/// rows or the buyer's message, which may print any word.
+struct Keywords {
+    runs: Vec<String>,
 }
 
-impl Printed {
+impl Keywords {
     fn of(page: &PageText) -> Self {
+        let label = LabelPart::of(page);
         Self {
-            lowered: page.text.to_lowercase(),
-            collapsed: whitespace_re().replace_all(&page.text, "").to_lowercase(),
+            runs: label.page.runs.into_iter().map(|run| run.text).collect(),
         }
     }
 
-    /// The first of a courier's printed texts on the page.
-    fn found<'a>(&self, classifier: &'a Classifier) -> Option<&'a String> {
-        classifier.text.iter().find(|text| {
-            let text = text.to_lowercase();
-            self.lowered.contains(&text) || self.collapsed.contains(&text)
-        })
+    /// The first of a profile's keywords the label part prints whole, as written.
+    fn found<'a>(&self, profile: &'a Profile) -> Option<&'a String> {
+        (profile.keywords.iter()).find(|word| self.runs.iter().any(|run| holds_word(run, word)))
     }
+}
+
+/// Whether `text` holds `word` whole, upper and lower case as written: not as a piece of a longer
+/// word or code (`GKS` is not in `GKS-01`, `XGKS` or `GKS_A`). A dot is no part of a word, so
+/// `jet.co.id` is in `www.jet.co.id`.
+fn holds_word(text: &str, word: &str) -> bool {
+    let joins = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '-' || c == '_');
+    !word.is_empty()
+        && text.match_indices(word).any(|(at, _)| {
+            !joins(text[..at].chars().next_back()) && !joins(text[at + word.len()..].chars().next())
+        })
 }
 
 fn clue(kind: CourierClueKind, value: Option<String>, form: Option<String>) -> CourierClue {
@@ -251,45 +265,61 @@ fn clue(kind: CourierClueKind, value: Option<String>, form: Option<String>) -> C
 
 /// What the page's header images say.
 enum Named<'a> {
-    /// One courier, by the bytes (`logo`) or the appearance (`shape`) of its logo.
-    Courier(&'a Classifier, CourierClueKind, String),
+    /// One courier, by the bytes (`logo`) or the appearance (`shape`) of a profile's logo.
+    Courier(&'a Profile, CourierClueKind, String),
     /// Two images naming different couriers: nothing can be named.
     Conflict,
 }
 
+/// The courier the page's header images name, by the profiles that are on: each image by the hash
+/// of its bytes, else of its appearance (a masked logo). An image answered *Not a courier* says
+/// nothing.
 fn logo_courier<'a>(workflows: &'a Workflows, logos: &[LogoImage]) -> Option<Named<'a>> {
+    let held = |profile: &Profile, hash: &str| profile.logos.iter().any(|logo| logo.hash == hash);
     let mut named: Option<Named<'a>> = None;
     for image in logos {
-        let not_courier = workflows
-            .not_courier_logos
-            .iter()
-            .any(|known| known == &image.hash || image.appearance.as_ref() == Some(known));
+        let appearance = image.appearance.as_deref();
+        let not_courier = (workflows.not_courier_logos.iter())
+            .any(|known| known.hash == image.hash || Some(known.hash.as_str()) == appearance);
         if not_courier {
             continue;
         }
-        let by_bytes = workflows
-            .classifiers
-            .iter()
-            .find(|c| c.logos.contains(&image.hash))
-            .map(|c| (c, CourierClueKind::Logo, image.hash.clone()));
+        let by_bytes = (workflows.profiles_on())
+            .find(|profile| held(profile, &image.hash))
+            .map(|profile| (profile, CourierClueKind::Logo, image.hash.clone()));
         let found = by_bytes.or_else(|| {
-            let appearance = image.appearance.as_ref()?;
-            workflows
-                .classifiers
-                .iter()
-                .find(|c| c.shapes.contains(appearance))
-                .map(|c| (c, CourierClueKind::Shape, appearance.clone()))
+            let appearance = appearance?;
+            (workflows.profiles_on())
+                .find(|profile| held(profile, appearance))
+                .map(|profile| (profile, CourierClueKind::Shape, appearance.to_string()))
         });
-        let Some((classifier, kind, value)) = found else {
+        let Some((profile, kind, value)) = found else {
             continue;
         };
         named = match named {
-            Some(Named::Courier(other, ..)) if other.courier != classifier.courier => {
+            Some(Named::Courier(other, ..)) if other.courier != profile.courier => {
                 Some(Named::Conflict)
             }
             Some(Named::Conflict) => Some(Named::Conflict),
-            _ => Some(Named::Courier(classifier, kind, value)),
+            _ => Some(Named::Courier(profile, kind, value)),
         };
     }
     named
+}
+
+#[cfg(test)]
+mod tests {
+    use super::holds_word;
+
+    #[test]
+    fn a_keyword_is_found_whole_and_as_written() {
+        assert!(holds_word("GKS", "GKS"));
+        assert!(holds_word("Order GKS", "GKS"));
+        assert!(holds_word("www.jet.co.id", "jet.co.id"));
+        assert!(!holds_word("GKS-01", "GKS"));
+        assert!(!holds_word("XGKS", "GKS"));
+        assert!(!holds_word("GKS_A", "GKS"));
+        assert!(!holds_word("gks", "GKS"));
+        assert!(!holds_word("GKS", ""));
+    }
 }

@@ -1,10 +1,11 @@
 <script lang="ts">
   // The logo prompt: one unseen logo of the batch, the
   // logo as printed, how many pages and orders carry it, the label page it is on, and the answers.
-  // Only the view lives here; the flow is in `logoPrompt.ts` and nothing is written by this component. **New courier**
-  // swaps the answers for the courier form, the label page still shown above it.
+  // Only the view lives here; the flow is in `logoPrompt.ts` and nothing is written by this component. A
+  // logo is named by a label profile's button; **New courier** swaps the answers for the courier
+  // form, the label page still shown above it, and the logo goes to the new courier's profile.
   import type { LogoAnswer } from "./api/batch";
-  import type { CourierEdit } from "./api/couriers";
+  import type { NewCourier } from "./api/couriers";
   import type { Asked } from "./logoPrompt";
   import { texts } from "../texts";
   import CourierForm from "./CourierForm.svelte";
@@ -12,20 +13,20 @@
 
   let {
     logo,
-    couriers,
+    profiles,
     busy = false,
     onAnswer,
     onNewCourier,
     onSkipAll,
   }: {
     logo: Asked;
-    // The courier names of `parser.toml`, in file order: one button each.
-    couriers: string[];
+    // The names of the label profiles that are on, in file order: one button each.
+    profiles: string[];
     // An answer is on its way; the buttons wait.
     busy?: boolean;
     onAnswer: (answer: LogoAnswer) => void;
-    // The courier made, then named the answer; the error to show, or null.
-    onNewCourier: (edit: CourierEdit) => Promise<string | null>;
+    // The courier and its profile made, then the profile named the answer; the error to show, or null.
+    onNewCourier: (edit: NewCourier) => Promise<string | null>;
     onSkipAll: () => void;
   } = $props();
 
@@ -59,8 +60,8 @@
     />
   {:else}
   <div class="answers">
-    {#each couriers as name (name)}
-      <button disabled={busy} onclick={() => onAnswer({ kind: "courier", name })}>{name}</button>
+    {#each profiles as name (name)}
+      <button disabled={busy} onclick={() => onAnswer({ kind: "profile", name })}>{name}</button>
     {/each}
     <button disabled={busy} onclick={() => (making = logo.hash)}>{texts.couriers.newCourier}</button>
     <span class="grow"></span>

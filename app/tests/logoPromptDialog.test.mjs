@@ -15,7 +15,7 @@ import { texts } from "../src/texts.ts";
 const { default: LogoPrompt } = await import("../src/lib/LogoPrompt.svelte");
 
 const draw = (logo, onNewCourier = async () => null) =>
-  render(LogoPrompt, { logo, couriers: ["J&T Express"], onAnswer: () => {}, onNewCourier, onSkipAll: () => {} });
+  render(LogoPrompt, { logo, profiles: ["J&T Express"], onAnswer: () => {}, onNewCourier, onSkipAll: () => {} });
 
 const words = texts.couriers;
 const logo = { hash: "0123456789abcdef", pages: 1, orders: 1, picture: null, page: null, tracking_id: "TG0000001234" };
@@ -56,7 +56,7 @@ test("New courier drafts the form from the label, says it fits, and sends the na
   await fireEvent.input(name, { target: { value: " JNE " } });
   await fireEvent.click(add);
   await screen.findByText("Another courier has that name.");
-  assert.deepEqual(sent, [{ name: "JNE", tracking_id: "TG\\d{10}", tracking_caption: null, text: [] }]);
+  assert.deepEqual(sent, [{ name: "JNE", tracking_id: "TG\\d{10}" }]);
 
   await fireEvent.keyDown(window, { key: "Escape" });
   assert.ok(screen.getByRole("button", { name: "J&T Express" }), "Esc goes back to the answers");

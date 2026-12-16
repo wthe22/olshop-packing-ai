@@ -1,6 +1,7 @@
-//! The two files of the data folder (rules-file/README.md): `parser.toml`, the couriers, the clues
-//! that name them and the images that are not couriers, and `config.toml`, the accounts, the sort
-//! rules and the days after which old output PDFs are deleted. Both are the owner's; a bundled copy
+//! The two files of the data folder (rules-file/README.md): `parser.toml`, the couriers, the label
+//! profiles that name them, the images that are not couriers and the rules that read a label's
+//! fields, and `config.toml`, the accounts, the sort rules and the days after which old output PDFs
+//! are deleted. Both are the owner's; a bundled copy
 //! is written when one is missing.
 
 mod accounts;
@@ -8,11 +9,11 @@ mod cleanup;
 mod config_file;
 mod couriers;
 mod edit;
-mod gap;
 mod lists;
 mod load;
 mod order_ids;
 mod parser_file;
+mod profiles;
 mod remember;
 
 use std::fmt;
@@ -21,32 +22,40 @@ use regex::Regex;
 
 use crate::accounts::Account;
 use crate::ids::CourierCode;
-use crate::label::{Caption, Form};
+use crate::label::{Caption, Form, OrderIdRule, ShipBy};
 use crate::label_order::LabelOrder;
 use crate::record::{LabelGroupRule, LabelSortRule};
 use crate::rules::Condition;
+use crate::schema::Schema;
 
 pub use self::accounts::write_accounts;
 pub use self::cleanup::write_delete_output_pdfs_after_days;
 pub use self::couriers::{
-    CourierEdit, CourierError, add_courier, change_courier, delete_courier, forget_logos,
-    rule_picking,
+    CourierError, NewCourier, add_courier, delete_courier, rename_courier, rule_picking,
 };
 pub use self::edit::{
     EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule,
     rules_without_order, set_rule_enabled, write_legacy_orders, write_rule,
 };
-pub use self::gap::{INSTANT_PART, ParserGap, parser_gap};
-pub use self::lists::{CaptionedEdit, ListEdit, ListError, write_list};
+pub use self::lists::{IdRuleEdit, ListEdit, ListError, ShipByEdit, write_list};
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
 pub use self::order_ids::{FormError, add_order_id_form};
+pub use self::profiles::{
+    LogoEdit, ProfileEdit, ProfileError, TrackingEdit, add_profile, change_profile, delete_profile,
+    set_tracking_form,
+};
 pub use self::remember::{LogoIs, forget_not_couriers, remember_logo};
 
 pub const PARSER_FILE: &str = "parser.toml";
 pub const CONFIG_FILE: &str = "config.toml";
 
-/// The parser the program carries: its couriers, the channel strips that are not couriers, the
-/// Order ID forms, the ship-by captions and the packing-list text.
+/// The schema of `parser.toml`: 2.0 since v0.10.0-alpha.16, which reshaped it into label profiles
+/// and ordered lists. A 1.x file is not read: the owner moves it aside, and the bundled copy is
+/// written in its place.
+pub const PARSER_SCHEMA: Schema = Schema::new(2, 0);
+
+/// The parser the program carries: its couriers and their label profiles, the channel strips that
+/// are not couriers, the Order ID rules, the ship-by rules and the packing-list headings.
 pub const BUNDLED_PARSER: &str = include_str!("../../parser.toml");
 /// The config the program carries: no account and no sort rule.
 pub const BUNDLED_CONFIG: &str = include_str!("../../config.toml");
@@ -62,16 +71,16 @@ pub fn load_bundled() -> Workflows {
 #[derive(Clone, Debug)]
 pub struct Workflows {
     pub couriers: Vec<Courier>,
-    pub classifiers: Vec<Classifier>,
-    /// Header images answered *Not a courier*, by their byte hash.
-    pub not_courier_logos: Vec<String>,
-    /// The Order ID's forms: a token one matches fully, anywhere on the page.
-    pub order_id_forms: Vec<IdForm>,
-    /// Order ID forms read only right after their caption, when no token fits `order_id_forms`.
-    pub order_id_captioned: Vec<CaptionedForm>,
-    /// The captions the ship-by date is printed after.
-    pub ship_by_captions: Vec<Caption>,
-    /// Text that marks a page as the shop's packing list.
+    /// Every label profile, on or off, in file order; a reader takes only those that are on
+    /// ([`Workflows::profiles_on`]).
+    pub profiles: Vec<Profile>,
+    /// Header images answered *Not a courier*.
+    pub not_courier_logos: Vec<Logo>,
+    /// How the Order ID is read, tried in file order; the first that finds one gives it.
+    pub order_ids: Vec<IdRule>,
+    /// The captions the ship-by date is printed after, each with the date's format, in file order.
+    pub ship_by: Vec<ShipBy>,
+    /// The headings that mark a page as the shop's packing list.
     pub packing_list_text: Vec<String>,
     /// The output PDFs of the dates older than this many days (at least 1) are deleted at each
     /// start; none: never.
@@ -86,18 +95,34 @@ impl Workflows {
         self.couriers.iter().find(|courier| &courier.code == code)
     }
 
+    /// The profiles a label is read with: those that are on, as if the others were not written.
+    pub fn profiles_on(&self) -> impl Iterator<Item = &Profile> {
+        self.profiles.iter().filter(|profile| profile.enabled)
+    }
+
+    pub fn profile(&self, name: &str) -> Option<&Profile> {
+        self.profiles.iter().find(|profile| profile.name == name)
+    }
+
+    /// The Order ID rules as the reader takes them, in file order.
+    pub fn order_id_rules(&self) -> Vec<OrderIdRule<'_>> {
+        (self.order_ids.iter())
+            .map(|rule| OrderIdRule {
+                caption: rule.caption.as_ref(),
+                form: rule.form.form(),
+            })
+            .collect()
+    }
+
     pub fn sort_rule(&self, name: &str) -> Option<&SortRule> {
         self.sort_rules.iter().find(|rule| rule.name == name)
     }
 
-    /// Whether the rules already know a header image by its byte hash: a courier's logo or an
-    /// image answered *Not a courier*. Only an image they do not know needs its appearance read.
+    /// Whether the rules know a header image by a hash of it, of its bytes or of its appearance: a
+    /// logo of a profile that is on, or an image answered *Not a courier*.
     pub fn knows_logo(&self, hash: &str) -> bool {
-        self.not_courier_logos.iter().any(|known| known == hash)
-            || self
-                .classifiers
-                .iter()
-                .any(|classifier| classifier.logos.iter().any(|known| known == hash))
+        let held = |logos: &[Logo]| logos.iter().any(|logo| logo.hash == hash);
+        held(&self.not_courier_logos) || self.profiles_on().any(|profile| held(&profile.logos))
     }
 }
 
@@ -115,28 +140,55 @@ pub fn courier_name<'a>(couriers: &'a [Courier], code: &'a str) -> &'a str {
         .map_or(code, |courier| courier.name.as_str())
 }
 
-/// The clues that name one courier (courier.md).
+/// One label layout of a courier and the clues that name it (courier.md): its logos, how its
+/// tracking ID is read and its keywords. Several profiles may name one courier.
 #[derive(Clone, Debug)]
-pub struct Classifier {
+pub struct Profile {
+    /// Unique in the file.
+    pub name: String,
     pub courier: CourierCode,
-    /// XXH3-64 of a logo's encoded bytes.
-    pub logos: Vec<String>,
-    /// XXH3-64 of a masked logo's 64 × 64 appearance.
-    pub shapes: Vec<String>,
-    pub tracking_id: Option<IdForm>,
-    /// The caption the tracking ID is printed after: the ID is read only there, and the caption
-    /// names the courier.
-    pub tracking_caption: Option<Caption>,
-    /// Printed text that stands in for the logo where no header image can be read, and picks one
-    /// courier of those that share a caption.
-    pub text: Vec<String>,
+    /// Its header images, each by a hash of its bytes or of its appearance.
+    pub logos: Vec<Logo>,
+    /// How its tracking ID is read, tried in file order. A rule with a caption is read only right
+    /// after it, and the caption names the profile.
+    pub tracking_ids: Vec<IdRule>,
+    /// Words that stand in for the logo where no header image can be read, and pick one profile of
+    /// those that share a caption: each found whole, as written, in the page's label part.
+    pub keywords: Vec<String>,
+    /// Off: read as if it were not written.
+    pub enabled: bool,
 }
 
-/// An ID form read only right after the caption the label prints.
+impl Profile {
+    /// The first of its tracking rules with `caption` (none: read anywhere) that `id` fits.
+    pub fn fitting(&self, id: &str, caption: Option<&Caption>) -> Option<&IdRule> {
+        let words = caption.map(|caption| caption.words.as_str());
+        self.tracking_ids.iter().find(|rule| {
+            rule.caption.as_ref().map(|own| own.words.as_str()) == words && rule.form.matches(id)
+        })
+    }
+
+    /// Whether any of its tracking rules, with a caption or not, fits `id`.
+    pub fn fits_any(&self, id: &str) -> bool {
+        self.tracking_ids.iter().any(|rule| rule.form.matches(id))
+    }
+}
+
+/// A header image, by the XXH3-64 of its encoded bytes or of its 64 × 64 appearance (a masked logo,
+/// whose bytes name nothing), with the owner's words about it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Logo {
+    pub hash: String,
+    pub description: String,
+}
+
+/// How an ID is read: a token its form fits fully, anywhere on the label part; or, with a caption,
+/// the ID right after it.
 #[derive(Clone, Debug)]
-pub struct CaptionedForm {
-    pub caption: Caption,
+pub struct IdRule {
+    pub caption: Option<Caption>,
     pub form: IdForm,
+    pub description: String,
 }
 
 /// A tracking-ID or Order ID form: a token must match it fully.

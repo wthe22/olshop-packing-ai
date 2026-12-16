@@ -1,58 +1,81 @@
 //! The Parse rules page (parse-rules.md): every part of the data folder's `parser.toml` as the page
 //! shows it, and its lists and the images that are not couriers written there, under the data
-//! folder's lock. The couriers' own edits are in `couriers.rs`.
+//! folder's lock. The couriers' own edits are in `couriers.rs`, the label profiles' in
+//! `profiles.rs`.
 
 use packing_engine::workflows::{
-    CaptionedEdit, ListEdit, Workflows, forget_not_couriers, write_list,
+    IdRuleEdit, ListEdit, ShipByEdit, Workflows, forget_not_couriers, write_list,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
 use super::couriers::CourierView;
+use super::profiles::ProfileView;
 use crate::{AppState, settings};
 
 /// Every part of `parser.toml`, as the Parse rules page shows it.
 #[derive(Debug, Serialize)]
 pub struct ParseRulesView {
-    couriers: Vec<CourierView>,
+    pub(crate) couriers: Vec<CourierView>,
+    pub(crate) profiles: Vec<ProfileView>,
     /// How many images were answered *Not a courier*.
-    not_couriers: usize,
-    /// The Order ID forms a token fits anywhere on the page, as written.
-    order_id_forms: Vec<String>,
-    order_id_captioned: Vec<CaptionedView>,
-    ship_by: Vec<String>,
-    packing_list: Vec<String>,
+    pub(crate) not_couriers: usize,
+    /// How the Order ID is read, in order.
+    pub(crate) order_ids: Vec<IdRuleView>,
+    pub(crate) ship_by: Vec<ShipByView>,
+    pub(crate) packing_list: Vec<String>,
 }
 
-/// A caption and the form of the ID printed after it, as written.
-#[derive(Debug, Serialize, Deserialize)]
-pub struct CaptionedView {
-    caption: String,
-    form: String,
+/// An ID rule as written: an empty caption reads the ID anywhere. `origin`: its place in the list
+/// as read, which a row sent back keeps; none for a new row.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IdRuleView {
+    #[serde(default)]
+    pub(crate) origin: Option<usize>,
+    pub(crate) caption: String,
+    pub(crate) pattern: String,
+    #[serde(default)]
+    pub(crate) description: String,
+}
+
+/// A ship-by rule as written: the caption and the strptime format of the date after it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ShipByView {
+    #[serde(default)]
+    pub(crate) origin: Option<usize>,
+    pub(crate) caption: String,
+    pub(crate) format: String,
+    #[serde(default)]
+    pub(crate) description: String,
+}
+
+impl IdRuleView {
+    pub(crate) fn all(rules: &[packing_engine::workflows::IdRule]) -> Vec<Self> {
+        (rules.iter().enumerate())
+            .map(|(at, rule)| IdRuleView {
+                origin: Some(at),
+                caption: (rule.caption.as_ref()).map_or_else(String::new, |c| c.words.clone()),
+                pattern: rule.form.source.clone(),
+                description: rule.description.clone(),
+            })
+            .collect()
+    }
 }
 
 impl ParseRulesView {
     pub(crate) fn of(workflows: &Workflows) -> Self {
         ParseRulesView {
             couriers: CourierView::all(workflows),
+            profiles: ProfileView::all(workflows),
             not_couriers: workflows.not_courier_logos.len(),
-            order_id_forms: workflows
-                .order_id_forms
-                .iter()
-                .map(|form| form.source.clone())
-                .collect(),
-            order_id_captioned: workflows
-                .order_id_captioned
-                .iter()
-                .map(|captioned| CaptionedView {
-                    caption: captioned.caption.words.clone(),
-                    form: captioned.form.source.clone(),
+            order_ids: IdRuleView::all(&workflows.order_ids),
+            ship_by: (workflows.ship_by.iter().enumerate())
+                .map(|(at, by)| ShipByView {
+                    origin: Some(at),
+                    caption: by.caption.words.clone(),
+                    format: by.format.source.clone(),
+                    description: by.description.clone(),
                 })
-                .collect(),
-            ship_by: workflows
-                .ship_by_captions
-                .iter()
-                .map(|caption| caption.words.clone())
                 .collect(),
             packing_list: workflows.packing_list_text.clone(),
         }
@@ -63,26 +86,38 @@ impl ParseRulesView {
 #[derive(Debug, Deserialize)]
 #[serde(tag = "kind", content = "entries", rename_all = "snake_case")]
 pub enum ListEditView {
-    OrderIdForms(Vec<String>),
-    OrderIdCaptioned(Vec<CaptionedView>),
-    ShipBy(Vec<String>),
+    OrderId(Vec<IdRuleView>),
+    ShipBy(Vec<ShipByView>),
     PackingList(Vec<String>),
+}
+
+impl From<IdRuleView> for IdRuleEdit {
+    fn from(rule: IdRuleView) -> Self {
+        IdRuleEdit {
+            origin: rule.origin,
+            caption: rule.caption,
+            pattern: rule.pattern,
+            description: rule.description,
+        }
+    }
 }
 
 impl From<ListEditView> for ListEdit {
     fn from(edit: ListEditView) -> Self {
         match edit {
-            ListEditView::OrderIdForms(forms) => ListEdit::OrderIdForms(forms),
-            ListEditView::OrderIdCaptioned(pairs) => ListEdit::OrderIdCaptioned(
-                pairs
-                    .into_iter()
-                    .map(|pair| CaptionedEdit {
-                        caption: pair.caption,
-                        form: pair.form,
+            ListEditView::OrderId(rules) => {
+                ListEdit::OrderId(rules.into_iter().map(IdRuleEdit::from).collect())
+            }
+            ListEditView::ShipBy(rules) => ListEdit::ShipBy(
+                (rules.into_iter())
+                    .map(|rule| ShipByEdit {
+                        origin: rule.origin,
+                        caption: rule.caption,
+                        format: rule.format,
+                        description: rule.description,
                     })
                     .collect(),
             ),
-            ListEditView::ShipBy(captions) => ListEdit::ShipBy(captions),
             ListEditView::PackingList(text) => ListEdit::PackingList(text),
         }
     }

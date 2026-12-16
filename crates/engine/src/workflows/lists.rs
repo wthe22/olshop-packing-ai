@@ -1,38 +1,50 @@
 //! The lists of `parser.toml` the Parse rules page writes whole (parse-rules.md): the Order ID
-//! forms, anywhere on the page and after a caption, the ship-by captions and the packing-list
-//! words. The file is edited through `toml_edit`: a list keeps its place and the comment after it,
-//! an entry the list already held keeps its spelling, and a list written one entry a line stays so,
-//! each entry with the note after it. The edit is loaded again before it is returned, so a file that
-//! fails a check is never written.
+//! rules and the ship-by rules, each an entry of its array of tables tried in order, and the
+//! packing-list headings. The file is edited through `toml_edit`: an entry the list already held
+//! (its `origin`) keeps the keys a newer copy wrote that this one does not know, the comments before
+//! it and the spelling of what did not change; the list's leading comment stays at its head, and a
+//! list written one entry a line stays so, each entry with the note after it. The edit is loaded
+//! again before it is returned, so a file that fails a check is never written.
 
 use std::fmt;
 use std::str::FromStr;
 
-use regex::Regex;
-use toml_edit::{Array, DocumentMut, InlineTable, Item, Table, Value};
+use toml_edit::{Array, ArrayOfTables, DocumentMut, Item, Table, Value};
 
-use super::couriers::plain_error;
-use super::edit::{literal, set_value};
+use super::edit::{literal, set_text, set_value};
+use super::parser_file::form_fault;
 use super::{Workflows, WorkflowsError, load_workflows};
+use crate::label::DateFormat;
 
-/// A list as the owner leaves it; an entry left empty is not written.
+/// A list as the owner leaves it; a row left empty is not written.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ListEdit {
-    /// The Order ID forms a token fits anywhere on the page.
-    OrderIdForms(Vec<String>),
-    /// The Order ID forms read right after a caption.
-    OrderIdCaptioned(Vec<CaptionedEdit>),
-    /// The captions the ship-by date is printed after.
-    ShipBy(Vec<String>),
-    /// The words that make a page the shop's packing list.
+    /// How the Order ID is read, in order.
+    OrderId(Vec<IdRuleEdit>),
+    /// The captions the ship-by date is printed after, each with the date's format, in order.
+    ShipBy(Vec<ShipByEdit>),
+    /// The headings that make a page the shop's packing list.
     PackingList(Vec<String>),
 }
 
-/// A caption and the form of the ID printed after it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CaptionedEdit {
+/// An Order ID rule as typed: an empty caption reads the ID anywhere on the label. `origin`: the
+/// entry of the list as it was that the row shows, none for a new row.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct IdRuleEdit {
+    pub origin: Option<usize>,
     pub caption: String,
-    pub form: String,
+    pub pattern: String,
+    pub description: String,
+}
+
+/// A ship-by rule as typed: the caption and the strptime format of the date after it. `origin`:
+/// the entry of the list as it was that the row shows, none for a new row.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ShipByEdit {
+    pub origin: Option<usize>,
+    pub caption: String,
+    pub format: String,
+    pub description: String,
 }
 
 /// The parser's text with the list written, and the rules it now holds with `config`.
@@ -41,40 +53,144 @@ pub fn write_list(
     config: &str,
     edit: &ListEdit,
 ) -> Result<(String, Workflows), ListError> {
-    let workflows = load_workflows(parser, config)?;
-    let (table, key, values) = match edit {
-        ListEdit::OrderIdForms(forms) => {
-            let forms = filled(forms);
-            forms.iter().try_for_each(|form| regex(form))?;
-            if forms.is_empty() && workflows.order_id_captioned.is_empty() {
-                return Err(ListError::Empty);
-            }
-            (
-                "order_id",
-                "forms",
-                forms.iter().map(|form| literal(form)).collect(),
-            )
-        }
-        ListEdit::OrderIdCaptioned(pairs) => {
-            let values = captioned(pairs)?;
-            if values.is_empty() && workflows.order_id_forms.is_empty() {
-                return Err(ListError::Empty);
-            }
-            ("order_id", "captioned", values)
-        }
-        ListEdit::ShipBy(captions) => ("ship_by", "captions", words(captions)?),
-        ListEdit::PackingList(text) => ("packing_list", "text", words(text)?),
-    };
+    load_workflows(parser, config)?;
     let mut doc = DocumentMut::from_str(parser).expect("a file the rules loaded from is TOML");
-    let table = doc
-        .entry(table)
-        .or_insert_with(|| Item::Table(Table::new()))
-        .as_table_mut()
-        .expect("the rules loaded it as a table");
-    set_list(table, key, values);
+    match edit {
+        ListEdit::OrderId(rules) => {
+            let tables = order_id_tables(&old_tables(&doc, "order_id"), rules)?;
+            set_tables(&mut doc, "order_id", tables);
+        }
+        ListEdit::ShipBy(rules) => {
+            let tables = ship_by_tables(&old_tables(&doc, "ship_by"), rules)?;
+            set_tables(&mut doc, "ship_by", tables);
+        }
+        ListEdit::PackingList(text) => {
+            let table = doc
+                .entry("packing_list")
+                .or_insert_with(|| Item::Table(Table::new()))
+                .as_table_mut()
+                .expect("the rules loaded it as a table");
+            set_list(table, "text", words(text)?);
+        }
+    }
     let written = doc.to_string();
     let workflows = load_workflows(&written, config)?;
     Ok((written, workflows))
+}
+
+/// The entries of the array of tables `key` as the file holds them.
+pub(super) fn old_tables(doc: &DocumentMut, key: &str) -> Vec<Table> {
+    (doc.get(key).and_then(Item::as_array_of_tables))
+        .map(|old| old.iter().cloned().collect())
+        .unwrap_or_default()
+}
+
+/// The entry `origin` of `old` to write a row into, keys and comments and all; a new table for a
+/// new row.
+fn start(old: &[Table], origin: Option<usize>) -> (Option<usize>, Table) {
+    match origin.and_then(|at| Some((at, old.get(at)?.clone()))) {
+        Some((at, table)) => (Some(at), table),
+        None => (None, Table::new()),
+    }
+}
+
+/// Each Order ID rule as a table, the pattern checked; at least one.
+fn order_id_tables(
+    old: &[Table],
+    rules: &[IdRuleEdit],
+) -> Result<Vec<(Option<usize>, Table)>, ListError> {
+    let mut tables = Vec::new();
+    for rule in rules {
+        let (caption, pattern) = (rule.caption.trim(), rule.pattern.trim());
+        if pattern.is_empty() {
+            match caption.is_empty() {
+                true => continue,
+                false => return Err(ListError::NoForm(caption.to_string())),
+            }
+        }
+        regex(pattern)?;
+        let (origin, mut table) = start(old, rule.origin);
+        match caption.is_empty() {
+            true => drop(table.remove("caption")),
+            false => set_text(&mut table, "caption", caption),
+        }
+        set_pattern(&mut table, pattern);
+        described(&mut table, &rule.description);
+        tables.push((origin, table));
+    }
+    match tables.is_empty() {
+        true => Err(ListError::Empty),
+        false => Ok(tables),
+    }
+}
+
+/// Each ship-by rule as a table, the format checked; at least one.
+fn ship_by_tables(
+    old: &[Table],
+    rules: &[ShipByEdit],
+) -> Result<Vec<(Option<usize>, Table)>, ListError> {
+    let mut tables = Vec::new();
+    for rule in rules {
+        let (caption, format) = (rule.caption.trim(), rule.format.trim());
+        match (caption.is_empty(), format.is_empty()) {
+            (true, true) => continue,
+            (true, false) => return Err(ListError::NoCaption(format.to_string())),
+            (false, true) => return Err(ListError::NoForm(caption.to_string())),
+            (false, false) => {}
+        }
+        if DateFormat::new(format).is_none() {
+            return Err(ListError::NotDateForm(format.to_string()));
+        }
+        let (origin, mut table) = start(old, rule.origin);
+        set_text(&mut table, "caption", caption);
+        set_text(&mut table, "format", format);
+        described(&mut table, &rule.description);
+        tables.push((origin, table));
+    }
+    match tables.is_empty() {
+        true => Err(ListError::Empty),
+        false => Ok(tables),
+    }
+}
+
+/// A pattern as a literal string, so a regex's backslashes stay as typed; unchanged, as spelled.
+pub(super) fn set_pattern(table: &mut Table, pattern: &str) {
+    if table.get("pattern").and_then(Item::as_str) != Some(pattern) {
+        set_value(table, "pattern", literal(pattern));
+    }
+}
+
+/// The description, taken out when empty.
+fn described(table: &mut Table, description: &str) {
+    match description.trim() {
+        "" => drop(table.remove("description")),
+        description => set_text(table, "description", description),
+    }
+}
+
+/// Write the array of tables `key` as `tables`, in their order, each with the entry of the old list
+/// it was written into. An old entry keeps the comments before it, but for the comment before the
+/// old list's first entry, which stays before the first.
+pub(super) fn set_tables(doc: &mut DocumentMut, key: &str, tables: Vec<(Option<usize>, Table)>) {
+    let old = old_tables(doc, key);
+    let lead = old
+        .first()
+        .and_then(|first| first.decor().prefix())
+        .cloned();
+    let position = old.first().and_then(Table::position);
+    let mut written = ArrayOfTables::new();
+    for (at, (origin, mut table)) in tables.into_iter().enumerate() {
+        match (at, &lead) {
+            (0, Some(lead)) => table.decor_mut().set_prefix(lead.clone()),
+            (0, None) => {}
+            _ if origin.is_none_or(|was| was == 0) => table.decor_mut().set_prefix("\n"),
+            _ => {}
+        }
+        // One place for all, so they are written in the list's order.
+        table.set_position(position);
+        written.push(table);
+    }
+    doc.insert(key, Item::ArrayOfTables(written));
 }
 
 /// The entries trimmed, the empty ones left out.
@@ -87,9 +203,10 @@ fn filled(entries: &[String]) -> Vec<&str> {
 }
 
 fn regex(form: &str) -> Result<(), ListError> {
-    Regex::new(&format!("^(?:{form})$"))
-        .map(|_| ())
-        .map_err(|error| ListError::NotRegex(form.to_string(), plain_error(&error)))
+    match form_fault(form) {
+        Some(fault) => Err(ListError::BadForm(form.to_string(), fault)),
+        None => Ok(()),
+    }
 }
 
 /// Plain words as basic strings; at least one.
@@ -99,26 +216,6 @@ fn words(entries: &[String]) -> Result<Vec<Value>, ListError> {
         return Err(ListError::Empty);
     }
     Ok(entries.into_iter().map(Value::from).collect())
-}
-
-/// Each pair as `{ caption = "…", form = '…' }`; a row left empty is left out, a half-filled one
-/// refused.
-fn captioned(pairs: &[CaptionedEdit]) -> Result<Vec<Value>, ListError> {
-    let mut values = Vec::new();
-    for pair in pairs {
-        let (caption, form) = (pair.caption.trim(), pair.form.trim());
-        match (caption.is_empty(), form.is_empty()) {
-            (true, true) => continue,
-            (true, false) => return Err(ListError::NoCaption(form.to_string())),
-            (false, true) => return Err(ListError::NoForm(caption.to_string())),
-            (false, false) => regex(form)?,
-        }
-        let mut table = InlineTable::new();
-        table.insert("caption", caption.into());
-        table.insert("form", literal(form));
-        values.push(Value::InlineTable(table));
-    }
-    Ok(values)
 }
 
 /// Write the list `key` of `table` as `values`. An entry the old list holds is that entry,
@@ -227,13 +324,15 @@ fn same_entry(old: &Value, new: &Value) -> bool {
 pub enum ListError {
     /// The file, as edited, fails a check.
     Check(WorkflowsError),
-    /// The list, or both Order ID lists, would be empty.
+    /// The list would be empty.
     Empty,
-    /// The form, and why it is not a regex.
-    NotRegex(String, String),
-    /// A form with no caption before it.
+    /// The pattern, and why it cannot be one: not a regex, or it fits an empty text.
+    BadForm(String, String),
+    /// A date format that does not read a whole date.
+    NotDateForm(String),
+    /// A date format with no caption before it.
     NoCaption(String),
-    /// A caption with no form after it.
+    /// A caption with no pattern or format after it.
     NoForm(String),
 }
 
@@ -248,9 +347,15 @@ impl fmt::Display for ListError {
         match self {
             ListError::Check(error) => error.fmt(f),
             ListError::Empty => f.write_str("Keep at least one."),
-            ListError::NotRegex(form, why) => write!(f, "{form} is not a regex: {why}."),
-            ListError::NoCaption(form) => write!(f, "Type the caption before {form}."),
-            ListError::NoForm(caption) => write!(f, "Type the form after {caption}."),
+            ListError::BadForm(form, why) => write!(f, "{form} {why}."),
+            ListError::NotDateForm(format) => {
+                write!(
+                    f,
+                    "{format} does not read a whole date: write it as %d/%m/%Y."
+                )
+            }
+            ListError::NoCaption(format) => write!(f, "Type the caption before {format}."),
+            ListError::NoForm(caption) => write!(f, "Type what follows {caption}."),
         }
     }
 }

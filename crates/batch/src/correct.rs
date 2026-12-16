@@ -72,7 +72,7 @@ fn unseen_in(batch: BatchId, read: &Read<'_>, logos: &[UnseenLogo]) -> Vec<Unsee
             pages: logo.pages,
             order_ids: logo.order_ids.clone(),
             page: first.and_then(|(file, page, _)| Some((path(*file)?, *page))),
-            tracking_id: first.and_then(|(_, _, text)| guess_tracking_id(&text.text, order_id)),
+            tracking_id: first.and_then(|(_, _, text)| guess_tracking_id(text, order_id)),
         }
     });
     logos.collect()

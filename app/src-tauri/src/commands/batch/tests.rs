@@ -441,12 +441,17 @@ fn a_logo_answer_is_remembered_in_the_rules_and_the_prompt_moves_on() {
         "no page carries the made-up logo"
     );
     assert_eq!(passed.couriers[0], "J&T Express");
-    let nobody = LogoAnswer::Courier {
+    assert_eq!(passed.profiles[0], "J&T Express");
+    assert!(
+        !passed.profiles.contains(&"Grab".to_string()),
+        "Grab has no profile"
+    );
+    let nobody = LogoAnswer::Profile {
         name: "Nobody".into(),
     };
     assert!(answer_logo(&state, "0123456789abcdef", &nobody).is_err());
 
-    let jnt = LogoAnswer::Courier {
+    let jnt = LogoAnswer::Profile {
         name: "J&T Express".into(),
     };
     let named = answer_logo(&state, "0123456789abcdef", &jnt).unwrap();
@@ -456,10 +461,7 @@ fn a_logo_answer_is_remembered_in_the_rules_and_the_prompt_moves_on() {
     );
     answer_logo(&state, "fedcba9876543210", &LogoAnswer::NotCourier).unwrap();
     let rules = fs::read_to_string(program.path().join("data").join(PARSER_FILE)).unwrap();
-    assert!(
-        rules.contains("\"39b9b7b9f61d0e7f\", \"0123456789abcdef\""),
-        "{rules}"
-    );
+    assert!(rules.contains("{ hash = \"0123456789abcdef\" }"), "{rules}");
     assert!(rules.contains("fedcba9876543210"));
 }
 

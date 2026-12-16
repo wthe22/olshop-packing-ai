@@ -1,52 +1,63 @@
 <script lang="ts">
   // Parse rules (parse-rules.md): every part of the data folder's `parser.toml` as groups of rows,
-  // as Settings shows its own: the couriers with **Change** and **Add** and the images that are not
-  // couriers with **Forget**; the Order ID, the ship-by captions and the packing-list words, each
-  // list with **Change**. Read each time the page opens; read-only, every button is off.
+  // as Settings shows its own: the couriers and the label profiles, each with **Change** and
+  // **Add**, and the images that are not couriers with **Forget**; the Order ID, the ship-by date and
+  // the packing-list words, each list with **Change**. Read each time the page opens; read-only,
+  // every button is off.
   import { texts } from "../texts";
-  import type { Courier } from "./api/couriers";
-  import type { ListKind } from "./api/parseRules";
+  import type { ListKind, Profile } from "./api/parseRules";
   import { access } from "./readOnly.svelte";
-  import { asksOf, ParseRulesPage } from "./parseRulesPage.svelte";
+  import { ParseRulesPage } from "./parseRulesPage.svelte";
   import CourierForm from "./CourierForm.svelte";
   import Dialog from "./Dialog.svelte";
   import ListForm from "./ListForm.svelte";
+  import ProfileForm from "./ProfileForm.svelte";
 
   const t = texts.parseRules;
   const courierWords = texts.couriers;
+  const profileWords = texts.profiles;
   const page = new ParseRulesPage();
 
   $effect(() => {
     void page.load();
   });
 
-  // The line under a courier's name: its form, caption, words and logos, joined by " · ".
-  function clues(courier: Courier): string[] {
-    const parts: string[] = [];
-    if (courier.tracking_caption !== null) parts.push(t.readAfter(courier.tracking_caption));
-    if (courier.text.length > 0) parts.push(t.prints(courier.text));
-    if (courier.logos > 0) parts.push(t.logos(courier.logos));
+  // A rule as one line: the words it is read after, then its pattern.
+  const rule = (caption: string, value: string) => (caption === "" ? value : `${caption} ${value}`);
+
+  // A profile's tracking IDs as one line, each *after* its caption.
+  const trackingIds = (profile: Profile) =>
+    profile.tracking_ids.map((one) => rule(one.caption === "" ? "" : t.after(one.caption), one.pattern)).join(" · ");
+
+  // The line under a profile's name: its courier, how its tracking IDs are read, its keywords and its
+  // logos, joined by " · ".
+  function clues(profile: Profile): string[] {
+    const parts = [page.courierName(profile.courier_code)];
+    if (profile.keywords.length > 0) parts.push(t.keywords(profile.keywords));
+    if (profile.logos.length > 0) parts.push(t.logos(profile.logos.length));
     return parts;
   }
 
-  // The rows of the lists: the group's heading, then each row's name, list and form.
+  // The rows of the lists: the group's heading, then its row's name, list and kind.
   const lists = $derived.by(() => {
     const rules = page.rules;
     if (rules === null) return [];
-    const captioned = rules.order_id_captioned.map((pair) => `${pair.caption} ${pair.form}`);
-    const rows: { group: string; rows: { name: string; kind: ListKind; shown: string[]; mono: boolean }[] }[] = [
+    const rows: { group: string; name: string; kind: ListKind; shown: string[]; mono: boolean }[] = [
       {
         group: t.orderId,
-        rows: [
-          { name: t.anywhere, kind: "order_id_forms", shown: rules.order_id_forms, mono: true },
-          { name: t.afterCaption, kind: "order_id_captioned", shown: captioned, mono: true },
-        ],
+        name: t.triedInOrder,
+        kind: "order_id",
+        shown: rules.order_ids.map((one) => rule(one.caption, one.pattern)),
+        mono: true,
       },
-      { group: t.shipBy, rows: [{ name: t.readAfterRow, kind: "ship_by", shown: rules.ship_by, mono: false }] },
       {
-        group: t.packingList,
-        rows: [{ name: t.pagesThatPrint, kind: "packing_list", shown: rules.packing_list, mono: false }],
+        group: t.shipBy,
+        name: t.triedInOrder,
+        kind: "ship_by",
+        shown: rules.ship_by.map((one) => rule(one.caption, one.format)),
+        mono: true,
       },
+      { group: t.packingList, name: t.pagesThatPrint, kind: "packing_list", shown: rules.packing_list, mono: false },
     ];
     return rows;
   });
@@ -62,13 +73,32 @@
           <div class="row">
             <div class="what">
               <span class="name">{courier.name}</span>
-              <span class="line">
-                {#if courier.tracking_id !== null}<span class="path">{courier.tracking_id}</span>{:else}<span
-                    class="hint">{t.noForm}</span
-                  >{/if}{#each clues(courier) as part (part)}<span class="hint">{` · ${part}`}</span>{/each}
-              </span>
+              <span class="hint">{t.profileCount(page.profilesOf(courier.code))}</span>
             </div>
             <button disabled={access.readOnly} onclick={() => (page.editing = courier.code)}>{t.change}</button>
+          </div>
+        {/each}
+        <div class="row">
+          <span class="what hint">{t.couriersHint}</span>
+          <button disabled={access.readOnly} onclick={() => (page.editing = "new")}>{t.add}</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>{t.profiles}</h3>
+      <div class="group">
+        {#each page.rules.profiles as profile (profile.name)}
+          <div class="row">
+            <div class="what">
+              <span class="name">{profile.name}{#if !profile.enabled}<span class="off">{t.off}</span>{/if}</span>
+              <span class="line">
+                {#if profile.tracking_ids.length === 0}<span class="hint">{t.noForm}</span>{:else}<span class="path"
+                    >{trackingIds(profile)}</span
+                  >{/if}{#each clues(profile) as part (part)}<span class="hint">{` · ${part}`}</span>{/each}
+              </span>
+            </div>
+            <button disabled={access.readOnly} onclick={() => (page.profile = { name: profile.name })}>{t.change}</button>
           </div>
         {/each}
         {#if page.rules.not_couriers > 0}
@@ -81,8 +111,11 @@
           </div>
         {/if}
         <div class="row">
-          <span class="what hint">{t.couriersHint}</span>
-          <button disabled={access.readOnly} onclick={() => (page.editing = "new")}>{t.add}</button>
+          <span class="what hint">{t.profilesHint}</span>
+          <button
+            disabled={access.readOnly || page.rules.couriers.length === 0}
+            onclick={() => (page.profile = { name: null })}>{t.add}</button
+          >
         </div>
       </div>
     </section>
@@ -91,19 +124,17 @@
       <section>
         <h3>{list.group}</h3>
         <div class="group">
-          {#each list.rows as row (row.kind)}
-            <div class="row">
-              <div class="what">
-                <span class="name">{row.name}</span>
-                {#if row.shown.length === 0}
-                  <span class="hint">{t.none}</span>
-                {:else}
-                  <span class:path={row.mono} class:hint={!row.mono}>{row.shown.join(" · ")}</span>
-                {/if}
-              </div>
-              <button disabled={access.readOnly} onclick={() => (page.list = row.kind)}>{t.change}</button>
+          <div class="row">
+            <div class="what">
+              <span class="name">{list.name}</span>
+              {#if list.shown.length === 0}
+                <span class="hint">{t.none}</span>
+              {:else}
+                <span class:path={list.mono} class:hint={!list.mono}>{list.shown.join(" · ")}</span>
+              {/if}
             </div>
-          {/each}
+            <button disabled={access.readOnly} onclick={() => (page.list = list.kind)}>{t.change}</button>
+          </div>
         </div>
       </section>
     {/each}
@@ -115,25 +146,12 @@
   <Dialog title={courier === null ? courierWords.newTitle : courierWords.changeTitle(courier.name)} width="38rem">
     <CourierForm
       name={courier?.name ?? ""}
-      form={courier?.tracking_id ?? null}
-      caption={courier?.tracking_caption ?? null}
-      printed={courier?.text ?? []}
-      full
-      asks={asksOf(courier)}
+      asks={courier === null ? "optional" : "none"}
       submit={courierWords.save}
       cancel={courierWords.cancel}
       onSubmit={page.saveCourier}
       onCancel={() => (page.editing = null)}
     >
-      {#snippet more()}
-        {#if courier !== null && courier.logos > 0}
-          <div class="logos">
-            <span class="label">{courierWords.logos}</span>
-            <span class="count">{courier.logos}</span>
-            <button type="button" onclick={() => page.forgetLogos(courier)}>{courierWords.forget}</button>
-          </div>
-        {/if}
-      {/snippet}
       {#snippet left()}
         {#if courier !== null}
           <button
@@ -148,17 +166,38 @@
   </Dialog>
 {/if}
 
+{#if page.profile !== null && page.rules}
+  {@const profile = page.shownProfile}
+  {#if profile !== null}
+    <Dialog
+      title={page.profile.name === null ? profileWords.newTitle : profileWords.changeTitle(profile.name)}
+      width="46rem"
+    >
+      <ProfileForm
+        {profile}
+        couriers={page.rules.couriers}
+        onSubmit={page.saveProfile}
+        onCancel={() => (page.profile = null)}
+      >
+        {#snippet left()}
+          {#if page.profile?.name}
+            {@const name = page.profile.name}
+            <button type="button" onclick={() => page.deleteProfile(name)}>{profileWords.delete}</button>
+          {/if}
+        {/snippet}
+      </ProfileForm>
+    </Dialog>
+  {/if}
+{/if}
+
 {#if page.list !== null && page.rules}
   {@const kind = page.list}
-  <Dialog title={t.lists[kind].title} width="34rem">
+  <Dialog title={t.lists[kind].title} width="46rem">
     <ListForm
       {kind}
-      words={kind === "order_id_forms"
-        ? page.rules.order_id_forms
-        : kind === "ship_by"
-          ? page.rules.ship_by
-          : page.rules.packing_list}
-      pairs={page.rules.order_id_captioned}
+      words={page.rules.packing_list}
+      orderIds={page.rules.order_ids}
+      shipBy={page.rules.ship_by}
       onSubmit={page.saveList}
       onCancel={() => (page.list = null)}
     />
@@ -224,15 +263,14 @@
     overflow-wrap: anywhere;
   }
 
-  .logos {
-    display: grid;
-    grid-template-columns: 7rem auto 1fr;
-    align-items: center;
-    gap: 0.75rem;
-    justify-items: start;
-  }
-
-  .count {
-    font-variant-numeric: tabular-nums;
+  /* A profile that is off: the state plainly, beside its name. */
+  .off {
+    margin-left: 0.5rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
   }
 </style>

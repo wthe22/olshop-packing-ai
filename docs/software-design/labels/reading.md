@@ -7,8 +7,8 @@
 | `order_id` | The label text (three-step search below) |
 | `tracking_id` | The label text, in one of the tracking-ID forms of `parser.toml` ([courier](courier.md)); on an instant-service label, which prints none, its `pickup_code` ([D-LABEL-24](../decisions/label.md)) |
 | `courier`, `courier_clue` | Deduced from the label: the courier and the clue that named it ([courier](courier.md)) |
-| `ship_by_date` | The date printed right after a caption of `[ship_by] captions` (`In transit by: dd/mm/yyyy hh:mm`, `Batas Kirim: dd-mm-yyyy`; [D-APP-21](../decisions/app-features.md), [D-APP-60](../decisions/app.md)) |
-| `pickup_code` | The instant-service label's code (the tracking ID, read after the courier's `tracking_caption`): two capital letters and 4 digits printed in large type beside its `Kode Pengambilan` caption, within 30 pt of its line (the page text does not keep the two together); on the Shopee-style instant label two digits and two capital letters after the caption in its own text run (its label prints it; it is stored as the tracking ID) |
+| `ship_by_date` | The date printed right after the caption of a `[[ship_by]]` rule, read in its strptime `format`, the rules tried in order (`In transit by` `%d/%m/%Y`, `Batas Kirim` `%d-%m-%Y`; [D-APP-21](../decisions/app-features.md), [D-APP-62](../decisions/app.md)) |
+| `pickup_code` | The instant-service label's code (the tracking ID, read after the caption of a profile's `tracking_id` rule): two capital letters and 4 digits printed in large type beside its `Kode Pengambilan` caption, within 30 pt of its line (the page text does not keep the two together); on the Shopee-style instant label two digits and two capital letters after the caption in its own text run (its label prints it; it is stored as the tracking ID) |
 | `account`, `shop` | The listed shop name found in the sender, and the account that lists it ([accounts](../app/accounts.md#the-account-of-an-order)) |
 | `area` | The receiver's province, city and district as printed ([below](#the-receivers-area)) |
 | `weight` | The parcel's weight as printed, in grams ([below](#the-weight)) |
@@ -17,6 +17,18 @@
 
 An item is identified by its product name and variation ([D-APP-20](../decisions/app-features.md)); the platform's
 `SKU ID` is not on the input PDFs.
+
+## The label part
+
+Every value above but the slip's is read from the page's **label part** only
+([D-LABEL-35](../decisions/label.md)): the page without the words of the seller (the slip's product rows)
+and of the buyer (the message), which may hold any word: a product named `Packing List`, a SKU `GKS-01`, a
+number of a tracking-ID form. Left out are the runs between the slip's header row and the caption that
+ends its table (the first `Qty Total` or `Pesan:` under the header; the page's foot where the table runs
+off the page), and those right of `Customer Message` or `Pesan:` on its line. The slip's own lines in that
+band (`Order ID`, `Qty Total`, `Customer Message`) stay, so a continuation page still names its order. A
+page with no slip header is label part all through. A value read from the page text counts only where
+the label part's runs print it.
 
 ## Every page must carry a packing slip
 
@@ -27,11 +39,11 @@ seller centre, download the labels again with **Shipping label + Packing slip**
 
 ## Order ID from the label
 
-The forms are the lines of `[order_id]` in `parser.toml` ([D-APP-60](../decisions/app.md),
-[parser](../rules-file/parser.md)): the bundled `forms` hold `5\d{17}`, and `captioned` holds `Order ID` →
-`\d{18}` and `No. Pesanan` → `\d{6}[0-9A-Z]{8}`. On the page text, first each form of `forms` is searched in
-turn as a whole token, on the raw text; if nothing is found, on the whitespace-collapsed text; then each
-captioned form is read right after its caption, with a guard against a longer token. The raw search must
+The rules are the `[[order_id]]` entries of `parser.toml`, tried in order, the first that reads an ID
+winning ([D-APP-62](../decisions/app.md), [parser](../rules-file/parser.md)): the bundled ones are
+`5\d{17}` anywhere, `\d{18}` after `Order ID` and `\d{6}[0-9A-Z]{8}` after `No. Pesanan`. A rule without a
+caption is searched as a whole token on the raw text; if nothing is found, on the whitespace-collapsed
+text. A rule with a caption is read right after its caption, with a guard against a longer token. The raw search must
 come first: on J&T labels the Order ID sits on its own line under the tracking ID, and dropping whitespace
 first would glue the two into one number. A captioned form also runs on the raw text: dropping the
 whitespace glues the number to the word printed below its caption.
@@ -52,7 +64,7 @@ when the label page printed none, its deadline ([D-LABEL-12](../decisions/label.
 order. Two copies of one Order ID are a **repeat**, never one longer order
 ([duplicates](../app/duplicates.md), [D-LABEL-12](../decisions/label.md)).
 
-A page that prints a text of `[packing_list] text` (`Packing List`, [D-APP-60](../decisions/app.md)) is a packing list the shop prints, not a shipping label. The reader stops the batch on it, whatever order it names ([D-LABEL-28](../decisions/label.md)).
+A page with no header image, receiver or sender that has an entry of `[packing_list] text` (`Packing List`) as a line of its own is a packing list the shop prints, not a shipping label ([D-LABEL-35](../decisions/label.md)). It is left out of the batch with its reason, whatever order it names ([D-APP-59](../decisions/app.md)).
 
 ## Page fingerprint
 

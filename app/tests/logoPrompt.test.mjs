@@ -72,13 +72,13 @@ test("an answer is sent as given, and the next unseen logo asks", async () => {
   const { calls, answerLogo } = backend(first);
   const prompt = new LogoPrompt(first, answerLogo);
   assert.equal(prompt.current.hash, "hash-1");
-  await prompt.answer({ kind: "courier", name: "SiCepat" });
+  await prompt.answer({ kind: "profile", name: "SiCepat" });
   assert.deepEqual(calls, [
-    { hash: "hash-1", answer: { kind: "courier", name: "SiCepat" } },
+    { hash: "hash-1", answer: { kind: "profile", name: "SiCepat" } },
   ]);
   // The answered logo is spent; the next unseen logo asks.
   assert.equal(prompt.current.hash, "hash-2");
-  await prompt.answer({ kind: "courier", name: "J&T Express" });
+  await prompt.answer({ kind: "profile", name: "J&T Express" });
   assert.equal(calls.length, 2);
   assert.equal(prompt.current, null);
   assert.deepEqual(prompt.latest.logos, []);

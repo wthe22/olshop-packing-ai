@@ -161,6 +161,7 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         questions: questions(draft, workflows),
         amend: draft.redo,
         couriers: workflows.couriers.iter().map(|c| c.name.clone()).collect(),
+        profiles: workflows.profiles_on().map(|p| p.name.clone()).collect(),
         logos: logo_views(open),
         shops: shop_prompt(draft),
         repeats: repeats_view(draft, &workflows.couriers),

@@ -241,3 +241,46 @@ saved copies changed only in those 28 `Sameday` labels, from Grab to Instant.
 **Applies to.** [parser](../rules-file/parser.md), [courier deduction](../labels/courier.md),
 [reading](../labels/reading.md), [02 Read](../workflow/02-read.md), [outcomes](../workflow/outcomes.md),
 [New batch](../ui/new-batch.md), [Settings](../ui/settings.md), [Check data](../ui/check-data.md).
+Couriers are named by label profiles, `text` is `keywords` and `[[ship_by]]` names its date format since D-APP-62.
+
+## D-APP-62 — Label profiles, rules in order, ship-by formats, keywords, checked rules, `parser.toml` 2.0
+
+**Decision.**
+
+- **Label profiles.** `[[label_profile]]` replaces `[[courier_classifier]]`: one label layout of a
+  courier, with a unique `name`, its `courier_code`, its `logos`, its `tracking_id` rules and its
+  `keywords`. A courier may have several; `[[couriers]]` keeps the display names. The logo prompt's
+  buttons and the Parse rules page list profiles by name.
+- **One logo list.** A logo is `{ hash, description }`; its hash is matched against both the image's
+  bytes and its appearance, so a masked logo is written like any other. `[not_courier] logos` are the
+  same entries.
+- **Rules in order.** `[[order_id]]`, `[[ship_by]]` and a profile's `tracking_id` are rules tried top to
+  bottom, the first that reads a value winning: an ID rule's `pattern` anywhere on the label, or right
+  after its `caption`.
+- **Ship-by formats.** A `[[ship_by]]` rule names its date's `format` as strptime writes it
+  (`%d/%m/%Y`) and reads the date with it directly. A format that does not read a whole date is refused.
+- **Keywords.** A courier's `text` is a profile's `keywords`, *Keywords* on Parse rules.
+- **Descriptions.** Every logo and rule may carry a `description`, the owner's own note.
+- **Off.** `enabled = false` reads the profile as if it were not written: it names nothing, its logos are
+  asked about again, and the checks for a hash or keyword given twice pass it over.
+- **Checked rules.** No rule can stop the program or read something else than meant: a pattern that is
+  not a regex or fits an empty text, an empty or too long caption, a profile name given twice, a
+  `courier_code` that names no courier, and a hash or keyword given to two couriers' profiles that are on
+  (or to one and `[not_courier]`) are refused, each at its line.
+- **Schema 2.0, read in every minor.** `parser.toml` goes to 2.0, once for every change since 1.0.
+  `config.toml` stays 1.x. A file of 2.x is read whatever its minor: keys and tables this copy does not
+  know are passed over, and an edit keeps them where they are written. A 1.x `parser.toml` is refused, at
+  start and at **Read labels**, with *Move parser.toml out of the data folder: Packing writes a new one
+  when it starts*; there are no steps to convert it.
+
+**Why.** The owner (2026-12-16) wrote the shape out: profiles with a name, ordered `[[order_id]]` and
+`[[ship_by]]`, "use format", "use description everywhere", "enabled = false as if that entry doesnt
+exists for testing purposes"; ship by was "defined without its form, like order id does", and "double
+parsing is not good"; *Prints* was "an unintuitive term"; "make sure invalid/badly written parse rules
+cant crash the program or cause unexpected behaviors"; "bump version but only once", since the owner's
+live install still runs v0.10.0-alpha.10; and "make sure app can read future schemas, ignoring unknown
+keys or tables as long as major version is still the same".
+
+**Applies to.** [parser](../rules-file/parser.md), [reading](../labels/reading.md),
+[courier](../labels/courier.md), [Parse rules](../ui/parse-rules.md), [New batch](../ui/new-batch.md),
+[data](../data/README.md).

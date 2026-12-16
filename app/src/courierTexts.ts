@@ -1,5 +1,5 @@
 // The courier form's texts, part of `texts` (`texts.couriers`): the form the Parse rules page's
-// **Change** and **Add** and the logo prompt's *New courier* open.
+// couriers and the logo prompt's and the questions' *New courier* open.
 
 import { count } from "./count";
 
@@ -15,24 +15,15 @@ export const courierTexts = {
   fits: (token: string) => `Fits ${token} on this label`,
   fitsNot: (token: string) => `Does not fit ${token} on this label`,
   notRegex: "Not a regex",
-  // The Parse rules page's boxes.
-  readAfter: "Read after",
-  readAfterHint: "Empty: anywhere on the label.",
-  prints: "Prints",
-  printsHint: "Words the label prints that name this courier.",
-  logos: "Logos",
-  forget: "Forget",
-  askForget: (name: string, n: number) => ({
-    title: `Forget ${name}'s ${count(n, "logo", "logos")}?`,
-    body: "The next read asks about them again.",
-    ok: "Forget",
-  }),
   delete: "Delete",
   // The tooltip of **Delete** while a sort rule picks the courier.
   picked: (rule: string) => `Sort rule ${rule} picks it`,
-  askDelete: (name: string, code: string) => ({
+  askDelete: (name: string, code: string, profiles: number) => ({
     title: `Delete ${name}?`,
-    body: `Orders saved with it show ${code} instead of its name.`,
+    body:
+      profiles === 0
+        ? `Orders saved with it show ${code} instead of its name.`
+        : `Its ${count(profiles, "label profile", "label profiles")} go too. Orders saved with it show ${code} instead of its name.`,
     ok: "Delete",
   }),
   add: "Add",

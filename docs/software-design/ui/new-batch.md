@@ -74,11 +74,9 @@ stops it before the first page, with a card under the list:
 
 **Show** opens the folder with the file selected.
 
-A `parser.toml` of the owner's that still holds `instant_tags`, or lacks `[order_id] captioned`,
-`[ship_by] captions` or `[packing_list] text`, stops the read the same way
-([D-APP-60](../decisions/app.md)). The card's title is *parser.toml needs new lines*, with the line for
-`instant_tags`, a short reason, the exact lines to add in a block, and *Save the file, then read again.*
-The owner edits the file by hand; the program never does.
+A `parser.toml` of 1.x (v0.10.0-alpha.15 and older) stops the read the same way, at its `schema` line,
+saying *Move parser.toml out of the data folder: Packing writes a new one when it starts*
+([D-APP-62](../decisions/app.md)). The start says the same and offers **Open read-only**.
 
 ## After the read
 
@@ -133,8 +131,9 @@ QR never are. The picture is the image as printed, and the count says how many p
 
 - Under them, the whole label page the image (or tag) is on, so the owner sees whose label it is
   ([D-APP-53](../decisions/date-files.md)). The [Check data](check-data.md) page asks with the same prompt.
-- **A courier name** (the couriers of `parser.toml`) names those orders at once, and the hash is
-  added to that courier's `logos` ([D-LABEL-10](../decisions/label.md)): it is never asked about again.
+- **A label profile's name** (the profiles of `parser.toml` that are on) names those orders with its
+  courier at once, and the hash is added to that profile's `logos` ([D-LABEL-10](../decisions/label.md),
+  [D-APP-62](../decisions/app.md)): it is never asked about again.
 - **New courier** puts the courier form in place of the buttons, the label page still above it
   ([D-UI-38](../decisions/ui-screens.md)):
 
@@ -153,8 +152,8 @@ QR never are. The picture is the image as printed, and the count says how many p
   tracking ID (the one printed most often with eight digits or more in a row, not the order ID): its
   letters as they are, each run of digits `\d{n}` (`TG0000001234` → `TG\d{10}`). The owner puts it right
   when it is wrong; the line under it says *Fits TG0000001234 on this label*, *Does not fit …* or *Not a
-  regex*. **Add** is off until both have something; it writes the courier into `parser.toml`
-  ([parser](../rules-file/parser.md)), then names the image with it as a courier name does. A refused name
+  regex*. **Add** is off until both have something; it writes the courier and a label profile of its name
+  into `parser.toml` ([parser](../rules-file/parser.md)), then names the image with that profile. A refused name
   or form is said under the boxes and nothing is written. **Back** (and Esc) returns to the buttons.
 - **Not a courier** answers for a buying channel's strip (`tokopedia | TikTok`, `TikTok Shop`, `Shopee`, …):
   the hash goes to `not_courier.logos` and the image is never asked about again.

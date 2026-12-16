@@ -11,7 +11,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Same file as file `<f>`** | The same file is listed twice. Take one off. |
 | **Used in batch `<b>`** | A saved batch of this date read this file. Take it off. |
 | **parser.toml has a mistake** | Fix the line it names (**Show** opens the folder), then read again. |
-| **parser.toml needs new lines** | Open the file (**Show**), take out the line it names and add the lines it lists, save, then read again. The app never edits this file for you. |
+| **parser.toml … Move parser.toml out of the data folder** | The file is from an older version (v0.10.0-alpha.15 or before). Close Packing, move `parser.toml` out of the data folder (**Show** opens it), and start Packing again: it writes a new one. Logos you named before are asked about again. |
 | **`<n>` orders have no packing list** | You downloaded plain labels: those orders go to the rest group with no items. Download again with **Shipping label + Packing slip** if you need them sorted. |
 | **Cannot read `<n>` pages** | Those pages are left out: open **Details** to see which, and print them by hand from the input PDF. |
 | **`<n>` orders already saved in batch `<b>`, left out** | Those labels were done in an earlier batch of this date. Take the file off if you did not mean to read it again. |
@@ -58,11 +58,11 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
   fixes the ones that differ, and the label orders saved before v0.10
   ([Checking a date's data](03-changes.md#checking-a-dates-data)).
 - The accounts and their shops are on the **Accounts** screen ([Accounts](03-changes.md#accounts)), not here.
-- How labels are read is on **Parse rules** in the title bar: each courier with its tracking ID, the
-  caption it is read after and the words it prints (**Change**, **Add**, and in its form **Forget** for its
-  logos and **Delete**, grey while a sort rule picks it); the Order ID forms, the ship-by captions and the
-  packing-list words, each list with **Change**. A wrong logo answer is undone with **Forget**: the next read
-  asks about it again.
+- How labels are read is on **Parse rules** in the title bar: the couriers (**Change** renames one,
+  **Add**, **Delete**, grey while a sort rule picks it); the label profiles, one label layout of a courier
+  each, with their tracking IDs, keywords and logos (**Change**, **Add**, On or Off, **Delete**); the Order
+  ID and ship-by rules (`%d/%m/%Y`), tried in order, and the packing-list headings, each with **Change**. A
+  wrong logo answer is undone with the logo's **×** in its profile: the next read asks about it again.
 - **About** — what the program does, its version (**v0.9.0-alpha.2**), the time it was built, the PDFium version
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,
   `parser.toml`, `config.toml` and `packing-app.toml`. **View Changelog** opens what changed in each

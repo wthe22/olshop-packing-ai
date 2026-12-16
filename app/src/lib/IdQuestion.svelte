@@ -5,7 +5,7 @@
   // Only the view lives here; the flow is in `readQuestions.ts` and the answers are sent by the
   // caller.
   import { untrack } from "svelte";
-  import type { CourierEdit } from "./api/couriers";
+  import type { NewCourier } from "./api/couriers";
   import type { Question } from "./readQuestions";
   import { draftForm, fits } from "./courierForm";
   import CourierForm from "./CourierForm.svelte";
@@ -30,7 +30,7 @@
     onUse: (value: string) => void;
     // The form written; the error to show, or null.
     onForm: (form: string) => Promise<string | null>;
-    onNewCourier: (edit: CourierEdit) => Promise<string | null>;
+    onNewCourier: (edit: NewCourier) => Promise<string | null>;
     onSkip: () => void;
     onSkipAll: () => void;
     onAbort: () => void;

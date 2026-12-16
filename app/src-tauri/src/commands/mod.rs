@@ -15,6 +15,7 @@ pub mod day;
 pub mod migrate;
 pub mod panel;
 pub mod parse_rules;
+pub mod profiles;
 pub mod range;
 pub mod read_only;
 pub mod rules;

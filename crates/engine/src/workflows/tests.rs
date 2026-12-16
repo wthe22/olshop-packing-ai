@@ -19,17 +19,19 @@ fn the_bundled_copy_holds_ten_couriers_and_one_rule() {
             "jne"
         ]
     );
-    assert_eq!(workflows.classifiers.len(), 9);
-    let jnt = &workflows.classifiers[0];
-    assert!(jnt.tracking_id.as_ref().unwrap().matches("JY0000001234"));
-    assert!(!jnt.tracking_id.as_ref().unwrap().matches("JY0000001234X"));
-    let captioned: Vec<(&str, &str, &[String])> = (workflows.classifiers.iter())
-        .filter_map(|c| {
-            let caption = c.tracking_caption.as_ref()?;
+    assert_eq!(workflows.profiles.len(), 9);
+    assert!(workflows.profiles.iter().all(|profile| profile.enabled));
+    let jnt = &workflows.profiles[0];
+    assert!(jnt.fitting("JY0000001234", None).is_some());
+    assert!(jnt.fitting("JY0000001234X", None).is_none());
+    let captioned: Vec<(&str, &str, &[String])> = (workflows.profiles.iter())
+        .flat_map(|p| p.tracking_ids.iter().map(move |rule| (p, rule)))
+        .filter_map(|(p, rule)| {
+            let caption = rule.caption.as_ref()?;
             Some((
-                c.courier.as_str(),
+                p.courier.as_str(),
                 caption.words.as_str(),
-                c.text.as_slice(),
+                p.keywords.as_slice(),
             ))
         })
         .collect();
@@ -38,11 +40,14 @@ fn the_bundled_copy_holds_ten_couriers_and_one_rule() {
         [
             ("gojek", "Kode Pengambilan", ["GKS".to_string()].as_slice()),
             ("instant", "Kode Pengambilan", [].as_slice()),
+            ("instant", "Kode Pengambilan", [].as_slice()),
         ]
     );
-    assert_eq!(workflows.order_id_forms.len(), 1);
-    assert_eq!(workflows.order_id_captioned.len(), 2);
-    assert_eq!(workflows.ship_by_captions.len(), 2);
+    let order_ids: Vec<Option<&str>> = (workflows.order_ids.iter())
+        .map(|rule| rule.caption.as_ref().map(|caption| caption.words.as_str()))
+        .collect();
+    assert_eq!(order_ids, [None, Some("Order ID"), Some("No. Pesanan")]);
+    assert_eq!(workflows.ship_by.len(), 2);
     assert_eq!(workflows.packing_list_text, ["Packing List"]);
     assert_eq!(workflows.not_courier_logos.len(), 5);
 
@@ -60,7 +65,7 @@ fn the_bundled_copy_holds_ten_couriers_and_one_rule() {
 }
 
 /// A parser with one courier, which the config texts below name in their filters.
-const PARSER_HEAD: &str = "schema = \"1.0\"
+const PARSER_HEAD: &str = "schema = \"2.0\"
 [[couriers]]
 code = \"jnt\"
 name = \"J&T Express\"
@@ -97,16 +102,89 @@ fn a_rule_file_with_filters_reads_its_groups_in_order() {
     );
 }
 
+/// A parser of a newer 2.x: a key or a table at every level this copy does not know.
+const NEWER_PARSER: &str = r#"schema = "2.4"
+colour = "red"
+[[couriers]]
+code = "jnt"
+name = "J&T Express"
+phone = "0000"
+[[label_profile]]
+name = "J&T"
+courier_code = "jnt"
+priority = 1
+logos = [{ hash = "0123456789abcdef", description = "d", seen = 3 }]
+tracking_id = [{ pattern = 'JY\d{10}', weight = 2 }]
+[label_profile.extra]
+on = true
+[not_courier]
+logos = [{ hash = "fedcba9876543210", kind = "strip" }]
+since = "2.4"
+[[order_id]]
+pattern = '5\d{17}'
+platform = "tiktok"
+[[ship_by]]
+caption = "Batas Kirim"
+format = "%d-%m-%Y"
+timezone = "Asia/Jakarta"
+[packing_list]
+text = ["Packing List"]
+size = "A6"
+[[stickers]]
+name = "fragile"
+[future]
+mode = "fast"
+"#;
+
 #[test]
-fn a_newer_minor_reads_and_its_unknown_keys_are_passed_over() {
-    let parser = PARSER_HEAD.replace("1.0", "1.4") + "colour = \"red\"\n";
+fn a_newer_minor_reads_and_its_unknown_keys_and_tables_are_passed_over() {
     let config = with_rule(
-        "[[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\nicon = \"box\"\n",
+        "icon = \"star\"\n[[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\nicon = \"box\"\n\
+         [[printers]]\nname = \"P\"\n[future]\nmode = 1\n",
     )
     .replace("1.0", "1.4");
-    let workflows = loaded(&parser, &config);
+    let workflows = loaded(NEWER_PARSER, &config);
     assert_eq!(workflows.couriers[0].name, "J&T Express");
+    let profile = workflows.profile("J&T").unwrap();
+    assert_eq!(profile.logos[0].description, "d");
+    assert!(profile.fitting("JY0000001234", None).is_some());
+    assert!(workflows.knows_logo("fedcba9876543210"));
+    assert_eq!(workflows.order_ids.len(), 1);
+    assert_eq!(workflows.ship_by[0].format.source, "%d-%m-%Y");
+    assert_eq!(workflows.packing_list_text, ["Packing List"]);
     assert_eq!(workflows.sort_rules[0].groups[0].code.as_str(), "Z");
+    assert_eq!(
+        unknown_rules_keys(NEWER_PARSER, &config),
+        [],
+        "a newer file names none"
+    );
+
+    // The same keys in a file of this version are named, each kept and not used.
+    let same = NEWER_PARSER.replace("2.4", "2.0");
+    let unknown: Vec<String> = (unknown_rules_keys(&same, CONFIG_HEAD).iter())
+        .map(|(file, key)| format!("{file} {key}"))
+        .collect();
+    assert_eq!(unknown.len(), 13, "{unknown:#?}");
+    assert!(
+        unknown.contains(&"parser.toml line 11: label_profile[0].logos[0].seen".to_string()),
+        "{unknown:#?}"
+    );
+}
+
+#[test]
+fn a_parser_of_1_x_is_refused_with_the_way_out() {
+    for parser in [
+        PARSER_HEAD.replace("2.0", "1.0"),
+        "schema = \"1.0\"\n[order_id]\nforms = ['5\\d{17}']\n[[courier_classifier]]\ncourier_code = 1\n".into(),
+    ] {
+        let error = load_workflows(&parser, CONFIG_HEAD).unwrap_err();
+        assert_eq!((error.line, error.col), (1, 10), "{error}");
+        assert_eq!(
+            error.message,
+            "schema 1.0 is of an older format: this copy reads 2.x. Move parser.toml out of the \
+             data folder: Packing writes a new one when it starts"
+        );
+    }
 }
 
 #[test]
@@ -142,6 +220,20 @@ fn every_check_names_its_line_and_column() {
         (
             "a newer major",
             In::Parser,
+            "schema = \"3.0\"\n".into(),
+            (1, 10),
+            "schema 3.0 is of a newer format: this copy reads 2.x. Update this copy",
+        ),
+        (
+            "a parser older than 1.0",
+            In::Parser,
+            "schema = \"0.9\"\n".into(),
+            (1, 10),
+            "schema 0.9 is of an older format: this copy reads 2.x. Move parser.toml",
+        ),
+        (
+            "a config of the parser's new major",
+            In::Config,
             "schema = \"2.0\"\n".into(),
             (1, 10),
             "schema 2.0 is of a newer format: this copy reads 1.x. Update this copy",
@@ -163,7 +255,7 @@ fn every_check_names_its_line_and_column() {
         (
             "a bad courier code",
             In::Parser,
-            "schema = \"1.0\"\n[[couriers]]\ncode = \"J&T\"\nname = \"x\"\n".into(),
+            "schema = \"2.0\"\n[[couriers]]\ncode = \"J&T\"\nname = \"x\"\n".into(),
             (3, 8),
             "lower-case",
         ),
@@ -175,29 +267,91 @@ fn every_check_names_its_line_and_column() {
             "twice",
         ),
         (
-            "a classifier naming no courier",
+            "a profile naming no courier",
             In::Parser,
-            format!("{PARSER_HEAD}[[courier_classifier]]\ncourier_code = \"sicepat\"\n"),
-            (6, 16),
-            "names no courier",
+            format!("{PARSER_HEAD}[[label_profile]]\nname = \"x\"\ncourier_code = \"sicepat\"\n"),
+            (7, 16),
+            "courier_code \"sicepat\" names no courier",
+        ),
+        (
+            "a profile with no name",
+            In::Parser,
+            format!("{PARSER_HEAD}[[label_profile]]\nname = \" \"\ncourier_code = \"jnt\"\n"),
+            (6, 8),
+            "name: an empty text finds nothing",
+        ),
+        (
+            "a profile name twice",
+            In::Parser,
+            format!("{PROFILE}[[label_profile]]\nname = \"j&t\"\ncourier_code = \"jnt\"\n"),
+            (9, 8),
+            "profile \"j&t\" twice",
         ),
         (
             "a bad hash",
             In::Parser,
-            format!(
-                "{PARSER_HEAD}[[courier_classifier]]\ncourier_code = \"jnt\"\nlogos = [\"39B9\"]\n"
-            ),
-            (7, 10),
+            format!("{PROFILE}logos = [{{ hash = \"39B9\" }}]\n"),
+            (8, 19),
             "16 lower-case hex",
         ),
         (
-            "a bad tracking form",
+            "a bad tracking pattern",
+            In::Parser,
+            format!("{PROFILE}tracking_id = [{{ pattern = 'J[XY' }}]\n"),
+            (8, 28),
+            "pattern \"J[XY\" is not a regex",
+        ),
+        (
+            "a pattern an empty text fits",
+            In::Parser,
+            format!("{PROFILE}tracking_id = [{{ caption = \"Kode\", pattern = '\\d*' }}]\n"),
+            (8, 46),
+            "fits an empty text",
+        ),
+        (
+            "an empty keyword",
+            In::Parser,
+            format!("{PROFILE}keywords = [\" \"]\n"),
+            (8, 13),
+            "keywords: an empty text finds nothing",
+        ),
+        (
+            "a header image of a courier and of no courier",
             In::Parser,
             format!(
-                "{PARSER_HEAD}[[courier_classifier]]\ncourier_code = \"jnt\"\ntracking_id = 'J[XY'\n"
+                "{PROFILE}logos = [{{ hash = \"0123456789abcdef\" }}]\n[not_courier]\n\
+                 logos = [{{ hash = \"0123456789abcdef\" }}]\n"
             ),
-            (7, 15),
-            "not a regex",
+            (10, 19),
+            "is given to jnt and to [not_courier]",
+        ),
+        (
+            "an Order ID pattern that is no regex",
+            In::Parser,
+            format!("{PARSER_HEAD}[[order_id]]\npattern = '\\d{{18'\n"),
+            (6, 11),
+            "is not a regex",
+        ),
+        (
+            "an Order ID caption with no words",
+            In::Parser,
+            format!("{PARSER_HEAD}[[order_id]]\ncaption = \"\"\npattern = '\\d{{18}}'\n"),
+            (6, 11),
+            "caption: an empty text finds nothing",
+        ),
+        (
+            "a ship-by format that reads no whole date",
+            In::Parser,
+            format!("{PARSER_HEAD}[[ship_by]]\ncaption = \"Batas\"\nformat = \"%d-%m\"\n"),
+            (7, 10),
+            "format \"%d-%m\" does not read a whole date",
+        ),
+        (
+            "a ship-by rule with no format",
+            In::Parser,
+            format!("{PARSER_HEAD}[[ship_by]]\ncaption = \"Batas\"\n"),
+            (5, 1),
+            "missing field `format`",
         ),
         (
             "every sort rule off",
@@ -291,6 +445,16 @@ fn every_check_names_its_line_and_column() {
     }
 }
 
+/// A parser with one profile, its last key at line 7.
+const PROFILE: &str = "schema = \"2.0\"
+[[couriers]]
+code = \"jnt\"
+name = \"J&T Express\"
+[[label_profile]]
+name = \"J&T\"
+courier_code = \"jnt\"
+";
+
 /// What a case of the test above holds: its name, the file it fails in, the text, the line and
 /// column of the error and a fragment of its message.
 type Case<'a> = (&'a str, In, String, (usize, usize), &'a str);
@@ -352,17 +516,13 @@ fn accounts_are_read_and_checked_like_the_screens_check_them() {
 #[test]
 fn the_spx_forms_read_both_layouts_and_nothing_else() {
     let workflows = load_bundled();
-    let spx = workflows
-        .classifiers
-        .iter()
-        .find(|c| c.courier.as_str() == "spx")
-        .expect("an SPX classifier");
-    let form = spx.tracking_id.as_ref().unwrap();
-    assert!(form.matches("SPXID00000000001A"));
-    assert!(form.matches("CM00000000001"));
-    assert!(!form.matches("CM0000000001"));
-    assert!(!form.matches("CM00000000001X"));
-    assert!(!form.matches("SPXID00000000001"));
+    let spx = workflows.profile("SPX").expect("an SPX profile");
+    let fits = |id: &str| spx.fitting(id, None).is_some();
+    assert!(fits("SPXID00000000001A"));
+    assert!(fits("CM00000000001"));
+    assert!(!fits("CM0000000001"));
+    assert!(!fits("CM00000000001X"));
+    assert!(!fits("SPXID00000000001"));
 }
 
 #[test]
@@ -422,6 +582,8 @@ fn a_key_no_reader_knows_is_named_unless_the_file_is_newer() {
     let newer = config.replace("1.0", "1.4");
     assert_eq!(unknown_rules_keys(PARSER_HEAD, &newer), []);
     assert!(of_a_newer_version(&newer) && !of_a_newer_version(&config));
+    let newer_parser = parser.replace("2.0", "2.3");
+    assert_eq!(unknown_rules_keys(&newer_parser, CONFIG_HEAD), []);
 }
 
 #[test]

@@ -12,6 +12,7 @@ import { archiveTexts } from "./archiveTexts";
 import { checkTexts } from "./checkTexts";
 import { courierTexts } from "./courierTexts";
 import { parseRulesTexts } from "./parseRulesTexts";
+import { profileTexts } from "./profileTexts";
 import { readTexts } from "./readTexts";
 import { reportTexts } from "./reportTexts";
 import { questionTexts } from "./questionTexts";
@@ -120,6 +121,7 @@ export const texts = {
   },
   couriers: courierTexts,
   parseRules: parseRulesTexts,
+  profiles: profileTexts,
 
   plan: planTexts,
   repeats: repeatsTexts,

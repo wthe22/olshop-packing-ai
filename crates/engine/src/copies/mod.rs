@@ -13,15 +13,14 @@ use jiff::civil::Date;
 use crate::accounts::{NO_ACCOUNT, OrderAccount};
 use crate::ids::{CourierCode, OrderId, TrackingId};
 use crate::label::{
-    Caption, Captioned, Form, Sender, find_area, find_order_id, find_sender, find_ship_by,
-    find_weight,
+    Caption, Sender, find_area, find_order_id, find_sender, find_ship_by, find_weight,
 };
 use crate::orders::{PageItem, UnseenLogo};
 use crate::record::{Area, CourierClue, Weight};
 use crate::rules::{FilterFields, FilterLine};
 use crate::slip::{SlipLine, read_slip};
 use crate::text::PageText;
-use crate::workflows::{IdForm, Workflows};
+use crate::workflows::Workflows;
 
 pub use self::courier::{CourierDoubt, courier_doubt};
 pub use self::fingerprint::page_fingerprint;
@@ -100,10 +99,6 @@ pub struct Copies {
     pub pages: usize,
 }
 
-fn forms<'a>(forms: impl Iterator<Item = &'a IdForm>) -> Vec<Form<'a>> {
-    forms.map(IdForm::form).collect()
-}
-
 /// What one page gives before it is placed.
 struct Found<'a> {
     order_id: Option<OrderId>,
@@ -121,13 +116,7 @@ where
     P: IntoIterator<Item = PageItem>,
 {
     let tracking_forms = courier::TrackingForms::of(workflows);
-    let order_forms = forms(workflows.order_id_forms.iter());
-    let order_captioned: Vec<Captioned<'_>> = (workflows.order_id_captioned.iter())
-        .map(|by| Captioned {
-            caption: &by.caption,
-            form: by.form.form(),
-        })
-        .collect();
+    let order_rules = workflows.order_id_rules();
     let mut read = Copies {
         copies: Vec::new(),
         left_out: Vec::new(),
@@ -144,15 +133,7 @@ where
             input,
             page: index as u16 + 1,
         };
-        if is_packing_list(&page, &workflows.packing_list_text) {
-            read.left_out.push(LeftOutPage {
-                at,
-                reason: PageLeftOut::PackingList,
-            });
-            (current, passing) = (None, Some((input, PageLeftOut::PackingList)));
-            continue;
-        }
-        let order_id = find_order_id(&page.text, &order_forms, &order_captioned);
+        let order_id = find_order_id(&page, &order_rules);
         let (tracking_id, caption) = match tracking_forms.read(&page, order_id.as_ref()) {
             Some((id, caption)) => (Some(id), caption),
             None => (None, None),
@@ -165,6 +146,16 @@ where
             area: find_area(&page),
             sender: find_sender(&page),
         };
+        // The shop's page: no header image, no receiver, no sender, and a heading of its own.
+        let shop_page = page.logos.is_empty() && found.area.is_empty() && found.sender.is_none();
+        if shop_page && is_packing_list(&page, &workflows.packing_list_text) {
+            read.left_out.push(LeftOutPage {
+                at,
+                reason: PageLeftOut::PackingList,
+            });
+            (current, passing) = (None, Some((input, PageLeftOut::PackingList)));
+            continue;
+        }
         let split_slip = found.slip.is_some()
             && current.map(|at| &read.copies[at]).is_some_and(|copy| {
                 is_split_slip(
@@ -224,7 +215,7 @@ where
         copy.page_end = at.page;
         copy.fingerprints.push(page_fingerprint(&page));
         if copy.ship_by_date.is_none() {
-            copy.ship_by_date = find_ship_by(&page.text, &workflows.ship_by_captions);
+            copy.ship_by_date = find_ship_by(&page, &workflows.ship_by);
         }
         if let Some(slip) = found.slip {
             let label_page = (copy.input, usize::from(copy.page_start) - 1);
@@ -275,7 +266,7 @@ fn start_copy(
         tracking_id: read_id.or_else(|| given_id.cloned()),
         courier: courier.or_else(|| given_courier.cloned()),
         courier_clue,
-        ship_by_date: find_ship_by(&page.text, &workflows.ship_by_captions),
+        ship_by_date: find_ship_by(page, &workflows.ship_by),
         area: found.area,
         weight: find_weight(page),
         lines: found
@@ -297,10 +288,13 @@ fn start_copy(
     }
 }
 
-/// A packing list is the shop's own page: it prints no tracking ID and no courier, and it must
-/// never join a copy as a slip. `parser.toml` names the text that marks it.
+/// A packing list is the shop's own page: it prints no courier and no receiver, and it must never
+/// join a copy as a slip. `parser.toml` names its heading, which must be a line of its own: a
+/// product named "Packing List Paper" on a slip leaves no page out.
 fn is_packing_list(page: &PageText, marks: &[String]) -> bool {
-    marks.iter().any(|mark| page.text.contains(mark.as_str()))
+    page.text
+        .lines()
+        .any(|line| marks.iter().any(|mark| line.trim() == mark.as_str()))
 }
 
 /// The slip half of a split label: a page right after a label page that had no slip, in the same
@@ -329,13 +323,7 @@ fn note_unseen(
     order_id: &OrderId,
 ) {
     for image in &page.logos {
-        let known = |hash: &String| {
-            workflows.not_courier_logos.contains(hash)
-                || workflows
-                    .classifiers
-                    .iter()
-                    .any(|c| c.logos.contains(hash) || c.shapes.contains(hash))
-        };
+        let known = |hash: &String| workflows.knows_logo(hash);
         if known(&image.hash) || image.appearance.as_ref().is_some_and(known) {
             continue;
         }

@@ -6,7 +6,7 @@ use std::ops::Range;
 use serde::de::DeserializeOwned;
 use toml::Spanned;
 
-use super::{Workflows, WorkflowsError, config_file, parser_file};
+use super::{PARSER_SCHEMA, Workflows, WorkflowsError, config_file, parser_file};
 use crate::record::SCHEMA;
 use crate::schema::{Schema, SchemaFit};
 use crate::unknown::UnknownKey;
@@ -40,18 +40,25 @@ impl File<'_> {
         })
     }
 
-    /// Every version of this copy's major reads: a key it does not know is passed over.
-    pub(super) fn check_schema(&self, schema: &Spanned<String>) -> Result<(), WorkflowsError> {
+    /// Every version of the major this copy writes (`expected`) reads: a key it does not know is
+    /// passed over. `older`: what the owner does with a file of an older major.
+    pub(super) fn check_schema(
+        &self,
+        schema: &Spanned<String>,
+        expected: Schema,
+        older: Option<&str>,
+    ) -> Result<(), WorkflowsError> {
         let found = schema.get_ref();
-        let message = match Schema::parse(found).map(|version| SCHEMA.fit(version)) {
+        let message = match Schema::parse(found).map(|version| expected.fit(version)) {
             Some(SchemaFit::Reads) => return Ok(()),
             Some(SchemaFit::Newer) => format!(
                 "schema {found} is of a newer format: this copy reads {}. Update this copy",
-                SCHEMA.family()
+                expected.family()
             ),
             Some(SchemaFit::Older) => format!(
-                "schema {found} is of an older format: this copy reads {}",
-                SCHEMA.family()
+                "schema {found} is of an older format: this copy reads {}{}",
+                expected.family(),
+                older.map(|what| format!(". {what}")).unwrap_or_default()
             ),
             None => format!("schema {found:?} is not a version (X.Y)"),
         };
@@ -79,11 +86,10 @@ pub fn load_workflows(parser: &str, config: &str) -> Result<Workflows, Workflows
     )?;
     Ok(Workflows {
         couriers: parser.couriers,
-        classifiers: parser.classifiers,
+        profiles: parser.profiles,
         not_courier_logos: parser.not_courier_logos,
-        order_id_forms: parser.order_id_forms,
-        order_id_captioned: parser.order_id_captioned,
-        ship_by_captions: parser.ship_by_captions,
+        order_ids: parser.order_ids,
+        ship_by: parser.ship_by,
         packing_list_text: parser.packing_list_text,
         delete_output_pdfs_after_days: config.delete_output_pdfs_after_days,
         accounts: config.accounts,
@@ -95,21 +101,36 @@ pub fn load_workflows(parser: &str, config: &str) -> Result<Workflows, Workflows
 /// named for the owner to look at. A file of a newer version than this copy writes is expected to
 /// hold keys it does not know and names none.
 pub fn unknown_rules_keys(parser: &str, config: &str) -> Vec<(&'static str, UnknownKey)> {
-    let named = |name: &'static str, text: &str, keys: fn(&str) -> Vec<UnknownKey>| {
-        let keys = if of_a_newer_version(text) {
+    let named = |name: &'static str, text: &str, writes, keys: fn(&str) -> Vec<UnknownKey>| {
+        let keys = if newer_than(text, writes) {
             Vec::new()
         } else {
             keys(text)
         };
         keys.into_iter().map(move |key| (name, key))
     };
-    named(super::PARSER_FILE, parser, parser_file::unknown_keys)
-        .chain(named(super::CONFIG_FILE, config, config_file::unknown_keys))
-        .collect()
+    named(
+        super::PARSER_FILE,
+        parser,
+        PARSER_SCHEMA,
+        parser_file::unknown_keys,
+    )
+    .chain(named(
+        super::CONFIG_FILE,
+        config,
+        SCHEMA,
+        config_file::unknown_keys,
+    ))
+    .collect()
 }
 
-/// Whether a TOML text names a `schema` newer than this copy writes.
+/// Whether a TOML text names a `schema` newer than this copy writes in `config.toml` and
+/// `packing-app.toml`.
 pub fn of_a_newer_version(text: &str) -> bool {
+    newer_than(text, SCHEMA)
+}
+
+fn newer_than(text: &str, writes: Schema) -> bool {
     #[derive(serde::Deserialize)]
     struct Version {
         schema: String,
@@ -117,7 +138,7 @@ pub fn of_a_newer_version(text: &str) -> bool {
     toml::from_str::<Version>(text)
         .ok()
         .and_then(|found| Schema::parse(&found.schema))
-        .is_some_and(|found| found > SCHEMA)
+        .is_some_and(|found| found > writes)
 }
 
 /// The 1-based line and column of a byte offset.

@@ -13,7 +13,7 @@ use packing_engine::schema::{Schema, SchemaFit};
 use packing_engine::unknown::{UnknownKey, unknown_toml_keys};
 use packing_engine::workflows::{
     BUNDLED_CONFIG, BUNDLED_PARSER, CONFIG_FILE, PARSER_FILE, Workflows, load_workflows,
-    of_a_newer_version, parser_gap, unknown_rules_keys, write_accounts,
+    of_a_newer_version, unknown_rules_keys, write_accounts,
 };
 use serde::{Deserialize, Serialize};
 
@@ -227,9 +227,8 @@ pub(crate) fn workflows(program: &Path) -> Result<(String, Workflows), String> {
     Ok((config, rules))
 }
 
-/// A rules file that does not load, or a `parser.toml` that still needs this version's new parts
-/// (parser.md), as New batch shows it: the file, where it is, the line (0: none), that line as
-/// written, why, and the lines to add (empty for a mistake).
+/// A rules file that does not load, as New batch shows it: the file, where it is, the line (0:
+/// none), that line as written, and why.
 #[derive(Debug, Serialize)]
 pub(crate) struct RulesFault {
     pub file: &'static str,
@@ -237,31 +236,12 @@ pub(crate) struct RulesFault {
     pub line: usize,
     pub text: String,
     pub reason: String,
-    pub add: String,
 }
 
-/// What is wrong in the rules files, or none when they load and `parser.toml` needs nothing.
+/// What is wrong in the rules files, or none when they load.
 pub(crate) fn rules_fault(program: &Path) -> Option<RulesFault> {
     let (parser, config) = texts(program).ok()?;
-    let Some(error) = load_workflows(&parser, &config).err() else {
-        let gap = parser_gap(&parser)?;
-        let text = parser
-            .lines()
-            .nth(gap.line.wrapping_sub(1))
-            .unwrap_or_default();
-        return Some(RulesFault {
-            file: PARSER_FILE,
-            path: data_folder(program)
-                .ok()?
-                .join(PARSER_FILE)
-                .display()
-                .to_string(),
-            line: gap.line,
-            text: text.trim().to_string(),
-            reason: gap.reason,
-            add: gap.add,
-        });
-    };
+    let error = load_workflows(&parser, &config).err()?;
     let written = if error.file == PARSER_FILE {
         &parser
     } else {
@@ -281,7 +261,6 @@ pub(crate) fn rules_fault(program: &Path) -> Option<RulesFault> {
         line: error.line,
         text: text.trim().to_string(),
         reason: error.message.lines().next().unwrap_or_default().to_string(),
-        add: String::new(),
     })
 }
 

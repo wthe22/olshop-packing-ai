@@ -1,40 +1,35 @@
 // Typed wrappers around the Tauri commands of the couriers of `parser.toml`: the Parse rules page's
-// courier form, the logo prompt's *New courier* and a read's tracking-ID question. The Rust side
-// sends snake_case fields; the types here match it.
+// courier rows, the logo prompt's and the questions' *New courier* and a read's tracking-ID question.
+// The Rust side sends snake_case fields; the types here match it.
 
 import { invoke } from "@tauri-apps/api/core";
+import type { ParseRules } from "./parseRules";
 
-// A courier of `parser.toml`, in file order.
+// A courier of `parser.toml`, in file order: what orders show.
 export interface Courier {
   code: string;
   name: string;
-  // Its tracking-ID form, a regex the whole tracking ID fits; null when it has none.
-  tracking_id: string | null;
-  // The caption its tracking ID is read after, as written; null when it has none.
-  tracking_caption: string | null;
-  // The words the label prints that name it.
-  text: string[];
-  // How many logos name it.
-  logos: number;
   // The sort rule that picks it, so it cannot be deleted; null when no rule does.
   picked_by: string | null;
 }
 
-// A courier as the owner types it; `tracking_id` and `tracking_caption` null: none.
-export interface CourierEdit {
+// A new courier as the owner types it: its name and the pattern its tracking ID fits, null for none.
+// A label profile of the same name is made with it.
+export interface NewCourier {
   name: string;
   tracking_id: string | null;
-  tracking_caption: string | null;
-  text: string[];
 }
 
-// A courier added after the others; the couriers as written come back.
-export const addCourier = (edit: CourierEdit): Promise<Courier[]> => invoke("courier_add", { edit });
+// A courier added after the others with its label profile; the rules as written come back.
+export const addCourier = (edit: NewCourier): Promise<ParseRules> => invoke("courier_add", { edit });
 
-// The courier `code` as the courier form leaves it.
-export const changeCourier = (code: string, edit: CourierEdit): Promise<Courier[]> =>
-  invoke("courier_change", { code, edit });
+// The courier `code` given another name; its code stays.
+export const renameCourier = (code: string, name: string): Promise<ParseRules> =>
+  invoke("courier_rename", { code, name });
 
-// A read's tracking-ID question: the courier `code` given a form; its name, caption and words stay.
-export const setCourierForm = (code: string, form: string): Promise<Courier[]> =>
+// The courier `code` taken out with its label profiles.
+export const deleteCourier = (code: string): Promise<ParseRules> => invoke("courier_delete", { code });
+
+// A read's tracking-ID question: the courier's first label profile reads its tracking ID by `form`.
+export const setCourierForm = (code: string, form: string): Promise<ParseRules> =>
   invoke("courier_form", { code, trackingId: form });

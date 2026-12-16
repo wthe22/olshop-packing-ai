@@ -6,7 +6,8 @@
   // on a question, or on the accounts, discards the read. Esc skips the question shown.
   import { onMount, untrack } from "svelte";
   import * as batch from "./api/batch";
-  import { addCourier, setCourierForm, type CourierEdit } from "./api/couriers";
+  import { addCourier, setCourierForm, type NewCourier } from "./api/couriers";
+  import { profilesOn } from "./api/parseRules";
   import * as read from "./api/read";
   import { type Asked, LogoPrompt, needsLogoPrompt } from "./logoPrompt";
   import { type Question, ReadQuestions, needsQuestions } from "./readQuestions";
@@ -28,6 +29,7 @@
   } = $props();
 
   let couriers = $state<string[]>(untrack(() => result.couriers));
+  let profiles = $state<string[]>(untrack(() => result.profiles));
   let busy = $state(false);
   let error = $state<string | null>(null);
 
@@ -76,13 +78,16 @@
     if (asking === null) toQuestions(logos.latest);
   }
 
-  async function newCourierForLogo(edit: CourierEdit): Promise<string | null> {
+  // *New courier* on the logo prompt: the courier and its profile written, then the logo named it.
+  async function newCourierForLogo(edit: NewCourier): Promise<string | null> {
     try {
-      couriers = (await addCourier(edit)).map((courier) => courier.name);
+      const rules = await addCourier(edit);
+      couriers = rules.couriers.map((courier) => courier.name);
+      profiles = profilesOn(rules);
     } catch (e) {
       return String(e);
     }
-    await answerLogo({ kind: "courier", name: edit.name });
+    await answerLogo({ kind: "profile", name: edit.name });
     return null;
   }
 
@@ -95,6 +100,7 @@
     try {
       const next = await call();
       couriers = next.couriers;
+      profiles = next.profiles;
       flow.answered(next);
       question = flow.current;
       if (question === null) toShops(flow.latest);
@@ -145,7 +151,7 @@
   }
 
   // *New courier* on a question: written into `parser.toml`; a courier question then picks it.
-  function newCourier(edit: CourierEdit): Promise<string | null> {
+  function newCourier(edit: NewCourier): Promise<string | null> {
     const asked = question;
     return send(async () => {
       await addCourier(edit);
@@ -189,7 +195,7 @@
 {#if asking}
   <LogoPromptDialog
     logo={asking}
-    {couriers}
+    {profiles}
     {busy}
     onAnswer={answerLogo}
     onNewCourier={newCourierForLogo}

@@ -1,11 +1,12 @@
 use std::fs;
 
-use packing_engine::workflows::PARSER_FILE;
+use packing_engine::workflows::{PARSER_FILE, ProfileEdit, change_profile};
 use testkit::TempDir;
 
 use super::*;
+use crate::commands::profiles::ProfileView;
 use crate::commands::start::{start_information, use_folder};
-use crate::settings::DEFAULT_DATA_DIR;
+use crate::settings::{self, DEFAULT_DATA_DIR};
 
 fn started(tag: &str) -> (TempDir, AppState) {
     let program = TempDir::new(tag);
@@ -15,69 +16,58 @@ fn started(tag: &str) -> (TempDir, AppState) {
     (program, state)
 }
 
-fn edit(name: &str, form: Option<&str>) -> CourierEdit {
-    CourierEdit {
+fn new(name: &str, form: Option<&str>) -> NewCourier {
+    NewCourier {
         name: name.to_string(),
         tracking_id: form.map(str::to_string),
-        ..CourierEdit::default()
     }
 }
 
-fn couriers(state: &AppState) -> Vec<CourierView> {
-    CourierView::all(&settings::workflows(state.program()).unwrap().1)
-}
-
 #[test]
-fn a_courier_is_added_changed_and_deleted_in_the_data_folders_parser_file() {
+fn a_courier_is_added_with_its_profile_and_deleted_in_the_data_folders_parser_file() {
     let _guard = testkit::pdfium_lock();
     let (program, state) = started("app-couriers");
-    let added = add(&state, &edit("Kurir Contoh", Some(r"KC\d{10}"))).unwrap();
-    let added = added.last().unwrap();
-    assert_eq!(added.code, "kurir-contoh");
-    assert_eq!(added.tracking_id.as_deref(), Some(r"KC\d{10}"));
+    let view = add(&state, &new("Kurir Contoh", Some(r"KC\d{10}"))).unwrap();
+    let added = view.couriers.last().unwrap();
+    assert_eq!(
+        (added.code.as_str(), added.picked_by.as_deref()),
+        ("kurir-contoh", None)
+    );
+    let profile = view.profiles.last().unwrap();
+    assert_eq!(
+        (profile.name.as_str(), profile.courier_code.as_str()),
+        ("Kurir Contoh", "kurir-contoh")
+    );
+    assert_eq!(profile.tracking_ids[0].pattern, r"KC\d{10}");
     let file = program.path().join(DEFAULT_DATA_DIR).join(PARSER_FILE);
     assert!(fs::read_to_string(&file).unwrap().contains("Kurir Contoh"));
 
-    let refused = add(&state, &edit("kurir contoh", None));
-    assert_eq!(
-        refused,
-        Err("There is already a courier \"kurir contoh\".".to_string())
-    );
+    let refused = add(&state, &new("kurir contoh", None)).unwrap_err();
+    assert_eq!(refused, "There is already a courier \"kurir contoh\".");
 
+    // A read's tracking-ID question sets the pattern of the courier's first profile.
     let code = CourierCode::new("kurir-contoh");
-    let words = CourierEdit {
-        text: vec!["KILAT".into()],
-        ..edit("Kurir Dua", None)
-    };
-    change(&state, &code, &words).unwrap();
-    let now = couriers(&state);
-    let changed = now.iter().find(|c| c.code == "kurir-contoh").unwrap();
-    assert_eq!(changed.name, "Kurir Dua");
-    assert_eq!(changed.tracking_id, None);
-    assert_eq!(changed.text, ["KILAT"]);
-
-    // The instant couriers show the caption their tracking ID is read after, and SPX its logos.
-    let gojek = now.iter().find(|c| c.code == "gojek").unwrap();
-    assert_eq!(gojek.tracking_caption.as_deref(), Some("Kode Pengambilan"));
-    assert_eq!(now.iter().find(|c| c.code == "spx").unwrap().logos, 4);
-    assert_eq!(gojek.picked_by, None);
-
-    let workflows = write(&state, |parser, config| {
-        forget_logos(parser, config, &CourierCode::new("spx")).map_err(|e| e.to_string())
-    })
-    .unwrap();
-    assert!(
-        CourierView::all(&workflows)
-            .iter()
-            .all(|c| c.code != "spx" || c.logos == 0)
+    let view = set_form(&state, &code, r"KC\d{12}").unwrap();
+    assert_eq!(
+        view.profiles.last().unwrap().tracking_ids[0].pattern,
+        r"KC\d{12}"
     );
+
+    // The page's Save of a profile as it was writes nothing.
+    let before = fs::read_to_string(&file).unwrap();
+    let (config, workflows) = settings::workflows(state.program()).unwrap();
+    for shown in ProfileView::all(&workflows) {
+        let name = shown.name.clone();
+        let edit = ProfileEdit::from(shown);
+        let (written, _) = change_profile(&before, &config, &name, &edit).unwrap();
+        assert_eq!(written, before, "{name}");
+    }
+
     let workflows = write(&state, |parser, config| {
         delete_courier(parser, config, &code).map_err(|e| e.to_string())
     })
     .unwrap();
-    assert!(
-        CourierView::all(&workflows)
-            .iter()
-            .all(|c| c.code != "kurir-contoh")
-    );
+    let view = ParseRulesView::of(&workflows);
+    assert!(view.couriers.iter().all(|c| c.code != "kurir-contoh"));
+    assert!(view.profiles.iter().all(|p| p.name != "Kurir Contoh"));
 }

@@ -12,6 +12,7 @@ use super::{Filter, GroupRule, SortRule, WorkflowsError};
 use crate::accounts::{Account, check_account_name, check_shop_name};
 use crate::ids::CourierCode;
 use crate::label_order::{LabelOrder, SortKey};
+use crate::record::SCHEMA;
 use crate::rules::{Condition, TextOp, parse_filter};
 use crate::unknown::{UnknownKey, unknown_toml_keys};
 
@@ -70,7 +71,7 @@ pub(super) fn unknown_keys(text: &str) -> Vec<UnknownKey> {
 
 pub(super) fn read(file: &File, codes: &[&CourierCode]) -> Result<Config, WorkflowsError> {
     let raw: RawConfig = file.parse()?;
-    file.check_schema(&raw.schema)?;
+    file.check_schema(&raw.schema, SCHEMA, None)?;
     Ok(Config {
         delete_output_pdfs_after_days: file.days(raw.delete_output_pdfs_after_days.as_ref())?,
         accounts: file.accounts(&raw.accounts)?,

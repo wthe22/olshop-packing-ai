@@ -661,3 +661,48 @@ fn the_fingerprint_names_a_page_by_what_it_prints() {
     assert_ne!(page_fingerprint(&base), page_fingerprint(&moved));
     assert_ne!(page_fingerprint(&base), page_fingerprint(&other_logo));
 }
+
+#[test]
+fn a_profile_switched_off_names_nothing_and_its_logo_is_asked_about_again() {
+    let label_with = |logos: &[(&str, Option<&str>)], tracking: &str| {
+        page(
+            label("1", Some(tracking), &[], slip("Sepatu", 1, None)),
+            logos,
+        )
+    };
+    let jnt = || label_with(&[(JNT_LOGO, None)], "JY0000000001");
+    let off = BUNDLED_PARSER.replace(
+        "keywords = [\"jet.co.id\"]\n",
+        "keywords = [\"jet.co.id\"]\nenabled = false\n",
+    );
+    let rules = packing_engine::workflows::load_workflows(&off, BUNDLED_CONFIG).unwrap();
+    let read = read_copies(pages(vec![vec![jnt()]]), &rules, &Given::default());
+    assert_eq!(read.copies[0].courier, None);
+    assert_eq!(read.unseen_logos[0].hash, JNT_LOGO);
+    let read = read_copies(pages(vec![vec![jnt()]]), &workflows(), &Given::default());
+    assert_eq!(
+        read.copies[0].courier.as_ref().unwrap().as_str(),
+        "jnt-express"
+    );
+
+    // One list of logos: each hash is matched by the image's bytes and by its appearance.
+    let cases = [
+        (
+            label_with(&[("0123456789abcdef", Some(JNT_LOGO))], "JY0000000001"),
+            "jnt-express",
+            CourierClueKind::Shape,
+        ),
+        (
+            label_with(&[(CARGO_SHAPE, None)], "570000000001"),
+            "jnt-cargo",
+            CourierClueKind::Logo,
+        ),
+    ];
+    for (one, courier, kind) in cases {
+        let read = read_copies(pages(vec![vec![one]]), &workflows(), &Given::default());
+        let copy = &read.copies[0];
+        assert_eq!(copy.courier.as_ref().unwrap().as_str(), courier);
+        assert_eq!(copy.courier_clue.kind, kind, "{courier}");
+        assert!(read.unseen_logos.is_empty(), "{courier}");
+    }
+}

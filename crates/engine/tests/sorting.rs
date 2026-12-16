@@ -67,7 +67,7 @@ fn from_one_text(text: &str) -> Workflows {
 
 /// The groups of `testdata/categories.toml` written as a v0.2 sort rule.
 const FIXTURE_RULE: &str = r#"
-schema = "1.0"
+schema = "2.0"
 [[couriers]]
 code = "jnt"
 name = "J&T Express"
@@ -357,7 +357,7 @@ fn each_filter_field_reads_its_value_of_the_order() {
 /// such an order sorts by its quantity like any other, and a printed total that differs is not read.
 #[test]
 fn total_quantity_is_the_units_of_the_lines() {
-    let rule = r#"schema = "1.0"
+    let rule = r#"schema = "2.0"
 [[label_sort_rules]]
 name = "quantities"
 [[label_sort_rules.label_groups]]

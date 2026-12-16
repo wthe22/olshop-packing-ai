@@ -1,154 +1,218 @@
-//! The lists of `parser.toml` written whole by the Parse rules page: an unchanged list or entry
-//! keeps its spelling and comment, a list written one entry a line stays so, and a refused list
-//! leaves the file as it was.
+//! The lists of `parser.toml` written whole by the Parse rules page: the Order ID and ship-by rules
+//! in the order the owner leaves them, an unchanged entry keeping its spelling, comments and the
+//! keys a newer copy wrote, the packing list one entry a line as it was, and a refused list leaving
+//! the file as it was.
 
 use packing_engine::workflows::{
-    BUNDLED_CONFIG, BUNDLED_PARSER, CaptionedEdit, ListEdit, ListError, write_list,
+    BUNDLED_CONFIG, BUNDLED_PARSER, IdRuleEdit, ListEdit, ListError, ShipByEdit, Workflows,
+    write_list,
 };
 
 fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|word| word.to_string()).collect()
 }
 
-fn pair(caption: &str, form: &str) -> CaptionedEdit {
-    CaptionedEdit {
+fn id_rule(origin: Option<usize>, caption: &str, pattern: &str, description: &str) -> IdRuleEdit {
+    IdRuleEdit {
+        origin,
         caption: caption.into(),
-        form: form.into(),
+        pattern: pattern.into(),
+        description: description.into(),
     }
 }
 
+fn ship_by(origin: Option<usize>, caption: &str, format: &str) -> ShipByEdit {
+    ShipByEdit {
+        origin,
+        caption: caption.into(),
+        format: format.into(),
+        description: String::new(),
+    }
+}
+
+/// The bundled Order ID rules as the page shows them.
+fn bundled_order_ids() -> Vec<IdRuleEdit> {
+    vec![
+        id_rule(
+            Some(0),
+            "",
+            r"5\d{17}",
+            "TikTok Shop and Tokopedia: 18 digits from 5",
+        ),
+        id_rule(
+            Some(1),
+            "Order ID",
+            r"\d{18}",
+            "TikTok Shop and Tokopedia, where the page is spaced out",
+        ),
+        id_rule(
+            Some(2),
+            "No. Pesanan",
+            r"\d{6}[0-9A-Z]{8}",
+            "the Shopee style",
+        ),
+    ]
+}
+
+fn order_ids(rules: &Workflows) -> Vec<(Option<&str>, &str)> {
+    (rules.order_ids.iter())
+        .map(|rule| {
+            let caption = rule.caption.as_ref().map(|caption| caption.words.as_str());
+            (caption, rule.form.source.as_str())
+        })
+        .collect()
+}
+
 #[test]
-fn a_list_is_written_whole_keeping_what_did_not_change() {
-    let same = ListEdit::OrderIdForms(words(&[r"5\d{17}"]));
+fn the_order_id_rules_are_written_in_the_owners_order() {
+    let same = ListEdit::OrderId(bundled_order_ids());
     let (text, _) = write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &same).unwrap();
     assert_eq!(text, BUNDLED_PARSER, "nothing changed, nothing written");
 
-    let forms = ListEdit::OrderIdForms(words(&[r"5\d{17}", " ", r" ORD-\d{8} "]));
-    let (text, rules) = write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &forms).unwrap();
-    let sources: Vec<_> = rules
-        .order_id_forms
-        .iter()
-        .map(|f| f.source.as_str())
-        .collect();
-    assert_eq!(sources, [r"5\d{17}", r"ORD-\d{8}"]);
-    assert!(text.contains(r"forms = ['5\d{17}', 'ORD-\d{8}']   # TikTok Shop and Tokopedia"));
+    let mut rules = bundled_order_ids();
+    rules.swap(1, 2);
+    rules.insert(1, id_rule(None, " ", " ", ""));
+    rules.insert(1, id_rule(None, "", r" ORD-\d{8} ", " the new shop "));
+    let (text, read) =
+        write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &ListEdit::OrderId(rules)).unwrap();
+    assert_eq!(
+        order_ids(&read),
+        [
+            (None, r"5\d{17}"),
+            (None, r"ORD-\d{8}"),
+            (Some("No. Pesanan"), r"\d{6}[0-9A-Z]{8}"),
+            (Some("Order ID"), r"\d{18}"),
+        ]
+    );
+    assert_eq!(read.order_ids[1].description, "the new shop");
+    let written = "# The Order ID, tried in order: without a caption, a token the pattern fits whole, anywhere on the
+# label; with one, the ID right after the caption.
+[[order_id]]
+pattern = '5\\d{17}'
+description = \"TikTok Shop and Tokopedia: 18 digits from 5\"
 
-    let ship_by = ListEdit::ShipBy(words(&["Batas Kirim", "Kirim sebelum"]));
-    let (_, rules) = write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &ship_by).unwrap();
-    let captions: Vec<_> = rules
-        .ship_by_captions
-        .iter()
-        .map(|c| c.words.as_str())
-        .collect();
-    assert_eq!(captions, ["Batas Kirim", "Kirim sebelum"]);
+[[order_id]]
+pattern = 'ORD-\\d{8}'
+description = \"the new shop\"
 
-    let packing = ListEdit::PackingList(words(&["Packing List", "Daftar Kemas"]));
+[[order_id]]
+caption = \"No. Pesanan\"
+pattern = '\\d{6}[0-9A-Z]{8}'
+description = \"the Shopee style\"
+
+[[order_id]]
+caption = \"Order ID\"
+";
+    assert!(text.contains(written), "{text}");
+    assert!(
+        text.find("[[order_id]]").unwrap() < text.find("[[ship_by]]").unwrap(),
+        "the list keeps its place"
+    );
+}
+
+#[test]
+fn a_changed_entry_keeps_the_keys_a_newer_copy_wrote() {
+    let parser = BUNDLED_PARSER
+        .replace("schema = \"2.0\"", "schema = \"2.3\"")
+        .replace(
+            "caption = \"Batas Kirim\"\n",
+            "caption = \"Batas Kirim\"\ntimezone = \"Asia/Jakarta\"\n",
+        );
+    let rules = vec![
+        ship_by(Some(1), "Batas Kirim", "%d-%m-%y"),
+        ship_by(Some(0), "In transit by", "%d/%m/%Y"),
+    ];
+    let (text, read) = write_list(&parser, BUNDLED_CONFIG, &ListEdit::ShipBy(rules)).unwrap();
+    let captions: Vec<_> = (read.ship_by.iter())
+        .map(|by| (by.caption.words.as_str(), by.format.source.as_str()))
+        .collect();
+    assert_eq!(
+        captions,
+        [("Batas Kirim", "%d-%m-%y"), ("In transit by", "%d/%m/%Y")]
+    );
+    assert!(
+        text.contains(
+            "caption = \"Batas Kirim\"\ntimezone = \"Asia/Jakarta\"\nformat = \"%d-%m-%y\""
+        ),
+        "{text}"
+    );
+    assert!(
+        text.contains("description = \"the Shopee style\""),
+        "an untouched description stays"
+    );
+}
+
+#[test]
+fn the_packing_list_is_written_whole() {
+    let packing = ListEdit::PackingList(words(&["Packing List", " ", "Daftar Kemas"]));
     let (_, rules) = write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &packing).unwrap();
     assert_eq!(rules.packing_list_text, ["Packing List", "Daftar Kemas"]);
-}
 
-#[test]
-fn the_captioned_forms_stay_one_a_line() {
-    let pairs = ListEdit::OrderIdCaptioned(vec![
-        pair("No. Pesanan", r"\d{6}[0-9A-Z]{8}"),
-        pair("Nomor Pesanan", r"\d{12}"),
-        pair("Order ID", r"\d{18}"),
-        pair(" ", ""),
-    ]);
-    let (text, rules) = write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &pairs).unwrap();
-    assert_eq!(rules.order_id_captioned.len(), 3);
-    let written = r#"captioned = [
-  { caption = "No. Pesanan", form = '\d{6}[0-9A-Z]{8}' },  # the Shopee style
-  { caption = "Nomor Pesanan", form = '\d{12}' },
-  { caption = "Order ID", form = '\d{18}' },              # where the page is spaced out
-]
-"#;
-    assert!(
-        text.contains(written),
-        "each note stays with its entry:\n{text}"
-    );
-}
-
-#[test]
-fn a_refused_list_says_why() {
-    let no_captioned = write_list(
-        BUNDLED_PARSER,
-        BUNDLED_CONFIG,
-        &ListEdit::OrderIdCaptioned(vec![]),
-    )
-    .unwrap()
-    .0;
-    let cases = [
-        (
-            BUNDLED_PARSER,
-            ListEdit::ShipBy(words(&[" "])),
-            ListError::Empty,
-        ),
-        (
-            BUNDLED_PARSER,
-            ListEdit::PackingList(vec![]),
-            ListError::Empty,
-        ),
-        (
-            no_captioned.as_str(),
-            ListEdit::OrderIdForms(words(&[""])),
-            ListError::Empty,
-        ),
-        (
-            BUNDLED_PARSER,
-            ListEdit::OrderIdForms(words(&[r"5\d{17"])),
-            ListError::NotRegex(r"5\d{17".into(), "unclosed counted repetition".into()),
-        ),
-        (
-            BUNDLED_PARSER,
-            ListEdit::OrderIdCaptioned(vec![pair("", r"\d{4}")]),
-            ListError::NoCaption(r"\d{4}".into()),
-        ),
-        (
-            BUNDLED_PARSER,
-            ListEdit::OrderIdCaptioned(vec![pair("Order ID", " ")]),
-            ListError::NoForm("Order ID".into()),
-        ),
-    ];
-    for (parser, asked, refused) in cases {
-        assert_eq!(
-            write_list(parser, BUNDLED_CONFIG, &asked).unwrap_err(),
-            refused,
-            "{asked:?}"
-        );
-    }
-    // The forms anywhere may go while the captioned ones read the Order ID.
-    assert!(
-        write_list(
-            BUNDLED_PARSER,
-            BUNDLED_CONFIG,
-            &ListEdit::OrderIdForms(vec![])
-        )
-        .is_ok()
-    );
-}
-
-#[test]
-fn a_file_without_the_table_gets_it_and_each_refusal_reads_plainly() {
-    let before = &BUNDLED_PARSER[..BUNDLED_PARSER.find("# The Order ID:").unwrap()];
+    let before = &BUNDLED_PARSER[..BUNDLED_PARSER.find("# A page that prints").unwrap()];
     let edit = ListEdit::PackingList(words(&["Packing List"]));
     let (text, rules) = write_list(before, BUNDLED_CONFIG, &edit).unwrap();
     assert!(
         text.trim_end()
             .ends_with("[packing_list]\ntext = [\"Packing List\"]"),
-        "{text}"
+        "a file without the table gets it: {text}"
     );
     assert_eq!(rules.packing_list_text, ["Packing List"]);
-    let pairs = ListEdit::OrderIdCaptioned(vec![]);
-    assert_eq!(
-        write_list(before, BUNDLED_CONFIG, &pairs).unwrap_err(),
-        ListError::Empty
-    );
-    let bad = ListEdit::OrderIdCaptioned(vec![pair("Order ID", r"\d{18")]);
-    assert!(matches!(
-        write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &bad).unwrap_err(),
-        ListError::NotRegex(..)
-    ));
+}
+
+#[test]
+fn a_refused_list_says_why() {
+    let cases = [
+        (
+            ListEdit::ShipBy(vec![ship_by(None, " ", " ")]),
+            ListError::Empty,
+        ),
+        (
+            ListEdit::ShipBy(vec![ship_by(None, "Batas Kirim", "%d-%m")]),
+            ListError::NotDateForm("%d-%m".into()),
+        ),
+        (
+            ListEdit::ShipBy(vec![ship_by(None, "Batas Kirim", "%q")]),
+            ListError::NotDateForm("%q".into()),
+        ),
+        (
+            ListEdit::ShipBy(vec![ship_by(None, "", "%d-%m-%Y")]),
+            ListError::NoCaption("%d-%m-%Y".into()),
+        ),
+        (
+            ListEdit::ShipBy(vec![ship_by(None, "Batas Kirim", "")]),
+            ListError::NoForm("Batas Kirim".into()),
+        ),
+        (ListEdit::PackingList(vec![]), ListError::Empty),
+        (
+            ListEdit::OrderId(vec![id_rule(None, "", " ", "")]),
+            ListError::Empty,
+        ),
+        (
+            ListEdit::OrderId(vec![id_rule(None, "", r"5\d{17", "")]),
+            ListError::BadForm(
+                r"5\d{17".into(),
+                "is not a regex: unclosed counted repetition".into(),
+            ),
+        ),
+        (
+            ListEdit::OrderId(vec![id_rule(None, "Order ID", r"\d*", "")]),
+            ListError::BadForm(
+                r"\d*".into(),
+                "fits an empty text, so it would fit every word".into(),
+            ),
+        ),
+        (
+            ListEdit::OrderId(vec![id_rule(None, "Order ID", " ", "")]),
+            ListError::NoForm("Order ID".into()),
+        ),
+    ];
+    for (asked, refused) in cases {
+        assert_eq!(
+            write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &asked).unwrap_err(),
+            refused,
+            "{asked:?}"
+        );
+    }
 
     let said = [
         (ListError::Empty, "Keep at least one."),
@@ -156,10 +220,14 @@ fn a_file_without_the_table_gets_it_and_each_refusal_reads_plainly() {
             ListError::NoCaption("F".into()),
             "Type the caption before F.",
         ),
-        (ListError::NoForm("C".into()), "Type the form after C."),
+        (ListError::NoForm("C".into()), "Type what follows C."),
         (
-            ListError::NotRegex("F".into(), "why".into()),
+            ListError::BadForm("F".into(), "is not a regex: why".into()),
             "F is not a regex: why.",
+        ),
+        (
+            ListError::NotDateForm("%d".into()),
+            "%d does not read a whole date: write it as %d/%m/%Y.",
         ),
     ];
     for (error, words) in said {

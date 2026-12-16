@@ -255,7 +255,7 @@
   {#if shown.naming}
     <LogoPrompt
       logo={asked(shown.naming.asking)}
-      couriers={shown.couriers}
+      profiles={shown.profiles}
       onAnswer={(answer) => shown.answer(answer)}
       onNewCourier={shown.newCourier}
       onSkipAll={() => shown.answer(null)}
