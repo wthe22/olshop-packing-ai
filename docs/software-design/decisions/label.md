@@ -115,7 +115,7 @@ order; the summary PDF numbers them ([D-LABEL-19](summaries.md#d-label-19--the-s
 
 **Why.** It is the owner's own word and the data already names it (`order_contents`, `order-contents.toml`).
 
-**Applies to.** [groups](../labels/groups.md#a-group-pdf), [03 Plan](../workflow/03-plan.md#10-order-contents-and-file-names), [files](../data/files.md), [Plan](../ui/plan.md).
+**Applies to.** [groups](../labels/groups.md#a-group-pdf), [03 Plan](../workflow/03-plan.md#10-order-contents-and-file-names), [files](../data/files.md), [Sort](../ui/sort.md).
 
 ## D-LABEL-24 — An instant label's pickup code is its tracking ID
 

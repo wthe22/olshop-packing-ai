@@ -69,7 +69,7 @@ pickup code is on its own label and is its tracking ID.
 Each group PDF in group order, as the v0.1 packing list printed it: a bar with the group's code and name
 (`A  Sepatu`) and, at its right, `<orders> orders · <units> units` (*1 order · 1 unit*); under the bar, one line in 9.5 pt that
 says how its labels are ordered, the group's own label order or the rule's as the batch saved it, in the
-Plan screen's words: *Labels: Total quantity High to low, then by Product name A to Z*, or *Labels: Read
+Sort screen's words: *Labels: Total quantity High to low, then by Product name A to Z*, or *Labels: Read
 order* ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar));
 it wraps when long and has no rule under it. Then each of its order contents in the
 order the group PDF prints them, as rows: its **number** in the group as the key (`A-1`, `A-2`, … — the

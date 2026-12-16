@@ -1,4 +1,4 @@
-# Plan
+# Sort
 
 Which orders go into which group PDF. It opens with the sort rule used last applied in order (a proposal);
 on a normal day the owner checks the counts and presses **Save batch**.

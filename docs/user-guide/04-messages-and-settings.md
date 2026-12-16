@@ -58,6 +58,11 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
   fixes the ones that differ, and the label orders saved before v0.10
   ([Checking a date's data](03-changes.md#checking-a-dates-data)).
 - The accounts and their shops are on the **Accounts** screen ([Accounts](03-changes.md#accounts)), not here.
+- How labels are read is on **Parse rules** in the title bar: each courier with its tracking ID, the
+  caption it is read after and the words it prints (**Change**, **Add**, and in its form **Forget** for its
+  logos and **Delete**, grey while a sort rule picks it); the Order ID forms, the ship-by captions and the
+  packing-list words, each list with **Change**. A wrong logo answer is undone with **Forget**: the next read
+  asks about it again.
 - **About** — what the program does, its version (**v0.9.0-alpha.2**), the time it was built, the PDFium version
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,
   `parser.toml`, `config.toml` and `packing-app.toml`. **View Changelog** opens what changed in each

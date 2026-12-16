@@ -22,7 +22,7 @@ listed; a stop about no one file stands under the list. The warnings are a card 
 **Why.** The owner's words (2026-11-27): a screen that moves away and a wall of messages with no place make
 it hard to see which file is wrong and what to do.
 
-**Applies to.** [New batch › Reading](../ui/new-batch.md#reading), [Plan](../ui/plan.md).
+**Applies to.** [New batch › Reading](../ui/new-batch.md#reading), [Sort](../ui/sort.md).
 
 ## D-UI-19 — A summary is read in the app, without a PDF
 
@@ -267,9 +267,9 @@ correctly reported and dismissed."
 
 **Applies to.** [New batch](../ui/new-batch.md).
 
-## D-UI-34 — The Plan screen names the shops read, and each input PDF
+## D-UI-34 — The Sort screen names the shops read, and each input PDF
 
-**Decision.** Under the Plan screen's header one line names the batch's shops, each with the orders it
+**Decision.** Under the Sort screen's header one line names the batch's shops, each with the orders it
 saves, the most first (*3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50*), the labels that name no
 shop last as *No shop name*. **Inputs ▸**, closed at first, opens each input PDF in reading order with its
 shops, its pages and the orders it holds a label of (saved earlier or a repeat's copy left out included),
@@ -281,12 +281,12 @@ missing files"; "show some infos on PDFs read to help me check after reading but
 dont make it too verbose or too lacking usefulness. just enough". The shops line is the check at a glance;
 the inputs, by file, stay behind a press.
 
-**Applies to.** [Plan](../ui/plan.md).
+**Applies to.** [Sort](../ui/sort.md).
 
 ## D-UI-35 — Repeated orders are settled on the file list
 
 **Decision.** After **Read labels**, repeated orders stand under the New batch file list, and the batch goes
-on to the Plan screen only once nothing is left open; the Repeated orders screen, its groups and its card
+on to the Sort screen only once nothing is left open; the Repeated orders screen, its groups and its card
 choices are gone.
 
 - **A file printed again**: two files that hold the same orders, every copy printing the same, are each
@@ -340,7 +340,7 @@ goes on. An order of the batch that a live batch of the date saved:
   copy picked saves it in this batch too. Nothing is picked for the owner.
 
 **Check**, under the list, looks for the batch's orders on the 7 dates before and lists each with its date,
-batch and *the same label* or what differs. It only warns, and the Plan screen lists it too. Its result
+batch and *the same label* or what differs. It only warns, and the Sort screen lists it too. Its result
 stays with the open batch, is never stored, and goes with a read again.
 
 A date may hold an order once per batch: `orders.csv` `2.2`, and the verifier allows an order in two live
@@ -356,7 +356,7 @@ over *the last 7 days*, on the file list, "then sort screen will still show the 
 data: "allowing it is fine, since different dates can also contain same orders anyway. by allowing this i
 think im shifting the concept to be more like an order print history instead".
 
-**Applies to.** [Repeated orders](../ui/duplicates.md), [New batch](../ui/new-batch.md), [Plan](../ui/plan.md),
+**Applies to.** [Repeated orders](../ui/duplicates.md), [New batch](../ui/new-batch.md), [Sort](../ui/sort.md),
 [Search](../ui/search.md), [`orders.csv`](../data/files.md#orderscsv), [Steps 7–10](../workflow/03-plan.md).
 
 ## D-UI-38 — A new courier from the logo prompt, its tracking ID a drafted regex; couriers in Settings
@@ -380,8 +380,8 @@ card in Settings".
 **Decision.** This replaces D-UI-21, whose stops are gone ([D-APP-59](app.md)). A file that cannot be read
 is marked on its row as soon as it is added, a short red mark that opens what to do, and a line under the
 list counts them while **Read labels** is grey. After a read, its warnings are one card, on New batch and on
-the Plan screen: a line per kind with its count, and **Details**, closed, with a table per file (pages,
-Order ID, and each thing wrong a line of its row). A read with nothing to warn about opens the Plan screen;
+the Sort screen: a line per kind with its count, and **Details**, closed, with a table per file (pages,
+Order ID, and each thing wrong a line of its row). A read with nothing to warn about opens the Sort screen;
 one that found something stays on the list, the files it found nothing in on top, each keeping its number.
 The questions after the read show the label page beside the answers.
 
@@ -390,4 +390,33 @@ warnings or errors, re-order the PDF, with the one with no problems on top, the 
 bottom"; "warning summary: … warning details per page or order id"; and "WHEN SHOWING WARNINGS OR ERROR,
 NEVER SHOW A WALL OF TEXT OR MESSY TEXT. IT HAS TO BE DISPLAYED NICELY."
 
-**Applies to.** [New batch](../ui/new-batch.md), [Plan](../ui/plan.md), [Messages](../ui/messages.md).
+**Applies to.** [New batch](../ui/new-batch.md), [Sort](../ui/sort.md), [Messages](../ui/messages.md).
+
+## D-UI-40 — Parse rules: every part of `parser.toml` in boxes, on a page of its own
+
+**Decision.** **Parse rules** in the title bar, beside **Sort rules**, opens a page with every part of
+`parser.toml` in boxes: the couriers (name, tracking ID, the caption it is read after, the words it
+prints, its logos), the images that are not couriers, the Order ID forms anywhere and after a caption, the
+ship-by captions and the packing-list words. Settings loses its Couriers group. A courier's logos and the
+not-courier images show as a count with **Forget**: no picture is kept, and the next read asks about them
+again. A courier can be deleted unless a sort rule picks it; orders saved with it then show its code. No
+text view of the file: the boxes cover all of it.
+
+**Why.** The owner's words (2026-12-16): "i want a view dedicated for parser.toml related things, so the
+settings page is not bloated. anyway it looks like the the ui isnt enough to edit many other parts of
+parser.toml. also build ui for them"; and the owner's answers: the title bar, named *parse rules*; *Count
+and Forget*; *Delete, with a guard*; *Boxes only*.
+
+**Applies to.** [Parse rules](../ui/parse-rules.md), [Settings](../ui/settings.md),
+[parser](../rules-file/parser.md).
+
+## D-UI-41 — The Plan screen is the Sort screen
+
+**Decision.** The screen after reading, with the sort rule, the label groups and **Save batch**, is called the
+Sort screen; its button on Repeated orders reads **Continue**. The code keeps its old names until it is
+rewritten.
+
+**Why.** The owner's words (2026-12-16): "dont name the page as plan, name it sort. naming it plan is so
+strange, because its only plan once, reuse later".
+
+**Applies to.** [Sort](../ui/sort.md), [Repeated orders](../ui/duplicates.md), the changelog.

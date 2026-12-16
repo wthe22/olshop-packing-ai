@@ -1,6 +1,6 @@
 # Filter language
 
-A label group's `filter`, a one-off group of the Plan screen and a search are written in this language.
+A label group's `filter`, a one-off group of the Sort screen and a search are written in this language.
 
 ## Examples
 

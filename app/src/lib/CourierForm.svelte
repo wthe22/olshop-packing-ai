@@ -1,17 +1,24 @@
 <script lang="ts">
-  // A courier's name and tracking-ID form, as the logo prompt's *New courier* and Settings ask
-  // them. The form is a regex the whole tracking ID fits, drafted from the tracking ID found on the
-  // label when there is one, with a line saying whether it fits. Sending is the caller's; an error
-  // it gives back is shown and the form stays.
-  import { onMount, untrack } from "svelte";
+  // A courier's name and tracking-ID form, as the logo prompt's *New courier* asks them, and on the
+  // Parse rules page (`full`) also the caption it is read after and the words it prints. The form
+  // is a regex the whole tracking ID fits, drafted from the tracking ID found on the label when
+  // there is one, with a line saying whether it fits. Sending is the caller's; an error it gives
+  // back is shown and the form stays.
+  import { onMount, untrack, type Snippet } from "svelte";
   import type { CourierEdit } from "./api/couriers";
   import { draftForm, fits } from "./courierForm";
   import { texts } from "../texts";
+  import ListBoxes from "./ListBoxes.svelte";
 
   let {
     name = "",
     form = null,
     token = null,
+    caption = null,
+    printed = [],
+    full = false,
+    more,
+    left,
     asks,
     submit,
     cancel,
@@ -23,6 +30,14 @@
     form?: string | null;
     // The tracking ID found on the label; null: no label, or none found.
     token?: string | null;
+    // The caption it is read after and the words it prints, as written now; sent back as they are
+    // unless `full` shows them.
+    caption?: string | null;
+    printed?: string[];
+    full?: boolean;
+    // Under the boxes (the logos), and at the left of the buttons (**Delete**).
+    more?: Snippet;
+    left?: Snippet;
     // Whether the form is asked: `required` for a logo (no form, no name), `optional` in Settings.
     asks: "required" | "optional";
     submit: string;
@@ -35,6 +50,8 @@
   const words = texts.couriers;
   let typedName = $state(untrack(() => name));
   let typedForm = $state(untrack(() => form ?? (token === null ? "" : draftForm(token))));
+  let typedCaption = $state(untrack(() => caption ?? ""));
+  let typedWords = $state(untrack(() => [...printed]));
   let error = $state<string | null>(null);
   let busy = $state(false);
   let nameInput: HTMLInputElement | undefined = $state();
@@ -63,9 +80,12 @@
     if (!ready) return;
     busy = true;
     const formText = typedForm.trim();
+    const captionText = typedCaption.trim();
     error = await onSubmit({
       name: typedName.trim(),
       tracking_id: formText === "" ? null : formText,
+      tracking_caption: full ? (captionText === "" ? null : captionText) : caption,
+      text: full ? typedWords.map((word) => word.trim()).filter((word) => word !== "") : printed,
     });
     busy = false;
   }
@@ -88,8 +108,22 @@
     <input class="form" bind:value={typedForm} spellcheck="false" />
   </label>
   <span class="hint" class:off={fit === null || (token !== null && fit === false)}>{hint}</span>
+  {#if full}
+    <label>
+      <span>{words.readAfter}</span>
+      <input bind:value={typedCaption} />
+    </label>
+    <span class="hint">{words.readAfterHint}</span>
+    <div class="field">
+      <span>{words.prints}</span>
+      <ListBoxes bind:entries={typedWords} label={words.prints} />
+    </div>
+    <span class="hint">{words.printsHint}</span>
+  {/if}
+  {@render more?.()}
   {#if error}<p class="refused">{error}</p>{/if}
   <div class="buttons">
+    {#if left}{@render left()}<span class="grow"></span>{/if}
     <button class="primary" type="submit" disabled={!ready}>{submit}</button>
     <button type="button" onclick={onCancel}>{cancel}</button>
   </div>
@@ -102,7 +136,8 @@
     gap: 0.5rem;
   }
 
-  label {
+  label,
+  .field {
     display: grid;
     grid-template-columns: 7rem 1fr;
     align-items: center;
@@ -134,9 +169,21 @@
     font-size: 0.88rem;
   }
 
+  .field {
+    align-items: start;
+  }
+
+  .field > span {
+    padding-top: 0.35rem;
+  }
+
   .buttons {
     display: flex;
     gap: 0.5rem;
     margin-top: 0.5rem;
+  }
+
+  .grow {
+    flex: 1;
   }
 </style>

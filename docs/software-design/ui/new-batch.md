@@ -1,6 +1,6 @@
 # New batch
 
-Choose the label files of this batch, then read them. The sort rule is chosen on the [Plan](plan.md#the-sort-rule) screen.
+Choose the label files of this batch, then read them. The sort rule is chosen on the [Sort](sort.md#the-sort-rule) screen.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -18,7 +18,7 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 ```
 
 - **The open date** stands over the bar as on the Day screen, with *today*, or *not today* in amber: the batch
-  is saved into it ([D-UI-15](../decisions/ui.md)). The Plan screen shows it the same way.
+  is saved into it ([D-UI-15](../decisions/ui.md)). The Sort screen shows it the same way.
 - **Add files** opens the Windows file dialog (several files at once, in the folder used last). Dropping
   files onto the window does the same.
 - Each listed file shows its page count and *downloaded* with its modify time; its SHA-256 is taken at once
@@ -34,18 +34,18 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 - Files are read in the order of the list, sorted by file name (= download time and part number). **Read
   labels** needs at least one file.
 - **After the read** its questions are asked ([The read questions](#the-read-questions)). With nothing to
-  warn about, the Plan screen opens. Otherwise the batch stays here ([After the read](#after-the-read)).
-- **Continue to the plan** opens the Plan screen ([Plan](plan.md)). **Cancel** leaves the batch and returns to the Day screen; **Back** on the Plan screen returns here
+  warn about, the Sort screen opens. Otherwise the batch stays here ([After the read](#after-the-read)).
+- **Continue** opens the Sort screen ([Sort](sort.md)). **Cancel** leaves the batch and returns to the Day screen; **Back** on the Sort screen returns here
   with the files still listed, and **Read labels** reads them again from the start (plan changes are lost).
 
 ## The amend's file list
 
-**Back** on an amend's Plan screen opens this page, titled *Redo batch 2*, so the batch's files can change:
+**Back** on an amend's Sort screen opens this page, titled *Redo batch 2*, so the batch's files can change:
 
 - The batch's own inputs are listed first, from the date folder, in `day.toml`'s order, then what the owner added.
 - **Add files** and a drop add any PDF on the PC; **×** takes a file off, and its orders stay unsaved for a
   later batch ([D-APP-19](../decisions/app-features.md)).
-- **Read labels** reads the list as an amend and opens the Plan screen again. **Cancel** returns to the Day
+- **Read labels** reads the list as an amend and opens the Sort screen again. **Cancel** returns to the Day
   screen and writes nothing.
 
 ## Reading
@@ -112,14 +112,14 @@ saved, *Used in batch 1*. Under the list stands the **Warnings** card, then the 
   ```
 
   Each thing wrong is a line of its row. A page left out has no Order ID.
-- **Continue to the plan** takes the place of **Read labels** while the list is the one read. The file lines
+- **Continue** takes the place of **Read labels** while the list is the one read. The file lines
   follow their files: with a file taken off or added, a repeat stays while two of its copies are listed, the
   files numbered as the list now stands; a read that is cancelled lets the earlier read go.
-- The Plan screen shows the same card ([Plan](plan.md)).
+- The Sort screen shows the same card ([Sort](sort.md)).
 
 ## The logo prompt
 
-A header image the app has never seen is asked about once, before the Plan screen. Only images in the
+A header image the app has never seen is asked about once, before the Sort screen. Only images in the
 page's top 40 pt are asked about ([D-LABEL-9](../decisions/label.md)), so the frame, the barcodes and the
 QR never are. The picture is the image as printed, and the count says how many pages carry it:
 
@@ -205,7 +205,7 @@ on the left, the answers on the right:
 ## The shop prompt
 
 An order's account is its shop's ([accounts](../app/accounts.md#the-account-of-an-order)). After the read
-questions, before the Plan screen, one question has a row for each shop name no account has, each with one list
+questions, before the Sort screen, one question has a row for each shop name no account has, each with one list
 ([D-APP-37](../decisions/accounts.md)):
 
 ```

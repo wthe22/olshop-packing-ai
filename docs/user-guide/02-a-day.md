@@ -78,10 +78,10 @@ The **Day** screen shows what has been saved on the open date and is the way to 
 3. Click **Read labels**. "Reading labels: page 143 of 257 (file 1 of 2)" and a progress bar stand under
    the list; **Cancel** stops and writes nothing. A page that cannot be read never stops the batch: the
    app asks about it, or leaves it out and says so.
-4. When nothing needs a look, the Plan screen opens. Otherwise the batch stays on the file list with a
+4. When nothing needs a look, the Sort screen opens. Otherwise the batch stays on the file list with a
    **Warnings** card: one line per kind (*Cannot read 2 pages*, *1 order has no packing list*). **Details**
    opens a table of each file's pages and orders and what is wrong with each. Files with something found
-   move to the bottom, keeping their numbers. **Continue to the plan** goes on.
+   move to the bottom, keeping their numbers. **Continue** goes on.
 
 ### The logo prompt
 
@@ -94,7 +94,7 @@ courier, **Not a courier**, **I don't know** and **Skip all**.
   data folder.
 - **New courier** is for a courier not in the list: type its name; the *Tracking ID* box is filled from
   the label (`TG\d{10}` is TG and ten digits), so put it right if the line under it says it does not fit.
-  Couriers can also be added and changed in **Settings › Couriers**.
+  Couriers can also be added and changed on **Parse rules** in the title bar.
 - **Not a courier** is for a buying channel's strip (`TikTok Shop`, `Shopee`, …); it is remembered too.
   The known strips are already in the file. An instant (same-day) label is read by its pickup code
   after `Kode Pengambilan`: Gojek when it prints `GKS`, otherwise the courier Instant. Its strip is never
@@ -153,13 +153,13 @@ list until it is settled.
   (*12 orders already saved in batch 1, left out*). Printed otherwise, it waits in **Changed orders** as *Saved in batch 1*: **Keep batch 1's**
   leaves it out, or pick the new copy to save it again in this batch.
 - **Check**, under the list, looks for the batch's orders on the 7 dates before and lists each with its
-  date, batch and whether the label is the same. It only warns; the Plan screen lists them too.
-- Every read stays on the file list. **Continue to the plan** goes on once each changed order has its
-  pick. **Back** on the Plan screen returns here with the picks kept.
+  date, batch and whether the label is the same. It only warns; the Sort screen lists them too.
+- Every read stays on the file list. **Continue** goes on once each changed order has its
+  pick. **Back** on the Sort screen returns here with the picks kept.
 
-### Plan
+### Sort
 
-![The Plan screen](images/04-plan.png)
+![The Sort screen](images/04-plan.png)
 
 Which orders go into which group PDF. It opens with the sort rule applied in order; on a normal day you
 check the counts and press **Save batch**.

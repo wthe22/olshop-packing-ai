@@ -1,6 +1,6 @@
 # Steps 11–15: from the plan to a saved batch
 
-**Save batch** runs on its own thread with its stage and a progress bar ([Plan](../ui/plan.md#saving)).
+**Save batch** runs on its own thread with its stage and a progress bar ([Sort](../ui/sort.md#saving)).
 Nothing of the date changes until step 14.
 
 ## 11. Begin, and store the inputs

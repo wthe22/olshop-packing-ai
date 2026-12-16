@@ -12,7 +12,7 @@ When the checker finds something, a dialog lists the errors and the warnings apa
 
 - **Save anyway** saves the batch; its card then shows "Saved with 2 errors ▸" until it is amended or
   reverted.
-- **Cancel — nothing is saved** keeps the batch on the Plan screen.
+- **Cancel — nothing is saved** keeps the batch on the Sort screen.
 
 ## After saving
 

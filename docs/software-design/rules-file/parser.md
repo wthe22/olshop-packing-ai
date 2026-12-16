@@ -118,10 +118,15 @@ the one with no `text` takes the rest.
 `[ship_by] captions` or `[packing_list] text`, and shows the lines to add
 ([D-APP-60](../decisions/app.md)). The owner edits the file; the program never does.
 
-A courier is added by the logo prompt's **New courier** or Settings' **Add**, after the others: its `code`
+Every part of the file is also edited in boxes on [Parse rules](../ui/parse-rules.md)
+([D-UI-40](../decisions/ui-screens.md)): a courier's name, form, caption and `text`, its logos and the
+`not_courier` logos forgotten, a courier deleted unless a sort rule picks it, and each list written whole.
+The file keeps its comments: a list keeps the note after each entry it still holds.
+
+A courier is added by the logo prompt's **New courier** or the Parse rules page's **Add**, after the others: its `code`
 is its name in lower-case letters and digits, each run of other characters a `-` (`J&T Express` →
 `j-t-express`), with `-2`, `-3`, … when another courier has it; its classifier holds its `tracking_id`
-form, and none is made without one. Settings' **Change** renames it and changes its form; the code stays
+form, and none is made without one. **Change** there renames it and changes its clues; the code stays
 ([D-UI-38](../decisions/ui-screens.md)). The file keeps its comments and its spelling elsewhere.
 
 **Add form** on the question *Which order is this page?* ([New batch](../ui/new-batch.md#the-read-questions))

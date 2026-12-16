@@ -80,9 +80,9 @@ function checking(onCheck = () => {}) {
       return null;
     },
     rules_list: () => ({ rules: [], text: "", couriers: [{ code: "jnt", name: "J&T Express" }], draft_rule: null }),
-    courier_add: ({ name, trackingId }) => [
+    courier_add: ({ edit }) => [
       { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", tracking_caption: null },
-      { code: "jne", name, tracking_id: trackingId, tracking_caption: null },
+      { code: "jne", name: edit.name, tracking_id: edit.tracking_id, tracking_caption: null },
     ],
     answer_check_logo: ({ hash, answer }) => {
       if (answer.kind !== "skip") named.add(hash);

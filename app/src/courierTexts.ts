@@ -1,16 +1,9 @@
-// The couriers' texts, part of `texts` (`texts.couriers`): Settings' Couriers group and the courier
-// form the logo prompt's *New courier* opens.
+// The courier form's texts, part of `texts` (`texts.couriers`): the form the Parse rules page's
+// **Change** and **Add** and the logo prompt's *New courier* open.
+
+import { count } from "./count";
 
 export const courierTexts = {
-  group: "Couriers",
-  // The group's last row, beside **Add**.
-  groupHint: "A label's courier is named when its logo and its tracking ID both fit.",
-  // Under a courier's name: its tracking-ID form, the caption it is read after, or neither.
-  caption: (caption: string) => `Read after ${caption}`,
-  noForm: "No tracking ID",
-  add: "Add",
-  change: "Change",
-
   // The logo prompt's button.
   newCourier: "New courier",
   newTitle: "New courier",
@@ -22,6 +15,27 @@ export const courierTexts = {
   fits: (token: string) => `Fits ${token} on this label`,
   fitsNot: (token: string) => `Does not fit ${token} on this label`,
   notRegex: "Not a regex",
+  // The Parse rules page's boxes.
+  readAfter: "Read after",
+  readAfterHint: "Empty: anywhere on the label.",
+  prints: "Prints",
+  printsHint: "Words the label prints that name this courier.",
+  logos: "Logos",
+  forget: "Forget",
+  askForget: (name: string, n: number) => ({
+    title: `Forget ${name}'s ${count(n, "logo", "logos")}?`,
+    body: "The next read asks about them again.",
+    ok: "Forget",
+  }),
+  delete: "Delete",
+  // The tooltip of **Delete** while a sort rule picks the courier.
+  picked: (rule: string) => `Sort rule ${rule} picks it`,
+  askDelete: (name: string, code: string) => ({
+    title: `Delete ${name}?`,
+    body: `Orders saved with it show ${code} instead of its name.`,
+    ok: "Delete",
+  }),
+  add: "Add",
   back: "Back",
   cancel: "Cancel",
   save: "Save",

@@ -258,7 +258,12 @@ impl File<'_> {
                 message: message.to_string(),
             }
         })?;
-        if let Some(value) = unknown_courier(&condition, codes) {
+        let unknown = courier_equals(&condition).into_iter().find(|value| {
+            !codes
+                .iter()
+                .any(|code| code.as_str().eq_ignore_ascii_case(value.trim()))
+        });
+        if let Some(value) = unknown {
             return Err(self.error_at(start, format!("courier {value:?} names no courier")));
         }
         Ok(Filter {
@@ -268,22 +273,17 @@ impl File<'_> {
     }
 }
 
-/// A `courier equals` value that is no courier's code.
-fn unknown_courier<'a>(condition: &'a Condition, codes: &[&CourierCode]) -> Option<&'a str> {
+/// The values of the condition's `courier equals` tests, each a courier's code.
+pub(super) fn courier_equals(condition: &Condition) -> Vec<&str> {
     match condition {
         Condition::Text {
             field,
             op: TextOp::Equals,
             value,
-        } if field == "courier" => (!codes
-            .iter()
-            .any(|code| code.as_str().eq_ignore_ascii_case(value.trim())))
-        .then_some(value.as_str()),
-        Condition::Not(inner) => unknown_courier(inner, codes),
-        Condition::And(all) | Condition::Or(all) => {
-            all.iter().find_map(|inner| unknown_courier(inner, codes))
-        }
-        _ => None,
+        } if field == "courier" => vec![value.as_str()],
+        Condition::Not(inner) => courier_equals(inner),
+        Condition::And(all) | Condition::Or(all) => all.iter().flat_map(courier_equals).collect(),
+        _ => Vec::new(),
     }
 }
 

@@ -27,6 +27,7 @@
     { id: "summary", label: texts.nav.stats, icon: "summary" },
     { id: "accounts", label: texts.nav.accounts, icon: "accounts" },
     { id: "sort-rules", label: texts.nav.sortRules, icon: "rules" },
+    { id: "parse-rules", label: texts.nav.parseRules, icon: "parse" },
     { id: "settings", label: texts.nav.settings, icon: "settings" },
   ];
 </script>

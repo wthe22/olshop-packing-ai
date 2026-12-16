@@ -5,7 +5,7 @@ A batch can hold the same order more than once. The owner knows two causes: a do
 order **changed after printing** (its shipping changed, so it is printed again with another courier and
 tracking ID). How the copies are found is in [duplicates](../app/duplicates.md), with the words *copy* and
 *repeat*. Both are settled on the [New batch](new-batch.md) file list after **Read labels**, before the
-[Plan](plan.md): the batch goes on only once nothing is left open ([D-UI-35](../decisions/ui-screens.md)).
+[Sort](sort.md): the batch goes on only once nothing is left open ([D-UI-35](../decisions/ui-screens.md)).
 Only the label files of the batch being prepared are looked at: a saved batch cannot hold a repeat, because
 the verifier proves it ([D-UI-6](../decisions/ui.md)). An order a batch of the date saved, and those of the 7
 dates before, are under the same list ([D-UI-37](../decisions/ui-screens.md)).
@@ -46,18 +46,18 @@ A file that holds the same orders as another is marked *Same orders as file `<n>
 │  • 580000000000000044 · batch 1                                                        │
 │  Saved on the 7 dates before: not checked [Check]                                      │
 │  Selected: 2 files · 260 pages                                                         │
-│                             Pick a copy of each changed order.  [Continue to the plan] │
+│                             Pick a copy of each changed order.              [Continue] │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **Each file** that holds a repeat says how many of its orders are also in which other files, or *twice in
   this file*; the files are numbered as listed.
 - **Copies that print the same** are kept once, the first in reading order, without asking. One line under
-  the list counts the copies left out, by file; **Continue to the plan** is the owner's yes to it.
+  the list counts the copies left out, by file; **Continue** is the owner's yes to it.
 - **Changed orders**: an order whose copies differ (the tracking ID, the item lines, the pages) lists each
   copy with its file and page, courier and tracking ID. Nothing is picked for the owner: the owner checks
   the order in the seller centre and picks the copy to save, or **Leave out, save it later**. At most one
-  copy is saved ([D-APP-23](../decisions/app-features.md)). **Continue to the plan** waits until each changed
+  copy is saved ([D-APP-23](../decisions/app-features.md)). **Continue** waits until each changed
   order has its pick, and says so beside it. A pick that would leave out every order of the batch is
   refused, its message above the card.
 - **An order saved earlier today** ([below](#an-order-saved-earlier-today)) is named, or waits in Changed
@@ -66,11 +66,11 @@ A file that holds the same orders as another is marked *Same orders as file `<n>
 - **An order left out** is not saved. Once it is checked, the file that holds its right copy is read as a
   later batch: the other orders of that file are already saved, so only that order goes in. Until then the
   Day card's **Left out ▸** names it.
-- **Every read** stays here, with or without a repeat: **Continue to the plan** goes on.
-- **A file taken off or added** hides the repeats and **Continue to the plan**: **Read labels** reads the list
+- **Every read** stays here, with or without a repeat: **Continue** goes on.
+- **A file taken off or added** hides the repeats and **Continue**: **Read labels** reads the list
   again, and the picks go with the old read. The file lines follow their files meanwhile, a repeat staying
   while two of its copies are listed.
-- **Back** on the Plan screen, or **Change** beside its copies left out, returns here with the picks kept.
+- **Back** on the Sort screen, or **Change** beside its copies left out, returns here with the picks kept.
 
 ## An order saved earlier today
 
@@ -90,13 +90,13 @@ An order that a live batch of the date saved (of any account; an amend leaves ou
 *Saved on the 7 dates before: not checked* **Check** stands under the list after every read. **Check** looks
 for the batch's orders (each kept order, and each changed order) on the 7 dates before the batch's date,
 newest first, and lists each found: *580… · Mon, 14 Dec, batch 2 · the same label*, or *differs: the
-tracking ID*. Nothing found says *none*. It only warns: nothing is left out for it, and the Plan screen lists
+tracking ID*. Nothing found says *none*. It only warns: nothing is left out for it, and the Sort screen lists
 it too (*2 orders saved on the 7 dates before ▸*). The result is not stored: a read again forgets it, and a
 pick keeps it. A date that cannot be read is passed over.
 
 ## After the choice
 
-- The Plan header counts the copies left out: `… · 242 orders · 0 already saved · 14 copies left out ▸`;
+- The Sort header counts the copies left out: `… · 242 orders · 0 already saved · 14 copies left out ▸`;
   **▸** lists them (order, file, page, the copy kept); **Change** returns to the file list.
 - `day.toml` keeps every copy the saved batch left out; its Day card shows **Left out: 14 ▸**, and an amend
   opens with each repeat's kept copy picked.

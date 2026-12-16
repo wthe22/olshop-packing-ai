@@ -8,7 +8,7 @@
 - **The rest**: when the last rule has a filter, or is skipped for this batch, the orders left form one
   more group, code `?`, name *Uncategorised*.
 - A group that takes no order gets no file.
-- A sort rule whose only group has no filter puts every order into one group PDF; the Sort rules and Plan
+- A sort rule whose only group has no filter puts every order into one group PDF; the Sort rules and Sort
   screens then say *No groups yet: all orders go into one PDF* ([D-UI-4](../decisions/ui.md)).
 
 ## A group PDF
@@ -43,7 +43,7 @@
   `Spion & Knalpot` gives `2-B Spion Knalpot x35.pdf`. The batch number in front makes *sort by name*
   printing order. The rest group `?` has no code in its name, since Windows does not allow `?`:
   `2 Uncategorised x12.pdf`.
-- The owner may change a group PDF's name on the Plan screen; it must be a valid Windows file name and unique
+- The owner may change a group PDF's name on the Sort screen; it must be a valid Windows file name and unique
   in the batch (upper and lower case count as the same).
 
 ## The already-saved guard

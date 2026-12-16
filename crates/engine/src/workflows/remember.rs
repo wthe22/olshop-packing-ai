@@ -43,6 +43,22 @@ pub fn remember_logo(
     Ok((written, workflows))
 }
 
+/// The parser's text without the images answered *Not a courier*, so the next read asks about
+/// them again, and the rules it now holds with `config`.
+pub fn forget_not_couriers(
+    text: &str,
+    config: &str,
+) -> Result<(String, Workflows), WorkflowsError> {
+    load_workflows(text, config)?;
+    let mut doc = DocumentMut::from_str(text).expect("a file the rules loaded from is TOML");
+    if let Some(table) = doc.get_mut("not_courier").and_then(Item::as_table_mut) {
+        table.remove("logos");
+    }
+    let written = doc.to_string();
+    let workflows = load_workflows(&written, config)?;
+    Ok((written, workflows))
+}
+
 /// The courier's classifier table, added when the courier has none.
 pub(super) fn classifier<'a>(doc: &'a mut DocumentMut, code: &CourierCode) -> &'a mut Table {
     let classifiers = doc

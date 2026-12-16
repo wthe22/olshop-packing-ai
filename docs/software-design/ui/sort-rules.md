@@ -9,7 +9,7 @@ filter language: each filter is made from boxes. A text view is there for typing
 │ │ default │ harian  last used  │ promo 11.11  off  │  + New rule                        │
 │ └─────────┴────────────────────┴───────────────────┘                                    │
 │ ┌────────────────────────────────────────────────────────────────────────────────────┐ │
-│ │ (●━) On  The Plan screen offers this rule.                       [Rename]   [Delete]      │ │
+│ │ (●━) On  The Sort screen offers this rule.                       [Rename]   [Delete]      │ │
 │ │ LABEL ORDER  Inside each group PDF, for the groups without an order of their own. … │ │
 │ │ 1 Sort by [Total quantity  ▾] (High to low|Low to high)  ↑ ↓ ×                      │ │
 │ │ 2 Then by [Product name    ▾] (A to Z|Z to A)            ↑ ↓ ×                      │ │
@@ -47,7 +47,7 @@ filter language: each filter is made from boxes. A text view is there for typing
   a new rule and a copy start on. A name equal to another rule's, or one that starts with *Custom* and a dash
   (*Custom - Batch 3*, the name of a plan changed for one batch, [D-RULES-7](../decisions/rules.md)), is refused
   under the line; upper and lower case count as the same. *Custom Parts* is a name like any other.
-- **Opened with a batch** (the Plan screen's **Edit sort rule**) the screen shows the batch's rule and the
+- **Opened with a batch** (the Sort screen's **Edit sort rule**) the screen shows the batch's rule and the
   counts are its counts. Opened from the title bar it shows the rule the next batch preselects.
 - **Another tab**, or **+ New rule**, while the rule shown has unsaved changes asks first: *Discard the
   changes to harian?* [Discard] [Cancel].
@@ -56,7 +56,7 @@ filter language: each filter is made from boxes. A text view is there for typing
 
 The rule shown is one card: its head is the rule, its rows the groups.
 
-- **The switch** in the head: **On** — *The Plan screen offers this rule.* — or **Off** — *Kept, but New batch
+- **The switch** in the head: **On** — *The Sort screen offers this rule.* — or **Off** — *Kept, but New batch
   does not offer it.* It writes the file at once, and leaves the groups being edited as they are. The
   only rule that is on cannot be switched off, so New batch always has one
   ([D-RULES-5](../decisions/rules.md)); its switch is greyed with that reason as its tooltip.
@@ -123,6 +123,6 @@ The foot stays at the bottom of the screen, in view while the groups scroll.
   the same checks apply, and the foot's **Cancel** returns to the card.
 - *Unsaved changes* shows once a group or the label order differs from the file. **Save** is possible only then, and only
   when every group is valid. It writes `config.toml`, comments kept, and the open draft's plan
-  is rebuilt; per-batch changes on the Plan screen are kept where they still apply (a label order changed
+  is rebuilt; per-batch changes on the Sort screen are kept where they still apply (a label order changed
   for the batch stays; one left as the rule's follows the rule). **Cancel** (and the
   **×**, a click beside the screen, `Esc`) closes without saving.

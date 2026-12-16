@@ -81,7 +81,7 @@ scopes and layouts, and their setting, are gone.
 
 **Why.** The owner asked for few options with sensible defaults; the pick layout was the one in use.
 
-**Applies to.** [summary PDF](../labels/summary-pdf.md), [Plan](../ui/plan.md), [Settings](../ui/settings.md).
+**Applies to.** [summary PDF](../labels/summary-pdf.md), [Sort](../ui/sort.md), [Settings](../ui/settings.md).
 
 ## D-APP-18 — A finding of the verifier stops the save
 
@@ -90,7 +90,7 @@ findings in `day.toml`; a reprint or a restore has no *anyway*.
 
 **Why.** A finding is never a message that scrolls away, and the batch keeps what was accepted.
 
-**Applies to.** [verification](../app/verification.md#two-severities-never-one-list), [Plan](../ui/plan.md#saving).
+**Applies to.** [verification](../app/verification.md#two-severities-never-one-list), [Sort](../ui/sort.md#saving).
 
 ## D-APP-19 — An amend may add any file and take files off
 

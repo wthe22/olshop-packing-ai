@@ -1,6 +1,6 @@
 # Settings
 
-One page over the current screen, full width: four groups of rows, each row the setting at the left (its
+One page over the current screen, full width: three groups of rows, each row the setting at the left (its
 name and a line under it) and its control at the right, then the table *Version support*.
 
 ```
@@ -16,13 +16,6 @@ name and a line under it) and its control at the right, then the table *Version 
 │ │ Done each time Packing starts. The input PDFs and the orders stay: Open and Print     │ │
 │ │ make an output PDF again.                                                             │ │
 │ │ Check data                                                                     [View] │ │
-│ COURIERS                                                                                  │
-│ │ J&T Express                                                                  [Change] │ │
-│ │ J[XY]\d{10}                                                                           │ │
-│ │ Gojek                                                                        [Change] │ │
-│ │ Read after Kode Pengambilan                                                           │ │
-│ │ …, a row each courier of parser.toml                                                  │ │
-│ │ A label's courier is named when its logo and its tracking ID both fit.          [Add] │ │
 │ ABOUT                                                                                     │
 │ │ ◈ Packing v0.10.0-alpha.12 — Sorts the day's input PDFs into group PDFs to print      │ │
 │ │ Version v0.10.0-alpha.12 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each  │ │
@@ -42,15 +35,14 @@ name and a line under it) and its control at the right, then the table *Version 
 | Data | *Delete output PDFs of dates older than [30] days*, hint *Done each time Packing starts. The input PDFs and the orders stay: Open and Print make an output PDF again.* | *Off* to begin with, the number 30. When on, each start deletes the output PDFs of the older dates ([cleanup](../app/archive.md#cleaning-up)). **On** keeps the number (at least 1), asks first when it would delete the output PDFs of any date now ([Cleanup](archive.md)'s question for output PDFs, [D-APP-57](../decisions/date-files.md)), deletes them, and writes `delete_output_pdfs_after_days` into the data folder's `config.toml`, so every PC on the data folder does the same ([config](../rules-file/config.md#deleting-old-output-pdfs)); **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Check data*, *Reads each date's labels again and shows where the saved orders differ.* | **View** opens the [Check data](check-data.md) page ([D-APP-52](../decisions/date-files.md)) |
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml` or `config.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
-| Couriers | Each courier of `parser.toml`, in file order: its name, and under it its tracking-ID form, *Read after Kode Pengambilan* when it has a `tracking_caption` (the caption's own word), or *No tracking ID* when it has neither | **Change** opens the courier form ([New batch › The logo prompt](new-batch.md#the-logo-prompt)) on its name and form, with no label to fit; a courier with a form keeps one, since its logos name it only with a form. **Save** writes `parser.toml`; its code, logos and tags stay, so saved orders and sort rules keep it ([D-UI-38](../decisions/ui-screens.md)). Esc closes the form only. Read-only: not changeable |
-| Couriers | *A label's courier is named when its logo and its tracking ID both fit.* | **Add** opens the courier form empty; the form may stay empty for a courier no label names by an ID. **Save** adds it after the others. Its logos come from the [logo prompt](new-batch.md#the-logo-prompt). Read-only: off |
 | About | The program's name, version and what it does; then Version (`v0.10.0-alpha.12`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 | Version support | A table under its own heading, as [the version support](#version-support) says | — |
 
 There are no other settings: every other choice has one fixed default, shown where it acts
 ([D-APP-16](../decisions/app-features.md)). There is no log file: a date's files hold what was saved
-([D-UI-2](../decisions/ui.md)). The accounts and their shops are on the [Accounts](accounts.md) screen.
+([D-UI-2](../decisions/ui.md)). The accounts and their shops are on the [Accounts](accounts.md) screen, and the
+couriers and every other part of `parser.toml` on [Parse rules](parse-rules.md) ([D-UI-40](../decisions/ui-screens.md)).
 
 **Theme** is shown at once and written into `packing-app.toml`; the OS title bar follows it.
 

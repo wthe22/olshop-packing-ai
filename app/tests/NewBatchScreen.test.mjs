@@ -333,9 +333,9 @@ test("New courier on the logo question writes the courier, then names the logo w
   const named = { ...result, logos: [], couriers: ["J&T Express", "JNE"] };
   const calls = useBackend({
     read_labels: () => result,
-    courier_add: ({ name, trackingId }) => [
+    courier_add: ({ edit }) => [
       { code: "jnt", name: "J&T Express", tracking_id: "J[XY]\\d{10}", tracking_caption: null },
-      { code: "jne", name, tracking_id: trackingId, tracking_caption: null },
+      { code: "jne", name: edit.name, tracking_id: edit.tracking_id, tracking_caption: null },
     ],
     answer_logo: () => named,
   });
@@ -353,7 +353,7 @@ test("New courier on the logo question writes the courier, then names the logo w
     sent.map((call) => call.command),
     ["courier_add", "answer_logo"],
   );
-  assert.deepEqual(sent[0].args, { name: "JNE", trackingId: "TG\\d{10}" });
+  assert.deepEqual(sent[0].args.edit, { name: "JNE", tracking_id: "TG\\d{10}", tracking_caption: null, text: [] });
   assert.deepEqual(sent[1].args.answer, { kind: "courier", name: "JNE" });
 });
 

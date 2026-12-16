@@ -11,6 +11,7 @@ import { accountsTexts } from "./accountsTexts";
 import { archiveTexts } from "./archiveTexts";
 import { checkTexts } from "./checkTexts";
 import { courierTexts } from "./courierTexts";
+import { parseRulesTexts } from "./parseRulesTexts";
 import { readTexts } from "./readTexts";
 import { reportTexts } from "./reportTexts";
 import { questionTexts } from "./questionTexts";
@@ -34,6 +35,7 @@ export const texts = {
     stats: "Stats",
     accounts: "Accounts",
     sortRules: "Sort rules",
+    parseRules: "Parse rules",
     settings: "Settings",
     // Closes a screen opened over the current one.
     close: "Close",
@@ -117,6 +119,7 @@ export const texts = {
     skipAll: "Skip all",
   },
   couriers: courierTexts,
+  parseRules: parseRulesTexts,
 
   plan: planTexts,
   repeats: repeatsTexts,

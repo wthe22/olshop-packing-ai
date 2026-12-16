@@ -34,6 +34,7 @@ export type OverlayId =
   | "summary"
   | "accounts"
   | "sort-rules"
+  | "parse-rules"
   | "settings"
   | "archive"
   | "changelog"

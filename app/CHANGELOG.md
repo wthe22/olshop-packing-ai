@@ -15,8 +15,8 @@ How to write an entry (the tests check the form):
     only. A release is marked when any of its builds was.
   - `No longer opens <version> and older` when this version stops reading the data of an older one.
 - Under it, a `### <area>` heading for each page or output the build changed, in this order: Start, Day
-  screen, Reading labels, Plan screen, Group PDFs, Batch and day summary, Stats page, Summary PDFs,
-  Search, Accounts, Sort rules, Settings, PDF viewer, Changelog, Data files, Whole app.
+  screen, Reading labels, Sort screen, Group PDFs, Batch and day summary, Stats page, Summary PDFs,
+  Search, Accounts, Sort rules, Parse rules, Settings, PDF viewer, Changelog, Data files, Whole app.
 - Under an area, one `- [Kind] Headline` line per change: what the owner sees, in plain words, short,
   without a full stop. The kind is one of New (added), Improved (works better), Fixed (a fault put right),
   Changed (works differently than before) or Removed (taken out). Add `To do` (`[New, To do]`) when the
@@ -39,6 +39,24 @@ with the code:
 - `parser.toml` 1 since 0.8.0
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
+
+## 0.10.0-alpha.14 — 2026-12-16
+
+### Sort screen
+- [Changed] The Plan screen is now called Sort
+  Its button on Repeated orders reads **Continue**.
+
+### Parse rules
+- [New] **Parse rules** in the title bar: how labels are read, in boxes
+  The couriers, the Order ID, the ship-by date and the packing list, each with **Change**.
+- [New] A courier's caption and the words it prints can be changed
+- [New] A courier's logos can be forgotten, and a courier deleted
+  **Forget** takes its logos out: the next read asks about them again. **Delete** is grey while a sort rule
+  picks the courier.
+- [New] The images that are not couriers can be forgotten
+
+### Settings
+- [Changed] Couriers moved to **Parse rules**
 
 ## 0.10.0-alpha.13 — 2026-12-16
 
@@ -79,11 +97,11 @@ with the code:
   *Not a PDF*, *Password protected*, *Damaged PDF*, the same file twice, or a file a saved batch read.
   **Read labels** stays grey until it is taken off.
 - [New] A Warnings card counts what the read found
-  **Details** opens a table of each file's pages and orders. With nothing to warn about, the Plan screen
+  **Details** opens a table of each file's pages and orders. With nothing to warn about, the Sort screen
   opens at once; otherwise the files with something found move to the bottom.
 - [Improved] A mistake in `parser.toml` names its line, with **Show**
 
-### Plan screen
+### Sort screen
 - [Changed] The warnings are the same card as on New batch
 
 ### Summary PDFs
@@ -129,7 +147,7 @@ with the code:
 - [New] **Check** looks for the batch's orders on the 7 dates before
   Each is listed with its date, batch and whether the label is the same. It only warns.
 
-### Plan screen
+### Sort screen
 - [New] The orders **Check** found are listed above the warnings
 
 ### Search
@@ -179,7 +197,7 @@ with the code:
 
 ## 0.10.0-alpha.5 — 2026-12-14
 
-### Plan screen
+### Sort screen
 - [New] The shops read, each with its orders
   One line under the header: "3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50". A shop missing
   means its download is not in the batch. **Inputs ▸** lists each input PDF with its shops, pages and
@@ -321,7 +339,7 @@ with the code:
 - [New] Open shows a PDF inside the app
   Group PDFs, summary PDFs and reprints open in the app's own viewer.
 
-### Plan screen
+### Sort screen
 - [New] Change the label order for one batch
   The label order stands above the groups. A change applies to this batch only.
 

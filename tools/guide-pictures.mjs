@@ -137,9 +137,9 @@ try {
   await picture("03-repeats.png");
   await run(`document.querySelectorAll('input[type="radio"]')[2].click()`);
   await until(
-    `[...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Continue to the plan" && !b.disabled)`,
+    `[...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Continue" && !b.disabled)`,
   );
-  await click("Continue to the plan");
+  await click("Continue");
   await until(shows("Save batch"));
   await click("▸");
   await picture("04-plan.png");

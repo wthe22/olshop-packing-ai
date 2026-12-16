@@ -4,7 +4,7 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing v0.10.0-alpha.12 [Search] [Stats] [Accounts] [Sort rules] [Settings]      │
+│ [☰] Packing v0.10.0-alpha.14 [Search] [Stats] [Accounts] [Sort rules] [Parse rules] [Settings] │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs)  [Day summary] [+ New batch]│
 │                                                                                        │
@@ -57,7 +57,7 @@ The start screen: what has been saved on the open date, for every account, and t
   again*. **Open folder** opens the date folder in Explorer.
 - **Summary** opens the batch's [Summary](summary.md) in the app, read from the date's files; its **Save to
   PDF** saves it where the owner chooses.
-- **▸** on a group PDF's row lists its order contents in printing order, as on the Plan screen
+- **▸** on a group PDF's row lists its order contents in printing order, as on the Sort screen
   (`Sepatu Standar Samping Motor ×1 · 80 orders`), read from the date's files.
 - **Amend** and **Revert** appear only on the newest batch ([05 After the save](../workflow/05-after-save.md)):
   - Revert asks: "Undo batch 2?" — "Its 2 group PDFs are removed. Save asks for a folder
@@ -66,8 +66,8 @@ The start screen: what has been saved on the open date, for every account, and t
     2*; closing it reverts nothing. Saved, the green line reads *Batch 2 undone. Its input PDFs are in
     D:\Kept\2026-10-07 batch 2 reverted 14.05.* (R-APP-11)
   - Amend asks: "Redo batch 2?" — "Its labels are read again with the sort rule default. After saving,
-    print its PDFs again." [Redo] [Cancel], then reads the batch's inputs again, with a progress bar, and opens the Plan screen titled
-    *Redo batch 2* ([Plan](plan.md)).
+    print its PDFs again." [Redo] [Cancel], then reads the batch's inputs again, with a progress bar, and opens the Sort screen titled
+    *Redo batch 2* ([Sort](sort.md)).
 - **One row per output PDF**, by what the folder holds ([D-APP-55](../decisions/date-files.md)); a button
   appears only if there is something to do:
 
@@ -80,7 +80,7 @@ The start screen: what has been saved on the open date, for every account, and t
 
   A group PDF is made again from only the input PDFs its own orders come from; another input of the batch
   may be gone. A reprint row follows the same table.
-- **Warnings ▸** expands the batch's warnings (the same texts as on the Plan screen).
+- **Warnings ▸** expands the batch's warnings (the same texts as on the Sort screen).
 - **Left out: `<n>` ▸** appears when copies or pages were left out: each order, its input and pages, the
   reason (*repeat in this batch* or *saved earlier*) and the copy that stays; then each run of pages in no
   copy, *labels_1.pdf p. 3 · no Order ID read* (or *packing list*, *not a label*, *names another order*), to

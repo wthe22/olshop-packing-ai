@@ -66,7 +66,7 @@ An **error** is a check that failed. A **warning** is V5's other order alone: ev
 once. Either stops the save ([D-APP-18](../decisions/app-features.md)):
 
 - The dialog names the findings in plain words, errors and warnings in two lists, and offers
-  **Save anyway** and **Cancel — nothing is saved** ([Plan › Saving](../ui/plan.md#saving)).
+  **Save anyway** and **Cancel — nothing is saved** ([Sort › Saving](../ui/sort.md#saving)).
 - **Cancel** deletes the working folder and keeps the draft.
 - **Save anyway** commits the batch with the findings in its `errors` and `warnings`; the Day card shows
   them until the batch is reverted or amended.
@@ -91,4 +91,4 @@ An order the reader never saw (a label missing from the download), and a choice 
 consistently but the owner did not want (an order in the wrong group by a wrong filter): the verifier proves
 that the outputs are what the files say. That the files say the right thing is proved by the
 known-answer tests ([code rules](../../development/code-rules.md#tests)) and checked by the owner on the
-Plan screen.
+Sort screen.

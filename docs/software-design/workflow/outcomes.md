@@ -52,7 +52,7 @@ A value typed or chosen is kept with the batch: **Read labels again** uses it; a
 ## Done reading
 
 As [New batch › After the read](../ui/new-batch.md#after-the-read) shows it: with nothing to warn about,
-the Plan screen opens. Otherwise the file list stays, the files the read found
+the Sort screen opens. Otherwise the file list stays, the files the read found
 nothing in on top, and the Warnings card counts each kind (alpha.12):
 
 | Kind | The line |
@@ -87,11 +87,11 @@ nothing in on top, and the Warnings card counts each kind (alpha.12):
 |---|---|
 | One copy, not saved today | Saved |
 | Several copies, all printing the same | The first in reading order is saved, the rest left out; a line counts them by file |
-| Several copies that differ | *Changed orders*: pick the copy to save, or **Leave out, save it later**. **Continue to the plan** waits for each pick |
+| Several copies that differ | *Changed orders*: pick the copy to save, or **Leave out, save it later**. **Continue** waits for each pick |
 | Saved earlier today, the same label (tracking ID, courier, page count) | Left out, named with its batch (alpha.9). A batch of nothing else is refused at **Save batch**: *No order is left to save* (alpha.12) |
 | Saved earlier today, another label | *Changed orders*, *Saved in batch 1*: **Keep batch 1's** leaves it out, a copy picked is saved again in this batch (alpha.9) |
 | Picks that would leave the batch empty | Refused |
-| Saved on the 7 dates before | Saved. **Check** under the file list warns with the date, batch and label; the Plan screen lists it too; never stored (alpha.9) |
+| Saved on the 7 dates before | Saved. **Check** under the file list warns with the date, batch and label; the Sort screen lists it too; never stored (alpha.9) |
 
 An amend leaves its own batch out of *saved earlier today*.
 

@@ -9,7 +9,17 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-16)
 
-- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.13: one Instant courier; the reading rules in
+- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.14: Parse rules; the Plan screen is Sort.** The
+  owner's words of 2026-12-16: "i want a view dedicated for parser.toml related things, so the settings page
+  is not bloated … also build ui for them" ([D-UI-40](../../software-design/decisions/ui-screens.md)), and
+  "dont name the page as plan, name it sort" ([D-UI-41](../../software-design/decisions/ui-screens.md)).
+  **Parse rules** in the title bar holds every part of `parser.toml` in boxes: each courier (name, tracking
+  ID, caption, printed words, **Forget** its logos, **Delete** unless a sort rule picks it), the images that
+  are not couriers, the Order ID forms, the ship-by captions and the packing-list words. Settings has no
+  Couriers group. What to do: on a copy of the data folder, change a courier and a list, forget a logo and
+  read a label of it, and delete a courier no sort rule picks. Where to answer: in chat. With each answer:
+  change the screen or rule named, in the next alpha.
+- **Handoff of 2026-12-16 — v0.10.0-alpha.13: one Instant courier; the reading rules in
   `parser.toml`.** The owner's words of 2026-12-15: merge the instant couriers "as a single courier:
   instant"; "kode pengambilan is a tracking ID"; more rules into `parser.toml`; Gojek its own courier,
   checked against the platform's export ([D-APP-60](../../software-design/decisions/app.md)). An instant

@@ -43,7 +43,7 @@ written; a **warning** is counted on the Warnings card and the batch can still b
 |---|---|---|
 | Stop | A file to replace or delete is open in another program | **`<file>` is open in another program.** Close it (e.g. the PDF viewer) and press `<button>` again. Nothing was changed. |
 | Stop | Disk full or folder not writable | **Cannot write to `<folder>`:** `<reason>`. Nothing was saved. |
-| Stop | The verifier found something | The dialog of [Plan › Saving](plan.md#saving): **Save anyway** or **Cancel — nothing is saved**. A reprint or an output written again has no *anyway*: **The reprint does not match its orders:** `<finding>`. Nothing was kept. / **`<file>` was not restored: the written file did not pass the check.** `<findings>` |
+| Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel — nothing is saved**. A reprint or an output written again has no *anyway*: **The reprint does not match its orders:** `<finding>`. Nothing was kept. / **`<file>` was not restored: the written file did not pass the check.** `<findings>` |
 | Note | Saved, but a file could not be moved into place | **Batch `<b>` is saved, but `<file>` is open in another program.** Close it; the next start asks to finish it. |
 | Stop | A reprint written again names an order no live batch holds any more | **Order `<id>` is no longer saved, so `<file>` cannot be written again.** |
 | Stop | An input an amend, reprint, read again or missing output needs is missing or changed | **`<file>` (batch `<b>`) is missing from the day's inputs, or has changed.** It cannot be used. |

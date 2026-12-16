@@ -6,7 +6,7 @@
   // on a question, or on the accounts, discards the read. Esc skips the question shown.
   import { onMount, untrack } from "svelte";
   import * as batch from "./api/batch";
-  import { addCourier, changeCourier, type CourierEdit } from "./api/couriers";
+  import { addCourier, setCourierForm, type CourierEdit } from "./api/couriers";
   import * as read from "./api/read";
   import { type Asked, LogoPrompt, needsLogoPrompt } from "./logoPrompt";
   import { type Question, ReadQuestions, needsQuestions } from "./readQuestions";
@@ -139,7 +139,7 @@
     const courier = asked?.kind === "tracking_id" ? asked.asked.courier : null;
     if (!courier) return Promise.resolve(null);
     return send(async () => {
-      await changeCourier(courier.code, { name: courier.name, tracking_id: form });
+      await setCourierForm(courier.code, form);
       return read.readDraftAgain();
     }, false);
   }

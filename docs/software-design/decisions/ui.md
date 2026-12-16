@@ -8,7 +8,7 @@ Where a record names a former question (`Q-…`), the owner accepted its default
 
 **Why.** Every order of the batch is still saved; to leave orders out, the owner changes the filters.
 
-**Applies to.** [Plan](../ui/plan.md), [03 Plan](../workflow/03-plan.md#9-the-plan).
+**Applies to.** [Sort](../ui/sort.md), [03 Plan](../workflow/03-plan.md#9-the-plan).
 
 ## D-UI-2 — No log file
 
@@ -31,14 +31,14 @@ keeps a search of months of data small.
 
 **Applies to.** [Search](../ui/search.md), [reprint](../app/reprint.md#search).
 
-## D-UI-4 — "No groups yet" on the Sort rules and Plan screens
+## D-UI-4 — "No groups yet" on the Sort rules and Sort screens
 
-**Decision.** When a sort rule is one group with no filter, the Sort rules screen and the Plan screen say **No
+**Decision.** When a sort rule is one group with no filter, the Sort rules screen and the Sort screen say **No
 groups yet: all orders go into one PDF**; the Day screen does not (Q-UI-4).
 
 **Why.** The line belongs where the groups are set and where the batch is saved.
 
-**Applies to.** [Sort rules](../ui/sort-rules.md), [Plan](../ui/plan.md).
+**Applies to.** [Sort rules](../ui/sort-rules.md), [Sort](../ui/sort.md).
 
 ## D-UI-6 — Repeats are looked for in the batch's label files only
 
@@ -104,13 +104,13 @@ the Accounts screen, so the panel needs no chooser.
 **Decision.** On a date that is not today, the Day screen's **+ New batch** is muted and asks *Add a batch to
 Wed, 7 Oct 2026?* — *Today is Mon, 23 Nov 2026. This adds the new batch to a past day, not to today.* [Add]
 [Cancel] (R-UI-48, R-UI-51).
-New batch, Repeated orders and Plan show the open date over their bar, as large as the Day screen's title,
+New batch, Repeated orders and Sort show the open date over their bar, as large as the Day screen's title,
 with *today*, or *not today* in amber (R-UI-49).
 
 **Why.** A batch is saved into the open date, and a date opened from the panel to look something up stays
 open: the owner wants a batch there to be a choice, never a slip, and the date in view while it is made.
 
-**Applies to.** [Day](../ui/day.md), [New batch](../ui/new-batch.md), [Plan](../ui/plan.md),
+**Applies to.** [Day](../ui/day.md), [New batch](../ui/new-batch.md), [Sort](../ui/sort.md),
 [Repeated orders](../ui/duplicates.md).
 
 

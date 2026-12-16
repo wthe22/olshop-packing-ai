@@ -61,7 +61,7 @@ batch's summary does. The order contents list is long, so it is the last part.
 
 **Decision.** On a batch's summary PDF (of every account, or of one), under each group's bar, one line says
 how its labels are ordered: *Labels:* and the group's own label order, or the rule's when it has none, in the
-words of the Plan screen (*Labels: Total quantity High to low, then by Product name A to Z*); no field reads
+words of the Sort screen (*Labels: Total quantity High to low, then by Product name A to Z*); no field reads
 *Labels: Read order* ([D-RULES-10](rules.md)). The order is the one the batch was saved with, from the rule kept in its
 `day.toml` ([D-RULES-9](rules.md)). The line is a little smaller than a row, without a rule under it, and
 wraps when long; it is not repeated under a *(continued)* bar. The [Summary](../ui/summary.md) screen shows

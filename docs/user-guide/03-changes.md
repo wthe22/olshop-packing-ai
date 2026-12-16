@@ -16,7 +16,7 @@ Only the newest batch of a date can be changed — a later batch depends on the 
 - **Amend** — "I fixed a sort rule, do the last batch again". It asks: "Redo batch 2? Its labels
   are read again with the sort rule default. After saving, print its PDFs again." [Redo] [Cancel]. The batch's own label files are
   read again from the date's folder, with the sort rule of that name as it is now (or as it was
-  saved, when no rule has that name any more), the same copies of repeated orders kept, and the **Plan**
+  saved, when no rule has that name any more), the same copies of repeated orders kept, and the **Sort**
   screen opens titled *Redo batch 2*; **Save batch** writes it again. Print it again after saving.
   - A *Custom - Batch 2* batch is read again with the groups it was saved with.
   - **Back** (top) shows the batch's files; add files
@@ -59,11 +59,11 @@ stored too, so the app can always read them again.
 
 ![The Sort rules screen](images/07-sort-rules.png)
 
-**Sort rules** in the title bar, or **Edit sort rule** on the Plan screen, opens the sort rules of
+**Sort rules** in the title bar, or **Edit sort rule** on the Sort screen, opens the sort rules of
 `config.toml`, a file in the data folder. A sort rule is a list of label groups in order: an
 order goes to the first group whose filter matches; the last group has no filter and takes the rest.
 
-- **The tabs** at the top are your rules; click one to show it (from the Plan screen it opens on the
+- **The tabs** at the top are your rules; click one to show it (from the Sort screen it opens on the
   batch's rule). *last used* marks the rule of your newest batch, the one **New batch** starts on; *off*
   marks a rule that is switched off. **+ New rule** asks for a name (not one starting with *Custom -*,
   which is kept for a plan changed for one batch; *Custom Parts* is fine) and starts with one group *Z Lainnya*, or as *a copy of* the

@@ -64,7 +64,7 @@ writer ([verification](../app/verification.md)); the store's checks re-read what
 | I12 | Summary writer (on request) | Verifier V6: the counts read back as text | A summary saved on request |
 
 What no check can prove — a label missing from the download, a filter that says the wrong thing — is what
-the owner checks on the Plan screen, and what the known-answer tests pin
+the owner checks on the Sort screen, and what the known-answer tests pin
 ([code rules](../../development/code-rules.md#tests)).
 
 ## How to check a step

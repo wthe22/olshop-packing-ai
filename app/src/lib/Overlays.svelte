@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The screens that open over the current one: Search, Stats, Accounts, Sort rules, Settings, Archive, and
+  // The screens that open over the current one: Search, Stats, Accounts, Sort rules, Parse rules, Settings, Archive, and
   // Check data and the changelog (whose Close returns to Settings), in the shared
   // frame with their titles. An open draft is kept; whether it shows is the shell's own state.
   import type { Shell } from "./shell.svelte";
@@ -7,6 +7,7 @@
   import SearchScreen from "./SearchScreen.svelte";
   import RangeSummaryScreen from "./RangeSummaryScreen.svelte";
   import SortRulesScreen from "./SortRulesScreen.svelte";
+  import ParseRulesScreen from "./ParseRulesScreen.svelte";
   import SettingsScreen from "./SettingsScreen.svelte";
   import AccountsScreen from "./AccountsScreen.svelte";
   import ArchiveScreen from "./ArchiveScreen.svelte";
@@ -46,6 +47,10 @@
       onClose={shell.closeOverlay}
       onSaved={shell.afterRulesSaved}
     />
+  </Overlay>
+{:else if shell.overlay === "parse-rules"}
+  <Overlay title={texts.parseRules.title} onClose={shell.closeOverlay}>
+    <ParseRulesScreen />
   </Overlay>
 {:else if shell.overlay === "settings"}
   <Overlay title={texts.settings.title} onClose={shell.closeOverlay}>

@@ -4,14 +4,14 @@ Where a record names a former question (`Q-…`), the owner accepted its default
 
 ## D-RULES-7 — The sort rule is chosen after reading; a plan changed for one batch is *Custom - Batch n*
 
-**Decision.** The sort rule is chosen on the Plan screen, after the labels are read; choosing another one
+**Decision.** The sort rule is chosen on the Sort screen, after the labels are read; choosing another one
 builds the plan again. The rule of the data folder's newest batch is preselected, on whichever date it was
-saved; a rule that is off is never preselected (D-RULES-5). A tick, a move or **Add Group** on the Plan
+saved; a rule that is off is never preselected (D-RULES-5). A tick, a move or **Add Group** on the Sort
 screen makes the plan *Custom - Batch 3* (the batch's number): it never changes `config.toml`, and the batch
 is saved with its groups as they are under that name. No rule may take a name that starts with *Custom* and a
 dash (*Custom - …*, *Custom-…*, spaces or not); *Custom Parts* or *Custom XXX - YYY* is a rule's name. A
 *Custom* batch is not a rule used: the next batch preselects the rule of the newest batch saved under a rule's
-name. It replaces D-RULES-1 (chosen on New batch, before reading) and the Plan screen's *Also add to the
+name. It replaces D-RULES-1 (chosen on New batch, before reading) and the Sort screen's *Also add to the
 sort rule*.
 
 **Why.** The owner's words (2026-11-27): a rule chosen before reading cannot be changed once the counts show,
@@ -19,7 +19,7 @@ which makes no sense; a group changed for one batch must not edit the rule. Noth
 the last choice: the newest batch already says it. The name *Custom - Batch n* is the owner's (2026-11-29), and
 so is keeping only *Custom* with a dash for it (2026-11-29).
 
-**Applies to.** [Plan › The sort rule](../ui/plan.md#the-sort-rule), [Sort rules](../ui/sort-rules.md).
+**Applies to.** [Sort › The sort rule](../ui/sort.md#the-sort-rule), [Sort rules](../ui/sort-rules.md).
 
 ## D-RULES-2 — A sort rule can be renamed; a saved batch keeps its snapshot
 
@@ -48,7 +48,7 @@ word of its own reads plainly in the file and on screen.
 **Decision.** `courier contains` and `courier starts_with` compare the courier's **name** in
 `parser.toml` (the code when the rules no longer name it), so `courier contains "J&T"` takes J&T
 Express and J&T Cargo; `courier equals` compares the **code** (R-RULES-4). On screen *equals* picks one courier
-from the list by name and the other operators take typed text, in Sort rules, Search and the Plan screen's
+from the list by name and the other operators take typed text, in Sort rules, Search and the Sort screen's
 one-off group alike.
 
 **Why.** The owner's words: only *equals* needs the list; typing part of a name must find every courier of
@@ -60,7 +60,7 @@ that name. The names are what the owner sees everywhere; the code stays the one 
 ## D-RULES-5 — A sort rule can be switched off
 
 **Decision.** A sort rule is **on** or **off** (R-RULES-6): `enabled = false` in `config.toml`,
-no key when on. The Plan screen offers only the rules that are on; a rule that is off keeps its groups, can be
+no key when on. The Sort screen offers only the rules that are on; a rule that is off keeps its groups, can be
 edited, renamed and deleted, and an amend of a batch saved with it still reads with it. At least one rule
 is on: the only one cannot be switched off or deleted, and a file with every rule off fails its check.
 
@@ -68,7 +68,7 @@ is on: the only one cannot be switched off or deleted, and a file with every rul
 can be switched on again as it was, and an old batch saved with it can still be amended.
 
 **Applies to.** [rules file](../rules-file/README.md#sort-rules), [Sort rules](../ui/sort-rules.md),
-[Plan › The sort rule](../ui/plan.md#the-sort-rule).
+[Sort › The sort rule](../ui/sort.md#the-sort-rule).
 
 ## D-RULES-6 — Account and shop are fields of the filter language
 
@@ -109,10 +109,10 @@ order's items one by one, in the order content's order; text compares with upper
 
 The editor shows the order as numbered rows, one field a row: *Sort by*, then *Then by*, the field, its
 direction as a two-way switch (a number's *High to low* first), the row moved up or down or removed, and
-**Then by** for one more. The Plan screen shows the batch's order as one line in words, with **Change**,
+**Then by** for one more. The Sort screen shows the batch's order as one line in words, with **Change**,
 which opens the editor under it.
 
-The Plan screen shows the batch's label order and each group's, and may change either for this batch only,
+The Sort screen shows the batch's label order and each group's, and may change either for this batch only,
 which makes the plan *Custom - Batch n* (D-RULES-7). A saved batch keeps its label orders in its rule's
 snapshot in `day.toml`, so an amend of a batch whose rule is gone sorts as it was saved. In both files the
 order is written as text, `label_order = ["total_quantity desc", "name asc"]`; a file without the key is
@@ -122,7 +122,7 @@ D-RULES-10's.
 items descending, then the item name ascending, the first the main sort and the next ones sub-sorts. The
 owner's answers of the same day: set per group; with the order's fields too, not only the items'; kept in
 the batch's snapshot; the rule's order the main one, a group's the override, both changeable for one batch
-on the Plan screen. One sort compares the fields in turn, which gives the same order as sorting by the
+on the Sort screen. One sort compares the fields in turn, which gives the same order as sorting by the
 last field first and again by each field before it with a stable sort, in one pass. The owner's words of
 the same day, after seeing it: the editor was ugly; the order of before is the legacy order, and it could
 not be built from the other fields. The owner's answers: ties after the chosen fields keep only their
@@ -130,7 +130,7 @@ reading position; the editor as rows.
 
 **Applies to.** [config](../rules-file/config.md#sort-rules), [groups](../labels/groups.md#a-group-pdf),
 [03 Plan](../workflow/03-plan.md#10-order-contents-and-file-names), [Sort rules](../ui/sort-rules.md),
-[Plan](../ui/plan.md), [files](../data/files.md).
+[Sort](../ui/sort.md), [files](../data/files.md).
 
 ## D-RULES-10 — No label order is the read order; older data gets the legacy order from Check data
 
@@ -151,5 +151,5 @@ ordering"; remove **Use legacy order**; the legacy order added to older data by 
 data is consistent", not at start; v0.9 not opening a read order is fine with every PC updated together.
 
 **Applies to.** [config](../rules-file/config.md#sort-rules), [groups](../labels/groups.md#a-group-pdf),
-[Sort rules](../ui/sort-rules.md), [Plan](../ui/plan.md), [Check data](../ui/check-data.md),
+[Sort rules](../ui/sort-rules.md), [Sort](../ui/sort.md), [Check data](../ui/check-data.md),
 [files](../data/files.md).

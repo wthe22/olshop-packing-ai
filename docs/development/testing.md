@@ -36,9 +36,9 @@ mark's ✕ and the printed tick; the Day card's left-out lines and reprints; Sea
 the rows, a tick and *Select all results*, a click that ticks and a drag or double click that does not, the
 courier list, **Reprint** written or refused, an index still being built asked again); the Accounts screen (a
 rename or a shop refused, a delete asked first, the shop prompt's rows); repeated orders (the copies left out by file, a
-changed order waiting for its pick and *Continue to the plan* once it has one, files with the same orders
-naming each other until one is taken off, the Plan's list of copies left out, the file lines, the route file
-list → Plan → *Change* → file list); the sort rule preselected, the Sort rules screen's
+changed order waiting for its pick and *Continue* once it has one, files with the same orders
+naming each other until one is taken off, the Sort screen's list of copies left out, the file lines, the route file
+list → Sort → *Change* → file list); the sort rule preselected, the Sort rules screen's
 opening rule, a rule name refused, the open plan rebuilt after a rules save, the *No groups yet* rule; the Day
 screen's counts singular and plural; the logo prompt's flow (a courier name, *Not a courier*, *I don't know*,
 *Skip all*, Esc) and the counts it shows; a read's problems under their files; the check before saving's
@@ -50,7 +50,7 @@ changed). No window opens and nothing is written
 
 Each screen drawn in jsdom and pressed as the owner would (`app/tests/<Screen>.test.mjs`): Day (its counts,
 a batch card's group PDFs and their buttons, warnings, errors and left-out copies opened, Amend and Revert on
-the newest batch only, read-only and an archived date), Plan (a move, *Use* and a rename sent as plan edits,
+the newest batch only, read-only and an archived date), Sort (a move, *Use* and a rename sent as plan edits,
 another sort rule, a refused change, the batch's label order in one line opened at *Change* and its edits
 and a group's own sent as plan edits, an amend's
 buttons, *Save batch* and the check before saving), Sort rules (an edit marked unsaved and saved, the rule's

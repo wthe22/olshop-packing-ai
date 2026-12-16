@@ -34,7 +34,7 @@ export const repeatsTexts = {
   leaveOut: "Leave out, save it later",
   // Beside *Continue to the plan* while a changed order has no pick.
   pickAll: "Pick a copy of each changed order.",
-  continue: "Continue to the plan",
+  continue: "Continue",
   // A copy left out, on the Plan screen's list.
   leftOutLine: (order: string, file: number, page: number, keptFile: number, keptPage: number) =>
     `${order} · file ${file} p. ${page} · the copy in file ${keptFile} p. ${keptPage} stays`,

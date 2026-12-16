@@ -9,7 +9,7 @@ reading, presses and waiting. The owner is not a developer.
 
 ## Before building
 
-- Open the screens most like the one being built (Settings, Plan and Day are the models) and do what they
+- Open the screens most like the one being built (Settings, Sort and Day are the models) and do what they
   do: the same part, in the same place, with the same word. Never a second way to do what another screen
   already does.
 - Read the screen's design page and build every rule in it.
@@ -98,7 +98,7 @@ file (it rewraps whole files to 80 columns). The guards are `npm run check` and 
 
 ## Checklist
 
-- [ ] Matched Settings, Plan and Day; used the shared parts; no value written outside `app.css`'s tokens.
+- [ ] Matched Settings, Sort and Day; used the shared parts; no value written outside `app.css`'s tokens.
 - [ ] Every text in a texts module; buttons one short word or two; no trailing dots; no wall of text.
 - [ ] Looked at in the built program at 1536 × 800 and 1093 × 580, light and dark.
 - [ ] Nothing that can take seconds holds the window; long work shows progress and **Cancel**.

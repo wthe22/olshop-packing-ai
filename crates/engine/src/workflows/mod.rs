@@ -9,6 +9,7 @@ mod config_file;
 mod couriers;
 mod edit;
 mod gap;
+mod lists;
 mod load;
 mod order_ids;
 mod parser_file;
@@ -27,15 +28,19 @@ use crate::rules::Condition;
 
 pub use self::accounts::write_accounts;
 pub use self::cleanup::write_delete_output_pdfs_after_days;
-pub use self::couriers::{CourierEdit, CourierError, add_courier, change_courier};
+pub use self::couriers::{
+    CourierEdit, CourierError, add_courier, change_courier, delete_courier, forget_logos,
+    rule_picking,
+};
 pub use self::edit::{
     EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule,
     rules_without_order, set_rule_enabled, write_legacy_orders, write_rule,
 };
 pub use self::gap::{INSTANT_PART, ParserGap, parser_gap};
+pub use self::lists::{CaptionedEdit, ListEdit, ListError, write_list};
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
 pub use self::order_ids::{FormError, add_order_id_form};
-pub use self::remember::{LogoIs, remember_logo};
+pub use self::remember::{LogoIs, forget_not_couriers, remember_logo};
 
 pub const PARSER_FILE: &str = "parser.toml";
 pub const CONFIG_FILE: &str = "config.toml";

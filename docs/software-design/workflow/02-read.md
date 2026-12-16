@@ -16,7 +16,7 @@
   name `day.toml` gives it, so `day.toml`, the trace and the summary name the download.
 - The list is **sorted by file name**: the download's name starts with its time and part number, so name
   order is download order. This is the **reading order** of the batch.
-- The **sort rule** is chosen on the Plan screen, after reading ([Plan › The sort rule](../ui/plan.md#the-sort-rule)); the Plan screen's **Back** keeps the rule chosen there
+- The **sort rule** is chosen on the Sort screen, after reading ([Sort › The sort rule](../ui/sort.md#the-sort-rule)); the Sort screen's **Back** keeps the rule chosen there
   ([D-RULES-7](../decisions/rules.md), [D-RULES-5](../decisions/rules.md)).
 
 **Blocks:** each mark above greys **Read labels** until the file is taken off

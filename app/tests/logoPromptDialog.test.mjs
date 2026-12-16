@@ -56,7 +56,7 @@ test("New courier drafts the form from the label, says it fits, and sends the na
   await fireEvent.input(name, { target: { value: " JNE " } });
   await fireEvent.click(add);
   await screen.findByText("Another courier has that name.");
-  assert.deepEqual(sent, [{ name: "JNE", tracking_id: "TG\\d{10}" }]);
+  assert.deepEqual(sent, [{ name: "JNE", tracking_id: "TG\\d{10}", tracking_caption: null, text: [] }]);
 
   await fireEvent.keyDown(window, { key: "Escape" });
   assert.ok(screen.getByRole("button", { name: "J&T Express" }), "Esc goes back to the answers");
