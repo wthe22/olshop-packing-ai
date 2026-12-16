@@ -1,7 +1,9 @@
 # Sort rules
 
 Edit the sort rules of `config.toml` ([rules file](../rules-file/README.md)) without typing the
-filter language: each filter is made from boxes. A text view is there for typing a filter instead.
+filter language: each filter is made from boxes. A text view is there for typing a filter instead. On a big
+screen it is a centred panel as wide as a group's widest boxes, so a group's buttons and **Save** stand by
+them ([D-UI-45](../decisions/ui.md)).
 
 ```
 ┌ Sort rules ───────────────────────────────────────────────────────────────────────── × ┐
@@ -17,7 +19,7 @@ filter language: each filter is made from boxes. A text view is there for typing
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ GROUP  Order matters: an order goes to the first group …            IN BATCH 3      │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
-│ │ [A] [Sepatu          ] [Boxes|Text]                                    130   ↑ ↓ 🗑 │ │
+│ │ [A] [Sepatu          ] [Boxes|Text]  ↑ ↓ 🗑                                      130 │ │
 │ │      All of these ▾  [ ] not                                                        │ │
 │ │      [Product name ▾] [contains ▾] [sepatu              ]  [ ] not  ×               │ │
 │ │      [+ condition] [+ group]                                                        │ │
@@ -25,10 +27,10 @@ filter language: each filter is made from boxes. A text view is there for typing
 │ │          1 Sort by [Ship by ▾] (Earliest first|Latest first)  ↑ ↓ ×                 │ │
 │ │          + Then by                                                                  │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
-│ │ [B] [Spion & Knalpot ] [Boxes|Text]                                     20   ↑ ↓ 🗑 │ │
+│ │ [B] [Spion & Knalpot ] [Boxes|Text]  ↑ ↓ 🗑                                       20 │ │
 │ │      All of these ▾ … (a box inside a box: Any of these ▾ …)                        │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
-│ │ [Z] [Lainnya         ]                                                 106   ↑ ↓ 🗑 │ │
+│ │ [Z] [Lainnya         ]               ↑ ↓ 🗑                                      106 │ │
 │ │      [✓] No filter: takes the rest                                                  │ │
 │ │      [ ] Own label order  Labels as the rule: Total quantity High to low, then by … │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
@@ -81,8 +83,10 @@ The rule shown is one card: its head is the rule, its rows the groups.
 
 ## A group
 
-- **A row** of the card is a group: its code (drawn as the blue group chip), its name, **Boxes | Text**
-  for its filter, the count it takes in the open batch, and **↑ ↓** and **🗑** (asks first). The filter
+- **A row** of the card is a group: its code (drawn as the blue group chip), its name (room for 40
+  letters), **Boxes | Text** for its filter, then **↑ ↓** and **🗑** (asks first) right after it, in one
+  column from group to group as the label order's rows have theirs, and at the right the count it takes in
+  the open batch. The filter
   stands under the name, no wider than a line can be read in one glance (58 rem). The last
   group may have no filter: its tick **No filter: takes the rest** replaces the filter, and it stays last.
   **+ Add group** at the foot of the card adds one above it.

@@ -23,8 +23,13 @@ export const parseRulesTexts = {
   logosHead: "Logos",
   // Beside a courier no label profile names.
   noProfile: "No label profile",
-  // A new label profile of that courier, after a plus icon.
+  // The plus on a courier's row and in the list beside a form: its name, and its tooltip.
   add: "Add",
+  addProfile: "Add a label profile",
+  // Over Couriers and Label profiles: the tables to read and copy from, or their forms.
+  mode: "View or edit",
+  view: "View",
+  edit: "Edit",
   // Beside the name of a profile that is switched off.
   disabled: "Disabled",
   newProfile: "New profile",

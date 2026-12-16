@@ -18,7 +18,8 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Parse rules](#parse-rules) | 0.10 | 3 | looks, job, words | Label profiles redrawn in alpha.18 from the owner's pick; waits for the owner's look |
+| [Parse rules](#parse-rules) | 0.10 | 4 | looks, job, words | **Failure (4 looks).** View / Edit in alpha.19; waits for the owner's look |
+| [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | **Open:** not as expected ([R-UI-61](../reviews/ui.md)) |
 | [Repeated orders](#repeated-orders) | 0.10 | 1 | job | Reworked, nothing said since |
@@ -89,6 +90,41 @@ list too); a rule's description lost from the table (on hover); heads over no ro
 reason (*Nothing changed yet*); two changes reading as three in the start's question (a dot each). Found in
 the pictures before it: the list's lines squeezed to nothing. Not taken: *Anywhere:* before a bare pattern
 (the same word on most rows) and keywords as plain text (a keyword may hold a comma).
+
+Look 4 (2026-12-16), on alpha.18: *"the add button looks uglier than expected. the position is not good. on save,
+stay on this view. add back button so i can stay in edit mode"*, then *"or just make a button on top for
+edit/view. currently when viewing, its not possible to select and copy the text because when releasing the click,
+it will go to the edit view. so add button will go to edit view. maybe also show me the add button right aligned
+with just a + icon"* and *"at the label profile view, the column size looks weird, like its not evenly
+distributed"*. Causes: job (a row that opens on press takes away selecting and copying, the owner's first job on
+a table; **Save** and **Cancel** both sent the owner out of the form after every change), looks (**+ Add** after
+the name; the keywords column took the leftover width). Then *"many things just looks weird on large screen"*:
+the screens were drawn for the small screen and never pictured at the owner's 1920 × 1000.
+
+What changed in alpha.19 ([D-UI-44](../software-design/decisions/ui-screens.md),
+[D-UI-45](../software-design/decisions/ui.md)): **View** / **Edit** at the right of the tabs, on Couriers too; no
+row press; **Save** stays in the form, **View** and Esc leave, no **Cancel**; a courier's **+** an icon at the
+right of its row and of its head in the list; the profiles' columns at set shares; the panel as wide as the
+list beside a full form, centred on a big screen; the list as tall as the view below its top. The
+ui-reviewer's pass, taken: **+ New courier** scrolled out of the list (kept in view), the name column wrapping
+on the small screen (a floor of 17 rem), the **+** above the name's middle line, an open disabled line hard to
+read, Name, logo and keyword boxes 1000 px wide on the big screen (a reading width), pictures with easy data
+(redrawn with a 30-letter disabled name, a long pattern, three tracking IDs, nine keywords, six profiles).
+Not taken: *Default* first (the owner chose plain A–Z), the list scrolling beside a scrolling page (the
+owner's pick in look 3), *Disabled* as a word on the Couriers chips and the Sort rules words (not asked).
+
+**What to learn.** A press on a whole row was asked for and built without asking what else a table is for; the
+owner reads and copies there first. A screen is pictured at the owner's biggest size, not only the smallest.
+
+## Sort rules
+
+Look 1 (2026-12-16), on alpha.18: *"at sort rules, if the screen is big, the move up, down, delete button becomes
+so far on the right. the layout or size or something else needs to be adjusted"*. Cause: looks (drawn on the
+small screen; on a big one the group's buttons stood a screen away from its boxes, which stop at a reading
+width). What changed in alpha.19 ([D-UI-45](../software-design/decisions/ui.md)): the panel as wide as a group's
+widest boxes, centred, with **Save** under the rule. The ui-reviewer's pass: the buttons still stood 400 px
+after Boxes / Text at every size, while the label order's rows have theirs right after their switch; moved
+right after Boxes / Text, in one column from group to group, and the name box given room for 40 letters.
 
 ## Check data
 

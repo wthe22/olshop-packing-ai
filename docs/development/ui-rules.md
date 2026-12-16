@@ -31,7 +31,11 @@ reading, presses and waiting. The owner is not a developer.
 - **Stop keeps what was done.** The button that started a long run, pressed after **Stop**, carries on where
   it stopped; it starts over only when nothing is left (D-APP-63).
 - **No dialog over a screen that is itself over another.** A row of such a screen is edited in place of its
-  table, and **Cancel** or **Save** brings the table back (D-UI-42).
+  table (D-UI-42).
+- **A table is for reading and copying; editing is a mode.** Its rows open nothing, so text can be selected.
+  **View** / **Edit** on top, at the right, switches to the form beside the list of them; **Save** keeps the
+  form open, **View** (or Esc) brings the table back, so there is no **Cancel** (D-UI-44, the owner's words:
+  "its not possible to select and copy the text").
 - Read the screen's design page and build every rule in it.
 - A layout oddity found on the screen being changed is fixed in the same change.
 
@@ -53,8 +57,9 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
 | Months of dates folded and unfolded | `folds.svelte.ts` |
 | A choice of a few fixed values (Light / Dark / System), or the tabs of a page | the `segmented` radio group, as in `SettingsScreen` and `ParseRulesScreen` |
 | A thing switched on or off | `Switch`, on top of its form, apart from what it does: *Enabled* or *Disabled* |
-| A form in place of a table | `form-card` in `app.css`: `.head`, `.fields` and the `.foot` band (**Delete**, *Unsaved changes*, **Reset**, **Cancel**, **Save**), as `ProfileForm` |
-| A table whose rows open their forms | `.row-open` in `app.css` on the name's button: the whole row is pressed, no **Change** button, as the Parse rules tables |
+| A form in place of a table | `form-card` in `app.css`: `.head`, `.fields` and the `.foot` band (**Delete**, *Unsaved changes*, **Reset**, **Save**), as `ProfileForm` |
+| The list beside a form, to open another in one press | `PickList`: groups with a head and its **+**, the one open marked and kept in view, as Parse rules' Edit |
+| View or edit a table | the `segmented` radio group **View** / **Edit** at the right of the tabs, as `ParseRulesScreen` |
 | Many of a kind grouped under another, to compare | one table, the group a bold row kept under the column heads, its members indented under it, as `ProfilesTable` |
 | Content | a card: rounded, a shaded head, a thin rule between rows, as Settings' sections |
 | Colours, sizes, radii | the tokens of `app.css`, never a value written in a component |
@@ -93,13 +98,17 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
 
 ## Sizes and looks
 
-- The owner's screens: 1920 × 1080 at 125 % (about 1536 × 800 CSS px) and 1366 × 768 at 125 % (about
-  1093 × 580), where layouts break first. Both themes, light and dark.
+- The owner's screens (D-UI-45): 1920 × 1080 at 100 % on a 24–27 inch monitor, about **1920 × 1000** CSS px,
+  first, mostly windowed; then 1920 × 1080 at 125 % (about 1536 × 800) and the small 1366 × 768 at 125 %
+  (about 1093 × 580), where layouts break first. Both themes, light and dark.
+- **A big screen spreads nothing apart.** A screen over the current one is a centred panel as wide as its
+  content needs (`Overlay`'s `width`), not the whole window; a button stays by what it acts on, a column by
+  its neighbours (the owner's words: "the move up, down, delete button becomes so far on the right").
 - Keep actions in view (a sticky foot on a long screen), cap the reading width of a long input, show a
   state plainly (*On* / *Off*, *Unsaved changes*), grey out what cannot be done with the reason as its
   tooltip.
 - Look at it in the running program before the commit: tests do not see a layout. `node tools/look.mjs <name>`
-  takes the four pictures (both screens, light and dark) from the dev build, with no release build
+  takes the six pictures (the three sizes, light and dark) from the dev build, with no release build
   ([app.md](app.md#look-at-a-screen)). **Open with default app** opens the real PDF viewer; leave that click
   to the tests.
 
@@ -121,8 +130,12 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   words it is read after and a colon (`No. Resi: JP\d{10}`), as the owner reads a label.
 - **Comparing comes before editing.** Where the owner checks many of a kind, the table shows what tells them
   apart, so nothing needs opening to be compared; the form is a press away.
-- **A form that edits one of many** has **Save**, **Reset** (back as saved, the form stays) and **Cancel**
-  (back to the table); a form with no table to go back to has **Reset** and **Save**.
+- **A form that edits one of many** has **Save** and **Reset** (back as saved); both keep the form open.
+  **View** leaves it, never a **Cancel** in its foot.
+- **Add on a row is an icon.** A **+** alone at the row's right end (its words on hover), never words after a
+  name (D-UI-44, the owner's words: "the add button right aligned with just a + icon").
+- **Columns keep set shares.** A table whose text varies (patterns, chips) gives its columns set widths, so
+  one long value never pushes the rest aside (the owner's words: "not evenly distributed").
 
 | The owner says | Change first |
 |---|---|

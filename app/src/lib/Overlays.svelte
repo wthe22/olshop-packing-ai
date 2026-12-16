@@ -41,7 +41,8 @@
     <AccountsScreen />
   </Overlay>
 {:else if shell.overlay === "sort-rules"}
-  <Overlay title={texts.sortRules.title} onClose={shell.closeOverlay}>
+  <!-- As wide as a group's widest boxes, so on a wide screen its buttons stay by them. -->
+  <Overlay title={texts.sortRules.title} width="67rem" onClose={shell.closeOverlay}>
     <SortRulesScreen
       draftBatch={shell.draftOpen ? (shell.readResult?.amend ?? shell.nextBatch) : null}
       onClose={shell.closeOverlay}
@@ -49,7 +50,8 @@
     />
   </Overlay>
 {:else if shell.overlay === "parse-rules"}
-  <Overlay title={texts.parseRules.title} onClose={shell.closeOverlay}>
+  <!-- As wide as the list beside a form at its widest, so on a wide screen a form's buttons stay by it. -->
+  <Overlay title={texts.parseRules.title} width="88rem" onClose={shell.closeOverlay}>
     <ParseRulesScreen />
   </Overlay>
 {:else if shell.overlay === "settings"}

@@ -53,7 +53,7 @@ Then, from the repository root, with the screen to look at open:
 node tools/look.mjs parse-rules
 ```
 
-It writes `tmp/look/parse-rules-<width>x<height>-<light|dark>.png` for the owner's two screens, light and dark.
+It writes `tmp/look/parse-rules-<width>x<height>-<light|dark>.png` for the owner's three screen sizes (1920 × 1000 first), light and dark.
 `--eval "<script>"` runs a script in the page first (press a button, open a dialog); the window stays open
 between runs, so one picture's press leads to the next. Close the window to stop the dev build. `--sizes` and `--looks` take fewer. The dev build keeps
 its data beside itself, in `target/debug/`, never in `var/`. Files are dropped on it as

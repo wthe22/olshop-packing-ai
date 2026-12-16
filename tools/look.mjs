@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Pictures of the running program at the owner's two screens, light and dark: the look of
+// Pictures of the running program at the owner's three screen sizes, light and dark: the look of
 // docs/development/ui-rules.md without a release build. Start the dev build with its DevTools port
 // open (docs/development/app.md, "Look at a screen"), open the screen to look at, then:
 //
-//   node tools/look.mjs <name> [--out tmp/look] [--port 9334] [--sizes 1536x800,1093x580]
+//   node tools/look.mjs <name> [--out tmp/look] [--port 9334] [--sizes 1920x1000,1536x800,1093x580]
 //                              [--looks light,dark] [--eval "<script run first>"] [--wait 400]
 //
 // It writes <out>/<name>-<width>x<height>-<light|dark>.png and gives the window back its own size and
@@ -38,7 +38,7 @@ function readOptions(words) {
   const found = {
     out: "tmp/look",
     port: "9334",
-    sizes: "1536x800,1093x580",
+    sizes: "1920x1000,1536x800,1093x580",
     looks: "light,dark",
     eval: "",
     wait: "400",

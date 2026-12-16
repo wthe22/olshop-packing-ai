@@ -1,10 +1,11 @@
 <script lang="ts">
   // Parse rules (parse-rules.md): every part of the data folder's `parser.toml`, a tab each. The
-  // couriers and the label profiles are tables whose rows open their forms in place of the table,
-  // never over the page; a label profile's form has every courier and profile beside it, to open
-  // another in one press. The images that are not couriers have **Forget**; the Order ID, the ship-by
-  // date and the packing-list words are edited in place. Read each time the page opens; read-only,
-  // the tabs work and nothing else opens.
+  // couriers and the label profiles are viewed as tables, their text free to select and copy, or
+  // edited (**View** / **Edit** over them): a form in the table's place, never over the page, with
+  // the list of them beside it to open another in one press. A courier's **+** adds a profile. The
+  // images that are not couriers have **Forget**; the Order ID, the ship-by date and the packing-list
+  // words are edited in place. Read each time the page opens; read-only, the tabs work and nothing
+  // else opens.
   import { texts } from "../texts";
   import type { ListKind } from "./api/parseRules";
   import { access } from "./readOnly.svelte";
@@ -13,8 +14,8 @@
   import Icon from "./Icon.svelte";
   import ListForm from "./ListForm.svelte";
   import ProfileForm from "./ProfileForm.svelte";
+  import PickList from "./PickList.svelte";
   import ProfilesTable from "./ProfilesTable.svelte";
-  import ProfileTree from "./ProfileTree.svelte";
 
   const t = texts.parseRules;
   const courierWords = texts.couriers;
@@ -32,6 +33,9 @@
     ship_by: t.shipBy,
     packing_list: t.packingList,
   };
+  // The tabs viewed or edited; the lists are always their forms.
+  const tables: Tab[] = ["couriers", "profiles"];
+
   const hints: Record<Tab, string> = {
     couriers: t.couriersHint,
     profiles: t.profilesHint,
@@ -42,12 +46,28 @@
 </script>
 
 <div class="rules">
-  <div class="segmented" role="tablist" aria-label={t.title}>
-    {#each tabs as tab (tab)}
-      <button role="tab" aria-selected={page.tab === tab} class:chosen={page.tab === tab} onclick={() => page.go(tab)}
-        >{names[tab]}</button
-      >
-    {/each}
+  <div class="top">
+    <div class="segmented" role="tablist" aria-label={t.title}>
+      {#each tabs as tab (tab)}
+        <button role="tab" aria-selected={page.tab === tab} class:chosen={page.tab === tab} onclick={() => page.go(tab)}
+          >{names[tab]}</button
+        >
+      {/each}
+    </div>
+    {#if tables.includes(page.tab)}
+      <div class="segmented" role="radiogroup" aria-label={t.mode}>
+        <button role="radio" aria-checked={page.mode === "view"} class:chosen={page.mode === "view"} onclick={() => page.setMode("view")}
+          >{t.view}</button
+        >
+        <button
+          role="radio"
+          aria-checked={page.mode === "edit"}
+          class:chosen={page.mode === "edit"}
+          disabled={access.readOnly || !page.editable}
+          onclick={() => page.setMode("edit")}>{t.edit}</button
+        >
+      </div>
+    {/if}
   </div>
   {#if page.error}<p class="error">{page.error}</p>{/if}
 
@@ -64,29 +84,44 @@
     {#if page.tab === "couriers"}
       {#if page.editing !== null}
         {@const courier = page.courier}
-        {#key page.editing}
-          <CourierForm
-            page
-            name={courier?.name ?? ""}
-            asks={courier === null ? "optional" : "none"}
-            submit={courierWords.save}
-            cancel={courierWords.cancel}
-            bind:dirty={page.dirty}
-            onSubmit={page.saveCourier}
-            onCancel={page.close}
+        <div class="split">
+          <PickList
+            label={t.couriers}
+            groups={page.courierGroups}
+            open={page.editing === "new" ? null : page.editing}
+            addLabel={t.newCourier}
+            onPick={page.openCourier}
           >
-            {#snippet left()}
-              {#if courier !== null}
-                <button
-                  type="button"
-                  disabled={courier.picked_by !== null}
-                  title={courier.picked_by === null ? undefined : courierWords.picked(courier.picked_by)}
-                  onclick={() => page.deleteCourier(courier)}>{courierWords.delete}</button
-                >
-              {/if}
+            {#snippet foot()}
+              <button class="ghost" onclick={() => page.openCourier("new")}
+                ><Icon name="plus" size={16} />{t.newCourier}</button
+              >
             {/snippet}
-          </CourierForm>
-        {/key}
+          </PickList>
+          {#key `${page.editing} ${page.drawn}`}
+            <CourierForm
+              page
+              name={courier?.name ?? ""}
+              asks={courier === null ? "optional" : "none"}
+              submit={courierWords.save}
+              cancel={courierWords.cancel}
+              bind:dirty={page.dirty}
+              onSubmit={page.saveCourier}
+              onCancel={() => page.setMode("view")}
+            >
+              {#snippet left()}
+                {#if courier !== null}
+                  <button
+                    type="button"
+                    disabled={courier.picked_by !== null}
+                    title={courier.picked_by === null ? undefined : courierWords.picked(courier.picked_by)}
+                    onclick={() => page.deleteCourier(courier)}>{courierWords.delete}</button
+                  >
+                {/if}
+              {/snippet}
+            </CourierForm>
+          {/key}
+        </div>
       {:else}
         <div class="card">
           <table>
@@ -97,11 +132,7 @@
               {#each rules.couriers as courier (courier.code)}
                 {@const named = page.profilesOf(courier.code)}
                 <tr>
-                  <td class="name">
-                    <button class="row-open" disabled={access.readOnly} onclick={() => (page.editing = courier.code)}
-                      >{courier.name}</button
-                    >
-                  </td>
+                  <td class="name">{courier.name}</td>
                   <td class="wide">
                     {#each named as profile (profile.name)}<span
                         class="chip"
@@ -114,7 +145,7 @@
             </tbody>
           </table>
           <div class="card-foot">
-            <button class="ghost" disabled={access.readOnly} onclick={() => (page.editing = "new")}
+            <button class="ghost" disabled={access.readOnly} onclick={() => page.openCourier("new")}
               ><Icon name="plus" size={16} />{t.newCourier}</button
             >
           </div>
@@ -125,16 +156,23 @@
         {@const open = page.profile}
         {@const profile = page.shownProfile}
         <div class="split">
-          <ProfileTree {rules} courier={open.courier} name={open.name} onPick={page.openProfile} />
+          <PickList
+            label={t.profiles}
+            groups={page.profileGroups}
+            open={page.profileOpen}
+            addLabel={t.addProfile}
+            readOnly={access.readOnly}
+            onPick={page.pickProfile}
+          />
           <div>
             {#if profile !== null}
-              {#key open}
+              {#key `${open.courier} ${open.name} ${page.drawn}`}
                 <ProfileForm
                   {profile}
                   couriers={rules.couriers}
                   bind:dirty={page.dirty}
                   onSubmit={page.saveProfile}
-                  onCancel={page.close}
+                  onLeave={() => page.setMode("view")}
                 >
                   {#snippet left()}
                     {#if open.name !== null}
@@ -150,12 +188,7 @@
           </div>
         </div>
       {:else}
-        <ProfilesTable
-          {rules}
-          readOnly={access.readOnly}
-          onOpen={(profile) => page.openProfile(profile.courier_code, profile.name)}
-          onAdd={(courier) => page.openProfile(courier, null)}
-        />
+        <ProfilesTable {rules} readOnly={access.readOnly} onAdd={(courier) => page.openProfile(courier, null)} />
         {#if rules.not_couriers > 0}
           <div class="card row">
             <div class="what">
@@ -168,7 +201,7 @@
       {/if}
     {:else}
       {@const kind = page.tab as ListKind}
-      {#key `${kind} ${page.listDrawn}`}
+      {#key `${kind} ${page.drawn}`}
         <ListForm
           {kind}
           words={rules.packing_list}
@@ -176,7 +209,7 @@
           shipBy={rules.ship_by}
           bind:dirty={page.dirty}
           onSubmit={page.saveList}
-          onReset={page.close}
+          onReset={page.resetList}
         />
       {/key}
     {/if}
@@ -191,12 +224,17 @@
     min-height: 100%;
   }
 
-  .segmented {
-    align-self: flex-start;
+  /* The tabs at the left, **View** / **Edit** at the right. */
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
-  /* A label profile's form beside every profile: the page scrolls, the list stays in view beside it
-     and the form's foot band at the bottom. */
+  /* A form beside the list of every courier or profile: the page scrolls, the list stays in view
+     beside it and the form's foot band at the bottom. */
   .split {
     display: grid;
     grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
@@ -262,10 +300,6 @@
 
   tbody tr:first-child td {
     border-top: none;
-  }
-
-  tbody tr:hover td {
-    background: var(--surface-hover);
   }
 
   /* The name is what the eye looks for: kept on one line, its column as wide as the longest. */

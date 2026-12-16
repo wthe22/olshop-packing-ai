@@ -40,6 +40,25 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.19 — 2026-12-16
+
+### Sort rules
+- [Improved] A group's ↑, ↓ and delete stand right after Boxes and Text
+  As the label order's rows have theirs, so on a big screen they stay by the group; a name has room for 40 letters.
+- [Improved] On a big screen the panel fits its rule
+  Centred, with **Save** under the rule, not across the window.
+
+### Parse rules
+- [New] **View** and **Edit** at the right of the tabs
+  Viewed, the couriers and profiles are tables whose text can be selected and copied. Edited, each has its form beside the list of them.
+- [Changed] **Save** keeps the form open; **View** goes back
+  There is no **Cancel**; Esc goes back too, asking first when something is not saved.
+- [Changed] A courier's **+** adds a profile, at the right of its row
+- [Improved] The profiles' columns keep even widths
+  A long pattern or many keywords no longer push the other columns aside.
+- [Improved] On a big screen the panel fits its tables and forms
+  The list beside a form fits the window, with **+ New courier** always in view; name, logo and keyword boxes keep a reading width.
+
 ## 0.10.0-alpha.18 — 2026-12-16
 
 ### Start

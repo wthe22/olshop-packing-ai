@@ -312,7 +312,6 @@
         <span class="grow"></span>
         {#if draftBatch !== null}
           <span class="column count">{texts.sortRules.inBatchHead(draftBatch)}</span>
-          <span class="tools"></span>
         {/if}
       </div>
 
@@ -390,7 +389,6 @@
     flex-direction: column;
     min-height: 100%;
     --count-width: 6.5rem;
-    --tools-width: 6.2rem;
   }
 
   .card {
@@ -421,11 +419,6 @@
     flex: none;
     width: var(--count-width);
     text-align: right;
-  }
-
-  .columns .tools {
-    flex: none;
-    width: var(--tools-width);
   }
 
   .hint {

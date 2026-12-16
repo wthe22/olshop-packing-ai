@@ -1,11 +1,11 @@
 <script lang="ts">
   // A courier's name and the pattern its tracking ID fits, as *New courier* asks them (the logo
-  // prompt, the questions, the Parse rules page's **Add**); the Parse rules page's **Change** asks
+  // prompt, the questions, the Parse rules page's **+ New courier**); editing a courier there asks
   // the name only (`asks` `none`). The pattern is a regex the whole tracking ID fits, drafted from
   // the tracking ID found on the label when there is one, with a line saying whether it fits.
   // Sending is the caller's; an error it gives back is shown and the form stays. On a page (`page`)
-  // it is a card whose foot band holds its buttons (**Reset** puts the boxes back) and says while there
-  // are unsaved changes.
+  // it is a card whose foot band holds its buttons (**Reset** puts the boxes back; no **Cancel**: the
+  // page's **View** leaves it, as does Esc) and says while there are unsaved changes.
   import { onMount, untrack, type Snippet } from "svelte";
   import type { NewCourier } from "./api/couriers";
   import { draftForm, fits } from "./courierForm";
@@ -119,7 +119,6 @@
       <span class="grow"></span>
       {#if dirty}<span class="unsaved">{texts.parseRules.unsaved}</span>{/if}
       <button type="button" disabled={!dirty || busy} onclick={reset}>{texts.parseRules.reset}</button>
-      <button type="button" onclick={onCancel}>{cancel}</button>
       <button
         class="primary"
         type="submit"
@@ -144,9 +143,10 @@
     gap: 0.5rem;
   }
 
+  /* A box as long as a name can be (40 letters), not the width of a big screen. */
   label {
     display: grid;
-    grid-template-columns: 7rem 1fr;
+    grid-template-columns: 7rem minmax(0, 28rem);
     align-items: center;
     gap: 0.75rem;
   }

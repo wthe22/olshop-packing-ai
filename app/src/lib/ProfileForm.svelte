@@ -3,8 +3,8 @@
   // on top, apart from the rest, whether it is read (Enabled or Disabled); then its name, its courier,
   // its tracking IDs (`RuleRows`), its keywords and its logos by their descriptions with × to forget
   // one. The foot band: **Delete** at the left for a profile that is written, *Unsaved changes*,
-  // **Reset** (the boxes back as written, the form stays), **Cancel** (the table back) and **Save**.
-  // Sending is the caller's; an error it gives back is shown and the form stays.
+  // **Reset** (the boxes back as written) and **Save**; the form stays after either, and Esc leaves it
+  // (**View** on the page). Sending is the caller's; an error it gives back is shown.
   import { onMount, untrack, type Snippet } from "svelte";
   import type { Courier } from "./api/couriers";
   import type { Profile } from "./api/parseRules";
@@ -22,7 +22,7 @@
     left,
     dirty = $bindable(false),
     onSubmit,
-    onCancel,
+    onLeave,
   }: {
     // The profile as written now; a new one comes empty.
     profile: Profile;
@@ -33,7 +33,8 @@
     dirty?: boolean;
     // The error to show, or null when it was written.
     onSubmit: (edit: Profile) => Promise<string | null>;
-    onCancel: () => void;
+    // Esc: the form left.
+    onLeave: () => void;
   } = $props();
 
   const t = texts.parseRules;
@@ -84,7 +85,7 @@
     if (event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();
-    onCancel();
+    onLeave();
   }
 
   // **Reset**: every box back as the profile is written.
@@ -163,7 +164,6 @@
     <span class="grow"></span>
     {#if dirty}<span class="unsaved">{t.unsaved}</span>{/if}
     <button type="button" disabled={!dirty || busy} onclick={reset}>{t.reset}</button>
-    <button type="button" onclick={onCancel}>{texts.couriers.cancel}</button>
     <button class="primary" type="submit" disabled={!ready} title={dirty ? undefined : t.nothingChanged}
       >{texts.couriers.save}</button
     >
@@ -171,9 +171,10 @@
 </form>
 
 <style>
+  /* A box as long as a name can be (40 letters), not the width of a big screen. */
   label {
     display: grid;
-    grid-template-columns: 7rem 1fr;
+    grid-template-columns: 7rem minmax(0, 28rem);
     align-items: center;
     gap: 0.75rem;
   }
@@ -204,9 +205,11 @@
     font-size: 0.88rem;
   }
 
+  /* A logo's description no longer than a line is read; its × beside it. */
   .logos {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 35.5rem) auto;
+    justify-content: start;
     align-items: center;
     gap: 0.35rem 0.5rem;
   }

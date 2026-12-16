@@ -1,22 +1,21 @@
 <script lang="ts">
   // The Label profiles tab's table (parse-rules.md): each courier a row of its own with its profiles
   // indented under it, so they compare column by column: how the tracking ID is read (the words it is
-  // read after, then its pattern as code), the keywords and how many logos. Pressing a profile's row
-  // opens its form; **+ Add** on a courier's row opens a new profile of that courier. A courier's row
-  // stays under the column heads while its profiles scroll. Read-only, nothing opens.
-  import { courierProfiles, type ParseRules, type Profile } from "./api/parseRules";
+  // read after, then its pattern as code), the keywords and how many logos. Its text is there to read
+  // and copy: a row opens nothing. The **+** at the right of a courier's row opens a new profile of
+  // that courier. A courier's row stays under the column heads while its profiles scroll. The columns
+  // have set shares of the width, so they stand alike whatever the text. Read-only, **+** is off.
+  import { courierProfiles, type ParseRules } from "./api/parseRules";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
 
   let {
     rules,
     readOnly,
-    onOpen,
     onAdd,
   }: {
     rules: ParseRules;
     readOnly: boolean;
-    onOpen: (profile: Profile) => void;
     // A new profile of the courier of this code.
     onAdd: (courier: string) => void;
   } = $props();
@@ -27,6 +26,12 @@
 
 <div class="card">
   <table>
+    <colgroup>
+      <col class="profile-col" />
+      <col class="ids-col" />
+      <col />
+      <col class="num-col" />
+    </colgroup>
     <thead>
       <tr>
         <th>{t.profileHead}</th>
@@ -39,19 +44,23 @@
       {@const list = of(courier.code)}
       <tbody>
         <tr class="courier">
-          <th scope="rowgroup" colspan="4"
-            >{courier.name}{#if list.length === 0}<span class="none">{t.noProfile}</span>{/if}<button
-              class="ghost add"
-              disabled={readOnly}
-              onclick={() => onAdd(courier.code)}><Icon name="plus" size={14} />{t.add}</button
-            ></th
+          <th scope="rowgroup" colspan="3"
+            >{courier.name}{#if list.length === 0}<span class="none">{t.noProfile}</span>{/if}</th
           >
+          <td class="add">
+            <button
+              class="ghost"
+              title={t.addProfile}
+              aria-label={t.add}
+              disabled={readOnly}
+              onclick={() => onAdd(courier.code)}><Icon name="plus" size={16} /></button
+            >
+          </td>
         </tr>
         {#each list as profile (profile.name)}
           <tr class="profile" class:off={!profile.enabled}>
             <td class="name">
-              <button class="row-open" disabled={readOnly} onclick={() => onOpen(profile)}>{profile.name}</button
-              >{#if !profile.enabled}<span class="off-tag">{t.disabled}</span>{/if}
+              {profile.name}{#if !profile.enabled}<span class="off-tag">{t.disabled}</span>{/if}
             </td>
             <td class="ids">
               {#each profile.tracking_ids as rule, at (at)}
@@ -88,7 +97,24 @@
   table {
     --head: 2rem;
     width: 100%;
-    border-collapse: collapse;
+    table-layout: fixed;
+    /* Each cell draws its own lines: a courier's row, kept in view, never paints over its neighbour's. */
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  /* Set shares, the keywords taking the rest: the name, how the tracking ID is read, then the count. */
+  /* Never narrower than a name with its *Disabled* tag, on the small screen too. */
+  .profile-col {
+    width: max(22%, 17rem);
+  }
+
+  .ids-col {
+    width: 38%;
+  }
+
+  .num-col {
+    width: 6.5rem;
   }
 
   /* The column heads of the Plan screen, kept in view at the top of the page's scroll box (whose
@@ -130,19 +156,27 @@
   }
 
   /* A courier's row: its name in bold over its profiles, a stronger line above it, kept under the
-     column heads while its profiles scroll. */
+     column heads while its profiles scroll. Its lines, the strong one above and the soft one under, are
+     the cells' own (shadows, not borders), so they are drawn whole and move with them. */
   tr.courier > * {
     position: sticky;
     top: calc(var(--head) - 1rem);
     z-index: 1;
     padding: 0.45rem 1rem 0.2rem;
-    border-top: 1px solid var(--border-strong);
+    border-top: none;
+    box-shadow:
+      inset 0 1px 0 var(--border-strong),
+      inset 0 -1px 0 var(--border-soft);
     background: var(--surface);
     font-weight: 600;
     text-align: left;
   }
 
   tbody:first-of-type tr.courier > * {
+    box-shadow: inset 0 -1px 0 var(--border-soft);
+  }
+
+  tr.courier + tr > td {
     border-top: none;
   }
 
@@ -153,14 +187,17 @@
     font-weight: 400;
   }
 
-  /* **+ Add** right after the courier it adds to, on the name's line. */
-  .add {
-    margin-left: 0.75rem;
-    vertical-align: baseline;
+  /* The **+** at the row's right edge, over the count, on the name's middle line: the name's top padding,
+     less half of how much taller the button (24 px) is than the name's line (20 px). */
+  td.add {
+    padding-block: calc(0.45rem - 2px) 0;
+    vertical-align: top;
+    text-align: right;
   }
 
   .ghost {
-    padding: 0 0.5rem;
+    display: inline-flex;
+    padding: 0.2rem;
     border-color: transparent;
     background: none;
     color: var(--text-muted);
@@ -171,15 +208,15 @@
     color: var(--text);
   }
 
-  /* A profile's row opens its form wherever it is pressed (`.row-open`, app.css). */
+  /* In its share of the width a long name wraps, never runs into the next column. */
   td.name {
     padding-left: 2.5rem;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   /* A tracking ID as it is read: the words it comes after, then the pattern as code. */
   .ids div {
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .ids div + div {
@@ -191,7 +228,10 @@
     color: var(--text-muted);
   }
 
+  /* A pattern too long for its column breaks inside its box, each line boxed. */
   code {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
     padding: 0.05rem 0.35rem;
     border: 1px solid var(--border-soft);
     border-radius: var(--radius);

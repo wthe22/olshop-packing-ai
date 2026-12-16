@@ -47,10 +47,12 @@
     gap: 0.35rem;
   }
 
+  /* A word or a heading no longer than a line is read, its × beside it, as a profile's logos. */
   .entry {
     display: flex;
     align-items: center;
     gap: 0.25rem;
+    max-width: 37rem;
   }
 
   input {

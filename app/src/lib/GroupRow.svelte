@@ -104,24 +104,18 @@
       bind:value={entry.name}
       oninput={onChange}
     />
-    {#if entry.filter !== null}
-      <div class="mode" role="group">
-        <button
-          class:chosen={entry.mode === "boxes"}
-          disabled={entry.mode === "text" && entry.error !== ""}
-          onclick={toBoxes}>{texts.sortRules.boxes}</button
-        >
-        <button class:chosen={entry.mode === "text"} onclick={toText}
-          >{texts.sortRules.textMode}</button
-        >
-      </div>
-    {/if}
-    <span class="grow"></span>
-    <span class="count">
-      {#if entry.error}
-        <span class="mark">✗</span>
-      {:else if draftBatch !== null && entry.count !== null}
-        {entry.count}
+    <span class="mode-slot">
+      {#if entry.filter !== null}
+        <div class="mode" role="group">
+          <button
+            class:chosen={entry.mode === "boxes"}
+            disabled={entry.mode === "text" && entry.error !== ""}
+            onclick={toBoxes}>{texts.sortRules.boxes}</button
+          >
+          <button class:chosen={entry.mode === "text"} onclick={toText}
+            >{texts.sortRules.textMode}</button
+          >
+        </div>
       {/if}
     </span>
     <span class="tools">
@@ -145,6 +139,14 @@
         aria-label={texts.sortRules.delete}
         onclick={onRemove}><Icon name="trash" size={16} /></button
       >
+    </span>
+    <span class="grow"></span>
+    <span class="count">
+      {#if entry.error}
+        <span class="mark">✗</span>
+      {:else if draftBatch !== null && entry.count !== null}
+        {entry.count}
+      {/if}
     </span>
   </div>
 
@@ -222,10 +224,11 @@
     text-align: center;
   }
 
+  /* Room for a long name (40 letters), so the buttons after it stay by it, in one column. */
   .name {
-    width: 18rem;
+    width: 23rem;
     min-width: 6rem;
-    flex: 0 1 18rem;
+    flex: 0 1 23rem;
     font-weight: 600;
   }
 
@@ -233,11 +236,17 @@
     flex: 1;
   }
 
+  /* Boxes or Text in a place of one width, there or not, so the buttons after it stand in one column
+     from group to group. */
+  .mode-slot {
+    flex: none;
+    width: 7.5rem;
+  }
+
   /* Boxes or Text, side by side; the one shown is raised. */
   .mode {
     display: inline-flex;
     flex: none;
-    margin-left: 0.25rem;
     gap: 2px;
     padding: 2px;
     border: 1px solid var(--border);
@@ -282,12 +291,11 @@
     color: var(--danger);
   }
 
+  /* Right after Boxes or Text, as the label order's rows have theirs: by what they move. */
   .tools {
     display: inline-flex;
     flex: none;
-    justify-content: flex-end;
     gap: 0.1rem;
-    width: var(--tools-width);
   }
 
   /* Under the name, so the code stands alone at the left edge. */

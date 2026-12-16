@@ -138,3 +138,20 @@ and fit the owner's 15-inch screen at 125 %. *Starts with* surprised the owner: 
 The owner looks an order up by its Order ID first (2026-11-23).
 
 **Applies to.** [Search](../ui/search.md).
+
+## D-UI-45 — Screens checked on the big screen first; a panel as wide as its content
+
+**Decision.** The owner's screens are now 1920 × 1080 at 100 % on a 24–27 inch monitor, both the dev and the
+prod PC (about 1920 × 1000 CSS px in the window), mostly windowed, rarely maximized; 1920 × 1080 at 125 %
+(1536 × 800) and the small 1366 × 768 at 125 % (1093 × 580) are still checked. A screen over the current one
+(Sort rules, Parse rules) is a centred panel as wide as its content needs, not the whole window, so on a big
+screen a button stays by what it acts on and nothing spreads across an empty card.
+
+**Why.** The owner's words (2026-12-16): "at sort rules, if the screen is big, the move up, down, delete
+button becomes so far on the right", "bcs my prod pc used to use a small screen, everything is optimized for
+that size. now many things just looks weird on large screen". Asked for the size: "1920x1080 with 125% i
+think … but i still like to use the app in windowed mode, rarely maximized", then "turns out my dev pc is
+1920x1080 100% 24in, so at prod pc it must be possible than im using 25-27in 1920x1080 100%". Asked whether
+the small screen still counts: kept.
+
+**Applies to.** [UI rules](../../development/ui-rules.md#sizes-and-looks), every screen.
