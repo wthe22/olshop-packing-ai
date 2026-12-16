@@ -11,7 +11,12 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
-- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.20: every screen keeps its rows together on a big
+- **Handoff of 2026-12-17 (latest) — v0.10.0-beta.1: the first beta.** The owner's words of 2026-12-17,
+  on alpha.20: "seems good. release as beta". The program is the same as v0.10.0-alpha.20; only the version
+  changed, and the next builds of 0.10.0 are `0.10.0-beta.N`. No stored data changed; no migration. What to
+  try: Start and Settings › About show *v0.10.0-beta.1*; **View Changelog** shows the beta.1 entry on top; the
+  tries of alpha.19 and alpha.20 below still apply. Where to answer: in chat.
+- **Handoff of 2026-12-16 — v0.10.0-alpha.20: every screen keeps its rows together on a big
   screen.** The owner's words of 2026-12-16: "now many things just looks weird on large screen"
   ([D-UI-45](../../software-design/decisions/ui.md)). The day, a new batch, the plan and the day summary stand
   in a centred column with one edge; Search, Stats, Accounts, Settings, Cleanup, Check data and the changelog

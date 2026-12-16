@@ -40,6 +40,12 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-beta.1 — 2026-12-17
+
+### Whole app
+- [Changed] The first beta of 0.10.0
+  The program is the same as 0.10.0-alpha.20; only its version changed, to v0.10.0-beta.1. The next builds of 0.10.0 are betas.
+
 ## 0.10.0-alpha.20 — 2026-12-16
 
 ### Settings
