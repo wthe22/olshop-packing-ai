@@ -20,6 +20,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 |---|---|---|---|---|
 | [Parse rules](#parse-rules) | 0.10 | 4 | looks, job, words | **Failure (4 looks).** View / Edit in alpha.19; waits for the owner's look |
 | [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look |
+| [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 1 | looks | Centred column and panel widths in alpha.20; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | **Open:** not as expected ([R-UI-61](../reviews/ui.md)) |
 | [Repeated orders](#repeated-orders) | 0.10 | 1 | job | Reworked, nothing said since |
@@ -128,6 +129,28 @@ width). What changed in alpha.19 ([D-UI-45](../software-design/decisions/ui.md))
 widest boxes, centred, with **Save** under the rule. The ui-reviewer's pass: the buttons still stood 400 px
 after Boxes / Text at every size, while the label order's rows have theirs right after their switch; moved
 right after Boxes / Text, in one column from group to group, and the name box given room for 40 letters.
+
+## Every screen on a big screen
+
+Look 1 (2026-12-16): *"bcs my prod pc used to use a small screen, everything is optimized for that size. now
+many things just looks weird on large screen"*. Cause: looks (every screen was drawn and pictured on the small
+screen; at 1920 × 1000 a row's name, numbers and buttons stood up to 1700 px apart: Settings, Accounts,
+Cleanup, the day's batch rows, the plan's table, the new batch's file list). What changed in alpha.20
+([D-UI-45](../software-design/decisions/ui.md)): the day's screens in a centred column of 80 rem, with one
+edge for all four and the scroll bar's room kept, so nothing moves sideways from step to step; each panel as
+wide as its content (60, 56 or 80 rem). Found on the way: Settings › Version support showed parser.toml 1.0 as
+saved by alpha.16 to alpha.15; star marks in the 0.10 changelog entries showed as stars.
+
+The ui-reviewer's pass on all fifteen screens, taken: the column's left edge moving between the day's
+screens, the stars, Check data still spread at 80 rem (60 now). Not taken, as not asked and older than this
+change: panels as tall as their content (with the owner's 42 dates Cleanup and Check data fill the window,
+and a panel that changes height from tab to tab jumps), a blank box before **Print**, the left-out counts worded
+differently from screen to screen, the hash and versions on the day summary, the plan's small parts (*Use*, a
+lone ▸, two **Change**), the changed orders' block, a sticky foot on New batch and the plan, Search's label
+column cut on the small screen, Cleanup's words.
+
+**What to learn.** A screen is pictured at every size the owner uses, the biggest first; a fault found on one
+screen is looked for on all of them in the same round.
 
 ## Check data
 

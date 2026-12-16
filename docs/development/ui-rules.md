@@ -103,8 +103,11 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
   first, mostly windowed; then 1920 × 1080 at 125 % (about 1536 × 800) and the small 1366 × 768 at 125 %
   (about 1093 × 580), where layouts break first. Both themes, light and dark.
 - **A big screen spreads nothing apart.** A screen over the current one is a centred panel as wide as its
-  content needs (`Overlay`'s `width`), not the whole window; a button stays by what it acts on, a column by
-  its neighbours (the owner's words: "the move up, down, delete button becomes so far on the right").
+  content needs (`Overlay`'s `width`: `--panel-narrow` for rows of a setting and its button, `--panel-wide`
+  for a table of many columns, `--panel-text` for reading), not the whole window; the day's screens stand in
+  a centred column (`--page-width`). A button stays by what it acts on, a column by its neighbours (the
+  owner's words: "the move up, down, delete button becomes so far on the right"). A new screen picks one of
+  these widths.
 - Keep actions in view (a sticky foot on a long screen), cap the reading width of a long input, show a
   state plainly (*On* / *Off*, *Unsaved changes*), grey out what cannot be done with the reason as its
   tooltip.

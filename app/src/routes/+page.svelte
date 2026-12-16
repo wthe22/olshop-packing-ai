@@ -207,10 +207,20 @@
     display: flex;
   }
 
+  /* Room for the scroll bar is kept whether or not it shows, so the column never moves sideways. */
   .screen {
     flex: 1;
     min-width: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  /* On a big window the day's screens stand in a column of their own width, centred, all with the same
+     edges, so going from the day to a new batch, the plan and the summary moves nothing sideways. */
+  .screen > :global(main) {
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: 1.5rem;
   }
 
   .boot {

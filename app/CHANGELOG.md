@@ -40,46 +40,59 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.20 — 2026-12-16
+
+### Settings
+- [Fixed] Version support: the old Parse rules format runs from v0.8.0
+  `parser.toml` 1.0 was saved by v0.8.0 to v0.10.0-alpha.15; the row showed v0.10.0-alpha.16 to v0.10.0-alpha.15.
+
+### Changelog
+- [Fixed] The words of the 0.10 builds show without star marks
+
+### Whole app
+- [Improved] On a big screen each screen keeps its rows together
+  The day, the new batch, the plan and the day summary stand in a centred column; Search, Stats, Accounts, Settings, Cleanup, Check data and the changelog are centred panels as wide as their content. A smaller window looks as before.
+
 ## 0.10.0-alpha.19 — 2026-12-16
 
 ### Sort rules
 - [Improved] A group's ↑, ↓ and delete stand right after Boxes and Text
   As the label order's rows have theirs, so on a big screen they stay by the group; a name has room for 40 letters.
 - [Improved] On a big screen the panel fits its rule
-  Centred, with **Save** under the rule, not across the window.
+  Centred, with Save under the rule, not across the window.
 
 ### Parse rules
-- [New] **View** and **Edit** at the right of the tabs
+- [New] View and Edit at the right of the tabs
   Viewed, the couriers and profiles are tables whose text can be selected and copied. Edited, each has its form beside the list of them.
-- [Changed] **Save** keeps the form open; **View** goes back
-  There is no **Cancel**; Esc goes back too, asking first when something is not saved.
-- [Changed] Adding is in Edit: a courier's **+** in the list adds a profile
+- [Changed] Save keeps the form open; View goes back
+  There is no Cancel; Esc goes back too, asking first when something is not saved.
+- [Changed] Adding is in Edit: a courier's + in the list adds a profile
 - [Improved] The profiles' columns keep even widths
   A long pattern or many keywords no longer push the other columns aside.
 - [Improved] On a big screen the panel fits its tables and forms
-  The list beside a form fits the window, with **+ New courier** always in view; name, logo and keyword boxes keep a reading width.
+  The list beside a form fits the window, with + New courier always in view; name, logo and keyword boxes keep a reading width.
 
 ## 0.10.0-alpha.18 — 2026-12-16
 
 ### Start
 - [New] Parse rules of an older format are migrated
-  **Migrate** keeps the old file as `parser 1.0.toml` and writes the new one, each courier's logos and tracking ID in a label profile named *Default*.
+  Migrate keeps the old file as `parser 1.0.toml` and writes the new one, each courier's logos and tracking ID in a label profile named Default.
 
 ### Reading labels
-- [Changed] Logo buttons show *SPX · Hemat* when a courier has two profiles
+- [Changed] Logo buttons show SPX · Hemat when a courier has two profiles
   A courier with one profile shows its name alone.
 
 ### Parse rules
 - [Improved] Label profiles are compared in one table
-  Each courier with its profiles under it: tracking IDs as *No. Resi:* and the pattern, keywords and logos side by side.
-- [Changed] A row opens its form; there is no **Change**
+  Each courier with its profiles under it: tracking IDs as No. Resi: and the pattern, keywords and logos side by side.
+- [Changed] A row opens its form; there is no Change
 - [Improved] A courier's profiles stand A–Z
   In the table, beside the form, on Couriers and on the logo buttons; `parser.toml` keeps its order.
 - [Improved] A profile's form has every profile beside it
   Another one opens in one press; unsaved changes are asked about first.
-- [New] **Reset** puts a form back as saved
-  On a profile's and a courier's form, and in place of **Cancel** on Order ID, Ship by and Packing list.
-- [Changed] A courier's first profile is named *Default*
+- [New] Reset puts a form back as saved
+  On a profile's and a courier's form, and in place of Cancel on Order ID, Ship by and Packing list.
+- [Changed] A courier's first profile is named Default
   Names need to differ only within one courier. Profiles already named after their courier keep their names.
 
 ## 0.10.0-alpha.17 — 2026-12-16
@@ -90,13 +103,13 @@ with the code:
 - [Improved] Couriers and label profiles are tables
   A courier's row shows its label profiles; the profiles stand by courier, a disabled one greyed.
 - [Changed] A courier or a profile is edited in place of its table, not in a dialog
-  **Save** stays grey until something changes; leaving a tab with changes asks first.
-- [Changed] *Use* is now an **Enabled** switch on top of the profile
+  Save stays grey until something changes; leaving a tab with changes asks first.
+- [Changed] Use is now an Enabled switch on top of the profile
 
 ### Settings
-- [Improved] Check data's **Check all** carries on where **Stop** left off
-- [Fixed] **Name** on Check data no longer checks dates on its own
-  The date says *1 courier logo named: check again* until its **Check** or **Check all**.
+- [Improved] Check data's Check all carries on where Stop left off
+- [Fixed] Name on Check data no longer checks dates on its own
+  The date says 1 courier logo named: check again until its Check or Check all.
 
 ## 0.10.0-alpha.16 — 2026-12-16
 
@@ -104,23 +117,23 @@ Migration
 
 ### Start
 - [Changed, To do] Rename parser.toml to keep it as a backup
-  The start and **Read labels** ask for it once: Packing then writes a new one. Logos named before are
+  The start and Read labels ask for it once: Packing then writes a new one. Logos named before are
   asked about again.
 
 ### Reading labels
 - [Improved] Product names and buyer messages no longer change how labels read
-  *Packing List*, *instant* or a SKU like *GKS-01* in a product row is passed over.
+  Packing List, instant or a SKU like GKS-01 in a product row is passed over.
 - [Changed] The logo question's buttons are the label profiles
 
 ### Parse rules
 - [New] Label profiles: a courier's label layouts, each with its own clues
-  **Off** reads labels as if the profile were not there, and its logos are asked about again.
+  Off reads labels as if the profile were not there, and its logos are asked about again.
 - [New] Order ID and ship-by rules are tried in order; rows move up and down
 - [New] Each rule and logo can have a description
 - [Changed] A courier's form holds only its name
-  Its tracking IDs and keywords are in its label profiles. **Delete** takes its profiles out too.
+  Its tracking IDs and keywords are in its label profiles. Delete takes its profiles out too.
 - [Changed] A logo is forgotten on its own, with its × in its profile
-- [Changed] *Prints* is now *Keywords*
+- [Changed] Prints is now Keywords
 
 ### Data files
 - [Changed] `parser.toml` 2.0: label profiles, rules in order, ship-by formats
@@ -131,38 +144,38 @@ Migration
 
 ### Settings
 - [Improved] Check data puts right an Order ID an older version read wrong
-  Each order is paired with its label by its page: a wrong Order ID shows as *Order ID: … → …*, and
-  **Fix** writes the label's.
+  Each order is paired with its label by its page: a wrong Order ID shows as Order ID: … → …, and
+  Fix writes the label's.
 - [New] Check data lists the pages that read differently now
   A page left out before that reads as an order now, to print by hand, or a saved order whose page reads
-  as no order. **Fix** leaves them as they are.
+  as no order. Fix leaves them as they are.
 
 ## 0.10.0-alpha.14 — 2026-12-16
 
 ### Sort screen
 - [Changed] The Plan screen is now called Sort
-  Its button on Repeated orders reads **Continue**.
+  Its button on Repeated orders reads Continue.
 
 ### Parse rules
-- [New] **Parse rules** in the title bar: how labels are read, in boxes
-  The couriers, the Order ID, the ship-by date and the packing list, each with **Change**.
+- [New] Parse rules in the title bar: how labels are read, in boxes
+  The couriers, the Order ID, the ship-by date and the packing list, each with Change.
 - [New] A courier's caption and the words it prints can be changed
 - [New] A courier's logos can be forgotten, and a courier deleted
-  **Forget** takes its logos out: the next read asks about them again. **Delete** is grey while a sort rule
+  Forget takes its logos out: the next read asks about them again. Delete is grey while a sort rule
   picks the courier.
 - [New] The images that are not couriers can be forgotten
 
 ### Settings
-- [Changed] Couriers moved to **Parse rules**
+- [Changed] Couriers moved to Parse rules
 
 ## 0.10.0-alpha.13 — 2026-12-16
 
 ### Reading labels
 - [Changed, To do] Add the new lines to parser.toml
-  **Read labels** stops and shows the lines to add: delete the gojek and grab `instant_tags`, add the
-  Instant courier, `[order_id]`, `[ship_by]` and `[packing_list]`. **Show** opens the file.
+  Read labels stops and shows the lines to add: delete the gojek and grab `instant_tags`, add the
+  Instant courier, `[order_id]`, `[ship_by]` and `[packing_list]`. Show opens the file.
 - [Changed] An instant label is Gojek or Instant
-  Its pickup code is its tracking ID. *GKS* on the label means Gojek; every other instant label is
+  Its pickup code is its tracking ID. GKS on the label means Gojek; every other instant label is
   Instant, as its courier often changes after printing.
 - [Removed] The question about an instant label's tag word
 
@@ -171,7 +184,7 @@ Migration
   Instant labels are no longer Grab, so such a filter no longer catches them.
 
 ### Settings
-- [Changed] Couriers shows *Read after Kode Pengambilan* under Gojek and Instant
+- [Changed] Couriers shows Read after Kode Pengambilan under Gojek and Instant
 
 ### Data files
 - [Changed] `parser.toml` holds the Order ID, ship-by and packing-list rules
@@ -180,7 +193,7 @@ Migration
 ## 0.10.0-alpha.12 — 2026-12-15
 
 ### Day screen
-- [New] **Left out ▸** lists the pages left out
+- [New] Left out ▸ lists the pages left out
   By file and page, to print by hand from the input PDF.
 
 ### Reading labels
@@ -189,14 +202,14 @@ Migration
   with no Order ID. A label without a packing slip saves with no items.
 - [New] Questions for what a label does not print
   A page with no Order ID, an order with no tracking ID, orders whose courier is unclear: type the value
-  for this batch, or teach the app a form. **Skip**, **Skip all** or **Abort**.
+  for this batch, or teach the app a form. Skip, Skip all or Abort.
 - [New] A file that cannot be read is marked as soon as it is added
-  *Not a PDF*, *Password protected*, *Damaged PDF*, the same file twice, or a file a saved batch read.
-  **Read labels** stays grey until it is taken off.
+  Not a PDF, Password protected, Damaged PDF, the same file twice, or a file a saved batch read.
+  Read labels stays grey until it is taken off.
 - [New] A Warnings card counts what the read found
-  **Details** opens a table of each file's pages and orders. With nothing to warn about, the Sort screen
+  Details opens a table of each file's pages and orders. With nothing to warn about, the Sort screen
   opens at once; otherwise the files with something found move to the bottom.
-- [Improved] A mistake in `parser.toml` names its line, with **Show**
+- [Improved] A mistake in `parser.toml` names its line, with Show
 
 ### Sort screen
 - [Changed] The warnings are the same card as on New batch
@@ -206,27 +219,27 @@ Migration
 
 ### Data files
 - [New] `day.toml` keeps each batch's pages left out
-  Schema 3.2. A date saved before has none, and **Migrate** writes it as 3.2.
+  Schema 3.2. A date saved before has none, and Migrate writes it as 3.2.
 - [New] `parser.toml` can hold Order ID forms
-  **Add form** on the Order ID question writes them under `[order_id]`.
+  Add form on the Order ID question writes them under `[order_id]`.
 
 ## 0.10.0-alpha.11 — 2026-12-15
 
 ### Reading labels
-- [New] **New courier** on the logo question
+- [New] New courier on the logo question
   Type its name; the tracking ID box is filled from the label as a regex, with a line saying whether it
-  fits. **Add** names the logo with it. Check data's **Name** has it too.
+  fits. Add names the logo with it. Check data's Name has it too.
 
 ### Settings
 - [New] A Couriers group
-  Each courier with its tracking ID form. **Change** renames it or puts its form right; **Add** makes one.
+  Each courier with its tracking ID form. Change renames it or puts its form right; Add makes one.
 
 ## 0.10.0-alpha.10 — 2026-12-15
 
 ### Reading labels
 - [Fixed] A JNE label finds its shop in its account
   The shop question no longer asks about a shop an account already lists.
-- [New] **Skip** on the shop question
+- [New] Skip on the shop question
   Its orders save under No account, the shop as the label prints it. Listing that shop in an account later
   moves them there.
 - [New] A new data folder knows JNE labels
@@ -236,20 +249,20 @@ Migration
 
 ### Reading labels
 - [Changed] Every read stays on the file list
-  **Continue to the plan** goes on, so what the read found can be looked at first.
+  Continue to the plan goes on, so what the read found can be looked at first.
 - [Improved] Orders already saved today are named with their batch
   They print the same, so they are left out as before.
 - [New] An order saved earlier today with another label can be saved again
-  It waits under **Changed orders**: **Keep batch 1's** leaves it out, or pick the new copy.
-- [New] **Check** looks for the batch's orders on the 7 dates before
+  It waits under Changed orders: Keep batch 1's leaves it out, or pick the new copy.
+- [New] Check looks for the batch's orders on the 7 dates before
   Each is listed with its date, batch and whether the label is the same. It only warns.
 
 ### Sort screen
-- [New] The orders **Check** found are listed above the warnings
+- [New] The orders Check found are listed above the warnings
 
 ### Search
 - [Changed] An order saved again shows both copies
-  The older one says *Saved again in batch 2* and has no tick; a reprint prints the newer.
+  The older one says Saved again in batch 2 and has no tick; a reprint prints the newer.
 
 ### Data files
 - [Changed] `orders.csv` 2.2: a date may hold an order once per batch
@@ -259,7 +272,7 @@ Migration
 
 ### Search
 - [Changed] Search starts with the last 7 days
-  **Reset** sets the dates back to it too. The viewed day is still in the Dates list.
+  Reset sets the dates back to it too. The viewed day is still in the Dates list.
 - [Changed] Order ID and Tracking ID boxes are both there from the start
   Fill either one; a box left empty does not narrow the search.
 
@@ -267,8 +280,8 @@ Migration
 
 ### Settings
 - [Changed] Old dates lose only their output PDFs on their own
-  *Delete output PDFs of dates older than* starts at 30 days and stays off until you turn it on. Each start
-  deletes those output PDFs; the input PDFs and orders stay, so **Open** and **Print** make them again.
+  Delete output PDFs of dates older than starts at 30 days and stays off until you turn it on. Each start
+  deletes those output PDFs; the input PDFs and orders stay, so Open and Print make them again.
 - [Improved] The line under it says when it runs and what stays
 
 ### Data files
@@ -280,15 +293,15 @@ Migration
 
 ### Reading labels
 - [Changed] Repeated orders are settled on the file list
-  After **Read labels** the batch stays on the file list until nothing is left open, then **Continue to
-  the plan**. The Repeated orders screen and its choices are gone.
+  After Read labels the batch stays on the file list until nothing is left open, then Continue to
+  the plan. The Repeated orders screen and its choices are gone.
 - [New] A file printed again stops the read
   Two files with the same orders are both marked "Same 12 orders as file 2": take one off and read again.
 - [Changed] Copies that print the same are kept once without asking
   A line under the list counts the copies left out, by file.
 - [New] A changed order waits for your pick
   An order printed again with another courier or tracking ID lists each copy. Pick the one to save, or
-  **Leave out, save it later** and read its right file as a later batch.
+  Leave out, save it later and read its right file as a later batch.
 - [Improved] Each file in the list shows its number
   The lines about repeats and problems name files by these numbers.
 
@@ -297,7 +310,7 @@ Migration
 ### Sort screen
 - [New] The shops read, each with its orders
   One line under the header: "3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50". A shop missing
-  means its download is not in the batch. **Inputs ▸** lists each input PDF with its shops, pages and
+  means its download is not in the batch. Inputs ▸ lists each input PDF with its shops, pages and
   orders.
 
 ### Stats page
@@ -308,29 +321,29 @@ Migration
 
 ### Reading labels
 - [Fixed] Taking a file off keeps the other files' problems
-  After a read that stopped, **×** takes off only that file's problems; the others stay on their files
+  After a read that stopped, × takes off only that file's problems; the others stay on their files
   and the line under the list counts them again. Adding a file keeps them too.
 - [Fixed] Repeated orders stay on the right files
   Their G1 marks follow each file when one is taken off or added. A repeat stays while two of its
-  copies are still listed, and the files are numbered as the list now stands. **Review the repeats**
+  copies are still listed, and the files are numbered as the list now stands. Review the repeats
   shows only for the files that were read.
-- [Fixed] *Same file as* goes when that file is taken off
+- [Fixed] Same file as goes when that file is taken off
 
 ### Stats page
 - [Changed] Summary in the title bar is now Stats
-  The page it opens is titled Stats. A batch's **Summary** and **Day summary** stay as they were.
+  The page it opens is titled Stats. A batch's Summary and Day summary stay as they were.
 
 ## 0.10.0-alpha.3 — 2026-12-11
 
 ### Start
 - [New] A change that did not finish is asked about at start
   When Packing stopped in the middle of a save, a revert, a reprint or any other change, the next start
-  says what it was doing. **Resume** finishes it and checks it again; **Discard** puts the date back as
+  says what it was doing. Resume finishes it and checks it again; Discard puts the date back as
   it was.
 
 ### Day screen
 - [Changed] Revert takes the batch's input PDFs out of the date
-  Their numbers are free again, so the next batch's input PDFs follow on with no gap. **Save** still
+  Their numbers are free again, so the next batch's input PDFs follow on with no gap. Save still
   copies them into a folder you choose first.
 - [Changed] An amend numbers its input PDFs as if the batch were reverted first
 - [Changed] A batch whose orders a reprint holds cannot be reverted

@@ -54,6 +54,11 @@ test("an older schema runs from its raise to the build before the next one", () 
   assert.deepEqual(day.migrates, [{ schema: "3.0", from: "0.8.0", to: "0.9.0-beta.3" }]);
 });
 
+test("an older major number runs from the record's floor, 0.8.0, to the build before its replacement", () => {
+  const [orders] = versionSupport([{ file: "orders.csv", schema: "2.0", migrates: ["1.0"] }], changelog("0.9.0-beta.4"));
+  assert.deepEqual(orders.migrates, [{ schema: "1.0", from: "0.8.0", to: "0.9.0-beta.3" }]);
+});
+
 test("a schema replaced by the changelog's first release was saved by the release the record names", () => {
   const release = changelog("0.9.0").replace("## 0.9.0-beta.5", "## 0.9.0").split("\n## 0.9.0-beta.4")[0];
   const [, day] = versionSupport(schemas, release);

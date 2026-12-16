@@ -151,7 +151,7 @@ test("each build lists its pages once each, in the fixed order, each with its ch
   }
 });
 
-test("every change has a kind and a short headline without a full stop", () => {
+test("every change has a kind and a short headline without a full stop, in plain words", () => {
   for (const release of releases) {
     for (const section of release.sections) {
       for (const change of section.changes) {
@@ -159,6 +159,9 @@ test("every change has a kind and a short headline without a full stop", () => {
         assert.ok(KINDS.includes(change.kind), where);
         assert.ok(change.title.length <= 72, `${where}: a headline of at most 72 characters`);
         assert.ok(!change.title.endsWith("."), `${where}: a headline ends without a full stop`);
+        // The changelog screen draws plain words and `code`: a star would show as a star.
+        const words = `${change.title} ${change.detail ?? ""}`.replace(/`[^`]*`/g, "");
+        assert.ok(!words.includes("*"), `${where}: plain words, no ** or * marks`);
       }
     }
   }

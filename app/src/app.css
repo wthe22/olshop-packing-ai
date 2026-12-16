@@ -48,6 +48,12 @@
   --radius: 6px;
   --radius-lg: 10px;
   --font-mono: Consolas, "Cascadia Mono", monospace;
+  /* How wide a screen grows on a big window, so its rows keep their words, numbers and buttons
+     together; a smaller window is unchanged. The day's screens and the panels over them. */
+  --page-width: 80rem;
+  --panel-narrow: 60rem;
+  --panel-wide: 80rem;
+  --panel-text: 56rem;
 
   font-family: "Segoe UI", Inter, Avenir, Helvetica, Arial, sans-serif;
   font-size: 15px;

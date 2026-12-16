@@ -26,6 +26,10 @@ export interface Support {
   migrates: Migrated[];
 }
 
+// The record names this version for anything older than the changelog: the floor of an older major
+// number, which the record no longer has a line for (`parser.toml` 1 after 2 came).
+const FLOOR = "0.8.0";
+
 // The rows in the order the program lists its files, from the changelog's text. A file or a raised
 // minor number the record lacks is an error: the changelog's tests hold the record to the code.
 export function versionSupport(schemas: About["schemas"], changelog: string): Support[] {
@@ -35,8 +39,11 @@ export function versionSupport(schemas: About["schemas"], changelog: string): Su
   return schemas.map(({ file, schema, migrates }) => {
     const line = record.find((entry) => entry.file === file);
     if (!line) throw new Error(`The changelog's record has no line for ${file}`);
-    // The version that raised `older` to what it is: the major line's for `X.0`.
+    // The version that raised `older` to what it is: the major line's for `X.0` of this major
+    // number, the record's floor for an older major number.
+    const major = schema.split(".")[0];
     const sinceOf = (older: string) => {
+      if (older.split(".")[0] !== major) return FLOOR;
       if (older.endsWith(".0")) return line.since;
       const raise = minors.find((entry) => entry.file === file && entry.schema === older);
       if (!raise) throw new Error(`The changelog's record has no line for ${file} ${older}`);

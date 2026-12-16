@@ -1,7 +1,8 @@
 <script lang="ts">
   // The screens that open over the current one: Search, Stats, Accounts, Sort rules, Parse rules, Settings, Archive, and
   // Check data and the changelog (whose Close returns to Settings), in the shared
-  // frame with their titles. An open draft is kept; whether it shows is the shell's own state.
+  // frame with their titles, each as wide as its content needs and centred on a big window. An open
+  // draft is kept; whether it shows is the shell's own state.
   import type { Shell } from "./shell.svelte";
   import Overlay from "./Overlay.svelte";
   import SearchScreen from "./SearchScreen.svelte";
@@ -19,7 +20,7 @@
 </script>
 
 {#if shell.overlay === "search"}
-  <Overlay title={texts.search.title} onClose={shell.closeOverlay}>
+  <Overlay title={texts.search.title} width="var(--panel-wide)" onClose={shell.closeOverlay}>
     <SearchScreen
       day={shell.day}
       today={shell.today}
@@ -28,7 +29,7 @@
     />
   </Overlay>
 {:else if shell.overlay === "summary"}
-  <Overlay title={texts.range.title} onClose={shell.closeOverlay}>
+  <Overlay title={texts.range.title} width="var(--panel-wide)" onClose={shell.closeOverlay}>
     <RangeSummaryScreen
       today={shell.today}
       writing={shell.writing}
@@ -37,7 +38,7 @@
     />
   </Overlay>
 {:else if shell.overlay === "accounts"}
-  <Overlay title={texts.accounts.title} onClose={shell.closeOverlay}>
+  <Overlay title={texts.accounts.title} width="var(--panel-narrow)" onClose={shell.closeOverlay}>
     <AccountsScreen />
   </Overlay>
 {:else if shell.overlay === "sort-rules"}
@@ -55,7 +56,7 @@
     <ParseRulesScreen />
   </Overlay>
 {:else if shell.overlay === "settings"}
-  <Overlay title={texts.settings.title} onClose={shell.closeOverlay}>
+  <Overlay title={texts.settings.title} width="var(--panel-narrow)" onClose={shell.closeOverlay}>
     <SettingsScreen
       about={shell.about}
       dataFolder={shell.dataFolder}
@@ -69,15 +70,15 @@
     />
   </Overlay>
 {:else if shell.overlay === "archive"}
-  <Overlay title={texts.archive.title} onClose={shell.closeOverlay}>
+  <Overlay title={texts.archive.title} width="var(--panel-narrow)" onClose={shell.closeOverlay}>
     <ArchiveScreen archiving={shell.archiving} today={shell.today} />
   </Overlay>
 {:else if shell.overlay === "changelog" && shell.about}
-  <Overlay title={texts.settings.changelog} onClose={() => shell.navigate("settings")}>
+  <Overlay title={texts.settings.changelog} width="var(--panel-text)" onClose={() => shell.navigate("settings")}>
     <ChangelogScreen version={shell.about.version} />
   </Overlay>
 {:else if shell.overlay === "check-data"}
-  <Overlay title={texts.check.title} onClose={() => shell.navigate("settings")}>
+  <Overlay title={texts.check.title} width="var(--panel-narrow)" onClose={() => shell.navigate("settings")}>
     <CheckDataScreen {shell} />
   </Overlay>
 {/if}

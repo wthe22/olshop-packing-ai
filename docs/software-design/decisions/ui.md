@@ -144,8 +144,11 @@ The owner looks an order up by its Order ID first (2026-11-23).
 **Decision.** The owner's screens are now 1920 × 1080 at 100 % on a 24–27 inch monitor, both the dev and the
 prod PC (about 1920 × 1000 CSS px in the window), mostly windowed, rarely maximized; 1920 × 1080 at 125 %
 (1536 × 800) and the small 1366 × 768 at 125 % (1093 × 580) are still checked. A screen over the current one
-(Sort rules, Parse rules) is a centred panel as wide as its content needs, not the whole window, so on a big
-screen a button stays by what it acts on and nothing spreads across an empty card.
+is a centred panel as wide as its content needs, not the whole window: Accounts, Settings, Cleanup and Check
+data 60 rem, the changelog 56 rem, Sort rules 67 rem, Search and Stats 80 rem, Parse rules 88 rem. The day's
+screens (the day, a new batch, the plan, the day summary) stand in a centred column of 80 rem. So on a big
+screen a button stays by what it acts on and nothing spreads across an empty card; a smaller window looks as
+before.
 
 **Why.** The owner's words (2026-12-16): "at sort rules, if the screen is big, the move up, down, delete
 button becomes so far on the right", "bcs my prod pc used to use a small screen, everything is optimized for

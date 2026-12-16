@@ -11,7 +11,16 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
-- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.19: Parse rules View / Edit; Sort rules buttons by their
+- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.20: every screen keeps its rows together on a big
+  screen.** The owner's words of 2026-12-16: "now many things just looks weird on large screen"
+  ([D-UI-45](../../software-design/decisions/ui.md)). The day, a new batch, the plan and the day summary stand
+  in a centred column with one edge; Search, Stats, Accounts, Settings, Cleanup, Check data and the changelog
+  are centred panels as wide as their content; a smaller window looks as before. Also fixed: Settings ›
+  Version support for the old `parser.toml`, and star marks in the changelog. What to do: use the program
+  maximized and windowed for a day's batch, and open each panel. Where to answer: in chat. With each answer:
+  change the part named, in the next alpha ([UI log](../ui-log.md#every-screen-on-a-big-screen), look 1; the
+  reviewer's older findings not taken are listed there).
+- **Handoff of 2026-12-16 — v0.10.0-alpha.19: Parse rules View / Edit; Sort rules buttons by their
   group; panels fit a big screen.** The owner's words of 2026-12-16: "on save, stay on this view", "just make a
   button on top for edit/view … its not possible to select and copy the text", "the add button right aligned
   with just a + icon", "the column size looks weird", "why even add + button on view mode"
@@ -23,7 +32,7 @@ The status block holds the handoffs since the last release, newest first. A rele
   after Boxes / Text. What to do: on Parse rules copy a pattern, press **Edit**, save a change, add a profile;
   on Sort rules look at a group's buttons with the window wide. Where to answer: in chat. With each answer:
   change the part named, in the next alpha ([UI log](../ui-log.md): Parse rules is at look 4, Sort rules at
-  look 1). Next: every other screen pictured at 1920 × 1000 and fixed where it spreads apart.
+  look 1).
 - **Handoff of 2026-12-16 — v0.10.0-alpha.18: label profiles compared in one table; `parser.toml`
   1.0 migrated.** The owner's words of 2026-12-16: "show more infos there. now its tiring to check each profile
   by pressing change", "name the label profile "Default" for all of them", "info comparing should be a higher
