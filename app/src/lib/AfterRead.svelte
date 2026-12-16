@@ -7,7 +7,7 @@
   import { onMount, untrack } from "svelte";
   import * as batch from "./api/batch";
   import { addCourier, setCourierForm, type NewCourier } from "./api/couriers";
-  import { profilesOn } from "./api/parseRules";
+  import { newCourierProfile, profilesOn } from "./api/parseRules";
   import * as read from "./api/read";
   import { type Asked, LogoPrompt, needsLogoPrompt } from "./logoPrompt";
   import { type Question, ReadQuestions, needsQuestions } from "./readQuestions";
@@ -29,7 +29,7 @@
   } = $props();
 
   let couriers = $state<string[]>(untrack(() => result.couriers));
-  let profiles = $state<string[]>(untrack(() => result.profiles));
+  let profiles = $state<batch.ProfileOn[]>(untrack(() => result.profiles));
   let busy = $state(false);
   let error = $state<string | null>(null);
 
@@ -80,14 +80,16 @@
 
   // *New courier* on the logo prompt: the courier and its profile written, then the logo named it.
   async function newCourierForLogo(edit: NewCourier): Promise<string | null> {
+    let made;
     try {
       const rules = await addCourier(edit);
       couriers = rules.couriers.map((courier) => courier.name);
       profiles = profilesOn(rules);
+      made = newCourierProfile(rules, edit.name);
     } catch (e) {
       return String(e);
     }
-    await answerLogo({ kind: "profile", name: edit.name });
+    await answerLogo({ kind: "profile", ...made });
     return null;
   }
 

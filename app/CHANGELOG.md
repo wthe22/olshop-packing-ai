@@ -40,6 +40,29 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.18 — 2026-12-16
+
+### Start
+- [New] Parse rules of an older format are migrated
+  **Migrate** keeps the old file as `parser 1.0.toml` and writes the new one, each courier's logos and tracking ID in a label profile named *Default*.
+
+### Reading labels
+- [Changed] Logo buttons show *SPX · Hemat* when a courier has two profiles
+  A courier with one profile shows its name alone.
+
+### Parse rules
+- [Improved] Label profiles are compared in one table
+  Each courier with its profiles under it: tracking IDs as *No. Resi:* and the pattern, keywords and logos side by side.
+- [Changed] A row opens its form; there is no **Change**
+- [Improved] A courier's profiles stand A–Z
+  In the table, beside the form, on Couriers and on the logo buttons; `parser.toml` keeps its order.
+- [Improved] A profile's form has every profile beside it
+  Another one opens in one press; unsaved changes are asked about first.
+- [New] **Reset** puts a form back as saved
+  On a profile's and a courier's form, and in place of **Cancel** on Order ID, Ship by and Packing list.
+- [Changed] A courier's first profile is named *Default*
+  Names need to differ only within one courier. Profiles already named after their courier keep their names.
+
 ## 0.10.0-alpha.17 — 2026-12-16
 
 ### Parse rules

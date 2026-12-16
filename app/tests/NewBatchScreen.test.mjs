@@ -159,7 +159,10 @@ const readOf = (names, extra) => ({
   earlier: null,
   logos: [],
   couriers: ["J&T Express", "SiCepat"],
-  profiles: ["J&T Express", "SiCepat"],
+  profiles: [
+    { courier: "jnt", courier_name: "J&T Express", name: "Default" },
+    { courier: "sicepat", courier_name: "SiCepat", name: "Default" },
+  ],
   shops: { accounts: [], shops: [] },
   report: { summary: [], files: [] },
   questions: { order_ids: [], tracking_ids: [], couriers: [] },
@@ -315,7 +318,10 @@ test("New courier on the logo question writes the courier, then names the logo w
   const named = { ...result, logos: [], couriers: ["J&T Express", "JNE"] };
   const calls = useBackend({
     read_labels: () => result,
-    courier_add: ({ edit }) => ({ couriers: [], profiles: [{ name: edit.name, enabled: true }] }),
+    courier_add: ({ edit }) => ({
+      couriers: [{ code: "jne", name: edit.name }],
+      profiles: [{ name: "Default", courier_code: "jne", enabled: true }],
+    }),
     answer_logo: () => named,
   });
   inWindow();
@@ -333,7 +339,7 @@ test("New courier on the logo question writes the courier, then names the logo w
     ["courier_add", "answer_logo"],
   );
   assert.deepEqual(sent[0].args.edit, { name: "JNE", tracking_id: "TG\\d{10}" });
-  assert.deepEqual(sent[1].args.answer, { kind: "profile", name: "JNE" });
+  assert.deepEqual(sent[1].args.answer, { kind: "profile", courier: "jne", name: "Default" });
 });
 
 const at = (input, page) => ({ input, page });

@@ -9,13 +9,18 @@ use toml_edit::{DocumentMut, InlineTable, Item, Table, Value};
 
 use super::couriers::tables;
 use super::lists::set_list;
+use super::profiles::is_profile;
 use super::{Workflows, WorkflowsError, load_workflows};
+use crate::ids::CourierCode;
 
 /// What the owner said a header image is.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LogoIs {
-    /// A logo of the label profile of this name.
-    Profile(String),
+    /// A logo of the label profile of this name of this courier.
+    Profile {
+        courier: CourierCode,
+        name: String,
+    },
     NotCourier,
 }
 
@@ -31,12 +36,12 @@ pub fn remember_logo(
     load_workflows(text, config)?;
     let mut doc = DocumentMut::from_str(text).expect("a file the rules loaded from is TOML");
     match logo {
-        LogoIs::Profile(name) => {
+        LogoIs::Profile { courier, name } => {
             let profile = (tables(&mut doc, "label_profile").iter_mut())
-                .find(|table| table.get("name").and_then(Item::as_str) == Some(name.as_str()));
+                .find(|table| is_profile(table, courier, name));
             match profile {
                 Some(table) => push_logo(table, hash),
-                None => return Err(no_profile(name)),
+                None => return Err(no_profile(courier, name)),
             }
         }
         LogoIs::NotCourier => {
@@ -87,11 +92,14 @@ fn push_logo(table: &mut Table, hash: &str) {
 }
 
 /// A label profile the answer names that the file does not hold.
-fn no_profile(name: &str) -> WorkflowsError {
+fn no_profile(courier: &CourierCode, name: &str) -> WorkflowsError {
     WorkflowsError {
         file: super::PARSER_FILE,
         line: 0,
         col: 0,
-        message: format!("there is no label profile {name:?}"),
+        message: format!(
+            "there is no label profile {name:?} of courier {:?}",
+            courier.as_str()
+        ),
     }
 }

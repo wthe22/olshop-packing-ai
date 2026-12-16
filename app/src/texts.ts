@@ -115,6 +115,9 @@ export const texts = {
       `${count(pages, "page", "pages")} · ${count(orders, "order", "orders")}`,
     // The label page the logo is on, read by a screen reader.
     page: "The label page",
+    // A label profile's button: its courier alone when no other profile of that courier is on, else
+    // "SPX · Hemat".
+    profile: (courier: string, name: string, alone: boolean) => (alone ? courier : `${courier} · ${name}`),
     notCourier: "Not a courier",
     dontKnow: "I don't know",
     skipAll: "Skip all",

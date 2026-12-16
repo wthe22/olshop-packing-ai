@@ -11,7 +11,21 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
-- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.17: Parse rules in tabs and tables; Check all.** The
+- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.18: label profiles compared in one table; `parser.toml`
+  1.0 migrated.** The owner's words of 2026-12-16: "show more infos there. now its tiring to check each profile
+  by pressing change", "name the label profile "Default" for all of them", "info comparing should be a higher
+  priority", "displayed like inline code blocks", "just open edit view on row press", "for editing, i think 1
+  is good. i would also like a save, discard/reset, cancel" ([D-UI-43](../../software-design/decisions/ui-screens.md));
+  "the app needs to be able to migrate from v1.0 to v2.0" ([D-APP-64](../../software-design/decisions/app.md));
+  "is the profile names sorted? it better be … i mean at the ui", plain A–Z.
+  Label profiles is one table, each courier with its profiles under it, A–Z; a row opens its form beside every
+  profile; **Reset** on the forms; new couriers get a profile named *Default*. The start migrates a 1.0
+  `parser.toml`, keeping the old file as `parser 1.0.toml`. Builds alpha.16 and alpha.17 refuse a file where
+  two couriers each have a *Default*: update every PC together. What to do: start a copy of the live install
+  with this build, press **Migrate**, then on Parse rules compare the profiles and open a few. Where to
+  answer: in chat. With each answer: change the part named, in the next alpha ([UI log](../ui-log.md): Parse
+  rules is at look 3).
+- **Handoff of 2026-12-16 — v0.10.0-alpha.17: Parse rules in tabs and tables; Check all.** The
   owner's words of 2026-12-16: "the couriers could just use table layout … i dont like that its a dialog
   inside a bigger dialog … the use should just be enable or something", "make the enable or disable
   separate … on top" ([D-UI-42](../../software-design/decisions/ui-screens.md)); "make a button to continue

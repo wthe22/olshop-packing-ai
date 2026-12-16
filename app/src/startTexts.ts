@@ -2,20 +2,40 @@
 // (start.md, *Read-only*).
 
 export const startTexts = {
-  // The dates saved by an older schema of the same major number, asked about before any date opens: a
-  // line why and a general note, the plain changes and the dates behind *Details*.
+  // The dates saved by an older schema of the same major number, and parse rules of an older format,
+  // asked about before any date opens: a line why and a general note, the plain changes, the parse rules
+  // and the dates behind *Details*. `count` is the dates; `rules` whether the parse rules are asked
+  // about too.
   migration: {
-    title: "Some dates are in an older format",
-    why: (count: number) =>
-      count === 1
-        ? "1 date was saved by an older version. Migrate it to make it compatible with this version."
-        : `${count} dates were saved by an older version. Migrate them to make them compatible with this version.`,
-    note: (count: number) =>
-      `Note: after migrating, older versions of Packing may not be able to open or change ${count === 1 ? "it" : "them"}.`,
-    left: (count: number) =>
-      count === 1
-        ? "1 date could not be migrated and stays as it is."
-        : `${count} dates could not be migrated and stay as they are.`,
+    title: (count: number, rules: boolean) => {
+      if (!rules) return "Some dates are in an older format";
+      return count === 0 ? "The parse rules are in an older format" : "Some files are in an older format";
+    },
+    why: (count: number, rules = false) => {
+      const dates = count === 1 ? "1 date" : `${count} dates`;
+      const what = rules ? (count === 0 ? "The parse rules" : `The parse rules and ${dates}`) : dates;
+      const them = rules || count !== 1 ? "them" : "it";
+      return `${what} ${rules || count !== 1 ? "were" : "was"} saved by an older version. Migrate ${them} to make ${them} compatible with this version.`;
+    },
+    note: (count: number, rules = false) =>
+      `Note: after migrating, older versions of Packing may not be able to open or change ${count === 1 && !rules ? "it" : "them"}.`,
+    // After a migration that left something: the parse rules, the dates or both.
+    left: (count: number, rules = false) => {
+      const dates =
+        count === 1
+          ? "1 date could not be migrated and stays as it is."
+          : `${count} dates could not be migrated and stay as they are.`;
+      if (!rules) return dates;
+      const own = "The parse rules could not be migrated and stay as they are.";
+      return count === 0 ? own : `${own} ${dates}`;
+    },
+    // The parse rules' part of *Details*: what migrating them changes, and their row.
+    rules: "Parse rules",
+    rulesFile: "parser.toml",
+    rulesChanges: (backup: string) => [
+      "Each courier's logos, tracking ID and words become a label profile named Default",
+      `The old file is kept as ${backup}`,
+    ],
     details: "Details",
     whatChanges: "What changes",
     dates: "Dates",

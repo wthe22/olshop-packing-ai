@@ -135,6 +135,14 @@ export interface ShopOrders {
   orders: number;
 }
 
+// A label profile that is on, as the logo prompt offers it: its courier's code and name, and its own
+// name, unique among that courier's profiles only.
+export interface ProfileOn {
+  courier: string;
+  courier_name: string;
+  name: string;
+}
+
 // What reading ends with.
 export interface ReadResult {
   files: number;
@@ -154,8 +162,8 @@ export interface ReadResult {
   amend: number | null;
   // The courier names the courier questions offer, in `parser.toml` order.
   couriers: string[];
-  // The names of the label profiles that are on: the logo prompt's buttons.
-  profiles: string[];
+  // The label profiles that are on, in file order: the logo prompt's buttons.
+  profiles: ProfileOn[];
   // The header-band images the courier data does not know; empty when every logo is
   // known and no prompt is needed.
   logos: LogoView[];
@@ -249,7 +257,7 @@ export interface AmendStart {
 // The owner's answer about one unseen logo, as Rust's `LogoAnswer`
 // reads it (`kind` is the tag). *Skip all* is the screen's alone: it sends nothing.
 export type LogoAnswer =
-  | { kind: "profile"; name: string }
+  | { kind: "profile"; courier: string; name: string }
   | { kind: "not_courier" }
   | { kind: "skip" };
 

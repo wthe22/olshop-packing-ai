@@ -284,3 +284,39 @@ file. no need to say move out".
 **Applies to.** [parser](../rules-file/parser.md), [reading](../labels/reading.md),
 [courier](../labels/courier.md), [Parse rules](../ui/parse-rules.md), [New batch](../ui/new-batch.md),
 [data](../data/README.md).
+Since [D-APP-64](#d-app-64--a-profile-is-named-within-its-courier-default-first-parsertoml-10-migrated), a
+profile's name is unique within its courier only, and a 1.x `parser.toml` is migrated at start.
+
+## D-APP-64 — A profile is named within its courier, *Default* first; `parser.toml` 1.0 migrated
+
+**Decision.**
+
+- **Named within its courier.** A label profile is found by its `courier_code` and its `name`; the name is
+  unique among that courier's profiles only, case ignored, so every courier may have a *Default*. A name
+  given twice to one courier is refused at its line. The logo prompt's answer names both, and its buttons
+  show the courier alone when it has one profile that is on, else *SPX · Hemat*.
+- ***Default* first.** The bundled `parser.toml` names every profile *Default*; *New courier* makes its
+  profile *Default*; a new profile of a courier with no *Default* starts with that name. Profiles already
+  in the owner's file keep their names; the owner renames them by hand.
+- **Still 2.0.** Names that repeat across couriers need no new schema: `parser.toml` stays 2.0, and a
+  2.0 copy from before this one refuses such a file at the second name's line until it is updated.
+- **1.0 migrated.** A `parser.toml` of schema 1.x is no longer refused. At start the migration question of
+  [D-APP-33](#d-app-33--migrations-ask-first-read-only-writes-nothing) names it with the dates: **Migrate** keeps the old file beside
+  it as `parser 1.0.toml` (another free name when that one is taken; never overwritten) and writes the 2.0
+  file; **Open read-only** reads it converted in memory and writes nothing. Each courier clue becomes a
+  profile *Default* with its logos (logos and shapes alike), tracking ID, caption and words as keywords, a
+  logo's description taken from the bundled file when it has the hash; an older file's `instant_tags` are
+  replaced as v0.10.0-alpha.13 asked by hand (the Instant courier and the bundled Gojek and Instant
+  profiles); the Order ID forms and captions, the ship-by captions (each in the bundled format when the
+  bundled file has the caption, else in both `%d/%m/%Y` and `%d-%m-%Y`, as 1.0 read them) and the
+  packing-list words are carried over, the bundled rules standing in for those an older file lacks. A file
+  whose conversion fails a check is left as it is and named with why.
+
+**Why.** The owner (2026-12-16): "i also would like to name the label profile "Default" for all of them.
+there's no point in using label profile name if everything it does is say the courier name." Asked how to
+let names repeat, the owner chose to stay on 2.0: "prod is still at 1.0". Asked about the profiles already
+named after their courier: "No, leave them". Then: "the app needs to be able to migrate from v1.0 to v2.0.
+this migration feature is necessary"; asked whether to keep the old file, "Keep it".
+
+**Applies to.** [parser](../rules-file/parser.md), [courier](../labels/courier.md),
+[Parse rules](../ui/parse-rules.md), [start](../ui/start.md), [New batch](../ui/new-batch.md).

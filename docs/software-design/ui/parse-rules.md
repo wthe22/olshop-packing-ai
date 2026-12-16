@@ -3,19 +3,20 @@
 How labels are read, from the data folder's `parser.toml` ([parser](../rules-file/parser.md)), edited
 without typing the file: the couriers, their label profiles, the Order ID, the ship-by date and the
 packing list ([D-UI-40](../decisions/ui-screens.md), [D-UI-42](../decisions/ui-screens.md),
-[D-APP-62](../decisions/app.md)). **Parse rules** in the title bar opens it over the current screen, beside
+[D-UI-43](../decisions/ui-screens.md), [D-APP-62](../decisions/app.md), [D-APP-64](../decisions/app.md)). **Parse rules** in the title bar opens it over the current screen, beside
 **Sort rules**.
 
 **What the owner does here.** Comes after a read named a label wrongly or not at all, or after a platform
 changed its labels: to change one label profile (a tracking ID, a keyword), rename or add a courier, or
 switch a profile off to try another; seldom to change the Order ID, ship-by or packing-list rules. Looks
-first for a courier or a profile by its name. It holds about 15 couriers, 20 label profiles and a few rules
-of each list. Two profiles of one courier are told apart by the names the owner gives them.
+first for a courier, then compares its profiles: how each reads the tracking ID, its keywords, its logos.
+It holds about 15 couriers, 20 label profiles and a few rules of each list. A courier's first profile is
+*Default*; others of the same courier are told apart by the names the owner gives them.
 
 **How it is drawn.** A tab for each part, so each part fits the screen alone: many of one kind are a table
 with column heads, as Cleanup and Check data; a list of rules is its rows of boxes, edited in place, as a
-Sort rule's groups. A courier or a profile is edited in place of its table, in the same tab, never in a
-dialog over the page.
+Sort rule's groups. A table's row opens its form when pressed anywhere, with no **Change** button. A courier
+or a profile is edited in place of its table, in the same tab, never in a dialog over the page.
 
 ```
 ┌ Parse rules ───────────────────────────────────────────────────────────────────── [×] ┐
@@ -23,10 +24,10 @@ dialog over the page.
 │ The names orders show. A label gets its courier from a label profile.                   │
 │ ┌──────────────────────────────────────────────────────────────────────────────────────┐│
 │ │ COURIER            LABEL PROFILES                                                     ││
-│ │ J&T Express        (J&T Express) (J&T web)                                   [Change] ││
-│ │ Gojek              (Gojek instant)                                           [Change] ││
-│ │ Grab               None                                                      [Change] ││
-│ │ …, a row each courier of parser.toml                                                  ││
+│ │ J&T Express        (Default) (Web)                                                    ││
+│ │ Gojek              (Default)                                                          ││
+│ │ Grab               None                                                               ││
+│ │ …, a row each courier of parser.toml; pressing a row opens its form                   ││
 │ │ + New courier                                                                         ││
 │ └──────────────────────────────────────────────────────────────────────────────────────┘│
 └─────────────────────────────────────────────────────────────────────────────────────────┘
@@ -34,17 +35,17 @@ dialog over the page.
 
 | Tab | Line under the tabs | Card |
 |---|---|---|
-| Couriers | *The names orders show. A label gets its courier from a label profile.* | **Courier** and **Label profiles** (a chip each profile that names it, a disabled one dashed and faint with *Disabled* as its tooltip; *None* when none), each with **Change**, in file order; **+ New courier** in the card's foot |
-| Label profiles | *One for each label layout of a courier. A label gets that courier when its logo and tracking ID fit.* | **Label profile** and **Courier**, each with **Change**, in the couriers' order, a courier's profiles together; a disabled profile greyed, *Disabled* beside its name; **+ New profile** in the foot. Under the card, only when there are any, a row *Not couriers: 5 images*, *The buying channels' strips, never asked about.* with **Forget** |
+| Couriers | *The names orders show. A label gets its courier from a label profile.* | **Courier** and **Label profiles** (a chip each profile that names it, a disabled one dashed and faint with *Disabled* as its tooltip; *None* when none), A–Z, a row opening its courier's form; **+ New courier** in the card's foot |
+| Label profiles | *One for each label layout of a courier. A label gets that courier when its logo and tracking ID fit.* | [The profiles' table](#the-profiles-table). Under the card, only when there are any, a row *Not couriers: 5 images*, *The buying channels' strips, never asked about.* with **Forget** |
 | Order ID | *Tried from the top. With Read after, the ID right after those words.* | The [rule rows](#rule-rows): **Read after**, **Pattern**, **Description** |
 | Ship by | *Tried from the top: the date right after those words, in its format: %d day, %m month, %Y year.* | The rule rows: **Read after**, **Format**, **Description**; a format that does not read a whole date is refused on **Save** |
 | Packing list | *A page headed by one of these, with no courier logo, is the shop's packing list, not a label.* | A box each heading, **×** and **+ Add** |
 
-The tabs keep their place while their card changes. **Change**, **+ New courier** and **+ New profile** put
-the form in the card's place, with the courier's or profile's name (*New courier*, *New profile*) in place of
-the line under the tabs; **Cancel**, **Save** and the tab itself bring the table back. A tab left with
-unsaved changes, by another tab or its own, asks first: *Discard the changes?* — *They are not saved yet and
-will be lost.* [Discard] [Cancel]. Esc in a courier or profile form is **Cancel**.
+The tabs keep their place while their card changes. A row, **+ New courier** and a courier's **+ Add** put
+the form in the card's place, with what it is open for (*Grab*, *New courier*, *SPX · Hemat*, *SPX · New
+profile*) in place of the line under the tabs; **Cancel**, **Save** and the tab itself bring the table back.
+A tab left, or another profile opened, with unsaved changes asks first: *Discard the changes?* — *They are not
+saved yet and will be lost.* [Discard] [Cancel]. Esc in a courier or profile form is **Cancel**.
 
 Each **Save**, **Forget** and **Delete** writes `parser.toml` at once; the next read uses it. A batch already
 read keeps the rules it was read with. The file is edited in place: the owner's comments, everything the
@@ -53,8 +54,55 @@ over the form's foot and nothing is written. Read-only: the tabs work; every oth
 box is shut.
 
 Every form's foot is the same band, kept in view at the screen's foot: **Delete** at the left where there is
-one, then *Unsaved changes* while there are, **Cancel** and **Save**, grey while nothing is changed. The
-forms are as wide as the screen up to a cap, so a wide screen keeps them readable.
+one, then *Unsaved changes* while there are, **Reset** (the boxes back as the file has them, the form stays)
+where there is something to put back, **Cancel** (the table back) where there is a table to go back to,
+and **Save**; **Reset** and **Save** are grey while nothing is changed, **Save** saying *Nothing changed yet*
+on hover. A list of rules shows its column heads only over rows. A list's tab has no table, so its
+form has **Reset** and **Save** only. The forms are as wide as the screen up to a cap, so a wide screen keeps
+them readable.
+
+## The profiles' table
+
+Made for comparing: every courier with its profiles under it, so a courier's layouts are read side by side,
+column by column ([D-UI-43](../decisions/ui-screens.md)).
+
+```
+│ LABEL PROFILE        TRACKING ID                        KEYWORDS                   LOGOS │
+│ J&T Express                                                                    + Add │
+│     Default          `J[XY]\d{10}`                       (jet.co.id)                    2 │
+│     December  Disabled  No. Resi: `JP\d{10}`             None                           1 │
+│     Shopee style     `JD\d{10}`                          None                           1 │
+│                      No. Resi: `J[XY]\d{10}`                                             │
+│ Grab  No label profile                                                         + Add │
+```
+
+- **A courier's row**: its name in bold over its profiles, a stronger line above it, *No label profile*
+  beside it when none names it, and **+ Add** right after: a new profile of that courier. While its
+  profiles scroll, it stays under the column heads, so the courier is never out of sight.
+- **A profile's row**, indented under its courier, A–Z (case ignored, numbers in number order; the file keeps
+  its own order): **Label profile** (its name; *Disabled*
+  beside it and the whole row faint while it is off), **Tracking ID** (a line each rule, in order: the words
+  it is read after and a colon, then the pattern as code, mono in a box; the pattern alone when read
+  anywhere; the rule's description on hover; *None*), **Keywords** (a chip each; *None*) and **Logos** (how many, faint at 0). Pressing the
+  row anywhere opens its form.
+
+## Editing a profile
+
+A profile's row or a courier's **+ Add** turns the tab into the profile form with every courier and profile
+beside it, as the table lists them: the one open marked and kept in view, a new one shown as *New profile*
+under its courier, *Disabled* beside one that is off. Pressing another profile there opens it in one
+press. The page scrolls; the list stays in view beside the form, scrolling on its own when it is longer than
+the screen, and the form's foot band stays at the bottom.
+
+```
+│ SPX · Hemat                                                                             │
+│ ┌──────────────────┐ ┌──────────────────────────────────────────────────────────────┐ │
+│ │ J&T Express      │ │ (●─) Enabled  Labels are read with it.                        │ │
+│ │     Default      │ │ Name   [Hemat         ]  …  the profile form                 │ │
+│ │ SPX              │ │                                                              │ │
+│ │ ▌   Hemat        │ │ [Delete]      Unsaved changes  [Reset]  [Cancel]  [Save]      │ │
+│ └──────────────────┘ └──────────────────────────────────────────────────────────────┘ │
+```
 
 ## The courier form
 
@@ -65,7 +113,7 @@ forms are as wide as the screen up to a cap, so a wide screen keeps them readabl
 
 - **Name**: what orders show. **+ New courier** also has **Tracking ID**, as on the logo prompt
   ([D-UI-38](../decisions/ui-screens.md)) but optional: the pattern of the new label profile's tracking ID.
-  The courier goes after the others, with a label profile of its name.
+  The courier goes after the others, with a label profile named *Default*.
 - **Delete**, only for a courier that is written, asks *Delete Grab?* — *Orders saved with it show grab
   instead of its name.* (with *Its 2 label profiles go too.* first when it has any) [Delete] [Cancel], then
   takes the courier and its profiles out of the file. It is grey while a sort rule picks the courier
@@ -79,7 +127,7 @@ Whether the profile is read stands on top, apart from what it reads, as a Sort r
 ```
 │ (●─) Enabled  Labels are read with it.                                        │
 │───────────────────────────────────────────────────────────────────────────────│
-│ Name          [Gojek instant                     ]                            │
+│ Name          [Default                           ]                            │
 │ Courier       [Gojek                           ▾ ]                            │
 │ Tracking IDs  Tried from the top. With Read after, the ID right after those … │
 │ READ AFTER          PATTERN                   DESCRIPTION                     │
@@ -90,20 +138,22 @@ Whether the profile is read stands on top, apart from what it reads, as a Sort r
 │ + Add                                                                         │
 │ Logos         The logos named for it when labels were read. × forgets one: …  │
 │ [red J&T, 975x377 px                                               ] ×        │
-│ [Delete]                                  Unsaved changes  [Cancel]  [Save]   │
+│ [Delete]                        Unsaved changes  [Reset]  [Cancel]  [Save]   │
 ```
 
 - **The switch**: *Enabled* — *Labels are read with it.*; *Disabled* — *Labels are read as if it were not
   there, and its logos are asked about again.* For trying a profile out. **Save** writes it with the rest.
-- **Name**: unique, whatever its case; the logo prompt's buttons show it.
+- **Name**: unique among its courier's profiles, whatever its case, so every courier may have a *Default*.
+  A new profile of a courier with none of that name starts as *Default*. The logo prompt's buttons show the
+  courier alone when it has one profile that is on, else the courier and the name: *SPX · Hemat*.
 - **Courier**: the courier it names.
 - **Tracking IDs**: the [rule rows](#rule-rows), **Read after** empty: anywhere on the label.
 - **Keywords**: words that name the courier on a label with no logo, each matched whole and as written, a
   box each, **×** and **+ Add**.
 - **Logos**: only when it has any, a box each for its description (the hash is not shown), **×** to
   forget it: the next read asks about it again.
-- **Delete**, only for a profile that is written, asks *Delete Gojek instant?* — *Its courier stays. The next
-  read asks about its logos again.* [Delete] [Cancel].
+- **Delete**, only for a profile that is written, asks *Delete Gojek · Default?* — *Its courier stays. The
+  next read asks about its logos again.* [Delete] [Cancel].
 
 ## Rule rows
 

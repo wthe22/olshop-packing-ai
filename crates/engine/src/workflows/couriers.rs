@@ -15,17 +15,20 @@ use super::profiles::{ProfileEdit, TrackingEdit, add_profile_to};
 use super::{Workflows, WorkflowsError, load_workflows};
 use crate::ids::CourierCode;
 
+/// The name of the label profile a new courier gets.
+pub const DEFAULT_PROFILE: &str = "Default";
+
 /// A courier as the logo prompt's and the read questions' *New courier* makes it: its name, and the
-/// pattern its tracking ID fits, none for a courier no label names by an ID. A label profile of the
-/// same name is made with it.
+/// pattern its tracking ID fits, none for a courier no label names by an ID. A label profile named
+/// `DEFAULT_PROFILE` is made with it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NewCourier {
     pub name: String,
     pub tracking_id: Option<String>,
 }
 
-/// The parser's text with the courier added after the others and a label profile of its name, the
-/// rules it now holds with `config`, and the code it was given: made from its name, unique in the
+/// The parser's text with the courier added after the others and a label profile named
+/// `DEFAULT_PROFILE`, the rules it now holds with `config`, and the code it was given: made from its name, unique in the
 /// file.
 pub fn add_courier(
     parser: &str,
@@ -34,9 +37,6 @@ pub fn add_courier(
 ) -> Result<(String, Workflows, CourierCode), CourierError> {
     let workflows = load_workflows(parser, config)?;
     let name = free_name(&edit.name, &workflows, None)?;
-    if (workflows.profiles.iter()).any(|profile| profile.name.eq_ignore_ascii_case(&name)) {
-        return Err(CourierError::NameTaken(name));
-    }
     let code = new_code(&name, &workflows);
     let mut doc = DocumentMut::from_str(parser).expect("a file the rules loaded from is TOML");
     let mut table = Table::new();
@@ -44,7 +44,7 @@ pub fn add_courier(
     table.insert("name", toml_edit::value(name.as_str()));
     tables(&mut doc, "couriers").push(table);
     let profile = ProfileEdit {
-        name: name.clone(),
+        name: DEFAULT_PROFILE.to_string(),
         courier: code.clone(),
         logos: Vec::new(),
         tracking_ids: (edit.tracking_id.iter())
@@ -201,7 +201,7 @@ pub enum CourierError {
     /// The file, as edited, fails a check.
     Check(WorkflowsError),
     NoName,
-    /// A courier, or for a new courier a label profile, already has the name.
+    /// A courier already has the name.
     NameTaken(String),
     NoCourier(String),
     /// Why the tracking ID's pattern cannot be one.

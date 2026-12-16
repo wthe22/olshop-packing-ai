@@ -13,6 +13,8 @@ mod lists;
 mod load;
 mod order_ids;
 mod parser_file;
+mod parser_older;
+mod parser_render;
 mod profiles;
 mod remember;
 
@@ -31,7 +33,8 @@ use crate::schema::Schema;
 pub use self::accounts::write_accounts;
 pub use self::cleanup::write_delete_output_pdfs_after_days;
 pub use self::couriers::{
-    CourierError, NewCourier, add_courier, delete_courier, rename_courier, rule_picking,
+    CourierError, DEFAULT_PROFILE, NewCourier, add_courier, delete_courier, rename_courier,
+    rule_picking,
 };
 pub use self::edit::{
     EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule,
@@ -40,6 +43,7 @@ pub use self::edit::{
 pub use self::lists::{IdRuleEdit, ListEdit, ListError, ShipByEdit, write_list};
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
 pub use self::order_ids::{FormError, add_order_id_form};
+pub use self::parser_older::{convert_parser, migrate_parser, older_parser};
 pub use self::profiles::{
     LogoEdit, ProfileEdit, ProfileError, TrackingEdit, add_profile, change_profile, delete_profile,
     set_tracking_form,
@@ -50,8 +54,8 @@ pub const PARSER_FILE: &str = "parser.toml";
 pub const CONFIG_FILE: &str = "config.toml";
 
 /// The schema of `parser.toml`: 2.0 since v0.10.0-alpha.16, which reshaped it into label profiles
-/// and ordered lists. A 1.x file is not read: the owner moves it aside, and the bundled copy is
-/// written in its place.
+/// and ordered lists. A 1.x file is converted in memory ([`convert_parser`]) and written only by
+/// the owner's migration at start ([`migrate_parser`]).
 pub const PARSER_SCHEMA: Schema = Schema::new(2, 0);
 
 /// The parser the program carries: its couriers and their label profiles, the channel strips that
@@ -100,8 +104,9 @@ impl Workflows {
         self.profiles.iter().filter(|profile| profile.enabled)
     }
 
-    pub fn profile(&self, name: &str) -> Option<&Profile> {
-        self.profiles.iter().find(|profile| profile.name == name)
+    /// The profile of the courier with this name.
+    pub fn profile(&self, courier: &CourierCode, name: &str) -> Option<&Profile> {
+        (self.profiles.iter()).find(|profile| &profile.courier == courier && profile.name == name)
     }
 
     /// The Order ID rules as the reader takes them, in file order.
@@ -144,7 +149,7 @@ pub fn courier_name<'a>(couriers: &'a [Courier], code: &'a str) -> &'a str {
 /// tracking ID is read and its keywords. Several profiles may name one courier.
 #[derive(Clone, Debug)]
 pub struct Profile {
-    /// Unique in the file.
+    /// Unique among its courier's profiles.
     pub name: String,
     pub courier: CourierCode,
     /// Its header images, each by a hash of its bytes or of its appearance.

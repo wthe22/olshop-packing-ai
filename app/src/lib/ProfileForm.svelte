@@ -3,8 +3,8 @@
   // on top, apart from the rest, whether it is read (Enabled or Disabled); then its name, its courier,
   // its tracking IDs (`RuleRows`), its keywords and its logos by their descriptions with × to forget
   // one. The foot band: **Delete** at the left for a profile that is written, *Unsaved changes*,
-  // **Cancel** and **Save**. Sending is the caller's; an error it gives back is shown and the form
-  // stays.
+  // **Reset** (the boxes back as written, the form stays), **Cancel** (the table back) and **Save**.
+  // Sending is the caller's; an error it gives back is shown and the form stays.
   import { onMount, untrack, type Snippet } from "svelte";
   import type { Courier } from "./api/couriers";
   import type { Profile } from "./api/parseRules";
@@ -38,12 +38,22 @@
 
   const t = texts.parseRules;
   const words = texts.profiles;
-  let name = $state(untrack(() => profile.name));
-  let courier = $state(untrack(() => profile.courier_code || (couriers[0]?.code ?? "")));
-  let rows = $state(untrack(() => idRows(profile.tracking_ids)));
-  let keywords = $state(untrack(() => [...profile.keywords]));
-  let logos = $state(untrack(() => profile.logos.map((logo) => ({ ...logo }))));
-  let enabled = $state(untrack(() => profile.enabled));
+  // The boxes as the profile is written.
+  const written = () => ({
+    name: profile.name,
+    courier: profile.courier_code || (couriers[0]?.code ?? ""),
+    rows: idRows(profile.tracking_ids),
+    keywords: [...profile.keywords],
+    logos: profile.logos.map((logo) => ({ ...logo })),
+    enabled: profile.enabled,
+  });
+  const first = untrack(written);
+  let name = $state(first.name);
+  let courier = $state(first.courier);
+  let rows = $state(first.rows);
+  let keywords = $state(first.keywords);
+  let logos = $state(first.logos);
+  let enabled = $state(first.enabled);
   let error = $state<string | null>(null);
   let busy = $state(false);
   let nameInput: HTMLInputElement | undefined = $state();
@@ -75,6 +85,13 @@
     event.preventDefault();
     event.stopPropagation();
     onCancel();
+  }
+
+  // **Reset**: every box back as the profile is written.
+  function reset() {
+    const again = written();
+    ({ name, courier, rows, keywords, logos, enabled } = again);
+    error = null;
   }
 
   async function send() {
@@ -145,8 +162,11 @@
     {#if left}{@render left()}{/if}
     <span class="grow"></span>
     {#if dirty}<span class="unsaved">{t.unsaved}</span>{/if}
+    <button type="button" disabled={!dirty || busy} onclick={reset}>{t.reset}</button>
     <button type="button" onclick={onCancel}>{texts.couriers.cancel}</button>
-    <button class="primary" type="submit" disabled={!ready}>{texts.couriers.save}</button>
+    <button class="primary" type="submit" disabled={!ready} title={dirty ? undefined : t.nothingChanged}
+      >{texts.couriers.save}</button
+    >
   </div>
 </form>
 

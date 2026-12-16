@@ -36,7 +36,7 @@ fn a_courier_is_added_with_its_profile_and_deleted_in_the_data_folders_parser_fi
     let profile = view.profiles.last().unwrap();
     assert_eq!(
         (profile.name.as_str(), profile.courier_code.as_str()),
-        ("Kurir Contoh", "kurir-contoh")
+        ("Default", "kurir-contoh")
     );
     assert_eq!(profile.tracking_ids[0].pattern, r"KC\d{10}");
     let file = program.path().join(DEFAULT_DATA_DIR).join(PARSER_FILE);
@@ -58,8 +58,9 @@ fn a_courier_is_added_with_its_profile_and_deleted_in_the_data_folders_parser_fi
     let (config, workflows) = settings::workflows(state.program()).unwrap();
     for shown in ProfileView::all(&workflows) {
         let name = shown.name.clone();
+        let courier = CourierCode::new(&shown.courier_code);
         let edit = ProfileEdit::from(shown);
-        let (written, _) = change_profile(&before, &config, &name, &edit).unwrap();
+        let (written, _) = change_profile(&before, &config, &courier, &name, &edit).unwrap();
         assert_eq!(written, before, "{name}");
     }
 
@@ -69,5 +70,9 @@ fn a_courier_is_added_with_its_profile_and_deleted_in_the_data_folders_parser_fi
     .unwrap();
     let view = ParseRulesView::of(&workflows);
     assert!(view.couriers.iter().all(|c| c.code != "kurir-contoh"));
-    assert!(view.profiles.iter().all(|p| p.name != "Kurir Contoh"));
+    assert!(
+        view.profiles
+            .iter()
+            .all(|p| p.courier_code != "kurir-contoh")
+    );
 }

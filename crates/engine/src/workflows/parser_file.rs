@@ -115,8 +115,7 @@ pub(super) fn unknown_keys(text: &str) -> Vec<UnknownKey> {
 }
 
 /// What the owner does with a `parser.toml` of an older format.
-const OLDER: &str =
-    "Rename parser.toml to keep it as a backup: Packing writes a new one when it starts";
+const OLDER: &str = "Packing migrates a 1.x file when it starts";
 
 pub(super) fn read(file: &File) -> Result<Parser, WorkflowsError> {
     let version: RawVersion = file.parse()?;
@@ -209,10 +208,16 @@ impl File<'_> {
         let mut profiles: Vec<Profile> = Vec::new();
         for entry in raw {
             let name = self.caption("name", &entry.name)?;
-            if (profiles.iter()).any(|known| known.name.eq_ignore_ascii_case(&name)) {
-                return Err(self.error(&entry.name.span(), format!("profile {name:?} twice")));
-            }
             let code = entry.courier_code.get_ref();
+            let twice = (profiles.iter()).any(|known| {
+                known.courier.as_str() == code.as_str() && known.name.eq_ignore_ascii_case(&name)
+            });
+            if twice {
+                return Err(self.error(
+                    &entry.name.span(),
+                    format!("profile {name:?} of courier {code:?} twice"),
+                ));
+            }
             if !couriers.iter().any(|known| known.code.as_str() == code) {
                 return Err(self.error(
                     &entry.courier_code.span(),

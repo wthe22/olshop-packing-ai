@@ -4,7 +4,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use packing_engine::record::{ORDER_CONTENTS_SCHEMA, SCHEMA};
-use packing_engine::workflows::{CONFIG_FILE, PARSER_FILE};
+use packing_engine::schema::Schema;
+use packing_engine::workflows::{CONFIG_FILE, PARSER_FILE, PARSER_SCHEMA};
 use packing_pdf::PDFIUM_VERSION;
 use packing_store::{
     DAY_TOML, DAY_TOML_SCHEMA, ORDER_CONTENTS_TOML, ORDERS_CSV, ORDERS_CSV_SCHEMA, migrated_schemas,
@@ -209,7 +210,7 @@ pub fn about() -> About {
         (DAY_TOML, DAY_TOML_SCHEMA, migrated_schemas()),
         (ORDERS_CSV, ORDERS_CSV_SCHEMA, Vec::new()),
         (ORDER_CONTENTS_TOML, ORDER_CONTENTS_SCHEMA, Vec::new()),
-        (PARSER_FILE, SCHEMA, Vec::new()),
+        (PARSER_FILE, PARSER_SCHEMA, vec![Schema::new(1, 0)]),
         (CONFIG_FILE, SCHEMA, Vec::new()),
         (APP_FILE, SCHEMA, Vec::new()),
     ];

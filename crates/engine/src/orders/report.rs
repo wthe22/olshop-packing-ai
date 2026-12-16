@@ -31,8 +31,8 @@ impl UnseenLogo {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum LogoAnswer {
-    /// The logo is one of the label profile of this name.
-    Profile { name: String },
+    /// The logo is one of the label profile of this name of this courier (its code).
+    Profile { courier: String, name: String },
     /// The image is no courier's logo (a buying channel's strip).
     NotCourier,
     /// Say nothing about it; the orders stay unknown.

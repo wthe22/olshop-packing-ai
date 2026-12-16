@@ -1,5 +1,5 @@
 //! The couriers of `parser.toml` (parse-rules.md, new-batch.md): made by the logo prompt's *New
-//! courier* and the Parse rules page's **Add**, each with a label profile of its name, renamed and
+//! courier* and the Parse rules page's **Add**, each with a label profile named Default, renamed and
 //! deleted there, and a tracking-ID pattern set by a read's question, under the data folder's lock.
 //! A batch already read keeps the couriers it was read with until it is read again; the next read
 //! uses the change.
@@ -76,7 +76,7 @@ pub(crate) fn set_form(
     Ok(ParseRulesView::of(&workflows))
 }
 
-/// A courier added after the others with a label profile of its name; its code is made from its
+/// A courier added after the others with a label profile named Default; its code is made from its
 /// name.
 #[tauri::command]
 pub fn courier_add(

@@ -60,33 +60,33 @@ code = "jne"
 name = "JNE"
 
 [[label_profile]]
-name = "J&T Express"
+name = "Default"
 courier_code = "jnt-express"
 logos = [{ hash = "39b9b7b9f61d0e7f", description = "975x377 px, the same asset in every sample file" }]
 tracking_id = [{ pattern = 'J[XY]\d{10}' }]
 keywords = ["jet.co.id"]
 
 [[label_profile]]
-name = "SiCepat"
+name = "Default"
 courier_code = "sicepat"
 logos = [{ hash = "cf33ed60daa291b1", description = "184x60 px" }]
 tracking_id = [{ pattern = '00\d{10}' }]
 
 [[label_profile]]
-name = "J&T Cargo"
+name = "Default"
 courier_code = "jnt-cargo"
 logos = [{ hash = "753ccbd14749befa", description = "masked wordmark, by its appearance" }]
 tracking_id = [{ pattern = '57\d{10}' }]
 keywords = ["FastTrack"]
 
 [[label_profile]]
-name = "IDX"
+name = "Default"
 courier_code = "idx"
 logos = [{ hash = "9131c1f94ad363d4", description = "1200x859 px" }]
 tracking_id = [{ pattern = 'TKP\d{10}' }]
 
 [[label_profile]]
-name = "SPX"
+name = "Default"
 courier_code = "spx"
 logos = [
   { hash = "4583097ef370a670", description = "small red SPX wordmark, 68x27 px, masked" },
@@ -100,13 +100,13 @@ tracking_id = [
 ]
 
 [[label_profile]]
-name = "Anteraja"
+name = "Default"
 courier_code = "anteraja"
 logos = [{ hash = "556e376839c5805d", description = "354x142 px" }]
 tracking_id = [{ pattern = 'TSA-\d{11}' }]
 
 [[label_profile]]
-name = "JNE"
+name = "Default"
 courier_code = "jne"
 logos = [{ hash = "84bbaa262c855a7e", description = "640x358 px" }]
 tracking_id = [{ pattern = 'TG\d{10}', description = "one sample page: TG and ten digits" }]
@@ -116,13 +116,13 @@ tracking_id = [{ pattern = 'TG\d{10}', description = "one sample page: TG and te
 # label is Instant, as the courier is often changed after printing. Grab has no profile: it is kept
 # for older orders.
 [[label_profile]]
-name = "Gojek instant"
+name = "Default"
 courier_code = "gojek"
 tracking_id = [{ caption = "Kode Pengambilan", pattern = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}' }]
 keywords = ["GKS"]
 
 [[label_profile]]
-name = "Instant"
+name = "Default"
 courier_code = "instant"
 tracking_id = [
   { caption = "Kode Pengambilan", pattern = '[A-Z]{2}\d{4}', description = "two letters and four digits" },

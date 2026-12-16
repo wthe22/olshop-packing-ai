@@ -43,7 +43,11 @@ fn the_page_shows_every_part_and_a_list_is_written_into_the_data_folder() {
     assert_eq!(view.packing_list, ["Packing List"]);
     assert_eq!(view.not_couriers, 5);
     assert_eq!((view.couriers.len(), view.profiles.len()), (10, 9));
-    let spx = view.profiles.iter().find(|p| p.name == "SPX").unwrap();
+    let spx = view
+        .profiles
+        .iter()
+        .find(|p| p.courier_code == "spx")
+        .unwrap();
     assert_eq!(
         (spx.logos.len(), spx.tracking_ids.len(), spx.enabled),
         (4, 2, true)
@@ -83,23 +87,15 @@ fn the_page_shows_every_part_and_a_list_is_written_into_the_data_folder() {
 }
 
 #[test]
-fn a_parser_of_1_x_says_to_rename_it() {
+fn a_parser_of_1_x_is_read_converted_and_never_edited_in_place() {
     let (program, state) = started("app-parser-older");
     let file = program.path().join(DEFAULT_DATA_DIR).join(PARSER_FILE);
-    let now = fs::read_to_string(&file).unwrap();
     assert!(settings::rules_fault(state.program()).is_none());
 
-    fs::write(&file, now.replace(r#"schema = "2.0""#, r#"schema = "1.0""#)).unwrap();
-    let fault = settings::rules_fault(state.program()).expect("an older file");
-    assert_eq!(
-        (fault.file, fault.text.as_str()),
-        (PARSER_FILE, r#"schema = "1.0""#)
-    );
-    assert_eq!(
-        fault.reason,
-        "schema 1.0 is of an older format: this copy reads 2.x. Rename parser.toml to keep it as a \
-         backup: Packing writes a new one when it starts"
-    );
+    let older = "schema = \"1.0\"\n[[couriers]]\ncode = \"kurir\"\nname = \"Kurir\"\n";
+    fs::write(&file, older).unwrap();
+    assert!(settings::rules_fault(state.program()).is_none());
     let edit = ListEdit::PackingList(vec!["Packing List".into()]);
     assert!(write_one_list(&state, &edit).is_err(), "nothing is written");
+    assert_eq!(fs::read_to_string(&file).unwrap(), older);
 }

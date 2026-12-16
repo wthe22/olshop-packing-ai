@@ -441,18 +441,25 @@ fn a_logo_answer_is_remembered_in_the_rules_and_the_prompt_moves_on() {
         "no page carries the made-up logo"
     );
     assert_eq!(passed.couriers[0], "J&T Express");
-    assert_eq!(passed.profiles[0], "J&T Express");
+    assert_eq!(passed.profiles[0].name, "Default");
+    assert_eq!(passed.profiles[0].courier, "jnt-express");
+    assert_eq!(passed.profiles[0].courier_name, "J&T Express");
     assert!(
-        !passed.profiles.contains(&"Grab".to_string()),
+        passed
+            .profiles
+            .iter()
+            .all(|profile| profile.courier != "grab"),
         "Grab has no profile"
     );
     let nobody = LogoAnswer::Profile {
+        courier: "jnt-express".into(),
         name: "Nobody".into(),
     };
     assert!(answer_logo(&state, "0123456789abcdef", &nobody).is_err());
 
     let jnt = LogoAnswer::Profile {
-        name: "J&T Express".into(),
+        courier: "jnt-express".into(),
+        name: "Default".into(),
     };
     let named = answer_logo(&state, "0123456789abcdef", &jnt).unwrap();
     assert!(

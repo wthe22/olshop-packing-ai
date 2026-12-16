@@ -25,7 +25,7 @@ fn about_names_the_schema_of_every_stored_file_and_what_it_migrates() {
         ("day.toml", "3.2", &["3.0", "3.1"]),
         ("orders.csv", "2.2", &[]),
         ("order-contents.toml", "1.1", &[]),
-        ("parser.toml", "1.0", &[]),
+        ("parser.toml", "2.0", &["1.0"]),
         ("config.toml", "1.0", &[]),
         ("packing-app.toml", "1.0", &[]),
     ];

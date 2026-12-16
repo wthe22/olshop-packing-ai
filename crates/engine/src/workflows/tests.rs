@@ -145,7 +145,7 @@ fn a_newer_minor_reads_and_its_unknown_keys_and_tables_are_passed_over() {
     .replace("1.0", "1.4");
     let workflows = loaded(NEWER_PARSER, &config);
     assert_eq!(workflows.couriers[0].name, "J&T Express");
-    let profile = workflows.profile("J&T").unwrap();
+    let profile = workflows.profile(&CourierCode::new("jnt"), "J&T").unwrap();
     assert_eq!(profile.logos[0].description, "d");
     assert!(profile.fitting("JY0000001234", None).is_some());
     assert!(workflows.knows_logo("fedcba9876543210"));
@@ -172,7 +172,7 @@ fn a_newer_minor_reads_and_its_unknown_keys_and_tables_are_passed_over() {
 }
 
 #[test]
-fn a_parser_of_1_x_is_refused_with_the_way_out() {
+fn a_parser_of_1_x_that_reaches_the_loader_is_refused_with_the_way_out() {
     for parser in [
         PARSER_HEAD.replace("2.0", "1.0"),
         "schema = \"1.0\"\n[order_id]\nforms = ['5\\d{17}']\n[[courier_classifier]]\ncourier_code = 1\n".into(),
@@ -181,8 +181,8 @@ fn a_parser_of_1_x_is_refused_with_the_way_out() {
         assert_eq!((error.line, error.col), (1, 10), "{error}");
         assert_eq!(
             error.message,
-            "schema 1.0 is of an older format: this copy reads 2.x. Rename parser.toml to keep it \
-             as a backup: Packing writes a new one when it starts"
+            "schema 1.0 is of an older format: this copy reads 2.x. Packing migrates a 1.x file \
+             when it starts"
         );
     }
 }
@@ -229,7 +229,7 @@ fn every_check_names_its_line_and_column() {
             In::Parser,
             "schema = \"0.9\"\n".into(),
             (1, 10),
-            "schema 0.9 is of an older format: this copy reads 2.x. Rename parser.toml",
+            "schema 0.9 is of an older format: this copy reads 2.x. Packing migrates a 1.x file",
         ),
         (
             "a config of the parser's new major",
@@ -285,7 +285,7 @@ fn every_check_names_its_line_and_column() {
             In::Parser,
             format!("{PROFILE}[[label_profile]]\nname = \"j&t\"\ncourier_code = \"jnt\"\n"),
             (9, 8),
-            "profile \"j&t\" twice",
+            "profile \"j&t\" of courier \"jnt\" twice",
         ),
         (
             "a bad hash",
@@ -516,7 +516,9 @@ fn accounts_are_read_and_checked_like_the_screens_check_them() {
 #[test]
 fn the_spx_forms_read_both_layouts_and_nothing_else() {
     let workflows = load_bundled();
-    let spx = workflows.profile("SPX").expect("an SPX profile");
+    let spx = workflows
+        .profile(&CourierCode::new("spx"), "Default")
+        .expect("an SPX profile");
     let fits = |id: &str| spx.fitting(id, None).is_some();
     assert!(fits("SPXID00000000001A"));
     assert!(fits("CM00000000001"));
@@ -665,4 +667,41 @@ fn the_days_of_old_output_pdfs_are_read_written_and_removed_with_the_rest_kept()
         write_delete_output_pdfs_after_days(PARSER_HEAD, &written, None).unwrap();
     assert_eq!(rules.delete_output_pdfs_after_days, None);
     assert_eq!(removed, config);
+}
+
+const TWO_COURIERS: &str = "schema = \"2.0\"
+[[couriers]]
+code = \"jnt\"
+name = \"J&T Express\"
+[[couriers]]
+code = \"jne\"
+name = \"JNE\"
+[[label_profile]]
+name = \"Default\"
+courier_code = \"jnt\"
+";
+
+#[test]
+fn two_couriers_may_each_hold_a_profile_of_the_same_name() {
+    let parser =
+        format!("{TWO_COURIERS}[[label_profile]]\nname = \"Default\"\ncourier_code = \"jne\"\n");
+    let workflows = loaded(&parser, CONFIG_HEAD);
+    assert_eq!(workflows.profiles.len(), 2);
+    for code in ["jnt", "jne"] {
+        let profile = workflows
+            .profile(&CourierCode::new(code), "Default")
+            .unwrap();
+        assert_eq!(profile.courier.as_str(), code);
+    }
+}
+
+#[test]
+fn a_courier_with_two_profiles_of_one_name_is_refused_at_the_second_name() {
+    let parser = format!(
+        "{TWO_COURIERS}[[label_profile]]\nname = \"Default\"\ncourier_code = \"jne\"\n\
+         [[label_profile]]\nname = \"default\"\ncourier_code = \"jne\"\n"
+    );
+    let error = load_workflows(&parser, CONFIG_HEAD).unwrap_err();
+    assert_eq!((error.line, error.col), (15, 8), "{error}");
+    assert!(error.to_string().contains("twice"), "{error}");
 }

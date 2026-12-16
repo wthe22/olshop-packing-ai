@@ -1,9 +1,9 @@
 <script lang="ts">
   // A list of the Parse rules page (parse-rules.md), edited in place in its tab: its rows, and the foot
-  // band with *Unsaved changes*, **Cancel** and **Save**. The Order ID and the ship-by date are rules
+  // band with *Unsaved changes*, **Reset** and **Save**. The Order ID and the ship-by date are rules
   // tried in order (`RuleRows`), the packing list a box each heading. Empty rows are left out; sending
   // is the caller's, and an error it gives back is shown over the foot. Read-only, every box and button
-  // is off. The caller draws it anew after **Save** and **Cancel**.
+  // is off. The caller draws it anew after **Save** and **Reset**, which puts it back as the file has it.
   import { untrack } from "svelte";
   import type { IdRule, ListEdit, ListKind, ShipByRule } from "./api/parseRules";
   import { fits } from "./courierForm";
@@ -20,7 +20,7 @@
     shipBy = [],
     dirty = $bindable(false),
     onSubmit,
-    onCancel,
+    onReset,
   }: {
     kind: ListKind;
     // The list as written now: the one of `kind` is used.
@@ -31,7 +31,7 @@
     dirty?: boolean;
     // The error to show, or null when it was written.
     onSubmit: (edit: ListEdit) => Promise<string | null>;
-    onCancel: () => void;
+    onReset: () => void;
   } = $props();
 
   const t = texts.parseRules;
@@ -84,8 +84,13 @@
   <div class="foot">
     <span class="grow"></span>
     {#if dirty}<span class="unsaved">{t.unsaved}</span>{/if}
-    <button type="button" disabled={!dirty || access.readOnly} onclick={onCancel}>{texts.couriers.cancel}</button>
-    <button class="primary" type="submit" disabled={!ready || access.readOnly}>{texts.couriers.save}</button>
+    <button type="button" disabled={!dirty || access.readOnly} onclick={onReset}>{texts.parseRules.reset}</button>
+    <button
+      class="primary"
+      type="submit"
+      disabled={!ready || access.readOnly}
+      title={dirty ? undefined : texts.parseRules.nothingChanged}>{texts.couriers.save}</button
+    >
   </div>
 </form>
 

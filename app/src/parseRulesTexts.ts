@@ -18,9 +18,18 @@ export const parseRulesTexts = {
   profiles: "Label profiles",
   profilesHint: "One for each label layout of a courier. A label gets that courier when its logo and tracking ID fit.",
   profileHead: "Label profile",
+  trackingHead: "Tracking ID",
+  keywordsHead: "Keywords",
+  logosHead: "Logos",
+  // Beside a courier no label profile names.
+  noProfile: "No label profile",
+  // A new label profile of that courier, after a plus icon.
+  add: "Add",
   // Beside the name of a profile that is switched off.
   disabled: "Disabled",
   newProfile: "New profile",
+  // Over a label profile's form: "SPX · Hemat", or "SPX · New profile".
+  profileTitle: (courier: string, name: string) => `${courier} · ${name}`,
   notCouriers: (n: number) => `Not couriers: ${count(n, "image", "images")}`,
   notCouriersHint: "The buying channels' strips, never asked about.",
   askForgetNot: (n: number) => ({
@@ -31,10 +40,12 @@ export const parseRulesTexts = {
   orderId: "Order ID",
   shipBy: "Ship by",
   packingList: "Packing list",
-  change: "Change",
   forget: "Forget",
-  // The foot band of every form.
+  // The foot band of every form; Reset puts the boxes back as the file has them.
   unsaved: "Unsaved changes",
+  reset: "Reset",
+  // **Save** while grey: its tooltip.
+  nothingChanged: "Nothing changed yet",
   // Leaving a tab with unsaved changes.
   askDiscard: {
     title: "Discard the changes?",

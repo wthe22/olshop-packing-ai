@@ -3,6 +3,7 @@ use std::fs;
 
 use jiff::civil::date;
 use packing_engine::record::OutputFile;
+use packing_engine::workflows::{BUNDLED_CONFIG, PARSER_FILE, load_workflows};
 use packing_store::{DateFolder, ORDERS_CSV, sha256_of, unseal};
 use testkit::TempDir;
 
@@ -61,6 +62,7 @@ fn start_names_the_files_and_writes_nothing_before_the_answer() {
         info.migration,
         Some(Migration {
             to: "3.2".into(),
+            parser: None,
             files: vec![MigrationFile {
                 date: "2026-10-07".into(),
                 schema: "3.0".into(),
@@ -151,4 +153,142 @@ fn a_data_folder_that_cannot_be_listed_is_told() {
     fs::remove_dir_all(folder.dir().parent().unwrap()).unwrap();
     assert!(pending(&state).is_err());
     assert!(migrate(&state, &|_, _| ()).is_err());
+}
+
+/// The last 1.0 file the program bundled.
+const PARSER_1_0: &str = include_str!("../../../../../crates/engine/tests/parser_1_0/alpha15.toml");
+
+/// A data folder with no date and a `parser.toml` of format 1.0, started.
+fn old_parser_folder(tag: &str, text: &str) -> (TempDir, AppState, PathBuf) {
+    let program = TempDir::new(tag);
+    let dir = settings::set_data_dir(program.path(), &program.path().join("data")).unwrap();
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join(PARSER_FILE), text).unwrap();
+    let state = AppState::new(program.path().to_path_buf());
+    let info = start_information(&state).unwrap();
+    assert!(info.problem.is_none(), "{:?}", info.problem);
+    (program, state, dir)
+}
+
+fn parser_migration(backup: &str) -> ParserMigration {
+    ParserMigration {
+        schema: "1.0".into(),
+        to: "2.0".into(),
+        backup: backup.into(),
+        reason: None,
+    }
+}
+
+#[test]
+fn a_parser_of_format_1_0_is_named_at_start_and_read_in_memory() {
+    let (program, state, dir) = old_parser_folder("app-migrate-parser-ask", PARSER_1_0);
+    let info = start_information(&state).unwrap();
+    assert_eq!(
+        info.migration,
+        Some(Migration {
+            to: "3.2".into(),
+            parser: Some(parser_migration("parser 1.0.toml")),
+            files: vec![],
+        })
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join(PARSER_FILE)).unwrap(),
+        PARSER_1_0
+    );
+    assert!(!dir.join("parser 1.0.toml").exists());
+    let (_, rules) = settings::workflows(program.path()).unwrap();
+    assert_eq!(rules.couriers.len(), 10);
+    assert!(settings::rules_fault(program.path()).is_none());
+    let edit = settings::change_parser(program.path(), |_, _| Err("edited".into()));
+    assert!(edit.unwrap_err().contains("is of format 1.0"));
+}
+
+#[test]
+fn a_parser_of_the_current_format_is_not_named() {
+    let (_program, state, folder) = old_folder("app-migrate-parser-new");
+    let info = start_information(&state).unwrap();
+    assert_eq!(info.migration.unwrap().parser, None);
+    fs::remove_dir_all(folder.dir()).unwrap();
+    assert_eq!(pending(&state).unwrap(), None);
+}
+
+#[test]
+fn read_only_names_no_parser_and_migrates_none() {
+    let (_program, state, dir) = old_parser_folder("app-migrate-parser-ro", PARSER_1_0);
+    open_read_only(&state).unwrap();
+    assert_eq!(pending(&state).unwrap(), None);
+    assert!(migrate(&state, &|_, _| ()).is_err());
+    assert_eq!(
+        fs::read_to_string(dir.join(PARSER_FILE)).unwrap(),
+        PARSER_1_0
+    );
+}
+
+#[test]
+fn migrate_keeps_the_old_parser_beside_the_new_one() {
+    let (_program, state, dir) = old_parser_folder("app-migrate-parser-run", PARSER_1_0);
+    let left = migrate(&state, &|_, _| ()).unwrap();
+    assert_eq!((left.parser, left.files), (None, vec![]));
+    assert_eq!(
+        fs::read_to_string(dir.join("parser 1.0.toml")).unwrap(),
+        PARSER_1_0
+    );
+    let now = fs::read_to_string(dir.join(PARSER_FILE)).unwrap();
+    assert!(now.contains("schema = \"2.0\""));
+    assert!(load_workflows(&now, BUNDLED_CONFIG).is_ok());
+    assert!(!dir.join("parser.toml.partial").exists());
+    assert_eq!(pending(&state).unwrap(), None);
+}
+
+#[test]
+fn a_backup_never_replaces_a_file_that_is_there() {
+    let (_program, state, dir) = old_parser_folder("app-migrate-parser-twice", PARSER_1_0);
+    fs::write(dir.join("parser 1.0.toml"), "the owner's own").unwrap();
+    let ask = pending(&state).unwrap().unwrap();
+    assert_eq!(ask.parser, Some(parser_migration("parser 1.0 (2).toml")));
+    migrate(&state, &|_, _| ()).unwrap();
+    assert_eq!(
+        fs::read_to_string(dir.join("parser 1.0.toml")).unwrap(),
+        "the owner's own"
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join("parser 1.0 (2).toml")).unwrap(),
+        PARSER_1_0
+    );
+}
+
+#[test]
+fn a_parser_that_cannot_be_converted_is_left_as_it_is_and_the_dates_go_on() {
+    let (_program, state, folder) = old_folder("app-migrate-parser-bad");
+    let dir = folder.dir().parent().unwrap().to_path_buf();
+    start_information(&state).unwrap();
+    let bad = "schema = \"1.0\"\n[[couriers]]\ncode = \"kurir\"\nname = \"Kurir\"\n\
+        [[courier_classifier]]\ncourier_code = \"kurir\"\ntracking_id = '(open'\n";
+    fs::write(dir.join(PARSER_FILE), bad).unwrap();
+    let left = migrate(&state, &|_, _| ()).unwrap();
+    let parser = left.parser.unwrap();
+    assert!(parser.reason.unwrap().contains("is not a regex"));
+    assert_eq!(left.files, []);
+    assert_eq!(fs::read_to_string(dir.join(PARSER_FILE)).unwrap(), bad);
+    assert!(!dir.join("parser 1.0.toml").exists());
+    assert!(day_toml(&folder).starts_with("schema = \"3.2\"\n"));
+}
+
+#[test]
+fn a_parser_that_cannot_be_converted_is_shown_as_a_rules_fault() {
+    let (program, state, dir) = old_parser_folder("app-migrate-parser-fault", PARSER_1_0);
+    let bad = PARSER_1_0.replace(r"'TG\d{10}'", "'(open'");
+    fs::write(dir.join(PARSER_FILE), &bad).unwrap();
+    drop(state);
+    let fault = settings::rules_fault(program.path()).unwrap();
+    assert_eq!(fault.file, PARSER_FILE);
+    assert!(
+        fault
+            .reason
+            .starts_with("parser.toml 1.0 could not be migrated: "),
+        "{}",
+        fault.reason
+    );
+    assert!(fault.text.contains("(open"), "{}", fault.text);
+    assert!(fault.line > 0);
 }

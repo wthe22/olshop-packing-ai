@@ -4,7 +4,8 @@
   // the name only (`asks` `none`). The pattern is a regex the whole tracking ID fits, drafted from
   // the tracking ID found on the label when there is one, with a line saying whether it fits.
   // Sending is the caller's; an error it gives back is shown and the form stays. On a page (`page`)
-  // it is a card whose foot band holds its buttons and says while there are unsaved changes.
+  // it is a card whose foot band holds its buttons (**Reset** puts the boxes back) and says while there
+  // are unsaved changes.
   import { onMount, untrack, type Snippet } from "svelte";
   import type { NewCourier } from "./api/couriers";
   import { draftForm, fits } from "./courierForm";
@@ -65,6 +66,13 @@
 
   onMount(() => nameInput?.focus());
 
+  // **Reset**: the boxes back as the form opened.
+  function reset() {
+    typedName = untrack(() => name);
+    typedForm = drafted;
+    error = null;
+  }
+
   // Esc leaves the form only, before the question or page it was opened from sees the key.
   function onKey(event: KeyboardEvent) {
     if (event.key !== "Escape") return;
@@ -110,8 +118,14 @@
       {#if left}{@render left()}{/if}
       <span class="grow"></span>
       {#if dirty}<span class="unsaved">{texts.parseRules.unsaved}</span>{/if}
+      <button type="button" disabled={!dirty || busy} onclick={reset}>{texts.parseRules.reset}</button>
       <button type="button" onclick={onCancel}>{cancel}</button>
-      <button class="primary" type="submit" disabled={!ready || !dirty}>{submit}</button>
+      <button
+        class="primary"
+        type="submit"
+        disabled={!ready || !dirty}
+        title={dirty ? undefined : texts.parseRules.nothingChanged}>{submit}</button
+      >
     </div>
   {:else}
     <div class="buttons">

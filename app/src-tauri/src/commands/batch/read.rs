@@ -30,7 +30,7 @@ use super::repeats::{repeats_view, saved_today};
 use super::report::report;
 use super::shops::shop_prompt;
 use super::stop::ReadStop;
-use super::views::ReadResult;
+use super::views::{ProfileOn, ReadResult};
 
 /// What to read: the files in reading order, the sort rule's name, the batch an amend redoes,
 /// and the date the batch is for.
@@ -139,6 +139,18 @@ pub(super) fn read_into_draft(
 
 /// The read as the screens show it: the counts, what the read could not do, the logos, IDs,
 /// couriers and shops still to ask about and the plan.
+/// The label profiles that are on, in file order, each with its courier's name.
+fn profiles_on(workflows: &Workflows) -> Vec<ProfileOn> {
+    (workflows.profiles_on())
+        .map(|profile| ProfileOn {
+            courier: profile.courier.as_str().to_string(),
+            courier_name: (workflows.courier(&profile.courier))
+                .map_or_else(String::new, |courier| courier.name.clone()),
+            name: profile.name.clone(),
+        })
+        .collect()
+}
+
 pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) -> ReadResult {
     let draft = &open.draft;
     let order_ids: BTreeSet<&OrderId> = draft.copies.iter().map(|c| &c.order_id).collect();
@@ -161,7 +173,7 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         questions: questions(draft, workflows),
         amend: draft.redo,
         couriers: workflows.couriers.iter().map(|c| c.name.clone()).collect(),
-        profiles: workflows.profiles_on().map(|p| p.name.clone()).collect(),
+        profiles: profiles_on(workflows),
         logos: logo_views(open),
         shops: shop_prompt(draft),
         repeats: repeats_view(draft, &workflows.couriers),

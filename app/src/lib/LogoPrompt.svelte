@@ -4,8 +4,9 @@
   // Only the view lives here; the flow is in `logoPrompt.ts` and nothing is written by this component. A
   // logo is named by a label profile's button; **New courier** swaps the answers for the courier
   // form, the label page still shown above it, and the logo goes to the new courier's profile.
-  import type { LogoAnswer } from "./api/batch";
+  import type { LogoAnswer, ProfileOn } from "./api/batch";
   import type { NewCourier } from "./api/couriers";
+  import { byCourier } from "./api/parseRules";
   import type { Asked } from "./logoPrompt";
   import { texts } from "../texts";
   import CourierForm from "./CourierForm.svelte";
@@ -20,8 +21,8 @@
     onSkipAll,
   }: {
     logo: Asked;
-    // The names of the label profiles that are on, in file order: one button each.
-    profiles: string[];
+    // The label profiles that are on: one button each, each courier's A–Z.
+    profiles: ProfileOn[];
     // An answer is on its way; the buttons wait.
     busy?: boolean;
     onAnswer: (answer: LogoAnswer) => void;
@@ -32,6 +33,17 @@
 
   // The logo the courier form is open for, by its hash: the next one asked opens on the answers.
   let making = $state<string | null>(null);
+
+  // Each courier's buttons together, in the order the couriers come, its profiles A–Z.
+  const shown = $derived(byCourier(profiles, (profile) => profile.courier));
+
+  // A profile's button: its courier, and its own name when another profile of that courier is on.
+  const label = (profile: ProfileOn) =>
+    texts.logo.profile(
+      profile.courier_name,
+      profile.name,
+      profiles.filter((other) => other.courier === profile.courier).length === 1,
+    );
 </script>
 
 <Dialog title={texts.logo.title} width="46rem">
@@ -60,8 +72,12 @@
     />
   {:else}
   <div class="answers">
-    {#each profiles as name (name)}
-      <button disabled={busy} onclick={() => onAnswer({ kind: "profile", name })}>{name}</button>
+    {#each shown as profile (`${profile.courier} ${profile.name}`)}
+      <button
+        disabled={busy}
+        onclick={() => onAnswer({ kind: "profile", courier: profile.courier, name: profile.name })}
+        >{label(profile)}</button
+      >
     {/each}
     <button disabled={busy} onclick={() => (making = logo.hash)}>{texts.couriers.newCourier}</button>
     <span class="grow"></span>

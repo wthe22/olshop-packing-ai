@@ -1,0 +1,129 @@
+# How labels are read: the couriers, the clues that name them, and the header images that are not
+# couriers. Written into the data folder when missing; from then on it is the owner's.
+#
+# A hash is XXH3-64 (seed 0) of an image, 16 lower-case hex characters:
+#   logos   of the image's encoded bytes (one stable value per courier asset)
+#   shapes  of its 64 x 64 appearance, for a masked logo whose bytes name nothing
+# tracking_id is the tracking-ID form, matched fully against a token of the label.
+# A courier is named only when its logo (or shape) and its tracking-ID form agree.
+# tracking_caption: the tracking ID is read only right after this caption, and the caption names
+# the courier; where several couriers share a caption, the one whose text the page prints, else the
+# one with no text.
+
+schema = "1.0"
+
+[[couriers]]
+code = "jnt-express"
+name = "J&T Express"
+
+[[couriers]]
+code = "sicepat"
+name = "SiCepat"
+
+[[couriers]]
+code = "jnt-cargo"
+name = "J&T Cargo"
+
+[[couriers]]
+code = "idx"
+name = "IDX"
+
+[[couriers]]
+code = "spx"
+name = "SPX"
+
+[[couriers]]
+code = "gojek"
+name = "Gojek"
+
+[[couriers]]
+code = "grab"
+name = "Grab"
+
+[[couriers]]
+code = "instant"
+name = "Instant"
+
+[[couriers]]
+code = "anteraja"
+name = "Anteraja"
+
+[[couriers]]
+code = "jne"
+name = "JNE"
+
+[[courier_classifier]]
+courier_code = "jnt-express"
+logos = ["39b9b7b9f61d0e7f"]     # 975x377 px, the same asset in every sample file
+tracking_id = 'J[XY]\d{10}'
+text = ["jet.co.id"]
+
+[[courier_classifier]]
+courier_code = "sicepat"
+logos = ["cf33ed60daa291b1"]     # 184x60 px
+tracking_id = '00\d{10}'
+
+[[courier_classifier]]
+courier_code = "jnt-cargo"
+shapes = ["753ccbd14749befa"]    # masked wordmark: its bytes name nothing
+tracking_id = '57\d{10}'
+text = ["FastTrack"]
+
+[[courier_classifier]]
+courier_code = "idx"
+logos = ["9131c1f94ad363d4"]     # 1200x859 px
+tracking_id = 'TKP\d{10}'
+
+[[courier_classifier]]
+courier_code = "spx"
+logos = ["4583097ef370a670", "7f0d33c143e2ab14", "bcd088663588a246", "c622a9c866f1abf4"]   # the small red SPX
+# wordmark, 68x27 px, masked, in three exports; the REGULAR SERVICE badge of the regular layout, which prints
+# no SPX wordmark
+tracking_id = 'SPXID\d{11}[A-Z]|CM\d{11}'   # SPXID: the letter after the digits is part of the ID; CM: the regular layout
+
+[[courier_classifier]]
+courier_code = "anteraja"
+logos = ["556e376839c5805d"]     # 354x142 px
+tracking_id = 'TSA-\d{11}'
+
+[[courier_classifier]]
+courier_code = "jne"
+logos = ["84bbaa262c855a7e"]     # 640x358 px
+tracking_id = 'TG\d{10}'         # one sample page: TG and ten digits
+
+# An instant-service label prints no courier logo and no tracking ID: its pickup code, after the
+# caption, stands in. GKS is printed top right on Gojek's instant service; every other instant
+# label is Instant, as the courier is often changed after printing. Grab keeps no clue.
+[[courier_classifier]]
+courier_code = "gojek"
+tracking_caption = "Kode Pengambilan"
+tracking_id = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}'
+text = ["GKS"]
+
+[[courier_classifier]]
+courier_code = "instant"
+tracking_caption = "Kode Pengambilan"
+tracking_id = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}'   # two letters and four digits; the Shopee style: two digits and two letters
+
+# The buying channels' strips: tokopedia | Shop 905x118, tokopedia | TikTok 527x73, the Shopee
+# wordmark 800x253, TikTok Shop 326x59, tokopedia PLUS 618x78.
+[not_courier]
+logos = ["6c1340227db55be4", "c2230c3c5d8c560d", "07fea99cbec66ae7", "f2cf7019646c955b", "330b79a3b29d4646"]
+
+# The Order ID: a token one of forms matches fully, anywhere on the page; else the ID right after a
+# caption the label prints, which captioned forms read.
+[order_id]
+forms = ['5\d{17}']   # TikTok Shop and Tokopedia: 18 digits from 5
+captioned = [
+  { caption = "Order ID", form = '\d{18}' },              # where the page is spaced out
+  { caption = "No. Pesanan", form = '\d{6}[0-9A-Z]{8}' },  # the Shopee style
+]
+
+# The date a label must be handed over by, printed right after one of these captions as
+# dd/mm/yyyy or dd-mm-yyyy.
+[ship_by]
+captions = ["In transit by", "Batas Kirim"]
+
+# A page that prints one of these is the shop's packing list, not a label.
+[packing_list]
+text = ["Packing List"]

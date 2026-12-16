@@ -1,9 +1,10 @@
 <script lang="ts">
   // Parse rules (parse-rules.md): every part of the data folder's `parser.toml`, a tab each. The
-  // couriers and the label profiles are tables with **Change** and **+ New**, whose forms open in
-  // place of the table, never over the page; the images that are not couriers have **Forget**; the
-  // Order ID, the ship-by date and the packing-list words are edited in place. Read each time the page
-  // opens; read-only, the tabs work and every other button is off.
+  // couriers and the label profiles are tables whose rows open their forms in place of the table,
+  // never over the page; a label profile's form has every courier and profile beside it, to open
+  // another in one press. The images that are not couriers have **Forget**; the Order ID, the ship-by
+  // date and the packing-list words are edited in place. Read each time the page opens; read-only,
+  // the tabs work and nothing else opens.
   import { texts } from "../texts";
   import type { ListKind } from "./api/parseRules";
   import { access } from "./readOnly.svelte";
@@ -12,6 +13,8 @@
   import Icon from "./Icon.svelte";
   import ListForm from "./ListForm.svelte";
   import ProfileForm from "./ProfileForm.svelte";
+  import ProfilesTable from "./ProfilesTable.svelte";
+  import ProfileTree from "./ProfileTree.svelte";
 
   const t = texts.parseRules;
   const courierWords = texts.couriers;
@@ -53,7 +56,7 @@
     {#if page.editing !== null && page.tab === "couriers"}
       <h3>{page.courier?.name ?? t.newCourier}</h3>
     {:else if page.profile !== null && page.tab === "profiles"}
-      <h3>{page.profile.name ?? t.newProfile}</h3>
+      <h3>{page.profileTitle}</h3>
     {:else}
       <p class="hint">{hints[page.tab]}</p>
     {/if}
@@ -88,22 +91,23 @@
         <div class="card">
           <table>
             <thead>
-              <tr><th>{t.courierHead}</th><th>{t.profilesHead}</th><th></th></tr>
+              <tr><th>{t.courierHead}</th><th>{t.profilesHead}</th></tr>
             </thead>
             <tbody>
               {#each rules.couriers as courier (courier.code)}
                 {@const named = page.profilesOf(courier.code)}
                 <tr>
-                  <td class="name">{courier.name}</td>
+                  <td class="name">
+                    <button class="row-open" disabled={access.readOnly} onclick={() => (page.editing = courier.code)}
+                      >{courier.name}</button
+                    >
+                  </td>
                   <td class="wide">
                     {#each named as profile (profile.name)}<span
                         class="chip"
                         class:off={!profile.enabled}
                         title={profile.enabled ? undefined : t.disabled}>{profile.name}</span
                       >{:else}<span class="muted">{t.none}</span>{/each}
-                  </td>
-                  <td class="action">
-                    <button disabled={access.readOnly} onclick={() => (page.editing = courier.code)}>{t.change}</button>
                   </td>
                 </tr>
               {/each}
@@ -118,55 +122,40 @@
       {/if}
     {:else if page.tab === "profiles"}
       {#if page.profile !== null}
+        {@const open = page.profile}
         {@const profile = page.shownProfile}
-        {#if profile !== null}
-          {#key page.profile}
-            <ProfileForm
-              {profile}
-              couriers={rules.couriers}
-              bind:dirty={page.dirty}
-              onSubmit={page.saveProfile}
-              onCancel={page.close}
-            >
-              {#snippet left()}
-                {#if page.profile?.name}
-                  {@const name = page.profile.name}
-                  <button type="button" onclick={() => page.deleteProfile(name)}>{profileWords.delete}</button>
-                {/if}
-              {/snippet}
-            </ProfileForm>
-          {/key}
-        {/if}
-      {:else}
-        <div class="card">
-          <table>
-            <thead>
-              <tr><th>{t.profileHead}</th><th>{t.courierHead}</th><th></th></tr>
-            </thead>
-            <tbody>
-              {#each page.byCourier() as profile (profile.name)}
-                <tr class:off={!profile.enabled}>
-                  <td class="name"
-                    >{profile.name}{#if !profile.enabled}<span class="tag">{t.disabled}</span>{/if}</td
-                  >
-                  <td class="wide">{page.courierName(profile.courier_code)}</td>
-                  <td class="action">
-                    <button disabled={access.readOnly} onclick={() => (page.profile = { name: profile.name })}
-                      >{t.change}</button
-                    >
-                  </td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-          <div class="card-foot">
-            <button
-              class="ghost"
-              disabled={access.readOnly || rules.couriers.length === 0}
-              onclick={() => (page.profile = { name: null })}><Icon name="plus" size={16} />{t.newProfile}</button
-            >
+        <div class="split">
+          <ProfileTree {rules} courier={open.courier} name={open.name} onPick={page.openProfile} />
+          <div>
+            {#if profile !== null}
+              {#key open}
+                <ProfileForm
+                  {profile}
+                  couriers={rules.couriers}
+                  bind:dirty={page.dirty}
+                  onSubmit={page.saveProfile}
+                  onCancel={page.close}
+                >
+                  {#snippet left()}
+                    {#if open.name !== null}
+                      {@const name = open.name}
+                      <button type="button" onclick={() => page.deleteProfile(open.courier, name)}
+                        >{profileWords.delete}</button
+                      >
+                    {/if}
+                  {/snippet}
+                </ProfileForm>
+              {/key}
+            {/if}
           </div>
         </div>
+      {:else}
+        <ProfilesTable
+          {rules}
+          readOnly={access.readOnly}
+          onOpen={(profile) => page.openProfile(profile.courier_code, profile.name)}
+          onAdd={(courier) => page.openProfile(courier, null)}
+        />
         {#if rules.not_couriers > 0}
           <div class="card row">
             <div class="what">
@@ -187,7 +176,7 @@
           shipBy={rules.ship_by}
           bind:dirty={page.dirty}
           onSubmit={page.saveList}
-          onCancel={page.close}
+          onReset={page.close}
         />
       {/key}
     {/if}
@@ -204,6 +193,15 @@
 
   .segmented {
     align-self: flex-start;
+  }
+
+  /* A label profile's form beside every profile: the page scrolls, the list stays in view beside it
+     and the form's foot band at the bottom. */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
   }
 
   .hint {
@@ -276,19 +274,20 @@
     white-space: nowrap;
   }
 
-  /* The second column takes the free width, so the buttons stand in one line at the right. */
+  /* The second column takes the free width. */
   td.wide {
     width: 100%;
   }
 
-  td.action {
-    text-align: right;
-    white-space: nowrap;
+  .muted {
+    color: var(--text-faint);
   }
 
-  .muted,
-  tr.off td {
-    color: var(--text-faint);
+  /* *None* in a chip's place takes a chip's height, so every row stands alike. */
+  .wide .muted {
+    display: inline-block;
+    margin: 0.1rem 0;
+    border: 1px solid transparent;
   }
 
   /* A profile's name in a courier's row, a box each, so a comma in a name reads as part of it. */
@@ -301,22 +300,11 @@
     background: var(--surface-2);
   }
 
-  /* A profile that is off: greyed, *Disabled* on hover and beside it on its own tab. */
+  /* A profile that is off: greyed, *Disabled* on hover and beside its name on its own tab. */
   .chip.off {
     border-style: dashed;
     background: none;
     color: var(--text-faint);
-  }
-
-  /* A profile that is off: the state plainly, beside its name. */
-  .tag {
-    margin-left: 0.5rem;
-    padding: 0 0.4rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: 400;
   }
 
   .card-foot {

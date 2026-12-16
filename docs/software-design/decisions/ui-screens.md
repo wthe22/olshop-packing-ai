@@ -438,3 +438,31 @@ should just be enable or something. no one calls that option as "use""; then "or
 disable separate, not in the middle, but on top or something".
 
 **Applies to.** [Parse rules](../ui/parse-rules.md).
+
+## D-UI-43 — Label profiles compared in one table; a row opens its form beside every profile
+
+**Decision.** The Label profiles tab of [D-UI-42](#d-ui-42--parse-rules-a-tab-a-part-tables-forms-in-place-enabled-on-top)
+is one table made for comparing: each courier a bold row with **+ Add**, kept under the column heads while
+its profiles scroll, its profiles indented under it with their tracking IDs (the words they are read after,
+then the pattern as code, mono in a box), keywords and logo count. No courier column and no **Change**: a
+row, on this tab and on Couriers, opens its form wherever it is pressed. A profile's form stands beside every
+courier and profile, so another opens in one press (unsaved changes asked first); the page scrolls, the
+list stays in view beside the form. Wherever a courier's profiles are listed (this table, the list beside the
+form, the Couriers tab, the logo question's buttons) they stand A–Z, case ignored, numbers in number order;
+`parser.toml` keeps its own order, which reading labels follows. The profile form's foot gains **Reset** (the boxes back as written, the form stays) before
+**Cancel**; a list's form, which has no table to go back to, has **Reset** in place of **Cancel**. A profile
+is shown elsewhere as its courier and its name, *SPX · Hemat*. It replaces the Label profiles table of
+D-UI-42.
+
+**Why.** The owner's words (2026-12-16), look 3: "show more infos there. now its tiring to check each
+profile by pressing change. also test couriers with multiple label profiles. i think it will get messy real
+quick." Of the arrangements drawn, the owner kept the table, "comparisons is so easy", but "display for
+tracking id is bad. we would normally read it better with <caption>: <pattern>", without "courier field on
+the side"; liked a tree view where "editing is just 1 click away", while "info comparing should be a higher
+priority". Then: "in addition to monospace font, i would prefer it to be displayed like inline code blocks",
+"no need for change button i think. just open edit view on row press", and of the three ways to edit, the
+tree beside the form: "i think 1 is good. i would also like a save, discard/reset, cancel". Cards per
+courier and one-row couriers were drawn and dropped. On profile names: "is the profile names sorted? it
+better be", "i mean at the ui"; asked whether *Default* stands first, the owner chose plain A–Z.
+
+**Applies to.** [Parse rules](../ui/parse-rules.md).

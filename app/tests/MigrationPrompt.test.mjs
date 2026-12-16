@@ -2,13 +2,14 @@
 // The start's question about dates an older version saved, drawn and pressed (start.md, *Older
 // dates*): a line why and a general note, *Details* closed at first and opened with what changes and
 // the dates, **Migrate** and **Open read-only** handed to the shell, the progress line while the
-// dates are written, and the reasons of the dates a migration left, shown at once.
+// dates are written, and the reasons of the dates a migration left, shown at once. Parse rules of an
+// older format are asked about in the same card, alone or with dates, their old file kept.
 //
 // Run in `app/`: `npm test`.
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 
 const { default: MigrationPrompt } = await import("../src/lib/MigrationPrompt.svelte");
 const { startTexts } = await import("../src/startTexts.ts");
@@ -38,7 +39,8 @@ const details = () => screen.getByRole("button", { name: words.details });
 
 test("it asks in a line with a general note, the details closed", () => {
   draw();
-  assert.ok(screen.getByText(words.title));
+  assert.ok(screen.getByText(words.title(2, false)));
+  assert.equal(words.title(2, false), "Some dates are in an older format");
   assert.ok(screen.getByText(words.why(2)));
   assert.ok(screen.getByText(words.note(2)));
   assert.equal(details().getAttribute("aria-expanded"), "false");
@@ -93,4 +95,36 @@ test("after a migration that left dates, the details are open and each shows why
   assert.ok(screen.getByText("orders.csv was changed outside the program"));
   assert.equal(screen.queryByText(words.why(1)), null);
   assert.match(words.left(2), /^2 dates could not be migrated and stay as they are\.$/);
+});
+
+const PARSER = { schema: "1.0", to: "2.0", backup: "parser 1.0.toml", reason: null };
+
+test("parse rules of an older format are asked about alone, their old file kept", async () => {
+  draw({ migration: { to: "3.1", files: [], parser: PARSER } });
+  assert.ok(screen.getByText("The parse rules are in an older format"));
+  assert.ok(
+    screen.getByText("The parse rules were saved by an older version. Migrate them to make them compatible with this version."),
+  );
+  assert.ok(screen.getByText(words.note(0, true)));
+  assert.match(words.note(0, true), /change them\.$/);
+  await fireEvent.click(details());
+  assert.ok(screen.getByText(words.rules));
+  assert.ok(screen.getByText("parser.toml"));
+  assert.ok(screen.getByText(words.fromTo("1.0", "2.0")));
+  assert.ok(screen.getByText("The old file is kept as parser 1.0.toml"));
+  assert.equal(screen.queryByText(words.dates), null, "no date, no dates");
+});
+
+test("parse rules and dates are asked about together; what a migration left of each says why", () => {
+  draw({ migration: { to: "3.1", files: files("2026-10-07"), parser: PARSER } });
+  assert.ok(screen.getByText("Some files are in an older format"));
+  assert.ok(
+    screen.getByText("The parse rules and 1 date were saved by an older version. Migrate them to make them compatible with this version."),
+  );
+  cleanup();
+
+  draw({ attempted: true, migration: { to: "3.1", files: [], parser: { ...PARSER, reason: "parser.toml line 9: bad" } } });
+  assert.ok(screen.getByText("The parse rules could not be migrated and stay as they are."));
+  assert.ok(screen.getByText("parser.toml line 9: bad"));
+  assert.equal(details().getAttribute("aria-expanded"), "true");
 });

@@ -53,7 +53,9 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
 | Months of dates folded and unfolded | `folds.svelte.ts` |
 | A choice of a few fixed values (Light / Dark / System), or the tabs of a page | the `segmented` radio group, as in `SettingsScreen` and `ParseRulesScreen` |
 | A thing switched on or off | `Switch`, on top of its form, apart from what it does: *Enabled* or *Disabled* |
-| A form in place of a table | `form-card` in `app.css`: `.head`, `.fields` and the `.foot` band (**Delete**, *Unsaved changes*, **Cancel**, **Save**), as `ProfileForm` |
+| A form in place of a table | `form-card` in `app.css`: `.head`, `.fields` and the `.foot` band (**Delete**, *Unsaved changes*, **Reset**, **Cancel**, **Save**), as `ProfileForm` |
+| A table whose rows open their forms | `.row-open` in `app.css` on the name's button: the whole row is pressed, no **Change** button, as the Parse rules tables |
+| Many of a kind grouped under another, to compare | one table, the group a bold row kept under the column heads, its members indented under it, as `ProfilesTable` |
 | Content | a card: rounded, a shaded head, a thin rule between rows, as Settings' sections |
 | Colours, sizes, radii | the tokens of `app.css`, never a value written in a component |
 
@@ -115,6 +117,12 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
 - **Left edges line up** down the whole card, and a head stands over its column's own edge.
 - Things of one kind have one size. Nothing is bigger or bolder than its neighbours unless it is what to see
   first.
+- **A pattern, a regex or a format** that is shown, not typed, is code: mono, in a shaded box, after the
+  words it is read after and a colon (`No. Resi: JP\d{10}`), as the owner reads a label.
+- **Comparing comes before editing.** Where the owner checks many of a kind, the table shows what tells them
+  apart, so nothing needs opening to be compared; the form is a press away.
+- **A form that edits one of many** has **Save**, **Reset** (back as saved, the form stays) and **Cancel**
+  (back to the table); a form with no table to go back to has **Reset** and **Save**.
 
 | The owner says | Change first |
 |---|---|

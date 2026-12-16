@@ -3,6 +3,7 @@
 // Rust side sends snake_case fields; the types here match it.
 
 import { invoke } from "@tauri-apps/api/core";
+import type { ProfileOn } from "./batch";
 import type { Courier } from "./couriers";
 
 // How an ID is read: an empty caption reads it anywhere on the label. `origin` is its place in the
@@ -67,12 +68,47 @@ export const forgetNotCouriers = (): Promise<ParseRules> => invoke("not_couriers
 
 export const addProfile = (edit: Profile): Promise<ParseRules> => invoke("profile_add", { edit });
 
-// The profile `name` as its form leaves it; a logo left out is forgotten.
-export const changeProfile = (name: string, edit: Profile): Promise<ParseRules> =>
-  invoke("profile_change", { name, edit });
+// The profile `name` of the courier `courier` (its code) as its form leaves it; a logo left out is
+// forgotten. A name is unique among its courier's profiles only.
+export const changeProfile = (courier: string, name: string, edit: Profile): Promise<ParseRules> =>
+  invoke("profile_change", { courier, name, edit });
 
-export const deleteProfile = (name: string): Promise<ParseRules> => invoke("profile_delete", { name });
+export const deleteProfile = (courier: string, name: string): Promise<ParseRules> =>
+  invoke("profile_delete", { courier, name });
 
-// The names of the profiles that are on, which the logo prompt offers.
-export const profilesOn = (rules: ParseRules): string[] =>
-  rules.profiles.filter((profile) => profile.enabled).map((profile) => profile.name);
+// The name a courier's first profile gets, and every profile of a new courier.
+export const DEFAULT_PROFILE = "Default";
+
+// Profile names as the owner sees them: A–Z, case ignored, numbers in number order. Only what is
+// shown: `parser.toml` keeps its order, which reading labels follows.
+export const byName = (a: { name: string }, b: { name: string }): number =>
+  a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true });
+
+// A courier's label profiles, A–Z.
+export const courierProfiles = (rules: ParseRules, code: string): Profile[] =>
+  rules.profiles.filter((profile) => profile.courier_code === code).sort(byName);
+
+// Profiles of several couriers: each courier's together, the couriers in the order they first come,
+// each courier's A–Z.
+export function byCourier<T extends { name: string }>(list: T[], courierOf: (item: T) => string): T[] {
+  const order = [...new Set(list.map(courierOf))];
+  return [...list].sort((a, b) => order.indexOf(courierOf(a)) - order.indexOf(courierOf(b)) || byName(a, b));
+}
+
+// The profiles that are on, which the logo prompt offers, in file order.
+export const profilesOn = (rules: ParseRules): ProfileOn[] =>
+  rules.profiles
+    .filter((profile) => profile.enabled)
+    .map((profile) => ({
+      courier: profile.courier_code,
+      courier_name: rules.couriers.find((courier) => courier.code === profile.courier_code)?.name ?? profile.courier_code,
+      name: profile.name,
+    }));
+
+// The profile *New courier* made with the courier named `name`, as a logo answer names it.
+export function newCourierProfile(rules: ParseRules, name: string): { courier: string; name: string } {
+  const wanted = name.trim().toLowerCase();
+  const courier = rules.couriers.find((one) => one.name.trim().toLowerCase() === wanted)?.code ?? "";
+  const profile = rules.profiles.find((one) => one.courier_code === courier);
+  return { courier, name: profile?.name ?? DEFAULT_PROFILE };
+}

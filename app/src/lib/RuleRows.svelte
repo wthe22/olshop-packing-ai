@@ -33,10 +33,12 @@
 </script>
 
 <div class="rows">
-  <span class="head">{caption}</span>
-  <span class="head">{value}</span>
-  <span class="head">{t.description}</span>
-  <span></span>
+  {#if rows.length > 0}
+    <span class="head">{caption}</span>
+    <span class="head">{value}</span>
+    <span class="head">{t.description}</span>
+    <span></span>
+  {/if}
   {#each rows as row, at (at)}
     <input bind:value={row.caption} aria-label={caption} placeholder={regex ? t.anywhere : undefined} />
     <input class="form" bind:value={row.value} spellcheck="false" aria-label={value} />

@@ -30,6 +30,9 @@ const LOGO = { key: "0123456789abcdef", pages: 2, orders: 2, picture: null, page
 const LEGACY = "Orders of the same content High to low, then by Order content A to Z";
 // A label profile of the rules, as the Parse rules page gets it.
 const profile = (name) => ({ name, courier_code: "jnt", enabled: true, logos: [], tracking_ids: [], keywords: [] });
+const JNT = { code: "jnt", name: "J&T Express" };
+// The logo prompt's button of J&T Express's profile.
+const JNT_DEFAULT = { courier: "jnt", courier_name: "J&T Express", name: "Default" };
 
 // A page left out before that reads as an order now, and a saved order whose page reads as a
 // packing list now.
@@ -89,8 +92,11 @@ function checking(onCheck = () => {}) {
     },
     rules_list: () => ({ rules: [], text: "", couriers: [{ code: "jnt", name: "J&T Express" }], draft_rule: null }),
     // The logo prompt offers the label profiles that are on.
-    parse_rules: () => ({ profiles: [profile("J&T Express"), { ...profile("J&T old"), enabled: false }] }),
-    courier_add: ({ edit }) => ({ profiles: [profile("J&T Express"), profile(edit.name)] }),
+    parse_rules: () => ({ couriers: [JNT], profiles: [profile("Default"), { ...profile("Old"), enabled: false }] }),
+    courier_add: ({ edit }) => ({
+      couriers: [JNT, { code: "jne", name: edit.name }],
+      profiles: [profile("Default"), { ...profile("Default"), courier_code: "jne" }],
+    }),
     answer_check_logo: ({ hash, answer }) => {
       if (answer.kind !== "skip") named.add(hash);
       return null;
@@ -143,9 +149,9 @@ test("name asks about each logo the rules do not know and checks no date; read-o
 
   await page.name("2026-09-30");
   assert.equal(page.naming.asking.key, LOGO.key);
-  assert.deepEqual(page.profiles, ["J&T Express"], "a profile that is off is not offered");
+  assert.deepEqual(page.profiles, [JNT_DEFAULT], "a profile that is off is not offered");
   assert.equal(page.busy(), true, "check and fix wait for the answer");
-  await page.answer({ kind: "profile", name: "J&T Express" });
+  await page.answer({ kind: "profile", courier: "jnt", name: "Default" });
   assert.equal(page.naming, null);
   assert.deepEqual(commands("answer_check_logo"), [LOGO.key]);
   assert.equal(commands("check_date").filter((day) => day === "2026-09-30").length, 1, "not checked again");
@@ -162,7 +168,7 @@ test("New courier while naming writes the courier, then names the logo with it",
   await page.check();
   await page.name("2026-09-30");
   assert.equal(await page.newCourier({ name: "JNE", tracking_id: "TG\\d{10}" }), null);
-  assert.deepEqual(page.profiles, ["J&T Express", "JNE"]);
+  assert.deepEqual(page.profiles, [JNT_DEFAULT, { courier: "jne", courier_name: "JNE", name: "Default" }]);
   assert.deepEqual(commands("answer_check_logo"), [LOGO.key]);
   assert.equal(page.naming, null);
   assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo named: check again");
@@ -195,7 +201,7 @@ test("after naming, no date is checked; Check all reads only the dates named sin
   await page.check();
   const checks = commands("check_date").length;
   await page.name("2026-09-30");
-  await page.answer({ kind: "profile", name: "J&T Express" });
+  await page.answer({ kind: "profile", courier: "jnt", name: "Default" });
   assert.equal(commands("check_date").length, checks, "nothing checked on its own");
   assert.equal(page.busy(), false);
   const kept = page.results["2026-11-23"];

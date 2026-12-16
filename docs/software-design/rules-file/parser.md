@@ -1,7 +1,7 @@
 # The parser file: `parser.toml`
 
 How labels are read ([D-APP-30](../decisions/app-features.md), [D-APP-60](../decisions/app.md),
-[D-APP-62](../decisions/app.md)): the couriers, the label profiles that name them, the header images
+[D-APP-62](../decisions/app.md), [D-APP-64](../decisions/app.md)): the couriers, the label profiles that name them, the header images
 that are not couriers, the Order ID and ship-by rules, and the packing-list text. In the data folder; see
 [the two files](README.md) for how it is written, edited and checked. Only the layout stays in the
 program: the header band, the slip table, and the sender, area and weight captions.
@@ -25,7 +25,7 @@ Courier {
 }
 
 LabelProfile {
-  name: String // unique, whatever its case
+  name: String // unique among its courier's profiles, whatever its case; the first is "Default"
   courier_code: CourierCode
   logos: List<Logo>
   tracking_id: List<IdRule> // tried in order
@@ -72,26 +72,26 @@ code = "jnt-express"
 name = "J&T Express"
 
 [[label_profile]]
-name = "J&T Express"
+name = "Default"
 courier_code = "jnt-express"
 logos = [{ hash = "39b9b7b9f61d0e7f", description = "975x377 px" }]
 tracking_id = [{ pattern = 'J[XY]\d{10}' }]
 keywords = ["jet.co.id"]
 
 [[label_profile]]
-name = "J&T Cargo"
+name = "Default"
 courier_code = "jnt-cargo"
 logos = [{ hash = "753ccbd14749befa", description = "masked wordmark, by its appearance" }]
 tracking_id = [{ pattern = '57\d{10}' }]
 
 [[label_profile]]
-name = "Gojek instant"
+name = "Default"
 courier_code = "gojek"
 tracking_id = [{ caption = "Kode Pengambilan", pattern = '[A-Z]{2}\d{4}|\d{2}[A-Z]{2}' }]
 keywords = ["GKS"]
 
 [[label_profile]]
-name = "J&T Express test"
+name = "Test"
 courier_code = "jnt-express"
 tracking_id = [{ pattern = 'JZ\d{10}' }]
 enabled = false
@@ -145,7 +145,7 @@ that does not read a whole date is refused.
 
 **Checks.** No rule can stop the program or read something else than meant ([D-APP-62](../decisions/app.md)).
 A pattern that is not a regex, or that fits an empty text (it would fit every word), is refused; so are
-an empty or too long caption, a profile name given twice, a `courier_code` that names no courier, and a
+an empty or too long caption, a profile name given twice to one courier, a `courier_code` that names no courier, and a
 logo hash or keyword given to profiles of two couriers that are on, or to a profile and `[not_courier]`,
 each at its second place. Every refusal names its line.
 
@@ -158,19 +158,21 @@ caption are told apart by their `keywords`; the one with none takes the rest.
 
 **Versions.** A file of 2.x is read whatever its minor: a key or table this copy does not know is passed
 over ([D-APP-34](../decisions/versions.md)), and an edit on the Parse rules page keeps it where it is. A
-file of 1.x (v0.10.0-alpha.15 and older) is refused, at start and at **Read labels**, with *Rename
-parser.toml to keep it as a backup: Packing writes a new one when it starts* ([D-APP-62](../decisions/app.md)).
+file of 1.x (v0.10.0-alpha.15 and older) is migrated, asked first at start with the dates of an older
+schema ([start](../ui/start.md#older-dates), [D-APP-64](../decisions/app.md)): the old file is kept beside it
+as `parser 1.0.toml`, each `[[courier_classifier]]` becomes a `[[label_profile]]` named *Default*, and
+the bundled rules stand in for what an older file lacks. Read-only, it is read as its 2.0 form in memory.
 
 Every part of the file is also edited on [Parse rules](../ui/parse-rules.md)
-([D-UI-40](../decisions/ui-screens.md)): a courier renamed, added with a profile of its name or deleted
+([D-UI-40](../decisions/ui-screens.md)): a courier renamed, added with a profile named *Default* or deleted
 with its profiles unless a sort rule picks it; a profile added, changed, switched off or deleted, a logo
 forgotten; the `not_courier` logos forgotten; each list written whole. The file keeps its comments, its
 spelling and the keys this copy does not know: a row sent back writes into the entry it was read from.
 
 A courier is added by the logo prompt's **New courier** or the Parse rules page's **Add**, after the
 others: its `code` is its name in lower-case letters and digits, each run of other characters a `-`
-(`J&T Express` → `j-t-express`), with `-2`, `-3`, … when another courier has it; a profile of its name
-comes with it, holding its tracking-ID pattern when one was typed ([D-UI-38](../decisions/ui-screens.md)).
+(`J&T Express` → `j-t-express`), with `-2`, `-3`, … when another courier has it; a profile named
+*Default* comes with it, holding its tracking-ID pattern when one was typed ([D-UI-38](../decisions/ui-screens.md)).
 The tracking-ID question's **Save** sets the pattern of the courier's first profile that is on.
 
 **Add form** on the question *Which order is this page?* ([New batch](../ui/new-batch.md#the-read-questions))

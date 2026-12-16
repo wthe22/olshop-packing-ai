@@ -1,8 +1,9 @@
 <script lang="ts">
-  // The start when dates were saved by an older version (start.md, *Older dates*): a line why and a
-  // general note, then *Details*, closed at first: what migrating changes in plain words, and the
-  // dates. The owner chooses **Migrate** or **Open read-only**. Nothing is written, and no date
-  // opens, before the answer. A migration that left dates opens the details, with each one's reason.
+  // The start when dates or the parse rules were saved by an older version (start.md, *Older dates*): a
+  // line why and a general note, then *Details*, closed at first: what migrating changes in plain words,
+  // the parse rules' file and the dates. The owner chooses **Migrate** or **Open read-only**. Nothing is
+  // written, and no date opens, before the answer. A migration that left something opens the details,
+  // with each one's reason.
   import { formatDay } from "../dates";
   import { startTexts } from "../startTexts";
   import type { Migration } from "./api/start";
@@ -40,12 +41,16 @@
   });
 
   const count = $derived(migration.files.length);
-  const changes = $derived(migrationChanges(migration));
+  const parser = $derived(migration.parser ?? null);
+  const changes = $derived([
+    ...(parser === null ? [] : words.rulesChanges(parser.backup)),
+    ...migrationChanges(migration),
+  ]);
 </script>
 
-<StartCard title={words.title} {version}>
-  <p class="why">{attempted ? words.left(count) : words.why(count)}</p>
-  <p class="note">{words.note(count)}</p>
+<StartCard title={words.title(count, parser !== null)} {version}>
+  <p class="why">{attempted ? words.left(count, parser !== null) : words.why(count, parser !== null)}</p>
+  <p class="note">{words.note(count, parser !== null)}</p>
   <button class="details" class:open aria-expanded={open} onclick={() => (open = !open)}>
     {words.details}<Icon name="chevron" size={14} />
   </button>
@@ -59,16 +64,28 @@
           {/each}
         </ul>
       {/if}
-      <p class="head">{words.dates}</p>
-      <ul class="dates">
-        {#each migration.files as item (item.date)}
+      {#if parser !== null}
+        <p class="head">{words.rules}</p>
+        <ul class="dates">
           <li>
-            <span>{formatDay(item.date)}</span>
-            <span class="schema">{words.fromTo(item.schema, migration.to)}</span>
-            {#if item.reason}<span class="reason">{item.reason}</span>{/if}
+            <span>{words.rulesFile}</span>
+            <span class="schema">{words.fromTo(parser.schema, parser.to)}</span>
+            {#if parser.reason}<span class="reason">{parser.reason}</span>{/if}
           </li>
-        {/each}
-      </ul>
+        </ul>
+      {/if}
+      {#if count > 0}
+        <p class="head">{words.dates}</p>
+        <ul class="dates">
+          {#each migration.files as item (item.date)}
+            <li>
+              <span>{formatDay(item.date)}</span>
+              <span class="schema">{words.fromTo(item.schema, migration.to)}</span>
+              {#if item.reason}<span class="reason">{item.reason}</span>{/if}
+            </li>
+          {/each}
+        </ul>
+      {/if}
     </div>
   {/if}
   {#if progress}
@@ -148,6 +165,23 @@
 
   .changes {
     padding-bottom: 0.5rem;
+  }
+
+  /* A dot before each change and its wrapped line under its words, so two changes never read as three. */
+  .changes li {
+    position: relative;
+    padding-left: 1rem;
+  }
+
+  .changes li + li {
+    margin-top: 0.2rem;
+  }
+
+  .changes li::before {
+    content: "•";
+    position: absolute;
+    left: 0.2rem;
+    color: var(--text-muted);
   }
 
   .dates li {

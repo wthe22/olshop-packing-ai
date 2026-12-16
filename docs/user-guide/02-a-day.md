@@ -88,14 +88,14 @@ The **Day** screen shows what has been saved on the open date and is the way to 
 A courier is named from two clues, and only when they agree: the **logo** on the label and the form of
 its **tracking ID**. A logo the app has not seen is asked about once, before the plan:
 **Which courier is this logo?**, the logo as printed and "4 pages · 4 orders", then a button per
-label profile (one label layout of a courier, usually named after it), **Not a courier**, **I don't
-know** and **Skip all**.
+label profile (one label layout of a courier: the courier's name, or *SPX · Hemat* when the courier has
+more than one), **Not a courier**, **I don't know** and **Skip all**.
 
-- **A profile's name** names those orders with its courier and is remembered in that profile in
+- **A profile's button** names those orders with its courier and is remembered in that profile in
   `parser.toml`, in the data folder.
 - **New courier** is for a courier not in the list: type its name; the *Tracking ID* box is filled from
   the label (`TG\d{10}` is TG and ten digits), so put it right if the line under it says it does not fit.
-  It comes with a label profile of its name. Couriers and profiles can also be added and changed on
+  It comes with a label profile named *Default*. Couriers and profiles can also be added and changed on
   **Parse rules** in the title bar.
 - **Not a courier** is for a buying channel's strip (`TikTok Shop`, `Shopee`, …); it is remembered too.
   The known strips are already in the file. An instant (same-day) label is read by its pickup code

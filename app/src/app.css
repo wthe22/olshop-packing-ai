@@ -113,6 +113,19 @@ body {
   background: var(--bg);
 }
 
+/* A thing that is off: *Disabled* beside its name, the state said plainly (the profiles' table, the
+   list beside a profile's form). */
+.off-tag {
+  margin-left: 0.5rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 400;
+}
+
 /* A hash, a pattern or a file's text: one character width, so its characters are told apart. */
 code {
   font-family: var(--font-mono);
@@ -335,6 +348,50 @@ button.ghost:disabled {
   margin: 0 1rem 0.75rem;
   color: var(--danger);
   font-size: 0.88rem;
+}
+
+/* A table row that opens a form wherever it is pressed (Parse rules): its name is a button whose
+   pressable area covers the whole row. */
+tr:has(> td > .row-open) {
+  position: relative;
+}
+
+tr:has(> td > .row-open:not(:disabled)):hover > td,
+tr:has(> td > .row-open:focus-visible) > td {
+  background: var(--surface-hover);
+}
+
+.row-open,
+.row-open:hover:not(:disabled) {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.row-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.row-open:not(:disabled) {
+  cursor: pointer;
+}
+
+.row-open:disabled {
+  color: inherit;
+  opacity: 1;
+}
+
+.row-open:focus-visible {
+  outline: none;
+}
+
+tr:has(> td > .row-open:focus-visible) > td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 /* Choices side by side (Settings); the chosen one is raised. */

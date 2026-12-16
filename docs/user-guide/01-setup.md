@@ -83,5 +83,10 @@ no date opens. **Migrate** brings the dates up to date one after another and sho
 say) stays as it was, and **Details** names its reason; **Migrate** tries again. **Open read-only** opens every
 date as it is and changes nothing. Packing never migrates on its own.
 
+The parse rules (`parser.toml`) of Packing v0.10.0-alpha.15 and older are asked about in the same card:
+*The parse rules are in an older format*, or with dates *Some files are in an older format*. **Migrate** keeps
+the old file beside it as `parser 1.0.toml` and writes the new one, each courier's logos, tracking ID and
+words in a label profile named *Default*. **Open read-only** reads them as the new form without writing.
+
 Data of version 0.7 and of 0.8.0-beta.4 and older (a date's `input` and `output` folders, `journal.jsonl`) is
 not read by this version.

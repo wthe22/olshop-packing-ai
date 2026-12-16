@@ -6,9 +6,10 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use packing_batch::Draft;
+use packing_engine::ids::CourierCode;
 use packing_engine::label::guess_tracking_id;
 use packing_engine::orders::LogoAnswer;
-use packing_engine::workflows::{LogoIs, Workflows, remember_logo};
+use packing_engine::workflows::{LogoIs, Profile, Workflows, remember_logo};
 use packing_pdf::read;
 use packing_pdf::worker::PdfWorker;
 
@@ -139,11 +140,16 @@ pub(crate) fn remember_logo_answer(
     let program = state.program();
     let (_, workflows) = settings::workflows(program)?;
     let logo = match answer {
-        LogoAnswer::Profile { name } => {
-            if workflows.profiles_on().all(|profile| &profile.name != name) {
+        LogoAnswer::Profile { courier, name } => {
+            let courier = CourierCode::new(courier);
+            let on = |profile: &&Profile| profile.courier == courier && &profile.name == name;
+            if workflows.profiles_on().find(on).is_none() {
                 return Err(format!("There is no label profile \"{name}\"."));
             }
-            LogoIs::Profile(name.clone())
+            LogoIs::Profile {
+                courier,
+                name: name.clone(),
+            }
         }
         LogoAnswer::NotCourier => LogoIs::NotCourier,
         LogoAnswer::Skip => return Ok((workflows, false)),

@@ -74,9 +74,9 @@ stops it before the first page, with a card under the list:
 
 **Show** opens the folder with the file selected.
 
-A `parser.toml` of 1.x (v0.10.0-alpha.15 and older) stops the read the same way, at its `schema` line,
-saying *Rename parser.toml to keep it as a backup: Packing writes a new one when it starts*
-([D-APP-62](../decisions/app.md)). The start says the same and offers **Open read-only**.
+A `parser.toml` of 1.x (v0.10.0-alpha.15 and older) is read as its 2.0 form until the start migrates it
+([D-APP-64](../decisions/app.md), [start](start.md#older-dates)); one whose 2.0 form fails a check stops the
+read the same way, saying that `parser.toml` 1.0 could not be migrated and why.
 
 ## After the read
 
@@ -125,15 +125,17 @@ QR never are. The picture is the image as printed, and the count says how many p
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Which courier is this logo?                                                           │
 │    [ SICEPAT EKSPRES ]                                 4 pages · 4 orders               │
-│    [J&T Express] [SiCepat] [J&T Cargo] [IDX] [SPX] [New courier]   [Not a courier] [I don't know] [Skip all] │
+│    [J&T Express] [SiCepat] [SPX · Default] [SPX · Hemat] [New courier]   [Not a courier] [I don't know] [Skip all] │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - Under them, the whole label page the image (or tag) is on, so the owner sees whose label it is
   ([D-APP-53](../decisions/date-files.md)). The [Check data](check-data.md) page asks with the same prompt.
-- **A label profile's name** (the profiles of `parser.toml` that are on) names those orders with its
-  courier at once, and the hash is added to that profile's `logos` ([D-LABEL-10](../decisions/label.md),
-  [D-APP-62](../decisions/app.md)): it is never asked about again.
+- **A label profile's button** (the profiles of `parser.toml` that are on, each courier's together and A–Z: the courier's name
+  alone when it has one profile that is on, else the courier and the profile, *SPX · Hemat*) names those
+  orders with its courier at once, and the hash is added to that profile's `logos`
+  ([D-LABEL-10](../decisions/label.md), [D-APP-62](../decisions/app.md), [D-APP-64](../decisions/app.md)): it
+  is never asked about again.
 - **New courier** puts the courier form in place of the buttons, the label page still above it
   ([D-UI-38](../decisions/ui-screens.md)):
 
@@ -152,7 +154,7 @@ QR never are. The picture is the image as printed, and the count says how many p
   tracking ID (the one printed most often with eight digits or more in a row, not the order ID): its
   letters as they are, each run of digits `\d{n}` (`TG0000001234` → `TG\d{10}`). The owner puts it right
   when it is wrong; the line under it says *Fits TG0000001234 on this label*, *Does not fit …* or *Not a
-  regex*. **Add** is off until both have something; it writes the courier and a label profile of its name
+  regex*. **Add** is off until both have something; it writes the courier and a label profile named *Default*
   into `parser.toml` ([parser](../rules-file/parser.md)), then names the image with that profile. A refused name
   or form is said under the boxes and nothing is written. **Back** (and Esc) returns to the buttons.
 - **Not a courier** answers for a buying channel's strip (`tokopedia | TikTok`, `TikTok Shop`, `Shopee`, …):

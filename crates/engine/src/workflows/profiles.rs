@@ -10,7 +10,7 @@ use std::str::FromStr;
 
 use toml_edit::{DocumentMut, InlineTable, Item, Table, Value};
 
-use super::couriers::tables;
+use super::couriers::{DEFAULT_PROFILE, tables};
 use super::edit::{literal, set_text};
 use super::lists::set_list;
 use super::parser_file::form_fault;
@@ -78,16 +78,17 @@ pub(super) fn add_profile_to(
 pub fn change_profile(
     parser: &str,
     config: &str,
+    courier: &CourierCode,
     name: &str,
     edit: &ProfileEdit,
 ) -> Result<(String, Workflows), ProfileError> {
     let workflows = load_workflows(parser, config)?;
-    let Some(own) = workflows.profile(name) else {
+    let Some(own) = workflows.profile(courier, name) else {
         return Err(ProfileError::NoProfile(name.to_string()));
     };
     let edit = checked(edit, &workflows, Some(own))?;
     let mut doc = DocumentMut::from_str(parser).expect("a file the rules loaded from is TOML");
-    write(profile_table(&mut doc, name), &edit);
+    write(profile_table(&mut doc, courier, name), &edit);
     let written = doc.to_string();
     let workflows = load_workflows(&written, config)?;
     Ok((written, workflows))
@@ -98,15 +99,15 @@ pub fn change_profile(
 pub fn delete_profile(
     parser: &str,
     config: &str,
+    courier: &CourierCode,
     name: &str,
 ) -> Result<(String, Workflows), ProfileError> {
     let workflows = load_workflows(parser, config)?;
-    if workflows.profile(name).is_none() {
+    if workflows.profile(courier, name).is_none() {
         return Err(ProfileError::NoProfile(name.to_string()));
     }
     let mut doc = DocumentMut::from_str(parser).expect("a file the rules loaded from is TOML");
-    tables(&mut doc, "label_profile")
-        .retain(|table| table.get("name").and_then(Item::as_str) != Some(name));
+    tables(&mut doc, "label_profile").retain(|table| !is_profile(table, courier, name));
     let written = doc.to_string();
     let workflows = load_workflows(&written, config)?;
     Ok((written, workflows))
@@ -114,7 +115,8 @@ pub fn delete_profile(
 
 /// A read's tracking-ID question: the courier's first profile that is on reads its tracking ID
 /// anywhere on the label by `pattern`, in place of the first such rule it has (its captions, the
-/// others and its words stay); a courier with no profile on gets one of its name.
+/// others and its words stay); a courier with no profile on gets one named `DEFAULT_PROFILE`, or
+/// `Default 2`, … past the names its profiles that are off have.
 pub fn set_tracking_form(
     parser: &str,
     config: &str,
@@ -122,7 +124,7 @@ pub fn set_tracking_form(
     pattern: &str,
 ) -> Result<(String, Workflows), ProfileError> {
     let workflows = load_workflows(parser, config)?;
-    let Some(named) = workflows.courier(courier) else {
+    if workflows.courier(courier).is_none() {
         return Err(ProfileError::NoCourier(courier.as_str().to_string()));
     };
     let rule = TrackingEdit {
@@ -131,7 +133,7 @@ pub fn set_tracking_form(
     };
     let Some(profile) = workflows.profiles_on().find(|p| &p.courier == courier) else {
         let edit = ProfileEdit {
-            name: named.name.clone(),
+            name: free_default(&workflows, courier),
             courier: courier.clone(),
             logos: Vec::new(),
             tracking_ids: vec![rule],
@@ -145,7 +147,22 @@ pub fn set_tracking_form(
         Some(first) => first.pattern = pattern.to_string(),
         None => edit.tracking_ids.insert(0, rule),
     }
-    change_profile(parser, config, &profile.name.clone(), &edit)
+    change_profile(parser, config, courier, &profile.name.clone(), &edit)
+}
+
+/// `DEFAULT_PROFILE`, or `Default 2`, … : the first name none of the courier's profiles has.
+fn free_default(workflows: &Workflows, courier: &CourierCode) -> String {
+    let taken = |name: &str| {
+        (workflows.profiles.iter())
+            .any(|profile| &profile.courier == courier && profile.name.eq_ignore_ascii_case(name))
+    };
+    (1..)
+        .map(|n| match n {
+            1 => DEFAULT_PROFILE.to_string(),
+            _ => format!("{DEFAULT_PROFILE} {n}"),
+        })
+        .find(|name| !taken(name))
+        .expect("a courier has finitely many profiles")
 }
 
 /// A profile as its form shows it.
@@ -172,10 +189,16 @@ fn as_edit(profile: &super::Profile) -> ProfileEdit {
     }
 }
 
-/// The table of the profile `name`, which the rules loaded from this file.
-fn profile_table<'a>(doc: &'a mut DocumentMut, name: &str) -> &'a mut Table {
+/// Whether the table is the profile `name` of the courier.
+pub(super) fn is_profile(table: &Table, courier: &CourierCode, name: &str) -> bool {
+    table.get("name").and_then(Item::as_str) == Some(name)
+        && table.get("courier_code").and_then(Item::as_str) == Some(courier.as_str())
+}
+
+/// The table of the profile `name` of the courier, which the rules loaded from this file.
+fn profile_table<'a>(doc: &'a mut DocumentMut, courier: &CourierCode, name: &str) -> &'a mut Table {
     (tables(doc, "label_profile").iter_mut())
-        .find(|table| table.get("name").and_then(Item::as_str) == Some(name))
+        .find(|table| is_profile(table, courier, name))
         .expect("the rules loaded the profile from this file")
 }
 
@@ -277,7 +300,9 @@ fn checked(
         return Err(ProfileError::NoName);
     }
     let taken = (workflows.profiles.iter()).any(|profile| {
-        own.is_none_or(|own| own.name != profile.name) && profile.name.eq_ignore_ascii_case(name)
+        profile.courier == edit.courier
+            && own.is_none_or(|own| !(own.courier == profile.courier && own.name == profile.name))
+            && profile.name.eq_ignore_ascii_case(name)
     });
     if taken {
         return Err(ProfileError::NameTaken(name.to_string()));

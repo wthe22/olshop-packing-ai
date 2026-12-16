@@ -197,8 +197,8 @@ export class Shell {
     this.busy = false;
   };
 
-  // **Migrate**: each date saved by an older version is written again; the files that could not be
-  // stay named with their reasons, and the question is asked again.
+  // **Migrate**: the parse rules and each date saved by an older version are written again; what could
+  // not be stays named with its reason, and the question is asked again.
   migrate = async () => {
     this.busy = true;
     this.error = null;
@@ -207,7 +207,7 @@ export class Shell {
       const left = await start.migrateData((done, all) => {
         this.migrationProgress = startTexts.migration.progress(done, all);
       });
-      this.migrationLeft = left.files.length > 0;
+      this.migrationLeft = left.files.length > 0 || (left.parser ?? null) !== null;
       this.migration = this.migrationLeft ? left : null;
       await this.continueStart();
     } catch (e) {

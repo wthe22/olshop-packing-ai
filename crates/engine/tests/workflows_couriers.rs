@@ -1,5 +1,5 @@
 //! A courier made, renamed or deleted by the owner written into `parser.toml`: its code made from
-//! its name, a label profile of its name made with it, the owner's comments kept, and every refusal
+//! its name, a label profile named Default made with it, the owner's comments kept, and every refusal
 //! leaving the file as it was.
 
 use packing_engine::ids::CourierCode;
@@ -18,7 +18,7 @@ fn new(name: &str, form: Option<&str>) -> NewCourier {
 }
 
 #[test]
-fn a_new_courier_comes_with_a_profile_of_its_name_that_then_takes_its_logo() {
+fn a_new_courier_comes_with_a_profile_named_default_that_then_takes_its_logo() {
     let (text, rules, code) = add_courier(
         BUNDLED_PARSER,
         BUNDLED_CONFIG,
@@ -27,8 +27,9 @@ fn a_new_courier_comes_with_a_profile_of_its_name_that_then_takes_its_logo() {
     .unwrap();
     assert_eq!(code.as_str(), "kurir-contoh");
     assert_eq!(rules.couriers.last().unwrap().name, "Kurir Contoh");
-    let profile = rules.profile("Kurir Contoh").unwrap();
+    let profile = rules.profile(&code, "Default").unwrap();
     assert_eq!(profile.courier, code);
+    assert_eq!(profile.name, "Default");
     assert!(profile.enabled && profile.logos.is_empty() && profile.keywords.is_empty());
     assert!(profile.fitting("KC0000001234", None).is_some());
     assert!(
@@ -42,14 +43,18 @@ fn a_new_courier_comes_with_a_profile_of_its_name_that_then_takes_its_logo() {
         "with the other couriers"
     );
     assert!(
-        text.find("name = \"Instant\"\ncourier_code").unwrap()
+        text.find("name = \"Default\"\ncourier_code = \"instant\"")
+            .unwrap()
             < text.find("courier_code = \"kurir-contoh\"").unwrap(),
         "its profile after the others"
     );
 
-    let logo = LogoIs::Profile("Kurir Contoh".into());
+    let logo = LogoIs::Profile {
+        courier: code.clone(),
+        name: "Default".into(),
+    };
     let (text, rules) = remember_logo(&text, BUNDLED_CONFIG, HASH, &logo).unwrap();
-    let hashes: Vec<&str> = (rules.profile("Kurir Contoh").unwrap().logos.iter())
+    let hashes: Vec<&str> = (rules.profile(&code, "Default").unwrap().logos.iter())
         .map(|logo| logo.hash.as_str())
         .collect();
     assert_eq!(hashes, [HASH]);
@@ -67,7 +72,7 @@ fn a_code_already_used_gets_a_number_and_a_courier_without_a_form_a_bare_profile
     assert_eq!(code.as_str(), "j-t-express");
     assert!(
         rules
-            .profile("J&T: Express!")
+            .profile(&code, "Default")
             .unwrap()
             .tracking_ids
             .is_empty()
@@ -88,10 +93,6 @@ fn a_refused_courier_says_why_and_writes_nothing() {
             CourierError::NameTaken("sicepat".into()),
         ),
         // No courier is named so, but a profile is.
-        (
-            new("gojek instant", None),
-            CourierError::NameTaken("gojek instant".into()),
-        ),
         (
             new("Kurir Contoh", Some(r"KC\d{10")),
             CourierError::Profile(
@@ -139,7 +140,7 @@ fn a_rename_keeps_the_code_and_everything_else() {
     .unwrap();
     assert_eq!(rules.courier(&sicepat).unwrap().name, "SiCepat Ekspres");
     assert_eq!(
-        rules.profile("SiCepat").unwrap().courier,
+        rules.profile(&sicepat, "Default").unwrap().courier,
         sicepat,
         "its profile stays"
     );
@@ -185,7 +186,7 @@ name = "Lainnya"
 
     let (text, rules) = delete_courier(BUNDLED_PARSER, &config, &CourierCode::new("idx")).unwrap();
     assert!(rules.courier(&CourierCode::new("idx")).is_none());
-    assert!(rules.profile("IDX").is_none());
+    assert!(rules.profile(&CourierCode::new("idx"), "Default").is_none());
     assert!(!text.contains("TKP"));
     assert_eq!(rules.couriers.len() + 1, load_bundled().couriers.len());
     assert_eq!(rules.profiles.len() + 1, load_bundled().profiles.len());

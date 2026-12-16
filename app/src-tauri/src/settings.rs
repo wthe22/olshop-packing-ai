@@ -12,8 +12,8 @@ use packing_engine::record::SCHEMA;
 use packing_engine::schema::{Schema, SchemaFit};
 use packing_engine::unknown::{UnknownKey, unknown_toml_keys};
 use packing_engine::workflows::{
-    BUNDLED_CONFIG, BUNDLED_PARSER, CONFIG_FILE, PARSER_FILE, Workflows, load_workflows,
-    of_a_newer_version, unknown_rules_keys, write_accounts,
+    BUNDLED_CONFIG, BUNDLED_PARSER, CONFIG_FILE, PARSER_FILE, Workflows, convert_parser,
+    load_workflows, of_a_newer_version, older_parser, unknown_rules_keys, write_accounts,
 };
 use serde::{Deserialize, Serialize};
 
@@ -202,9 +202,9 @@ pub(crate) fn ensure_files(program: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// The texts of `parser.toml` and `config.toml`; a missing file reads as its bundled copy and is
-/// not written.
-fn texts(program: &Path) -> Result<(String, String), String> {
+/// The texts of `parser.toml` and `config.toml` as the files hold them; a missing file reads as its
+/// bundled copy and is not written.
+fn raw_texts(program: &Path) -> Result<(String, String), String> {
     let dir = data_folder(program)?;
     let read = |name: &str, bundled: &str| {
         let path = dir.join(name);
@@ -217,6 +217,16 @@ fn texts(program: &Path) -> Result<(String, String), String> {
         read(PARSER_FILE, BUNDLED_PARSER)?,
         read(CONFIG_FILE, BUNDLED_CONFIG)?,
     ))
+}
+
+/// The texts of the two files for reading: a `parser.toml` of an older format is converted in
+/// memory, and written only by the owner's migration at start.
+fn texts(program: &Path) -> Result<(String, String), String> {
+    let (parser, config) = raw_texts(program)?;
+    match older_parser(&parser) {
+        Some(_) => Ok((convert_parser(&parser).map_err(|e| e.to_string())?, config)),
+        None => Ok((parser, config)),
+    }
 }
 
 /// The rules of the data folder, with the text of `config.toml` (the sort rules and the accounts)
@@ -238,15 +248,29 @@ pub(crate) struct RulesFault {
     pub reason: String,
 }
 
-/// What is wrong in the rules files, or none when they load.
+/// What is wrong in the rules files, or none when they load. A `parser.toml` of an older format is
+/// shown as converted, which the reason says.
 pub(crate) fn rules_fault(program: &Path) -> Option<RulesFault> {
-    let (parser, config) = texts(program).ok()?;
-    let error = load_workflows(&parser, &config).err()?;
+    let (raw, config) = raw_texts(program).ok()?;
+    let older = older_parser(&raw);
+    // A conversion that fails names a line of the old text; one that loads wrongly, of the new.
+    let (parser, error) = match older.as_ref().map(|_| convert_parser(&raw)) {
+        Some(Err(error)) => (raw, error),
+        Some(Ok(converted)) => {
+            let error = load_workflows(&converted, &config).err()?;
+            (converted, error)
+        }
+        None => {
+            let error = load_workflows(&raw, &config).err()?;
+            (raw, error)
+        }
+    };
     let written = if error.file == PARSER_FILE {
         &parser
     } else {
         &config
     };
+    let why = error.message.lines().next().unwrap_or_default();
     let text = written
         .lines()
         .nth(error.line.saturating_sub(1))
@@ -260,7 +284,12 @@ pub(crate) fn rules_fault(program: &Path) -> Option<RulesFault> {
             .to_string(),
         line: error.line,
         text: text.trim().to_string(),
-        reason: error.message.lines().next().unwrap_or_default().to_string(),
+        reason: match older {
+            Some(schema) if error.file == PARSER_FILE => {
+                format!("{PARSER_FILE} {schema} could not be migrated: {why}")
+            }
+            _ => why.to_string(),
+        },
     })
 }
 
@@ -279,7 +308,7 @@ pub(crate) fn write_parser(program: &Path, text: &str) -> Result<(), String> {
     replace(&data_folder(program)?.join(PARSER_FILE), text)
 }
 
-fn replace(path: &Path, text: &str) -> Result<(), String> {
+pub(crate) fn replace(path: &Path, text: &str) -> Result<(), String> {
     let temporary = path.with_extension("toml.partial");
     fs::write(&temporary, text)
         .and_then(|()| fs::rename(&temporary, path))
@@ -329,7 +358,12 @@ pub(crate) fn change_parser(
     program: &Path,
     edit: impl FnOnce(&str, &str) -> Result<(String, Workflows), String>,
 ) -> Result<Workflows, String> {
-    let (parser, config) = texts(program)?;
+    let (parser, config) = raw_texts(program)?;
+    if let Some(schema) = older_parser(&parser) {
+        return Err(format!(
+            "{PARSER_FILE} is of format {schema}: Packing migrates it when it starts."
+        ));
+    }
     let (written, rules) = edit(&parser, &config)?;
     write_parser(program, &written)?;
     Ok(rules)

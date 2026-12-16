@@ -19,8 +19,8 @@ export const profileTexts = {
   logo: (n: number) => `Logo ${n}`,
   forget: "Forget",
   delete: "Delete",
-  askDelete: (name: string) => ({
-    title: `Delete ${name}?`,
+  askDelete: (courier: string, name: string) => ({
+    title: `Delete ${courier} · ${name}?`,
     body: "Its courier stays. The next read asks about its logos again.",
     ok: "Delete",
   }),

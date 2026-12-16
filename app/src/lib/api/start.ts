@@ -14,11 +14,21 @@ export interface MigrationFile {
   reason: string | null;
 }
 
-// The dates saved by an older schema (start.md, *Older dates*): the window asks before they are
-// written again, and names each date in its details.
+// `parser.toml` of an older format (start.md, *Older dates*): the schema it names, the one it becomes,
+// the name the old file is kept under beside it, and, after an attempt that left it, why.
+export interface ParserMigration {
+  schema: string;
+  to: string;
+  backup: string;
+  reason: string | null;
+}
+
+// The dates saved by an older schema and `parser.toml` of an older format (start.md, *Older dates*):
+// the window asks before they are written again, and names each in its details.
 export interface Migration {
   to: string;
   files: MigrationFile[];
+  parser?: ParserMigration | null;
 }
 
 // A change that did not finish (start.md, *A change that did not finish*): its folder in `working/`,

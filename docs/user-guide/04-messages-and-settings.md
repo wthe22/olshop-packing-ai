@@ -11,7 +11,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Same file as file `<f>`** | The same file is listed twice. Take one off. |
 | **Used in batch `<b>`** | A saved batch of this date read this file. Take it off. |
 | **parser.toml has a mistake** | Fix the line it names (**Show** opens the folder), then read again. |
-| **parser.toml … Rename parser.toml to keep it as a backup** | The file is from an older version (v0.10.0-alpha.15 or before). Close Packing, rename `parser.toml` (**Show** opens its folder), for example to `parser-old.toml`, and start Packing again: it writes a new one. Logos you named before are asked about again. |
+| **parser.toml 1.0 could not be migrated** | The file is from an older version (v0.10.0-alpha.15 or before) and its new form fails the check named after it. Rename `parser.toml` (**Show** opens its folder), for example to `parser-old.toml`, and start Packing again: it writes a new one, and logos you named before are asked about again. |
 | **`<n>` orders have no packing list** | You downloaded plain labels: those orders go to the rest group with no items. Download again with **Shipping label + Packing slip** if you need them sorted. |
 | **Cannot read `<n>` pages** | Those pages are left out: open **Details** to see which, and print them by hand from the input PDF. |
 | **`<n>` orders already saved in batch `<b>`, left out** | Those labels were done in an earlier batch of this date. Take the file off if you did not mean to read it again. |
@@ -24,7 +24,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **The data folder cannot be opened** | It cannot be written, or `parser.toml` or `config.toml` has an error (its line and column are named). **Open read-only** to look at the data; fix the cause, then start Packing again ([When the data folder cannot be opened](01-setup.md#when-the-data-folder-cannot-be-opened)). |
 | **Saving batch `<n>` of `<date>` did not finish** (or another change) | Packing stopped in the middle: **Resume** finishes it, **Discard** puts the date back ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |
 | **Reprint `<n>` of `<date>` holds orders of this batch** | The batch cannot be undone, or amended without those orders, while a reprint holds them. |
-| **Some dates are in an older format** | Dates saved by an older Packing: **Migrate** brings them up to date, or **Open read-only** to look at them as they are ([When some dates are in an older format](01-setup.md#when-some-dates-are-in-an-older-format)). |
+| **Some dates are in an older format** | Dates saved by an older Packing: **Migrate** brings them up to date, or **Open read-only** to look at them as they are ([When some dates are in an older format](01-setup.md#when-some-dates-are-in-an-older-format)). *The parse rules are in an older format* and *Some files are in an older format* ask the same about `parser.toml`, the old file kept as `parser 1.0.toml`. |
 | **Sort rule `<name>` has an error** | Fix the rule in **Sort rules**. |
 | **Another copy of the app is still writing to the data folder** | Another PC is saving a big batch: try again in a moment. |
 | **Another copy of the app saved or reverted a batch of this date after these labels were read** | Someone else saved some of the same orders: read the labels again. |
@@ -58,13 +58,14 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
   fixes the ones that differ, and the label orders saved before v0.10
   ([Checking a date's data](03-changes.md#checking-a-dates-data)).
 - The accounts and their shops are on the **Accounts** screen ([Accounts](03-changes.md#accounts)), not here.
-- How labels are read is on **Parse rules** in the title bar, a tab each: **Couriers** (**Change** renames
-  one, **New courier**, **Delete**, grey while a sort rule picks it); **Label profiles**, one label layout
-  of a courier each, with their tracking IDs, keywords and logos (**Change**, **New profile**, the
-  *Enabled* switch on top, **Delete**); **Order ID** and **Ship by** (`%d/%m/%Y`), tried from the top, and
-  **Packing list**, its headings. **Change** opens the form in the table's place; **Save** or **Cancel**
-  brings the table back. A wrong logo answer is undone with the logo's **×** in its profile: the next read
-  asks about it again.
+- How labels are read is on **Parse rules** in the title bar, a tab each: **Couriers** (a row opens its
+  form: rename it, **Delete**, grey while a sort rule picks it; **New courier**); **Label profiles**, each
+  courier with its profiles under it, their tracking IDs, keywords and logo counts side by side to compare
+  (a row opens its form beside the list of every profile, the next one a press away; **+ Add** on a
+  courier's row; the *Enabled* switch on top, **Delete**, **Reset**); **Order ID** and **Ship by**
+  (`%d/%m/%Y`), tried from the top, and **Packing list**, its headings. A courier's first profile is
+  *Default*. **Save** or **Cancel** brings the table back; **Reset** puts the boxes back as saved. A wrong
+  logo answer is undone with the logo's **×** in its profile: the next read asks about it again.
 - **About** — what the program does, its version (**v0.9.0-alpha.2**), the time it was built, the PDFium version
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,
   `parser.toml`, `config.toml` and `packing-app.toml`. **View Changelog** opens what changed in each

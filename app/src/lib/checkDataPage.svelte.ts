@@ -15,9 +15,9 @@ import {
   type Problem,
   type Unknown,
 } from "./api/check";
-import { cancelRead, type LogoAnswer } from "./api/batch";
+import { cancelRead, type LogoAnswer, type ProfileOn } from "./api/batch";
 import { addCourier, type NewCourier } from "./api/couriers";
-import { parseRules, profilesOn } from "./api/parseRules";
+import { newCourierProfile, parseRules, profilesOn } from "./api/parseRules";
 import type { Asked } from "./logoPrompt";
 import { onReadAgainStep, readLabelsAgain, type ReadAgainStep } from "./api/day";
 import { panelDates } from "./api/panel";
@@ -141,7 +141,7 @@ export class CheckDataPage {
   // **Name**: the logo asked about now, the date's others after it, and the names of the label
   // profiles that are on.
   naming = $state<{ date: string; asking: Unknown; left: Unknown[] } | null>(null);
-  profiles = $state<string[]>([]);
+  profiles = $state<ProfileOn[]>([]);
   // The logos answered in this round of **Name**.
   private named: string[] = [];
   // The dates fixed since the page opened.
@@ -270,12 +270,15 @@ export class CheckDataPage {
 
   // *New courier*: written into `parser.toml`, then the answer naming it; the error, or null.
   newCourier = async (edit: NewCourier): Promise<string | null> => {
+    let made;
     try {
-      this.profiles = profilesOn(await addCourier(edit));
+      const rules = await addCourier(edit);
+      this.profiles = profilesOn(rules);
+      made = newCourierProfile(rules, edit.name);
     } catch (e) {
       return String(e);
     }
-    await this.answer({ kind: "profile", name: edit.name });
+    await this.answer({ kind: "profile", ...made });
     return null;
   };
 

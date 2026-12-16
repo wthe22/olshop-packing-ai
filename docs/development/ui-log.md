@@ -18,7 +18,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Parse rules](#parse-rules) | 0.10 | 2 | looks, job, words | Redrawn in alpha.17, waits for the owner's look |
+| [Parse rules](#parse-rules) | 0.10 | 3 | looks, job, words | Label profiles redrawn in alpha.18 from the owner's pick; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | **Open:** not as expected ([R-UI-61](../reviews/ui.md)) |
 | [Repeated orders](#repeated-orders) | 0.10 | 1 | job | Reworked, nothing said since |
@@ -61,6 +61,34 @@ What changed in alpha.17 ([D-UI-42](../software-design/decisions/ui-screens.md))
   out of line; an empty *Read after* said nothing (*Anywhere*); hints that read as riddles (plainer); **Save**
   live with nothing changed (grey until a change). Not taken: a switch on each table row, a second way to do one
   thing.
+
+Look 3 (2026-12-16), on alpha.17: *"most looks decent, but for label profiles, i want it to be improved. show more
+infos there. now its tiring to check each profile by pressing change. also test couriers with multiple label
+profiles. i think it will get messy real quick."* Causes: job (the table showed names only, so comparing meant
+opening each), hard data (drawn with one profile a courier). It was the part's second time back, so three
+arrangements went as pictures first, from a mock-up with several profiles a courier: A a table with every column,
+B a list with the details beside it, C a card each courier.
+
+The owner on them: *"i dont like C"*; A's *"main stength is that comparisons is so easy. but display for tracking
+id is bad. we would normally read it better with<caption>: <pattern>"*, without *"courier field on the side"*;
+B's tree view and editing *"1 click away"*, but *"info comparing should be a higher priority"*; and *"name the
+label profile "Default" for all of them"*. Round 2, after two ui-reviewer passes: one table (each courier a bold
+row kept under the heads, its profiles indented; tracking IDs as *caption: pattern*), and three ways to edit: the
+tree beside the form, the form under its row, the form in place of the table. Dropped before showing: one-row
+couriers (a bold row was sometimes a heading and sometimes a profile, and hid *Default*). The owner picked the
+tree beside the form, and asked for patterns *"displayed like inline code blocks"*, *"no need for change button
+... just open edit view on row press"* and *"a save, discard/reset, cancel"*.
+
+What changed in alpha.18 ([D-UI-43](../software-design/decisions/ui-screens.md)): the profiles' table as picked,
+a pattern as code in a box, a row (here and on Couriers) opening its form, the tree beside the form, **Reset** on
+the profile form and in place of the list forms' **Cancel**, and profiles named *SPX · Hemat* where they stand
+alone. The ui-reviewer's pass on the built screen: the list and the form each scrolling in a still page left
+the small screen a strip of form (built back as picked: the page scrolls, the list stays beside it); **+ Add**
+at the right read as adding a logo (after the courier's name); *Disabled* drawn three ways (the tag in the
+list too); a rule's description lost from the table (on hover); heads over no rows; **Save** grey with no
+reason (*Nothing changed yet*); two changes reading as three in the start's question (a dot each). Found in
+the pictures before it: the list's lines squeezed to nothing. Not taken: *Anywhere:* before a bare pattern
+(the same word on most rows) and keywords as plain text (a keyword may hold a comma).
 
 ## Check data
 

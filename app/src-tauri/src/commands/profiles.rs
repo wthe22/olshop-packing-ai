@@ -97,23 +97,31 @@ pub fn profile_add(
     })
 }
 
-/// The profile `name` as its form leaves it.
+/// The profile `name` of the courier with the code `courier`, as its form leaves it.
 #[tauri::command]
 pub fn profile_change(
     state: State<'_, AppState>,
+    courier: String,
     name: String,
     edit: ProfileView,
 ) -> Result<ParseRulesView, String> {
     let edit = ProfileEdit::from(edit);
     written(&state, |parser, config| {
-        change_profile(parser, config, &name, &edit).map_err(|error| error.to_string())
+        change_profile(parser, config, &CourierCode::new(&courier), &name, &edit)
+            .map_err(|error| error.to_string())
     })
 }
 
-/// The profile `name` taken out of the file; its courier stays.
+/// The profile `name` of the courier with the code `courier` taken out of the file; its courier
+/// stays.
 #[tauri::command]
-pub fn profile_delete(state: State<'_, AppState>, name: String) -> Result<ParseRulesView, String> {
+pub fn profile_delete(
+    state: State<'_, AppState>,
+    courier: String,
+    name: String,
+) -> Result<ParseRulesView, String> {
     written(&state, |parser, config| {
-        delete_profile(parser, config, &name).map_err(|error| error.to_string())
+        delete_profile(parser, config, &CourierCode::new(&courier), &name)
+            .map_err(|error| error.to_string())
     })
 }

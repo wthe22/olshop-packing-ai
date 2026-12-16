@@ -2,7 +2,8 @@
 
 // The logo prompt drawn: the logo as printed and the label page it is on, so the owner sees where
 // it is printed; a tag shows its page too; a page that could not be read is left out. **New courier**
-// opens the courier form in place of the answers, its tracking-ID form drafted from the label.
+// opens the courier form in place of the answers, its tracking-ID form drafted from the label. A
+// label profile's button is its courier, with the profile's name when the courier has others on.
 //
 // Run in `app/`: `npm test`.
 
@@ -14,8 +15,9 @@ import { texts } from "../src/texts.ts";
 
 const { default: LogoPrompt } = await import("../src/lib/LogoPrompt.svelte");
 
-const draw = (logo, onNewCourier = async () => null) =>
-  render(LogoPrompt, { logo, profiles: ["J&T Express"], onAnswer: () => {}, onNewCourier, onSkipAll: () => {} });
+const on = (courier, courier_name, name) => ({ courier, courier_name, name });
+const draw = (logo, onNewCourier = async () => null, profiles = [on("jnt", "J&T Express", "Default")], onAnswer = () => {}) =>
+  render(LogoPrompt, { logo, profiles, onAnswer, onNewCourier, onSkipAll: () => {} });
 
 const words = texts.couriers;
 const logo = { hash: "0123456789abcdef", pages: 1, orders: 1, picture: null, page: null, tracking_id: "TG0000001234" };
@@ -60,5 +62,31 @@ test("New courier drafts the form from the label, says it fits, and sends the na
 
   await fireEvent.keyDown(window, { key: "Escape" });
   assert.ok(screen.getByRole("button", { name: "J&T Express" }), "Esc goes back to the answers");
+  cleanup();
+});
+
+test("a profile's button is its courier, with the profile's name beside others of that courier, each courier's together and A–Z; it answers both", async () => {
+  const answers = [];
+  const profiles = [
+    on("spx", "SPX", "Hemat"),
+    on("jnt", "J&T Express", "Default"),
+    on("spx", "SPX", "default 10"),
+    on("spx", "SPX", "Default 2"),
+  ];
+  draw(logo, undefined, profiles, (answer) => answers.push(answer));
+  const names = screen.getAllByRole("button").map((button) => button.textContent.trim());
+  assert.deepEqual(names.slice(0, 4), [
+    texts.logo.profile("SPX", "Default 2", false),
+    texts.logo.profile("SPX", "default 10", false),
+    texts.logo.profile("SPX", "Hemat", false),
+    "J&T Express",
+  ]);
+  assert.equal(texts.logo.profile("SPX", "Hemat", false), "SPX · Hemat");
+  await fireEvent.click(screen.getByRole("button", { name: "SPX · Hemat" }));
+  await fireEvent.click(screen.getByRole("button", { name: "J&T Express" }));
+  assert.deepEqual(answers, [
+    { kind: "profile", courier: "spx", name: "Hemat" },
+    { kind: "profile", courier: "jnt", name: "Default" },
+  ]);
   cleanup();
 });

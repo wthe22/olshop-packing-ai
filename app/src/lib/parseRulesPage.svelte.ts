@@ -1,13 +1,15 @@
 // The Parse rules page's state (parse-rules.md): every part of `parser.toml`, read each time the
 // page opens, the tab shown, and the form open in place of its table: the courier form for **+ New
-// courier** or **Change**, or the label profile form. The lists are forms of their own tabs. A tab
-// left with unsaved changes asks first. Each write returns the rules as written. The markup is in
-// `ParseRulesScreen.svelte`.
+// courier** or a courier's row, or the label profile form for a profile's row or a courier's **+ Add**.
+// The lists are forms of their own tabs. A tab left, or another profile opened, with unsaved changes
+// asks first. Each write returns the rules as written. The markup is in `ParseRulesScreen.svelte`.
 
 import { addCourier, deleteCourier, renameCourier, type Courier, type NewCourier } from "./api/couriers";
 import {
   addProfile,
+  DEFAULT_PROFILE,
   changeProfile,
+  courierProfiles,
   deleteProfile,
   forgetNotCouriers,
   parseRules,
@@ -41,8 +43,9 @@ export class ParseRulesPage {
   tab = $state<Tab>("couriers");
   // The courier form: `new` for **+ New courier**, else the code of the courier **Change** opened it for.
   editing = $state<string | "new" | null>(null);
-  // The profile form: a null name for **+ New profile**, else the profile **Change** opened it for.
-  profile = $state<{ name: string | null } | null>(null);
+  // The profile form: its courier's code, and the name of the profile it was opened for; a null name
+  // for a new profile of that courier.
+  profile = $state<{ courier: string; name: string | null } | null>(null);
   // Whether the form shown differs from the file; the form sets it.
   dirty = $state(false);
   // Counts the list forms drawn anew, after **Save** or **Cancel**, so they show the file again.
@@ -54,29 +57,32 @@ export class ParseRulesPage {
     return this.rules?.couriers.find((courier) => courier.code === code) ?? null;
   }
 
-  // The profile the form is open for, as written now; a new one for **Add**.
+  // The profile the form is open for, as written now; a new one for **Add**, named *Default* when its
+  // courier has no profile of that name yet.
   get shownProfile(): Profile | null {
     const open = this.profile;
     if (open === null || this.rules === null) return null;
-    if (open.name === null) return newProfile(this.rules.couriers[0]?.code ?? "");
-    return this.rules.profiles.find((profile) => profile.name === open.name) ?? null;
+    if (open.name === null) {
+      const taken = this.profilesOf(open.courier).some(
+        (profile) => profile.name.toLowerCase() === DEFAULT_PROFILE.toLowerCase(),
+      );
+      return { ...newProfile(open.courier), name: taken ? "" : DEFAULT_PROFILE };
+    }
+    return (
+      this.rules.profiles.find((profile) => profile.courier_code === open.courier && profile.name === open.name) ??
+      null
+    );
   }
 
-  // The label profiles that name the courier.
-  profilesOf = (code: string): Profile[] =>
-    this.rules?.profiles.filter((profile) => profile.courier_code === code) ?? [];
+  // What the open profile form is titled: its courier, then its name.
+  get profileTitle(): string {
+    const open = this.profile;
+    if (open === null) return "";
+    return texts.parseRules.profileTitle(this.courierName(open.courier), open.name ?? texts.parseRules.newProfile);
+  }
 
-  // The label profiles a courier after another, in the couriers' order, so a courier's profiles stand
-  // together; in file order within one courier. Their order in the file reads nothing.
-  byCourier = (): Profile[] => {
-    const rules = this.rules;
-    if (rules === null) return [];
-    const place = (code: string) => {
-      const at = rules.couriers.findIndex((courier) => courier.code === code);
-      return at === -1 ? rules.couriers.length : at;
-    };
-    return [...rules.profiles].sort((a, b) => place(a.courier_code) - place(b.courier_code));
-  };
+  // The label profiles that name the courier, A–Z.
+  profilesOf = (code: string): Profile[] => (this.rules ? courierProfiles(this.rules, code) : []);
 
   // The courier's name, or its code when the file has none.
   courierName = (code: string): string => this.rules?.couriers.find((c) => c.code === code)?.name ?? code;
@@ -87,6 +93,16 @@ export class ParseRulesPage {
     if (this.dirty && !(await confirmBox.ask(texts.parseRules.askDiscard))) return;
     this.close();
     this.tab = tab;
+  };
+
+  // The profile form opened for another profile, from the tree beside it; unsaved changes are asked
+  // about first.
+  openProfile = async (courier: string, name: string | null) => {
+    const open = this.profile;
+    if (open !== null && open.courier === courier && open.name === name) return;
+    if (this.dirty && !(await confirmBox.ask(texts.parseRules.askDiscard))) return;
+    this.dirty = false;
+    this.profile = { courier, name };
   };
 
   // The form closed, its table back; a list drawn as the file has it.
@@ -106,8 +122,8 @@ export class ParseRulesPage {
     }
   };
 
-  // The courier written and the form closed: **Add** makes it with a profile of its name, **Change**
-  // gives it another name. The error to show in the form, or null.
+  // The courier written and the form closed: **Add** makes it with a profile named *Default*, its row's
+  // form gives it another name. The error to show in the form, or null.
   saveCourier = async (edit: NewCourier): Promise<string | null> => {
     const editing = this.editing;
     if (editing === null) return null;
@@ -117,7 +133,10 @@ export class ParseRulesPage {
   saveProfile = async (edit: Profile): Promise<string | null> => {
     const open = this.profile;
     if (open === null) return null;
-    return this.closing(() => (open.name === null ? addProfile(edit) : changeProfile(open.name, edit)));
+    const name = open.name;
+    return this.closing(() =>
+      name === null ? addProfile(edit) : changeProfile(open.courier, name, edit),
+    );
   };
 
   saveList = async (edit: ListEdit): Promise<string | null> => this.closing(() => writeList(edit));
@@ -130,9 +149,9 @@ export class ParseRulesPage {
   };
 
   // **Delete** on the profile form: asked first; the form closes.
-  deleteProfile = async (name: string) => {
-    if (!(await confirmBox.ask(texts.profiles.askDelete(name)))) return;
-    if (await this.write(() => deleteProfile(name))) this.close();
+  deleteProfile = async (courier: string, name: string) => {
+    if (!(await confirmBox.ask(texts.profiles.askDelete(this.courierName(courier), name)))) return;
+    if (await this.write(() => deleteProfile(courier, name))) this.close();
   };
 
   forgetNotCouriers = async () => {

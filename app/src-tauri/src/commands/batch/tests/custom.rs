@@ -309,15 +309,15 @@ fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
 }
 
 #[test]
-fn a_parser_of_1_x_stops_the_read_saying_to_rename_it() {
+fn a_parser_of_1_x_that_cannot_be_converted_stops_the_read() {
     let Some((program, state, _guard)) = started("app-rules-older") else {
         return skipped();
     };
     let parser = program.path().join("data").join("parser.toml");
-    let text = packing_engine::workflows::BUNDLED_PARSER;
     fs::write(
         &parser,
-        text.replace("schema = \"2.0\"", "schema = \"1.0\""),
+        "schema = \"1.0\"\n[[couriers]]\ncode = \"kurir\"\nname = \"Kurir\"\n\
+         [[courier_classifier]]\ncourier_code = \"kurir\"\ntracking_id = '(open'\n",
     )
     .unwrap();
     let reading = Reading {
@@ -331,12 +331,10 @@ fn a_parser_of_1_x_stops_the_read_saying_to_rename_it() {
     };
     let rules = &serde_json::to_value(&stop).unwrap()["rules"];
     assert_eq!(rules["file"], "parser.toml", "{rules}");
-    assert_eq!(rules["text"], "schema = \"1.0\"", "{rules}");
+    assert!(rules["text"].as_str().unwrap().contains("(open"), "{rules}");
     let reason = rules["reason"].as_str().unwrap();
     assert!(
-        reason.ends_with(
-            "Rename parser.toml to keep it as a backup: Packing writes a new one when it starts"
-        ),
+        reason.starts_with("parser.toml 1.0 could not be migrated: "),
         "{reason}"
     );
 }
