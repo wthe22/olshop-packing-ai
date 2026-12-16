@@ -28,6 +28,11 @@ const TRACKING = { batch: 1, order_id: ORDER, field: "tracking_id", saved: "JY00
 const LOGO = { key: "0123456789abcdef", pages: 2, orders: 2, picture: null, page: "data:image/png;base64,page" };
 const LEGACY = "Orders of the same content High to low, then by Order content A to Z";
 
+// A page left out before that reads as an order now, and a saved order whose page reads as a
+// packing list now.
+const NEW_ORDER = { batch: 1, file: "labels_1.pdf", page: 9, kind: "order", order_id: "580000000000000005", reads: null, with: null };
+const NO_ORDER = { batch: 1, file: "labels_1.pdf", page: 3, kind: "no_order", order_id: ORDER, reads: "packing_list", with: null };
+
 // A saved city with a stray space, on the archived date.
 const SPACES = { batch: 1, order_id: ORDER, kind: "spaces", field: "city", value: "Kota Bandung " };
 
@@ -281,6 +286,18 @@ test("the words of a date's result, a difference, a missing label order and the 
     ],
     [words.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha"), `${ORDER} · Variant: Chrome,Yamah a → Chrome,Yamaha`],
     [words.difference(ORDER, "weight", null, "450"), `${ORDER} · Weight: (empty) → 450 g`],
+    [words.difference(ORDER, "order_id", ORDER, "580000000000000009"), `${ORDER} · Order ID: ${ORDER} → 580000000000000009`],
+    [resultLine(found("read", { differences: [], pages: [NEW_ORDER] })), "1 page reads differently now ▸"],
+    [resultLine(found("read", { differences: [VARIANT], pages: [NEW_ORDER, NO_ORDER] })), "1 order differs, 2 pages read differently now ▸"],
+    [words.page(NEW_ORDER), "labels_1.pdf, page 9 · Now reads as order 580000000000000005, in no group PDF"],
+    [words.page({ ...NEW_ORDER, with: ORDER }), `labels_1.pdf, page 9 · Now reads as order 580000000000000005, printed with order ${ORDER}`],
+    [words.page(NO_ORDER), `${ORDER} · Its page now reads as a packing list`],
+    [words.page({ ...NO_ORDER, reads: "not_a_label" }), `${ORDER} · Its page now reads as no label`],
+    [words.page({ ...NO_ORDER, reads: "no_order_id" }), `${ORDER} · Its page now reads as a label with no Order ID`],
+    [words.page({ ...NO_ORDER, reads: "other_order" }), `${ORDER} · Its page now reads as a page of another order`],
+    [words.page({ ...NO_ORDER, reads: "part_of", with: "580000000000000002" }), `${ORDER} · Its page now reads as part of order 580000000000000002`],
+    [words.page({ ...NO_ORDER, reads: "copy_of", with: "580000000000000002" }), `${ORDER} · Its page now reads as a left-out copy of order 580000000000000002`],
+    [words.page({ ...NO_ORDER, reads: "nothing" }), `${ORDER} · Its page now reads as no order`],
     [words.noOrder(words.batch(1), LEGACY), `Batch 1 · Label order: (none) → ${LEGACY}`],
     [resultLine(found("read", { differences: [VARIANT], unknown: [LOGO, LOGO], no_label_order: [1] })), "1 order differs, 2 courier logos to name, no label order ▸"],
     [words.unknown(3), "Courier logo not known · 3 orders keep their courier"],
@@ -337,4 +354,31 @@ test("closing the page stops its check after the date being read", async () => {
   cleanup();
   await new Promise((resolve) => setTimeout(resolve, 50));
   assert.deepEqual(commands("check_date"), ["2026-11-23"]);
+});
+
+test("a page that reads differently unfolds its date with a line each, and offers no Fix of its own", async () => {
+  useBackend({
+    ...backend(),
+    panel_dates: () => ({ dates: [{ date: "2026-12-01", folder: "D:/data/2026-12-01" }] }),
+    rules_without_label_order: () => [],
+    check_date: () => ({
+      kind: "read",
+      differences: [],
+      unknown: [],
+      pages: [NEW_ORDER, NO_ORDER],
+      no_label_order: [],
+      problems: [],
+      old_format: null,
+    }),
+  });
+  const shell = new Shell();
+  shell.today = "2026-12-10";
+  render(CheckDataScreen, { shell });
+  await fireEvent.click(await screen.findByRole("button", { name: texts.check.check }));
+  const line = await screen.findByRole("button", { name: "2 pages read differently now ▸" });
+  assert.equal(screen.queryByRole("button", { name: texts.check.fix }), null, "Fix leaves them as saved");
+  assert.equal(screen.queryByRole("button", { name: texts.check.fixAll }), null);
+  await fireEvent.click(line);
+  assert.ok(screen.getByText(texts.check.page(NEW_ORDER)));
+  assert.ok(screen.getByText(texts.check.page(NO_ORDER)));
 });

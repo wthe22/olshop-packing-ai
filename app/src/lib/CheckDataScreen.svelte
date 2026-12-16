@@ -10,6 +10,7 @@
     CheckDataPage,
     asked,
     differencesOf,
+    pagesOf,
     noOrderOf,
     oldFormatOf,
     problemsOf,
@@ -165,6 +166,7 @@
                   {@const differences = differencesOf(result)}
                   {@const noOrder = noOrderOf(result)}
                   {@const unknown = unknownOf(result)}
+                  {@const pages = pagesOf(result)}
                   {@const problems = problemsOf(result)}
                   {@const oldFormat = oldFormatOf(result)}
                   {@const problem = result?.kind === "error" || result?.kind === "input_missing" || result?.kind === "not_read"}
@@ -205,6 +207,12 @@
                       <tr class="difference">
                         <td></td>
                         <td colspan="2">{words.unknown(mark.orders)}</td>
+                      </tr>
+                    {/each}
+                    {#each pages as page, at (at)}
+                      <tr class="difference">
+                        <td></td>
+                        <td colspan="2">{words.page(page)}</td>
                       </tr>
                     {/each}
                     {#each problems as problem, at (at)}

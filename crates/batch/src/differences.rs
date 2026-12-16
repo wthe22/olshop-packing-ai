@@ -1,13 +1,16 @@
 //! What reading a date's labels again changes (Check data, `ui/check-data.md`): each field of a
-//! saved order that its label, read again, gives otherwise.
+//! saved order that its label, read again, gives otherwise, the Order ID included.
 
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::record::{BatchSaved, OrderContent, SavedOrder, Weight};
+
+use crate::pairing::Pairing;
 
 /// One field of an order that its label, read again, gives otherwise.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Difference {
     pub batch: BatchId,
+    /// As saved.
     pub order_id: OrderId,
     pub field: Field,
     /// As saved; none: empty.
@@ -18,6 +21,7 @@ pub struct Difference {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Field {
+    OrderId,
     TrackingId,
     /// The courier's code.
     Courier,
@@ -39,15 +43,17 @@ pub enum Field {
 }
 
 /// The fields of `batch` that differ between `saved` and `read` (the same batch read again), order
-/// by order. An order the read does not give is left to the read's own checks.
+/// by order, each paired by its page. An order the read does not give is named by its page
+/// ([`Pairing::pages`]).
 pub(crate) fn differences(
     batch: BatchId,
     saved: &BatchSaved,
     read: &BatchSaved,
 ) -> Vec<Difference> {
     let mut found = Vec::new();
+    let pairing = Pairing { saved, read };
     for order in &saved.orders {
-        let Some(again) = read.orders.iter().find(|o| o.order_id == order.order_id) else {
+        let Some(again) = pairing.of(order) else {
             continue;
         };
         let pair = (
@@ -97,7 +103,8 @@ fn order_differences(
 type Of = fn(&SavedOrder) -> Option<String>;
 
 /// The order's own fields, each as text.
-const FIELDS: [(Field, Of); 9] = [
+const FIELDS: [(Field, Of); 10] = [
+    (Field::OrderId, |o| Some(o.order_id.to_string())),
     (Field::TrackingId, |o| text(&o.tracking_id)),
     (Field::Courier, |o| text(&o.courier)),
     (Field::Shop, |o| o.shop.clone()),

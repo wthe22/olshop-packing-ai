@@ -1,7 +1,8 @@
 //! **Read labels again** and the Check data page: a date's files written again from its stored
 //! label PDFs, each order that differs from what its labels give now, with its progress, the
-//! courier logos the rules do not know, with the label page each is on, and the
-//! batches saved with no label order, which **Fix** gives the legacy order.
+//! courier logos the rules do not know, with the label page each is on, the pages that read
+//! otherwise than they were saved, and the batches saved with no label order, which **Fix** gives
+//! the legacy order.
 
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -9,10 +10,11 @@ use std::sync::mpsc::{self, Sender};
 use std::thread;
 
 use packing_batch::{
-    BatchError, Difference, Field, Problem, ProblemKind, ReadAgainOutcome, ReadAgainRequest,
-    ReadAgainStep, Unseen, commit_read_again, read_labels_again, value_problems,
-    without_label_order, write_legacy_orders,
+    BatchError, Difference, Field, PageNow, PageRead, Problem, ProblemKind, ReadAgainOutcome,
+    ReadAgainRequest, ReadAgainStep, Reads, Unseen, commit_read_again, read_labels_again,
+    value_problems, without_label_order, write_legacy_orders,
 };
+use packing_engine::record::PageReason;
 use packing_engine::workflows::{Workflows, courier_name};
 use packing_pdf::PdfError;
 use packing_pdf::worker::PdfWorker;
@@ -84,6 +86,7 @@ pub enum Found {
     Read {
         differences: Vec<DifferenceView>,
         unknown: Vec<UnknownView>,
+        pages: Vec<PageView>,
     },
     /// Nothing to read: no batch was saved on it.
     NoBatch,
@@ -169,8 +172,62 @@ impl DifferenceView {
     }
 }
 
+/// A page that reads otherwise than it was saved, as the page says it. `kind` `order`: the page
+/// reads as order `order_id` now, printed with order `with` (none: in no group PDF). `no_order`:
+/// the saved order `order_id` reads as `reads` now: `packing_list`, `not_a_label`,
+/// `no_order_id`, `other_order`, `part_of` or `copy_of` order `with`, or `nothing`.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct PageView {
+    batch: u8,
+    file: String,
+    page: u16,
+    kind: &'static str,
+    order_id: String,
+    reads: Option<&'static str>,
+    with: Option<String>,
+}
+
+impl From<PageRead> for PageView {
+    fn from(read: PageRead) -> Self {
+        let (kind, order_id, reads, with) = match read.now {
+            PageNow::Order {
+                order_id,
+                printed_with,
+            } => ("order", order_id, None, printed_with),
+            PageNow::NoOrder { order_id, reads } => {
+                let (reads, with) = match reads {
+                    Reads::LeftOut(reason) => (left_out_name(reason), None),
+                    Reads::PartOf(other) => ("part_of", Some(other)),
+                    Reads::CopyOf(other) => ("copy_of", Some(other)),
+                    Reads::Nothing => ("nothing", None),
+                };
+                ("no_order", order_id, Some(reads), with)
+            }
+        };
+        Self {
+            batch: read.batch.get(),
+            file: read.file,
+            page: read.page,
+            kind,
+            order_id: order_id.to_string(),
+            reads,
+            with: with.map(|id| id.to_string()),
+        }
+    }
+}
+
+fn left_out_name(reason: PageReason) -> &'static str {
+    match reason {
+        PageReason::PackingList => "packing_list",
+        PageReason::NotALabel => "not_a_label",
+        PageReason::NoOrderId => "no_order_id",
+        PageReason::OtherOrder => "other_order",
+    }
+}
+
 fn field_name(field: Field) -> &'static str {
     match field {
+        Field::OrderId => "order_id",
         Field::TrackingId => "tracking_id",
         Field::Courier => "courier",
         Field::Shop => "shop",
@@ -266,17 +323,18 @@ pub(crate) fn check_with_labels(
         };
         read_labels_again(&request, &opened.files).map(|read| {
             let unknown = UnknownView::of(read.unseen, worker);
-            (read.differences, unknown)
+            (read.differences, unknown, read.pages)
         })
     });
     state.clear_cancel();
     let found = match read? {
-        Ok((differences, unknown)) => Found::Read {
+        Ok((differences, unknown, pages)) => Found::Read {
             differences: differences
                 .into_iter()
                 .map(|difference| DifferenceView::of(difference, &workflows))
                 .collect(),
             unknown,
+            pages: pages.into_iter().map(PageView::from).collect(),
         },
         Err(BatchError::Pdf(PdfError::Cancelled)) => Found::Stopped,
         Err(BatchError::InputChanged { file, .. }) => Found::InputMissing { file },
@@ -419,8 +477,70 @@ mod tests {
     use packing_engine::ids::{BatchId, OrderId};
     use packing_engine::workflows::load_bundled;
 
-    use super::{DifferenceView, ProblemView};
-    use packing_batch::{Problem, ProblemKind};
+    use super::{DifferenceView, PageView, ProblemView};
+    use packing_batch::{PageNow, PageRead, Problem, ProblemKind, Reads};
+    use packing_engine::record::PageReason;
+
+    #[test]
+    fn a_page_that_reads_otherwise_is_sent_with_what_it_reads_as() {
+        let view = |now| {
+            serde_json::to_value(PageView::from(PageRead {
+                batch: BatchId::FIRST,
+                file: "labels_1.pdf".into(),
+                page: 3,
+                now,
+            }))
+            .unwrap()
+        };
+        let id = |id: &str| OrderId::new(id);
+        let order = view(PageNow::Order {
+            order_id: id("580000000000000005"),
+            printed_with: Some(id("580000000000000001")),
+        });
+        assert_eq!(
+            order,
+            serde_json::json!({"batch": 1, "file": "labels_1.pdf", "page": 3, "kind": "order",
+                "order_id": "580000000000000005", "reads": null, "with": "580000000000000001"})
+        );
+        let reads = |reads| {
+            let view = view(PageNow::NoOrder {
+                order_id: id("580000000000000003"),
+                reads,
+            });
+            (
+                view["kind"].clone(),
+                view["reads"].clone(),
+                view["with"].clone(),
+            )
+        };
+        let named = [
+            (
+                Reads::LeftOut(PageReason::PackingList),
+                "packing_list",
+                None,
+            ),
+            (Reads::LeftOut(PageReason::NotALabel), "not_a_label", None),
+            (Reads::LeftOut(PageReason::NoOrderId), "no_order_id", None),
+            (Reads::LeftOut(PageReason::OtherOrder), "other_order", None),
+            (
+                Reads::PartOf(id("580000000000000002")),
+                "part_of",
+                Some("580000000000000002"),
+            ),
+            (
+                Reads::CopyOf(id("580000000000000001")),
+                "copy_of",
+                Some("580000000000000001"),
+            ),
+            (Reads::Nothing, "nothing", None),
+        ];
+        for (now, name, with) in named {
+            assert_eq!(
+                reads(now),
+                ("no_order".into(), name.into(), serde_json::json!(with))
+            );
+        }
+    }
 
     #[test]
     fn a_value_to_look_at_is_sent_by_its_kind_and_what_it_is_about() {

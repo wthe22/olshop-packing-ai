@@ -26,9 +26,22 @@ export interface Unknown {
   tracking_id: string | null;
 }
 
+// A page that reads otherwise than it was saved; it stays as saved. `order`: the page reads as
+// order `order_id` now, printed with order `with` (null: in no group PDF). `no_order`: the saved
+// order `order_id` reads as `reads` now, `with` the order it is part or a copy of.
+export interface PageRead {
+  batch: number;
+  file: string;
+  page: number;
+  kind: "order" | "no_order";
+  order_id: string;
+  reads: "packing_list" | "not_a_label" | "no_order_id" | "other_order" | "part_of" | "copy_of" | "nothing" | null;
+  with: string | null;
+}
+
 // What reading a date's labels again found.
 export type Found =
-  | { kind: "read"; differences: Difference[]; unknown: Unknown[] }
+  | { kind: "read"; differences: Difference[]; unknown: Unknown[]; pages: PageRead[] }
   | { kind: "stopped" }
   | { kind: "no_batch" }
   | { kind: "archived" }

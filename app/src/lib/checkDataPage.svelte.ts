@@ -11,6 +11,7 @@ import {
   writeRuleOrders,
   type DateCheck,
   type Difference,
+  type PageRead,
   type Problem,
   type Unknown,
 } from "./api/check";
@@ -31,6 +32,10 @@ export type Result = { kind: "checking"; line: string } | DateCheck | { kind: "e
 
 export const differencesOf = (result: Result | undefined): Difference[] =>
   result?.kind === "read" ? result.differences : [];
+
+// The pages of a result that read otherwise than they were saved.
+export const pagesOf = (result: Result | undefined): PageRead[] =>
+  result?.kind === "read" && "pages" in result ? result.pages : [];
 
 // The batches of a result saved with no label order.
 export const noOrderOf = (result: Result | undefined): number[] =>
@@ -56,9 +61,9 @@ export const problemsOf = (result: Result | undefined): Problem[] =>
 export const oldFormatOf = (result: Result | undefined): string | null =>
   result && "old_format" in result ? result.old_format : null;
 
-// Whether the date unfolds: something to fix, a logo to name or a value to look at.
+// Whether the date unfolds: something to fix, a logo to name, a page or a value to look at.
 export const unfolds = (result: Result | undefined) =>
-  toFix(result) || unknownOf(result).length > 0 || problemsOf(result).length > 0;
+  toFix(result) || unknownOf(result).length > 0 || pagesOf(result).length > 0 || problemsOf(result).length > 0;
 
 // Whether **Fix** has something to do on the date: orders that differ, a missing label order, or
 // an older format.
@@ -101,6 +106,7 @@ export function resultLine(result: Result | undefined): string {
   const parts = [
     foundLine(result),
     logos > 0 ? words.toName(logos) : null,
+    pagesOf(result).length > 0 ? words.pagesRead(pagesOf(result).length) : null,
     problemsOf(result).length > 0 ? words.problems(problemsOf(result).length) : null,
     oldFormatOf(result) !== null ? words.olderFormat : null,
     noOrderOf(result).length > 0 ? words.noLabelOrder : null,

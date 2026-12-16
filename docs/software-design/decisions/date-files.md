@@ -151,6 +151,25 @@ order-content.csv. output pdf is not important and can be reconstructed from day
 [Search](../ui/search.md), [reprint › A missing output](../app/reprint.md#a-missing-output),
 [verification](../app/verification.md#what-it-checks-when-labels-are-read-again).
 
+## D-APP-61 — Check data pairs each order with its label by its page
+
+**Decision.** Check data and its **Fix** pair each saved order with its label by the page it starts on
+(its input PDF, by its bytes, and the page), not by its Order ID. An Order ID an older build read wrong
+is then one more field that differs (*Order ID: X → Y*), and **Fix** writes the label's, the order staying
+in its group, on its pages and in its printing order. A page that reads otherwise than it was saved is
+listed under its date and stays as saved: a page that starts no saved order but reads as one now
+(*in no group PDF*, or *printed with* the order whose pages hold it), and a saved order whose page reads
+as no order of its own now (a packing list, no label, part of another order, …). Neither stops a date or
+counts as something to fix. An Order ID put right that another order of the date already holds is
+refused by the check after the read, which writes nothing.
+
+**Why.** The owner (2026-12-16): "the check should allow fixing any records that the previous app doenst
+parse correctly. just in case."; then "sure, close the gaps", the gaps being an Order ID read wrong, which
+Check did not see, and a page left out before that reads now.
+
+**Applies to.** [Check data](../ui/check-data.md),
+[21 Read labels again](../workflow/05-after-save.md#21-read-labels-again).
+
 ## D-APP-53 — Check data never gives up: each order is corrected where it was printed
 
 **Decision.** Reading a date again on Check data, and its **Fix**, never stop at what the rules do not know.

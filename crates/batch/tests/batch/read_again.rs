@@ -196,3 +196,45 @@ fn a_batch_saved_with_no_label_order_reads_again_as_it_is_and_is_given_the_legac
     let rule = &again.day().live[&BatchId::FIRST].saved.sort_rule;
     assert_eq!(rule.label_order, Some(LabelOrder::legacy()));
 }
+
+#[test]
+fn an_order_id_read_wrong_before_is_paired_by_its_page_and_put_right() {
+    let Some(mut day) = day("batch-check-data") else {
+        return skipped();
+    };
+    let draft = day.read_inputs().unwrap();
+    saved(day.save(&draft, false));
+    let csv = day.folder.dir().join(ORDERS_CSV);
+    let text = fs::read_to_string(&csv).unwrap();
+    let saved_day = day.files.day().live.values().next().unwrap().saved.clone();
+    let order = (saved_day.orders.iter())
+        .find(|order| {
+            !saved_day
+                .left_out
+                .iter()
+                .any(|left| left.order_id == order.order_id)
+        })
+        .unwrap();
+    let right = order.order_id.as_str().to_string();
+    let wrong = format!("{}9", &right[..right.len() - 1]);
+    assert_ne!(wrong, right);
+    let misread = text.replace(&right, &wrong);
+    assert_ne!(misread, text, "orders.csv names the order");
+    fs::write(&csv, misread).unwrap();
+
+    let read = day.read_again(true).unwrap();
+    assert_eq!(
+        read.differences,
+        vec![Difference {
+            batch: BatchId::FIRST,
+            order_id: OrderId::new(&wrong),
+            field: Field::OrderId,
+            saved: Some(wrong.clone()),
+            label: Some(right.clone()),
+        }]
+    );
+    assert!(read.pages.is_empty(), "the page is paired");
+    committed(commit_read_again(&mut day.files, read.next).unwrap());
+    assert_eq!(fs::read_to_string(&csv).unwrap(), text);
+    assert!(day.read_again(false).unwrap().differences.is_empty());
+}

@@ -89,7 +89,9 @@ PDF 2 of 5, page 3 of 24*, the PDFs counted over all the date's batches). Read-o
 1. For each live batch, oldest first: read its stored inputs in `day.toml`'s order with today's
    `parser.toml`, then plan with the batch's own sort rule from `day.toml` and its left-out copies as chosen.
 2. Each saved order keeps its group, pages and printing order and takes every other field from its label
-   ([D-APP-53](../decisions/date-files.md)). An order whose logo or tag the rules do not know keeps its
+   ([D-APP-53](../decisions/date-files.md)), its Order ID included: it is paired with its label by the page
+   it starts on ([D-APP-61](../decisions/date-files.md)). A page that reads otherwise than it was saved stays
+   as saved. An order whose logo or tag the rules do not know keeps its
    courier; one whose shop no account lists keeps its shop. An input that is missing or changed stops the
    step, with the file named.
 3. Write the three files into the working folder ([save](../data/save.md#a-change)); each content keeps the `OrderContentID` its batch's save gave it

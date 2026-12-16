@@ -24,6 +24,7 @@ use crate::amend::{snapshot_rule, stored_files};
 use crate::carry::{Carried, Job, OnStop, carry_and_commit};
 use crate::correct::{Unseen, corrected, unseen};
 use crate::differences::{Difference, differences as differences_of};
+use crate::pairing::{PageRead, Pairing};
 use crate::{BatchError, ReadRequest, read_draft};
 
 pub struct ReadAgainRequest<'a> {
@@ -51,6 +52,8 @@ pub struct ReadAgain {
     pub differences: Vec<Difference>,
     /// The courier logos and instant tags the rules do not know: their orders keep their courier.
     pub unseen: Vec<Unseen>,
+    /// The pages that read otherwise than they were saved; they stay as saved.
+    pub pages: Vec<PageRead>,
 }
 
 /// The date's live batches read again, oldest first; nothing is written. An input missing or
@@ -69,6 +72,7 @@ pub fn read_labels_again(
     let mut next = current.clone();
     let mut differences = Vec::new();
     let mut unknown = Vec::new();
+    let mut pages = Vec::new();
     let pdfs: usize = current
         .live
         .values()
@@ -77,16 +81,18 @@ pub fn read_labels_again(
     let mut before = 0;
     for (&batch, live) in &current.live {
         let at = PdfsAt { before, pdfs };
-        let (record, seen) = read_batch(request, files, batch, &live.saved, at)?;
+        let (record, seen, otherwise) = read_batch(request, files, batch, &live.saved, at)?;
         before += live.saved.inputs.len();
         differences.extend(differences_of(batch, &live.saved, &record));
         unknown.extend(seen);
+        pages.extend(otherwise);
         next.read_again(record)?;
     }
     Ok(ReadAgain {
         next,
         differences,
         unseen: unknown,
+        pages,
     })
 }
 
@@ -153,7 +159,7 @@ fn read_batch(
     batch: BatchId,
     saved: &BatchSaved,
     at: PdfsAt,
-) -> Result<(BatchSaved, Vec<Unseen>), BatchError> {
+) -> Result<(BatchSaved, Vec<Unseen>, Vec<PageRead>), BatchError> {
     let current = files.day();
     let rule = snapshot_rule(&saved.sort_rule)?;
     let (pages, read) = mpsc::channel::<Progress>();
@@ -213,9 +219,14 @@ fn read_batch(
         });
         let seen = unseen(batch, &draft);
         let keep: BTreeSet<&OrderId> = seen.iter().flat_map(|mark| &mark.order_ids).collect();
+        let otherwise = Pairing {
+            saved,
+            read: &fresh,
+        }
+        .pages(batch);
         let mut record = corrected(saved, &fresh, &keep);
         record.warnings.extend(verifier_findings(saved));
-        return Ok((record, seen));
+        return Ok((record, seen, otherwise));
     }
     if !draft.unseen_logos.is_empty() {
         return Err(stop("a courier logo on its labels is not known".into()));
@@ -255,7 +266,7 @@ fn read_batch(
     record.errors = saved.errors.clone();
     // The batch keeps its label order as saved, none included: Check data's Fix writes that apart.
     record.sort_rule.label_order = saved.sort_rule.label_order.clone();
-    Ok((record, Vec::new()))
+    Ok((record, Vec::new(), Vec::new()))
 }
 
 /// The batch's own values, for what its labels do not print: an Order ID or tracking ID typed at

@@ -42,6 +42,9 @@ stored too, so the app can always read them again.
   - "1 courier logo to name": **Name** asks which courier it is, with the label page shown. Until then its
     orders keep their courier.
   - "2 values to look at": saved values that look wrong (stray spaces, quantity 0, …), listed by order.
+  - "2 pages read differently now": a page that reads as an order now but was left out (print it by
+    hand), or a saved order whose page now reads as no order. **Fix** leaves these as they are.
+  - An Order ID an older version read wrong shows as `Order ID: … → …`, and **Fix** puts it right.
   - "older format": **Fix** writes the date as this version does.
 - **A yellow card** says when `orders.csv` (or `order-contents.toml`) was changed outside the program, for
   example saved by Excel, or is missing. **Read labels again** writes it again from the labels;

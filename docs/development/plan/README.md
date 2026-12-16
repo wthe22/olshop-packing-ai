@@ -9,7 +9,14 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-16)
 
-- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.14: Parse rules; the Plan screen is Sort.** The
+- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.15: Check data closes its gaps.** The owner's words of
+  2026-12-16: "the check should allow fixing any records that the previous app doenst parse correctly",
+  then "sure, close the gaps" ([D-APP-61](../../software-design/decisions/date-files.md)). Check data pairs
+  each order with its label by its page: an Order ID read wrong shows as *Order ID: … → …* and **Fix**
+  writes the label's. Pages that read differently now are listed and left as saved. What to do: run
+  **Check** on a copy of the data folder and look at any *Order ID* line or *pages read differently now*.
+  Where to answer: in chat. With each answer: change the line or the Fix named, in the next alpha.
+- **Handoff of 2026-12-16 — v0.10.0-alpha.14: Parse rules; the Plan screen is Sort.** The
   owner's words of 2026-12-16: "i want a view dedicated for parser.toml related things, so the settings page
   is not bloated … also build ui for them" ([D-UI-40](../../software-design/decisions/ui-screens.md)), and
   "dont name the page as plan, name it sort" ([D-UI-41](../../software-design/decisions/ui-screens.md)).

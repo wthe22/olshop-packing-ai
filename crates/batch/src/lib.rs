@@ -12,6 +12,7 @@ mod differences;
 mod draft;
 mod error;
 mod files;
+mod pairing;
 mod range;
 mod read_again;
 mod reprint;
@@ -35,6 +36,7 @@ pub use error::BatchError;
 pub use files::{
     CheckedFiles, ChosenFile, FileProblem, UnreadableFile, check_files, look_at_files,
 };
+pub use pairing::{PageNow, PageRead, Reads};
 pub use range::{RangeRequest, RangeSummary, range_summary, save_range_summary};
 pub use read_again::{
     ReadAgain, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep, commit_read_again,

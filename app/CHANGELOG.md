@@ -40,6 +40,16 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.15 — 2026-12-16
+
+### Settings
+- [Improved] Check data puts right an Order ID an older version read wrong
+  Each order is paired with its label by its page: a wrong Order ID shows as *Order ID: … → …*, and
+  **Fix** writes the label's.
+- [New] Check data lists the pages that read differently now
+  A page left out before that reads as an order now, to print by hand, or a saved order whose page reads
+  as no order. **Fix** leaves them as they are.
+
 ## 0.10.0-alpha.14 — 2026-12-16
 
 ### Sort screen

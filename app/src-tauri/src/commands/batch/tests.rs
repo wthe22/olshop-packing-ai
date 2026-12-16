@@ -670,7 +670,7 @@ fn a_deleted_orders_csv_is_named_and_read_again_from_the_labels() {
     assert_eq!(
         checked(&state),
         json!({
-            "kind": "read", "differences": [], "unknown": [], "no_label_order": [],
+            "kind": "read", "differences": [], "unknown": [], "pages": [], "no_label_order": [],
             "problems": [], "old_format": null
         }),
         "the orders are as their labels give them, and its batch has its label order"

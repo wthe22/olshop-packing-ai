@@ -51,13 +51,23 @@ writing the legacy label order into the sort rules and batches saved before v0.1
 - **Result** of a date:
   - *Matches its labels*: every saved order is what its label gives now, and each batch has its label order.
   - *2 orders differ ▸*: unfolds each field that differs, one line each: the order ID, the field, the saved
-    value and the label's (*(empty)* for none). The fields: tracking ID, courier, shop, province, city,
-    district, weight, total quantity, ship-by date, and each item's product, variant, SKU and quantity
-    (the items whole when the label lists another number of them).
+    value and the label's (*(empty)* for none). The fields: Order ID, tracking ID, courier, shop,
+    province, city, district, weight, total quantity, ship-by date, and each item's product, variant, SKU
+    and quantity (the items whole when the label lists another number of them). Each saved order is
+    paired with its label by the page it starts on, so an Order ID an older build read wrong is one more
+    field (*Order ID: 580000000000000009 → 580000000000000001*) ([D-APP-61](../decisions/date-files.md)).
   - *1 courier logo to name ▸*: a logo the rules do not know; its orders keep their saved
     courier. **Name** asks about each with the [logo prompt](new-batch.md#the-logo-prompt), **New courier**
     too, the label page shown; the dates that carry an answered one are checked again as **Check** does,
     with its line and **Stop** ([D-APP-53](../decisions/date-files.md)).
+  - *2 pages read differently now ▸*: pages that read otherwise than they were saved, one line each;
+    **Fix** leaves them as saved ([D-APP-61](../decisions/date-files.md)):
+    - a page that starts no saved order but reads as one now: *labels_1.pdf, page 9 · Now reads as order
+      580000000000000005, in no group PDF* (to print by hand), or *…, printed with order …* when the
+      pages of a saved order hold it;
+    - a saved order whose page reads as no order of its own now: *580000000000000003 · Its page now reads
+      as a packing list* (or *no label*, *a label with no Order ID*, *a page of another order*, *part of
+      order …*, *a left-out copy of order …*, *no order*).
   - *2 values to look at ▸*: saved values that open but do not make sense, one line each by order: stray
     spaces in a text (at an end, two together, a tab or line break; any space in a tracking ID), a courier
     not in the rules, a shop in no account, no items, an item of quantity 0, pages not in the input PDF,

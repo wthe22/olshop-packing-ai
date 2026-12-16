@@ -2,11 +2,13 @@
 // its saved orders, the batches and sort rules with no label order, and **Fix**; part of `texts`
 // (`texts.check`).
 
+import type { PageRead } from "./lib/api/check";
 import type { Question } from "./lib/confirm.svelte";
 import { count } from "./count";
 
 // What each compared field is called; `weight` is in grams.
 const fields: Record<string, string> = {
+  order_id: "Order ID",
   tracking_id: "Tracking ID",
   courier: "Courier",
   shop: "Shop",
@@ -25,6 +27,19 @@ const fields: Record<string, string> = {
 
 const value = (field: string, text: string | null) =>
   text === null ? "(empty)" : field === "weight" ? `${text} g` : text;
+
+// What a saved order's page reads as now.
+const reads = (page: PageRead): string => {
+  const said: Record<string, string> = {
+    packing_list: "a packing list",
+    not_a_label: "no label",
+    no_order_id: "a label with no Order ID",
+    other_order: "a page of another order",
+    part_of: `part of order ${page.with}`,
+    copy_of: `a left-out copy of order ${page.with}`,
+  };
+  return said[page.reads ?? ""] ?? "no order";
+};
 
 // "3 dates", "2 sort rules": what there is to fix, each part only when there is some.
 const parts = (dates: number, rules: number) => [
@@ -62,6 +77,7 @@ export const checkTexts = {
   noLabelOrder: "no label order",
   olderFormat: "older format",
   toName: (logos: number) => count(logos, "courier logo to name", "courier logos to name"),
+  pagesRead: (pages: number) => count(pages, "page reads differently now", "pages read differently now"),
   unfolds: " ▸",
   noBatch: "No batch",
   archived: "All PDFs deleted",
@@ -70,6 +86,15 @@ export const checkTexts = {
   // One field that differs, under its date: "580000000000000001 · Variant: Chrome,Yamah a → Chrome,Yamaha".
   difference: (order: string, field: string, saved: string | null, label: string | null) =>
     `${order} · ${fields[field] ?? field}: ${value(field, saved)} → ${value(field, label)}`,
+  // A page that reads otherwise than it was saved, which stays as saved: "labels_1.pdf, page 9 ·
+  // Now reads as order 580000000000000005, in no group PDF", "580000000000000003 · Its page now reads
+  // as a packing list".
+  page: (page: PageRead) =>
+    page.kind === "order"
+      ? `${page.file}, page ${page.page} · Now reads as order ${page.order_id}, ${
+          page.with === null ? "in no group PDF" : `printed with order ${page.with}`
+        }`
+      : `${page.order_id} · Its page now reads as ${reads(page)}`,
   // A batch or a sort rule with no label order, and the order Fix writes in: "Batch 1 · Label
   // order: (none) → Orders of the same content High to low, then by Order content A to Z".
   batch: (batch: number) => `Batch ${batch}`,

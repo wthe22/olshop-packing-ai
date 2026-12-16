@@ -14,6 +14,7 @@ use packing_engine::label::guess_tracking_id;
 use packing_engine::orders::{PageItem, UnseenLogo};
 
 use crate::Draft;
+use crate::pairing::Pairing;
 
 /// A header image the rules do not know, met reading a batch again.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -77,9 +78,10 @@ fn unseen_in(batch: BatchId, read: &Read<'_>, logos: &[UnseenLogo]) -> Vec<Unsee
     logos.collect()
 }
 
-/// `saved` with each order's fields as `fresh` (the same batch read again) gives them; its groups,
-/// pages, printing order, inputs, rule, outputs and left-out copies stay. An order in `keep_courier`
-/// keeps its courier; an order `fresh` does not give stays as saved.
+/// `saved` with each order's fields as `fresh` (the same batch read again) gives them, its Order ID
+/// included, each order paired with its label by its page; its groups, pages, printing order,
+/// inputs, rule, outputs and left-out copies stay. An order in `keep_courier` keeps its courier; an
+/// order `fresh` does not give stays as saved.
 pub(crate) fn corrected(
     saved: &BatchSaved,
     fresh: &BatchSaved,
@@ -87,11 +89,13 @@ pub(crate) fn corrected(
 ) -> BatchSaved {
     let mut next = saved.clone();
     let mut contents: Vec<OrderContent> = Vec::new();
+    let pairing = Pairing { saved, read: fresh };
     for order in &mut next.orders {
-        let content = match fresh.orders.iter().find(|o| o.order_id == order.order_id) {
+        let content = match pairing.of(order) {
             Some(again) => {
+                order.order_id = again.order_id.clone();
                 order.tracking_id = again.tracking_id.clone();
-                if !keep_courier.contains(&order.order_id) {
+                if !keep_courier.contains(&again.order_id) {
                     order.courier = again.courier.clone();
                 }
                 order.shop = again.shop.clone();
