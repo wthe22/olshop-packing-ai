@@ -18,7 +18,8 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Parse rules](#parse-rules) | 0.10 | 1 | looks, job | **Open:** ugly ([R-UI-60](../reviews/ui.md)) |
+| [Parse rules](#parse-rules) | 0.10 | 2 | looks, job, words | Redrawn in alpha.17, waits for the owner's look |
+| [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | **Open:** not as expected ([R-UI-61](../reviews/ui.md)) |
 | [Repeated orders](#repeated-orders) | 0.10 | 1 | job | Reworked, nothing said since |
 | [Summary, the picks](#summary-the-picks) | 0.9 | 5 | looks | Accepted |
@@ -40,6 +41,38 @@ What the pictures show (the builder's reading, not the owner's words):
   nearly each (*1 label profile*) and the same **Change** a whole screen away from the name.
 - Seven rows fill the small screen; the rest is below. What the owner comes for, a courier that is not read, is
   not marked.
+
+Look 2 (2026-12-16), on alpha.16, before look 1 was redrawn: *"i think the couriers could just use table layout.
+the then label profiles is ugly. it displays so many infos and its messy. same for order ids and ship by too. the
+edit label profiles actually looks fine. but i dont like that its a dialog inside a bigger dialog. and the use
+should just be enable or something"*, then *"or make the enable or disable separate, not in the middle, but on top
+or something"*. Causes: looks (every part's detail at once), job (a dialog over a page that is itself over the
+screen), words (*Use*).
+
+What changed in alpha.17 ([D-UI-42](../software-design/decisions/ui-screens.md)):
+
+- A tab a part, so one part fills the screen. Couriers and label profiles are tables with column heads, like
+  Check data; a courier's profiles are chips in its row, the profiles listed by courier.
+- The profile form the owner liked is kept, but in place of the table with a foot band (**Delete**, *Unsaved
+  changes*, **Cancel**, **Save**), the name as the title; the courier form the same. No dialog over the page.
+- *Use* became a switch on top of the form, *Enabled* or *Disabled* with what it means.
+- The ui-reviewer's pass, before the owner's look: profile names joined by commas were unreadable (chips); a
+  courier's profiles stood apart (grouped); no title on the form; forms too wide on a wide screen (a cap); **+ Add**
+  out of line; an empty *Read after* said nothing (*Anywhere*); hints that read as riddles (plainer); **Save**
+  live with nothing changed (grey until a change). Not taken: a switch on each table row, a second way to do one
+  thing.
+
+## Check data
+
+Look 1 (2026-12-16), on alpha.16: *"when i press stop, make a button to continue checking where i left off. the
+button should just be named check all to prevent misunderstanding. then after i press name on a date, it
+unexpectedly proceed to auto check the others. this unexpected auto check has happened before, it should be fixed
+and never happen again."* Causes: job (naming started a check the owner did not press; **Check** after **Stop**
+started over), words (**Check** over the dates read like the row's **Check**).
+
+What changed in alpha.17 ([D-APP-63](../software-design/decisions/date-files.md)): **Check all**, which after
+**Stop** carries on with the dates left; **Name** checks nothing and marks each date *1 courier logo named: check
+again*. The rule went into [UI rules](ui-rules.md): nothing runs that the owner did not press.
 
 ## Warnings after a read
 

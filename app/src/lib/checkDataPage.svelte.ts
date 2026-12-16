@@ -27,8 +27,15 @@ import type { Shell } from "./shell.svelte";
 import { formatShortDay } from "../dates";
 import { texts } from "../texts";
 
-// A date's result: being checked (its line), what the check found, or what stopped it.
-export type Result = { kind: "checking"; line: string } | DateCheck | { kind: "error"; message: string };
+// A date's result: being checked (its line), what the check found, or what stopped it. `named`: how
+// many of its logos **Name** answered since it was checked, which a check of it would read anew.
+export type Result =
+  | { kind: "checking"; line: string }
+  | (DateCheck & { named?: number })
+  | { kind: "error"; message: string };
+
+// How many of a result's logos were named since it was checked.
+export const namedOf = (result: Result | undefined): number => (result && "named" in result ? (result.named ?? 0) : 0);
 
 export const differencesOf = (result: Result | undefined): Difference[] =>
   result?.kind === "read" ? result.differences : [];
@@ -74,13 +81,13 @@ export const toFix = (result: Result | undefined) =>
 export const ordersOf = (result: Result | undefined) =>
   new Set(differencesOf(result).map((difference) => difference.order_id)).size;
 
-// What the check found, without the label order.
-function foundLine(result: DateCheck): string | null {
+// What the check found, without the label order. A logo named since says nothing matches yet.
+function foundLine(result: DateCheck & { named?: number }): string | null {
   const words = texts.check;
   switch (result.kind) {
     case "read":
       if (result.differences.length > 0) return words.differ(ordersOf(result));
-      return toFix(result) || unfolds(result) ? null : words.matches;
+      return toFix(result) || unfolds(result) || namedOf(result) > 0 ? null : words.matches;
     case "no_batch":
       return words.noBatch;
     case "archived":
@@ -106,6 +113,7 @@ export function resultLine(result: Result | undefined): string {
   const parts = [
     foundLine(result),
     logos > 0 ? words.toName(logos) : null,
+    namedOf(result) > 0 ? words.named(namedOf(result)) : null,
     pagesOf(result).length > 0 ? words.pagesRead(pagesOf(result).length) : null,
     problemsOf(result).length > 0 ? words.problems(problemsOf(result).length) : null,
     oldFormatOf(result) !== null ? words.olderFormat : null,
@@ -155,17 +163,31 @@ export class CheckDataPage {
     }
   };
 
-  // **Check**: the sort rules, then every date, newest first, one at a time; **Stop** ends it after
-  // the date being read.
+  // The dates **Check all** has still to read: never checked, stopped, or with a logo named since.
+  left = () => (this.dates ?? []).filter((date) => {
+    const result = this.results[date];
+    return result === undefined || result.kind === "stopped" || namedOf(result) > 0;
+  });
+
+  // **Check all**: the sort rules, then every date, newest first, one at a time; **Stop** ends it
+  // after the date being read. After a stop it carries on with the dates left, keeping what the
+  // others gave; with none left it starts again from the top.
   check = async () => {
     if (this.busy()) return;
-    this.results = {};
-    try {
-      this.rules = await rulesWithoutLabelOrder();
-    } catch (e) {
-      this.error = String(e);
+    const all = this.dates ?? [];
+    let dates = this.left();
+    if (dates.length === 0 || this.rules === null) {
+      if (dates.length === 0) {
+        this.results = {};
+        dates = all;
+      }
+      try {
+        this.rules = await rulesWithoutLabelOrder();
+      } catch (e) {
+        this.error = String(e);
+      }
     }
-    await this.checkDates(this.dates ?? []);
+    await this.checkDates(dates, all.length - dates.length);
   };
 
   // **Check** on one date's row: that date alone; the others keep what they gave.
@@ -174,16 +196,18 @@ export class CheckDataPage {
     await this.checkDates([date]);
   };
 
-  // `dates` checked one at a time, with the progress line and **Stop**.
-  private checkDates = async (dates: string[]) => {
+  // `dates` checked one at a time, with the progress line and **Stop**; `before` dates of the round
+  // were checked already, so the line counts on from them.
+  private checkDates = async (dates: string[], before = 0) => {
     this.stopping = false;
-    const day = dates.length === 1 ? dates[0] : null;
-    this.progress = { done: 0, all: dates.length, day };
+    const day = dates.length === 1 && before === 0 ? dates[0] : null;
+    const all = before + dates.length;
+    this.progress = { done: before, all, day };
     try {
       for (const [at, date] of dates.entries()) {
         if (this.stopping) break;
         await this.checkOne(date);
-        this.progress = { done: at + 1, all: dates.length, day };
+        this.progress = { done: before + at + 1, all, day };
       }
     } finally {
       this.progress = null;
@@ -213,9 +237,9 @@ export class CheckDataPage {
     this.naming = { date, asking: first, left };
   };
 
-  // The answer about the one asked: written, then the next; after the last, every date carrying
-  // one answered is checked again, as **Check** does, with **Stop**. *Skip all* (`answer` null)
-  // ends the round.
+  // The answer about the one asked: written, then the next. After the last, or *Skip all* (`answer`
+  // null), nothing is checked: every date carrying a logo answered says so, its result otherwise as
+  // it was, until the owner checks it.
   answer = async (answer: LogoAnswer | null) => {
     const naming = this.naming;
     if (naming === null) return;
@@ -234,10 +258,14 @@ export class CheckDataPage {
       return;
     }
     this.naming = null;
-    const again = (this.dates ?? []).filter((date) =>
-      unknownOf(this.results[date]).some((unknown) => this.named.includes(unknown.key)),
-    );
-    await this.checkDates(again);
+    for (const date of this.dates ?? []) {
+      const result = this.results[date];
+      if (result?.kind !== "read") continue;
+      const named = result.unknown.filter((unknown) => this.named.includes(unknown.key)).length;
+      if (named === 0) continue;
+      const unknown = result.unknown.filter((one) => !this.named.includes(one.key));
+      this.results[date] = { ...result, unknown, named: namedOf(result) + named };
+    }
   };
 
   // *New courier*: written into `parser.toml`, then the answer naming it; the error, or null.

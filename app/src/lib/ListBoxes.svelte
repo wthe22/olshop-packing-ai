@@ -67,7 +67,10 @@
     font-size: 0.88rem;
   }
 
+  /* Its words in line with the boxes' left edge. */
   .add {
     align-self: flex-start;
+    margin-left: -0.5rem;
+    padding-inline: 0.5rem;
   }
 </style>

@@ -6,8 +6,6 @@ import { count } from "./count";
 export const courierTexts = {
   // The logo prompt's button.
   newCourier: "New courier",
-  newTitle: "New courier",
-  changeTitle: (name: string) => `Change ${name}`,
   name: "Name",
   trackingId: "Tracking ID",
   // Under the tracking-ID box: whether the form fits the label's tracking ID, else how it is written.

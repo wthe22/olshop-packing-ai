@@ -10,6 +10,7 @@
     CheckDataPage,
     asked,
     differencesOf,
+    namedOf,
     pagesOf,
     noOrderOf,
     oldFormatOf,
@@ -49,11 +50,12 @@
   const toggle = (date: string) =>
     (unfolded = unfolded.includes(date) ? unfolded.filter((one) => one !== date) : [...unfolded, date]);
 
-  // A date to look at: something to fix, the check could not read it, or it was just fixed.
+  // A date to look at: something to fix, the check could not read it, it was just fixed, or a logo of
+  // it was named since it was checked.
   const notable = (date: string) => {
     const kind = page?.results[date]?.kind;
     if (kind === "error" || kind === "input_missing" || kind === "not_read" || page?.fixed.includes(date)) return true;
-    return unfolds(page?.results[date]);
+    return unfolds(page?.results[date]) || namedOf(page?.results[date]) > 0;
   };
   const list = $derived(
     months(
@@ -110,7 +112,7 @@
             class="primary"
             disabled={!shown.dates || shown.dates.length === 0 || shown.busy()}
             onclick={shown.check}
-            >{words.check}</button
+            >{words.checkAll}</button
           >
         {/if}
       </div>

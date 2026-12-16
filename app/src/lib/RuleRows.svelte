@@ -38,7 +38,7 @@
   <span class="head">{t.description}</span>
   <span></span>
   {#each rows as row, at (at)}
-    <input bind:value={row.caption} aria-label={caption} />
+    <input bind:value={row.caption} aria-label={caption} placeholder={regex ? t.anywhere : undefined} />
     <input class="form" bind:value={row.value} spellcheck="false" aria-label={value} />
     <input bind:value={row.description} aria-label={t.description} />
     <span class="moves">
@@ -73,14 +73,18 @@
 <style>
   .rows {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.2fr auto;
+    grid-template-columns: minmax(7rem, 0.8fr) minmax(9rem, 1fr) minmax(9rem, 1.5fr) auto;
     align-items: center;
     gap: 0.35rem 0.5rem;
   }
 
+  /* As the tables' column heads. */
   .head {
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
   }
 
   input {
@@ -103,7 +107,10 @@
     font-size: 0.88rem;
   }
 
+  /* Its words in line with the boxes' left edge. */
   .add {
     align-self: flex-start;
+    margin-left: -0.5rem;
+    padding-inline: 0.5rem;
   }
 </style>

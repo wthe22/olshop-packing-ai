@@ -25,6 +25,13 @@ reading, presses and waiting. The owner is not a developer.
   list on the screen.
 - **Words that can be drawn in two ways:** draw both and send both pictures, or ask in one line. The
   arrangement itself is not a question: build the best one and show it.
+- **Nothing runs that the owner did not press.** A press does what its word says and stops: an answer, a
+  name or a save starts no check, read or fix of anything else. What it put out of date says so on its row
+  (*check again*) and waits for the owner's press (D-APP-63, the owner's words: "never happen again").
+- **Stop keeps what was done.** The button that started a long run, pressed after **Stop**, carries on where
+  it stopped; it starts over only when nothing is left (D-APP-63).
+- **No dialog over a screen that is itself over another.** A row of such a screen is edited in place of its
+  table, and **Cancel** or **Save** brings the table back (D-UI-42).
 - Read the screen's design page and build every rule in it.
 - A layout oddity found on the screen being changed is fixed in the same change.
 
@@ -44,7 +51,9 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
 | A line icon | `Icon` |
 | A menu that closes on Esc or a press outside | `dismiss.ts` |
 | Months of dates folded and unfolded | `folds.svelte.ts` |
-| A choice of a few fixed values (Light / Dark / System) | the `segmented` radio group, as in `SettingsScreen` |
+| A choice of a few fixed values (Light / Dark / System), or the tabs of a page | the `segmented` radio group, as in `SettingsScreen` and `ParseRulesScreen` |
+| A thing switched on or off | `Switch`, on top of its form, apart from what it does: *Enabled* or *Disabled* |
+| A form in place of a table | `form-card` in `app.css`: `.head`, `.fields` and the `.foot` band (**Delete**, *Unsaved changes*, **Cancel**, **Save**), as `ProfileForm` |
 | Content | a card: rounded, a shaded head, a thin rule between rows, as Settings' sections |
 | Colours, sizes, radii | the tokens of `app.css`, never a value written in a component |
 
@@ -58,6 +67,9 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
   question's title names the thing; its one line says plainly what will happen and any side effect.
   Where a short word could be read two ways beside another button, the button may say how in a few words:
   *Open with default app* in the PDF viewer, beside the app's own *Open* (D-UI-26, the owner's words).
+- **On and off is *Enabled* and *Disabled*,** the words every program uses; never *Use* (D-UI-42, the
+  owner's words: "no one calls that option as use"). A button that runs every row says so: **Check all**,
+  beside a row's **Check**.
 - **Input PDF and output PDF.** The PDFs the owner downloads and the app reads are *input PDFs*; the group
   PDFs and reprints the app writes are *output PDFs*. Never *label PDF*, in the app, the docs or the code's
   texts.

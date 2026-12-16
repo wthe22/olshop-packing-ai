@@ -14,7 +14,7 @@ writing the legacy label order into the sort rules and batches saved before v0.1
 │ │ harian            (none) → Orders of the same content High to low, then by Order…  │ │
 │ └────────────────────────────────────────────────────────────────────────────────────┘ │
 │                                                                                        │
-│ DATES                                                                         [Check]  │
+│ DATES                                                                     [Check all]  │
 │ Reads each date's labels again: what differs, logos to name, values to look at.        │
 │ Checking dates: 12 of 32 ▓▓▓▓▓▓▓░░░░░░░░░                                              │
 │ ┌────────────────────────────────────────────────────────────────────────────────────┐ │
@@ -40,11 +40,14 @@ writing the legacy label order into the sort rules and batches saved before v0.1
 - **Dates**: every date with saved files, newest first, under month heads that fold as on the
   [Cleanup](archive.md) page. A month opens when a date of it has something to look at (something to fix,
   a date that could not be checked, a date just fixed); the current month starts open.
-- **Check** looks at the sort rules, then reads each date's stored input PDFs again, newest first, one
-  date at a time, and writes nothing. The line above the dates says *Checking dates: 12 of 32* with a bar; the date being read says
-  *Checking, PDF 2 of 5, page 3 of 24*: its input PDFs counted over all its batches, the page within the PDF.
-  **Stop**, in place of **Check** while it runs, ends the date being read at its next page (*Stopped: not
-  checked*) and starts no other.
+- **Check all** looks at the sort rules, then reads each date's stored input PDFs again, newest first, one
+  date at a time, and writes nothing. The line above the dates says *Checking dates: 12 of 32* with a bar;
+  the date being read says *Checking, PDF 2 of 5, page 3 of 24*: its input PDFs counted over all its
+  batches, the page within the PDF. **Stop**, in place of **Check all** while it runs, ends the date being
+  read at its next page (*Stopped: not checked*) and starts no other. **Check all** after a stop carries on
+  where it stopped: only the dates not checked yet, the one stopped and those with a logo named since,
+  counting on (*Checking dates: 13 of 32*); the others keep what they gave. With none left it checks every
+  date again from the top ([D-APP-63](../decisions/date-files.md)).
 - **Check** on a date's row checks that date alone: the line says *Checking Mon, 23 Nov: PDF 2 of 5, page 3
   of 24*, and its bar gives each PDF an equal share, filled by its pages; **Stop** as above. The other dates
   keep what they gave.
@@ -58,8 +61,9 @@ writing the legacy label order into the sort rules and batches saved before v0.1
     field (*Order ID: 580000000000000009 → 580000000000000001*) ([D-APP-61](../decisions/date-files.md)).
   - *1 courier logo to name ▸*: a logo the rules do not know; its orders keep their saved
     courier. **Name** asks about each with the [logo prompt](new-batch.md#the-logo-prompt), **New courier**
-    too, the label page shown; the dates that carry an answered one are checked again as **Check** does,
-    with its line and **Stop** ([D-APP-53](../decisions/date-files.md)).
+    too, the label page shown ([D-APP-53](../decisions/date-files.md)). It checks no date: each date that
+    carries an answered one says so (*1 courier logo named: check again*), and its **Check**, or **Check
+    all**, reads it with the answer ([D-APP-63](../decisions/date-files.md)).
   - *2 pages read differently now ▸*: pages that read otherwise than they were saved, one line each;
     **Fix** leaves them as saved ([D-APP-61](../decisions/date-files.md)):
     - a page that starts no saved order but reads as one now: *labels_1.pdf, page 9 · Now reads as order
@@ -91,8 +95,9 @@ writing the legacy label order into the sort rules and batches saved before v0.1
   in its group, on its pages, in its printing order. The rules get the legacy order in `config.toml` (*Fixing: the sort rules*). A date
   whose orders differ is [read again](../workflow/05-after-save.md#21-read-labels-again), and its batches
   with no label order get the legacy order in `day.toml`, with *Fixing: Mon, 23 Nov, 1 of 3* in the dialog;
-  then it is checked again. **Check**, **Name** and every **Fix** are off while a check, a fix or a naming
-  runs.
+  then it is checked again. **Check all**, **Check**, **Name** and every **Fix** are off while a check, a
+  fix or a naming runs. No date is read that the owner did not press **Check**, **Check all** or **Fix**
+  for.
 - **The foot** stays in view while there is something to fix: *3 dates and 1 sort rule to fix* and **Fix
   all**.
 - The results last while the page is open; nothing about them is stored.

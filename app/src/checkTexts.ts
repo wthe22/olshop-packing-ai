@@ -53,7 +53,9 @@ export const checkTexts = {
   rowHint: "Reads each date's labels again: what differs, logos to name, values to look at.",
   open: "View",
   dates: "Dates",
+  // A date's row checks that date; the head checks every date, carrying on after **Stop**.
   check: "Check",
+  checkAll: "Check all",
   stop: "Stop",
   fix: "Fix",
   fixAll: "Fix all",
@@ -77,6 +79,8 @@ export const checkTexts = {
   noLabelOrder: "no label order",
   olderFormat: "older format",
   toName: (logos: number) => count(logos, "courier logo to name", "courier logos to name"),
+  // Logos named on this page since the date was checked: its result is as it was, nothing read again.
+  named: (logos: number) => `${count(logos, "courier logo named", "courier logos named")}: check again`,
   pagesRead: (pages: number) => count(pages, "page reads differently now", "pages read differently now"),
   unfolds: " ▸",
   noBatch: "No batch",

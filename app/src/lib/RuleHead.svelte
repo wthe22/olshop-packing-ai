@@ -8,6 +8,7 @@
   import { deleteProblem, ruleNameProblem, switchOffProblem, type RuleKept } from "./sortRules";
   import { texts } from "../texts";
   import { access } from "./readOnly.svelte";
+  import Switch from "./Switch.svelte";
 
   let {
     rules,
@@ -86,15 +87,13 @@
     <button class="primary" disabled={busy} onclick={rename}>{texts.sortRules.renameTo}</button>
     <button onclick={() => (renaming = false)}>{texts.sortRules.cancel}</button>
   {:else}
-    <button
-      class="switch"
-      role="switch"
-      aria-checked={on}
-      aria-label={texts.sortRules.offer}
-      title={keptText(switchKept) || texts.sortRules.offer}
+    <Switch
+      {on}
+      label={texts.sortRules.offer}
+      title={keptText(switchKept)}
       disabled={busy || switchKept !== null || access.readOnly}
-      onclick={() => run(() => onSwitch(!on))}><span class="knob"></span></button
-    >
+      onToggle={() => run(() => onSwitch(!on))}
+    />
     <span class="state">
       <strong>{on ? texts.sortRules.on : texts.sortRules.offWord}</strong>
       {on ? texts.sortRules.offered : texts.sortRules.notOffered}
@@ -140,51 +139,6 @@
 
   .rename {
     width: 16rem;
-  }
-
-  /* A switch: a pill with a knob, the accent when on. */
-  .switch,
-  .switch:hover:not(:disabled) {
-    position: relative;
-    flex: none;
-    width: 2.4rem;
-    height: 1.35rem;
-    padding: 0;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    background: var(--border-strong);
-  }
-
-  .switch[aria-checked="true"],
-  .switch[aria-checked="true"]:hover:not(:disabled) {
-    border-color: var(--accent);
-    background: var(--accent);
-  }
-
-  .switch:hover:not(:disabled) {
-    filter: brightness(1.08);
-  }
-
-  .switch:disabled {
-    opacity: 0.55;
-    cursor: default;
-  }
-
-  .knob {
-    position: absolute;
-    top: 50%;
-    left: 0.15rem;
-    width: 1rem;
-    height: 1rem;
-    border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    transform: translateY(-50%);
-    transition: left 0.15s;
-  }
-
-  .switch[aria-checked="true"] .knob {
-    left: calc(100% - 1.15rem);
   }
 
   .error {

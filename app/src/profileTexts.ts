@@ -1,21 +1,20 @@
 // The label profile form's texts, part of `texts` (`texts.profiles`): the form the Parse rules page's
-// label profiles open.
+// label profiles open in place of their table.
 
 export const profileTexts = {
-  newTitle: "New label profile",
-  changeTitle: (name: string) => `Change ${name}`,
   name: "Name",
   courier: "Courier",
-  use: "Use",
-  on: "On",
-  off: "Off",
-  useHint: "Off: labels are read as if it were not there, and its logos are asked about again.",
+  // The switch on top of the form, and the line beside it.
+  enabled: "Enabled",
+  disabled: "Disabled",
+  enabledHint: "Labels are read with it.",
+  disabledHint: "Labels are read as if it were not there, and its logos are asked about again.",
   trackingIds: "Tracking IDs",
-  trackingIdsHint: "Tried in order. With Read after, the ID right after those words; empty: anywhere on the label.",
+  trackingIdsHint: "Tried from the top. With Read after, the ID right after those words.",
   keywords: "Keywords",
-  keywordsHint: "Words on the label that name the courier where no logo can, each matched whole and as written.",
+  keywordsHint: "Words that name the courier on a label with no logo, matched whole and as written.",
   logos: "Logos",
-  logosHint: "The logos the read prompt was told are this profile's. × forgets one: the next read asks again.",
+  logosHint: "The logos named for it when labels were read. × forgets one: the next read asks about it again.",
   // A logo's box before the owner describes it.
   logo: (n: number) => `Logo ${n}`,
   forget: "Forget",

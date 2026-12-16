@@ -58,11 +58,13 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
   fixes the ones that differ, and the label orders saved before v0.10
   ([Checking a date's data](03-changes.md#checking-a-dates-data)).
 - The accounts and their shops are on the **Accounts** screen ([Accounts](03-changes.md#accounts)), not here.
-- How labels are read is on **Parse rules** in the title bar: the couriers (**Change** renames one,
-  **Add**, **Delete**, grey while a sort rule picks it); the label profiles, one label layout of a courier
-  each, with their tracking IDs, keywords and logos (**Change**, **Add**, On or Off, **Delete**); the Order
-  ID and ship-by rules (`%d/%m/%Y`), tried in order, and the packing-list headings, each with **Change**. A
-  wrong logo answer is undone with the logo's **×** in its profile: the next read asks about it again.
+- How labels are read is on **Parse rules** in the title bar, a tab each: **Couriers** (**Change** renames
+  one, **New courier**, **Delete**, grey while a sort rule picks it); **Label profiles**, one label layout
+  of a courier each, with their tracking IDs, keywords and logos (**Change**, **New profile**, the
+  *Enabled* switch on top, **Delete**); **Order ID** and **Ship by** (`%d/%m/%Y`), tried from the top, and
+  **Packing list**, its headings. **Change** opens the form in the table's place; **Save** or **Cancel**
+  brings the table back. A wrong logo answer is undone with the logo's **×** in its profile: the next read
+  asks about it again.
 - **About** — what the program does, its version (**v0.9.0-alpha.2**), the time it was built, the PDFium version
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,
   `parser.toml`, `config.toml` and `packing-app.toml`. **View Changelog** opens what changed in each

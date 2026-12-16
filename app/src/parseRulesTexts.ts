@@ -6,18 +6,21 @@ import { count } from "./count";
 
 export const parseRulesTexts = {
   title: "Parse rules",
+  // The tabs, then the line under them and the card of each.
   couriers: "Couriers",
-  // Under a courier's name.
-  profileCount: (n: number) => (n === 0 ? "No label profile" : count(n, "label profile", "label profiles")),
-  couriersHint: "What orders show. Its label profiles name it on a label.",
+  couriersHint: "The names orders show. A label gets its courier from a label profile.",
+  courierHead: "Courier",
+  profilesHead: "Label profiles",
+  // A courier no label profile names.
+  none: "None",
+  // Drawn after a plus icon.
+  newCourier: "New courier",
   profiles: "Label profiles",
-  // Under a profile's name, joined by " · ".
-  after: (caption: string) => `after ${caption}`,
-  keywords: (words: string[]) => `Keywords ${words.join(", ")}`,
-  logos: (n: number) => count(n, "logo", "logos"),
-  noForm: "No tracking ID",
-  off: "Off",
-  profilesHint: "One label layout each: a label is named when its logo and its tracking ID both fit.",
+  profilesHint: "One for each label layout of a courier. A label gets that courier when its logo and tracking ID fit.",
+  profileHead: "Label profile",
+  // Beside the name of a profile that is switched off.
+  disabled: "Disabled",
+  newProfile: "New profile",
   notCouriers: (n: number) => `Not couriers: ${count(n, "image", "images")}`,
   notCouriersHint: "The buying channels' strips, never asked about.",
   askForgetNot: (n: number) => ({
@@ -27,32 +30,36 @@ export const parseRulesTexts = {
   }),
   orderId: "Order ID",
   shipBy: "Ship by",
-  triedInOrder: "Tried in order",
   packingList: "Packing list",
-  pagesThatPrint: "Pages headed",
-  // A list with nothing in it.
-  none: "None",
   change: "Change",
   forget: "Forget",
-  add: "Add",
+  // The foot band of every form.
+  unsaved: "Unsaved changes",
+  // Leaving a tab with unsaved changes.
+  askDiscard: {
+    title: "Discard the changes?",
+    body: "They are not saved yet and will be lost.",
+    ok: "Discard",
+  },
 
   // The list forms: their titles and the line under each.
   lists: {
     order_id: {
       title: "Order ID",
-      hint:
-        "Tried in order. With Read after, the ID right after those words; empty: a word of the label the pattern fits whole.",
+      hint: "Tried from the top. With Read after, the ID right after those words.",
     },
     ship_by: {
       title: "Ship by",
-      hint: "Tried in order: the date printed after the words, in its format: %d day, %m month, %Y year.",
+      hint: "Tried from the top: the date right after those words, in its format: %d day, %m month, %Y year.",
     },
     packing_list: {
       title: "Packing list",
-      hint: "A page headed by one of these, with no courier logo, receiver or sender, is the shop's packing list.",
+      hint: "A page headed by one of these, with no courier logo, is the shop's packing list, not a label.",
     },
   },
   readAfter: "Read after",
+  // An empty Read after box: the pattern is looked for anywhere on the label.
+  anywhere: "Anywhere",
   pattern: "Pattern",
   format: "Format",
   description: "Description",

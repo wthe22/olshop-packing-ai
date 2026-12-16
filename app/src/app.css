@@ -280,6 +280,63 @@ button.ghost:disabled {
   opacity: 0.6;
 }
 
+/* A form edited in place of a table (Parse rules): a card, an optional head, its fields, then the band of
+   its buttons, kept in view at the screen's foot while a long form scrolls (the screen's body pads 1rem). */
+.form-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.form-card > .head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface-2);
+}
+
+/* Its boxes end at one edge, no wider than a form needs. */
+.form-card > .fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 64rem;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.form-card > .foot {
+  position: sticky;
+  bottom: -1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.form-card > .foot .grow {
+  flex: 1;
+}
+
+.form-card > .foot .unsaved {
+  margin-right: 0.5rem;
+  color: var(--warn);
+  font-size: 0.9rem;
+}
+
+/* Why the form was not written, over its foot. */
+.form-card > .refused {
+  margin: 0 1rem 0.75rem;
+  color: var(--danger);
+  font-size: 0.88rem;
+}
+
 /* Choices side by side (Settings); the chosen one is raised. */
 .segmented {
   display: inline-flex;

@@ -118,10 +118,12 @@
     margin-right: 0.5rem;
   }
 
+  /* The scroll bar's room kept, so the cards keep their right edge whether the page scrolls or not. */
   .body {
     flex: 1;
     overflow: auto;
     padding: 1rem 1.25rem;
+    scrollbar-gutter: stable;
   }
 
   .body.flush {

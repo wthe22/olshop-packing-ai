@@ -3,7 +3,8 @@
   // prompt, the questions, the Parse rules page's **Add**); the Parse rules page's **Change** asks
   // the name only (`asks` `none`). The pattern is a regex the whole tracking ID fits, drafted from
   // the tracking ID found on the label when there is one, with a line saying whether it fits.
-  // Sending is the caller's; an error it gives back is shown and the form stays.
+  // Sending is the caller's; an error it gives back is shown and the form stays. On a page (`page`)
+  // it is a card whose foot band holds its buttons and says while there are unsaved changes.
   import { onMount, untrack, type Snippet } from "svelte";
   import type { NewCourier } from "./api/couriers";
   import { draftForm, fits } from "./courierForm";
@@ -16,6 +17,8 @@
     asks,
     submit,
     cancel,
+    page = false,
+    dirty = $bindable(false),
     onSubmit,
     onCancel,
   }: {
@@ -29,6 +32,10 @@
     asks: "required" | "optional" | "none";
     submit: string;
     cancel: string;
+    // Drawn in place of a page's table, not in a dialog.
+    page?: boolean;
+    // Whether the boxes differ from what the form opened with.
+    dirty?: boolean;
     // The error to show, or null when it was written.
     onSubmit: (edit: NewCourier) => Promise<string | null>;
     onCancel: () => void;
@@ -36,7 +43,8 @@
 
   const words = texts.couriers;
   let typedName = $state(untrack(() => name));
-  let typedForm = $state(untrack(() => (token === null ? "" : draftForm(token))));
+  const drafted = untrack(() => (token === null ? "" : draftForm(token)));
+  let typedForm = $state(drafted);
   let error = $state<string | null>(null);
   let busy = $state(false);
   let nameInput: HTMLInputElement | undefined = $state();
@@ -50,6 +58,10 @@
   const ready = $derived(
     typedName.trim() !== "" && (asks !== "required" || typedForm.trim() !== "") && !busy,
   );
+
+  $effect(() => {
+    dirty = typedName !== untrack(() => name) || typedForm !== drafted;
+  });
 
   onMount(() => nameInput?.focus());
 
@@ -73,32 +85,46 @@
 <svelte:window onkeydowncapture={onKey} />
 
 <form
+  class:form-card={page}
   onsubmit={(event) => {
     event.preventDefault();
     send();
   }}
 >
-  <label>
-    <span>{words.name}</span>
-    <input bind:this={nameInput} bind:value={typedName} maxlength="40" />
-  </label>
-  {#if asks !== "none"}
+  <div class="fields">
     <label>
-      <span>{words.trackingId}</span>
-      <input class="form" bind:value={typedForm} spellcheck="false" />
+      <span>{words.name}</span>
+      <input bind:this={nameInput} bind:value={typedName} maxlength="40" />
     </label>
-    <span class="hint" class:off={fit === null || (token !== null && fit === false)}>{hint}</span>
-  {/if}
-  {#if error}<p class="refused">{error}</p>{/if}
-  <div class="buttons">
-    {#if left}{@render left()}<span class="grow"></span>{/if}
-    <button class="primary" type="submit" disabled={!ready}>{submit}</button>
-    <button type="button" onclick={onCancel}>{cancel}</button>
+    {#if asks !== "none"}
+      <label>
+        <span>{words.trackingId}</span>
+        <input class="form" bind:value={typedForm} spellcheck="false" />
+      </label>
+      <span class="hint" class:off={fit === null || (token !== null && fit === false)}>{hint}</span>
+    {/if}
   </div>
+  {#if error}<p class="refused">{error}</p>{/if}
+  {#if page}
+    <div class="foot">
+      {#if left}{@render left()}{/if}
+      <span class="grow"></span>
+      {#if dirty}<span class="unsaved">{texts.parseRules.unsaved}</span>{/if}
+      <button type="button" onclick={onCancel}>{cancel}</button>
+      <button class="primary" type="submit" disabled={!ready || !dirty}>{submit}</button>
+    </div>
+  {:else}
+    <div class="buttons">
+      {#if left}{@render left()}<span class="grow"></span>{/if}
+      <button class="primary" type="submit" disabled={!ready}>{submit}</button>
+      <button type="button" onclick={onCancel}>{cancel}</button>
+    </div>
+  {/if}
 </form>
 
 <style>
-  form {
+  form:not(.form-card),
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -131,7 +157,7 @@
     color: var(--danger);
   }
 
-  .refused {
+  form:not(.form-card) > .refused {
     margin: 0.4rem 0 0;
     font-size: 0.88rem;
   }

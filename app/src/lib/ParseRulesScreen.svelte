@@ -1,15 +1,15 @@
 <script lang="ts">
-  // Parse rules (parse-rules.md): every part of the data folder's `parser.toml` as groups of rows,
-  // as Settings shows its own: the couriers and the label profiles, each with **Change** and
-  // **Add**, and the images that are not couriers with **Forget**; the Order ID, the ship-by date and
-  // the packing-list words, each list with **Change**. Read each time the page opens; read-only,
-  // every button is off.
+  // Parse rules (parse-rules.md): every part of the data folder's `parser.toml`, a tab each. The
+  // couriers and the label profiles are tables with **Change** and **+ New**, whose forms open in
+  // place of the table, never over the page; the images that are not couriers have **Forget**; the
+  // Order ID, the ship-by date and the packing-list words are edited in place. Read each time the page
+  // opens; read-only, the tabs work and every other button is off.
   import { texts } from "../texts";
-  import type { ListKind, Profile } from "./api/parseRules";
+  import type { ListKind } from "./api/parseRules";
   import { access } from "./readOnly.svelte";
-  import { ParseRulesPage } from "./parseRulesPage.svelte";
+  import { ParseRulesPage, tabs, type Tab } from "./parseRulesPage.svelte";
   import CourierForm from "./CourierForm.svelte";
-  import Dialog from "./Dialog.svelte";
+  import Icon from "./Icon.svelte";
   import ListForm from "./ListForm.svelte";
   import ProfileForm from "./ProfileForm.svelte";
 
@@ -22,222 +22,316 @@
     void page.load();
   });
 
-  // A rule as one line: the words it is read after, then its pattern.
-  const rule = (caption: string, value: string) => (caption === "" ? value : `${caption} ${value}`);
-
-  // A profile's tracking IDs as one line, each *after* its caption.
-  const trackingIds = (profile: Profile) =>
-    profile.tracking_ids.map((one) => rule(one.caption === "" ? "" : t.after(one.caption), one.pattern)).join(" · ");
-
-  // The line under a profile's name: its courier, how its tracking IDs are read, its keywords and its
-  // logos, joined by " · ".
-  function clues(profile: Profile): string[] {
-    const parts = [page.courierName(profile.courier_code)];
-    if (profile.keywords.length > 0) parts.push(t.keywords(profile.keywords));
-    if (profile.logos.length > 0) parts.push(t.logos(profile.logos.length));
-    return parts;
-  }
-
-  // The rows of the lists: the group's heading, then its row's name, list and kind.
-  const lists = $derived.by(() => {
-    const rules = page.rules;
-    if (rules === null) return [];
-    const rows: { group: string; name: string; kind: ListKind; shown: string[]; mono: boolean }[] = [
-      {
-        group: t.orderId,
-        name: t.triedInOrder,
-        kind: "order_id",
-        shown: rules.order_ids.map((one) => rule(one.caption, one.pattern)),
-        mono: true,
-      },
-      {
-        group: t.shipBy,
-        name: t.triedInOrder,
-        kind: "ship_by",
-        shown: rules.ship_by.map((one) => rule(one.caption, one.format)),
-        mono: true,
-      },
-      { group: t.packingList, name: t.pagesThatPrint, kind: "packing_list", shown: rules.packing_list, mono: false },
-    ];
-    return rows;
-  });
+  const names: Record<Tab, string> = {
+    couriers: t.couriers,
+    profiles: t.profiles,
+    order_id: t.orderId,
+    ship_by: t.shipBy,
+    packing_list: t.packingList,
+  };
+  const hints: Record<Tab, string> = {
+    couriers: t.couriersHint,
+    profiles: t.profilesHint,
+    order_id: t.lists.order_id.hint,
+    ship_by: t.lists.ship_by.hint,
+    packing_list: t.lists.packing_list.hint,
+  };
 </script>
 
 <div class="rules">
+  <div class="segmented" role="tablist" aria-label={t.title}>
+    {#each tabs as tab (tab)}
+      <button role="tab" aria-selected={page.tab === tab} class:chosen={page.tab === tab} onclick={() => page.go(tab)}
+        >{names[tab]}</button
+      >
+    {/each}
+  </div>
   {#if page.error}<p class="error">{page.error}</p>{/if}
-  {#if page.rules}
-    <section>
-      <h3>{t.couriers}</h3>
-      <div class="group">
-        {#each page.rules.couriers as courier (courier.code)}
-          <div class="row">
-            <div class="what">
-              <span class="name">{courier.name}</span>
-              <span class="hint">{t.profileCount(page.profilesOf(courier.code))}</span>
-            </div>
-            <button disabled={access.readOnly} onclick={() => (page.editing = courier.code)}>{t.change}</button>
-          </div>
-        {/each}
-        <div class="row">
-          <span class="what hint">{t.couriersHint}</span>
-          <button disabled={access.readOnly} onclick={() => (page.editing = "new")}>{t.add}</button>
-        </div>
-      </div>
-    </section>
 
-    <section>
-      <h3>{t.profiles}</h3>
-      <div class="group">
-        {#each page.rules.profiles as profile (profile.name)}
-          <div class="row">
-            <div class="what">
-              <span class="name">{profile.name}{#if !profile.enabled}<span class="off">{t.off}</span>{/if}</span>
-              <span class="line">
-                {#if profile.tracking_ids.length === 0}<span class="hint">{t.noForm}</span>{:else}<span class="path"
-                    >{trackingIds(profile)}</span
-                  >{/if}{#each clues(profile) as part (part)}<span class="hint">{` · ${part}`}</span>{/each}
-              </span>
-            </div>
-            <button disabled={access.readOnly} onclick={() => (page.profile = { name: profile.name })}>{t.change}</button>
+  {#if page.rules}
+    {@const rules = page.rules}
+    {#if page.editing !== null && page.tab === "couriers"}
+      <h3>{page.courier?.name ?? t.newCourier}</h3>
+    {:else if page.profile !== null && page.tab === "profiles"}
+      <h3>{page.profile.name ?? t.newProfile}</h3>
+    {:else}
+      <p class="hint">{hints[page.tab]}</p>
+    {/if}
+
+    {#if page.tab === "couriers"}
+      {#if page.editing !== null}
+        {@const courier = page.courier}
+        {#key page.editing}
+          <CourierForm
+            page
+            name={courier?.name ?? ""}
+            asks={courier === null ? "optional" : "none"}
+            submit={courierWords.save}
+            cancel={courierWords.cancel}
+            bind:dirty={page.dirty}
+            onSubmit={page.saveCourier}
+            onCancel={page.close}
+          >
+            {#snippet left()}
+              {#if courier !== null}
+                <button
+                  type="button"
+                  disabled={courier.picked_by !== null}
+                  title={courier.picked_by === null ? undefined : courierWords.picked(courier.picked_by)}
+                  onclick={() => page.deleteCourier(courier)}>{courierWords.delete}</button
+                >
+              {/if}
+            {/snippet}
+          </CourierForm>
+        {/key}
+      {:else}
+        <div class="card">
+          <table>
+            <thead>
+              <tr><th>{t.courierHead}</th><th>{t.profilesHead}</th><th></th></tr>
+            </thead>
+            <tbody>
+              {#each rules.couriers as courier (courier.code)}
+                {@const named = page.profilesOf(courier.code)}
+                <tr>
+                  <td class="name">{courier.name}</td>
+                  <td class="wide">
+                    {#each named as profile (profile.name)}<span
+                        class="chip"
+                        class:off={!profile.enabled}
+                        title={profile.enabled ? undefined : t.disabled}>{profile.name}</span
+                      >{:else}<span class="muted">{t.none}</span>{/each}
+                  </td>
+                  <td class="action">
+                    <button disabled={access.readOnly} onclick={() => (page.editing = courier.code)}>{t.change}</button>
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+          <div class="card-foot">
+            <button class="ghost" disabled={access.readOnly} onclick={() => (page.editing = "new")}
+              ><Icon name="plus" size={16} />{t.newCourier}</button
+            >
           </div>
-        {/each}
-        {#if page.rules.not_couriers > 0}
-          <div class="row">
+        </div>
+      {/if}
+    {:else if page.tab === "profiles"}
+      {#if page.profile !== null}
+        {@const profile = page.shownProfile}
+        {#if profile !== null}
+          {#key page.profile}
+            <ProfileForm
+              {profile}
+              couriers={rules.couriers}
+              bind:dirty={page.dirty}
+              onSubmit={page.saveProfile}
+              onCancel={page.close}
+            >
+              {#snippet left()}
+                {#if page.profile?.name}
+                  {@const name = page.profile.name}
+                  <button type="button" onclick={() => page.deleteProfile(name)}>{profileWords.delete}</button>
+                {/if}
+              {/snippet}
+            </ProfileForm>
+          {/key}
+        {/if}
+      {:else}
+        <div class="card">
+          <table>
+            <thead>
+              <tr><th>{t.profileHead}</th><th>{t.courierHead}</th><th></th></tr>
+            </thead>
+            <tbody>
+              {#each page.byCourier() as profile (profile.name)}
+                <tr class:off={!profile.enabled}>
+                  <td class="name"
+                    >{profile.name}{#if !profile.enabled}<span class="tag">{t.disabled}</span>{/if}</td
+                  >
+                  <td class="wide">{page.courierName(profile.courier_code)}</td>
+                  <td class="action">
+                    <button disabled={access.readOnly} onclick={() => (page.profile = { name: profile.name })}
+                      >{t.change}</button
+                    >
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+          <div class="card-foot">
+            <button
+              class="ghost"
+              disabled={access.readOnly || rules.couriers.length === 0}
+              onclick={() => (page.profile = { name: null })}><Icon name="plus" size={16} />{t.newProfile}</button
+            >
+          </div>
+        </div>
+        {#if rules.not_couriers > 0}
+          <div class="card row">
             <div class="what">
-              <span class="name">{t.notCouriers(page.rules.not_couriers)}</span>
-              <span class="hint">{t.notCouriersHint}</span>
+              <span class="strong">{t.notCouriers(rules.not_couriers)}</span>
+              <span class="muted">{t.notCouriersHint}</span>
             </div>
             <button disabled={access.readOnly} onclick={page.forgetNotCouriers}>{t.forget}</button>
           </div>
         {/if}
-        <div class="row">
-          <span class="what hint">{t.profilesHint}</span>
-          <button
-            disabled={access.readOnly || page.rules.couriers.length === 0}
-            onclick={() => (page.profile = { name: null })}>{t.add}</button
-          >
-        </div>
-      </div>
-    </section>
-
-    {#each lists as list (list.group)}
-      <section>
-        <h3>{list.group}</h3>
-        <div class="group">
-          <div class="row">
-            <div class="what">
-              <span class="name">{list.name}</span>
-              {#if list.shown.length === 0}
-                <span class="hint">{t.none}</span>
-              {:else}
-                <span class:path={list.mono} class:hint={!list.mono}>{list.shown.join(" · ")}</span>
-              {/if}
-            </div>
-            <button disabled={access.readOnly} onclick={() => (page.list = list.kind)}>{t.change}</button>
-          </div>
-        </div>
-      </section>
-    {/each}
+      {/if}
+    {:else}
+      {@const kind = page.tab as ListKind}
+      {#key `${kind} ${page.listDrawn}`}
+        <ListForm
+          {kind}
+          words={rules.packing_list}
+          orderIds={rules.order_ids}
+          shipBy={rules.ship_by}
+          bind:dirty={page.dirty}
+          onSubmit={page.saveList}
+          onCancel={page.close}
+        />
+      {/key}
+    {/if}
   {/if}
 </div>
-
-{#if page.editing !== null}
-  {@const courier = page.courier}
-  <Dialog title={courier === null ? courierWords.newTitle : courierWords.changeTitle(courier.name)} width="38rem">
-    <CourierForm
-      name={courier?.name ?? ""}
-      asks={courier === null ? "optional" : "none"}
-      submit={courierWords.save}
-      cancel={courierWords.cancel}
-      onSubmit={page.saveCourier}
-      onCancel={() => (page.editing = null)}
-    >
-      {#snippet left()}
-        {#if courier !== null}
-          <button
-            type="button"
-            disabled={courier.picked_by !== null}
-            title={courier.picked_by === null ? undefined : courierWords.picked(courier.picked_by)}
-            onclick={() => page.deleteCourier(courier)}>{courierWords.delete}</button
-          >
-        {/if}
-      {/snippet}
-    </CourierForm>
-  </Dialog>
-{/if}
-
-{#if page.profile !== null && page.rules}
-  {@const profile = page.shownProfile}
-  {#if profile !== null}
-    <Dialog
-      title={page.profile.name === null ? profileWords.newTitle : profileWords.changeTitle(profile.name)}
-      width="46rem"
-    >
-      <ProfileForm
-        {profile}
-        couriers={page.rules.couriers}
-        onSubmit={page.saveProfile}
-        onCancel={() => (page.profile = null)}
-      >
-        {#snippet left()}
-          {#if page.profile?.name}
-            {@const name = page.profile.name}
-            <button type="button" onclick={() => page.deleteProfile(name)}>{profileWords.delete}</button>
-          {/if}
-        {/snippet}
-      </ProfileForm>
-    </Dialog>
-  {/if}
-{/if}
-
-{#if page.list !== null && page.rules}
-  {@const kind = page.list}
-  <Dialog title={t.lists[kind].title} width="46rem">
-    <ListForm
-      {kind}
-      words={page.rules.packing_list}
-      orderIds={page.rules.order_ids}
-      shipBy={page.rules.ship_by}
-      onSubmit={page.saveList}
-      onCancel={() => (page.list = null)}
-    />
-  </Dialog>
-{/if}
 
 <style>
   .rules {
     display: flex;
     flex-direction: column;
-    gap: 1.6rem;
-    padding-bottom: 0.5rem;
+    gap: 0.75rem;
+    min-height: 100%;
   }
 
-  h3 {
-    margin: 0 0 0.5rem;
+  .segmented {
+    align-self: flex-start;
+  }
+
+  .hint {
+    margin: 0;
     color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.9rem;
   }
 
-  /* A group of rows: one box, a line between rows, as Settings' groups. */
-  .group {
+  /* What the form below is open for, in the hint's place. */
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .error {
+    margin: 0;
+  }
+
+  /* A table in one box, as Check data and Cleanup. */
+  .card {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow);
   }
 
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  /* The column heads of the Plan screen. */
+  th {
+    padding: 0.4rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  th:first-child {
+    border-top-left-radius: var(--radius-lg);
+  }
+
+  th:last-child {
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  td {
+    padding: 0.3rem 1rem;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  tbody tr:first-child td {
+    border-top: none;
+  }
+
+  tbody tr:hover td {
+    background: var(--surface-hover);
+  }
+
+  /* The name is what the eye looks for: kept on one line, its column as wide as the longest. */
+  td.name {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* The second column takes the free width, so the buttons stand in one line at the right. */
+  td.wide {
+    width: 100%;
+  }
+
+  td.action {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .muted,
+  tr.off td {
+    color: var(--text-faint);
+  }
+
+  /* A profile's name in a courier's row, a box each, so a comma in a name reads as part of it. */
+  .chip {
+    display: inline-block;
+    margin: 0.1rem 0.35rem 0.1rem 0;
+    padding: 0 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
+
+  /* A profile that is off: greyed, *Disabled* on hover and beside it on its own tab. */
+  .chip.off {
+    border-style: dashed;
+    background: none;
+    color: var(--text-faint);
+  }
+
+  /* A profile that is off: the state plainly, beside its name. */
+  .tag {
+    margin-left: 0.5rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+
+  .card-foot {
+    padding: 0.4rem 0.6rem;
+    border-top: 1px solid var(--border-soft);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--surface-2);
+  }
+
+  /* One setting: its name and line at the left, its button at the right, as Settings' rows. */
   .row {
     display: flex;
     align-items: center;
     gap: 1rem;
     padding: 0.6rem 1rem;
-  }
-
-  .row + .row {
-    border-top: 1px solid var(--border-soft);
   }
 
   .what {
@@ -247,30 +341,12 @@
     flex-direction: column;
   }
 
-  .name {
+  .strong {
     font-weight: 600;
   }
 
-  .hint {
+  .what .muted {
     color: var(--text-muted);
     font-size: 0.9rem;
-  }
-
-  .path {
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.88rem;
-    overflow-wrap: anywhere;
-  }
-
-  /* A profile that is off: the state plainly, beside its name. */
-  .off {
-    margin-left: 0.5rem;
-    padding: 0 0.4rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: 400;
   }
 </style>

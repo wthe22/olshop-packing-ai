@@ -420,3 +420,21 @@ rewritten.
 strange, because its only plan once, reuse later".
 
 **Applies to.** [Sort](../ui/sort.md), [Repeated orders](../ui/duplicates.md), the changelog.
+
+## D-UI-42 — Parse rules: a tab a part, tables, forms in place, Enabled on top
+
+**Decision.** The Parse rules page of [D-UI-40](#d-ui-40--parse-rules-every-part-of-parsertoml-in-boxes-on-a-page-of-its-own)
+shows one part at a time, a tab each: Couriers, Label profiles, Order ID, Ship by, Packing list. The
+couriers and the label profiles are tables with column heads and **Change**, as Cleanup and Check data; the
+rule lists are their boxes, edited in place. A courier or a profile is edited in place of its table, never in
+a dialog over the page, with the foot band every form has: **Delete**, *Unsaved changes*, **Cancel**,
+**Save**. Whether a profile is read is a switch on top of its form, apart from what it reads, named *Enabled*
+or *Disabled*.
+
+**Why.** The owner's words (2026-12-16): "i think the couriers could just use table layout. the then label
+profiles is ugly. it displays so many infos and its messy. same for order ids and ship by too. the edit
+label profiles actually looks fine. but i dont like that its a dialog inside a bigger dialog. and the use
+should just be enable or something. no one calls that option as "use""; then "or make the enable or
+disable separate, not in the middle, but on top or something".
+
+**Applies to.** [Parse rules](../ui/parse-rules.md).

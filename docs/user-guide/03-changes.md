@@ -32,15 +32,17 @@ A date's orders live in `orders.csv` and `order-contents.toml` beside its `day.t
 stored too, so the app can always read them again.
 
 - **Check data**, in **Settings** › Data, **View**: a page that checks every date against its labels.
-  **Check** reads each date's labels again, newest first, and changes nothing. A date shows "Matches its
+  **Check all** reads each date's labels again, newest first, and changes nothing; a row's **Check** reads
+  that date alone. A date shows "Matches its
   labels", or "2 orders differ ▸": click it to see each field, the saved value and the label's
   (`Variant: Chrome,Yamah a → Chrome,Yamaha`). "No label order" marks a batch, and the **Sort rules** row
   a rule, saved before v0.10: it prints in the old order until fixed. **Fix** on a row, or **Fix all** at
   the foot, asks first, then reads those dates' labels again and writes the old order in where none is
   saved. Each order stays in its group and on its pages; only its fields are corrected. **Stop** ends a
-  check after the date it is on.
+  check after the date it is on; **Check all** again carries on where it stopped.
   - "1 courier logo to name": **Name** asks which courier it is, with the label page shown. Until then its
-    orders keep their courier.
+    orders keep their courier. Naming checks nothing: the date says "1 courier logo named: check again", and
+    its **Check** reads it with the answer.
   - "2 values to look at": saved values that look wrong (stray spaces, quantity 0, …), listed by order.
   - "2 pages read differently now": a page that reads as an order now but was left out (print it by
     hand), or a saved order whose page now reads as no order. **Fix** leaves these as they are.

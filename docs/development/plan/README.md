@@ -9,9 +9,20 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-16)
 
-- **Open from the owner's first look:** Parse rules is ugly and the warnings are not as expected,
-  [R-UI-60 and R-UI-61](../../reviews/ui.md), drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
-- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.16: `parser.toml` 2.0, label profiles.** The
+- **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
+  drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
+- **Handoff of 2026-12-16 (latest) — v0.10.0-alpha.17: Parse rules in tabs and tables; Check all.** The
+  owner's words of 2026-12-16: "the couriers could just use table layout … i dont like that its a dialog
+  inside a bigger dialog … the use should just be enable or something", "make the enable or disable
+  separate … on top" ([D-UI-42](../../software-design/decisions/ui-screens.md)); "make a button to continue
+  checking where i left off … named check all … after i press name on a date, it unexpectedly proceed to
+  auto check the others" ([D-APP-63](../../software-design/decisions/date-files.md)). Parse rules has a
+  tab a part; couriers and profiles are tables; a courier or a profile is edited in place, the *Enabled*
+  switch on top. Check data's **Check all** carries on after **Stop**; **Name** checks no date. What to
+  do: on Parse rules change a profile and switch it off; on Check data press **Stop**, then **Check all**,
+  and **Name** a logo. Where to answer: in chat. With each answer: change the part named, in the next alpha
+  ([UI log](../ui-log.md): Parse rules is at look 2).
+- **Handoff of 2026-12-16 — v0.10.0-alpha.16: `parser.toml` 2.0, label profiles.** The
   owner's words of 2026-12-16: a product name "might contain this word"
   ([D-LABEL-35](../../software-design/decisions/label.md)); ship by "use format", "use description
   everywhere", "enabled = false as if that entry doesnt exists", "add name", "bump version but only once",

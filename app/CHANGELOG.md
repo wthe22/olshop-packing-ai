@@ -40,6 +40,22 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-alpha.17 — 2026-12-16
+
+### Parse rules
+- [Changed] A tab for each part of the rules
+  Couriers, Label profiles, Order ID, Ship by and Packing list, one at a time.
+- [Improved] Couriers and label profiles are tables
+  A courier's row shows its label profiles; the profiles stand by courier, a disabled one greyed.
+- [Changed] A courier or a profile is edited in place of its table, not in a dialog
+  **Save** stays grey until something changes; leaving a tab with changes asks first.
+- [Changed] *Use* is now an **Enabled** switch on top of the profile
+
+### Settings
+- [Improved] Check data's **Check all** carries on where **Stop** left off
+- [Fixed] **Name** on Check data no longer checks dates on its own
+  The date says *1 courier logo named: check again* until its **Check** or **Check all**.
+
 ## 0.10.0-alpha.16 — 2026-12-16
 
 Migration

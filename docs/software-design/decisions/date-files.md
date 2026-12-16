@@ -151,6 +151,23 @@ order-content.csv. output pdf is not important and can be reconstructed from day
 [Search](../ui/search.md), [reprint › A missing output](../app/reprint.md#a-missing-output),
 [verification](../app/verification.md#what-it-checks-when-labels-are-read-again).
 
+## D-APP-63 — Check all carries on after Stop; Name checks no date
+
+**Decision.** Check data's button over the dates is **Check all**. After **Stop** it carries on where it
+stopped: it reads only the dates not checked yet, the one stopped and those with a logo named since, and
+the others keep what they gave; with none left it checks every date again. **Name** writes the answers and
+checks no date: each date that carries an answered logo says so (*1 courier logo named: check again*) until
+the owner checks it. No date is read that the owner did not press **Check**, **Check all** or **Fix** for.
+It changes [D-APP-53](#d-app-53--check-data-never-gives-up-each-order-is-corrected-where-it-was-printed)'s
+page, where naming checked the dates again.
+
+**Why.** The owner's words (2026-12-16): "when i press stop, make a button to continue checking where i
+left off. the button should just be named check all to prevent misunderstanding. then after i press name on
+a date, it unexpectedly proceed to auto check the others. this unexpected auto check has happened before, it
+should be fixed and never happen again."
+
+**Applies to.** [Check data](../ui/check-data.md).
+
 ## D-APP-61 — Check data pairs each order with its label by its page
 
 **Decision.** Check data and its **Fix** pair each saved order with its label by the page it starts on

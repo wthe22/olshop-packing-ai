@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
-// The Check data page against the faked back end: **Check** reads the sort rules, then every date
-// newest first, and keeps what each gave; **Stop** ends the date being read; **Fix** asks
+// The Check data page against the faked back end: **Check all** reads the sort rules, then every date
+// newest first, and keeps what each gave; **Stop** ends the date being read, and **Check all** then
+// carries on where it stopped; **Name** checks no date on its own; **Fix** asks
 // first, writes the legacy order into the rules and batches with none, reads a date's labels again
 // only when its orders differ, and checks it again; read-only, nothing is fixed. Then its words,
 // and the page drawn: the sort rules and a date to fix unfold, and closing it stops a check.
@@ -130,7 +131,7 @@ test("check reads the sort rules, then every saved date newest first, and keeps 
   assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo to name ▸");
 });
 
-test("name asks about each logo the rules do not know, then checks its dates again; read-only, nothing", async () => {
+test("name asks about each logo the rules do not know and checks no date; read-only, nothing", async () => {
   const { shell, commands } = checking();
   const page = new CheckDataPage(shell);
   await page.load();
@@ -147,7 +148,10 @@ test("name asks about each logo the rules do not know, then checks its dates aga
   await page.answer({ kind: "profile", name: "J&T Express" });
   assert.equal(page.naming, null);
   assert.deepEqual(commands("answer_check_logo"), [LOGO.key]);
-  assert.equal(commands("check_date").filter((day) => day === "2026-09-30").length, 2, "checked again");
+  assert.equal(commands("check_date").filter((day) => day === "2026-09-30").length, 1, "not checked again");
+  assert.equal(page.progress, null);
+  assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo named: check again");
+  await page.checkDay("2026-09-30");
   assert.equal(resultLine(page.results["2026-09-30"]), "Matches its labels");
 });
 
@@ -161,7 +165,7 @@ test("New courier while naming writes the courier, then names the logo with it",
   assert.deepEqual(page.profiles, ["J&T Express", "JNE"]);
   assert.deepEqual(commands("answer_check_logo"), [LOGO.key]);
   assert.equal(page.naming, null);
-  assert.equal(resultLine(page.results["2026-09-30"]), "Matches its labels");
+  assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo named: check again");
 });
 
 test("check on a date's row checks it alone, and the others keep what they gave", async () => {
@@ -182,24 +186,44 @@ test("check on a date's row checks it alone, and the others keep what they gave"
   assert.equal(commands("check_date").filter((day) => day === "2026-09-30").length, 2);
 });
 
-test("the dates checked again after naming run as a check does: its progress line and Stop", async () => {
+test("after naming, no date is checked; Check all reads only the dates named since, counting on", async () => {
   let page;
-  let named = false;
   let during = null;
-  const { shell, commands } = checking(() => {
-    if (named) during = { ...page.progress };
-  });
+  const { shell, commands } = checking(() => (during = { ...page.progress }));
   page = new CheckDataPage(shell);
   await page.load();
   await page.check();
   const checks = commands("check_date").length;
   await page.name("2026-09-30");
-  named = true;
   await page.answer({ kind: "profile", name: "J&T Express" });
-  assert.deepEqual(during, { done: 0, all: 1, day: "2026-09-30" }, "its line, with Stop");
-  assert.equal(commands("check_date").length, checks + 1);
-  assert.equal(page.progress, null);
+  assert.equal(commands("check_date").length, checks, "nothing checked on its own");
   assert.equal(page.busy(), false);
+  const kept = page.results["2026-11-23"];
+  await page.check();
+  assert.deepEqual(commands("check_date").slice(checks), ["2026-09-30"]);
+  assert.deepEqual(during, { done: 2, all: 3, day: null }, "Checking dates: 2 of 3");
+  assert.equal(page.results["2026-11-23"], kept);
+  assert.equal(resultLine(page.results["2026-09-30"]), "Matches its labels");
+});
+
+test("Check all after Stop carries on where it stopped; with none left it starts again from the top", async () => {
+  let page;
+  let stopAt = "2026-10-26";
+  const { shell, commands } = checking((day) => day === stopAt && page.stop());
+  page = new CheckDataPage(shell);
+  await page.load();
+  await page.check();
+  assert.deepEqual(commands("check_date"), ["2026-11-23", "2026-10-26"]);
+  assert.equal(resultLine(page.results["2026-10-26"]), "Stopped: not checked");
+  const kept = page.results["2026-11-23"];
+  stopAt = null;
+  await page.check();
+  assert.deepEqual(commands("check_date").slice(2), ["2026-10-26", "2026-09-30"], "the stopped date, then on");
+  assert.equal(page.results["2026-11-23"], kept, "what was checked stays");
+  assert.equal(commands("rules_without_label_order").length, 1, "the sort rules were looked at already");
+  await page.check();
+  assert.deepEqual(commands("check_date").slice(4), page.dates, "all were checked: a new round");
+  assert.equal(commands("rules_without_label_order").length, 2);
 });
 
 test("stop ends the date being read, which says so, and starts no other", async () => {
@@ -324,7 +348,7 @@ test("the words of a date's result, a difference, a missing label order and the 
 test("the page lists the sort rules over the dates, unfolds a date to fix, and fixes them all from its foot", async () => {
   const { shell, commands } = checking();
   render(CheckDataScreen, { shell });
-  await fireEvent.click(await screen.findByRole("button", { name: texts.check.check }));
+  await fireEvent.click(await screen.findByRole("button", { name: texts.check.checkAll }));
   await waitFor(() => assert.equal(screen.queryByRole("button", { name: texts.check.stop }), null));
   assert.equal(screen.queryByText(texts.check.matches), null, "a month with nothing to look at stays folded");
   assert.ok(screen.getByText(texts.check.rulesWithout(1)));
@@ -339,6 +363,8 @@ test("the page lists the sort rules over the dates, unfolds a date to fix, and f
   await waitFor(() => assert.ok(screen.getByAltText(texts.logo.page)));
   await fireEvent.click(screen.getByRole("button", { name: "J&T Express" }));
   await waitFor(() => assert.equal(screen.queryByAltText(texts.logo.page), null));
+  assert.ok(screen.getByText(texts.check.named(1)), "named, not checked again");
+  assert.equal(commands("check_date").filter((day) => day === "2026-09-30").length, 1);
   await waitFor(() => assert.equal(screen.getByRole("button", { name: texts.check.fixAll }).disabled, false));
   answerQuestions(() => true);
   await fireEvent.click(screen.getByRole("button", { name: texts.check.fixAll }));
@@ -351,7 +377,7 @@ test("the page lists the sort rules over the dates, unfolds a date to fix, and f
 test("closing the page stops its check after the date being read", async () => {
   const { shell, commands } = checking();
   render(CheckDataScreen, { shell });
-  await fireEvent.click(await screen.findByRole("button", { name: texts.check.check }));
+  await fireEvent.click(await screen.findByRole("button", { name: texts.check.checkAll }));
   cleanup();
   await new Promise((resolve) => setTimeout(resolve, 50));
   assert.deepEqual(commands("check_date"), ["2026-11-23"]);
@@ -375,7 +401,7 @@ test("a page that reads differently unfolds its date with a line each, and offer
   const shell = new Shell();
   shell.today = "2026-12-10";
   render(CheckDataScreen, { shell });
-  await fireEvent.click(await screen.findByRole("button", { name: texts.check.check }));
+  await fireEvent.click(await screen.findByRole("button", { name: texts.check.checkAll }));
   const line = await screen.findByRole("button", { name: "2 pages read differently now ▸" });
   assert.equal(screen.queryByRole("button", { name: texts.check.fix }), null, "Fix leaves them as saved");
   assert.equal(screen.queryByRole("button", { name: texts.check.fixAll }), null);
