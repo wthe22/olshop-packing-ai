@@ -35,7 +35,8 @@ reading, presses and waiting. The owner is not a developer.
 - **A table is for reading and copying; editing is a mode.** Its rows open nothing, so text can be selected.
   **View** / **Edit** on top, at the right, switches to the form beside the list of them; **Save** keeps the
   form open, **View** (or Esc) brings the table back, so there is no **Cancel** (D-UI-44, the owner's words:
-  "its not possible to select and copy the text").
+  "its not possible to select and copy the text"). The viewed table has no button at all: adding, like any
+  change, is in **Edit** (the owner's words: "why even add + button on view mode").
 - Read the screen's design page and build every rule in it.
 - A layout oddity found on the screen being changed is fixed in the same change.
 

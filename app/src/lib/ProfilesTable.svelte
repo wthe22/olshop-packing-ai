@@ -2,23 +2,13 @@
   // The Label profiles tab's table (parse-rules.md): each courier a row of its own with its profiles
   // indented under it, so they compare column by column: how the tracking ID is read (the words it is
   // read after, then its pattern as code), the keywords and how many logos. Its text is there to read
-  // and copy: a row opens nothing. The **+** at the right of a courier's row opens a new profile of
-  // that courier. A courier's row stays under the column heads while its profiles scroll. The columns
-  // have set shares of the width, so they stand alike whatever the text. Read-only, **+** is off.
+  // and copy, with no button: a row opens nothing, and profiles are added in **Edit**. A courier's row
+  // stays under the column heads while its profiles scroll. The columns have set shares of the width,
+  // so they stand alike whatever the text.
   import { courierProfiles, type ParseRules } from "./api/parseRules";
   import { texts } from "../texts";
-  import Icon from "./Icon.svelte";
 
-  let {
-    rules,
-    readOnly,
-    onAdd,
-  }: {
-    rules: ParseRules;
-    readOnly: boolean;
-    // A new profile of the courier of this code.
-    onAdd: (courier: string) => void;
-  } = $props();
+  let { rules }: { rules: ParseRules } = $props();
 
   const t = texts.parseRules;
   const of = (code: string) => courierProfiles(rules, code);
@@ -44,18 +34,9 @@
       {@const list = of(courier.code)}
       <tbody>
         <tr class="courier">
-          <th scope="rowgroup" colspan="3"
+          <th scope="rowgroup" colspan="4"
             >{courier.name}{#if list.length === 0}<span class="none">{t.noProfile}</span>{/if}</th
           >
-          <td class="add">
-            <button
-              class="ghost"
-              title={t.addProfile}
-              aria-label={t.add}
-              disabled={readOnly}
-              onclick={() => onAdd(courier.code)}><Icon name="plus" size={16} /></button
-            >
-          </td>
         </tr>
         {#each list as profile (profile.name)}
           <tr class="profile" class:off={!profile.enabled}>
@@ -185,27 +166,6 @@
     margin-left: 0.75rem;
     color: var(--text-faint);
     font-weight: 400;
-  }
-
-  /* The **+** at the row's right edge, over the count, on the name's middle line: the name's top padding,
-     less half of how much taller the button (24 px) is than the name's line (20 px). */
-  td.add {
-    padding-block: calc(0.45rem - 2px) 0;
-    vertical-align: top;
-    text-align: right;
-  }
-
-  .ghost {
-    display: inline-flex;
-    padding: 0.2rem;
-    border-color: transparent;
-    background: none;
-    color: var(--text-muted);
-    font-weight: 400;
-  }
-
-  .ghost:hover:not(:disabled) {
-    color: var(--text);
   }
 
   /* In its share of the width a long name wraps, never runs into the next column. */

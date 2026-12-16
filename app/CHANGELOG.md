@@ -53,7 +53,7 @@ with the code:
   Viewed, the couriers and profiles are tables whose text can be selected and copied. Edited, each has its form beside the list of them.
 - [Changed] **Save** keeps the form open; **View** goes back
   There is no **Cancel**; Esc goes back too, asking first when something is not saved.
-- [Changed] A courier's **+** adds a profile, at the right of its row
+- [Changed] Adding is in Edit: a courier's **+** in the list adds a profile
 - [Improved] The profiles' columns keep even widths
   A long pattern or many keywords no longer push the other columns aside.
 - [Improved] On a big screen the panel fits its tables and forms

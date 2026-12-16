@@ -467,14 +467,16 @@ better be", "i mean at the ui"; asked whether *Default* stands first, the owner 
 
 **Applies to.** [Parse rules](../ui/parse-rules.md).
 
-## D-UI-44 — Parse rules: View or Edit on top; Save stays; a courier's + an icon at the right
+## D-UI-44 — Parse rules: View or Edit on top; Save stays; adding only in Edit
 
 **Decision.** The Couriers and Label profiles tabs are viewed or edited, by **View** / **Edit** at the right of
-the tabs. Viewed, the tables are text to read, select and copy: a row opens nothing. Edited, the tab is the
+the tabs. Viewed, the tables are text to read, select and copy, with no button: a row opens nothing, and
+nothing is added there. Edited, the tab is the
 form beside the list of every courier, or every courier with its profiles; **Edit** opens the first, the list
 opens another. **Save** keeps the form open, drawn as written; **View** (or Esc) brings the table back, so the
-forms have no **Cancel**. A courier's **+** (an icon alone, *Add a label profile* on hover) stands at the
-right of its row in the table and of its head in the list, and opens a new profile in its form. The profiles'
+forms have no **Cancel**. Adding is in **Edit** only: a courier's **+** (an icon alone, *Add a label
+profile* on hover) at the right of its head in the list opens a new profile in its form, and **+ New
+courier** under the list a new courier. The profiles'
 table has set column shares (the name about a fifth, the tracking ID two fifths, the keywords the rest, the
 logo count narrow), so the columns stand alike whatever the text. It replaces the row press, **+ Add** after
 the courier's name and **Cancel** of [D-UI-43](#d-ui-43--label-profiles-compared-in-one-table-a-row-opens-its-form-beside-every-profile).
@@ -485,6 +487,8 @@ on top for edit/view. currently when viewing, its not possible to select and cop
 releasing the click, it will go to the edit view. so add button will go to edit view. maybe also show me the
 add button right aligned with just a + icon", and "at the label profile view, the column size looks weird,
 like its not evenly distributed". The arrangement was the agent's pick from these words; Couriers got the
-same, so the two tabs work alike.
+same, so the two tabs work alike. The agent first also put a **+** on each courier's row of the viewed
+table and **+ New courier** under the viewed Couriers table; the owner's words (2026-12-16): "why even add +
+button on view mode", so the viewed tables have none.
 
 **Applies to.** [Parse rules](../ui/parse-rules.md).

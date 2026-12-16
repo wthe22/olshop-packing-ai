@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 // The Parse rules page's couriers and label profiles drawn and pressed. Viewed: the couriers' table
-// with the profiles that name each, the profiles' table, each courier with its profiles under it, a
-// courier's **+**, and no row that opens anything. Edited (**Edit**): a form beside the list of them,
-// the first opened, another in one press, **Save** keeping the form open, **View** and Esc going
-// back, unsaved changes asked first; **+ New courier** making one with its profile, **Delete** asked
-// first and greyed while a sort rule picks it; a profile's switch on top, **Reset**, what the owner
-// changed sent, a logo forgotten; profiles A–Z; the images that are not couriers forgotten. The
-// lists' tabs and read-only mode are in ParseRulesLists.test.mjs. The back end is faked; nothing is
-// written.
+// with the profiles that name each, the profiles' table, each courier with its profiles under it, and
+// no button: nothing opens, nothing is added. Edited (**Edit**): a form beside the list of them, the
+// first opened, another in one press, **Save** keeping the form open, **View** and Esc going back,
+// unsaved changes asked first; a courier's **+** in the list adding a profile; **+ New courier** making
+// one with its profile, **Delete** asked first and greyed while a sort rule picks it; a profile's switch
+// on top, **Reset**, what the owner changed sent, a logo forgotten; profiles A–Z; the images that are
+// not couriers forgotten. The lists' tabs and read-only mode are in ParseRulesLists.test.mjs. The back
+// end is faked; nothing is written.
 //
 // Run in `app/`: `npm test`.
 
@@ -62,6 +62,7 @@ test("couriers are viewed as a table; Edit opens the first beside the list of th
   );
   assert.ok(within(courierRow("Kurir Kilat")).getByText(t.none));
   assert.equal(within(table()).queryAllByRole("button").length, 0, "a row opens nothing: its text can be copied");
+  assert.equal(screen.queryByRole("button", { name: t.newCourier }), null, "adding is in Edit");
 
   await mode(t.edit);
   assert.equal(screen.queryByRole("dialog"), null, "no dialog over the page");
@@ -83,7 +84,8 @@ test("couriers are viewed as a table; Edit opens the first beside the list of th
   await fireEvent.keyDown(window, { key: "Escape" });
   assert.ok(table(), "Esc views the table");
 
-  await fireEvent.click(screen.getByRole("button", { name: t.newCourier }));
+  await mode(t.edit);
+  await fireEvent.click(within(list(t.couriers)).getByRole("button", { name: t.newCourier }));
   assert.ok(heading(t.newCourier));
   assert.equal(list(t.couriers).querySelector(".extra.chosen").textContent, t.newCourier, "the new one shows in the list");
   const [name, pattern] = within(form()).getAllByRole("textbox");
@@ -111,7 +113,7 @@ test("couriers are viewed as a table; Edit opens the first beside the list of th
   assert.equal(within(list()).queryByText("J&T Express"), null, "its profiles go too");
 });
 
-test("the profiles' table: each courier over its profiles, a tracking ID as its words and its pattern, a + each", async () => {
+test("the profiles' table: each courier over its profiles, a tracking ID as its words and its pattern, no button", async () => {
   backend();
   render(ParseRulesScreen);
   await screen.findByText("Kurir Kilat");
@@ -133,12 +135,7 @@ test("the profiles' table: each courier over its profiles, a tracking ID as its 
   assert.equal(profileRow("J&T Express", "Default").querySelector("td.num").textContent, "1", "its logos counted");
   assert.ok(within(profileRow("Gojek", "Old")).getByText(t.disabled));
   assert.equal(within(gojek).queryByText(t.disabled), null);
-  const buttons = within(group("Gojek")).getAllByRole("button");
-  assert.deepEqual(
-    buttons.map((button) => [button.getAttribute("aria-label"), button.title]),
-    [[t.add, t.addProfile]],
-    "a row opens nothing; its courier's + adds",
-  );
+  assert.equal(within(table()).queryAllByRole("button").length, 0, "a row opens nothing; adding is in Edit");
 });
 
 test("a courier's profiles are shown A–Z, case ignored, numbers in number order; the file keeps its order", async () => {
@@ -314,9 +311,9 @@ test("a logo is forgotten with ×; Delete asks first; a + names a courier's firs
     { edit: profile("Default", "kilat", { tracking_ids: [rule(null, "", "KL\\d{8}")] }) },
   ]);
 
-  await mode(t.view);
-  await fireEvent.click(within(group("J&T Express")).getByRole("button", { name: t.add }));
-  assert.ok(heading(t.profileTitle("J&T Express", t.newProfile)), "the table's + edits a new one");
+  await fireEvent.click(addIn("J&T Express"));
+  assert.ok(heading(t.profileTitle("J&T Express", t.newProfile)));
+  assert.equal(addIn("J&T Express").title, t.addProfile, "the + says what it adds on hover");
   assert.equal(within(form()).getByRole("textbox", { name: pw.name }).value, "", "it has a Default already");
   await fireEvent.input(within(form()).getByRole("textbox", { name: pw.name }), { target: { value: "Web" } });
   await fireEvent.click(within(form()).getByRole("button", { name: cw.save }));

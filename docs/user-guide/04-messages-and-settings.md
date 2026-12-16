@@ -60,7 +60,7 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
 - The accounts and their shops are on the **Accounts** screen ([Accounts](03-changes.md#accounts)), not here.
 - How labels are read is on **Parse rules** in the title bar, a tab each: **Couriers** (rename one,
   **Delete**, grey while a sort rule picks it; **New courier**); **Label profiles**, each courier with its
-  profiles under it, their tracking IDs, keywords and logo counts side by side to compare (a courier's **+**
+  profiles under it, their tracking IDs, keywords and logo counts side by side to compare (in **Edit**, a courier's **+**
   adds one; the *Enabled* switch on top, **Delete**, **Reset**); **Order ID** and **Ship by** (`%d/%m/%Y`),
   tried from the top, and **Packing list**, its headings. A courier's first profile is *Default*. The two
   tables are viewed or edited: **View** shows them, their text free to copy; **Edit** puts the form beside

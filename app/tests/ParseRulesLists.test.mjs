@@ -107,7 +107,7 @@ test("read-only, the tabs work and every other button and box is off", async () 
       const edit = screen.queryByRole("radio", { name: t.edit });
       if (edit) assert.ok(edit.matches(":disabled"), `${name}: Edit`);
       const free = (one) => one.getAttribute("role") !== "tab" && one.getAttribute("role") !== "radio";
-      for (const button of screen.getAllByRole("button").filter(free)) {
+      for (const button of screen.queryAllByRole("button").filter(free)) {
         assert.ok(button.matches(":disabled"), `${name}: ${button.textContent}`);
       }
       for (const box of screen.queryAllByRole("textbox")) assert.ok(box.matches(":disabled"), name);

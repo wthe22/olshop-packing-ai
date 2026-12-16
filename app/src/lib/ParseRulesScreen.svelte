@@ -2,8 +2,9 @@
   // Parse rules (parse-rules.md): every part of the data folder's `parser.toml`, a tab each. The
   // couriers and the label profiles are viewed as tables, their text free to select and copy, or
   // edited (**View** / **Edit** over them): a form in the table's place, never over the page, with
-  // the list of them beside it to open another in one press. A courier's **+** adds a profile. The
-  // images that are not couriers have **Forget**; the Order ID, the ship-by date and the packing-list
+  // the list of them beside it to open another in one press. A viewed table has no button: adding is
+  // in **Edit** (a courier's **+** in the list, **+ New courier** under it). The images that are not
+  // couriers have **Forget**; the Order ID, the ship-by date and the packing-list
   // words are edited in place. Read each time the page opens; read-only, the tabs work and nothing
   // else opens.
   import { texts } from "../texts";
@@ -144,11 +145,6 @@
               {/each}
             </tbody>
           </table>
-          <div class="card-foot">
-            <button class="ghost" disabled={access.readOnly} onclick={() => page.openCourier("new")}
-              ><Icon name="plus" size={16} />{t.newCourier}</button
-            >
-          </div>
         </div>
       {/if}
     {:else if page.tab === "profiles"}
@@ -188,7 +184,7 @@
           </div>
         </div>
       {:else}
-        <ProfilesTable {rules} readOnly={access.readOnly} onAdd={(courier) => page.openProfile(courier, null)} />
+        <ProfilesTable {rules} />
         {#if rules.not_couriers > 0}
           <div class="card row">
             <div class="what">
@@ -339,13 +335,6 @@
     border-style: dashed;
     background: none;
     color: var(--text-faint);
-  }
-
-  .card-foot {
-    padding: 0.4rem 0.6rem;
-    border-top: 1px solid var(--border-soft);
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-    background: var(--surface-2);
   }
 
   /* One setting: its name and line at the left, its button at the right, as Settings' rows. */

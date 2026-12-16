@@ -18,8 +18,8 @@ It holds about 15 couriers, 20 label profiles and a few rules of each list. A co
 **How it is drawn.** A tab for each part, so each part fits the screen alone: many of one kind are a table
 with column heads, as Cleanup and Check data; a list of rules is its rows of boxes, edited in place, as a
 Sort rule's groups. The couriers and the label profiles are viewed or edited, by **View** / **Edit** at the
-right of the tabs: viewed, they are tables whose text can be selected and copied, a row opening nothing;
-edited, a form stands in the table's place, in the same tab, never in a dialog over the page, with the list
+right of the tabs: viewed, they are tables whose text can be selected and copied, with no button at all (a
+row opens nothing; adding a courier or a profile is in **Edit**); edited, a form stands in the table's place, in the same tab, never in a dialog over the page, with the list
 of every courier or profile beside it.
 
 ```
@@ -32,21 +32,20 @@ of every courier or profile beside it.
 │ │ Gojek              (Default)                                                          ││
 │ │ Grab               None                                                               ││
 │ │ …, a row each courier of parser.toml                                                  ││
-│ │ + New courier                                                                         ││
 │ └──────────────────────────────────────────────────────────────────────────────────────┘│
 └─────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 | Tab | Line under the tabs | Card |
 |---|---|---|
-| Couriers | *The names orders show. A label gets its courier from a label profile.* | **Courier** and **Label profiles** (a chip each profile that names it, a disabled one dashed and faint with *Disabled* as its tooltip; *None* when none), A–Z; **+ New courier** in the card's foot |
+| Couriers | *The names orders show. A label gets its courier from a label profile.* | **Courier** and **Label profiles** (a chip each profile that names it, a disabled one dashed and faint with *Disabled* as its tooltip; *None* when none), A–Z |
 | Label profiles | *One for each label layout of a courier. A label gets that courier when its logo and tracking ID fit.* | [The profiles' table](#the-profiles-table). Under the card, only when there are any, a row *Not couriers: 5 images*, *The buying channels' strips, never asked about.* with **Forget** |
 | Order ID | *Tried from the top. With Read after, the ID right after those words.* | The [rule rows](#rule-rows): **Read after**, **Pattern**, **Description** |
 | Ship by | *Tried from the top: the date right after those words, in its format: %d day, %m month, %Y year.* | The rule rows: **Read after**, **Format**, **Description**; a format that does not read a whole date is refused on **Save** |
 | Packing list | *A page headed by one of these, with no courier logo, is the shop's packing list, not a label.* | A box each heading, **×** and **+ Add** |
 
 The tabs keep their place while their card changes. **Edit** opens the first courier or profile, as the
-table lists them; **+ New courier** and a courier's **+** open a new one, from the table too. What the form is
+table lists them; in the list beside the form, **+ New courier** and a courier's **+** open a new one. What the form is
 open for (*Grab*, *New courier*, *SPX · Hemat*, *SPX · New profile*) stands in place of the line under the
 tabs. **Save** keeps the form open, drawn again as written, so the next change follows at once; **View**
 brings the table back, and so does Esc in a form. Editing stays on from tab to tab: the other tab opens its
@@ -74,18 +73,17 @@ column by column ([D-UI-43](../decisions/ui-screens.md)).
 
 ```
 │ LABEL PROFILE       TRACKING ID                      KEYWORDS                     LOGOS │
-│ J&T Express                                                                       [+] │
+│ J&T Express                                                                           │
 │     Default         `J[XY]\d{10}`                     (jet.co.id)                      2 │
 │     December        No. Resi: `JP\d{10}`              None                             1 │
 │       Disabled                                                                          │
 │     Shopee style    `JD\d{10}`                        None                             1 │
 │                     No. Resi: `J[XY]\d{10}`                                            │
-│ Grab  No label profile                                                            [+] │
+│ Grab  No label profile                                                                │
 ```
 
 - **A courier's row**: its name in bold over its profiles, a stronger line above it, *No label profile*
-  beside it when none names it, and **+** (an icon alone, *Add a label profile* on hover) at the row's
-  right end, over the logo counts: a new profile of that courier, in its form. While its profiles scroll,
+  beside it when none names it. While its profiles scroll,
   it stays under the column heads, so the courier is never out of sight.
 - **A profile's row**, indented under its courier, A–Z (case ignored, numbers in number order; the file keeps
   its own order): **Label profile** (its name; *Disabled*
@@ -99,9 +97,10 @@ column by column ([D-UI-43](../decisions/ui-screens.md)).
 
 ## Editing a profile
 
-**Edit**, or a courier's **+**, turns the tab into the profile form with every courier and profile beside it,
-as the table lists them: the one open marked and kept in view, a new one shown as *New profile* under its
-courier, *Disabled* beside one that is off, and each courier's **+** at the right of its name. Pressing
+**Edit** turns the tab into the profile form with every courier and profile beside it, as the table lists
+them: the one open marked and kept in view, a new one shown as *New profile* under its courier, *Disabled*
+beside one that is off, and each courier's **+** at the right of its name (an icon alone, *Add a label
+profile* on hover): a new profile of that courier, in the form. Pressing
 another profile there opens it in one press. The page scrolls; the list stays in view beside the form, scrolling on its own when it is longer than
 the screen, and the form's foot band stays at the bottom.
 
@@ -117,8 +116,7 @@ the screen, and the form's foot band stays at the bottom.
 
 ## The courier form
 
-**Edit** on the Couriers tab, or **+ New courier**, turns the tab into the courier form with every courier
-beside it, A–Z, the one open marked, *New courier* under them while a new one is open, and **+ New courier**
+**Edit** on the Couriers tab turns the tab into the courier form with every courier beside it, A–Z, the one open marked, *New courier* under them while a new one is open, and **+ New courier**
 under the list.
 
 ```

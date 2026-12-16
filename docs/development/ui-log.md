@@ -104,7 +104,7 @@ the screens were drawn for the small screen and never pictured at the owner's 19
 What changed in alpha.19 ([D-UI-44](../software-design/decisions/ui-screens.md),
 [D-UI-45](../software-design/decisions/ui.md)): **View** / **Edit** at the right of the tabs, on Couriers too; no
 row press; **Save** stays in the form, **View** and Esc leave, no **Cancel**; a courier's **+** an icon at the
-right of its row and of its head in the list; the profiles' columns at set shares; the panel as wide as the
+right of its head in the list; the profiles' columns at set shares; the panel as wide as the
 list beside a full form, centred on a big screen; the list as tall as the view below its top. The
 ui-reviewer's pass, taken: **+ New courier** scrolled out of the list (kept in view), the name column wrapping
 on the small screen (a floor of 17 rem), the **+** above the name's middle line, an open disabled line hard to
@@ -112,9 +112,12 @@ read, Name, logo and keyword boxes 1000 px wide on the big screen (a reading wid
 (redrawn with a 30-letter disabled name, a long pattern, three tracking IDs, nine keywords, six profiles).
 Not taken: *Default* first (the owner chose plain A–Z), the list scrolling beside a scrolling page (the
 owner's pick in look 3), *Disabled* as a word on the Couriers chips and the Sort rules words (not asked).
+Before the build, *"why even add + button on view mode"*: the **+** on each courier's row of the viewed table
+and **+ New courier** under the viewed Couriers table were taken out; adding is in **Edit** only.
 
 **What to learn.** A press on a whole row was asked for and built without asking what else a table is for; the
-owner reads and copies there first. A screen is pictured at the owner's biggest size, not only the smallest.
+owner reads and copies there first. Once a mode for editing exists, every change goes in it, adding too: a
+button left in the viewed table undoes the split the owner asked for. A screen is pictured at the owner's biggest size, not only the smallest.
 
 ## Sort rules
 
