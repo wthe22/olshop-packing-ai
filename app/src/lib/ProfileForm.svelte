@@ -17,6 +17,7 @@
 
   let {
     profile,
+    fresh = false,
     couriers,
     left,
     dirty = $bindable(false),
@@ -25,6 +26,8 @@
   }: {
     // The profile as written now; a new one comes empty.
     profile: Profile;
+    // A new one, not written yet: saved as it opens too.
+    fresh?: boolean;
     couriers: Courier[];
     // At the left of the buttons (**Delete**).
     left?: Snippet;
@@ -75,7 +78,7 @@
   const notRegex = (entry: string) => entry.trim() !== "" && fits(entry.trim(), "") === null;
   const ready = $derived(
     !busy &&
-      dirty &&
+      (dirty || fresh) &&
       name.trim() !== "" &&
       courier !== "" &&
       rows.every((row) => !notRegex(row.value)) &&
@@ -159,7 +162,7 @@
       class="primary"
       type="submit"
       disabled={!ready}
-      title={!dirty ? t.nothingChanged : !ready && !busy ? t.notReady : undefined}
+      title={!dirty && !fresh ? t.nothingChanged : !ready && !busy ? t.notReady : undefined}
       >{texts.couriers.save}</button
     >
   </div>

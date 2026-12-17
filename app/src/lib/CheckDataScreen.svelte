@@ -258,6 +258,7 @@
     <LogoPrompt
       logo={asked(shown.naming.asking)}
       profiles={shown.profiles}
+      taken={shown.codes}
       onAnswer={(answer) => shown.answer(answer)}
       onNewCourier={shown.newCourier}
       onSkipAll={() => shown.answer(null)}

@@ -3,11 +3,12 @@
 // with the profiles that name each, the profiles' table, each courier with its profiles under it, and
 // no button: nothing opens, nothing is added. Edited (**Edit**): a form beside the list of them, the
 // first opened, another in one press, **Save** keeping the form open, **View** and Esc going back,
-// unsaved changes asked first; a courier's **+** in the list adding a profile; **+ New courier** making
-// one with its profile, **Delete** asked first and greyed while a sort rule picks it; a profile's switch
-// on top, **Reset**, what the owner changed sent, logos by their hash, only while editing: one forgotten,
-// one moved; profiles A–Z; the images that are not couriers counted under the table, edited from the
-// end of the profiles' list. The lists' tabs and read-only mode are in ParseRulesLists.test.mjs. The back
+// unsaved changes asked first; couriers A–Z, each with its ID; a courier's **+** in the list adding a
+// profile, saved as it opens; **+ New courier** making one under its ID, drafted from its name, with no
+// profile; **Delete** asked first and greyed while a sort rule picks it; a profile's switch on top,
+// **Reset**, what the owner changed sent, logos by their hash, only while editing: one forgotten, one
+// moved; profiles A–Z; the images that are not couriers counted under the table, edited from the end
+// of the profiles' list. The lists' tabs and read-only mode are in ParseRulesLists.test.mjs. The back
 // end is faked; nothing is written.
 //
 // Run in `app/`: `npm test`.
@@ -45,7 +46,7 @@ const t = texts.parseRules;
 const cw = texts.couriers;
 const pw = texts.profiles;
 
-test("couriers are viewed as a table; Edit opens the first beside the list of them; Save stays; New courier; Delete asks first", async () => {
+test("couriers are viewed as a table, A–Z with their IDs; Edit opens the first beside the list of them; Save stays; New courier; Delete asks first", async () => {
   const calls = backend();
   const asked = answerQuestions(() => true);
   render(ParseRulesScreen);
@@ -62,15 +63,19 @@ test("couriers are viewed as a table; Edit opens the first beside the list of th
     "a box each profile, the disabled one marked",
   );
   assert.ok(within(courierRow("Kurir Kilat")).getByText(t.none));
+  const names = [...document.querySelectorAll("td.name")].map((cell) => cell.textContent);
+  assert.deepEqual(names, ["Gojek", "J&T Express", "Kurir Kilat"], "A–Z, whatever the file's order");
+  assert.equal(courierRow("J&T Express").querySelector("td.id").textContent, "jnt", "its ID beside its name");
   assert.equal(within(table()).queryAllByRole("button").length, 0, "a row opens nothing: its text can be copied");
   assert.equal(screen.queryByRole("button", { name: t.newCourier }), null, "adding is in Edit");
 
   await mode(t.edit);
   assert.equal(screen.queryByRole("dialog"), null, "no dialog over the page");
   assert.equal(table(), null, "the form stands in place of the table");
-  assert.ok(heading("J&T Express"), "the first courier opens");
-  assert.equal(line("J&T Express", 0, list(t.couriers)).getAttribute("aria-current"), "true");
-  assert.equal(within(form()).getAllByRole("textbox").length, 1, "a courier's form is its name alone");
+  assert.ok(heading("Gojek"), "the first courier opens");
+  assert.equal(line("Gojek", 0, list(t.couriers)).getAttribute("aria-current"), "true");
+  assert.equal(within(form()).getAllByRole("textbox").length, 1, "a courier's form asks its name alone");
+  assert.equal(form().querySelector("code").textContent, "gojek", "its ID shown, never changed");
   assert.equal(within(form()).getByRole("button", { name: cw.save }).disabled, true, "nothing changed yet");
   assert.equal(within(form()).queryByRole("button", { name: cw.cancel }), null, "View leaves it, no Cancel");
 
@@ -89,16 +94,25 @@ test("couriers are viewed as a table; Edit opens the first beside the list of th
   await fireEvent.click(within(list(t.couriers)).getByRole("button", { name: t.newCourier }));
   assert.ok(heading(t.newCourier));
   assert.equal(list(t.couriers).querySelector(".extra.chosen").textContent, t.newCourier, "the new one shows in the list");
-  const [name, pattern] = within(form()).getAllByRole("textbox");
+  const boxes = within(form()).getAllByRole("textbox");
+  assert.equal(boxes.length, 2, "its name and its ID, no tracking ID");
+  const [name, id] = boxes;
   assert.equal(within(form()).queryByRole("button", { name: cw.delete }), null);
+  await fireEvent.input(name, { target: { value: "Gojek Kilat" } });
+  assert.equal(id.value, "gojek-kilat", "drafted from the name");
+  await fireEvent.input(id, { target: { value: "gojek" } });
+  assert.ok(within(form()).getByText(cw.codeTaken));
+  assert.equal(within(form()).getByRole("button", { name: cw.save }).disabled, true, "another courier's ID");
+  await fireEvent.input(id, { target: { value: "gk" } });
   await fireEvent.input(name, { target: { value: "JNE" } });
-  await fireEvent.input(pattern, { target: { value: "TG\\d{10}" } });
+  assert.equal(id.value, "gk", "typed, the ID no longer follows the name");
   await fireEvent.click(within(form()).getByRole("button", { name: cw.save }));
   await waitFor(() => heading("JNE"));
-  assert.deepEqual(sent(calls, "courier_add"), [{ edit: { name: "JNE", tracking_id: "TG\\d{10}" } }]);
+  assert.deepEqual(sent(calls, "courier_add"), [{ edit: { code: "gk", name: "JNE", tracking_id: null } }]);
   assert.ok(within(form()).getByRole("button", { name: cw.delete }), "it stays open, now written");
+  assert.equal(form().querySelector("code").textContent, "gk");
   await mode(t.view);
-  assert.ok(within(courierRow("JNE")).getByText("Default"), "a new courier's profile is Default");
+  assert.ok(within(courierRow("JNE")).getByText(t.none), "a new courier comes with no label profile");
 
   await mode(t.edit);
   await fireEvent.click(line("Gojek", 0, list(t.couriers)));
@@ -165,15 +179,17 @@ test("a profile's form stands beside every profile, its switch on top; Reset; Sa
   await screen.findByText("Kurir Kilat");
   await tab(t.profiles);
   await mode(t.edit);
-  assert.ok(heading(t.profileTitle("J&T Express", "Default")), "the first profile opens");
+  assert.ok(heading(t.profileTitle("Gojek", "Default")), "the first profile opens, its courier first A–Z");
 
   await fireEvent.click(line("Default", 1));
+  assert.ok(heading(t.profileTitle("J&T Express", "Default")));
+  await fireEvent.click(line("Default", 0));
   assert.equal(screen.queryByRole("dialog"), null, "no dialog over the page");
   assert.equal(table(), null, "the form stands in place of the table");
   assert.ok(heading(t.profileTitle("Gojek", "Default")));
   const chosen = [...list().querySelectorAll("button.item")].filter((one) => one.getAttribute("aria-current"));
   assert.equal(chosen.length, 1);
-  assert.equal(chosen[0], line("Default", 1), "the one open is Gojek's, not J&T Express's");
+  assert.equal(chosen[0], line("Default", 0), "the one open is Gojek's, not J&T Express's");
 
   const edit = form();
   const toggle = within(edit).getByRole("switch", { name: pw.enabled });
@@ -265,7 +281,7 @@ test("another profile opens from the list in one press; unsaved changes ask firs
   assert.ok(form(), "View asks too");
   discard = true;
   await fireEvent.click(line("Default"));
-  await waitFor(() => heading(t.profileTitle("J&T Express", "Default")));
+  await waitFor(() => heading(t.profileTitle("Gojek", "Default")));
   assert.equal(within(form()).getByRole("textbox", { name: pw.name }).value, "Default");
 
   await mode(t.view);
@@ -281,6 +297,7 @@ test("a logo is edited by its hash: forgotten with ×, added to another profile;
   await tab(t.profiles);
   assert.equal(screen.queryByText("0123456789abcdef"), null, "viewed, the hash is not shown");
   await mode(t.edit);
+  await fireEvent.click(line("Default", 1));
   const hash = within(form()).getByRole("textbox", { name: t.hash });
   assert.equal(hash.value, "0123456789abcdef", "editing, it is");
   const save = within(form()).getByRole("button", { name: cw.save });
@@ -307,7 +324,7 @@ test("a logo is edited by its hash: forgotten with ×, added to another profile;
   await waitFor(() => assert.equal(sent(calls, "profile_change").length, 2));
   assert.deepEqual(sent(calls, "profile_change")[1].edit.logos, [{ hash: "0123456789abcdef", description: "red J&T" }]);
   await fireEvent.click(within(form()).getByRole("button", { name: pw.delete }));
-  await waitFor(() => heading(t.profileTitle("J&T Express", "Default")));
+  await waitFor(() => heading(t.profileTitle("Gojek", "Default")));
   assert.deepEqual(asked[0], pw.askDelete("Gojek", "Old"));
   assert.deepEqual(sent(calls, "profile_delete"), [{ courier: "gojek", name: "Old" }]);
 
@@ -317,6 +334,8 @@ test("a logo is edited by its hash: forgotten with ×, added to another profile;
   assert.equal(within(form()).queryByRole("button", { name: pw.delete }), null);
   assert.equal(within(form()).getByRole("textbox", { name: pw.name }).value, "Default", "its first is Default");
   assert.equal(within(form()).getByRole("combobox").value, "kilat");
+  assert.equal(within(form()).getByRole("button", { name: cw.save }).disabled, false, "a new one saves as it opens");
+  assert.equal(within(form()).queryByText(t.unsaved), null, "nothing typed yet");
   await fireEvent.click(within(form()).getAllByRole("button", { name: t.addEntry })[0]);
   await fireEvent.input(within(form()).getByRole("textbox", { name: t.pattern }), { target: { value: "KL\\d{8}" } });
   await fireEvent.click(within(form()).getByRole("button", { name: cw.save }));
@@ -370,7 +389,7 @@ test("the images that are not couriers: counted under the table, no button; edit
   assert.deepEqual(hashes(), ["2222222222222222", "3333333333333333"], "drawn again as saved");
 
   await fireEvent.click(line("Default"));
-  assert.ok(heading(t.profileTitle("J&T Express", "Default")), "a profile opens in its place");
+  assert.ok(heading(t.profileTitle("Gojek", "Default")), "a profile opens in its place");
   await fireEvent.click(line(t.notCouriersItem));
   await fireEvent.keyDown(window, { key: "Escape" });
   assert.ok(screen.getByText(t.notCouriers(2)), "Esc: the table again");

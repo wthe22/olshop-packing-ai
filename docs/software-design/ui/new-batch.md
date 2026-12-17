@@ -149,17 +149,21 @@ QR never are. The picture is the image as printed, and the count says how many p
   │  Which courier is this logo?                                                           │
   │    [ JNE ]                                              1 page · 1 order               │
   │    Name         [JNE                                  ]                                │
+  │    Courier ID   [jne                                  ]                                │
+  │                 How saved orders and sort rules name it. It cannot change once saved.  │
   │    Tracking ID  [TG\d{10}                             ]                                │
   │                 Fits TG0000001234 on this label                                        │
   │    [Add] [Back]                                                                        │
   └────────────────────────────────────────────────────────────────────────────────────────┘
   ```
 
+  *Courier ID* is drafted from the name as it is typed, as on [Parse rules](parse-rules.md#the-courier-form),
+  and said wrong while another courier has it ([D-UI-48](../decisions/ui-screens.md)).
   *Tracking ID* is a regex the whole tracking ID fits, drafted from the token of the page most like a
   tracking ID (the one printed most often with eight digits or more in a row, not the order ID): its
   letters as they are, each run of digits `\d{n}` (`TG0000001234` → `TG\d{10}`). The owner puts it right
   when it is wrong; the line under it says *Fits TG0000001234 on this label*, *Does not fit …* or *Not a
-  regex*. **Add** is off until both have something; it writes the courier and a label profile named *Default*
+  regex*. **Add** is off until the three are right; it writes the courier and a label profile named *Default*
   into `parser.toml` ([parser](../rules-file/parser.md)), then names the image with that profile. A refused name
   or form is said under the boxes and nothing is written. **Back** (and Esc) returns to the buttons.
 - **Not a courier** answers for a buying channel's strip (`tokopedia | TikTok`, `TikTok Shop`, `Shopee`, …):
@@ -204,8 +208,9 @@ on the left, the answers on the right:
   the same way; *The form is saved with J&T Express.* **New courier** (tracking ID, no courier) opens the
   courier form. **Back** and Esc return to the box.
 - *Which courier are these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
-  fits SiCepat.*) and has a button per courier, those a clue names in bold, and **New courier**. A courier
-  picked is for these orders in this batch only.
+  fits SiCepat.*) and has a button per courier, those a clue names in bold, and **New courier**, whose
+  *Tracking ID* may stay empty when the page shows none: the courier then comes with no label profile. A
+  courier picked is for these orders in this batch only.
 - **Skip** (and Esc) passes over the question: the page is left out, the order keeps no tracking ID or
   courier, and the warning counts it. **Skip all** passes over the rest of this kind. **Abort** discards the
   read and returns to the file list, the files still listed.

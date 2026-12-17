@@ -83,7 +83,7 @@ test("a tab left with unsaved changes asks first; no changes, no question; Edit 
   await mode(t.edit);
   await tab(t.couriers);
   assert.equal(asked.length, 0, "nothing typed, nothing asked");
-  assert.ok(heading("J&T Express"), "editing, the tab opens its first");
+  assert.ok(heading("Gojek"), "editing, the tab opens its first, A–Z");
   await tab(t.profiles);
   await fireEvent.input(within(form()).getByRole("textbox", { name: pw.name }), { target: { value: "Jnt 2" } });
   await tab(t.orderId);

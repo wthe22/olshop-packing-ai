@@ -18,7 +18,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Parse rules](#parse-rules) | 0.10 | 5 | looks, job, words | **Failure (5 looks).** Logos by their hash, the bar staying, in beta.2; waits for the owner's look |
+| [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
 | [The dates before](#the-dates-before) | 0.10 | 1 | job | A tick and the Day screen's Check in beta.2; waits for the owner's look |
@@ -143,6 +143,29 @@ table (the hash in **Edit** only, the owner's words), the logo rows lined up wit
 with the keyword boxes, the form's other list of words), the list scrolling beside the page (the owner's pick
 in look 3). A second pass, taken: no red edge on a wrong hash box. Not taken: the list wider, a disabled
 name without its grey.
+
+Look 6 (2026-12-17), on beta.2: *"when creating new courier, there is no way to set courier id"*, *"there is no
+way to see courier id"*, *"new courier forces me to enter tracking id. it doesnt make sense. i should be able to
+just create a new courier without label profile"* and *"check again all ui flow of parse rules"*. Causes: job
+(the ID, which saved orders and sort rules name a courier by, was drafted unseen and never shown; New courier
+was the questions' form, which needs a tracking ID to read the label, so with none it wrote an empty
+*Default*). The walk of every flow found two more: the couriers in the file's order, not A–Z as designed, and a
+new profile's **Save** grey until something changed, so a profile kept as it opened could not be saved.
+
+What changed in beta.3 ([D-UI-48](../software-design/decisions/ui-screens.md)): a *Courier ID* column on
+Couriers and the ID on a courier's form, as code, with why it does not change; New courier asks the name and a
+*Courier ID* drafted from it (*-2* past one used), refused when used or with other signs, and writes the courier
+alone; the read's questions ask the ID too, and keep their *Default* profile; couriers A–Z; a new profile's
+**Save** live as it opens. The ui-reviewer's pass, taken: the help line kept under an error (it said why the ID
+matters only until a fault), a rule over **+ New courier** at the list's foot, a 43-letter ID on the small
+screen (it fits, no sideways scroll). Not taken: the error naming the courier that has the ID (the read's
+questions know no names; one wording), *New courier* as the title, the list's line and the button (as before),
+*Disabled* as a word on the Couriers chips (not asked, as in look 4), pictures of the parts not changed (walked
+in the dev build instead).
+
+**What to learn.** A form reused from another job brings that job's demands with it: the read's New courier
+needs a tracking ID, the rules page's does not. What other data names a thing by is shown, and set where the
+thing is made, never drafted out of sight.
 
 ## Try disabled
 

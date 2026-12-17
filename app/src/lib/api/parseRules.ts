@@ -105,10 +105,8 @@ export const profilesOn = (rules: ParseRules): ProfileOn[] =>
       name: profile.name,
     }));
 
-// The profile *New courier* made with the courier named `name`, as a logo answer names it.
-export function newCourierProfile(rules: ParseRules, name: string): { courier: string; name: string } {
-  const wanted = name.trim().toLowerCase();
-  const courier = rules.couriers.find((one) => one.name.trim().toLowerCase() === wanted)?.code ?? "";
-  const profile = rules.profiles.find((one) => one.courier_code === courier);
-  return { courier, name: profile?.name ?? DEFAULT_PROFILE };
+// The profile *New courier* made with the courier `code`, as a logo answer names it.
+export function newCourierProfile(rules: ParseRules, code: string): { courier: string; name: string } {
+  const profile = rules.profiles.find((one) => one.courier_code === code);
+  return { courier: code, name: profile?.name ?? DEFAULT_PROFILE };
 }

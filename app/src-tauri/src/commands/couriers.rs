@@ -1,6 +1,6 @@
 //! The couriers of `parser.toml` (parse-rules.md, new-batch.md): made by the logo prompt's *New
-//! courier* and the Parse rules page's **Add**, each with a label profile named Default, renamed and
-//! deleted there, and a tracking-ID pattern set by a read's question, under the data folder's lock.
+//! courier*, with a label profile named Default, and the Parse rules page's **New courier**, alone;
+//! renamed and deleted there, and a tracking-ID pattern set by a read's question, under the data folder's lock.
 //! A batch already read keeps the couriers it was read with until it is read again; the next read
 //! uses the change.
 
@@ -37,10 +37,11 @@ impl CourierView {
     }
 }
 
-/// A new courier as *New courier* sends it: its name and the pattern its tracking ID fits, none
-/// for a courier no label names by an ID.
+/// A new courier as *New courier* sends it: its ID, its name and the pattern its tracking ID fits,
+/// none from the Parse rules page.
 #[derive(Debug, Deserialize)]
 pub struct NewCourierView {
+    code: String,
     name: String,
     tracking_id: Option<String>,
 }
@@ -48,6 +49,7 @@ pub struct NewCourierView {
 impl From<NewCourierView> for NewCourier {
     fn from(edit: NewCourierView) -> Self {
         NewCourier {
+            code: CourierCode::new(edit.code),
             name: edit.name,
             tracking_id: edit.tracking_id,
         }
@@ -56,9 +58,7 @@ impl From<NewCourierView> for NewCourier {
 
 pub(crate) fn add(state: &AppState, edit: &NewCourier) -> Result<ParseRulesView, String> {
     let workflows = write(state, |parser, config| {
-        add_courier(parser, config, edit)
-            .map(|(text, workflows, _)| (text, workflows))
-            .map_err(|error| error.to_string())
+        add_courier(parser, config, edit).map_err(|error| error.to_string())
     })?;
     Ok(ParseRulesView::of(&workflows))
 }
@@ -76,8 +76,8 @@ pub(crate) fn set_form(
     Ok(ParseRulesView::of(&workflows))
 }
 
-/// A courier added after the others with a label profile named Default; its code is made from its
-/// name.
+/// A courier added after the others under the ID it is given, with a label profile named Default
+/// when a tracking ID's pattern comes with it.
 #[tauri::command]
 pub fn courier_add(
     state: State<'_, AppState>,

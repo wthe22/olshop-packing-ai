@@ -9,6 +9,7 @@
 import { addCourier, deleteCourier, renameCourier, type Courier, type NewCourier } from "./api/couriers";
 import {
   addProfile,
+  byName,
   DEFAULT_PROFILE,
   changeProfile,
   courierProfiles,
@@ -33,6 +34,9 @@ const profileKey = (courier: string, name: string) => `${courier}\n${name}`;
 
 // The line under the profiles that opens the images that are not couriers.
 const NOT_COURIERS = "\nnot-couriers";
+
+// The rules as the page shows them: the couriers A–Z, wherever the file has them.
+const shown = (rules: ParseRules): ParseRules => ({ ...rules, couriers: [...rules.couriers].sort(byName) });
 
 export const tabs: Tab[] = ["couriers", "profiles", "order_id", "ship_by", "packing_list"];
 
@@ -97,6 +101,11 @@ export class ParseRulesPage {
 
   // The label profiles that name the courier, A–Z.
   profilesOf = (code: string): Profile[] => (this.rules ? courierProfiles(this.rules, code) : []);
+
+  // The IDs of the couriers written, which a new one cannot have.
+  get codes(): string[] {
+    return this.rules?.couriers.map((courier) => courier.code) ?? [];
+  }
 
   // The courier's name, or its code when the file has none.
   courierName = (code: string): string => this.rules?.couriers.find((c) => c.code === code)?.name ?? code;
@@ -254,23 +263,22 @@ export class ParseRulesPage {
 
   load = async () => {
     try {
-      this.rules = await parseRules();
+      this.rules = shown(await parseRules());
       this.error = null;
     } catch (e) {
       this.error = String(e);
     }
   };
 
-  // The courier written, its form staying open on it: **+ New courier** makes it with a profile named
-  // *Default*, its form gives it another name. The error to show in the form, or null.
+  // The courier written, its form staying open on it: **+ New courier** makes it under its ID, with no
+  // label profile; its form gives it another name. The error to show in the form, or null.
   saveCourier = async (edit: NewCourier): Promise<string | null> => {
     const editing = this.editing;
     if (editing === null) return null;
-    const before = new Set(this.rules?.couriers.map((courier) => courier.code));
     return this.staying(
       () => (editing === "new" ? addCourier(edit) : renameCourier(editing, edit.name)),
-      (rules) => {
-        this.editing = editing === "new" ? (rules.couriers.find((c) => !before.has(c.code))?.code ?? null) : editing;
+      () => {
+        this.editing = editing === "new" ? edit.code : editing;
       },
     );
   };
@@ -327,7 +335,7 @@ export class ParseRulesPage {
     } catch (e) {
       return String(e);
     }
-    this.rules = rules;
+    this.rules = shown(rules);
     then(rules);
     this.dirty = false;
     this.drawn += 1;
@@ -337,7 +345,7 @@ export class ParseRulesPage {
   // Whether it was written; the error is shown on the page.
   private write = async (run: () => Promise<ParseRules>): Promise<boolean> => {
     try {
-      this.rules = await run();
+      this.rules = shown(await run());
       this.error = null;
       return true;
     } catch (e) {

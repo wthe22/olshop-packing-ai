@@ -142,6 +142,8 @@ export class CheckDataPage {
   // profiles that are on.
   naming = $state<{ date: string; asking: Unknown; left: Unknown[] } | null>(null);
   profiles = $state<ProfileOn[]>([]);
+  // The couriers' IDs, which a *New courier* cannot be given.
+  codes = $state<string[]>([]);
   // The logos answered in this round of **Name**.
   private named: string[] = [];
   // The dates fixed since the page opened.
@@ -228,7 +230,9 @@ export class CheckDataPage {
     const [first, ...left] = unknownOf(this.results[date]);
     if (access.readOnly || this.busy() || first === undefined) return;
     try {
-      this.profiles = profilesOn(await parseRules());
+      const rules = await parseRules();
+      this.profiles = profilesOn(rules);
+      this.codes = rules.couriers.map((courier) => courier.code);
     } catch (e) {
       this.error = String(e);
       return;
@@ -274,7 +278,8 @@ export class CheckDataPage {
     try {
       const rules = await addCourier(edit);
       this.profiles = profilesOn(rules);
-      made = newCourierProfile(rules, edit.name);
+      this.codes = rules.couriers.map((courier) => courier.code);
+      made = newCourierProfile(rules, edit.code);
     } catch (e) {
       return String(e);
     }

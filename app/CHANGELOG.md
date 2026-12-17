@@ -40,6 +40,21 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-beta.3 — 2026-12-17
+
+### Reading labels
+- [New] New courier asks the courier's ID too
+  On the logo, courier and tracking ID questions. The ID is drafted from the name; it is how saved orders and sort rules name the courier, and it cannot change once saved.
+
+### Parse rules
+- [New] Each courier's ID: set on a new courier, shown after
+  Couriers has a Courier ID column, and a courier's form shows its ID. New courier drafts one from the name; it can be typed over, and one already used or with signs other than a to z, 0 to 9 and - is refused.
+- [Changed] New courier asks only the name and the ID, and makes no label profile
+  The courier's label profiles are added after, with + on its line under Label profiles.
+- [Fixed] Couriers are listed A to Z
+- [Fixed] A new label profile saves as it opens
+  Save was off until something was changed, so a new profile kept as it was could not be saved.
+
 ## 0.10.0-beta.2 — 2026-12-17
 
 ### Day screen

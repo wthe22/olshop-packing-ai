@@ -173,6 +173,9 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         questions: questions(draft, workflows),
         amend: draft.redo,
         couriers: workflows.couriers.iter().map(|c| c.name.clone()).collect(),
+        courier_codes: (workflows.couriers.iter())
+            .map(|c| c.code.as_str().to_string())
+            .collect(),
         profiles: profiles_on(workflows),
         any_disabled: workflows.profiles.iter().any(|profile| !profile.enabled),
         logos: logo_views(open),

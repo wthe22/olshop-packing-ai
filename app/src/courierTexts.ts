@@ -7,6 +7,12 @@ export const courierTexts = {
   // The logo prompt's button.
   newCourier: "New courier",
   name: "Name",
+  courierId: "Courier ID",
+  // Under a new courier's ID box, drafted from its name; under a written courier's ID.
+  codeHint: "How saved orders and sort rules name it. It cannot change once saved.",
+  codeKept: "How saved orders and sort rules name it, so it does not change.",
+  notCode: "Not an ID: only a to z, 0 to 9 and -",
+  codeTaken: "Another courier has this ID",
   trackingId: "Tracking ID",
   // Under the tracking-ID box: whether the form fits the label's tracking ID, else how it is written.
   formHint: "A regex the whole tracking ID fits: TG\\d{10} is TG and ten digits.",

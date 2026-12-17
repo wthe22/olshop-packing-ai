@@ -72,8 +72,8 @@ export function backend() {
     courier_add: ({ edit }) =>
       (now = {
         ...now,
-        couriers: [...now.couriers, { code: "jne", name: edit.name, picked_by: null }],
-        profiles: [...now.profiles, profile("Default", "jne")],
+        couriers: [...now.couriers, { code: edit.code, name: edit.name, picked_by: null }],
+        profiles: edit.tracking_id === null ? now.profiles : [...now.profiles, profile("Default", edit.code)],
       }),
     courier_delete: ({ code }) =>
       (now = {

@@ -16,6 +16,7 @@
   let {
     question,
     couriers,
+    taken = [],
     busy,
     error,
     onPick,
@@ -28,6 +29,8 @@
     question: Extract<Question, { kind: "courier" }>;
     // The courier names of `parser.toml`, in file order: one button each.
     couriers: string[];
+    // The couriers' IDs, which a *New courier* cannot be given.
+    taken?: readonly string[];
     busy: boolean;
     error: string | null;
     onPick: (courier: string) => void;
@@ -59,6 +62,7 @@
       {#if making === question.key}
         <CourierForm
           token={asked.tracking_id}
+          {taken}
           asks={asked.tracking_id === null ? "optional" : "required"}
           submit={texts.couriers.add}
           cancel={words.back}

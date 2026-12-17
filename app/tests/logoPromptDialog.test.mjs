@@ -17,7 +17,7 @@ const { default: LogoPrompt } = await import("../src/lib/LogoPrompt.svelte");
 
 const on = (courier, courier_name, name) => ({ courier, courier_name, name });
 const draw = (logo, onNewCourier = async () => null, profiles = [on("jnt", "J&T Express", "Default")], onAnswer = () => {}) =>
-  render(LogoPrompt, { logo, profiles, onAnswer, onNewCourier, onSkipAll: () => {} });
+  render(LogoPrompt, { logo, profiles, taken: ["jnt", "j-t-express"], onAnswer, onNewCourier, onSkipAll: () => {} });
 
 const words = texts.couriers;
 const logo = { hash: "0123456789abcdef", pages: 1, orders: 1, picture: null, page: null, tracking_id: "TG0000001234" };
@@ -36,7 +36,7 @@ test("a logo shows the label page it is on, and a tag its page; none when the pa
   cleanup();
 });
 
-test("New courier drafts the form from the label, says it fits, and sends the name and form", async () => {
+test("New courier drafts its ID from the name and the form from the label, says they fit, and sends them", async () => {
   const sent = [];
   draw(logo, async (edit) => {
     sent.push(edit);
@@ -44,7 +44,7 @@ test("New courier drafts the form from the label, says it fits, and sends the na
   });
   await fireEvent.click(screen.getByRole("button", { name: words.newCourier }));
   assert.equal(screen.queryByRole("button", { name: "J&T Express" }), null, "the form stands in place of the answers");
-  const [name, form] = screen.getAllByRole("textbox");
+  const [name, id, form] = screen.getAllByRole("textbox");
   assert.equal(form.value, "TG\\d{10}");
   assert.ok(screen.getByText(words.fits("TG0000001234")));
   const add = screen.getByRole("button", { name: words.add });
@@ -55,10 +55,18 @@ test("New courier drafts the form from the label, says it fits, and sends the na
   await fireEvent.input(form, { target: { value: "TG\\d{10" } });
   assert.ok(screen.getByText(words.notRegex));
   await fireEvent.input(form, { target: { value: "TG\\d{10}" } });
-  await fireEvent.input(name, { target: { value: " JNE " } });
+  await fireEvent.input(name, { target: { value: " J&T Express " } });
+  assert.equal(id.value, "j-t-express-2", "drafted from the name, past the IDs taken");
+  await fireEvent.input(id, { target: { value: "jnt" } });
+  assert.ok(screen.getByText(words.codeTaken));
+  assert.equal(add.disabled, true, "another courier's ID");
+  await fireEvent.input(id, { target: { value: "J&T" } });
+  assert.ok(screen.getByText(words.notCode));
+  await fireEvent.input(id, { target: { value: " jnt-2 " } });
+  assert.ok(screen.getByText(words.codeHint));
   await fireEvent.click(add);
   await screen.findByText("Another courier has that name.");
-  assert.deepEqual(sent, [{ name: "JNE", tracking_id: "TG\\d{10}" }]);
+  assert.deepEqual(sent, [{ code: "jnt-2", name: "J&T Express", tracking_id: "TG\\d{10}" }]);
 
   await fireEvent.keyDown(window, { key: "Escape" });
   assert.ok(screen.getByRole("button", { name: "J&T Express" }), "Esc goes back to the answers");

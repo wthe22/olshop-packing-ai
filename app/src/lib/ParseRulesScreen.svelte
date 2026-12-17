@@ -108,7 +108,9 @@
             <CourierForm
               page
               name={courier?.name ?? ""}
-              asks={courier === null ? "optional" : "none"}
+              code={courier?.code ?? null}
+              taken={page.codes}
+              asks="none"
               submit={courierWords.save}
               cancel={courierWords.cancel}
               bind:dirty={page.dirty}
@@ -132,13 +134,14 @@
         <div class="card">
           <table>
             <thead>
-              <tr><th>{t.courierHead}</th><th>{t.profilesHead}</th></tr>
+              <tr><th>{t.courierHead}</th><th>{courierWords.courierId}</th><th>{t.profilesHead}</th></tr>
             </thead>
             <tbody>
               {#each rules.couriers as courier (courier.code)}
                 {@const named = page.profilesOf(courier.code)}
                 <tr>
                   <td class="name">{courier.name}</td>
+                  <td class="id"><code>{courier.code}</code></td>
                   <td class="wide">
                     {#each named as profile (profile.name)}<span
                         class="chip"
@@ -181,6 +184,7 @@
               {#key `${open.courier} ${open.name} ${page.drawn}`}
                 <ProfileForm
                   {profile}
+                  fresh={open.name === null}
                   couriers={rules.couriers}
                   bind:dirty={page.dirty}
                   onSubmit={page.saveProfile}
@@ -327,7 +331,12 @@
     white-space: nowrap;
   }
 
-  /* The second column takes the free width. */
+  /* The ID, as written in the file and in a sort rule's text: on one line, as wide as the longest. */
+  td.id {
+    white-space: nowrap;
+  }
+
+  /* The last column takes the free width. */
   td.wide {
     width: 100%;
   }

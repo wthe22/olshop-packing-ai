@@ -1,12 +1,31 @@
-// The New courier form's help (courierForm.ts): the tracking-ID form drafted from the tracking ID
-// found on the label, and whether a form typed fits it.
+// The New courier form's help (courierForm.ts): its ID drafted from its name and checked, the
+// tracking-ID form drafted from the tracking ID found on the label, and whether a form typed fits it.
 //
 // Run in `app/`: `npm test`.
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
 
-const { draftForm, fits } = await import("../src/lib/courierForm.ts");
+const { codeFault, draftCode, draftForm, fits } = await import("../src/lib/courierForm.ts");
+
+test("an ID is drafted from the name: lower case, a - for each run of other signs, a number past those taken", () => {
+  const cases = [
+    ["J&T Express", [], "j-t-express"],
+    ["  Lion  Parcel! ", [], "lion-parcel"],
+    ["SPX", ["spx"], "spx-2"],
+    ["SPX", ["spx", "spx-2"], "spx-3"],
+    ["—", [], ""],
+  ];
+  for (const [name, taken, code] of cases) assert.equal(draftCode(name, taken), code, name);
+});
+
+test("an ID typed is wrong with a sign the file does not take, or while another courier has it", () => {
+  assert.equal(codeFault("lion-2", ["lion"]), null);
+  assert.equal(codeFault("lion", ["lion"]), "taken");
+  assert.equal(codeFault("Lion", []), "signs");
+  assert.equal(codeFault("j&t", []), "signs");
+  assert.equal(codeFault("", []), null, "said nothing until typed");
+});
 
 test("a draft keeps the letters, counts each run of digits and escapes other signs", () => {
   const cases = [

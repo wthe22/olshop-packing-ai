@@ -1,5 +1,5 @@
 //! The couriers the owner adds, renames and deletes (the logo prompt's *New courier*, the Parse rules
-//! page) written into `parser.toml`. A courier is a code and the name orders show; its label profiles
+//! page) written into `parser.toml`. A courier is its ID (`code`) and the name orders show; its label profiles
 //! name it on a label (`profiles.rs`). The file is edited through `toml_edit`, so the owner's comments
 //! and every entry the edit does not touch stay as they were; every edit is loaded again before it
 //! is returned, so a file that fails a check is never written.
@@ -18,47 +18,50 @@ use crate::ids::CourierCode;
 /// The name of the label profile a new courier gets.
 pub const DEFAULT_PROFILE: &str = "Default";
 
-/// A courier as the logo prompt's and the read questions' *New courier* makes it: its name, and the
-/// pattern its tracking ID fits, none for a courier no label names by an ID. A label profile named
-/// `DEFAULT_PROFILE` is made with it.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// A courier as a *New courier* form makes it: its ID, which saved orders and sort rules name it by
+/// and which never changes, its name, and the pattern its tracking ID fits. A read's question gives
+/// the pattern, and a label profile named `DEFAULT_PROFILE` reading it comes with the courier; the
+/// Parse rules page gives none, and the courier comes alone.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NewCourier {
+    pub code: CourierCode,
     pub name: String,
     pub tracking_id: Option<String>,
 }
 
-/// The parser's text with the courier added after the others and a label profile named
-/// `DEFAULT_PROFILE`, the rules it now holds with `config`, and the code it was given: made from its name, unique in the
-/// file.
+/// The parser's text with the courier added after the others, with a label profile named
+/// `DEFAULT_PROFILE` when a tracking ID's pattern came with it, and the rules it now holds with
+/// `config`.
 pub fn add_courier(
     parser: &str,
     config: &str,
     edit: &NewCourier,
-) -> Result<(String, Workflows, CourierCode), CourierError> {
+) -> Result<(String, Workflows), CourierError> {
     let workflows = load_workflows(parser, config)?;
     let name = free_name(&edit.name, &workflows, None)?;
-    let code = new_code(&name, &workflows);
+    let code = free_code(&edit.code, &workflows)?;
     let mut doc = DocumentMut::from_str(parser).expect("a file the rules loaded from is TOML");
     let mut table = Table::new();
     table.insert("code", toml_edit::value(code.as_str()));
     table.insert("name", toml_edit::value(name.as_str()));
     tables(&mut doc, "couriers").push(table);
-    let profile = ProfileEdit {
-        name: DEFAULT_PROFILE.to_string(),
-        courier: code.clone(),
-        logos: Vec::new(),
-        tracking_ids: (edit.tracking_id.iter())
-            .map(|pattern| TrackingEdit {
+    let mut written = doc.to_string();
+    if let Some(pattern) = &edit.tracking_id {
+        let profile = ProfileEdit {
+            name: DEFAULT_PROFILE.to_string(),
+            courier: code,
+            logos: Vec::new(),
+            tracking_ids: vec![TrackingEdit {
                 pattern: pattern.clone(),
                 ..TrackingEdit::default()
-            })
-            .collect(),
-        keywords: Vec::new(),
-        enabled: true,
-    };
-    let written = add_profile_to(doc.to_string(), config, &profile)?;
+            }],
+            keywords: Vec::new(),
+            enabled: true,
+        };
+        written = add_profile_to(written, config, &profile)?;
+    }
     let workflows = load_workflows(&written, config)?;
-    Ok((written, workflows, code))
+    Ok((written, workflows))
 }
 
 /// The parser's text with the courier `code` named `name`, and the rules it now holds with
@@ -155,6 +158,29 @@ fn free_name(
     Ok(name.to_string())
 }
 
+/// The ID trimmed, once it is one the file can hold and no other courier has it.
+fn free_code(code: &CourierCode, workflows: &Workflows) -> Result<CourierCode, CourierError> {
+    let code = code.as_str().trim();
+    if code.is_empty() {
+        return Err(CourierError::NoCode);
+    }
+    if !code_fits(code) {
+        return Err(CourierError::BadCode(code.to_string()));
+    }
+    if workflows.courier(&CourierCode::new(code)).is_some() {
+        return Err(CourierError::CodeTaken(code.to_string()));
+    }
+    Ok(CourierCode::new(code))
+}
+
+/// Whether `code` is a courier ID the file can hold: lower-case letters, digits and `-`.
+pub(super) fn code_fits(code: &str) -> bool {
+    !code.is_empty()
+        && code
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
 /// The regex crate's message without the pattern and caret lines it draws above it.
 pub(super) fn plain_error(error: &regex::Error) -> String {
     let text = error.to_string();
@@ -162,37 +188,6 @@ pub(super) fn plain_error(error: &regex::Error) -> String {
         .find_map(|line| line.strip_prefix("error: "))
         .unwrap_or(&text)
         .to_string()
-}
-
-/// The name in lower-case letters and digits, any other run of characters a `-`; `-2`, `-3`, …
-/// added when another courier has it.
-fn new_code(name: &str, workflows: &Workflows) -> CourierCode {
-    let mut base = String::new();
-    for c in name.chars() {
-        if c.is_ascii_alphanumeric() {
-            base.push(c.to_ascii_lowercase());
-        } else if !base.is_empty() && !base.ends_with('-') {
-            base.push('-');
-        }
-    }
-    let base = match base.trim_end_matches('-') {
-        "" => "courier",
-        base => base,
-    };
-    let taken = |code: &str| {
-        workflows
-            .couriers
-            .iter()
-            .any(|courier| courier.code.as_str() == code)
-    };
-    if !taken(base) {
-        return CourierCode::new(base);
-    }
-    (2..)
-        .map(|n| format!("{base}-{n}"))
-        .find(|code| !taken(code))
-        .map(|code| CourierCode::new(&code))
-        .expect("a free number is found")
 }
 
 /// Why a courier was not added, renamed or deleted; the file is as it was.
@@ -203,6 +198,11 @@ pub enum CourierError {
     NoName,
     /// A courier already has the name.
     NameTaken(String),
+    NoCode,
+    /// An ID with a character the file does not take.
+    BadCode(String),
+    /// A courier already has the ID.
+    CodeTaken(String),
     NoCourier(String),
     /// Why the tracking ID's pattern cannot be one.
     Profile(String),
@@ -231,6 +231,14 @@ impl fmt::Display for CourierError {
             CourierError::Check(error) => error.fmt(f),
             CourierError::NoName => f.write_str("Type the courier's name."),
             CourierError::NameTaken(name) => write!(f, "There is already a courier {name:?}."),
+            CourierError::NoCode => f.write_str("Type the courier's ID."),
+            CourierError::BadCode(code) => write!(
+                f,
+                "The courier ID {code:?} may hold only lower-case letters, digits and -."
+            ),
+            CourierError::CodeTaken(code) => {
+                write!(f, "Another courier has the ID {code:?}.")
+            }
             CourierError::NoCourier(code) => write!(f, "There is no courier {code:?}."),
             CourierError::Profile(why) => f.write_str(why),
             CourierError::Picked(rule) => write!(f, "Sort rule {rule} picks it."),

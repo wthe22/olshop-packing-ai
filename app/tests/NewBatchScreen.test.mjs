@@ -354,14 +354,18 @@ test("New courier on the logo question writes the courier, then names the logo w
   const result = readOf(["a.pdf"], {
     logos: [logo],
     couriers: ["J&T Express"],
+    courier_codes: ["jnt", "jne"],
     report: { summary: [{ kind: "no_slip", count: 1, batches: [] }], files: [] },
   });
   const named = { ...result, logos: [], couriers: ["J&T Express", "JNE"] };
   const calls = useBackend({
     read_labels: () => result,
     courier_add: ({ edit }) => ({
-      couriers: [{ code: "jne", name: edit.name }],
-      profiles: [{ name: "Default", courier_code: "jne", enabled: true }],
+      couriers: [{ code: "jnt", name: "J&T Express" }, { code: edit.code, name: edit.name }],
+      profiles: [
+        { name: "Default", courier_code: "jnt", enabled: true },
+        { name: "Default", courier_code: edit.code, enabled: true },
+      ],
     }),
     answer_logo: () => named,
   });
@@ -379,8 +383,8 @@ test("New courier on the logo question writes the courier, then names the logo w
     sent.map((call) => call.command),
     ["courier_add", "answer_logo"],
   );
-  assert.deepEqual(sent[0].args.edit, { name: "JNE", tracking_id: "TG\\d{10}" });
-  assert.deepEqual(sent[1].args.answer, { kind: "profile", courier: "jne", name: "Default" });
+  assert.deepEqual(sent[0].args.edit, { code: "jne-2", name: "JNE", tracking_id: "TG\\d{10}" }, "an ID no courier has");
+  assert.deepEqual(sent[1].args.answer, { kind: "profile", courier: "jne-2", name: "Default" });
 });
 
 const at = (input, page) => ({ input, page });

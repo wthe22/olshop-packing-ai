@@ -16,8 +16,9 @@ fn started(tag: &str) -> (TempDir, AppState) {
     (program, state)
 }
 
-fn new(name: &str, form: Option<&str>) -> NewCourier {
+fn new(code: &str, name: &str, form: Option<&str>) -> NewCourier {
     NewCourier {
+        code: CourierCode::new(code),
         name: name.to_string(),
         tracking_id: form.map(str::to_string),
     }
@@ -27,7 +28,11 @@ fn new(name: &str, form: Option<&str>) -> NewCourier {
 fn a_courier_is_added_with_its_profile_and_deleted_in_the_data_folders_parser_file() {
     let _guard = testkit::pdfium_lock();
     let (program, state) = started("app-couriers");
-    let view = add(&state, &new("Kurir Contoh", Some(r"KC\d{10}"))).unwrap();
+    let view = add(
+        &state,
+        &new("kurir-contoh", "Kurir Contoh", Some(r"KC\d{10}")),
+    )
+    .unwrap();
     let added = view.couriers.last().unwrap();
     assert_eq!(
         (added.code.as_str(), added.picked_by.as_deref()),
@@ -42,7 +47,7 @@ fn a_courier_is_added_with_its_profile_and_deleted_in_the_data_folders_parser_fi
     let file = program.path().join(DEFAULT_DATA_DIR).join(PARSER_FILE);
     assert!(fs::read_to_string(&file).unwrap().contains("Kurir Contoh"));
 
-    let refused = add(&state, &new("kurir contoh", None)).unwrap_err();
+    let refused = add(&state, &new("kc", "kurir contoh", None)).unwrap_err();
     assert_eq!(refused, "There is already a courier \"kurir contoh\".");
 
     // A read's tracking-ID question sets the pattern of the courier's first profile.

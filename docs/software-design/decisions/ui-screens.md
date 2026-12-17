@@ -533,3 +533,24 @@ button that reads then checks, and then the whole date over each batch card: "ch
 better", "so no need to guess which batch".
 
 **Applies to.** [New batch](../ui/new-batch.md), [Day](../ui/day.md), [Repeated orders](../ui/duplicates.md).
+
+## D-UI-48 — A courier's ID: set when it is made, shown after; a new courier alone on Parse rules
+
+**Decision.** Every *New courier* form (Parse rules, the logo prompt, the read's questions) has a **Courier
+ID** box under the name, mono, drafted from the name as it is typed (`J&T Express` → `j-t-express`, `-2`
+past an ID taken) until the owner types one, and said wrong while it holds a sign other than a to z, 0 to 9
+and `-`, or another courier has it. A written courier's ID is never changed: the Couriers table has a
+**Courier ID** column, and the courier form shows it as text with why it stays. On Parse rules, **+ New
+courier** asks the name and the ID only, and the courier comes with no label profile; the read's questions
+still make one named *Default* from the tracking ID typed, which names the label they ask about. Found while
+checking every flow of the page, and put right in the same change: the couriers stood in the file's order,
+not A–Z as the page is drawn; a new label profile could not be saved until something in it was changed.
+
+**Why.** The owner's words (2026-12-17): "when creating new courier, there is no way to set courier id",
+"there is no way to see courier id", "new courier forces me to enter tracking id. it doesnt make sense. i
+should be able to just create a new courier without label profile", "check again all ui flow of parse
+rules". The ID box on the questions' forms too, and the ID fixed once written (saved orders and sort rules
+hold it), were the agent's reading of those words.
+
+**Applies to.** [Parse rules](../ui/parse-rules.md), [New batch › The logo prompt](../ui/new-batch.md#the-logo-prompt),
+[parser](../rules-file/parser.md).

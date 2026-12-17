@@ -1,6 +1,6 @@
-//! A courier made, renamed or deleted by the owner written into `parser.toml`: its code made from
-//! its name, a label profile named Default made with it, the owner's comments kept, and every refusal
-//! leaving the file as it was.
+//! A courier made, renamed or deleted by the owner written into `parser.toml`: the ID it is given, a
+//! label profile named Default made with it when a tracking ID comes with it, the owner's comments
+//! kept, and every refusal leaving the file as it was.
 
 use packing_engine::ids::CourierCode;
 use packing_engine::workflows::{
@@ -10,22 +10,24 @@ use packing_engine::workflows::{
 
 const HASH: &str = "0123456789abcdef";
 
-fn new(name: &str, form: Option<&str>) -> NewCourier {
+fn new(code: &str, name: &str, form: Option<&str>) -> NewCourier {
     NewCourier {
+        code: CourierCode::new(code),
         name: name.to_string(),
         tracking_id: form.map(str::to_string),
     }
 }
 
 #[test]
-fn a_new_courier_comes_with_a_profile_named_default_that_then_takes_its_logo() {
-    let (text, rules, code) = add_courier(
+fn a_new_courier_with_a_tracking_id_comes_with_a_profile_named_default_that_then_takes_its_logo() {
+    let (text, rules) = add_courier(
         BUNDLED_PARSER,
         BUNDLED_CONFIG,
-        &new("  Kurir Contoh  ", Some(r"KC\d{10}")),
+        &new(" kc-01 ", "  Kurir Contoh  ", Some(r"KC\d{10}")),
     )
     .unwrap();
-    assert_eq!(code.as_str(), "kurir-contoh");
+    let code = CourierCode::new("kc-01");
+    assert_eq!(rules.couriers.last().unwrap().code, code, "the ID as given");
     assert_eq!(rules.couriers.last().unwrap().name, "Kurir Contoh");
     let profile = rules.profile(&code, "Default").unwrap();
     assert_eq!(profile.courier, code);
@@ -37,7 +39,7 @@ fn a_new_courier_comes_with_a_profile_named_default_that_then_takes_its_logo() {
         "a literal string"
     );
     assert!(text.contains("# The buying channels' strips, never asked about."));
-    let courier_at = text.find("code = \"kurir-contoh\"").unwrap();
+    let courier_at = text.find("code = \"kc-01\"").unwrap();
     assert!(
         courier_at < text.find("[[label_profile]]").unwrap(),
         "with the other couriers"
@@ -45,7 +47,7 @@ fn a_new_courier_comes_with_a_profile_named_default_that_then_takes_its_logo() {
     assert!(
         text.find("name = \"Default\"\ncourier_code = \"instant\"")
             .unwrap()
-            < text.find("courier_code = \"kurir-contoh\"").unwrap(),
+            < text.find("courier_code = \"kc-01\"").unwrap(),
         "its profile after the others"
     );
 
@@ -62,45 +64,52 @@ fn a_new_courier_comes_with_a_profile_named_default_that_then_takes_its_logo() {
 }
 
 #[test]
-fn a_code_already_used_gets_a_number_and_a_courier_without_a_form_a_bare_profile() {
-    let (_, rules, code) = add_courier(
+fn a_new_courier_without_a_tracking_id_comes_alone() {
+    let (text, rules) = add_courier(
         BUNDLED_PARSER,
         BUNDLED_CONFIG,
-        &new("J&T: Express!", Some("")),
+        &new("lion", "Lion Parcel", None),
     )
     .unwrap();
-    assert_eq!(code.as_str(), "j-t-express");
-    assert!(
-        rules
-            .profile(&code, "Default")
-            .unwrap()
-            .tracking_ids
-            .is_empty()
-    );
-
-    let (_, _, code) = add_courier(BUNDLED_PARSER, BUNDLED_CONFIG, &new("SPX!", None)).unwrap();
-    assert_eq!(code.as_str(), "spx-2");
-    let (_, _, code) = add_courier(BUNDLED_PARSER, BUNDLED_CONFIG, &new("—", None)).unwrap();
-    assert_eq!(code.as_str(), "courier");
+    let lion = CourierCode::new("lion");
+    assert_eq!(rules.courier(&lion).unwrap().name, "Lion Parcel");
+    assert!(rules.profiles.iter().all(|profile| profile.courier != lion));
+    assert_eq!(rules.profiles.len(), load_bundled().profiles.len());
+    let profiles = |text: &str| text.matches("[[label_profile]]").count();
+    assert_eq!(profiles(&text), profiles(BUNDLED_PARSER));
 }
 
 #[test]
 fn a_refused_courier_says_why_and_writes_nothing() {
     let cases = [
-        (new("   ", None), CourierError::NoName),
+        (new("kc", "   ", None), CourierError::NoName),
         (
-            new("sicepat", None),
+            new("kc", "sicepat", None),
             CourierError::NameTaken("sicepat".into()),
+        ),
+        (new("  ", "Kurir Contoh", None), CourierError::NoCode),
+        (
+            new("Kurir Contoh", "Kurir Contoh", None),
+            CourierError::BadCode("Kurir Contoh".into()),
+        ),
+        (
+            new("j&t", "Kurir Contoh", None),
+            CourierError::BadCode("j&t".into()),
+        ),
+        // Another courier's ID, under another name.
+        (
+            new("spx", "Kurir Contoh", None),
+            CourierError::CodeTaken("spx".into()),
         ),
         // No courier is named so, but a profile is.
         (
-            new("Kurir Contoh", Some(r"KC\d{10")),
+            new("kc", "Kurir Contoh", Some(r"KC\d{10")),
             CourierError::Profile(
                 r"The tracking ID KC\d{10 is not a regex: unclosed counted repetition.".into(),
             ),
         ),
         (
-            new("Kurir Contoh", Some(r"KC\d*|")),
+            new("kc", "Kurir Contoh", Some(r"KC\d*|")),
             CourierError::Profile(
                 r"The tracking ID KC\d*| fits an empty text, so it would fit every word.".into(),
             ),
@@ -113,6 +122,10 @@ fn a_refused_courier_says_why_and_writes_nothing() {
             "{asked:?}"
         );
     }
+    assert_eq!(
+        CourierError::CodeTaken("spx".into()).to_string(),
+        "Another courier has the ID \"spx\"."
+    );
     assert_eq!(
         rename_courier(
             BUNDLED_PARSER,

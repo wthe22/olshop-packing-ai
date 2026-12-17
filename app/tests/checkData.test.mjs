@@ -94,7 +94,7 @@ function checking(onCheck = () => {}) {
     // The logo prompt offers the label profiles that are on.
     parse_rules: () => ({ couriers: [JNT], profiles: [profile("Default"), { ...profile("Old"), enabled: false }] }),
     courier_add: ({ edit }) => ({
-      couriers: [JNT, { code: "jne", name: edit.name }],
+      couriers: [JNT, { code: edit.code, name: edit.name }],
       profiles: [profile("Default"), { ...profile("Default"), courier_code: "jne" }],
     }),
     answer_check_logo: ({ hash, answer }) => {
@@ -167,7 +167,9 @@ test("New courier while naming writes the courier, then names the logo with it",
   await page.load();
   await page.check();
   await page.name("2026-09-30");
-  assert.equal(await page.newCourier({ name: "JNE", tracking_id: "TG\\d{10}" }), null);
+  assert.deepEqual(page.codes, ["jnt"], "the IDs a new courier cannot have");
+  assert.equal(await page.newCourier({ code: "jne", name: "JNE", tracking_id: "TG\\d{10}" }), null);
+  assert.deepEqual(page.codes, ["jnt", "jne"]);
   assert.deepEqual(page.profiles, [JNT_DEFAULT, { courier: "jne", courier_name: "JNE", name: "Default" }]);
   assert.deepEqual(commands("answer_check_logo"), [LOGO.key]);
   assert.equal(page.naming, null);

@@ -18,6 +18,7 @@
   let {
     logo,
     profiles,
+    taken = [],
     busy = false,
     onAnswer,
     onNewCourier,
@@ -27,6 +28,8 @@
     logo: Asked;
     // The label profiles that are on: one button each, each courier's A–Z.
     profiles: ProfileOn[];
+    // The couriers' IDs, which a *New courier* cannot be given.
+    taken?: readonly string[];
     // An answer is on its way; the buttons wait.
     busy?: boolean;
     onAnswer: (answer: LogoAnswer) => void;
@@ -73,6 +76,7 @@
   {#if making === logo.hash}
     <CourierForm
       token={logo.tracking_id}
+      {taken}
       asks="required"
       submit={texts.couriers.add}
       cancel={texts.couriers.back}

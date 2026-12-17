@@ -18,6 +18,7 @@
 
   let {
     question,
+    taken = [],
     busy,
     error,
     onUse,
@@ -29,6 +30,8 @@
     tryDisabled = null,
   }: {
     question: Extract<Question, { kind: "order_id" | "tracking_id" }>;
+    // The couriers' IDs, which a *New courier* cannot be given.
+    taken?: readonly string[];
     busy: boolean;
     error: string | null;
     onUse: (value: string) => void;
@@ -127,6 +130,7 @@
       {:else if mode === "courier"}
         <CourierForm
           token={guess}
+          {taken}
           asks="required"
           submit={texts.couriers.add}
           cancel={words.back}

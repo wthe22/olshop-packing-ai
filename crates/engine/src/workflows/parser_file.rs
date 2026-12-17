@@ -9,7 +9,7 @@ use regex::Regex;
 use serde::Deserialize;
 use toml::Spanned;
 
-use super::couriers::plain_error;
+use super::couriers::{code_fits, plain_error};
 use super::load::File;
 use super::logos::is_hash;
 use super::{Courier, IdForm, IdRule, Logo, PARSER_SCHEMA, Profile, WorkflowsError};
@@ -180,11 +180,7 @@ impl File<'_> {
         let mut couriers: Vec<Courier> = Vec::new();
         for entry in raw {
             let code = entry.code.get_ref();
-            let valid = !code.is_empty()
-                && code
-                    .chars()
-                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
-            if !valid {
+            if !code_fits(code) {
                 return Err(self.error(
                     &entry.code.span(),
                     format!("courier code {code:?}: lower-case letters, digits and - only"),

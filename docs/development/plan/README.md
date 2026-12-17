@@ -21,7 +21,18 @@ The status block holds the handoffs since the last release, newest first. A rele
   date's files is one migration.
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
-- **Handoff of 2026-12-17 (latest) — v0.10.0-beta.2: each input's orders, pages left out and warnings;
+- **Handoff of 2026-12-17 (latest) — v0.10.0-beta.3: a courier's ID, set and shown; New courier
+  alone.** The owner's words of 2026-12-17: "when creating new courier, there is no way to set courier id",
+  "there is no way to see courier id", "new courier forces me to enter tracking id. it doesnt make sense. i
+  should be able to just create a new courier without label profile", "check again all ui flow of parse
+  rules" ([D-UI-48](../../software-design/decisions/ui-screens.md)). Found in the walk and fixed too: the
+  couriers not A–Z; a new label profile not savable as it opened. The builder's reading, to confirm: the ID
+  never changes once saved (saved orders and sort rules name it), and the read's questions' New courier asks
+  it too. No stored data changed; no migration. What to try: Parse rules › Couriers, the *Courier ID* column;
+  **Edit** › **+ New courier**, type a name, change the drafted ID, type one already used; save with no
+  label profile; then add one with the courier's **+** under Label profiles and save it as it opens. Where to
+  answer: in chat. With each answer: change the part named ([UI log](../ui-log.md#parse-rules), look 7).
+- **Handoff of 2026-12-17 — v0.10.0-beta.2: each input's orders, pages left out and warnings;
   schema changes only in an alpha.** The owner's words of 2026-12-17: "at summary, inputs should also display
   order count and number of left out pages, and warnings/errors per pdf", "dont include written row and left
   out details", "did you make the warning/error hidable too?", "dont put the warnings/errors as a column"

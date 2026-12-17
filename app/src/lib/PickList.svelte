@@ -247,6 +247,7 @@
     bottom: -0.5rem;
     margin-bottom: -0.5rem;
     padding: 0.3rem 0.5rem 0.5rem;
+    border-top: 1px solid var(--border-soft);
     background: var(--surface);
   }
 </style>

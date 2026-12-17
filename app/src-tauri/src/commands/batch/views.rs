@@ -128,6 +128,8 @@ pub struct ReadResult {
     pub(super) amend: Option<BatchId>,
     /// The courier names the courier questions offer, in file order.
     pub(super) couriers: Vec<String>,
+    /// The couriers' IDs, which a *New courier* cannot be given.
+    pub(super) courier_codes: Vec<String>,
     /// The label profiles that are on, in file order, which the logo prompt's buttons show.
     pub(super) profiles: Vec<ProfileOn>,
     /// Whether a label profile is off: the questions offer to try those.

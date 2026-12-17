@@ -13,14 +13,16 @@ export interface Courier {
   picked_by: string | null;
 }
 
-// A new courier as the owner types it: its name and the pattern its tracking ID fits, null for none.
-// A label profile of the same name is made with it.
+// A new courier as the owner types it: its ID, its name and the pattern its tracking ID fits, null
+// for none. A label profile named Default reading that pattern is made with it.
 export interface NewCourier {
+  code: string;
   name: string;
   tracking_id: string | null;
 }
 
-// A courier added after the others with its label profile; the rules as written come back.
+// A courier added after the others, with its label profile when a pattern came with it; the rules
+// as written come back.
 export const addCourier = (edit: NewCourier): Promise<ParseRules> => invoke("courier_add", { edit });
 
 // The courier `code` given another name; its code stays.

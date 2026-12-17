@@ -31,6 +31,7 @@
   } = $props();
 
   let couriers = $state<string[]>(untrack(() => result.couriers));
+  let codes = $state<string[]>(untrack(() => result.courier_codes));
   let profiles = $state<batch.ProfileOn[]>(untrack(() => result.profiles));
   let anyDisabled = $state(untrack(() => result.any_disabled));
   let busy = $state(false);
@@ -114,8 +115,9 @@
     try {
       const rules = await addCourier(edit);
       couriers = rules.couriers.map((courier) => courier.name);
+      codes = rules.couriers.map((courier) => courier.code);
       profiles = profilesOn(rules);
-      made = newCourierProfile(rules, edit.name);
+      made = newCourierProfile(rules, edit.code);
     } catch (e) {
       return String(e);
     }
@@ -132,6 +134,7 @@
     try {
       const next = await call();
       couriers = next.couriers;
+      codes = next.courier_codes;
       profiles = next.profiles;
       anyDisabled = next.any_disabled;
       flow.answered(next);
@@ -229,6 +232,7 @@
   <LogoPromptDialog
     logo={asking}
     {profiles}
+    taken={codes}
     {busy}
     onAnswer={answerLogo}
     onNewCourier={newCourierForLogo}
@@ -244,6 +248,7 @@
   <CourierQuestion
     {question}
     {couriers}
+    taken={codes}
     {busy}
     {error}
     onPick={pick}
@@ -256,6 +261,7 @@
 {:else if question}
   <IdQuestion
     {question}
+    taken={codes}
     {busy}
     {error}
     onUse={use}

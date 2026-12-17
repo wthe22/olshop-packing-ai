@@ -162,6 +162,8 @@ export interface ReadResult {
   amend: number | null;
   // The courier names the courier questions offer, in `parser.toml` order.
   couriers: string[];
+  // The couriers' IDs, which a *New courier* cannot be given.
+  courier_codes: string[];
   // The label profiles that are on, in file order: the logo prompt's buttons.
   profiles: ProfileOn[];
   // Whether a label profile is off: the questions offer *Try disabled*.
