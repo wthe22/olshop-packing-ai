@@ -81,34 +81,33 @@ Reprint {
 Rows sorted by input and page. The field names are the headers; an absent value is an empty cell. The last
 column's header is `schema:1.0` and its cells are empty; a new column goes before it.
 
-- A copy is its rows of `part` 1, 2, …: every row says its batch, group, input, page, order and part; the
-  order's data is on part 1 only, said once. Part 2 and on hold nothing else but a problem of their own.
+- Every row says its input, page, batch, group, output page, order and part. The order's data (shop,
+  courier, tracking ID, content, …) is on part 1 only, said once.
 - A page in no copy has no order and no part; its problem says why (`packing_list`, `not_a_label`,
   `other_order`).
-- A page is written when it has a group. A copy not written says why in the problems of its part 1.
+- A page is written when it has a group; the group PDF is its rows in `output_page` order. A copy not
+  written says why in the problems of its part 1.
 
 ```
 Page {
+  pdf_id: PdfID
+  page: u16                       // 1 to the input's page_count
   batch_id: BatchID
   group_code: String              // PrintGroup.code; empty: not written
-  pdf_num: PdfID
-  page: u16                       // 1 to the input's page_count
+  output_page: Option<u16>        // its page in the group PDF: 1, 2, …; none: not written
+  shop: String                    // part 1: the shop found, else the sender as read; empty: no sender
   order_id: String                // the copy's order; empty: a page in no copy, or no Order ID read or typed
   part: Option<u8>                // the page's place in its copy: 1, 2, …; none: a page in no copy
-                                  // on part 1 only:
-  tracking_id: String             // an instant label's pickup code when it prints none (D-LABEL-24)
-  courier_code: Option<CourierCode>   // none: no clue named one
-  shop: String                    // the shop found, else the sender as read; empty: no sender
-  province: String                // empty: not printed or not read
-  city: String
-  district: String
-  weight_grams: Option<u32>
-  content_id: Option<OrderContentID>  // none: no packing slip
-  total_quantity: Option<u16>     // the printed Qty Total; none on the Shopee-style slip
-  ship_by_date: Option<Date>
-  print_index: Option<u16>        // the copy's place in the group PDF: 1, 2, …; none: not written
-                                  // on any row:
-  problem: Option<ProblemID>      // its problems in problems.toml
+  courier_code: Option<CourierCode>   // part 1; none: no clue named one
+  tracking_id: String             // part 1; an instant label's pickup code when it prints none (D-LABEL-24)
+  content_id: Option<OrderContentID>  // part 1; none: no packing slip
+  total_quantity: Option<u16>     // part 1; the printed Qty Total, none on the Shopee-style slip
+  ship_by_date: Option<Date>      // part 1
+  weight_grams: Option<u32>       // part 1
+  province: String                // part 1; empty: not printed or not read
+  city: String                    // part 1
+  district: String                // part 1
+  problem: Option<ProblemID>      // its problems, [[read.N]] in problems.toml
 }
 ```
 
@@ -117,11 +116,13 @@ Page {
 ```
 problems.toml {
   schema: String                                // "1.0"
-  problem: Map<ProblemID, List<Problem>>        // [[problem.N]]: the problems of the row whose cell is N
+  read: Map<ProblemID, List<Problem>>           // [[read.N]]: the problems of the row whose cell is N
   verifier: Map<BatchID, List<VerifierError>>   // only on a batch saved anyway
 }
 
 Problem {
+  pdf_id: PdfID                   // where: the row's input
+  page: u16                       //   and page
   type: ProblemType
   answer: Option<String>          // the owner's, where the type takes one
   batch: Option<BatchID>          // saved_earlier: the batch that has the order
@@ -131,7 +132,7 @@ Problem {
 
 VerifierError {                   // a finding of the verifier as data
   check: VerifierCheck
-  pdf: Option<PdfID>
+  pdf_id: Option<PdfID>
   page_start: Option<u16>
   page_end: Option<u16>
   order_id: Option<String>
