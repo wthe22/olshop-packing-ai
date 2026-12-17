@@ -3,52 +3,69 @@
 The owner's draft of a date's files for v0.11 ([R-APP-21](app.md), [Q-APP-31](../software-design/questions/app.md)).
 Not the design and not built; the design in force is [files.md](../software-design/data/files.md). The owner's
 form (2026-12-17): "inputs (PDF) + config snapshots (rules) ---> + parser --> output PDF, parse result
-snapshots, summary". The goal: "to be able to reparse/fix batch or dates in case i got my parser.toml wrong".
+snapshots, summary". The goal: "to be able to reparse/fix batch or dates in case i got my parser.toml wrong";
+and "each file has clear scope and no messy reads everywhere".
 
 ## The files
 
 - `day.toml`: what went in and what the owner did: the inputs, the rules as used, the batches, the prints,
-  the reprints. Only what a reparse does not change: a reparse reads it and writes nothing to it.
+  the reprints. A reread reads it and writes nothing to it.
 - `pages.csv`: the read, one row for every page of every input; a page is never skipped. A gap, or pages
-  missing at an input's end, is invalid data. A reparse writes it again.
-- `problems.toml`: what went wrong in the read, and the owner's answers to it (the owner's choice,
-  2026-12-17). A reparse keeps an answer while the same problem comes up on the same page.
-- `summary.toml`: the order contents the rows point to, and the totals a summary shows. Kept, never removed;
-  it names shops, never accounts, and depends on no setting. It holds the SHA-256 of the other three.
+  missing at an input's end, is invalid data.
+- `problems.toml`: what went wrong in the read, and the owner's answers to it. A reread keeps an answer while
+  the same problem comes up on the same page.
+- `order-contents.toml`: what the orders are packed with, as now (1.1, [files](../software-design/data/files.md)).
+- `summary.toml`: the counts every summary shows, by shop, never by account; small, so many dates read fast.
+  It holds the SHA-256 of the read's three other files, written with it.
+- `day.toml` and `summary.toml` end with their seal, `# sha256: <hex>` of the text before it.
+- A reread writes `pages.csv`, `problems.toml`, `order-contents.toml`, `summary.toml` and the group PDFs again.
 - Stored twice, checked by the verifier: an input's batch (`day.toml`, every row); a problem's page (its row's
-  `problem_id`, its `pdf_id` and `page`); a batch's group codes (its rule, its `groups`); the totals (`summary.toml`,
-  counted again from `pages.csv`).
-- A reparse writes `pages.csv`, `problems.toml`, `summary.toml` and the group PDFs again. `orders.csv` and
-  `order-contents.toml` are gone. From 3.2, the migration reads the stored inputs again.
+  `problem_id`, its `pdf_id` and `page`); a batch's group codes (its rule, its `groups`); the counts
+  (`summary.toml`, counted again from `pages.csv`).
+- From 3.2, the migration reads the stored inputs again, on the dev PC (the owner's words: "i can migrate it
+  with dev pc"). Every date of the owner's data keeps its inputs today; one without stops it, named.
+
+## Who reads what
+
+| Reader | Reads |
+|---|---|
+| The panel, a date at a time | `day.toml` (its inputs, its reprints), `summary.toml` (its orders) |
+| Day screen | `day.toml`, `summary.toml`, `problems.toml`; `pages.csv` when **Left out** opens or a group PDF is made again |
+| A summary of a batch or a date, of all accounts or one | `day.toml`, `summary.toml`, `order-contents.toml`, `problems.toml` |
+| Stats | `summary.toml`, `order-contents.toml` |
+| Search | `summary.toml` first: a date whose shops, couriers, items and ship-by dates cannot match is passed over; else `pages.csv`, `order-contents.toml`, `day.toml` |
+| Reprint | `day.toml`, then `pages.csv` of each order's date |
+| Saved earlier, the 7 dates before | `pages.csv` |
+| Reread | `day.toml`, `problems.toml` (its answers), the stored inputs |
 
 ## `day.toml`
 
 ```
 day.toml {
-  schema: String                                 // "4.0"
-  date: Date                                     // equals the folder's name
-  input_pdfs: Map<PdfID, LabelPdf>
-  label_sort_rules: Map<RuleID, LabelSortRule>   // each plan a live batch used, as it was
-  print_batches: Map<BatchID, PrintBatch>        // the live batches
+  schema: String                          // "4.0"
+  date: Date                              // equals the folder's name
+  input_pdfs: Map<PdfID, InputPdf>
+  sort_rules: Map<RuleID, SortRule>       // each plan a live batch used, as it was
+  print_batches: Map<BatchID, PrintBatch> // the live batches
   reprints: List<Reprint>
-}                                                // then: # sha256: <hex> of the text before it
+}
 
-LabelPdf {
-  filename: String                // the name it had when it was chosen
+InputPdf {
+  file_name: String               // the name it had when it was chosen
   size: u64
-  hash_sha256: Sha256             // stored as {batch} Input {pdf} {first 12}.pdf
+  sha256: Sha256                  // stored as {batch} Input {pdf} {first 12}.pdf
   page_count: u16                 // pages.csv has a row for each
   create_time: Datetime           // of the chosen file
   modify_time: Datetime
 }
 
-LabelSortRule {
+SortRule {
   name: String                    // the rule's, or Custom - Batch n when changed for the batch (D-RULES-7)
   order_by: LabelOrder            // [] is the read order
-  groups: List<LabelGroupRule>
+  groups: List<GroupRule>
 }
 
-LabelGroupRule {
+GroupRule {
   code: String                    // 1-3 letters or digits, unique in the rule
   name: String                    // unique in the rule
   filter: Option<String>          // none: takes every order left; only the last group
@@ -59,15 +76,15 @@ LabelOrder = List<String>         // "field asc" or "field desc"; each field onc
 
 PrintBatch {
   create_time: Datetime           // first save
-  modify_time: Datetime           // newest save (an amend); a reparse leaves it
+  modify_time: Datetime           // newest save (an amend); a reread leaves it
   input_pdfs: List<PdfID>         // reading order
   sort_rule_id: RuleID
   groups: List<PrintGroup>        // one per group of the rule as used, in its order
 }
 
 PrintGroup {
-  code: String                    // LabelGroupRule.code
-  file_name: Option<String>       // given for this batch; none: {batch}-{code} {name} x{count}.pdf
+  code: String                    // GroupRule.code
+  output_path: Option<Path>       // given for this batch; none: {batch}-{code} {name} x{count}.pdf
   press_print_time: Option<Datetime>  // when Print last opened its preview
   is_printed: bool                // the owner's tick
 }
@@ -75,7 +92,13 @@ PrintGroup {
 Reprint {
   number: u8                      // 1, 2, … within the date
   output_path: Path               // Reprint {n} x{count}.pdf
-  order_ids: List<String>         // printing order
+  orders: List<ReprintOrder>      // printing order
+}
+
+ReprintOrder {                    // where its copy is: no date is searched
+  date: Date
+  batch_id: BatchID               // an order can be saved in two batches of a date (D-UI-37)
+  order_id: String
 }
 ```
 
@@ -110,7 +133,7 @@ Page {
   province: String                // part 1; empty: not printed or not read
   city: String                    // part 1
   district: String                // part 1
-  problem_id: Option<ProblemID>   // its problems, [[read.N]] in problems.toml
+  problem_id: Option<ProblemID>   // its problems, [read.N] in problems.toml
 }
 ```
 
@@ -134,9 +157,9 @@ PageProblems {                    // what the page's lines need, then its proble
 Problem {
   type: ProblemType
   answer: Option<String>          // the owner's, where the type takes one
-  batch: Option<BatchID>          // saved_earlier: the batch that has the order
-  printed: Option<u16>            // qty_total_differs: the Qty Total printed
-  counted: Option<u16>            //   and the item lines' sum
+  batch_id: Option<BatchID>       // saved_earlier: the batch that has the order
+  printed_quantity: Option<u16>   // qty_total_differs: the Qty Total printed
+  counted_quantity: Option<u16>   //   and the item lines' sum
 }
 
 VerifierError {                   // a finding of the verifier as data
@@ -146,7 +169,7 @@ VerifierError {                   // a finding of the verifier as data
   page_end: Option<u16>
   order_id: Option<String>
   shop: Option<String>            // the order's shop, when it names an order
-  group: Option<String>           // PrintGroup.code
+  group_code: Option<String>      // PrintGroup.code
 }
 ```
 
@@ -175,55 +198,44 @@ problems = [
 
 ## `summary.toml`
 
-Every summary is made from `day.toml`, `summary.toml` and `problems.toml`, never from `pages.csv`: of a batch,
-of a date and of many dates, of all accounts or of one. It counts by shop; a summary of all accounts adds
-the shops up, one account's adds its shops, found in `config.toml` when shown. Units are the picks summed.
-The panel and Stats check `summary.toml`'s own seal only; the SHA-256 of the others are checked when a date
-opens.
+A summary of all accounts adds the shops up; one account's adds its shops, found in `config.toml` when shown.
+Units are the picks summed. The panel and Stats check its seal only; the SHA-256 it holds are checked when a
+date opens.
 
 ```
 summary.toml {
   schema: String                  // "1.0"
-  day_sha256: Sha256              // the seal of day.toml as written
-  pages_csv_sha256: Sha256        // of pages.csv as written
+  pages_sha256: Sha256            // of pages.csv as written
   problems_sha256: Sha256         // of problems.toml as written
-  auto_increment: OrderContentID  // the next free content ID
-  order_content: Map<OrderContentID, OrderContent>
-  pdf_summary: Map<PdfID, PdfSummary>
-  batch_summary: Map<BatchID, BatchSummary>
-}                                 // then: # sha256: <hex> of the text before it
-
-OrderContent { items: List<ItemPick> }   // sorted by name, variant, quantity
+  order_contents_sha256: Sha256   // of order-contents.toml as written
+  pdf_summaries: Map<PdfID, PdfSummary>
+  batch_summaries: Map<BatchID, BatchSummary>
+}
 
 PdfSummary {                      // an input, shared by the shops of its orders
   order_count: u16                // its copies written
   shops: List<String>             // the shops of its orders, each once, sorted
   left_out: List<LeftOutCount>    // its pages not written, by why: the ledger's brackets
-  problems: List<ProblemCount>    // its read problems, by type, every type; a screen counts the warnings
-  verifier_errors: u16            // the verifier's errors naming it
+  problems: List<ProblemCount>    // its read problems, every type; a screen counts the warnings
+  verifier_error_count: u16       // the verifier's errors naming it
 }
 
-LeftOutCount { type: ProblemType, pages: u16 }
-ProblemCount { type: ProblemType, count: u16 }
+LeftOutCount { type: ProblemType, page_count: u16 }
+ProblemCount { type: ProblemType, page_count: u16 }
 
-BatchSummary {
-  group_files: List<GroupFile>    // the groups with a file, in PrintBatch.groups' order
-  shops: List<ShopSummary>        // the batch's orders, by shop
-}
-
-GroupFile { code: String, output_path: Path }    // the group PDF's name
+BatchSummary { shops: List<ShopSummary> }
 
 ShopSummary {
   shop: String                    // as pages.csv holds it; empty: no sender
   order_count: u16
   earliest_ship_by_date: Option<Date>
   latest_ship_by_date: Option<Date>
-  couriers: List<CourierStats>    // most orders first
+  couriers: List<CourierCount>    // most orders first
   picking_list: List<ItemPick>    // its units per item
   groups: List<GroupSummary>      // its orders in each group that has any
 }
 
-CourierStats { courier: Option<CourierCode>, orders: u16 }   // none: Unknown
+CourierCount { courier_code: Option<CourierCode>, order_count: u16 }   // none: Unknown
 
 GroupSummary {
   code: String                    // PrintGroup.code
@@ -234,14 +246,14 @@ GroupSummary {
 OrderContentSummary {
   content_id: OrderContentID
   order_count: u16
-  first_output_page: u16         // where it first prints in the group PDF: every shop's contents sort by it
+  first_output_page: u16          // where it first prints in the group PDF: every shop's contents sort by it
 }
 ```
 
 ## The types the files share
 
 ```
-ItemPick {
+ItemPick {                        // as in order-contents.toml
   name: String
   variant: String                 // empty for `Default` or none
   quantity: u16
@@ -264,5 +276,6 @@ Datetime       = 2026-10-07T14:26:00+07:00
 
 ## Open
 
-- The name of `summary.toml`, now that it holds the order contents too.
-- A group PDF a reparse changes keeps its tick in `day.toml`, though the pages printed were the old ones.
+- A group PDF a reread changes keeps its tick in `day.toml`, though the pages printed were the old ones.
+- `config.toml` names the rule's parts `label_sort_rules`, `label_groups` and `label_order`; the snapshot
+  `sort_rules`, `groups` and `order_by`. One of the two takes the other's names.
