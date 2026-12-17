@@ -9,11 +9,10 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-17)
 
-- **v0.11 is built on branch `v0.11`**, in its own checkout `D:\workspace\software\olshop-packing-ai-v0.11`
-  (its `target\` is this checkout's); a session there commits and pushes to `origin v0.11`. The owner's words
-  of 2026-12-17: "start a new branch for v0.11 dev", "schema change and major breaking stuffs should be
-  v0.11". `main` stays v0.10 until its release: only changes that touch no stored data and no screen's
-  workflow ("the ones that is safe to implement (no breaking schemas or ui workflow) before release").
+- **v0.11 is built on branch `v0.11`, in this checkout, once v0.10.0 is released** (the owner's words of
+  2026-12-18: "do it here"). The owner's words of 2026-12-17: "start a new branch for v0.11 dev", "schema
+  change and major breaking stuffs should be v0.11". `main` stays v0.10 until its release: only changes that
+  touch no stored data and no screen's workflow.
 - **Next, once v0.10.0 is released: v0.11, reminders** ([v0.11-reminders.md](v0.11-reminders.md)). The
   owner's words of 2026-12-17: "this will only be a plan for the future": nothing of it is built in a
   v0.10 build. The owner chose a new file for the reminders, its name still open
@@ -24,6 +23,9 @@ The status block holds the handoffs since the last release, newest first. A rele
   2026-12-17: "all schema changes go to next version, v0.11. then for this release only ui changes"; "i need
   a thorough review of day.toml schema". It opens v0.11, before the reminders' code, so every change to the
   date's files is one migration.
+- **v0.11 also: Search reads only what its filter needs** (the owner's words of 2026-12-18: "let it be at
+  v0.11a"): no date's file read that cannot change what it finds; the date files' draft names what each
+  filter reads ([day-toml-draft.md](../../reviews/day-toml-draft.md), *Who reads what*).
 - **v0.11 also: check the code of a one-off group** (Sort screen › **Add group**). The owner's words of
   2026-12-17: "note this down for v0.11 check". A code in `config.toml` must be 1 to 3 letters or digits,
   once in its rule ([config.md](../../software-design/rules-file/config.md)); a one-off group's code is taken

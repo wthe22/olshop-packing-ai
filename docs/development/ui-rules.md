@@ -145,6 +145,9 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   name (D-UI-44, the owner's words: "the add button right aligned with just a + icon").
 - **Columns keep set shares.** A table whose text varies (patterns, chips) gives its columns set widths, so
   one long value never pushes the rest aside (the owner's words: "not evenly distributed").
+- **Data that could be long is folded.** A list of found items (orders, pages, warnings) that could run long
+  stands as one line, its count and ▸, closed at first; a press opens it (the owner's words: "for data that
+  could be long, this feature is required").
 - **A rare thing never gets a column.** What most rows lack (warnings, errors) goes on a line under its row,
   only on the rows that have it; a column for it is width lost on every row, most of all in a window
   ([space is shared out](#before-building); the owner's words: "warnings/errors rarely happens so this is a
