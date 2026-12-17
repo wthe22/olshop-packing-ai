@@ -9,6 +9,11 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-17)
 
+- **v0.11 is built on branch `v0.11`**, in its own checkout `D:\workspace\software\olshop-packing-ai-v0.11`
+  (its `target\` is this checkout's); a session there commits and pushes to `origin v0.11`. The owner's words
+  of 2026-12-17: "start a new branch for v0.11 dev", "schema change and major breaking stuffs should be
+  v0.11". `main` stays v0.10 until its release: only changes that touch no stored data and no screen's
+  workflow ("the ones that is safe to implement (no breaking schemas or ui workflow) before release").
 - **Next, once v0.10.0 is released: v0.11, reminders** ([v0.11-reminders.md](v0.11-reminders.md)). The
   owner's words of 2026-12-17: "this will only be a plan for the future": nothing of it is built in a
   v0.10 build. The owner chose a new file for the reminders, its name still open
