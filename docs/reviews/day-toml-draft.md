@@ -8,13 +8,12 @@ reduce compute load when showing summary (like cache)".
 ## The two files
 
 - `day.toml` holds the truth: only what cannot be made again from the other files.
-- `summary.toml` is a cache, made from the date's files and its stored inputs, never read for a decision. It
-  names the seal of the `day.toml` it was made from; with another seal, or when it does not read, it is made
-  again. A save writes it in the same change as the others; read-only writes none and keeps it in memory.
+- `summary.toml` holds what the reading found, so a summary is shown without reading the inputs again. It
+  is a file of the date like the others, written in the same change, never removed. It is neutral: it names
+  shops, never accounts, and depends on no setting. It holds the SHA-256 of the other three files.
 - `orders.csv` (2.2) and `order-contents.toml` (1.1) stay as they are.
 - From 3.2, the migration writes `day.toml` 4.0 and makes `summary.toml` by reading the stored inputs again:
   3.2 keeps its warnings as text, which is never parsed.
-- An account's summary still counts from `orders.csv`: the cache holds the date's totals for all accounts.
 
 ## `day.toml`
 
@@ -22,8 +21,6 @@ reduce compute load when showing summary (like cache)".
 day.toml {
   schema: String                                 // "4.0"
   date: Date                                     // equals the folder's name
-  orders_csv_sha256: Sha256                      // of orders.csv as written
-  order_contents_sha256: Sha256                  // of order-contents.toml as written
   input_pdfs: Map<PdfID, LabelPdf>
   label_sort_rules: Map<RuleID, LabelSortRule>   // each plan a live batch used, as it was
   print_batches: Map<BatchID, PrintBatch>        // the live batches
@@ -80,10 +77,12 @@ Reprint {
 ```
 summary.toml {
   schema: String                  // "1.0"
-  day_sha256: Sha256              // the seal of the day.toml it was made from
+  day_sha256: Sha256              // the seal of day.toml as written
+  orders_csv_sha256: Sha256       // of orders.csv as written
+  order_contents_sha256: Sha256   // of order-contents.toml as written
   pdf_summary: Map<PdfID, PdfSummary>
   batch_summary: Map<BatchID, BatchSummary>
-}
+}                                 // then: # sha256: <hex> of the text before it
 
 PdfSummary {                      // an input; a batch's orders, ship-by dates and couriers are its inputs' summed
   page_count: u16
