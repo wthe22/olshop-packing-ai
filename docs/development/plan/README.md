@@ -7,8 +7,13 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-16)
+## Status (2026-12-17)
 
+- **Next, once v0.10.0 is released: v0.11, reminders** ([v0.11-reminders.md](v0.11-reminders.md)). The
+  owner's words of 2026-12-17: "this will only be a plan for the future": nothing of it is built in a
+  v0.10 build. The owner chose a new file for the reminders, its name still open
+  ([Q-APP-30](../../software-design/questions/app.md)), and a reminder marked done when its order is saved
+  ([D-APP-66](../../software-design/decisions/reminders.md)).
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
 - **Handoff of 2026-12-17 (latest) — v0.10.0-beta.1: the first beta.** The owner's words of 2026-12-17,
