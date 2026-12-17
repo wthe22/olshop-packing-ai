@@ -21,7 +21,18 @@ The status block holds the handoffs since the last release, newest first. A rele
   date's files is one migration.
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
-- **Handoff of 2026-12-17 (latest) — v0.10.0-beta.2: logos by their hash; Try disabled; the tabs stay;
+- **Handoff of 2026-12-17 (latest) — v0.10.0-beta.2: each input's orders, pages left out and warnings;
+  schema changes only in an alpha.** The owner's words of 2026-12-17: "at summary, inputs should also display
+  order count and number of left out pages, and warnings/errors per pdf", "dont include written row and left
+  out details", "did you make the warning/error hidable too?", "dont put the warnings/errors as a column"
+  ([D-LABEL-36](../../software-design/decisions/summaries.md)); "breaking schema changes are only allowed on
+  alpha versions" ([D-APP-67](../../software-design/decisions/versions.md)). New UI rules: *Space is shared
+  out, never given*, *A rare thing never gets a column*. No stored data changed; no migration. What to try:
+  a batch's and a day's **Summary** › Inputs, in a small window too: the count under a file's name opens its
+  errors and warnings, **Hide** under a long list; a day batch's line counts its own; **Save PDF**, a file
+  of many warnings going on over the page. Where to answer: in chat. With each answer: change the part named
+  ([UI log](../ui-log.md#summary-inputs), look 4).
+- **Handoff of 2026-12-17 — v0.10.0-beta.2: logos by their hash; Try disabled; the tabs stay;
   Check of the 7 dates before.** The owner's words of 2026-12-17: "i cant move a known logo between label
   profiles. make the hash also visible in edit mode. only in edit mode. check if there are any other gaps in
   editing", "when reading pdfs if any all enabled profile cannot match a page/label, offer to match from

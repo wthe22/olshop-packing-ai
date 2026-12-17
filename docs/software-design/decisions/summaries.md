@@ -106,3 +106,38 @@ pick table already read well ([D-UI-28](ui-screens.md)), so the paper takes it.
 
 **Applies to.** [summary PDF](../labels/summary-pdf.md), [day summary](../labels/day-summary.md),
 [range summary PDF](../labels/range-summary.md).
+
+## D-LABEL-36 — Each input shows its orders, its pages left out and what names it
+
+**Decision.** In a summary's Inputs, on the screen and in the PDF, each input PDF shows the orders written
+from it and its pages in no written copy (its repeats, its orders saved earlier and its pages not read as
+labels), and under it each error and then each warning that names it; not its pages written, nor why its
+pages were left out. The screen adds the columns *Orders* and *Left out*; how many errors and warnings name
+a file (*1 error · 29 warnings*) is a line under its name, only for a file that has any, since they are
+rare and a column for them would take a window's room from every file. They are closed at first: that line
+opens them under the file, a list of more than four with **Hide** under its last line too, the word *Error* or *Warning* in its colour on the first of its kind, with no rule
+between them and the file. The totals of the columns stand on a batch's line on the day summary, its errors and
+warnings counted after its name (*Batch 1 · 24 files · 1 error · 1 warning*), and in a *Total* row last; the sentence of pages read, written and left out, with why, is the PDF's only. The PDF adds, in the
+file's ruled row and 4 mm in, the line *128 orders · 2 pages left out · 1 warning*, counted as on the
+screen, its pages left out and its errors and warnings only when there are any (*9 orders*), then *Error: …* and *Warning: …*, every one, as paper cannot fold; a file of more than six lines
+breaks between them over the page, its name again at the top of the next, marked *(continued)*. On the
+day summary a batch stays on one page only when it takes a third of a page or less (it was: when it fits
+on one, [D-LABEL-32](#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)),
+so a batch made long by its findings no longer leaves a page half empty and the bar *Inputs* alone; its
+files on the next page stand under *Inputs · Batch 1 · 24 files (continued)*. A batch's Warnings part lists only the errors and warnings that name no input, then *1 error
+under Inputs* and *3 warnings under Inputs*, each a line, so each is printed once. Why pages were left out names each kind there is,
+in the PDF's ledger too: *(1 repeat, 2 not read)*, no longer *(1 repeats, 0 saved earlier)*. All of it is
+counted from what `day.toml` 3.2 already holds: no stored data changed.
+
+**Why.** The owner's words (2026-12-17): "at summary, inputs should also display order count and number of
+left out pages, and warnings/errors per pdf. this needs ui adjustments"; and "since v0.10 is already beta,
+all schema changes go to next version, v0.11. then for this release only ui changes"
+([D-APP-67](versions.md), [Q-APP-31](../questions/app.md)); and, on a first build with a *Written* column
+and why beside each count: "dont include written row and left out details"; and, on the first three of
+a file's findings with the rest behind **Details**: "did you make the warning/error hidable too? in case
+its long or to make it look clean. we can also make it just say N warnings N errors if its hidden"; and, on a column *Warnings*: "dont put
+the warnings/errors as a column. in windowed mode it will take space. put it below. warnings/errors rarely
+happens so this is a real waste of space".
+
+**Applies to.** [Summary](../ui/summary.md), [summary PDF](../labels/summary-pdf.md),
+[day summary](../labels/day-summary.md).

@@ -8,7 +8,8 @@ use packing_engine::ids::{BatchId, CourierCode, PdfId};
 use packing_engine::label_order::LabelOrder;
 use packing_engine::orders::{short_name, shown_variation};
 use packing_engine::record::{
-    AccountCount, BatchSaved, LeftOutReason, SCHEMA, SavedOrder, account_counts, order_units,
+    AccountCount, BatchSaved, LeftOutReason, SCHEMA, SavedFinding, SavedOrder, account_counts,
+    order_units,
 };
 use packing_engine::sorting::{REST_CODE, REST_NAME};
 use packing_engine::workflows::{Courier, courier_name};
@@ -217,18 +218,7 @@ pub(crate) fn facts(record: &BatchSaved, whole: &BatchSaved, of: &SummaryFacts<'
             account_rows(&account_counts([whole], of.accounts)),
         ))
     });
-    let warnings = section(
-        "Warnings",
-        if record.warnings.is_empty() {
-            vec![Row::new("none")]
-        } else {
-            record
-                .warnings
-                .iter()
-                .map(|w| Row::new(w.text.clone()))
-                .collect()
-        },
-    );
+    let warnings = section("Warnings", warning_rows(record));
     let before = accounts.into_iter().chain([
         Part::Counts(section("Couriers", courier_rows(&record.orders, couriers))),
         Part::Facts(warnings),
@@ -246,6 +236,36 @@ pub(crate) fn facts(record: &BatchSaved, whole: &BatchSaved, of: &SummaryFacts<'
             Part::Facts(versions),
         ])
         .collect()
+}
+
+/// The errors and then the warnings that name no input, then how many stand under their input in
+/// Inputs, errors first; *none* for neither.
+fn warning_rows(record: &BatchSaved) -> Vec<Row> {
+    let named = |findings: &[SavedFinding]| findings.iter().filter(|f| f.pdf.is_some()).count();
+    let unnamed = |findings: &'_ [SavedFinding]| {
+        findings
+            .iter()
+            .filter(|f| f.pdf.is_none())
+            .map(|f| f.text.clone())
+            .collect::<Vec<_>>()
+    };
+    let under = [
+        (named(&record.errors), "error", "errors"),
+        (named(&record.warnings), "warning", "warnings"),
+    ]
+    .into_iter()
+    .filter(|(n, ..)| *n > 0)
+    .map(|(n, one, many)| Row::new(format!("{} under Inputs", count(n, one, many))));
+    let rows: Vec<Row> = unnamed(&record.errors)
+        .into_iter()
+        .map(|text| Row::new(format!("Error: {text}")))
+        .chain(unnamed(&record.warnings).into_iter().map(Row::new))
+        .chain(under)
+        .collect();
+    match rows.is_empty() {
+        true => vec![Row::new("none")],
+        false => rows,
+    }
 }
 
 /// The batch's sort rule as it saved it: the rule's label order, then each group with its filter and
@@ -307,18 +327,113 @@ pub(crate) fn batch_inputs(
         files: record
             .inputs
             .iter()
-            .map(|input| InputFile {
-                name: input.filename.clone(),
-                pages: input.page_count,
-                hash: input.sha256.short().to_string(),
-                shops: shops.get(&input.pdf).cloned().unwrap_or_default(),
+            .map(|input| {
+                let naming = |findings: &[SavedFinding]| -> Vec<String> {
+                    findings
+                        .iter()
+                        .filter(|f| f.pdf == Some(input.pdf))
+                        .map(|f| f.text.clone())
+                        .collect()
+                };
+                InputFile {
+                    name: input.filename.clone(),
+                    pages: input.page_count,
+                    hash: input.sha256.short().to_string(),
+                    shops: shops.get(&input.pdf).cloned().unwrap_or_default(),
+                    orders: record.orders.iter().filter(|o| o.pdf == input.pdf).count() as u32,
+                    left_out: left_out(record, Some(input.pdf)).total(),
+                    warnings: naming(&record.warnings),
+                    errors: naming(&record.errors),
+                }
             })
             .collect(),
         ledger: ledger(record),
     }
 }
 
-/// The PDF's rows of a batch's inputs: each input with its pages and its short hash, then the
+/// Pages in no written copy, by why: a repeat's, an order's saved on an earlier batch, and pages
+/// not read as labels.
+#[derive(Clone, Copy, Default)]
+struct LeftOut {
+    repeats: u32,
+    earlier: u32,
+    unread: u32,
+}
+
+impl LeftOut {
+    fn total(&self) -> u32 {
+        self.repeats + self.earlier + self.unread
+    }
+}
+
+/// The pages in no written copy, by why: of `pdf`, or of every input for none.
+fn left_out(record: &BatchSaved, pdf: Option<PdfId>) -> LeftOut {
+    let pages = |start: u16, end: u16| u32::from(end - start) + 1;
+    let mine = |of: PdfId| pdf.is_none_or(|pdf| pdf == of);
+    let mut left = LeftOut::default();
+    for copy in record.left_out.iter().filter(|l| mine(l.pdf)) {
+        match copy.reason {
+            LeftOutReason::Repeat { .. } | LeftOutReason::RepeatNoneKept => {
+                left.repeats += pages(copy.page_start, copy.page_end);
+            }
+            LeftOutReason::SavedEarlier { .. } => {
+                left.earlier += pages(copy.page_start, copy.page_end);
+            }
+        }
+    }
+    left.unread = record
+        .left_out_pages
+        .iter()
+        .filter(|l| mine(l.pdf))
+        .map(|l| pages(l.page_start, l.page_end))
+        .sum();
+    left
+}
+
+/// Why pages were left out, each kind there is: `1 repeat, 2 not read`; empty for none.
+fn left_out_kinds(left: LeftOut) -> String {
+    [
+        (left.repeats, "repeat", "repeats"),
+        (left.earlier, "saved earlier", "saved earlier"),
+        (left.unread, "not read", "not read"),
+    ]
+    .into_iter()
+    .filter(|(n, ..)| *n > 0)
+    .map(|(n, one, many)| count(n as usize, one, many))
+    .collect::<Vec<_>>()
+    .join(", ")
+}
+
+/// Each shop's name with its spaces kept from breaking: a name split over two lines reads as two shops.
+fn unbroken(shops: &[String]) -> Vec<String> {
+    shops
+        .iter()
+        .map(|shop| shop.replace(' ', "\u{a0}"))
+        .collect()
+}
+
+/// A file's line under its name: its orders, then its pages left out and how many errors and warnings
+/// name it, each only when there are any, as the screen counts them: `5 orders · 2 pages left out ·
+/// 1 error · 29 warnings`, `1 order`.
+fn input_line(file: &InputFile) -> String {
+    let mut parts = vec![count(file.orders as usize, "order", "orders")];
+    if file.left_out > 0 {
+        parts.push(format!(
+            "{} left out",
+            count(file.left_out as usize, "page", "pages")
+        ));
+    }
+    if !file.errors.is_empty() {
+        parts.push(count(file.errors.len(), "error", "errors"));
+    }
+    if !file.warnings.is_empty() {
+        parts.push(count(file.warnings.len(), "warning", "warnings"));
+    }
+    parts.join(" · ")
+}
+
+/// The PDF's rows of a batch's inputs: each input with its pages and its short hash, under them its
+/// orders and its pages left out, and each error and then each warning that names it; then the
 /// ledger: in bold on a batch's own summary; plain under the bold line that names the batch on the
 /// day summary.
 pub(crate) fn input_rows(inputs: &BatchInputs) -> Vec<Row> {
@@ -327,12 +442,16 @@ pub(crate) fn input_rows(inputs: &BatchInputs) -> Vec<Row> {
         .files
         .iter()
         .map(|file| {
-            Row::new(match file.shops.is_empty() {
+            let row = Row::new(match file.shops.is_empty() {
                 true => file.name.clone(),
-                false => format!("{} · {}", file.name, file.shops.join(", ")),
+                false => format!("{} · {}", file.name, unbroken(&file.shops).join(", ")),
             })
             .count(0, usize::from(file.pages), "page", "pages")
             .tail(file.hash.clone())
+            .note(input_line(file));
+            let errors = file.errors.iter().map(|e| format!("Error: {e}"));
+            let warnings = file.warnings.iter().map(|w| format!("Warning: {w}"));
+            errors.chain(warnings).fold(row, Row::note)
         })
         .chain([match inputs.batch {
             Some(_) => ledger,
@@ -397,51 +516,36 @@ pub(crate) fn courier_tally_rows(tally: &CourierTally, couriers: &[Courier]) -> 
 /// Where the batch's pages went.
 fn ledger(record: &BatchSaved) -> Ledger {
     let pages = |start: u16, end: u16| u32::from(end - start) + 1;
-    let read: u32 = record.inputs.iter().map(|i| u32::from(i.page_count)).sum();
-    let written: u32 = record
-        .orders
-        .iter()
-        .map(|o| pages(o.page_start, o.page_end))
-        .sum();
-    let (mut repeats, mut earlier) = (0, 0);
-    for left in &record.left_out {
-        match left.reason {
-            LeftOutReason::Repeat { .. } | LeftOutReason::RepeatNoneKept => {
-                repeats += pages(left.page_start, left.page_end);
-            }
-            LeftOutReason::SavedEarlier { .. } => earlier += pages(left.page_start, left.page_end),
-        }
-    }
-    let unread = record
-        .left_out_pages
-        .iter()
-        .map(|left| pages(left.page_start, left.page_end))
-        .sum();
+    let left = left_out(record, None);
     Ledger {
-        read,
-        written,
-        repeats,
-        earlier,
-        unread,
+        read: record.inputs.iter().map(|i| u32::from(i.page_count)).sum(),
+        written: record
+            .orders
+            .iter()
+            .map(|o| pages(o.page_start, o.page_end))
+            .sum(),
+        repeats: left.repeats,
+        earlier: left.earlier,
+        unread: left.unread,
     }
 }
 
-/// `<read> pages read = <written> written + <left> left out (<r> repeats, <s> saved earlier)`, and
-/// `, <n> not read` when pages could not be read as labels: the verifier reads it back.
+/// `<read> pages read = <written> written + <left> left out`, then why in brackets, each kind there
+/// is (`(1 repeat, 2 not read)`): the verifier reads the numbers back.
 fn ledger_text(ledger: Ledger) -> String {
-    let Ledger {
-        read,
-        written,
-        repeats,
-        earlier,
-        unread,
-    } = ledger;
-    let unread_text = match unread {
-        0 => String::new(),
-        n => format!(", {n} not read"),
+    let left = LeftOut {
+        repeats: ledger.repeats,
+        earlier: ledger.earlier,
+        unread: ledger.unread,
+    };
+    let kinds = match left_out_kinds(left) {
+        kinds if kinds.is_empty() => kinds,
+        kinds => format!(" ({kinds})"),
     };
     format!(
-        "{read} pages read = {written} written + {} left out ({repeats} repeats, {earlier} saved earlier{unread_text})",
-        repeats + earlier + unread
+        "{} pages read = {} written + {} left out{kinds}",
+        ledger.read,
+        ledger.written,
+        left.total()
     )
 }

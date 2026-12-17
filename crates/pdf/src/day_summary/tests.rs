@@ -135,8 +135,12 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
             Row::new(format!("Batch {batch} · 1 file")).bold(),
             Row::new("labels_1.pdf")
                 .count(0, 4, "page", "pages")
-                .tail("aaaaaaaaaaaa"),
-            Row::new("4 pages read = 3 written + 1 left out (1 repeats, 0 saved earlier)"),
+                .tail("aaaaaaaaaaaa")
+                .note("3 orders · 1 page left out · 1 warning")
+                .note(
+                    "Warning: Slip total differs for JY0000000002: printed 3, lines add up to 2.",
+                ),
+            Row::new("4 pages read = 3 written + 1 left out (1 repeat)"),
         ]
     };
     assert_eq!(
@@ -294,4 +298,45 @@ fn an_accounts_day_summary_has_its_batches_then_the_picks_then_the_contents() {
         })
         .collect();
     assert_eq!(kinds, ["facts", "counts", "inputs", "picks", "contents"]);
+}
+
+/// A batch whose files go on over a page names itself in the bar there, so the files on that page
+/// still say whose they are.
+#[test]
+fn a_batch_going_on_over_a_page_names_itself_in_the_bar_there() {
+    let Some(vendor) = vendor_dir() else {
+        eprintln!("skipped: run tools/get-pdfium.sh");
+        return;
+    };
+    let _guard = testkit::pdfium_lock();
+    let pdfium = crate::bind(&vendor).expect("bind pdfium");
+    let dir = TempDir::new("day-summary-long");
+    let path = dir.path().join("Day Summary.pdf");
+    let (mut first, second) = records();
+    let model = first.inputs[0].clone();
+    for n in 2..=40u8 {
+        first.inputs.push(packing_engine::record::InputPdf {
+            pdf: PdfId::new(n),
+            filename: format!("labels-pagi-{n:02}.pdf"),
+            ..model.clone()
+        });
+    }
+    let couriers = couriers();
+    let view = day_summary_view(&facts(&first, &second, &couriers));
+    write_view(&pdfium, &path, &view, "17:05").expect("write the day summary");
+    let doc = pdfium.load_pdf_from_file(&path, None).expect("open it");
+    let texts: Vec<String> = doc
+        .pages()
+        .iter()
+        .map(|page| page.text().expect("the page's text").all())
+        .collect();
+    let last = texts
+        .iter()
+        .position(|text| text.contains("labels-pagi-40.pdf"))
+        .expect("the last file is printed");
+    assert!(
+        texts[last].contains("Inputs · Batch 1 · 40 files (continued)"),
+        "{}",
+        texts[last]
+    );
 }

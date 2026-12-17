@@ -12,6 +12,11 @@ reading, presses and waiting. The owner is not a developer.
 - **Start from what the owner does there,** never from the file or the list behind it. Write it into the
   screen's design page first, in a few lines: what the owner comes to do, what is looked for first, the most
   it must hold, how two that look alike are told apart. A page that shows a file part by part is not a design.
+- **Space is shared out, never given.** The parts of a screen fight for its room, in a window too. Rank them
+  by how often the owner needs them: what is used every time gets room set aside for it; what is rare takes
+  none until it is there (a line under its row, a count that opens, never a column most rows leave empty).
+  Weigh this for every part added (the owner's words: "ui space is precious. components fight for it. some
+  must be prioritized, spaces reserved for it, some dont").
 - **Pick the model by what is shown,** then do what it does: the same part, in the same place, with the same
   word. Never a second way to do what another screen already does.
 
@@ -140,6 +145,10 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   name (D-UI-44, the owner's words: "the add button right aligned with just a + icon").
 - **Columns keep set shares.** A table whose text varies (patterns, chips) gives its columns set widths, so
   one long value never pushes the rest aside (the owner's words: "not evenly distributed").
+- **A rare thing never gets a column.** What most rows lack (warnings, errors) goes on a line under its row,
+  only on the rows that have it; a column for it is width lost on every row, most of all in a window
+  ([space is shared out](#before-building); the owner's words: "warnings/errors rarely happens so this is a
+  real waste of space").
 
 | The owner says | Change first |
 |---|---|
@@ -190,6 +199,7 @@ file (it rewraps whole files to 80 columns). The guards are `npm run check` and 
 
 - [ ] Drawn from what the owner does there, on the model that fits; used the shared parts; no value written
       outside `app.css`'s tokens.
+- [ ] Every part ranked for its room: the often used has it set aside, the rare takes none until it is there.
 - [ ] Every text in a texts module; buttons one short word or two; no trailing dots; no wall of text.
 - [ ] Looked at with hard data at 1536 × 800 and 1093 × 580, light and dark (`tools/look.mjs`), small parts
       zoomed in.

@@ -54,6 +54,16 @@ with the code:
 - [Improved] The courier question: New courier on a line of its own
   Under the couriers' buttons, with Try disabled, so a long list of couriers never puts it among them.
 
+### Batch and day summary
+- [New] Each input shows its orders, its pages left out, and its warnings
+  Inputs has the columns Orders and Left out. Under a file that has any, a line says how many errors and warnings name it (1 error · 29 warnings); a press on it opens them. The totals stand in the columns, in a Total row and on each batch's line of the day summary, in place of the line of pages read; a batch's line also says how many errors and warnings its files have. Warnings lists those that name no file, then how many errors and how many warnings stand under Inputs, a line each.
+
+### Summary PDFs
+- [New] Each input shows its orders, its pages left out, and its warnings
+  Under each file, a line of its orders, its pages left out and how many errors and warnings name it (each only when there are any), then each of them. A shop's name no longer breaks over two lines. A file with many goes on over the page under its name, and on the day summary a long batch too, under its name again, no longer leaving a page half empty.
+- [Fixed] Why pages were left out names only the kinds there are
+  (1 repeat, 2 not read), no longer (1 repeats, 0 saved earlier).
+
 ### Parse rules
 - [New] A logo is added or moved by its hash
   In Edit, a profile's logos show their hash and description, with + Add and ×. To move one, add its hash in the other profile and take it out of this one.

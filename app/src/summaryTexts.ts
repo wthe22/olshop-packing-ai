@@ -3,7 +3,6 @@
 
 import { count } from "./count";
 import { formatShortDay } from "./dates";
-import type { Ledger } from "./lib/api/summary";
 
 export const summaryTexts = {
   batch: (n: number) => `Summary · Batch ${n}`,
@@ -24,6 +23,8 @@ export const summaryTexts = {
     file: "File",
     shops: "Shops",
     pages: "Pages",
+    leftOut: "Left out",
+    total: "Total",
     hash: "Hash",
     number: "No.",
     items: "Items",
@@ -57,8 +58,12 @@ export const summaryTexts = {
   },
   // A name's part of the orders beside its bar: `42%`, `<1%` for a part too small to show.
   share: (part: number) => (part > 0 && part < 0.005 ? "<1%" : `${Math.round(part * 100)}%`),
+  // The mark before a warning or an error under its input.
+  finding: { warning: "Warning", error: "Error" },
+  // The word after a count of errors or of warnings, whose number stands in its colour.
+  // Under a long opened list of a file's errors and warnings: closes it.
+  hide: "Hide",
+  findingWord: (n: number, error: boolean) => (error ? (n === 1 ? "error" : "errors") : n === 1 ? "warning" : "warnings"),
   // The inputs of one batch of the day summary.
   inputsOf: (batch: number, files: number) => `Batch ${batch} · ${count(files, "file", "files")}`,
-  ledger: ({ read, written, repeats, earlier, unread }: Ledger) =>
-    `${count(read, "page", "pages")} read · ${written} written · ${repeats + earlier + unread} left out (${count(repeats, "repeat", "repeats")}, ${earlier} saved earlier${unread > 0 ? `, ${unread} not read` : ""})`,
 };

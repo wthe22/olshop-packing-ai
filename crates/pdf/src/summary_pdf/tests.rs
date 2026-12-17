@@ -4,7 +4,9 @@ use jiff::civil::date;
 use packing_engine::accounts::Account;
 use packing_engine::ids::{CourierCode, PdfId};
 use packing_engine::label_order::LabelOrder;
-use packing_engine::record::{BatchSaved, OutputFile, of_account};
+use packing_engine::record::{
+    BatchSaved, LeftOutPages, OutputFile, PageReason, SavedFinding, of_account,
+};
 use packing_engine::workflows::Courier;
 use pdfium_render::prelude::*;
 use testkit::{TempDir, batch, vendor_dir};
@@ -244,19 +246,16 @@ fn the_facts_page_says_what_the_batch_is() {
                     Row::new("Unknown").count(0, 1, "order", "orders"),
                 ]
             ),
-            section(
-                "Warnings",
-                vec![Row::new(
-                    "Slip total differs for JY0000000002: printed 3, lines add up to 2."
-                )]
-            ),
+            section("Warnings", vec![Row::new("1 warning under Inputs")]),
             section(
                 "Inputs",
                 vec![
                     Row::new("labels_1.pdf")
                         .count(0, 4, "page", "pages")
-                        .tail("aaaaaaaaaaaa"),
-                    Row::new("4 pages read = 3 written + 1 left out (1 repeats, 0 saved earlier)")
+                        .tail("aaaaaaaaaaaa")
+                        .note("3 orders · 1 page left out · 1 warning")
+                        .note("Warning: Slip total differs for JY0000000002: printed 3, lines add up to 2."),
+                    Row::new("4 pages read = 3 written + 1 left out (1 repeat)")
                         .bold(),
                 ]
             ),
@@ -279,6 +278,7 @@ fn the_facts_page_says_what_the_batch_is() {
 
 #[test]
 fn an_input_names_the_shops_of_its_orders_beside_its_file() {
+    // Each shop's spaces do not break, so a name never splits over two lines.
     let record = record();
     let (accounts, couriers) = (accounts(), couriers());
     let shops = BTreeMap::from([(
@@ -305,10 +305,100 @@ fn an_input_names_the_shops_of_its_orders_beside_its_file() {
     let rows = super::content::input_rows(&batches[0]);
     assert_eq!(
         rows[0],
-        Row::new("labels_1.pdf · Toko Alfa, Toko Beta")
+        Row::new("labels_1.pdf · Toko\u{a0}Alfa, Toko\u{a0}Beta")
             .count(0, 4, "page", "pages")
             .tail("aaaaaaaaaaaa")
+            .note("3 orders · 1 page left out · 1 warning")
+            .note("Warning: Slip total differs for JY0000000002: printed 3, lines add up to 2.")
     );
+}
+
+#[test]
+fn an_input_counts_its_orders_and_pages_left_out_and_lists_what_names_it() {
+    let mut record = record();
+    record.left_out_pages.push(LeftOutPages {
+        pdf: PdfId::new(1),
+        page_start: 5,
+        page_end: 6,
+        reason: PageReason::NotALabel,
+    });
+    record.warnings.push(SavedFinding {
+        pdf: None,
+        text: "Courier unknown for JY0000000009.".into(),
+    });
+    record.errors.push(SavedFinding {
+        pdf: Some(PdfId::new(1)),
+        text: "A page is in two copies.".into(),
+    });
+    let inputs = super::content::batch_inputs(&record, None, &NO_SHOPS);
+    let file = &inputs.files[0];
+    assert_eq!(
+        (file.orders, file.left_out),
+        (3, 3),
+        "the repeat's page and the two not read"
+    );
+    assert_eq!(
+        file.warnings,
+        ["Slip total differs for JY0000000002: printed 3, lines add up to 2."]
+    );
+    assert_eq!(file.errors, ["A page is in two copies."]);
+    assert_eq!(
+        super::content::input_rows(&inputs)[0].notes,
+        [
+            "3 orders · 3 pages left out · 1 error · 1 warning",
+            "Error: A page is in two copies.",
+            "Warning: Slip total differs for JY0000000002: printed 3, lines add up to 2.",
+        ]
+    );
+    let warnings = facts(&record, &record, "0.3.3", &couriers())
+        .into_iter()
+        .find(|section| section.heading == "Warnings")
+        .expect("the batch's warnings");
+    assert_eq!(
+        warnings.rows,
+        [
+            Row::new("Courier unknown for JY0000000009."),
+            Row::new("1 error under Inputs"),
+            Row::new("1 warning under Inputs"),
+        ],
+        "a warning naming no input stays here; one naming an input stands under it"
+    );
+}
+
+#[test]
+fn a_file_with_many_findings_goes_on_over_the_page_under_its_name_again() {
+    let mut record = record();
+    for n in 100..160 {
+        record.warnings.push(SavedFinding {
+            pdf: Some(PdfId::new(1)),
+            text: format!("Slip total differs for JY0000000{n}: printed 3, lines add up to 2."),
+        });
+    }
+    let name = record.inputs[0].filename.clone();
+    written("summary-long-file", &record, |pdfium, path| {
+        let doc = pdfium.load_pdf_from_file(path, None).expect("open it");
+        let texts: Vec<String> = doc
+            .pages()
+            .iter()
+            .map(|page| page.text().expect("the page's text").all())
+            .collect();
+        assert!(
+            texts[0].contains(&name) && texts[0].contains("JY0000000100"),
+            "the file starts on the facts' page: {}",
+            texts[0]
+        );
+        let last = texts
+            .iter()
+            .position(|text| text.contains("JY0000000159"))
+            .expect("the last warning");
+        assert!(
+            last > 0
+                && texts[last].contains("Inputs (continued)")
+                && texts[last].contains(&format!("{name} (continued)")),
+            "it goes on under the file's name: {}",
+            texts[last]
+        );
+    });
 }
 
 #[test]
@@ -627,4 +717,15 @@ fn a_long_group_code_does_not_run_into_its_text() {
     let number = at(&contents, "PAGI-SEKALI-12");
     let item = at(&contents, "Spion Beat");
     assert!(item.1 - number.2 > 5.0, "{number:?} then {item:?}");
+}
+
+/// A batch of the day summary stays whole on its page only when it is short; one made long by its
+/// findings keeps only its line and what its first file keeps, so it breaks rather than leaving a
+/// page half empty.
+#[test]
+fn a_short_batch_keeps_whole_a_long_one_its_line_and_first_file() {
+    let short = super::batch_keep(&[2, 2, 2]);
+    assert_eq!(short, super::row_keep(1) + 3.0 * super::row_keep(2));
+    let long = super::batch_keep(&[33, 2]);
+    assert_eq!(long, super::row_keep(1) + super::row_keep(2));
 }

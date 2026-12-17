@@ -32,7 +32,8 @@
     border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow);
-    overflow: hidden;
+    /* Clips the rounded corners without becoming a scroll box, so a table's heads can stay in view. */
+    overflow: clip;
   }
 
   .head {

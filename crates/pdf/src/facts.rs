@@ -32,6 +32,10 @@ const WORD_GAP: f32 = 1.2;
 const NUMBER_W: f32 = 12.0;
 /// The space kept between a row's text and its tail.
 const TAIL_GAP: f32 = 4.0;
+/// How far a row's notes stand in from its text, so they read as its own.
+const NOTE_INDENT: f32 = 4.0;
+/// A row of up to this many lines moves whole to a new page; a longer one breaks between its notes.
+const KEEP_LINES: usize = 6;
 pub(crate) const GAP_ABOVE_BAR: f32 = 1.0;
 pub(crate) const GAP_BELOW_BAR: f32 = 1.0;
 
@@ -59,6 +63,11 @@ pub struct Row {
     pub counts: [Option<Count>; 2],
     /// Text at the right edge, past the count columns, set in Consolas: an input's short hash.
     pub tail: Option<String>,
+    /// Lines under its text in the same ruled row, set in a little and each wrapped across the
+    /// row: an input's orders and its warnings. The PDF's only; the screen draws its inputs from
+    /// their view.
+    #[serde(skip)]
+    pub notes: Vec<String>,
 }
 
 impl Row {
@@ -69,6 +78,7 @@ impl Row {
             bold: false,
             counts: [None, None],
             tail: None,
+            notes: Vec::new(),
         }
     }
 
@@ -96,6 +106,11 @@ impl Row {
 
     pub(crate) fn tail(mut self, tail: impl Into<String>) -> Row {
         self.tail = Some(tail.into());
+        self
+    }
+
+    pub(crate) fn note(mut self, note: impl Into<String>) -> Row {
+        self.notes.push(note.into());
         self
     }
 }
@@ -267,8 +282,18 @@ fn draw_row(
     };
     let end = text_end(row, measure);
     let lines = measure.wrap(&row.text, end - x - 2.0 * CELL_MARGIN, font, ROW_PT);
-    let height = ROW_H * lines.len().max(1) as f32;
-    keep_together(builder, height + 2.0 * RULE_GAP, heading);
+    let note_width = TEXT_RIGHT - x - NOTE_INDENT - 2.0 * CELL_MARGIN;
+    let notes: Vec<Vec<String>> = row
+        .notes
+        .iter()
+        .map(|note| measure.wrap(note, note_width, Font::Arial, ROW_PT))
+        .collect();
+    let text_lines = lines.len().max(1);
+    let kept = kept_lines(
+        text_lines + notes.iter().map(Vec::len).sum::<usize>(),
+        text_lines + notes.first().map_or(0, Vec::len),
+    );
+    keep_together(builder, ROW_H * kept as f32 + 2.0 * RULE_GAP, heading);
     let top = builder.y;
     if let Some(key) = &row.key {
         builder.cell(Cell {
@@ -280,16 +305,7 @@ fn draw_row(
             text: key,
         });
     }
-    for (index, text) in lines.iter().enumerate() {
-        builder.cell(Cell {
-            x,
-            y: top + ROW_H * index as f32,
-            h: ROW_H,
-            size_pt: ROW_PT,
-            font,
-            text,
-        });
-    }
+    draw_lines(builder, x, top, font, &lines);
     for (right, count) in NUMBER_RIGHT.iter().zip(&row.counts) {
         if let Some(count) = count {
             text_right_at(builder, *right, top, font, &count.n.to_string());
@@ -306,7 +322,46 @@ fn draw_row(
     if let Some(tail) = &row.tail {
         text_right_at(builder, TEXT_RIGHT, top, Font::Consola, tail);
     }
-    draw_rule(builder, top + height);
+    let mut y = top + ROW_H * text_lines as f32;
+    for note in &notes {
+        let height = ROW_H * note.len() as f32;
+        // A note that does not fit goes on over the page under the row's text again, marked
+        // *(continued)*, so it still says whose it is.
+        if y + height + 2.0 * RULE_GAP > BOTTOM {
+            new_page(builder);
+            draw_bar(builder, &format!("{heading} (continued)"), None, 0.0);
+            let again = format!("{} (continued)", row.text);
+            let again = measure.wrap(&again, end - x - 2.0 * CELL_MARGIN, font, ROW_PT);
+            draw_lines(builder, x, builder.y, font, &again);
+            y = builder.y + ROW_H * again.len() as f32;
+        }
+        draw_lines(builder, x + NOTE_INDENT, y, Font::Arial, note);
+        y += height;
+    }
+    draw_rule(builder, y);
+}
+
+/// `lines` one under the other from `top`, at `x`.
+fn draw_lines(builder: &mut Builder<'_, '_>, x: f32, top: f32, font: Font, lines: &[String]) {
+    for (index, text) in lines.iter().enumerate() {
+        builder.cell(Cell {
+            x,
+            y: top + ROW_H * index as f32,
+            h: ROW_H,
+            size_pt: ROW_PT,
+            font,
+            text,
+        });
+    }
+}
+
+/// The lines of a row kept on one page: all of its `all` up to `KEEP_LINES`; past that its `head`,
+/// its text and its first note, the rest going on over the page.
+pub(crate) fn kept_lines(all: usize, head: usize) -> usize {
+    match all <= KEEP_LINES {
+        true => all,
+        false => head,
+    }
 }
 
 /// Where a row's text must end: before its first count column, else before its tail.

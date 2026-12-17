@@ -20,6 +20,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 |---|---|---|---|---|
 | [Parse rules](#parse-rules) | 0.10 | 5 | looks, job, words | **Failure (5 looks).** Logos by their hash, the bar staying, in beta.2; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
+| [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
 | [The dates before](#the-dates-before) | 0.10 | 1 | job | A tick and the Day screen's Check in beta.2; waits for the owner's look |
 | [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 1 | looks | Centred column and panel widths in alpha.20; waits for the owner's look |
@@ -160,7 +161,105 @@ of one courier, a long name; each set apart by a rule). A second pass, taken: **
 read as the last one's (set apart by a rule too). Not taken: *Use* (the word of the other questions' button
 for this batch only, and the owner's: "confirm use"), one compact row a fit.
 
-## The dates before
+## Summary inputs
+
+Asked 2026-12-17, on beta.1: *"at summary, inputs should also display order count and number of left out
+pages, and warnings/errors per pdf. this needs ui adjustments"*; only UI may change in this release
+(*"since v0.10 is already beta, all schema changes go to next version"*, D-APP-67). Built in beta.2
+([D-LABEL-36](../software-design/decisions/summaries.md)): the Inputs table has *Orders*, *Pages*,
+*Written* and *Left out* with why beside it, so a file's pages add up across its row; its errors and then
+its warnings stand under it; a *Total* row, and each batch's totals on its line of the day summary. The PDF
+gives each file a line of the same figures, then its findings.
+
+Three ui-reviewer passes before the owner's first look. Taken:
+
+- Pass 1: totals in the columns, in place of the screen's line of pages read; errors counted under Inputs;
+  the words *Warning* and *Error* in a column of their own; zeros left out of the reasons; shop names
+  never broken; *1 repeats* fixed in the PDF.
+- Pass 2: the *Written* column, since removing the line of pages read had lost the written pages; the
+  reasons beside each file's number; errors first; the word on the first of each kind only; past four
+  findings, three and **Details**; a message ends where the numbers start; every 0 faint; on a narrow card
+  the shops under the file's name.
+- Pass 3: the whole file name, not cut; one kind's word alone (*2 not read*); a batch's and the total's
+  reasons on one line, in the hash's empty cell too; **Details** after the last line when open; the heads
+  and a batch's line kept in view, as in Parse rules; a line for errors and one for warnings under Inputs
+  in the batch's Warnings card.
+
+Not taken:
+
+- Grouping alike warnings (*27 × Slip total differs*): it needs a parse of the message text, which the
+  code rules forbid; it waits for typed findings in v0.11 (Q-APP-31).
+- The PDF drawn as the screen's table, asked in passes 2 and 3: every part of the PDF is one layout of
+  facts rows with two count columns, and seven columns on an A4 page would crush the file's name; each
+  file's line and the ledger add up.
+- A head over the reasons: one kind reads on from its number (*2 not read*).
+- The file's row kept in view while its open findings scroll: **Details** after the last line closes them.
+- Red on the Warnings card's error line: the card's rows are the PDF's facts rows, plain.
+
+**Look 1** (job), before the pictures were sent: *"dont include written row and left out details"*. The
+*Written* column and the reasons beside each count were the reviewer's and mine, more than the owner asked
+for (orders and pages left out). Taken out of the screen and of each file's line in the PDF; the batch's
+line of pages read, written and left out, with why, stays in the PDF, as before this change.
+
+Reviewer pass 4, after look 1. Taken: Shops a share of 35 %, so five shops take two lines; a 0 of orders
+plain, faint only for nothing left out; the line above a batch's row drawn in the file's last row, since
+the batch's cells that stay in view hid the table's own; the heads' rule made to win over the card's, whose
+border left a strip of the rows behind under the heads; the PDF drawn with the hard data, which showed a
+file of 30 warnings moving whole to page 2 and leaving page 1 half empty: a long row now breaks between its
+lines, its name again on the next page. Not taken: amber on every count left out (repeats are routine);
+the open file's row kept in view (turned down in pass 3); the PDF's orders and pages as two count columns
+(the second is the hash's place); *Warning* once over many PDF lines (on paper each line says what it is).
+
+**Look 2** (job): *"did you make the warning/error hidable too? in case its long or to make it look clean.
+we can also make it just say N warnings N errors if its hidden"*. A column *Warnings* with the count, *1
+error · 29 warnings*, the numbers in their colours; closed at first, the count opens every line under the
+file. It replaces the first three and *27 more* **Details**. The PDF keeps every line.
+
+Reviewer pass 5, after look 2. Taken: **Hide** under an opened list of more than four, so it closes where
+it ends; File the larger share (Shops 25 %), the long name in two lines; the batch's row a pixel under the
+heads, as their height is measured whole and a strip showed at 125 %; the PDF's file line counts errors and
+warnings as the screen does; a file carried over a page marked *(continued)*. The day PDF drawn with three batches showed
+the bar *Inputs* alone at a foot and a long batch moved whole, half a page left empty: the bar now keeps
+its first batch with it, and a batch stays whole only when it takes a third of a page or less. Not taken: amber on a 0 of
+orders (a file read again, its orders saved earlier, has none and is fine); *Error:* bold on paper (errors
+stand first, each with its word); shop names allowed to break (pass 1 asked that a name never split).
+
+Reviewer pass 6. Taken: **Hide** drawn as the count that opens the list, in the text colour (its orange
+stood close to the errors' red); Shops at 30 %, between pass 4's 35 % (the long name in three lines) and
+pass 5's 25 % (five shops in four lines); the PDF leaves out *0 pages left out*, as it does zero errors
+and warnings; a shop's name never broken on paper either, as on the screen; a hairline between the stuck
+cells covered, and the rule under a batch's row, a pixel lower from the counts on, drawn straight. Seen
+by me on the day PDF: a batch's files going on over a page stand under *Inputs · Batch 1 · 24 files
+(continued)*. Not taken: counts and a *Total* on the day PDF's batch lines (each batch's line of pages
+read is its count on paper); *Warning* once on paper and orders in the count column (pass 4); the open
+file's row kept in view (passes 3 and 5: **Hide** closes the list where it ends).
+
+Reviewer pass 7. Taken: the count and **Hide** in the link colour of the Day screen's links that open a
+list (pass 6 asked for plain, pass 7 for a colour that reads as pressable: the app's own link colour meets
+both, far from the errors' red); the day PDF drawn again from test data whose pages add up, with shops
+and a finding of two lines. Not taken: the PDF's line of pages read on the screen (the owner had it taken
+out); the shops on a line of their own on paper (D-APP-50 set *name · shops*); width moved back from Shops
+to File (a third swing; 30 % kept for the owner to judge); *1 order* on the name's line on paper (every
+file's count line stands in one place).
+
+**Look 3** (job), before the pictures were sent: *"dont put the warnings/errors as a column. in windowed
+mode it will take space. put it below. warnings/errors rarely happens so this is a real waste of space.
+you should remember this"*, then *"ui space is precious. components fight for it. some must be
+prioritized, spaces reserved for it, some dont. this must be always considered when designing uis"*. The
+*Warnings* column was mine (pass 4's idea of a count per file, put where the counts were); it took a
+window's width from every file for what few have. The count is now a line under the file's name, only on
+a file that has any, and the Total row no longer counts them (the Warnings part does). Its room went back
+to File. New rules in [ui-rules.md](ui-rules.md): *Space is shared out, never given*, *A rare thing never
+gets a column*, and a checklist line.
+
+Reviewer pass 8, after look 3. Taken: a day batch's line says after its name how many errors and warnings
+its files have (*Batch 3 · 6 files · 2 errors · 30 warnings*), so a batch of 24 files says whether to look,
+and it stays in view while its files scroll; an opened file's lines start on its name's own edge, two left
+edges, not three. Not taken: *Warning* on every line (the word once for its kind since pass 2; the error
+stands first, under a count that names it); a line kept inside the File column at any width (tried: at
+1920 every *Slip total differs* line wrapped in two; at 33 rem they end at the column's edge there); more
+space above the first line (measured: the same 4.5 px as between lines).
+
 
 **Check** of the 7 dates before was built in 0.10.0-alpha (D-UI-37) under the New batch list after a read.
 Look 1 (2026-12-17), on beta.1: *"where is the button to check orders from the past 7 days? when reading

@@ -59,6 +59,10 @@ push after each task, the handoff. This file adds the rules of the build itself.
   heading and changes that file's line in the note's record (``- `day.toml` 4 since 0.9.0-beta.3``): the
   version before it cannot open what it saves. The test fails while the record and the code differ, or the
   raise is not marked. A raise of Y is no migration.
+- **A schema changes only in an alpha.** A breaking change to a saved file's schema is built only in an
+  alpha build; from the first beta on, no schema changes. One found then goes to the next version's alpha
+  with every other change to that file, unless the owner says otherwise in words
+  ([D-APP-67](../software-design/decisions/versions.md)).
 
 ## Repository layout
 

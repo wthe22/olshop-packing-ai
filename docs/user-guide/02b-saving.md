@@ -22,7 +22,8 @@ The new batch is on top with a green line "Batch 3 saved: 3 group PDFs." **Print
 **Open** each group PDF and print them. Press **Summary** to see the summary, made from the saved orders;
 **Save to PDF** there saves it where you choose. Its first page lists
 the orders per courier by name, the accounts of the batch with their orders and units, the warnings, the
-label files read and the sort rule with how its labels are ordered and each group's filter; then each
+label files read (each with its orders, its pages left out, and the errors and warnings that
+name it, under it) and the sort rule with how its labels are ordered and each group's filter; then each
 group's order contents, numbered `A-1`, `A-2`, … in the
 order the group PDF prints them, under a line that says how the group's labels are ordered ("Labels: Read
 order", or the order you set in words); then what to take from stock. The Summary screen shows the same

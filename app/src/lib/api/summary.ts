@@ -66,12 +66,18 @@ export interface Pick {
   variant: string;
 }
 
-// A label PDF as the batch read it, with the shops its orders name (none: no sender on them).
+// A label PDF as the batch read it, with the shops its orders name (none: no sender on them), the
+// orders written from it, its pages left out, and the warnings and errors that name it.
 export interface InputFile {
   name: string;
   pages: number;
   hash: string;
   shops: string[];
+  orders: number;
+  // Its pages in no written copy.
+  left_out: number;
+  warnings: string[];
+  errors: string[];
 }
 
 // Where a batch's pages went: every page read is written or left out.

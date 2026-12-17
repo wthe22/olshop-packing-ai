@@ -18,13 +18,13 @@ use pdfium_render::prelude::Pdfium;
 
 use crate::PdfError;
 use crate::facts::{
-    Columns, GAP_ABOVE_BAR, GAP_BELOW_BAR, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, TEXT_RIGHT,
-    TEXT_X, count, draw_bar, draw_rows, draw_rule, draw_section, keep_together, new_page,
+    Columns, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, Row, TEXT_RIGHT, TEXT_X, count, draw_bar,
+    draw_rows, draw_rule, draw_section, keep_together, kept_lines, new_page,
 };
 use crate::page::emit::{emit, header_ops};
 use crate::page::fonts::{FONT_DIR, Font};
 use crate::page::measure::Measure;
-use crate::page::{BAR_H, BODY_TOP, BOTTOM, Builder, CELL_MARGIN, Cell, Op};
+use crate::page::{BODY_TOP, BOTTOM, Builder, CELL_MARGIN, Cell, Op};
 use crate::picks::draw_picks;
 use crate::range_summary::days_section;
 use crate::summary_view::{BatchInputs, PICKS_HEADING, Part, SummaryView, Totals};
@@ -121,30 +121,63 @@ fn draw_inputs(
     columns: Columns,
     measure: &Measure<'_>,
 ) {
-    draw_bar(builder, heading, None, ROW_H + 2.0 * RULE_GAP);
+    let lines =
+        |rows: &[Row]| -> Vec<usize> { rows.iter().map(|row| 1 + row.notes.len()).collect() };
+    // The bar keeps on its page what its first batch keeps, so it is never left alone at a foot.
+    let first = batches.first().map_or(ROW_H + 2.0 * RULE_GAP, |inputs| {
+        let rows = lines(&content::input_rows(inputs));
+        match content::input_head(inputs) {
+            Some(_) => batch_keep(&rows),
+            None => rows
+                .first()
+                .map_or(0.0, |&n| row_keep(kept_lines(n, n.min(2)))),
+        }
+    });
+    draw_bar(builder, heading, None, first);
     for inputs in batches {
         let rows = content::input_rows(inputs);
-        let columns = match content::input_head(inputs) {
+        // A day's batch whose files go on over a page names itself in the bar there.
+        let (columns, continued) = match content::input_head(inputs) {
             Some(head) => {
-                keep_together(builder, batch_keep(rows.len()), heading);
-                draw_rows(builder, &[head], columns, measure, heading);
-                columns.indented(INPUT_INDENT)
+                keep_together(builder, batch_keep(&lines(&rows)), heading);
+                draw_rows(
+                    builder,
+                    std::slice::from_ref(&head),
+                    columns,
+                    measure,
+                    heading,
+                );
+                (
+                    columns.indented(INPUT_INDENT),
+                    format!("{heading} · {}", head.text),
+                )
             }
-            None => columns,
+            None => (columns, heading.to_string()),
         };
-        draw_rows(builder, &rows, columns, measure, heading);
+        draw_rows(builder, &rows, columns, measure, &continued);
     }
     builder.y += GAP_BELOW_SECTION;
 }
 
-/// The room a batch's line and its `rows` keep on one page, as rows of one line: all of them when
-/// they fit on a page, else the line and its first file.
-fn batch_keep(rows: usize) -> f32 {
-    let row = ROW_H + 2.0 * RULE_GAP;
-    let whole = row * (rows + 1) as f32;
-    match whole <= BOTTOM - BODY_TOP - (GAP_ABOVE_BAR + BAR_H + GAP_BELOW_BAR) {
+/// The room a ruled row of `lines` lines takes.
+fn row_keep(lines: usize) -> f32 {
+    ROW_H * lines as f32 + 2.0 * RULE_GAP
+}
+
+/// The room a batch's line and its rows keep on one page, each row as many lines as `lines` gives
+/// it, none wrapped: all of them when they take a third of a page or less, so a page is never left
+/// more than a third empty; else the line and what its first file keeps (a long one, its name and
+/// its first note).
+fn batch_keep(lines: &[usize]) -> f32 {
+    let whole = row_keep(1) + lines.iter().map(|&n| row_keep(n)).sum::<f32>();
+    match whole <= (BOTTOM - BODY_TOP) / 3.0 {
         true => whole,
-        false => 2.0 * row,
+        false => {
+            row_keep(1)
+                + lines
+                    .first()
+                    .map_or(0.0, |&n| row_keep(kept_lines(n, n.min(2))))
+        }
     }
 }
 

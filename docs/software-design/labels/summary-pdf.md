@@ -25,8 +25,10 @@ Summary · All accounts · 2026-10-07 · batch 2                                
   ─────────────────────────────────────────────────────────────────────────────────────────────
 ▓ Inputs                                                                                      ▓
   labels_1.pdf · Toko Alfa                                   130 pages            3f1c0a9be2d4
+      128 orders · 2 pages left out · 1 warning
+      Warning: Courier unknown for JY0000001234. It is sorted normally; only a filter on …
   ─────────────────────────────────────────────────────────────────────────────────────────────
-  130 pages read = 129 written + 1 left out (1 repeats, 0 saved earlier)
+  130 pages read = 128 written + 2 left out (2 repeats)
 ```
 
 ## The layout
@@ -56,8 +58,8 @@ The first pages say what the batch is, so the paper alone can be traced:
 |---|---|
 | Accounts | The batch's orders and units per account, most orders first. Only on the summary of all accounts |
 | Couriers | The batch's orders per courier, by the courier's **name** in `parser.toml` (its code when the file no longer names it), most first, *Unknown* last: *86 orders*. The count the owner hands over at the pickup |
-| Warnings | The read warnings. The verifier's findings come after this file is written, so they are on the Day card and in `day.toml`, not here |
-| Inputs | Each input: the name it had, then ` · ` and the shops of its orders when it has any (*labels_3.pdf · Toko Alfa*, several separated by `, `: [D-APP-50](../decisions/versions.md)), its pages, its short hash — the first 12 characters of its SHA-256, in Consolas, as its stored name ends (R-LABEL-15). Then the ledger in bold: *1000 pages read = 986 written + 14 left out (14 repeats, 0 saved earlier)* |
+| Warnings | The errors (*Error: …*) and then the warnings that name no input, then how many stand under Inputs, a line for each, errors first (*1 error under Inputs*, *3 warnings under Inputs*); *none* when there is neither ([D-LABEL-36](../decisions/summaries.md)) |
+| Inputs | Each input: the name it had, then ` · ` and the shops of its orders when it has any (*labels_3.pdf · Toko Alfa*, several separated by `, `, a shop's name never broken over two lines: [D-APP-50](../decisions/versions.md)), its pages, its short hash — the first 12 characters of its SHA-256, in Consolas, as its stored name ends (R-LABEL-15). Under it, in the same ruled row and 4 mm in, a line of its orders, then its pages in no written copy and how many errors and warnings name it, each only when there are any, as the screen counts them (*128 orders · 2 pages left out · 1 warning*, *9 orders*), then each error and each warning that names it (*Error: …*, *Warning: …*; an error is the verifier's, on a batch saved anyway), each wrapped across the row; a file of more than six lines does not move whole to a new page but breaks between them, its name again under *Inputs (continued)*, marked *(continued)* too ([D-LABEL-36](../decisions/summaries.md)). Then the ledger in bold: *1000 pages read = 986 written + 14 left out (14 repeats)*, why in brackets, each kind there is |
 | Sort rule · `<name>` | Under the bar, in 9.5 pt as under a group's bar, how the labels of a group without an order of its own are ordered: *Labels: Read order*, or the rule's order in words ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar)). Then each group: its code as the key, then *Sepatu · name contains "sepatu"*, *Lainnya · every order left* for the group without a filter, and after it *· Labels: Ship by Earliest first* when the group has an order of its own |
 | Versions | `schema 1.0 · Packing v0.2 · PDFium <version>` |
 

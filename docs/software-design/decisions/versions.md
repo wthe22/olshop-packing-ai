@@ -153,3 +153,17 @@ are brief: a mini changelog of what changes, clear and in few words.
 
 **Applies to.** [Start](../ui/start.md#older-dates), [program › Start](../app/program.md#start),
 [D-APP-33](app.md).
+
+## D-APP-67 — A saved file's schema changes only in an alpha
+
+**Decision.** A breaking change to a saved file's schema (a raise of its X, with its migration) is built only
+in an alpha build of a version. From its first beta on, a version changes no schema at all: a change found
+then is planned for the next version, built in its alpha, with every other change to that file in one
+migration. Only the owner's words in chat make an exception.
+
+**Why.** The owner's words (2026-12-17): "breaking schema changes are only allowed on alpha versions.
+normally beta or higher shouldnt change schema. if any schema changes is needed, it would be strongly
+recommended to do it at the next version, usually at alpha". It came with the warnings kept as text in
+`day.toml`, found in v0.10.0-beta.2 and left for v0.11 ([Q-APP-31](../questions/app.md)).
+
+**Applies to.** [development › Rules](../../development/README.md#rules), [AGENTS.md](../../../AGENTS.md).

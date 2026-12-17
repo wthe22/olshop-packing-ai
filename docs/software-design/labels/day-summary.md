@@ -28,8 +28,9 @@ Day summary · All accounts · 2026-10-07                                       
   Batch 2 · 1 file
   ─────────────────────────────────────────────────────────────────────────────────────────────
     labels_3.pdf · Toko Alfa                                 130 pages            3f1c0a9be2d4
+        129 orders · 1 page left out
   ─────────────────────────────────────────────────────────────────────────────────────────────
-    130 pages read = 129 written + 1 left out (1 repeats, 0 saved earlier)
+    130 pages read = 129 written + 1 left out (1 repeat)
   ─────────────────────────────────────────────────────────────────────────────────────────────
   Batch 1 · 3 files
   …
@@ -57,9 +58,11 @@ Day summary · All accounts · 2026-10-07                                       
   *Unknown*, last. The count the owner hands over to each courier's pickup.
 - **Inputs**: each live batch's inputs, newest batch first, under a line in bold that names the batch and
   its files (*Batch 2 · 3 files*): the name each file had with its shops after it (*labels_3.pdf · Toko
-  Alfa*), its pages and its short hash in Consolas, then the batch's ledger, plain, both 4 mm in from the
-  line, as the Summary screen shows them; a batch's line, files and ledger stay on one page when they fit
-  ([D-LABEL-32](../decisions/summaries.md#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)).
+  Alfa*), its pages and its short hash in Consolas, under it its orders and pages left out and each warning
+  and error that names it, as on the batch's summary ([D-LABEL-36](../decisions/summaries.md)), then the batch's ledger, plain, both 4 mm in from the
+  line, as the Summary screen shows them; a batch's line, files and ledger stay on one page when they take a third of a page or
+  less, else they break between files under the bar *Inputs · Batch 1 · 24 files (continued)*, so a page
+  is never left more than a third empty, and the bar *Inputs* is never left alone at a foot ([D-LABEL-36](../decisions/summaries.md), [D-LABEL-32](../decisions/summaries.md#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)).
   The paper alone names the day's files.
 - Then, from a new page, the **pick pages** of the whole day: the units per item over every live batch, as
   the summary PDF's pick pages, under the bar *Pick summary (units to take from stock)*.

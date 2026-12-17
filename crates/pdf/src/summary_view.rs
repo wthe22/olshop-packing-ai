@@ -109,7 +109,8 @@ pub struct BatchInputs {
     pub ledger: Ledger,
 }
 
-/// A label PDF as the batch read it: the name it had, its pages, its short hash and its shops.
+/// A label PDF as the batch read it: the name it had, its pages, its short hash and its shops; the
+/// orders written from it, its pages left out, and the warnings and errors that name it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct InputFile {
     pub name: String,
@@ -117,6 +118,11 @@ pub struct InputFile {
     pub hash: String,
     /// The shops its orders name, as `day.toml` keeps them; none: no sender on them.
     pub shops: Vec<String>,
+    pub orders: u32,
+    /// Its pages in no written copy.
+    pub left_out: u32,
+    pub warnings: Vec<String>,
+    pub errors: Vec<String>,
 }
 
 /// Where a batch's pages went: every page read is written or left out, as a repeat, as saved

@@ -17,9 +17,11 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 │  └──────────────┘ └──────────────────────┘ └──────────────┘                            │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  ▓ Inputs                                                                            ▓ │
-│    FILE                         SHOPS                  PAGES   HASH                    │
-│    labels_3.pdf                 Toko Alfa                130   3f1c0a9be2d4            │
-│    130 pages read · 129 written · 1 left out (1 repeat, 0 saved earlier)               │
+│    FILE                    SHOPS            ORDERS  PAGES  LEFT OUT  HASH              │
+│    labels_3.pdf            Toko Alfa           120    130         2  3f1c0a9be2d4      │
+│    1 warning ˅                                                                         │
+│    labels_4.pdf            Toko Alfa             9      9         0  9b0e51c2aa17      │
+│    Total                                       129    139         2                    │
 │  ▓ 2-A  Sepatu                                                 88 orders · 96 units  ▓ │
 │    Labels: Read order                                                                  │
 │    NO. ▲   ITEMS                                                         ORDERS        │
@@ -55,11 +57,28 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   stand in line apart from the longest code, its filter (*Every order left*, faint, for the group without
   one) and its own label order (*As the rule*, faint, when it has none)
   ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar)).
-- **Inputs** is a table under the heads *File*, *Shops*, *Pages*, *Hash*: each input PDF with the shops of its
-  orders ([D-APP-50](../decisions/versions.md); several only for a PDF this app wrote from several shops, empty
-  when no order names a sender), its pages and short hash, then a line of where the batch's pages went (*130 pages read · 129 written · 1 left out (1 repeat,
-  0 saved earlier)*). On the day summary each batch's files stand under the line *Batch 2 · 1 file*, newest
-  batch first.
+- **Inputs** is a table under the heads *File*, *Shops*, *Orders*, *Pages*, *Left out*, *Hash*: each input
+  PDF with the shops of its orders ([D-APP-50](../decisions/versions.md); several only for a PDF this app
+  wrote from several shops, empty when no order names a sender), the orders written from it, its pages,
+  those in no written copy, and its short hash; under the name of a file that has any, how many errors and
+  warnings name it (*1 error · 29 warnings*, each number in its colour, red and amber), rare enough to get
+  no column of its own (the room of a window goes to what every file has); not its
+  pages written, nor why pages were left out: the summary PDF's line of pages read says those. A 0 left out
+  is faint and plain; a 0 of orders is not, as the gap looked for. Shops take a set share, a name never
+  broken, its comma with it; the whole file name shows. On a narrow card the shops stand under the name and
+  their column folds away. A file's errors and warnings are closed at first; that count, with a chevron, in the link colour of the
+  Day screen's links that open a list (its numbers keep red and amber), opens them under its row (a list of
+  more than four has **Hide**, alike, under its last line too, to close it where it ends), with no rule between, on the name's own left edge: each error and then each warning,
+  the word *Error* (red) or *Warning* (amber), on the first of its kind only, in a column of its own, so
+  every message starts on one edge ([D-LABEL-36](../decisions/summaries.md)). The last row, *Total*, in bold, adds up the columns; how many errors and warnings stand under Inputs is
+  said in the Warnings part. On the day summary each batch's files stand under its line
+  *Batch 2 · 1 file*, newest batch first, which carries the batch's totals the same way and, after its
+  name, how many errors and warnings its files have, only when any (*Batch 2 · 1 file · 1 warning*); the day's *Total*
+  comes last when it has two batches or more. The column heads, and a batch's line under them, stay in
+  view while its files scroll, as the courier rows of [Parse rules](parse-rules.md).
+- **Warnings** of a batch lists the errors and then the warnings that name no input, then how many stand
+  under Inputs, a line for each, errors first (*1 error under Inputs*, *3 warnings under Inputs*); *none*
+  when there is neither.
 - **Order contents** (a group's, or the day's) are a table under the heads *No.*, *Items*, *Orders*: each
   item a line as on [Search](search.md), its quantity (*×2*), its name and its variation apart. A batch's
   group has, between its head and the table, one muted line of how its labels are ordered, as its PDF says
