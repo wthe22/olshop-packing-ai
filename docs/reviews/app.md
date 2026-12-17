@@ -14,12 +14,12 @@ that they are correct.
 **Waits for the owner's reading.** A step the owner finds wrong is written here as an item, one each; the
 points R1 had to settle are listed in [the plan's status](../development/plan/README.md).
 
-## R-APP-21 — A rework of `day.toml`
+## R-APP-21 — A rework of a date's files
 
-**Present.** [files.md](../software-design/data/files.md) holds `day.toml` 3.2.
+**Present.** [files.md](../software-design/data/files.md): `day.toml` 3.2, `orders.csv` 2.2, `order-contents.toml` 1.1.
 
-**Wanted.** `day.toml` as the full information of a day and a cache for the summaries; the owner's draft is
-[day-toml-draft.md](day-toml-draft.md).
+**Wanted.** What went in (`day.toml`), the read of every page (`pages.csv`) and the totals a summary shows
+(`summary.toml`), apart; the owner's draft is [day-toml-draft.md](day-toml-draft.md).
 
 **Waits for the owner's draft.** The owner is still writing it; nothing of it is planned or built until the
 owner says it is ready.

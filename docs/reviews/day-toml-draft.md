@@ -1,19 +1,22 @@
-# `day.toml` rework: the owner's draft
+# A date's files, reworked: the owner's draft
 
 The owner's draft of a date's files for v0.11 ([R-APP-21](app.md), [Q-APP-31](../software-design/questions/app.md)).
 Not the design and not built; the design in force is [files.md](../software-design/data/files.md). The owner's
-idea (2026-12-17): "day.toml holds truth. summary holds whatever that depends on parsing result and helps
-reduce compute load when showing summary (like cache)".
+form (2026-12-17): "inputs (PDF) + config snapshots (rules) ---> + parser --> output PDF, parse result
+snapshots, summary".
 
-## The two files
+## The files
 
-- `day.toml` holds the truth: only what cannot be made again from the other files.
-- `summary.toml` holds what the reading found, so a summary is shown without reading the inputs again. It
-  is a file of the date like the others, written in the same change, never removed. It is neutral: it names
-  shops, never accounts, and depends on no setting. It holds the SHA-256 of the other three files.
-- `orders.csv` (2.2) and `order-contents.toml` (1.1) stay as they are.
-- From 3.2, the migration writes `day.toml` 4.0 and makes `summary.toml` by reading the stored inputs again:
-  3.2 keeps its warnings as text, which is never parsed.
+- `day.toml`: what went in and what the owner did: the inputs, the rules as used, the batches, the prints,
+  the reprints. Not a journal: only the steps that make the result.
+- `pages.csv`: the read, one row for every page of every input; a page is never skipped. A row holds its
+  batch; a page of a written order holds the order and its group. A gap, or pages missing at an input's end,
+  is invalid data.
+- `summary.toml`: what the rows point to (the order contents) and the totals a summary shows, costly to count
+  again; the verifier's errors. Kept, never removed; it names shops, never accounts, and depends on no setting.
+  It holds the SHA-256 of the other two. `order-contents.toml` and `orders.csv` are gone.
+- From 3.2, the migration makes `pages.csv` from `orders.csv` and the left-out lists, and reads the stored
+  inputs again only for the warnings (3.2 keeps them as text) and for the pages of a batch older than 3.2.
 
 ## `day.toml`
 
@@ -31,6 +34,7 @@ LabelPdf {
   filename: String                // the name it had when it was chosen
   size: u64
   hash_sha256: Sha256             // stored as {batch} Input {pdf} {first 12}.pdf
+  page_count: u16                 // pages.csv has a row for each
   create_time: Datetime           // of the chosen file
   modify_time: Datetime
 }
@@ -72,56 +76,68 @@ Reprint {
 }
 ```
 
+## `pages.csv`
+
+Rows sorted by input and page. The field names are the headers; an absent value is an empty cell. The last
+column's header is `schema:1.0` and its cells are empty; a new column goes before it.
+
+```
+Page {
+  batch_id: BatchID
+  pdf_num: PdfID
+  page: u16                       // 1 to the input's page_count
+  part: PagePart
+  order_id: String                // label, continued: the copy's order; else empty
+  left_out: Option<LeftOutReason> // label, continued: none when the copy is written
+                                  // the rest only on a written copy's label row:
+  group_code: String              // PrintGroup.code
+  print_index: u16                // its place in the group PDF: 1, 2, …
+  tracking_id: String             // an instant label's pickup code when it prints none (D-LABEL-24)
+  courier_code: Option<CourierCode>   // none: no clue named one
+  shop: String                    // the shop found, else the sender as read; empty: no sender
+  province: String                // empty: not printed or not read
+  city: String
+  district: String
+  weight_grams: Option<u32>
+  content_id: OrderContentID
+  total_quantity: Option<u16>     // the printed Qty Total; none on the Shopee-style slip
+  ship_by_date: Option<Date>
+  warnings: List<WarningKind>     // `;` between them
+}
+```
+
 ## `summary.toml`
 
 ```
 summary.toml {
   schema: String                  // "1.0"
   day_sha256: Sha256              // the seal of day.toml as written
-  orders_csv_sha256: Sha256       // of orders.csv as written
-  order_contents_sha256: Sha256   // of order-contents.toml as written
+  pages_csv_sha256: Sha256        // of pages.csv as written
+  auto_increment: OrderContentID  // the next free content ID
+  order_content: Map<OrderContentID, OrderContent>
   pdf_summary: Map<PdfID, PdfSummary>
   batch_summary: Map<BatchID, BatchSummary>
 }                                 // then: # sha256: <hex> of the text before it
 
-PdfSummary {                      // an input; a batch's orders, ship-by dates and couriers are its inputs' summed
-  page_count: u16
-  order_count: u16                // orders written from it
+OrderContent { items: List<ItemPick> }   // sorted by name, variant, quantity
+
+PdfSummary {                      // a batch's orders, ship-by dates and couriers are its inputs' summed
+  order_count: u16                // its copies written
+  left_out_pages: u16             // its pages in no copy or in a copy not written
   earliest_ship_by_date: Option<Date>
   latest_ship_by_date: Option<Date>
   couriers: List<CourierStats>    // most orders first
   shops: List<ShopStats>          // most orders first
-  left_out: List<LeftOutPages>    // its pages in no copy
-  warnings: List<ReadWarning>
+  warnings: List<WarningCount>
 }
 
-CourierStats {
-  courier: Option<CourierCode>    // none: no clue named one (Unknown)
-  orders: u16
-}
-
-ShopStats {
-  name: String                    // the shop as orders.csv holds it; empty: no sender
-  orders: u16
-  units: u16
-}
-
-LeftOutPages {
-  page_start: u16
-  page_end: u16
-  reason: PageReason
-}
-
-ReadWarning {                     // a warning of the read as data; its line is made when shown
-  kind: WarningKind
-  order_id: Option<String>        // the written order it is about; its pages are in orders.csv
-  other_pdf: Option<PdfID>        // same_orders: the input that holds them too
-}
+CourierStats { courier: Option<CourierCode>, orders: u16 }   // none: Unknown
+ShopStats { name: String, orders: u16, units: u16 }          // name as pages.csv holds it
+WarningCount { kind: WarningKind, orders: u16 }
 
 BatchSummary {
   picking_list: List<ItemPick>    // units per item over the batch
   groups: List<GroupSummary>      // in PrintBatch.groups' order
-  left_out: List<LeftOutCopy>     // copies of its inputs not written
   errors: List<VerifierError>     // only on a batch saved anyway
 }
 
@@ -134,15 +150,6 @@ GroupSummary {
 
 OrderContentSummary { content_id: OrderContentID, order_count: u16 }
 
-LeftOutCopy {
-  order_id: String
-  pdf: PdfID
-  page_start: u16
-  page_end: u16
-  reason: LeftOutReason
-  kept: Option<Kept>              // none for repeat_none_kept
-}
-
 VerifierError {                   // a finding of the verifier as data; an input's summary shows those naming it
   check: VerifierCheck
   pdf: Option<PdfID>
@@ -153,7 +160,7 @@ VerifierError {                   // a finding of the verifier as data; an input
 }
 ```
 
-## The types both use
+## The types the files share
 
 ```
 ItemPick {
@@ -163,14 +170,11 @@ ItemPick {
   sku: Option<String>             // the Seller SKU on the slip
 }
 
-Kept = { pdf: PdfID, page_start: u16 }   // repeat: the copy written
-     | { batch: BatchID }                // saved_earlier: the batch that has it
-
-LeftOutReason = repeat | repeat_none_kept | saved_earlier
-PageReason    = packing_list | not_a_label | no_order_id | other_order
+PagePart      = label | continued                                    // a page of a copy
+              | packing_list | not_a_label | no_order_id | other_order   // a page in no copy
+LeftOutReason = repeat | repeat_none_kept | saved_earlier            // the written copy: by its order_id
 WarningKind   = no_tracking_id | unknown_courier | courier_conflict | typed_order_id | typed_tracking_id
               | chosen_courier | no_packing_list | packing_list_next_page | qty_total_differs | no_area
-              | same_orders
 VerifierCheck = input_file (V2) | ledger (V3) | order_ids (V4) | group_pdf (V5)
 
 PdfID          = u8               // an input of the date
@@ -183,3 +187,10 @@ Path           = String           // a file name in the date folder
 Date           = 2026-10-07       // YYYY-MM-DD
 Datetime       = 2026-10-07T14:26:00+07:00
 ```
+
+## Open
+
+- The name of `summary.toml`, now that it holds the order contents too.
+- The read's answers (an Order ID or tracking ID typed, a courier chosen, the copy picked) are in `pages.csv`,
+  marked by their warning; `day.toml` does not keep them, so the inputs and `day.toml` alone do not make the
+  same result again.
