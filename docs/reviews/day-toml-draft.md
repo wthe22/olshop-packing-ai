@@ -18,7 +18,6 @@ and "each file has clear scope and no messy reads everywhere".
 - `summary.toml`: the counts every summary shows, by shop, never by account; small, so many dates read fast.
   It holds the SHA-256 of the read's three other files, written with it.
 - `day.toml` and `summary.toml` end with their seal, `# sha256: <hex>` of the text before it.
-- A reread writes `pages.csv`, `problems.toml`, `order-contents.toml`, `summary.toml` and the group PDFs again.
 - Stored twice, checked by the verifier: an input's batch (`day.toml`, every row); a problem's page (its row's
   `problem_id`, its `pdf_id` and `page`); a batch's group codes (its rule, its `groups`); the counts
   (`summary.toml`, counted again from `pages.csv`).
@@ -33,13 +32,29 @@ and "each file has clear scope and no messy reads everywhere".
 | Reader | Reads |
 |---|---|
 | The panel, a date at a time | `day.toml` (its inputs, its reprints), `summary.toml` (its orders) |
-| Day screen | `day.toml`, `summary.toml`, `problems.toml`; `pages.csv` when **Left out** opens or a group PDF is made again |
+| Day screen | `day.toml`, `summary.toml`, `problems.toml`, `order-contents.toml`; `pages.csv` when **Left out** opens or a group PDF is made again |
 | A summary of a batch or a date, of all accounts or one | `day.toml`, `summary.toml`, `order-contents.toml`, `problems.toml` |
-| Stats | `summary.toml`, `order-contents.toml` |
-| Search | `summary.toml` first: a date whose shops, couriers, items and ship-by dates cannot match is passed over; else `pages.csv`, `order-contents.toml`, `day.toml` |
+| Stats | `summary.toml`; `order-contents.toml` after the other parts show, for the order contents |
+| Search | Only what its filter needs: `summary.toml` first when it can pass a date over (its shops, couriers, items, ship-by dates); `pages.csv`; `order-contents.toml` for an item filter; a date's `day.toml` and `order-contents.toml` only when it holds an order found |
 | Reprint | `day.toml`, then `pages.csv` of each order's date |
 | Saved earlier, the 7 dates before | `pages.csv` |
 | Reread | `day.toml`, `problems.toml` (its answers), the stored inputs |
+
+## Who writes what
+
+A change writes only the files it changes ([save](../software-design/data/save.md) writes the three whole for
+every change today). `operation.toml` names each file with its SHA-256 instead of holding it whole; the file
+waits in the working folder; `replaced\` keeps only the files it replaces.
+
+| Change | Writes |
+|---|---|
+| Save, amend, undo | the five files, the PDFs it makes or takes away |
+| A mark: *Sent*, the printed tick | `day.toml` |
+| Reprint | `day.toml`, the reprint PDF |
+| A missing output made again | the PDF |
+| A fix by Check data | the files whose data it fixes |
+| Reread | `pages.csv`, `problems.toml`, `order-contents.toml`, `summary.toml` that come out different; the group PDFs whose pages changed |
+| Migration | every file |
 
 ## `day.toml`
 
