@@ -22,6 +22,9 @@ and "each file has clear scope and no messy reads everywhere".
 - Stored twice, checked by the verifier: an input's batch (`day.toml`, every row); a problem's page (its row's
   `problem_id`, its `pdf_id` and `page`); a batch's group codes (its rule, its `groups`); the counts
   (`summary.toml`, counted again from `pages.csv`).
+- `config.toml` takes the snapshot's names (the owner's choice, 2026-12-17): `label_sort_rules` → `sort_rules`,
+  `label_groups` → `groups`, `label_order` → `order_by`. Keys renamed are a new X: `config.toml` 2.0, migrated
+  with the dates.
 - From 3.2, the migration reads the stored inputs again, on the dev PC (the owner's words: "i can migrate it
   with dev pc"). Every date of the owner's data keeps its inputs today; one without stops it, named.
 
@@ -277,5 +280,3 @@ Datetime       = 2026-10-07T14:26:00+07:00
 ## Open
 
 - A group PDF a reread changes keeps its tick in `day.toml`, though the pages printed were the old ones.
-- `config.toml` names the rule's parts `label_sort_rules`, `label_groups` and `label_order`; the snapshot
-  `sort_rules`, `groups` and `order_by`. One of the two takes the other's names.
