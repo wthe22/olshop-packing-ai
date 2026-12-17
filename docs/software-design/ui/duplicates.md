@@ -92,10 +92,10 @@ An order that a live batch of the date saved (of any account; an amend leaves ou
 answered ([D-UI-47](../decisions/ui-screens.md)), and the Sort screen says *none* when nothing was found.
 The Day screen's **Check** does the same for every order the date saved. **Check** looks
 for the batch's orders (each kept order, and each changed order) on the 7 dates before the batch's date,
-newest first, and lists each found: *580… · Mon, 14 Dec, batch 2 · the same label*, or *differs: the
-tracking ID*. Nothing found says *none*. It only warns: nothing is left out for it, and the Sort screen lists
-it too (*2 orders saved on the 7 dates before ▸*). The result is not stored: a read again forgets it, and a
-pick keeps it. A date that cannot be read is passed over.
+newest first, and folds what it found into one line, *2 orders saved on the 7 dates before ▸*, closed at
+first; it opens each: *580… · Mon, 14 Dec, batch 2 · the same label*, or *differs: the tracking ID*. Nothing
+found says *none*. It only warns: nothing is left out for it, and the Sort screen shows the same line. The
+result is not stored: a read again forgets it, and a pick keeps it. A date that cannot be read is passed over.
 
 ## After the choice
 

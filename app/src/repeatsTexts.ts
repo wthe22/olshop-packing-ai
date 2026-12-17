@@ -1,5 +1,6 @@
 // The texts of the orders that appear more than once in a batch or were saved before, part of
-// `texts` (`texts.repeats`): shown on the New batch screen after a read, and on the Plan screen.
+// `texts` (`texts.repeats`): shown on the New batch screen after a read, on the Plan screen, and
+// the dates before on the Day screen too.
 
 import { count, listed } from "./count";
 import type { Difference } from "./lib/api/batch";
@@ -47,11 +48,10 @@ export const repeatsTexts = {
   earlierNotChecked: "not checked",
   earlierNone: "none",
   check: "Check",
-  earlierFound: (orders: number) => count(orders, "order", "orders"),
   earlierLine: (order: string, day: string, batch: number, what: Difference | null) =>
     `${order} · ${day}, batch ${batch} · ${what ? `differs: ${DIFFERS[what]}` : "the same label"}`,
-  // The Plan screen's line of them.
-  earlierPlan: (orders: number) => `${count(orders, "order", "orders")} saved on the 7 dates before ▸`,
+  // The found orders folded into one line, on New batch, the Day screen and the Plan screen.
+  earlierFound: (orders: number) => `${count(orders, "order", "orders")} saved on the 7 dates before ▸`,
   // The tick beside *Read labels*: the read checks too, before the plan; and its line while it does.
   checkBefore: "Check the 7 dates before",
   checkBeforeTitle: "After the read, look for this batch's orders on the 7 dates before",

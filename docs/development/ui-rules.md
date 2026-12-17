@@ -61,6 +61,7 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
 | A line icon | `Icon` |
 | A menu that closes on Esc or a press outside | `dismiss.ts` |
 | Months of dates folded and unfolded | `folds.svelte.ts` |
+| A list of found items folded into one line, its count and ▸ | `FoldedList`, as the dates before and the copies left out |
 | A choice of a few fixed values (Light / Dark / System), or the tabs of a page | the `segmented` radio group, as in `SettingsScreen` and `ParseRulesScreen` |
 | A thing switched on or off | `Switch`, on top of its form, apart from what it does: *Enabled* or *Disabled* |
 | A form in place of a table | `form-card` in `app.css`: `.head`, `.fields` and the `.foot` band (**Delete**, *Unsaved changes*, **Reset**, **Save**), as `ProfileForm` |

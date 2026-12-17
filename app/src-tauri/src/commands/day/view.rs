@@ -151,8 +151,10 @@ pub struct DayOverview {
     archived: bool,
     batches: Vec<BatchView>,
     totals: Totals,
-    /// What keeps a part of the date from being used: damage, an input missing or changed.
-    problems: Vec<String>,
+    /// A file of the date that cannot be read as written: the date is only viewed.
+    damage: Option<String>,
+    /// Each input of a live batch that is missing or changed, a line each.
+    input_problems: Vec<String>,
     /// The date's files changed outside the program or missing.
     files: FilesNote,
     /// Data of older versions in the data folder, which is not read.
@@ -185,18 +187,18 @@ pub(super) fn overview(
         .rev()
         .map(|(batch, live)| batch_view(day, *batch, live, accounts))
         .collect();
-    let mut problems = Vec::new();
-    problems.extend(date_problem(day.files.damage()));
-    for input in &day.inputs {
-        let (state, after) = match input.state {
-            InputState::Missing => ("is missing", "An amend cannot use it."),
-            InputState::Changed => ("has changed since it was saved", "It is used as it is."),
-        };
-        problems.push(format!(
-            "{} of batch {} {state} in the date's input folder. {after}",
-            input.filename, input.batch
-        ));
-    }
+    let input_problems = (day.inputs.iter())
+        .map(|input| {
+            let (state, after) = match input.state {
+                InputState::Missing => ("is missing", "An amend cannot use it."),
+                InputState::Changed => ("has changed since it was saved", "It is used as it is."),
+            };
+            format!(
+                "{} of batch {} {state} in the date's input folder. {after}",
+                input.filename, input.batch
+            )
+        })
+        .collect();
     DayOverview {
         day: date.date.to_string(),
         archived: day.archived,
@@ -206,7 +208,8 @@ pub(super) fn overview(
             pdfs: batches.iter().map(|b| b.pdfs.len()).sum(),
         },
         batches,
-        problems,
+        damage: date_problem(day.files.damage()),
+        input_problems,
         files,
         older,
         reprints: date

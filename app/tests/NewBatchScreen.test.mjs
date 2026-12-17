@@ -269,7 +269,10 @@ test("a read stays on the list: a changed order saved today offers Keep, and Che
   assert.ok(screen.getByText(texts.repeats.earlierNotChecked));
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.check }));
   const line = texts.repeats.earlierLine("580000000000000104", formatShortDay("2026-12-14"), 2, null);
-  await screen.findByText(line);
+  const fold = await screen.findByRole("button", { name: texts.repeats.earlierFound(1) });
+  assert.equal(screen.queryByText(line), null, "folded at first");
+  await fireEvent.click(fold);
+  assert.ok(screen.getByText(line));
   assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "checked once per read");
 });
 

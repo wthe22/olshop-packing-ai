@@ -159,8 +159,8 @@ list until it is settled.
 - **An order saved earlier today**: printed the same, it is left out and counted on the Warnings card
   (*12 orders already saved in batch 1, left out*). Printed otherwise, it waits in **Changed orders** as *Saved in batch 1*: **Keep batch 1's**
   leaves it out, or pick the new copy to save it again in this batch.
-- **Check**, under the list, looks for the batch's orders on the 7 dates before and lists each with its
-  date, batch and whether the label is the same. It only warns; the Sort screen lists them too. Tick
+- **Check**, under the list, looks for the batch's orders on the 7 dates before: one line counts them, and
+  a press on it lists each with its date, batch and whether the label is the same. It only warns; the Sort screen lists them too. Tick
   **Check the 7 dates before** beside **Read labels** to have the read check them itself. The Day screen's
   **Check** looks for all of the date's orders the same way.
 - Every read stays on the file list. **Continue** goes on once each changed order has its

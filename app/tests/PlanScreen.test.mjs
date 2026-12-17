@@ -9,7 +9,7 @@
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
 
 import { useBackend } from "./backend.mjs";
 
@@ -256,17 +256,39 @@ test("the warnings are counted, and Details opens a table of each file's pages",
 });
 
 test("the dates before: nothing said unchecked, none when nothing was found, else a line that opens", async () => {
-  const none = `${texts.repeats.earlierHead}: ${texts.repeats.earlierNone}`;
+  const head = `${texts.repeats.earlierHead}:`;
   draw();
-  assert.equal(screen.queryByText(none), null, "not checked");
+  assert.equal(screen.queryByText(head), null, "not checked");
   cleanup();
   draw({ read: read({ earlier: [] }) });
-  assert.ok(screen.getByText(none));
+  assert.ok(screen.getByText(head));
+  assert.ok(screen.getByText(texts.repeats.earlierNone));
   cleanup();
   const found = { order_id: "580000000000000104", day: "2026-10-05", batch: 2, difference: null };
   draw({ read: read({ earlier: [found] }) });
-  await fireEvent.click(screen.getByRole("button", { name: texts.repeats.earlierPlan(1) }));
+  assert.equal(screen.queryByText(/580000000000000104/), null, "folded at first");
+  await fireEvent.click(screen.getByRole("button", { name: texts.repeats.earlierFound(1) }));
   assert.ok(screen.getByText(/580000000000000104/));
+});
+
+test("the copies left out are one line that opens, with Change beside it", async () => {
+  const copy = (n, page_start) => ({ copy: n, file: 1, page_start, courier: null, tracking_id: null });
+  const repeat = {
+    order_id: "580000000000000102",
+    difference: null,
+    copies: [copy(1, 2), copy(2, 4)],
+    kept: 1,
+    picked: false,
+    saved: null,
+  };
+  const pressed = draw({ read: read({ repeats: [repeat] }) });
+  const line = texts.repeats.leftOutLine("580000000000000102", 1, 4, 1, 2);
+  assert.equal(screen.queryByText(line), null, "folded at first");
+  const fold = button(words.leftOut(1));
+  await fireEvent.click(fold);
+  assert.ok(screen.getByText(line));
+  await fireEvent.click(within(fold.parentElement).getByRole("button", { name: words.changeRepeats }));
+  assert.deepEqual(pressed, [["repeats"]]);
 });
 
 test("Back, Edit sort rule and an amend's Cancel amend are handed to the shell", async () => {

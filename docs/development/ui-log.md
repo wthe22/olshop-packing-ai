@@ -21,7 +21,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
-| [The dates before](#the-dates-before) | 0.10 | 1 | job | A tick and the Day screen's Check in beta.2; waits for the owner's look |
+| [The dates before](#the-dates-before) | 0.10 | 2 | job, hard data | The found orders folded behind their count on New batch, Day and Sort for 0.10.0 (look 2); waits for the owner's look |
 | [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 1 | looks | Centred column and panel widths in alpha.20; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
@@ -283,6 +283,7 @@ stands first, under a count that names it); a line kept inside the File column a
 1920 every *Slip total differs* line wrapped in two; at 33 rem they end at the column's edge there); more
 space above the first line (measured: the same 4.5 px as between lines).
 
+## The dates before
 
 **Check** of the 7 dates before was built in 0.10.0-alpha (D-UI-37) under the New batch list after a read.
 Look 1 (2026-12-17), on beta.1: *"where is the button to check orders from the past 7 days? when reading
@@ -301,6 +302,20 @@ the rules say). Not taken: the found orders as a table behind the Warnings card'
 
 **What to learn.** A button shown only after something else happens is not there for the owner: put it where
 the owner starts.
+
+Look 2 (2026-12-18), on beta.4: *"the saved on the 7 dates before: N orders. you should make it collapsible.
+remember that for data that could be long, this feature is required."* Cause: hard data (drawn with one or two
+orders found; a busy date's check opens every order it finds, 30 and more lines, and pushes the batches or the
+foot a screen down). The Sort screen folded the same list already; the New batch list and the Day screen did not.
+
+What changed for 0.10.0: the found orders are one line, *33 orders saved on the 7 dates before ▸*, closed at
+first, the same on New batch, the Day screen and the Sort screen (one part, `ReadSaved`, on a shared
+`FoldedList`); *not checked* with **Check**, *none* and the error line stay as they were. The same fault
+elsewhere: the Day screen's input PDFs missing or changed, a line each and always open, are now one line, *4
+input PDFs missing or changed ▸*; the Sort screen's copies left out use the same part. Not folded: the changed
+orders on the file list (each waits for the owner's pick before **Continue**) and the check before saving's
+findings (what **Save anyway** is decided on). The rule is in [ui-rules.md](ui-rules.md): *Data that could be
+long is folded*.
 
 ## Sort rules
 

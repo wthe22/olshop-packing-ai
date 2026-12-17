@@ -3,7 +3,8 @@
   // with its warnings and each group PDF with its *Sent* mark and **Printed** tick (notes), then the
   // date's reprints; *New batch* starts the batch flow; *Day summary* and a batch's *Summary* open the
   // Summary screen. *Check* looks for the date's orders on the 7 dates before and lists them under the
-  // bar until the date or its orders change; nothing is kept.
+  // bar, folded, until the date or its orders change; nothing is kept. The date's input PDFs missing
+  // or changed are folded into one line too.
   import { texts } from "../texts";
   import { formatShortDay } from "../dates";
   import type {
@@ -17,6 +18,7 @@
   import { checkDayBefore } from "./api/day";
   import type { EarlierView } from "./api/batch";
   import ReadSaved from "./ReadSaved.svelte";
+  import FoldedList from "./FoldedList.svelte";
   import GroupPdfRow from "./GroupPdfRow.svelte";
   import ReprintsCard from "./ReprintsCard.svelte";
   import DayTitle from "./DayTitle.svelte";
@@ -156,14 +158,17 @@
   {#if checking}
     <p class="muted">{texts.repeats.checking}</p>
   {:else if shownCheck}
-    <ReadSaved earlier={shownCheck.found} checking={false} error={shownCheck.error} onCheck={check} />
+    <ReadSaved earlier={shownCheck.found} error={shownCheck.error} onCheck={check} />
   {/if}
 
   {#if overview}
     <DateFilesCard note={overview.files} onAnswer={onFiles} {onReadAgain} />
-    {#each overview.problems as problem}
-      <p class="problem">{problem}</p>
-    {/each}
+    {#if overview.damage}
+      <p>{overview.damage}</p>
+    {/if}
+    {#if overview.input_problems.length > 0}
+      <FoldedList label={texts.day.inputProblems(overview.input_problems.length)} lines={overview.input_problems} />
+    {/if}
     {#each overview.older as older (older.version)}
       <p class="muted">
         {texts.day.older(older.version, older.names)}

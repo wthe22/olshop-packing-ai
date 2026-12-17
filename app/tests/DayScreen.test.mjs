@@ -59,7 +59,8 @@ const overview = (batches) => ({
   archived: false,
   batches,
   totals: { batches: batches.length, orders: 12, pdfs: 4 },
-  problems: [],
+  damage: null,
+  input_problems: [],
   older: [],
   reprints: [],
   files: { files: [], read_only: false },
@@ -111,7 +112,7 @@ test("a date with nothing saved says so", () => {
   assert.equal(button(texts.repeats.check).disabled, true, "no order to check");
 });
 
-test("Check looks for the date's orders on the 7 dates before and lists them under the bar", async () => {
+test("Check looks for the date's orders on the 7 dates before and folds them under the bar", async () => {
   const found = [{ order_id: "580000000000000104", day: "2026-10-05", batch: 2, difference: "tracking_id" }];
   let answer = found;
   const calls = useBackend({ check_day_before: () => answer });
@@ -119,8 +120,10 @@ test("Check looks for the date's orders on the 7 dates before and lists them und
   assert.equal(screen.queryByText(texts.repeats.earlierHead + ":"), null, "nothing before the press");
   await fireEvent.click(button(texts.repeats.check));
   const line = texts.repeats.earlierLine("580000000000000104", formatShortDay("2026-10-05"), 2, "tracking_id");
-  await screen.findByText(line);
-  assert.ok(screen.getByText(texts.repeats.earlierFound(1)));
+  const fold = await screen.findByRole("button", { name: texts.repeats.earlierFound(1) });
+  assert.equal(screen.queryByText(line), null, "folded at first");
+  await fireEvent.click(fold);
+  assert.ok(screen.getByText(line));
   assert.deepEqual(calls.at(-1), { command: "check_day_before", args: { day: "2026-10-07" } });
 
   answer = [];
@@ -246,13 +249,18 @@ test("an output that cannot be made again says missing, and one of a cleaned-up 
   assert.equal(screen.queryByRole("button", { name: words.print }), null);
 });
 
-test("a saved note, Amend's read progress and the problems of the date are shown", () => {
+test("a saved note, Amend's read progress, the damage and the input PDFs missing, folded, are shown", async () => {
+  const missing = ["labels_1.pdf is missing", "labels_2.pdf is missing"];
   draw({
-    overview: { ...overview([batch(1)]), problems: ["labels.pdf is missing"] },
+    overview: { ...overview([batch(1)]), damage: "orders.csv cannot be read", input_problems: missing },
     saved: "Batch 1 saved",
     reading: { page: 3, pages: 10 },
   });
   assert.ok(screen.getByText("Batch 1 saved"));
   assert.ok(screen.getByText(words.amendReading(3, 10)));
-  assert.ok(screen.getByText("labels.pdf is missing"));
+  assert.ok(screen.getByText("orders.csv cannot be read"));
+  assert.equal(screen.queryByText(missing[0]), null, "folded at first");
+  await fireEvent.click(button(words.inputProblems(2)));
+  assert.ok(screen.getByText(missing[0]));
+  assert.ok(screen.getByText(missing[1]));
 });

@@ -21,8 +21,10 @@
   import PlanRow from "./PlanRow.svelte";
   import SaveProgress from "./SaveProgress.svelte";
   import { findingsOf, type Findings } from "./saveCheck";
-  import { earlierLines, leftOutLines } from "./repeats";
+  import { leftOutLines } from "./repeats";
   import DayTitle from "./DayTitle.svelte";
+  import FoldedList from "./FoldedList.svelte";
+  import ReadSaved from "./ReadSaved.svelte";
 
   let {
     day,
@@ -65,11 +67,7 @@
   // The read result is fixed for the life of the screen; the view is then updated by `plan`.
   // (`untrack`: the screen starts from it once; it is not a value the read keeps in step.)
   let view = $state<batch.PlanView>(untrack(() => read.plan));
-  let showLeftOut = $state(false);
   const leftOut = $derived(leftOutLines(read.repeats));
-  // What *Check* on the file list found on the dates before: a warning, also here.
-  let showEarlier = $state(false);
-  const earlier = $derived(read.earlier ? earlierLines(read.earlier) : []);
   let expanded = $state<string[]>([]);
   // The batch's label order opened for a change under its line.
   let changingOrder = $state(false);
@@ -204,38 +202,15 @@
   <PlanInputs shops={read.shop_orders} inputs={read.inputs} />
 
   {#if leftOut.length > 0}
-    <div class="warnings">
-      <button class="link" onclick={() => (showLeftOut = !showLeftOut)}>
-        {texts.plan.leftOut(leftOut.length)}
-      </button>
-      <button onclick={onChangeRepeats}>{texts.plan.changeRepeats}</button>
-      {#if showLeftOut}
-        <ul>
-          {#each leftOut as line}
-            <li>{line}</li>
-          {/each}
-        </ul>
-      {/if}
-    </div>
+    <FoldedList label={texts.plan.leftOut(leftOut.length)} lines={leftOut}>
+      {#snippet beside()}
+        <button onclick={onChangeRepeats}>{texts.plan.changeRepeats}</button>
+      {/snippet}
+    </FoldedList>
   {/if}
 
-  {#if read.earlier !== null && earlier.length === 0}
-    <div class="warnings checked">{texts.repeats.earlierHead}: {texts.repeats.earlierNone}</div>
-  {/if}
-  {#if earlier.length > 0}
-    <div class="warnings">
-      <button class="link" onclick={() => (showEarlier = !showEarlier)}>
-        {texts.repeats.earlierPlan(earlier.length)}
-      </button>
-      {#if showEarlier}
-        <ul>
-          {#each earlier as line}
-            <li>{line}</li>
-          {/each}
-        </ul>
-      {/if}
-    </div>
-  {/if}
+  <!-- What *Check* on the file list found on the dates before: a warning, also here. -->
+  <ReadSaved earlier={read.earlier} />
 
   <ReadReport report={read.report} />
 
@@ -332,11 +307,6 @@
     padding: 1rem 1.5rem;
   }
 
-  /* The dates before checked, nothing found. */
-  .checked {
-    color: var(--text-muted);
-  }
-
   .bar {
     display: flex;
     align-items: center;
@@ -407,14 +377,6 @@
     margin: 0 0 0.75rem;
     color: var(--text-muted);
     font-weight: 600;
-  }
-
-  .link {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--link);
-    cursor: pointer;
   }
 
   /* The groups as one card: a head row, then a ruled row per group. */

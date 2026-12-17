@@ -80,8 +80,10 @@ export interface DayOverview {
   archived: boolean;
   batches: BatchView[];
   totals: Totals;
-  // Damage, an input missing or changed.
-  problems: string[];
+  // A file of the date that cannot be read as written: the date is only viewed.
+  damage: string | null;
+  // Each input of a live batch that is missing or changed, a line each.
+  input_problems: string[];
   // Data of older versions in the data folder, which is not read.
   older: OlderData[];
   reprints: ReprintRow[];

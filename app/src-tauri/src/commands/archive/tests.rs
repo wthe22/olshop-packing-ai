@@ -171,7 +171,7 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
     let shown = serde_json::to_value(overview(&state, &old.to_string()).unwrap()).unwrap();
     assert_eq!(shown["archived"], true);
     assert_eq!(
-        shown["problems"],
+        shown["input_problems"],
         serde_json::json!([]),
         "no missing input is named"
     );

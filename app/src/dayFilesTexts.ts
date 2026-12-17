@@ -1,5 +1,7 @@
-// The Day screen's words for a file of the date changed outside the program or missing, and for
-// **Read labels again** (day.md, *Read labels again*).
+// The Day screen's words for the date's files: one changed outside the program or missing, its input
+// PDFs missing or changed, and **Read labels again** (day.md, *Read labels again*).
+
+import { count } from "./count";
 
 export const dayFilesTexts = {
   // A file of the date changed outside the program, read as it is, or missing, and the answers,
@@ -11,6 +13,8 @@ export const dayFilesTexts = {
   readOnly: "Read only",
   readOnlyTitle: "Show the files as they are and save nothing to this date until the program starts again",
   filesReadOnly: "Read only until the program starts again: nothing of this date is saved.",
+  // The date's input PDFs missing or changed since they were saved, folded into one line.
+  inputProblems: (n: number) => `${count(n, "input PDF", "input PDFs")} missing or changed ▸`,
   // **Read labels again**, asked first, then its progress in the dialog.
   askReadAgain: {
     title: "Read labels again?",

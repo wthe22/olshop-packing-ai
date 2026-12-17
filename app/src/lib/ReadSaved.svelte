@@ -1,44 +1,43 @@
 <script lang="ts">
-  // Under the New batch file list after a read: *Check*, which looks for the batch's orders on the 7
-  // dates before and only warns. Its result stays with the open batch and is never saved. The orders
-  // a batch of this date saved are in the Warnings card. The Day screen shows its own *Check*'s
-  // result with it too.
+  // The orders *Check* found saved on the 7 dates before, a warning only: under the New batch file
+  // list after a read, under the Day screen's bar, and on the Plan screen. Found orders are folded
+  // into one line that opens them; *none* when nothing was found. Before a check, *not checked*
+  // and **Check** where the screen has one; the Plan screen has none and shows nothing until then.
+  // The result is never saved.
   import type { EarlierView } from "./api/batch";
   import { earlierLines } from "./repeats";
+  import FoldedList from "./FoldedList.svelte";
   import { texts } from "../texts";
 
   let {
     earlier: views,
-    checking,
-    error,
+    checking = false,
+    error = null,
     onCheck,
   }: {
     // What *Check* found; `null` before it.
     earlier: EarlierView[] | null;
-    checking: boolean;
-    error: string | null;
-    onCheck: () => void;
+    checking?: boolean;
+    error?: string | null;
+    onCheck?: () => void;
   } = $props();
 
   const words = texts.repeats;
   const earlier = $derived(views === null ? null : earlierLines(views));
 </script>
 
-<p class="earlier">
-  <span>{words.earlierHead}:</span>
-  {#if earlier === null}
-    <span class="muted">{words.earlierNotChecked}</span>
-    <button class="small" disabled={checking} onclick={onCheck}>{words.check}</button>
-  {:else if earlier.length === 0}
-    <span class="muted">{words.earlierNone}</span>
-  {:else}
-    <span class="warn">{words.earlierFound(earlier.length)}</span>
-  {/if}
-</p>
-{#if earlier && earlier.length > 0}
-  <ul>
-    {#each earlier as line}<li>{line}</li>{/each}
-  </ul>
+{#if earlier !== null && earlier.length > 0}
+  <FoldedList label={words.earlierFound(earlier.length)} lines={earlier} />
+{:else if earlier !== null || onCheck}
+  <p class="earlier">
+    <span>{words.earlierHead}:</span>
+    {#if earlier !== null}
+      <span class="muted">{words.earlierNone}</span>
+    {:else}
+      <span class="muted">{words.earlierNotChecked}</span>
+      <button class="small" disabled={checking} onclick={onCheck}>{words.check}</button>
+    {/if}
+  </p>
 {/if}
 {#if error}
   <p class="error">{error}</p>
@@ -46,23 +45,13 @@
 
 <style>
   p {
-    margin: 0 0 0.5rem;
-  }
-
-  ul {
-    margin: -0.25rem 0 0.75rem;
-    padding-left: 1.25rem;
-    font-variant-numeric: tabular-nums;
+    margin: 0 0 0.75rem;
   }
 
   .earlier {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-  }
-
-  .warn {
-    color: var(--warn);
   }
 
   .muted {

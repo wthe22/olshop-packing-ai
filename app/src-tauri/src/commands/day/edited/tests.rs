@@ -96,7 +96,6 @@ fn a_change_that_disagrees_with_day_toml_is_damage_and_takes_no_write() {
     let last = text.lines().last().unwrap().to_string();
     fs::write(&csv, format!("{text}{}\n", last.replacen("1,", "9,", 1))).unwrap();
     assert!(printed(&state).is_err(), "a damaged date takes no write");
-    let problems =
-        serde_json::to_value(overview(&state, DAY).unwrap()).unwrap()["problems"].clone();
-    assert!(problems.to_string().contains(ORDERS_CSV), "{problems}");
+    let damage = serde_json::to_value(overview(&state, DAY).unwrap()).unwrap()["damage"].clone();
+    assert!(damage.to_string().contains(ORDERS_CSV), "{damage}");
 }

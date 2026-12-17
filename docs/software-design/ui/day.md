@@ -95,10 +95,11 @@ The start screen: what has been saved on the open date, for every account, and t
   reverted since shows its Order ID and *no longer saved*. Reprints are made on [Search](search.md).
 - **Day summary** opens the open date's [Summary](summary.md) in the app; its **Save to PDF** saves the
   [day summary](../labels/day-summary.md) where the owner chooses. It is off while the date has no batch.
-- **Check** looks for every order the date saved on the 7 dates before and lists each under the bar, as
-  the New batch list does: *Saved on the 7 dates before: 1 order*, then *580… · Mon, 5 Oct, batch 2 · the
-  same label*, or *none*. It only warns, is off while the date has no order, and keeps nothing; the list
-  goes when the date or its orders change ([D-UI-47](../decisions/ui-screens.md)).
+- **Check** looks for every order the date saved on the 7 dates before and folds what it finds into one
+  line under the bar, as the New batch list does: *1 order saved on the 7 dates before ▸*, closed at first,
+  which opens *580… · Mon, 5 Oct, batch 2 · the same label*; or *Saved on the 7 dates before: none*. It only
+  warns, is off while the date has no order, and keeps nothing; the line goes when the date or its orders
+  change ([D-UI-47](../decisions/ui-screens.md)).
 - **Read labels again**: [below](#read-labels-again). Checking saved orders against their labels has a page of
   its own, [Check data](check-data.md).
 - A file changed outside the program or missing (`day.toml` whose seal does not hold, `orders.csv` or
@@ -110,9 +111,10 @@ The start screen: what has been saved on the open date, for every account, and t
   the stored input PDFs ([21](../workflow/05-after-save.md#21-read-labels-again)); **Read only** shows what
   is there, hides every write of the date and refuses it until the program starts again. Each button's tooltip says so. Once Read only, the card's foot is the line *Read only
   until the program starts again*.
-- An input that is missing or changed is a line above the batches, naming the file and the batches that
-  use it ([Messages](messages.md)): a missing one *An amend cannot use it.*, a changed one *It is used as it
-  is.*
+- The inputs that are missing or changed are one line above the batches,
+  *2 input PDFs missing or changed ▸*, closed at first; it opens a line for each, naming the file and the
+  batch that uses it ([Messages](messages.md)): a missing one *An amend cannot use it.*, a changed one *It is
+  used as it is.* A file of the date that cannot be read as written is a line of its own.
 - A data folder that also holds data of an older version shows one line: *This folder also holds data of
   Packing v0.4 (`Toko Contoh\`, …). It is not read.* [Open folder]
   ([accounts](../app/accounts.md#data-of-older-versions)).
