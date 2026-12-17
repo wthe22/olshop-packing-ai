@@ -13,3 +13,13 @@ that they are correct.
 
 **Waits for the owner's reading.** A step the owner finds wrong is written here as an item, one each; the
 points R1 had to settle are listed in [the plan's status](../development/plan/README.md).
+
+## R-APP-21 — A rework of `day.toml`
+
+**Present.** [files.md](../software-design/data/files.md) holds `day.toml` 3.2.
+
+**Wanted.** `day.toml` as the full information of a day and a cache for the summaries; the owner's draft is
+[day-toml-draft.md](day-toml-draft.md).
+
+**Waits for the owner's draft.** The owner is still writing it; nothing of it is planned or built until the
+owner says it is ready.
