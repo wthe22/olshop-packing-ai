@@ -3,20 +3,20 @@
 The owner's draft of a date's files for v0.11 ([R-APP-21](app.md), [Q-APP-31](../software-design/questions/app.md)).
 Not the design and not built; the design in force is [files.md](../software-design/data/files.md). The owner's
 form (2026-12-17): "inputs (PDF) + config snapshots (rules) ---> + parser --> output PDF, parse result
-snapshots, summary".
+snapshots, summary". The goal: "to be able to reparse/fix batch or dates in case i got my parser.toml wrong".
 
 ## The files
 
 - `day.toml`: what went in and what the owner did: the inputs, the rules as used, the batches, the prints,
-  the reprints. Not a journal: only the steps that make the result.
-- `pages.csv`: the read, one row for every page of every input; a page is never skipped. A row holds its
-  batch; a page of a written order holds the order and its group. A gap, or pages missing at an input's end,
-  is invalid data.
-- `summary.toml`: what the rows point to (the order contents) and the totals a summary shows, costly to count
-  again; the verifier's errors. Kept, never removed; it names shops, never accounts, and depends on no setting.
-  It holds the SHA-256 of the other two. `order-contents.toml` and `orders.csv` are gone.
-- From 3.2, the migration makes `pages.csv` from `orders.csv` and the left-out lists, and reads the stored
-  inputs again only for the warnings (3.2 keeps them as text) and for the pages of a batch older than 3.2.
+  the reprints. Only what a reparse does not change: a reparse reads it and writes nothing to it.
+- `pages.csv`: the read, one row for every page of every input; a page is never skipped. A gap, or pages
+  missing at an input's end, is invalid data. A reparse writes it again.
+- `problems.toml`: what went wrong in the read, and the owner's answers to it (the owner's choice,
+  2026-12-17). A reparse keeps an answer while the same problem comes up on the same page.
+- `summary.toml`: the order contents the rows point to, and the totals a summary shows. Kept, never removed;
+  it names shops, never accounts, and depends on no setting. It holds the SHA-256 of the other three.
+- A reparse writes `pages.csv`, `problems.toml`, `summary.toml` and the group PDFs again. `orders.csv` and
+  `order-contents.toml` are gone. From 3.2, the migration reads the stored inputs again.
 
 ## `day.toml`
 
@@ -56,15 +56,15 @@ LabelOrder = List<String>         // "field asc" or "field desc"; each field onc
 
 PrintBatch {
   create_time: Datetime           // first save
-  modify_time: Datetime           // newest save (an amend)
+  modify_time: Datetime           // newest save (an amend); a reparse leaves it
   input_pdfs: List<PdfID>         // reading order
   sort_rule_id: RuleID
-  groups: List<PrintGroup>        // printing order; a skipped group or one with no order has none
+  groups: List<PrintGroup>        // one per group of the rule as used, in its order
 }
 
 PrintGroup {
   code: String                    // LabelGroupRule.code
-  output_path: Path               // {batch}-{code} {name} x{count}.pdf, or the name given for the batch
+  file_name: Option<String>       // given for this batch; none: {batch}-{code} {name} x{count}.pdf
   press_print_time: Option<Datetime>  // when Print last opened its preview
   is_printed: bool                // the owner's tick
 }
@@ -79,7 +79,8 @@ Reprint {
 ## `pages.csv`
 
 Rows sorted by input and page. The field names are the headers; an absent value is an empty cell. The last
-column's header is `schema:1.0` and its cells are empty; a new column goes before it.
+column's header is `schema:1.0` and its cells are empty; a new column goes before it. A page is written when
+it has a group; why not: its `part`, or the problems of its copy's label row.
 
 ```
 Page {
@@ -87,11 +88,8 @@ Page {
   pdf_num: PdfID
   page: u16                       // 1 to the input's page_count
   part: PagePart
-  order_id: String                // label, continued: the copy's order; else empty
-  left_out: Option<LeftOutReason> // label, continued: none when the copy is written
-                                  // the rest only on a written copy's label row:
-  group_code: String              // PrintGroup.code
-  print_index: u16                // its place in the group PDF: 1, 2, …
+  order_id: String                // label, continued: the copy's order; empty when none was read or typed
+                                  // on a copy's label row only:
   tracking_id: String             // an instant label's pickup code when it prints none (D-LABEL-24)
   courier_code: Option<CourierCode>   // none: no clue named one
   shop: String                    // the shop found, else the sender as read; empty: no sender
@@ -99,12 +97,52 @@ Page {
   city: String
   district: String
   weight_grams: Option<u32>
-  content_id: OrderContentID
+  content_id: Option<OrderContentID>  // none: no packing slip
   total_quantity: Option<u16>     // the printed Qty Total; none on the Shopee-style slip
   ship_by_date: Option<Date>
-  warnings: List<WarningKind>     // `;` between them
+  print_index: Option<u16>        // its place in the group PDF: 1, 2, …; none: not written
+                                  // on every row:
+  group_code: String              // PrintGroup.code; empty: not written
+  problem: Option<ProblemID>      // its problems in problems.toml
 }
 ```
+
+## `problems.toml`
+
+```
+problems.toml {
+  schema: String                                // "1.0"
+  problem: Map<ProblemID, List<Problem>>        // [[problem.N]]: the problems of the row whose cell is N
+  verifier: Map<BatchID, List<VerifierError>>   // only on a batch saved anyway
+}
+
+Problem {
+  type: ProblemType
+  answer: Option<String>          // the owner's, where the type takes one
+  batch: Option<BatchID>          // saved_earlier: the batch that has the order
+  printed: Option<u16>            // qty_total_differs: the Qty Total printed
+  counted: Option<u16>            //   and the item lines' sum
+}
+
+VerifierError {                   // a finding of the verifier as data
+  check: VerifierCheck
+  pdf: Option<PdfID>
+  page_start: Option<u16>
+  page_end: Option<u16>
+  order_id: Option<String>
+  group: Option<String>           // PrintGroup.code
+}
+```
+
+| `type` | The `answer` |
+|---|---|
+| `no_order_id` | the Order ID typed; none: skipped, the copy left out |
+| `no_tracking_id` | the tracking ID typed; none: saved without one |
+| `courier_conflict` | the courier chosen (`CourierCode`) |
+| `changed_copies` | `keep` or `leave_out`, for each copy of an order whose copies differ |
+| `saved_earlier` | `keep_earlier` (left out) or `save_again` |
+| `repeat` | none: the same label as a copy written in the batch, left out |
+| `unknown_courier`, `no_packing_list`, `packing_list_next_page`, `qty_total_differs`, `no_area` | none: a warning |
 
 ## `summary.toml`
 
@@ -113,6 +151,7 @@ summary.toml {
   schema: String                  // "1.0"
   day_sha256: Sha256              // the seal of day.toml as written
   pages_csv_sha256: Sha256        // of pages.csv as written
+  problems_sha256: Sha256         // of problems.toml as written
   auto_increment: OrderContentID  // the next free content ID
   order_content: Map<OrderContentID, OrderContent>
   pdf_summary: Map<PdfID, PdfSummary>
@@ -123,41 +162,31 @@ OrderContent { items: List<ItemPick> }   // sorted by name, variant, quantity
 
 PdfSummary {                      // a batch's orders, ship-by dates and couriers are its inputs' summed
   order_count: u16                // its copies written
-  left_out_pages: u16             // its pages in no copy or in a copy not written
+  left_out_pages: u16             // its pages not written
   earliest_ship_by_date: Option<Date>
   latest_ship_by_date: Option<Date>
   couriers: List<CourierStats>    // most orders first
   shops: List<ShopStats>          // most orders first
-  warnings: List<WarningCount>
+  problems: List<ProblemCount>
 }
 
 CourierStats { courier: Option<CourierCode>, orders: u16 }   // none: Unknown
 ShopStats { name: String, orders: u16, units: u16 }          // name as pages.csv holds it
-WarningCount { kind: WarningKind, orders: u16 }
+ProblemCount { type: ProblemType, orders: u16 }
 
 BatchSummary {
   picking_list: List<ItemPick>    // units per item over the batch
-  groups: List<GroupSummary>      // in PrintBatch.groups' order
-  errors: List<VerifierError>     // only on a batch saved anyway
+  groups: List<GroupSummary>      // the groups with a file, in PrintBatch.groups' order
 }
 
 GroupSummary {
   code: String                    // PrintGroup.code
-  name: String
+  output_path: Path               // the group PDF's name
   order_count: u16
   order_contents: List<OrderContentSummary>   // each content once, in the order it is first printed
 }
 
 OrderContentSummary { content_id: OrderContentID, order_count: u16 }
-
-VerifierError {                   // a finding of the verifier as data; an input's summary shows those naming it
-  check: VerifierCheck
-  pdf: Option<PdfID>
-  page_start: Option<u16>
-  page_end: Option<u16>
-  order_id: Option<String>
-  group: Option<String>           // PrintGroup.code
-}
 ```
 
 ## The types the files share
@@ -170,16 +199,14 @@ ItemPick {
   sku: Option<String>             // the Seller SKU on the slip
 }
 
-PagePart      = label | continued                                    // a page of a copy
-              | packing_list | not_a_label | no_order_id | other_order   // a page in no copy
-LeftOutReason = repeat | repeat_none_kept | saved_earlier            // the written copy: by its order_id
-WarningKind   = no_tracking_id | unknown_courier | courier_conflict | typed_order_id | typed_tracking_id
-              | chosen_courier | no_packing_list | packing_list_next_page | qty_total_differs | no_area
+PagePart      = label | continued                          // a page of a copy
+              | packing_list | not_a_label | other_order   // a page in no copy
 VerifierCheck = input_file (V2) | ledger (V3) | order_ids (V4) | group_pdf (V5)
 
 PdfID          = u8               // an input of the date
 BatchID        = u8               // 1, 2, 3, … within the date
 RuleID         = u8
+ProblemID      = u16              // 1, 2, … in each write of pages.csv
 OrderContentID = u16
 CourierCode    = String           // the courier's ID, Courier.code of parser.toml (D-UI-48)
 Sha256         = String           // 64 hex digits, lower case
@@ -191,6 +218,4 @@ Datetime       = 2026-10-07T14:26:00+07:00
 ## Open
 
 - The name of `summary.toml`, now that it holds the order contents too.
-- The read's answers (an Order ID or tracking ID typed, a courier chosen, the copy picked) are in `pages.csv`,
-  marked by their warning; `day.toml` does not keep them, so the inputs and `day.toml` alone do not make the
-  same result again.
+- A group PDF a reparse changes keeps its tick in `day.toml`, though the pages printed were the old ones.
