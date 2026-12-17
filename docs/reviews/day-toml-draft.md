@@ -15,6 +15,9 @@ snapshots, summary". The goal: "to be able to reparse/fix batch or dates in case
   2026-12-17). A reparse keeps an answer while the same problem comes up on the same page.
 - `summary.toml`: the order contents the rows point to, and the totals a summary shows. Kept, never removed;
   it names shops, never accounts, and depends on no setting. It holds the SHA-256 of the other three.
+- Stored twice, checked by the verifier: an input's batch (`day.toml`, every row); a problem's page (its row's
+  `problem_id`, its `pdf_id` and `page`); a batch's group codes (its rule, its `groups`); the totals (`summary.toml`,
+  counted again from `pages.csv`).
 - A reparse writes `pages.csv`, `problems.toml`, `summary.toml` and the group PDFs again. `orders.csv` and
   `order-contents.toml` are gone. From 3.2, the migration reads the stored inputs again.
 
@@ -154,7 +157,7 @@ page = 7
 order_id = "580000000000000001"
 shop = "Toko Alfa"
 problems = [
-  { type = "packing_list_next_page" },
+  { type = "slip_next_page" },
   { type = "no_tracking_id", answer = "JY0000001234" },
 ]
 ```
@@ -168,13 +171,15 @@ problems = [
 | `saved_earlier` | `keep_earlier` (left out) or `save_again` |
 | `repeat` | none: the same label as a copy written in the batch, left out |
 | `packing_list`, `not_a_label`, `other_order` | none: a page in no copy, left out |
-| `unknown_courier`, `no_packing_list`, `packing_list_next_page`, `qty_total_differs`, `no_area` | none: a warning |
+| `unknown_courier`, `no_packing_slip`, `slip_next_page`, `qty_total_differs`, `no_area` | none: a warning |
 
 ## `summary.toml`
 
 Every summary is made from `day.toml`, `summary.toml` and `problems.toml`, never from `pages.csv`: of a batch,
 of a date and of many dates, of all accounts or of one. It counts by shop; a summary of all accounts adds
 the shops up, one account's adds its shops, found in `config.toml` when shown. Units are the picks summed.
+The panel and Stats check `summary.toml`'s own seal only; the SHA-256 of the others are checked when a date
+opens.
 
 ```
 summary.toml {
@@ -194,7 +199,7 @@ PdfSummary {                      // an input, shared by the shops of its orders
   order_count: u16                // its copies written
   shops: List<String>             // the shops of its orders, each once, sorted
   left_out: List<LeftOutCount>    // its pages not written, by why: the ledger's brackets
-  problems: List<ProblemCount>    // its read problems, by type
+  problems: List<ProblemCount>    // its read problems, by type, every type; a screen counts the warnings
   verifier_errors: u16            // the verifier's errors naming it
 }
 
@@ -223,10 +228,14 @@ CourierStats { courier: Option<CourierCode>, orders: u16 }   // none: Unknown
 GroupSummary {
   code: String                    // PrintGroup.code
   order_count: u16
-  order_contents: List<OrderContentSummary>   // each content once, in the order it is first printed
+  order_contents: List<OrderContentSummary>   // each content once, by first_output_page
 }
 
-OrderContentSummary { content_id: OrderContentID, order_count: u16 }
+OrderContentSummary {
+  content_id: OrderContentID
+  order_count: u16
+  first_output_page: u16         // where it first prints in the group PDF: every shop's contents sort by it
+}
 ```
 
 ## The types the files share
