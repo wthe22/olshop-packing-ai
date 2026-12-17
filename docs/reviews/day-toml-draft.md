@@ -79,17 +79,23 @@ Reprint {
 ## `pages.csv`
 
 Rows sorted by input and page. The field names are the headers; an absent value is an empty cell. The last
-column's header is `schema:1.0` and its cells are empty; a new column goes before it. A page is written when
-it has a group; why not: its `part`, or the problems of its copy's label row.
+column's header is `schema:1.0` and its cells are empty; a new column goes before it.
+
+- A copy is its rows of `part` 1, 2, …: every row says its batch, group, input, page, order and part; the
+  order's data is on part 1 only, said once. Part 2 and on hold nothing else but a problem of their own.
+- A page in no copy has no order and no part; its problem says why (`packing_list`, `not_a_label`,
+  `other_order`).
+- A page is written when it has a group. A copy not written says why in the problems of its part 1.
 
 ```
 Page {
   batch_id: BatchID
+  group_code: String              // PrintGroup.code; empty: not written
   pdf_num: PdfID
   page: u16                       // 1 to the input's page_count
-  part: PagePart
-  order_id: String                // label, continued: the copy's order; empty when none was read or typed
-                                  // on a copy's label row only:
+  order_id: String                // the copy's order; empty: a page in no copy, or no Order ID read or typed
+  part: Option<u8>                // the page's place in its copy: 1, 2, …; none: a page in no copy
+                                  // on part 1 only:
   tracking_id: String             // an instant label's pickup code when it prints none (D-LABEL-24)
   courier_code: Option<CourierCode>   // none: no clue named one
   shop: String                    // the shop found, else the sender as read; empty: no sender
@@ -100,9 +106,8 @@ Page {
   content_id: Option<OrderContentID>  // none: no packing slip
   total_quantity: Option<u16>     // the printed Qty Total; none on the Shopee-style slip
   ship_by_date: Option<Date>
-  print_index: Option<u16>        // its place in the group PDF: 1, 2, …; none: not written
-                                  // on every row:
-  group_code: String              // PrintGroup.code; empty: not written
+  print_index: Option<u16>        // the copy's place in the group PDF: 1, 2, …; none: not written
+                                  // on any row:
   problem: Option<ProblemID>      // its problems in problems.toml
 }
 ```
@@ -142,6 +147,7 @@ VerifierError {                   // a finding of the verifier as data
 | `changed_copies` | `keep` or `leave_out`, for each copy of an order whose copies differ |
 | `saved_earlier` | `keep_earlier` (left out) or `save_again` |
 | `repeat` | none: the same label as a copy written in the batch, left out |
+| `packing_list`, `not_a_label`, `other_order` | none: a page in no copy, left out |
 | `unknown_courier`, `no_packing_list`, `packing_list_next_page`, `qty_total_differs`, `no_area` | none: a warning |
 
 ## `summary.toml`
@@ -199,8 +205,6 @@ ItemPick {
   sku: Option<String>             // the Seller SKU on the slip
 }
 
-PagePart      = label | continued                          // a page of a copy
-              | packing_list | not_a_label | other_order   // a page in no copy
 VerifierCheck = input_file (V2) | ledger (V3) | order_ids (V4) | group_pdf (V5)
 
 PdfID          = u8               // an input of the date
