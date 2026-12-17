@@ -8,7 +8,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.10.0-beta.1                                                              │
+│  ◈ Packing v0.10.0-beta.2                                                              │
 │  Where should Packing keep its data?                                                   │
 │  The input PDFs and group PDFs are kept there, one folder per date.          │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
@@ -56,7 +56,7 @@ answer. It is asked only while this copy can take the data folder's lock, never 
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.10.0-beta.1                                                              │
+│  ◈ Packing v0.10.0-beta.2                                                              │
 │  Saving batch 5 of Mon, 23 Nov 2026 did not finish                                     │
 │  Packing stopped before it finished. The date is as it was before.                     │
 │  Details ⌄                                                                             │
@@ -106,7 +106,7 @@ and 2 dates were saved …*).
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.10.0-beta.1                                                              │
+│  ◈ Packing v0.10.0-beta.2                                                              │
 │  Some dates are in an older format                                                     │
 │  2 dates were saved by an older version. Migrate them to make them compatible with     │
 │  this version.                                                                         │

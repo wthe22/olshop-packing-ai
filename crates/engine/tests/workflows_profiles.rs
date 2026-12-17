@@ -4,9 +4,9 @@
 
 use packing_engine::ids::CourierCode;
 use packing_engine::workflows::{
-    BUNDLED_CONFIG, BUNDLED_PARSER, LogoEdit, ProfileEdit, ProfileError, TrackingEdit, add_profile,
-    change_profile, delete_profile, forget_not_couriers, load_bundled, load_workflows,
-    set_tracking_form,
+    BUNDLED_CONFIG, BUNDLED_PARSER, Logo, LogoEdit, LogoFault, ProfileEdit, ProfileError,
+    TrackingEdit, add_profile, change_profile, delete_profile, enable_profile, load_bundled,
+    load_workflows, set_tracking_form,
 };
 
 fn code(courier: &str) -> CourierCode {
@@ -254,10 +254,64 @@ fn forgetting_takes_the_logos_out_and_keeps_the_rest() {
             .is_empty()
     );
     assert!(!text.contains(&kept.hash), "every one forgotten");
+}
 
-    let (_, rules) = forget_not_couriers(BUNDLED_PARSER, BUNDLED_CONFIG).unwrap();
-    assert!(rules.not_courier_logos.is_empty());
-    assert!(!rules.knows_logo("6c1340227db55be4"));
+#[test]
+fn a_logo_moves_to_another_profile_by_its_hash() {
+    // SPX's logo goes to a profile of its own, off until it is proven.
+    let mut spx = shown("spx");
+    let moved = spx.logos.remove(1);
+    let (text, _) = change_profile(
+        BUNDLED_PARSER,
+        BUNDLED_CONFIG,
+        &code("spx"),
+        "Default",
+        &spx,
+    )
+    .unwrap();
+    let unsure = ProfileEdit {
+        name: "Unsure".into(),
+        courier: code("spx"),
+        logos: vec![LogoEdit {
+            hash: format!(" {} ", moved.hash.to_uppercase()),
+            description: " the badge ".into(),
+        }],
+        tracking_ids: vec![rule("", r"CX\d{11}")],
+        keywords: Vec::new(),
+        enabled: false,
+    };
+    let (text, rules) = add_profile(&text, BUNDLED_CONFIG, &unsure).unwrap();
+    let held = &rules.profile(&code("spx"), "Unsure").unwrap().logos;
+    let badge = Logo {
+        hash: moved.hash.clone(),
+        description: "the badge".into(),
+    };
+    assert_eq!(held, &[badge]);
+    assert!(!rules.knows_logo(&moved.hash), "off: asked about again");
+
+    let (_, rules) = enable_profile(&text, BUNDLED_CONFIG, &code("spx"), "Unsure").unwrap();
+    assert!(rules.profile(&code("spx"), "Unsure").unwrap().enabled);
+    assert!(rules.knows_logo(&moved.hash));
+    assert_eq!(
+        enable_profile(&text, BUNDLED_CONFIG, &code("spx"), "Nobody").unwrap_err(),
+        ProfileError::NoProfile("Nobody".into())
+    );
+
+    // A profile of another courier that is on takes it only once SPX lets it go.
+    let mut jne = shown("jne");
+    jne.logos.push(LogoEdit {
+        hash: spx.logos[0].hash.clone(),
+        description: String::new(),
+    });
+    let error = change_profile(
+        BUNDLED_PARSER,
+        BUNDLED_CONFIG,
+        &code("jne"),
+        "Default",
+        &jne,
+    )
+    .unwrap_err();
+    assert!(matches!(error, ProfileError::Check(_)), "{error:?}");
 }
 
 #[test]
@@ -359,12 +413,38 @@ fn a_refused_profile_says_why_and_writes_nothing() {
         (
             ProfileEdit {
                 logos: vec![LogoEdit {
-                    hash: "0123456789abcdef".into(),
+                    hash: "0123".into(),
                     ..LogoEdit::default()
                 }],
                 ..base()
             },
-            ProfileError::NoLogo("0123456789abcdef".into()),
+            ProfileError::Logo(LogoFault::NotHash("0123".into())),
+        ),
+        (
+            ProfileEdit {
+                logos: vec![
+                    LogoEdit {
+                        hash: "0123456789ABCDEF".into(),
+                        ..LogoEdit::default()
+                    },
+                    LogoEdit {
+                        hash: "0123456789abcdef".into(),
+                        ..LogoEdit::default()
+                    },
+                ],
+                ..base()
+            },
+            ProfileError::Logo(LogoFault::Twice("0123456789abcdef".into())),
+        ),
+        (
+            ProfileEdit {
+                logos: vec![LogoEdit {
+                    hash: " ".into(),
+                    description: "red".into(),
+                }],
+                ..base()
+            },
+            ProfileError::Logo(LogoFault::NoHash("red".into())),
         ),
     ];
     for (asked, refused) in cases {

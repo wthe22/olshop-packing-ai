@@ -117,7 +117,7 @@ fn file_name(draft: &Draft, input: usize) -> String {
 }
 
 /// The text of the page `at`.
-fn page_text(draft: &Draft, at: PageAt) -> Option<&PageText> {
+pub(super) fn page_text(draft: &Draft, at: PageAt) -> Option<&PageText> {
     let index = usize::from(at.page.saturating_sub(1));
     draft
         .pages
@@ -153,7 +153,7 @@ fn order_id_questions(draft: &Draft) -> Vec<OrderIdQuestion> {
     asked
 }
 
-fn kept(draft: &Draft) -> impl Iterator<Item = &Copy> {
+pub(super) fn kept(draft: &Draft) -> impl Iterator<Item = &Copy> {
     draft.orders.kept.iter().map(|&at| &draft.copies[at])
 }
 
@@ -245,7 +245,7 @@ fn typed(value: &str, what: &str) -> Result<String, String> {
 }
 
 /// The draft read again with `workflows`, and the read as it now is.
-fn read_again(
+pub(super) fn read_again(
     state: &AppState,
     open: &mut OpenDraft,
     workflows: &Workflows,

@@ -1,6 +1,7 @@
 //! **Check** on the New batch file list (duplicates.md): the batch's orders that a live batch of the
 //! 7 dates before saved, each with whether the label it printed there is the same. A warning only:
-//! the result is kept with the open draft for the Plan screen, and never saved.
+//! the result is kept with the open draft for the Plan screen, and never saved. **Check** on the Day
+//! screen does the same for every order the date saved, and only returns what it found.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -10,11 +11,12 @@ use jiff::civil::Date;
 use packing_batch::Draft;
 use packing_engine::copies::Copy;
 use packing_engine::ids::{BatchId, OrderId};
-use packing_engine::repeats::SavedCopy;
+use packing_engine::repeats::{Difference, SavedCopy};
 use packing_store::{DateFiles, DateFolder, dates, orders_of};
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
+use super::super::day::date_of;
 use super::read::read_result;
 use super::repeats::{DifferenceView, difference_view};
 use super::views::ReadResult;
@@ -44,7 +46,9 @@ pub async fn check_earlier(app: AppHandle) -> Result<ReadResult, String> {
 pub(crate) fn checked(state: &AppState) -> Result<ReadResult, String> {
     let (date, wanted) = state.with_draft(|open| Ok((open.date, batch_orders(&open.draft))))?;
     let data_dir = state.with_data(|data| Ok(data.dir.clone()))?;
-    let found = found_before(&data_dir, date, &wanted)?;
+    let found = found_before(&data_dir, date, |order_id, saved| {
+        wanted.get(order_id).map(|copy| saved.difference(copy))
+    })?;
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
         let same = |now: &BTreeMap<OrderId, Copy>| now.keys().eq(wanted.keys());
@@ -72,12 +76,44 @@ fn batch_orders(draft: &Draft) -> BTreeMap<OrderId, Copy> {
         .collect()
 }
 
-/// Each order of `wanted` that a live batch of the dates before `date` saved, newest date first; a
-/// damaged date is passed over.
+/// **Check** on the Day screen: the orders of `day` that a live batch of the 7 dates before saved.
+#[tauri::command]
+pub async fn check_day_before(app: AppHandle, day: String) -> Result<Vec<EarlierView>, String> {
+    tauri::async_runtime::spawn_blocking(move || day_checked(&app.state::<AppState>(), &day))
+        .await
+        .map_err(|error| format!("the check stopped: {error}"))?
+}
+
+pub(crate) fn day_checked(state: &AppState, day: &str) -> Result<Vec<EarlierView>, String> {
+    let date = date_of(day)?;
+    let data_dir = state.with_data(|data| Ok(data.dir.clone()))?;
+    let files = DateFiles::read(&DateFolder::new(&data_dir, date), false)
+        .map_err(|error| error.to_string())?;
+    if let Some(damage) = files.damage() {
+        return Err(format!("This date cannot be read: {damage}"));
+    }
+    let saved: BTreeMap<OrderId, SavedCopy> = orders_of(files.day())
+        .iter()
+        .filter(|order| order.saved_again.is_none())
+        .map(|order| {
+            let copy = SavedCopy::of(order.batch, &order.order);
+            (order.order.order_id.clone(), copy)
+        })
+        .collect();
+    found_before(&data_dir, date, |order_id, earlier| {
+        saved
+            .get(order_id)
+            .map(|later| earlier.difference_from(later))
+    })
+}
+
+/// Each order a live batch of the dates before `date` saved and `differs` knows, with what it
+/// prints otherwise there (`differs` gives none for an order the check does not look for), newest
+/// date first; a damaged date is passed over.
 fn found_before(
     data_dir: &Path,
     date: Date,
-    wanted: &BTreeMap<OrderId, Copy>,
+    differs: impl Fn(&OrderId, &SavedCopy) -> Option<Option<Difference>>,
 ) -> Result<Vec<EarlierView>, String> {
     let from = date.saturating_sub(DAYS_BEFORE.days());
     let before = dates(data_dir).map_err(|error| error.to_string())?;
@@ -93,18 +129,19 @@ fn found_before(
             continue;
         }
         for order in orders_of(files.day()) {
-            let Some(copy) = wanted.get(&order.order.order_id) else {
+            if order.saved_again.is_some() {
+                continue;
+            }
+            let saved = SavedCopy::of(order.batch, &order.order);
+            let Some(difference) = differs(&order.order.order_id, &saved) else {
                 continue;
             };
-            if order.saved_again.is_none() {
-                let saved = SavedCopy::of(order.batch, &order.order);
-                views.push(EarlierView {
-                    order_id: order.order.order_id.to_string(),
-                    day: at.to_string(),
-                    batch: order.batch,
-                    difference: saved.difference(copy).map(difference_view),
-                });
-            }
+            views.push(EarlierView {
+                order_id: order.order.order_id.to_string(),
+                day: at.to_string(),
+                batch: order.batch,
+                difference: difference.map(difference_view),
+            });
         }
     }
     Ok(views)

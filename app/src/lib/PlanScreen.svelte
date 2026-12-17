@@ -219,6 +219,9 @@
     </div>
   {/if}
 
+  {#if read.earlier !== null && earlier.length === 0}
+    <div class="warnings checked">{texts.repeats.earlierHead}: {texts.repeats.earlierNone}</div>
+  {/if}
   {#if earlier.length > 0}
     <div class="warnings">
       <button class="link" onclick={() => (showEarlier = !showEarlier)}>
@@ -327,6 +330,11 @@
 <style>
   main {
     padding: 1rem 1.5rem;
+  }
+
+  /* The dates before checked, nothing found. */
+  .checked {
+    color: var(--text-muted);
   }
 
   .bar {

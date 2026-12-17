@@ -4,7 +4,8 @@
 
 use packing_engine::ids::CourierCode;
 use packing_engine::workflows::{
-    LogoEdit, ProfileEdit, TrackingEdit, Workflows, add_profile, change_profile, delete_profile,
+    Logo, LogoEdit, ProfileEdit, TrackingEdit, Workflows, add_profile, change_profile,
+    delete_profile,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -24,11 +25,31 @@ pub struct ProfileView {
     pub(crate) keywords: Vec<String>,
 }
 
-/// A logo of a profile: its hash and the owner's description.
+/// A logo of a profile, or an image that is not a courier: its hash and the owner's description.
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LogoView {
     pub(crate) hash: String,
     pub(crate) description: String,
+}
+
+impl LogoView {
+    pub(crate) fn all(logos: &[Logo]) -> Vec<Self> {
+        (logos.iter())
+            .map(|logo| LogoView {
+                hash: logo.hash.clone(),
+                description: logo.description.clone(),
+            })
+            .collect()
+    }
+}
+
+impl From<LogoView> for LogoEdit {
+    fn from(view: LogoView) -> Self {
+        LogoEdit {
+            hash: view.hash,
+            description: view.description,
+        }
+    }
 }
 
 impl ProfileView {
@@ -39,12 +60,7 @@ impl ProfileView {
                 name: profile.name.clone(),
                 courier_code: profile.courier.as_str().to_string(),
                 enabled: profile.enabled,
-                logos: (profile.logos.iter())
-                    .map(|logo| LogoView {
-                        hash: logo.hash.clone(),
-                        description: logo.description.clone(),
-                    })
-                    .collect(),
+                logos: LogoView::all(&profile.logos),
                 tracking_ids: IdRuleView::all(&profile.tracking_ids),
                 keywords: profile.keywords.clone(),
             })
@@ -57,12 +73,7 @@ impl From<ProfileView> for ProfileEdit {
         ProfileEdit {
             name: view.name,
             courier: CourierCode::new(&view.courier_code),
-            logos: (view.logos.into_iter())
-                .map(|logo| LogoEdit {
-                    hash: logo.hash,
-                    description: logo.description,
-                })
-                .collect(),
+            logos: view.logos.into_iter().map(LogoEdit::from).collect(),
             tracking_ids: (view.tracking_ids.into_iter())
                 .map(|rule| TrackingEdit {
                     origin: rule.origin,

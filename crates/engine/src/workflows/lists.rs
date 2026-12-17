@@ -1,6 +1,6 @@
 //! The lists of `parser.toml` the Parse rules page writes whole (parse-rules.md): the Order ID
-//! rules and the ship-by rules, each an entry of its array of tables tried in order, and the
-//! packing-list headings. The file is edited through `toml_edit`: an entry the list already held
+//! rules and the ship-by rules, each an entry of its array of tables tried in order, the
+//! packing-list headings and the images that are not couriers. The file is edited through `toml_edit`: an entry the list already held
 //! (its `origin`) keeps the keys a newer copy wrote that this one does not know, the comments before
 //! it and the spelling of what did not change; the list's leading comment stays at its head, and a
 //! list written one entry a line stays so, each entry with the note after it. The edit is loaded
@@ -12,6 +12,7 @@ use std::str::FromStr;
 use toml_edit::{Array, ArrayOfTables, DocumentMut, Item, Table, Value};
 
 use super::edit::{literal, set_text, set_value};
+use super::logos::{LogoEdit, LogoFault, checked_logos, logo_values};
 use super::parser_file::form_fault;
 use super::{Workflows, WorkflowsError, load_workflows};
 use crate::label::DateFormat;
@@ -25,6 +26,8 @@ pub enum ListEdit {
     ShipBy(Vec<ShipByEdit>),
     /// The headings that make a page the shop's packing list.
     PackingList(Vec<String>),
+    /// The header images that are not couriers, by their hash; none is asked about. May be empty.
+    NotCourier(Vec<LogoEdit>),
 }
 
 /// An Order ID rule as typed: an empty caption reads the ID anywhere on the label. `origin`: the
@@ -71,6 +74,21 @@ pub fn write_list(
                 .as_table_mut()
                 .expect("the rules loaded it as a table");
             set_list(table, "text", words(text)?);
+        }
+        ListEdit::NotCourier(logos) => {
+            let logos = checked_logos(logos).map_err(ListError::Logo)?;
+            let table = doc
+                .entry("not_courier")
+                .or_insert_with(|| Item::Table(Table::new()))
+                .as_table_mut()
+                .expect("the rules loaded it as a table");
+            let old: Vec<Value> = (table.get("logos").and_then(Item::as_array))
+                .map(|old| old.iter().cloned().collect())
+                .unwrap_or_default();
+            match logos.is_empty() {
+                true => drop(table.remove("logos")),
+                false => set_list(table, "logos", logo_values(&old, &logos)),
+            }
         }
     }
     let written = doc.to_string();
@@ -334,6 +352,8 @@ pub enum ListError {
     NoCaption(String),
     /// A caption with no pattern or format after it.
     NoForm(String),
+    /// A logo that cannot be written.
+    Logo(LogoFault),
 }
 
 impl From<WorkflowsError> for ListError {
@@ -356,6 +376,7 @@ impl fmt::Display for ListError {
             }
             ListError::NoCaption(format) => write!(f, "Type the caption before {format}."),
             ListError::NoForm(caption) => write!(f, "Type what follows {caption}."),
+            ListError::Logo(fault) => fault.fmt(f),
         }
     }
 }

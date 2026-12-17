@@ -10,6 +10,12 @@ import { useBackend } from "./backend.mjs";
 const { texts } = await import("../src/texts.ts");
 
 const t = texts.parseRules;
+// jsdom measures nothing: the bar of tabs, kept at the top, is 0 pixels tall here.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 
 export const rule = (origin, caption, pattern, description = "") => ({ origin, caption, pattern, description });
 
@@ -42,7 +48,10 @@ export function rules() {
       }),
       profile("Old", "gojek", { enabled: false }),
     ],
-    not_couriers: 5,
+    not_couriers: [
+      { hash: "1111111111111111", description: "a shop's strip" },
+      { hash: "2222222222222222", description: "" },
+    ],
     order_ids: [rule(0, "", "5\\d{17}"), rule(1, "No. Pesanan", "\\d{6}[0-9A-Z]{8}")],
     ship_by: [
       { origin: 0, caption: "In transit by", format: "%d/%m/%Y", description: "" },
@@ -80,8 +89,8 @@ export function backend() {
     profile_add: ({ edit }) => (now = { ...now, profiles: [...now.profiles, edit] }),
     profile_delete: ({ courier, name }) =>
       (now = { ...now, profiles: now.profiles.filter((p) => !same(p, courier, name)) }),
-    not_couriers_forget: () => (now = { ...now, not_couriers: 0 }),
     parse_list_write: ({ edit }) => {
+      if (edit.kind === "not_courier") return (now = { ...now, not_couriers: edit.entries });
       if (edit.entries.length === 0) throw "Keep at least one.";
       if (edit.kind === "ship_by") now = { ...now, ship_by: edit.entries };
       if (edit.kind === "order_id") now = { ...now, order_ids: edit.entries };

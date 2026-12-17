@@ -165,15 +165,19 @@ the bundled rules stand in for what an older file lacks. Read-only, it is read a
 
 Every part of the file is also edited on [Parse rules](../ui/parse-rules.md)
 ([D-UI-40](../decisions/ui-screens.md)): a courier renamed, added with a profile named *Default* or deleted
-with its profiles unless a sort rule picks it; a profile added, changed, switched off or deleted, a logo
-forgotten; the `not_courier` logos forgotten; each list written whole. The file keeps its comments, its
+with its profiles unless a sort rule picks it; a profile added, changed, switched off or deleted; its logos
+and the `not_courier` logos written whole by their hash, so one is added, moved or forgotten
+([D-UI-46](../decisions/ui-screens.md)); each list written whole. A hash is 16 characters of 0–9 and a–f,
+written in small letters; one listed twice in a list is refused. The file keeps its comments, its
 spelling and the keys this copy does not know: a row sent back writes into the entry it was read from.
 
 A courier is added by the logo prompt's **New courier** or the Parse rules page's **Add**, after the
 others: its `code` is its name in lower-case letters and digits, each run of other characters a `-`
 (`J&T Express` → `j-t-express`), with `-2`, `-3`, … when another courier has it; a profile named
 *Default* comes with it, holding its tracking-ID pattern when one was typed ([D-UI-38](../decisions/ui-screens.md)).
-The tracking-ID question's **Save** sets the pattern of the courier's first profile that is on.
+The tracking-ID question's **Save** sets the pattern of the courier's first profile that is on. **Enable**
+after **Try disabled** on a read's question sets a profile's `enabled = true`
+([D-APP-65](../decisions/app.md)).
 
 **Add form** on the question *Which order is this page?* ([New batch](../ui/new-batch.md#the-read-questions))
 adds an `[[order_id]]` rule after the last one without a caption ([D-APP-59](../decisions/app.md)).

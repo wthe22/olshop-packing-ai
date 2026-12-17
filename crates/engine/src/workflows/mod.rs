@@ -9,8 +9,10 @@ mod cleanup;
 mod config_file;
 mod couriers;
 mod edit;
+mod inline;
 mod lists;
 mod load;
+mod logos;
 mod order_ids;
 mod parser_file;
 mod parser_older;
@@ -42,13 +44,14 @@ pub use self::edit::{
 };
 pub use self::lists::{IdRuleEdit, ListEdit, ListError, ShipByEdit, write_list};
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
+pub use self::logos::{LogoEdit, LogoFault};
 pub use self::order_ids::{FormError, add_order_id_form};
 pub use self::parser_older::{convert_parser, migrate_parser, older_parser};
 pub use self::profiles::{
-    LogoEdit, ProfileEdit, ProfileError, TrackingEdit, add_profile, change_profile, delete_profile,
-    set_tracking_form,
+    ProfileEdit, ProfileError, TrackingEdit, add_profile, change_profile, delete_profile,
+    enable_profile, set_tracking_form,
 };
-pub use self::remember::{LogoIs, forget_not_couriers, remember_logo};
+pub use self::remember::{LogoIs, remember_logo};
 
 pub const PARSER_FILE: &str = "parser.toml";
 pub const CONFIG_FILE: &str = "config.toml";

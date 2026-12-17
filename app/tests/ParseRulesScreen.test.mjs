@@ -5,8 +5,9 @@
 // first opened, another in one press, **Save** keeping the form open, **View** and Esc going back,
 // unsaved changes asked first; a courier's **+** in the list adding a profile; **+ New courier** making
 // one with its profile, **Delete** asked first and greyed while a sort rule picks it; a profile's switch
-// on top, **Reset**, what the owner changed sent, a logo forgotten; profiles A–Z; the images that are
-// not couriers forgotten. The lists' tabs and read-only mode are in ParseRulesLists.test.mjs. The back
+// on top, **Reset**, what the owner changed sent, logos by their hash, only while editing: one forgotten,
+// one moved; profiles A–Z; the images that are not couriers counted under the table, edited from the
+// end of the profiles' list. The lists' tabs and read-only mode are in ParseRulesLists.test.mjs. The back
 // end is faked; nothing is written.
 //
 // Run in `app/`: `npm test`.
@@ -152,8 +153,8 @@ test("a courier's profiles are shown A–Z, case ignored, numbers in number orde
   await waitFor(() => assert.ok(list()));
   assert.deepEqual(
     [...list().querySelectorAll("button.item")].map((button) => button.textContent),
-    sorted,
-    "beside the form",
+    [...sorted, t.notCouriersItem],
+    "beside the form, the images that are not couriers last",
   );
   assert.ok(heading(t.profileTitle("J&T Express", "Bulk 9")), "Edit opens the first");
 });
@@ -272,26 +273,39 @@ test("another profile opens from the list in one press; unsaved changes ask firs
   assert.ok(table(), "the table is back");
 });
 
-test("a logo is forgotten with ×; Delete asks first; a + names a courier's first profile Default; not couriers forgotten", async () => {
+test("a logo is edited by its hash: forgotten with ×, added to another profile; Delete asks first; a + names a courier's first profile Default", async () => {
   const calls = backend();
   const asked = answerQuestions(() => true);
   render(ParseRulesScreen);
   await screen.findByText("Kurir Kilat");
   await tab(t.profiles);
+  assert.equal(screen.queryByText("0123456789abcdef"), null, "viewed, the hash is not shown");
   await mode(t.edit);
-  const logo = within(form()).getByRole("textbox", { name: pw.logo(1) });
-  assert.equal(within(form()).queryByText("0123456789abcdef"), null, "the hash is not shown");
-  await fireEvent.input(logo, { target: { value: "red J&T" } });
-  await fireEvent.click(within(form()).getByRole("button", { name: pw.forget }));
-  assert.equal(within(form()).queryByRole("textbox", { name: pw.logo(1) }), null);
-  await fireEvent.click(within(form()).getByRole("button", { name: cw.save }));
+  const hash = within(form()).getByRole("textbox", { name: t.hash });
+  assert.equal(hash.value, "0123456789abcdef", "editing, it is");
+  const save = within(form()).getByRole("button", { name: cw.save });
+  await fireEvent.input(hash, { target: { value: "0123" } });
+  assert.ok(within(form()).getByText(t.notHash));
+  assert.equal(save.disabled, true, "not a hash: nothing to save");
+  await fireEvent.input(hash, { target: { value: "0123456789abcdef" } });
+  await fireEvent.click(within(hash.closest(".rows")).getByRole("button", { name: t.remove }));
+  assert.equal(within(form()).queryByRole("textbox", { name: t.hash }), null);
+  await fireEvent.click(save);
   await waitFor(() => assert.equal(sent(calls, "profile_change").length, 1));
   assert.deepEqual(sent(calls, "profile_change")[0].edit.logos, []);
-  assert.equal(within(form()).queryByText(pw.logos), null, "drawn again as saved");
+  assert.ok(within(form()).getByText(pw.logos), "with none, + Add is still there");
 
   await fireEvent.click(within(list()).getByRole("button", { name: `Old ${t.disabled}` }));
   assert.equal(within(form()).getByRole("switch").getAttribute("aria-checked"), "false");
-  assert.equal(within(form()).queryByText(pw.logos), null, "no logos, no logo part");
+  const adds = () => within(form()).getAllByRole("button", { name: t.addEntry });
+  await fireEvent.click(adds()[adds().length - 1]);
+  await fireEvent.input(within(form()).getByRole("textbox", { name: t.hash }), { target: { value: " 0123456789ABCDEF " } });
+  await fireEvent.input(within(form()).getAllByRole("textbox", { name: t.description }).at(-1), {
+    target: { value: " red J&T " },
+  });
+  await fireEvent.click(within(form()).getByRole("button", { name: cw.save }));
+  await waitFor(() => assert.equal(sent(calls, "profile_change").length, 2));
+  assert.deepEqual(sent(calls, "profile_change")[1].edit.logos, [{ hash: "0123456789abcdef", description: "red J&T" }]);
   await fireEvent.click(within(form()).getByRole("button", { name: pw.delete }));
   await waitFor(() => heading(t.profileTitle("J&T Express", "Default")));
   assert.deepEqual(asked[0], pw.askDelete("Gojek", "Old"));
@@ -320,9 +334,44 @@ test("a logo is forgotten with ×; Delete asks first; a + names a courier's firs
   await waitFor(() => heading(t.profileTitle("J&T Express", "Web")));
   await mode(t.view);
   assert.deepEqual(namesOf("J&T Express"), ["Default", "Web"]);
+});
 
-  const forget = screen.getByText(t.notCouriers(5)).closest(".row");
-  await fireEvent.click(within(forget).getByRole("button", { name: t.forget }));
-  await waitFor(() => assert.equal(screen.queryByText(t.notCouriers(5)), null));
-  assert.deepEqual(asked[1], t.askForgetNot(5));
+test("the images that are not couriers: counted under the table, no button; edited from the end of the profiles' list", async () => {
+  const calls = backend();
+  answerQuestions(() => true);
+  render(ParseRulesScreen);
+  await screen.findByText("Kurir Kilat");
+  await tab(t.profiles);
+  const counted = screen.getByText(t.notCouriers(2)).closest(".row");
+  assert.equal(within(counted).queryByRole("button"), null, "a viewed table has no button");
+  assert.equal(screen.queryByText("1111111111111111"), null);
+
+  await mode(t.edit);
+  await fireEvent.click(line(t.notCouriersItem));
+  assert.ok(heading(t.notCouriersItem));
+  assert.equal(line(t.notCouriersItem).getAttribute("aria-current"), "true");
+  const hashes = () => within(form()).getAllByRole("textbox", { name: t.hash }).map((box) => box.value);
+  assert.deepEqual(hashes(), ["1111111111111111", "2222222222222222"]);
+  await fireEvent.click(within(form()).getAllByRole("button", { name: t.remove })[0]);
+  await fireEvent.input(within(form()).getAllByRole("textbox", { name: t.description })[0], { target: { value: "Shopee" } });
+  await fireEvent.click(within(form()).getByRole("button", { name: t.addEntry }));
+  await fireEvent.input(within(form()).getAllByRole("textbox", { name: t.hash })[1], {
+    target: { value: "3333333333333333" },
+  });
+  await fireEvent.click(within(form()).getByRole("button", { name: cw.save }));
+  await waitFor(() => assert.equal(sent(calls, "parse_list_write").length, 1));
+  assert.deepEqual(sent(calls, "parse_list_write")[0].edit, {
+    kind: "not_courier",
+    entries: [
+      { hash: "2222222222222222", description: "Shopee" },
+      { hash: "3333333333333333", description: "" },
+    ],
+  });
+  assert.deepEqual(hashes(), ["2222222222222222", "3333333333333333"], "drawn again as saved");
+
+  await fireEvent.click(line("Default"));
+  assert.ok(heading(t.profileTitle("J&T Express", "Default")), "a profile opens in its place");
+  await fireEvent.click(line(t.notCouriersItem));
+  await fireEvent.keyDown(window, { key: "Escape" });
+  assert.ok(screen.getByText(t.notCouriers(2)), "Esc: the table again");
 });

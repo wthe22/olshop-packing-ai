@@ -57,4 +57,20 @@ export const questionTexts = {
   skipAll: "Skip all",
   abort: "Abort",
   abortTitle: "Discard this read and go back to the files",
+  // *Try disabled*: the label profiles that are off, tried on the label.
+  disabled: {
+    button: "Try disabled",
+    title: "Match this label with the disabled label profiles",
+    none: "No disabled profile fits this label.",
+    // After the profile's name: "fits this label.", "fits 3 of 4 orders."
+    fits: (orders: number, asked: number) =>
+      asked === 1
+        ? "fits this label."
+        : orders === asked
+          ? `fits these ${count(asked, "order", "orders")}.`
+          : `fits ${orders} of ${count(asked, "order", "orders")}.`,
+    reads: (trackingId: string) => `It reads the tracking ID ${trackingId}.`,
+    enable: "Enable",
+    hint: "Use: for this batch only. Enable: this batch and every read from now on.",
+  },
 };

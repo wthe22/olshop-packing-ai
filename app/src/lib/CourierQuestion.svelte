@@ -1,12 +1,15 @@
 <script lang="ts">
   // The courier question: orders whose clues name no courier, what the clues say, the first
   // order's label page, and a button for each courier. The courier picked is for these orders in
-  // this batch only; *New courier* writes one into `parser.toml` and picks it. Only the view lives
-  // here; the answers are sent by the caller.
+  // this batch only; *New courier* writes one into `parser.toml` and picks it; **Try disabled**, when
+  // a profile is off, shows those that fit in the buttons' place. Only the view lives here; the
+  // answers are sent by the caller.
   import type { NewCourier } from "./api/couriers";
   import type { Question } from "./readQuestions";
+  import { DisabledTry, type TryDisabled } from "./disabledTry.svelte";
   import CourierForm from "./CourierForm.svelte";
   import Dialog from "./Dialog.svelte";
+  import DisabledFits from "./DisabledFits.svelte";
   import QuestionPage from "./QuestionPage.svelte";
   import { texts } from "../texts";
 
@@ -20,6 +23,7 @@
     onSkip,
     onSkipAll,
     onAbort,
+    tryDisabled = null,
   }: {
     question: Extract<Question, { kind: "courier" }>;
     // The courier names of `parser.toml`, in file order: one button each.
@@ -31,12 +35,16 @@
     onSkip: () => void;
     onSkipAll: () => void;
     onAbort: () => void;
+    // *Try disabled*; none when every profile is on.
+    tryDisabled?: TryDisabled | null;
   } = $props();
 
   const words = texts.questions;
   const asked = $derived(question.asked);
   // The question the courier form is open for, by its key: the next one opens on the buttons.
   let making = $state<string | null>(null);
+  const trying = new DisabledTry();
+  const fits = $derived(tryDisabled === null ? null : trying.fits(question.key));
 </script>
 
 <Dialog title={words.courier.title(asked.order_ids.length)} width="52rem">
@@ -57,6 +65,20 @@
           onSubmit={onNewCourier}
           onCancel={() => (making = null)}
         />
+      {:else if tryDisabled !== null && fits !== null}
+        <DisabledFits
+          {fits}
+          {busy}
+          onUse={(fit) => {
+            trying.back();
+            tryDisabled.use(fit);
+          }}
+          onEnable={(fit) => {
+            trying.back();
+            tryDisabled.enable(fit);
+          }}
+          onBack={trying.back}
+        />
       {:else}
         <div class="couriers">
           {#each couriers as name (name)}
@@ -66,9 +88,22 @@
               onclick={() => onPick(name)}>{name}</button
             >
           {/each}
+        </div>
+        <!-- On a line of their own, so a long list of couriers never puts them among the couriers. -->
+        <div class="couriers">
           <button disabled={busy} onclick={() => (making = question.key)}>{words.newCourier}</button>
+          {#if tryDisabled !== null}
+            {@const find = tryDisabled.find}
+            {@const none = trying.none(question.key)}
+            <button
+              disabled={busy || trying.busy || none}
+              title={none ? words.disabled.none : words.disabled.title}
+              onclick={() => trying.run(question.key, find)}>{words.disabled.button}</button
+            >
+          {/if}
         </div>
         <span class="hint">{words.thisBatch}</span>
+        {#if trying.none(question.key)}<span class="hint">{words.disabled.none}</span>{/if}
         {#if error}<p class="refused">{error}</p>{/if}
       {/if}
 

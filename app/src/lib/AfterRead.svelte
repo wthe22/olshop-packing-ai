@@ -3,12 +3,14 @@
   // (`logoPrompt.ts`), then each page with no Order ID, each order with no
   // tracking ID and each group of orders whose courier the clues do not name (`readQuestions.ts`);
   // then the accounts of the shops no account lists. `onDone` gets the read as it then is. *Abort*
-  // on a question, or on the accounts, discards the read. Esc skips the question shown.
+  // on a question, or on the accounts, discards the read. Esc skips the question shown. While a label
+  // profile is off, a logo, a courier and a tracking ID question offer to try those.
   import { onMount, untrack } from "svelte";
   import * as batch from "./api/batch";
   import { addCourier, setCourierForm, type NewCourier } from "./api/couriers";
   import { newCourierProfile, profilesOn } from "./api/parseRules";
   import * as read from "./api/read";
+  import type { TryDisabled } from "./disabledTry.svelte";
   import { type Asked, LogoPrompt, needsLogoPrompt } from "./logoPrompt";
   import { type Question, ReadQuestions, needsQuestions } from "./readQuestions";
   import { needsShopPrompt } from "./shopPrompt";
@@ -30,6 +32,7 @@
 
   let couriers = $state<string[]>(untrack(() => result.couriers));
   let profiles = $state<batch.ProfileOn[]>(untrack(() => result.profiles));
+  let anyDisabled = $state(untrack(() => result.any_disabled));
   let busy = $state(false);
   let error = $state<string | null>(null);
 
@@ -64,18 +67,45 @@
   }
 
   // One logo or tag answer (a courier, *Not a courier*, or *I don't know*/Esc, which send `skip`).
-  async function answerLogo(reply: batch.LogoAnswer) {
+  function answerLogo(reply: batch.LogoAnswer): Promise<void> {
+    return logoStep((prompt) => prompt.answer(reply));
+  }
+
+  async function logoStep(step: (prompt: LogoPrompt) => Promise<void>) {
     if (!logos || busy) return;
     busy = true;
     error = null;
     try {
-      await logos.answer(reply);
+      await step(logos);
     } catch (e) {
       error = String(e);
     }
     busy = false;
+    anyDisabled = logos.latest.any_disabled;
     asking = logos.current;
     if (asking === null) toQuestions(logos.latest);
+  }
+
+  // *Try disabled* on the question shown, for the orders `asked`; none while every profile is on.
+  function tryFor(asked: read.AskedOrders): TryDisabled | null {
+    if (!anyDisabled) return null;
+    const answer = (call: () => Promise<batch.ReadResult>) => {
+      if (asking) void logoStep((prompt) => prompt.answerWith(call));
+      else void send(call);
+    };
+    return {
+      find: async () => {
+        error = null;
+        try {
+          return await read.tryDisabled(asked);
+        } catch (e) {
+          error = String(e);
+          return null;
+        }
+      },
+      use: (fit) => answer(() => read.useDisabled(asked, fit.courier, fit.name)),
+      enable: (fit) => answer(() => read.enableDisabled(fit.courier, fit.name)),
+    };
   }
 
   // *New courier* on the logo prompt: the courier and its profile written, then the logo named it.
@@ -103,6 +133,7 @@
       const next = await call();
       couriers = next.couriers;
       profiles = next.profiles;
+      anyDisabled = next.any_disabled;
       flow.answered(next);
       question = flow.current;
       if (question === null) toShops(flow.latest);
@@ -201,6 +232,7 @@
     {busy}
     onAnswer={answerLogo}
     onNewCourier={newCourierForLogo}
+    tryDisabled={tryFor({ kind: "logo", hash: asking.hash })}
     onSkipAll={() => {
       if (!logos) return;
       logos.skipAll();
@@ -216,6 +248,7 @@
     {error}
     onPick={pick}
     onNewCourier={newCourier}
+    tryDisabled={tryFor({ kind: "orders", order_ids: question.asked.order_ids })}
     onSkip={skip}
     onSkipAll={skipAll}
     {onAbort}
@@ -228,6 +261,7 @@
     onUse={use}
     onForm={setForm}
     onNewCourier={newCourier}
+    tryDisabled={question.kind === "tracking_id" ? tryFor({ kind: "orders", order_ids: [question.asked.order_id] }) : null}
     onSkip={skip}
     onSkipAll={skipAll}
     {onAbort}

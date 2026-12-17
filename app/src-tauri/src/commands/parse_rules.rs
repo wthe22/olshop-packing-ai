@@ -1,16 +1,16 @@
 //! The Parse rules page (parse-rules.md): every part of the data folder's `parser.toml` as the page
-//! shows it, and its lists and the images that are not couriers written there, under the data
-//! folder's lock. The couriers' own edits are in `couriers.rs`, the label profiles' in
+//! shows it, and its lists, the images that are not couriers among them, written there under the
+//! data folder's lock. The couriers' own edits are in `couriers.rs`, the label profiles' in
 //! `profiles.rs`.
 
 use packing_engine::workflows::{
-    IdRuleEdit, ListEdit, ShipByEdit, Workflows, forget_not_couriers, write_list,
+    IdRuleEdit, ListEdit, LogoEdit, ShipByEdit, Workflows, write_list,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
 use super::couriers::CourierView;
-use super::profiles::ProfileView;
+use super::profiles::{LogoView, ProfileView};
 use crate::{AppState, settings};
 
 /// Every part of `parser.toml`, as the Parse rules page shows it.
@@ -18,8 +18,8 @@ use crate::{AppState, settings};
 pub struct ParseRulesView {
     pub(crate) couriers: Vec<CourierView>,
     pub(crate) profiles: Vec<ProfileView>,
-    /// How many images were answered *Not a courier*.
-    pub(crate) not_couriers: usize,
+    /// The images answered *Not a courier*, in file order.
+    pub(crate) not_couriers: Vec<LogoView>,
     /// How the Order ID is read, in order.
     pub(crate) order_ids: Vec<IdRuleView>,
     pub(crate) ship_by: Vec<ShipByView>,
@@ -67,7 +67,7 @@ impl ParseRulesView {
         ParseRulesView {
             couriers: CourierView::all(workflows),
             profiles: ProfileView::all(workflows),
-            not_couriers: workflows.not_courier_logos.len(),
+            not_couriers: LogoView::all(&workflows.not_courier_logos),
             order_ids: IdRuleView::all(&workflows.order_ids),
             ship_by: (workflows.ship_by.iter().enumerate())
                 .map(|(at, by)| ShipByView {
@@ -89,6 +89,7 @@ pub enum ListEditView {
     OrderId(Vec<IdRuleView>),
     ShipBy(Vec<ShipByView>),
     PackingList(Vec<String>),
+    NotCourier(Vec<LogoView>),
 }
 
 impl From<IdRuleView> for IdRuleEdit {
@@ -119,6 +120,9 @@ impl From<ListEditView> for ListEdit {
                     .collect(),
             ),
             ListEditView::PackingList(text) => ListEdit::PackingList(text),
+            ListEditView::NotCourier(logos) => {
+                ListEdit::NotCourier(logos.into_iter().map(LogoEdit::from).collect())
+            }
         }
     }
 }
@@ -153,15 +157,6 @@ pub fn parse_list_write(
     edit: ListEditView,
 ) -> Result<ParseRulesView, String> {
     write_one_list(&state, &edit.into())
-}
-
-/// The images answered *Not a courier* forgotten: the next read asks about them again.
-#[tauri::command]
-pub fn not_couriers_forget(state: State<'_, AppState>) -> Result<ParseRulesView, String> {
-    let workflows = write(&state, |parser, config| {
-        forget_not_couriers(parser, config).map_err(|error| error.to_string())
-    })?;
-    Ok(ParseRulesView::of(&workflows))
 }
 
 #[cfg(test)]

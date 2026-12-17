@@ -2,9 +2,10 @@
 //! the clue that named its courier, the pages left out and the values the owner gives.
 
 use packing_engine::copies::{
-    Given, LeftOutPage, PageAt, PageLeftOut, page_fingerprint, page_list, read_copies,
+    DisabledFit, Given, LeftOutPage, PageAt, PageLeftOut, disabled_fits, page_fingerprint,
+    page_list, read_copies,
 };
-use packing_engine::ids::{OrderId, TrackingId};
+use packing_engine::ids::{CourierCode, OrderId, TrackingId};
 use packing_engine::orders::PageItem;
 use packing_engine::record::CourierClueKind;
 use packing_engine::text::{LogoImage, PageText, Run};
@@ -705,4 +706,45 @@ fn a_profile_switched_off_names_nothing_and_its_logo_is_asked_about_again() {
         assert_eq!(copy.courier_clue.kind, kind, "{courier}");
         assert!(read.unseen_logos.is_empty(), "{courier}");
     }
+}
+
+#[test]
+fn a_page_no_profile_that_is_on_names_is_tried_with_each_one_that_is_off() {
+    let off = BUNDLED_PARSER.replace(
+        "keywords = [\"jet.co.id\"]\n",
+        "keywords = [\"jet.co.id\"]\nenabled = false\n",
+    );
+    let rules = packing_engine::workflows::load_workflows(&off, BUNDLED_CONFIG).unwrap();
+    let order = OrderId::new("580000000000000001");
+    let with = |tracking: Option<&str>, logo: &str| {
+        page(
+            label("1", tracking, &[], slip("Sepatu", 1, None)),
+            &[(logo, None)],
+        )
+    };
+    let jnt = with(Some("JY0000000001"), JNT_LOGO);
+    let fit = |tracking: &str| DisabledFit {
+        courier: CourierCode::new("jnt-express"),
+        name: "Default".into(),
+        tracking_id: Some(TrackingId::new(tracking)),
+    };
+    assert_eq!(
+        disabled_fits(&rules, &jnt, &order, None),
+        [fit("JY0000000001")]
+    );
+    let sicepat = with(Some("000000000002"), SICEPAT_LOGO);
+    assert!(disabled_fits(&rules, &sicepat, &order, None).is_empty());
+
+    // A tracking ID the owner gave stands in where none is read.
+    let unread = with(None, JNT_LOGO);
+    let given = TrackingId::new("JY0000000009");
+    assert_eq!(
+        disabled_fits(&rules, &unread, &order, Some(&given)),
+        [fit("JY0000000009")]
+    );
+    assert!(disabled_fits(&rules, &unread, &order, None).is_empty());
+    assert!(
+        disabled_fits(&workflows(), &jnt, &order, None).is_empty(),
+        "every profile on: none to try"
+    );
 }

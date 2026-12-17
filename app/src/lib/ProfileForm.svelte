@@ -1,18 +1,17 @@
 <script lang="ts">
   // A label profile's form on the Parse rules page (parse-rules.md), in place of the profiles' table:
   // on top, apart from the rest, whether it is read (Enabled or Disabled); then its name, its courier,
-  // its tracking IDs (`RuleRows`), its keywords and its logos by their descriptions with × to forget
-  // one. The foot band: **Delete** at the left for a profile that is written, *Unsaved changes*,
+  // its tracking IDs (`RuleRows`), its keywords and its logos by their hash (`LogoRows`). The foot band: **Delete** at the left for a profile that is written, *Unsaved changes*,
   // **Reset** (the boxes back as written) and **Save**; the form stays after either, and Esc leaves it
   // (**View** on the page). Sending is the caller's; an error it gives back is shown.
   import { onMount, untrack, type Snippet } from "svelte";
   import type { Courier } from "./api/couriers";
   import type { Profile } from "./api/parseRules";
   import { fits } from "./courierForm";
-  import { idRows, idRules } from "./ruleRows";
+  import { idRows, idRules, isHash, logoEntries } from "./ruleRows";
   import { texts } from "../texts";
-  import Icon from "./Icon.svelte";
   import ListBoxes from "./ListBoxes.svelte";
+  import LogoRows from "./LogoRows.svelte";
   import RuleRows from "./RuleRows.svelte";
   import Switch from "./Switch.svelte";
 
@@ -64,7 +63,7 @@
     name: name.trim(),
     courier_code: courier,
     enabled,
-    logos: logos.map((logo) => ({ hash: logo.hash, description: logo.description.trim() })),
+    logos: logoEntries(logos),
     tracking_ids: idRules(rows),
     keywords: keywords.map((word) => word.trim()).filter((word) => word !== ""),
   });
@@ -75,7 +74,12 @@
 
   const notRegex = (entry: string) => entry.trim() !== "" && fits(entry.trim(), "") === null;
   const ready = $derived(
-    !busy && dirty && name.trim() !== "" && courier !== "" && rows.every((row) => !notRegex(row.value)),
+    !busy &&
+      dirty &&
+      name.trim() !== "" &&
+      courier !== "" &&
+      rows.every((row) => !notRegex(row.value)) &&
+      logos.every((logo) => logo.hash.trim() === "" || isHash(logo.hash)),
   );
 
   onMount(() => nameInput?.focus());
@@ -140,22 +144,9 @@
     <span class="note">{words.keywordsHint}</span>
     <ListBoxes bind:entries={keywords} label={words.keywords} />
 
-    {#if logos.length > 0}
-      <span class="part">{words.logos}</span>
-      <span class="note">{words.logosHint}</span>
-      <div class="logos">
-        {#each logos as logo, at (logo.hash)}
-          <input bind:value={logo.description} placeholder={words.logo(at + 1)} aria-label={words.logo(at + 1)} />
-          <button
-            type="button"
-            class="icon"
-            title={words.forget}
-            aria-label={words.forget}
-            onclick={() => logos.splice(at, 1)}><Icon name="close" size={16} /></button
-          >
-        {/each}
-      </div>
-    {/if}
+    <span class="part">{words.logos}</span>
+    <span class="note">{words.logosHint}</span>
+    <LogoRows bind:rows={logos} />
   </div>
 
   {#if error}<p class="refused">{error}</p>{/if}
@@ -164,7 +155,11 @@
     <span class="grow"></span>
     {#if dirty}<span class="unsaved">{t.unsaved}</span>{/if}
     <button type="button" disabled={!dirty || busy} onclick={reset}>{t.reset}</button>
-    <button class="primary" type="submit" disabled={!ready} title={dirty ? undefined : t.nothingChanged}
+    <button
+      class="primary"
+      type="submit"
+      disabled={!ready}
+      title={!dirty ? t.nothingChanged : !ready && !busy ? t.notReady : undefined}
       >{texts.couriers.save}</button
     >
   </div>
@@ -203,14 +198,5 @@
   .note {
     color: var(--text-muted);
     font-size: 0.88rem;
-  }
-
-  /* A logo's description no longer than a line is read; its × beside it. */
-  .logos {
-    display: grid;
-    grid-template-columns: minmax(0, 35.5rem) auto;
-    justify-content: start;
-    align-items: center;
-    gap: 0.35rem 0.5rem;
   }
 </style>

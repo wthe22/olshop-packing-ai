@@ -59,10 +59,17 @@ export class LogoPrompt {
   async answer(answer: LogoAnswer): Promise<void> {
     const asked = this.current;
     if (!asked) return;
+    await this.answerWith(() => this.answerLogo(asked.hash, answer));
+  }
+
+  // The logo shown now answered by `call` (*Try disabled*), and on to the next.
+  async answerWith(call: () => Promise<ReadResult>): Promise<void> {
+    const asked = this.current;
+    if (!asked) return;
     // Marked before the call: an answer is spent even if the request fails, so the same one is
     // never asked twice.
     this.answered.add(asked.hash);
-    this.result = await this.answerLogo(asked.hash, answer);
+    this.result = await call();
   }
 
   // *Skip all*: stop asking for the rest of this batch. Nothing is sent; what was answered

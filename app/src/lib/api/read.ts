@@ -125,3 +125,30 @@ export const giveCourier = (orderIds: string[], courier: string): Promise<ReadRe
 export const readDraftAgain = (): Promise<ReadResult> => invoke("read_draft_again");
 // A question's label page as a PNG data URL; `null` when it cannot be drawn.
 export const questionPage = (at: PageAt): Promise<string | null> => invoke("question_page", { at });
+
+// The orders a question asks about, for *Try disabled*: those whose label carries an unseen logo, or
+// those listed.
+export type AskedOrders = { kind: "logo"; hash: string } | { kind: "orders"; order_ids: string[] };
+
+// A label profile that is off which names some of the orders asked about.
+export interface DisabledFit {
+  courier: string;
+  courier_name: string;
+  name: string;
+  // How many of the orders asked it names, of how many.
+  orders: number;
+  asked: number;
+  // The tracking ID it reads, when one order was asked and it has none.
+  tracking_id: string | null;
+}
+
+export const tryDisabled = (asked: AskedOrders): Promise<DisabledFit[]> => invoke("try_disabled", { asked });
+
+// What the profile reads, given to the orders asked for this batch only; an unseen logo asked about
+// is passed over.
+export const useDisabled = (asked: AskedOrders, courier: string, name: string): Promise<ReadResult> =>
+  invoke("use_disabled", { asked, courier, name });
+
+// The profile switched on in parser.toml; the batch read again with it.
+export const enableDisabled = (courier: string, name: string): Promise<ReadResult> =>
+  invoke("enable_disabled", { courier, name });

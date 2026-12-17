@@ -37,20 +37,17 @@ export const parseRulesTexts = {
   profileTitle: (courier: string, name: string) => `${courier} · ${name}`,
   notCouriers: (n: number) => `Not couriers: ${count(n, "image", "images")}`,
   notCouriersHint: "The buying channels' strips, never asked about.",
-  askForgetNot: (n: number) => ({
-    title: `Forget the ${count(n, "image", "images")} that are not couriers?`,
-    body: "The next read asks about each of them again.",
-    ok: "Forget",
-  }),
+  // The line under the profiles in the list beside a form, and its form's title.
+  notCouriersItem: "Not couriers",
   orderId: "Order ID",
   shipBy: "Ship by",
   packingList: "Packing list",
-  forget: "Forget",
   // The foot band of every form; Reset puts the boxes back as the file has them.
   unsaved: "Unsaved changes",
   reset: "Reset",
-  // **Save** while grey: its tooltip.
+  // **Save** while grey: its tooltip, with nothing changed, or with a box not right.
   nothingChanged: "Nothing changed yet",
+  notReady: "Some boxes are not right yet",
   // Leaving a tab with unsaved changes.
   askDiscard: {
     title: "Discard the changes?",
@@ -72,6 +69,10 @@ export const parseRulesTexts = {
       title: "Packing list",
       hint: "A page headed by one of these, with no courier logo, is the shop's packing list, not a label.",
     },
+    not_courier: {
+      title: "Not couriers",
+      hint: "Images on labels that name no courier, never asked about. × forgets one: the next read asks about it again.",
+    },
   },
   readAfter: "Read after",
   // An empty Read after box: the pattern is looked for anywhere on the label.
@@ -84,4 +85,7 @@ export const parseRulesTexts = {
   down: "Down",
   remove: "Remove",
   notRegex: "Not a regex",
+  // A logo's column head, and what its box says while it holds no hash.
+  hash: "Hash",
+  notHash: "Not a hash: 16 characters, 0 to 9 and a to f",
 } as const;

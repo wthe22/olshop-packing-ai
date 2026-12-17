@@ -116,6 +116,10 @@ page beside it:
 - **Which courier are these orders?** The logo and the tracking ID disagree, or say nothing: pick the
   courier (this batch only), or **New courier**.
 
+While a label profile is switched off, the logo, tracking ID and courier questions also have **Try
+disabled**: each profile that is off is tried on the label. One that fits shows with **Use** (this batch
+only), **Enable** (switch it on and read again) and **Back** to answer by hand.
+
 **Skip** (or **Esc**) leaves it as read: the page is left out, the order keeps no tracking ID or courier.
 **Skip all** skips the rest of that kind. **Abort** drops the read; the files stay listed. Pages left out
 are listed on the Day card under **Left out ▸**, to print by hand from the input PDF.
@@ -155,7 +159,9 @@ list until it is settled.
   (*12 orders already saved in batch 1, left out*). Printed otherwise, it waits in **Changed orders** as *Saved in batch 1*: **Keep batch 1's**
   leaves it out, or pick the new copy to save it again in this batch.
 - **Check**, under the list, looks for the batch's orders on the 7 dates before and lists each with its
-  date, batch and whether the label is the same. It only warns; the Sort screen lists them too.
+  date, batch and whether the label is the same. It only warns; the Sort screen lists them too. Tick
+  **Check the 7 dates before** beside **Read labels** to have the read check them itself. The Day screen's
+  **Check** looks for all of the date's orders the same way.
 - Every read stays on the file list. **Continue** goes on once each changed order has its
   pick. **Back** on the Sort screen returns here with the picks kept.
 

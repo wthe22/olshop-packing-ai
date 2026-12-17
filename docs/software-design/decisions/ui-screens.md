@@ -409,6 +409,8 @@ and Forget*; *Delete, with a guard*; *Boxes only*.
 
 **Applies to.** [Parse rules](../ui/parse-rules.md), [Settings](../ui/settings.md),
 [parser](../rules-file/parser.md).
+Since [D-UI-46](#d-ui-46--parse-rules-logos-by-their-hash-while-editing-not-couriers-edited-there-too), the
+not-courier images are edited one by one in **Edit**, and **Forget** is gone.
 
 ## D-UI-41 — The Plan screen is the Sort screen
 
@@ -438,7 +440,6 @@ should just be enable or something. no one calls that option as "use""; then "or
 disable separate, not in the middle, but on top or something".
 
 **Applies to.** [Parse rules](../ui/parse-rules.md).
-
 ## D-UI-43 — Label profiles compared in one table; a row opens its form beside every profile
 
 **Decision.** The Label profiles tab of [D-UI-42](#d-ui-42--parse-rules-a-tab-a-part-tables-forms-in-place-enabled-on-top)
@@ -492,3 +493,43 @@ table and **+ New courier** under the viewed Couriers table; the owner's words (
 button on view mode", so the viewed tables have none.
 
 **Applies to.** [Parse rules](../ui/parse-rules.md).
+
+## D-UI-46 — Parse rules: logos by their hash while editing; Not couriers edited there too
+
+**Decision.** In **Edit**, a label profile's logos are rows of **Hash** (monospaced) and **Description**, with
+**×** and **+ Add**, shown even when it has none; a logo is moved by adding its hash in the other profile
+and taking it out of this one. The hash is never shown in the viewed table. The images that are not
+couriers are opened from *Not couriers* at the end of the list beside the profile form, set apart by a
+rule, with the same rows; saved empty, every one is forgotten. The viewed tab still counts them under the
+table, with no button. The bar of tabs and **View** / **Edit** stays in view while the page scrolls. It replaces the not-courier images' **Forget** of
+[D-UI-40](#d-ui-40--parse-rules-every-part-of-parsertoml-in-boxes-on-a-page-of-its-own); their count
+stays.
+
+**Why.** The owner's words (2026-12-17): "there is a gap in the parser.toml editing. i cant move a known
+logo between label profiles. make the hash also visible in edit mode. only in edit mode. check if there are
+any other gaps in editing". The other gaps the agent found: a logo could not be added to a profile at all,
+so a new profile could get none; the images that are not couriers could only be forgotten all at once, by a
+button on a viewed tab, which [D-UI-44](#d-ui-44--parse-rules-view-or-edit-on-top-save-stays-adding-only-in-edit)
+keeps free of buttons. Their place in the list was the agent's pick. Then: "i notice that scrolling will
+making the top bar at parse rule go up. make it still stay".
+
+**Applies to.** [Parse rules](../ui/parse-rules.md).
+
+## D-UI-47 — The dates before: a tick before the read, and Check on the Day screen
+
+**Decision.** Beside **Read labels**, a tick *Check the 7 dates before*, off for each new batch and each
+amend: ticked, the read checks the 7 dates before once its questions are answered, then goes on as
+before; the Sort screen lists what it found, or *Saved on the 7 dates before: none*. A check that fails
+keeps the read on the file list with why, and **Check** there. **Check** after a read stays. The Day
+screen has **Check** in its bar, before **Day summary**, off while the date has no order: it looks for
+every order the date saved on the 7 dates before and lists each under the bar as the New batch list does,
+until the date or its orders change. Nothing of either is stored.
+
+**Why.** The owner's words (2026-12-17): "where is the button to check orders from the past 7 days? when
+reading orders", "the check option is supposed to be there on adding batch even before reading. then after
+saving too on day screen, just a simple check button." A read with nothing to warn about went straight to
+the Sort screen, so **Check** under the list was never seen. The owner chose the tick from a tick or a
+button that reads then checks, and then the whole date over each batch card: "checking per day would be
+better", "so no need to guess which batch".
+
+**Applies to.** [New batch](../ui/new-batch.md), [Day](../ui/day.md), [Repeated orders](../ui/duplicates.md).

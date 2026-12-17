@@ -13,7 +13,7 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 │  2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  57 pages downloaded 11:02    [×] │
 │  3  labels (1).pdf  Same file as file 2 ▸          57 pages downloaded 11:02       [×] │
 │  1 file cannot be read. Take it off to read the labels.                                │
-│  Selected: 3 files · 314 pages                                         [ Read labels ] │
+│  Selected: 3 files · 314 pages            [ ] Check the 7 dates before  [ Read labels ] │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -33,6 +33,11 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
   ([D-UI-33](../decisions/ui-screens.md)).
 - Files are read in the order of the list, sorted by file name (= download time and part number). **Read
   labels** needs at least one file.
+- **Check the 7 dates before**, a tick beside **Read labels**, off for each new batch and each amend:
+  ticked, the read also looks for the batch's orders on the 7 dates before once its questions are
+  answered ([Check: the dates before](duplicates.md#check-the-dates-before),
+  [D-UI-47](../decisions/ui-screens.md)), *Checking the 7 dates before* in the progress' place. A check
+  that fails keeps the batch here with why.
 - **After the read** its questions are asked ([The read questions](#the-read-questions)). With nothing to
   warn about, the Sort screen opens. Otherwise the batch stays here ([After the read](#after-the-read)).
 - **Continue** opens the Sort screen ([Sort](sort.md)). **Cancel** leaves the batch and returns to the Day screen; **Back** on the Sort screen returns here
@@ -165,6 +170,8 @@ QR never are. The picture is the image as printed, and the count says how many p
 - An instant-service label's header images are never asked about: they are channel strips. A real courier
   logo on an instant label that names another courier gives the courier question
   ([D-APP-60](../decisions/app.md)). There is no question about a tag.
+- **Try disabled**, only while a label profile is off: see [Try disabled](#try-disabled). On New batch
+  only; Check data's prompt has none.
 
 ## The read questions
 
@@ -202,6 +209,37 @@ on the left, the answers on the right:
 - **Skip** (and Esc) passes over the question: the page is left out, the order keeps no tracking ID or
   courier, and the warning counts it. **Skip all** passes over the rest of this kind. **Abort** discards the
   read and returns to the file list, the files still listed.
+- **Try disabled**, on the courier and tracking-ID questions while a label profile is off: see below. The
+  Order ID question has none.
+
+## Try disabled
+
+While a label profile is off, the logo prompt, the courier question and the tracking-ID question have
+**Try disabled** after their answers, on the courier question on a line of its own with **New courier**
+(*Match this label with the disabled label profiles* on hover)
+([D-APP-65](../decisions/app.md)). It tries each profile that is off alone, as if it were on, on the label
+of each order the question asks about that has no courier or no tracking ID (for the logo prompt, those
+whose label carries the image); a profile fits an order when it names that order's courier as a profile
+that is on would: logo and tracking ID agreeing, else its keywords. None fitting says *No disabled profile
+fits this label.* under the answers, which stay, and greys **Try disabled** with that line on hover. Those
+that fit take the answers' place, the line about the buttons on top, a row each, set apart by a rule:
+
+```
+│  Use: for this batch only. Enable: this batch and every read from now on.   │
+│  SPX · Unsure fits these 2 orders.                                          │
+│  [Use] [Enable] [Back]                                                      │
+```
+
+With several, **Back** stands under the last row.
+
+- *fits this label.* for one order, with *It reads the tracking ID SPXID000000001.* when it reads one the
+  order lacks; *fits 3 of 4 orders.* when it names only some.
+- **Use** gives those orders the courier and the tracking IDs it reads, for this batch only, as a value
+  typed is: kept with the batch, asked again by a new read. On the logo prompt the image is passed over, as
+  **I don't know** does: the next batch asks about it again.
+- **Enable** switches the profile on in `parser.toml` and reads the batch again with it; every read after
+  names those labels.
+- **Back** returns to the question's own answers, to type or pick by hand.
 
 ## The shop prompt
 

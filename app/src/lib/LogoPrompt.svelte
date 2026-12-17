@@ -4,13 +4,16 @@
   // Only the view lives here; the flow is in `logoPrompt.ts` and nothing is written by this component. A
   // logo is named by a label profile's button; **New courier** swaps the answers for the courier
   // form, the label page still shown above it, and the logo goes to the new courier's profile.
+  // **Try disabled**, when a profile is off, shows those that fit the label in the answers' place.
   import type { LogoAnswer, ProfileOn } from "./api/batch";
   import type { NewCourier } from "./api/couriers";
   import { byCourier } from "./api/parseRules";
   import type { Asked } from "./logoPrompt";
   import { texts } from "../texts";
+  import { DisabledTry, type TryDisabled } from "./disabledTry.svelte";
   import CourierForm from "./CourierForm.svelte";
   import Dialog from "./Dialog.svelte";
+  import DisabledFits from "./DisabledFits.svelte";
 
   let {
     logo,
@@ -19,6 +22,7 @@
     onAnswer,
     onNewCourier,
     onSkipAll,
+    tryDisabled = null,
   }: {
     logo: Asked;
     // The label profiles that are on: one button each, each courier's A–Z.
@@ -29,7 +33,12 @@
     // The courier and its profile made, then the profile named the answer; the error to show, or null.
     onNewCourier: (edit: NewCourier) => Promise<string | null>;
     onSkipAll: () => void;
+    // *Try disabled*; none when every profile is on.
+    tryDisabled?: TryDisabled | null;
   } = $props();
+
+  const trying = new DisabledTry();
+  const fits = $derived(tryDisabled === null ? null : trying.fits(logo.hash));
 
   // The logo the courier form is open for, by its hash: the next one asked opens on the answers.
   let making = $state<string | null>(null);
@@ -70,6 +79,20 @@
       onSubmit={onNewCourier}
       onCancel={() => (making = null)}
     />
+  {:else if tryDisabled !== null && fits !== null}
+    <DisabledFits
+      {fits}
+      {busy}
+      onUse={(fit) => {
+        trying.back();
+        tryDisabled.use(fit);
+      }}
+      onEnable={(fit) => {
+        trying.back();
+        tryDisabled.enable(fit);
+      }}
+      onBack={trying.back}
+    />
   {:else}
   <div class="answers">
     {#each shown as profile (`${profile.courier} ${profile.name}`)}
@@ -80,6 +103,15 @@
       >
     {/each}
     <button disabled={busy} onclick={() => (making = logo.hash)}>{texts.couriers.newCourier}</button>
+    {#if tryDisabled !== null}
+      {@const find = tryDisabled.find}
+      {@const none = trying.none(logo.hash)}
+      <button
+        disabled={busy || trying.busy || none}
+        title={none ? texts.questions.disabled.none : texts.questions.disabled.title}
+        onclick={() => trying.run(logo.hash, find)}>{texts.questions.disabled.button}</button
+      >
+    {/if}
     <span class="grow"></span>
     <button disabled={busy} onclick={() => onAnswer({ kind: "not_courier" })}>
       {texts.logo.notCourier}
@@ -89,6 +121,7 @@
     </button>
     <button disabled={busy} onclick={onSkipAll}>{texts.logo.skipAll}</button>
   </div>
+  {#if trying.none(logo.hash)}<p class="none">{texts.questions.disabled.none}</p>{/if}
   {/if}
 </Dialog>
 
@@ -143,5 +176,11 @@
 
   .grow {
     flex: 1;
+  }
+
+  .none {
+    margin: 0.5rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.88rem;
   }
 </style>

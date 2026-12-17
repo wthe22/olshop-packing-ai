@@ -65,8 +65,10 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
   tried from the top, and **Packing list**, its headings. A courier's first profile is *Default*. The two
   tables are viewed or edited: **View** shows them, their text free to copy; **Edit** puts the form beside
   the list of them, the next one a press away. **Save** keeps the form open; **View** goes back to the
-  table; **Reset** puts the boxes back as saved. A wrong logo answer is undone with the logo's **×** in its
-  profile: the next read asks about it again.
+  table; **Reset** puts the boxes back as saved. In **Edit** a profile's logos show their hash: a wrong
+  logo answer is undone with the logo's **×** (the next read asks about it again), and a logo is moved by
+  adding its hash in the other profile. **Not couriers**, at the end of the list, holds the buying
+  channels' strips the same way.
 - **About** — what the program does, its version (**v0.9.0-alpha.2**), the time it was built, the PDFium version
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,
   `parser.toml`, `config.toml` and `packing-app.toml`. **View Changelog** opens what changed in each

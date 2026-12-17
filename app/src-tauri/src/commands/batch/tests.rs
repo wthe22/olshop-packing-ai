@@ -634,6 +634,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
 }
 
 mod custom;
+mod disabled;
 mod questions;
 mod range;
 mod repeats;

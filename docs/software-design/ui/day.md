@@ -4,9 +4,9 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing v0.10.0-beta.1 [Search] [Stats] [Accounts] [Sort rules] [Parse rules] [Settings]│
+│ [☰] Packing v0.10.0-beta.2 [Search] [Stats] [Accounts] [Sort rules] [Parse rules] [Settings]│
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs)  [Day summary] [+ New batch]│
+│ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Check] [Day summary] [+ New batch] │
 │                                                                                        │
 │  ┌ Batch 2  saved 09:12 · 2 files · 129 orders · 2 accounts ───────── [Amend] [Revert] │
 │  │  2-A  Sepatu            88 orders    3 contents               [✓] [Print] [Open]  │ │
@@ -95,6 +95,10 @@ The start screen: what has been saved on the open date, for every account, and t
   reverted since shows its Order ID and *no longer saved*. Reprints are made on [Search](search.md).
 - **Day summary** opens the open date's [Summary](summary.md) in the app; its **Save to PDF** saves the
   [day summary](../labels/day-summary.md) where the owner chooses. It is off while the date has no batch.
+- **Check** looks for every order the date saved on the 7 dates before and lists each under the bar, as
+  the New batch list does: *Saved on the 7 dates before: 1 order*, then *580… · Mon, 5 Oct, batch 2 · the
+  same label*, or *none*. It only warns, is off while the date has no order, and keeps nothing; the list
+  goes when the date or its orders change ([D-UI-47](../decisions/ui-screens.md)).
 - **Read labels again**: [below](#read-labels-again). Checking saved orders against their labels has a page of
   its own, [Check data](check-data.md).
 - A file changed outside the program or missing (`orders.csv` or `order-contents.toml` whose hash

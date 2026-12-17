@@ -8,17 +8,19 @@
 use std::fmt;
 use std::str::FromStr;
 
-use toml_edit::{DocumentMut, InlineTable, Item, Table, Value};
+use toml_edit::{DocumentMut, Item, Table, Value};
 
 use super::couriers::{DEFAULT_PROFILE, tables};
 use super::edit::{literal, set_text};
+use super::inline::{described, inline_of, put, spaced};
 use super::lists::set_list;
+use super::logos::{LogoEdit, LogoFault, checked_logos, logo_values};
 use super::parser_file::form_fault;
 use super::{Workflows, WorkflowsError, load_workflows};
 use crate::ids::CourierCode;
 
-/// A label profile as the owner leaves it. Its logos are those it holds, each with its description;
-/// one left out is forgotten, and none is added here (the logo prompt adds them).
+/// A label profile as the owner leaves it. Its logos by their hash, each with its description: one
+/// left out is forgotten, one added names the courier from the next read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProfileEdit {
     pub name: String,
@@ -27,12 +29,6 @@ pub struct ProfileEdit {
     pub tracking_ids: Vec<TrackingEdit>,
     pub keywords: Vec<String>,
     pub enabled: bool,
-}
-
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct LogoEdit {
-    pub hash: String,
-    pub description: String,
 }
 
 /// A tracking-ID rule as typed: an empty caption reads the ID anywhere on the label; a row left
@@ -111,6 +107,25 @@ pub fn delete_profile(
     let written = doc.to_string();
     let workflows = load_workflows(&written, config)?;
     Ok((written, workflows))
+}
+
+/// The parser's text with the profile `name` of the courier switched on, and the rules it now
+/// holds with `config`: a read's *Enable* on a profile that is off and fits a label.
+pub fn enable_profile(
+    parser: &str,
+    config: &str,
+    courier: &CourierCode,
+    name: &str,
+) -> Result<(String, Workflows), ProfileError> {
+    let workflows = load_workflows(parser, config)?;
+    let Some(profile) = workflows.profile(courier, name) else {
+        return Err(ProfileError::NoProfile(name.to_string()));
+    };
+    let edit = ProfileEdit {
+        enabled: true,
+        ..as_edit(profile)
+    };
+    change_profile(parser, config, courier, name, &edit)
 }
 
 /// A read's tracking-ID question: the courier's first profile that is on reads its tracking ID
@@ -213,18 +228,8 @@ fn write(table: &mut Table, edit: &ProfileEdit) {
             .map(|old| old.iter().cloned().collect())
             .unwrap_or_default()
     };
-    let (old_logos, old_rules) = (old("logos"), old("tracking_id"));
-    let logos = (edit.logos.iter())
-        .map(|logo| {
-            let was = old_logos
-                .iter()
-                .find(|was| text_of(was, "hash") == Some(&logo.hash));
-            let mut entry = inline_of(was);
-            put(&mut entry, "hash", Some(Value::from(logo.hash.as_str())));
-            put(&mut entry, "description", described(&logo.description));
-            spaced(entry)
-        })
-        .collect();
+    let logos = logo_values(&old("logos"), &edit.logos);
+    let old_rules = old("tracking_id");
     let rules = (edit.tracking_ids.iter())
         .map(|rule| {
             let mut entry = inline_of(rule.origin.and_then(|at| old_rules.get(at)));
@@ -254,41 +259,8 @@ fn write(table: &mut Table, edit: &ProfileEdit) {
     }
 }
 
-/// `{ key = value, … }` spaced evenly, however a key added or taken out left it; an entry that did
-/// not change is written as it was spelled (`set_list`).
-fn spaced(mut entry: InlineTable) -> Value {
-    entry.fmt();
-    Value::InlineTable(entry)
-}
-
-/// The old entry's table to write into, or a new one.
-fn inline_of(was: Option<&Value>) -> InlineTable {
-    was.and_then(Value::as_inline_table)
-        .cloned()
-        .unwrap_or_default()
-}
-
-/// The text of the key `key` of an inline table.
-fn text_of<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
-    value.as_inline_table()?.get(key)?.as_str()
-}
-
-/// A description, none when empty.
-fn described(description: &str) -> Option<Value> {
-    (!description.is_empty()).then(|| Value::from(description))
-}
-
-/// Set `key` to `value`, or take it out for none; a value that does not change keeps its spelling.
-fn put(table: &mut InlineTable, key: &str, value: Option<Value>) {
-    match value {
-        None => drop(table.remove(key)),
-        Some(value) if table.get(key).and_then(Value::as_str) == value.as_str() => {}
-        Some(value) => drop(table.insert(key, value)),
-    }
-}
-
 /// The edit trimmed, empty rows and words left out, once its name is free, its courier is one, its
-/// patterns are regexes, each caption has a pattern and each logo is one the profile holds. `own`
+/// patterns are regexes, each caption has a pattern and each logo's hash is one, given once. `own`
 /// is the profile being changed, whose own name is free.
 fn checked(
     edit: &ProfileEdit,
@@ -329,17 +301,7 @@ fn checked(
             description: rule.description.trim().to_string(),
         });
     }
-    let held = |hash: &str| own.is_some_and(|own| own.logos.iter().any(|logo| logo.hash == hash));
-    let mut logos = Vec::new();
-    for logo in &edit.logos {
-        if !held(&logo.hash) {
-            return Err(ProfileError::NoLogo(logo.hash.clone()));
-        }
-        logos.push(LogoEdit {
-            hash: logo.hash.clone(),
-            description: logo.description.trim().to_string(),
-        });
-    }
+    let logos = checked_logos(&edit.logos).map_err(ProfileError::Logo)?;
     Ok(ProfileEdit {
         name: name.to_string(),
         courier: edit.courier.clone(),
@@ -367,8 +329,8 @@ pub enum ProfileError {
     BadForm(String, String),
     /// A caption to read after, with no pattern.
     NoPattern(String),
-    /// A logo the profile does not hold.
-    NoLogo(String),
+    /// A logo that cannot be written.
+    Logo(LogoFault),
 }
 
 impl From<WorkflowsError> for ProfileError {
@@ -389,7 +351,7 @@ impl fmt::Display for ProfileError {
             ProfileError::NoPattern(caption) => {
                 write!(f, "Type the tracking ID's pattern after {caption}.")
             }
-            ProfileError::NoLogo(hash) => write!(f, "The profile has no logo {hash}."),
+            ProfileError::Logo(fault) => fault.fmt(f),
         }
     }
 }

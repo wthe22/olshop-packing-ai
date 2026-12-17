@@ -1,13 +1,14 @@
 //! Orders saved before, read from the repeat fixture: an order a batch of the date saved, named
 //! with its batch when it prints the same, waiting for the owner when its label changed; and
-//! **Check**, which finds the batch's orders saved on the 7 dates before.
+//! **Check**, which finds the batch's orders saved on the 7 dates before, and the Day screen's, which
+//! finds the date's.
 
 use jiff::ToSpan;
 use jiff::civil::Date;
 use serde_json::{Value, json};
 use testkit::testdata;
 
-use super::super::earlier::checked;
+use super::super::earlier::{checked, day_checked};
 use super::super::picked;
 use super::super::read::{Reading, read_into_draft};
 use super::super::repeats::Pick;
@@ -144,4 +145,34 @@ fn check_finds_the_orders_saved_on_the_seven_dates_before_with_whether_the_label
         "580000000000000103",
         "the result stays with the open batch"
     );
+
+    save(&state);
+    let saved = serde_json::to_value(day_checked(&state, &date().to_string()).unwrap()).unwrap();
+    assert_eq!(
+        saved,
+        json!([{
+            "order_id": "580000000000000103",
+            "day": three_before.to_string(),
+            "batch": 1,
+            "difference": null,
+        }]),
+        "once saved, the Day screen's Check finds it too; the copy picked, file 2's, prints the same"
+    );
+    let between = serde_json::to_value(day_checked(&state, &three_before.to_string()).unwrap());
+    let between = between.unwrap();
+    assert_eq!(
+        between.as_array().unwrap().len(),
+        3,
+        "the same file, 6 dates before"
+    );
+    assert!(
+        between
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|found| found["day"] == nine_before.to_string() && found["difference"].is_null())
+    );
+    let first = day_checked(&state, &nine_before.to_string()).unwrap();
+    assert!(first.is_empty(), "nothing saved before it");
+    assert!(day_checked(&state, "2026-13-40").is_err());
 }

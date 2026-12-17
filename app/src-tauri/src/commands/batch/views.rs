@@ -14,7 +14,6 @@ use super::repeats::{RepeatView, SavedTodayView};
 use super::report::ReportView;
 use super::shops::ShopPromptView;
 
-/// One chosen file as the file list shows it.
 /// A label profile that is on, as the logo prompt's buttons name it: its courier's code and name
 /// and its own name.
 #[derive(Serialize)]
@@ -24,6 +23,7 @@ pub(super) struct ProfileOn {
     pub(super) name: String,
 }
 
+/// One chosen file as the file list shows it.
 #[derive(Serialize)]
 pub struct FileCheckView {
     pub(super) path: String,
@@ -130,6 +130,8 @@ pub struct ReadResult {
     pub(super) couriers: Vec<String>,
     /// The label profiles that are on, in file order, which the logo prompt's buttons show.
     pub(super) profiles: Vec<ProfileOn>,
+    /// Whether a label profile is off: the questions offer to try those.
+    pub(super) any_disabled: bool,
     /// The header images the rules do not know and the owner has not passed over.
     pub(super) logos: Vec<LogoView>,
     /// The shop prompt, asked after the logos.

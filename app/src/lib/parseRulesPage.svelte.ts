@@ -1,7 +1,8 @@
 // The Parse rules page's state (parse-rules.md): every part of `parser.toml`, read each time the
 // page opens, the tab shown, and whether Couriers and Label profiles are viewed (their tables, to read
 // and copy from) or edited (a list of them beside the form of the one open). **Save** writes and the
-// form stays; **View** brings the table back. The lists are forms of their own tabs. A tab left, the
+// form stays; **View** brings the table back. The lists are forms of their own tabs, but for the images
+// that are not couriers, opened from the label profiles' list while editing. A tab left, the
 // table brought back, or another one opened, with unsaved changes asks first. Each write returns the
 // rules as written. The markup is in `ParseRulesScreen.svelte`.
 
@@ -12,7 +13,6 @@ import {
   changeProfile,
   courierProfiles,
   deleteProfile,
-  forgetNotCouriers,
   parseRules,
   writeList,
   type ListEdit,
@@ -24,12 +24,15 @@ import { confirmBox } from "./confirm.svelte";
 import type { PickGroup } from "./PickList.svelte";
 import { texts } from "../texts";
 
-export type Tab = "couriers" | "profiles" | ListKind;
+export type Tab = "couriers" | "profiles" | Exclude<ListKind, "not_courier">;
 
 export type Mode = "view" | "edit";
 
 // A profile's line in the list beside its form: its courier and its name.
 const profileKey = (courier: string, name: string) => `${courier}\n${name}`;
+
+// The line under the profiles that opens the images that are not couriers.
+const NOT_COURIERS = "\nnot-couriers";
 
 export const tabs: Tab[] = ["couriers", "profiles", "order_id", "ship_by", "packing_list"];
 
@@ -55,6 +58,8 @@ export class ParseRulesPage {
   // The profile form: its courier's code, and the name of the profile it was opened for; a null name
   // for a new profile of that courier.
   profile = $state<{ courier: string; name: string | null } | null>(null);
+  // Whether the form of the images that are not couriers is open, in the profile form's place.
+  notCouriers = $state(false);
   // Whether the form shown differs from the file; the form sets it.
   dirty = $state(false);
   // Counts the forms drawn anew, after **Save** or **Reset**, so they show the file again.
@@ -111,10 +116,10 @@ export class ParseRulesPage {
   }
 
   // The list beside the profile form: every courier, its profiles A–Z under it, *New profile* under the
-  // courier one is being made for, *No label profile* under one with none.
+  // courier one is being made for, *No label profile* under one with none; *Not couriers* at the end.
   get profileGroups(): PickGroup[] {
     const open = this.profile;
-    return (this.rules?.couriers ?? []).map((courier) => {
+    const couriers: PickGroup[] = (this.rules?.couriers ?? []).map((courier) => {
       const list = this.profilesOf(courier.code);
       const making = open !== null && open.name === null && open.courier === courier.code;
       return {
@@ -133,16 +138,30 @@ export class ParseRulesPage {
         onAdd: () => void this.openProfile(courier.code, null),
       };
     });
+    const strips: PickGroup = {
+      key: NOT_COURIERS,
+      head: null,
+      items: [{ key: NOT_COURIERS, name: texts.parseRules.notCouriersItem, off: false }],
+      extra: null,
+      onAdd: null,
+      apart: true,
+    };
+    return [...couriers, strips];
   }
 
   // The line open in the list beside the profile form; null for a new one.
   get profileOpen(): string | null {
+    if (this.notCouriers) return NOT_COURIERS;
     const open = this.profile;
     return open === null || open.name === null ? null : profileKey(open.courier, open.name);
   }
 
   // A line of the list beside the profile form pressed.
   pickProfile = (key: string) => {
+    if (key === NOT_COURIERS) {
+      void this.openNotCouriers();
+      return;
+    }
     const [courier, name] = key.split("\n");
     void this.openProfile(courier, name);
   };
@@ -178,7 +197,17 @@ export class ParseRulesPage {
     if (!(await this.leave())) return;
     this.dirty = false;
     this.mode = "edit";
+    this.notCouriers = false;
     this.profile = { courier, name };
+  };
+
+  // The form of the images that are not couriers opened; unsaved changes are asked about first.
+  openNotCouriers = async () => {
+    if (this.notCouriers) return;
+    if (!(await this.leave())) return;
+    this.dirty = false;
+    this.profile = null;
+    this.notCouriers = true;
   };
 
   // The courier form opened for a courier, or a new one; unsaved changes are asked about first.
@@ -218,6 +247,7 @@ export class ParseRulesPage {
   close = () => {
     this.editing = null;
     this.profile = null;
+    this.notCouriers = false;
     this.dirty = false;
     this.drawn += 1;
   };
@@ -287,12 +317,6 @@ export class ParseRulesPage {
     this.close();
     this.openFirst();
   }
-
-  forgetNotCouriers = async () => {
-    const n = this.rules?.not_couriers ?? 0;
-    if (!(await confirmBox.ask(texts.parseRules.askForgetNot(n)))) return;
-    await this.write(forgetNotCouriers);
-  };
 
   // A form's write: the rules as written and the form drawn again on what was saved (`then` picks
   // it), or the error to show in it.

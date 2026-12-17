@@ -87,7 +87,10 @@ An order that a live batch of the date saved (of any account; an amend leaves ou
 
 ## Check: the dates before
 
-*Saved on the 7 dates before: not checked* **Check** stands under the list after every read. **Check** looks
+*Saved on the 7 dates before: not checked* **Check** stands under the list after every read; with the tick
+*Check the 7 dates before* beside **Read labels**, the read checks them itself once its questions are
+answered ([D-UI-47](../decisions/ui-screens.md)), and the Sort screen says *none* when nothing was found.
+The Day screen's **Check** does the same for every order the date saved. **Check** looks
 for the batch's orders (each kept order, and each changed order) on the 7 dates before the batch's date,
 newest first, and lists each found: *580… · Mon, 14 Dec, batch 2 · the same label*, or *differs: the
 tracking ID*. Nothing found says *none*. It only warns: nothing is left out for it, and the Sort screen lists

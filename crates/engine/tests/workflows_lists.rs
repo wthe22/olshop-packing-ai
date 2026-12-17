@@ -1,11 +1,11 @@
 //! The lists of `parser.toml` written whole by the Parse rules page: the Order ID and ship-by rules
 //! in the order the owner leaves them, an unchanged entry keeping its spelling, comments and the
-//! keys a newer copy wrote, the packing list one entry a line as it was, and a refused list leaving
-//! the file as it was.
+//! keys a newer copy wrote, the packing list one entry a line as it was, the images that are not
+//! couriers by their hash, and a refused list leaving the file as it was.
 
 use packing_engine::workflows::{
-    BUNDLED_CONFIG, BUNDLED_PARSER, IdRuleEdit, ListEdit, ListError, ShipByEdit, Workflows,
-    write_list,
+    BUNDLED_CONFIG, BUNDLED_PARSER, IdRuleEdit, ListEdit, ListError, LogoEdit, LogoFault,
+    ShipByEdit, Workflows, load_bundled, write_list,
 };
 
 fn words(list: &[&str]) -> Vec<String> {
@@ -159,6 +159,60 @@ fn the_packing_list_is_written_whole() {
     assert_eq!(rules.packing_list_text, ["Packing List"]);
 }
 
+fn logo(hash: &str, description: &str) -> LogoEdit {
+    LogoEdit {
+        hash: hash.into(),
+        description: description.into(),
+    }
+}
+
+#[test]
+fn the_images_that_are_not_couriers_are_written_by_their_hash() {
+    let bundled: Vec<LogoEdit> = (load_bundled().not_courier_logos.iter())
+        .map(|known| logo(&known.hash, &known.description))
+        .collect();
+    let (same, _) = write_list(
+        BUNDLED_PARSER,
+        BUNDLED_CONFIG,
+        &ListEdit::NotCourier(bundled.clone()),
+    )
+    .unwrap();
+    assert_eq!(same, BUNDLED_PARSER, "as it was, nothing changes");
+
+    // One forgotten, one described anew, one added as typed.
+    let mut edit = bundled.clone();
+    let forgotten = edit.remove(1);
+    edit[0].description = "tokopedia strip".into();
+    edit.push(logo(" 0123456789ABCDEF ", " a new strip "));
+    let (text, rules) =
+        write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &ListEdit::NotCourier(edit)).unwrap();
+    let held: Vec<(&str, &str)> = (rules.not_courier_logos.iter())
+        .map(|known| (known.hash.as_str(), known.description.as_str()))
+        .collect();
+    assert_eq!(held.len(), 5);
+    assert_eq!(held[0], (bundled[0].hash.as_str(), "tokopedia strip"));
+    assert_eq!(held[4], ("0123456789abcdef", "a new strip"));
+    assert!(!rules.knows_logo(&forgotten.hash), "asked about again");
+    assert!(
+        text.contains("\n  { hash = \"0123456789abcdef\", description = \"a new strip\" },\n"),
+        "one a line, as it was: {text}"
+    );
+
+    let (_, rules) = write_list(
+        BUNDLED_PARSER,
+        BUNDLED_CONFIG,
+        &ListEdit::NotCourier(vec![]),
+    )
+    .unwrap();
+    assert!(rules.not_courier_logos.is_empty(), "every one forgotten");
+
+    // A courier's logo cannot also be a strip.
+    let jnt = load_bundled().profiles[0].logos[0].hash.clone();
+    let clash = ListEdit::NotCourier(vec![logo(&jnt, "")]);
+    let error = write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &clash).unwrap_err();
+    assert!(matches!(error, ListError::Check(_)), "{error:?}");
+}
+
 #[test]
 fn a_refused_list_says_why() {
     let cases = [
@@ -205,6 +259,10 @@ fn a_refused_list_says_why() {
             ListEdit::OrderId(vec![id_rule(None, "Order ID", " ", "")]),
             ListError::NoForm("Order ID".into()),
         ),
+        (
+            ListEdit::NotCourier(vec![logo("not a hash", "")]),
+            ListError::Logo(LogoFault::NotHash("not a hash".into())),
+        ),
     ];
     for (asked, refused) in cases {
         assert_eq!(
@@ -228,6 +286,18 @@ fn a_refused_list_says_why() {
         (
             ListError::NotDateForm("%d".into()),
             "%d does not read a whole date: write it as %d/%m/%Y.",
+        ),
+        (
+            ListError::Logo(LogoFault::NotHash("x1".into())),
+            "x1 is not a hash: 16 characters, 0 to 9 and a to f.",
+        ),
+        (
+            ListError::Logo(LogoFault::NoHash("red".into())),
+            "Type the hash of the logo red.",
+        ),
+        (
+            ListError::Logo(LogoFault::Twice("0123456789abcdef".into())),
+            "The logo 0123456789abcdef is listed twice.",
         ),
     ];
     for (error, words) in said {

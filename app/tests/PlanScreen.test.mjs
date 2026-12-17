@@ -9,7 +9,7 @@
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 
 import { useBackend } from "./backend.mjs";
 
@@ -253,6 +253,20 @@ test("the warnings are counted, and Details opens a table of each file's pages",
   await fireEvent.click(button(texts.report.details));
   assert.ok(screen.getByText(texts.report.noTrackingId));
   assert.ok(screen.getByText("580000000000000001"));
+});
+
+test("the dates before: nothing said unchecked, none when nothing was found, else a line that opens", async () => {
+  const none = `${texts.repeats.earlierHead}: ${texts.repeats.earlierNone}`;
+  draw();
+  assert.equal(screen.queryByText(none), null, "not checked");
+  cleanup();
+  draw({ read: read({ earlier: [] }) });
+  assert.ok(screen.getByText(none));
+  cleanup();
+  const found = { order_id: "580000000000000104", day: "2026-10-05", batch: 2, difference: null };
+  draw({ read: read({ earlier: [found] }) });
+  await fireEvent.click(screen.getByRole("button", { name: texts.repeats.earlierPlan(1) }));
+  assert.ok(screen.getByText(/580000000000000104/));
 });
 
 test("Back, Edit sort rule and an amend's Cancel amend are handed to the shell", async () => {

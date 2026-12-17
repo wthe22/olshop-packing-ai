@@ -40,6 +40,29 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-beta.2 — 2026-12-17
+
+### Day screen
+- [New] Check looks for the date's orders on the 7 dates before
+  In the bar, before Day summary. It lists each order found with its date, batch and whether the label is the same; it only warns and keeps nothing.
+
+### Reading labels
+- [New] Check the 7 dates before, a tick beside Read labels
+  Ticked, the read looks for the batch's orders on the 7 dates before once its questions are answered; the Sort screen lists what it found, or none. Off for each new batch.
+- [New] Try disabled: a label none names is tried with profiles that are off
+  On the logo, courier and tracking ID questions, while a profile is off. Each profile that fits shows with Use, naming those orders for this batch only, and Enable, which switches it on and reads again; Back returns to the answers.
+- [Improved] The courier question: New courier on a line of its own
+  Under the couriers' buttons, with Try disabled, so a long list of couriers never puts it among them.
+
+### Parse rules
+- [New] A logo is added or moved by its hash
+  In Edit, a profile's logos show their hash and description, with + Add and ×. To move one, add its hash in the other profile and take it out of this one.
+- [Improved] Not couriers are edited one by one
+  In Edit, Not couriers at the end of the list shows each image by its hash, to describe, add or take out.
+- [Removed] Forget under the viewed label profiles
+- [Improved] The tabs stay at the top while the page scrolls
+- [Improved] A long name in the list beside a form wraps, so two alike stay apart
+
 ## 0.10.0-beta.1 — 2026-12-17
 
 ### Whole app

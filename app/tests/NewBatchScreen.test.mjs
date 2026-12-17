@@ -308,6 +308,47 @@ test("Skip on the shop question goes on, and a read with nothing to warn about o
   );
 });
 
+test("ticked, the read checks the 7 dates before once its questions are done, then opens the plan", async () => {
+  const result = readOf(["a.pdf"]);
+  const checked = readOf(["a.pdf"], { earlier: [] });
+  const calls = useBackend({ read_labels: () => result, check_earlier: () => checked });
+  inWindow();
+  let planned = null;
+  let continued = 0;
+  renderScreen({
+    files: [file("a.pdf")],
+    checkBefore: false,
+    onPlan: (read) => (planned = read),
+    onContinue: () => (continued += 1),
+  });
+  const tick = screen.getByLabelText(texts.repeats.checkBefore);
+  assert.equal(tick.checked, false, "off for a new batch");
+  await fireEvent.click(tick);
+  await fireEvent.click(screen.getByRole("button", { name: texts.newBatch.read }));
+  await waitFor(() => assert.equal(continued, 1));
+  assert.deepEqual(planned, checked, "the plan gets the read with what the check found");
+  assert.equal(calls.filter((call) => call.command === "check_earlier").length, 1);
+});
+
+test("ticked, a check that fails keeps the read on the list with why", async () => {
+  const result = readOf(["a.pdf"]);
+  useBackend({
+    read_labels: () => result,
+    check_earlier: () => {
+      throw "A date cannot be read.";
+    },
+  });
+  inWindow();
+  const view = renderScreen({
+    files: [file("a.pdf")],
+    checkBefore: true,
+    onPlan: (read) => view.rerender({ lastRead: read, draftOpen: true }),
+  });
+  await fireEvent.click(screen.getByRole("button", { name: texts.newBatch.read }));
+  await screen.findByText("A date cannot be read.");
+  assert.ok(screen.getByRole("button", { name: texts.repeats.check }), "to check again");
+});
+
 test("New courier on the logo question writes the courier, then names the logo with it", async () => {
   const logo = { hash: "0123456789abcdef", pages: 1, orders: 1, picture: null, page: null, tracking_id: "TG0000001234" };
   const result = readOf(["a.pdf"], {

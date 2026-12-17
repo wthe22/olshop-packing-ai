@@ -164,6 +164,8 @@ export interface ReadResult {
   couriers: string[];
   // The label profiles that are on, in file order: the logo prompt's buttons.
   profiles: ProfileOn[];
+  // Whether a label profile is off: the questions offer *Try disabled*.
+  any_disabled: boolean;
   // The header-band images the courier data does not know; empty when every logo is
   // known and no prompt is needed.
   logos: LogoView[];

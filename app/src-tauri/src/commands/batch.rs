@@ -17,6 +17,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use crate::commands::day::{check_newest, date_of};
 use crate::{AppState, settings, today};
 
+mod disabled;
 pub(crate) mod earlier;
 mod inputs;
 pub(crate) mod logo;
@@ -31,6 +32,7 @@ mod stop;
 
 mod views;
 
+use self::disabled::{Asked, DisabledFitView};
 use self::questions::PageView;
 use self::read::{Reading, read_into_draft, read_result};
 use self::repeats::Pick;
@@ -255,6 +257,38 @@ pub fn give_courier(
     courier: String,
 ) -> Result<ReadResult, String> {
     questions::give_courier(&state, &order_ids, &courier)
+}
+
+/// *Try disabled* on a question: the label profiles that are off which, each switched on alone,
+/// fit the orders asked about.
+#[tauri::command]
+pub fn try_disabled(
+    state: State<'_, AppState>,
+    asked: Asked,
+) -> Result<Vec<DisabledFitView>, String> {
+    disabled::try_disabled(&state, &asked)
+}
+
+/// *Use* on a disabled profile that fits: what it gives the orders asked about, for this batch
+/// only; the read as it now is.
+#[tauri::command]
+pub fn use_disabled(
+    state: State<'_, AppState>,
+    asked: Asked,
+    courier: String,
+    name: String,
+) -> Result<ReadResult, String> {
+    disabled::use_disabled(&state, &asked, &courier, &name)
+}
+
+/// *Enable* on a disabled profile that fits: switched on in `parser.toml`; the read as it now is.
+#[tauri::command]
+pub fn enable_disabled(
+    state: State<'_, AppState>,
+    courier: String,
+    name: String,
+) -> Result<ReadResult, String> {
+    disabled::enable(&state, &courier, &name)
 }
 
 /// The draft read again with the rules as they now are: after a courier's form was set from a

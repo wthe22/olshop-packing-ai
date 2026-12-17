@@ -15,6 +15,8 @@
     extra: { text: string; open: boolean } | null;
     // The head's **+**: a new one in this group.
     onAdd: (() => void) | null;
+    // Set apart from the groups above by a rule: not one of them (*Not couriers*).
+    apart?: boolean;
   }
 </script>
 
@@ -87,6 +89,7 @@
 
 <nav class="list" bind:this={box} aria-label={label} style:max-height={room === null ? null : `${room}px`}>
   {#each groups as group (group.key)}
+    {#if group.apart}<hr />{/if}
     {#if group.head !== null}
       <div class="head">
         <span class="label">{group.head}</span>
@@ -118,10 +121,11 @@
 </nav>
 
 <style>
-  /* A card of its own beside the form, kept at the top of the page's scroll box. */
+  /* A card of its own beside the form, kept at the top of the page's scroll box, under the page's bar
+     (`--bar`, its height) when it has one. */
   .list {
     position: sticky;
-    top: 0;
+    top: calc(var(--bar, 0.75rem) - 0.75rem);
     display: flex;
     flex-direction: column;
     overflow: auto;
@@ -165,6 +169,9 @@
   .item,
   .extra {
     padding: 0.2rem 1rem;
+  }
+
+  .extra {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -174,7 +181,7 @@
     padding-left: 2.5rem;
   }
 
-  /* A long name ends in … so *Disabled* stays whole. */
+  /* A long name wraps, so two names alike stay apart; *Disabled* stays whole beside it. */
   .item {
     display: flex;
     align-items: baseline;
@@ -193,8 +200,7 @@
 
   .item .label {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
 
   .off {
@@ -226,6 +232,13 @@
   .extra.new {
     color: inherit;
     font-style: italic;
+  }
+
+  hr {
+    width: 100%;
+    margin: 0.4rem 0;
+    border: none;
+    border-top: 1px solid var(--border-soft);
   }
 
   /* Always in view at the list's foot, its lines scrolling above it. */

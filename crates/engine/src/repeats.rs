@@ -59,11 +59,21 @@ impl SavedCopy {
 
     /// What `copy` prints otherwise than the copy saved; none when it is the same label.
     pub fn difference(&self, copy: &Copy) -> Option<Difference> {
-        if copy.tracking_id != self.tracking_id {
+        self.difference_from(&SavedCopy {
+            batch: self.batch,
+            tracking_id: copy.tracking_id.clone(),
+            courier: copy.courier.clone(),
+            pages: copy.page_end - copy.page_start + 1,
+        })
+    }
+
+    /// What `later`, the order as saved later, prints otherwise; none when it is the same label.
+    pub fn difference_from(&self, later: &SavedCopy) -> Option<Difference> {
+        if later.tracking_id != self.tracking_id {
             Some(Difference::TrackingId)
-        } else if copy.courier != self.courier {
+        } else if later.courier != self.courier {
             Some(Difference::Courier)
-        } else if copy.page_end - copy.page_start + 1 != self.pages {
+        } else if later.pages != self.pages {
             Some(Difference::PageCount)
         } else {
             None

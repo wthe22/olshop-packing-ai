@@ -28,6 +28,7 @@
     reading,
     after,
     next,
+    checkBefore = $bindable(),
     onAdd,
     onRemove,
     onRead,
@@ -50,6 +51,8 @@
     after: Snippet | null;
     // *Continue to the plan* in place of *Read labels*, `ready` once nothing waits for a pick.
     next: { ready: boolean; onContinue: () => void } | null;
+    // The tick beside *Read labels*: the read checks the 7 dates before too.
+    checkBefore: boolean;
     onAdd: () => void;
     onRemove: (path: string) => void;
     onRead: () => void;
@@ -174,6 +177,10 @@
       {#if !next.ready}<span class="muted">{texts.repeats.pickAll}</span>{/if}
       <button class="primary" disabled={!next.ready} onclick={next.onContinue}>{texts.repeats.continue}</button>
     {:else}
+      <label class="tick" title={texts.repeats.checkBeforeTitle}>
+        <input type="checkbox" bind:checked={checkBefore} />
+        {texts.repeats.checkBefore}
+      </label>
       <button
         class="primary"
         disabled={listed.length === 0 || blocked > 0}
@@ -396,5 +403,12 @@
 
   .muted {
     color: var(--text-muted);
+  }
+
+  .tick {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
   }
 </style>

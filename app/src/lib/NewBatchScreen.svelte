@@ -6,7 +6,8 @@
   // asked (`AfterRead.svelte`); a read with nothing to warn about then opens the Plan screen. One
   // that found something stays here with it under the list: the Warnings card, the repeated orders,
   // where a changed order's copy is picked, and *Check* of the dates before; *Continue to the plan*
-  // goes on once each changed order has a pick. The sort rule is chosen on the Plan screen.
+  // goes on once each changed order has a pick. With *Check the 7 dates before* ticked, the read
+  // checks them too once its questions are answered. The sort rule is chosen on the Plan screen.
   //
   // The same screen is the amend's selection page, reached
   // from the amend's Plan screen's *Back*: titled *Redo batch `<b>`*, with the current selection
@@ -35,6 +36,7 @@
     amend,
     files,
     onFiles,
+    checkBefore = $bindable(),
     lastRead,
     draftOpen,
     onPlan,
@@ -55,6 +57,8 @@
     // with the files still there.
     files: batch.FileCheck[];
     onFiles: (files: batch.FileCheck[]) => void;
+    // The tick *Check the 7 dates before*, which the shell keeps with the files.
+    checkBefore: boolean;
     // The last read that went through: each listed file that still holds one of its repeats gets
     // its line. `draftOpen`: the back end still holds its draft, which a stopped read lets go.
     lastRead: batch.ReadResult | null;
@@ -213,12 +217,25 @@
     asked = result;
   }
 
-  // The questions are done: a read with nothing to warn about opens the Plan screen; one that found
-  // something stays on the list with it.
-  function done(result: batch.ReadResult) {
+  // The questions are done: the dates before are checked when ticked, then a read with nothing to
+  // warn about opens the Plan screen; one that found something, or whose check failed, stays on the
+  // list with it.
+  async function done(result: batch.ReadResult) {
     asked = null;
+    let failed = false;
+    if (checkBefore) {
+      checking = true;
+      checkError = null;
+      try {
+        result = await batch.checkEarlier();
+      } catch (e) {
+        checkError = String(e);
+        failed = true;
+      }
+      checking = false;
+    }
     onPlan(result);
-    if (nothingToWarn(result.report, result.repeats)) onContinue();
+    if (!failed && nothingToWarn(result.report, result.repeats)) onContinue();
   }
 
   // *Abort* on a question: the read is discarded, the files stay listed.
@@ -260,6 +277,9 @@
   </div>
 
   {#snippet readingProgress()}
+    {#if checking && !reading}
+      <p class="muted reading">{texts.repeats.checking}</p>
+    {:else}
     <div class="reading">
       <p class="muted">
         {texts.newBatch.reading(
@@ -274,13 +294,14 @@
         <button onclick={cancel}>{texts.newBatch.cancel}</button>
       </div>
     </div>
+    {/if}
   {/snippet}
 
   {#snippet readPanel()}
     {#if opened}
       <ReadReport report={opened.report} />
       <ReadRepeats repeats={opened.repeats} busy={picking} error={pickError} onPick={pick} />
-      <ReadSaved read={opened} {checking} error={checkError} onCheck={check} />
+      <ReadSaved earlier={opened.earlier} {checking} error={checkError} onCheck={check} />
     {/if}
   {/snippet}
 
@@ -293,7 +314,8 @@
     alsoIn={lines}
     {stop}
     report={opened?.report ?? null}
-    reading={reading ? readingProgress : null}
+    reading={reading || (checking && !opened) ? readingProgress : null}
+    bind:checkBefore
     after={opened ? readPanel : null}
     next={opened ? { ready: settled(opened.repeats), onContinue } : null}
     onAdd={pickFiles}

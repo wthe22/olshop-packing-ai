@@ -2,14 +2,17 @@
   // The Order ID or tracking-ID question: the label page beside the answers. The ID is typed for
   // this batch only, or a form is added that finds it on every read: an Order ID form, or the form
   // of the courier the label names; with no courier named, *New courier* makes one with its form.
+  // A tracking ID question has **Try disabled** when a profile is off: those that fit in its place.
   // Only the view lives here; the flow is in `readQuestions.ts` and the answers are sent by the
   // caller.
   import { untrack } from "svelte";
   import type { NewCourier } from "./api/couriers";
   import type { Question } from "./readQuestions";
   import { draftForm, fits } from "./courierForm";
+  import { DisabledTry, type TryDisabled } from "./disabledTry.svelte";
   import CourierForm from "./CourierForm.svelte";
   import Dialog from "./Dialog.svelte";
+  import DisabledFits from "./DisabledFits.svelte";
   import QuestionPage from "./QuestionPage.svelte";
   import { texts } from "../texts";
 
@@ -23,6 +26,7 @@
     onSkip,
     onSkipAll,
     onAbort,
+    tryDisabled = null,
   }: {
     question: Extract<Question, { kind: "order_id" | "tracking_id" }>;
     busy: boolean;
@@ -34,6 +38,8 @@
     onSkip: () => void;
     onSkipAll: () => void;
     onAbort: () => void;
+    // *Try disabled*; none when every profile is on, and on the Order ID question.
+    tryDisabled?: TryDisabled | null;
   } = $props();
 
   const words = texts.questions;
@@ -48,6 +54,8 @@
   let form = $state("");
   let formError = $state<string | null>(null);
   let saving = $state(false);
+  const trying = new DisabledTry();
+  const disabledFits = $derived(tryDisabled === null ? null : trying.fits(question.key));
 
   // Another question opens on its typed ID, drafted from its guess.
   let shownKey = $state(untrack(() => question.key));
@@ -102,7 +110,21 @@
       <p class="where">{words.where(asked.file, asked.at.page, last)}</p>
       <p>{question.kind === "order_id" ? words.orderId.intro : words.trackingId.intro}</p>
 
-      {#if mode === "courier"}
+      {#if tryDisabled !== null && disabledFits !== null}
+        <DisabledFits
+          fits={disabledFits}
+          {busy}
+          onUse={(fit) => {
+            trying.back();
+            tryDisabled.use(fit);
+          }}
+          onEnable={(fit) => {
+            trying.back();
+            tryDisabled.enable(fit);
+          }}
+          onBack={trying.back}
+        />
+      {:else if mode === "courier"}
         <CourierForm
           token={guess}
           asks="required"
@@ -142,6 +164,7 @@
             <input class="mono" bind:value={typed} spellcheck="false" />
           </label>
           <span class="hint">{words.thisBatch}</span>
+          {#if trying.none(question.key)}<span class="hint">{words.disabled.none}</span>{/if}
           {#if error}<p class="refused">{error}</p>{/if}
           <div class="row">
             <button class="primary" type="submit" disabled={busy || typed.trim() === ""}>{words.use}</button>
@@ -149,6 +172,16 @@
               <button type="button" disabled={busy} onclick={openForm}>{courier ? words.changeForm : words.addForm}</button>
             {:else}
               <button type="button" disabled={busy} onclick={() => (mode = "courier")}>{words.newCourier}</button>
+            {/if}
+            {#if tryDisabled !== null}
+              {@const find = tryDisabled.find}
+              {@const none = trying.none(question.key)}
+              <button
+                type="button"
+                disabled={busy || trying.busy || none}
+                title={none ? words.disabled.none : words.disabled.title}
+                onclick={() => trying.run(question.key, find)}>{words.disabled.button}</button
+              >
             {/if}
           </div>
         </form>

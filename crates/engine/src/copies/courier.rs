@@ -1,7 +1,8 @@
 //! Naming a copy's courier from its first page (courier.md), with the clue that named it, by the
 //! label profiles that are on: a profile's logo and a tracking ID a profile of the same courier
 //! reads must agree; a keyword stands in for the logo only on a page with no header image; a
-//! tracking ID read after a caption is named by the caption.
+//! tracking ID read after a caption is named by the caption. For a page left unnamed, the profiles
+//! that are off are tried one at a time, as the owner asks.
 
 use crate::ids::{CourierCode, OrderId, TrackingId};
 use crate::label::{Caption, Form, LabelPart, find_tracking_id, read_after_caption};
@@ -82,9 +83,69 @@ fn couriers_of<'a>(fits: impl IntoIterator<Item = &'a Profile>) -> Vec<&'a Couri
     couriers
 }
 
+/// The courier of a label's first page and the clue that named it, from the tracking ID read on it
+/// with the caption it was read after or, where none is read, the one the owner gave: a given ID
+/// that fits no form leaves the logo alone to name it.
+pub(super) fn name_label(
+    workflows: &Workflows,
+    page: &PageText,
+    read: Option<(&TrackingId, Option<&Caption>)>,
+    given: Option<&TrackingId>,
+) -> (Option<CourierCode>, CourierClue) {
+    let Some(given) = given.filter(|_| read.is_none()) else {
+        let (id, caption) = read.unzip();
+        return name_courier(workflows, page, id, caption.flatten());
+    };
+    let named = name_courier(workflows, page, Some(given), None);
+    match (&named.0, logo_named(workflows, page)) {
+        (None, Some((courier, clue))) => (Some(courier), clue),
+        _ => named,
+    }
+}
+
+/// A label profile that is off which would name a page were it on: its courier and name, and the
+/// tracking ID the page reads with it on.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DisabledFit {
+    pub courier: CourierCode,
+    pub name: String,
+    pub tracking_id: Option<TrackingId>,
+}
+
+/// The profiles that are off which, each switched on alone, name a label's first page with their
+/// own courier, the page read as the reader reads it; `given` is the tracking ID the owner gave.
+pub fn disabled_fits(
+    workflows: &Workflows,
+    page: &PageText,
+    order_id: &OrderId,
+    given: Option<&TrackingId>,
+) -> Vec<DisabledFit> {
+    let mut on = workflows.clone();
+    let mut found = Vec::new();
+    for at in 0..on.profiles.len() {
+        if on.profiles[at].enabled {
+            continue;
+        }
+        on.profiles[at].enabled = true;
+        let read = TrackingForms::of(&on).read(page, Some(order_id));
+        let read_ref = read.as_ref().map(|(id, caption)| (id, *caption));
+        let (courier, _) = name_label(&on, page, read_ref, given);
+        let profile = &on.profiles[at];
+        if courier.as_ref() == Some(&profile.courier) {
+            found.push(DisabledFit {
+                courier: profile.courier.clone(),
+                name: profile.name.clone(),
+                tracking_id: read.map(|(id, _)| id).or_else(|| given.cloned()),
+            });
+        }
+        on.profiles[at].enabled = false;
+    }
+    found
+}
+
 /// The courier of a page and the clue that named it; `None` and a clue of kind `none` when the
 /// clues do not agree. `caption`: the caption the tracking ID was read after.
-pub(super) fn name_courier(
+fn name_courier(
     workflows: &Workflows,
     page: &PageText,
     tracking_id: Option<&TrackingId>,

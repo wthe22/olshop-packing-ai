@@ -99,10 +99,10 @@
   }
 
   /* The column heads of the Plan screen, kept in view at the top of the page's scroll box (whose
-     padding is 1rem). */
+     padding is 1rem), under the page's bar (`--bar`, its height) when it has one. */
   thead th {
     position: sticky;
-    top: -1rem;
+    top: calc(var(--bar, 0px) - 1rem);
     z-index: 2;
     box-sizing: border-box;
     height: var(--head);
@@ -141,7 +141,7 @@
      the cells' own (shadows, not borders), so they are drawn whole and move with them. */
   tr.courier > * {
     position: sticky;
-    top: calc(var(--head) - 1rem);
+    top: calc(var(--bar, 0px) + var(--head) - 1rem);
     z-index: 1;
     padding: 0.45rem 1rem 0.2rem;
     border-top: none;

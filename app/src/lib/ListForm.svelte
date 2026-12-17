@@ -1,16 +1,18 @@
 <script lang="ts">
   // A list of the Parse rules page (parse-rules.md), edited in place in its tab: its rows, and the foot
   // band with *Unsaved changes*, **Reset** and **Save**. The Order ID and the ship-by date are rules
-  // tried in order (`RuleRows`), the packing list a box each heading. Empty rows are left out; sending
+  // tried in order (`RuleRows`), the packing list a box each heading, the images that are not couriers
+  // their hashes (`LogoRows`, opened from the label profiles' list). Empty rows are left out; sending
   // is the caller's, and an error it gives back is shown over the foot. Read-only, every box and button
   // is off. The caller draws it anew after **Save** and **Reset**, which puts it back as the file has it.
   import { untrack } from "svelte";
-  import type { IdRule, ListEdit, ListKind, ShipByRule } from "./api/parseRules";
+  import type { IdRule, ListEdit, ListKind, Logo, ShipByRule } from "./api/parseRules";
   import { fits } from "./courierForm";
   import { access } from "./readOnly.svelte";
-  import { idRows, idRules, shipByRows, shipByRules } from "./ruleRows";
+  import { idRows, idRules, isHash, logoEntries, shipByRows, shipByRules } from "./ruleRows";
   import { texts } from "../texts";
   import ListBoxes from "./ListBoxes.svelte";
+  import LogoRows from "./LogoRows.svelte";
   import RuleRows from "./RuleRows.svelte";
 
   let {
@@ -18,31 +20,38 @@
     words: shownWords = [],
     orderIds = [],
     shipBy = [],
+    logos: shownLogos = [],
     dirty = $bindable(false),
     onSubmit,
     onReset,
+    onLeave,
   }: {
     kind: ListKind;
     // The list as written now: the one of `kind` is used.
     words?: string[];
     orderIds?: IdRule[];
     shipBy?: ShipByRule[];
+    logos?: Logo[];
     // Whether the rows differ from the list as written.
     dirty?: boolean;
     // The error to show, or null when it was written.
     onSubmit: (edit: ListEdit) => Promise<string | null>;
     onReset: () => void;
+    // Esc: the form left, where it opens beside a list.
+    onLeave?: () => void;
   } = $props();
 
   const t = texts.parseRules;
   let words = $state(untrack(() => [...shownWords]));
   let rows = $state(untrack(() => (kind === "ship_by" ? shipByRows(shipBy) : idRows(orderIds))));
+  let logos = $state(untrack(() => shownLogos.map((logo) => ({ ...logo }))));
   let error = $state<string | null>(null);
   let busy = $state(false);
 
   function edit(): ListEdit {
     if (kind === "order_id") return { kind, entries: idRules(rows) };
     if (kind === "ship_by") return { kind, entries: shipByRules(rows) };
+    if (kind === "not_courier") return { kind, entries: logoEntries(logos) };
     return { kind, entries: [...words] };
   }
   const opened = JSON.stringify(untrack(edit));
@@ -51,7 +60,20 @@
   });
 
   const notRegex = (entry: string) => entry.trim() !== "" && fits(entry.trim(), "") === null;
-  const ready = $derived(!busy && dirty && (kind !== "order_id" || rows.every((row) => !notRegex(row.value))));
+  const fine = (): boolean => {
+    if (kind === "order_id") return rows.every((row) => !notRegex(row.value));
+    if (kind === "not_courier") return logos.every((logo) => logo.hash.trim() === "" || isHash(logo.hash));
+    return true;
+  };
+  const ready = $derived(!busy && dirty && fine());
+
+  // Esc leaves the form only, before the page it was opened from sees the key.
+  function onKey(event: KeyboardEvent) {
+    if (event.key !== "Escape" || !onLeave) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onLeave();
+  }
 
   async function send() {
     if (!ready) return;
@@ -60,6 +82,8 @@
     busy = false;
   }
 </script>
+
+<svelte:window onkeydowncapture={onKey} />
 
 <form
   class="form-card"
@@ -71,6 +95,9 @@
   <fieldset class="fields" disabled={access.readOnly}>
     {#if kind === "packing_list"}
       <ListBoxes bind:entries={words} label={t.lists[kind].title} />
+    {:else if kind === "not_courier"}
+      <span class="note">{t.lists[kind].hint}</span>
+      <LogoRows bind:rows={logos} />
     {:else}
       <RuleRows
         bind:rows
@@ -89,7 +116,7 @@
       class="primary"
       type="submit"
       disabled={!ready || access.readOnly}
-      title={dirty ? undefined : texts.parseRules.nothingChanged}>{texts.couriers.save}</button
+      title={!dirty ? t.nothingChanged : !ready && !busy ? t.notReady : undefined}>{texts.couriers.save}</button
     >
   </div>
 </form>
@@ -100,5 +127,10 @@
     min-width: 0;
     margin: 0;
     border: none;
+  }
+
+  .note {
+    color: var(--text-muted);
+    font-size: 0.88rem;
   }
 </style>

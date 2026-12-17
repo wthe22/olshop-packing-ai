@@ -244,6 +244,24 @@ fn a_saved_copy_names_what_a_copy_prints_otherwise() {
 }
 
 #[test]
+fn an_order_saved_again_later_names_what_it_prints_otherwise() {
+    let earlier = saved_as(&copy(1, 0, 1, 10));
+    let mut tracking = copy(1, 0, 1, 10);
+    tracking.tracking_id = Some(TrackingId::new("JY0000000099"));
+    let mut longer = copy(1, 0, 1, 10);
+    longer.page_end = 2;
+    assert_eq!(earlier.difference_from(&saved_as(&copy(1, 3, 4, 99))), None);
+    assert_eq!(
+        earlier.difference_from(&saved_as(&tracking)),
+        Some(Difference::TrackingId)
+    );
+    assert_eq!(
+        earlier.difference_from(&saved_as(&longer)),
+        Some(Difference::PageCount)
+    );
+}
+
+#[test]
 fn the_first_difference_of_a_repeat_is_named() {
     let mut tracking = copy(1, 0, 2, 10);
     tracking.tracking_id = Some(TrackingId::new("JY0000000099"));

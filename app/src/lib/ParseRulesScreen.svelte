@@ -4,8 +4,9 @@
   // edited (**View** / **Edit** over them): a form in the table's place, never over the page, with
   // the list of them beside it to open another in one press. A viewed table has no button: adding is
   // in **Edit** (a courier's **+** in the list, **+ New courier** under it). The images that are not
-  // couriers have **Forget**; the Order ID, the ship-by date and the packing-list
-  // words are edited in place. Read each time the page opens; read-only, the tabs work and nothing
+  // couriers are counted under the profiles and edited from the end of their list; the Order ID, the
+  // ship-by date and the packing-list words are edited in place. The tabs and **View** / **Edit** stay
+  // in view while the page scrolls. Read each time the page opens; read-only, the tabs work and nothing
   // else opens.
   import { texts } from "../texts";
   import type { ListKind } from "./api/parseRules";
@@ -22,6 +23,8 @@
   const courierWords = texts.couriers;
   const profileWords = texts.profiles;
   const page = new ParseRulesPage();
+  // The height of the bar of tabs, under which the list beside a form and the table's heads stay.
+  let bar = $state(0);
 
   $effect(() => {
     void page.load();
@@ -46,8 +49,8 @@
   };
 </script>
 
-<div class="rules">
-  <div class="top">
+<div class="rules" style:--bar={bar > 0 ? `${bar}px` : null}>
+  <div class="top" bind:offsetHeight={bar}>
     <div class="segmented" role="tablist" aria-label={t.title}>
       {#each tabs as tab (tab)}
         <button role="tab" aria-selected={page.tab === tab} class:chosen={page.tab === tab} onclick={() => page.go(tab)}
@@ -78,6 +81,8 @@
       <h3>{page.courier?.name ?? t.newCourier}</h3>
     {:else if page.profile !== null && page.tab === "profiles"}
       <h3>{page.profileTitle}</h3>
+    {:else if page.notCouriers && page.tab === "profiles"}
+      <h3>{t.notCouriersItem}</h3>
     {:else}
       <p class="hint">{hints[page.tab]}</p>
     {/if}
@@ -148,7 +153,7 @@
         </div>
       {/if}
     {:else if page.tab === "profiles"}
-      {#if page.profile !== null}
+      {#if page.profile !== null || page.notCouriers}
         {@const open = page.profile}
         {@const profile = page.shownProfile}
         <div class="split">
@@ -161,7 +166,18 @@
             onPick={page.pickProfile}
           />
           <div>
-            {#if profile !== null}
+            {#if page.notCouriers}
+              {#key page.drawn}
+                <ListForm
+                  kind="not_courier"
+                  logos={rules.not_couriers}
+                  bind:dirty={page.dirty}
+                  onSubmit={page.saveList}
+                  onReset={page.resetList}
+                  onLeave={() => page.setMode("view")}
+                />
+              {/key}
+            {:else if open !== null && profile !== null}
               {#key `${open.courier} ${open.name} ${page.drawn}`}
                 <ProfileForm
                   {profile}
@@ -185,13 +201,12 @@
         </div>
       {:else}
         <ProfilesTable {rules} />
-        {#if rules.not_couriers > 0}
+        {#if rules.not_couriers.length > 0}
           <div class="card row">
             <div class="what">
-              <span class="strong">{t.notCouriers(rules.not_couriers)}</span>
+              <span class="strong">{t.notCouriers(rules.not_couriers.length)}</span>
               <span class="muted">{t.notCouriersHint}</span>
             </div>
-            <button disabled={access.readOnly} onclick={page.forgetNotCouriers}>{t.forget}</button>
           </div>
         {/if}
       {/if}
@@ -220,13 +235,21 @@
     min-height: 100%;
   }
 
-  /* The tabs at the left, **View** / **Edit** at the right. */
+  /* The tabs at the left, **View** / **Edit** at the right, kept in view at the top of the page's
+     scroll box (whose padding is 1rem 1.25rem), over what scrolls under them; as far from the line
+     under them as before. */
   .top {
+    position: sticky;
+    top: -1rem;
+    z-index: 3;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    margin: -1rem -1.25rem -0.5rem;
+    padding: 1rem 1.25rem 0.5rem;
+    background: var(--bg);
   }
 
   /* A form beside the list of every courier or profile: the page scrolls, the list stays in view

@@ -2,7 +2,8 @@
   // The Day screen: what has been saved on the date. Batches come from the date's files, each
   // with its warnings and each group PDF with its *Sent* mark and **Printed** tick (notes), then the
   // date's reprints; *New batch* starts the batch flow; *Day summary* and a batch's *Summary* open the
-  // Summary screen.
+  // Summary screen. *Check* looks for the date's orders on the 7 dates before and lists them under the
+  // bar until the date or its orders change; nothing is kept.
   import { texts } from "../texts";
   import { formatShortDay } from "../dates";
   import type {
@@ -13,6 +14,9 @@
     LeftOutView,
   } from "./api/day";
   import type { SentMark } from "./dayOutputs.svelte";
+  import { checkDayBefore } from "./api/day";
+  import type { EarlierView } from "./api/batch";
+  import ReadSaved from "./ReadSaved.svelte";
   import GroupPdfRow from "./GroupPdfRow.svelte";
   import ReprintsCard from "./ReprintsCard.svelte";
   import DayTitle from "./DayTitle.svelte";
@@ -78,6 +82,23 @@
   let openErrors = $state<number[]>([]);
   let openLeftOut = $state<number[]>([]);
 
+  // *Check*'s result for the date and orders it was pressed on: shown only while they are the same.
+  const checkKey = $derived(overview ? `${day} ${overview.totals.batches} ${overview.totals.orders}` : null);
+  let checked = $state<{ key: string | null; found: EarlierView[] | null; error: string | null } | null>(null);
+  let checking = $state(false);
+  const shownCheck = $derived(checked !== null && checked.key === checkKey ? checked : null);
+
+  async function check() {
+    const key = checkKey;
+    checking = true;
+    try {
+      checked = { key, found: await checkDayBefore(day), error: null };
+    } catch (e) {
+      checked = { key, found: null, error: String(e) };
+    }
+    checking = false;
+  }
+
   const toggled = (list: number[], batch: number) =>
     list.includes(batch) ? list.filter((item) => item !== batch) : [...list, batch];
 
@@ -100,6 +121,11 @@
         {/each}
       {/if}
     </span>
+    <button
+      disabled={!overview || overview.totals.orders === 0 || checking}
+      title={texts.repeats.dayCheckTitle}
+      onclick={check}>{texts.repeats.check}</button
+    >
     <button disabled={!overview || overview.batches.length === 0} onclick={() => onSummary(null)}
       >{texts.day.daySummary}</button
     >
@@ -125,6 +151,12 @@
 
   {#if saved}
     <p class="saved">{saved}</p>
+  {/if}
+
+  {#if checking}
+    <p class="muted">{texts.repeats.checking}</p>
+  {:else if shownCheck}
+    <ReadSaved earlier={shownCheck.found} checking={false} error={shownCheck.error} onCheck={check} />
   {/if}
 
   {#if overview}

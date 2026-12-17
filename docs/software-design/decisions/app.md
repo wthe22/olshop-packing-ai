@@ -320,3 +320,24 @@ this migration feature is necessary"; asked whether to keep the old file, "Keep 
 
 **Applies to.** [parser](../rules-file/parser.md), [courier](../labels/courier.md),
 [Parse rules](../ui/parse-rules.md), [start](../ui/start.md), [New batch](../ui/new-batch.md).
+
+## D-APP-65 — A label the profiles that are on cannot name is tried with those that are off
+
+**Decision.** While a label profile is off, the logo prompt, the courier question and the tracking-ID
+question of a read offer **Try disabled**: each profile that is off is tried alone, as if it were on, on the
+labels the question asks about. None fitting is said and the question stays. Those that fit are shown in
+the answers' place with **Use**, **Enable** and **Back**. **Use** gives those orders the courier and the
+tracking ID it reads for this batch only, as a value typed is, and on the logo prompt passes the image over
+as **I don't know** does; **Enable** switches the profile on in `parser.toml` and reads the batch again;
+**Back** returns to the question to answer by hand. The Order ID question has none: a profile reads no
+Order ID.
+
+**Why.** The owner (2026-12-17): "i think i mistakenly assign a logo to a courier, which im not sure yet. i
+want to separate by creating a new profile with its own tracking ID and logo, but still kept under that
+courier until proven wrong, or just disable it first until found", and "when reading pdfs if any all enabled
+profile cannot match a page/label, offer to match from disabled profiles too for that one only. if a match
+is found, confirm use, or cancel (go back to the first dialog, which will allow manual input) and also offer
+to enable that label profile". The owner's *cancel* is **Back**, as every other question's way back is
+named; *Use* is for this batch only, as every answer of the read questions is. Both were the agent's picks.
+
+**Applies to.** [New batch](../ui/new-batch.md#try-disabled), [courier](../labels/courier.md).

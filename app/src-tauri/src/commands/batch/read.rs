@@ -137,8 +137,6 @@ pub(super) fn read_into_draft(
     Ok(result)
 }
 
-/// The read as the screens show it: the counts, what the read could not do, the logos, IDs,
-/// couriers and shops still to ask about and the plan.
 /// The label profiles that are on, in file order, each with its courier's name.
 fn profiles_on(workflows: &Workflows) -> Vec<ProfileOn> {
     (workflows.profiles_on())
@@ -151,6 +149,8 @@ fn profiles_on(workflows: &Workflows) -> Vec<ProfileOn> {
         .collect()
 }
 
+/// The read as the screens show it: the counts, what the read could not do, the logos, IDs,
+/// couriers and shops still to ask about and the plan.
 pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) -> ReadResult {
     let draft = &open.draft;
     let order_ids: BTreeSet<&OrderId> = draft.copies.iter().map(|c| &c.order_id).collect();
@@ -174,6 +174,7 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         amend: draft.redo,
         couriers: workflows.couriers.iter().map(|c| c.name.clone()).collect(),
         profiles: profiles_on(workflows),
+        any_disabled: workflows.profiles.iter().any(|profile| !profile.enabled),
         logos: logo_views(open),
         shops: shop_prompt(draft),
         repeats: repeats_view(draft, &workflows.couriers),

@@ -1,25 +1,27 @@
 <script lang="ts">
   // Under the New batch file list after a read: *Check*, which looks for the batch's orders on the 7
   // dates before and only warns. Its result stays with the open batch and is never saved. The orders
-  // a batch of this date saved are in the Warnings card.
-  import type { ReadResult } from "./api/batch";
+  // a batch of this date saved are in the Warnings card. The Day screen shows its own *Check*'s
+  // result with it too.
+  import type { EarlierView } from "./api/batch";
   import { earlierLines } from "./repeats";
   import { texts } from "../texts";
 
   let {
-    read,
+    earlier: views,
     checking,
     error,
     onCheck,
   }: {
-    read: ReadResult;
+    // What *Check* found; `null` before it.
+    earlier: EarlierView[] | null;
     checking: boolean;
     error: string | null;
     onCheck: () => void;
   } = $props();
 
   const words = texts.repeats;
-  const earlier = $derived(read.earlier === null ? null : earlierLines(read.earlier));
+  const earlier = $derived(views === null ? null : earlierLines(views));
 </script>
 
 <p class="earlier">
@@ -34,7 +36,7 @@
   {/if}
 </p>
 {#if earlier && earlier.length > 0}
-  <ul class="warn">
+  <ul>
     {#each earlier as line}<li>{line}</li>{/each}
   </ul>
 {/if}

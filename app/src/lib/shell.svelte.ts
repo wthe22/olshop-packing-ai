@@ -86,6 +86,8 @@ export class Shell {
   // redone, from **Amend** until the flow ends; `null` for a
   // new batch.
   files = $state<batch.FileCheck[]>([]);
+  // The tick *Check the 7 dates before* of the open batch's file list; off for each new batch.
+  checkBefore = $state(false);
   amendBatch = $state<number | null>(null);
   readResult = $state<batch.ReadResult | null>(null);
   draftOpen = $state(false);
@@ -290,6 +292,7 @@ export class Shell {
     this.savedMessage = null;
     this.overlay = null;
     this.files = [];
+    this.checkBefore = false;
     this.amendBatch = null;
     this.screen = "new-batch";
   };
@@ -438,6 +441,7 @@ export class Shell {
       const begin = await batch.startAmend(this.day, row.batch);
       this.readResult = begin.read;
       this.files = begin.files;
+      this.checkBefore = false;
       this.amendBatch = begin.batch;
       this.draftOpen = true;
       this.savedMessage = null;

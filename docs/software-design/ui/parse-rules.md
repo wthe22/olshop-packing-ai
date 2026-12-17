@@ -39,12 +39,12 @@ of every courier or profile beside it.
 | Tab | Line under the tabs | Card |
 |---|---|---|
 | Couriers | *The names orders show. A label gets its courier from a label profile.* | **Courier** and **Label profiles** (a chip each profile that names it, a disabled one dashed and faint with *Disabled* as its tooltip; *None* when none), A–Z |
-| Label profiles | *One for each label layout of a courier. A label gets that courier when its logo and tracking ID fit.* | [The profiles' table](#the-profiles-table). Under the card, only when there are any, a row *Not couriers: 5 images*, *The buying channels' strips, never asked about.* with **Forget** |
+| Label profiles | *One for each label layout of a courier. A label gets that courier when its logo and tracking ID fit.* | [The profiles' table](#the-profiles-table). Under the card, only when there are any, a row *Not couriers: 5 images*, *The buying channels' strips, never asked about.*, no button: they are edited in **Edit** ([Not couriers](#not-couriers)) |
 | Order ID | *Tried from the top. With Read after, the ID right after those words.* | The [rule rows](#rule-rows): **Read after**, **Pattern**, **Description** |
 | Ship by | *Tried from the top: the date right after those words, in its format: %d day, %m month, %Y year.* | The rule rows: **Read after**, **Format**, **Description**; a format that does not read a whole date is refused on **Save** |
 | Packing list | *A page headed by one of these, with no courier logo, is the shop's packing list, not a label.* | A box each heading, **×** and **+ Add** |
 
-The tabs keep their place while their card changes. **Edit** opens the first courier or profile, as the
+The tabs keep their place while their card changes, and stay in view with **View** / **Edit** while the page scrolls, the table's column heads and the list beside a form under them. **Edit** opens the first courier or profile, as the
 table lists them; in the list beside the form, **+ New courier** and a courier's **+** open a new one. What the form is
 open for (*Grab*, *New courier*, *SPX · Hemat*, *SPX · New profile*) stands in place of the line under the
 tabs. **Save** keeps the form open, drawn again as written, so the next change follows at once; **View**
@@ -53,7 +53,7 @@ first one. A tab left, **View**, or another one opened, with unsaved changes ask
 changes?* — *They are not saved yet and will be lost.* [Discard] [Cancel]. **View** and **Edit** are only on
 the two tabs with a table; read-only, **Edit** is off.
 
-Each **Save**, **Forget** and **Delete** writes `parser.toml` at once; the next read uses it. A batch already
+Each **Save** and **Delete** writes `parser.toml` at once; the next read uses it. A batch already
 read keeps the rules it was read with. The file is edited in place: the owner's comments, everything the
 change does not touch, and keys a newer copy wrote stay as written. An edit the file would refuse is said
 over the form's foot and nothing is written. Read-only: the tabs work; every other button is off and every
@@ -101,7 +101,8 @@ column by column ([D-UI-43](../decisions/ui-screens.md)).
 them: the one open marked and kept in view, a new one shown as *New profile* under its courier, *Disabled*
 beside one that is off, and each courier's **+** at the right of its name (an icon alone, *Add a label
 profile* on hover): a new profile of that courier, in the form. Pressing
-another profile there opens it in one press. The page scrolls; the list stays in view beside the form, scrolling on its own when it is longer than
+another profile there opens it in one press. Under the couriers, set apart by a rule, *Not couriers* opens
+[their form](#not-couriers) in the profile form's place. The page scrolls; the list stays in view beside the form, scrolling on its own when it is longer than
 the screen, and the form's foot band stays at the bottom.
 
 ```
@@ -152,8 +153,10 @@ Whether the profile is read stands on top, apart from what it reads, as a Sort r
 │ Keywords      Words that name the courier on a label with no logo, matched …  │
 │ [GKS                                                               ] ×        │
 │ + Add                                                                         │
-│ Logos         The logos named for it when labels were read. × forgets one: …  │
-│ [red J&T, 975x377 px                                               ] ×        │
+│ Logos         The logos that name it, by their hash. × forgets one: the next … │
+│ HASH               DESCRIPTION                                                │
+│ [39b9b7b9f61d0e7f] [red J&T, 975x377 px                          ] ×          │
+│ + Add                                                                         │
 │ [Delete]                        Unsaved changes  [Reset]  [Cancel]  [Save]   │
 ```
 
@@ -166,10 +169,24 @@ Whether the profile is read stands on top, apart from what it reads, as a Sort r
 - **Tracking IDs**: the [rule rows](#rule-rows), **Read after** empty: anywhere on the label.
 - **Keywords**: words that name the courier on a label with no logo, each matched whole and as written, a
   box each, **×** and **+ Add**.
-- **Logos**: only when it has any, a box each for its description (the hash is not shown), **×** to
-  forget it: the next read asks about it again.
+- **Logos**: a row each, under heads **Hash** (monospaced) and **Description**, **×** to forget one (the
+  next read asks about it again) and **+ Add** for another, typed or pasted by its hash; shown even with
+  none, so a new profile can get one. *Not a hash: 16 characters, 0 to 9 and a to f* across the row under
+  a box that is not one, and **Save** is grey, *Some boxes are not right yet* on hover; a hash is written in
+  small letters. To move a logo, its hash is added in the other
+  profile and × in this one ([D-UI-46](../decisions/ui-screens.md)). Two couriers' profiles that are on
+  cannot hold one hash: it is refused over the foot until the other lets it go; one that is off holds it
+  freely. The hash is shown only here, never in the viewed table.
 - **Delete**, only for a profile that is written, asks *Delete Gojek · Default?* — *Its courier stays. The
   next read asks about its logos again.* [Delete] [Cancel].
+
+## Not couriers
+
+The images answered *Not a courier* (a buying channel's strip), opened from the end of the list beside the
+profile form, titled *Not couriers*: *Images on labels that name no courier, never asked about. × forgets
+one: the next read asks about it again.*, then the same logo rows as a profile's (**Hash**, **Description**,
+**×**, **+ Add**) and the foot band with **Reset** and **Save**. Saved empty, every one is forgotten. A hash
+a courier's profile that is on holds is refused over the foot.
 
 ## Rule rows
 

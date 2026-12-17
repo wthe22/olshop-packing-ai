@@ -41,7 +41,7 @@ fn the_page_shows_every_part_and_a_list_is_written_into_the_data_folder() {
     );
     assert_eq!(view.ship_by[1].description, "the Shopee style");
     assert_eq!(view.packing_list, ["Packing List"]);
-    assert_eq!(view.not_couriers, 5);
+    assert_eq!(view.not_couriers.len(), 5);
     assert_eq!((view.couriers.len(), view.profiles.len()), (10, 9));
     let spx = view
         .profiles

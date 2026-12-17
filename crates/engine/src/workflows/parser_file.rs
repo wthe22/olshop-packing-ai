@@ -11,6 +11,7 @@ use toml::Spanned;
 
 use super::couriers::plain_error;
 use super::load::File;
+use super::logos::is_hash;
 use super::{Courier, IdForm, IdRule, Logo, PARSER_SCHEMA, Profile, WorkflowsError};
 use crate::ids::CourierCode;
 use crate::label::{Caption, DateFormat, ShipBy};
@@ -253,11 +254,7 @@ impl File<'_> {
 
     fn hash(&self, hash: &Spanned<String>) -> Result<String, WorkflowsError> {
         let value = hash.get_ref();
-        let valid = value.len() == 16
-            && value
-                .bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
-        if valid {
+        if is_hash(value) {
             Ok(value.clone())
         } else {
             Err(self.error(

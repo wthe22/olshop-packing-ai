@@ -18,7 +18,9 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Parse rules](#parse-rules) | 0.10 | 4 | looks, job, words | **Failure (4 looks).** View / Edit in alpha.19; waits for the owner's look |
+| [Parse rules](#parse-rules) | 0.10 | 5 | looks, job, words | **Failure (5 looks).** Logos by their hash, the bar staying, in beta.2; waits for the owner's look |
+| [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
+| [The dates before](#the-dates-before) | 0.10 | 1 | job | A tick and the Day screen's Check in beta.2; waits for the owner's look |
 | [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 1 | looks | Centred column and panel widths in alpha.20; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
@@ -119,6 +121,64 @@ and **+ New courier** under the viewed Couriers table were taken out; adding is 
 **What to learn.** A press on a whole row was asked for and built without asking what else a table is for; the
 owner reads and copies there first. Once a mode for editing exists, every change goes in it, adding too: a
 button left in the viewed table undoes the split the owner asked for. A screen is pictured at the owner's biggest size, not only the smallest.
+
+Look 5 (2026-12-17), on beta.1: *"there is a gap in the parser.toml editing. i cant move a known logo between
+label profiles. make the hash also visible in edit mode. only in edit mode. check if there are any other gaps in
+editing"*, then *"i notice that scrolling will making the top bar at parse rule go up. make it still stay"*.
+Causes: job (a logo could be forgotten but never added, so never moved, and a new profile could get none; the
+images that are not couriers only forgotten all at once, by a button on a viewed tab), looks (the bar of tabs
+scrolled away with a long table or form).
+
+What changed in beta.2 ([D-UI-46](../software-design/decisions/ui-screens.md)): a profile's logos as rows of
+**Hash** and **Description** with **×** and **+ Add**, in **Edit** only, shown with none; *Not couriers* at the
+end of the list beside the form, set apart, with the same rows; no button under the viewed table; the bar of
+tabs and **View** / **Edit** kept at the top, the table's heads and the list under it. Found in the pictures
+before the review: the logo rows ending past the keyword boxes (now at their edge). The ui-reviewer's pass,
+taken: **Save** grey with no reason (its tooltip says a box is not right), *Not a hash* not saying what is
+(*16 characters, 0 to 9 and a to f*, across the row), two alike long names cut to the same words in the list
+(they wrap). Not taken: a picture of each logo (no picture is kept, only its hash; keeping them is new stored
+data), a **Move to** choice on each row (the owner asked for the hash to move one by), logos in the viewed
+table (the hash in **Edit** only, the owner's words), the logo rows lined up with the tracking IDs' (they end
+with the keyword boxes, the form's other list of words), the list scrolling beside the page (the owner's pick
+in look 3). A second pass, taken: no red edge on a wrong hash box. Not taken: the list wider, a disabled
+name without its grey.
+
+## Try disabled
+
+Built in 0.10.0-beta.2 ([D-APP-65](../software-design/decisions/app.md)), from the owner's words (2026-12-17):
+*"when reading pdfs if any all enabled profile cannot match a page/label, offer to match from disabled profiles
+too for that one only. if a match is found, confirm use, or cancel (go back to the first dialog, which will allow
+manual input) and also offer to enable that label profile"*. **Try disabled** after the answers of the logo
+prompt, the courier question and the tracking-ID question, shown only while a profile is off; the profiles that
+fit in the answers' place, a row each with **Use** and **Enable**, then **Back**. Pictured on a real read of the
+made-up labels with J&T's profile off: the fit read the tracking ID, **Use** moved to the next order, **Enable**
+switched the profile on and its questions went. The ui-reviewer's pass, taken: **New courier** and **Try
+disabled** among the couriers' buttons (a line of their own), **Try disabled** still live after nothing fit
+(grey, the line as its tooltip, the answers' line kept), the line about **Use** and **Enable** under them and
+**Back** alone on a third row (the line on top, **Back** beside them), several fits never drawn (drawn with two
+of one courier, a long name; each set apart by a rule). A second pass, taken: **Back** under several fits
+read as the last one's (set apart by a rule too). Not taken: *Use* (the word of the other questions' button
+for this batch only, and the owner's: "confirm use"), one compact row a fit.
+
+## The dates before
+
+**Check** of the 7 dates before was built in 0.10.0-alpha (D-UI-37) under the New batch list after a read.
+Look 1 (2026-12-17), on beta.1: *"where is the button to check orders from the past 7 days? when reading
+orders"*, then *"the check option is supposed to be there on adding batch even before reading. then after
+saving too on day screen, just a simple check button."* Cause: job (a read with nothing to warn about goes
+straight to the Sort screen, so the button under the list was never seen; nothing on the Day screen). The
+owner chose a tick before the read over a button that reads, then checks; then the whole date over a
+**Check** on each batch card: *"checking per day would be better"*, *"so no need to guess which batch"*.
+
+What changed in beta.2 ([D-UI-47](../software-design/decisions/ui-screens.md)): *Check the 7 dates before*
+beside **Read labels**, off for each batch; ticked, the read checks once its questions are answered and the
+Sort screen says *none* when nothing was found; the Day screen's **Check** in its bar lists the date's orders
+found under it. The ui-reviewer's pass, taken: the found orders' lines all in amber (the count only, as
+the rules say). Not taken: the found orders as a table behind the Warnings card's **Details**, one phrase
+(*Find repeats*) in place of **Check** (the owner's word), and the older lines of the read's repeats.
+
+**What to learn.** A button shown only after something else happens is not there for the owner: put it where
+the owner starts.
 
 ## Sort rules
 

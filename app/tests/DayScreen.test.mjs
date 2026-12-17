@@ -1,18 +1,20 @@
 // @vitest-environment jsdom
 // The Day screen drawn and pressed: the date's counts, a batch card with its group PDFs, its
 // warnings, errors and left-out copies opened by a press, Amend and Revert on the newest batch
-// only, and what read-only and an archived date take away. No back end is called: every press is
-// handed to the shell, which the test stands in for.
+// only, and what read-only and an archived date take away. Every press is handed to the shell, which
+// the test stands in for, but *Check*, which asks the back end for the date's orders saved before.
 //
 // Run in `app/`: `npm test`.
 
 import { afterEach, test } from "vitest";
 import assert from "node:assert/strict";
 import { fireEvent, render, screen } from "@testing-library/svelte";
+import { useBackend } from "./backend.mjs";
 
 const { default: DayScreen } = await import("../src/lib/DayScreen.svelte");
 const { texts } = await import("../src/texts.ts");
 const { access } = await import("../src/lib/readOnly.svelte.ts");
+const { formatShortDay } = await import("../src/dates.ts");
 
 const words = texts.day;
 
@@ -103,9 +105,27 @@ test("before the overview is read it says Loading, and the day's buttons wait", 
 });
 
 test("a date with nothing saved says so", () => {
-  draw({ overview: overview([]) });
+  draw({ overview: { ...overview([]), totals: { batches: 0, orders: 0, pdfs: 0 } } });
   assert.ok(screen.getByText(words.nothing));
   assert.equal(button(words.daySummary).disabled, true);
+  assert.equal(button(texts.repeats.check).disabled, true, "no order to check");
+});
+
+test("Check looks for the date's orders on the 7 dates before and lists them under the bar", async () => {
+  const found = [{ order_id: "580000000000000104", day: "2026-10-05", batch: 2, difference: "tracking_id" }];
+  let answer = found;
+  const calls = useBackend({ check_day_before: () => answer });
+  draw({ overview: overview([batch(1)]) });
+  assert.equal(screen.queryByText(texts.repeats.earlierHead + ":"), null, "nothing before the press");
+  await fireEvent.click(button(texts.repeats.check));
+  const line = texts.repeats.earlierLine("580000000000000104", formatShortDay("2026-10-05"), 2, "tracking_id");
+  await screen.findByText(line);
+  assert.ok(screen.getByText(texts.repeats.earlierFound(1)));
+  assert.deepEqual(calls.at(-1), { command: "check_day_before", args: { day: "2026-10-07" } });
+
+  answer = [];
+  await fireEvent.click(button(texts.repeats.check));
+  await screen.findByText(texts.repeats.earlierNone);
 });
 
 test("a batch card lists its group PDFs, and its buttons hand the batch to the shell", async () => {

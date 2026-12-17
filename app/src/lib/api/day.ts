@@ -4,6 +4,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { PageReason } from "./read";
+import type { EarlierView } from "./batch";
 
 export interface GroupPdfView {
   // The label group's code: the **Printed** tick names it.
@@ -180,3 +181,6 @@ export const setSent = (day: string, batch: number, group: string, sent: boolean
 // folder, when there is one.
 export const revertLast = (day: string, batch: number, saveTo: string | null): Promise<string | null> =>
   invoke("revert_last", { day, batch, saveTo });
+
+// *Check*: the date's orders that a batch of the 7 dates before saved; nothing is kept.
+export const checkDayBefore = (day: string): Promise<EarlierView[]> => invoke("check_day_before", { day });

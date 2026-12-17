@@ -160,6 +160,7 @@
             amend={shell.amendBatch}
             files={shell.files}
             onFiles={(next) => (shell.files = next)}
+            bind:checkBefore={shell.checkBefore}
             lastRead={shell.readResult}
             draftOpen={shell.draftOpen}
             onPlan={shell.onPlan}

@@ -14,10 +14,7 @@ export const profileTexts = {
   keywords: "Keywords",
   keywordsHint: "Words that name the courier on a label with no logo, matched whole and as written.",
   logos: "Logos",
-  logosHint: "The logos named for it when labels were read. × forgets one: the next read asks about it again.",
-  // A logo's box before the owner describes it.
-  logo: (n: number) => `Logo ${n}`,
-  forget: "Forget",
+  logosHint: "The logos that name it, by their hash. × forgets one: the next read asks about it again. To move one, copy its hash into the other profile.",
   delete: "Delete",
   askDelete: (courier: string, name: string) => ({
     title: `Delete ${courier} · ${name}?`,

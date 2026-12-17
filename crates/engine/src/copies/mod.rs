@@ -22,7 +22,7 @@ use crate::slip::{SlipLine, read_slip};
 use crate::text::PageText;
 use crate::workflows::Workflows;
 
-pub use self::courier::{CourierDoubt, courier_doubt};
+pub use self::courier::{CourierDoubt, DisabledFit, courier_doubt, disabled_fits};
 pub use self::fingerprint::page_fingerprint;
 pub use self::left_out::{Given, GivenFields, LeftOutPage, PageAt, PageLeftOut, page_list};
 
@@ -240,8 +240,6 @@ fn start_copy(
     found: Found<'_>,
     read: &mut Copies,
 ) -> Copy {
-    let (mut courier, mut courier_clue) =
-        courier::name_courier(workflows, page, found.tracking_id.as_ref(), found.caption);
     // A captioned label's header images are the buying channel's strips: its caption names the
     // courier, and a strip named as a courier would unname every such label.
     if found.caption.is_none() {
@@ -249,14 +247,8 @@ fn start_copy(
     }
     let read_id = found.tracking_id;
     let given_id = given.tracking_ids.get(&at).filter(|_| read_id.is_none());
-    if let Some(id) = given_id {
-        (courier, courier_clue) = courier::name_courier(workflows, page, Some(id), None);
-        if courier.is_none()
-            && let Some((logo, clue)) = courier::logo_named(workflows, page)
-        {
-            (courier, courier_clue) = (Some(logo), clue);
-        }
-    }
+    let read_named = read_id.as_ref().map(|id| (id, found.caption));
+    let (courier, courier_clue) = courier::name_label(workflows, page, read_named, given_id);
     let given_courier = given.couriers.get(&at).filter(|_| courier.is_none());
     Copy {
         order_id,

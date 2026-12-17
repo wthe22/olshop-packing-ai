@@ -52,4 +52,10 @@ export const repeatsTexts = {
     `${order} · ${day}, batch ${batch} · ${what ? `differs: ${DIFFERS[what]}` : "the same label"}`,
   // The Plan screen's line of them.
   earlierPlan: (orders: number) => `${count(orders, "order", "orders")} saved on the 7 dates before ▸`,
+  // The tick beside *Read labels*: the read checks too, before the plan; and its line while it does.
+  checkBefore: "Check the 7 dates before",
+  checkBeforeTitle: "After the read, look for this batch's orders on the 7 dates before",
+  checking: "Checking the 7 dates before",
+  // The Day screen's *Check*, on its hover: the date's orders.
+  dayCheckTitle: "Look for this date's orders on the 7 dates before",
 } as const;

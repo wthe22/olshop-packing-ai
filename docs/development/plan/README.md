@@ -14,9 +14,31 @@ The status block holds the handoffs since the last release, newest first. A rele
   v0.10 build. The owner chose a new file for the reminders, its name still open
   ([Q-APP-30](../../software-design/questions/app.md)), and a reminder marked done when its order is saved
   ([D-APP-66](../../software-design/decisions/reminders.md)).
+- **v0.11 also: a review of `day.toml`'s schema** ([Q-APP-31](../../software-design/questions/app.md)): the
+  warnings and errors as data, not messages kept twice; the left-out pages per input. The owner's words of
+  2026-12-17: "all schema changes go to next version, v0.11. then for this release only ui changes"; "i need
+  a thorough review of day.toml schema". It opens v0.11, before the reminders' code, so every change to the
+  date's files is one migration.
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
-- **Handoff of 2026-12-17 (latest) — v0.10.0-beta.1: the first beta.** The owner's words of 2026-12-17,
+- **Handoff of 2026-12-17 (latest) — v0.10.0-beta.2: logos by their hash; Try disabled; the tabs stay;
+  Check of the 7 dates before.** The owner's words of 2026-12-17: "i cant move a known logo between label
+  profiles. make the hash also visible in edit mode. only in edit mode. check if there are any other gaps in
+  editing", "when reading pdfs if any all enabled profile cannot match a page/label, offer to match from
+  disabled profiles too", "scrolling will making the top bar at parse rule go up. make it still stay"
+  ([D-UI-46](../../software-design/decisions/ui-screens.md), [D-APP-65](../../software-design/decisions/app.md));
+  "the check option is supposed to be there on adding batch even before reading. then after saving too on day
+  screen, just a simple check button", "checking per day would be better"
+  ([D-UI-47](../../software-design/decisions/ui-screens.md)). Gaps found and closed: a logo could not be
+  added, so a new profile got none; the images that are not couriers could only be forgotten all at once. No
+  stored data changed; no migration. What to try: Parse rules › Label profiles › **Edit**, make a profile of
+  a courier, add a logo's hash from another profile, × it there, switch the new one off; **Not couriers** at
+  the end of the list; scroll a long table. Read labels the off profile names: **Try disabled**, **Use**,
+  **Back**, **Enable**. Tick *Check the 7 dates before* beside **Read labels**; press **Check** on a saved
+  date. Where to answer: in chat. With each answer: change the part named in the next beta
+  ([UI log](../ui-log.md#parse-rules), look 5; [Try disabled](../ui-log.md#try-disabled);
+  [The dates before](../ui-log.md#the-dates-before)).
+- **Handoff of 2026-12-17 — v0.10.0-beta.1: the first beta.** The owner's words of 2026-12-17,
   on alpha.20: "seems good. release as beta". The program is the same as v0.10.0-alpha.20; only the version
   changed, and the next builds of 0.10.0 are `0.10.0-beta.N`. No stored data changed; no migration. What to
   try: Start and Settings › About show *v0.10.0-beta.1*; **View Changelog** shows the beta.1 entry on top; the
