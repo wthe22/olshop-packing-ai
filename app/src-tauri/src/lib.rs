@@ -6,7 +6,7 @@
 //! checks the date's `day.toml` on disk first. The open date and the open draft are app state; a
 //! date's three files are its truth.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -45,17 +45,6 @@ pub(crate) const DATE_READ_ONLY: &str = "This date is read only until the progra
 /// What a change that needs a date's PDFs says on an archived date.
 pub(crate) const ARCHIVED: &str = "This date is archived: its PDFs were removed, so it can no longer be printed, amended, reverted, reprinted or read again.";
 
-/// The owner's answer to a date whose `orders.csv` or `order-contents.toml` was changed outside the
-/// program, kept until the program closes.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum FileChoice {
-    /// The date is shown and nothing of it is written.
-    ReadOnly,
-    /// The changed files are taken as they are, while they keep these SHA-256 (`orders.csv`,
-    /// `order-contents.toml`); the next write writes them again.
-    Accept([Option<String>; 2]),
-}
-
 /// The data folder in use and its open date.
 pub(crate) struct Data {
     pub dir: PathBuf,
@@ -64,8 +53,9 @@ pub(crate) struct Data {
     pub day: Option<OpenDay>,
     /// The data folder's dates as the last look for other copies' changes found them.
     pub dates: Vec<Date>,
-    /// The owner's answers to dates with a file changed outside the program.
-    pub file_choices: HashMap<Date, FileChoice>,
+    /// The dates the owner made read only, a file of each changed outside the program or missing;
+    /// kept until the program closes.
+    pub read_only_dates: HashSet<Date>,
 }
 
 impl Data {
@@ -78,7 +68,7 @@ impl Data {
             read_only: false,
             day: None,
             dates: Vec::new(),
-            file_choices: HashMap::new(),
+            read_only_dates: HashSet::new(),
         })
     }
 
@@ -89,7 +79,7 @@ impl Data {
             read_only: true,
             day: None,
             dates: Vec::new(),
-            file_choices: HashMap::new(),
+            read_only_dates: HashSet::new(),
         }
     }
 
@@ -125,12 +115,7 @@ impl Data {
 
     /// The owner made `date` read only: a file of it was changed outside the program.
     pub(crate) fn is_read_only(&self, date: Date) -> bool {
-        self.file_choices.get(&date) == Some(&FileChoice::ReadOnly)
-    }
-
-    /// The owner accepted `date`'s changed files as they are.
-    pub(crate) fn is_accepted(&self, date: Date) -> bool {
-        matches!(self.file_choices.get(&date), Some(FileChoice::Accept(_)))
+        self.read_only_dates.contains(&date)
     }
 
     fn is_open(&self, date: Date) -> bool {
@@ -144,15 +129,7 @@ impl Data {
     /// Read and check `date`; checked alone when this copy holds the lock.
     fn open(&mut self, date: Date, lock: Option<&DataLock>) -> Result<(), String> {
         let folder = DateFolder::new(&self.dir, date);
-        let read = |accept| open_date(&folder, accept);
-        let mut opened = read(self.is_accepted(date)).map_err(|error| error.to_string())?;
-        if let Some(FileChoice::Accept(seen)) = self.file_choices.get(&date)
-            && seen != opened.files.seen()
-        {
-            // Changed again since the owner accepted it: asked again.
-            self.file_choices.remove(&date);
-            opened = read(false).map_err(|error| error.to_string())?;
-        }
+        let opened = open_date(&folder).map_err(|error| error.to_string())?;
         self.day = Some(OpenDay {
             folder,
             files: opened.files,
@@ -487,7 +464,6 @@ pub fn run() {
             commands::unfinished::resume_unfinished,
             commands::unfinished::discard_unfinished,
             commands::day::day_overview,
-            commands::day::edited::accept_files,
             commands::day::edited::files_read_only,
             commands::day::read_again::check_date,
             commands::day::read_again::write_label_orders,

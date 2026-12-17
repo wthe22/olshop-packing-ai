@@ -3,7 +3,33 @@
 When a date's files are changed, missing or older than this version. The files themselves are
 [D-APP-39](app.md); the step that writes them again is [21 Read labels again](../workflow/05-after-save.md#21-read-labels-again).
 
+## D-APP-68 — A hash that does not match only warns
+
+**Decision.** A date's hashes warn and never block:
+
+1. `orders.csv` or `order-contents.toml` whose SHA-256 `day.toml` does not hold is read as it is, named
+   on the Day screen (*was changed outside the program: it is used as it is*), and every write goes ahead;
+   the next save writes its hash. **Accept** is gone. One that is not UTF-8 text or does not agree with
+   `day.toml` is damage, as any file that does not read; a missing one still takes no write.
+2. An input whose bytes are not its `hash_sha256` is used as it is by an amend, a reprint, Read labels
+   again and a missing output, with a warning; the verifier's V2 warns. A missing input still stops them.
+3. A `hash_sha256` that is not a SHA-256, any text but an empty one, is read; its input is warned about as
+   changed.
+4. A `day.toml` whose seal does not hold, or that has none, is read as it is and named on the same card
+   (*day.toml was changed outside the program: it is used as it is*); the next save seals it again. One
+   that does not read is still damage.
+
+**Why.** The owner's words (2026-12-17): "dont enforce hash match, just warn. i cannot create dummy data
+set because of this", then "i mean data file like day.toml or something", and all three when asked.
+
+**Applies to.** [save › When a date opens](../data/save.md#when-a-date-opens), [Day](../ui/day.md),
+[files](../data/files.md), [verification](../app/verification.md), [reprint](../app/reprint.md). It changes
+D-APP-40: its **Accept** is gone.
+
 ## D-APP-40 — A changed or missing file: Accept, Read only or Read labels again
+
+**Changed by [D-APP-68](#d-app-68--a-hash-that-does-not-match-only-warns):** a changed file is read as it
+is, with no **Accept**.
 
 **Decision.** `orders.csv` or `order-contents.toml` whose hash `day.toml` does not hold, or that is missing
 while `day.toml` is there, is named on the Day screen. **Accept** (a changed file only) takes it as it is when

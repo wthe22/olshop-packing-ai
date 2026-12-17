@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use crate::date_files::DateFiles;
-use crate::files::{InputProblem, input_pages, output_pages};
+use crate::files::{InputPages, InputProblem, input_pages, output_pages};
 use crate::{Findings, ReprintCheck, ReprintSource};
 
 pub(crate) fn check_reprint(check: &ReprintCheck<'_>, today: &DateFiles, findings: &mut Findings) {
@@ -122,11 +122,17 @@ fn order_input(
 ) -> Option<Vec<u64>> {
     let input = format!("the input of order {} ({})", order.order_id, order.date);
     match input_pages(&[&data_dir.join(&order.date)], sha256) {
-        Ok(pages) => Some(pages),
+        Ok(InputPages { digests, changed }) => {
+            if changed {
+                findings.warning(format!(
+                    "{input} has changed since it was saved; it is used as it is"
+                ));
+            }
+            Some(digests)
+        }
         Err(problem) => {
             let why = match problem {
                 InputProblem::Missing => "is not in its date's inputs",
-                InputProblem::Changed => "has changed",
                 InputProblem::NotPdf => "cannot be read as a PDF",
             };
             findings.error(format!("{input} {why}"));

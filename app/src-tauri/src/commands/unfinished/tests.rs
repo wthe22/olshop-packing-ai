@@ -24,7 +24,7 @@ fn left_mark(tag: &str) -> (TempDir, AppState, DateFolder) {
         output("1-Z Lainnya x1.pdf", "Z"),
     ];
     testing::save(&folder, testkit::batch(1, outputs));
-    let files = DateFiles::read(&folder, false).unwrap();
+    let files = DateFiles::read(&folder).unwrap();
     let mut marked = files.day().clone();
     marked.set_printed(BatchId::FIRST, "A", true).unwrap();
     files
@@ -35,7 +35,7 @@ fn left_mark(tag: &str) -> (TempDir, AppState, DateFolder) {
 }
 
 fn printed(folder: &DateFolder) -> bool {
-    let files = DateFiles::read(folder, false).unwrap();
+    let files = DateFiles::read(folder).unwrap();
     files.day().live[&BatchId::FIRST].printed.contains("A")
 }
 

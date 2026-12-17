@@ -249,8 +249,8 @@ pub(crate) fn reprint_order_dates(
         if printed.iter().all(|id| found.contains_key(id)) {
             break;
         }
-        let files = DateFiles::read(&DateFolder::new(data_dir, at), false)
-            .map_err(|error| error.to_string())?;
+        let files =
+            DateFiles::read(&DateFolder::new(data_dir, at)).map_err(|error| error.to_string())?;
         if files.damage().is_some() {
             continue;
         }
@@ -291,7 +291,7 @@ pub(crate) fn reprinted_orders(
             break;
         }
         let folder = DateFolder::new(&data_dir, at);
-        let files = DateFiles::read(&folder, false).map_err(|error| error.to_string())?;
+        let files = DateFiles::read(&folder).map_err(|error| error.to_string())?;
         if files.damage().is_some() {
             continue;
         }

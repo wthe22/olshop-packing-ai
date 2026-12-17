@@ -14,8 +14,8 @@ use super::*;
 
 impl Day {
     /// The date read from disk again, then its labels read again.
-    fn read_again(&mut self, accept: bool) -> Result<ReadAgain, BatchError> {
-        self.files = DateFiles::read(&self.folder, accept).unwrap();
+    fn read_again(&mut self) -> Result<ReadAgain, BatchError> {
+        self.files = DateFiles::read(&self.folder).unwrap();
         let (progress, _) = mpsc::channel();
         let request = ReadAgainRequest {
             worker: &self.worker,
@@ -51,15 +51,18 @@ fn an_excel_saved_orders_csv_is_written_back_the_same_and_a_deleted_one_with_new
     let csv = day.folder.dir().join(ORDERS_CSV);
     let text = String::from_utf8(before[0].clone()).unwrap();
     fs::write(&csv, format!("\u{feff}{}", text.replace('\n', "\r\n"))).unwrap();
-    let changed = DateFiles::read(&day.folder, false).unwrap();
-    assert!(!changed.changed().is_empty() && !changed.writable());
-    let read = day.read_again(false).unwrap();
+    let changed = DateFiles::read(&day.folder).unwrap();
+    assert!(
+        !changed.changed().is_empty() && changed.writable(),
+        "named, and read as it is"
+    );
+    let read = day.read_again().unwrap();
     assert!(read.differences.is_empty(), "the same orders");
     committed(commit_read_again(&mut day.files, read.next).unwrap());
     assert_eq!(day.texts(), before, "the same files");
 
     fs::remove_file(&csv).unwrap();
-    let read = day.read_again(false).unwrap();
+    let read = day.read_again().unwrap();
     committed(commit_read_again(&mut day.files, read.next).unwrap());
     assert!(day.files.writable() && no_change_left(&day.folder));
     let again = day.texts();
@@ -81,7 +84,7 @@ fn a_group_pdf_that_does_not_match_stops_it_and_writes_nothing() {
     fs::remove_file(day.folder.dir().join(ORDERS_CSV)).unwrap();
     fs::copy(testdata(INPUTS[0]), day.output(GROUP_FILE)).unwrap();
     let before = day.texts();
-    let read = day.read_again(false).unwrap();
+    let read = day.read_again().unwrap();
     let ReadAgainOutcome::Findings(findings) =
         commit_read_again(&mut day.files, read.next).unwrap()
     else {
@@ -101,7 +104,7 @@ fn a_deleted_group_pdf_is_not_looked_for() {
     saved(day.save(&draft, false));
     fs::remove_file(day.output(GROUP_FILE)).unwrap();
     let before = day.texts();
-    let read = day.read_again(false).unwrap();
+    let read = day.read_again().unwrap();
     assert!(read.differences.is_empty(), "the same orders");
     committed(commit_read_again(&mut day.files, read.next).unwrap());
     assert_eq!(day.texts(), before, "the same records");
@@ -120,7 +123,7 @@ fn check_data_names_what_differs_from_the_labels_and_reading_again_puts_it_right
     assert_ne!(emptied, text, "the fixture names Toko Contoh");
     fs::write(&csv, emptied).unwrap();
 
-    let read = day.read_again(true).unwrap();
+    let read = day.read_again().unwrap();
     let order = &day.files.day().live.values().next().unwrap().saved.orders;
     let emptied = order.iter().find(|order| order.shop.is_none()).unwrap();
     assert_eq!(
@@ -135,7 +138,7 @@ fn check_data_names_what_differs_from_the_labels_and_reading_again_puts_it_right
     );
     committed(commit_read_again(&mut day.files, read.next).unwrap());
     assert_eq!(fs::read_to_string(&csv).unwrap(), text);
-    assert!(day.read_again(false).unwrap().differences.is_empty());
+    assert!(day.read_again().unwrap().differences.is_empty());
 }
 
 #[test]
@@ -153,7 +156,7 @@ fn an_input_that_is_gone_stops_it_with_its_name() {
         &input.sha256,
     ))
     .unwrap();
-    let Err(BatchError::InputChanged { file, .. }) = day.read_again(false) else {
+    let Err(BatchError::InputChanged { file, .. }) = day.read_again() else {
         panic!("a missing input is read");
     };
     assert_eq!(file, input.filename);
@@ -181,7 +184,7 @@ fn a_batch_saved_with_no_label_order_reads_again_as_it_is_and_is_given_the_legac
     day.files.change(OperationKind::Fix, before).unwrap();
     assert_eq!(without_label_order(&day.files), [BatchId::FIRST]);
 
-    let read = day.read_again(false).unwrap();
+    let read = day.read_again().unwrap();
     assert!(read.differences.is_empty(), "the same orders");
     committed(commit_read_again(&mut day.files, read.next).unwrap());
     assert_eq!(
@@ -191,7 +194,7 @@ fn a_batch_saved_with_no_label_order_reads_again_as_it_is_and_is_given_the_legac
     );
 
     write_legacy_orders(&mut day.files).unwrap();
-    let again = DateFiles::read(&day.folder, false).unwrap();
+    let again = DateFiles::read(&day.folder).unwrap();
     assert!(without_label_order(&again).is_empty());
     let rule = &again.day().live[&BatchId::FIRST].saved.sort_rule;
     assert_eq!(rule.label_order, Some(LabelOrder::legacy()));
@@ -222,7 +225,7 @@ fn an_order_id_read_wrong_before_is_paired_by_its_page_and_put_right() {
     assert_ne!(misread, text, "orders.csv names the order");
     fs::write(&csv, misread).unwrap();
 
-    let read = day.read_again(true).unwrap();
+    let read = day.read_again().unwrap();
     assert_eq!(
         read.differences,
         vec![Difference {
@@ -236,5 +239,5 @@ fn an_order_id_read_wrong_before_is_paired_by_its_page_and_put_right() {
     assert!(read.pages.is_empty(), "the page is paired");
     committed(commit_read_again(&mut day.files, read.next).unwrap());
     assert_eq!(fs::read_to_string(&csv).unwrap(), text);
-    assert!(day.read_again(false).unwrap().differences.is_empty());
+    assert!(day.read_again().unwrap().differences.is_empty());
 }

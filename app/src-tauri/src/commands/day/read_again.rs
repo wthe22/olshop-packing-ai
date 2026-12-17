@@ -18,7 +18,7 @@ use packing_engine::record::PageReason;
 use packing_engine::workflows::{Workflows, courier_name};
 use packing_pdf::PdfError;
 use packing_pdf::worker::PdfWorker;
-use packing_store::{DateFiles, DateFolder, OperationKind, open_date, stale_schema};
+use packing_store::{DateFiles, DateFolder, InputState, OperationKind, open_date, stale_schema};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 
@@ -94,7 +94,7 @@ pub enum Found {
     Archived,
     /// A file of it was changed outside the program: its Day screen asks what to do.
     Changed,
-    /// A stored label PDF is missing or changed.
+    /// A stored label PDF is missing.
     InputMissing { file: String },
     /// Its labels could not be read again, and why.
     NotRead { why: String },
@@ -281,10 +281,10 @@ pub(crate) fn check_with_labels(
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
     let accounts = settings::accounts(state.program())?;
-    let (dir, accept) = state.with_data(|data| Ok((data.dir.clone(), data.is_accepted(date))))?;
+    let dir = state.with_data(|data| Ok(data.dir.clone()))?;
     let folder = DateFolder::new(&dir, date);
     let old_format = stale_schema(&folder).map_err(|e| e.to_string())?;
-    let opened = open_date(&folder, accept).map_err(|e| e.to_string())?;
+    let opened = open_date(&folder).map_err(|e| e.to_string())?;
     let with = |found: Found, files: Option<&DateFiles>| DateCheck {
         found,
         no_label_order: files.map_or_else(Vec::new, |files| {
@@ -306,7 +306,7 @@ pub(crate) fn check_with_labels(
     if opened.files.day().live.is_empty() {
         return Ok(with(Found::NoBatch, None));
     }
-    if let Some(problem) = opened.inputs.first() {
+    if let Some(problem) = (opened.inputs.iter()).find(|input| input.state == InputState::Missing) {
         let file = problem.filename.clone();
         return Ok(with(Found::InputMissing { file }, Some(&opened.files)));
     }
@@ -431,7 +431,7 @@ pub(crate) fn read_again(
         };
         if view.written {
             state.summaries().refresh(open.files.day());
-            data.file_choices.remove(&date);
+            data.read_only_dates.remove(&date);
         }
         Ok(view)
     })

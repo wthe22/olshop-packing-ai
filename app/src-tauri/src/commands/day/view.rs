@@ -188,12 +188,12 @@ pub(super) fn overview(
     let mut problems = Vec::new();
     problems.extend(date_problem(day.files.damage()));
     for input in &day.inputs {
-        let state = match input.state {
-            InputState::Missing => "is missing",
-            InputState::Changed => "has changed",
+        let (state, after) = match input.state {
+            InputState::Missing => ("is missing", "An amend cannot use it."),
+            InputState::Changed => ("has changed since it was saved", "It is used as it is."),
         };
         problems.push(format!(
-            "{} of batch {} {state} in the date's input folder. An amend cannot use it.",
+            "{} of batch {} {state} in the date's input folder. {after}",
             input.filename, input.batch
         ));
     }
@@ -241,7 +241,8 @@ fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, accounts: &[Accou
             return None;
         }
         let input_gone = day.inputs.iter().any(|input| {
-            input.batch == batch
+            input.state == InputState::Missing
+                && input.batch == batch
                 && saved
                     .orders
                     .iter()

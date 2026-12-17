@@ -20,6 +20,7 @@ use crate::StoreError;
 pub(crate) use contents_toml::auto_increment_of;
 pub(crate) use day_toml::sealed;
 pub use day_toml::{DAY_TOML_SCHEMA, unseal};
+pub(crate) use day_toml::{body_of, seal_holds};
 pub use orders_csv::ORDERS_CSV_SCHEMA;
 pub use read::{Damage, DateText, read_day, read_day_head};
 pub(crate) use texts::texts;

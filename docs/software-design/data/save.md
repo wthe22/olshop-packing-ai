@@ -128,15 +128,17 @@ Opening a date writes nothing. It is read in this order:
 
 1. **Hashes**: `orders.csv` or `order-contents.toml` that is missing beside `day.toml`, or whose SHA-256 is
    not the one `day.toml` holds (changed outside the program), is named on the [Day screen](../ui/day.md)
-   with Read labels again, Accept (a changed file) and Read only ([D-APP-40](../decisions/date-files.md)).
-   Until the owner chooses, the date is shown from what is there and takes no write.
+   with Read labels again and Read only ([D-APP-40](../decisions/date-files.md)). A changed file is only
+   warned about: it is read as it is, and the next save writes it with its hash; a missing one takes no
+   write until Read labels again writes it ([D-APP-68](../decisions/date-files.md)).
 2. **Read** the three files. A file that does not read, a `date` that is not the folder's, or an order,
    group or content that one file names and another lacks is **damage**: the date stops with a plain message
    naming the file and line ([Messages](../ui/messages.md)); it can be viewed, nothing is written to it. It is
-   never a crash, and the app never repairs it. A file named in step 1 is damage only once accepted.
+   never a crash, and the app never repairs it. A file changed in step 1 that does not read is damage too.
 3. **Inputs**: every input of a live batch must exist in the date folder with its `hash_sha256`. One that is
-   missing or changed is reported and never used: an amend, reprint, read again or missing output that
-   needs it stops with its name.
+   missing is reported and never used: an amend, reprint, read again or missing output that needs it stops
+   with its name. One whose bytes are not its `hash_sha256`, or whose `hash_sha256` is any other text
+   than a SHA-256 (a hand-made date), is warned about and used as it is ([D-APP-68](../decisions/date-files.md)).
 4. **Outputs**: every output of a live batch must exist in the date folder. A missing one is shown on its
    batch card as *⚠ missing*; **Open** and **Print** write it again ([reprint](../app/reprint.md#a-missing-output)).
 

@@ -76,7 +76,7 @@ impl Query {
     fn found(&self, at: usize) -> Result<DateFound, String> {
         let date = self.dates[at];
         let folder = DateFolder::new(&self.data_dir, date);
-        let files = DateFiles::read(&folder, false).map_err(|error| error.to_string())?;
+        let files = DateFiles::read(&folder).map_err(|error| error.to_string())?;
         let mut found = DateFound {
             date,
             orders: Vec::new(),

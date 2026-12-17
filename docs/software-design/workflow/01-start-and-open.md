@@ -52,8 +52,8 @@ opened again whenever the seal on `day.toml`'s last line changed: another copy c
 that one file names and another lacks. The date opens for viewing only, with the file and line named; the app
 writes nothing to it and repairs nothing.
 
-**Warnings:** an input missing or changed (named; an amend, reprint, read again or missing output that
-needs it stops); an output missing (*⚠ missing* on its card; **Open** and **Print** write it again).
+**Warnings:** an input missing (named; an amend, reprint, read again or missing output that needs it
+stops) or changed (named, and used as it is, [D-APP-68](../decisions/date-files.md)); `orders.csv` or `order-contents.toml` changed (read as it is); an output missing (*⚠ missing* on its card; **Open** and **Print** write it again).
 
 **Keeps:** I6, I7, I8, I9, I10 — every decision below is taken from these files.
 

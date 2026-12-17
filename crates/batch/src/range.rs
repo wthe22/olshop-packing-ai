@@ -71,7 +71,7 @@ pub fn range_summary(
         if stop.load(Ordering::Relaxed) {
             return Ok(None);
         }
-        let files = DateFiles::read(&DateFolder::new(request.data_dir, *date), false)?;
+        let files = DateFiles::read(&DateFolder::new(request.data_dir, *date))?;
         if files.damage().is_none() {
             let whole: Vec<&BatchSaved> =
                 files.day().live.values().map(|live| &live.saved).collect();

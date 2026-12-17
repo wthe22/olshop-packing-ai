@@ -115,13 +115,13 @@ fn each_date_opens_again_as_it_was_saved() {
     );
 
     for day in [7, 8] {
-        let first = open_date(&folder(day), false).unwrap();
+        let first = open_date(&folder(day)).unwrap();
         assert!(first.files.damage().is_none() && first.files.changed().is_empty());
         assert!(!first.archived && first.outputs.is_empty(), "day {day}");
         let day_toml = fs::read_to_string(folder(day).dir().join(DAY_TOML)).unwrap();
         assert!(day_toml.starts_with(&format!("schema = \"3.2\"\ndate = \"2026-10-0{day}\"\n")));
 
-        let again = open_date(&folder(day), false).unwrap();
+        let again = open_date(&folder(day)).unwrap();
         assert_eq!(again.files.day(), first.files.day(), "day {day}");
         assert_eq!(
             fs::read_to_string(folder(day).dir().join(DAY_TOML)).unwrap(),
@@ -129,7 +129,7 @@ fn each_date_opens_again_as_it_was_saved() {
         );
     }
     let live = |day: i8| {
-        let opened = open_date(&folder(day), false).unwrap();
+        let opened = open_date(&folder(day)).unwrap();
         opened.files.day().live.keys().copied().collect::<Vec<_>>()
     };
     assert_eq!(live(7), [BatchId::new(1)]);

@@ -67,7 +67,7 @@ impl Setup {
 
     fn fold(&self) -> Day {
         let folder = DateFolder::new(&self.data, date(2026, 10, 8));
-        open_date(&folder, false)
+        open_date(&folder)
             .expect("open the date")
             .files
             .day()

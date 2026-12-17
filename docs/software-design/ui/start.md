@@ -155,7 +155,7 @@ and 2 dates were saved …*).
 The title bar shows a red *Read-only* mark beside the version, and the Day screen shows the line *Read-only:
 this copy changes nothing in the data folder.* under its title. Nothing in the data folder is written: no lock file, no change that did not finish asked about,
 no date file, no `parser.toml` or `config.toml` written from the bundled copies. What would write is not offered:
-**+ New batch**, **Amend**, **Revert**, **Read labels again**, **Accept**, **Print**, the *Sent* and **Printed** marks, the summaries
+**+ New batch**, **Amend**, **Revert**, **Read labels again**, **Print**, the *Sent* and **Printed** marks, the summaries
 made on request, **Reprint** and the ticks that choose its orders, the Accounts screen's changes, and the Sort
 rules screen's changes (its groups take no input; its switch shows the rule's state). The **Printed** tick shows
 its state and cannot be clicked. **Open**, Search, the panel and the Day screen of any date work as usual; a

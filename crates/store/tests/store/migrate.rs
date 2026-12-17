@@ -6,8 +6,7 @@ use std::fs;
 use jiff::civil::date;
 use packing_engine::ids::PdfId;
 use packing_store::{
-    DAY_TOML, DAY_TOML_SCHEMA, DateFiles, DateFolder, ORDERS_CSV, StoreError, migrate_date,
-    stale_dates, unseal,
+    DAY_TOML, DAY_TOML_SCHEMA, DateFiles, DateFolder, ORDERS_CSV, migrate_date, stale_dates, unseal,
 };
 use sha2::{Digest, Sha256};
 
@@ -62,7 +61,7 @@ fn an_older_date_reads_with_the_shops_of_its_orders() {
     let (_data, folder) = date_folder("migrate-read");
     commit_batch(&folder, batch(1, outputs(1)), false, "one");
     written_by_3_0(&folder);
-    let files = DateFiles::read(&folder, false).unwrap();
+    let files = DateFiles::read(&folder).unwrap();
     assert!(files.damage().is_none(), "{:?}", files.damage());
     assert_eq!(
         files.day().input_shops[&PdfId::new(1)],
@@ -86,7 +85,7 @@ fn migrating_writes_the_date_as_this_copy_does_and_nothing_else_changes() {
 }
 
 #[test]
-fn a_date_whose_orders_were_changed_outside_the_program_is_not_migrated() {
+fn a_date_whose_orders_were_changed_outside_the_program_is_migrated_as_it_is() {
     let (data, folder) = date_folder("migrate-edited");
     commit_batch(&folder, batch(1, outputs(1)), false, "one");
     written_by_3_0(&folder);
@@ -95,10 +94,7 @@ fn a_date_whose_orders_were_changed_outside_the_program_is_not_migrated() {
         .unwrap()
         .replace("Toko Alfa", "Toko Beta");
     fs::write(&orders, &edited).unwrap();
-    let before = day_text(&folder);
-    let error = migrate_date(data.path(), date(2026, 10, 7)).unwrap_err();
-    assert!(matches!(error, StoreError::FilesChanged), "{error:?}");
-    assert_eq!(day_text(&folder), before);
-    assert_eq!(fs::read_to_string(&orders).unwrap(), edited);
-    assert_eq!(stale_dates(data.path()).unwrap().len(), 1);
+    migrate_date(data.path(), date(2026, 10, 7)).unwrap();
+    assert!(fs::read_to_string(&orders).unwrap().contains("Toko Beta"));
+    assert_eq!(stale_dates(data.path()).unwrap(), []);
 }

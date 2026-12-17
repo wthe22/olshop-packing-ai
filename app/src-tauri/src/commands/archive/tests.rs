@@ -250,8 +250,8 @@ fn delete_output_pdfs_keeps_the_input_pdfs_and_the_date_says_so() {
     assert_eq!(shown["archived"], Value::Bool(false));
     assert_eq!(
         shown["batches"][0]["pdfs"][0]["problem"],
-        Value::from("missing"),
-        "not in the folder, and its made-up input is not the one the record hashes: no button"
+        Value::from("gone"),
+        "not in the folder; its made-up input, not the one the record hashes, is used as it is"
     );
     assert!(
         preview(&state, &outputs).unwrap().dates.is_empty(),

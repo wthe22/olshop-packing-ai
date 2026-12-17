@@ -30,18 +30,17 @@ fn a_left_out_copy_stores_its_reason_and_what_was_kept() {
 }
 
 #[test]
-fn a_sha256_is_64_lower_case_hex_characters() {
-    let good = "a".repeat(64);
-    assert!(Sha256::try_from(good).is_ok());
-    for bad in [
-        "A".repeat(64),
-        "a".repeat(63),
-        format!("{}g", "a".repeat(63)),
-    ] {
-        assert!(Sha256::try_from(bad.clone()).is_err(), "{bad}");
+fn a_sha256_is_any_text_but_an_empty_one_and_its_short_form_at_most_12_characters() {
+    for kept in ["a".repeat(64), "A".repeat(63), "made-up".to_string()] {
+        assert!(Sha256::try_from(kept.clone()).is_ok(), "{kept}");
+    }
+    for empty in ["", "  "] {
+        assert!(Sha256::try_from(empty.to_string()).is_err(), "{empty:?}");
     }
     let json = format!("\"{}\"", "b".repeat(64));
     let sha: Sha256 = serde_json::from_str(&json).unwrap();
-    assert_eq!(sha.as_str(), "b".repeat(64));
-    assert!(serde_json::from_str::<Sha256>("\"xyz\"").is_err());
+    assert_eq!(sha.short(), "b".repeat(12));
+    let made_up: Sha256 = serde_json::from_str("\"xyz\"").unwrap();
+    assert_eq!(made_up.short(), "xyz");
+    assert!(serde_json::from_str::<Sha256>("\"\"").is_err());
 }

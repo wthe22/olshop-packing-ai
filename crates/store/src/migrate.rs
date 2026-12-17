@@ -86,7 +86,7 @@ fn schema_of(path: &Path) -> Result<Option<String>, StoreError> {
 pub fn migrate_date(data_dir: &Path, date: Date) -> Result<(), StoreError> {
     let _lock = DataLock::acquire(data_dir)?;
     let folder = DateFolder::new(data_dir, date);
-    let mut files = DateFiles::read(&folder, false)?;
+    let mut files = DateFiles::read(&folder)?;
     files.check_writable()?;
     let day = files.day().clone();
     files.change(OperationKind::Migrate, day)

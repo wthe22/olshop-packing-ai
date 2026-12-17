@@ -108,7 +108,7 @@ fn left(folder: &DateFolder) -> Unfinished {
 
 /// The date opens whole as `want`, each output's bytes naming `tag`, no change left.
 fn opens_as(folder: &DateFolder, want: &Day, tag: &str, at: &str) {
-    let opened = open_date(folder, false).unwrap();
+    let opened = open_date(folder).unwrap();
     let files = &opened.files;
     assert_eq!(files.day(), want, "{at}");
     assert!(
@@ -283,7 +283,7 @@ fn after_the_switch_a_made_pdf_not_proven_whole_is_left_out() {
     fs::write(working_dir(folder.data_dir()).join(&name).join(file), "cut").unwrap();
     let finished = finish_unfinished(folder.data_dir(), &name).unwrap();
     assert_eq!(finished.left_out, [file]);
-    let opened = open_date(&folder, false).unwrap();
+    let opened = open_date(&folder).unwrap();
     let missing: Vec<&str> = opened.outputs.iter().map(|m| m.file.as_str()).collect();
     assert_eq!(missing, [file], "shown missing, to make again");
     assert!(no_change_left(&folder));
@@ -355,7 +355,7 @@ fn after_the_switch_an_input_copy_damaged_is_copied_again_from_its_source() {
         fs::read(&source).unwrap()
     );
     assert!(no_change_left(&folder));
-    let opened = open_date(&folder, false).unwrap();
+    let opened = open_date(&folder).unwrap();
     assert!(opened.inputs.is_empty() && opened.outputs.is_empty());
 }
 
@@ -452,22 +452,15 @@ fn as_excel_saves(text: String) -> String {
 }
 
 #[test]
-fn an_orders_csv_edited_by_hand_is_written_only_once_accepted() {
+fn an_orders_csv_edited_by_hand_is_named_read_as_it_is_and_written_again() {
     let (_data, folder) = saved_date("csv-edited");
     rewrite(&folder, ORDERS_CSV, as_excel_saves);
-    let files = read(&folder);
     let changed = ChangedFile {
         file: ORDERS_CSV,
         missing: false,
     };
-    assert_eq!(files.changed(), [changed]);
-    assert!(!files.writable());
-    assert!(matches!(
-        files.begin(mark(&files)),
-        Err(StoreError::FilesChanged)
-    ));
-
-    let mut accepted = DateFiles::read(&folder, true).unwrap();
+    let mut accepted = DateFiles::read(&folder).unwrap();
+    assert_eq!(accepted.changed(), [changed]);
     assert!(accepted.writable() && accepted.damage().is_none());
     let day = accepted.day().clone();
     let shop = &day.live[&BatchId::new(1)].saved.orders[0].shop;
@@ -484,45 +477,59 @@ fn an_orders_csv_edited_by_hand_is_written_only_once_accepted() {
 }
 
 #[test]
-fn an_orders_csv_deleted_is_named_and_never_written() {
-    let (_data, folder) = saved_date("csv-deleted");
-    fs::remove_file(folder.dir().join(ORDERS_CSV)).unwrap();
-    for accept in [false, true] {
-        let files = DateFiles::read(&folder, accept).unwrap();
-        let missing = ChangedFile {
-            file: ORDERS_CSV,
-            missing: true,
-        };
-        assert_eq!(files.changed(), [missing], "accept {accept}");
-        assert!(files.damage().is_none());
-        assert!(files.day().live[&BatchId::new(1)].saved.orders.is_empty());
-        assert!(!files.writable(), "accept {accept}");
-        assert!(matches!(
-            files.begin(mark(&files)),
-            Err(StoreError::FilesChanged)
-        ));
-    }
+fn a_made_up_input_hash_is_read_and_its_input_only_warned_about_as_changed() {
+    let (_data, folder) = saved_date("made-up-hash");
+    let real = "a".repeat(64);
+    rewrite(&folder, DAY_TOML, |text| {
+        text.replace(&real, "made-up-hash")
+    });
+    let stored = |short: &str| folder.dir().join(format!("1 Input 01 {short}.pdf"));
+    fs::rename(stored(&real[..12]), stored("made-up-hash")).unwrap();
+    let opened = open_date(&folder).unwrap();
+    assert!(
+        opened.files.damage().is_none(),
+        "{:?}",
+        opened.files.damage()
+    );
+    assert!(opened.files.writable());
+    let states: Vec<_> = opened.inputs.iter().map(|input| input.state).collect();
+    assert_eq!(states, [packing_store::InputState::Changed]);
 }
 
 #[test]
-fn an_orders_csv_saved_in_another_code_page_is_never_accepted() {
+fn an_orders_csv_deleted_is_named_and_never_written() {
+    let (_data, folder) = saved_date("csv-deleted");
+    fs::remove_file(folder.dir().join(ORDERS_CSV)).unwrap();
+    let files = DateFiles::read(&folder).unwrap();
+    let missing = ChangedFile {
+        file: ORDERS_CSV,
+        missing: true,
+    };
+    assert_eq!(files.changed(), [missing]);
+    assert!(files.damage().is_none());
+    assert!(files.day().live[&BatchId::new(1)].saved.orders.is_empty());
+    assert!(!files.writable());
+    assert!(matches!(
+        files.begin(mark(&files)),
+        Err(StoreError::FilesChanged)
+    ));
+}
+
+#[test]
+fn an_orders_csv_saved_in_another_code_page_is_damage() {
     let (_data, folder) = saved_date("csv-ansi");
     let path = folder.dir().join(ORDERS_CSV);
     let mut bytes = fs::read(&path).unwrap();
     bytes.extend([0xe9, b'\n']);
     fs::write(&path, bytes).unwrap();
     assert_eq!(read(&folder).changed().len(), 1);
-    let damage = DateFiles::read(&folder, true)
-        .unwrap()
-        .damage()
-        .cloned()
-        .unwrap();
+    let damage = DateFiles::read(&folder).unwrap().damage().cloned().unwrap();
     assert_eq!(damage.file, ORDERS_CSV);
     assert!(damage.reason.contains("UTF-8"), "{damage}");
 }
 
 #[test]
-fn a_day_toml_edited_by_hand_or_of_another_date_is_damage() {
+fn a_day_toml_of_another_date_is_damage_and_one_edited_by_hand_is_read_with_a_warning() {
     let (data, folder) = saved_date("day-damaged");
     let other = DateFolder::new(data.path(), date(2026, 10, 8));
     fs::create_dir_all(other.dir()).unwrap();
@@ -537,31 +544,25 @@ fn a_day_toml_edited_by_hand_or_of_another_date_is_damage() {
         text.replace("\"default\"", "\"harian\"")
     });
     let files = read(&folder);
-    assert_eq!(files.damage().map(|d| d.file), Some(DAY_TOML));
-    assert!(!files.writable());
-    assert!(matches!(
-        files.begin(mark(&files)),
-        Err(StoreError::Damaged(_))
-    ));
+    assert!(files.damage().is_none(), "{:?}", files.damage());
+    let changed = ChangedFile {
+        file: DAY_TOML,
+        missing: false,
+    };
+    assert_eq!(files.changed(), [changed]);
+    assert!(files.writable());
 }
 
 #[test]
-fn an_orders_csv_row_of_a_batch_day_toml_lacks_is_damage_once_accepted() {
+fn an_orders_csv_row_of_a_batch_day_toml_lacks_is_damage() {
     let (_data, folder) = saved_date("csv-batch");
     rewrite(&folder, ORDERS_CSV, |text| {
         let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
         lines[2] = lines[2].replace(",2026-10-08,1,A,", ",2026-10-08,9,A,");
         format!("{}\n", lines.join("\n"))
     });
-    assert!(
-        read(&folder).damage().is_none(),
-        "named as changed until accepted"
-    );
-    let damage = DateFiles::read(&folder, true)
-        .unwrap()
-        .damage()
-        .cloned()
-        .unwrap();
+    assert_eq!(read(&folder).changed().len(), 1);
+    let damage = DateFiles::read(&folder).unwrap().damage().cloned().unwrap();
     assert_eq!((damage.file, damage.line), (ORDERS_CSV, Some(3)));
     assert!(damage.reason.contains("batch 9"), "{damage}");
 }
@@ -621,7 +622,7 @@ fn a_date_as_files_md_shows_it_opens_as_its_files_show_it() {
     let day_toml = sealed(&format!("{body}{none_kept}"));
     fs::write(folder.dir().join(DAY_TOML), day_toml).unwrap();
 
-    let opened = open_date(&folder, false).unwrap();
+    let opened = open_date(&folder).unwrap();
     let files = &opened.files;
     assert!(files.damage().is_none() && files.changed().is_empty() && files.writable());
     let live = &files.day().live[&BatchId::new(1)];

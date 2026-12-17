@@ -16,8 +16,8 @@ pub enum StoreError {
     Damaged(Damage),
     /// A change the date does not allow; nothing was written.
     Rejected(String),
-    /// `orders.csv` or `order-contents.toml` was changed outside the program or is missing, and
-    /// the owner has not accepted it: nothing is written to the date.
+    /// `orders.csv` or `order-contents.toml` is missing: nothing is written to the date until
+    /// **Read labels again** writes it.
     FilesChanged,
     /// Another copy of the app kept writing to the data folder longer than a write waits; the
     /// text says which copy.
@@ -51,7 +51,7 @@ impl fmt::Display for StoreError {
             StoreError::Damaged(damage) => write!(f, "the date's files are damaged: {damage}"),
             StoreError::Rejected(reason) => write!(f, "nothing was saved: {reason}"),
             StoreError::FilesChanged => f.write_str(
-                "a file of the date was changed outside the program; choose on the Day screen first"
+                "a file of the date is missing; Read labels again on the Day screen writes it",
             ),
             StoreError::LockHeld { holder } => write!(
                 f,

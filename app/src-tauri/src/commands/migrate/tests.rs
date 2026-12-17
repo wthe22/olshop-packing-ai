@@ -126,15 +126,16 @@ fn a_date_that_cannot_be_migrated_stays_and_says_why_while_the_others_go_on() {
 }
 
 #[test]
-fn a_date_whose_orders_were_changed_outside_the_program_is_left() {
+fn a_date_whose_orders_were_changed_outside_the_program_is_migrated_as_it_is() {
     let (_program, state, folder) = old_folder("app-migrate-edited");
     let csv = folder.dir().join(ORDERS_CSV);
     let text = fs::read_to_string(&csv).unwrap();
     fs::write(&csv, text.replace("Toko Alfa", "Toko Beta")).unwrap();
     start_information(&state).unwrap();
     let left = migrate(&state, &|_, _| ()).unwrap();
-    assert_eq!(left.files.len(), 1);
-    assert!(day_toml(&folder).starts_with("schema = \"3.0\"\n"));
+    assert!(left.files.is_empty());
+    assert!(day_toml(&folder).starts_with("schema = \"3.2\"\n"));
+    assert!(fs::read_to_string(&csv).unwrap().contains("Toko Beta"));
 }
 
 #[test]

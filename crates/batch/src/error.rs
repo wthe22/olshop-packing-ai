@@ -39,12 +39,12 @@ pub enum BatchError {
         order_id: OrderId,
         date: Date,
     },
-    /// An input a reprint needs is missing or not the bytes the date's files name.
+    /// An input a reprint needs is missing.
     InputUnusable {
         file: String,
         date: Date,
     },
-    /// An input Read labels again reads is missing or not the bytes the date's files name.
+    /// An input Read labels again reads is missing.
     InputChanged {
         file: String,
         date: Date,
@@ -96,11 +96,11 @@ impl fmt::Display for BatchError {
             }
             BatchError::InputUnusable { file, date } => write!(
                 f,
-                "{file}, an input of {date}, is missing or has changed. It cannot be printed again."
+                "{file}, an input of {date}, is missing. It cannot be printed again."
             ),
             BatchError::InputChanged { file, date } => write!(
                 f,
-                "{file}, an input of {date}, is missing or has changed: its labels cannot be read."
+                "{file}, an input of {date}, is missing: its labels cannot be read."
             ),
             BatchError::NoOutput { file } => {
                 write!(f, "{file} is not a file of a saved batch of this date.")

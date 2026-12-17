@@ -4,7 +4,7 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing v0.10.0-beta.3 [Search] [Stats] [Accounts] [Sort rules] [Parse rules] [Settings]│
+│ [☰] Packing v0.10.0-beta.4 [Search] [Stats] [Accounts] [Sort rules] [Parse rules] [Settings]│
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Check] [Day summary] [+ New batch] │
 │                                                                                        │
@@ -101,16 +101,18 @@ The start screen: what has been saved on the open date, for every account, and t
   goes when the date or its orders change ([D-UI-47](../decisions/ui-screens.md)).
 - **Read labels again**: [below](#read-labels-again). Checking saved orders against their labels has a page of
   its own, [Check data](check-data.md).
-- A file changed outside the program or missing (`orders.csv` or `order-contents.toml` whose hash
-  `day.toml` does not hold, or that is not there; [D-APP-40](../decisions/date-files.md)) is a yellow card
-  above the batches: *orders.csv was changed outside the program*, or *orders.csv is missing*. **Read labels
-  again** writes both files from the stored input PDFs ([21](../workflow/05-after-save.md#21-read-labels-again));
-  **Accept** (a changed file only) takes the file as it is when it is UTF-8 text, reads and agrees with the
-  other two, and the next save writes its hash; a file changed again after that is named again; a file that does not agree with `day.toml` is refused with the disagreement named; **Read only** shows what is there, hides every write of the date and refuses it
-  until the program starts again. Each button's tooltip says so. Once Read only, the card's foot is the line *Read only
+- A file changed outside the program or missing (`day.toml` whose seal does not hold, `orders.csv` or
+  `order-contents.toml` whose hash `day.toml` does not hold, or one that is not there; [D-APP-40](../decisions/date-files.md)) is a yellow card
+  above the batches: *orders.csv was changed outside the program: it is used as it is*, or *orders.csv is
+  missing*. A changed file is only a warning ([D-APP-68](../decisions/date-files.md)): it is read as it is, every write goes ahead, and
+  the next save writes its hash, so the card goes; one that is not UTF-8 text or does not agree with
+  `day.toml` is damage, named. A missing file takes no write. **Read labels again** writes both files from
+  the stored input PDFs ([21](../workflow/05-after-save.md#21-read-labels-again)); **Read only** shows what
+  is there, hides every write of the date and refuses it until the program starts again. Each button's tooltip says so. Once Read only, the card's foot is the line *Read only
   until the program starts again*.
 - An input that is missing or changed is a line above the batches, naming the file and the batches that
-  use it ([Messages](messages.md)).
+  use it ([Messages](messages.md)): a missing one *An amend cannot use it.*, a changed one *It is used as it
+  is.*
 - A data folder that also holds data of an older version shows one line: *This folder also holds data of
   Packing v0.4 (`Toko Contoh\`, …). It is not read.* [Open folder]
   ([accounts](../app/accounts.md#data-of-older-versions)).

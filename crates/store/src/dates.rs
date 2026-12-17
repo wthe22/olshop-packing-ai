@@ -63,7 +63,7 @@ fn seal_of(path: &Path) -> Result<Option<String>, StoreError> {
 /// not a rule used). A damaged date is passed over, as Search passes it over.
 pub fn newest_batch_rule(data_dir: &Path) -> Result<Option<String>, StoreError> {
     for date in dates(data_dir)?.into_iter().rev() {
-        let files = DateFiles::read(&DateFolder::new(data_dir, date), false)?;
+        let files = DateFiles::read(&DateFolder::new(data_dir, date))?;
         if files.damage().is_some() {
             continue;
         }

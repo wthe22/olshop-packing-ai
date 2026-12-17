@@ -51,20 +51,28 @@ fn input_file(dirs: &[&Path], sha256: &str) -> Option<PathBuf> {
 /// Why an input's pages cannot be taken.
 pub(crate) enum InputProblem {
     Missing,
-    Changed,
     NotPdf,
 }
 
-/// The page digests of the input whose bytes have `sha256`, the first of `dirs` that has one (V2).
-pub(crate) fn input_pages(dirs: &[&Path], sha256: &str) -> Result<Vec<u64>, InputProblem> {
+/// The page digests of an input, and whether its bytes are no longer the ones its SHA-256 names: a
+/// changed input is only warned about, and its pages are compared as they are.
+pub(crate) struct InputPages {
+    pub digests: Vec<u64>,
+    pub changed: bool,
+}
+
+/// The page digests of the input stored for `sha256`, the first of `dirs` that has one (V2).
+pub(crate) fn input_pages(dirs: &[&Path], sha256: &str) -> Result<InputPages, InputProblem> {
     let path = input_file(dirs, sha256).ok_or(InputProblem::Missing)?;
-    match self::sha256(&path) {
+    let changed = match self::sha256(&path) {
         None => return Err(InputProblem::Missing),
-        Some(sha) if sha != sha256 => return Err(InputProblem::Changed),
-        Some(_) => {}
-    }
+        Some(sha) => sha != sha256,
+    };
     let doc = Document::load(&path).map_err(|_| InputProblem::NotPdf)?;
-    Ok(Digester::new(&doc).pages())
+    Ok(InputPages {
+        digests: Digester::new(&doc).pages(),
+        changed,
+    })
 }
 
 /// The page digests of each input of the batch, by `PdfID`, after V2.
@@ -79,13 +87,17 @@ pub(crate) fn check_inputs(
             findings.error(format!("{}, an input of the batch, {why}", input.filename))
         };
         let pages = match input_pages(dirs, &input.sha256) {
-            Ok(pages) => pages,
+            Ok(InputPages { digests, changed }) => {
+                if changed {
+                    findings.warning(format!(
+                        "{}, an input of the batch, has changed since it was saved; it is used as it is",
+                        input.filename
+                    ));
+                }
+                digests
+            }
             Err(InputProblem::Missing) => {
                 changed(findings, "is not in the date's inputs");
-                continue;
-            }
-            Err(InputProblem::Changed) => {
-                changed(findings, "has changed");
                 continue;
             }
             Err(InputProblem::NotPdf) => {

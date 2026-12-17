@@ -29,7 +29,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Another copy of the app is still writing to the data folder** | Another PC is saving a big batch: try again in a moment. |
 | **Another copy of the app saved or reverted a batch of this date after these labels were read** | Someone else saved some of the same orders: read the labels again. |
 | **This folder also holds data of Packing v0.1** | The data of the old version stays where it is and is not read. |
-| **orders.csv was changed outside the program** / **is missing** | **Read labels again**, **Accept** or **Read only** ([Checking a date's data](03-changes.md#checking-a-dates-data)). |
+| **orders.csv was changed outside the program: it is used as it is** / **is missing** | Nothing, or **Read labels again** or **Read only**; a missing file needs **Read labels again** ([Checking a date's data](03-changes.md#checking-a-dates-data)). |
 
 When the checker finds something while saving, a dialog lists the errors and the warnings apart, with
 **Save anyway** and **Cancel — nothing is saved** ([Saving and the check](02b-saving.md#saving-and-the-check)).

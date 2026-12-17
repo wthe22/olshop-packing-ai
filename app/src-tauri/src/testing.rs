@@ -7,7 +7,7 @@ use packing_store::{DateFiles, DateFolder, Operation, OperationKind, StoreError}
 
 /// `saved` committed to `folder` at 09:12, each of its outputs written with its own name as bytes.
 pub(crate) fn save(folder: &DateFolder, saved: BatchSaved) {
-    let mut files = DateFiles::read(folder, false).unwrap();
+    let mut files = DateFiles::read(folder).unwrap();
     commit(&mut files, saved).unwrap();
 }
 

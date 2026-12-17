@@ -8,7 +8,9 @@ the pages of a stored input it was read from (`pdf_num`, `page_start`, `page_end
 
 How they are written together is in [save](save.md). Each is written whole, to the change's working folder first; a key or a
 column added by hand is not kept. `day.toml` holds the SHA-256 of `orders.csv` and `order-contents.toml`, and its
-last line, a TOML comment `# sha256: <hex>`, the SHA-256 of the text before it.
+last line, a TOML comment `# sha256: <hex>`, the SHA-256 of the text before it. A `day.toml` whose seal does not
+hold, or that has none (written by hand), is read as it is and named as changed outside the program
+([D-APP-68](../decisions/date-files.md)); the next save seals it again.
 
 ## `day.toml`
 
@@ -27,7 +29,8 @@ Root {
 LabelPdf {
   filename: String              // the name it had when it was chosen
   size: u64
-  hash_sha256: String           // the file is {batch} Input {pdf} {first 12}.pdf
+  hash_sha256: String           // the file is {batch} Input {pdf} {first 12}.pdf; any other text than a
+                                // SHA-256 is read, and its input warned about as changed (D-APP-68)
   create_time: Datetime         // of the chosen file
   modify_time: Datetime
   order_count: u16              // orders written from it

@@ -124,13 +124,13 @@ fn an_input_missing_or_changed_is_named_at_open() {
 
     let path = input_path(&folder, BatchId::FIRST, PdfId::FIRST, &stored);
     fs::write(&path, b"%PDF-1.4 changed").unwrap();
-    let opened = open_date(&folder, false).unwrap();
+    let opened = open_date(&folder).unwrap();
     assert_eq!(opened.inputs.len(), 1);
     assert_eq!(opened.inputs[0].state, InputState::Changed);
     assert_eq!(opened.inputs[0].filename, "labels_1.pdf");
 
     fs::remove_file(&path).unwrap();
-    let opened = open_date(&folder, false).unwrap();
+    let opened = open_date(&folder).unwrap();
     assert_eq!(opened.inputs[0].state, InputState::Missing);
     assert!(!opened.archived, "the other input is there");
 }
@@ -138,7 +138,7 @@ fn an_input_missing_or_changed_is_named_at_open() {
 #[test]
 fn a_date_without_its_files_is_empty_and_makes_no_folder() {
     let (_data, folder) = date_folder("empty-date");
-    let opened = open_date(&folder, false).unwrap();
+    let opened = open_date(&folder).unwrap();
     assert!(opened.files.day().live.is_empty() && opened.files.damage().is_none());
     assert!(opened.files.writable());
     assert!(!folder.dir().exists());

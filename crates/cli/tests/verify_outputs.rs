@@ -123,7 +123,7 @@ fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>))
         mut record,
         pages,
     } = draft(pdfium, data.path());
-    let files = DateFiles::read(&folder, false).unwrap();
+    let files = DateFiles::read(&folder).unwrap();
     // A file name with characters beyond ASCII.
     let named = |file: &str| format!("Kaca é × {file}");
     for (file, _) in &pages {

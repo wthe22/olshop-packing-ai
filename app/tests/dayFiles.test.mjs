@@ -17,23 +17,15 @@ test("an answer to the date's changed files reaches its command and shows the da
   const calls = useBackend({
     ...backend(),
     files_read_only: () => {},
-    accept_files: () => {
-      throw "orders.csv is missing: it cannot be accepted.";
-    },
   });
   const shell = new Shell();
   shell.day = "2026-10-07";
   await shell.dateFiles.answer("read_only");
-  await shell.dateFiles.answer("accept");
   const answered = calls
     .filter((call) => call.command.includes("files"))
     .map((call) => [call.command, call.args.day]);
-  assert.deepEqual(answered, [
-    ["files_read_only", "2026-10-07"],
-    ["accept_files", "2026-10-07"],
-  ]);
-  assert.equal(shell.error, "orders.csv is missing: it cannot be accepted.");
-  assert.equal(calls.filter((call) => call.command === "day_overview").length, 2);
+  assert.deepEqual(answered, [["files_read_only", "2026-10-07"]]);
+  assert.equal(calls.filter((call) => call.command === "day_overview").length, 1);
 });
 
 test("read labels again asks first and shows its steps", async () => {
@@ -67,7 +59,7 @@ test("the words of a changed file, of Read labels again and of read-only mode", 
   const day = texts.day;
   for (const [said, want] of [
     [day.fileChanged("orders.csv", true), "orders.csv is missing"],
-    [day.fileChanged("orders.csv", false), "orders.csv was changed outside the program"],
+    [day.fileChanged("orders.csv", false), "orders.csv was changed outside the program: it is used as it is"],
     [day.readPage(4, 7, 4, 9), "Reading labels: PDF 4 of 7, page 4 of 9"],
   ]) {
     assert.equal(said, want);

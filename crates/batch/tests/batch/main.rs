@@ -56,7 +56,7 @@ fn day(tag: &str) -> Option<Day> {
     let guard = testkit::pdfium_lock();
     let data = TempDir::new(tag);
     let folder = DateFolder::new(data.path(), date(2026, 10, 8));
-    let files = open_date(&folder, false).unwrap().files;
+    let files = open_date(&folder).unwrap().files;
     Some(Day {
         files,
         folder,
@@ -161,7 +161,7 @@ fn a_batch_is_saved_into_the_dates_files_and_opens_again() {
         assert!(input_path(&day.folder, record.batch, input.pdf, &input.sha256).is_file());
     }
 
-    let opened = open_date(&day.folder, false).unwrap();
+    let opened = open_date(&day.folder).unwrap();
     assert_eq!(opened.files.day().live[&BatchId::new(1)].saved, record);
     assert!(opened.inputs.is_empty() && opened.outputs.is_empty());
 }
@@ -391,7 +391,7 @@ fn a_reprint_writes_the_chosen_orders_pages_into_today_in_printing_order() {
         .collect();
 
     let today = DateFolder::new(day._data.path(), date(2026, 10, 9));
-    let mut files = open_date(&today, false).unwrap().files;
+    let mut files = open_date(&today).unwrap().files;
     let request = ReprintRequest {
         worker: &day.worker,
         data_dir: day._data.path(),
@@ -415,7 +415,7 @@ fn a_reprint_writes_the_chosen_orders_pages_into_today_in_printing_order() {
     assert_eq!(reprinted, in_order, "their original printing order");
     assert!(today.dir().join(&made.file).is_file());
     fs::remove_file(today.dir().join(&made.file)).unwrap();
-    let mut files = open_date(&today, false).unwrap().files;
+    let mut files = open_date(&today).unwrap().files;
     match restore_reprint(&request, &mut files, made.number).unwrap() {
         ReprintOutcome::Made(again) => assert_eq!(again, made),
         ReprintOutcome::Findings(findings) => panic!("the verifier found {findings:?}"),
@@ -424,12 +424,7 @@ fn a_reprint_writes_the_chosen_orders_pages_into_today_in_printing_order() {
         today.dir().join(&made.file).is_file(),
         "written again from the label PDFs"
     );
-    let reprints = &open_date(&today, false)
-        .unwrap()
-        .files
-        .day()
-        .reprints
-        .clone();
+    let reprints = &open_date(&today).unwrap().files.day().reprints.clone();
     assert_eq!(reprints, &[made]);
     assert_eq!(
         day.files.day().live[&record.batch].saved,
@@ -471,7 +466,7 @@ fn a_missing_output_is_restored() {
     assert_eq!(restored, file);
     assert!(day.output(file).is_file());
     assert_eq!(day.files.day().live[&record.batch].saved, record);
-    let opened = open_date(&day.folder, false).unwrap();
+    let opened = open_date(&day.folder).unwrap();
     assert!(opened.outputs.is_empty(), "{:?}", opened.outputs);
     let refused = restore(
         &RestoreRequest {

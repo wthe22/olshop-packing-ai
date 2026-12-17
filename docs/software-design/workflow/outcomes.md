@@ -120,5 +120,5 @@ An amend leaves its own batch out of *saved earlier today*.
 | Case | What happens |
 |---|---|
 | An order saved in two batches of a date | Search shows both; the older says *Saved again in batch 2* and has no tick; a reprint prints the newer (alpha.9) |
-| A reprint whose input PDF is missing or changed | Refused: it cannot be printed again |
+| A reprint whose input PDF is missing | Refused: it cannot be printed again; a changed one is used as it is, with a warning |
 | **Read labels again** of a batch that no longer reads the same | Refused, saying why; nothing is written |

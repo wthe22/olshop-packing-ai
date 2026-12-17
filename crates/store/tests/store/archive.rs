@@ -43,7 +43,7 @@ fn saved_date(tag: &str) -> (testkit::TempDir, DateFolder) {
     fs::write(dir.join("notes.txt"), b"the owner's").unwrap();
     fs::create_dir_all(dir.join("update-0.8.0")).unwrap();
     fs::write(dir.join("update-0.8.0").join("1 Summary.pdf"), b"kept").unwrap();
-    open_date(&folder, false).unwrap();
+    open_date(&folder).unwrap();
     (data, folder)
 }
 
@@ -103,7 +103,7 @@ fn a_cleanup_deletes_the_known_pdfs_and_keeps_every_other_file() {
     );
     assert!(dir.join("update-0.8.0").join("1 Summary.pdf").is_file());
 
-    let opened = open_date(&folder, false).unwrap();
+    let opened = open_date(&folder).unwrap();
     assert!(opened.archived);
     assert!(
         opened.inputs.is_empty() && opened.outputs.is_empty(),
@@ -140,7 +140,7 @@ fn delete_output_pdfs_keeps_the_input_pdfs_and_every_other_file() {
     }
     assert!(!dir.join("1-A Sepatu x2.pdf").exists() && !dir.join("Reprint 1 x1.pdf").exists());
 
-    assert!(!open_date(&folder, false).unwrap().archived);
+    assert!(!open_date(&folder).unwrap().archived);
     let after = look_at_date(&folder, TODAY).unwrap();
     assert_eq!(
         after.sizes,
@@ -165,13 +165,13 @@ fn delete_output_pdfs_keeps_the_input_pdfs_and_every_other_file() {
         "all its PDFs can still be deleted"
     );
     archive(plan_archive(&folder, TODAY, ArchiveWhat::All).unwrap());
-    assert!(open_date(&folder, false).unwrap().archived);
+    assert!(open_date(&folder).unwrap().archived);
 }
 
 #[test]
 fn an_input_pdf_is_known_by_its_name_and_its_record() {
     let (_data, folder) = saved_date("archive-known");
-    let day = open_date(&folder, false).unwrap().files.day().clone();
+    let day = open_date(&folder).unwrap().files.day().clone();
     let input = input_name(&folder);
     assert!(is_known_input(&input, &day));
     for name in [

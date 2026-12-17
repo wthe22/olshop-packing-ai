@@ -17,7 +17,9 @@ use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{BatchSaved, SavedFinding};
 use packing_engine::workflows::Workflows;
 use packing_pdf::worker::{PdfWorker, Progress};
-use packing_store::{Check, DateFiles, Day, Operation, OperationKind, StoreError, check_inputs};
+use packing_store::{
+    Check, DateFiles, Day, InputState, Operation, OperationKind, StoreError, check_inputs,
+};
 use packing_verify::Findings;
 
 use crate::amend::{snapshot_rule, stored_files};
@@ -56,14 +58,16 @@ pub struct ReadAgain {
     pub pages: Vec<PageRead>,
 }
 
-/// The date's live batches read again, oldest first; nothing is written. An input missing or
-/// changed, or a batch whose labels no longer give its group PDFs, stops it with its name.
+/// The date's live batches read again, oldest first; nothing is written. An input missing, or a
+/// batch whose labels no longer give its group PDFs, stops it with its name; a changed input is
+/// read as it is.
 pub fn read_labels_again(
     request: &ReadAgainRequest<'_>,
     files: &DateFiles,
 ) -> Result<ReadAgain, BatchError> {
     let (folder, current) = (files.folder(), files.day());
-    if let Some(problem) = check_inputs(folder, current)?.first() {
+    let inputs = check_inputs(folder, current)?;
+    if let Some(problem) = (inputs.iter()).find(|input| input.state == InputState::Missing) {
         return Err(BatchError::InputChanged {
             file: problem.filename.clone(),
             date: current.date,

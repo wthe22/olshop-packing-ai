@@ -10,7 +10,7 @@ use packing_engine::ids::{BatchId, OrderId};
 use packing_pdf::worker::PdfWorker;
 use packing_store::{
     Check, CheckedOrder, DateFiles, DateFolder, Day, MakePdf, Operation, OperationKind, PdfSource,
-    Reprint, StoreError, input_name, input_path, sha256_of,
+    Reprint, StoreError, input_name, input_path,
 };
 use packing_verify::Findings;
 
@@ -170,7 +170,7 @@ fn sources(request: &ReprintRequest<'_>, today: &Day) -> Result<Vec<Source>, Bat
         let day = if date == today.date {
             today
         } else {
-            opened = DateFiles::read(&folder, false)?;
+            opened = DateFiles::read(&folder)?;
             if let Some(damage) = opened.damage() {
                 return Err(StoreError::Damaged(damage.clone()).into());
             }
@@ -210,7 +210,7 @@ fn source(day: &Day, folder: &DateFolder, order_id: &OrderId) -> Result<Source, 
         .find(|input| input.pdf == order.pdf)
         .ok_or_else(not_saved)?;
     let path = input_path(folder, batch, input.pdf, &input.sha256);
-    if !path.is_file() || sha256_of(&path)? != input.sha256 {
+    if !path.is_file() {
         return Err(BatchError::InputUnusable {
             file: input.filename.clone(),
             date: day.date,

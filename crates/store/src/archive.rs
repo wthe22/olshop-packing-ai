@@ -158,7 +158,7 @@ pub struct DateLook {
 /// Look at `folder`'s date on `today`: its known PDFs, read from its records, and the two cleanups.
 pub fn look_at_date(folder: &DateFolder, today: Date) -> Result<DateLook, StoreError> {
     let dir = folder.dir();
-    let files = DateFiles::read(folder, false)?;
+    let files = DateFiles::read(folder)?;
     let day = files.day();
     let (inputs, outputs, data_bytes) = known_pdfs(dir, day)?;
     let sizes = DateSizes {

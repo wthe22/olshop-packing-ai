@@ -333,21 +333,27 @@ impl Sha256 {
         &self.0
     }
 
-    /// The first 12 characters: the short hash an input's file name and the summaries show.
+    /// The first 12 characters: the short hash an input's file name and the summaries show. A
+    /// made-up hash shorter than that is all of it.
     pub fn short(&self) -> &str {
-        &self.0[..12]
+        let end = self
+            .0
+            .char_indices()
+            .nth(12)
+            .map_or(self.0.len(), |(at, _)| at);
+        &self.0[..end]
     }
 }
 
 impl TryFrom<String> for Sha256 {
     type Error = String;
 
+    /// Any text but an empty one: a hash that is not a SHA-256 is kept, and the input it names is
+    /// warned about as changed.
     fn try_from(hex: String) -> Result<Self, String> {
-        let valid = hex.len() == 64 && hex.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
-        if valid {
-            Ok(Self(hex))
-        } else {
-            Err(format!("{hex:?} is not a SHA-256 in lower-case hex"))
+        match hex.trim().is_empty() {
+            true => Err("a SHA-256 is empty".to_string()),
+            false => Ok(Self(hex)),
         }
     }
 }

@@ -54,7 +54,7 @@ pub fn resume(request: &ResumeRequest<'_>) -> Result<Resumed, BatchError> {
     }
     let (work, operation) = reopen_unfinished(request.data_dir, request.name)?;
     let folder = DateFolder::new(request.data_dir, operation.date);
-    let mut files = DateFiles::read(&folder, true)?;
+    let mut files = DateFiles::read(&folder)?;
     let next = operation.next_day()?;
     let job = Job {
         worker: request.worker,

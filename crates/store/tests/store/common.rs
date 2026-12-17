@@ -51,7 +51,7 @@ pub fn input_file(folder: &DateFolder, number: u8) {
 
 /// The date's files as on disk, read for a change.
 pub fn read(folder: &DateFolder) -> DateFiles {
-    DateFiles::read(folder, false).unwrap()
+    DateFiles::read(folder).unwrap()
 }
 
 /// `saved` as a save (or an amend) of the date at 09:12: it makes each of its outputs, and an amend

@@ -27,7 +27,17 @@ The status block holds the handoffs since the last release, newest first. A rele
   check as the rules file, the refusal shown in the Add group form, with a test.
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
-- **Handoff of 2026-12-17 (latest) — v0.10.0-beta.3: a courier's ID, set and shown; New courier
+- **Handoff of 2026-12-17 (latest) — v0.10.0-beta.4: a hash that does not match only warns.** The
+  owner's words of 2026-12-17: "dont enforce hash match, just warn. i cannot create dummy data set because
+  of this", "i mean data file like day.toml or something", and all three of the date's hash checks when
+  asked ([D-APP-68](../../software-design/decisions/date-files.md)). A changed `orders.csv` or
+  `order-contents.toml` is read as it is with the yellow card's warning, and **Accept** is gone; a changed
+  input PDF is used as it is; a `hash_sha256` that is not a SHA-256 is read; a `day.toml` edited by hand,
+  its seal wrong or missing, is read with the same warning. A missing file or input still
+  stops, and a file that does not agree with `day.toml` is still damage. No stored data's shape changed; no
+  migration. What to try: a copy of a date with `orders.csv` edited and an input PDF swapped for another:
+  the date opens, warns, and a mark or an amend saves. Where to answer: in chat.
+- **Handoff of 2026-12-17 — v0.10.0-beta.3: a courier's ID, set and shown; New courier
   alone.** The owner's words of 2026-12-17: "when creating new courier, there is no way to set courier id",
   "there is no way to see courier id", "new courier forces me to enter tracking id. it doesnt make sense. i
   should be able to just create a new courier without label profile", "check again all ui flow of parse

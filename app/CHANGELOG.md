@@ -40,6 +40,20 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.10.0-beta.4 — 2026-12-17
+
+### Day screen
+- [Changed] A file changed outside Packing is used as it is, with a warning
+  The yellow card says orders.csv was changed outside the program: it is used as it is; every change to the date goes ahead, and the next save writes the file again, so the card goes. Accept is gone. A file that does not agree with day.toml is still named as damage, and a missing one still takes no change until Read labels again.
+- [Changed] A changed input PDF is used as it is, with a warning
+  Amend, reprint, Read labels again and a missing group PDF use it; only a missing input stops them.
+
+### Data files
+- [Changed] A day.toml edited by hand is read as it is, with a warning
+  Its seal may be wrong or missing: the Day screen says day.toml was changed outside the program: it is used as it is, and the next save seals it again.
+- [Changed] A hash_sha256 in day.toml that is not a SHA-256 is read
+  Any text but an empty one: a hand-made date opens, and its input is warned about as changed.
+
 ## 0.10.0-beta.3 — 2026-12-17
 
 ### Reading labels

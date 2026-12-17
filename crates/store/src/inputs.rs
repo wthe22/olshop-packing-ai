@@ -74,10 +74,11 @@ pub fn live_inputs(day: &Day) -> Vec<String> {
 /// file, synced, hashed and renamed. A source whose bytes are not the ones read is not copied.
 pub fn copy_in(copy: &CopyIn, dir: &Path) -> Result<(), StoreError> {
     let target = dir.join(&copy.file);
-    if target.is_file() && sha256_of(&target)? == copy.sha256 {
+    let source = copy.source.as_path();
+    // The stored input itself, changed since it was read, is kept as it is: only warned about.
+    if target.is_file() && (target == source || sha256_of(&target)? == copy.sha256) {
         return Ok(());
     }
-    let source = copy.source.as_path();
     let changed = || StoreError::InputChanged {
         path: source.to_path_buf(),
     };
@@ -107,7 +108,8 @@ pub enum InputState {
     Changed,
 }
 
-/// An input of a live batch that cannot be used: amend, reprint and restore stop on it.
+/// An input of a live batch that is missing, which amend, reprint and restore stop on, or changed
+/// since it was saved, which is warned about and used as it is.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InputProblem {
     pub batch: BatchId,

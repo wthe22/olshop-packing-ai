@@ -42,9 +42,9 @@ pub(crate) fn overview(state: &AppState, day: &str) -> Result<DayOverview, Strin
         let older = older_data(&data.dir).map_err(|error| error.to_string())?;
         let older = view::older_views(&data.dir, &older);
         data.open_day(date)?;
-        let choice = data.file_choices.get(&date).cloned();
+        let read_only = data.is_read_only(date);
         let open = data.open_day(date)?;
-        let files = edited::note(open, choice.as_ref());
+        let files = edited::note(open, read_only);
         Ok(view::overview(open, older, files, &accounts))
     })
 }

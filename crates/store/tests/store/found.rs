@@ -139,7 +139,7 @@ fn a_damaged_day_toml_is_named() {
     commit_batch(&folder, batch(1, outputs(1)), false, "one");
     let day_toml = folder.dir().join(DAY_TOML);
     let text = fs::read_to_string(&day_toml).unwrap();
-    fs::write(&day_toml, format!("# a note\n{text}")).unwrap();
+    fs::write(&day_toml, format!("not toml [\n{text}")).unwrap();
     let mut summaries = Summaries::default();
     summaries.take_in(data.path(), date(2026, 10, 7)).unwrap();
     assert_eq!(summaries.orders(date(2026, 10, 7)), Some(0));

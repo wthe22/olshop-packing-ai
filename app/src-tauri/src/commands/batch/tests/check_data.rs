@@ -10,7 +10,7 @@ fn a_date_whose_shops_no_account_lists_is_still_checked_and_its_label_order_fixe
     read(&state);
     save(&state);
     let folder = DateFolder::new(&program.path().join("data"), date());
-    let mut files = DateFiles::read(&folder, false).unwrap();
+    let mut files = DateFiles::read(&folder).unwrap();
     let mut before = files.day().clone();
     for live in before.live.values_mut() {
         live.saved.sort_rule.label_order = None;

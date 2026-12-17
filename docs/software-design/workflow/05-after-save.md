@@ -92,8 +92,8 @@ PDF 2 of 5, page 3 of 24*, the PDFs counted over all the date's batches). Read-o
    ([D-APP-53](../decisions/date-files.md)), its Order ID included: it is paired with its label by the page
    it starts on ([D-APP-61](../decisions/date-files.md)). A page that reads otherwise than it was saved stays
    as saved. An order whose logo or tag the rules do not know keeps its
-   courier; one whose shop no account lists keeps its shop. An input that is missing or changed stops the
-   step, with the file named.
+   courier; one whose shop no account lists keeps its shop. An input that is missing stops the step, with the
+   file named; one changed since it was saved is read as it is ([D-APP-68](../decisions/date-files.md)).
 3. Write the three files into the working folder ([save](../data/save.md#a-change)); each content keeps the `OrderContentID` its batch's save gave it
    ([files](../data/files.md#order-contentstoml)).
 4. Verify every live batch (V2–V4), and each group PDF still in the date folder (V5), which stays as it is

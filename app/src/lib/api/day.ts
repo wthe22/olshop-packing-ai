@@ -89,18 +89,18 @@ export interface DayOverview {
   files: FilesNote;
 }
 
-// The date's `orders.csv` or `order-contents.toml` changed outside the program or missing; none once
-// the owner answered **Accept**.
+// The date's `orders.csv` or `order-contents.toml` changed outside the program, read as it is and
+// only warned about, or missing; none once a save writes them again.
 export interface FilesNote {
   files: { file: string; missing: boolean }[];
   // The owner answered *Read only*: nothing of the date is written until the program starts again.
   read_only: boolean;
 }
 
-export type FilesChoice = "accept" | "read_only";
+export type FilesChoice = "read_only";
 
 export const answerFiles = (day: string, choice: FilesChoice): Promise<void> =>
-  invoke({ accept: "accept_files", read_only: "files_read_only" }[choice], { day });
+  invoke({ read_only: "files_read_only" }[choice], { day });
 
 // What **Read labels again** did: the files written, or the verifier's findings (nothing kept).
 export interface ReadAgainResult {

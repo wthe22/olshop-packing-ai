@@ -38,7 +38,7 @@ impl OpenDay {
         let workflows = program::workflows(&data)?;
         let lock = DataLock::acquire(&data)?;
         let folder = DateFolder::new(&data, options.day());
-        let files = open_date(&folder, false)?.files;
+        let files = open_date(&folder)?.files;
         Ok(OpenDay {
             folder,
             files,

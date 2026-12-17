@@ -54,35 +54,34 @@ fn rename_shop(folder: &DateFolder) {
 }
 
 #[test]
-fn a_changed_file_is_named_and_accept_takes_it_until_the_next_write() {
-    let (_program, state, folder) = saved_folder("app-files-accept");
+fn a_changed_file_is_named_read_as_it_is_and_written_again_by_the_next_write() {
+    let (_program, state, folder) = saved_folder("app-files-changed");
     assert_eq!(shown(&state), json!({ "files": [], "read_only": false }));
     rename_shop(&folder);
     assert_eq!(
         shown(&state),
         json!({ "files": [{ "file": ORDERS_CSV, "missing": false }], "read_only": false })
     );
-    assert!(
-        printed(&state).is_err(),
-        "a changed file is not written over"
-    );
-    accept(&state, DAY).unwrap();
-    assert_eq!(shown(&state)["files"], json!([]));
     printed(&state).unwrap();
+    assert_eq!(
+        shown(&state)["files"],
+        json!([]),
+        "written again: as day.toml says"
+    );
     let text = fs::read_to_string(folder.dir().join(ORDERS_CSV)).unwrap();
     assert!(text.contains("Toko Beta") && !text.contains('\r'), "{text}");
 }
 
 #[test]
-fn a_missing_file_cannot_be_accepted_and_read_only_refuses_every_write() {
+fn a_missing_file_stops_every_write_and_read_only_refuses_them_too() {
     let (_program, state, folder) = saved_folder("app-files-read-only");
     fs::remove_file(folder.dir().join(ORDER_CONTENTS_TOML)).unwrap();
     assert_eq!(
         shown(&state)["files"],
         json!([{ "file": ORDER_CONTENTS_TOML, "missing": true }])
     );
-    let refused = accept(&state, DAY).unwrap_err();
-    assert!(refused.contains("is missing"), "{refused}");
+    let refused = printed(&state).unwrap_err();
+    assert!(refused.contains("missing"), "{refused}");
     read_only(&state, DAY).unwrap();
     assert_eq!(shown(&state)["read_only"], true);
     assert_eq!(printed(&state), Err(DATE_READ_ONLY.to_string()));
@@ -90,36 +89,14 @@ fn a_missing_file_cannot_be_accepted_and_read_only_refuses_every_write() {
 }
 
 #[test]
-fn a_change_that_disagrees_with_day_toml_is_not_accepted() {
+fn a_change_that_disagrees_with_day_toml_is_damage_and_takes_no_write() {
     let (_program, state, folder) = saved_folder("app-files-disagree");
     let csv = folder.dir().join(ORDERS_CSV);
     let text = fs::read_to_string(&csv).unwrap();
     let last = text.lines().last().unwrap().to_string();
     fs::write(&csv, format!("{text}{}\n", last.replacen("1,", "9,", 1))).unwrap();
-    let refused = accept(&state, DAY).unwrap_err();
-    assert!(
-        refused.contains("does not agree with day.toml"),
-        "{refused}"
-    );
-    assert!(
-        !state
-            .with_data(|data| Ok(data.is_accepted(date(2026, 10, 7))))
-            .unwrap()
-    );
-}
-
-#[test]
-fn a_file_changed_again_after_accept_is_asked_about_again() {
-    let (_program, state, folder) = saved_folder("app-files-again");
-    rename_shop(&folder);
-    accept(&state, DAY).unwrap();
-    assert_eq!(shown(&state)["files"], json!([]));
-    let csv = folder.dir().join(ORDERS_CSV);
-    let text = fs::read_to_string(&csv).unwrap();
-    fs::write(&csv, text.replace("Toko Beta", "Toko Gamma")).unwrap();
-    assert_eq!(
-        shown(&state)["files"],
-        json!([{ "file": ORDERS_CSV, "missing": false }])
-    );
-    assert!(printed(&state).is_err(), "the new change was not accepted");
+    assert!(printed(&state).is_err(), "a damaged date takes no write");
+    let problems =
+        serde_json::to_value(overview(&state, DAY).unwrap()).unwrap()["problems"].clone();
+    assert!(problems.to_string().contains(ORDERS_CSV), "{problems}");
 }

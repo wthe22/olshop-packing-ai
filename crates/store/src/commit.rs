@@ -62,8 +62,8 @@ impl DateFiles {
         }
     }
 
-    /// No damage, no commit of another copy since the read, and no file changed outside the
-    /// program unless accepted: a write of the date's outputs may go ahead.
+    /// No damage, no commit of another copy since the read, and neither `orders.csv` nor
+    /// `order-contents.toml` missing: a write of the date's outputs may go ahead.
     pub fn check_writable(&self) -> Result<(), StoreError> {
         self.check_unchanged()?;
         if !self.writable() {

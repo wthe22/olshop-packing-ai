@@ -2,14 +2,12 @@
 // **Read labels again** (day.md, *Read labels again*).
 
 export const dayFilesTexts = {
-  // A file of the date changed outside the program or missing, and the answers, each
-  // with what it does.
+  // A file of the date changed outside the program, read as it is, or missing, and the answers,
+  // each with what it does.
   fileChanged: (file: string, missing: boolean) =>
-    missing ? `${file} is missing` : `${file} was changed outside the program`,
+    missing ? `${file} is missing` : `${file} was changed outside the program: it is used as it is`,
   readAgain: "Read labels again",
   readAgainTitle: "Write orders.csv and order-contents.toml again from the stored input PDFs",
-  accept: "Accept",
-  acceptTitle: "Take the changed file as it is; the next save to this date writes it again",
   readOnly: "Read only",
   readOnlyTitle: "Show the files as they are and save nothing to this date until the program starts again",
   filesReadOnly: "Read only until the program starts again: nothing of this date is saved.",

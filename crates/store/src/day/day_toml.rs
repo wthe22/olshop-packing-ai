@@ -11,6 +11,7 @@ use packing_engine::schema::Schema;
 use serde::{Deserialize, Serialize};
 
 use super::numbered::Numbered;
+use crate::files::sha256_of_bytes;
 
 /// 3.1: the date's truth; a group's `press_print_time` and `is_printed`; an input's `shops`.
 /// 3.2: a batch's `left_out_pages`.
@@ -119,4 +120,15 @@ pub fn unseal(text: &str) -> Option<(&str, &str)> {
     let at = body.rfind('\n').map_or(0, |at| at + 1);
     let hex = body[at..].strip_prefix(SEAL)?.trim_end_matches('\r');
     Some((&text[..at], hex))
+}
+
+/// The text before the seal; all of it when its last line is no seal (a `day.toml` written by hand).
+pub(crate) fn body_of(text: &str) -> &str {
+    unseal(text).map_or(text, |(body, _)| body)
+}
+
+/// Whether the last line is a seal and names the SHA-256 of the text before it. One that does not
+/// hold is only warned about: the file was changed outside the program, and is read as it is.
+pub(crate) fn seal_holds(text: &str) -> bool {
+    unseal(text).is_some_and(|(body, seal)| sha256_of_bytes(body.as_bytes()).as_str() == seal)
 }

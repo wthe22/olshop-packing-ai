@@ -11,8 +11,8 @@ use serde::Deserialize;
 use crate::StoreError;
 use crate::archive::is_archived;
 use crate::day::{
-    DAY_TOML, Damage, DateText, Day, ORDER_CONTENTS_TOML, ORDERS_CSV, auto_increment_of, read_day,
-    unseal,
+    DAY_TOML, Damage, DateText, Day, ORDER_CONTENTS_TOML, ORDERS_CSV, auto_increment_of, body_of,
+    read_day, seal_holds, unseal,
 };
 use crate::files::sha256_of_bytes;
 use crate::inputs::{InputProblem, check_inputs, live_inputs};
@@ -64,7 +64,6 @@ pub struct DateFiles {
     pub(crate) seen: [Option<String>; 2],
     damage: Option<Damage>,
     changed: Vec<ChangedFile>,
-    accepted: bool,
 }
 
 impl DateFiles {
@@ -73,9 +72,9 @@ impl DateFiles {
         self.changed.clear();
     }
 
-    /// Read the date's files; damage is kept, not returned, so the date can still be viewed.
-    /// `accept` takes a changed file as it is.
-    pub fn read(folder: &DateFolder, accept: bool) -> Result<Self, StoreError> {
+    /// Read the date's files; damage is kept, not returned, so the date can still be viewed. A file
+    /// changed outside the program is read as it is, and named in [`DateFiles::changed`].
+    pub fn read(folder: &DateFolder) -> Result<Self, StoreError> {
         let mut files = DateFiles {
             folder: folder.clone(),
             day: Day::new(folder.date()),
@@ -83,7 +82,6 @@ impl DateFiles {
             seen: [None, None],
             damage: None,
             changed: Vec::new(),
-            accepted: accept,
         };
         let dir = folder.dir();
         let Some(day_text) = read_text(&dir.join(DAY_TOML))? else {
@@ -109,14 +107,12 @@ impl DateFiles {
             )
         };
         let result = match both {
-            _ if accept && not_text.is_some() => Err(Damage {
+            _ if not_text.is_some() => Err(Damage {
                 file: not_text.map_or(ORDERS_CSV, |(file, _)| file),
                 line: None,
                 reason: "it is not UTF-8 text; save it again as CSV UTF-8".into(),
             }),
-            Some(_) if files.changed.is_empty() || accept => read(both),
-            // A changed file that does not read is damage only once accepted.
-            Some(_) => read(both).or_else(|_| read(None)),
+            Some(_) => read(both),
             None => read(None),
         };
         match result {
@@ -151,18 +147,10 @@ impl DateFiles {
         &self.seen
     }
 
-    pub fn accepted(&self) -> bool {
-        self.accepted
-    }
-
-    /// Whether a change may be written: no damage, and no file changed outside the program unless
-    /// it was accepted (a missing one never is).
+    /// Whether a change may be written: no damage, and neither file missing. A file changed outside
+    /// the program is only warned about: it is read, and written, as it is.
     pub fn writable(&self) -> bool {
-        self.damage.is_none()
-            && self
-                .changed
-                .iter()
-                .all(|changed| self.accepted && !changed.missing)
+        self.damage.is_none() && self.changed.iter().all(|changed| !changed.missing)
     }
 
     /// Whether a file of the date on disk is no longer the one read: another copy of the app
@@ -199,9 +187,9 @@ pub struct OpenedDate {
 
 /// Open a date: its files read, and its inputs and outputs checked unless it is archived. Nothing is
 /// written: a change left unfinished is asked about at start.
-pub fn open_date(folder: &DateFolder, accept: bool) -> Result<OpenedDate, StoreError> {
+pub fn open_date(folder: &DateFolder) -> Result<OpenedDate, StoreError> {
     let dir = folder.dir();
-    let files = DateFiles::read(folder, accept)?;
+    let files = DateFiles::read(folder)?;
     let day = &files.day;
     let archived = is_archived(dir, &live_inputs(day));
     let checked = !archived && files.damage.is_none();
@@ -252,15 +240,19 @@ pub(crate) fn named_hashes(day: &str) -> Option<[String; 2]> {
         orders_csv_sha256: String,
         order_contents_sha256: String,
     }
-    let hashes = unseal(day).and_then(|(body, _)| toml::from_str::<Hashes>(body).ok())?;
+    let hashes = toml::from_str::<Hashes>(body_of(day)).ok()?;
     Some([hashes.orders_csv_sha256, hashes.order_contents_sha256])
 }
 
 fn changed(day: &str, [orders, contents]: [&Option<DataFile>; 2]) -> Vec<ChangedFile> {
+    let day_toml = (!seal_holds(day)).then_some(ChangedFile {
+        file: DAY_TOML,
+        missing: false,
+    });
     let Some([orders_want, contents_want]) = named_hashes(day) else {
-        return Vec::new();
+        return day_toml.into_iter().collect();
     };
-    [
+    let others = [
         (ORDERS_CSV, orders, orders_want),
         (ORDER_CONTENTS_TOML, contents, contents_want),
     ]
@@ -275,8 +267,8 @@ fn changed(day: &str, [orders, contents]: [&Option<DataFile>; 2]) -> Vec<Changed
             missing: false,
         }),
         Some(_) => None,
-    })
-    .collect()
+    });
+    day_toml.into_iter().chain(others).collect()
 }
 
 /// A file's text; none when it is not there.

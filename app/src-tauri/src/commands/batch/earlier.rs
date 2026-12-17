@@ -87,8 +87,8 @@ pub async fn check_day_before(app: AppHandle, day: String) -> Result<Vec<Earlier
 pub(crate) fn day_checked(state: &AppState, day: &str) -> Result<Vec<EarlierView>, String> {
     let date = date_of(day)?;
     let data_dir = state.with_data(|data| Ok(data.dir.clone()))?;
-    let files = DateFiles::read(&DateFolder::new(&data_dir, date), false)
-        .map_err(|error| error.to_string())?;
+    let files =
+        DateFiles::read(&DateFolder::new(&data_dir, date)).map_err(|error| error.to_string())?;
     if let Some(damage) = files.damage() {
         return Err(format!("This date cannot be read: {damage}"));
     }
@@ -123,8 +123,8 @@ fn found_before(
         .filter(|at| (from..date).contains(at))
         .rev()
     {
-        let files = DateFiles::read(&DateFolder::new(data_dir, at), false)
-            .map_err(|error| error.to_string())?;
+        let files =
+            DateFiles::read(&DateFolder::new(data_dir, at)).map_err(|error| error.to_string())?;
         if files.damage().is_some() {
             continue;
         }

@@ -90,7 +90,7 @@ fn a_change_left_unfinished_is_resumed_from_its_operation() {
     }
     assert!(day.output(GROUP_FILE).is_file());
     assert!(no_change_left(&day.folder));
-    let opened = open_date(&day.folder, false).unwrap();
+    let opened = open_date(&day.folder).unwrap();
     assert!(opened.outputs.is_empty(), "{:?}", opened.outputs);
 }
 

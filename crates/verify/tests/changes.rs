@@ -70,7 +70,10 @@ fn a_reprint_holds_exactly_its_orders_pages_in_their_order() {
             }
         }
     });
-    assert!(has(&changed, "has changed"), "{changed:?}");
+    assert!(
+        has(&changed, "cannot be read as a PDF"),
+        "changed, it is used as it is: here it is no PDF. {changed:?}"
+    );
     let other = reprint_toml([REPRINTED[1], REPRINTED[0]]);
     let misnamed = verify_a_reprint("reprint-named", &[6, 1], &other, |_| {});
     assert!(

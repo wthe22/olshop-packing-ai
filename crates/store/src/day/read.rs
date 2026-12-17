@@ -12,11 +12,10 @@ use packing_engine::record::{
 };
 use packing_engine::schema::{Schema, SchemaFit};
 
-use super::day_toml::{DAY_TOML_SCHEMA, LabelBatch, LabelPdf, Root, unseal};
+use super::day_toml::{DAY_TOML_SCHEMA, LabelBatch, LabelPdf, Root, body_of};
 use super::numbered::Numbered;
 use super::orders_csv::{Row, rows};
 use super::{DAY_TOML, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV, Reprint, contents_toml};
-use crate::files::sha256_of_bytes;
 
 /// What is wrong with a date's files: the file, the line when one is to blame, and why.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -36,7 +35,7 @@ impl fmt::Display for Damage {
 }
 
 /// The text of a date's files. Without `orders` and `contents` the date shows its batches with
-/// no orders: a file missing, or changed and not accepted yet, that does not read.
+/// no orders: `orders.csv` or `order-contents.toml` missing.
 pub struct DateText<'a> {
     pub day: &'a str,
     pub orders_and_contents: Option<(&'a str, &'a str)>,
@@ -103,11 +102,7 @@ fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
         line: None,
         reason,
     };
-    let (body, seal) =
-        unseal(text).ok_or_else(|| damage("its last line is not its seal".into()))?;
-    if sha256_of_bytes(body.as_bytes()).as_str() != seal {
-        return Err(damage("it was changed outside the program".into()));
-    }
+    let body = body_of(text);
     let root: Root = toml::from_str(body).map_err(|error| toml_damage(DAY_TOML, body, &error))?;
     match Schema::parse(&root.schema).map(|found| DAY_TOML_SCHEMA.fit(found)) {
         Some(SchemaFit::Reads) => {}

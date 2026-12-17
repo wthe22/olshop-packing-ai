@@ -50,8 +50,8 @@ Orders of an open draft are not searched: they are not saved.
 **Reprint** writes one PDF of the ticked orders' label pages.
 
 1. **Sources.** For each chosen order, read its date's files and take the copy its live
-   batch wrote: the input and the page range. An input that is missing or changed stops the
-   reprint with its name.
+   batch wrote: the input and the page range. An input that is missing stops the reprint with its
+   name; one changed since it was saved is used as it is, with a warning ([D-APP-68](../decisions/date-files.md)).
 2. **Order.** The orders in their original printing order: by date, batch, then their place in
    `orders.csv`.
 3. **Write** the pages, unchanged, into a working folder of **today's** date, named
