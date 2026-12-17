@@ -19,6 +19,12 @@ The status block holds the handoffs since the last release, newest first. A rele
   2026-12-17: "all schema changes go to next version, v0.11. then for this release only ui changes"; "i need
   a thorough review of day.toml schema". It opens v0.11, before the reminders' code, so every change to the
   date's files is one migration.
+- **v0.11 also: check the code of a one-off group** (Sort screen › **Add group**). The owner's words of
+  2026-12-17: "note this down for v0.11 check". A code in `config.toml` must be 1 to 3 letters or digits,
+  once in its rule ([config.md](../../software-design/rules-file/config.md)); a one-off group's code is taken
+  as typed (`app/src-tauri/src/commands/batch/plan_view.rs`, `PlanEdit::Add`): no length or character check,
+  none against the other groups' codes. It goes into the group PDF's name and `orders.csv`. Done: the same
+  check as the rules file, the refusal shown in the Add group form, with a test.
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
 - **Handoff of 2026-12-17 (latest) — v0.10.0-beta.3: a courier's ID, set and shown; New courier
