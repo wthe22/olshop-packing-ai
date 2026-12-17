@@ -107,7 +107,7 @@ Page {
   province: String                // part 1; empty: not printed or not read
   city: String                    // part 1
   district: String                // part 1
-  problem: Option<ProblemID>      // its problems, [[read.N]] in problems.toml
+  problem_id: Option<ProblemID>   // its problems, [[read.N]] in problems.toml
 }
 ```
 
@@ -116,13 +116,19 @@ Page {
 ```
 problems.toml {
   schema: String                                // "1.0"
-  read: Map<ProblemID, List<Problem>>           // [[read.N]]: the problems of the row whose cell is N
+  read: Map<ProblemID, PageProblems>            // [read.N]: the page whose problem_id is N
   verifier: Map<BatchID, List<VerifierError>>   // only on a batch saved anyway
 }
 
+PageProblems {                    // what the page's lines need, then its problems
+  pdf_id: PdfID
+  page: u16
+  order_id: String                // the copy's order; empty: a page in no copy, or none read or typed
+  shop: String                    // the order's shop; empty: no order, or no sender
+  problems: List<Problem>
+}
+
 Problem {
-  pdf_id: PdfID                   // where: the row's input
-  page: u16                       //   and page
   type: ProblemType
   answer: Option<String>          // the owner's, where the type takes one
   batch: Option<BatchID>          // saved_earlier: the batch that has the order
@@ -136,8 +142,21 @@ VerifierError {                   // a finding of the verifier as data
   page_start: Option<u16>
   page_end: Option<u16>
   order_id: Option<String>
+  shop: Option<String>            // the order's shop, when it names an order
   group: Option<String>           // PrintGroup.code
 }
+```
+
+```toml
+[read.3]
+pdf_id = 1
+page = 7
+order_id = "580000000000000001"
+shop = "Toko Alfa"
+problems = [
+  { type = "packing_list_next_page" },
+  { type = "no_tracking_id", answer = "JY0000001234" },
+]
 ```
 
 | `type` | The `answer` |
@@ -153,6 +172,10 @@ VerifierError {                   // a finding of the verifier as data
 
 ## `summary.toml`
 
+Every summary is made from `day.toml`, `summary.toml` and `problems.toml`, never from `pages.csv`: of a batch,
+of a date and of many dates, of all accounts or of one. It counts by shop; a summary of all accounts adds
+the shops up, one account's adds its shops, found in `config.toml` when shown. Units are the picks summed.
+
 ```
 summary.toml {
   schema: String                  // "1.0"
@@ -167,28 +190,38 @@ summary.toml {
 
 OrderContent { items: List<ItemPick> }   // sorted by name, variant, quantity
 
-PdfSummary {                      // a batch's orders, ship-by dates and couriers are its inputs' summed
+PdfSummary {                      // an input, shared by the shops of its orders
   order_count: u16                // its copies written
-  left_out_pages: u16             // its pages not written
+  shops: List<String>             // the shops of its orders, each once, sorted
+  left_out: List<LeftOutCount>    // its pages not written, by why: the ledger's brackets
+  problems: List<ProblemCount>    // its read problems, by type
+  verifier_errors: u16            // the verifier's errors naming it
+}
+
+LeftOutCount { type: ProblemType, pages: u16 }
+ProblemCount { type: ProblemType, count: u16 }
+
+BatchSummary {
+  group_files: List<GroupFile>    // the groups with a file, in PrintBatch.groups' order
+  shops: List<ShopSummary>        // the batch's orders, by shop
+}
+
+GroupFile { code: String, output_path: Path }    // the group PDF's name
+
+ShopSummary {
+  shop: String                    // as pages.csv holds it; empty: no sender
+  order_count: u16
   earliest_ship_by_date: Option<Date>
   latest_ship_by_date: Option<Date>
   couriers: List<CourierStats>    // most orders first
-  shops: List<ShopStats>          // most orders first
-  problems: List<ProblemCount>
+  picking_list: List<ItemPick>    // its units per item
+  groups: List<GroupSummary>      // its orders in each group that has any
 }
 
 CourierStats { courier: Option<CourierCode>, orders: u16 }   // none: Unknown
-ShopStats { name: String, orders: u16, units: u16 }          // name as pages.csv holds it
-ProblemCount { type: ProblemType, orders: u16 }
-
-BatchSummary {
-  picking_list: List<ItemPick>    // units per item over the batch
-  groups: List<GroupSummary>      // the groups with a file, in PrintBatch.groups' order
-}
 
 GroupSummary {
   code: String                    // PrintGroup.code
-  output_path: Path               // the group PDF's name
   order_count: u16
   order_contents: List<OrderContentSummary>   // each content once, in the order it is first printed
 }
