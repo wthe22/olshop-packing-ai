@@ -69,10 +69,23 @@ Before the owner sees it:
   still raised. The owner is never left to ask "any problems?", "is it
   slow?", "are the names alike?".
 
-Show it as filled-in files: a normal date and the worst real cases, with made-up values. Then what changes
-against today, then at most five questions, each with a recommendation; one that can wait until the build is
-listed apart, drawn on its default. A choice a decision in force already answers is no question: the draft
-names the decision and follows it. The owner's review takes 20 minutes.
+**The first screen is the owner's review.** A draft opens with one screen, about 40 lines, in plain words,
+and the owner reads that first:
+
+- **What changes for the owner:** three lines at most.
+- **Outcomes:** the count ("34 cases, 5 outcomes, none new"), then only the cases that are new or changed,
+  each with what happens.
+- **What it adds:** files, fields, states and choices put to the owner, today against the draft, each with
+  the owner's words that ask for it.
+- **Against a decision in force:** one line each, or "none".
+- **Questions:** at most five, each a short scenario with a recommendation; one that can wait until the
+  build is listed apart, drawn on its default. A choice a decision in force already answers is no question:
+  one line names the decision the draft follows.
+
+Every number on it is counted from the draft, never guessed, and the reviewer checks each line of it
+against what stands below. Below it is the reference, opened only when a line of the first screen looks
+wrong: the filled-in files (a normal date and the worst real cases, with made-up values), the types, every
+case, who reads and writes what, the migration. The owner's review takes 20 minutes.
 
 ## Review 3: the owner's corrections
 
