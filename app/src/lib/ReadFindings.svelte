@@ -7,7 +7,7 @@
   import type { RepeatView } from "./api/batch";
   import type { ReportView, SummaryKind } from "./api/read";
   import { findingRows, fixedCount, isProblem, type FindingRow, type ProblemKind } from "./findings";
-  import { leftOutRows, same } from "./repeats";
+  import { leftAsRepeats, leftOutRows } from "./repeats";
   import FindingTable from "./FindingTable.svelte";
   import FoldButton from "./FoldButton.svelte";
   import LeftOutTable from "./LeftOutTable.svelte";
@@ -37,7 +37,7 @@
 
   const words = texts.findings;
   const rows = $derived(findingRows(report));
-  const leftOut = $derived(leftOutRows(same(repeats), names));
+  const leftOut = $derived(leftOutRows(leftAsRepeats(repeats), names));
   // The rows whose tables are open, by kind.
   let opened = $state<SummaryKind[]>([]);
 

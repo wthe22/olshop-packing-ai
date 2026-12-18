@@ -57,6 +57,10 @@ The reviewer's pass, at 1093 × 580 and 1920 × 1000, 240 orders over 8 dates, o
   words: "i can just directly print it after searching and opening it"), the form fixed while the list
   scrolls.
 
+Found while taking the guide's pictures again: the read's *3 repeated copies left out* opened a table of one
+row, as the table left out an order still waiting for its pick that the count counted. The table now lists
+what the count counts, as the Sort screen and the Day card do (the agent's: a count and its table agree).
+
 ## The logo question
 
 Reworked 2026-12-18 from a walk the owner asked for: *"test if parser is blank, how pleasant/unpleasant the

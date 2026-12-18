@@ -13,8 +13,11 @@ export type ChangedOrder = RepeatView & { difference: NonNullable<RepeatView["di
 export const changed = (repeats: RepeatView[]): ChangedOrder[] =>
   repeats.filter((order): order is ChangedOrder => order.difference !== null);
 
-// The orders whose copies print the same: the first copy kept, the others left out.
-export const same = (repeats: RepeatView[]): RepeatView[] => repeats.filter((order) => order.difference === null);
+// The orders with copies left out as repeats, as the read's warning counts them: every repeated order
+// but one that keeps its earlier batch's copy, whose copies are left out as saved earlier. An order
+// still waiting for its pick is among them with its first copy kept, as it is saved if ignored.
+export const leftAsRepeats = (repeats: RepeatView[]): RepeatView[] =>
+  repeats.filter((order) => order.kept !== null || order.saved === null);
 
 // A copy left out, a row of its table: the order, the copy's file and pages, and the copy kept, by its
 // file and first page, or the batch of the date that saved the order, or none.

@@ -54,6 +54,8 @@ with the code:
   answered wrongly before shows.
 - [Improved] A batch-only answer says Parse rules keep it
   Under the courier, Order ID and tracking-ID questions, so it is clear why the next batch asks again.
+- [Fixed] The repeated copies' table lists every copy its count counts
+  An order whose copies differ is in it too, its first copy kept until it is picked.
 
 ### Search
 - [Removed] Ticks, Select all and Reprint

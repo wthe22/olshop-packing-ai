@@ -125,34 +125,42 @@ try {
   await until(shows("labels-repeat-2.pdf"));
   await picture("02-new-batch.png");
   await click("Read labels");
-  // The first read asks which account each shop belongs to: with no account yet, each starts on a
-  // new account of its own.
+  // The read stops on its problems: the shops with no account yet, and order 103, printed again with
+  // another courier. With no account yet, each shop starts on a new account of its own.
+  await until(shows("orders from a shop with no account"));
+  await click("Fix");
   await until(shows("Which account are these orders for?"));
   await wait(400);
   await picture("10-shop-prompt.png");
-  await click("Continue");
-  // The repeats stay on the file list: the copies that print the same, and order 103 printed again
-  // with another courier, which waits for a pick.
-  await until(shows("Changed orders"));
+  await click("Save", '[role="dialog"] button');
+  // The repeats stay on the file list: the copies that print the same, a warning with its table open,
+  // and order 103, which waits for a pick.
+  await until(shows("fixed: read again"));
+  await click("repeated copies left out");
+  await wait(400);
   await picture("03-repeats.png");
-  await run(`document.querySelectorAll('input[type="radio"]')[2].click()`);
+  await click("Fix");
+  await until(shows("Which copy of this order is saved?"));
+  await run(`document.querySelector('[role="dialog"] input[type="radio"]').click()`);
+  // The pick is sent at once; **Close** is off until it is kept.
   await until(
-    `[...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Continue" && !b.disabled)`,
+    `[...document.querySelectorAll('[role="dialog"] button')].some((b) => b.textContent.trim() === "Close" && !b.disabled)`,
   );
-  await click("Continue");
+  await click("Close", '[role="dialog"] button');
+  await click("Read labels");
   await until(shows("Save batch"));
-  await click("▸");
+  await wait(400);
   await picture("04-plan.png");
   await click("Save batch");
-  await until(shows("Batch 1 saved"));
-  await click("Left out: ");
-  await run(`document.querySelector(".row > button.expand").click()`);
+  await until(shows("Revert"));
+  await click("3 copies left out");
+  await run(`document.querySelector("main button.expand").click()`);
   await wait(300);
   await picture("05-day.png");
 
   await click("Search");
   await until(shows("Last 7 days"));
-  await click("Search", ".search .scope button");
+  await click("Search", ".search .run button");
   await until(shows("orders in 1 batch"));
   await run(`document.querySelector(".search .cards .card button.expand").click()`);
   await wait(400);
@@ -162,12 +170,10 @@ try {
   await until(shows("+ Add shop"));
   await wait(800);
   await picture("11-accounts.png");
-  await click("Close");
 
   await click("Sort rules");
   await until(shows("Order matters"));
   await picture("07-sort-rules.png");
-  await click("Close");
 
   await click("Settings");
   await until(shows("Light, dark, or the same as Windows."));

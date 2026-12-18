@@ -151,12 +151,13 @@ row for each such shop name, and a row for each file whose labels show no shop n
 An order can be in the files more than once: a download printed again from the seller centre, or an
 order printed again after its shipping changed.
 
-- **The same orders in two files** (one may be a download printed again): both files are marked *Same orders as file 2*,
-  and only the first file's copies are kept. Take one off and read again if one was a mistake.
+- **The same orders in two files** (one may be a download printed again): the warning *2 files hold the
+  same orders* names them, and only the first file's copies are kept. Take one off and read again if one
+  was a mistake.
 - **Copies that print the same** are kept once, the first; the warning "2 repeated copies left out ▸"
-  opens a table of them: each order, the copy left out and the copy kept, by file and page, as the
-  Sort screen and the Day card do. Point at a cut file name to read it whole.
-  Each file with a repeat says how many of its orders are also in which file.
+  opens a table of every copy left out: each order, the copy left out and the copy kept, by file and page,
+  as the Sort screen and the Day card do. An order whose copies differ is there too, its first copy kept
+  until it is picked. Point at a cut file name to read it whole.
 - **Copies that differ**, an order printed again with something else, are a problem, *orders whose
   copies differ*; its **Fix** lists each copy: its file and page, courier and tracking ID. Check the order
   in the seller centre and pick the copy to save, or **Leave out, save it later**. Ignored, the first copy
