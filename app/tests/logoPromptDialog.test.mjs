@@ -17,7 +17,7 @@ const { default: LogoPrompt } = await import("../src/lib/LogoPrompt.svelte");
 
 const on = (courier, courier_name, name) => ({ courier, courier_name, name });
 const draw = (logo, onNewCourier = async () => null, profiles = [on("jnt", "J&T Express", "Default")], onAnswer = () => {}) =>
-  render(LogoPrompt, { logo, profiles, taken: ["jnt", "j-t-express"], onAnswer, onNewCourier, onSkipAll: () => {} });
+  render(LogoPrompt, { logo, profiles, taken: ["jnt", "j-t-express"], onAnswer, onNewCourier, endLabel: "Close", onEnd: () => {} });
 
 const words = texts.couriers;
 const logo = { hash: "0123456789abcdef", pages: 1, orders: 1, picture: null, page: null, tracking_id: "TG0000001234" };

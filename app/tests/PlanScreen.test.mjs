@@ -9,7 +9,7 @@
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 
 import { useBackend } from "./backend.mjs";
 
@@ -91,7 +91,6 @@ function draw(props = {}) {
     read: read(),
     onSaved: (result) => pressed.push(["saved", result.batch]),
     onBack: () => pressed.push(["back"]),
-    onChangeRepeats: () => pressed.push(["repeats"]),
     onEditRule: () => pressed.push(["editRule"]),
     onCancel: () => pressed.push(["cancel"]),
     ...props,
@@ -113,7 +112,7 @@ test("the header names the batch and its counts, and the groups are listed in or
   );
   const codes = [...document.querySelectorAll("tbody .code")].map((cell) => cell.textContent);
   assert.deepEqual(codes, ["SN", "JX"]);
-  assert.ok(screen.getByText(texts.report.none));
+  assert.equal(screen.queryByText(texts.findings.warningsHead), null, "nothing found: no card");
 });
 
 test("a move sends its edit and draws the plan the back end answers", async () => {
@@ -239,25 +238,32 @@ test("the shops of the batch with their orders, and the input PDFs' fold opening
   ]);
 });
 
-test("the warnings are counted, and Details opens a table of each file's pages", async () => {
+test("the problems left are ignored, with no Fix; the warnings are counted, and a row opens its table", async () => {
   useBackend({});
   const report = {
-    summary: [{ kind: "missing_info", count: 1, batches: [] }],
+    summary: [
+      { kind: "no_tracking_id", count: 1, batches: [] },
+      { kind: "no_slip", count: 1, batches: [] },
+    ],
     files: [
       {
         path: "C:/labels/1.pdf",
         name: "labels_1.pdf",
         same_orders_as: [],
         used_in: [],
-        rows: [{ pages: [2, 2], order_id: "580000000000000001", what: [{ kind: "no_tracking_id" }] }],
+        rows: [
+          { pages: [2, 2], order_id: "580000000000000001", what: [{ kind: "no_tracking_id" }] },
+          { pages: [3, 3], order_id: "580000000000000002", what: [{ kind: "no_slip" }] },
+        ],
       },
     ],
   };
   draw({ read: read({ report }) });
-  assert.ok(screen.getByText(texts.report.summary.missing_info(1)));
-  assert.equal(screen.queryByText(texts.report.noTrackingId), null, "Details starts closed");
-  await fireEvent.click(button(texts.report.details));
-  assert.ok(screen.getByText(texts.report.noTrackingId));
+  assert.ok(screen.getByText(texts.findings.ignoredHead));
+  assert.ok(screen.getByText(texts.findings.warningsHead));
+  assert.equal(screen.queryByRole("button", { name: texts.findings.fix }), null);
+  assert.equal(screen.queryByText("580000000000000001"), null, "folded at first");
+  await fireEvent.click(button(texts.findings.row.no_tracking_id(1)));
   assert.ok(screen.getByText("580000000000000001"));
 });
 
@@ -299,7 +305,7 @@ test("the dates before, last under the groups: not checked, none when nothing wa
   assert.deepEqual(last, ["580000000000000105", texts.repeats.earlierDiffers("courier", texts.repeats.earlierEvery)]);
 });
 
-test("the copies left out are one line under the groups that opens a table, with Change beside it", async () => {
+test("the copies left out are a warning under the groups whose row opens a table", async () => {
   const copy = (n, page_start) => ({ copy: n, file: 1, page_start, page_end: page_start, courier: null, tracking_id: null });
   const repeat = {
     order_id: "580000000000000102",
@@ -310,8 +316,9 @@ test("the copies left out are one line under the groups that opens a table, with
     saved: null,
   };
   const other = { ...repeat, order_id: "580000000000000099", copies: [copy(1, 1), copy(2, 3)] };
-  const pressed = draw({ read: read({ repeats: [repeat, other] }) });
-  const fold = button(texts.repeats.leftOut(2));
+  const report = { summary: [{ kind: "repeats", count: 2, batches: [] }], files: [] };
+  draw({ read: read({ repeats: [repeat, other], report }) });
+  const fold = button(texts.findings.row.repeats(2));
   assert.equal(screen.queryByText("p. 4", { exact: false }), null, "folded at first");
   const groups = screen.getAllByRole("table")[0];
   assert.ok(groups.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING, "under the groups");
@@ -332,8 +339,6 @@ test("the copies left out are one line under the groups that opens a table, with
     ],
     "by Order ID, each page in a column of its own",
   );
-  await fireEvent.click(within(fold.parentElement).getByRole("button", { name: words.changeRepeats }));
-  assert.deepEqual(pressed, [["repeats"]]);
 });
 
 test("Back, Edit sort rule and an amend's Cancel amend are handed to the shell", async () => {

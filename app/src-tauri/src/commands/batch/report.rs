@@ -1,6 +1,6 @@
-//! What a read could not do, as New batch and the Plan screen show it: a count of each kind, and,
-//! per file, a row for each run of pages or order with what is wrong with it. The screen words
-//! each kind; nothing here is text.
+//! What a read found, as New batch and the Sort screen show it: a count of each kind, the problems
+//! (what a fix can put right) first, then the warnings; and, per file, a row for each run of pages
+//! or order with what is wrong with it. The screen words each kind; nothing here is text.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -13,6 +13,8 @@ use packing_engine::workflows::{Workflows, courier_name};
 use serde::Serialize;
 
 use packing_engine::batch_record::page_reason;
+
+use super::questions::carries_unseen_logo;
 
 #[derive(Serialize)]
 pub struct ReportView {
@@ -31,13 +33,19 @@ pub struct SummaryLine {
     batches: Vec<BatchId>,
 }
 
+/// The kinds in the order the screens list them: the problems, then the warnings.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum Kind {
+    UnknownLogo,
+    NoOrderId,
+    CourierUnknown,
+    NoTrackingId,
+    NoAccount,
+    Differs,
     NotRead,
     PackingList,
-    MissingInfo,
-    CourierDoubt,
+    NoArea,
     Typed,
     NoSlip,
     Split,
@@ -74,6 +82,12 @@ enum What {
     },
     NoTrackingId,
     CourierUnknown,
+    /// The label carries a header image the rules do not know.
+    UnknownLogo,
+    /// The label's shop is in no account.
+    NoAccount,
+    /// The order's copies differ and wait for the owner's pick.
+    Differs,
     /// The clues name no one courier: the logo's, and those whose form the tracking ID fits.
     CourierDoubt {
         logo: Option<String>,
@@ -107,12 +121,14 @@ impl What {
     fn kind(&self) -> Kind {
         match self {
             What::NotRead { reason } if *reason == PageReason::PackingList => Kind::PackingList,
+            What::NotRead { reason } if *reason == PageReason::NoOrderId => Kind::NoOrderId,
             What::NotRead { .. } => Kind::NotRead,
-            What::NoTrackingId | What::CourierUnknown | What::NoArea => Kind::MissingInfo,
-            What::CourierDoubt { logo, forms } if conflicting(logo.as_ref(), forms) => {
-                Kind::CourierDoubt
-            }
-            What::CourierDoubt { .. } => Kind::MissingInfo,
+            What::NoTrackingId => Kind::NoTrackingId,
+            What::CourierUnknown | What::CourierDoubt { .. } => Kind::CourierUnknown,
+            What::UnknownLogo => Kind::UnknownLogo,
+            What::NoAccount => Kind::NoAccount,
+            What::Differs => Kind::Differs,
+            What::NoArea => Kind::NoArea,
             What::Typed { .. } => Kind::Typed,
             What::NoSlip => Kind::NoSlip,
             What::Split => Kind::Split,
@@ -123,14 +139,8 @@ impl What {
     }
 }
 
-/// Whether the clues name two couriers: the logo one and the form another, or the tracking ID
-/// fits two forms. One clue alone names none, and is missing information.
-fn conflicting(logo: Option<&String>, forms: &[String]) -> bool {
-    forms.len() > 1 || (logo.is_some() && !forms.is_empty())
-}
-
-/// The report of the draft's read.
-pub(super) fn report(draft: &Draft, workflows: &Workflows) -> ReportView {
+/// The report of the draft's read; the logos of `skipped` are passed over for this batch.
+pub(super) fn report(draft: &Draft, workflows: &Workflows, skipped: &[String]) -> ReportView {
     let mut rows: Vec<(usize, ReportRow)> = page_rows(&draft.left_out_pages);
     let mut counts: BTreeMap<Kind, usize> = BTreeMap::new();
     for (_, row) in &rows {
@@ -142,7 +152,7 @@ pub(super) fn report(draft: &Draft, workflows: &Workflows) -> ReportView {
     let mut order_rows = Vec::new();
     for &at in &draft.orders.kept {
         let copy = &draft.copies[at];
-        order_rows.push((at, copy_what(draft, copy, workflows)));
+        order_rows.push((at, copy_what(draft, copy, workflows, skipped)));
     }
     let mut saved_in: BTreeMap<BatchId, BTreeSet<&str>> = BTreeMap::new();
     for left in &draft.orders.left_out {
@@ -155,6 +165,12 @@ pub(super) fn report(draft: &Draft, workflows: &Workflows) -> ReportView {
             }
         };
         order_rows.push((left.copy, vec![what]));
+    }
+    for at in waiting_picks(draft) {
+        match order_rows.iter_mut().find(|(copy, _)| *copy == at) {
+            Some((_, what)) => what.push(What::Differs),
+            None => order_rows.push((at, vec![What::Differs])),
+        }
     }
     for (at, what) in order_rows.into_iter().filter(|(_, what)| !what.is_empty()) {
         let copy = &draft.copies[at];
@@ -228,13 +244,27 @@ fn page_rows(left_out: &[LeftOutPage]) -> Vec<(usize, ReportRow)> {
     rows
 }
 
-/// What is wrong with a kept order's copy; none when nothing is.
-fn copy_what(draft: &Draft, copy: &Copy, workflows: &Workflows) -> Vec<What> {
+/// The first copy of each order whose copies differ and that the owner has not picked for.
+fn waiting_picks(draft: &Draft) -> Vec<usize> {
+    (draft.orders.repeats.iter())
+        .filter(|repeat| repeat.difference.is_some())
+        .filter(|repeat| !draft.choices.by_hand.contains_key(&repeat.order_id))
+        .filter_map(|repeat| repeat.copies.first().copied())
+        .collect()
+}
+
+/// What is wrong with a kept order's copy; none when nothing is. A label with an unknown logo is the
+/// logo's problem, not its courier's.
+fn copy_what(draft: &Draft, copy: &Copy, workflows: &Workflows, skipped: &[String]) -> Vec<What> {
     let mut what = Vec::new();
+    let unseen = carries_unseen_logo(draft, copy, skipped);
+    if unseen {
+        what.push(What::UnknownLogo);
+    }
     if copy.tracking_id.is_none() {
         what.push(What::NoTrackingId);
     }
-    if copy.courier.is_none() {
+    if copy.courier.is_none() && !unseen {
         let doubt = doubt_of(draft, copy, workflows);
         let name =
             |code: &CourierCode| courier_name(&workflows.couriers, code.as_str()).to_string();
@@ -253,6 +283,9 @@ fn copy_what(draft: &Draft, copy: &Copy, workflows: &Workflows) -> Vec<What> {
     ];
     for (_, field) in given.into_iter().filter(|(given, _)| *given) {
         what.push(What::Typed { field });
+    }
+    if copy.account.is_none() && copy.sender.is_some() {
+        what.push(What::NoAccount);
     }
     if copy.slip_missing {
         what.push(What::NoSlip);

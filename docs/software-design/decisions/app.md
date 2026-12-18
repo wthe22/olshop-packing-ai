@@ -192,14 +192,14 @@ CPU slowed 4×: Select all had hung, and the Archive page was blank for seconds 
   label, no Order ID, another order's page), and stored with the batch (`day.toml` 3.2,
   `left_out_pages`, one migration) to show on the Day card. A label of a courier no clue names starts its
   own order. A label without a packing slip, or with it on the next page, is saved with a warning.
-- **Questions**, after the logos and tags: a label page with no Order ID (type it, or **Add form** to
-  `[order_id] forms` in `parser.toml`), an order with no tracking ID (type it, change its courier's form,
-  or **New courier**), orders whose clues name no courier or two (pick one, or **New courier**). A value
-  typed or picked is for this batch only: kept with it for **Read labels again**, asked again by a new
-  read or an amend. Each question has **Skip**, **Skip all** (the rest of its kind) and **Abort** (the read
-  is discarded).
-- **Warnings** are counted by kind ([D-UI-39](ui-screens.md)). Ship-by and weight not read are not
-  warned: many labels print none.
+- **Problems**, never asked during the read ([D-UI-49](ui-screens.md)): a logo no rule knows, a label page
+  with no Order ID (type it, or **Add form** to `[order_id] forms` in `parser.toml`), an order with no
+  tracking ID (type it, change its courier's form, or **New courier**), orders whose clues name no courier
+  or two (pick one, or **New courier**), a shop with no account, copies that differ. Each kind's **Fix**
+  asks them one at a time with **Skip** and **Close**. A value typed or picked is for this batch only:
+  kept with it for **Read labels**, asked again by an amend.
+- **Warnings** are counted by kind and need no fix ([D-UI-49](ui-screens.md)). Ship-by and weight not read
+  are not warned: many labels print none.
 - **Every order saved earlier today** no longer stops the read: those copies are left out, and **Save
   batch** of nothing is refused.
 

@@ -188,7 +188,8 @@ pub(crate) struct OpenDraft {
     pub entries: Vec<PlanEntry>,
     /// Each unseen logo's hash, and each unseen tag, with what the prompt shows of it.
     pub pictures: HashMap<String, Pictures>,
-    /// Unseen logos answered *I don't know*: the prompt asks no more about them.
+    /// Unseen logos passed over for this batch (their orders given a courier by a disabled
+    /// profile): no more a problem.
     pub skipped_logos: Vec<String>,
     /// A tick, a move, an added group or a label order changed the plan for this batch: it is saved as
     /// `Custom - Batch n`, and `draft.rule_name` stays the rule it came from.
@@ -358,6 +359,11 @@ impl AppState {
 
     pub(crate) fn clear_draft(&self) {
         *self.draft.lock().unwrap() = None;
+    }
+
+    /// The open draft, taken out: none is open after.
+    pub(crate) fn take_draft(&self) -> Option<OpenDraft> {
+        self.draft.lock().unwrap().take()
     }
 
     /// Remember the cancel flag of the running read.

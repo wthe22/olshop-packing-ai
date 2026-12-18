@@ -79,11 +79,12 @@ fn inputs() -> Vec<PathBuf> {
 fn read_with(state: &AppState, rule: &str) -> Result<ReadResult, String> {
     let reading = Reading {
         paths: inputs(),
+        first: Vec::new(),
         rule: rule.into(),
         redo: None,
         date: date(),
     };
-    read_into_draft(state, reading, |_| {}).map_err(|stop| stop.message)
+    read_into_draft(state, reading, |_| {}, &|_| {}).map_err(|stop| stop.message)
 }
 
 fn read(state: &AppState) -> ReadResult {
@@ -401,11 +402,12 @@ name = \"Harian\"
 
     let reading = Reading {
         paths: inputs(),
+        first: Vec::new(),
         rule: "default".into(),
         redo: None,
         date: "2026-10-09".parse().unwrap(),
     };
-    read_into_draft(&state, reading, |_| {}).unwrap();
+    read_into_draft(&state, reading, |_| {}, &|_| {}).unwrap();
     assert_eq!(
         sort_rules_of(&state).unwrap().preselected,
         "default",
@@ -414,7 +416,7 @@ name = \"Harian\"
 }
 
 #[test]
-fn a_logo_answer_is_remembered_in_the_rules_and_the_prompt_moves_on() {
+fn a_logo_answer_is_remembered_in_the_rules_and_i_dont_know_writes_nothing() {
     let Some((program, state, _guard)) = started("app-logo") else {
         return skipped();
     };
@@ -435,7 +437,11 @@ fn a_logo_answer_is_remembered_in_the_rules_and_the_prompt_moves_on() {
 
     let passed = answer_logo(&state, "fedcba9876543210", &LogoAnswer::Skip).unwrap();
     let asked: Vec<&str> = passed.logos.iter().map(|logo| logo.hash.as_str()).collect();
-    assert_eq!(asked, ["0123456789abcdef"], "*I don't know* asks no more");
+    assert_eq!(
+        asked,
+        ["0123456789abcdef", "fedcba9876543210"],
+        "*I don't know* leaves the problem"
+    );
     assert_eq!(
         passed.logos[0].picture, None,
         "no page carries the made-up logo"
@@ -633,6 +639,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
     assert_eq!(card["groups"].as_array().unwrap().len(), 2);
 }
 
+mod again;
 mod custom;
 mod disabled;
 mod questions;

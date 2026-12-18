@@ -179,25 +179,106 @@ impl Draft {
 /// Read the chosen files on the worker and work out the draft. A page that cannot be placed is
 /// left out; only a cancel or a file that cannot be read stops it.
 pub fn read_draft(request: ReadRequest<'_>) -> Result<Draft, BatchError> {
-    let paths: Vec<PathBuf> = request.files.iter().map(|f| f.path.clone()).collect();
-    let cancel = request.cancel;
+    let all: Vec<usize> = (0..request.files.len()).collect();
+    let pages = read_part(&request, &all, 0)?;
+    draft_of(&request, pages, &Choices::default())
+}
+
+/// A batch read again: the files that had problems first.
+pub struct FirstRead<'a> {
+    /// The files read first, by their place in the reading order.
+    pub first: Vec<usize>,
+    /// The earlier read's pages of every other file, numbered as the files now are; none when one of
+    /// them was not read then.
+    pub earlier: Option<Vec<PageItem>>,
+    /// The copies the owner picked in the earlier read, kept where they still apply.
+    pub choices: Choices,
+    /// Given the draft the first files make with `earlier`, once they are read and before the
+    /// others are.
+    pub early: &'a mut dyn FnMut(&Draft),
+}
+
+/// Read the files of `first` before the others, then work out the draft as [`read_draft`] does: the
+/// reading order stays the files' own.
+pub fn read_draft_first(
+    request: ReadRequest<'_>,
+    first: FirstRead<'_>,
+) -> Result<Draft, BatchError> {
+    let rest: Vec<usize> = (0..request.files.len())
+        .filter(|file| !first.first.contains(file))
+        .collect();
+    let mut pages = read_part(&request, &first.first, 0)?;
+    if let Some(earlier) = first
+        .earlier
+        .filter(|_| !first.first.is_empty() && !rest.is_empty())
+    {
+        let mut known = pages.clone();
+        known.extend(earlier);
+        known.sort_by_key(|(file, page, _)| (*file, *page));
+        (first.early)(&draft_of(&request, known, &first.choices)?);
+    }
+    pages.extend(read_part(&request, &rest, pages.len())?);
+    pages.sort_by_key(|(file, page, _)| (*file, *page));
+    draft_of(&request, pages, &first.choices)
+}
+
+/// The pages of `files` (places in the reading order), read on the worker; `done` pages of the
+/// batch were read before them, which the progress counts on from.
+fn read_part(
+    request: &ReadRequest<'_>,
+    files: &[usize],
+    done: usize,
+) -> Result<Vec<PageItem>, BatchError> {
+    if files.is_empty() {
+        return Ok(Vec::new());
+    }
+    let paths: Vec<PathBuf> = files
+        .iter()
+        .map(|&file| request.files[file].path.clone())
+        .collect();
+    let total: usize = request
+        .files
+        .iter()
+        .map(|file| usize::from(file.page_count))
+        .sum();
+    let cancel = request.cancel.clone();
     let rules = request.workflows.clone();
-    let progress = request.progress;
+    let progress = request.progress.clone();
     let pages = request.worker.run(move |pdfium| {
-        read::read_all(pdfium, &paths, &cancel, &rules, &mut |page, pages| {
-            let _ = progress.send(Progress { page, pages });
+        read::read_all(pdfium, &paths, &cancel, &rules, &mut |page, _| {
+            let _ = progress.send(Progress {
+                page: done + page,
+                pages: total,
+            });
         })
     })??;
+    Ok(pages
+        .into_iter()
+        .map(|(file, page, text)| (files[file], page, text))
+        .collect())
+}
+
+/// The draft the pages make, in reading order, with the owner's `choices` where they still apply.
+fn draft_of(
+    request: &ReadRequest<'_>,
+    pages: Vec<PageItem>,
+    choices: &Choices,
+) -> Result<Draft, BatchError> {
     let read = read_copies(pages.clone(), request.workflows, &request.given);
     let saved = saved_on(request.day, request.redo);
-    let choices = Choices::default();
-    let orders = sort_out(&read.copies, &saved, &choices)?;
+    let (choices, orders) = match sort_out(&read.copies, &saved, choices) {
+        Ok(orders) => (choices.clone(), orders),
+        Err(_) => (
+            Choices::default(),
+            sort_out(&read.copies, &saved, &Choices::default())?,
+        ),
+    };
     let mut draft = Draft {
-        files: request.files,
+        files: request.files.clone(),
         pages,
         copies: read.copies,
         left_out_pages: read.left_out,
-        given: request.given,
+        given: request.given.clone(),
         unseen_logos: read.unseen_logos,
         saved,
         choices,

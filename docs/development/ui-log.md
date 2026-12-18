@@ -18,6 +18,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 0 | | Reworked 2026-12-18 from the owner's request; the reviewer's pass fixed; waits for the owner's look |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
@@ -26,13 +27,32 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 | [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 1 | looks | Centred column and panel widths in alpha.20; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
-| [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | **Open:** not as expected ([R-UI-61](../reviews/ui.md)) |
+| [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | Replaced in 0.11 by [the read's problems and warnings](#the-reads-problems-and-warnings) |
 | [Repeated orders](#repeated-orders) | 0.10 | 1 | job | Reworked, nothing said since |
 | [Summary, the picks](#summary-the-picks) | 0.9 | 5 | looks | Accepted |
 | [PDF viewer](#pdf-viewer) | 0.9 | 2 | looks, words | Accepted |
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## The read's problems and warnings
+
+Reworked 2026-12-18 ([D-UI-49](../software-design/decisions/ui-screens.md)) from the owner's request, not a look
+at something shown: *"now its unclear where these fixes go"*. The read no longer stops to ask; each file says
+*OK*, *N problems* or *N warnings*; under the list a Problems card (a row a kind, each with **Fix**) and a
+Warnings card. The answers chose: the list waits for **Read labels** after a fix; the files with problems show
+as soon as they are read; the button *Ignore and continue*.
+
+The reviewer's pass, on pictures with seven long-named files and every kind found:
+
+- Fixed: the drop area kept its full height after files were listed and pushed the cards out of view at
+  1536 × 800 (now one slim line); a file of 3 pages said *7 warnings*, counting an order once per kind (now
+  each page or order once); an order no clue names had an empty *Clues* cell (now *No logo, tracking ID fits
+  none*); *13 fixed: read again* was small grey text (now the row's own size and colour); the question's
+  line broke *13 / orders* (now kept whole).
+- Kept, being the owner's earlier choices: the files with nothing on top (D-UI-39, the owner's words); the
+  tick *Check the 7 dates before* beside **Check** after a read (D-UI-47); the courier a clue names drawn in
+  bold on the question; red counts on *Problems ignored*, so it stays seen that they were ignored.
 
 ## Flow diagrams
 

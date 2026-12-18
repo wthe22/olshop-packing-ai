@@ -13,7 +13,6 @@
   import { listen } from "@tauri-apps/api/event";
   import { texts } from "../texts";
   import { planButtons, ruleChoices } from "./planFlow";
-  import ReadReport from "./ReadReport.svelte";
   import AddGroupForm from "./AddGroupForm.svelte";
   import LabelOrderEditor from "./LabelOrderEditor.svelte";
   import { describe } from "./labelOrder";
@@ -21,10 +20,8 @@
   import PlanRow from "./PlanRow.svelte";
   import SaveProgress from "./SaveProgress.svelte";
   import { findingsOf, type Findings } from "./saveCheck";
-  import { leftOutRows } from "./repeats";
-  import LeftOutTable from "./LeftOutTable.svelte";
+  import ReadFindings from "./ReadFindings.svelte";
   import DayTitle from "./DayTitle.svelte";
-  import FoldedList from "./FoldedList.svelte";
   import ReadSaved from "./ReadSaved.svelte";
 
   let {
@@ -34,7 +31,6 @@
     read,
     onSaved,
     onBack,
-    onChangeRepeats,
     onEditRule,
     onCancel,
   }: {
@@ -48,8 +44,6 @@
     // selection page — with the files still listed and the draft kept (a new *Read labels*
     // replaces it). Never asks and writes nothing.
     onBack: () => void;
-    // *Change* beside the copies left out: back to Repeated orders.
-    onChangeRepeats: () => void;
     // *Edit sort rule*: the Sort rules screen on this batch's rule; a save rebuilds the plan.
     onEditRule: () => void;
     // *Cancel amend* (bottom): leave the batch for the Day screen and discard its draft. Never
@@ -68,7 +62,6 @@
   // The read result is fixed for the life of the screen; the view is then updated by `plan`.
   // (`untrack`: the screen starts from it once; it is not a value the read keeps in step.)
   let view = $state<batch.PlanView>(untrack(() => read.plan));
-  const leftOut = $derived(leftOutRows(read.repeats, read.inputs.map((input) => input.name)));
   let expanded = $state<string[]>([]);
   // The batch's label order opened for a change under its line.
   let changingOrder = $state(false);
@@ -202,8 +195,6 @@
 
   <PlanInputs shops={read.shop_orders} inputs={read.inputs} />
 
-  <ReadReport report={read.report} />
-
   {#if error}
     <p class="error">{error}</p>
   {/if}
@@ -267,16 +258,9 @@
     <AddGroupForm onAdd={addGroup} onClose={() => (showAdd = false)} />
   {/if}
 
-  <!-- The copies left out and what *Check* on the file list found on the dates before, last, so their
-       tables never push a daily button down. -->
-  {#if leftOut.length > 0}
-    <FoldedList label={texts.repeats.leftOut(leftOut.length)}>
-      {#snippet beside()}
-        <button onclick={onChangeRepeats}>{texts.plan.changeRepeats}</button>
-      {/snippet}
-      <LeftOutTable copies={leftOut} />
-    </FoldedList>
-  {/if}
+  <!-- The problems ignored, the warnings and what *Check* on the file list found on the dates before,
+       last, so their tables never push a daily button down. -->
+  <ReadFindings report={read.report} repeats={read.repeats} names={read.inputs.map((input) => input.name)} />
   <ReadSaved earlier={read.earlier} />
 
   <!-- The foot stays in view at the window's bottom while the plan scrolls. -->

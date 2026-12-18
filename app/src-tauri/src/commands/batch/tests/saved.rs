@@ -18,11 +18,12 @@ use super::{date, day, save, skipped, started};
 fn read_files(state: &crate::AppState, names: &[&str], date: Date) -> Result<Value, String> {
     let reading = Reading {
         paths: names.iter().map(|name| testdata(name)).collect(),
+        first: Vec::new(),
         rule: "default".into(),
         redo: None,
         date,
     };
-    let read = read_into_draft(state, reading, |_| {}).map_err(|stop| stop.message)?;
+    let read = read_into_draft(state, reading, |_| {}, &|_| {}).map_err(|stop| stop.message)?;
     Ok(serde_json::to_value(read).unwrap())
 }
 

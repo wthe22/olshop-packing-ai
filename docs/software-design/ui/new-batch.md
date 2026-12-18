@@ -34,14 +34,17 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 - Files are read in the order of the list, sorted by file name (= download time and part number). **Read
   labels** needs at least one file.
 - **Check the 7 dates before**, a tick beside **Read labels**, off for each new batch and each amend:
-  ticked, the read also looks for the batch's orders on the 7 dates before once its questions are
-  answered ([Check: the dates before](duplicates.md#check-the-dates-before),
+  ticked, the read also looks for the batch's orders on the 7 dates before once every page is read
+  ([Check: the dates before](duplicates.md#check-the-dates-before),
   [D-UI-47](../decisions/ui-screens.md)), *Checking the 7 dates before* in the progress' place. A check
   that fails keeps the batch here with why.
-- **After the read** its questions are asked ([The read questions](#the-read-questions)). With nothing to
-  warn about, the Sort screen opens. Otherwise the batch stays here ([After the read](#after-the-read)).
-- **Continue** opens the Sort screen ([Sort](sort.md)). **Cancel** leaves the batch and returns to the Day screen; **Back** on the Sort screen returns here
-  with the files still listed, and **Read labels** reads them again from the start (plan changes are lost).
+- **The read never stops to ask** ([D-UI-49](../decisions/ui-screens.md)). With no problem left, the
+  Sort screen opens, warnings or not. Otherwise the batch stays here with its problems under the list
+  ([After the read](#after-the-read)).
+- **Read labels** can always be pressed while files are listed and none is marked: it reads again, the
+  files with problems first ([Reading](#reading)).
+- **Cancel** leaves the batch and returns to the Day screen; **Back** on the Sort screen returns here
+  with the files still listed (plan changes are lost by a new read).
 
 ## The amend's file list
 
@@ -65,9 +68,19 @@ area and the file list stay in place, and the progress bar stands under the list
 │  ███████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░         [Cancel]    │
 ```
 
-**Cancel** stops reading; nothing is written. A page the app cannot read never stops the read: it is
-asked about or left out ([D-APP-59](../decisions/app.md)). A mistake in `parser.toml` or `config.toml`
-stops it before the first page, with a card under the list:
+**Cancel** stops reading; nothing is written, and a read that stood before stays as it was. A page the app
+cannot read never stops the read: it is a problem or a warning ([D-APP-59](../decisions/app.md)).
+
+**Reading again.** Once a read stands, **Read labels** reads every file from the start again, with the
+rules as they now are: first the files with problems, in list order, then the rest. As soon as the files
+with problems are read, their rows and the cards show what they hold now, and the other files say
+*Reading* until they are read too. The progress line says which part it is in: *Reading the files with
+problems: page 12 of 57*, then *Reading the other files: page 80 of 257*. What was given for this batch
+(a value typed, a courier picked, a copy picked) is kept for the same files; a file taken off takes its
+values with it.
+
+A mistake in `parser.toml` or `config.toml` stops a read before the first page, with a card under the
+list:
 
 ```
 │  ┌──────────────────────────────────────────────────────────────────────────────────┐  │
@@ -85,44 +98,59 @@ read the same way, saying that `parser.toml` 1.0 could not be migrated and why.
 
 ## After the read
 
-A read that found something stays on the file list ([D-UI-39](../decisions/ui-screens.md)). The files it
-found nothing in come first, then the others, each keeping its number in the reading order. A file holding
-the same orders as another is marked *Same orders as file 3*; one whose every order a batch of this date
-saved, *Used in batch 1*. Under the list stands the **Warnings** card, then the repeats
-([Repeated orders](duplicates.md#after-the-read)) and **Check** of the 7 dates before:
+A read with a problem left stays on the file list ([D-UI-49](../decisions/ui-screens.md)). Each file says
+beside its name what the read found in it: *OK*, *3 problems* in red, or *2 warnings* in amber (a file with
+both says its problems). The files with nothing come first, then the others, each keeping its number in
+the reading order. Under the list stand the **Problems** card, the **Warnings** card, and **Check** of the
+7 dates before:
 
 ```
-│  ┌ Warnings ───────────────────────────────────────────────────── Details ▸ ┐            │
-│  │ • Cannot read 2 pages                                                   │            │
-│  │ • Cannot read all info of 1 order                                        │            │
-│  │ • 1 order has no packing list                                            │            │
-│  └──────────────────────────────────────────────────────────────────────────┘            │
+│  1  10-07_11-02-10_Shipping label+Packing slip_1.pdf  OK   200 pages  downloaded 11:02  [×] │
+│  3  10-07_11-05-40_Shipping label+Packing slip_3.pdf  2 warnings  57 pages  …           [×] │
+│  2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  3 problems  57 pages  …           [×] │
+│  ┌ Problems ─────────────────────────────────────────────────────────────────────────┐  │
+│  │   2  pages with no Order ID ▸          [Fix]                                      │  │
+│  │   1  order with no tracking ID ▸       [Fix]  1 fixed: read again                 │  │
+│  ├ Warnings ─────────────────────────────────────────────────────────────────────────┤  │
+│  │   3  orders with no packing list ▸                                                │  │
+│  │   1  order saved in batch 1, left out ▸                                           │  │
+│  └───────────────────────────────────────────────────────────────────────────────────┘  │
+│  Selected: 3 files · 314 pages   [ ] Check the 7 dates before  [Ignore and continue] [Read labels] │
 ```
 
-- **The lines**, one per kind with its count, in this order: pages left out, orders missing a tracking ID or
-  courier, conflicting courier clues, values given by hand, no packing list, the packing list on the next
-  page, a slip total that differs, repeated copies, orders saved earlier today, files with the same orders
-  ([outcomes](../workflow/outcomes.md#done-reading)).
-- **Details**, closed, opens a table per file, its head staying in view as it scrolls:
+- **A problem has a Fix; a warning needs none.** Each kind is a row: its count, what it counts, ▸ (closed
+  at first, it opens the table of its pages and orders: the file, the pages, the Order ID, and what more
+  is known, such as the clues or the totals), and on a problem **Fix**. The problems, in this order:
 
-  ```
-  Pages  Order ID             What
-  labels_1.pdf  Same orders as labels_2.pdf
-  1                           Not a label, left out
-  3      580000000000000803   No tracking ID read
-  5–6    580000000000000806   No packing list
-                              No area read
-  ```
+  | Row | Fix opens |
+  |---|---|
+  | *orders with an unknown logo* | [The logo prompt](#the-logo-prompt), a logo at a time |
+  | *pages with no Order ID* | [The Order ID question](#the-read-questions), a page at a time |
+  | *orders with an unknown courier* (no clue names it, or two do) | [The courier question](#the-read-questions), a group at a time |
+  | *orders with no tracking ID* | [The tracking-ID question](#the-read-questions), an order at a time |
+  | *orders from a shop with no account* | [The shop prompt](#the-shop-prompt), every shop at once |
+  | *orders whose copies differ* | [The pick](#the-pick) of the copy to save |
 
-  Each thing wrong is a line of its row. A page left out has no Order ID.
-- **Continue** takes the place of **Read labels** while the list is the one read. The file lines
-  follow their files: with a file taken off or added, a repeat stays while two of its copies are listed, the
-  files numbered as the list now stands; a read that is cancelled lets the earlier read go.
-- The Sort screen shows the same card ([Sort](sort.md)).
+  The warnings, in this order: pages left out (not a label, another order's page), packing list pages left
+  out, orders with no area read, values given by hand, no packing list, the packing list on the next page,
+  a slip total that differs, repeated copies left out (its table is the copies' table of
+  [Repeated orders](duplicates.md#after-the-read)), orders saved earlier today left out, files with the same
+  orders ([outcomes](../workflow/outcomes.md#done-reading)).
+- **A fix waits for Read labels.** What a fix gives is saved at once, where its question says
+  (Parse rules, Accounts, or this batch only), but the list does not change: the row says *1 fixed: read
+  again* after **Fix**, counted as the row is. **Read labels** reads again and the list shows what is left.
+- **Ignore and continue**, while a problem is left, opens the Sort screen with the batch as it is, every
+  fix given so far in it: what is left stays as it was read (a page left out, an order with no courier or
+  no tracking ID, under **No account**, or the first copy kept), and the Sort screen lists it as ignored.
+  With no problem left, **Continue** stands in its place (after **Back** from the Sort screen).
+- The rows follow their files: with a file taken off or added, the cards and **Continue** go until the
+  list is read again; a read that is cancelled keeps the read that stood.
+- The Sort screen shows the same cards, without **Fix**: *Problems ignored* and *Warnings* ([Sort](sort.md)).
 
 ## The logo prompt
 
-A header image the app has never seen is asked about once, before the Sort screen. Only images in the
+A header image the app has never seen is a problem, *orders with an unknown logo*; its **Fix** asks about
+each such image, one at a time, the count saying which of how many (*Logo 1 of 3*). Only images in the
 page's top 40 pt are asked about ([D-LABEL-9](../decisions/label.md)), so the frame, the barcodes and the
 QR never are. The picture is the image as printed, and the count says how many pages carry it:
 
@@ -130,7 +158,7 @@ QR never are. The picture is the image as printed, and the count says how many p
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Which courier is this logo?                                                           │
 │    [ SICEPAT EKSPRES ]                                 4 pages · 4 orders               │
-│    [J&T Express] [SiCepat] [SPX · Default] [SPX · Hemat] [New courier]   [Not a courier] [I don't know] [Skip all] │
+│    [J&T Express] [SiCepat] [SPX · Default] [SPX · Hemat] [New courier]   [Not a courier] [I don't know] [Close] │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -168,9 +196,8 @@ QR never are. The picture is the image as printed, and the count says how many p
   or form is said under the boxes and nothing is written. **Back** (and Esc) returns to the buttons.
 - **Not a courier** answers for a buying channel's strip (`tokopedia | TikTok`, `TikTok Shop`, `Shopee`, …):
   the hash goes to `not_courier.logos` and the image is never asked about again.
-- **I don't know** writes nothing: those orders save with no courier and are in the warning, and the image
-  is asked about again in the next batch. **Skip all** answers *I don't know* for the rest of this batch.
-  Esc skips that one image. The prompt never blocks the work.
+- **I don't know** writes nothing and shows the next image: the problem stays, and **Ignore and continue**
+  saves those orders with no courier. **Close** (and Esc) ends the fix; what was answered stays answered.
 - An instant-service label's header images are never asked about: they are channel strips. A real courier
   logo on an instant label that names another courier gives the courier question
   ([D-APP-60](../decisions/app.md)). There is no question about a tag.
@@ -179,10 +206,11 @@ QR never are. The picture is the image as printed, and the count says how many p
 
 ## The read questions
 
-After the logo prompt, before the shop prompt, the read asks about what its labels do not print
-([D-APP-59](../decisions/app.md)), one question at a time: each label page with no Order ID, then each order
-with no tracking ID, then each group of orders whose courier the clues do not name. The label page stands
-on the left, the answers on the right:
+The **Fix** of a problem about what the labels do not print ([D-APP-59](../decisions/app.md)) asks about
+it one question at a time: each label page with no Order ID, each group of orders whose courier the clues
+do not name, or each order with no tracking ID, the count saying which of how many (*2 of 5*). A question
+whose answer a rule just saved has fixed too (another page the new form fits) is not asked. The label page
+stands on the left, the answers on the right:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -193,27 +221,28 @@ on the left, the answers on the right:
 │  │   page)    │   For this batch only. A new read asks again.                          │
 │  │            │   [Use] [Add form]                                                     │
 │  └────────────┘   ─────────────────────────────────────────────────────────────────    │
-│                   [Skip] [Skip all]                                        [Abort]     │
+│                   [Skip]                                                   [Close]     │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **The box** starts on the token of the page most like the ID, as **New courier** drafts it. **Use** gives
-  the value typed to this batch only; it is kept with the batch, so **Read labels again** reads it, and a new
-  read or an amend asks again. A value refused (empty, or other than letters, digits and `-`) is said
+  the value typed to this batch only; it is kept with the batch, so **Read labels** reads it again, and a
+  new batch or an amend asks again. A value refused (empty, or other than letters, digits and `-`) is said
   under the box.
 - **Add form** (Order ID) opens a box for a regex every Order ID of this style fits, drafted from the page's
   token and with the same *Fits …* line as the courier form; **Save** adds it to `[order_id] forms` in
-  `parser.toml` ([parser](../rules-file/parser.md)) and reads the draft again, so every such page finds its
-  Order ID. **Change form** (tracking ID, of an order whose courier is known) opens that courier's form
+  `parser.toml` ([parser](../rules-file/parser.md)), so every such page finds its Order ID at the next
+  **Read labels**. **Change form** (tracking ID, of an order whose courier is known) opens that courier's form
   the same way; *The form is saved with J&T Express.* **New courier** (tracking ID, no courier) opens the
   courier form. **Back** and Esc return to the box.
 - *Which courier are these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
   fits SiCepat.*) and has a button per courier, those a clue names in bold, and **New courier**, whose
   *Tracking ID* may stay empty when the page shows none: the courier then comes with no label profile. A
   courier picked is for these orders in this batch only.
-- **Skip** (and Esc) passes over the question: the page is left out, the order keeps no tracking ID or
-  courier, and the warning counts it. **Skip all** passes over the rest of this kind. **Abort** discards the
-  read and returns to the file list, the files still listed.
+- **Skip** shows the next question of the same problem, the last one ending the fix. **Close** (and Esc)
+  ends it; what was answered stays answered. Nothing is passed over for good: an unanswered question stays
+  a problem until **Ignore and continue**, which leaves the page out, or the order with no tracking ID or
+  courier.
 - **Try disabled**, on the courier and tracking-ID questions while a label profile is off: see below. The
   Order ID question has none.
 
@@ -240,41 +269,46 @@ With several, **Back** stands under the last row.
 - *fits this label.* for one order, with *It reads the tracking ID SPXID000000001.* when it reads one the
   order lacks; *fits 3 of 4 orders.* when it names only some.
 - **Use** gives those orders the courier and the tracking IDs it reads, for this batch only, as a value
-  typed is: kept with the batch, asked again by a new read. On the logo prompt the image is passed over, as
-  **I don't know** does: the next batch asks about it again.
-- **Enable** switches the profile on in `parser.toml` and reads the batch again with it; every read after
+  typed is: kept with the batch, asked again by a new batch. On the logo prompt the image is passed over
+  for this batch: the next batch asks about it again.
+- **Enable** switches the profile on in `parser.toml`; the next **Read labels**, and every read after,
   names those labels.
 - **Back** returns to the question's own answers, to type or pick by hand.
 
 ## The shop prompt
 
-An order's account is its shop's ([accounts](../app/accounts.md#the-account-of-an-order)). After the read
-questions, before the Sort screen, one question has a row for each shop name no account has, each with one list
-([D-APP-37](../decisions/accounts.md)):
+An order's account is its shop's ([accounts](../app/accounts.md#the-account-of-an-order)). The **Fix** of
+*orders from a shop with no account* asks one question with a row for each shop name no account has, each
+with one list ([D-APP-37](../decisions/accounts.md)):
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │  Which account are these orders for?                                         │
-│  A shop is remembered with its account. Skip saves these orders under        │
-│  No account.                                                                 │
+│  A shop is remembered with its account.                                      │
 │  ──────────────────────────────────────────────────────────────────────────  │
 │  Toko Gamma                                  12 orders   [New account     ▾] │
 │                                                          [Toko Gamma       ] │
-│  [Abort]                                                   [Skip] [Continue] │
+│                                                              [Close] [Save]  │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **The list** of every row: the accounts, the new accounts other rows of the question name (*New: Toko
   Gamma*), and **New account**, which shows a box for the new account's name under the list.
 - **A shop**: one row per distinct name read ([reading](../labels/reading.md#the-sender)), shown as read
-  (not editable), with its orders. **New account** starts on the shop's name. **Continue** writes every shop
+  (not editable), with its orders. **New account** starts on the shop's name. **Save** writes every shop
   into `config.toml` with its account, so it is never asked again; a shop another copy of the app listed
   meanwhile keeps that account.
 - **Where a row starts**: with no account yet, a shop on **New account** with its name.
-- **Continue** is off until every row has an account and every new account a name; a name refused
-  ([accounts › Names](../app/accounts.md#names)) is said above the buttons. **Skip** (and `Esc`) goes on and
-  writes nothing: the rows' orders are under **No account**, their shop saved as read, and asked about again
-  at the next read ([D-APP-58](../decisions/accounts.md)). **Abort** discards the read and returns to the file
-  list, where a file can be taken off.
-- The plan is then counted with every order's account; a label with no sender is not asked about and its
-  order is under **No account**.
+- **Save** is off until every row has an account and every new account a name; a name refused
+  ([accounts › Names](../app/accounts.md#names)) is said above the buttons. **Close** (and `Esc`) writes
+  nothing: the problem stays, and **Ignore and continue** saves those orders under **No account**, their
+  shop saved as read, asked about again at the next batch ([D-APP-58](../decisions/accounts.md)).
+- A label with no sender is not asked about and its order is under **No account**.
+
+## The pick
+
+The **Fix** of *orders whose copies differ* lists each such order with its copies, as
+[Repeated orders](duplicates.md#after-the-read) draws them: a radio per copy (its file, pages, courier and
+tracking ID), *Leave out, save in a later batch*, and for an order a batch of this date saved, that batch's
+label to keep. A pick is kept for this batch and waits for **Read labels**, as a fix does. **Close** (and
+Esc) ends it. An order not picked keeps its first copy, or the label a batch of the date saved.

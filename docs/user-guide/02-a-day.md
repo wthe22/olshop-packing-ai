@@ -76,20 +76,26 @@ The **Day** screen shows what has been saved on the open date and is the way to 
      Click the mark to see what to do. **Read labels** stays grey until those files are taken off.
    - **×** takes a file off the list.
 3. Click **Read labels**. "Reading labels: page 143 of 257 (file 1 of 2)" and a progress bar stand under
-   the list; **Cancel** stops and writes nothing. A page that cannot be read never stops the batch: the
-   app asks about it, or leaves it out and says so.
-4. When nothing needs a look, the Sort screen opens. Otherwise the batch stays on the file list with a
-   **Warnings** card: one line per kind (*Cannot read 2 pages*, *1 order has no packing list*). **Details**
-   opens a table of each file's pages and orders and what is wrong with each. Files with something found
-   move to the bottom, keeping their numbers. **Continue** goes on.
+   the list; **Cancel** stops and writes nothing. The read never stops to ask.
+4. With no problem, the Sort screen opens, warnings or not. Otherwise the batch stays on the file list.
+   Each file says *OK*, *3 problems* (red) or *2 warnings* (amber); files with something found move to
+   the bottom, keeping their numbers. Under the list:
+   - **Problems**, a row a kind, such as *16 orders with an unknown courier*, each with **Fix**. **Fix**
+     asks that row's questions one at a time, the label page beside them (below). What you answer is used
+     at once, but the list stays until you click **Read labels** again; the row says *13 fixed: read
+     again*. **Read labels** reads the files with problems first and shows them as soon as they are read.
+   - **Warnings**, such as *4 orders with no packing list*: nothing to fix, just to know when packing.
+   - Click a row to see its orders and pages.
+   - **Ignore and continue** goes on with the problems left as read: a page left out, an order with no
+     courier or tracking ID, a shop under **No account**. The Sort screen lists them as *Problems ignored*.
 
 ### The logo prompt
 
 A courier is named from two clues, and only when they agree: the **logo** on the label and the form of
-its **tracking ID**. A logo the app has not seen is asked about once, before the plan:
-**Which courier is this logo?**, the logo as printed and "4 pages · 4 orders", then a button per
-label profile (one label layout of a courier: the courier's name, or *SPX · Hemat* when the courier has
-more than one), **Not a courier**, **I don't know** and **Skip all**.
+its **tracking ID**. A logo the app has not seen is a problem, *orders with an unknown logo*; its **Fix**
+asks about each such logo once: **Which courier is this logo?**, the logo as printed and "4 pages · 4
+orders", then a button per label profile (one label layout of a courier: the courier's name, or *SPX ·
+Hemat* when the courier has more than one), **Not a courier**, **I don't know** and **Close**.
 
 - **A profile's button** names those orders with its courier and is remembered in that profile in
   `parser.toml`, in the data folder.
@@ -102,13 +108,13 @@ more than one), **Not a courier**, **I don't know** and **Skip all**.
   The known strips are already in the file. An instant (same-day) label is read by its pickup code
   after `Kode Pengambilan`: Gojek when it prints `GKS`, otherwise the courier Instant. Its strip is never
   asked about.
-- **I don't know** (or **Esc**) writes nothing: the orders save without a courier and the logo is asked
-  about again next batch. **Skip all** does that for the rest of the batch.
+- **I don't know** writes nothing: the orders save without a courier and the logo is asked about again
+  next batch. **Close** (or **Esc**) ends the fix; the logos left stay a problem.
 
 ### Questions about the labels
 
-After the logos, the app asks about what a label does not print, one question at a time, with the label
-page beside it:
+The **Fix** of a row about what a label does not print asks one question at a time, with the label page
+beside it and "2 of 5" saying where you are:
 
 - **Which order is this page?** No Order ID was read. Type it and **Use** (this batch only), or **Add
   form** to teach the app this kind of Order ID for every read.
@@ -121,46 +127,47 @@ While a label profile is switched off, the logo, tracking ID and courier questio
 disabled**: each profile that is off is tried on the label. One that fits shows with **Use** (this batch
 only), **Enable** (switch it on and read again) and **Back** to answer by hand.
 
-**Skip** (or **Esc**) leaves it as read: the page is left out, the order keeps no tracking ID or courier.
-**Skip all** skips the rest of that kind. **Abort** drops the read; the files stay listed. Pages left out
-are listed on the Day card under **3 pages left out ▸**, to print by hand from the input PDF.
+**Skip** shows the next question; **Close** (or **Esc**) ends the fix. A question left unanswered stays a
+problem until **Ignore and continue**, which leaves it as read: the page is left out, the order keeps no
+tracking ID or courier. Pages left out are listed on the Day card under **3 pages left out ▸**, to print by
+hand from the input PDF.
 
 ### The shop prompt
 
 ![The shop prompt](images/10-shop-prompt.png)
 
-An order belongs to the account that lists the shop name on its label. After the questions and before
-the plan, **Which account are these orders for?** has a row for each shop name no account lists, and a row
-for each file whose labels show no shop name.
+An order belongs to the account that lists the shop name on its label. A shop name no account lists is a
+problem, *orders from a shop with no account*; its **Fix**, **Which account are these orders for?**, has a
+row for each such shop name, and a row for each file whose labels show no shop name.
 
 - A **shop** row shows the shop name as printed and its orders. Its list holds the accounts, a new account
   another row names (*New: Toko Gamma*), and **New account**, which opens a box for the name, starting on
   the shop name. The shop is remembered with its account in `config.toml` and never asked about again.
-- With no account yet, every shop starts on **New account** named after the shop: **Continue** makes them.
-- **Continue** is off until every row has an account. **Skip** (or `Esc`) goes on and remembers nothing:
-  those orders are saved under **No account**. **Abort** drops the read and returns to the file list.
+- With no account yet, every shop starts on **New account** named after the shop: **Save** makes them.
+- **Save** is off until every row has an account. **Close** (or `Esc`) remembers nothing; ignored, those
+  orders are saved under **No account**.
 
 ### Repeated orders
 
 ![Repeated orders on the file list](images/03-repeats.png)
 
 An order can be in the files more than once: a download printed again from the seller centre, or an
-order printed again after its shipping changed. After **Read labels** the batch then stays on the file
-list until it is settled.
+order printed again after its shipping changed.
 
 - **The same orders in two files** (one may be a reprint): both files are marked *Same orders as file 2*,
   and only the first file's copies are kept. Take one off and read again if one was a mistake.
-- **Copies that print the same** are kept once, the first; "2 copies left out ▸", under the changed
-  orders, opens a table of them: each order, the copy left out and the copy kept, by file and page, as the
+- **Copies that print the same** are kept once, the first; the warning "2 repeated copies left out ▸"
+  opens a table of them: each order, the copy left out and the copy kept, by file and page, as the
   Sort screen and the Day card do. Point at a cut file name to read it whole.
   Each file with a repeat says how many of its orders are also in which file.
-- **Changed orders** lists each copy of an order printed again with something else: its file and page,
-  courier and tracking ID. Check the order in the seller centre and pick the copy to save, or **Leave out,
-  save it later**. An order left out is not saved: once checked, read the file with its right copy as a
+- **Copies that differ**, an order printed again with something else, are a problem, *orders whose
+  copies differ*; its **Fix** lists each copy: its file and page, courier and tracking ID. Check the order
+  in the seller centre and pick the copy to save, or **Leave out, save it later**. Ignored, the first copy
+  is kept. An order left out is not saved: once checked, read the file with its right copy as a
   later batch; its other orders are already saved, so only that order goes in.
 - **An order saved earlier today**: printed the same, it is left out and counted on the Warnings card
-  (*12 orders already saved in batch 1, left out*). Printed otherwise, it waits in **Changed orders** as *Saved in batch 1*: **Keep batch 1's**
-  leaves it out, or pick the new copy to save it again in this batch.
+  (*12 orders saved in batch 1, left out*). Printed otherwise, its copies differ: in the **Fix**, **Keep
+  batch 1's** leaves it out, or pick the new copy to save it again in this batch.
 - **Check**, last under the list, looks for the batch's orders on the 7 dates before: one line counts them,
   "30 orders saved on the 7 dates before ▸ ⚠ 18 the same on every date · 12 differ on some date", and a
   press on it opens a table, an order a row with the dates that saved it and its label: *Same*, or what
@@ -168,8 +175,7 @@ list until it is settled.
   could ship twice. When every order was saved on the same dates, the line says them once. It only warns; the Sort screen shows the same line last, under its groups. Tick **Check the 7 dates
   before** beside **Read labels** to have the read check them itself. The Day screen's **Check**, under its
   cards, looks for all of the date's orders the same way.
-- Every read stays on the file list. **Continue**, which stays in view at the window's foot, goes on once
-  each changed order has its pick. **Back** on the Sort screen returns here with the picks kept.
+- **Back** on the Sort screen returns here with the picks kept.
 
 ### Sort
 

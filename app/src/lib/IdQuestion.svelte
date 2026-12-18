@@ -3,11 +3,10 @@
   // this batch only, or a form is added that finds it on every read: an Order ID form, or the form
   // of the courier the label names; with no courier named, *New courier* makes one with its form.
   // A tracking ID question has **Try disabled** when a profile is off: those that fit in its place.
-  // Only the view lives here; the flow is in `readQuestions.ts` and the answers are sent by the
-  // caller.
+  // Only the view lives here; the flow is in `fixSteps.ts` and the answers are sent by the caller.
   import { untrack } from "svelte";
   import type { NewCourier } from "./api/couriers";
-  import type { Question } from "./readQuestions";
+  import type { Question } from "./fixSteps";
   import { draftForm, fits } from "./courierForm";
   import { DisabledTry, type TryDisabled } from "./disabledTry.svelte";
   import CourierForm from "./CourierForm.svelte";
@@ -24,9 +23,9 @@
     onUse,
     onForm,
     onNewCourier,
+    step,
     onSkip,
-    onSkipAll,
-    onAbort,
+    onClose,
     tryDisabled = null,
   }: {
     question: Extract<Question, { kind: "order_id" | "tracking_id" }>;
@@ -38,9 +37,10 @@
     // The form written; the error to show, or null.
     onForm: (form: string) => Promise<string | null>;
     onNewCourier: (edit: NewCourier) => Promise<string | null>;
+    // Which question of the fix this is: "2 of 5".
+    step: string;
     onSkip: () => void;
-    onSkipAll: () => void;
-    onAbort: () => void;
+    onClose: () => void;
     // *Try disabled*; none when every profile is on, and on the Order ID question.
     tryDisabled?: TryDisabled | null;
   } = $props();
@@ -193,9 +193,8 @@
 
       <div class="leave">
         <button disabled={busy} onclick={onSkip}>{words.skip}</button>
-        <button disabled={busy} onclick={onSkipAll}>{words.skipAll}</button>
-        <span class="grow"></span>
-        <button disabled={busy} title={words.abortTitle} onclick={onAbort}>{words.abort}</button>
+        <span class="step">{step}</span>
+        <button disabled={busy} onclick={onClose}>{texts.findings.close}</button>
       </div>
     </div>
   </div>
@@ -276,16 +275,21 @@
     margin-left: 7.25rem;
   }
 
-  /* Skip, Skip all and Abort at the foot, apart from the answer. */
+  /* Skip and Close at the foot, apart from the answer. */
   .leave {
     display: flex;
+    align-items: center;
     gap: 0.5rem;
     margin-top: auto;
     padding-top: 0.75rem;
     border-top: 1px solid var(--border-soft);
   }
 
-  .grow {
+  /* Which question of the fix this is, between Skip and Close. */
+  .step {
     flex: 1;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 </style>

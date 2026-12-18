@@ -1,6 +1,6 @@
-// The texts of the questions asked after the logos, before the accounts (new-batch.md ›
-// Questions): a page with no Order ID, an order with no tracking ID, and orders whose courier the
-// clues do not name; part of `texts` (`texts.questions`).
+// The texts of the questions a problem's Fix asks (new-batch.md › The read questions): a page with no
+// Order ID, an order with no tracking ID, and orders whose courier the clues do not name; part of
+// `texts` (`texts.questions`).
 
 import { count } from "./count";
 
@@ -22,7 +22,7 @@ export const questionTexts = {
     title: (orderId: string) => `What is the tracking ID of order ${orderId}?`,
     intro: "No tracking ID was read on this label.",
     field: "Tracking ID",
-    // The form is the courier's own: setting it changes that courier in parser.toml.
+    // The form is the courier's own: setting it changes that courier in the parse rules.
     courierForm: (courier: string) => `The form is saved with ${courier}.`,
   },
   courier: {
@@ -36,12 +36,12 @@ export const questionTexts = {
     },
     orders: (n: number) => count(n, "order", "orders"),
   },
-  // A value typed or picked is for this batch only.
-  thisBatch: "For this batch only. A new read asks again.",
+  // A value typed or picked is kept with this batch only: Read labels keeps it, a new batch asks again.
+  thisBatch: "For this batch only.",
   // The form editor.
   form: {
     field: "Form",
-    hint: "A regex the whole ID fits, saved in parser.toml for every read.",
+    hint: "A regex the whole ID fits, saved in the parse rules for every read.",
     fits: (token: string) => `Fits ${token}`,
     fitsNot: (token: string) => `Does not fit ${token}`,
     notRegex: "Not a regex",
@@ -54,9 +54,6 @@ export const questionTexts = {
   back: "Back",
   newCourier: "New courier",
   skip: "Skip",
-  skipAll: "Skip all",
-  abort: "Abort",
-  abortTitle: "Discard this read and go back to the files",
   // *Try disabled*: the label profiles that are off, tried on the label.
   disabled: {
     button: "Try disabled",

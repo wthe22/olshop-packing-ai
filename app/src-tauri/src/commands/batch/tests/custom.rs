@@ -218,7 +218,7 @@ fn legacy() -> Vec<SortKey> {
 }
 
 #[test]
-fn a_file_that_cannot_be_read_stops_the_read_and_leaves_no_draft() {
+fn a_file_that_cannot_be_read_stops_the_read_and_keeps_the_read_that_stood() {
     let Some((program, state, _guard)) = started("app-stop") else {
         return skipped();
     };
@@ -248,11 +248,12 @@ fn a_file_that_cannot_be_read_stops_the_read_and_leaves_no_draft() {
 
     let reading = Reading {
         paths,
+        first: Vec::new(),
         rule: "default".into(),
         redo: None,
         date: date(),
     };
-    let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
+    let Err(stop) = read_into_draft(&state, reading, |_| {}, &|_| {}) else {
         panic!("a file that does not open reads");
     };
     let path = |file: &std::path::Path| file.display().to_string();
@@ -265,10 +266,8 @@ fn a_file_that_cannot_be_read_stops_the_read_and_leaves_no_draft() {
         "{}",
         stop.message
     );
-    assert!(
-        state.with_draft(|_| Ok(())).is_err(),
-        "the draft of the earlier read is not left to be saved"
-    );
+    let files = state.with_draft(|open| Ok(open.draft.files.len()));
+    assert_eq!(files, Ok(2), "the read that stood is kept as it was");
 }
 
 #[test]
@@ -289,11 +288,12 @@ fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
     fs::write(&parser, broken).unwrap();
     let reading = Reading {
         paths: vec![testdata("labels-slip.pdf")],
+        first: Vec::new(),
         rule: "default".into(),
         redo: None,
         date: date(),
     };
-    let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
+    let Err(stop) = read_into_draft(&state, reading, |_| {}, &|_| {}) else {
         panic!("a form that is no regex reads");
     };
     let rules = &serde_json::to_value(&stop).unwrap()["rules"];
@@ -322,11 +322,12 @@ fn a_parser_of_1_x_that_cannot_be_converted_stops_the_read() {
     .unwrap();
     let reading = Reading {
         paths: vec![testdata("labels-slip.pdf")],
+        first: Vec::new(),
         rule: "default".into(),
         redo: None,
         date: date(),
     };
-    let Err(stop) = read_into_draft(&state, reading, |_| {}) else {
+    let Err(stop) = read_into_draft(&state, reading, |_| {}, &|_| {}) else {
         panic!("a parser of 1.0 reads");
     };
     let rules = &serde_json::to_value(&stop).unwrap()["rules"];
@@ -349,11 +350,13 @@ fn two_files_with_the_same_orders_are_read_and_each_names_the_other() {
     let reprint = testdata("labels-reprint.pdf");
     let reading = Reading {
         paths: vec![first, second, reprint],
+        first: Vec::new(),
         rule: "default".into(),
         redo: None,
         date: date(),
     };
-    let read = read_into_draft(&state, reading, |_| {}).expect("a file printed again reads");
+    let read =
+        read_into_draft(&state, reading, |_| {}, &|_| {}).expect("a file printed again reads");
     let report = serde_json::to_value(&read.report).unwrap();
     let same: Vec<&serde_json::Value> = (report["files"].as_array().unwrap().iter())
         .map(|file| &file["same_orders_as"])

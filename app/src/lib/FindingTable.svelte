@@ -1,0 +1,96 @@
+<script lang="ts">
+  // The table a Problems or Warnings row opens: each order (or run of pages) it counts, its file and
+  // pages, and what more is known of it under the kind's own head (the clues, the totals). A column
+  // every line leaves empty is not drawn. A long file name is cut in the middle, so its end stays in
+  // view, and shown whole on hover, as in the copies' table.
+  import type { FindingRow } from "./findings";
+  import { texts } from "../texts";
+
+  let { row }: { row: FindingRow } = $props();
+
+  const words = texts.findings;
+  // How much of a name's end stays in view when it is cut.
+  const END = 16;
+
+  const orders = $derived(row.lines.some((line) => line.order !== ""));
+  const pages = $derived(row.lines.some((line) => line.pages !== ""));
+  const details = $derived(row.lines.some((line) => line.detail !== null));
+  const cut = (name: string) => {
+    const at = Math.max(0, name.length - END);
+    return [name.slice(0, at), name.slice(at)];
+  };
+</script>
+
+<table>
+  <colgroup>
+    {#if orders}<col class="order" />{/if}
+    <col />
+    {#if pages}<col class="page" />{/if}
+    {#if details}<col class="detail" />{/if}
+  </colgroup>
+  <thead>
+    <tr>
+      {#if orders}<th>{words.columns.order}</th>{/if}
+      <th>{words.columns.file}</th>
+      {#if pages}<th></th>{/if}
+      {#if details}<th>{words.detailHead[row.kind] ?? ""}</th>{/if}
+    </tr>
+  </thead>
+  <tbody>
+    {#each row.lines as line, i (i)}
+      {@const [start, end] = cut(line.file)}
+      <tr>
+        {#if orders}<td class="id">{line.order}</td>{/if}
+        <td>
+          <span class="file" title={line.file}
+            >{#if start}<span class="start">{start}</span>{/if}<span class="end">{end}</span></span
+          >
+        </td>
+        {#if pages}<td class="page">{line.pages}</td>{/if}
+        {#if details}<td>{line.detail ?? ""}</td>{/if}
+      </tr>
+    {/each}
+  </tbody>
+</table>
+
+<style>
+  table {
+    table-layout: fixed;
+  }
+
+  col.order {
+    width: 11rem;
+  }
+
+  col.page {
+    width: 5rem;
+  }
+
+  col.detail {
+    width: 40%;
+  }
+
+  .id,
+  .page {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A file name cut in the middle: its start gives way with …, its end always shows. */
+  .file {
+    display: flex;
+    min-width: 0;
+  }
+
+  .start {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
+  .end {
+    flex: none;
+    white-space: pre;
+  }
+</style>

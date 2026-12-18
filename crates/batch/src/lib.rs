@@ -31,7 +31,7 @@ pub use amend::{Amend, amend};
 pub use carry::{SaveProgress, SaveStage};
 pub use correct::Unseen;
 pub use differences::{Difference, Field};
-pub use draft::{Draft, ReadRequest, read_draft};
+pub use draft::{Draft, FirstRead, ReadRequest, read_draft, read_draft_first};
 pub use error::BatchError;
 pub use files::{
     CheckedFiles, ChosenFile, FileProblem, UnreadableFile, check_files, look_at_files,

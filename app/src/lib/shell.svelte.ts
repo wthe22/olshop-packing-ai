@@ -304,8 +304,8 @@ export class Shell {
     this.screen = "new-batch";
   };
 
-  // A read ended (after the logo prompt): the batch stays on the file list with what the read
-  // found, settled there before *Continue to the plan*.
+  // A read ended, or the batch goes on as it now is: the read the file list and the Sort screen
+  // show, the draft open.
   onPlan = (result: batch.ReadResult) => {
     this.readResult = result;
     this.draftOpen = true;
@@ -313,7 +313,7 @@ export class Shell {
     this.screen = "new-batch";
   };
 
-  // A changed order's copy picked, or *Check* pressed, on the file list: the read as it now is.
+  // *Check* pressed on the file list: the read shown with what it found.
   onPicked = (result: batch.ReadResult) => {
     this.readResult = result;
   };

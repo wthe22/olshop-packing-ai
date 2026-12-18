@@ -14,7 +14,7 @@ import { texts } from "../src/texts.ts";
 
 const { AccountsState } = await import("../src/lib/accountsState.svelte.ts");
 const { listedElsewhere, shopProblems, shopsChanged } = await import("../src/lib/shops.ts");
-const { accountRows, canContinue, choiceOf, listOf, needsShopPrompt, shopAnswer, valueOf } = await import(
+const { accountRows, canContinue, choiceOf, listOf, shopAnswer, valueOf } = await import(
   "../src/lib/shopPrompt.ts"
 );
 const { accountsOf } = await import("../src/lib/dayAccounts.ts");
@@ -128,9 +128,6 @@ test("the account question needs an account on every row and answers by row", ()
       { name: "Toko Delta", orders: 2 },
     ],
   };
-  assert.equal(needsShopPrompt(view), true);
-  assert.equal(needsShopPrompt({ accounts: [], shops: [] }), false);
-
   const rows = accountRows(view);
   const [gamma, delta] = rows;
   assert.deepEqual(gamma.choice, { kind: "none" }, "with accounts a shop starts unanswered");

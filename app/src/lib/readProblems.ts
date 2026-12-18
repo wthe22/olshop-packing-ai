@@ -1,11 +1,11 @@
-// A file's marks on the New batch file list, and what greys *Read labels*. Before a read: a file
-// that does not open, the same bytes as a file listed above it, and one a saved batch of the date
-// read: each stops the read until it is taken off. After a read: a file holding the same orders as
-// others, and one whose every order was saved earlier. Pure, so the marks and the words are tested
-// without a window.
+// A file's marks on the New batch file list, and what greys *Read labels*: a file that does not open,
+// the same bytes as a file listed above it, and one a saved batch of the date read: each stops the
+// read until it is taken off. After a read, each file's status beside its name and the order the list
+// is shown in. Pure, so the marks and the words are tested without a window.
 
 import type { FileCheck, ReadStop } from "./api/batch";
 import type { ReportView } from "./api/read";
+import { fileCounts } from "./findings";
 import { texts } from "../texts";
 
 // One mark: its short words on the row, what to do (empty: nothing), and whether it stops a read.
@@ -32,13 +32,9 @@ function fileMarks(file: FileCheck, at: number, listed: FileCheck[]): Mark[] {
   return marks;
 }
 
-// Each listed file's marks by its path: its own, a stopped read's about it that it does not carry
-// already, and what the read found of it (`report`, none before a read).
-export function marksByFile(
-  listed: FileCheck[],
-  stop: ReadStop | null,
-  report: ReportView | null,
-): Map<string, Mark[]> {
+// Each listed file's marks by its path: its own, and a stopped read's about it that it does not carry
+// already.
+export function marksByFile(listed: FileCheck[], stop: ReadStop | null): Map<string, Mark[]> {
   const marks = new Map<string, Mark[]>();
   const add = (path: string, mark: Mark) => {
     const known = marks.get(path) ?? [];
@@ -55,16 +51,6 @@ export function marksByFile(
     } else {
       add(problem.path, { name: words.mark[problem.kind], help: words.help[problem.kind], blocks: true });
     }
-  }
-  for (const file of report?.files ?? []) {
-    if (file.same_orders_as.length > 0) {
-      const numbers = file.same_orders_as
-        .map((name) => listed.findIndex((other) => other.name === name) + 1)
-        .filter((n) => n > 0)
-        .sort((a, b) => a - b);
-      add(file.path, { name: words.sameOrders(numbers), help: "", blocks: false });
-    }
-    if (file.used_in.length > 0) add(file.path, { name: words.savedIn(file.used_in), help: "", blocks: false });
   }
   return marks;
 }
@@ -97,21 +83,40 @@ export function stillListed(stop: ReadStop | null, listed: FileCheck[]): ReadSto
   return problems.length === 0 && stop.rules === null ? null : { problems, rules: stop.rules };
 }
 
-// The list as shown, each file with its number in reading order: after a read that found something,
-// the files it found nothing in first, then the others; the reading order is kept within each part.
+// What a read found in a file, beside its name: nothing, its problems (a file with both says its
+// problems), its warnings; or that it is still being read while the files with problems already were.
+export type FileStatus = { kind: "ok" } | { kind: "problems" | "warnings"; n: number } | { kind: "reading" };
+
+// Each file's status by its path, from the read shown; `reading`: the paths still being read.
+export function fileStatuses(report: ReportView | null, reading: string[]): Map<string, FileStatus> {
+  const statuses = new Map<string, FileStatus>();
+  for (const [path, count] of report === null ? [] : fileCounts(report)) {
+    if (count.problems > 0) statuses.set(path, { kind: "problems", n: count.problems });
+    else if (count.warnings > 0) statuses.set(path, { kind: "warnings", n: count.warnings });
+    else statuses.set(path, { kind: "ok" });
+  }
+  for (const path of reading) if (statuses.has(path)) statuses.set(path, { kind: "reading" });
+  return statuses;
+}
+
+const RANK: Record<FileStatus["kind"], number> = { ok: 0, reading: 0, warnings: 1, problems: 2 };
+
+// The list as shown, each file with its number in reading order: after a read, the files it found
+// nothing in first, then those with warnings, then those with problems, next to the Problems card;
+// the reading order is kept within each part. A file being read keeps its place.
 export function shownOrder(
   listed: FileCheck[],
-  marks: Map<string, Mark[]>,
+  statuses: Map<string, FileStatus>,
   report: ReportView | null,
 ): { file: FileCheck; number: number }[] {
   const numbered = listed.map((file, at) => ({ file, number: at + 1 }));
-  if (report === null || report.summary.length === 0) return numbered;
-  const troubled = (path: string) =>
-    (marks.get(path)?.length ?? 0) > 0 || report.files.some((file) => file.path === path && file.rows.length > 0);
-  return [
-    ...numbered.filter((item) => !troubled(item.file.path)),
-    ...numbered.filter((item) => troubled(item.file.path)),
-  ];
+  if (report === null) return numbered;
+  const placed = fileStatuses(report, []);
+  const rank = (path: string) => RANK[placed.get(path)?.kind ?? "ok"];
+  return numbered
+    .map((item, at) => ({ item, at }))
+    .sort((a, b) => rank(a.item.file.path) - rank(b.item.file.path) || a.at - b.at)
+    .map(({ item }) => item);
 }
 
 // A row's marker: the one mark's name, or how many.

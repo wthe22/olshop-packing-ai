@@ -2,7 +2,7 @@
 // mark on its row and what to do when it is opened, the line under the list while a file cannot be
 // read, and a stopped read; part of `texts` (`texts.readProblems`).
 
-import { count, listed } from "./count";
+import { count } from "./count";
 
 export const readTexts = {
   // A file's short mark on its row.
@@ -22,9 +22,6 @@ export const readTexts = {
     same_file: "The same file is listed twice. Take one off.",
     used_in: "A saved batch of this date read this file. Take it off.",
   },
-  // After a read: a file holding the same orders as others, and one whose orders were all saved.
-  sameOrders: (files: number[]) => `Same orders as file ${listed(files)}`,
-  savedIn: (batches: number[]) => `Used in batch ${listed(batches)}`,
   // The line under the list while a file cannot be read; *Read labels* is grey.
   blocked: (files: number) =>
     `${count(files, "file", "files")} cannot be read. Take ${files === 1 ? "it" : "them"} off to read the labels.`,
@@ -42,5 +39,4 @@ export const readTexts = {
   },
   // A row's marker when its file has more than one mark.
   problems: (n: number) => count(n, "problem", "problems"),
-  details: "Details",
 };

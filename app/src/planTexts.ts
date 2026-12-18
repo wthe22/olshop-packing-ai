@@ -19,7 +19,6 @@ export const planTexts = {
   // Summary screen's inputs use.
   inputs: (n: number) => count(n, "input PDF", "input PDFs"),
   // *Change* beside the copies left out.
-  changeRepeats: "Change",
   use: "Use",
   group: "Group",
   orders: "Orders",

@@ -16,8 +16,8 @@ How New batch, the boxes and the summaries look. The window and the other screen
 
 **Decision.** While labels are read, New batch keeps its drop area and file list, and the progress bar
 stands under the list. A stop stands under the file it is about, whose row is marked red, and the files stay
-listed; a stop about no one file stands under the list. The warnings are a card counted by kind
-([D-UI-39](#d-ui-39--a-reads-warnings-counted-by-kind-the-details-a-table-per-file)).
+listed; a stop about no one file stands under the list. What the read found stands in two cards, problems
+and warnings ([D-UI-49](#d-ui-49--the-read-never-stops-to-ask-problems-and-warnings-apart-a-problem-fixed-by-its-fix)).
 
 **Why.** The owner's words (2026-11-27): a screen that moves away and a wall of messages with no place make
 it hard to see which file is wrong and what to do.
@@ -377,7 +377,9 @@ card in Settings".
 
 ## D-UI-39 — A read's warnings counted by kind, the details a table per file
 
-**Decision.** This replaces D-UI-21, whose stops are gone ([D-APP-59](app.md)). A file that cannot be read
+**Decision.** Its one card and its questions after the read are replaced by
+[D-UI-49](#d-ui-49--the-read-never-stops-to-ask-problems-and-warnings-apart-a-problem-fixed-by-its-fix); the
+marks on a file that cannot be read and the files with nothing on top stay. This replaces D-UI-21, whose stops are gone ([D-APP-59](app.md)). A file that cannot be read
 is marked on its row as soon as it is added, a short red mark that opens what to do, and a line under the
 list counts them while **Read labels** is grey. After a read, its warnings are one card, on New batch and on
 the Sort screen: a line per kind with its count, and **Details**, closed, with a table per file (pages,
@@ -554,3 +556,34 @@ hold it), were the agent's reading of those words.
 
 **Applies to.** [Parse rules](../ui/parse-rules.md), [New batch › The logo prompt](../ui/new-batch.md#the-logo-prompt),
 [parser](../rules-file/parser.md).
+
+## D-UI-49 — The read never stops to ask; problems and warnings apart, a problem fixed by its Fix
+
+**Decision.** This replaces the questions after the read ([D-APP-59](app.md)) and the one warnings card of
+[D-UI-39](#d-ui-39--a-reads-warnings-counted-by-kind-the-details-a-table-per-file). **Read labels** reads
+every file page by page and never stops to ask. Each file then says beside its name *OK*, *3 problems* in
+red or *2 warnings* in amber (a page or an order counted once, a problem before a warning), and under the
+list stand two cards, a row a kind with its count, each opening the table of its orders and pages:
+
+- **Problems**, each with **Fix**: an unknown logo, a page with no Order ID, an unknown courier, no tracking
+  ID, a shop with no account, copies that differ. **Fix** asks that row's questions one at a time, with the
+  page beside them, **Skip** and **Close**; an answer goes into the batch at once, but the list stays as read
+  until **Read labels**, the row saying *13 fixed: read again*.
+- **Warnings**, with nothing to fix: pages left out, packing lists, no area, values given by hand, no
+  packing list, a split label, a slip total that differs, repeats left out, orders saved in an earlier batch,
+  files holding the same orders. A read with warnings only opens the Sort screen.
+
+**Read labels** is always pressable and reads the files with problems first, showing them as soon as they
+are read, then the rest. With problems left, **Ignore and continue** goes on to the Sort screen, where the
+two cards stand as *Problems ignored* and *Warnings*.
+
+**Why.** The owner's words (2026-12-18): "read a file. page by page, dont stop to ask", "list down all
+problems below the pdf list. each pdf will just show a ok or N problems or N warnings beside it", "each
+problem is grouped … [fix] … so they allow user to update parse rules and other things then retry the
+read", "the read button is always pressable (recheck)", "read always re-read pdfs with problems first",
+"warning and problem is different … warnings only can proceed to sort page", and the button named
+*Ignore and continue* "so theres an awareness that problems are ignored". After a Fix the list waits for
+**Read labels**, and the files with problems show as soon as they are read: the owner's answers.
+
+**Applies to.** [New batch](../ui/new-batch.md), [Sort](../ui/sort.md), [02 Read](../workflow/02-read.md),
+[Messages](../ui/messages.md).

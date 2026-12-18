@@ -14,7 +14,7 @@ import { courierTexts } from "./courierTexts";
 import { parseRulesTexts } from "./parseRulesTexts";
 import { profileTexts } from "./profileTexts";
 import { readTexts } from "./readTexts";
-import { reportTexts } from "./reportTexts";
+import { findingsTexts } from "./findingsTexts";
 import { questionTexts } from "./questionTexts";
 import { dayTexts } from "./dayTexts";
 import { planTexts } from "./planTexts";
@@ -86,17 +86,13 @@ export const texts = {
       `Reading labels: page ${page} of ${pages} (file ${file} of ${files})`,
   },
 
-  // One unseen logo of the batch, asked about before the
-  // Plan screen. The buttons are the courier names, then *Not a courier*, *I don't know* and
-  // *Skip all*; Esc skips only the one logo shown.
-  // The shop prompt: an account for each sender no account lists, and for the labels with no sender.
   summary: summaryTexts,
   // The Stats page of the title bar: the figures of several dates.
   range: rangeTexts,
 
   shops: {
     title: "Which account are these orders for?",
-    intro: "A shop is remembered with its account. Skip saves these orders under No account.",
+    intro: "A shop is remembered with its account.",
     orders: (n: number) => count(n, "order", "orders"),
     choose: "Choose an account",
     newAccount: "New account",
@@ -104,8 +100,7 @@ export const texts = {
     made: (name: string) => `New: ${name}`,
     newName: "Name of the new account",
     accountOf: (who: string) => `Account of ${who}`,
-    skip: "Skip",
-    continue: "Continue",
+    save: "Save",
   },
 
   logo: {
@@ -134,7 +129,7 @@ export const texts = {
   archive: archiveTexts,
   check: checkTexts,
   readProblems: readTexts,
-  report: reportTexts,
+  findings: findingsTexts,
   questions: questionTexts,
 
   sortRules: sortRulesTexts,

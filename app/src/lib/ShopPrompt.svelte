@@ -1,8 +1,7 @@
 <script lang="ts">
-  // The account question: after the logo prompt, before the Plan screen, one row per shop name no
+  // The account question, the Fix of the orders from a shop with no account: one row per shop name no
   // account has, each with one list (`shopPrompt.ts`). *New account* shows a box for its name.
-  // **Skip** (also Esc, the caller's) goes on and writes nothing, its orders under No account;
-  // **Abort** discards the read; **Continue** writes the answers and goes on.
+  // **Close** (also Esc, the caller's) writes nothing; **Save** writes the answers.
   import { untrack } from "svelte";
   import type { ShopAnswer, ShopPromptView } from "./api/batch";
   import { accountRows, canContinue, choiceOf, listOf, shopAnswer, valueOf, type AccountRow } from "./shopPrompt";
@@ -11,15 +10,13 @@
 
   let {
     prompt,
-    onAbort,
-    onSkip,
-    onContinue,
+    onClose,
+    onSave,
   }: {
     prompt: ShopPromptView;
-    onAbort: () => void;
-    onSkip: () => void;
-    // Resolves to why the answers were refused, or `null` when the read went on.
-    onContinue: (answer: ShopAnswer) => Promise<string | null>;
+    onClose: () => void;
+    // Resolves to why the answers were refused, or `null` once they are written.
+    onSave: (answer: ShopAnswer) => Promise<string | null>;
   } = $props();
 
   const words = texts.shops;
@@ -33,7 +30,7 @@
 
   async function go() {
     busy = true;
-    refused = await onContinue(shopAnswer(rows));
+    refused = await onSave(shopAnswer(rows));
     busy = false;
   }
 </script>
@@ -67,10 +64,9 @@
   </ul>
   {#if refused}<p class="refused">{refused}</p>{/if}
   <div class="answers">
-    <button disabled={busy} title={texts.questions.abortTitle} onclick={onAbort}>{texts.questions.abort}</button>
     <span class="grow"></span>
-    <button disabled={busy} onclick={onSkip}>{words.skip}</button>
-    <button class="primary" disabled={!ready || busy} onclick={go}>{words.continue}</button>
+    <button disabled={busy} onclick={onClose}>{texts.findings.close}</button>
+    <button class="primary" disabled={!ready || busy} onclick={go}>{words.save}</button>
   </div>
 </Dialog>
 

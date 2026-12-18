@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// *Try disabled* on the read's questions (new-batch.md › Questions): shown only while a label profile
+// *Try disabled* on a Fix's questions (new-batch.md › Try disabled): shown only while a label profile
 // is off, on the logo, courier and tracking-ID questions, never the Order ID one. None fitting says so
 // under the answers and greys the button; those that fit take the answers' place, each with **Use** (this batch only) and
 // **Enable**, and **Back** returns to the answers. Use and Enable answer the question.
@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { useBackend } from "./backend.mjs";
 
-const { default: AfterRead } = await import("../src/lib/AfterRead.svelte");
+const { default: FixDialog } = await import("../src/lib/FixDialog.svelte");
 const { texts } = await import("../src/texts.ts");
 
 const words = texts.questions.disabled;
@@ -49,9 +49,10 @@ const fit = (orders, asked, tracking_id = null) => ({
   tracking_id,
 });
 
-function draw(result) {
+// The Fix of the problem `kind` opened on `result`: the reads its answers came back with.
+function draw(result, kind) {
   const done = [];
-  render(AfterRead, { result, onDone: (read) => done.push(read), onAbort: () => {} });
+  render(FixDialog, { kind, result, onResult: (read) => done.push(read), onClose: () => {} });
   return done;
 }
 
@@ -59,17 +60,17 @@ const press = (name) => fireEvent.click(screen.getByRole("button", { name }));
 
 test("with every profile on, no question offers to try; the Order ID question never does", async () => {
   useBackend({ question_page: () => null });
-  draw({ ...asking({ couriers: [courierQuestion] }), any_disabled: false });
+  draw({ ...asking({ couriers: [courierQuestion] }), any_disabled: false }, "courier_unknown");
   await screen.findByText(texts.questions.courier.title(2));
   assert.equal(screen.queryByRole("button", { name: words.button }), null);
   cleanup();
 
-  draw(asking({ order_ids: [orderIdQuestion] }));
+  draw(asking({ order_ids: [orderIdQuestion] }), "no_order_id");
   await screen.findByText(texts.questions.orderId.title);
   assert.equal(screen.queryByRole("button", { name: words.button }), null);
   cleanup();
 
-  draw(asking({ tracking_ids: [trackingQuestion] }));
+  draw(asking({ tracking_ids: [trackingQuestion] }), "no_tracking_id");
   await screen.findByText(texts.questions.trackingId.title("580000000000000003"));
   assert.equal(screen.getByRole("button", { name: words.button }).title, words.title);
   cleanup();
@@ -77,7 +78,7 @@ test("with every profile on, no question offers to try; the Order ID question ne
 
 test("a courier question tries the profiles that are off: none, then one that fits; Back, then Use", async () => {
   useBackend({ question_page: () => null, try_disabled: () => [] });
-  draw(asking({ couriers: [courierQuestion] }));
+  draw(asking({ couriers: [courierQuestion] }), "courier_unknown");
   await screen.findByText(texts.questions.courier.title(2));
   await press(words.button);
   await screen.findByText(words.none);
@@ -95,7 +96,7 @@ test("a courier question tries the profiles that are off: none, then one that fi
     try_disabled: () => found,
     use_disabled: () => answered,
   });
-  const done = draw(asking({ couriers: [courierQuestion] }));
+  const done = draw(asking({ couriers: [courierQuestion] }), "courier_unknown");
   await screen.findByText(texts.questions.courier.title(2));
   await press(words.button);
   await screen.findByText(words.fits(2, 2));
@@ -127,7 +128,7 @@ test("the logo prompt tries them too; Enable switches the profile on and the log
     try_disabled: () => [fit(1, 1, "SPXID000000001"), { ...fit(1, 1), courier_name: "J&T Express", courier: "jnt" }],
     enable_disabled: () => enabled,
   });
-  const done = draw(readOf({ logos: [logo] }));
+  const done = draw(readOf({ logos: [logo] }), "unknown_logo");
   await screen.findByText(texts.logo.title);
   await press(words.button);
   await screen.findByText(words.reads("SPXID000000001"));

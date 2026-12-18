@@ -4,9 +4,10 @@ Every rule a batch meets, from the files chosen to after the save, in one list
 ([D-APP-59](../decisions/app.md)). The detail of each rule is in the step it links to. A version in
 brackets marks a rule that changed since alpha.9.
 
-The words: a **block** marks its file and greys **Read labels** until the file is taken off; a **question**
-is asked once and always has a way past (**Skip**, **Skip all**, **Abort**); a **warning** is counted on the
-Warnings card and the batch is saved; **left out** is not saved and is listed on the Day card under **Left
+The words: a **block** marks its file and greys **Read labels** until the file is taken off; a **problem**
+is counted on the Problems card with **Fix**, which asks its questions one at a time, and **Ignore and
+continue** goes on without it; a **warning** is counted on the Warnings card, needs no fix, and the batch is
+saved; **left out** is not saved and is listed on the Day card under **Left
 out ▸**; **refused** changes nothing.
 
 ## Choosing the files ([step 3](02-read.md#3-choose-the-files))
@@ -27,55 +28,58 @@ out ▸**; **refused** changes nothing.
 |---|---|
 | A page printing a `[packing_list] text` (*Packing List*) | Left out, a warning (alpha.12) |
 | A page with no label part and no label before it | Left out as *Not a label*, a warning (alpha.12) |
-| A label page with no Order ID | A question; skipped, left out as *No Order ID* (alpha.12) |
+| A label page with no Order ID | A problem; ignored, left out as *No Order ID* (alpha.12) |
 | A page after a label that names another order | Left out as *Names another order*, a warning (alpha.12) |
-| A label of a courier no clue names (a new courier) | A new order when it has an Order ID and a label part (tracking ID, header image, area or sender); its courier a question (alpha.12) |
+| A label of a courier no clue names (a new courier) | A new order when it has an Order ID and a label part (tracking ID, header image, area or sender); its courier a problem (alpha.12) |
 | A label without a packing slip | Saved with no items, so it goes to the rest group; a warning (alpha.12) |
 | A label whose packing slip is on the next page | Read as one order; a warning (alpha.12) |
 | Two files with the same orders | Both marked *Same orders as file 2*, a warning; the second copies are repeats (alpha.12) |
 
-## Questions after the read ([step 6](02-read.md#6-checks-and-the-questions))
+## Problems ([step 6](02-read.md#6-checks-problems-and-warnings))
 
-Asked in this order, one at a time; Esc is **Skip**. **Abort** discards the read and keeps the files.
+Never asked during the read ([D-UI-49](../decisions/ui-screens.md)): each kind is a row of the Problems
+card, in this order, and its **Fix** asks one question at a time, with **Skip** and **Close** (Esc).
 
-| Case | What happens |
+| Case | What its Fix asks |
 |---|---|
-| A header image never seen | *Which courier is this logo?*: a courier, **New courier**, *Not a courier*, *I don't know*, **Skip all**. The answer goes into `parser.toml` |
+| A header image never seen | *Which courier is this logo?*: a courier, **New courier**, *Not a courier*, *I don't know*. The answer goes into `parser.toml` |
 | A real courier logo on an instant label that names another courier | *Which courier is this logo?*, answered the same way ([D-APP-60](../decisions/app.md)) |
 | A label page with no Order ID (alpha.12) | *Which order is this page?*: type it (this batch only), or **Add form**: a regex every Order ID fits, saved in `parser.toml` for every read |
 | An order with no tracking ID read (alpha.12) | *What is the tracking ID of order …?*: type it (this batch only), or **Add form** to the order's courier, or **New courier** when it has none |
 | Orders whose logo and tracking ID name different couriers, or none (alpha.12) | *Which courier are these orders?*, with what the clues say: a courier (this batch only), or **New courier** |
-| A shop name no account lists | *Which account are these orders for?*: an account, a new account, or **Skip**: saved under **No account**, the shop as read (alpha.10) |
+| A shop name no account lists | *Which account are these orders for?*: an account or a new account; ignored, saved under **No account**, the shop as read (alpha.10) |
+| An order whose copies differ | The pick of the copy to save, or *Leave out, save it later*; ignored, the first copy is kept |
 
-A value typed or chosen is kept with the batch: **Read labels again** uses it; an amend asks again.
+A value typed or chosen is kept with the batch: **Read labels** uses it; an amend asks again. A fix shows on
+the list at the next **Read labels**, which reads the files with problems first.
 
 ## Done reading
 
-As [New batch › After the read](../ui/new-batch.md#after-the-read) shows it: with nothing to warn about,
-the Sort screen opens. Otherwise the file list stays, the files the read found
-nothing in on top, and the Warnings card counts each kind (alpha.12):
+As [New batch › After the read](../ui/new-batch.md#after-the-read) shows it: with no problem left, the
+Sort screen opens, warnings or not. Otherwise the file list stays, the files the read found nothing in on
+top, each file saying *OK*, *3 problems* or *2 warnings*, and under it the Problems card and the Warnings
+card, a row a kind:
 
-| Kind | The line |
+| Kind | The row |
 |---|---|
-| Pages left out | *Cannot read 2 pages*, *1 packing list page left out* |
-| An order missing its tracking ID or courier | *Cannot read all info of 3 orders* |
-| Logo and tracking ID name different couriers | *2 orders with conflicting courier clues* |
+| Pages left out | *2 pages left out*, *1 packing list page left out* |
+| No area read | *4 orders with no area read* |
 | Values typed or chosen | *3 orders with values given by hand* |
-| No packing list | *1 order has no packing list* |
-| The packing list on the next page | *1 label has the packing list on the next page* |
+| No packing list | *1 order with no packing list* |
+| The packing list on the next page | *1 label with the packing list on the next page* |
 | `Qty Total` differs from the item lines | *1 order whose slip total differs* |
 | Repeated copies | *4 repeated copies left out* |
-| Saved earlier today, the same label | *12 orders already saved in batch 1, left out* |
+| Saved earlier today, the same label | *12 orders saved in batch 1, left out* |
 | Two files with the same orders | *2 files hold the same orders* |
 
-**Details**, closed, has a table per file: the pages, the Order ID, and each thing wrong with it.
+A row opens its table, closed at first: the Order ID, the file, the pages, and what more is known.
 
-## Each order's fields ([step 6](02-read.md#6-checks-and-the-questions))
+## Each order's fields ([step 6](02-read.md#6-checks-problems-and-warnings))
 
 | Case | What happens |
 |---|---|
-| No tracking ID read | A question, then a warning while it has none; none for an instant label, whose pickup code stands in |
-| Courier unknown | A question, then a warning; sorted normally, only a filter on `courier` cannot see it |
+| No tracking ID read | A problem while it has none; none for an instant label, whose pickup code stands in |
+| Courier unknown | A problem; ignored, sorted normally, only a filter on `courier` cannot see it |
 | `Qty Total` differs from the item lines | A warning: check the slip when packing |
 | No sender on the label | Saved under **No account** |
 | No area read | A warning |

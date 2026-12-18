@@ -1,0 +1,87 @@
+// The texts of what a read found, on New batch under the file list and on the Sort screen
+// (new-batch.md › After the read): each file's status, the Problems and Warnings cards, a row's table
+// and a Fix's step; part of `texts` (`texts.findings`).
+
+import { count, listed } from "./count";
+import type { PageReason, SummaryKind } from "./lib/api/read";
+
+const orders = (n: number) => (n === 1 ? "order" : "orders");
+const pages = (n: number) => (n === 1 ? "page" : "pages");
+
+// "J&T Express", "J&T Express or SiCepat".
+const either = (names: string[]) =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
+
+export const findingsTexts = {
+  // A file's status beside its name.
+  ok: "OK",
+  problems: (n: number) => count(n, "problem", "problems"),
+  warnings: (n: number) => count(n, "warning", "warnings"),
+  // A file still being read while the files with problems already were.
+  reading: "Reading",
+  // The cards' heads; on the Sort screen the problems left are ignored.
+  problemsHead: "Problems",
+  ignoredHead: "Problems ignored",
+  warningsHead: "Warnings",
+  // A row's words after its count: "2 pages with no Order ID".
+  row: {
+    unknown_logo: (n: number) => `${orders(n)} with an unknown logo`,
+    no_order_id: (n: number) => `${pages(n)} with no Order ID`,
+    courier_unknown: (n: number) => `${orders(n)} with an unknown courier`,
+    no_tracking_id: (n: number) => `${orders(n)} with no tracking ID`,
+    no_account: (n: number) => `${orders(n)} from a shop with no account`,
+    differs: (n: number) => `${orders(n)} whose copies differ`,
+    not_read: (n: number) => `${pages(n)} left out`,
+    packing_list: (n: number) => `packing list ${pages(n)} left out`,
+    no_area: (n: number) => `${orders(n)} with no area read`,
+    typed: (n: number) => `${orders(n)} with values given by hand`,
+    no_slip: (n: number) => `${orders(n)} with no packing list`,
+    split: (n: number) => `${n === 1 ? "label" : "labels"} with the packing list on the next page`,
+    total_differs: (n: number) => `${orders(n)} whose slip total differs`,
+    repeats: (n: number) => `repeated ${n === 1 ? "copy" : "copies"} left out`,
+    saved_earlier: (n: number, batches: number[]) => `${orders(n)} saved in batch ${listed(batches)}, left out`,
+    same_orders: (n: number) => `${n === 1 ? "file holds" : "files hold"} the same orders`,
+  } satisfies Record<SummaryKind, (n: number, batches: number[]) => string>,
+  fix: "Fix",
+  // After *Fix*, until *Read labels*: "1 fixed: read again".
+  fixed: (n: number) => `${n} fixed: read again`,
+  // The table a row opens: its column heads, and the head of the column only some kinds have.
+  columns: { order: "Order ID", file: "File", pages: "Pages" },
+  detailHead: {
+    not_read: "Why",
+    courier_unknown: "Clues",
+    typed: "Given",
+    total_differs: "Slip total",
+    saved_earlier: "Saved in",
+    same_orders: "Same orders as",
+  } as Partial<Record<SummaryKind, string>>,
+  // "p. 3", "p. 3–5".
+  pages: ([first, last]: [number, number]) => (first === last ? `p. ${first}` : `p. ${first}–${last}`),
+  why: {
+    packing_list: "Packing list",
+    not_a_label: "Not a label",
+    no_order_id: "No Order ID",
+    other_order: "Another order's page",
+  } satisfies Record<PageReason, string>,
+  // An order whose clues name no one courier: "Logo J&T Express, tracking ID fits SiCepat".
+  clues: (logo: string | null, forms: string[]) =>
+    [logo === null ? "No logo" : `Logo ${logo}`, forms.length === 0 ? "tracking ID fits none" : `tracking ID fits ${either(forms)}`].join(
+      ", ",
+    ),
+  given: { order_id: "Order ID", tracking_id: "Tracking ID", courier: "Courier" },
+  totals: (printed: number, sum: number) => `${printed}, its lines add up to ${sum}`,
+  batch: (batch: number) => `batch ${batch}`,
+  // A Fix's place among its questions: "2 of 5", "Logo 1 of 3".
+  step: (at: number, of: number) => `${at} of ${of}`,
+  logoStep: (at: number, of: number) => `Logo ${at} of ${of}`,
+  close: "Close",
+  // *Ignore and continue*, while a problem is left; *Continue* once none is.
+  ignore: "Ignore and continue",
+  ignoreTitle: "Open the Sort screen; what is left stays as read",
+  continue: "Continue",
+  // The pick of the orders whose copies differ, opened by its Fix.
+  picksTitle: (n: number) => (n === 1 ? "Which copy of this order is saved?" : `Which copies of these ${count(n, "order", "orders")} are saved?`),
+  // The progress of a read again: the files with problems first, then the rest.
+  readingFirst: (page: number, pages: number) => `Reading the files with problems: page ${page} of ${pages}`,
+  readingRest: (page: number, pages: number) => `Reading the other files: page ${page} of ${pages}`,
+};

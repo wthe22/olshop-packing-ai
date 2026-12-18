@@ -40,6 +40,26 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.1 — 2026-12-18
+
+### Reading labels
+- [Changed] The read never stops to ask
+  Read labels reads every file to the end. Each file then says OK, its problems or its warnings beside its
+  name, and under the list the Problems and Warnings cards count each kind; a row opens the table of its
+  orders and pages.
+- [New] Fix beside each problem
+  It asks that problem's questions one at a time, the label page beside them, with Skip and Close. An
+  answer counts at once; the list shows it at the next Read labels, which reads the files with problems
+  first and shows them as soon as they are read.
+- [Changed] With warnings alone the Sort screen opens
+  Repeated copies, orders saved in an earlier batch, no packing list and the like need no fix. With
+  problems left, Ignore and continue goes on with them as they were read.
+- [Removed] Skip all and Abort on the read's questions
+
+### Sort screen
+- [Changed] Problems ignored and Warnings under the groups
+  The same rows as after the read, without Fix; each opens its table.
+
 ## 0.10.0 — 2026-12-18
 
 Migration

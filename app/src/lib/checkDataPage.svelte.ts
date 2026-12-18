@@ -18,7 +18,7 @@ import {
 import { cancelRead, type LogoAnswer, type ProfileOn } from "./api/batch";
 import { addCourier, type NewCourier } from "./api/couriers";
 import { newCourierProfile, parseRules, profilesOn } from "./api/parseRules";
-import type { Asked } from "./logoPrompt";
+import type { LogoView } from "./api/batch";
 import { onReadAgainStep, readLabelsAgain, type ReadAgainStep } from "./api/day";
 import { panelDates } from "./api/panel";
 import { confirmBox } from "./confirm.svelte";
@@ -53,7 +53,7 @@ export const unknownOf = (result: Result | undefined): Unknown[] =>
   result?.kind === "read" ? result.unknown : [];
 
 // What the logo prompt shows of one, as reading labels asks it.
-export const asked = (unknown: Unknown): Asked => ({
+export const asked = (unknown: Unknown): LogoView => ({
   hash: unknown.key,
   pages: unknown.pages,
   orders: unknown.orders,

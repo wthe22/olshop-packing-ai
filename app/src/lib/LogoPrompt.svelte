@@ -1,14 +1,13 @@
 <script lang="ts">
   // The logo prompt: one unseen logo of the batch, the
   // logo as printed, how many pages and orders carry it, the label page it is on, and the answers.
-  // Only the view lives here; the flow is in `logoPrompt.ts` and nothing is written by this component. A
+  // Only the view lives here; the caller sends the answers and nothing is written by this component. A
   // logo is named by a label profile's button; **New courier** swaps the answers for the courier
   // form, the label page still shown above it, and the logo goes to the new courier's profile.
   // **Try disabled**, when a profile is off, shows those that fit the label in the answers' place.
-  import type { LogoAnswer, ProfileOn } from "./api/batch";
+  import type { LogoAnswer, LogoView, ProfileOn } from "./api/batch";
   import type { NewCourier } from "./api/couriers";
   import { byCourier } from "./api/parseRules";
-  import type { Asked } from "./logoPrompt";
   import { texts } from "../texts";
   import { DisabledTry, type TryDisabled } from "./disabledTry.svelte";
   import CourierForm from "./CourierForm.svelte";
@@ -22,10 +21,12 @@
     busy = false,
     onAnswer,
     onNewCourier,
-    onSkipAll,
+    endLabel,
+    onEnd,
+    step = null,
     tryDisabled = null,
   }: {
-    logo: Asked;
+    logo: LogoView;
     // The label profiles that are on: one button each, each courier's A–Z.
     profiles: ProfileOn[];
     // The couriers' IDs, which a *New courier* cannot be given.
@@ -35,7 +36,11 @@
     onAnswer: (answer: LogoAnswer) => void;
     // The courier and its profile made, then the profile named the answer; the error to show, or null.
     onNewCourier: (edit: NewCourier) => Promise<string | null>;
-    onSkipAll: () => void;
+    // The last button: *Close* ends a fix on New batch, *Skip all* the naming on Check data.
+    endLabel: string;
+    onEnd: () => void;
+    // Which logo of the fix this is: "Logo 1 of 3"; none on Check data.
+    step?: string | null;
     // *Try disabled*; none when every profile is on.
     tryDisabled?: TryDisabled | null;
   } = $props();
@@ -66,7 +71,7 @@
       <!-- No page carried the image: the hash is what can still be recognised. -->
       <code class="hash">{logo.hash}</code>
     {/if}
-    <span class="counts">{texts.logo.counts(logo.pages, logo.orders)}</span>
+    <span class="counts">{#if step}{step} · {/if}{texts.logo.counts(logo.pages, logo.orders)}</span>
   </div>
 
   {#if logo.page}
@@ -123,7 +128,7 @@
     <button disabled={busy} onclick={() => onAnswer({ kind: "skip" })}>
       {texts.logo.dontKnow}
     </button>
-    <button disabled={busy} onclick={onSkipAll}>{texts.logo.skipAll}</button>
+    <button disabled={busy} onclick={onEnd}>{endLabel}</button>
   </div>
   {#if trying.none(logo.hash)}<p class="none">{texts.questions.disabled.none}</p>{/if}
   {/if}

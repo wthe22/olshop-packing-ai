@@ -107,6 +107,3 @@ export function shopAnswer(rows: AccountRow[]): ShopAnswer {
   }
   return answer;
 }
-
-// Whether the prompt has anything to ask.
-export const needsShopPrompt = (view: ShopPromptView): boolean => view.shops.length > 0;

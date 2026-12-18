@@ -13,11 +13,12 @@ use super::{date, skipped, started};
 fn problems(state: &crate::AppState) -> ReadResult {
     let reading = Reading {
         paths: vec![testdata("labels-problems.pdf")],
+        first: Vec::new(),
         rule: "default".into(),
         redo: None,
         date: date(),
     };
-    read_into_draft(state, reading, |_| {}).expect("no page stops a read")
+    read_into_draft(state, reading, |_| {}, &|_| {}).expect("no page stops a read")
 }
 
 fn json_of<T: serde::Serialize>(value: &T) -> Value {
@@ -53,13 +54,15 @@ fn every_page_the_reader_cannot_place_is_reported_and_asked_about() {
     assert_eq!(
         summary(&read),
         kinds(&[
-            ("not_read", 2),
+            ("no_order_id", 1),
+            ("courier_unknown", 3),
+            ("no_tracking_id", 2),
+            ("not_read", 1),
             ("packing_list", 1),
-            ("missing_info", 2),
-            ("courier_doubt", 1),
             ("no_slip", 1),
             ("split", 1),
-        ])
+        ]),
+        "the problems first, then the warnings"
     );
     let rows = &json_of(&read.report)["files"][0]["rows"];
     assert_eq!(

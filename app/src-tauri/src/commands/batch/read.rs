@@ -1,8 +1,9 @@
 //! Reading a batch into the open draft through `packing-batch`: the chosen files checked and read
 //! on the worker with the sort rule, or an amend's own inputs with the batch's rule and its kept
-//! copies; the read's progress carried to the window; and the read result the screens show.
+//! copies; a batch read again takes its files with problems first and keeps what the owner gave; the
+//! read's progress and its early result carried to the window; and the read result the screens show.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -10,9 +11,12 @@ use std::sync::mpsc;
 use std::thread;
 
 use jiff::civil::Date;
-use packing_batch::{ReadRequest, amend, look_at_files, read_draft};
-use packing_engine::copies::Given;
+use packing_batch::{
+    ChosenFile, Draft, FirstRead, ReadRequest, amend, look_at_files, read_draft_first,
+};
 use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::orders::PageItem;
+use packing_engine::repeats::Choices;
 use packing_engine::repeats::LeftOutBecause;
 
 use packing_engine::workflows::Workflows;
@@ -20,8 +24,9 @@ use packing_pdf::worker::Progress;
 use packing_store::Day;
 
 use crate::settings;
-use crate::{AppState, OpenDraft};
+use crate::{AppState, OpenDraft, Pictures};
 
+use super::again::{choices_for, given_for, pages_of};
 use super::inputs::{inputs, shop_orders};
 use super::logo::{logo_views, read_pictures};
 use super::plan_view::{entries_of, plan_view};
@@ -32,26 +37,45 @@ use super::shops::shop_prompt;
 use super::stop::ReadStop;
 use super::views::{ProfileOn, ReadResult};
 
-/// What to read: the files in reading order, the sort rule's name, the batch an amend redoes,
-/// and the date the batch is for.
+/// What to read: the files in reading order, those read first (the files with problems of the read
+/// that stood), the sort rule's name, the batch an amend redoes, and the date the batch is for.
 pub(super) struct Reading {
     pub paths: Vec<PathBuf>,
+    pub first: Vec<PathBuf>,
     pub rule: String,
     pub redo: Option<BatchId>,
     pub date: Date,
 }
 
-/// Read into a new open draft. The earlier draft goes as the read starts: it was read from another
-/// selection, so a read that stops or is cancelled leaves no draft. A page never stops it: one that
-/// cannot be placed is left out, and the read result says so. What stops it is a rules file that
-/// does not load, and a chosen file it cannot read: one that does not open, the second of the same
-/// bytes, or one a saved batch of the date read; every such file is named.
+/// Read into a new open draft, with what the draft that stood leaves to it; a read that stops or is
+/// cancelled leaves that draft as it was. A page never stops it: one that cannot be placed is left
+/// out, and the read result says so. What stops it is a rules file that does not load, and a chosen
+/// file it cannot read: one that does not open, the second of the same bytes, or one a saved batch
+/// of the date read; every such file is named. `on_early` gets the read once the files read first
+/// are read.
 pub(super) fn read_into_draft(
     state: &AppState,
     reading: Reading,
     on_progress: impl Fn(Progress) + Send + 'static,
+    on_early: &dyn Fn(ReadResult),
 ) -> Result<ReadResult, ReadStop> {
-    state.clear_draft();
+    let stood = state.take_draft();
+    let read = read_anew(state, &reading, stood.as_ref(), on_progress, on_early);
+    if read.is_err()
+        && let Some(open) = stood
+    {
+        state.set_draft(open);
+    }
+    read
+}
+
+fn read_anew(
+    state: &AppState,
+    reading: &Reading,
+    stood: Option<&OpenDraft>,
+    on_progress: impl Fn(Progress) + Send + 'static,
+    on_early: &dyn Fn(ReadResult),
+) -> Result<ReadResult, ReadStop> {
     if reading.paths.is_empty() {
         return Err("Choose at least one label file first.".to_string().into());
     }
@@ -96,18 +120,35 @@ pub(super) fn read_into_draft(
                 return Err(stop);
             }
             let files = checked.readable;
-            let mut draft = read_draft(ReadRequest {
-                worker,
-                files,
-                workflows: &workflows,
-                rule: &rule,
-                day: current,
-                accounts: &accounts,
-                redo: reading.redo,
-                given: Given::default(),
-                cancel,
-                progress,
-            })?;
+            let skipped = stood.map_or_else(Vec::new, |open| open.skipped_logos.clone());
+            let early = |draft: &Draft| {
+                let open = opened(reading.date, draft.clone(), HashMap::new(), skipped.clone());
+                on_early(read_result(&open, current, &workflows));
+            };
+            let (first, earlier, choices) = first_of(&files, &reading.first, stood);
+            let mut early = early;
+            let mut draft = read_draft_first(
+                ReadRequest {
+                    worker,
+                    given: stood
+                        .map(|open| given_for(open, &files))
+                        .unwrap_or_default(),
+                    files,
+                    workflows: &workflows,
+                    rule: &rule,
+                    day: current,
+                    accounts: &accounts,
+                    redo: reading.redo,
+                    cancel,
+                    progress,
+                },
+                FirstRead {
+                    first,
+                    earlier,
+                    choices,
+                    early: &mut early,
+                },
+            )?;
             if let Some(record) = &record {
                 draft.keep_as_recorded(record)?;
             }
@@ -119,22 +160,53 @@ pub(super) fn read_into_draft(
     let _ = forwarder.join();
     let (draft, pictures) = read??;
 
-    let mut open = OpenDraft {
-        date: reading.date,
-        entries: entries_of(&draft.plan.groups),
-        draft,
-        pictures,
-        skipped_logos: Vec::new(),
-        custom: false,
-        earlier: None,
-    };
-    open.apply_plan();
+    let skipped = stood.map_or_else(Vec::new, |open| open.skipped_logos.clone());
+    let open = opened(reading.date, draft, pictures, skipped);
     let result = state.with_data(|data| {
         let day = data.open_day(open.date)?;
         Ok(read_result(&open, day.files.day(), &workflows))
     })?;
     state.set_draft(open);
     Ok(result)
+}
+
+/// A draft read, opened with its plan: the pictures the prompts show and the logos passed over.
+fn opened(
+    date: Date,
+    draft: Draft,
+    pictures: HashMap<String, Pictures>,
+    skipped_logos: Vec<String>,
+) -> OpenDraft {
+    let mut open = OpenDraft {
+        date,
+        entries: entries_of(&draft.plan.groups),
+        draft,
+        pictures,
+        skipped_logos,
+        custom: false,
+        earlier: None,
+    };
+    open.apply_plan();
+    open
+}
+
+/// What to read first and what the draft that stood leaves for it: the places of `first` in
+/// `files`, that draft's pages of the others, and its picks.
+fn first_of(
+    files: &[ChosenFile],
+    first: &[PathBuf],
+    stood: Option<&OpenDraft>,
+) -> (Vec<usize>, Option<Vec<PageItem>>, Choices) {
+    let first: Vec<usize> = (files.iter().enumerate())
+        .filter(|(_, file)| first.contains(&file.path))
+        .map(|(at, _)| at)
+        .collect();
+    let rest: Vec<usize> = (0..files.len()).filter(|at| !first.contains(at)).collect();
+    let earlier = stood.and_then(|open| pages_of(open, files, &rest));
+    let choices = stood
+        .map(|open| choices_for(open, files))
+        .unwrap_or_default();
+    (first, earlier, choices)
 }
 
 /// The label profiles that are on, in file order, each with its courier's name.
@@ -169,8 +241,8 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         orders: draft.orders.kept.len(),
         total_orders: order_ids.len(),
         already_saved: saved_earlier.len(),
-        report: report(draft, workflows),
-        questions: questions(draft, workflows),
+        report: report(draft, workflows, &open.skipped_logos),
+        questions: questions(draft, workflows, &open.skipped_logos),
         amend: draft.redo,
         couriers: workflows.couriers.iter().map(|c| c.name.clone()).collect(),
         courier_codes: (workflows.couriers.iter())

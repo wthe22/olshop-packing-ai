@@ -1,16 +1,22 @@
-// What a read could not do, and the questions it asks after the logos: the back end's
-// `ReportView` and `QuestionsView`, and the commands that answer them. Each answer returns the read
-// as it now is. A skip is the screen's own: nothing is sent for it.
+// What a read found, and the questions a problem's Fix asks: the back end's `ReportView` and
+// `QuestionsView`, and the commands that answer them. Each answer returns the read as it now is; the
+// screen keeps showing the read until *Read labels*. A skip is the screen's own: nothing is sent for it.
 
 import { invoke } from "@tauri-apps/api/core";
 import type { ReadResult } from "./batch";
 
-// The kinds the summary counts, in the order it shows them.
+// The kinds the summary counts, in the order it shows them: the problems (each has a Fix), then the
+// warnings.
 export type SummaryKind =
+  | "unknown_logo"
+  | "no_order_id"
+  | "courier_unknown"
+  | "no_tracking_id"
+  | "no_account"
+  | "differs"
   | "not_read"
   | "packing_list"
-  | "missing_info"
-  | "courier_doubt"
+  | "no_area"
   | "typed"
   | "no_slip"
   | "split"
@@ -19,8 +25,8 @@ export type SummaryKind =
   | "saved_earlier"
   | "same_orders";
 
-// One line of the summary: pages for `not_read` and `packing_list`, files for `same_orders`,
-// orders otherwise; `batches` names the saved batches of `saved_earlier`.
+// One line of the summary: pages for `no_order_id`, `not_read` and `packing_list`, files for
+// `same_orders`, orders otherwise; `batches` names the saved batches of `saved_earlier`.
 export interface SummaryLine {
   kind: SummaryKind;
   count: number;
@@ -33,7 +39,18 @@ export type PageReason = "packing_list" | "not_a_label" | "no_order_id" | "other
 // One thing wrong with a run of pages or an order.
 export type What =
   | { kind: "not_read"; reason: PageReason }
-  | { kind: "no_tracking_id" | "courier_unknown" | "no_slip" | "split" | "no_area" | "repeat" }
+  | {
+      kind:
+        | "no_tracking_id"
+        | "courier_unknown"
+        | "unknown_logo"
+        | "no_account"
+        | "differs"
+        | "no_slip"
+        | "split"
+        | "no_area"
+        | "repeat";
+    }
   // The clues name different couriers: the logo's, and those whose form the tracking ID fits.
   | { kind: "courier_doubt"; logo: string | null; forms: string[] }
   | { kind: "typed"; field: "order_id" | "tracking_id" | "courier" }
@@ -112,7 +129,7 @@ export interface QuestionsView {
 // The Order ID typed for the page `at`: for this batch only.
 export const giveOrderId = (at: PageAt, orderId: string): Promise<ReadResult> =>
   invoke("give_order_id", { at, orderId });
-// An Order ID form, written into `parser.toml`.
+// An Order ID form, written into the parse rules.
 export const addOrderIdForm = (form: string): Promise<ReadResult> =>
   invoke("add_order_id_form", { form });
 // The tracking ID typed for an order: for this batch only.
@@ -149,6 +166,6 @@ export const tryDisabled = (asked: AskedOrders): Promise<DisabledFit[]> => invok
 export const useDisabled = (asked: AskedOrders, courier: string, name: string): Promise<ReadResult> =>
   invoke("use_disabled", { asked, courier, name });
 
-// The profile switched on in parser.toml; the batch read again with it.
+// The profile switched on in the parse rules; the batch read again with it.
 export const enableDisabled = (courier: string, name: string): Promise<ReadResult> =>
   invoke("enable_disabled", { courier, name });

@@ -164,7 +164,6 @@
             lastRead={shell.readResult}
             draftOpen={shell.draftOpen}
             onPlan={shell.onPlan}
-            onStopped={() => (shell.draftOpen = false)}
             onResult={shell.onPicked}
             onContinue={shell.continueToPlan}
             onCancel={shell.cancelBatch}
@@ -178,7 +177,6 @@
               read={shell.readResult}
               onSaved={shell.onSaved}
               onBack={shell.backToFiles}
-              onChangeRepeats={shell.backToFiles}
               onEditRule={() => shell.navigate("sort-rules")}
               onCancel={shell.cancelBatch}
             />

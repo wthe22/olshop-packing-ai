@@ -17,6 +17,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use crate::commands::day::{check_newest, date_of};
 use crate::{AppState, settings, today};
 
+mod again;
 mod disabled;
 pub(crate) mod earlier;
 mod inputs;
@@ -142,16 +143,19 @@ pub(crate) fn sort_rules_of(state: &AppState) -> Result<SortRulesView, String> {
     })
 }
 
-/// *Read labels*: read on a blocking thread, emitting `read-progress {page, pages}`. A read
-/// replaces any open draft. A new batch reads with the preselected sort rule (the Plan screen
-/// chooses another); `redo` is the batch an amend redoes, which reads with that batch's rule.
+/// *Read labels*: read on a blocking thread, emitting `read-progress {page, pages}`, and
+/// `read-early` with the read once the files of `first` are read, before the others. A read that
+/// goes through replaces the open draft. A new batch reads with the preselected sort rule (the Sort
+/// screen chooses another); `redo` is the batch an amend redoes, which reads with that batch's rule.
 #[tauri::command]
 pub async fn read_labels(
     app: AppHandle,
     paths: Vec<String>,
+    first: Vec<String>,
     redo: Option<BatchId>,
 ) -> Result<ReadResult, ReadStop> {
     let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
+    let first: Vec<PathBuf> = first.into_iter().map(PathBuf::from).collect();
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         // The sort rules are read from the rules files: a mistake there is named with its line.
@@ -160,11 +164,15 @@ pub async fn read_labels(
         }
         let reading = Reading {
             paths,
+            first,
             rule: sort_rules_of(&state)?.preselected,
             redo,
             date: open_date(&state)?,
         };
-        read_into_draft(&state, reading, progress_to(app.clone()))
+        let early = |result: ReadResult| {
+            let _ = app.emit("read-early", &result);
+        };
+        read_into_draft(&state, reading, progress_to(app.clone()), &early)
     })
     .await
     .map_err(|error| ReadStop::from(format!("the reading task stopped: {error}")))?
@@ -411,11 +419,13 @@ pub(crate) fn amend_start(
     })?;
     let reading = Reading {
         paths: files.iter().map(|file| file.path.clone()).collect(),
+        first: Vec::new(),
         rule: String::new(),
         redo: Some(batch),
         date,
     };
-    let read = read_into_draft(state, reading, on_progress).map_err(|stop| stop.message)?;
+    let read =
+        read_into_draft(state, reading, on_progress, &|_| {}).map_err(|stop| stop.message)?;
     Ok(AmendStart {
         batch,
         files: files.iter().map(|file| file_view(file, None)).collect(),

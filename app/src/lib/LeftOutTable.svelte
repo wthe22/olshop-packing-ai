@@ -4,12 +4,12 @@
   // batch of the date that saved the order, or none); on a Day card the pages in no copy too, with why.
   // Pages stand in a narrow column of their own, so they line up. A long file name is cut in the middle,
   // so its end stays in view, and shown whole on hover. The card has no head: the fold line over it is
-  // its head.
+  // its head; `bare`, inside a card already (the Warnings card's row), it is the table alone.
   import type { LeftOutRow, PagesRow } from "./repeats";
   import SummaryCard from "./SummaryCard.svelte";
   import { texts } from "../texts";
 
-  let { copies, pages = [] }: { copies: LeftOutRow[]; pages?: PagesRow[] } = $props();
+  let { copies, pages = [], bare = false }: { copies: LeftOutRow[]; pages?: PagesRow[]; bare?: boolean } = $props();
 
   const words = texts.repeats;
   const columns = words.leftOutColumns;
@@ -32,7 +32,7 @@
   >
 {/snippet}
 
-<SummaryCard>
+{#snippet tables()}
   {#if rows.length > 0}
     <table>
       <colgroup><col class="order" /><col /><col class="page" /><col /><col class="page" /></colgroup>
@@ -87,7 +87,13 @@
       </tbody>
     </table>
   {/if}
-</SummaryCard>
+{/snippet}
+
+{#if bare}
+  {@render tables()}
+{:else}
+  <SummaryCard>{@render tables()}</SummaryCard>
+{/if}
 
 <style>
   table {

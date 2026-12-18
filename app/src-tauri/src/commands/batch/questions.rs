@@ -100,13 +100,25 @@ pub struct CourierQuestion {
     tracking_id: Option<String>,
 }
 
-/// What is still to ask about in the draft.
-pub(super) fn questions(draft: &Draft, workflows: &Workflows) -> QuestionsView {
+/// What is still to ask about in the draft; the logos of `skipped` are passed over for this batch.
+pub(super) fn questions(draft: &Draft, workflows: &Workflows, skipped: &[String]) -> QuestionsView {
     QuestionsView {
         order_ids: order_id_questions(draft),
         tracking_ids: tracking_id_questions(draft, workflows),
-        couriers: courier_questions(draft, workflows),
+        couriers: courier_questions(draft, workflows, skipped),
     }
+}
+
+/// Whether the copy's label carries a header image the rules do not know, other than those passed
+/// over for this batch.
+pub(super) fn carries_unseen_logo(draft: &Draft, copy: &Copy, skipped: &[String]) -> bool {
+    let Some(page) = page_text(draft, copy.first_page()) else {
+        return false;
+    };
+    page.logos.iter().any(|logo| {
+        !skipped.contains(&logo.hash)
+            && (draft.unseen_logos.iter()).any(|unseen| unseen.hash == logo.hash)
+    })
 }
 
 fn file_name(draft: &Draft, input: usize) -> String {
@@ -189,18 +201,18 @@ fn tracking_id_questions(draft: &Draft, workflows: &Workflows) -> Vec<TrackingId
 
 /// The kept orders with no courier, grouped by what their clues say; an order whose label carries a
 /// logo the rules do not know is the logo question's.
-fn courier_questions(draft: &Draft, workflows: &Workflows) -> Vec<CourierQuestion> {
+fn courier_questions(
+    draft: &Draft,
+    workflows: &Workflows,
+    skipped: &[String],
+) -> Vec<CourierQuestion> {
     let name = |code: &CourierCode| courier_name(&workflows.couriers, code.as_str()).to_string();
     let mut groups: BTreeMap<String, CourierQuestion> = BTreeMap::new();
     for copy in kept(draft).filter(|copy| copy.courier.is_none()) {
         let Some(page) = page_text(draft, copy.first_page()) else {
             continue;
         };
-        let unseen = page
-            .logos
-            .iter()
-            .any(|logo| (draft.unseen_logos.iter()).any(|unseen| unseen.hash == logo.hash));
-        if unseen {
+        if carries_unseen_logo(draft, copy, skipped) {
             continue;
         }
         // With no tracking ID no form is fitted: an empty ID fits none.

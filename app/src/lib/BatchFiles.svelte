@@ -1,18 +1,18 @@
 <script lang="ts">
   // A batch's file list: the drop hint with *Add files*, the chosen label PDFs and the foot with
-  // the selection summary and *Read labels*, or *Continue to the plan* while the read stands under
-  // the list. Every row keeps its name, pages, download time and *Remove* in the same columns; the
-  // marks (the orders also in other files, a file that cannot be read, what the read found of a
-  // file) stand after the name in the room it leaves, and a mark opens what to do under it. A file
-  // that cannot be read greys *Read labels*, and a line under the list says so. After a read that
-  // found something, the files it found nothing in are listed first. While the labels are read the
-  // screen's progress stands in the foot's place. The screen keeps the list and runs the commands;
-  // nothing is read or written here.
+  // the selection summary, the tick, *Ignore and continue* or *Continue* while a read stands, and *Read
+  // labels*, which reads again. Every row keeps its name, pages, download time and *Remove* in the same
+  // columns; what the read found of a file (*OK*, *3 problems*, *2 warnings*) and a file that cannot
+  // be read stand after the name in the room it leaves, and a mark opens what to do under it. A file
+  // that cannot be read greys *Read labels*, and a line under the list says so. After a read, the
+  // files it found nothing in are listed first, those with problems last. While the labels are read
+  // the screen's progress stands in the foot's place. The screen keeps the list and runs the
+  // commands; nothing is read or written here.
   import type { Snippet } from "svelte";
   import type { FileCheck, ReadStop } from "../lib/api/batch";
   import type { ReportView } from "../lib/api/read";
   import { showInFolder } from "../lib/api/start";
-  import { blockedFiles, marker, marksByFile, shownOrder, unfiledLines } from "./readProblems";
+  import { blockedFiles, marker, marksByFile, shownOrder, unfiledLines, type FileStatus } from "./readProblems";
   import Icon from "./Icon.svelte";
   import { texts } from "../texts";
 
@@ -22,12 +22,12 @@
     busy,
     error,
     note,
-    alsoIn,
     stop,
     report,
+    statuses,
     reading,
     after,
-    next,
+    go,
     checkBefore = $bindable(),
     onAdd,
     onRemove,
@@ -39,18 +39,17 @@
     error: string | null;
     // The files just dropped that are no PDF, named: they are not listed.
     note: string | null;
-    // A file's line when it holds a repeat, by its path; a file that holds the same orders as
-    // another says so by its mark alone.
-    alsoIn: Map<string, string>;
     stop: ReadStop | null;
-    // What the open read found, for the marks and the order; `null` before a read.
+    // The read shown, for the order of the list; `null` before a read.
     report: ReportView | null;
+    // What the read found in each file, by its path.
+    statuses: Map<string, FileStatus>;
     // The progress while the labels are read, in the foot's place; `null` when not reading.
     reading: Snippet | null;
-    // What stands between the list and the foot: the read's warnings and repeats.
+    // What stands between the list and the foot: the read's problems and warnings.
     after: Snippet | null;
-    // *Continue to the plan* in place of *Read labels*, `ready` once nothing waits for a pick.
-    next: { ready: boolean; onContinue: () => void } | null;
+    // *Ignore and continue* or *Continue* before *Read labels*, while a read stands.
+    go: { label: string; title?: string; primary: boolean; busy: boolean; onGo: () => void } | null;
     // The tick beside *Read labels*: the read checks the 7 dates before too.
     checkBefore: boolean;
     onAdd: () => void;
@@ -59,10 +58,11 @@
   } = $props();
 
   const words = texts.readProblems;
-  const marks = $derived(marksByFile(listed, stop, report));
+  const found = texts.findings;
+  const marks = $derived(marksByFile(listed, stop));
   const blocked = $derived(blockedFiles(marks));
   const unfiled = $derived(unfiledLines(stop, listed));
-  const shown = $derived(shownOrder(listed, marks, report));
+  const shown = $derived(shownOrder(listed, statuses, report));
   // The files whose marks are open, by path.
   let opened = $state<string[]>([]);
   let showError = $state<string | null>(null);
@@ -80,7 +80,8 @@
   }
 </script>
 
-<div class="drop">
+<!-- Once files are listed, the drop area is one slim line, so the list and what the read found keep the room. -->
+<div class="drop" class:slim={listed.length > 0}>
   <span>{texts.newBatch.dropHint}</span>
   <button disabled={busy || reading !== null} onclick={onAdd}>{texts.newBatch.addFiles}</button>
 </div>
@@ -95,8 +96,7 @@
 {#if listed.length > 0}
   <ul class="files">
     {#each shown as { file, number } (file.path)}
-      {@const same = report?.files.some((found) => found.path === file.path && found.same_orders_as.length > 0)}
-      {@const line = same ? undefined : alsoIn.get(file.path)}
+      {@const status = statuses.get(file.path)}
       {@const lines = marks.get(file.path) ?? []}
       {@const blocks = lines.some((mark) => mark.blocks)}
       {@const helps = lines.filter((mark) => mark.help !== "")}
@@ -105,7 +105,15 @@
         <div class="row">
           <span class="lead">
             <span class="name"><span class="number">{number}</span>{file.name}</span>
-            {#if line}<span class="used">{line}</span>{/if}
+            {#if status?.kind === "ok"}
+              <span class="status">{found.ok}</span>
+            {:else if status?.kind === "reading"}
+              <span class="status">{found.reading}</span>
+            {:else if status?.kind === "problems"}
+              <span class="status bad">{found.problems(status.n)}</span>
+            {:else if status?.kind === "warnings"}
+              <span class="status warn">{found.warnings(status.n)}</span>
+            {/if}
             {#if lines.length > 0 && helps.length === 0}
               <span class="used">{lines.map((mark) => mark.name).join(" · ")}</span>
             {:else if lines.length > 0}
@@ -160,7 +168,7 @@
   <p class="unfiled">{line}</p>
 {/each}
 
-{#if after && !reading}
+{#if after}
   {@render after()}
 {/if}
 
@@ -173,23 +181,21 @@
         {texts.newBatch.selected(listed.length, totalPages)}
       {/if}
     </span>
-    {#if next}
-      {#if !next.ready}<span class="muted">{texts.repeats.pickAll}</span>{/if}
-      <button class="primary" disabled={!next.ready} onclick={next.onContinue}>{texts.repeats.continue}</button>
-    {:else}
-      <label class="tick" title={texts.repeats.checkBeforeTitle}>
-        <input type="checkbox" bind:checked={checkBefore} />
-        {texts.repeats.checkBefore}
-      </label>
-      <button
-        class="primary"
-        disabled={listed.length === 0 || blocked > 0}
-        title={blocked > 0 ? words.readBlocked : undefined}
-        onclick={onRead}
-      >
-        {texts.newBatch.read}
-      </button>
+    <label class="tick" title={texts.repeats.checkBeforeTitle}>
+      <input type="checkbox" bind:checked={checkBefore} />
+      {texts.repeats.checkBefore}
+    </label>
+    {#if go}
+      <button class:primary={go.primary} disabled={go.busy} title={go.title} onclick={go.onGo}>{go.label}</button>
     {/if}
+    <button
+      class:primary={!go?.primary}
+      disabled={listed.length === 0 || blocked > 0 || go?.busy}
+      title={blocked > 0 ? words.readBlocked : undefined}
+      onclick={onRead}
+    >
+      {texts.newBatch.read}
+    </button>
   </div>
 {/if}
 
@@ -209,6 +215,11 @@
     border-radius: var(--radius-lg);
     background: var(--surface-2);
     color: var(--text-muted);
+  }
+
+  .drop.slim {
+    padding: 0.4rem;
+    margin-bottom: var(--gap);
   }
 
   .files {
@@ -264,9 +275,22 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .used {
-    color: var(--warn);
+  /* What the read found in the file: muted when nothing, the number of problems red, of warnings
+     amber. */
+  .status {
+    color: var(--text-muted);
     font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .status.bad {
+    color: var(--danger);
+    font-weight: 600;
+  }
+
+  .status.warn {
+    color: var(--warn);
+    font-weight: 600;
   }
 
   .pages {
@@ -410,10 +434,6 @@
   .selected {
     flex: 1;
     font-weight: 600;
-  }
-
-  .muted {
-    color: var(--text-muted);
   }
 
   .tick {

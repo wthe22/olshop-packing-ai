@@ -267,7 +267,8 @@
       taken={shown.codes}
       onAnswer={(answer) => shown.answer(answer)}
       onNewCourier={shown.newCourier}
-      onSkipAll={() => shown.answer(null)}
+      endLabel={texts.logo.skipAll}
+      onEnd={() => shown.answer(null)}
     />
   {/if}
 {/if}

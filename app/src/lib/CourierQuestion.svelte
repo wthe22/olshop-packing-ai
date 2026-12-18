@@ -1,11 +1,11 @@
 <script lang="ts">
   // The courier question: orders whose clues name no courier, what the clues say, the first
   // order's label page, and a button for each courier. The courier picked is for these orders in
-  // this batch only; *New courier* writes one into `parser.toml` and picks it; **Try disabled**, when
+  // this batch only; *New courier* writes one into the parse rules and picks it; **Try disabled**, when
   // a profile is off, shows those that fit in the buttons' place. Only the view lives here; the
   // answers are sent by the caller.
   import type { NewCourier } from "./api/couriers";
-  import type { Question } from "./readQuestions";
+  import type { Question } from "./fixSteps";
   import { DisabledTry, type TryDisabled } from "./disabledTry.svelte";
   import CourierForm from "./CourierForm.svelte";
   import Dialog from "./Dialog.svelte";
@@ -21,9 +21,9 @@
     error,
     onPick,
     onNewCourier,
+    step,
     onSkip,
-    onSkipAll,
-    onAbort,
+    onClose,
     tryDisabled = null,
   }: {
     question: Extract<Question, { kind: "courier" }>;
@@ -35,9 +35,10 @@
     error: string | null;
     onPick: (courier: string) => void;
     onNewCourier: (edit: NewCourier) => Promise<string | null>;
+    // Which question of the fix this is: "2 of 5".
+    step: string;
     onSkip: () => void;
-    onSkipAll: () => void;
-    onAbort: () => void;
+    onClose: () => void;
     // *Try disabled*; none when every profile is on.
     tryDisabled?: TryDisabled | null;
   } = $props();
@@ -55,7 +56,8 @@
     <QuestionPage at={asked.at} />
     <div class="answers">
       <p class="where">
-        {words.where(asked.file, asked.at.page, asked.at.page)} · {words.courier.orders(asked.order_ids.length)}
+        {words.where(asked.file, asked.at.page, asked.at.page)} ·
+        <span class="whole">{words.courier.orders(asked.order_ids.length)}</span>
       </p>
       <p>{words.courier.clues(asked.logo, asked.forms)}</p>
 
@@ -113,9 +115,8 @@
 
       <div class="leave">
         <button disabled={busy} onclick={onSkip}>{words.skip}</button>
-        <button disabled={busy} onclick={onSkipAll}>{words.skipAll}</button>
-        <span class="grow"></span>
-        <button disabled={busy} title={words.abortTitle} onclick={onAbort}>{words.abort}</button>
+        <span class="step">{step}</span>
+        <button disabled={busy} onclick={onClose}>{texts.findings.close}</button>
       </div>
     </div>
   </div>
@@ -144,6 +145,10 @@
 
   p {
     margin: 0;
+  }
+
+  .whole {
+    white-space: nowrap;
   }
 
   .where {
@@ -175,13 +180,18 @@
 
   .leave {
     display: flex;
+    align-items: center;
     gap: 0.5rem;
     margin-top: auto;
     padding-top: 0.75rem;
     border-top: 1px solid var(--border-soft);
   }
 
-  .grow {
+  /* Which question of the fix this is, between Skip and Close. */
+  .step {
     flex: 1;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 </style>

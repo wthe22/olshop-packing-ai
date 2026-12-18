@@ -18,18 +18,22 @@ written; a **warning** is counted on the Warnings card and the batch can still b
 | Block | Any of the above, under the list | *`<n>` files cannot be read. Take them off to read the labels.*; **Read labels**' tooltip *Take off the files marked in red first* |
 | Stop | `parser.toml` or `config.toml` has a mistake | A card: **`<file>` has a mistake**, *Line `<n>`* and the line as written, the reason, *Fix this line, then read again.*, **Show** |
 | Stop | `parser.toml` still holds `instant_tags` or lacks `[order_id] captioned`, `[ship_by] captions` or `[packing_list] text` | A card: **parser.toml needs new lines**, the line to take out, a short reason, the lines to add in a block, *Save the file, then read again.* ([D-APP-60](../decisions/app.md)) |
-| Question | A label page with no Order ID, an order with no tracking ID, orders the clues name no courier for | [The read questions](new-batch.md#the-read-questions) |
-| Warning | Pages left out | *Cannot read `<n>` pages*; per page *Not a label*, *No Order ID*, *Names another order*, each *, left out* |
-| Warning | Packing list pages | *`<n>` packing list pages left out*; per page *Packing list, left out* |
-| Warning | No tracking ID or courier after the questions | *Cannot read all info of `<n>` orders*; per order *No tracking ID read*, *Courier unknown*, or one clue alone: *Courier unclear: the tracking ID fits `<B>`, no logo* |
-| Warning | The clues name two couriers: logo (or the printed site) and tracking ID, or a tracking ID two forms fit | *`<n>` orders with conflicting courier clues*; per order *Courier unclear: the logo says `<A>`, the tracking ID fits `<B>`* |
-| Warning | Values typed or picked | *`<n>` orders with values given by hand*; per order *Order ID typed*, *Tracking ID typed*, *Courier chosen* |
-| Warning | A label without a packing slip | *`<n>` orders have no packing list*; per order *No packing list* |
-| Warning | The slip on the page after the label | *`<n>` labels have the packing list on the next page*; per order *Packing list on the next page* |
-| Warning | No area read | Per order *No area read* |
-| Warning | `Qty Total` differs from the lines | *`<n>` orders whose slip total differs*; per order *Slip total `<a>`, its lines add up to `<b>`* |
-| Warning | Repeated copies | *`<n>` repeated copies left out*; per copy *Repeated copy, left out* |
-| Warning | Orders already saved on this date, the same label | *`<n>` orders already saved in batch `<b>`, left out*; per copy *Already saved in batch `<b>`, left out*; a file whose every order was, marked *Used in batch `<b>`* |
+| Problem | A logo no rule knows | *`<n>` orders with an unknown logo* **Fix** ([the logo prompt](new-batch.md#the-logo-prompt)) |
+| Problem | A label page with no Order ID | *`<n>` pages with no Order ID* **Fix** ([the read questions](new-batch.md#the-read-questions)) |
+| Problem | No clue names the courier, or two do | *`<n>` orders with an unknown courier* **Fix**; its table's *Clues*: *Logo J&T Express, tracking ID fits SiCepat*, *No logo, tracking ID fits none* |
+| Problem | No tracking ID read | *`<n>` orders with no tracking ID* **Fix** |
+| Problem | A sender no account lists | *`<n>` orders from a shop with no account* **Fix** ([the shop prompt](new-batch.md#the-shop-prompt)) |
+| Problem | Copies of one order that differ | *`<n>` orders whose copies differ* **Fix** ([the pick](new-batch.md#the-pick)) |
+| Problem | A fix given, not yet read | Beside its row: *`<n>` fixed: read again* |
+| Warning | Pages left out | *`<n>` pages left out*; its table's *Why*: *Not a label*, *Names another order* |
+| Warning | Packing list pages | *`<n>` packing list pages left out* |
+| Warning | Values typed or picked | *`<n>` orders with values given by hand*; its table's *Given*: *Order ID*, *Tracking ID*, *Courier* |
+| Warning | A label without a packing slip | *`<n>` orders with no packing list* |
+| Warning | The slip on the page after the label | *`<n>` labels with the packing list on the next page* |
+| Warning | No area read | *`<n>` orders with no area read* |
+| Warning | `Qty Total` differs from the lines | *`<n>` orders whose slip total differs*; its table's *Slip total*: *`<a>`, its lines add up to `<b>`* |
+| Warning | Repeated copies | *`<n>` repeated copies left out*, opening the copies' table |
+| Warning | Orders already saved on this date, the same label | *`<n>` orders saved in batch `<b>`, left out*; a file whose every order was, marked *Used in batch `<b>`* |
 | Warning | Two files with the same orders | *2 files hold the same orders*; each marked *Same orders as file `<n>`* |
 | Refused | **Save batch** of a batch with no order left | **No order is left to save.** |
 | Warning | **Check** found the batch's orders on the 7 dates before | **`<n>` orders saved on the 7 dates before ▸**, an order counted once, closed at first, then *⚠ `<s>` the same on every date · `<d>` differ on some date* (after *each on Fri 11 to Thu 17 Dec* when every order has the same dates); it opens a table, one row an order: *Order* (⚠ on a true repeat), *Saved on* (*Sat 12, Tue 15, Wed 16 Dec*, *Fri 11 to Thu 17 Dec*; gone when the line says the dates), *Label* (*Same* / *Tracking ID differs on Thu 17 Dec* / *Courier differs* / …) |

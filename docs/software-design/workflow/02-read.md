@@ -73,28 +73,30 @@ consecutive.
 
 **Check:** a copy is told from a continuation by its content ([D-LABEL-12](../decisions/label.md)).
 
-## 6. Checks and the questions
+## 6. Checks, problems and warnings
 
 - **`Qty Total`** against the lines of each copy: a difference is a warning with the Order ID, the printed
   total and the sum. The Shopee-style slip prints no total and is never checked.
-- **An unseen header image** — a candidate whose hash is in no list — opens *Which courier is this logo?*
-  before the plan. A courier or *Not a courier* is written into `parser.toml` at once, so it is
-  asked once ever; *I don't know* writes nothing ([New batch](../ui/new-batch.md#the-logo-prompt)).
-- **The read's questions** ([New batch](../ui/new-batch.md#the-read-questions)), after the logos and tags:
-  each label page with no Order ID, each order with no tracking ID, and each group of orders whose logo and
-  tracking ID name different couriers or none. A value typed or picked is for this batch only and kept with
-  it; **Add form** and **New courier** write `parser.toml` and the draft is read again. **Skip** leaves it as
-  read: the page left out, the order with no tracking ID or courier.
-- **Unknown courier** and **no tracking ID** left after the questions are warnings: the order is sorted
-  normally; only a filter on `courier` or `tracking_id` cannot see it.
+- **The read never stops to ask** ([D-UI-49](../decisions/ui-screens.md)). What needs an answer is a
+  **problem**, counted by kind under the file list, each kind with **Fix**: an unseen header image (a
+  candidate whose hash is in no list; *Which courier is this logo?*, a courier or *Not a courier* written
+  into `parser.toml` at once, so it is asked once ever, [New batch](../ui/new-batch.md#the-logo-prompt)),
+  a label page with no Order ID, an order with no tracking ID, a group of orders whose logo and tracking ID
+  name different couriers or none ([New batch](../ui/new-batch.md#the-read-questions)), a sender no
+  account lists, an order whose copies differ. A value typed or picked is for this batch only and kept with
+  it; **Add form** and **New courier** write `parser.toml`. A fix changes the open draft at once; the list
+  shows it at the next **Read labels**, which reads the files with problems first.
+- **Ignore and continue** goes on with the problems left as read: the page left out, the order with no
+  tracking ID or courier (sorted normally; only a filter on `courier` or `tracking_id` cannot see it),
+  under **No account**, the first copy kept. Everything else found is a **warning**, which needs no fix.
 
 - **The account of each copy**: the longest listed shop name found in its sender names its shop; its account
-  is the account that lists that shop ([accounts](../app/accounts.md#the-account-of-an-order)). After the logo
-  prompt, *Which account are these orders for?* asks about each sender no account lists, once per name
-  ([New batch](../ui/new-batch.md#the-shop-prompt)). The answer is written into `config.toml` at once.
-  **Abort** discards the read. **Skip** writes nothing and goes on with those orders under **No
-  account**, their shop as read ([D-APP-58](../decisions/accounts.md)). A label with no sender is under
-  **No account** ([D-APP-37](../decisions/accounts.md)).
+  is the account that lists that shop ([accounts](../app/accounts.md#the-account-of-an-order)). A sender no
+  account lists is a problem; its **Fix**, *Which account are these orders for?*, asks about each such
+  sender once per name ([New batch](../ui/new-batch.md#the-shop-prompt)), and **Save** writes the answers
+  into `config.toml` at once. Ignored, those orders are saved under **No account**, their shop as read
+  ([D-APP-58](../decisions/accounts.md)). A label with no sender is under **No account**
+  ([D-APP-37](../decisions/accounts.md)).
 
-**Check:** these are warnings, not stops. Every listed shop has an account before the plan, unless the shop
-prompt is skipped.
+**Check:** these are problems and warnings, not stops. Every listed shop has an account before the plan,
+unless the problem is ignored.

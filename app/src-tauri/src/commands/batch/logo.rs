@@ -121,12 +121,7 @@ pub(super) fn answer_logo(
     answer: &LogoAnswer,
 ) -> Result<ReadResult, String> {
     let (workflows, remembered) = remember_logo_answer(state, hash, answer)?;
-    state.with_draft(|open| {
-        if !remembered {
-            open.skipped_logos.push(hash.to_string());
-        }
-        read_again(state, open, &workflows, remembered)
-    })
+    state.with_draft(|open| read_again(state, open, &workflows, remembered))
 }
 
 /// The owner's answer about the image `hash` written into `parser.toml` (none for *I don't

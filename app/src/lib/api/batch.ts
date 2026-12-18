@@ -309,14 +309,16 @@ export type PlanEdit =
 export const checkFiles = (paths: string[], redo: number | null): Promise<FileCheck[]> =>
   invoke("check_files", { paths, redo });
 
-// *Read labels*: read the chosen files and open the Plan screen. A new batch reads with the
-// preselected sort rule (the Plan screen chooses another); `redo` is the batch being redone when the
-// read comes from the amend's selection page, which reads with that batch's rule. A stop rejects with
-// a `ReadStop`.
+// *Read labels*: read the chosen files. A new batch reads with the preselected sort rule (the Sort
+// screen chooses another); `redo` is the batch being redone when the read comes from the amend's
+// selection page, which reads with that batch's rule. A stop rejects with a `ReadStop`, and the read
+// that stood stays.
 // The selection is read exactly as it stands: the batch's own inputs in their recorded order, an
-// added file where the owner put it, a file taken off the list not read at all.
-export const readLabels = (paths: string[], redo: number | null = null): Promise<ReadResult> =>
-  invoke("read_labels", { paths, redo });
+// added file where the owner put it, a file taken off the list not read at all. `first`: the listed
+// files read before the rest (those with problems); once they are read, a `read-early` event carries
+// the read with them new and the rest as they stood.
+export const readLabels = (paths: string[], first: string[] = [], redo: number | null = null): Promise<ReadResult> =>
+  invoke("read_labels", { paths, first, redo });
 
 // What a rejected read carries: the back end's `ReadStop`, or any other failure as a stop about no
 // one file.

@@ -97,11 +97,12 @@ fn an_order_printed_again_otherwise_is_named_with_each_copys_courier() {
     paths.push(testdata("labels-changed.pdf"));
     let reading = Reading {
         paths,
+        first: Vec::new(),
         rule: "default".into(),
         redo: None,
         date: date(),
     };
-    let read = read_into_draft(&state, reading, |_| {}).map_err(|stop| stop.message);
+    let read = read_into_draft(&state, reading, |_| {}, &|_| {}).map_err(|stop| stop.message);
     let shown = serde_json::to_value(read.unwrap()).unwrap();
     let changed = &shown["repeats"][1];
     assert_eq!(changed["order_id"], "580000000000000103");
