@@ -353,7 +353,9 @@ after the owner's yes.
 courier question with nothing stored, or the pictures stored. The owner asked to see both drawn ("q3 try to
 draw the ui first. i want to see"), asked their size (0.2 to 22 KB in the PDF; 3 to 20 KB as a 240-px
 picture, about 150 to 250 KB for the 12 logos kept), and chose: "saving icons is way nicer tho. its
-superior in many ways".
+superior in many ways". In the schema's first review the owner chose one logo row per hash, as today ("i
+think each with its own hash"), and an older logo's picture taken at the next read that carries it ("sure.
+next read"). The draft: [logo-pictures-draft.md](../../reviews/logo-pictures-draft.md).
 
 **Applies to.** [parser.toml](../rules-file/parser.md), [Parse rules](../ui/parse-rules.md),
 [New batch](../ui/new-batch.md).

@@ -16,12 +16,12 @@ The status block holds the handoffs since the last release, newest first. A rele
   label), both forms naming where **Save** writes, a
   button in the logo question for a courier with no profile, **Edit** on empty parse rules, the keywords'
   hint, and two warnings (no ship-by date read; a page kept with an order that is no label). The logo
-  pictures are chosen ([D-APP-70](../../software-design/decisions/app.md)) and not built: their schema waits
-  on the owner's answers to its first review, sent in chat, Q1 (a logo kept once with its several hashes,
-  or once per hash) and Q2 (an older logo's picture taken when a read next carries it, or found in the
-  saved input PDFs). With the answers: a draft in `docs/reviews/`, walked by the schema-reviewer, shown to
-  the owner; after the owner's yes, the pictures and the masked logo's appearance hash (D-UI-53's second gap)
-  are built in one alpha with their migration. What to try: `Packing-v0.11.0-alpha.3.7z` on a copy of the
+  pictures are chosen ([D-APP-70](../../software-design/decisions/app.md)) and not built. Their first
+  review is answered (one row per hash; a picture taken at the next read). The draft,
+  [logo-pictures-draft.md](../../reviews/logo-pictures-draft.md), walked three times by the schema-reviewer,
+  waits for the owner's review: Q1 to Q4 there, answered in chat. With the answers: apply them (review 3);
+  after the owner's yes, write it into `software-design/` and `decisions/` and build it in an alpha. It
+  needs no migration. What to try: `Packing-v0.11.0-alpha.3.7z` on a copy of the
   data folder: Parse rules › Label profiles › **Edit**, **Move to** on a logo and the example box; a read's
   **Add form** with *Read after*.
 - **Handoff of 2026-12-18 — v0.11.0-alpha.2 for the owner's try.** On branch `v0.11`, besides

@@ -10,6 +10,7 @@ round:
 | `app.md` | APP: batches, workspaces, the data and a date's files, revert and amend, reprint, the program folder |
 | `ui.md` | UI: the window and every screen |
 | `day-toml-draft.md` | The owner's draft of a date's files reworked (R-APP-21), kept apart for its length |
+| `logo-pictures-draft.md` | The logos' pictures (D-APP-70), review 2: the draft until the owner's yes |
 
 An item is `R-<SCOPE>-n` (for example `R-UI-8`), written as the present state and the target: what the
 owner sees, what the owner wants. A resolved item is deleted; its answer is written into
