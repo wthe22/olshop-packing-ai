@@ -3,7 +3,6 @@
 // interfaces here match it.
 
 import { invoke } from "@tauri-apps/api/core";
-import type { SortKey } from "./rules";
 import type { QuestionsView, ReportView } from "./read";
 
 // One chosen label file as *New batch* shows it.
@@ -41,17 +40,13 @@ export interface PlanRowFields {
   runs: RunView[];
   pages: number;
   file_name: string;
-  // Its own label order; `null`: the batch's.
-  label_order: SortKey[] | null;
   skipped: boolean;
   // The code of the earlier row whose file has the same name.
   duplicate_of: string | null;
-  can_move_up: boolean;
-  can_move_down: boolean;
 }
 
-// One row of the Plan screen: a plan entry the window edits through `index`, the
-// plan's own rest entry (an entry too), or the generated `? Uncategorised` row (no index, no edits).
+// One row of the Sort screen: a plan entry the window ticks through `index`, the plan's own rest
+// entry (an entry too), or the generated `? Uncategorised` row (no index, no tick).
 export type PlanRow =
   | (PlanRowFields & { kind: "entry"; index: number })
   | (PlanRowFields & { kind: "rest"; index: number })
@@ -61,15 +56,12 @@ export type PlanRow =
 export interface PlanView {
   rows: PlanRow[];
   has_duplicate_names: boolean;
-  add_at: number;
   // The sort rule is one group that takes every order: one group PDF.
   no_groups: boolean;
-  // The label order of the groups without one of their own.
-  label_order: SortKey[];
   // The name the plan is saved under: the chosen sort rule's, `Custom - Batch 3` once changed for
   // this batch, or an amended batch's own.
   sort_rule: string;
-  // The rule of `config.toml` the plan was built from, which *Edit sort rule* opens; `null` for an
+  // The rule of `config.toml` the plan was built from, which *Edit* opens; `null` for an
   // amend whose rule is not there any more.
   from_rule: string | null;
   // The sort rules that are on, to choose from.
@@ -295,15 +287,9 @@ export interface SaveProgress {
   pages: number;
 }
 
-// A plan change from the window.
-export type PlanEdit =
-  | { kind: "set_skipped"; index: number; skipped: boolean }
-  | { kind: "move_up"; index: number }
-  | { kind: "move_down"; index: number }
-  | { kind: "add"; at: number; code: string; name: string; condition: string }
-  | { kind: "rename"; index: number; name: string }
-  | { kind: "set_batch_order"; order: SortKey[] }
-  | { kind: "set_group_order"; index: number; order: SortKey[] | null };
+// A plan change from the window: a group unticked for this batch only, or ticked again. Every other
+// change is made to the sort rule.
+export type PlanEdit = { kind: "set_skipped"; index: number; skipped: boolean };
 
 // `redo` is the batch an amend's selection page redoes: a file is never *used in* it.
 export const checkFiles = (paths: string[], redo: number | null): Promise<FileCheck[]> =>

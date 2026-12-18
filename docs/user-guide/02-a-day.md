@@ -186,25 +186,21 @@ check the counts and press **Save batch**.
 
 - The header: "Batch 3 · Sort rule: default · 2 files · 257 pages · 256 orders", and "· 12 already saved
   today" when an earlier batch of the date saved some of them. The
-  **Sort rule** is the rule you used last; another one from the list builds the plan again (changes made
-  here go). Only the rules that are on are listed. When copies were left out: "14 copies left out ▸", under
-  the groups, opens their table; **Change** returns to the file list.
+  **Sort rule** is the rule you used last; another one from the list builds the plan again (a tick made
+  here goes). Only the rules that are on are listed. **Edit** beside it opens that rule on **Sort rules**,
+  where its groups, filters and label order are changed; saving there rebuilds this plan at once.
 - Under it, the shops and their orders: "3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50". A shop
   missing means its download is not in the batch: **Back**, add it and read again. **4 input PDFs ▸** lists
   each input PDF with its shops, pages and orders.
 - **Rows** are the groups of the sort rule, in order; each takes its orders from what the rows above
-  left. **Use** unticked skips a group for this batch only. **↑ ↓** move a group for this batch.
-- **Label order** over the rows sorts the labels inside each group PDF; it starts as the sort rule's (see
-  [Sort rules](03-changes.md#sort-rules)) and reads in one line, such as *Read order*. **Change** opens
-  it for this batch, **Done** closes it. **▸** shows a group's own label order, **Own label order** to give
-  it one for this batch, and its order contents in printing order: "Sepatu Standar ×1 · 96 orders".
-- **File name** is suggested as `3-A Sepatu x130`; you can change it. Two group PDFs of a batch cannot
-  share a name.
-- **Add Group** adds a one-off group. A tick, a move, **Add Group** or a label order other than the
-  rule's makes the plan *Custom - Batch 3*:
+  left. **Use** unticked skips a group for this batch only: its orders fall to the rows below. **▸** shows a
+  group's order contents in printing order: "Sepatu Standar ×1 · 96 orders".
+- **File name** is the group PDF's, such as `3-A Sepatu x130.pdf`.
+- A group unticked makes the plan *Custom - Batch 3*:
   it is saved with its groups under that name, the sort rules stay as they are, and the next batch
-  starts again from the rule you used last. **Edit sort rule** opens the
-  [Sort rules](03-changes.md#sort-rules) screen on this batch's rule; a save there rebuilds the plan.
+  starts again from the rule you used last.
+- Under the groups: *Problems ignored* (what the read could not fix and you went on with) and *Warnings*,
+  each row opening its table, then the dates before.
 - When the sort rule has no groups yet: **No groups yet: all orders go into one PDF**.
 - **Back** returns to the file list with the files still there; only **Cancel** there throws the batch
   away.

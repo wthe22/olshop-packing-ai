@@ -1,42 +1,30 @@
 <script lang="ts">
-  // One plan row: the *Use* tick, the group's code, name, counts and file name with its move
-  // buttons; expanded, its label order or the batch's, and the order contents of its group PDF in
-  // printing order.
+  // One Sort row: the *Use* tick, the group's code, name and filter, its counts and the name of its
+  // group PDF; its contents count opens the order contents of its group PDF in printing order.
   import type { PlanRow } from "./api/batch";
-  import type { SortKey } from "./api/rules";
   import { texts } from "../texts";
-  import LabelOrderEditor from "./LabelOrderEditor.svelte";
-  import { describe } from "./labelOrder";
+  import FoldButton from "./FoldButton.svelte";
 
   let {
     row,
-    batchOrder,
     open,
     onToggleUse,
-    onMove,
-    onRename,
-    onOrder,
     onToggleOpen,
   }: {
     row: PlanRow;
-    // The batch's label order: said while the group has none of its own, and where its own starts.
-    batchOrder: SortKey[];
-    // The row's label order and runs are shown.
+    // The row's order contents are shown.
     open: boolean;
     onToggleUse: (checked: boolean) => void;
-    onMove: (up: boolean) => void;
-    onRename: (name: string) => void;
-    // Its own label order, or `null` for the batch's.
-    onOrder: (order: SortKey[] | null) => void;
     onToggleOpen: () => void;
   } = $props();
 </script>
 
-<tr class:skipped={row.skipped} class:empty={row.orders === 0 && !row.skipped} class:rest={row.kind === "generated"}>
+<tr class:skipped={row.skipped} class:empty={row.orders === 0 && !row.skipped}>
   <td class="c-use">
     {#if row.kind !== "generated"}
       <input
         type="checkbox"
+        aria-label={texts.plan.use}
         checked={!row.skipped}
         onchange={(e) => onToggleUse(e.currentTarget.checked)}
       />
@@ -47,74 +35,36 @@
     <span class="name">{row.name}</span>
     {#if row.kind !== "entry"}<span class="tag">{texts.plan.rest}</span>{/if}
     {#if row.skipped}<span class="tag">{texts.plan.skipped}</span>{/if}
-    {#if row.label_order !== null}<span class="tag">{texts.labelOrder.ownTag}</span>{/if}
+    <!-- The filter in one line, cut at the end; the whole of it on hover. -->
     {#if row.condition}
-      <div class="condition">{row.condition}</div>
+      <div class="condition" title={row.condition}>{row.condition}</div>
     {/if}
   </td>
-  <td class="c-orders">{row.orders > 0 ? row.orders : ""}</td>
-  <td class="c-runs">{row.orders > 0 ? row.runs.length : ""}</td>
+  <td class="c-orders">{row.skipped ? "" : row.orders}</td>
+  <td class="c-runs">
+    {#if row.runs.length > 0}
+      <FoldButton label={String(row.runs.length)} {open} onToggle={onToggleOpen} />
+    {/if}
+  </td>
   <td class="c-file">
     {#if row.orders === 0 && !row.skipped}
       <span class="no-pdf">{texts.plan.noPdf}</span>
     {:else}
-      <input
-        class="filename"
-        value={row.file_name}
-        onchange={(e) => onRename(e.currentTarget.value)}
-      />
+      <span class="file">{row.file_name}</span>
       {#if row.duplicate_of !== null}
         <div class="dup">{texts.plan.duplicate(row.duplicate_of)}</div>
       {/if}
     {/if}
   </td>
-  <td class="c-tools">
-    {#if row.can_move_up}
-      <button title={texts.plan.moveUp} onclick={() => onMove(true)}>↑</button>
-    {/if}
-    {#if row.can_move_down}
-      <button title={texts.plan.moveDown} onclick={() => onMove(false)}>↓</button>
-    {/if}
-    {#if row.runs.length > 0}
-      <button title={texts.plan.expand} aria-expanded={open} onclick={onToggleOpen}>{open ? "▾" : "▸"}</button>
-    {/if}
-  </td>
 </tr>
 {#if open}
-  <tr class="order-row">
-    <td class="c-use"></td>
-    <td class="c-group" colspan="4">
-      <div class="labels">
-        {#if row.kind !== "generated"}
-          <label class="own">
-            <input
-              type="checkbox"
-              checked={row.label_order !== null}
-              onchange={(e) => onOrder(e.currentTarget.checked ? batchOrder : null)}
-            />
-            {texts.labelOrder.ownOrder}
-          </label>
-        {/if}
-        {#if row.label_order !== null}
-          <div class="own-order">
-            <LabelOrderEditor keys={row.label_order} onChange={onOrder} />
-          </div>
-        {:else}
-          <span class="as-batch">{texts.labelOrder.asBatch(describe(batchOrder))}</span>
-        {/if}
-      </div>
-    </td>
-    <td class="c-tools"></td>
-  </tr>
   {#each row.runs as run}
     <tr class="run">
       <td class="c-use"></td>
-      <td class="c-group" colspan="2">{run.contents}</td>
-      <td class="c-runs run-orders">
-        {run.orders} {run.orders === 1 ? "order" : "orders"}
-      </td>
+      <td class="c-group">{run.contents === "" ? texts.plan.noContents : run.contents}</td>
+      <td class="c-orders">{run.orders}</td>
+      <td class="c-runs"></td>
       <td class="c-file"></td>
-      <td class="c-tools"></td>
     </tr>
   {/each}
 {/if}
@@ -136,15 +86,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .c-tools {
-    white-space: nowrap;
-  }
-
-  .c-tools button {
-    padding: 0.05rem 0.4rem;
-    margin-right: 0.15rem;
-  }
-
   .code {
     display: inline-block;
     min-width: 1.6rem;
@@ -163,15 +104,17 @@
     font-size: 0.85rem;
   }
 
+  /* The table is fixed, so a long filter is cut at the column's edge. */
   .condition {
+    overflow: hidden;
     color: var(--text-muted);
     font-size: 0.85rem;
-    white-space: pre-wrap;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .filename {
-    width: 100%;
-    min-width: 12rem;
+  .file {
+    overflow-wrap: anywhere;
   }
 
   .dup {
@@ -188,45 +131,17 @@
     color: var(--text-faint);
   }
 
+  /* An order content a line under its group, set in from the group's name; the rule only under the
+     last. */
   tr.run td {
+    padding-top: 0.15rem;
+    padding-bottom: 0.15rem;
     border-bottom: none;
     color: var(--text-muted);
-    font-family: var(--font-mono);
     font-size: 0.9rem;
   }
 
-  .run-orders {
-    font-family: "Segoe UI", sans-serif;
-    white-space: nowrap;
-  }
-
-  tr.order-row td {
-    border-bottom: none;
-  }
-
-  /* The expanded row's label order: the tick, then the order or the batch's in words. */
-  .labels {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.75rem;
-  }
-
-  .own {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--text-muted);
-  }
-
-  .as-batch {
-    color: var(--text-faint);
-    font-size: 0.88rem;
-  }
-
-  /* The group's own order on the lines under its tick. */
-  .own-order {
-    flex-basis: 100%;
-    padding-left: 1.5rem;
+  tr.run .c-group {
+    padding-left: 2.4rem;
   }
 </style>

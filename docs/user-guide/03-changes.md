@@ -64,7 +64,7 @@ stored too, so the app can always read them again.
 
 ![The Sort rules screen](images/07-sort-rules.png)
 
-**Sort rules** in the title bar, or **Edit sort rule** on the Sort screen, opens the sort rules of
+**Sort rules** in the title bar, or **Edit** beside the rule on the Sort screen, opens the sort rules of
 `config.toml`, a file in the data folder. A sort rule is a list of label groups in order: an
 order goes to the first group whose filter matches; the last group has no filter and takes the rest.
 

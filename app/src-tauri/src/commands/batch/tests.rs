@@ -272,36 +272,12 @@ fn edit(state: &AppState, edits: &[PlanEdit]) -> Result<PlanView, String> {
 }
 
 #[test]
-fn a_one_off_group_skip_and_rename_change_this_batch_only() {
+fn a_group_unticked_changes_this_batch_only() {
     let Some((_program, state, _guard)) = started("app-plan") else {
         return skipped();
     };
     read(&state);
-    let added = edit(
-        &state,
-        &[
-            PlanEdit::Add {
-                at: 5,
-                code: "S".into(),
-                name: "Spion".into(),
-                condition: "name contains \"spion\"".into(),
-            },
-            PlanEdit::Rename {
-                index: 0,
-                name: "Spion hari ini.pdf".into(),
-            },
-        ],
-    )
-    .unwrap();
-    let counts: Vec<(&str, usize)> = added
-        .rows
-        .iter()
-        .map(|row| (row.code.as_str(), row.orders))
-        .collect();
-    assert_eq!(counts, [("S", 2), ("Z", 2)], "added above the rest row");
-    assert_eq!(added.rows[0].file_name, "Spion hari ini.pdf");
-
-    let skipped = edit(
+    let unticked = edit(
         &state,
         &[PlanEdit::SetSkipped {
             index: 0,
@@ -309,13 +285,20 @@ fn a_one_off_group_skip_and_rename_change_this_batch_only() {
         }],
     )
     .unwrap();
-    assert_eq!((skipped.rows[0].orders, skipped.rows[1].orders), (0, 4));
+    let counts: Vec<(&str, usize)> = unticked
+        .rows
+        .iter()
+        .map(|row| (row.code.as_str(), row.orders))
+        .collect();
+    assert_eq!(
+        counts,
+        [("Z", 0), ("?", 4)],
+        "the rest's orders go to ? Uncategorised"
+    );
 
-    let refused = PlanEdit::Add {
-        at: 0,
-        code: "X".into(),
-        name: "Broken".into(),
-        condition: "name contains".into(),
+    let refused = PlanEdit::SetSkipped {
+        index: 9,
+        skipped: true,
     };
     assert!(edit(&state, &[refused]).is_err());
     assert_eq!(
@@ -325,7 +308,7 @@ fn a_one_off_group_skip_and_rename_change_this_batch_only() {
     );
 
     let saved = save(&state);
-    assert_eq!(saved.pdfs, 1, "the skipped group writes no file");
+    assert_eq!(saved.pdfs, 1, "the unticked group writes no file");
 }
 
 #[test]

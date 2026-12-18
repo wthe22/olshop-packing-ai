@@ -50,8 +50,9 @@ The batch's **sort rule** gives the label group rules in file order ([groups](..
    them already); else, or when that rule is skipped, a group `?` *Uncategorised*
    ([D-UI-1](../decisions/ui.md)).
 4. A group that took **no** order is dropped: no file.
-5. The owner changes the plan for this batch only: skip, move, add a one-off group, rename a file. Every
-   change repeats 1–4 on the whole plan; `parser.toml` and `config.toml` is not touched.
+5. The owner may untick a group for this batch only, or pick another rule
+   ([D-UI-50](../decisions/ui-screens.md)); every other change is made to the rule, on Sort rules. Every
+   change repeats 1–4 on the whole plan; an untick touches neither `parser.toml` nor `config.toml`.
 
 **Keeps:** I3 — an order is taken once, by the first group that matches it, and `remaining` is what the
 rest takes: no order is in two groups and none is in none.
@@ -72,8 +73,8 @@ rest takes: no order is in two groups and none is in none.
 - **Printing order** of the batch: group by group in plan order, order content by order content, order by
   order; an order's pages in their own order. This is the order of the rows of `orders.csv`
   ([files](../data/files.md#orderscsv)).
-- **File names**: `{batch}-{code} {name} x{count}.pdf` by the default file-name rule; the owner may change
-  one; two outputs of a batch cannot share a name.
+- **File names**: `{batch}-{code} {name} x{count}.pdf` by the default file-name rule; two outputs of a
+  batch cannot share a name.
 
 **Keeps:** I6 — the batch number is the highest live one in `day.toml` + 1.
 

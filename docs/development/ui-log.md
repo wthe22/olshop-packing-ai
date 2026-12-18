@@ -18,6 +18,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 0 | | Reworked 2026-12-18 from the owner's request; the reviewer's pass fixed; waits for the owner's look |
 | [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 0 | | Reworked 2026-12-18 from the owner's request; the reviewer's pass fixed; waits for the owner's look |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
@@ -34,6 +35,22 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## The Sort screen, simplified
+
+Reworked 2026-12-18 ([D-UI-50](../software-design/decisions/ui-screens.md)) from the owner's words, not a look
+at something shown: *"its useless and ugly for daily use"*; the owner chose *Rule pick + untick only*. Moving,
+**Add Group**, the file name boxes and the label orders went; **Edit** stands beside the rule (the agent's).
+
+The reviewer's pass, on a rule of five groups (one empty, one unticked) and long contents:
+
+- Fixed: the ▸ alone at the far right, 600 px from what it opens (now the contents count is the fold,
+  *12 ▸*); a content's orders as *1 order* under the Contents head (now a bare number under Orders); a
+  content with no item showed nothing (now *No packing list*); mono type and tall rows in the contents
+  (now the table's type, tight rows); a filter wrapping to four lines at 1093 (now one line, cut, whole on
+  hover); an empty group's *0 orders — no PDF* in the file name column (now *0* under Orders, *No PDF*).
+- Kept: the word *Use* (the owner's); the two cards open under the groups (the foot stays in view); no
+  label order line (the owner dropped it with its **Change**; **Edit** shows it on Sort rules).
 
 ## The read's problems and warnings
 

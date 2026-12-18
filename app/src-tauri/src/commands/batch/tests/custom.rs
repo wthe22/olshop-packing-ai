@@ -12,7 +12,7 @@ use testkit::testdata;
 use super::super::plan_view::choose_rule;
 use super::super::read::{Reading, read_into_draft};
 use super::super::views::PlanEdit;
-use super::{date, edit, read, save, skipped, started};
+use super::{date, edit, read, read_with, save, skipped, started};
 use crate::commands::batch::{amend_start, checked, sort_rules_of};
 use crate::commands::rules::{legacy_orders, without_label_order};
 use crate::settings;
@@ -67,27 +67,20 @@ fn a_changed_plan_is_saved_as_custom_and_is_not_the_rule_used_last() {
         "the plan is built again from the chosen rule"
     );
 
-    let renamed = edit(
+    let same = edit(
         &state,
-        &[PlanEdit::Rename {
+        &[PlanEdit::SetSkipped {
             index: 0,
-            name: "Semua.pdf".into(),
+            skipped: false,
         }],
     )
     .unwrap();
-    assert_eq!(
-        renamed.sort_rule, "harian",
-        "a file name is not a change of the plan"
-    );
-    let moved = edit(&state, &[PlanEdit::MoveUp { index: 0 }]).unwrap();
-    assert_eq!(moved.sort_rule, "harian", "a move that moves nothing");
+    assert_eq!(same.sort_rule, "harian", "a tick that changes nothing");
     let ticked = edit(
         &state,
-        &[PlanEdit::Add {
-            at: 0,
-            code: "S".into(),
-            name: "Spion".into(),
-            condition: "name contains \"spion\"".into(),
+        &[PlanEdit::SetSkipped {
+            index: 0,
+            skipped: true,
         }],
     )
     .unwrap();
@@ -115,67 +108,59 @@ fn a_changed_plan_is_saved_as_custom_and_is_not_the_rule_used_last() {
         .collect();
     assert_eq!(
         codes,
-        ["S", "H"],
-        "the amend plans with the groups as saved"
+        ["?"],
+        "the amend plans with the groups as saved: the unticked one took nothing"
     );
 }
 
 #[test]
-fn a_label_order_changed_for_one_batch_is_custom_and_its_amend_keeps_it() {
-    let Some((_program, state, _guard)) = started("app-label-order") else {
+fn a_custom_batchs_amend_keeps_its_label_order_as_saved() {
+    let Some((program, state, _guard)) = started("app-label-order") else {
         return skipped();
     };
-    let first = read(&state);
-    assert_eq!(first.plan.sort_rule, "default");
-    assert_eq!(
-        first.plan.label_order,
-        [],
-        "the built-in rule prints as read"
+    let config = program.path().join("data").join(CONFIG_FILE);
+    let text = fs::read_to_string(&config).unwrap();
+    let by_name = "label_order = [\"name desc\"]";
+    let rule = format!(
+        "\n[[label_sort_rules]]\nname = \"harian\"\n{by_name}\n\n\
+         [[label_sort_rules.label_groups]]\ncode = \"H\"\nname = \"Harian\"\n"
     );
-    let by_name = vec![SortKey::new(SortField::Name, Direction::Descending)];
-    let same = edit(&state, &[PlanEdit::SetBatchOrder { order: Vec::new() }]).unwrap();
-    assert_eq!(
-        same.sort_rule, "default",
-        "the rule's own order changes nothing"
-    );
-    let changed = edit(
+    fs::write(&config, format!("{text}{rule}")).unwrap();
+    read_with(&state, "harian").unwrap();
+    assert_eq!(batch_order(&state), [name_desc()], "the rule's order");
+    let unticked = edit(
         &state,
-        &[
-            PlanEdit::SetBatchOrder {
-                order: by_name.clone(),
-            },
-            PlanEdit::SetGroupOrder {
-                index: 0,
-                order: Some(vec![SortKey::new(SortField::OrderId, Direction::Ascending)]),
-            },
-        ],
+        &[PlanEdit::SetSkipped {
+            index: 0,
+            skipped: true,
+        }],
     )
     .unwrap();
-    assert_eq!(changed.sort_rule, "Custom - Batch 1");
-    assert_eq!(changed.label_order, by_name);
-    assert!(changed.rows[0].label_order.is_some());
-    assert!(
-        edit(
-            &state,
-            &[PlanEdit::SetBatchOrder {
-                order: [by_name.clone(), by_name.clone()].concat()
-            }]
-        )
-        .is_err(),
-        "an order with a field twice"
-    );
-
+    assert_eq!(unticked.sort_rule, "Custom - Batch 1");
     save(&state);
+
+    let changed = fs::read_to_string(&config)
+        .unwrap()
+        .replace(by_name, "label_order = [\"order_id asc\"]");
+    fs::write(&config, changed).unwrap();
     let amend = amend_start(&state, date(), BatchId::new(1), |_| {}).unwrap();
     assert_eq!(amend.read.plan.sort_rule, "Custom - Batch 1");
     assert_eq!(
-        amend.read.plan.label_order, by_name,
-        "the amend sorts as saved"
+        batch_order(&state),
+        [name_desc()],
+        "the amend sorts as saved, not as the rule now does"
     );
-    assert_eq!(
-        amend.read.plan.rows[0].label_order,
-        Some(vec![SortKey::new(SortField::OrderId, Direction::Ascending)])
-    );
+}
+
+/// The open draft's label order.
+fn batch_order(state: &crate::AppState) -> Vec<SortKey> {
+    state
+        .with_draft(|open| Ok(open.draft.plan.label_order.keys().to_vec()))
+        .unwrap()
+}
+
+fn name_desc() -> SortKey {
+    SortKey::new(SortField::Name, Direction::Descending)
 }
 
 #[test]
@@ -188,11 +173,8 @@ fn check_data_writes_the_legacy_order_into_the_rules_that_hold_none() {
     let text = fs::read_to_string(&config).unwrap();
     fs::write(&config, format!("{text}{SECOND_RULE}")).unwrap();
     assert_eq!(without_label_order(&state).unwrap(), ["default", "harian"]);
-    assert_eq!(
-        read(&state).plan.label_order,
-        legacy(),
-        "until then, as before"
-    );
+    read(&state);
+    assert_eq!(batch_order(&state), legacy(), "until then, as before");
 
     legacy_orders(&state).unwrap();
     assert!(without_label_order(&state).unwrap().is_empty());

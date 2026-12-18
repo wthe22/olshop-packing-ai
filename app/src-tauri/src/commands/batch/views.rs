@@ -3,7 +3,6 @@
 
 use packing_batch::{ChosenFile, FileProblem, SaveProgress, SaveStage};
 use packing_engine::ids::BatchId;
-use packing_engine::label_order::SortKey;
 use packing_engine::record::Sha256;
 use serde::{Deserialize, Serialize};
 
@@ -177,12 +176,8 @@ pub struct PlanView {
     pub(super) rows: Vec<PlanRow>,
     /// Two outputs of the batch share a name: *Save batch* waits.
     pub(super) has_duplicate_names: bool,
-    /// Where **Add Group** inserts, above the rest row.
-    pub(super) add_at: usize,
     /// The sort rule is one group that takes every order: one group PDF.
     pub(super) no_groups: bool,
-    /// The label order of the groups without one of their own.
-    pub(super) label_order: Vec<SortKey>,
     /// The name the plan is saved under: the sort rule's, or `Custom - Batch n` once changed for
     /// this batch, or an amended batch's own.
     pub(super) sort_rule: String,
@@ -209,21 +204,17 @@ pub struct PlanRow {
     pub(super) pages: usize,
     /// The group PDF's name; empty when the group takes no order.
     pub(super) file_name: String,
-    /// Its own label order; none: the batch's.
-    pub(super) label_order: Option<Vec<SortKey>>,
     pub(super) skipped: bool,
     /// The code of the earlier row whose file has the same name.
     pub(super) duplicate_of: Option<String>,
-    pub(super) can_move_up: bool,
-    pub(super) can_move_down: bool,
 }
 
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum PlanRowKind {
-    /// A group of the plan, edited through its index.
+    /// A group of the plan, ticked through its index.
     Entry { index: usize },
-    /// The plan's last group, with no filter: it takes every order left and never moves.
+    /// The plan's last group, with no filter: it takes every order left.
     Rest { index: usize },
     /// `? Uncategorised`: not a group of the plan, so it has no edits.
     Generated,
@@ -236,41 +227,12 @@ pub struct RunView {
     pub(super) orders: usize,
 }
 
-/// One plan change from the window, applied in order.
+/// One plan change from the window, applied in order: a group unticked for this batch only, or
+/// ticked again. Every other change is made to the sort rule.
 #[derive(Deserialize, Debug)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum PlanEdit {
-    SetSkipped {
-        index: usize,
-        skipped: bool,
-    },
-    MoveUp {
-        index: usize,
-    },
-    MoveDown {
-        index: usize,
-    },
-    /// A one-off group at `at`, above the rest row.
-    Add {
-        at: usize,
-        code: String,
-        name: String,
-        condition: String,
-    },
-    /// The group PDF's whole name.
-    Rename {
-        index: usize,
-        name: String,
-    },
-    /// The label order of the groups without one of their own.
-    SetBatchOrder {
-        order: Vec<SortKey>,
-    },
-    /// A group's own label order; none: the batch's.
-    SetGroupOrder {
-        index: usize,
-        order: Option<Vec<SortKey>>,
-    },
+    SetSkipped { index: usize, skipped: bool },
 }
 
 /// What *Save batch* did: saved, or stopped by the verifier's findings.

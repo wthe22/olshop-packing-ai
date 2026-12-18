@@ -74,7 +74,7 @@ pub struct GroupInput {
 }
 
 /// The keys the window sent, checked: each field once; none is the read order.
-pub(crate) fn label_order(keys: &[SortKey]) -> Result<LabelOrder, String> {
+fn label_order(keys: &[SortKey]) -> Result<LabelOrder, String> {
     LabelOrder::new(keys.to_vec()).map_err(|error| error.to_string())
 }
 

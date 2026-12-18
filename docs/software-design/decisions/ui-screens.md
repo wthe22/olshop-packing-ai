@@ -587,3 +587,19 @@ read", "the read button is always pressable (recheck)", "read always re-read pdf
 
 **Applies to.** [New batch](../ui/new-batch.md), [Sort](../ui/sort.md), [02 Read](../workflow/02-read.md),
 [Messages](../ui/messages.md).
+
+## D-UI-50 — The Sort screen: a rule to pick and groups to untick, nothing else
+
+**Decision.** For one batch the Sort screen changes two things only: the sort rule picked, with **Edit**
+beside it opening that rule on Sort rules, and **Use** unticking a group. Moving a group, **Add Group**,
+the file name boxes, the batch's label order with **Change**, and a group's own label order are gone; a
+group PDF's name is shown as text, and a row's ▸ opens its order contents only. The shops, the input PDFs,
+the problems ignored, the warnings and the dates before stay. A saved sort rule rebuilds the plan at once.
+A batch saved with such changes before keeps them: its amend plans with its groups as saved.
+
+**Why.** The owner's words (2026-12-18): "actually it used to allow custom rules for a batch but now the
+editing support is very limited. and ui is sort of a heavily trimmed down version of sort rule page that is
+not useful for customizing rules. basically its useless and ugly for daily use"; then the owner's choice,
+*Rule pick + untick only*. **Edit** beside the rule, in place of a button under the groups, was the agent's.
+
+**Applies to.** [Sort](../ui/sort.md), [03 Plan](../workflow/03-plan.md), [D-RULES-7 and D-RULES-9](rules.md).

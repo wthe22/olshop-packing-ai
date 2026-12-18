@@ -1,11 +1,11 @@
-// The label order's texts, part of `texts` (`texts.labelOrder`): the editor the Sort rules and Plan
-// screens share, and the order said in one line.
+// The label order's texts, part of `texts` (`texts.labelOrder`): the Sort rules screen's editor, and
+// the order said in one line.
 
 import type { Direction } from "./lib/api/rules";
 import type { FieldType } from "./fields";
 
 export const labelOrderTexts = {
-  // The rule's own line, over its groups, and the Plan screen's line over the table.
+  // The rule's own line, over its groups.
   head: "Label order",
   hint: "Inside each group PDF, for the groups without an order of their own. Labels still tied stay in the order read.",
   // The first key's words and each next one's: "Sort by Total quantity", "Then by Product name".
@@ -24,15 +24,9 @@ export const labelOrderTexts = {
   // No key: the labels print as read; the editor's line, and the order said in one line.
   readLine: "Read order: the labels print as they were read.",
   read: "Read order",
-  // The Plan screen's line: the order in words, then a button that opens the editor and closes it.
-  change: "Change",
-  done: "Done",
-  // A group's line: its own order, or the rule's (the batch's on the Plan screen).
+  // A group's line: its own order, or the rule's.
   ownOrder: "Own label order",
   asRule: (order: string) => `Labels as the rule: ${order}`,
-  asBatch: (order: string) => `Labels as the batch: ${order}`,
-  // The tag of a Plan row whose group has its own order.
-  ownTag: "own label order",
   // The words of a direction, by the field's type.
   directions: {
     number: { ascending: "Low to high", descending: "High to low" },

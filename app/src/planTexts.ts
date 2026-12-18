@@ -18,26 +18,22 @@ export const planTexts = {
   // "4 input PDFs", a fold that opens each input PDF with its shops, pages and orders, in the card the
   // Summary screen's inputs use.
   inputs: (n: number) => count(n, "input PDF", "input PDFs"),
-  // *Change* beside the copies left out.
   use: "Use",
   group: "Group",
   orders: "Orders",
   runs: "Contents",
   fileName: "File name",
   rest: "(the rest)",
-  // A group that takes 0 orders.
-  noPdf: "0 orders — no PDF",
-  skipped: "skipped for this batch",
-  moveUp: "Move up",
-  moveDown: "Move down",
-  expand: "Label order and order contents",
-  addGroup: "Add Group",
-  editRule: "Edit sort rule",
-  addCode: "Code",
-  addName: "Name",
-  addCondition: "Condition",
-  addSubmit: "Add",
-  addCancel: "Cancel",
+  // A group that takes 0 orders, in its file name's place.
+  noPdf: "No PDF",
+  skipped: "skipped",
+  // A group PDF row's press that opens its order contents (Day screen).
+  expand: "Order contents",
+  // A content with no item: the orders with no packing list.
+  noContents: "No packing list",
+  // Beside the **Sort rule** list: the Sort rules screen on that rule.
+  editRule: "Edit",
+  editRuleTitle: "Change this sort rule's groups, filters and label order",
   // A new batch and an amend alike.
   save: "Save batch",
   // While *Save batch* runs — the stage and a progress bar. `saving` shows before the first `save-progress`.

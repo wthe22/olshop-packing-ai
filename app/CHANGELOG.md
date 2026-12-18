@@ -57,6 +57,11 @@ with the code:
 - [Removed] Skip all and Abort on the read's questions
 
 ### Sort screen
+- [Changed] Only the sort rule and the Use tick change a batch here
+  Edit beside the rule opens it on Sort rules, where groups, filters and label orders are changed, and a
+  save there rebuilds the plan at once. A group's file name is shown as it will be saved.
+- [Removed] Moving, adding and renaming groups for one batch
+  The label orders too: all of these are changed on Sort rules.
 - [Changed] Problems ignored and Warnings under the groups
   The same rows as after the read, without Fix; each opens its table.
 

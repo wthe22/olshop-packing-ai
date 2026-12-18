@@ -28,25 +28,15 @@ const row = (index, code, extra = {}) => ({
   runs: [{ contents: "Blue cup x1", orders: 4 }],
   pages: 4,
   file_name: `3-${code}`,
-  label_order: null,
   skipped: false,
   duplicate_of: null,
-  can_move_up: index > 0,
-  can_move_down: index === 0,
   ...extra,
 });
-
-const legacy = [
-  { field: "content_orders", direction: "descending" },
-  { field: "order_content", direction: "ascending" },
-];
 
 const planView = (rows, extra = {}) => ({
   rows,
   has_duplicate_names: false,
-  add_at: rows.length,
   no_groups: false,
-  label_order: legacy,
   sort_rule: "Default",
   from_rule: "Default",
   rules: ["Default", "Evening"],
@@ -112,45 +102,32 @@ test("the header names the batch and its counts, and the groups are listed in or
   );
   const codes = [...document.querySelectorAll("tbody .code")].map((cell) => cell.textContent);
   assert.deepEqual(codes, ["SN", "JX"]);
+  assert.ok(screen.getByText("3-SN"), "the file name as text");
+  assert.equal(screen.queryByRole("textbox"), null, "no box to rename");
+  assert.equal(screen.queryByText(texts.labelOrder.head), null, "the label order is the rule's");
   assert.equal(screen.queryByText(texts.findings.warningsHead), null, "nothing found: no card");
 });
 
-test("a move sends its edit and draws the plan the back end answers", async () => {
-  const calls = useBackend({ plan: () => planView([row(0, "JX"), row(1, "SN")]) });
-  draw();
-  await fireEvent.click(screen.getByTitle(words.moveDown));
-  await waitFor(() => {
-    const codes = [...document.querySelectorAll("tbody .code")].map((cell) => cell.textContent);
-    assert.deepEqual(codes, ["JX", "SN"]);
-  });
-  assert.deepEqual(calls[0], { command: "plan", args: { edits: [{ kind: "move_down", index: 0 }] } });
-});
-
-test("Use off skips the group for this batch, and a new file name renames it", async () => {
+test("Use off skips the group for this batch", async () => {
   const calls = useBackend({ plan: () => planView([row(0, "SN", { skipped: true }), row(1, "JX")]) });
   draw();
-  await fireEvent.click(screen.getAllByRole("checkbox")[0]);
+  await fireEvent.click(screen.getAllByRole("checkbox", { name: words.use })[0]);
   await waitFor(() => assert.ok(screen.getByText(words.skipped)));
-  const name = screen.getByDisplayValue("3-JX");
-  await fireEvent.change(name, { target: { value: "3-Evening" } });
   assert.deepEqual(
-    calls.map((call) => call.args.edits[0]),
-    [
-      { kind: "set_skipped", index: 0, skipped: true },
-      { kind: "rename", index: 1, name: "3-Evening" },
-    ],
+    calls.map((call) => call.args.edits),
+    [[{ kind: "set_skipped", index: 0, skipped: true }]],
   );
 });
 
 test("a change the back end refuses is named above the table", async () => {
   useBackend({
     plan: () => {
-      throw new Error("the name 3-SN is taken");
+      throw new Error("The plan has no group 1.");
     },
   });
   draw();
-  await fireEvent.click(screen.getByTitle(words.moveDown));
-  await waitFor(() => assert.ok(screen.getByText(/the name 3-SN is taken/)));
+  await fireEvent.click(screen.getAllByRole("checkbox", { name: words.use })[0]);
+  await waitFor(() => assert.ok(screen.getByText(/The plan has no group 1/)));
 });
 
 test("another sort rule builds the plan again from it", async () => {
@@ -163,62 +140,17 @@ test("another sort rule builds the plan again from it", async () => {
   assert.deepEqual(calls[0], { command: "choose_rule", args: { name: "Evening" } });
 });
 
-test("a group's ▸ lists its order contents", async () => {
+test("a group's contents count opens its order contents, the orders with no packing list named", async () => {
   useBackend({});
-  draw();
-  assert.equal(screen.queryByText("Blue cup x1"), null);
-  await fireEvent.click(screen.getAllByTitle(words.expand)[0]);
-  assert.ok(screen.getByText("Blue cup x1"));
-});
-
-test("the batch's label order is one line; Change opens it, and its edits and a group's own are sent", async () => {
-  // The plan answers with the batch's order and SN's own as the last edits set them.
-  let batchOrder = legacy;
-  let sn = {};
-  const calls = useBackend({
-    plan: ({ edits }) => {
-      const [edit] = edits;
-      if (edit.kind === "set_batch_order") batchOrder = edit.order;
-      if (edit.kind === "set_group_order") sn = edit.order ? { label_order: edit.order } : {};
-      return planView([row(0, "SN", sn), row(1, "JX")], { label_order: batchOrder });
-    },
-  });
-  draw();
-  const order = texts.labelOrder;
-  assert.ok(screen.getByText("Orders of the same content High to low, then by Order content A to Z"));
-  assert.equal(screen.queryAllByRole("radio").length, 0, "the editor opens at Change");
-  await fireEvent.click(button(order.change));
-  await fireEvent.click(screen.getByRole("radio", { name: "Low to high" }));
-  await waitFor(() =>
-    assert.ok(screen.getByText("Orders of the same content Low to high, then by Order content A to Z")),
-  );
-  await fireEvent.click(button(order.done));
-  assert.equal(screen.queryAllByRole("radio").length, 0);
-
-  await fireEvent.click(screen.getAllByTitle(words.expand)[0]);
-  await fireEvent.click(screen.getByRole("checkbox", { name: order.ownOrder }));
-  await waitFor(() => assert.ok(screen.getByText(order.ownTag)));
-  // Its two keys removed: the read order.
-  await fireEvent.click(screen.getAllByRole("button", { name: order.removeKey })[1]);
-  await waitFor(() => assert.equal(calls.length, 3));
-  await fireEvent.click(screen.getAllByRole("button", { name: order.removeKey })[0]);
-  await waitFor(() => assert.ok(screen.getByText(order.readLine)));
-  await fireEvent.click(screen.getByRole("checkbox", { name: order.ownOrder }));
-  await waitFor(() => assert.equal(screen.queryByText(order.ownTag), null));
-  const lowToHigh = [
-    { field: "content_orders", direction: "ascending" },
-    { field: "order_content", direction: "ascending" },
+  const runs = [
+    { contents: "Blue cup x1", orders: 3 },
+    { contents: "", orders: 1 },
   ];
-  assert.deepEqual(
-    calls.map((call) => call.args.edits[0]),
-    [
-      { kind: "set_batch_order", order: lowToHigh },
-      { kind: "set_group_order", index: 0, order: lowToHigh },
-      { kind: "set_group_order", index: 0, order: lowToHigh.slice(0, 1) },
-      { kind: "set_group_order", index: 0, order: [] },
-      { kind: "set_group_order", index: 0, order: null },
-    ],
-  );
+  draw({ read: read({ plan: planView([row(0, "SN", { runs }), row(1, "JX")]) }) });
+  assert.equal(screen.queryByText("Blue cup x1"), null);
+  await fireEvent.click(button("2"));
+  assert.ok(screen.getByText("Blue cup x1"));
+  assert.ok(screen.getByText(words.noContents));
 });
 
 test("the shops of the batch with their orders, and the input PDFs' fold opening each with no head of its own", async () => {
@@ -341,7 +273,7 @@ test("the copies left out are a warning under the groups whose row opens a table
   );
 });
 
-test("Back, Edit sort rule and an amend's Cancel amend are handed to the shell", async () => {
+test("Back, Edit and an amend's Cancel amend are handed to the shell", async () => {
   useBackend({});
   const pressed = draw({ read: read({ amend: 2 }) });
   assert.ok(screen.getByRole("heading", { name: words.amendTitle(2) }));

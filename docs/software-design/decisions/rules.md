@@ -6,8 +6,8 @@ Where a record names a former question (`Q-…`), the owner accepted its default
 
 **Decision.** The sort rule is chosen on the Sort screen, after the labels are read; choosing another one
 builds the plan again. The rule of the data folder's newest batch is preselected, on whichever date it was
-saved; a rule that is off is never preselected (D-RULES-5). A tick, a move or **Add Group** on the Sort
-screen makes the plan *Custom - Batch 3* (the batch's number): it never changes `config.toml`, and the batch
+saved; a rule that is off is never preselected (D-RULES-5). A group unticked on the Sort screen (the one
+change made there since [D-UI-50](ui-screens.md)) makes the plan *Custom - Batch 3* (the batch's number): it never changes `config.toml`, and the batch
 is saved with its groups as they are under that name. No rule may take a name that starts with *Custom* and a
 dash (*Custom - …*, *Custom-…*, spaces or not); *Custom Parts* or *Custom XXX - YYY* is a rule's name. A
 *Custom* batch is not a rule used: the next batch preselects the rule of the newest batch saved under a rule's
@@ -109,11 +109,8 @@ order's items one by one, in the order content's order; text compares with upper
 
 The editor shows the order as numbered rows, one field a row: *Sort by*, then *Then by*, the field, its
 direction as a two-way switch (a number's *High to low* first), the row moved up or down or removed, and
-**Then by** for one more. The Sort screen shows the batch's order as one line in words, with **Change**,
-which opens the editor under it.
-
-The Sort screen shows the batch's label order and each group's, and may change either for this batch only,
-which makes the plan *Custom - Batch n* (D-RULES-7). A saved batch keeps its label orders in its rule's
+**Then by** for one more. The label orders are changed on Sort rules only; the Sort screen no longer
+changes them for one batch ([D-UI-50](ui-screens.md)). A saved batch keeps its label orders in its rule's
 snapshot in `day.toml`, so an amend of a batch whose rule is gone sorts as it was saved. In both files the
 order is written as text, `label_order = ["total_quantity desc", "name asc"]`; a file without the key is
 D-RULES-10's.
