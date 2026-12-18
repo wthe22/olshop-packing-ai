@@ -19,3 +19,4 @@ finished task.
 | `v0.2-workflow-audit.md` | Where the v0.1 program differed from the v0.2 design (2026-10-21; closed by the rework) |
 | `handoffs-to-v0.8.0.md` | The plan's status block from 2026-10-25 to the v0.8.0 release: each build's handoff |
 | `handoffs-to-v0.9.0.md` | The plan's status block from the v0.8.0 release to the v0.9.0 release: each build's handoff |
+| `handoffs-to-v0.10.0.md` | The plan's status block from the v0.9.0 release to the v0.10.0 release: each build's handoff |
