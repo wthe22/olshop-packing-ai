@@ -3,6 +3,7 @@
   // its number, when it was made, its counts, **Print** and **Open** — and *Orders ▸*, which lists its orders
   // as Search shows them. The state is `reprintList.svelte.ts`.
   import Count from "./Count.svelte";
+  import FoldButton from "./FoldButton.svelte";
   import { ReprintList } from "./reprintList.svelte";
   import { itemsText } from "./search.svelte";
   import type { ReprintRow } from "./api/day";
@@ -38,12 +39,11 @@
       <span class="time">{reprint.time === null ? "" : texts.day.reprintMade(reprint.time)}</span>
       <Count n={reprint.orders} word={texts.day.orderWord(reprint.orders)} />
       <span class="grow"></span>
-      <button
-        class="link"
-        aria-expanded={list.isOpen(reprint.number)}
-        onclick={() => list.toggle(reprint.number)}
-        >{texts.day.reprintOrders} {list.isOpen(reprint.number) ? "▾" : "▸"}</button
-      >
+      <FoldButton
+        label={texts.day.reprintOrders}
+        open={list.isOpen(reprint.number)}
+        onToggle={() => list.toggle(reprint.number)}
+      />
       {#if access.archived && reprint.time === null}
         <span class="deleted">{texts.day.deleted}</span>
       {:else}
@@ -96,7 +96,7 @@
   }
 
   .card {
-    margin-bottom: 0.9rem;
+    margin: var(--gap-group) 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface);
@@ -146,14 +146,6 @@
 
   .grow {
     flex: 1;
-  }
-
-  .link {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--link);
-    cursor: pointer;
   }
 
   .orders {

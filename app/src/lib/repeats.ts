@@ -1,10 +1,9 @@
 // The repeated and already saved orders after a read, pure so they are tested without a window: the
 // file list's line beside each file that holds a repeat, the copies that print the same and are left
-// out, the orders whose copies differ and wait for a pick, the Plan screen's list of the copies left
-// out, and the lines of the orders saved today and on the dates before.
+// out, the orders whose copies differ and wait for a pick, the list of the copies left out, and the
+// orders found on the dates before, one row each.
 
 import type { EarlierView, FileCheck, ReadResult, RepeatView } from "./api/batch";
-import { formatShortDay } from "../dates";
 import { texts } from "../texts";
 
 // A repeated order whose copies differ.
@@ -17,20 +16,10 @@ export const changed = (repeats: RepeatView[]): ChangedOrder[] =>
 // Every changed order has a copy picked, or none: the batch can go on to the plan.
 export const settled = (repeats: RepeatView[]): boolean => changed(repeats).every((order) => order.picked);
 
-// The orders whose copies print the same, and their copies left out by file number, in file order.
-export function sameLeftOut(repeats: RepeatView[]): { orders: number; copies: number; byFile: [number, number][] } {
-  const same = repeats.filter((order) => order.difference === null);
-  const byFile = new Map<number, number>();
-  for (const order of same) {
-    for (const copy of order.copies.filter((copy) => copy.copy !== order.kept)) {
-      byFile.set(copy.file, (byFile.get(copy.file) ?? 0) + 1);
-    }
-  }
-  const files = [...byFile.entries()].sort((a, b) => a[0] - b[0]);
-  return { orders: same.length, copies: files.reduce((sum, [, n]) => sum + n, 0), byFile: files };
-}
+// The orders whose copies print the same: the first copy kept, the others left out.
+export const same = (repeats: RepeatView[]): RepeatView[] => repeats.filter((order) => order.difference === null);
 
-// The Plan screen's list of the copies left out: the order, where the copy is, the copy kept.
+// The list of the copies left out: the order, where the copy is, the copy kept.
 export function leftOutLines(repeats: RepeatView[]): string[] {
   return repeats.flatMap((order) => {
     const kept = order.copies.find((copy) => copy.copy === order.kept);
@@ -43,11 +32,37 @@ export function leftOutLines(repeats: RepeatView[]): string[] {
       });
   });
 }
+// An order *Check* found on the dates before: every date and batch that saved it, newest first, and
+// whether one of them saved the same label, a true repeat.
+export interface EarlierOrder {
+  order_id: string;
+  same: boolean;
+  saved: EarlierView[];
+}
 
-
-// Each order *Check* found on the dates before: "580… · Mon, 14 Dec, batch 1 · the same label".
-export const earlierLines = (earlier: EarlierView[]): string[] =>
-  earlier.map((order) => texts.repeats.earlierLine(order.order_id, formatShortDay(order.day), order.batch, order.difference));
+// The orders *Check* found, one each however many dates saved them: the true repeats first, then by
+// the newest date that saved them, newest first, then by order ID.
+export function earlierOrders(earlier: EarlierView[]): EarlierOrder[] {
+  const byOrder = new Map<string, EarlierView[]>();
+  for (const view of earlier) {
+    const saved = byOrder.get(view.order_id);
+    if (saved) saved.push(view);
+    else byOrder.set(view.order_id, [view]);
+  }
+  const newest = (a: EarlierView, b: EarlierView) => b.day.localeCompare(a.day) || a.batch - b.batch;
+  return [...byOrder.entries()]
+    .map(([order_id, saved]) => ({
+      order_id,
+      same: saved.some((view) => view.difference === null),
+      saved: saved.sort(newest),
+    }))
+    .sort(
+      (a, b) =>
+        Number(b.same) - Number(a.same) ||
+        newest(a.saved[0], b.saved[0]) ||
+        a.order_id.localeCompare(b.order_id, undefined, { numeric: true }),
+    );
+}
 
 // The file list's line beside each file that holds a repeat, by its path: how many of its orders
 // are also in which other files. `read` is the paths the repeats were read from, in reading order.

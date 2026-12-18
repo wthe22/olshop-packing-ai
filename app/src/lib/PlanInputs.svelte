@@ -4,6 +4,7 @@
   // with its shops, pages and orders in the card the Summary screen's inputs use.
   import type { InputView, ShopOrders } from "./api/batch";
   import SummaryCard from "./SummaryCard.svelte";
+  import FoldButton from "./FoldButton.svelte";
   import { texts } from "../texts";
 
   let { shops, inputs }: { shops: ShopOrders[]; inputs: InputView[] } = $props();
@@ -19,7 +20,7 @@
   <span class="list">
     {shops.map((shop) => words.shopOrders(shop.shop ?? words.noShop, shop.orders)).join(" · ")}
   </span>
-  <button class="link" aria-expanded={open} onclick={() => (open = !open)}>{words.inputs}</button>
+  <FoldButton label={words.inputs} {open} onToggle={() => (open = !open)} />
 </div>
 
 {#if open}
@@ -53,20 +54,12 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.25rem 0.5rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--gap);
     font-size: 0.95rem;
   }
 
   .list {
     color: var(--text);
-  }
-
-  .link {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--link);
-    cursor: pointer;
   }
 
   .muted {

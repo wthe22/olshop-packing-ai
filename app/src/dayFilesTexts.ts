@@ -13,8 +13,12 @@ export const dayFilesTexts = {
   readOnly: "Read only",
   readOnlyTitle: "Show the files as they are and save nothing to this date until the program starts again",
   filesReadOnly: "Read only until the program starts again: nothing of this date is saved.",
-  // The date's input PDFs missing or changed since they were saved, folded into one line.
-  inputProblems: (n: number) => `${count(n, "input PDF", "input PDFs")} missing or changed ▸`,
+  // A batch's input PDFs missing from the date's input folder or changed since they were saved, a
+  // fold of its card's foot; it opens the file names under what each kind means.
+  inputProblems: (missing: number, changed: number) =>
+    `${count(missing + changed, "input PDF", "input PDFs")} ${missing === 0 ? "changed" : changed === 0 ? "missing" : "missing or changed"}`,
+  inputsMissing: (n: number) => `Missing: an amend cannot use ${n === 1 ? "it" : "them"}`,
+  inputsChanged: (n: number) => `Changed since saved: used as ${n === 1 ? "it is" : "they are"}`,
   // **Read labels again**, asked first, then its progress in the dialog.
   askReadAgain: {
     title: "Read labels again?",

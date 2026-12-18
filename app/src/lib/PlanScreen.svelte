@@ -209,10 +209,10 @@
     </FoldedList>
   {/if}
 
+  <ReadReport report={read.report} />
+
   <!-- What *Check* on the file list found on the dates before: a warning, also here. -->
   <ReadSaved earlier={read.earlier} />
-
-  <ReadReport report={read.report} />
 
   {#if error}
     <p class="error">{error}</p>
@@ -334,7 +334,7 @@
   /* The batch's label order over the table, in words with *Change*; its head as the table's column
      heads. The editor opens under it. */
   .label-order {
-    margin-bottom: 0.75rem;
+    margin: var(--gap-group) 0 0.75rem;
   }
 
   .order-line {
@@ -374,7 +374,7 @@
   }
 
   .no-groups {
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--gap);
     color: var(--text-muted);
     font-weight: 600;
   }

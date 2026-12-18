@@ -73,7 +73,7 @@ export const checkTexts = {
   checkingDay: (day: string, where: string | null) => `Checking ${day}${where === null ? "" : `: ${where}`}`,
   stopped: "Stopped: not checked",
 
-  // A date's result: its parts joined with a comma, and ▸ when it unfolds.
+  // A date's result: its parts joined with a comma; one that unfolds opens with ▸.
   matches: "Matches its labels",
   differ: (orders: number) => count(orders, "order differs", "orders differ"),
   noLabelOrder: "no label order",
@@ -82,7 +82,6 @@ export const checkTexts = {
   // Logos named on this page since the date was checked: its result is as it was, nothing read again.
   named: (logos: number) => `${count(logos, "courier logo named", "courier logos named")}: check again`,
   pagesRead: (pages: number) => count(pages, "page reads differently now", "pages read differently now"),
-  unfolds: " ▸",
   noBatch: "No batch",
   archived: "All PDFs deleted",
   changed: "Changed outside Packing: open the date",

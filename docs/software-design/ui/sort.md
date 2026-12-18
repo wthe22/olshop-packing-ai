@@ -6,7 +6,7 @@ on a normal day the owner checks the counts and presses **Save batch**.
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Wed, 7 Oct 2026 (today)                                                               │
-│  Batch 3 · Sort rule: [default ▾] · 2 files · 257 pages · 256 orders · 0 already saved [Back] │
+│  Batch 3 · Sort rule: [default ▾] · 2 files · 257 pages · 256 orders            [Back] │
 │  3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50   Inputs ▸                       │
 │  ┌ Warnings ─────────────────────────────────────────────────────── Details ▸ ┐       │
 │  │ • Cannot read all info of 1 order  • 1 order has no packing list             │       │
@@ -27,10 +27,12 @@ on a normal day the owner checks the counts and presses **Save batch**.
 ```
 
 - **Rows** are the groups of the chosen sort rule ([The sort rule](#the-sort-rule)), in order; each takes its orders from what the rows above left ([03 Plan](../workflow/03-plan.md#9-the-plan)).
-  When the batch held repeats it also says `· 14 copies left out ▸`, with **Change** back to the file list
-  and its [repeated orders](duplicates.md). When **Check** found orders on the dates before, a line above the
-  warnings says *2 orders saved on the 7 dates before ▸*, and **▸** lists them
-  ([Check](duplicates.md#check-the-dates-before)).
+  The header counts *· 12 already saved today* when an earlier batch of the date saved some of the read's
+  orders, and leaves it out at 0. When the batch held repeats a line under the shops says *14 copies left
+  out ▸*, with **Change** back to the file list and its [repeated orders](duplicates.md). When **Check**
+  found orders on the dates before, a line under the warnings says *2 orders saved on the 7 dates before ▸*
+  and opens their table ([Check](duplicates.md#check-the-dates-before)). A fold's **▸** turns to **▾** while
+  it is open.
 - **Shops** under the header: the batch's shops, each with the orders it saves, the most first, and *No
   shop name* last for the labels that name none, so a download left out shows as a shop missing.
   **Inputs ▸** opens each input PDF in reading order with its shops, its pages and the orders it holds a

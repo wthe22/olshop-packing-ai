@@ -4,23 +4,22 @@
 import { count } from "./count";
 
 export const planTexts = {
-  // The batch names the set it is packed with:
-  // "Batch 3 · set default · 2 files · 257 pages · 256 orders · 0 already saved".
-  // The header around the **Sort rule** list: "Batch 3", then "2 files · 257 pages · …".
+  // The header around the **Sort rule** list: "Batch 3", then "2 files · 257 pages · 256 orders", and
+  // "· 12 already saved today" when an earlier batch of the date saved some.
   batch: (batch: number) => `Batch ${batch}`,
   sortRule: "Sort rule",
   counts: (files: number, pages: number, orders: number, alreadySaved: number) =>
-    `${count(files, "file", "files")} · ${count(pages, "page", "pages")} · ${count(orders, "order", "orders")} · ${alreadySaved} already saved`,
+    `${count(files, "file", "files")} · ${count(pages, "page", "pages")} · ${count(orders, "order", "orders")}${alreadySaved > 0 ? ` · ${alreadySaved} already saved today` : ""}`,
   // Under the header, the batch's orders by shop, the most first: "3 shops: Toko Alfa 120 · Toko Beta 80".
   shops: (n: number) => `${count(n, "shop", "shops")}:`,
   shopOrders: (shop: string, orders: number) => `${shop} ${orders}`,
   // The orders whose label names no shop.
   noShop: "No shop name",
   // Opens each input PDF with its shops, pages and orders, in the card the Summary screen's inputs use.
-  inputs: "Inputs ▸",
+  inputs: "Inputs",
   inputsHead: "Inputs",
-  // After the header when the batch held repeats: "14 copies left out ▸".
-  leftOut: (n: number) => `${count(n, "copy", "copies")} left out ▸`,
+  // After the header when the batch held repeats, a fold: "14 copies left out".
+  leftOut: (n: number) => `${count(n, "copy", "copies")} left out`,
   changeRepeats: "Change",
   use: "Use",
   group: "Group",

@@ -1,12 +1,14 @@
 <script lang="ts">
-  // The read's repeated orders under the New batch file list, while the list is the one read: one
-  // line for the orders whose copies print the same (the first kept, the other copies left out), and
+  // The read's repeated orders under the New batch file list, while the list is the one read: the
+  // copies of the orders that print the same (the first kept, the others left out) folded into one
+  // line, as on the Plan screen, and
   // a card of the orders whose copies differ, each copy with its file, page, courier and tracking
   // ID, to pick the one to save or to leave the order out and save it in a later batch; an order a
   // batch of the date saved shows that batch's label instead, to keep it so. Nothing is picked for a
   // changed order until the owner picks.
   import type { RepeatView } from "./api/batch";
-  import { changed, sameLeftOut } from "./repeats";
+  import { changed, leftOutLines, same } from "./repeats";
+  import FoldedList from "./FoldedList.svelte";
   import SummaryCard from "./SummaryCard.svelte";
   import { texts } from "../texts";
 
@@ -24,71 +26,73 @@
   } = $props();
 
   const words = texts.repeats;
-  const same = $derived(sameLeftOut(repeats));
+  const leftOut = $derived(leftOutLines(same(repeats)));
   const differing = $derived(changed(repeats));
 </script>
 
-{#if same.copies > 0}
-  <p class="same">{words.sameLeftOut(same.orders, same.copies, same.byFile)}</p>
+{#if leftOut.length > 0}
+  <FoldedList label={texts.plan.leftOut(leftOut.length)} lines={leftOut} />
 {/if}
 {#if error}
   <p class="error">{error}</p>
 {/if}
 {#if differing.length > 0}
-  <SummaryCard heading={words.changedHead}>
-    <p class="help">{words.changedHelp}</p>
-    {#each differing as order (order.order_id)}
-      <fieldset class="order" disabled={busy}>
-        <legend
-          ><span class="id">{order.order_id}</span>{#if order.saved}<span class="muted">{words.savedIn(order.saved.batch)}</span
-            >{/if}<span class="muted">{words.difference(order.difference)}</span></legend
-        >
-        {#if order.saved}
-          <label>
-            <input
-              type="radio"
-              name="pick-{order.order_id}"
-              checked={order.picked && order.kept === null}
-              onchange={() => onPick(order.order_id, null)}
-            />
-            <span>{words.keep(order.saved.batch)}</span>
-            <span>{order.saved.courier ?? ""}</span>
-            <span class="id">{order.saved.tracking_id ?? ""}</span>
-          </label>
-        {/if}
-        {#each order.copies as copy (copy.copy)}
-          <label>
-            <input
-              type="radio"
-              name="pick-{order.order_id}"
-              checked={order.picked && order.kept === copy.copy}
-              onchange={() => onPick(order.order_id, copy.copy)}
-            />
-            <span>{words.copy(copy.file, copy.page_start)}</span>
-            <span>{copy.courier ?? ""}</span>
-            <span class="id">{copy.tracking_id ?? ""}</span>
-          </label>
-        {/each}
-        {#if !order.saved}
-          <label>
-            <input
-              type="radio"
-              name="pick-{order.order_id}"
-              checked={order.picked && order.kept === null}
-              onchange={() => onPick(order.order_id, null)}
-            />
-            <span class="wide">{words.leaveOut}</span>
-          </label>
-        {/if}
-      </fieldset>
-    {/each}
-  </SummaryCard>
+  <div class="changed">
+    <SummaryCard heading={words.changedHead}>
+      <p class="help">{words.changedHelp}</p>
+      {#each differing as order (order.order_id)}
+        <fieldset class="order" disabled={busy}>
+          <legend
+            ><span class="id">{order.order_id}</span>{#if order.saved}<span class="muted">{words.savedIn(order.saved.batch)}</span
+              >{/if}<span class="muted">{words.difference(order.difference)}</span></legend
+          >
+          {#if order.saved}
+            <label>
+              <input
+                type="radio"
+                name="pick-{order.order_id}"
+                checked={order.picked && order.kept === null}
+                onchange={() => onPick(order.order_id, null)}
+              />
+              <span>{words.keep(order.saved.batch)}</span>
+              <span>{order.saved.courier ?? ""}</span>
+              <span class="id">{order.saved.tracking_id ?? ""}</span>
+            </label>
+          {/if}
+          {#each order.copies as copy (copy.copy)}
+            <label>
+              <input
+                type="radio"
+                name="pick-{order.order_id}"
+                checked={order.picked && order.kept === copy.copy}
+                onchange={() => onPick(order.order_id, copy.copy)}
+              />
+              <span>{words.copy(copy.file, copy.page_start)}</span>
+              <span>{copy.courier ?? ""}</span>
+              <span class="id">{copy.tracking_id ?? ""}</span>
+            </label>
+          {/each}
+          {#if !order.saved}
+            <label>
+              <input
+                type="radio"
+                name="pick-{order.order_id}"
+                checked={order.picked && order.kept === null}
+                onchange={() => onPick(order.order_id, null)}
+              />
+              <span class="wide">{words.leaveOut}</span>
+            </label>
+          {/if}
+        </fieldset>
+      {/each}
+    </SummaryCard>
+  </div>
 {/if}
 
 <style>
-  .same {
-    margin: -0.25rem 0 0.75rem;
-    color: var(--warn);
+  /* A card of its own: a group's gap over it. */
+  .changed {
+    margin-top: var(--gap-group);
   }
 
   .help {

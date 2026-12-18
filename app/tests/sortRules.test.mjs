@@ -25,7 +25,7 @@ test("the sort rule's words are the designed words", () => {
   assert.equal(texts.sortRules.copyOf("default"), "a copy of default");
   assert.equal(texts.noGroups, "No groups yet: all orders go into one PDF");
   assert.equal(texts.plan.batch(3), "Batch 3");
-  assert.equal(texts.plan.counts(2, 257, 256, 0), "2 files · 257 pages · 256 orders · 0 already saved");
+  assert.equal(texts.plan.counts(2, 257, 256, 0), "2 files · 257 pages · 256 orders");
 });
 
 test("the Amend question names the batch's sort rule, in the words the guide quotes", () => {

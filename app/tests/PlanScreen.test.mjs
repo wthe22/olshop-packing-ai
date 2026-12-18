@@ -106,6 +106,11 @@ test("the header names the batch and its counts, and the groups are listed in or
   draw();
   assert.ok(screen.getByRole("heading", { name: words.batch(3) }));
   assert.ok(screen.getByText(words.counts(2, 8, 8, 0), { exact: false }));
+  assert.deepEqual(
+    [words.counts(2, 8, 8, 0), words.counts(2, 8, 8, 3)],
+    ["2 files · 8 pages · 8 orders", "2 files · 8 pages · 8 orders · 3 already saved today"],
+    "none saved earlier today is left out",
+  );
   const codes = [...document.querySelectorAll("tbody .code")].map((cell) => cell.textContent);
   assert.deepEqual(codes, ["SN", "JX"]);
   assert.ok(screen.getByText(texts.report.none));
@@ -255,7 +260,7 @@ test("the warnings are counted, and Details opens a table of each file's pages",
   assert.ok(screen.getByText("580000000000000001"));
 });
 
-test("the dates before: nothing said unchecked, none when nothing was found, else a line that opens", async () => {
+test("the dates before, under the warnings: nothing said unchecked, none when nothing was found, else a table that opens", async () => {
   const head = `${texts.repeats.earlierHead}:`;
   draw();
   assert.equal(screen.queryByText(head), null, "not checked");
@@ -263,12 +268,15 @@ test("the dates before: nothing said unchecked, none when nothing was found, els
   draw({ read: read({ earlier: [] }) });
   assert.ok(screen.getByText(head));
   assert.ok(screen.getByText(texts.repeats.earlierNone));
+  const warnings = screen.getByText(texts.report.none).closest("section");
+  assert.ok(warnings.compareDocumentPosition(screen.getByText(head)) & Node.DOCUMENT_POSITION_FOLLOWING);
   cleanup();
-  const found = { order_id: "580000000000000104", day: "2026-10-05", batch: 2, difference: null };
-  draw({ read: read({ earlier: [found] }) });
-  assert.equal(screen.queryByText(/580000000000000104/), null, "folded at first");
+  const found = (day) => ({ order_id: "580000000000000104", day, batch: 2, difference: null });
+  draw({ read: read({ earlier: [found("2026-10-05"), found("2026-10-02")] }) });
+  assert.equal(screen.queryByText("580000000000000104"), null, "folded at first");
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.earlierFound(1) }));
-  assert.ok(screen.getByText(/580000000000000104/));
+  assert.ok(screen.getByRole("cell", { name: "580000000000000104" }), "one row for both dates");
+  assert.ok(screen.getByText(texts.repeats.earlierSplit(1, 0)));
 });
 
 test("the copies left out are one line that opens, with Change beside it", async () => {

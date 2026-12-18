@@ -76,7 +76,7 @@
       <button title={texts.plan.moveDown} onclick={() => onMove(false)}>↓</button>
     {/if}
     {#if row.runs.length > 0}
-      <button title={texts.plan.expand} onclick={onToggleOpen}>▸</button>
+      <button title={texts.plan.expand} aria-expanded={open} onclick={onToggleOpen}>{open ? "▾" : "▸"}</button>
     {/if}
   </td>
 </tr>

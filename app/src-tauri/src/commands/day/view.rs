@@ -133,6 +133,10 @@ pub struct BatchView {
     warnings: Vec<String>,
     /// The verifier's errors: only on a batch saved anyway.
     errors: Vec<String>,
+    /// Its input PDFs missing from the date's input folder, which an amend cannot use, by file name.
+    inputs_missing: Vec<String>,
+    /// Its input PDFs changed since they were saved, used as they are, by file name.
+    inputs_changed: Vec<String>,
     /// The date folder, for *Open* and *Open folder*.
     folder: String,
 }
@@ -153,8 +157,6 @@ pub struct DayOverview {
     totals: Totals,
     /// A file of the date that cannot be read as written: the date is only viewed.
     damage: Option<String>,
-    /// Each input of a live batch that is missing or changed, a line each.
-    input_problems: Vec<String>,
     /// The date's files changed outside the program or missing.
     files: FilesNote,
     /// Data of older versions in the data folder, which is not read.
@@ -187,18 +189,6 @@ pub(super) fn overview(
         .rev()
         .map(|(batch, live)| batch_view(day, *batch, live, accounts))
         .collect();
-    let input_problems = (day.inputs.iter())
-        .map(|input| {
-            let (state, after) = match input.state {
-                InputState::Missing => ("is missing", "An amend cannot use it."),
-                InputState::Changed => ("has changed since it was saved", "It is used as it is."),
-            };
-            format!(
-                "{} of batch {} {state} in the date's input folder. {after}",
-                input.filename, input.batch
-            )
-        })
-        .collect();
     DayOverview {
         day: date.date.to_string(),
         archived: day.archived,
@@ -209,7 +199,6 @@ pub(super) fn overview(
         },
         batches,
         damage: date_problem(day.files.damage()),
-        input_problems,
         files,
         older,
         reprints: date
@@ -312,8 +301,18 @@ fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, accounts: &[Accou
         pdfs,
         warnings: saved.warnings.iter().map(|f| f.text.clone()).collect(),
         errors: saved.errors.iter().map(|f| f.text.clone()).collect(),
+        inputs_missing: inputs_in(day, batch, InputState::Missing),
+        inputs_changed: inputs_in(day, batch, InputState::Changed),
         folder: output.display().to_string(),
     }
+}
+
+/// The file names of the batch's inputs found in the state at open.
+fn inputs_in(day: &OpenDay, batch: BatchId, state: InputState) -> Vec<String> {
+    (day.inputs.iter())
+        .filter(|input| input.batch == batch && input.state == state)
+        .map(|input| input.filename.clone())
+        .collect()
 }
 
 /// `HH:MM` of the file's last change, in the PC's time zone.

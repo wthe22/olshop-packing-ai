@@ -171,7 +171,7 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
     let shown = serde_json::to_value(overview(&state, &old.to_string()).unwrap()).unwrap();
     assert_eq!(shown["archived"], true);
     assert_eq!(
-        shown["input_problems"],
+        shown["batches"][0]["inputs_missing"],
         serde_json::json!([]),
         "no missing input is named"
     );
@@ -252,6 +252,14 @@ fn delete_output_pdfs_keeps_the_input_pdfs_and_the_date_says_so() {
         shown["batches"][0]["pdfs"][0]["problem"],
         Value::from("gone"),
         "not in the folder; its made-up input, not the one the record hashes, is used as it is"
+    );
+    assert_eq!(
+        (
+            &shown["batches"][0]["inputs_changed"],
+            &shown["batches"][0]["inputs_missing"]
+        ),
+        (&serde_json::json!(["labels_1.pdf"]), &serde_json::json!([])),
+        "the batch names its changed input"
     );
     assert!(
         preview(&state, &outputs).unwrap().dates.is_empty(),

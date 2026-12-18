@@ -6,18 +6,18 @@ The start screen: what has been saved on the open date, for every account, and t
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ [☰] Packing v0.10.0-beta.4 [Search] [Stats] [Accounts] [Sort rules] [Parse rules] [Settings]│
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Check] [Day summary] [+ New batch] │
+│ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Day summary] [+ New batch] │
 │                                                                                        │
 │  ┌ Batch 2  saved 09:12 · 2 files · 129 orders · 2 accounts ───────── [Amend] [Revert] │
 │  │  2-A  Sepatu            88 orders    3 contents               [✓] [Print] [Open]  │ │
 │  │  2-Z  Lainnya           41 orders   12 contents  Sent 09:14 ✕ [ ] [Print] [Open]  │ │
-│  │  [Summary]                                Saved with 2 errors ▸   Warnings: 1 ▸    │ │
+│  │  [Summary]  2 errors, saved anyway ▸  1 warning ▸                  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
 │  ┌ Batch 1  saved 07:40 · 3 files · 600 orders · 1 account ──────────────────────────┐ │
 │  │  1-A  Sepatu           172 orders    4 contents               [ ] [Print] [Open]  │ │
 │  │  1-B  Spion & Knalpot   35 orders    4 contents    [ ]  ⚠ missing                 │ │
 │  │  1-Z  Lainnya          393 orders   38 contents               [ ] [Print] [Open]  │ │
-│  │  [Summary]                Warnings: none   Left out: 3 ▸           [Open folder]  │ │
+│  │  [Summary]  3 left out ▸  No warnings  1 input PDF missing ▸       [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
 │  ┌ Reprints · 1 file · 3 orders ─────────────────────────────────────────────────────┐ │
 │  │  R1   made 09:40     3 orders                        Orders ▾   [Print] [Open]    │ │
@@ -25,6 +25,7 @@ The start screen: what has been saved on the open date, for every account, and t
 │  │       580000000000000057  JY0000001235  jnt  Spion Beat ×2  Wed, 7 Oct · 2-B     │ │
 │  │       580000000000000061  JY0000001240  jnt  Sepatu ×2      Tue, 6 Oct · 1-A     │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
+│  Saved on the 7 dates before: not checked [Check]                                      │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -80,13 +81,20 @@ The start screen: what has been saved on the open date, for every account, and t
 
   A group PDF is made again from only the input PDFs its own orders come from; another input of the batch
   may be gone. A reprint row follows the same table.
-- **Warnings ▸** expands the batch's warnings (the same texts as on the Sort screen).
-- **Left out: `<n>` ▸** appears when copies or pages were left out: each order, its input and pages, the
+- **The card's foot** holds **Summary**, then its folds, each its count and then what it counts, closed at
+  first: **▸** turns to **▾** while it is open, and its list stands under the foot. **Open folder** ends it.
+- **`<n>` warnings ▸** expands the batch's warnings (the same texts as on the Sort screen); *No warnings*
+  when there are none.
+- **`<n>` left out ▸** appears when copies or pages were left out: each order, its input and pages, the
   reason (*repeat in this batch* or *saved earlier*) and the copy that stays; then each run of pages in no
   copy, *labels_1.pdf p. 3 · no Order ID read* (or *packing list*, *not a label*, *names another order*), to
   print by hand from the input PDF ([D-APP-59](../decisions/app.md)).
-- **Saved with `<n>` errors ▸** appears on a batch saved anyway and lists the verifier's errors; its
-  warnings are under **Warnings ▸**. They stay until the batch is reverted or amended.
+- **`<n>` errors, saved anyway ▸**, in red, appears on a batch saved anyway and lists the verifier's
+  errors; its warnings are under **`<n>` warnings ▸**. They stay until the batch is reverted or amended.
+- **`<n>` input PDFs missing or changed ▸** (or only *missing*, only *changed*) appears when an input of
+  the batch is not in the date's input folder or has changed since it was saved. It opens the files under
+  what each kind means: *Missing: an amend cannot use them*, then the file names; *Changed since saved:
+  used as they are*, then the file names ([D-APP-68](../decisions/date-files.md)).
 - **Reprints**, a card under the batches when the date has any: one row per reprint like a group PDF's —
   `R<n>`, *made hh:mm* (the reprint file's modify time; none when the file is not there), its orders as a
   count column, **Print**, **Open** — and **Orders ▸**, which lists its orders as Search shows them (Order
@@ -95,11 +103,13 @@ The start screen: what has been saved on the open date, for every account, and t
   reverted since shows its Order ID and *no longer saved*. Reprints are made on [Search](search.md).
 - **Day summary** opens the open date's [Summary](summary.md) in the app; its **Save to PDF** saves the
   [day summary](../labels/day-summary.md) where the owner chooses. It is off while the date has no batch.
-- **Check** looks for every order the date saved on the 7 dates before and folds what it finds into one
-  line under the bar, as the New batch list does: *1 order saved on the 7 dates before ▸*, closed at first,
-  which opens *580… · Mon, 5 Oct, batch 2 · the same label*; or *Saved on the 7 dates before: none*. It only
-  warns, is off while the date has no order, and keeps nothing; the line goes when the date or its orders
-  change ([D-UI-47](../decisions/ui-screens.md)).
+- **Check**, on the line under the cards, *Saved on the 7 dates before: not checked*, looks for every
+  order the date saved on the 7 dates before and folds what it finds into that line, as the New batch list
+  does: *31 orders saved on the 7 dates before ▸*, an order counted once, closed at first. It opens a table
+  of them ([Check](duplicates.md#check-the-dates-before)); or the line says *none*. It only warns, stands
+  under the cards so an open list never moves a batch's **Print** and **Open**, shows while the date has
+  orders, and keeps nothing: the result goes when the date or its orders change
+  ([D-UI-47](../decisions/ui-screens.md)).
 - **Read labels again**: [below](#read-labels-again). Checking saved orders against their labels has a page of
   its own, [Check data](check-data.md).
 - A file changed outside the program or missing (`day.toml` whose seal does not hold, `orders.csv` or
@@ -111,10 +121,8 @@ The start screen: what has been saved on the open date, for every account, and t
   the stored input PDFs ([21](../workflow/05-after-save.md#21-read-labels-again)); **Read only** shows what
   is there, hides every write of the date and refuses it until the program starts again. Each button's tooltip says so. Once Read only, the card's foot is the line *Read only
   until the program starts again*.
-- The inputs that are missing or changed are one line above the batches,
-  *2 input PDFs missing or changed ▸*, closed at first; it opens a line for each, naming the file and the
-  batch that uses it ([Messages](messages.md)): a missing one *An amend cannot use it.*, a changed one *It is
-  used as it is.* A file of the date that cannot be read as written is a line of its own.
+- A file of the date that cannot be read as written is a line of its own above the batches. The inputs
+  that are missing or changed are a fold of their batch's foot (above).
 - A data folder that also holds data of an older version shows one line: *This folder also holds data of
   Packing v0.4 (`Toko Contoh\`, …). It is not read.* [Open folder]
   ([accounts](../app/accounts.md#data-of-older-versions)).

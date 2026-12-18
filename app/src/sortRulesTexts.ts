@@ -73,8 +73,8 @@ export const sortRulesTexts = {
   addBox: "+ group",
   removeBox: "× group",
   not: "not",
-  helpExamples: "Help: examples ▸",
-  // The filter language examples shown by *Help: examples ▸*.
+  helpExamples: "Help: examples",
+  // The filter language examples shown by *Help: examples*.
   examples: [
     "name contains \"sepatu\"",
     "total_quantity = 1",

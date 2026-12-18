@@ -121,7 +121,7 @@ export function resultLine(result: Result | undefined): string {
   ];
   // A reason not read is a sentence of its own.
   const line = parts.filter((part) => part !== null).join(result.kind === "not_read" ? "; " : ", ");
-  return line.charAt(0).toUpperCase() + line.slice(1) + (unfolds(result) ? words.unfolds : "");
+  return line.charAt(0).toUpperCase() + line.slice(1);
 }
 
 export class CheckDataPage {

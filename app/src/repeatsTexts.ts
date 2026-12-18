@@ -13,16 +13,21 @@ const DIFFERS: Record<Difference, string> = {
   pages: "the pages",
 };
 
+// The same, as a table's cell.
+const CELLS: Record<Difference, string> = {
+  tracking_id: "Tracking ID",
+  courier: "Courier",
+  line_count: "Item lines",
+  page_count: "Page count",
+  pages: "Pages",
+};
+
 export const repeatsTexts = {
   // The file list's line beside a file that holds a repeat.
   alsoIn: (orders: number, others: number[]) =>
     others.length === 0
       ? `${count(orders, "order", "orders")} twice in this file`
       : `${count(orders, "order", "orders")} also in ${others.length === 1 ? "file" : "files"} ${listed(others)}`,
-  // Under the list: the repeats whose copies print the same, kept once. "2 orders repeat, every copy
-  // the same: 2 copies left out (file 1: 1, file 2: 1)."
-  sameLeftOut: (orders: number, copies: number, byFile: [number, number][]) =>
-    `${count(orders, "order repeats", "orders repeat")}, every copy the same: ${count(copies, "copy", "copies")} left out (${byFile.map(([file, n]) => `file ${file}: ${n}`).join(", ")}).`,
   // The card of the orders whose copies differ.
   changedHead: "Changed orders",
   changedHelp:
@@ -36,26 +41,32 @@ export const repeatsTexts = {
   // Beside *Continue to the plan* while a changed order has no pick.
   pickAll: "Pick a copy of each changed order.",
   continue: "Continue",
-  // A copy left out, on the Plan screen's list.
+  // A copy left out, on the list of the Plan screen and of New batch.
   leftOutLine: (order: string, file: number, page: number, keptFile: number, keptPage: number) =>
     `${order} · file ${file} p. ${page} · the copy in file ${keptFile} p. ${keptPage} stays`,
   leftOutNone: (order: string, file: number, page: number) => `${order} · file ${file} p. ${page} · every copy left out`,
   leftOutKept: (order: string, file: number, page: number, batch: number) =>
     `${order} · file ${file} p. ${page} · batch ${batch}'s copy stays`,
-  // Under the list: the orders a batch of the date saved, printing the same.
   // *Check*: the batch's orders saved on the dates before, a warning only.
   earlierHead: "Saved on the 7 dates before",
   earlierNotChecked: "not checked",
+  earlierChecking: "checking",
   earlierNone: "none",
   check: "Check",
-  earlierLine: (order: string, day: string, batch: number, what: Difference | null) =>
-    `${order} · ${day}, batch ${batch} · ${what ? `differs: ${DIFFERS[what]}` : "the same label"}`,
-  // The found orders folded into one line, on New batch, the Day screen and the Plan screen.
-  earlierFound: (orders: number) => `${count(orders, "order", "orders")} saved on the 7 dates before ▸`,
+  // The found orders folded into one line, on New batch, the Day screen and the Plan screen, an order
+  // counted once however many dates saved it.
+  earlierFound: (orders: number) => `${count(orders, "order", "orders")} saved on the 7 dates before`,
+  // The table it opens: its head's count of true repeats and of the rest, its columns, an order's
+  // date and batch, and what its label there differs in.
+  earlierSplit: (same: number, differ: number) =>
+    [same > 0 ? `${same} the same label` : null, differ > 0 ? `${differ} differ` : null]
+      .filter((part) => part !== null)
+      .join(" · "),
+  earlierColumns: { order: "Order", savedOn: "Saved on", differs: "Differs" },
+  earlierSaved: (day: string, batch: number) => `${day}, batch ${batch}`,
+  earlierDiffers: (what: Difference | null) => (what === null ? "Nothing: the same label" : CELLS[what]),
   // The tick beside *Read labels*: the read checks too, before the plan; and its line while it does.
   checkBefore: "Check the 7 dates before",
   checkBeforeTitle: "After the read, look for this batch's orders on the 7 dates before",
   checking: "Checking the 7 dates before",
-  // The Day screen's *Check*, on its hover: the date's orders.
-  dayCheckTitle: "Look for this date's orders on the 7 dates before",
 } as const;

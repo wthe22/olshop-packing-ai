@@ -21,7 +21,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
-| [The dates before](#the-dates-before) | 0.10 | 2 | job, hard data | The found orders folded behind their count on New batch, Day and Sort for 0.10.0 (look 2); waits for the owner's look |
+| [The dates before](#the-dates-before) | 0.10 | 2 | job, hard data | The found orders folded behind their count on New batch, Day and Sort for 0.10.0 (look 2), a table under the cards after the reviewer's pass; waits for the owner's look |
 | [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 1 | looks | Centred column and panel widths in alpha.20; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
@@ -316,6 +316,23 @@ input PDFs missing or changed ▸*; the Sort screen's copies left out use the sa
 orders on the file list (each waits for the owner's pick before **Continue**) and the check before saving's
 findings (what **Save anyway** is decided on). The rule is in [ui-rules.md](ui-rules.md): *Data that could be
 long is folded*.
+
+The ui-reviewer's pass on look 2, FIX FIRST, taken (the reviewer's choices, not the owner's): the open list a
+table, *Order · Saved on · Differs*, one row an order with each date and batch that saved it, the true repeats
+(*Nothing: the same label*) first, counted in the head, then by date, newest first, then by Order ID, in the Summary
+screen's card; the count counts orders, not dates (*33 orders* was 30 orders, three on two dates); on the Day
+screen the line and its **Check** stand under the cards, so an open list never moves Batch 1's **Print** and
+**Open** (**Check** left the bar, where nothing said what it checks); on the Sort screen it stands under the
+warnings; the header leaves out *0 already saved* and says *12 already saved today* otherwise, as it stood
+beside *33 orders saved on the 7 dates before* and seemed to deny it; New batch's *2 orders repeat, every copy
+the same: 2 copies left out (file 2: 1, file 3: 1).* is the Sort screen's fold, *2 copies left out ▸*; the Day
+screen's inputs missing or changed are a fold of their batch's foot, the files under *Missing: an amend cannot
+use them* and *Changed since saved: used as they are*, not one sentence a file above the batches; every fold
+reads *count, words, ▸* (*21 warnings ▸*, *3 left out ▸*, *2 errors, saved anyway ▸* in place of *Warnings:
+21 ▸*, *Left out: 3 ▸*, *Saved with 2 errors ▸*: the owner's own words were "N warnings N errors", in
+[Warnings after a read](#warnings-after-a-read)) and ▸ turns to ▾ while open, everywhere; the lines over and
+under the cards 8 px apart and 16 px from a card, as the tokens `--gap` and `--gap-group`. Not taken: the
+stale list of inputs after a revert (the owner has not decided on it).
 
 ## Sort rules
 

@@ -64,6 +64,10 @@ export interface BatchView {
   warnings: string[];
   // The verifier's errors: only on a batch saved anyway.
   errors: string[];
+  // Its input PDFs missing from the date's input folder, which an amend cannot use, and those changed
+  // since they were saved, used as they are, by file name.
+  inputs_missing: string[];
+  inputs_changed: string[];
   // The date folder, for *Open* and *Open folder*.
   folder: string;
 }
@@ -82,8 +86,6 @@ export interface DayOverview {
   totals: Totals;
   // A file of the date that cannot be read as written: the date is only viewed.
   damage: string | null;
-  // Each input of a live batch that is missing or changed, a line each.
-  input_problems: string[];
   // Data of older versions in the data folder, which is not read.
   older: OlderData[];
   reprints: ReprintRow[];

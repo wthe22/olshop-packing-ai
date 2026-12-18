@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 // The Day screen drawn and pressed: the date's counts, a batch card with its group PDFs, its
-// warnings, errors and left-out copies opened by a press, Amend and Revert on the newest batch
-// only, and what read-only and an archived date take away. Every press is handed to the shell, which
-// the test stands in for, but *Check*, which asks the back end for the date's orders saved before.
+// warnings, errors, left-out copies and inputs missing or changed folded in its foot, Amend and Revert
+// on the newest batch only, and what read-only and an archived date take away. Every press is handed
+// to the shell, which the test stands in for, but *Check* under the cards, which asks the back end for
+// the date's orders saved before.
 //
 // Run in `app/`: `npm test`.
 
@@ -50,6 +51,8 @@ const batch = (n, extra = {}) => ({
   summary: `${n}-summary.pdf`,
   warnings: [],
   errors: [],
+  inputs_missing: [],
+  inputs_changed: [],
   folder: "D:\\Packing\\packing-data\\2026-10-07",
   ...extra,
 });
@@ -60,7 +63,6 @@ const overview = (batches) => ({
   batches,
   totals: { batches: batches.length, orders: 12, pdfs: 4 },
   damage: null,
-  input_problems: [],
   older: [],
   reprints: [],
   files: { files: [], read_only: false },
@@ -109,26 +111,54 @@ test("a date with nothing saved says so", () => {
   draw({ overview: { ...overview([]), totals: { batches: 0, orders: 0, pdfs: 0 } } });
   assert.ok(screen.getByText(words.nothing));
   assert.equal(button(words.daySummary).disabled, true);
-  assert.equal(button(texts.repeats.check).disabled, true, "no order to check");
+  assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "no order to check");
 });
 
-test("Check looks for the date's orders on the 7 dates before and folds them under the bar", async () => {
-  const found = [{ order_id: "580000000000000104", day: "2026-10-05", batch: 2, difference: "tracking_id" }];
-  let answer = found;
-  const calls = useBackend({ check_day_before: () => answer });
-  draw({ overview: overview([batch(1)]) });
-  assert.equal(screen.queryByText(texts.repeats.earlierHead + ":"), null, "nothing before the press");
-  await fireEvent.click(button(texts.repeats.check));
-  const line = texts.repeats.earlierLine("580000000000000104", formatShortDay("2026-10-05"), 2, "tracking_id");
-  const fold = await screen.findByRole("button", { name: texts.repeats.earlierFound(1) });
-  assert.equal(screen.queryByText(line), null, "folded at first");
-  await fireEvent.click(fold);
-  assert.ok(screen.getByText(line));
-  assert.deepEqual(calls.at(-1), { command: "check_day_before", args: { day: "2026-10-07" } });
+// The rows of the table the dates before open: each cell's text, a row a line.
+const rows = () =>
+  screen.getAllByRole("row").map((row) => [...row.querySelectorAll("th, td")].map((cell) => cell.textContent));
 
-  answer = [];
+test("Check, under the cards, folds the orders saved on the 7 dates before into a table, an order a row", async () => {
+  const calls = useBackend({
+    check_day_before: () => [
+      { order_id: "580000000000000105", day: "2026-10-06", batch: 1, difference: "courier" },
+      { order_id: "580000000000000104", day: "2026-10-02", batch: 1, difference: "tracking_id" },
+      { order_id: "580000000000000104", day: "2026-10-05", batch: 2, difference: null },
+    ],
+  });
+  draw({ overview: overview([batch(1)]) });
+  const card = screen.getByText(words.batch(1)).closest("section");
+  const head = screen.getByText(texts.repeats.earlierHead + ":");
+  assert.ok(card.compareDocumentPosition(head) & Node.DOCUMENT_POSITION_FOLLOWING, "under the batch cards");
+  assert.ok(screen.getByText(texts.repeats.earlierNotChecked));
+  await fireEvent.click(button(texts.repeats.check));
+  assert.deepEqual(calls.at(-1), { command: "check_day_before", args: { day: "2026-10-07" } });
+  const fold = await screen.findByRole("button", { name: texts.repeats.earlierFound(2) });
+  assert.equal(fold.getAttribute("aria-expanded"), "false", "folded at first, two orders");
+  assert.ok(fold.textContent.endsWith("▸"));
+  assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "checked");
+  await fireEvent.click(fold);
+  assert.ok(fold.textContent.endsWith("▾"));
+  const columns = texts.repeats.earlierColumns;
+  const saved = (day, batch) => texts.repeats.earlierSaved(formatShortDay(day), batch);
+  assert.deepEqual(
+    rows().slice(-4),
+    [
+      [columns.order, columns.savedOn, columns.differs],
+      ["580000000000000104", saved("2026-10-05", 2), texts.repeats.earlierDiffers(null)],
+      [saved("2026-10-02", 1), texts.repeats.earlierDiffers("tracking_id")],
+      ["580000000000000105", saved("2026-10-06", 1), texts.repeats.earlierDiffers("courier")],
+    ],
+    "the same label first, an order's dates newest first",
+  );
+});
+
+test("Check that finds nothing says none", async () => {
+  useBackend({ check_day_before: () => [] });
+  draw({ overview: overview([batch(1)]) });
   await fireEvent.click(button(texts.repeats.check));
   await screen.findByText(texts.repeats.earlierNone);
+  assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null);
 });
 
 test("a batch card lists its group PDFs, and its buttons hand the batch to the shell", async () => {
@@ -192,6 +222,8 @@ test("warnings, errors and left-out copies and pages open under the card at a pr
   await fireEvent.click(button(words.warnings(1)));
   await fireEvent.click(button(words.savedWithErrors(1)));
   await fireEvent.click(button(words.leftOut(2)));
+  assert.equal(button(words.warnings(1)).getAttribute("aria-expanded"), "true");
+  assert.ok(button(words.warnings(1)).textContent.endsWith("▾"), "an open fold turns its mark");
   assert.ok(screen.getByText("A page has no tracking ID"));
   assert.ok(screen.getByText("1-SN.pdf has one page too few"));
   assert.ok(screen.getByText(/580000000000000001/));
@@ -249,18 +281,28 @@ test("an output that cannot be made again says missing, and one of a cleaned-up 
   assert.equal(screen.queryByRole("button", { name: words.print }), null);
 });
 
-test("a saved note, Amend's read progress, the damage and the input PDFs missing, folded, are shown", async () => {
-  const missing = ["labels_1.pdf is missing", "labels_2.pdf is missing"];
+test("a saved note, Amend's read progress and the damage are shown", () => {
   draw({
-    overview: { ...overview([batch(1)]), damage: "orders.csv cannot be read", input_problems: missing },
+    overview: { ...overview([batch(1)]), damage: "orders.csv cannot be read" },
     saved: "Batch 1 saved",
     reading: { page: 3, pages: 10 },
   });
   assert.ok(screen.getByText("Batch 1 saved"));
   assert.ok(screen.getByText(words.amendReading(3, 10)));
   assert.ok(screen.getByText("orders.csv cannot be read"));
-  assert.equal(screen.queryByText(missing[0]), null, "folded at first");
-  await fireEvent.click(button(words.inputProblems(2)));
-  assert.ok(screen.getByText(missing[0]));
-  assert.ok(screen.getByText(missing[1]));
+});
+
+test("a batch's input PDFs missing or changed are a fold of its foot, each kind's files under its words", async () => {
+  const inputs = { inputs_missing: ["labels_1.pdf"], inputs_changed: ["labels_2.pdf", "labels_3.pdf"] };
+  draw({ overview: overview([batch(2), batch(1, inputs)]) });
+  assert.equal(screen.getAllByRole("button", { name: /input PDF/ }).length, 1, "only the batch they belong to");
+  assert.equal(screen.queryByText("labels_1.pdf"), null, "folded at first");
+  await fireEvent.click(button(words.inputProblems(1, 2)));
+  for (const line of [words.inputsMissing(1), "labels_1.pdf", words.inputsChanged(2), "labels_2.pdf", "labels_3.pdf"]) {
+    assert.ok(screen.getByText(line), line);
+  }
+  assert.deepEqual(
+    [words.inputProblems(2, 0), words.inputProblems(0, 1), words.inputProblems(1, 2)],
+    ["2 input PDFs missing", "1 input PDF changed", "3 input PDFs missing or changed"],
+  );
 });

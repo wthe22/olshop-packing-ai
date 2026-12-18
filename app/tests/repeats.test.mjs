@@ -1,7 +1,7 @@
-// The repeated orders after a read: the copies that print the same and are left out by file, the
-// changed orders that wait for a pick, the Plan's list of the copies left out, the file list's
-// lines, which follow each file and hold for the list as it stands after a file is taken off or
-// added, and the lines of the orders saved today and on the dates before.
+// The repeated orders after a read: the copies that print the same and are left out, the changed
+// orders that wait for a pick, the list of the copies left out, the file list's lines, which follow
+// each file and hold for the list as it stands after a file is taken off or added, and the orders
+// saved on the dates before, one row each.
 //
 // Run in `app/`: `npm test`.
 
@@ -9,7 +9,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { texts } from "../src/texts.ts";
-const { changed, earlierLines, fileLines, leftOutLines, sameLeftOut, settled } = await import(
+const { changed, earlierOrders, fileLines, leftOutLines, same, settled } = await import(
   "../src/lib/repeats.ts"
 );
 
@@ -32,11 +32,14 @@ const repeats = [
   order("580000000000000104", [[5, 1, 7], [6, 2, 2]], 5, { difference: "tracking_id" }),
 ];
 
-test("copies that print the same are left out by file; a changed order waits for its pick", () => {
-  assert.deepEqual(sameLeftOut(repeats), { orders: 2, copies: 2, byFile: [[1, 1], [2, 1]] });
-  assert.equal(
-    texts.repeats.sameLeftOut(2, 2, [[1, 1], [2, 1]]),
-    "2 orders repeat, every copy the same: 2 copies left out (file 1: 1, file 2: 1).",
+test("copies that print the same are left out; a changed order waits for its pick", () => {
+  assert.deepEqual(
+    leftOutLines(same(repeats)),
+    [
+      "580000000000000102 · file 1 p. 4 · the copy in file 1 p. 2 stays",
+      "580000000000000103 · file 2 p. 1 · the copy in file 1 p. 6 stays",
+    ],
+    "the changed order is not among them",
   );
   assert.deepEqual(changed(repeats).map((item) => item.order_id), ["580000000000000104"]);
   assert.equal(settled(repeats), false, "the first copy kept is no pick");
@@ -60,15 +63,33 @@ test("the Plan's list of copies left out names the copy kept, or none", () => {
   assert.deepEqual(leftOutLines([{ ...kept, kept: 0 }]), [], "saved again: no copy left out");
 });
 
-test("the orders found on the dates before are named with their date and label", () => {
+test("the orders found on the dates before are one row each: the same label first, then newest, then by ID", () => {
+  const found = (order, day, batch, difference = null) => ({ order_id: `5800000000000001${order}`, day, batch, difference });
   const earlier = [
-    { order_id: "580000000000000107", day: "2026-12-14", batch: 2, difference: null },
-    { order_id: "580000000000000108", day: "2026-12-09", batch: 1, difference: "tracking_id" },
+    found("10", "2026-12-14", 1, "tracking_id"),
+    found("09", "2026-12-14", 1, "courier"),
+    found("08", "2026-12-09", 1, "tracking_id"),
+    found("07", "2026-12-12", 2),
+    found("07", "2026-12-14", 1, "page_count"),
+    found("07", "2026-12-10", 1),
+    found("11", "2026-12-11", 1),
   ];
-  assert.deepEqual(earlierLines(earlier), [
-    "580000000000000107 · Mon, 14 Dec, batch 2 · the same label",
-    "580000000000000108 · Wed, 9 Dec, batch 1 · differs: the tracking ID",
+  const rows = earlierOrders(earlier).map((order) => [
+    order.order_id.slice(-2),
+    order.same,
+    order.saved.map((view) => view.day.slice(-2)).join(" "),
   ]);
+  assert.deepEqual(rows, [
+    ["07", true, "14 12 10"],
+    ["11", true, "11"],
+    ["09", false, "14"],
+    ["10", false, "14"],
+    ["08", false, "09"],
+  ]);
+  assert.equal(texts.repeats.earlierFound(5), "5 orders saved on the 7 dates before", "orders, not dates");
+  assert.equal(texts.repeats.earlierSplit(2, 3), "2 the same label · 3 differ");
+  assert.equal(texts.repeats.earlierSplit(0, 3), "3 differ");
+  assert.equal(texts.repeats.earlierDiffers("tracking_id"), "Tracking ID");
   assert.equal(texts.repeats.difference("courier"), "Differs: the courier");
 });
 
@@ -113,5 +134,5 @@ test("a changed order's words", () => {
     [texts.repeats.difference("tracking_id"), texts.repeats.copy(3, 12)],
     ["Differs: the tracking ID", "File 3 p. 12"],
   );
-  assert.equal(texts.plan.leftOut(14), "14 copies left out ▸");
+  assert.equal(texts.plan.leftOut(14), "14 copies left out");
 });

@@ -68,6 +68,6 @@ test("the dialog's words and the stage lines are the designed words", () => {
   assert.equal(texts.plan.saving, "Saving");
 
   // The Day card line counts errors, singular where it should be.
-  assert.equal(texts.day.savedWithErrors(1), "Saved with 1 error ▸");
-  assert.equal(texts.day.savedWithErrors(2), "Saved with 2 errors ▸");
+  assert.equal(texts.day.savedWithErrors(1), "1 error, saved anyway");
+  assert.equal(texts.day.savedWithErrors(2), "2 errors, saved anyway");
 });

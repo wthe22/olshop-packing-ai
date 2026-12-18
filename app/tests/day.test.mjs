@@ -15,7 +15,7 @@ test("the Day screen's counts read singular where they should", () => {
       ["orders", "contents"],
     ],
   );
-  assert.equal(texts.day.leftOut(14), "Left out: 14 ▸");
+  assert.equal(texts.day.leftOut(14), "14 left out");
   assert.deepEqual(
     [
       texts.day.leftOutRepeat("580000000000000042", texts.day.pages("labels_3.pdf", 12, 13), "labels_1.pdf", 4),

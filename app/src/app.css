@@ -47,6 +47,9 @@
   --shadow-lg: 0 24px 60px rgba(31, 30, 29, 0.22);
   --radius: 6px;
   --radius-lg: 10px;
+  /* The space between the lines of one group, and between groups: a card, a screen's bar or foot. */
+  --gap: 8px;
+  --gap-group: 16px;
   --font-mono: Consolas, "Cascadia Mono", monospace;
   /* How wide a screen grows on a big window, so its rows keep their words, numbers and buttons
      together; a smaller window is unchanged. The day's screens and the panels over them. */

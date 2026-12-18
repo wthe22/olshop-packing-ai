@@ -63,7 +63,7 @@
 
 <style>
   .report {
-    margin: 0 0 1rem;
+    margin: var(--gap-group) 0;
     padding: 0.6rem 0.75rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);

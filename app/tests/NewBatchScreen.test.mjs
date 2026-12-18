@@ -185,7 +185,10 @@ test("repeats across files follow their files, and a file chosen twice is marked
   });
   renderScreen({ lastRead, draftOpen: true });
   assert.ok(screen.getByText(texts.repeats.continue));
-  assert.ok(screen.getByText(texts.repeats.sameLeftOut(3, 3, [[2, 1], [3, 2]])));
+  const leftOut = screen.getByRole("button", { name: texts.plan.leftOut(3) });
+  assert.equal(screen.queryByText(texts.repeats.leftOutLine("580000000000000002", 3, 1, 2, 1)), null, "folded");
+  await fireEvent.click(leftOut);
+  assert.ok(screen.getByText(texts.repeats.leftOutLine("580000000000000002", 3, 1, 2, 1)), "each copy, its file");
   assert.ok(screen.getByText(texts.repeats.alsoIn(2, [1, 3])), "b's orders are in a and c");
 
   await fireEvent.click(screen.getByText(texts.newBatch.addFiles));
@@ -268,11 +271,12 @@ test("a read stays on the list: a changed order saved today offers Keep, and Che
 
   assert.ok(screen.getByText(texts.repeats.earlierNotChecked));
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.check }));
-  const line = texts.repeats.earlierLine("580000000000000104", formatShortDay("2026-12-14"), 2, null);
+  const line = texts.repeats.earlierSaved(formatShortDay("2026-12-14"), 2);
   const fold = await screen.findByRole("button", { name: texts.repeats.earlierFound(1) });
   assert.equal(screen.queryByText(line), null, "folded at first");
   await fireEvent.click(fold);
   assert.ok(screen.getByText(line));
+  assert.ok(screen.getByText(texts.repeats.earlierDiffers(null)));
   assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "checked once per read");
 });
 

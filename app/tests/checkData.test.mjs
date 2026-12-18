@@ -132,9 +132,9 @@ test("check reads the sort rules, then every saved date newest first, and keeps 
   assert.equal(page.progress, null);
   assert.deepEqual(page.rules, ["harian"]);
   assert.deepEqual(page.toFix(), ["2026-11-23", "2026-10-26"]);
-  assert.equal(resultLine(page.results["2026-11-23"]), "1 order differs, no label order ▸", "two fields of one order");
-  assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 value to look at, older format, no label order ▸");
-  assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo to name ▸");
+  assert.equal(resultLine(page.results["2026-11-23"]), "1 order differs, no label order", "two fields of one order");
+  assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 value to look at, older format, no label order");
+  assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo to name");
 });
 
 test("name asks about each logo the rules do not know and checks no date; read-only, nothing", async () => {
@@ -275,7 +275,7 @@ test("fix asks first, writes the legacy order in, reads labels only where orders
   assert.deepEqual(commands("write_label_orders"), ["2026-11-23", "2026-10-26"]);
   assert.deepEqual(commands("migrate_day"), ["2026-10-26"], "a date read again is written in the latest format");
   assert.equal(resultLine(page.results["2026-11-23"]), "Matches its labels");
-  assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 value to look at ▸", "only listed");
+  assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 value to look at", "only listed");
   assert.deepEqual(page.toFix(), []);
 });
 
@@ -307,7 +307,7 @@ test("the words of a date's result, a difference, a missing label order and the 
     [words.checkingDay("Mon, 23 Nov", null), "Checking Mon, 23 Nov"],
     [words.checkingDay("Mon, 23 Nov", words.reading(2, 5, 3, 24)), "Checking Mon, 23 Nov: PDF 2 of 5, page 3 of 24"],
     [resultLine(found("read", { differences: [] })), "Matches its labels"],
-    [resultLine(found("read", { differences: [], no_label_order: [2] })), "No label order ▸"],
+    [resultLine(found("read", { differences: [], no_label_order: [2] })), "No label order"],
     [resultLine(found("no_batch")), "No batch"],
     [resultLine(found("changed")), "Changed outside Packing: open the date"],
     [resultLine(found("input_missing", { file: "1 Input 01 2365f9d158e9.pdf" })), "Input PDF missing: 1 Input 01 2365f9d158e9.pdf"],
@@ -315,13 +315,13 @@ test("the words of a date's result, a difference, a missing label order and the 
     [resultLine(found("not_read", { why: "batch 1 cannot be read again: a logo is not known" })), "Batch 1 cannot be read again: a logo is not known"],
     [
       resultLine(found("not_read", { why: "batch 1 cannot be read again: a logo is not known", no_label_order: [1] })),
-      "Batch 1 cannot be read again: a logo is not known; no label order ▸",
+      "Batch 1 cannot be read again: a logo is not known; no label order",
     ],
     [words.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha"), `${ORDER} · Variant: Chrome,Yamah a → Chrome,Yamaha`],
     [words.difference(ORDER, "weight", null, "450"), `${ORDER} · Weight: (empty) → 450 g`],
     [words.difference(ORDER, "order_id", ORDER, "580000000000000009"), `${ORDER} · Order ID: ${ORDER} → 580000000000000009`],
-    [resultLine(found("read", { differences: [], pages: [NEW_ORDER] })), "1 page reads differently now ▸"],
-    [resultLine(found("read", { differences: [VARIANT], pages: [NEW_ORDER, NO_ORDER] })), "1 order differs, 2 pages read differently now ▸"],
+    [resultLine(found("read", { differences: [], pages: [NEW_ORDER] })), "1 page reads differently now"],
+    [resultLine(found("read", { differences: [VARIANT], pages: [NEW_ORDER, NO_ORDER] })), "1 order differs, 2 pages read differently now"],
     [words.page(NEW_ORDER), "labels_1.pdf, page 9 · Now reads as order 580000000000000005, in no group PDF"],
     [words.page({ ...NEW_ORDER, with: ORDER }), `labels_1.pdf, page 9 · Now reads as order 580000000000000005, printed with order ${ORDER}`],
     [words.page(NO_ORDER), `${ORDER} · Its page now reads as a packing list`],
@@ -332,9 +332,9 @@ test("the words of a date's result, a difference, a missing label order and the 
     [words.page({ ...NO_ORDER, reads: "copy_of", with: "580000000000000002" }), `${ORDER} · Its page now reads as a left-out copy of order 580000000000000002`],
     [words.page({ ...NO_ORDER, reads: "nothing" }), `${ORDER} · Its page now reads as no order`],
     [words.noOrder(words.batch(1), LEGACY), `Batch 1 · Label order: (none) → ${LEGACY}`],
-    [resultLine(found("read", { differences: [VARIANT], unknown: [LOGO, LOGO], no_label_order: [1] })), "1 order differs, 2 courier logos to name, no label order ▸"],
+    [resultLine(found("read", { differences: [VARIANT], unknown: [LOGO, LOGO], no_label_order: [1] })), "1 order differs, 2 courier logos to name, no label order"],
     [words.unknown(3), "Courier logo not known · 3 orders keep their courier"],
-    [resultLine(found("archived", { problems: [SPACES, SPACES], old_format: "3.0" })), "All PDFs deleted, 2 values to look at, older format ▸"],
+    [resultLine(found("archived", { problems: [SPACES, SPACES], old_format: "3.0" })), "All PDFs deleted, 2 values to look at, older format"],
     [words.problem(ORDER, "spaces", "city", "Kota Bandung "), `${ORDER} · City: "Kota Bandung " has stray spaces`],
     [words.problem(ORDER, "unknown_courier", null, "zzz"), `${ORDER} · Courier zzz is not in the rules`],
     [words.problem(ORDER, "pages", null, "3-9"), `${ORDER} · Pages 3-9 are not in its input PDF`],
@@ -362,7 +362,10 @@ test("the page lists the sort rules over the dates, unfolds a date to fix, and f
   assert.ok(screen.getByText(texts.check.rulesWithout(1)));
   assert.ok(screen.getByText("harian"));
   assert.ok(screen.getByText(texts.check.ruleOrder(LEGACY)));
-  await fireEvent.click(screen.getByRole("button", { name: "1 order differs, no label order ▸" }));
+  const unfold = screen.getByRole("button", { name: "1 order differs, no label order" });
+  assert.ok(unfold.textContent.endsWith("▸"), "closed");
+  await fireEvent.click(unfold);
+  assert.ok(unfold.textContent.endsWith("▾"), "open");
   assert.ok(screen.getByText(texts.check.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha")));
   assert.ok(screen.getByText(texts.check.noOrder("Batch 1", LEGACY)));
   assert.ok(screen.getByText(texts.check.foot(2, 1)));
@@ -410,7 +413,7 @@ test("a page that reads differently unfolds its date with a line each, and offer
   shell.today = "2026-12-10";
   render(CheckDataScreen, { shell });
   await fireEvent.click(await screen.findByRole("button", { name: texts.check.checkAll }));
-  const line = await screen.findByRole("button", { name: "2 pages read differently now ▸" });
+  const line = await screen.findByRole("button", { name: "2 pages read differently now" });
   assert.equal(screen.queryByRole("button", { name: texts.check.fix }), null, "Fix leaves them as saved");
   assert.equal(screen.queryByRole("button", { name: texts.check.fixAll }), null);
   await fireEvent.click(line);

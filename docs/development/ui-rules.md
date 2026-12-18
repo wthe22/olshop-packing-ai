@@ -61,7 +61,8 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
 | A line icon | `Icon` |
 | A menu that closes on Esc or a press outside | `dismiss.ts` |
 | Months of dates folded and unfolded | `folds.svelte.ts` |
-| A list of found items folded into one line, its count and ▸ | `FoldedList`, as the dates before and the copies left out |
+| A fold: its count, then what it counts, then ▸, ▾ while open | `FoldButton`, as a batch card's foot, Inputs, Check data's dates |
+| A list of found items folded into one line that opens it, or a table, under it | `FoldedList`, as the dates before and the copies left out |
 | A choice of a few fixed values (Light / Dark / System), or the tabs of a page | the `segmented` radio group, as in `SettingsScreen` and `ParseRulesScreen` |
 | A thing switched on or off | `Switch`, on top of its form, apart from what it does: *Enabled* or *Disabled* |
 | A form in place of a table | `form-card` in `app.css`: `.head`, `.fields` and the `.foot` band (**Delete**, *Unsaved changes*, **Reset**, **Save**), as `ProfileForm` |
@@ -130,7 +131,9 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   The eye never crosses an empty card to join the two.
 - **A line that reads the same on every row** is taken out, or says what differs.
 - **A tick, a radio or an icon and its words** stand on one middle line with at least 6 px between them. What
-  belongs together is closer than what does not: 6 px in a pair, 8 in a group, 16 between groups.
+  belongs together is closer than what does not: 6 px in a pair, 8 in a group, 16 between groups. The lines
+  stacked over or under a card stand `--gap` (8 px) apart and `--gap-group` (16 px) from the card, the bar
+  and the foot.
 - **Colour marks one thing.** Amber goes on the mark or the number, not on whole lines of text.
 - **One thing scrolls.** No scrolling box inside a page that scrolls.
 - **Left edges line up** down the whole card, and a head stands over its column's own edge.
@@ -148,7 +151,10 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   one long value never pushes the rest aside (the owner's words: "not evenly distributed").
 - **Data that could be long is folded.** A list of found items (orders, pages, warnings) that could run long
   stands as one line, its count and ▸, closed at first; a press opens it (the owner's words: "for data that
-  could be long, this feature is required").
+  could be long, this feature is required"). Every fold reads the same: its count, then what it counts, then
+  ▸ (*21 warnings ▸*, *3 left out ▸*), and ▸ turns to ▾ while it is open. A list of many things to compare
+  opens as a table with column heads. A rare list opens where it moves no daily button: under the cards or
+  the warnings, never over them.
 - **A rare thing never gets a column.** What most rows lack (warnings, errors) goes on a line under its row,
   only on the rows that have it; a column for it is width lost on every row, most of all in a window
   ([space is shared out](#before-building); the owner's words: "warnings/errors rarely happens so this is a

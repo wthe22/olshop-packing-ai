@@ -29,7 +29,7 @@ A file that holds the same orders as another is marked *Same orders as file `<n>
 │                                                        200 pages  downloaded 09:02 [×] │
 │  2  10-07_14-30-05_Shipping label+Packing slip_1.pdf  12 orders also in file 1         │
 │                                                         60 pages  downloaded 14:30 [×] │
-│  11 orders repeat, every copy the same: 11 copies left out (file 2: 11).               │
+│  11 copies left out ▸                                                                  │
 │  ┌ Changed orders ──────────────────────────────────────────────────────────────────┐  │
 │  │ Printed again with something else, as after a change of shipping. Check the      │  │
 │  │ order in the seller centre and pick the copy to save, or leave it out and save   │  │
@@ -53,7 +53,8 @@ A file that holds the same orders as another is marked *Same orders as file `<n>
 - **Each file** that holds a repeat says how many of its orders are also in which other files, or *twice in
   this file*; the files are numbered as listed.
 - **Copies that print the same** are kept once, the first in reading order, without asking. One line under
-  the list counts the copies left out, by file; **Continue** is the owner's yes to it.
+  the list counts the copies left out, *11 copies left out ▸*, closed at first, as on the Sort screen; it
+  opens each copy with its file and page and the copy that stays. **Continue** is the owner's yes to it.
 - **Changed orders**: an order whose copies differ (the tracking ID, the item lines, the pages) lists each
   copy with its file and page, courier and tracking ID. Nothing is picked for the owner: the owner checks
   the order in the seller centre and picks the copy to save, or **Leave out, save it later**. At most one
@@ -65,7 +66,7 @@ A file that holds the same orders as another is marked *Same orders as file `<n>
 - **Check** looks at the 7 dates before ([below](#check-the-dates-before)).
 - **An order left out** is not saved. Once it is checked, the file that holds its right copy is read as a
   later batch: the other orders of that file are already saved, so only that order goes in. Until then the
-  Day card's **Left out ▸** names it.
+  Day card's **`<n>` left out ▸** names it.
 - **Every read** stays here, with or without a repeat: **Continue** goes on.
 - **A file taken off or added** hides the repeats and **Continue**: **Read labels** reads the list
   again, and the picks go with the old read. The file lines follow their files meanwhile, a repeat staying
@@ -90,16 +91,29 @@ An order that a live batch of the date saved (of any account; an amend leaves ou
 *Saved on the 7 dates before: not checked* **Check** stands under the list after every read; with the tick
 *Check the 7 dates before* beside **Read labels**, the read checks them itself once its questions are
 answered ([D-UI-47](../decisions/ui-screens.md)), and the Sort screen says *none* when nothing was found.
-The Day screen's **Check** does the same for every order the date saved. **Check** looks
-for the batch's orders (each kept order, and each changed order) on the 7 dates before the batch's date,
-newest first, and folds what it found into one line, *2 orders saved on the 7 dates before ▸*, closed at
-first; it opens each: *580… · Mon, 14 Dec, batch 2 · the same label*, or *differs: the tracking ID*. Nothing
-found says *none*. It only warns: nothing is left out for it, and the Sort screen shows the same line. The
-result is not stored: a read again forgets it, and a pick keeps it. A date that cannot be read is passed over.
+The Day screen's **Check**, under its cards, does the same for every order the date saved. **Check** looks
+for the batch's orders (each kept order, and each changed order) on the 7 dates before the batch's date and
+folds what it found into one line, *2 orders saved on the 7 dates before ▸*, an order counted once however
+many dates saved it, closed at first. It opens a table, its head *Saved on the 7 dates before* and *1 the same
+label · 1 differs*:
+
+```
+Order                Saved on               Differs
+580000000000000042   Mon, 14 Dec, batch 2   Nothing: the same label
+                     Fri, 11 Dec, batch 1   Tracking ID
+580000000000000057   Sun, 13 Dec, batch 1   Courier
+```
+
+One row an order, every date and batch that saved it in its *Saved on* cell, newest first, with what its
+label there differs in: *Tracking ID*, *Courier*, *Page count*, or *Nothing: the same label*. The
+orders saved with the same label, the true repeats, come first, then by their newest date, newest first, then
+by Order ID. Nothing found says *none*. It only warns: nothing is left out for it, and the Sort screen shows the
+same line, under its Warnings card. The result is not stored: a read again forgets it, and a pick keeps it. A
+date that cannot be read is passed over.
 
 ## After the choice
 
-- The Sort header counts the copies left out: `… · 242 orders · 0 already saved · 14 copies left out ▸`;
-  **▸** lists them (order, file, page, the copy kept); **Change** returns to the file list.
-- `day.toml` keeps every copy the saved batch left out; its Day card shows **Left out: 14 ▸**, and an amend
+- The Sort screen counts the copies left out under its header: *14 copies left out ▸* lists them (order,
+  file, page, the copy kept); **Change** beside it returns to the file list.
+- `day.toml` keeps every copy the saved batch left out; its Day card shows **14 left out ▸**, and an amend
   opens with each repeat's kept copy picked.

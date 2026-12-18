@@ -7,6 +7,7 @@
   import { texts } from "../texts";
   import BoxesEditor from "./BoxesEditor.svelte";
   import Icon from "./Icon.svelte";
+  import FoldButton from "./FoldButton.svelte";
   import LabelOrderEditor from "./LabelOrderEditor.svelte";
   import { describe } from "./labelOrder";
   import type { SortKey } from "./api/rules";
@@ -155,7 +156,7 @@
       <BoxesEditor tree={entry.tree} {couriers} onEdit={onBoxes} />
     {:else if entry.filter !== null}
       <textarea class="filter-text" rows="3" bind:value={entry.text} oninput={onText}></textarea>
-      <button class="link" onclick={() => (showHelp = !showHelp)}>{texts.sortRules.helpExamples}</button>
+      <FoldButton label={texts.sortRules.helpExamples} open={showHelp} onToggle={() => (showHelp = !showHelp)} />
       {#if showHelp}
         <ul class="help">
           {#each texts.sortRules.examples as example (example)}
@@ -329,19 +330,6 @@
     align-items: center;
     gap: 0.4rem;
     color: var(--text-muted);
-  }
-
-  .link {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--link);
-    cursor: pointer;
-  }
-
-  .link:hover:not(:disabled) {
-    background: none;
-    text-decoration: underline;
   }
 
   .help {

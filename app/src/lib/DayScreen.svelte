@@ -2,23 +2,16 @@
   // The Day screen: what has been saved on the date. Batches come from the date's files, each
   // with its warnings and each group PDF with its *Sent* mark and **Printed** tick (notes), then the
   // date's reprints; *New batch* starts the batch flow; *Day summary* and a batch's *Summary* open the
-  // Summary screen. *Check* looks for the date's orders on the 7 dates before and lists them under the
-  // bar, folded, until the date or its orders change; nothing is kept. The date's input PDFs missing
-  // or changed are folded into one line too.
+  // Summary screen. Under the cards, *Check* looks for the date's orders on the 7 dates before and
+  // lists them there, folded, until the date or its orders change; nothing is kept.
   import { texts } from "../texts";
   import { formatShortDay } from "../dates";
-  import type {
-    BatchView,
-    DayOverview,
-    FilesChoice,
-    GroupPdfView,
-    LeftOutView,
-  } from "./api/day";
+  import type { BatchView, DayOverview, FilesChoice, GroupPdfView } from "./api/day";
   import type { SentMark } from "./dayOutputs.svelte";
   import { checkDayBefore } from "./api/day";
   import type { EarlierView } from "./api/batch";
   import ReadSaved from "./ReadSaved.svelte";
-  import FoldedList from "./FoldedList.svelte";
+  import DayBatchFoot from "./DayBatchFoot.svelte";
   import GroupPdfRow from "./GroupPdfRow.svelte";
   import ReprintsCard from "./ReprintsCard.svelte";
   import DayTitle from "./DayTitle.svelte";
@@ -78,12 +71,6 @@
     onReadAgain: () => void;
   } = $props();
 
-  // The batch numbers whose *Warnings ▸*, *Saved with `<n>` errors ▸* and *Left out ▸* are
-  // expanded.
-  let openWarnings = $state<number[]>([]);
-  let openErrors = $state<number[]>([]);
-  let openLeftOut = $state<number[]>([]);
-
   // *Check*'s result for the date and orders it was pressed on: shown only while they are the same.
   const checkKey = $derived(overview ? `${day} ${overview.totals.batches} ${overview.totals.orders}` : null);
   let checked = $state<{ key: string | null; found: EarlierView[] | null; error: string | null } | null>(null);
@@ -100,16 +87,6 @@
     }
     checking = false;
   }
-
-  const toggled = (list: number[], batch: number) =>
-    list.includes(batch) ? list.filter((item) => item !== batch) : [...list, batch];
-
-  function leftOutLine(copy: LeftOutView): string {
-    const where = texts.day.pages(copy.input, copy.page_start, copy.page_end);
-    if (copy.reason === "repeat") return texts.day.leftOutRepeat(copy.order_id, where, copy.kept_input, copy.kept_page);
-    if (copy.reason === "repeat_none_kept") return texts.day.leftOutNone(copy.order_id, where);
-    return texts.day.leftOutSaved(copy.order_id, where, copy.batch);
-  }
 </script>
 
 <main>
@@ -123,11 +100,6 @@
         {/each}
       {/if}
     </span>
-    <button
-      disabled={!overview || overview.totals.orders === 0 || checking}
-      title={texts.repeats.dayCheckTitle}
-      onclick={check}>{texts.repeats.check}</button
-    >
     <button disabled={!overview || overview.batches.length === 0} onclick={() => onSummary(null)}
       >{texts.day.daySummary}</button
     >
@@ -155,19 +127,10 @@
     <p class="saved">{saved}</p>
   {/if}
 
-  {#if checking}
-    <p class="muted">{texts.repeats.checking}</p>
-  {:else if shownCheck}
-    <ReadSaved earlier={shownCheck.found} error={shownCheck.error} onCheck={check} />
-  {/if}
-
   {#if overview}
     <DateFilesCard note={overview.files} onAnswer={onFiles} {onReadAgain} />
     {#if overview.damage}
-      <p>{overview.damage}</p>
-    {/if}
-    {#if overview.input_problems.length > 0}
-      <FoldedList label={texts.day.inputProblems(overview.input_problems.length)} lines={overview.input_problems} />
+      <p class="line">{overview.damage}</p>
     {/if}
     {#each overview.older as older (older.version)}
       <p class="muted">
@@ -217,59 +180,7 @@
             {onSetPrinted}
           />
         {/each}
-        <div class="batch-foot">
-          <span class="packing">
-            <button onclick={() => onSummary(batch.batch)}>{texts.day.summary}</button>
-          </span>
-          {#if batch.left_out.length + batch.left_out_pages.length > 0}
-            <button class="link" onclick={() => (openLeftOut = toggled(openLeftOut, batch.batch))}>
-              {texts.day.leftOut(batch.left_out.length + batch.left_out_pages.length)}
-            </button>
-          {/if}
-          {#if batch.errors.length > 0}
-            <button
-              class="link errors"
-              onclick={() => (openErrors = toggled(openErrors, batch.batch))}
-            >
-              {texts.day.savedWithErrors(batch.errors.length)}
-            </button>
-          {/if}
-          {#if batch.warnings.length === 0}
-            <span class="muted">{texts.day.warningsNone}</span>
-          {:else}
-            <button class="link" onclick={() => (openWarnings = toggled(openWarnings, batch.batch))}>
-              {texts.day.warnings(batch.warnings.length)}
-            </button>
-          {/if}
-          <span class="grow"></span>
-          <button onclick={() => onOpenFolder(batch.folder)}
-            >{texts.day.openFolder}</button
-          >
-        </div>
-        {#if openErrors.includes(batch.batch)}
-          <ul class="warnings errors">
-            {#each batch.errors as error}
-              <li>{error}</li>
-            {/each}
-          </ul>
-        {/if}
-        {#if openWarnings.includes(batch.batch)}
-          <ul class="warnings">
-            {#each batch.warnings as warning}
-              <li>{warning}</li>
-            {/each}
-          </ul>
-        {/if}
-        {#if openLeftOut.includes(batch.batch)}
-          <ul class="warnings">
-            {#each batch.left_out as copy}
-              <li>{leftOutLine(copy)}</li>
-            {/each}
-            {#each batch.left_out_pages as pages}
-              <li>{texts.day.leftOutPages(texts.day.pages(pages.input, pages.page_start, pages.page_end), pages.reason)}</li>
-            {/each}
-          </ul>
-        {/if}
+        <DayBatchFoot {batch} onSummary={() => onSummary(batch.batch)} onOpenFolder={() => onOpenFolder(batch.folder)} />
       </section>
     {/each}
   {/if}
@@ -284,6 +195,10 @@
       />
     {/key}
   {/if}
+
+  {#if overview && overview.totals.orders > 0}
+    <ReadSaved earlier={shownCheck?.found ?? null} error={shownCheck?.error ?? null} {checking} onCheck={check} />
+  {/if}
 </main>
 
 <style>
@@ -296,7 +211,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 0.9rem;
+    margin-bottom: var(--gap-group);
   }
 
   /* The day's counts as pills beside the title, each number in bold. */
@@ -322,12 +237,18 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* The lines over the cards, a group's gap apart. */
+  p.muted,
+  .line {
+    margin: 0 0 var(--gap);
+  }
+
   .muted {
     color: var(--text-muted);
   }
 
   .read-only {
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--gap);
     padding: 0.4rem 0.75rem;
     border: 1px solid var(--danger-border);
     border-radius: var(--radius);
@@ -336,7 +257,7 @@
   }
 
   .saved {
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--gap);
     padding: 0.4rem 0.75rem;
     border: 1px solid var(--ok-border);
     border-radius: var(--radius);
@@ -347,32 +268,12 @@
   /* *Amend*'s read of the batch's own files, shown with a progress bar
      until the Plan screen opens. */
   .reading {
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--gap);
   }
 
-  .link {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--link);
-    cursor: pointer;
-  }
-
-  .warnings {
-    margin: 0;
-    padding: 0.4rem 0.75rem 0.6rem 2rem;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-  }
-
-  /* The check before saving's errors, kept apart from the warnings. */
-  .link.errors,
-  .warnings.errors {
-    color: var(--danger);
-  }
-
+  /* A card: a group's gap over and under it. */
   .batch {
-    margin-bottom: 0.9rem;
+    margin: var(--gap-group) 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface);
@@ -408,24 +309,6 @@
   }
 
   .batch-head .grow {
-    flex: 1;
-  }
-
-  .batch-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
-    padding: 0.5rem 0.75rem;
-  }
-
-  .packing {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .grow {
     flex: 1;
   }
 </style>

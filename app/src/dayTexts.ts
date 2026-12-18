@@ -68,8 +68,8 @@ export const dayTexts = {
   orderWord: (n: number) => (n === 1 ? "order" : "orders"),
   contentWord: (n: number) => (n === 1 ? "content" : "contents"),
   // A batch's copies and pages left out (repeats, orders saved earlier, pages in no copy),
-  // expanding to one line each.
-  leftOut: (n: number) => `Left out: ${n} ▸`,
+  // expanding to one line each. Each fold of the card's foot is its count, then what it counts.
+  leftOut: (n: number) => `${n} left out`,
   // "580000000000000042 · labels_3.pdf p. 12–13 · repeat in this batch: the copy in labels_1.pdf p. 4 stays".
   leftOutRepeat: (order: string, where: string, keptInput: string, keptPage: number) =>
     `${order} · ${where} · repeat in this batch: the copy in ${keptInput} p. ${keptPage} stays`,
@@ -108,10 +108,10 @@ export const dayTexts = {
   older: (version: string, names: string[]) =>
     `This folder also holds data of Packing ${version} (${names.join(", ")}). It is not read.`,
   // The batch's stored warnings, expanding to the texts.
-  warnings: (n: number) => `Warnings: ${n} ▸`,
-  warningsNone: "Warnings: none",
+  warnings: (n: number) => count(n, "warning", "warnings"),
+  warningsNone: "No warnings",
   // The verifier's errors of a batch saved anyway, expanding to the texts. Shown until the batch is reverted or amended.
-  savedWithErrors: (n: number) => `Saved with ${count(n, "error", "errors")} ▸`,
+  savedWithErrors: (n: number) => `${count(n, "error", "errors")}, saved anyway`,
   // The green line after *Save batch*, shown for a few seconds.
   saved: (n: number, pdfs: number) =>
     `Batch ${n} saved: ${count(pdfs, "group PDF", "group PDFs")}.`,

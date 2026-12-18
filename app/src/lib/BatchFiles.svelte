@@ -204,7 +204,7 @@
     justify-content: center;
     gap: 0.75rem;
     padding: 1.5rem;
-    margin-bottom: 1rem;
+    margin-bottom: var(--gap-group);
     border: 2px dashed var(--accent-border);
     border-radius: var(--radius-lg);
     background: var(--surface-2);
@@ -213,7 +213,7 @@
 
   .files {
     list-style: none;
-    margin: 0 0 1rem;
+    margin: 0 0 var(--gap-group);
     padding: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -389,11 +389,12 @@
     white-space: pre-wrap;
   }
 
+  /* The screen's foot: a group's gap over it, as over a card. */
   .foot {
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding-top: 0.5rem;
+    margin-top: var(--gap-group);
   }
 
   .selected {

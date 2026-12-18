@@ -27,7 +27,7 @@
 
 <style>
   .part {
-    margin-bottom: 0.9rem;
+    margin-bottom: var(--gap-group);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface);

@@ -113,7 +113,7 @@ test("the file and printed commands reach the back end", async () => {
     { group: "A", name: "Sepatu", file: "2-A Sepatu x2.pdf", orders: 2, contents: 1, printed: false, problem: null },
     { group: "B", name: "Spion", file: "2-B Spion x2.pdf", orders: 2, contents: 1, printed: true, problem: "missing" },
   ];
-  const row = { batch: 2, time: "09:00", sort_rule: "default", files: 2, orders: 4, left_out: [], left_out_pages: [], pdfs, summary: "2 summary.pdf", warnings: [], errors: [], folder: "C:/Data/Toko Contoh/2026-10-07/output" };
+  const row = { batch: 2, time: "09:00", sort_rule: "default", files: 2, orders: 4, left_out: [], left_out_pages: [], inputs_missing: [], inputs_changed: [], pdfs, summary: "2 summary.pdf", warnings: [], errors: [], folder: "C:/Data/Toko Contoh/2026-10-07/output" };
   await shell.outputs.setPrinted(row, pdfs[0], true);
   assert.deepEqual(pdfs.map((pdf) => pdf.printed), [true, true], "the tick is set");
   await shell.outputs.setPrinted(row, pdfs[1], false);

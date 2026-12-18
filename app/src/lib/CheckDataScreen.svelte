@@ -28,6 +28,7 @@
   import { texts } from "../texts";
   import { formatMonth, formatShortDay } from "../dates";
   import ProgressLine from "./ProgressLine.svelte";
+  import FoldButton from "./FoldButton.svelte";
 
   let { shell }: { shell: Shell } = $props();
 
@@ -176,7 +177,12 @@
                     <td class="date">{formatShortDay(row.date)}</td>
                     <td class="result" class:problem>
                       {#if unfolds(result)}
-                        <button class="link" onclick={() => toggle(row.date)}>{resultLine(result)}</button>
+                        <FoldButton
+                          label={resultLine(result)}
+                          open={unfolded.includes(row.date)}
+                          danger={problem}
+                          onToggle={() => toggle(row.date)}
+                        />
                       {:else}
                         <span class:muted={result?.kind !== "read" && !problem}>{resultLine(result)}</span>
                       {/if}
@@ -313,8 +319,7 @@
     flex: 1;
   }
 
-  .problem,
-  .problem button.link {
+  .problem {
     color: var(--danger);
   }
 
@@ -385,15 +390,6 @@
     color: var(--text-muted);
     font-size: 0.9rem;
     white-space: normal;
-  }
-
-  button.link {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--link);
-    font: inherit;
-    cursor: pointer;
   }
 
   button.month {
