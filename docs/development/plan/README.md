@@ -15,9 +15,14 @@ The status block holds the handoffs since the last release, newest first. A rele
   Check data's **Fix** puts values right and never moves what was printed; **Read labels again** and Check
   data's sort-rules section are gone; `config.toml` 2.0 takes the dates' names. **Migrate** at start writes
   the dates (reading their stored inputs once) and `config.toml` (the old file kept as `config 1.0.toml`).
-  What to try: `Packing-v0.11.0-alpha.4.7z` on a copy of the data folder, on the dev PC (the owner: "i can
-  migrate it with dev pc"): **Migrate**, then a date's Day screen, then Settings › Check data › **Check
-  all**. No question is open.
+  Stats reads each date's `summary.toml` alone; `problems.toml` keeps an unknown logo, couriers that
+  disagree and an unknown courier apart. Tried on a copy of three of the owner's dates: every printed order
+  kept, the December dates match their labels; one October date shows a courier read otherwise today and
+  six saved courier codes today's rules do not name, as its 3.2 save already held. What to try:
+  `Packing-v0.11.0-alpha.4.7z` on a copy of the data folder, on the dev PC (the owner: "i can migrate it
+  with dev pc"): **Migrate**, then a date's Day screen, then Settings › Check data › **Check all**. To
+  ask the owner: removing **Read labels again**, and a change writing only the files that differ, came
+  with the draft the owner said to build, with no words of the owner's of their own.
 - **Handoff of 2026-12-18 — v0.11.0-alpha.3 for the owner's try.** On branch `v0.11`: every
   parse rule set from the app, at the owner's "q4 yes"
   ([D-UI-53](../../software-design/decisions/ui-screens.md)): **Move to** on a logo, an **Example ID** box under
