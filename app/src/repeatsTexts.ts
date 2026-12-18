@@ -13,13 +13,13 @@ const DIFFERS: Record<Difference, string> = {
   pages: "the pages",
 };
 
-// The same, as a table's cell.
+// The same, as a table's cell under *Label*.
 const CELLS: Record<Difference, string> = {
-  tracking_id: "Tracking ID",
-  courier: "Courier",
-  line_count: "Item lines",
-  page_count: "Page count",
-  pages: "Pages",
+  tracking_id: "Tracking ID differs",
+  courier: "Courier differs",
+  line_count: "Item lines differ",
+  page_count: "Page count differs",
+  pages: "Pages differ",
 };
 
 export const repeatsTexts = {
@@ -42,18 +42,16 @@ export const repeatsTexts = {
   pickAll: "Pick a copy of each changed order.",
   continue: "Continue",
   // The copies left out, on New batch, the Plan screen and a Day card's foot, where the pages in no
-  // copy count too: the fold's line, then a line each.
+  // copy count too: the fold's line, then the table it opens, its columns, a copy's pages and the copy
+  // kept when it is a saved batch's or none.
   leftOut: (copies: number, pages = 0) =>
     [copies > 0 ? count(copies, "copy", "copies") : null, pages > 0 ? count(pages, "page", "pages") : null]
       .filter((part) => part !== null)
       .join(" and ") + " left out",
-  // "labels_3.pdf p. 12–13": a copy's file and pages.
-  where: (file: string, start: number, end: number) =>
-    start === end ? `${file} p. ${start}` : `${file} p. ${start}–${end}`,
-  // "580000000000000042 · labels_3.pdf p. 12–13 · the copy in labels_1.pdf p. 4 stays".
-  leftOutLine: (order: string, where: string, kept: string) => `${order} · ${where} · the copy in ${kept} stays`,
-  leftOutNone: (order: string, where: string) => `${order} · ${where} · every copy left out`,
-  leftOutKept: (order: string, where: string, batch: number) => `${order} · ${where} · batch ${batch}'s copy stays`,
+  leftOutColumns: { order: "Order", leftOut: "Left out", kept: "Copy kept", pages: "Pages in no copy", why: "Why" },
+  pages: (start: number, end: number) => (start === end ? `p. ${start}` : `p. ${start}–${end}`),
+  keptBatch: (batch: number) => `batch ${batch}'s copy`,
+  keptNone: "none",
   // *Check*: the batch's orders saved on the dates before, a warning only.
   earlierHead: "Saved on the 7 dates before",
   earlierNotChecked: "not checked",
@@ -64,17 +62,15 @@ export const repeatsTexts = {
   // counted once however many dates saved it.
   earlierFound: (orders: number) => `${count(orders, "order", "orders")} saved on the 7 dates before`,
   // Its count of the orders whose every saved label is the same as this batch's (true repeats, which
-  // risk shipping twice) and of the rest; the table it opens, its columns, an order's dates (one
-  // written out with its batches, more as a run) and what its label differs in, and on which dates.
+  // risk shipping twice) and of the rest; the dates, once, when every order has the same; the table it
+  // opens, its columns, and an order's label: the same, or what differs and on which dates.
   earlierSplit: (same: number, differ: number) =>
     [same > 0 ? `${same} the same on every date` : null, differ > 0 ? `${differ} differ on some date` : null]
       .filter((part) => part !== null)
       .join(" · "),
-  earlierColumns: { order: "Order", savedOn: "Saved on", differs: "Differs" },
-  earlierOn: (day: string, batches: number[]) =>
-    `${day}, ${batches.length === 1 ? "batch" : "batches"} ${listed(batches)}`,
-  earlierRun: (dates: number, from: string, to: string) => `${dates} dates, ${from} to ${to}`,
-  earlierSame: "Same label",
+  earlierEach: (dates: string) => `each on ${dates}`,
+  earlierColumns: { order: "Order", savedOn: "Saved on", label: "Label" },
+  earlierSame: "Same",
   earlierEvery: "every date",
   earlierDiffers: (what: Difference, on: string | null) => (on === null ? CELLS[what] : `${CELLS[what]} on ${on}`),
   // The tick beside *Read labels*: the read checks too, before the plan; and its line while it does.

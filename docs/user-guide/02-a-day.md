@@ -150,8 +150,9 @@ list until it is settled.
 
 - **The same orders in two files** (one may be a reprint): both files are marked *Same orders as file 2*,
   and only the first file's copies are kept. Take one off and read again if one was a mistake.
-- **Copies that print the same** are kept once, the first; "2 copies left out ▸" lists them, each with its
-  file and pages and the copy that stays, as the Sort screen and the Day card do.
+- **Copies that print the same** are kept once, the first; "2 copies left out ▸", under the changed
+  orders, opens a table of them: each order, the copy left out and the copy kept, by file and page, as the
+  Sort screen and the Day card do. Point at a cut file name to read it whole.
   Each file with a repeat says how many of its orders are also in which file.
 - **Changed orders** lists each copy of an order printed again with something else: its file and page,
   courier and tracking ID. Check the order in the seller centre and pick the copy to save, or **Leave out,
@@ -162,9 +163,9 @@ list until it is settled.
   leaves it out, or pick the new copy to save it again in this batch.
 - **Check**, last under the list, looks for the batch's orders on the 7 dates before: one line counts them,
   "30 orders saved on the 7 dates before ▸ ⚠ 18 the same on every date · 12 differ on some date", and a
-  press on it opens a table, an order a row with the dates that saved it and what its label differs in, and
-  on which date. The ones the same on every date, marked ⚠, come first: those are the ones that could ship
-  twice. It only warns; the Sort screen shows the same line last, under its groups. Tick **Check the 7 dates
+  press on it opens a table, an order a row with the dates that saved it and its label: *Same*, or what
+  differs and on which date. The ones the same on every date, marked ⚠, come first: those are the ones that
+  could ship twice. When every order was saved on the same dates, the line says them once. It only warns; the Sort screen shows the same line last, under its groups. Tick **Check the 7 dates
   before** beside **Read labels** to have the read check them itself. The Day screen's **Check**, under its
   cards, looks for all of the date's orders the same way.
 - Every read stays on the file list. **Continue**, which stays in view at the window's foot, goes on once
@@ -180,7 +181,8 @@ check the counts and press **Save batch**.
 - The header: "Batch 3 · Sort rule: default · 2 files · 257 pages · 256 orders", and "· 12 already saved
   today" when an earlier batch of the date saved some of them. The
   **Sort rule** is the rule you used last; another one from the list builds the plan again (changes made
-  here go). Only the rules that are on are listed. When copies were left out: "14 copies left out ▸" lists them, **Change** returns to the file list.
+  here go). Only the rules that are on are listed. When copies were left out: "14 copies left out ▸", under
+  the groups, opens their table; **Change** returns to the file list.
 - Under it, the shops and their orders: "3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50". A shop
   missing means its download is not in the batch: **Back**, add it and read again. **4 input PDFs ▸** lists
   each input PDF with its shops, pages and orders.

@@ -239,6 +239,8 @@
     padding: 0.45rem 0.75rem;
   }
 
+  /* The number hangs in the lead's left room, so a wrapped name and the lines after it stand under the
+     name, not under the number. */
   .lead {
     display: flex;
     flex-wrap: wrap;
@@ -246,6 +248,7 @@
     column-gap: 0.75rem;
     row-gap: 0.15rem;
     min-width: 0;
+    padding-left: 1.5rem;
   }
 
   .name {
@@ -255,7 +258,8 @@
   /* The file's number, which the lines about repeats and problems name. */
   .number {
     display: inline-block;
-    min-width: 1.5rem;
+    width: 1.5rem;
+    margin-left: -1.5rem;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }

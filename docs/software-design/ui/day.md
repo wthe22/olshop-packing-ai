@@ -88,11 +88,11 @@ The start screen: what has been saved on the open date, for every account, and t
 - **`<n>` warnings ▸** expands the batch's warnings (the same texts as on the Sort screen); *No warnings*
   when there are none.
 - **`<n>` copies left out ▸** (*1 copy and 3 pages left out ▸* when pages in no copy are left out too)
-  appears when copies or pages were left out, worded as on New batch and the Sort screen: each order, its
-  input and pages, and the copy that stays, *580000000000000042 · labels_3.pdf p. 12–13 · the copy in
-  labels_1.pdf p. 4 stays* (or *batch 1's copy stays*, *every copy left out*); then each run of pages in no
-  copy, *labels_1.pdf p. 3 · no Order ID read* (or *packing list*, *not a label*, *names another order*), to
-  print by hand from the input PDF ([D-APP-59](../decisions/app.md)).
+  appears when copies or pages were left out. It opens the table New batch and the Sort screen show,
+  *Order* · *Left out* · *Copy kept* (*labels_1.pdf p. 4*, *batch 1's copy*, or *none*), a long file name cut
+  with … and whole on hover; then the pages in no copy, *Pages in no copy* · *Why* (*No Order ID read*,
+  *Packing list*, *Not a label*, *Names another order*), to print by hand from the input PDF
+  ([D-APP-59](../decisions/app.md)). Open lists stand one group's gap apart.
 - **`<n>` errors, saved anyway ▸**, in red, appears on a batch saved anyway and lists the verifier's
   errors; its warnings are under **`<n>` warnings ▸**. They stay until the batch is reverted or amended.
 - **`<n>` input PDFs missing or changed ▸** (or only *missing*, only *changed*) appears when an input of

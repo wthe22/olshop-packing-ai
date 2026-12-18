@@ -21,7 +21,8 @@
   import PlanRow from "./PlanRow.svelte";
   import SaveProgress from "./SaveProgress.svelte";
   import { findingsOf, type Findings } from "./saveCheck";
-  import { leftOutLines } from "./repeats";
+  import { leftOutRows } from "./repeats";
+  import LeftOutTable from "./LeftOutTable.svelte";
   import DayTitle from "./DayTitle.svelte";
   import FoldedList from "./FoldedList.svelte";
   import ReadSaved from "./ReadSaved.svelte";
@@ -67,7 +68,7 @@
   // The read result is fixed for the life of the screen; the view is then updated by `plan`.
   // (`untrack`: the screen starts from it once; it is not a value the read keeps in step.)
   let view = $state<batch.PlanView>(untrack(() => read.plan));
-  const leftOut = $derived(leftOutLines(read.repeats, read.inputs.map((input) => input.name)));
+  const leftOut = $derived(leftOutRows(read.repeats, read.inputs.map((input) => input.name)));
   let expanded = $state<string[]>([]);
   // The batch's label order opened for a change under its line.
   let changingOrder = $state(false);
@@ -201,14 +202,6 @@
 
   <PlanInputs shops={read.shop_orders} inputs={read.inputs} />
 
-  {#if leftOut.length > 0}
-    <FoldedList label={texts.repeats.leftOut(leftOut.length)} lines={leftOut}>
-      {#snippet beside()}
-        <button onclick={onChangeRepeats}>{texts.plan.changeRepeats}</button>
-      {/snippet}
-    </FoldedList>
-  {/if}
-
   <ReadReport report={read.report} />
 
   {#if error}
@@ -274,8 +267,16 @@
     <AddGroupForm onAdd={addGroup} onClose={() => (showAdd = false)} />
   {/if}
 
-  <!-- What *Check* on the file list found on the dates before: a warning, also here, last, so its
-       table never pushes a daily button down. -->
+  <!-- The copies left out and what *Check* on the file list found on the dates before, last, so their
+       tables never push a daily button down. -->
+  {#if leftOut.length > 0}
+    <FoldedList label={texts.repeats.leftOut(leftOut.length)}>
+      {#snippet beside()}
+        <button onclick={onChangeRepeats}>{texts.plan.changeRepeats}</button>
+      {/snippet}
+      <LeftOutTable copies={leftOut} />
+    </FoldedList>
+  {/if}
   <ReadSaved earlier={read.earlier} />
 
   <!-- The foot stays in view at the window's bottom while the plan scrolls. -->

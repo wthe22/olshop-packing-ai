@@ -9,7 +9,8 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { texts } from "../src/texts.ts";
-const { changed, earlierOrders, fileLines, leftOutLines, same, settled } = await import(
+import { formatDayList } from "../src/dates.ts";
+const { changed, earlierOrders, fileLines, leftOutRows, same, settled } = await import(
   "../src/lib/repeats.ts"
 );
 
@@ -42,10 +43,10 @@ const repeats = [
 
 test("copies that print the same are left out; a changed order waits for its pick", () => {
   assert.deepEqual(
-    leftOutLines(same(repeats), names),
+    leftOutRows(same(repeats), names),
     [
-      "580000000000000102 · labels-1.pdf p. 4–5 · the copy in labels-1.pdf p. 2 stays",
-      "580000000000000103 · labels-2.pdf p. 1 · the copy in labels-1.pdf p. 6 stays",
+      { order_id: "580000000000000102", file: "labels-1.pdf", start: 4, end: 5, kept: { file: "labels-1.pdf", page: 2 } },
+      { order_id: "580000000000000103", file: "labels-2.pdf", start: 1, end: 1, kept: { file: "labels-1.pdf", page: 6 } },
     ],
     "the changed order is not among them",
   );
@@ -56,19 +57,17 @@ test("copies that print the same are left out; a changed order waits for its pic
   assert.equal(settled(repeats.slice(0, 2)), true, "nothing changed, nothing to pick");
 });
 
-test("the Plan's list of copies left out names the copy kept, or none", () => {
-  assert.deepEqual(leftOutLines(repeats.slice(0, 2), names), [
-    "580000000000000102 · labels-1.pdf p. 4–5 · the copy in labels-1.pdf p. 2 stays",
-    "580000000000000103 · labels-2.pdf p. 1 · the copy in labels-1.pdf p. 6 stays",
-  ]);
-  assert.deepEqual(leftOutLines([{ ...repeats[2], kept: null, picked: true }], names), [
-    "580000000000000104 · labels-1.pdf p. 7 · every copy left out",
-    "580000000000000104 · labels-2.pdf p. 2 · every copy left out",
-  ]);
-  const saved = { batch: 1, courier: "J&T Express", tracking_id: "JY0000001234" };
-  const kept = order("580000000000000105", [[0, 1, 3]], null, { difference: "courier", picked: true, saved });
-  assert.deepEqual(leftOutLines([kept], names), ["580000000000000105 · labels-1.pdf p. 3 · batch 1's copy stays"]);
-  assert.deepEqual(leftOutLines([{ ...kept, kept: 0 }], names), [], "saved again: no copy left out");
+test("the table of copies left out names the copy kept, a saved batch's, or none", () => {
+  const kept = (rows) => rows.map((row) => row.kept);
+  assert.deepEqual(kept(leftOutRows([{ ...repeats[2], kept: null, picked: true }], names)), [null, null]);
+  const kept0 = { batch: 1, courier: "J&T Express", tracking_id: "JY0000001234" };
+  const savedKept = order("580000000000000105", [[0, 1, 3]], null, { difference: "courier", picked: true, saved: kept0 });
+  assert.deepEqual(kept(leftOutRows([savedKept], names)), [{ batch: 1 }]);
+  assert.deepEqual(leftOutRows([{ ...savedKept, kept: 0 }], names), [], "saved again: no copy left out");
+  assert.deepEqual(
+    [texts.repeats.pages(4, 5), texts.repeats.pages(3, 3), texts.repeats.keptBatch(1), texts.repeats.keptNone],
+    ["p. 4–5", "p. 3", "batch 1's copy", "none"],
+  );
 });
 
 test("the orders found on the dates before are one row each: the same on every date first, then newest, then by ID", () => {
@@ -86,15 +85,25 @@ test("the orders found on the dates before are one row each: the same on every d
     found("12", "2026-12-12", 1, "tracking_id"),
     found("12", "2026-12-13", 1, "tracking_id"),
   ];
-  const rows = earlierOrders(earlier).map((order) => [order.order_id.slice(-2), order.same, order.saved, order.differs]);
+  const rows = earlierOrders(earlier).map((order) => [order.order_id.slice(-2), order.same, order.saved, order.label]);
   assert.deepEqual(rows, [
-    ["11", true, "2 dates, Mon 30 Nov to Tue 1 Dec", "Same label"],
-    ["07", false, "3 dates, Thu 10 to Mon 14 Dec", "Page count on Mon 14"],
-    ["09", false, "Mon, 14 Dec, batches 1 and 2", "Courier"],
-    ["10", false, "Mon, 14 Dec, batch 1", "Tracking ID"],
-    ["12", false, "2 dates, Sat 12 to Sun 13 Dec", "Tracking ID on every date"],
-    ["08", false, "Wed, 9 Dec, batch 1", "Tracking ID"],
-  ], "an order the same on some dates and not on another differs on some date");
+    ["11", true, "Mon 30 Nov, Tue 1 Dec", "Same"],
+    ["07", false, "Thu 10, Sat 12, Mon 14 Dec", "Page count differs on Mon 14 Dec"],
+    ["09", false, "Mon 14 Dec", "Courier differs"],
+    ["10", false, "Mon 14 Dec", "Tracking ID differs"],
+    ["12", false, "Sat 12, Sun 13 Dec", "Tracking ID differs on every date"],
+    ["08", false, "Wed 9 Dec", "Tracking ID differs"],
+  ], "an order the same on some dates and not on another differs on some date; no batch on any row");
+  assert.deepEqual(
+    [
+      formatDayList(["2026-12-15", "2026-12-12", "2026-12-16"]),
+      formatDayList(["2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"]),
+      formatDayList(["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-03"]),
+    ],
+    ["Sat 12, Tue 15, Wed 16 Dec", "Fri 11 to Thu 17 Dec", "Sun 29 Nov to Tue 1 Dec, Thu 3 Dec"],
+    "a run only for three or more days that follow on",
+  );
+  assert.equal(texts.repeats.earlierEach("Fri 11 to Thu 17 Dec"), "each on Fri 11 to Thu 17 Dec");
   assert.equal(texts.repeats.earlierFound(5), "5 orders saved on the 7 dates before", "orders, not dates");
   assert.equal(texts.repeats.earlierSplit(12, 18), "12 the same on every date · 18 differ on some date");
   assert.equal(texts.repeats.earlierSplit(0, 3), "3 differ on some date");

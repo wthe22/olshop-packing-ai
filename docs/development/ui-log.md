@@ -353,6 +353,24 @@ wide enough for two shop names. Not taken: the Warnings card's *2 repeated copie
 under it repeats, and how warnings read (both wait for the owner, R-UI-61); the changed orders' *File 2 p. 4*
 and the file list's *also in file 3*, which stand beside the numbered list.
 
+The ui-reviewer's third pass on look 2, its points taken (the reviewer's choices, not the owner's): the Sort
+screen's *2 copies left out ▸* stood at the top and pushed the Warnings, the label order and the groups down,
+so it stands last, under the groups, over the dates before, as on Day and New batch; each left-out line named
+two long file names and wrapped onto two or three lines, so the open list is a table on all three screens,
+*Order* · *Left out* (file, p.) · *Copy kept* (file, p., *batch 1's copy* or *none*), with set column widths,
+a long name cut with … and whole on hover, and on a Day card the pages in no copy as a second table,
+*Pages in no copy* · *Why*; *3 dates, Sat 12 to Wed 16 Dec* read as five days, so the dates are listed as
+they are, *Sat 12, Tue 15, Wed 16 Dec*, a run only for three or more days that follow on, and no batch on any
+row (one row had it, the others could not); *Same label* under the head *Differs* read as if the label
+differed, so the head is *Label* with *Same* or *Tracking ID differs on Thu 17 Dec* (the clearer of the two
+offered; an empty cell would leave the ⚠ alone to say it); when every order has the same dates (the busy
+week's 30 rows of *7 dates, Fri 11 to Thu 17 Dec*) the fold line says *each on Fri 11 to Thu 17 Dec* and the
+column goes; New batch's wrapped file name and its *1 order also in file 4* note started under the row number,
+so the number hangs in the row's left room and both stand under the name; a Day card's open lists had a blank
+line between some and none between others, so one gap token stands between every two. A fold's label no
+longer wraps in a narrow window; what stands beside it wraps on its own. Kept: the Sort screen's **Cancel
+amend**, an earlier design the reviewer took for new.
+
 ## Sort rules
 
 Look 1 (2026-12-16), on alpha.18: *"at sort rules, if the screen is big, the move up, down, delete button becomes

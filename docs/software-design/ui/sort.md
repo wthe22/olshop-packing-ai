@@ -29,9 +29,9 @@ on a normal day the owner checks the counts and presses **Save batch**.
 
 - **Rows** are the groups of the chosen sort rule ([The sort rule](#the-sort-rule)), in order; each takes its orders from what the rows above left ([03 Plan](../workflow/03-plan.md#9-the-plan)).
   The header counts *· 12 already saved today* when an earlier batch of the date saved some of the read's
-  orders, and leaves it out at 0. When the batch held repeats a line under the shops says *14 copies left
-  out ▸*, with **Change** back to the file list and its [repeated orders](duplicates.md). The dates before
-  stand last, under the groups and their buttons: *Saved on the 7 dates before: not checked* (no **Check**
+  orders, and leaves it out at 0. Last, under the groups and their buttons: when the batch held repeats,
+  *14 copies left out ▸*, opening their table, with **Change** back to the file list and its [repeated
+  orders](duplicates.md); then the dates before, *Saved on the 7 dates before: not checked* (no **Check**
   here), *none*, or *2 orders saved on the 7 dates before ▸* opening their table
   ([Check](duplicates.md#check-the-dates-before)). A fold's **▸** turns to **▾** while it is open. The foot
   with **Save batch** stays in view at the window's bottom while a long plan scrolls.

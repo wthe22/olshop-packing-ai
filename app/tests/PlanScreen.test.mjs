@@ -286,12 +286,20 @@ test("the dates before, last under the groups: not checked, none when nothing wa
   const cells = [...screen.getAllByRole("row").at(-1).querySelectorAll("td")].map((cell) => cell.textContent);
   assert.deepEqual(
     cells,
-    ["⚠580000000000000104", "2 dates, Fri 2 to Mon 5 Oct", texts.repeats.earlierSame],
+    ["⚠580000000000000104", "Fri 2, Mon 5 Oct", texts.repeats.earlierSame],
     "one row for both dates, the same on both: marked",
   );
+  cleanup();
+  const other = (day) => ({ ...found(day), order_id: "580000000000000105", difference: "courier" });
+  draw({ read: read({ earlier: [found("2026-10-05"), found("2026-10-02"), other("2026-10-02"), other("2026-10-05")] }) });
+  await fireEvent.click(screen.getByRole("button", { name: texts.repeats.earlierFound(2) }));
+  assert.ok(screen.getByText(texts.repeats.earlierEach("Fri 2, Mon 5 Oct"), { exact: false }), "the shared dates said once");
+  assert.equal(screen.queryByRole("columnheader", { name: texts.repeats.earlierColumns.savedOn }), null, "no column for them");
+  const last = [...screen.getAllByRole("row").at(-1).querySelectorAll("td")].map((cell) => cell.textContent);
+  assert.deepEqual(last, ["580000000000000105", texts.repeats.earlierDiffers("courier", texts.repeats.earlierEvery)]);
 });
 
-test("the copies left out are one line that opens, with Change beside it", async () => {
+test("the copies left out are one line under the groups that opens a table, with Change beside it", async () => {
   const copy = (n, page_start) => ({ copy: n, file: 1, page_start, page_end: page_start, courier: null, tracking_id: null });
   const repeat = {
     order_id: "580000000000000102",
@@ -302,11 +310,17 @@ test("the copies left out are one line that opens, with Change beside it", async
     saved: null,
   };
   const pressed = draw({ read: read({ repeats: [repeat] }) });
-  const line = "580000000000000102 · labels_1.pdf p. 4 · the copy in labels_1.pdf p. 2 stays";
-  assert.equal(screen.queryByText(line), null, "folded at first");
   const fold = button(texts.repeats.leftOut(1));
+  assert.equal(screen.queryByText("p. 4", { exact: false }), null, "folded at first");
+  const groups = screen.getAllByRole("table")[0];
+  assert.ok(groups.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING, "under the groups");
+  assert.ok(
+    fold.compareDocumentPosition(screen.getByText(`${texts.repeats.earlierHead}:`)) & Node.DOCUMENT_POSITION_FOLLOWING,
+    "over the dates before",
+  );
   await fireEvent.click(fold);
-  assert.ok(screen.getByText(line));
+  const cells = [...screen.getAllByRole("row").at(-1).querySelectorAll("td")].map((cell) => cell.textContent);
+  assert.deepEqual(cells, ["580000000000000102", "labels_1.pdf p. 4", "labels_1.pdf p. 2"]);
   await fireEvent.click(within(fold.parentElement).getByRole("button", { name: words.changeRepeats }));
   assert.deepEqual(pressed, [["repeats"]]);
 });

@@ -27,6 +27,7 @@
     color: var(--link);
     cursor: pointer;
     text-align: left;
+    white-space: nowrap;
   }
 
   .fold:hover:not(:disabled) {

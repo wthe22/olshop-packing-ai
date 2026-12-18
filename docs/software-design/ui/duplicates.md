@@ -29,7 +29,6 @@ A file that holds the same orders as another is marked *Same orders as file `<n>
 │                                                        200 pages  downloaded 09:02 [×] │
 │  2  10-07_14-30-05_Shipping label+Packing slip_1.pdf  12 orders also in file 1         │
 │                                                         60 pages  downloaded 14:30 [×] │
-│  11 copies left out ▸                                                                  │
 │  ┌ Changed orders ──────────────────────────────────────────────────────────────────┐  │
 │  │ Printed again with something else, as after a change of shipping. Check the      │  │
 │  │ order in the seller centre and pick the copy to save, or leave it out and save   │  │
@@ -44,6 +43,7 @@ A file that holds the same orders as another is marked *Same orders as file `<n>
 │  └──────────────────────────────────────────────────────────────────────────────────┘  │
 │  1 order already saved today, the same label: left out                                 │
 │  • 580000000000000044 · batch 1                                                        │
+│  11 copies left out ▸                                                                  │
 │  Saved on the 7 dates before: not checked [Check]                                      │
 │  Selected: 2 files · 260 pages                                                         │
 │                             Pick a copy of each changed order.              [Continue] │
@@ -53,8 +53,10 @@ A file that holds the same orders as another is marked *Same orders as file `<n>
 - **Each file** that holds a repeat says how many of its orders are also in which other files, or *twice in
   this file*; the files are numbered as listed.
 - **Copies that print the same** are kept once, the first in reading order, without asking. One line under
-  the list counts the copies left out, *11 copies left out ▸*, closed at first, as on the Sort screen; it
-  opens each copy with its file and page and the copy that stays. **Continue** is the owner's yes to it.
+  the changed orders counts the copies left out, *11 copies left out ▸*, closed at first, as on the Sort
+  screen and the Day card; it opens a table, *Order* · *Left out* (the file and its pages) · *Copy kept*
+  (the file and its first page, or *batch 1's copy*, or *none*), a long file name cut with … and whole on
+  hover. **Continue** is the owner's yes to it.
 - **Changed orders**: an order whose copies differ (the tracking ID, the item lines, the pages) lists each
   copy with its file and page, courier and tracking ID. Nothing is picked for the owner: the owner checks
   the order in the seller centre and picks the copy to save, or **Leave out, save it later**. At most one
@@ -98,18 +100,19 @@ its counts beside it: *3 orders saved on the 7 dates before ▸ ⚠ 1 the same o
 date*. It opens a table under the line, with no head of its own:
 
 ```
-Order                  Saved on                        Differs
-⚠ 580000000000000042   7 dates, Fri 11 to Thu 17 Dec   Same label
-  580000000000000057   7 dates, Fri 11 to Thu 17 Dec   Tracking ID on Mon 14, Thu 17
-  580000000000000061   Sun, 13 Dec, batch 1            Courier
+Order                  Saved on                     Label
+⚠ 580000000000000042   Fri 11 to Thu 17 Dec         Same
+  580000000000000057   Sat 12, Tue 15, Wed 16 Dec   Tracking ID differs on Wed 16 Dec
+  580000000000000061   Sun 13 Dec                   Courier differs
 ```
 
-One row an order. *Saved on* is the one date written out with its batch (*batches 1 and 2*), or more dates
-as a run, how many and the first and last. *Differs* names only what differs, *Tracking ID*, *Courier*,
-*Item lines*, *Page count* or *Pages*, and on which dates when more than one saved it (*on every date* when
-on all); *Same label* when every date saved the same label. Those, the true repeats that risk shipping
-twice, come first with an amber ⚠ on the mark alone, then by their newest date, newest first, then by Order
-ID. Nothing found says *none*. It only warns: nothing is left out for it. It stands last, under everything
+One row an order. *Saved on* lists the dates, a run (*Fri 11 to Thu 17 Dec*) only for three or more days
+that follow on, and no batch. When every order has the same dates (a busy week: all 30 on *Fri 11 to Thu 17
+Dec*), the fold line says them once, *each on Fri 11 to Thu 17 Dec*, and the column goes. *Label* is *Same*
+when every date saved the same label, or what differs, *Tracking ID differs*, *Courier differs*, *Item
+lines differ*, *Page count differs*, *Pages differ*, and on which dates when more than one saved it (*on
+every date* when on all). The true repeats, *Same*, which risk shipping twice, come first with an amber ⚠ on
+the mark alone, then by their newest date, newest first, then by Order ID. Nothing found says *none*. It only warns: nothing is left out for it. It stands last, under everything
 the owner uses daily: on New batch under the Warnings card and the changed orders, on the Sort screen under
 the groups (where it says *not checked* with no **Check** before a check), on the Day screen under the cards.
 The result is not stored: a read again forgets it, and a pick keeps it. A date that cannot be read is passed
@@ -117,8 +120,7 @@ over.
 
 ## After the choice
 
-- The Sort screen counts the copies left out under its header: *14 copies left out ▸* lists them (order,
-  file and pages by name, the copy kept), as New batch and the Day card do; **Change** beside it returns to
-  the file list.
+- The Sort screen counts the copies left out under its groups, over the dates before: *14 copies left out
+  ▸* opens the same table as New batch and the Day card; **Change** beside it returns to the file list.
 - `day.toml` keeps every copy the saved batch left out; its Day card shows **14 copies left out ▸**, and
   an amend opens with each repeat's kept copy picked.

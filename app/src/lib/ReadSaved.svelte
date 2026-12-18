@@ -3,9 +3,10 @@
   // screen after a read and on the Plan screen, under the Day screen's batches. Found orders are
   // folded into one line, an order counted once, with how many were saved the same on every date
   // (true repeats, which risk shipping twice) and how many differ; it opens a table of them, one row
-  // an order with the dates that saved it and what its label there differs in, the true repeats
-  // first with a mark. *none* when nothing was found; before a check, *not checked*, and **Check**
-  // where the screen has one (the Plan screen has none). The result is never saved.
+  // an order with the dates that saved it and its label there, the true repeats first with a mark.
+  // When every order has the same dates, the line says them once and the table drops the column.
+  // *none* when nothing was found; before a check, *not checked*, and **Check** where the screen has
+  // one (the Plan screen has none). The result is never saved.
   import type { EarlierView } from "./api/batch";
   import { earlierOrders } from "./repeats";
   import FoldedList from "./FoldedList.svelte";
@@ -29,13 +30,19 @@
   const columns = words.earlierColumns;
   const orders = $derived(views === null ? null : earlierOrders(views));
   const same = $derived(orders?.filter((order) => order.same).length ?? 0);
+  // The dates every order shares, said once on the line; `null` when they differ, or for one order.
+  const allOn = $derived(
+    orders !== null && orders.length > 1 && orders.every((order) => order.saved === orders[0].saved)
+      ? orders[0].saved
+      : null,
+  );
 </script>
 
 {#if orders !== null && orders.length > 0}
   <FoldedList label={words.earlierFound(orders.length)}>
     {#snippet beside()}
       <span class="split"
-        >{#if same > 0}<span class="mark" aria-hidden="true">⚠</span>{/if}{words.earlierSplit(
+        >{#if allOn}{words.earlierEach(allOn)}{" · "}{/if}{#if same > 0}<span class="mark" aria-hidden="true">⚠</span>{/if}{words.earlierSplit(
           same,
           orders.length - same,
         )}</span
@@ -46,8 +53,8 @@
         <thead>
           <tr>
             <th class="order">{columns.order}</th>
-            <th class="saved">{columns.savedOn}</th>
-            <th>{columns.differs}</th>
+            {#if !allOn}<th class="saved">{columns.savedOn}</th>{/if}
+            <th>{columns.label}</th>
           </tr>
         </thead>
         <tbody>
@@ -56,8 +63,8 @@
               <td class="order"
                 ><span class="mark" aria-hidden="true">{order.same ? "⚠" : ""}</span>{order.order_id}</td
               >
-              <td>{order.saved}</td>
-              <td>{order.differs}</td>
+              {#if !allOn}<td>{order.saved}</td>{/if}
+              <td>{order.label}</td>
             </tr>
           {/each}
         </tbody>

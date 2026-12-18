@@ -21,6 +21,36 @@ export function formatWeekdayDay(day: string, withMonth = false): string {
   return `${weekdayFormat.format(date)} ${date.getDate()}${month}`;
 }
 
+// Some dates, oldest first: three or more days that follow on without a gap as a run, its first and
+// last, the others one by one, the month after the last of each month and on both ends of a run
+// across two. "Sat 12, Tue 15, Wed 16 Dec",
+// "Fri 11 to Thu 17 Dec", "Mon 30 Nov, Tue 1 Dec".
+export function formatDayList(days: string[]): string {
+  const dayAfter = (day: string) => {
+    const date = dateOf(day);
+    date.setDate(date.getDate() + 1);
+    const two = (n: number) => String(n).padStart(2, "0");
+    return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+  };
+  const runs: string[][] = [];
+  for (const day of [...new Set(days)].sort()) {
+    const run = runs[runs.length - 1];
+    if (run && dayAfter(run[run.length - 1]) === day) run.push(day);
+    else runs.push([day]);
+  }
+  const pieces = runs.flatMap((run) =>
+    run.length >= 3 ? [[run[0], run[run.length - 1]]] : run.map((day) => [day, day]),
+  );
+  const month = (day: string) => day.slice(0, 7);
+  return pieces
+    .map(([from, to], i) => {
+      const across = month(from) !== month(to);
+      const end = formatWeekdayDay(to, across || i === pieces.length - 1 || month(pieces[i + 1][0]) !== month(to));
+      return from === to ? end : `${formatWeekdayDay(from, across)} to ${end}`;
+    })
+    .join(", ");
+}
+
 // The Day screen's title, "Wed, 7 Oct 2026".
 export function formatDay(day: string): string {
   return `${formatShortDay(day)} ${dateOf(day).getFullYear()}`;

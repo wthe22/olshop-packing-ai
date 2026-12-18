@@ -1,13 +1,14 @@
 <script lang="ts">
-  // The read's repeated orders under the New batch file list, while the list is the one read: the
-  // copies of the orders that print the same (the first kept, the others left out) folded into one
-  // line, as on the Plan screen, and
-  // a card of the orders whose copies differ, each copy with its file, page, courier and tracking
-  // ID, to pick the one to save or to leave the order out and save it in a later batch; an order a
-  // batch of the date saved shows that batch's label instead, to keep it so. Nothing is picked for a
-  // changed order until the owner picks.
+  // The read's repeated orders under the New batch file list, while the list is the one read: a card
+  // of the orders whose copies differ, each copy with its file, page, courier and tracking ID, to pick
+  // the one to save or to leave the order out and save it in a later batch (an order a batch of the
+  // date saved shows that batch's label instead, to keep it so; nothing is picked until the owner
+  // picks); then the copies of the orders that print the same (the first kept, the others left out)
+  // folded into one line that opens their table, as on the Plan screen, under the card so it never
+  // pushes a pick down.
   import type { RepeatView } from "./api/batch";
-  import { changed, leftOutLines, same } from "./repeats";
+  import { changed, leftOutRows, same } from "./repeats";
+  import LeftOutTable from "./LeftOutTable.svelte";
   import FoldedList from "./FoldedList.svelte";
   import SummaryCard from "./SummaryCard.svelte";
   import { texts } from "../texts";
@@ -29,13 +30,10 @@
   } = $props();
 
   const words = texts.repeats;
-  const leftOut = $derived(leftOutLines(same(repeats), names));
+  const leftOut = $derived(leftOutRows(same(repeats), names));
   const differing = $derived(changed(repeats));
 </script>
 
-{#if leftOut.length > 0}
-  <FoldedList label={words.leftOut(leftOut.length)} lines={leftOut} />
-{/if}
 {#if error}
   <p class="error">{error}</p>
 {/if}
@@ -90,6 +88,11 @@
       {/each}
     </SummaryCard>
   </div>
+{/if}
+{#if leftOut.length > 0}
+  <FoldedList label={words.leftOut(leftOut.length)}>
+    <LeftOutTable copies={leftOut} />
+  </FoldedList>
 {/if}
 
 <style>

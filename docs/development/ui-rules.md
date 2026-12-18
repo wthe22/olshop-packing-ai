@@ -156,8 +156,12 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   compare opens as a table with column heads, one row a thing (an order, not an order on each date), and
   what can be counted plainly is counted on the fold line, not in a card head under it: the fold line is the
   table's only head. A rare list stands last, under everything used daily, with the screen's foot in view;
-  several lists open one under the other each keep a small head. One thing is worded one way on every
-  screen, its files named the same way (by file name and pages).
+  several lists open one under the other each keep a small head, one group's gap between them. One thing is
+  worded one way on every screen, its files named the same way (by file name and pages). A row that names
+  files is a table with set column widths, a long name cut with … and whole on hover, never a line that
+  wraps. Dates are listed as they are, a run (*Fri 11 to Thu 17 Dec*) only for days that follow on; what
+  every row shares is said once on the fold line, and its column goes. A cell under a head reads with that
+  head: *Label: Same*, never *Differs: Same label*.
 - **A rare thing never gets a column.** What most rows lack (warnings, errors) goes on a line under its row,
   only on the rows that have it; a column for it is width lost on every row, most of all in a window
   ([space is shared out](#before-building); the owner's words: "warnings/errors rarely happens so this is a

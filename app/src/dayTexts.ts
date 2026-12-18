@@ -7,12 +7,12 @@ import { formatShortDay } from "./dates";
 import { dayFilesTexts } from "./dayFilesTexts";
 import type { PageReason } from "./lib/api/read";
 
-// Why pages are in no copy, after their place on a Day card.
+// Why pages are in no copy, beside them on a Day card.
 const pageReasons: Record<PageReason, string> = {
-  packing_list: "packing list",
-  not_a_label: "not a label",
-  no_order_id: "no Order ID read",
-  other_order: "names another order",
+  packing_list: "Packing list",
+  not_a_label: "Not a label",
+  no_order_id: "No Order ID read",
+  other_order: "Names another order",
 };
 
 export const dayTexts = {
@@ -67,9 +67,9 @@ export const dayTexts = {
   // PDF's orders and their order contents ("88 orders  3 contents").
   orderWord: (n: number) => (n === 1 ? "order" : "orders"),
   contentWord: (n: number) => (n === 1 ? "content" : "contents"),
-  // A batch's copies and pages left out, worded as on New batch and the Plan screen
-  // (`texts.repeats`), and pages in no copy: "labels_3.pdf p. 1 · not a label".
-  leftOutPages: (where: string, reason: PageReason) => `${where} · ${pageReasons[reason]}`,
+  // A batch's copies and pages left out are worded as on New batch and the Plan screen
+  // (`texts.repeats`); why pages are in no copy.
+  pageReason: (reason: PageReason) => pageReasons[reason],
   // The small heads over a card's open lists, so two lists open one under the other stay apart.
   leftOutHead: "Left out of the output PDFs",
   errorsHead: "Errors the check before saving found",

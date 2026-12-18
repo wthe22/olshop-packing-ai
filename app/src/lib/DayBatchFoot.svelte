@@ -2,10 +2,12 @@
   // A batch card's foot on the Day screen: **Summary**, then its folds, each its count and what it
   // counts (the copies and pages left out, the check's errors of a batch saved anyway, the warnings,
   // the input PDFs missing or changed), then **Open folder**. An open fold's list stands under the
-  // foot under a small head, in the order of the folds; the inputs are listed under what each kind
-  // means.
-  import type { BatchView, LeftOutView } from "./api/day";
+  // foot under a small head, in the order of the folds, a group's gap between them: the copies left out
+  // as their table, the inputs under what each kind means.
+  import type { BatchView } from "./api/day";
+  import type { LeftOutRow, PagesRow } from "./repeats";
   import FoldButton from "./FoldButton.svelte";
+  import LeftOutTable from "./LeftOutTable.svelte";
   import { texts } from "../texts";
 
   let {
@@ -31,14 +33,32 @@
   const missing = $derived(batch.inputs_missing.length);
   const changed = $derived(batch.inputs_changed.length);
 
-  function leftOutLine(copy: LeftOutView): string {
-    const where = repeats.where(copy.input, copy.page_start, copy.page_end);
-    if (copy.reason === "repeat") {
-      return repeats.leftOutLine(copy.order_id, where, repeats.where(copy.kept_input, copy.kept_page, copy.kept_page));
-    }
-    if (copy.reason === "repeat_none_kept") return repeats.leftOutNone(copy.order_id, where);
-    return repeats.leftOutKept(copy.order_id, where, copy.batch);
-  }
+  const leftOutCopies = $derived(
+    batch.left_out.map(
+      (copy): LeftOutRow => ({
+        order_id: copy.order_id,
+        file: copy.input,
+        start: copy.page_start,
+        end: copy.page_end,
+        kept:
+          copy.reason === "repeat"
+            ? { file: copy.kept_input, page: copy.kept_page }
+            : copy.reason === "saved_earlier"
+              ? { batch: copy.batch }
+              : null,
+      }),
+    ),
+  );
+  const pagesInNoCopy = $derived(
+    batch.left_out_pages.map(
+      (run): PagesRow => ({
+        file: run.input,
+        start: run.page_start,
+        end: run.page_end,
+        why: words.pageReason(run.reason),
+      }),
+    ),
+  );
 </script>
 
 <div class="foot">
@@ -77,52 +97,49 @@
   <span class="grow"></span>
   <button onclick={onOpenFolder}>{words.openFolder}</button>
 </div>
-{#if open.includes("leftOut")}
-  <div class="list">
-    <p>{words.leftOutHead}</p>
-    <ul>
-      {#each batch.left_out as copy}
-        <li>{leftOutLine(copy)}</li>
-      {/each}
-      {#each batch.left_out_pages as pages}
-        <li>{words.leftOutPages(repeats.where(pages.input, pages.page_start, pages.page_end), pages.reason)}</li>
-      {/each}
-    </ul>
-  </div>
-{/if}
-{#if open.includes("errors")}
-  <div class="list">
-    <p>{words.errorsHead}</p>
-    <ul class="errors">
-      {#each batch.errors as error}
-        <li>{error}</li>
-      {/each}
-    </ul>
-  </div>
-{/if}
-{#if open.includes("warnings")}
-  <div class="list">
-    <p>{words.warningsHead}</p>
-    <ul>
-      {#each batch.warnings as warning}
-        <li>{warning}</li>
-      {/each}
-    </ul>
-  </div>
-{/if}
-{#if open.includes("inputs")}
-  <div class="list">
-    {#if missing > 0}
-      <p>{words.inputsMissing(missing)}</p>
-      <ul>
-        {#each batch.inputs_missing as file}<li>{file}</li>{/each}
-      </ul>
+{#if open.length > 0}
+  <div class="lists">
+    {#if open.includes("leftOut")}
+      <div class="group">
+        <p>{words.leftOutHead}</p>
+        <LeftOutTable copies={leftOutCopies} pages={pagesInNoCopy} />
+      </div>
     {/if}
-    {#if changed > 0}
-      <p>{words.inputsChanged(changed)}</p>
-      <ul>
-        {#each batch.inputs_changed as file}<li>{file}</li>{/each}
-      </ul>
+    {#if open.includes("errors")}
+      <div class="group">
+        <p>{words.errorsHead}</p>
+        <ul class="errors">
+          {#each batch.errors as error}
+            <li>{error}</li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
+    {#if open.includes("warnings")}
+      <div class="group">
+        <p>{words.warningsHead}</p>
+        <ul>
+          {#each batch.warnings as warning}
+            <li>{warning}</li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
+    {#if open.includes("inputs") && missing > 0}
+      <div class="group">
+        <p>{words.inputsMissing(missing)}</p>
+        <ul>
+          {#each batch.inputs_missing as file}<li>{file}</li>{/each}
+        </ul>
+      </div>
+    {/if}
+    {#if open.includes("inputs") && changed > 0}
+      <div class="group">
+        <p>{words.inputsChanged(changed)}</p>
+        <ul>
+          {#each batch.inputs_changed as file}<li>{file}</li>{/each}
+        </ul>
+      </div>
     {/if}
   </div>
 {/if}
@@ -144,24 +161,33 @@
     color: var(--text-muted);
   }
 
-  /* An open fold's lines, under the foot under a small head: smaller and faint, so the card's rows
-     stay first. */
-  .list {
-    padding: 0.4rem 0.75rem 0.35rem;
+  /* The open folds' lists under the foot, each under a small head, one group's gap between them:
+     smaller and faint, so the card's rows stay first. */
+  .lists {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    padding: 0 0.75rem var(--gap);
     color: var(--text-muted);
     font-size: 0.9rem;
     overflow-wrap: anywhere;
   }
 
-  .list p {
-    margin: 0;
+  .group p {
+    margin: 0 0 0.15rem;
     color: var(--text);
     font-weight: 600;
   }
 
-  .list ul {
+  .group ul {
     margin: 0;
-    padding: 0 0 0.25rem 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  /* The copies left out's table, as on New batch and the Sort screen, inside the card. */
+  .group :global(.part) {
+    margin: 0;
+    box-shadow: none;
   }
 
   /* The check before saving's errors, kept apart from the warnings. */

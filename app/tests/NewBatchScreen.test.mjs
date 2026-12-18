@@ -15,7 +15,6 @@ import { useBackend } from "./backend.mjs";
 
 const { default: NewBatchScreen } = await import("../src/lib/NewBatchScreen.svelte");
 const { texts } = await import("../src/texts.ts");
-const { formatShortDay } = await import("../src/dates.ts");
 
 const file = (name) => ({
   path: `C:/labels/${name}`,
@@ -186,10 +185,19 @@ test("repeats across files follow their files, and a file chosen twice is marked
   renderScreen({ lastRead, draftOpen: true });
   assert.ok(screen.getByText(texts.repeats.continue));
   const leftOut = screen.getByRole("button", { name: texts.repeats.leftOut(3) });
-  const line = "580000000000000002 · c.pdf p. 1 · the copy in b.pdf p. 1 stays";
-  assert.equal(screen.queryByText(line), null, "folded");
+  const cells = () =>
+    [...document.querySelectorAll(".part tbody tr")].map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent));
+  assert.deepEqual(cells(), [], "folded");
   await fireEvent.click(leftOut);
-  assert.ok(screen.getByText(line), "each copy, its file by name, as on the Day screen");
+  assert.deepEqual(
+    cells(),
+    [
+      ["580000000000000001", "b.pdf p. 1", "a.pdf p. 1"],
+      ["580000000000000002", "c.pdf p. 1", "b.pdf p. 1"],
+      ["580000000000000003", "c.pdf p. 1", "c.pdf p. 1"],
+    ],
+    "a row a copy: its file by name and pages, and the copy kept, as on the Day screen",
+  );
   assert.ok(screen.getByText(texts.repeats.alsoIn(2, [1, 3])), "b's orders are in a and c");
 
   await fireEvent.click(screen.getByText(texts.newBatch.addFiles));
@@ -272,7 +280,7 @@ test("a read stays on the list: a changed order saved today offers Keep, and Che
 
   assert.ok(screen.getByText(texts.repeats.earlierNotChecked));
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.check }));
-  const line = texts.repeats.earlierOn(formatShortDay("2026-12-14"), [2]);
+  const line = "Mon 14 Dec";
   const fold = await screen.findByRole("button", { name: texts.repeats.earlierFound(1) });
   assert.equal(screen.queryByText(line), null, "folded at first");
   await fireEvent.click(fold);

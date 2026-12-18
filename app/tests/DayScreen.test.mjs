@@ -15,7 +15,7 @@ import { useBackend } from "./backend.mjs";
 const { default: DayScreen } = await import("../src/lib/DayScreen.svelte");
 const { texts } = await import("../src/texts.ts");
 const { access } = await import("../src/lib/readOnly.svelte.ts");
-const { formatShortDay, formatWeekdayDay } = await import("../src/dates.ts");
+const { formatShortDay } = await import("../src/dates.ts");
 
 const words = texts.day;
 
@@ -145,19 +145,11 @@ test("Check, under the cards, folds the orders saved on the 7 dates before into 
   assert.deepEqual(
     rows().slice(-3),
     [
-      [columns.order, columns.savedOn, columns.differs],
-      [
-        "580000000000000105",
-        texts.repeats.earlierOn(formatShortDay("2026-10-06"), [1]),
-        texts.repeats.earlierDiffers("courier", null),
-      ],
-      [
-        "580000000000000104",
-        texts.repeats.earlierRun(2, formatWeekdayDay("2026-10-02"), formatWeekdayDay("2026-10-05", true)),
-        texts.repeats.earlierDiffers("tracking_id", formatWeekdayDay("2026-10-02")),
-      ],
+      [columns.order, columns.savedOn, columns.label],
+      ["580000000000000105", "Tue 6 Oct", texts.repeats.earlierDiffers("courier", null)],
+      ["580000000000000104", "Fri 2, Mon 5 Oct", texts.repeats.earlierDiffers("tracking_id", "Fri 2 Oct")],
     ],
-    "one row an order, the newest first; the dates as a run, and which date differs",
+    "one row an order, the newest first; its dates one by one, no batch, and which date differs",
   );
 });
 
@@ -234,8 +226,19 @@ test("warnings, errors and left-out copies and pages open under the card at a pr
   assert.ok(button(words.warnings(1)).textContent.endsWith("▾"), "an open fold turns its mark");
   assert.ok(screen.getByText("A page has no tracking ID"));
   assert.ok(screen.getByText("1-SN.pdf has one page too few"));
-  assert.ok(screen.getByText("580000000000000001 · labels.pdf p. 3 · batch 1's copy stays"));
-  assert.ok(screen.getByText("labels.pdf p. 1–2 · not a label"));
+  const columns = texts.repeats.leftOutColumns;
+  const table = rows().slice(-4);
+  assert.deepEqual(
+    table,
+    [
+      [columns.order, columns.leftOut, columns.kept],
+      ["580000000000000001", "labels.pdf p. 3", "batch 1's copy"],
+      [columns.pages, columns.why],
+      ["labels.pdf p. 1–2", "Not a label"],
+    ],
+    "the copies left out as a table, as on New batch and the Sort screen, then the pages in no copy",
+  );
+  assert.equal(screen.getAllByTitle("labels.pdf").length, 2, "a file name shown whole on hover");
   const heads = [words.warningsHead, words.errorsHead, words.leftOutHead].map((head) => screen.getByText(head));
   assert.ok(
     heads[2].compareDocumentPosition(heads[1]) & Node.DOCUMENT_POSITION_FOLLOWING &&
