@@ -14,12 +14,13 @@ the draft holds none, and the migration drops the ones older versions wrote.
 
 Review 3, the owner's corrections (2026-12-18), still going: each group's printed pages move out of `day.toml`
 into `output-pages.csv` ("i want day.toml to be a readable file, not a bloated file"), and `pages.csv` becomes
-`input-pages.csv`. That settles Q8.
+`input-pages.csv`. That settles Q8. The files' SHA-256 move out of `summary.toml` into `checksum.toml` (Q10).
 
 ## The files
 
 Split by who writes them: what came in and what the owner did in `day.toml` and `output-pages.csv`; what a
-read worked out in the other four. A reread rewrites only those four.
+read worked out in the other four. A reread rewrites only those four, and `checksum.toml`, which every change
+but a mark writes last.
 
 - `day.toml`: what went in and what the owner did: the inputs, the rules as used, the batches and their
   group PDFs, the prints, the findings a batch was saved anyway with, the owner's answers. A reread reads it
@@ -36,8 +37,10 @@ read worked out in the other four. A reread rewrites only those four.
   page.
 - `order-contents.toml`: what the orders are packed with, as now (1.1, [files](../software-design/data/files.md)).
 - `summary.toml`: the counts every summary shows, by shop, never by account; small, so many dates read fast.
-  It holds the SHA-256 of the read's three other files and of `output-pages.csv`, as written; a reread copies
-  the last one unchanged.
+  Nothing in it is not worked out from the other files: a copy kept for speed.
+- `checksum.toml`: the SHA-256 of each file but `day.toml`, as the app last wrote it, so a file changed
+  outside the app is named when the date opens ([D-APP-68](../software-design/decisions/date-files.md)). It
+  is the switch of every change but a mark ([Who writes what](#who-writes-what)).
 - One word for an input PDF in every file: `pdf_id` (the owner's column name, 2026-12-17), so `PdfID` and
   `pdf_summaries`; `input_pdfs` where the whole input is meant.
 - `day.toml` and `summary.toml` end with their seal, `# sha256: <hex>` of the text before it.
@@ -87,7 +90,7 @@ Read labels again, for a batch or a date, with today's `parser.toml`:
   `saved_earlier`: that guard is a new save's; a copy left out as `saved_earlier` is checked again.
 - **An input whose bytes are not its SHA-256 is read as it is, with a warning** (Q5), as
   [D-APP-68](../software-design/decisions/date-files.md) says, recorded with the other findings.
-- **It switches by `summary.toml`**: written last, renamed first; before it the date is as it was, after it the
+- **It switches by `checksum.toml`**: written last, renamed first; before it the date is as it was, after it the
   reread is saved ([Who writes what](#who-writes-what)).
 
 A page is found by its input and page, never by its Order ID. Within a date's files the input is its `pdf_id`.
@@ -97,7 +100,7 @@ A page is found by its input and page, never by its Order ID. Within a date's fi
 | Reader | Reads |
 |---|---|
 | The panel, a date at a time | `summary.toml` (its orders); the folder's listing (*All PDFs deleted*, [D-APP-55](../software-design/decisions/date-files.md)) |
-| Day screen | `day.toml` (with the findings saved anyway), `summary.toml`, `problems.toml` (with the answers in `day.toml`), `order-contents.toml`; `input-pages.csv` and `output-pages.csv` whole when it opens, to check their SHA-256, then for **Left out**, the reminders' lines (v0.11) and a group PDF made again |
+| Day screen | `day.toml` (with the findings saved anyway), `summary.toml`, `problems.toml` (with the answers in `day.toml`), `order-contents.toml`; `checksum.toml` when it opens, each file checked against it; `input-pages.csv` and `output-pages.csv` whole, for that check, then for **Left out**, the reminders' lines (v0.11) and a group PDF made again |
 | A summary of a batch or a date, of all accounts or one | `day.toml`, `summary.toml`, `order-contents.toml`, `problems.toml` |
 | Stats | `summary.toml`; `order-contents.toml` after the other parts show, for the order contents |
 | Search | Each order found's group and page from its date's `output-pages.csv`. Only what its filter needs: `summary.toml` first when it can pass a date over (its shops, couriers, items, ship-by dates); `input-pages.csv`; `order-contents.toml` for an item filter; a date's `output-pages.csv`, `day.toml` and `order-contents.toml` only when it holds an order found |
@@ -114,17 +117,18 @@ replaces.
 
 **Each change has one switch file**: written last in the working folder, then renamed over the date's before
 anything else moves in. The change is saved exactly when the working copy is gone and `replaced\` holds the
-date's; `operation.toml` names it, and `began_from` holds the seals of the date's `day.toml` and
-`summary.toml`. A date without the file keeps an empty one in `replaced\`, as `save.md` does for `day.toml`.
+date's; `operation.toml` names it, and `began_from` holds the seal of the date's `day.toml` and the SHA-256
+of its `checksum.toml`. A date without the file keeps an empty one in `replaced\`, as `save.md` does for
+`day.toml`.
 
 | Change | Writes | Switch |
 |---|---|---|
-| Save, amend, undo | `day.toml`, `output-pages.csv`, `input-pages.csv`, `problems.toml`, `order-contents.toml`, `summary.toml`; the PDFs it makes or takes away | `summary.toml` |
+| Save, amend, undo | `day.toml`, `output-pages.csv`, `input-pages.csv`, `problems.toml`, `order-contents.toml`, `summary.toml`, `checksum.toml`; the PDFs it makes or takes away | `checksum.toml` |
 | A mark: *Sent*, the printed tick | `day.toml` | `day.toml` |
 | A missing output made again | the PDF | the PDF |
-| A fix by Check data | the files whose data it fixes | `summary.toml` if it writes a file whose SHA-256 `summary.toml` holds, else `day.toml` |
-| Reread | `input-pages.csv`, `problems.toml`, `order-contents.toml` that come out different, and `summary.toml`; no PDF, never `output-pages.csv` | `summary.toml` |
-| Migration | every file | `summary.toml` |
+| A fix by Check data | the files whose data it fixes; `checksum.toml` when it writes a file other than `day.toml` | `checksum.toml` if it writes one, else `day.toml` |
+| Reread | `input-pages.csv`, `problems.toml`, `order-contents.toml` that come out different, `summary.toml` and `checksum.toml`; no PDF, never `output-pages.csv` | `checksum.toml` |
+| Migration | every file | `checksum.toml` |
 
 ## Filled in: a normal date
 
@@ -233,10 +237,6 @@ problems = [{ type = "slip_next_page" }, { type = "no_tracking_id" }]   # answer
 
 ```toml
 schema = "1.0"
-input_pages_sha256 = "c4e1…"
-problems_sha256 = "77ab…"
-order_contents_sha256 = "e019…"
-output_pages_sha256 = "3b9d…"
 
 [pdf_summaries.2]
 order_count = 1
@@ -253,6 +253,19 @@ couriers = [{ courier_code = "jnt-express", order_count = 1 }]
 picking_list = [{ name = "Sepatu Lari", variant = "42", quantity = 1 }]
 groups = [{ code = "A", order_count = 1, order_contents = [{ content_id = 1, order_count = 1, first_output_page = 1 }] }]
 # sha256: 5e6f…
+```
+
+`checksum.toml`
+
+```toml
+schema = "1.0"
+
+[sha256]
+"output-pages.csv" = "3b9d…"
+"input-pages.csv" = "c4e1…"
+"problems.toml" = "77ab…"
+"order-contents.toml" = "e019…"
+"summary.toml" = "8f20…"
 ```
 
 ## Filled in: the worst cases
@@ -304,24 +317,27 @@ answer wins: `input-pages.csv` keeps JY0000005678.
 ```
 packing-data\
   2026-10-07\
-    summary.toml          new: names the new input-pages.csv, problems.toml, order-contents.toml
+    checksum.toml         new: names the new input-pages.csv, problems.toml, summary.toml
     input-pages.csv       new
     problems.toml         old
+    summary.toml          old
     order-contents.toml   old (unchanged by this reread, so not written)
     day.toml              untouched
     output-pages.csv      untouched
   working\2026-10-07\
-    operation.toml        operation = "read_again", switch = "summary.toml", began_from: both seals,
-                          input-pages.csv, problems.toml, summary.toml whole
+    operation.toml        operation = "read_again", switch = "checksum.toml", began_from: day.toml's seal
+                          and checksum.toml's SHA-256, input-pages.csv, problems.toml, summary.toml,
+                          checksum.toml whole
     progress.txt          started, operation_written, records_written, records_kept, switched
     problems.toml         new, waiting to move in
+    summary.toml          new, waiting to move in
     replaced\
-      summary.toml, input-pages.csv, problems.toml   the date's, as they were
+      checksum.toml, input-pages.csv, problems.toml, summary.toml   the date's, as they were
 ```
 
-At the next start the owner is asked: **Resume** moves `problems.toml` in (from the working folder or
-`operation.toml`, whichever has the SHA-256 `summary.toml` names) and deletes the working folder; **Discard**
-puts `replaced\` back, `summary.toml` last. Stopped before `switched`, the date folder is untouched: **Resume**
+At the next start the owner is asked: **Resume** moves `problems.toml` and `summary.toml` in (from the
+working folder or `operation.toml`, whichever has the SHA-256 `checksum.toml` names) and deletes the working
+folder; **Discard** puts `replaced\` back, `checksum.toml` last. Stopped before `switched`, the date folder is untouched: **Resume**
 reads again, **Discard** deletes the working folder.
 
 ## `day.toml`
@@ -489,17 +505,13 @@ A warning about the batch as a whole (two inputs holding the same orders) is not
 ## `summary.toml`
 
 A summary of all accounts adds the shops up; one account's adds its shops, found in `config.toml` when shown.
-Units are the picks summed. The panel and Stats check its seal only; the SHA-256 it holds are checked when a
-date opens. It is the switch file of every change that writes the read.
+Units are the picks summed. The panel and Stats check its seal only. Every value in it is counted from
+`input-pages.csv`, `output-pages.csv`, `problems.toml`, `order-contents.toml` and `day.toml` (which input is of
+which batch): a copy kept so that many dates read fast, rebuilt from them.
 
 ```
 summary.toml {
   schema: String                  // "1.0"
-  input_pages_sha256: Sha256      // of input-pages.csv as written
-  problems_sha256: Sha256         // of problems.toml as written
-  order_contents_sha256: Sha256   // of order-contents.toml as written
-  output_pages_sha256: Sha256     // of output-pages.csv as written by the last save or amend; a reread
-                                  // copies it
   pdf_summaries: Map<PdfID, PdfSummary>
   batch_summaries: Map<BatchID, BatchSummary>
 }
@@ -540,6 +552,23 @@ OrderContentSummary {
   content_id: OrderContentID
   order_count: u16
   first_output_page: u16          // where it first prints in the group PDF: every shop's contents sort by it
+}
+```
+
+## `checksum.toml`
+
+The SHA-256 of each of the date's files but `day.toml`, as the app last wrote it (Q10). When a date opens,
+each file is checked against it: one that differs is named on the Day screen as changed outside the app, and
+used as it is ([D-APP-68](../software-design/decisions/date-files.md)). `day.toml` keeps its own seal, so a
+mark writes it alone. Every other change writes `checksum.toml` last, as its switch: it names the files of
+the change, so **Resume** knows each new one. A reread copies the SHA-256 of `output-pages.csv`, which it does
+not write.
+
+```
+checksum.toml {
+  schema: String                  // "1.0"
+  sha256: Map<Path, Sha256>       // by file name: output-pages.csv, input-pages.csv, problems.toml,
+                                  // order-contents.toml, summary.toml
 }
 ```
 
@@ -591,7 +620,7 @@ takes from the inputs only what 3.2 never held. A later reread reads them all ag
 
 | 3.2 | 4.0 |
 |---|---|
-| `day.toml` `orders_csv_sha256`, `order_contents_sha256` | gone: `summary.toml` holds the read's SHA-256 |
+| `day.toml` `orders_csv_sha256`, `order_contents_sha256` | gone: `checksum.toml` holds every file's SHA-256 but `day.toml`'s |
 | `LabelPdf` `filename`, `size`, `hash_sha256`, `create_time`, `modify_time`, `page_count` | kept: `InputPdf`, `filename` → `file_name`, `hash_sha256` → `sha256` |
 | `LabelPdf` `order_count`, `shops` | `summary.toml`, counted |
 | `LabelPdf` ship-by dates, `couriers` | gone: no screen reads them by input; `summary.toml` has them by shop and batch |
@@ -654,6 +683,11 @@ stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q
   them some day to save space"): **it migrates from its 3.2 files alone**, its saved values kept, its pages in
   no copy taken from `left_out_pages`, its problems left empty. The owner's words (2026-12-18): "schema
   migration is fine. re-read is not": it is never read again.
+- **Q10.** The files' SHA-256 in `summary.toml`: the owner's words (2026-12-18), "i think i dont need sha256
+  written for each file in summary.toml. it seems wasteful". Asked with Excel saving `input-pages.csv` and
+  turning an Order ID into 5.8E+17, which only they show; the owner: "if kept then put it in another file.
+  checksum.toml or similar". **Kept, in `checksum.toml`**, which also takes over the switch from
+  `summary.toml`.
 
 ## Waits for the owner
 
@@ -666,7 +700,7 @@ out of `day.toml`, unless the owner says otherwise.
   a page two batches read. **Recommended: keep refusing it.**
 - **Q8. A hand edit the app cannot see.** Asked when `day.toml` held each group's pages: someone takes a page
   out of group A by hand, `summary.toml` still says 40 orders where there are now 39, and nothing notices.
-  The pages are now in `output-pages.csv`, whose SHA-256 `summary.toml` holds, so that edit shows when the
+  The pages are now in `output-pages.csv`, whose SHA-256 `checksum.toml` holds, so that edit shows when the
   date opens, as one of the read's files does. **Settled: the batch save time Q8 recommended is not added.**
 
 Not asked now: a typed value the fixed read finds otherwise (JY0000005678 typed, JY0000005679
