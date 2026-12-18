@@ -29,16 +29,20 @@ the `verifier`'s copies; and [what the draft changes in the design in force](#wh
 Q14 is new. The third and last walk fixed: one rule for a given value and a choice the read no longer needs;
 `saved_earlier` stored for this date only; a repeat naming the copy kept, as 3.2 does; the decisions the draft
 changes, all named. It raised Q15 and Q16, and widened Q14.
+Then the owner (2026-12-18): the answers are kept in `problems.toml`, for reference only, and a reread
+wipes them ([the owner's answers](#the-owners-answers)). A reread replays no answer, so `given`,
+`chosen` and the rules for when they apply are gone, and Q12, Q13 and Q15 with them.
 
 ## The files
 
 Split by who writes them: what came in and what the owner did in `day.toml` and `output-pages.csv`; what a
 read worked out in the other four. A reread rewrites only those four, and `checksum.toml`, which every change
-but a mark writes last.
+but a mark writes last. The owner's answers ride in `problems.toml`, for reference, and go with a reread: the
+owner's choice.
 
 - `day.toml`: what went in and what the owner did: the inputs, the rules as used, the batches and their
-  group PDFs, the prints, the findings a batch was saved anyway with, the owner's answers. A reread reads it
-  and writes nothing to it.
+  group PDFs, the prints, the findings a batch was saved anyway with. A reread reads it and writes nothing
+  to it.
 - `output-pages.csv`: where each page was printed, one row for every page of every group PDF, written by a
   save or an amend. A reread reads it and writes nothing to it. An order's page in its group PDF is its
   part 1's `output_page` there; Search and the reminders' lines read it there, never counting rows. It holds
@@ -47,8 +51,9 @@ but a mark writes last.
 - `input-pages.csv`: the read, one row for every page of every input; a page is never skipped. A gap, or pages
   missing at an input's end, is invalid data. Where a page was printed is not in it: that is
   `output-pages.csv`'s.
-- `problems.toml`: what went wrong in the read, by input and page. The owner's answers are in `day.toml`, by
-  page.
+- `problems.toml`: what went wrong in the read, by input and page, and how the owner answered it when the
+  batch was saved or amended. The answers are for reference only: nothing reads them to decide, and a
+  reread, which asks nothing, writes the file again without them.
 - `order-contents.csv`: what the orders are packed with, a row for each item of each order content; the
   values of today's `order-contents.toml` 1.1 ([files](../software-design/data/files.md)), as CSV.
 - `summary.toml`: the counts every summary shows, by shop, never by account; small, so many dates read fast.
@@ -60,8 +65,7 @@ but a mark writes last.
   `pdf_summaries`; `input_pdfs` where the whole input is meant.
 - `day.toml` ends with its seal, `# sha256: <hex>` of the text before it, so a mark writes it alone;
   `checksum.toml` holds every other file's.
-- A list with nothing in it is left out of the file, and an absent key reads as empty: no `given = []` on
-  every input.
+- A list with nothing in it is left out of the file, and an absent key reads as empty.
 - Stored twice, checked by the verifier: the counts (`summary.toml`, counted again from `input-pages.csv`,
   `output-pages.csv`, `order-contents.csv` and `day.toml`).
 - `config.toml` takes the snapshot's names (the owner's choice, 2026-12-17): `label_sort_rules` → `sort_rules`,
@@ -86,34 +90,28 @@ Read labels again, for a batch or a date, with today's `parser.toml`:
   in another group, or leaves out where it was written, or writes where it was left out, is listed:
   `placed_otherwise`, with the group the read chose. A new place inside its own group is not listed: one changed ship-by date would move every copy
   after it.
-- **Every answer stays**: an answer is in `day.toml`, by input and page, and goes with the copy that holds its
-  page, whichever part that page now is. A value given (`given`, by field) always wins over what the read now
-  finds, and Q13 lists it where they differ. A choice (`chosen`) applies only while the read still raises its
-  problem on that page; where that changes a printed copy, `kept_as_saved` lists it.
-- **A disabled label profile used for this batch** (Q15, drawn as recommended): kept as that choice
-  (`use_profile`), not as the values it gave, on each question **Try disabled** is on. Each read applies the
-  profile as `parser.toml` has it then, so a fixed profile corrects them; one `parser.toml` no longer has
-  gives nothing, and the page is listed `kept_as_saved`.
-- A copy an answer left out (`no_order_id` skipped, `keep_earlier`, `leave_out`) whose problem the read no
-  longer raises stays left out, and is listed `placed_otherwise` with the group the read would choose: it is
-  in no group PDF, to print by hand.
-- **An amend asks again** ([D-APP-59](../software-design/decisions/app.md)): it writes its batch's answers
-  anew; a reread keeps them.
+- **No answer is replayed** (the owner, 2026-12-18): what an answer made is already saved. A value typed or
+  picked is the row's value in `input-pages.csv`; a copy skipped, kept, left out or saved again is printed
+  or not in `output-pages.csv`, which a reread never writes. A copy left out whose problem the read no
+  longer raises stays left out, listed `placed_otherwise` with the group the read would choose: it is in no
+  group PDF, to print by hand.
+- **An amend asks again** ([D-APP-59](../software-design/decisions/app.md)), as today, and writes its
+  answers with its read.
 - **What the rules do not know keeps the saved value** ([D-APP-53](../software-design/decisions/date-files.md)):
   a page whose logo or tag no courier names keeps its saved courier; a shop no account lists keeps its saved
   shop.
-- **A new problem that needs an answer `day.toml` lacks** (Q2): the page's row stays the saved one, its content
-  ID kept, and `kept_as_saved` names the problem in `why`. The Day screen lists it. A problem the owner left
-  by **Ignore and continue** has no answer either: while the read still raises it, it is listed so; once a
-  fixed `parser.toml` no longer raises it, the row takes the read's values.
+- **A problem that needs an answer** (Q2): the page's row stays the saved one, its content ID kept, and
+  `kept_as_saved` names the problem in `why`. The Day screen lists it. A reread cannot tell a value the owner
+  typed from one an older parser read, so a page answered by hand at the save is listed so too. Once a
+  fixed `parser.toml` reads the value, the row takes it; Check data shows the change before its **Fix**.
 - **A missing input stops it** (Q3), named, with nothing written; so does one whose page count differs from
   `day.toml`'s: the file matched is not the one saved. A group PDF deleted by Cleanup is not needed and not
   looked for, as now. A date whose inputs Cleanup deleted can still be viewed, but not read again.
 - **Otherwise it never stops** (Q3): every finding is recorded and the Day screen lists it. What the verifier
   finds on no page (V2, an input file; V5, a group PDF whose pages differ from its rows in `output-pages.csv`,
   left as it is) is in `problems.toml`'s `verifier`, by batch. What the read's own checks (V3, V4) find is on
-  its pages only: a printed copy now split otherwise as `kept_as_saved`; an Order ID now in two written copies, of one batch or two, as `order_id_twice`, on both copies, but for a copy saved again
-  over the other by the owner's `save_again`. Between copies already written a reread never raises
+  its pages only: a printed copy now split otherwise as `kept_as_saved`; an Order ID now in two written copies, of one batch or two, as `order_id_twice`, on both copies, unless the saved rows
+  already held it twice: a copy the owner saved again on purpose stays unlisted. Between copies already written a reread never raises
   `saved_earlier`: that guard is a new save's; a copy left out as `saved_earlier` is checked again.
 - **An input whose bytes are not its SHA-256 is read as it is, with a warning** (Q5), as
   [D-APP-68](../software-design/decisions/date-files.md) says. The warning is worked out when the date opens,
@@ -128,13 +126,13 @@ A page is found by its input and page, never by its Order ID. Within a date's fi
 | Reader | Reads |
 |---|---|
 | The panel, a date at a time | `summary.toml` (its orders); `day.toml` (its inputs' file names) and the folder's listing, for *All PDFs deleted* ([D-APP-55](../software-design/decisions/date-files.md)), as the panel reads `day.toml` today |
-| Day screen | `day.toml` (with the findings saved anyway and the answers), `summary.toml`, `problems.toml`, `order-contents.csv`; `checksum.toml` when it opens, each file checked against it; `input-pages.csv` and `output-pages.csv` whole, for that check, then for the problems' orders and shops, **Left out**, the reminders' lines (v0.11) and a group PDF made again |
+| Day screen | `day.toml` (with the findings saved anyway), `summary.toml`, `problems.toml` (with the answers), `order-contents.csv`; `checksum.toml` when it opens, each file checked against it; `input-pages.csv` and `output-pages.csv` whole, for that check, then for the problems' orders and shops, **Left out**, the reminders' lines (v0.11) and a group PDF made again |
 | A summary of a batch or a date, of all accounts or one | `day.toml`, `summary.toml`, `order-contents.csv`, `problems.toml`; `input-pages.csv` for *files hold the same orders* |
 | Stats | `summary.toml`; `order-contents.csv` after the other parts show, for the order contents |
 | Search | Only what its filter needs: `summary.toml` first when it can pass a date over (its shops, couriers, items, ship-by dates); `input-pages.csv`; `order-contents.csv` for an item filter. On every date with a matching row, its `output-pages.csv` (whether the copy was written, and its group and page: a repeat or a left-out copy is a row too), and `day.toml` and `order-contents.csv` for the orders found |
 | Save, amend | `day.toml` (the batches), `output-pages.csv` (the pages written), `input-pages.csv` (their Order IDs, the already-saved guard), `order-contents.csv` (its content IDs) |
 | Saved earlier, the 7 dates before | `input-pages.csv`, `output-pages.csv` (the pages written) |
-| Reread | `day.toml` (inputs, rules as used, answers), `output-pages.csv` (the pages written), `input-pages.csv` (a row kept as saved, a saved courier or shop), `order-contents.csv` (its content IDs), the stored inputs |
+| Reread | `day.toml` (inputs, rules as used), `output-pages.csv` (the pages written), `input-pages.csv` (a row kept as saved, a saved courier or shop), `order-contents.csv` (its content IDs), the stored inputs |
 
 ## Who writes what
 
@@ -184,9 +182,6 @@ sha256 = "9c0d77e1b4a2f830…"
 page_count = 2
 create_time = 2026-10-07T12:40:03+07:00
 modify_time = 2026-10-07T12:40:03+07:00
-given = [
-  { page = 1, field = "tracking_id", value = "JY0000005678" },
-]
 
 [sort_rules.1]
 name = "default"
@@ -260,7 +255,7 @@ problems = [{ type = "packing_list" }]
 [[page]]
 pdf_id = 2
 page = 1
-problems = [{ type = "slip_next_page" }, { type = "no_tracking_id" }]   # given in day.toml: input 2, page 1
+problems = [{ type = "slip_next_page" }, { type = "no_tracking_id", answer = { value = "JY0000005678" } }]
 ```
 
 `summary.toml` (batch 2 only)
@@ -306,7 +301,9 @@ schema = "1.0"
 ```
 
 Only the Order ID changes. `output-pages.csv` still prints input 1, page 1 on page 1 of group A
-(`1,A,1,1,1`), and Search finds the new Order ID there. The answer of input 2, page 1 is applied again.
+(`1,A,1,1,1`), and Search finds the new Order ID there. Input 2, page 1, still read with no tracking ID,
+keeps the JY0000005678 the owner typed, and is listed `kept_as_saved` (Q2); its answer is gone from
+`problems.toml`.
 
 **The read now places a copy otherwise** (Q1). Fixed, the read finds "sepatu" on input 1, page 2, which group A
 takes. `output-pages.csv` still prints it in group Z (`1,Z,1,1,2`); the row takes the new item lines, and is
@@ -319,8 +316,8 @@ page = 2
 problems = [{ type = "placed_otherwise", group_code = "A" }]
 ```
 
-**The read now needs an answer** (Q2). Fixed, the read finds no Order ID on input 2, page 1, and `day.toml` has
-no answer for it there. The row stays the saved one, word for word, and is listed:
+**The read now needs an answer** (Q2). Fixed, the read finds no Order ID on input 2, page 1, which the older
+`parser.toml` read. The row stays the saved one, word for word, and is listed:
 
 ```toml
 [[page]]
@@ -333,8 +330,9 @@ problems = [{ type = "slip_next_page" }, { type = "kept_as_saved", why = "no_ord
 `not_a_label`. Group Z still prints it, so it keeps its saved row, its Order ID with it: the already-saved
 guard and Search still find the order. Listed as `{ type = "kept_as_saved", why = "not_a_label" }`.
 
-**A typed value the read now finds otherwise.** Fixed, the read finds JY0000005679 on input 2, page 1. The
-answer wins: `input-pages.csv` keeps JY0000005678.
+**A typed value the read now finds otherwise.** Fixed, the read finds JY0000005679 on input 2, page 1, where
+the owner had typed JY0000005678. The read wins: `input-pages.csv` holds JY0000005679. Check data shows the
+change before its **Fix**; **Read labels again** on the Day screen does not.
 
 **A reread stopped halfway.** The PC went off after the switch, with `input-pages.csv` moved in and the rest not yet:
 
@@ -382,24 +380,6 @@ InputPdf {
   page_count: u16                 // input-pages.csv has a row for each
   create_time: Datetime           // of the chosen file, as 3.2 keeps it; no screen shows it
   modify_time: Datetime
-  given: List<Given>              // the values the owner gave its pages
-  chosen: List<Chosen>            // the owner's choices for its pages' problems
-}
-
-Given {                           // written by a save or an amend; a reread only reads it
-  page: u16                       // the label page; it goes with the copy that holds this page
-  field: GivenField               // order_id | tracking_id | courier
-  value: String                   // the Order ID or tracking ID typed, or the CourierCode picked
-}
-
-Chosen {                          // written by a save or an amend; a reread only reads it
-  page: u16                       // the copy's part 1
-  type: ProblemType               // no_order_id, changed_copies, saved_earlier, or one Try disabled is on:
-                                  // unknown_logo, unknown_courier, courier_conflict, no_tracking_id
-  choice: Choice                  // skip (no_order_id: the copy left out); keep or leave_out
-                                  // (changed_copies); keep_earlier (left out) or save_again
-                                  // (saved_earlier); use_profile (the four Try disabled is on; Q15)
-  profile: Option<[CourierCode, String]>  // use_profile: the label profile, by its courier and name
 }
 
 SortRule {
@@ -465,8 +445,9 @@ column's header is `schema:1.0` and its cells are empty; a new column goes befor
 
 - Every row says its input, page, order and part. The order's data (shop, courier, tracking ID, content, …) is
   on part 1 only, said once.
-- Every column is the read's, the owner's answers applied, but for a printed page kept as saved; after the
-  migration, the values 3.2 saved, until the date is read again. Its batch is its input's; whether and where
+- Every column is the read's, with the values the owner typed or picked at the save; after a reread, the
+  reread's, but for a page kept as saved; after the migration, the values 3.2 saved, until the date is read
+  again. Its batch is its input's; whether and where
   it is written is in `output-pages.csv`. Its problems are in `problems.toml`, at the same input and page.
 - A page in no copy has no order and no part; its problem says why (`packing_list`, `not_a_label`,
   `other_order`). A copy left out (`repeat`, `saved_earlier`, a skipped `no_order_id`) says why in the problems
@@ -509,8 +490,9 @@ PageProblems {                    // a page and its problems; its order and shop
   problems: List<Problem>
 }
 
-Problem {                         // its answer, if any, is in day.toml at the same input and page
+Problem {
   type: ProblemType
+  answer: Option<Answer>          // how the owner answered it at the save or amend; for reference only
   logos: List<CourierCode>        // courier_conflict: the couriers the logos name, two when they disagree
   forms: List<CourierCode>        //   and those whose tracking ID form fits
   printed_quantity: Option<u16>   // qty_total_differs: the Qty Total printed
@@ -523,19 +505,26 @@ Problem {                         // its answer, if any, is in day.toml at the s
 }
 
 KeptWhy = a ProblemType | split_otherwise   // split_otherwise: the read parts the printed copy otherwise
+
+Answer {                          // written by a save or an amend; read by no one to decide; a reread has none
+  value: Option<String>           // the Order ID or tracking ID typed, or the CourierCode picked
+  choice: Option<Choice>          // or the choice: skip | keep | leave_out | keep_earlier | save_again
+                                  // | use_profile (Try disabled, then Use)
+  profile: Option<[CourierCode, String]>  // use_profile: the disabled label profile, by courier and name
+}
 ```
 
 A copy's problem sits on its part 1; a page's own (a page in no copy, `unknown_page`) on that page.
 
-| `type` | What it is | Its answer in `day.toml` |
+| `type` | What it is | Its `answer`, for reference |
 |---|---|---|
-| `unknown_logo` | a problem: a logo `parser.toml` does not know | none when answered in Parse rules; for this batch only, `chosen` use_profile (a disabled profile) |
-| `no_order_id` | a problem | `given` order_id, or `chosen` skip: the copy left out |
-| `unknown_courier` | a problem: no clue names a courier | `given` courier, or `chosen` use_profile (a disabled profile) |
-| `courier_conflict` | a problem: the clues name different couriers (`logos`, `forms`) | `given` courier, or `chosen` use_profile |
-| `no_tracking_id` | a problem | `given` tracking_id, or `chosen` use_profile; none: saved without one |
-| `changed_copies` | a problem: an order whose copies differ | `chosen` keep or leave_out, for each copy |
-| `saved_earlier` | left out: saved in another batch of this date (the 7 dates before are checked, never stored) | `chosen` keep_earlier (left out) or save_again |
+| `unknown_logo` | a problem: a logo `parser.toml` does not know | none when answered in Parse rules; for this batch only, use_profile (a disabled profile) |
+| `no_order_id` | a problem | the Order ID typed, or skip: the copy left out |
+| `unknown_courier` | a problem: no clue names a courier | the courier picked, or use_profile |
+| `courier_conflict` | a problem: the clues name different couriers (`logos`, `forms`) | the courier picked, or use_profile |
+| `no_tracking_id` | a problem | the tracking ID typed, or use_profile; none: saved without one |
+| `changed_copies` | a problem: an order whose copies differ | keep or leave_out, on each copy |
+| `saved_earlier` | left out: saved in another batch of this date (the 7 dates before are checked, never stored) | keep_earlier (left out) or save_again |
 | `repeat` | left out: the same label as a copy written in the batch | none |
 | `packing_list`, `not_a_label`, `other_order` | left out: a page in no copy | none |
 | `reason_not_kept` | left out: a page in no copy of a date migrated without its inputs (Q9) | none |
@@ -543,7 +532,7 @@ A copy's problem sits on its part 1; a page's own (a page in no copy, `unknown_p
 | `placed_otherwise`, `kept_as_saved`, `order_id_twice` | a reread's, listed on the Day screen | none |
 
 Worked out when shown, not stored: *files hold the same orders* (from `input-pages.csv`), *from a shop with
-no account* (the shop against `config.toml`'s accounts) and *values given by hand* (from `given`). The app's
+no account* (the shop against `config.toml`'s accounts) and *values given by hand* (from the answers, until a reread). The app's
 own names follow these at the build: `courier_unknown`, `courier_doubt`, `differs`, `no_slip`, `split`,
 `total_differs`, `repeats` and `saved_in` become `unknown_courier`, `courier_conflict`, `changed_copies`,
 `no_packing_slip`, `slip_next_page`, `qty_total_differs`, `repeat` and `saved_earlier`.
@@ -702,16 +691,12 @@ Each goes into `decisions/` and the design docs with the owner's yes, as a new r
 - [05-after-save](../software-design/workflow/05-after-save.md), step 21 *Read labels again*, and
   [outcomes](../software-design/workflow/outcomes.md): a finding no longer stops the reread; only a missing
   input, or one of another page count, does (Q3).
-- [D-APP-59](../software-design/decisions/app.md): a value typed or picked for this batch is no longer gone
-  after the batch: it stays in `day.toml` and applies to every reread; an amend still asks again.
 - [D-APP-68](../software-design/decisions/date-files.md) point 1 and [save](../software-design/data/save.md):
   the hashes `day.toml` held move to `checksum.toml`; a changed input's warning is worked out as now.
 - [D-APP-39](../software-design/decisions/app.md) and [D-APP-56](../software-design/decisions/date-files.md)
   point 3: a date is seven files, not three; `replaced\` keeps only the files a change replaces.
 - [D-APP-55](../software-design/decisions/date-files.md) point 6 kept `summary_pdf_path`; the draft drops it
   (Q14).
-- [D-APP-65](../software-design/decisions/app.md): **Use** on a disabled profile gave its values "as a value
-  typed is"; the draft keeps the profile chosen instead (Q15).
 - [I2](../software-design/workflow/README.md) and [D-UI-37](../software-design/decisions/ui-screens.md): an
   Order ID once in a batch holds for a save; a reread may now leave it twice, listed `order_id_twice` (Q3).
 
@@ -734,13 +719,13 @@ takes from the inputs only what 3.2 never held. A later reread reads them all ag
 | `result_groups`: `LabelGroup` `code`, `output_path`, `press_print_time`, `is_printed` | kept: `group_pdfs`, `output_path` → `file_name` |
 | `orders.csv` `batch_id`, `group_code`, its row order, `page_start` to `page_end` | `output-pages.csv`, a row for each page |
 | `LabelGroup` `order_contents`, the batch's `picking_list`, ship-by dates, `couriers`, `order_count` | `summary.toml`, counted |
-| `left_out` `saved_earlier` | the copy's rows, in no group, with its problem. `chosen` keep_earlier only where the migration's read finds its label differs from the saved one, the case the owner was asked about; one printing the same was left out by the already-saved guard ([D-UI-37](../software-design/decisions/ui-screens.md)), with no answer |
-| `left_out` `repeat`, `repeat_none_kept` | the copy's rows with `repeat`; for `repeat_none_kept`, `chosen` leave_out on each copy's `changed_copies` |
-| `left_out_pages` | the pages' rows with their problem; a `no_order_id` run also `chosen` skip. A date migrated without its inputs (Q9) gives a page in no copy that `left_out_pages` does not name `reason_not_kept` (0 runs kept in the owner's data, and no date without its inputs) |
+| `left_out` `saved_earlier` | the copy's rows, in no group, with its problem and no answer: 3.2 does not say whether the guard or the owner left it out |
+| `left_out` `repeat`, `repeat_none_kept` | the copy's rows with `repeat`; for `repeat_none_kept`, `changed_copies` on each copy, with no answer: none is in `output-pages.csv` |
+| `left_out_pages` | the pages' rows with their problem, with no answer. A date migrated without its inputs (Q9) gives a page in no copy that `left_out_pages` does not name `reason_not_kept` (0 runs kept in the owner's data, and no date without its inputs) |
 | `summary_pdf_path` | gone if the owner says so (Q14; empty since D-APP-55) |
 | `reprints` | gone: read by nothing since [D-APP-69](../software-design/decisions/app-features.md#d-app-69--no-reprints) |
 | `orders.csv` order columns | the part 1 row of `input-pages.csv`, every value kept as saved |
-| an `orders.csv` value where the migration's read raises a problem that takes an answer (no Order ID, no tracking ID, a courier conflict) | also `given` in `day.toml`, with that value, unless Q12 says otherwise |
+| an `orders.csv` value where the migration's read raises a problem that takes an answer (no Order ID, no tracking ID, a courier conflict) | kept in `input-pages.csv`, as any saved value; no answer: 3.2 records none |
 | pages in no copy, a copy's other parts, the problems, the area of a page 3.2 left empty | taken from the migration's read |
 | `order-contents.toml` 1.1 `order_content` | `order-contents.csv`, a row for each item, every value kept |
 | `order-contents.toml` `auto_increment` | gone: a new content takes the highest `content_id` + 1 (Q11) |
@@ -779,11 +764,15 @@ stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q
   too: "unless the file matching has problem and mistakenly read another pdf. then probably it should stop".
   A group PDF deleted by Cleanup does not count as missing: "group pdfs are meant to be cleanup".
 - **Q4.** The migration: **keep the saved and hand-typed values**, and take only what is missing
-  from the inputs. Its cost: 3.2 does not record which values were typed, so one becomes an answer only
-  where the migration's read raises a problem; any other saved value lasts until the date is read again.
+  from the inputs. Its cost: 3.2 does not record which values were typed, so the migration writes no
+  answer; a saved value lasts until a read finds the page's value.
 - **Q5.** A reread meets an input whose bytes are not its SHA-256 (a file replaced by hand). The owner's
   D-APP-68 says "dont enforce hash match, just warn". **Warn, as D-APP-68 says**, recorded with the other
   findings; by Q3 it stops the reread only when its page count differs.
+- **The answers, for reference only.** The owner's words (2026-12-18): "i dont think it needs to be at
+  day.toml. putting it as reference only at problems.toml would be better. no other use. re-read can wipe
+  them". Q12, Q13 and Q15, which asked how a reread replays them, went with it; D-APP-59 and D-APP-65 stay
+  as they are.
 
 - **Q9.** A date whose inputs were deleted ("input pdf cleanup is optional, but i would also want to delete
   them some day to save space"): **it migrates from its 3.2 files alone**, its saved values kept, its pages in
@@ -803,8 +792,8 @@ stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q
 
 ## Waits for the owner
 
-Q12, Q13 and Q15 shape the draft. Q6, Q14 and Q16 can wait until the build: a rule, fields dropped and a file
-renamed, cheap in the same alpha. Q8 is settled by moving the pages out of `day.toml`, unless the owner says
+Q6, Q14 and Q16 can wait until the build: a rule, fields dropped and a file renamed, cheap in the same
+alpha. Q8 is settled by moving the pages out of `day.toml`, unless the owner says
 otherwise.
 
 - **Q6. The same file in two batches of one date.** In the morning the owner saves `labels.pdf` as batch 1.
@@ -815,31 +804,11 @@ otherwise.
   out of group A by hand, `summary.toml` still says 40 orders where there are now 39, and nothing notices.
   The pages are now in `output-pages.csv`, whose SHA-256 `checksum.toml` holds, so that edit shows when the
   date opens, as one of the read's files does. **Settled: the batch save time Q8 recommended is not added.**
-- **Q12. A saved value the migration cannot place** (the walk of 2026-12-18; it reopens Q4's cost). On a 3.2
-  date an order has tracking ID JY000000123: typed by the owner, or read by an older parser that cut its last
-  letter ([D-APP-52](../software-design/decisions/date-files.md)); 3.2 does not say which. Today's read finds
-  no tracking ID on that page. Drawn now, as Q4 was answered: it becomes `given`, and wins over every later
-  reread, even a fixed one that reads JY0000001234. The other way: no `given` from the migration; the page
-  is `kept_as_saved` with its value, and a later read that finds a tracking ID there takes it, even where the
-  owner had typed one. **Recommended: no `given` from the migration**: an old parser's slip never becomes
-  permanent.
-- **Q13. A given value the read finds otherwise.** The owner typed JY0000005678 on batch 1; a fixed
-  `parser.toml` now reads JY0000005679 there. Drawn now: the typed value wins without a word, and only the
-  newest batch can be amended, so a typing slip on batch 1 of 5 cannot be put right. **Recommended: list it
-  on the Day screen (`given_differs`, with the value read), and let its Fix change the given value on any
-  batch: a change that writes `day.toml` and reads that batch again, no PDF.** How the Fix looks can wait
-  until the build.
 - **Q14. Fields nothing reads.** `day.toml` keeps, for each input, its size and when the owner's file was made
   and last changed (`size`, `create_time`, `modify_time`), as 3.2 does; 3.2 also keeps `summary_pdf_path`,
   empty since D-APP-55 (the plan's open question). No screen shows them and no check reads them; the input
   itself is kept, by its SHA-256, under its first name. **Recommended: drop all four**, three lines less per
   input. The other way: keep the input's three, for the owner reading `day.toml` by hand.
-- **Q15. A disabled profile used for one batch** ([D-APP-65](../software-design/decisions/app.md)). A J&T
-  profile that is off reads the tracking IDs of five orders; the owner presses **Use**. Later the profile
-  turns out to cut the last letter, and the owner fixes it in Parse rules and reads the date again. D-APP-65
-  keeps the values "as a value typed is": the cut IDs stay, and count as typed by hand. Drawn now: the
-  choice is kept (`chosen` use_profile, on every question **Try disabled** is on), so the reread applies the
-  fixed profile. **Recommended: keep the choice, as drawn.**
 - **Q16. One word for what a read finds.** `problems.toml` and `PdfSummary.problems` hold problems (a Fix),
   warnings, pages left out and a reread's findings; the app calls them all findings, and problems and
   warnings apart ([D-UI-49](../software-design/decisions/ui-screens.md)). **Recommended: `findings.toml` and
