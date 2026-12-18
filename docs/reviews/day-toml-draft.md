@@ -38,7 +38,7 @@ other four. A reread rewrites only those four.
   `label_groups` → `groups`, `label_order` → `order_by`. Keys renamed are a new X: `config.toml` 2.0, migrated
   with the dates.
 - From 3.2, the migration reads the stored inputs again, on the dev PC (the owner's words: "i can migrate it
-  with dev pc"). Every date of the owner's data keeps its inputs today; one without waits for Q9.
+  with dev pc"). Every date of the owner's data keeps its inputs today; one without migrates from its 3.2 files alone (Q9).
 
 The other shape, not picked: `pages.csv` keeps the batch, group and output page of each row, and a reread copies
 them from the rows it replaces. It keeps `day.toml` about 5 KB smaller on a date of 650 pages, but leaves the
@@ -634,12 +634,12 @@ stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q
   D-APP-68 says "dont enforce hash match, just warn". **Warn, as D-APP-68 says**, recorded with the other
   findings; by Q3 it stops the reread only when its page count differs.
 
-## Waits for the owner
+- **Q9.** A date whose inputs were deleted ("input pdf cleanup is optional, but i would also want to delete
+  them some day to save space"): **it migrates from its 3.2 files alone**, its saved values kept, its pages in
+  no copy taken from `left_out_pages`, its problems left empty. The owner's words (2026-12-18): "schema
+  migration is fine. re-read is not": it is never read again.
 
-- **Q9.** The owner's words (2026-12-18): "input pdf cleanup is optional, but i would also want to delete them
-  some day to save space". The migration reads each date's inputs again; a date whose inputs were deleted
-  would stop it. **Recommended: such a date migrates from its 3.2 files alone**: its saved values kept, its
-  pages in no copy taken from `left_out_pages`, its problems left empty. It is never read again either way.
+## Waits for the owner
 
 These three can wait until the build: each is a rule or one field, cheap to add in the same alpha.
 
