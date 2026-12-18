@@ -23,7 +23,6 @@ const row = (index, code, extra = {}) => ({
   index,
   code,
   name: `Group ${code}`,
-  condition: `courier is ${code}`,
   orders: 4,
   runs: [{ contents: "Blue cup x1", orders: 4 }],
   pages: 4,
@@ -103,6 +102,7 @@ test("the header names the batch and its counts, and the groups are listed in or
   const codes = [...document.querySelectorAll("tbody .code")].map((cell) => cell.textContent);
   assert.deepEqual(codes, ["SN", "JX"]);
   assert.ok(screen.getByText("3-SN"), "the file name as text");
+  assert.equal(document.querySelector("tbody .condition"), null, "no filter: it is the rule's");
   assert.equal(screen.queryByRole("textbox"), null, "no box to rename");
   assert.equal(screen.queryByText(texts.labelOrder.head), null, "the label order is the rule's");
   assert.equal(screen.queryByText(texts.findings.warningsHead), null, "nothing found: no card");

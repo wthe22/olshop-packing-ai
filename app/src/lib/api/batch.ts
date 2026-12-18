@@ -35,7 +35,6 @@ export interface RunView {
 export interface PlanRowFields {
   code: string;
   name: string;
-  condition: string | null;
   orders: number;
   runs: RunView[];
   pages: number;

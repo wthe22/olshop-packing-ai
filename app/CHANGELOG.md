@@ -59,7 +59,8 @@ with the code:
 ### Sort screen
 - [Changed] Only the sort rule and the Use tick change a batch here
   Edit beside the rule opens it on Sort rules, where groups, filters and label orders are changed, and a
-  save there rebuilds the plan at once. A group's file name is shown as it will be saved.
+  save there rebuilds the plan at once. A group's file name is shown as it will be saved, and each
+  group stands on one line, its filter left to Sort rules.
 - [Removed] Moving, adding and renaming groups for one batch
   The label orders too: all of these are changed on Sort rules.
 - [Changed] Problems ignored and Warnings under the groups

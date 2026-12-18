@@ -196,8 +196,6 @@ pub struct PlanRow {
     pub(super) kind: PlanRowKind,
     pub(super) code: String,
     pub(super) name: String,
-    /// The filter as written; none on a group that takes every order left.
-    pub(super) condition: Option<String>,
     pub(super) orders: usize,
     /// The order contents in printing order.
     pub(super) runs: Vec<RunView>,

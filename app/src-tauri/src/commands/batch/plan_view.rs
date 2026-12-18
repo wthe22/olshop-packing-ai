@@ -103,7 +103,6 @@ fn row(
         kind,
         code: group.code.clone(),
         name: group.name.clone(),
-        condition: group.filter.as_ref().map(|filter| filter.text.clone()),
         orders: sorted.map_or(0, SortedGroup::order_count),
         runs,
         pages,

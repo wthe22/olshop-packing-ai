@@ -1,5 +1,5 @@
 <script lang="ts">
-  // One Sort row: the *Use* tick, the group's code, name and filter, its counts and the name of its
+  // One Sort row: the *Use* tick, the group's code and name, its counts and the name of its
   // group PDF; its contents count opens the order contents of its group PDF in printing order.
   import type { PlanRow } from "./api/batch";
   import { texts } from "../texts";
@@ -35,10 +35,6 @@
     <span class="name">{row.name}</span>
     {#if row.kind !== "entry"}<span class="tag">{texts.plan.rest}</span>{/if}
     {#if row.skipped}<span class="tag">{texts.plan.skipped}</span>{/if}
-    <!-- The filter in one line, cut at the end; the whole of it on hover. -->
-    {#if row.condition}
-      <div class="condition" title={row.condition}>{row.condition}</div>
-    {/if}
   </td>
   <td class="c-orders">{row.skipped ? "" : row.orders}</td>
   <td class="c-runs">
@@ -102,15 +98,6 @@
     margin-left: 0.4rem;
     color: var(--text-muted);
     font-size: 0.85rem;
-  }
-
-  /* The table is fixed, so a long filter is cut at the column's edge. */
-  .condition {
-    overflow: hidden;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .file {

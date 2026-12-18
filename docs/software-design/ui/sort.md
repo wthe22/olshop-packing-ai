@@ -13,9 +13,7 @@ another rule or untick a group; every other change is made to the rule itself, o
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  Use  Group                    Orders  Order contents  File name                       │
 │  [✓]  3-A  Sepatu                 130             3 ▸  3-A Sepatu x130.pdf            │
-│            name contains "sepatu"                                                      │
 │  [✓]  3-B  Spion & Knalpot         20             4 ▸  3-B Spion Knalpot x20.pdf      │
-│            not name contains "sepatu" and (name contains "spion" or name …)           │
 │  [✓]  3-Z  Lainnya (the rest)     106            31 ▸  3-Z Lainnya x106.pdf           │
 │  ┌ Problems ignored ──────────────────────────────────────────────────────────────┐    │
 │  │   1  order with no tracking ID ▸                                                │    │
@@ -55,7 +53,7 @@ another rule or untick a group; every other change is made to the rule itself, o
   beside the second, and **Save batch** waits.
 - **The contents count** (*12 ▸*) opens a group's runs of order contents in printing order, a line each:
   `Sepatu Standar Samping Motor ×1` with its *96* under Orders; a content with no item reads *No packing
-  list*. A filter stands in one line under its group's name, cut short, whole on hover.
+  list*. A group's filter is not shown: it is the rule's, read on Sort rules.
 - When the sort rule is one group with no filter, a line above the rows reads **No groups yet: all orders go
   into one PDF** ([D-UI-4](../decisions/ui.md)).
 - A tick, another rule or a saved sort rule recounts all rows at once.

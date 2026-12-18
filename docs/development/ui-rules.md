@@ -141,6 +141,11 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   first.
 - **A pattern, a regex or a format** that is shown, not typed, is code: mono, in a shaded box, after the
   words it is read after and a colon (`No. Resi: JP\d{10}`), as the owner reads a label.
+- **Product names and order contents** are in the app's own type, never mono: mono is for codes only (a
+  hash, a pattern, a file's text). The owner's words: "its ugly and inconsistent with other uis".
+- **A daily screen shows no rule's working.** A group's filter or a parse pattern is read and changed on its
+  rules screen; where the day's work is checked, the group's code and name stand alone (the owner: "mine is
+  long. its ugly when displayed").
 - **Comparing comes before editing.** Where the owner checks many of a kind, the table shows what tells them
   apart, so nothing needs opening to be compared; the form is a press away.
 - **A form that edits one of many** has **Save** and **Reset** (back as saved); both keep the form open.
