@@ -38,6 +38,9 @@ Before the owner sees it:
   unless asked ([AGENTS.md](../../AGENTS.md)).
 - **A fact has one home.** A copy kept for speed is called a copy, says what keeps it alike, and is
   rebuildable from its home.
+- **What a screen shows or a search matches on is a field.** A value worked out by counting or summing other
+  rows (an order's page in its group PDF, a position, a total) is listed with the rows read to get it; when
+  that is far more than is shown, or a changed row order would make it wrong, it is stored.
 - **A problem or a warning is its parts** (type, place, values), never a sentence.
 - **One word per thing** in every file, screen and doc ([words](../README.md#words-used-everywhere)).
 - **Who reads what, who writes what:** two tables, every screen and every change in them. The panel, a
