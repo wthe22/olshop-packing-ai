@@ -54,6 +54,10 @@ still cite old IDs (`D2`, `D24`, …); `archive/id-map.md` maps them to the new 
 - `software-design/` holds the target only: no plans, phases, build tasks or build status. A design change
   found while coding is written there in the same commit.
 - About 150 lines per file at most. Split a big topic into a folder with a `README.md` index.
+- A document the owner is asked to review is written for the owner, and the owner reads all of it: what
+  it asks of the owner comes first, and it has no part that only proves a check was done or that only the
+  builder needs. What does not fit is cut, never moved to a second file. A schema draft has its own five
+  parts ([schema rules](development/schema-rules.md)).
 - Each fact has one home; link instead of repeating.
 - The dropship supplier's real name never appears: write "the supplier".
 - `samples/`, `work/` and `tmp/` hold real data. They are confidential and never committed. Documents

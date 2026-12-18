@@ -33,16 +33,53 @@ One short message in chat, the best guess filled in; the owner only corrects.
 
 ## Review 2: the whole schema
 
-Before the owner sees it:
+### The draft is for the owner to read, whole
 
-- Draw the simplest one that does the jobs, and one really different one. Show the pick; name the other in a
-  line.
-- **Cases and outcomes:** one table, every case in the draft against its outcome, with the count on top
-  ("31 cases, 5 outcomes, none new"). Two cases that end differently name the job that needs the
-  difference.
+The owner (2026-12-18): "i cant review the docs bcs its too long. only ai can review it. humans won't. i
+want to review it but its way too long". A draft is written for the owner. It is never the proof that a
+check was done, and never the builder's notes. It is at most 250 lines, its examples counted, a small
+change far fewer, and the owner reads all of it in 20 minutes. It has five parts and no other:
+
+1. **In short:** what changes for the owner, ten lines at most. Its last line names the really different
+   schema that was not picked.
+2. **Questions:** at most five, Q1, Q2 and so on, each a short scenario with a recommendation. One that can
+   wait until the build is listed apart, drawn on its default. A choice a decision in force already answers
+   is no question.
+3. **The files:** each file once, filled in with made-up values: a normal date, and the worst real cases as
+   more rows of the same example. A line of words only for a field whose name does not say what it holds; a
+   field with a fixed set of values lists them in one line. No type definition beside an example. A file
+   is shown as it is written, line for line: the length is kept by showing less (one batch, a few rows),
+   never by pressing lines together.
+4. **Cases:** one table per screen where the owner meets the case, never one mixed table. A row is a case
+   that is new or changed: the case, today, in the draft, a few words each, the outcome in the words of
+   [outcomes.md](../software-design/workflow/outcomes.md). The cases that stay as today are named in one
+   line under their table.
+5. **To remember:** each thing the draft adds that the owner must remember (a file, an outcome, a state, a
+   choice) with the owner's words that ask for it, and each decision in force it goes against, told in
+   words: what was decided, and what the draft does. One line each, or "none".
+
+Plain short sentences in the owner's words, a few words in a table cell, the present state only: no earlier
+drawing, no list of answers given, no finding of a walk. An answered question is drawn in and its line
+deleted. What does not fit is cut, never moved: no second file, no appendix, no part "for the reviewer and
+the builder". A draft that cannot be cut to its length holds too much, or its shape is wrong (Stop
+patching).
+
+**The builder's notes.** Who reads and writes what, the migration field by field, the counts and the full
+types are worked out, kept in `tmp/` and given to the reviewer. They are no part of the draft and they
+decide nothing: whatever the owner must remember, or could say no to, stands in the draft. After the
+owner's yes they are written into `software-design/data/`, which adds nothing the draft did not show.
+
+### Checked before the owner sees it
+
+Each check below is done, and none gets a section in the draft. A check that fails ends as a fix, or as one
+of the five questions.
+
+- Draw the simplest one that does the jobs, and one really different one.
+- **Cases and outcomes:** every case in the draft against its outcome, counted ("31 cases, 5 outcomes, none
+  new"). Two cases that end differently name the job that needs the difference.
 - **What it adds:** files, fields, states (each value of a type counts), and choices and questions put to
-  the owner, today against the draft, as numbers. Each thing added names the owner's words that ask for
-  it.
+  the owner, counted today against the draft. Each thing added has the owner's words that ask for it, or
+  it goes.
 - **Split by who writes it:** what came in (the inputs, the rules as used), what the owner did, what a read
   worked out. Reading the inputs again rewrites only the third and never moves what was printed.
 - **Every field has a reader and a writer.** No field, file, hash or history the owner did not ask for,
@@ -50,51 +87,35 @@ Before the owner sees it:
 - **A fact has one home.** A copy kept for speed is called a copy, says what keeps it alike, and is
   rebuildable from its home.
 - **What a screen shows or a search matches on is a field.** A value worked out by counting or summing other
-  rows (an order's page in its group PDF, a position, a total) is listed with the rows read to get it; when
-  that is far more than is shown, or a changed row order would make it wrong, it is stored.
+  rows (an order's page in its group PDF, a position, a total) needs the rows read to get it; when that is
+  far more than is shown, or a changed row order would make it wrong, it is stored.
 - **A problem or a warning is its parts** (type, place, values), never a sentence.
 - **One word per thing** in every file, screen and doc ([words](../README.md#words-used-everywhere)).
-- **A draft never quietly goes against a decision in force** (`decisions/`): it names the decision and asks.
-- **Who reads what, who writes what:** two tables, every screen and every change in them. The panel, a
-  summary and Stats read one small file per date and never every date's orders; a tick writes one small
-  file ([a slow PC](ui-rules.md#a-slow-pc-for-years)).
+- **A draft never quietly goes against a decision in force** (`decisions/`): it names the decision under
+  *To remember*, or asks.
+- **Who reads what, who writes what:** every screen and every change. The panel, a summary and Stats read
+  one small file per date and never every date's orders; a tick writes one small file
+  ([a slow PC](ui-rules.md#a-slow-pc-for-years)).
 - **Every write can stop halfway:** one file is replaced last and decides old or new
   ([save](../software-design/data/save.md)), a read again included.
-- **The migration says, field by field,** what it takes from the old files and what it works out again.
-  Nothing the owner typed is worked out again.
-- The `schema-reviewer` agent walks the draft with the owner's words, the counts and this file, not the
-  builder's reasons. A fix that removes, or uses what is there, is applied. A fix that adds a field, a
-  state, a file, a choice or a rule is never applied: it becomes a question for the owner, inside the
-  five. A fresh one walks again: three walks at most, then the draft is shown with what the last walk
-  still raised. The owner is never left to ask "any problems?", "is it
-  slow?", "are the names alike?".
-
-**The first screen is the owner's review.** A draft opens with one screen, about 40 lines, in plain words,
-and the owner reads that first:
-
-- **What changes for the owner:** three lines at most.
-- **Outcomes:** the count ("34 cases, 5 outcomes, none new"), then only the cases that are new or changed,
-  each with what happens.
-- **What it adds:** files, fields, states and choices put to the owner, today against the draft, each with
-  the owner's words that ask for it.
-- **Against a decision in force:** one line each, or "none".
-- **Questions:** at most five, each a short scenario with a recommendation; one that can wait until the
-  build is listed apart, drawn on its default. A choice a decision in force already answers is no question:
-  one line names the decision the draft follows.
-
-Every number on it is counted from the draft, never guessed, and the reviewer checks each line of it
-against what stands below. Below it is the reference, opened only when a line of the first screen looks
-wrong: the filled-in files (a normal date and the worst real cases, with made-up values), the types, every
-case, who reads and writes what, the migration. The owner's review takes 20 minutes.
+- **The migration, field by field:** what it takes from the old files and what it works out again. Nothing
+  the owner typed is worked out again.
+- The `schema-reviewer` agent walks the draft with the builder's notes, the owner's words, the counts and
+  this file, not the builder's reasons. A fix that removes, or uses what is there, is applied. A fix that
+  adds a field, a state, a file, a choice or a rule is never applied: it becomes a question for the owner,
+  inside the five. A walk never makes the draft longer: a fix is worded in place of what it corrects. A
+  fresh one walks again: three walks at most, then the draft is shown, and chat says in a line or two what
+  the last walk still raised. The owner is never left to ask "any problems?", "is it slow?", "are the
+  names alike?".
 
 ## Review 3: the owner's corrections
 
-Apply each one, then the same thing everywhere else in the draft, then have it walked again.
+Apply each one, then the same thing everywhere else in the draft, then have it walked again. The draft
+stays inside its length.
 
 ## Stop patching
 
 When the owner sends the same part back twice, when a rule needs more than two sentences, or when every
 screen drawn on it looks complicated, the shape is wrong: draw it again from the jobs. The same when a fix
-adds a state, a stored answer or a rule to square two things with each other, when one walk's fixes make
-the draft's rules and types a quarter longer (the examples and tables this file asks for do not count), or
-when more than five questions are open.
+adds a state, a stored answer or a rule to square two things with each other, when the draft does not fit
+its 250 lines, or when more than five questions are open.
