@@ -27,6 +27,18 @@ first unfinished task, its file in `docs/development/plan/`, is the work), then 
   feature the owner did not ask for or approve. A tool an agent needs for its own work stays the agent's:
   never stored in the owner's data, never shipped, never written into the design. When a goal seems to need
   new data or machinery, ask at once, with the simplest option as the default.
+- **Few outcomes.** However many cases there are, the owner has only a few outcomes to remember: the
+  program goes on; New batch asks (*Skip*, *Skip all*, *Abort*); a problem is listed and the program goes
+  on; the program stops and writes nothing. Every case ends in one of these. A guard is welcome; a guard
+  with an outcome of its own is not. A new outcome, a new state, a stored answer, or a rule that squares
+  two things with each other is the owner's choice: asked at once, with "none" as the default. Before
+  asking, check whether the program can simply not do the thing that needs it, and whether a decision in
+  force already gives the plain rule. A case that practically never happens stops: no question, no field.
+- **Few choices.** Every option, setting and question the program puts in front of the owner is a cost.
+  One is added only when it stands on its own: its answer changes nothing about what another choice
+  means, and the owner can answer it without thinking through what follows. A case that fails this gets
+  one fixed, dull behaviour instead of a choice. A choice that only matters with another one is a sign
+  the two are one thing, or that neither is needed.
 - **One migration per change of stored data.** A change to the shape of stored data ships with every other
   requested change to that data, in one build with its migration. The app never migrates on its own, and
   read-only writes nothing ([D-APP-33](docs/software-design/decisions/app.md)). A schema changes only in an
@@ -38,7 +50,8 @@ first unfinished task, its file in `docs/development/plan/`, is the work), then 
 - **Checks:** `bash tools/check.sh` before every commit. After work on the app, `bash tools/check.sh
   --coverage`, then `bash tools/make-portable.sh` so the owner can test `var/`; a failed check or build is
   said, and the work is not called ready. Never weaken a check or add to a baseline. A task report states:
-  size gate passed, no new lint suppression, coverage not lower.
+  size gate passed, no new lint suppression, coverage not lower, and no new outcome, state or choice (or
+  which one, with the owner's yes).
 - **Another session may be editing:** run `git status` and `git log --oneline -5` before editing a file, never
   touch a file another session owns, and commit by path (`git commit -m "…" -- <your files>`).
 - **Commit and push** to `origin main` after each finished task, deleting the task from the plan.

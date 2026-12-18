@@ -30,6 +30,11 @@ reading, presses and waiting. The owner is not a developer.
   list on the screen.
 - **Words that can be drawn in two ways:** draw both and send both pictures, or ask in one line. The
   arrangement itself is not a question: build the best one and show it.
+- **Few choices.** Every option, setting and question on a screen is a cost to the owner. One is added
+  only when it stands on its own: its answer changes nothing about what another choice means, and it can
+  be answered without thinking through what follows. Otherwise the program does one fixed, dull thing
+  (the owner's words: "too many options, each affects one another ... i rather not use the program";
+  [AGENTS.md](../../AGENTS.md)).
 - **Nothing runs that the owner did not press.** A press does what its word says and stops: an answer, a
   name or a save starts no check, read or fix of anything else. What it put out of date says so on its row
   (*check again*) and waits for the owner's press (D-APP-63, the owner's words: "never happen again").

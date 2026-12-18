@@ -21,7 +21,11 @@ One short message in chat, the best guess filled in; the owner only corrects.
   put into a list of small open choices.
 - **Wrong, then fixed:** which values a wrong `parser.toml`, a wrong rule or a typing slip can make wrong, and
   what must stay as it was once it left the screen: the batch and the group an order was printed in, a
-  printed group PDF, the printed tick, *Sent*, each answer and each value the owner typed.
+  printed group PDF, the printed tick, *Sent*. A value the owner typed stays as the value in its row. No
+  answer is stored to be played again.
+- **Outcomes:** the cases this data meets (none, two, half read, wrong then fixed, deleted) against the
+  outcome each ends in, from the four of [AGENTS.md](../../AGENTS.md). A case that needs a fifth is asked
+  first, with the count of how often it happens.
 - **Counts:** how often each case and each hand-made choice really happens, counted in the owner's data
   (read-only, counts only, never a real ID or name). Chosen by hand in 1 of 20 rows is an exception, not a
   field on every row.
@@ -32,6 +36,12 @@ Before the owner sees it:
 
 - Draw the simplest one that does the jobs, and one really different one. Show the pick; name the other in a
   line.
+- **Cases and outcomes:** one table, every case in the draft against its outcome, with the count on top
+  ("31 cases, 4 outcomes, none new"). Two cases that end differently name the job that needs the
+  difference.
+- **What it adds:** files, fields, states (each value of a type counts), and choices and questions put to
+  the owner, today against the draft, as numbers. Each thing added names the owner's words that ask for
+  it.
 - **Split by who writes it:** what came in (the inputs, the rules as used), what the owner did, what a read
   worked out. Reading the inputs again rewrites only the third and never moves what was printed.
 - **Every field has a reader and a writer.** No field, file, hash or history the owner did not ask for,
@@ -52,8 +62,10 @@ Before the owner sees it:
 - **The migration says, field by field,** what it takes from the old files and what it works out again.
   Nothing the owner typed is worked out again.
 - The `schema-reviewer` agent walks the draft with the owner's words, the counts and this file, not the
-  builder's reasons. Its faults are fixed and a fresh one walks again: three walks at most, then the draft
-  is shown with what the last walk still raised. The owner is never left to ask "any problems?", "is it
+  builder's reasons. A fix that removes, or uses what is there, is applied. A fix that adds a field, a
+  state, a file, a choice or a rule is never applied: it becomes a question for the owner, inside the
+  five. A fresh one walks again: three walks at most, then the draft is shown with what the last walk
+  still raised. The owner is never left to ask "any problems?", "is it
   slow?", "are the names alike?".
 
 Show it as filled-in files: a normal date and the worst real cases, with made-up values. Then what changes
@@ -67,4 +79,6 @@ Apply each one, then the same thing everywhere else in the draft, then have it w
 ## Stop patching
 
 When the owner sends the same part back twice, when a rule needs more than two sentences, or when every
-screen drawn on it looks complicated, the shape is wrong: draw it again from the jobs.
+screen drawn on it looks complicated, the shape is wrong: draw it again from the jobs. The same when a fix
+adds a state, a stored answer or a rule to square two things with each other, when one walk's fixes make
+the draft a quarter longer, or when more than five questions are open.

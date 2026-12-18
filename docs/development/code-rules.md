@@ -19,6 +19,9 @@ message that makes it.
    is a setting, a fixed value is a constant. *Why: every abstraction is code to read and test, and a case
    that does not exist cannot tell what the abstraction should be.*
 4. Do not over-engineer: no abstraction without a user. Fixed things stay hardcoded and simple.
+   The same holds for what the program does: no state, flag or branch with an outcome of its own for a
+   case nobody has met. A guard ends in an error or a listed problem that already exists
+   ([AGENTS.md](../../AGENTS.md), few outcomes).
    *Why: the same — and the simplest code is the easiest to prove right.*
 5. Minimise duplication without over-engineering: extract on the third copy.
    *Why: two copies are cheaper than a wrong abstraction; three show what the shared part is.*
@@ -134,6 +137,8 @@ the code inside is rearranged.*
   unified, a field order) is allowed and named in its commit message. A change to a mechanism or a workflow
   is its own commit. The existing tests stay green; they are edited only where types change or a small
   change moves an assertion.
+- **No hidden state.** What changes what a button does is shown on the screen that has the button, or it
+  is not kept.
 - **When an agent finds a mistake** the rules did not prevent, it adds one short line to the guide it
   belongs to (this file, [ui-rules.md](ui-rules.md), [setup.md](setup.md)) in the fix's commit: what to
   do, no story.

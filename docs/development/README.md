@@ -31,7 +31,7 @@ What to build is in [../software-design/](../software-design/README.md); what th
 ## Rules
 
 The rules of [AGENTS.md](../../AGENTS.md) hold for every session: build what the owner asked for now, ask
-at once, one migration per change of stored data, confidential `samples/`, `work/` and `tmp/`, commit and
+at once, few outcomes and few choices, one migration per change of stored data, confidential `samples/`, `work/` and `tmp/`, commit and
 push after each task, the handoff. This file adds the rules of the build itself.
 
 - Every change follows [code-rules.md](code-rules.md), and a change the owner sees [ui-rules.md](ui-rules.md);
