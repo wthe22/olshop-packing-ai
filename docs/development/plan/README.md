@@ -9,15 +9,16 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-18)
 
-- **Handoff of 2026-12-18 (latest) — the date files draft, redrawn on the owner's shape.**
-  [day-toml-draft.md](../../reviews/day-toml-draft.md) is drawn on the owner's six files (`day.toml` what the
-  owner did, `pages.csv`, `order-contents.csv`, `summary.toml`, `problems.toml`, `checksum.toml`) and the
-  owner's rule, "a dumb program that is simple and predictable is better". A saved date is read again only by
-  Check and Fix: Fix corrects the printed pages' values and never what was printed. The schema-reviewer
-  walked it once; its fixes are in. For the owner to review; only Q6 is open, and it can wait until the
-  build. Nothing is built until the owner says the draft is ready; then it goes into `software-design/data/`
-  and `decisions/` with the decisions it names under *What it changes*, and is built in one alpha with its
-  migration. The reminders wait for the owner's own design.
+- **Handoff of 2026-12-18 (latest) — the date files draft, with its first screen.**
+  [day-toml-draft.md](../../reviews/day-toml-draft.md) opens with the first screen
+  [schema-rules](../schema-rules.md) asks for: 21 cases, 5 outcomes, none new; 6 files, 94 fields, 34 states
+  (today 3, 88, 11); 9 decisions it goes against. The schema-reviewer walked it under the new rules; every fix
+  removed or used what is there, none added. For the owner to review the first screen and answer **Q18** (one
+  label a page) and **Q19** (five answer choices removed, states 34 → 29) in chat. Apply each answer to the
+  draft, then the same everywhere in it, and have a fresh reviewer walk it (Review 3). Nothing is built until
+  the owner says the draft is ready; then it goes into `software-design/data/` and `decisions/` with the
+  decisions under *What it changes*, and is built in one alpha with its migration. The reminders wait for the
+  owner's own design.
 - **Handoff of 2026-12-18 — v0.11.0-alpha.3 for the owner's try.** On branch `v0.11`: every
   parse rule set from the app, at the owner's "q4 yes"
   ([D-UI-53](../../software-design/decisions/ui-screens.md)): **Move to** on a logo, an **Example ID** box under

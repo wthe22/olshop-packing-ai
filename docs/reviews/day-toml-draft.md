@@ -10,49 +10,49 @@
   page count.
 - A value the owner typed is simply the order's value; the answers are kept for reference, nothing reads them.
 
-**Outcomes: 20 cases, 5 outcomes, none new** (saved, a warning, left out, refused, Resume or Discard). New or
+**Outcomes: 21 cases, 5 outcomes, none new** (saved, a warning, left out, refused, Resume or Discard). New or
 changed:
 
 | Case | Today | In the draft |
 |---|---|---|
-| Fix: a printed page now reads as another order, or as no label | the whole Fix refused | that page stays as saved, a warning; the rest is fixed |
-| Fix: an Order ID put right that another order of the date holds | the whole Fix refused | the same |
-| Fix: a value the new read does not find | — | the saved value is kept (Q17) |
-| Check: an order the sort rule would now put in another group | not shown | a warning; it stays where it was printed |
-| A date file missing (`pages.csv` deleted) | Read labels again makes it | refused, nothing written |
-| A stored problem on a saved date | a sentence | a warning, or left out for a page in no group |
-| Migration: a date without its inputs | — | migrated from its saved files, never read again |
+| Fix: a value the new read does not find | — | the saved value is kept, by the owner's "q2 keep" |
+| Fix: an Order ID put right that another order of the date holds | the whole Fix refused | that page stays as saved, a warning; the rest is fixed |
+| `summary.toml` or `checksum.toml` missing | — | a warning; the next change writes it again |
+| `pages.csv`, `order-contents.csv` or `problems.toml` missing | Read labels again makes it | refused, nothing written |
+| A mark: the printed tick, *Sent* | the three files written | `day.toml` alone |
+| Migration: a date with its inputs | — | every saved or typed value kept; the rest read from the inputs |
+| Migration: a date without its inputs (none today) | — | migrated from its saved files, never read again |
 
-The other 13 end as today ([all 20](#cases-and-outcomes)).
+The other 14 end as today ([all 21](#cases-and-outcomes)).
 
 **What it adds**
 
 | | Today (3.2) | Draft (4.0) | The owner's words that ask for it |
 |---|---|---|---|
 | Files of a date | 3 | 6 | the six files, 2026-12-18 |
-| Fields | 88 | 96, of them 32 in `summary.toml`, kept for speed | "a self contained summary" |
-| States | 11 | 35: 24 problem types, 7 answer choices, 4 as today | "problems: anything to take note of" |
-| Choices and questions put to the owner | | none new | |
+| Fields | 88 | 94, of them 32 in `summary.toml`, kept for speed | "a self contained summary" |
+| States | 11 | 34: 23 problem types, 7 answer choices, 4 as today | "problems: anything to take note of" |
+| Choices and questions put to the owner | Check, Fix, Resume or Discard; for a missing file, Read only or Read labels again | none new; the missing file's choice gone | |
 
-Today's 7 left-out reasons become 24 problem types: the app already shows the other kinds, stored until now
-as sentences.
+Today's 7 left-out reasons become 23 problem types: the app already shows the other kinds, stored until now
+as sentences ([how they are counted](#the-numbers)).
 
 **Against a decision in force: 9,** each under [What it changes](#what-it-changes-in-the-design-in-force): six
-files and `checksum.toml` (D-APP-39, D-APP-56, D-APP-68); Fix not refused whole, Check names another group
-(D-APP-61, step 21, D-APP-52); `summary_pdf_path` gone (D-APP-55); findings and content IDs (files.md, twice);
-a missing file not made again (D-APP-40).
+files (D-APP-39); the hashes in `checksum.toml` (D-APP-68); only the files that differ written (save.md); an
+Order ID held twice no longer refuses a Fix (D-APP-61, step 21); `summary_pdf_path` gone (D-APP-55); findings
+and content IDs (files.md, twice); a missing file not made again (D-APP-40); the legacy order written by the
+migration (D-RULES-10).
 
-**Questions: 4**
+**Questions: 2**
 
-- **Q6. The same file in two batches.** `labels.pdf` is saved as batch 1 in the morning, and chosen again by
-  mistake for batch 3. Recommended: keep refusing it (*Used in batch 1*), as today.
-- **Q17. What Fix keeps.** An old rule read weight 1000 from "1000 pcs"; fixed, it reads none. Recommended: Fix
-  keeps 1000, as it keeps every value it does not find, and Check shows *1000 → none*.
 - **Q18. One label on a page.** A courier starts printing 4 labels on one A4 sheet; a row per page cannot hold
   them. All 27,209 pages today hold one. Recommended: accept the limit; lifting it takes a migration.
-- **Q19. Four things no job reads.** 5 of the 7 answer choices (the row's group says them), `reason_not_kept`
-  (every date has its inputs), Check's "another group" line (Fix never moves an order), the SHA-256 of
-  `summary.toml` (it is rebuilt). Recommended: remove all four; states 35 → 29.
+- **Q19. Five answer choices no job reads.** `skip`, `keep`, `leave_out`, `keep_earlier`, `save_again`: a row
+  with no group already says the copy was left out. Recommended: remove them, keeping a typed value,
+  `use_profile` and `save_anyway`; states 34 → 29.
+
+Followed, not asked: an input already in a batch of the date stays a block (*Used in batch 1*,
+[outcomes](../software-design/workflow/outcomes.md), alpha.12), so a page is in one batch (was Q6).
 
 ---
 
@@ -84,12 +84,12 @@ program that confuses user or have many edge cases".
 
 | File | Holds | Written by |
 |---|---|---|
-| `day.toml` | What the owner did: the inputs, the sort rules as used, the batches and their group PDFs, the printed ticks and *Sent*. Enough to make the date again from its inputs; no value typed and no choice made. | a save, an amend, an undo, a mark |
+| `day.toml` | What the owner did: the inputs, the sort rules as used, the batches and their group PDFs, the printed ticks and *Sent*. Enough to make the date again from its inputs; no value typed and no choice made. | every change, last: its rename is the switch, as today; a Fix writes it back as it was |
 | `pages.csv` | A row for every page of every input: where it was printed, and what it reads as, with the values the owner typed. | a save, an amend, an undo; a Fix only a printed row's values |
 | `order-contents.csv` | The items of each order content; orders packed alike share one ([D-LABEL-15](../software-design/decisions/label.md)). | a save, an amend, an undo, a Fix |
 | `problems.toml` | Everything to take note of, by page: problems, warnings, why a page was left out, the verifier's findings; with the owner's answers, for reference only. | a save, an amend, an undo, a Fix |
-| `summary.toml` | Every count a summary shows, so a summary, Stats and the panel read it alone. Kept for speed: rebuilt from the other files by every change that writes them. | every change but a mark |
-| `checksum.toml` | The SHA-256 of each file but `day.toml`, so one changed outside the app (Excel saving `pages.csv`) is named when the date opens ([D-APP-68](../software-design/decisions/date-files.md)). | every change but a mark, last |
+| `summary.toml` | Every count a summary shows, so the panel, Stats and a summary of many dates read it alone. Kept for speed: rebuilt from the other files by every change that writes them. | every change that writes the three files above |
+| `checksum.toml` | The SHA-256 of `pages.csv`, `order-contents.csv` and `problems.toml`, so one changed outside the app (Excel saving `pages.csv`) is named when the date opens ([D-APP-68](../software-design/decisions/date-files.md)). | every change that writes one of them |
 
 - `day.toml` keeps its seal, `# sha256: <hex>` of the text before it, as today, so a mark writes it alone.
 - `problems` and `checksum` are TOML: a problem carries different values by its type, which CSV would hold in
@@ -98,9 +98,13 @@ program that confuses user or have many edge cases".
   quoted. The last column's header is `schema:1.0`, its cells empty; a new column goes before it
   ([D-APP-35](../software-design/decisions/versions.md)).
 - A list with nothing in it is left out of a file.
-- A file of the date missing (`pages.csv` deleted by hand) is named on the Day screen, and every change to
-  the date is refused, Fix included, as [D-APP-68](../software-design/decisions/date-files.md) point 1 has
-  it: "a missing one still takes no write".
+- `pages.csv`, `order-contents.csv` or `problems.toml` missing (deleted by hand) is named on the Day screen,
+  and every change to the date is refused, Fix included: a Fix cannot make again where a page was printed.
+  `summary.toml` or `checksum.toml` missing is a warning, as a file changed outside the app, and the next
+  change that writes the other three writes it again.
+- A file that does not read, a gap in `pages.csv`, a content a row names that `order-contents.csv` lacks, or a
+  group PDF with no rows is damage, as [save](../software-design/data/save.md#when-a-date-opens) has it: the
+  date stops with a plain message naming the file and line; it can be viewed, nothing is written to it.
 - `config.toml` takes the snapshot's names (the owner's choice, 2026-12-17): `label_sort_rules` → `sort_rules`,
   `label_groups` → `groups`, `label_order` → `order_by`: `config.toml` 2.0, migrated with the dates.
 
@@ -114,7 +118,7 @@ and **Read labels again** on the Day screen, which is **Fix** for that date.
    input"). The 7 dates before are not looked at.
 2. **Check: what differs.** The result against `pages.csv` and `order-contents.csv`, page by page: a value
    that reads otherwise (*Order ID: X → Y*, *Tracking ID: JY0000005678 → none*), a page that reads as another
-   order or as none now, an order the sort rule now puts in another group. Nothing is written.
+   order or as none now. Nothing is written.
 3. **Fix: the printed pages' values, never the printing.** Every row keeps its batch, group, output page and
    part: which pages make an order, which were left out, and every PDF stay as printed (Q1,
    [D-APP-53](../software-design/decisions/date-files.md)). A printed page the result reads as the same copy
@@ -124,42 +128,53 @@ and **Read labels again** on the Day screen, which is **Fix** for that date.
    ([D-APP-61](../software-design/decisions/date-files.md)). The printed pages' problems become the
    result's, with no answers; a problem of a missing value (`no_tracking_id`, `no_order_id`) is written only
    where the cell is still empty after the Fix. `order-contents.csv`, `summary.toml` and `checksum.toml`
-   follow. `day.toml` and the PDFs are not written.
-4. **What stops it**: an input missing, or of a page count other than `day.toml`'s (Q3), or a file of the
-   date missing: named, nothing written. A group PDF deleted by Cleanup is not needed. An input whose bytes are not its SHA-256 is read, and
-   warned about when the date opens, as today (Q5).
+   follow. `day.toml` is written back as it was, and no PDF is written.
+4. **What stops it**: an input missing, or of a page count other than `day.toml`'s (Q3), or `pages.csv`,
+   `order-contents.csv` or `problems.toml` missing: named, nothing written. A group PDF deleted by Cleanup is
+   not needed. An input whose bytes are not its SHA-256 is read, and warned about when the date opens, as
+   today (Q5).
 
 An amend is not a Fix: it asks again, as a new batch does, and makes its batch's group PDFs again
 ([D-APP-59](../software-design/decisions/app.md)).
 
 ## Cases and outcomes
 
-20 cases of a saved date, 5 outcomes, none new: saved, a **warning**, **left out**, **refused**, and the
+21 cases of a saved date, 5 outcomes, none new: saved, a **warning**, **left out**, **refused**, and the
 **Resume** / **Discard** question the app already asks. A line on Check's list is a warning: it needs no
-fix, and nothing is written.
+fix, and nothing is written. Damage is refused with its plain message, as today.
 
 | # | Case | Today | In the draft |
 |---|---|---|---|
-| 1 | Save, amend, undo | saved | saved, as today |
-| 2 | A mark: the printed tick, *Sent* | saved, `day.toml` alone | as today |
+| 1 | Save, amend, undo | saved | as today |
+| 2 | A mark: the printed tick, *Sent* | saved, the three files written | saved, `day.toml` alone |
 | 3 | A missing output PDF made again | saved | as today |
 | 4 | Check: a value that reads otherwise | a warning | as today |
 | 5 | Fix: a printed page read as the same copy and part | saved | as today |
-| 6 | Fix: a value the new read does not find | — | saved: the saved value kept (Q17) |
-| 7 | Fix: a printed page that now reads as another order, or as no label | the whole Fix refused | that page stays as saved, a warning; the rest saved |
-| 8 | Fix: an Order ID put right that another order of the date holds | the whole Fix refused | as 7 |
-| 9 | Fix: a page not printed | left out | left out, as saved |
-| 10 | Check: an order the sort rule would now put in another group | not shown | a warning; it stays where it was printed |
-| 11 | Check or Fix: an input missing, or of another page count | refused | refused, as today |
-| 12 | An input whose bytes are not its SHA-256 | a warning | as today |
-| 13 | A group PDF deleted by Cleanup, at a Fix | not needed | as today |
-| 14 | A file of the date changed outside the app | a warning, used as it is | as today, by `checksum.toml` |
-| 15 | A file of the date missing | named; Read labels again makes it (D-APP-40) | refused, nothing written (D-APP-68) |
-| 16 | A change stopped halfway | Resume or Discard | as today |
-| 17 | `day.toml` whose seal does not hold | a warning, used as it is | as today |
-| 18 | A stored problem on a saved date | a sentence, shown as a warning | a warning; a page in no group left out |
-| 19 | Migration: a date with its inputs | — | saved: every saved or typed value kept, the rest read |
-| 20 | Migration: a date whose inputs were deleted | — | saved from its 3.2 files alone, never read again |
+| 6 | Fix: a value the new read does not find | — | saved: the saved value kept (Q2) |
+| 7 | Fix: a printed page that now reads as another order, or as no label | stays as saved, a warning (D-APP-61) | as today |
+| 8 | Fix: an Order ID put right that another order of the date holds | the whole Fix refused | as 7; the rest saved |
+| 9 | Fix: a page not printed | left out | as today |
+| 10 | Check or Fix: an input missing, or of another page count | refused | as today |
+| 11 | An input whose bytes are not its SHA-256 | a warning | as today |
+| 12 | A group PDF deleted by Cleanup, at a Fix | not needed | as today |
+| 13 | A date file changed outside the app | a warning, used as it is | as today, by `checksum.toml` |
+| 14 | `summary.toml` or `checksum.toml` missing | — | a warning; the next change writes it again |
+| 15 | `pages.csv`, `order-contents.csv` or `problems.toml` missing | named; Read labels again makes it (D-APP-40) | refused, nothing written |
+| 16 | A file that does not read, a gap in `pages.csv`, a content or group named in one file and missing in another | damage: refused | as today |
+| 17 | A change stopped halfway | Resume or Discard | as today |
+| 18 | `day.toml` whose seal does not hold | a warning, used as it is | as today |
+| 19 | A stored problem on a saved date | a warning; a page in no copy left out | as today, stored as its parts |
+| 20 | Migration: a date with its inputs | — | saved: every saved or typed value kept, the rest read |
+| 21 | Migration: a date whose inputs were deleted (none today) | — | saved from its 3.2 files alone, never read again |
+
+## The numbers
+
+- **Fields, 88 → 94.** Today: `day.toml` 57 (its root 8, an input 13, a batch 16, a group 5, a content's count
+  2, a left-out copy 6, left-out pages 4, a reprint 3), the sort rules 7, `orders.csv` 16,
+  `order-contents.toml` 8. The draft: `day.toml` 24, the sort rules counted in it; `pages.csv` 17;
+  `order-contents.csv` 5; `problems.toml` 14; `summary.toml` 32; `checksum.toml` 2.
+- **States, 11 → 34.** Today: 3 left-out reasons of a copy, 4 of a page, `is_printed` true or false, a field
+  `asc` or `desc`. The draft: 23 problem types, 7 answer choices, and the same 4.
 
 ## Who reads what
 
@@ -167,7 +182,8 @@ fix, and nothing is written.
 |---|---|
 | The panel, a date at a time | `summary.toml`; `day.toml`'s input names and the folder's listing, for *All PDFs deleted* ([D-APP-55](../software-design/decisions/date-files.md)) |
 | Day screen | `day.toml`, `problems.toml`, `pages.csv` (its counts, **Left out**, the problems' orders, the reminders' lines), `order-contents.csv`; `checksum.toml` when it opens, each file checked against it |
-| A summary of a batch, a date or many, of all accounts or one; Stats | `summary.toml` alone; a shop's account from `config.toml` when shown |
+| A summary of many dates, of all accounts or one; Stats | `summary.toml` alone; a shop's account from `config.toml` when shown |
+| A summary of a batch or a date | the same, and that date's `problems.toml` and `pages.csv` for its warnings and errors one by one, as the summary PDF prints them |
 | Search | `summary.toml` to pass a date over (its shops, couriers, items, ship-by dates); `pages.csv`; `order-contents.csv` for an item filter; `day.toml` for a group PDF's file name |
 | Save, amend | `day.toml`, `pages.csv` (the Order IDs: the already-saved guard), `order-contents.csv` (its content IDs) |
 | Saved earlier, the 7 dates before | `pages.csv` |
@@ -175,20 +191,20 @@ fix, and nothing is written.
 
 ## Who writes what
 
-A change writes only the files that would differ from the date's, so a Fix that changes no item leaves
-`order-contents.csv` alone; with any written, `checksum.toml` is written too. Every change but a mark writes
-its files in the date's working folder, then `checksum.toml` last, renamed over
-the date's before anything else moves in: that is its switch. `operation.toml` holds each file whole, so that
-it alone can carry the change out, and `replaced\` keeps the date's files the change replaces
-([D-APP-56](../software-design/decisions/date-files.md)); `began_from` holds `day.toml`'s seal and the
-SHA-256 of `checksum.toml`. A mark (*Sent*, the printed tick) writes `day.toml` alone, as today.
+Every change goes through the date's working folder as [save](../software-design/data/save.md#a-change) has
+it, with one difference: it writes only the files that would differ from the date's, and always `day.toml`,
+last. So a mark writes `day.toml` alone, and a Fix that changes no item leaves `order-contents.csv` alone.
+Renaming `day.toml` over the date's is the switch, as today; a Fix writes it back as it was. `operation.toml`
+holds each file whole, so that it alone can carry the change out, and `replaced\` keeps the date's files, as
+today ([D-APP-56](../software-design/decisions/date-files.md)); `began_from` holds `day.toml`'s seal and the
+SHA-256 of `checksum.toml`.
 
 | Change | Writes |
 |---|---|
-| Save, amend, undo | any of the six files; the PDFs it makes or takes away |
+| Save, amend, undo | the files that differ, `day.toml` last; the PDFs it makes or takes away |
 | A mark | `day.toml` |
-| A missing output made again | the PDF |
-| Fix | any but `day.toml`; never a PDF |
+| A missing output made again | the PDF; `day.toml` as it was |
+| Fix | the files that differ, `day.toml` as it was; never a PDF |
 | Migration | all six files |
 
 ## Filled in: a normal date
@@ -244,12 +260,12 @@ group_pdfs = [
 `pages.csv` (the columns after `ship_by_date` shortened here)
 
 ```
-pdf_id,page,batch_id,group_code,output_page,order_id,part,shop,courier_code,tracking_id,content_id,ship_by_date,…,schema:1.0
-1,1,1,A,1,580000000000000001,1,Toko Alfa,jnt-express,JY0000001234,1,2026-10-08,…,
-1,2,1,Z,1,580000000000000002,1,Toko Alfa,spx,SPXID00000000001,2,2026-10-08,…,
-1,3,1,,,,,,,,,,…,
-2,1,2,A,1,580000000000000003,1,Toko Beta,jnt-express,JY0000005678,1,2026-10-09,…,
-2,2,2,A,2,580000000000000003,2,,,,,,…,
+pdf_id,page,batch_id,group_code,output_page,order_id,part,shop,courier_code,tracking_id,content_id,total_quantity,ship_by_date,…,schema:1.0
+1,1,1,A,1,580000000000000001,1,Toko Alfa,jnt-express,JY0000001234,1,,2026-10-08,…,
+1,2,1,Z,1,580000000000000002,1,Toko Alfa,spx,SPXID00000000001,2,,2026-10-08,…,
+1,3,1,,,,,,,,,,,…,
+2,1,2,A,1,580000000000000003,1,Toko Beta,jnt-express,JY0000005678,1,,2026-10-09,…,
+2,2,2,A,2,580000000000000003,2,,,,,,,…,
 ```
 
 `order-contents.csv`
@@ -266,12 +282,12 @@ content_id,name,variant,quantity,sku,schema:1.0
 ```toml
 schema = "1.0"
 
-[[page]]
+[[pages]]
 pdf_id = 1
 page = 3
 problems = [{ type = "packing_list" }]
 
-[[page]]
+[[pages]]
 pdf_id = 2
 page = 1
 problems = [{ type = "slip_next_page" }, { type = "no_tracking_id", answer = { value = "JY0000005678" } }]
@@ -310,7 +326,6 @@ schema = "1.0"
 "pages.csv" = "c4e1…"
 "order-contents.csv" = "e019…"
 "problems.toml" = "77ab…"
-"summary.toml" = "8f20…"
 ```
 
 ## Filled in: the worst cases
@@ -319,8 +334,8 @@ schema = "1.0"
 580000000000000091* on input 1, page 1. Fix writes it; the batch, group and output page stay:
 
 ```
-1,1,1,A,1,580000000000000001,1,Toko Alfa,jnt-express,JY0000001234,1,2026-10-08,…,
-1,1,1,A,1,580000000000000091,1,Toko Alfa,jnt-express,JY0000001234,1,2026-10-08,…,
+1,1,1,A,1,580000000000000001,1,Toko Alfa,jnt-express,JY0000001234,1,,2026-10-08,…,
+1,1,1,A,1,580000000000000091,1,Toko Alfa,jnt-express,JY0000001234,1,,2026-10-08,…,
 ```
 
 **A typed value the new read does not find.** Input 2, page 1: Check shows *Tracking ID: JY0000005678 →
@@ -343,25 +358,25 @@ read finds 580000000000000007 there: Check lists *labels.pdf, page 4 · Now read
 ```
 packing-data\
   2026-10-07\
-    checksum.toml         new: names the new pages.csv, problems.toml, summary.toml
+    day.toml              switched: written back as it was
     pages.csv             new
     problems.toml         old
     summary.toml          old
+    checksum.toml         old
     order-contents.csv    old (unchanged by this Fix, so not written)
-    day.toml              untouched
   working\2026-10-07\
-    operation.toml        operation = "fix", switch = "checksum.toml", began_from: day.toml's seal and
-                          checksum.toml's SHA-256; pages.csv, problems.toml, summary.toml, checksum.toml whole
+    operation.toml        operation = "fix", began_from: day.toml's seal and checksum.toml's SHA-256;
+                          day.toml, pages.csv, problems.toml, summary.toml, checksum.toml whole
     progress.txt          started, operation_written, records_written, records_kept, switched
     problems.toml         new, waiting to move in
     summary.toml          new, waiting to move in
+    checksum.toml         new, waiting to move in
     replaced\
-      checksum.toml, pages.csv, problems.toml, summary.toml   the date's, as they were
+      the date's six files, as they were
 ```
 
-At the next start the owner is asked: **Resume** moves `problems.toml` and `summary.toml` in (from the working
-folder or `operation.toml`, whichever has the SHA-256 `checksum.toml` names) and deletes the working folder;
-**Discard** puts `replaced\` back, `checksum.toml` last. Stopped before `switched`, the date folder is
+At the next start the owner is asked, as for any change: **Resume** moves the rest in and deletes the working
+folder; **Discard** puts `replaced\` back, `day.toml` last. Stopped before `switched`, the date folder is
 untouched: **Resume** does the Fix again, **Discard** deletes the working folder.
 
 ## `day.toml`
@@ -416,7 +431,7 @@ GroupPdf {                        // its pages are the rows of pages.csv with it
 
 ## `pages.csv`
 
-A row for every page of every input, sorted by input and page; a page is never skipped, and a gap is invalid.
+A row for every page of every input, sorted by input and page; a page is never skipped, and a gap is damage.
 A page holds one label at most (Q18).
 A save or an amend writes its batch's rows whole; an undo takes them out; a Fix writes only a printed row's
 columns from `order_id` on, never `part`.
@@ -482,7 +497,7 @@ save; on a saved date each stored problem shows as a **warning**, and a page in 
 ```
 problems.toml {
   schema: String                  // "1.0"
-  page: List<PageProblems>        // [[page]], sorted by input and page; a page with no problem is not in it
+  pages: List<PageProblems>       // [[pages]], sorted by input and page; a page with no problem is not in it
   batch: Map<BatchID, List<Problem>>  // what is on no page: an input file (V2), a group PDF (V5)
 }
 
@@ -497,8 +512,6 @@ Problem {
   answer: Option<Answer>          // how the owner answered it at the save or amend
   logos: List<CourierCode>        // courier_conflict: the couriers the logos name
   forms: List<CourierCode>        //   and those whose tracking ID form fits
-  printed_quantity: Option<u16>   // qty_total_differs: the Qty Total printed
-  counted_quantity: Option<u16>   //   and the item lines' sum
   pdf_id: Option<PdfID>           // on a batch: the input it is about (V2)
   group_code: Option<String>      //   or the group PDF (V5)
 }
@@ -521,21 +534,22 @@ Answer {
 | `saved_earlier` | left out: saved in another batch of this date, the printed row with the same Order ID (the 7 dates before are checked, never stored) | keep_earlier (left out) or save_again |
 | `repeat` | left out: the same label as the printed row of the batch with the same Order ID | none |
 | `packing_list`, `not_a_label`, `other_order` | a page in no copy, or a printed page that reads so now | none |
-| `reason_not_kept` | a page in no copy of a date migrated without its inputs (Q9) | none |
-| `unknown_page`, `no_packing_slip`, `slip_next_page`, `qty_total_differs`, `no_area`, `no_ship_by` | a warning | none |
+| `unknown_page`, `no_packing_slip`, `slip_next_page`, `no_area`, `no_ship_by` | a warning | none |
+| `qty_total_differs` | a warning: the row's `total_quantity` against the sum of its content's items | none |
 | `missing`, `doubled`, `order_id_twice`, `no_input`, `split_over_files`, `other_order_of_pages` | the verifier's (V2 to V5) | save_anyway, on a batch saved anyway |
 
 Worked out when shown, not stored: *files hold the same orders* (from `pages.csv`), *from a shop with no
-account* (the shop against `config.toml`'s accounts), *values given by hand* (from the answers) and *changed
-outside the app* (from `checksum.toml`, and an input against its SHA-256). The app's own names follow these at
+account* (the shop against `config.toml`'s accounts) and *changed outside the app* (from `checksum.toml`, and
+an input against its SHA-256). *Values given by hand* is shown before the save only, from the read; a saved
+date does not show it, so nothing reads the answers. The app's own names follow these at
 the build: `courier_unknown`, `courier_doubt`, `differs`, `no_slip`, `split`, `total_differs`, `repeats` and
 `saved_in` become `unknown_courier`, `courier_conflict`, `changed_copies`, `no_packing_slip`, `slip_next_page`,
 `qty_total_differs`, `repeat` and `saved_earlier`.
 
 ## `summary.toml`
 
-Self-contained: a summary of a batch, a date or many dates, of all accounts or one, and Stats read this file
-alone. Every value is counted from `pages.csv`, `problems.toml` and `order-contents.csv`, with a group's name
+Self-contained: a summary of many dates, of all accounts or one, and Stats read this file alone; a summary
+of a batch or a date reads its warnings one by one from that date's `problems.toml`. Every value is counted from `pages.csv`, `problems.toml` and `order-contents.csv`, with a group's name
 from `day.toml`: kept for speed, written again by every change that writes those files, and counted again
 by the verifier.
 A summary of one account adds its shops, found in `config.toml` when shown. Units are the picks summed.
@@ -593,14 +607,15 @@ ItemPick { name: String, variant: String, quantity: u16, sku: Option<String> }
 
 ## `checksum.toml`
 
-The SHA-256 of each of the date's files but `day.toml`, as the app last wrote it (Q10). When a date opens, each
-file is checked against it: one that differs is named on the Day screen as changed outside the app, and used as
-it is ([D-APP-68](../software-design/decisions/date-files.md)). `day.toml` keeps its own seal.
+The SHA-256 of `pages.csv`, `order-contents.csv` and `problems.toml`, as the app last wrote them (Q10).
+`summary.toml` is rebuilt from them, so it has none. When a date opens, each is checked against it: one that
+differs is named on the Day screen as changed outside the app, and used as it is
+([D-APP-68](../software-design/decisions/date-files.md)). `day.toml` keeps its own seal.
 
 ```
 checksum.toml {
   schema: String                  // "1.0"
-  sha256: Map<Path, Sha256>       // by file name: pages.csv, order-contents.csv, problems.toml, summary.toml
+  sha256: Map<Path, Sha256>       // by file name: pages.csv, order-contents.csv, problems.toml
 }
 ```
 
@@ -622,27 +637,30 @@ Datetime       = 2026-10-07T14:26:00+07:00
 
 Each goes into `decisions/` and the design docs with the owner's yes, as a new record naming the one it changes:
 
-- [I7 and I8](../software-design/workflow/README.md), [D-APP-39](../software-design/decisions/app.md) and
-  [D-APP-56](../software-design/decisions/date-files.md) point 3: a date is six files, not three; the switch
-  is `checksum.toml`, but for a mark; `replaced\` keeps only the files a change replaces.
+- [I7 and I8](../software-design/workflow/README.md) and [D-APP-39](../software-design/decisions/app.md): a
+  date is six files, not three.
 - [D-APP-68](../software-design/decisions/date-files.md) point 1 and [save](../software-design/data/save.md):
   the hashes `day.toml` held move to `checksum.toml`.
-- [D-APP-61](../software-design/decisions/date-files.md), its last sentence: an Order ID put right that
-  another order of the date holds no longer refuses the whole Fix; that page stays as saved, as one that reads
-  otherwise does, and Check lists it (Q3).
-- [05-after-save](../software-design/workflow/05-after-save.md), step 21 *Read labels again*, and
-  [outcomes](../software-design/workflow/outcomes.md): a finding no longer stops it; it is noted in
-  `problems.toml`. Only a missing input, or one of another page count, stops it (Q3).
-- [D-APP-52](../software-design/decisions/date-files.md): Check also names an order the sort rule now puts in
-  another group (Q1).
+- [save](../software-design/data/save.md): a change writes only the files that differ, and `day.toml` always,
+  last; a mark writes `day.toml` alone, not the three files.
+- [D-APP-61](../software-design/decisions/date-files.md), its last sentence, and
+  [05-after-save](../software-design/workflow/05-after-save.md) step 21.4: an Order ID put right that another
+  order of the date holds no longer refuses the whole Fix, and a verifier finding no longer stops it; that
+  page stays as saved, as one that reads otherwise already does, and the finding is noted in `problems.toml`.
+  Only a missing file, or an input of another page count, stops it (Q3). The last row of
+  [outcomes](../software-design/workflow/outcomes.md) follows.
 - [D-APP-55](../software-design/decisions/date-files.md) point 6 kept `summary_pdf_path`: gone, not an
   instruction to make the date again.
 - [files.md](../software-design/data/files.md): a batch saved anyway keeps its verifier findings in
   `problems.toml`, answered `save_anyway`, not as sentences in `day.toml`.
 - [files.md](../software-design/data/files.md): a content ID is never given twice within a date. With no
   counter (Q11), an ID an undo freed may be given again; nothing still names it.
-- [D-APP-40](../software-design/decisions/date-files.md): a date file missing is no longer made again by
-  **Read labels again**; as D-APP-68 point 1 has it, nothing is written until it is back.
+- [D-APP-40](../software-design/decisions/date-files.md) and save's *When a date opens*: `pages.csv`,
+  `order-contents.csv` or `problems.toml` missing is no longer made again by **Read labels again**, and **Read
+  only** is not offered: every change is refused until it is back. `summary.toml` or `checksum.toml` missing
+  is a warning, written again by the next change.
+- [D-RULES-10](../software-design/decisions/rules.md): a rule with no `label_order` gets the legacy order from
+  the migration, not from Check data's **Fix** (none in the owner's data).
 
 ## Against today, and the migration
 
@@ -670,7 +688,7 @@ or typed (Q4), and takes from the stored inputs only what 3.2 never held. It rea
 | `left_out_pages` | the pages' rows; `problems.toml` its reason |
 | `reprints` | gone ([D-APP-69](../software-design/decisions/app-features.md#d-app-69--no-reprints)) |
 | `order-contents.toml` 1.1 | `order-contents.csv`, every value kept; `auto_increment` gone (Q11) |
-| what 3.2 never held: a 3.1 batch's pages in no copy, an area left empty, the problems | the migration's read of the stored inputs; a date without its inputs takes none (Q9) |
+| what 3.2 never held: a 3.1 batch's pages in no copy, an area left empty, the problems | the migration's read of the stored inputs; a date without its inputs takes none (Q9): a page in no copy gets its row, in no group and with no problem (none in the owner's data) |
 
 ## Counts in the owner's data
 
@@ -692,7 +710,7 @@ The owner's words (2026-12-18): "q1 no, q2 keep, q3 stop, q4 keep, q5 warn"; the
 stops while its files are complete, and a missing one stops it.
 
 - **Q1.** May a reread move an order to another group, or to another place in its group PDF? **No.** Fix keeps
-  every row's batch, group and output page; Check names an order the sort rule now puts elsewhere.
+  every row's batch, group and output page.
 - **Q2.** A reread finds a problem that needs an answer: **keep the page as saved, and list it.** A value the
   new read does not find keeps the saved one, a typed one too; Check lists it.
 - **Q3.** **A reread never stops while its inputs are all there; a missing input stops it, with nothing
@@ -721,11 +739,21 @@ stops while its files are complete, and a missing one stops it.
 
 ## Waits for the owner
 
-Q6, Q17, Q18 and Q19, as the first screen puts them. On Q6: if the file were let in, `pages.csv`, a row for
-each page of an input, would hold one row for a page two batches printed. On Q17: the other way clears the
-value, but then Fix must know which values were typed. On Q19: the answers kept are `value`, `use_profile`
-and `save_anyway`; the migration writes no `reason_not_kept` while every date has its inputs (522 inputs
-listed, 523 stored).
+Q18 and Q19, as the first screen puts them. On Q19: what stays of an answer is a typed `value`, `use_profile`
+and `save_anyway`.
+
+Followed, not asked (each was a question in an earlier screen):
+
+- **Q6, the same file in two batches:** stays a block (*Used in batch 1*), as
+  [outcomes](../software-design/workflow/outcomes.md) has it since alpha.12; so a page is in one batch, and
+  `pages.csv` has one row for it.
+- **Q17, what Fix keeps:** every value the new read does not find, typed or read, by the owner's "q2 keep".
+  Check shows *1000 → none*, so it is seen. The other way clears it, but then Fix must know which values were
+  typed, and the answers are for reference only.
+- **Removed, as no job reads them:** `reason_not_kept` (every date has its inputs: 522 listed, 523 stored);
+  Check's line for an order the sort rule would now put in another group (Fix never moves an order); the
+  SHA-256 of `summary.toml` (it is rebuilt); `printed_quantity` and `counted_quantity` (the row and its
+  content hold them); `Problem.batch_id` and `kept` (the printed row with the same Order ID says them).
 
 Not asked now: a slip whose item lines were not read gets no content and no warning, as today (0 such contents
 in the owner's data).
