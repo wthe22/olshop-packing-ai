@@ -117,7 +117,7 @@ test("a save's findings offer Save anyway; another change's only Discard", async
 
 test("each change reads in words of its own", () => {
   const day = "Mon, 23 Nov 2026";
-  const said = ["save", "amend", "undo", "make_again", "mark", "read_again", "fix", "migrate"].map((operation) =>
+  const said = ["save", "amend", "undo", "make_again", "mark", "fix", "migrate"].map((operation) =>
     words.what(operation, day, 5, "1-A Sepatu x2.pdf"),
   );
   assert.equal(new Set(said).size, said.length);

@@ -19,10 +19,10 @@ use crate::orders::{PageItem, UnseenLogo};
 use crate::record::{Area, CourierClue, Weight};
 use crate::rules::{FilterFields, FilterLine};
 use crate::slip::{SlipLine, read_slip};
-use crate::text::PageText;
+use crate::text::{LogoImage, PageText};
 use crate::workflows::Workflows;
 
-pub use self::courier::{CourierDoubt, DisabledFit, courier_doubt, disabled_fits};
+pub use self::courier::{CourierDoubt, CourierProblem, DisabledFit, courier_doubt, disabled_fits};
 pub use self::fingerprint::page_fingerprint;
 pub use self::left_out::{Given, GivenFields, LeftOutPage, PageAt, PageLeftOut, page_list};
 
@@ -38,6 +38,11 @@ pub struct Copy {
     pub tracking_id: Option<TrackingId>,
     pub courier: Option<CourierCode>,
     pub courier_clue: CourierClue,
+    /// The header images of its first page the rules do not know, by hash; none on a label whose
+    /// tracking ID is read after a caption, whose images are the buying channel's strips.
+    pub unknown_logos: Vec<String>,
+    /// The couriers its first page's clues point to when they name none; empty when they name one.
+    pub doubt: CourierDoubt,
     pub ship_by_date: Option<Date>,
     /// The receiver's area its first page prints.
     pub area: Area,
@@ -88,6 +93,26 @@ impl Copy {
         PageAt {
             input: self.input,
             page: self.page_start,
+        }
+    }
+
+    /// What its label leaves open about its courier, by what the label prints: a courier the owner
+    /// picked leaves the problem as it was. None when the clues name the courier. `passed_over`:
+    /// the header images the owner passed over for this batch, which say nothing.
+    pub fn courier_problem(&self, passed_over: &[String]) -> Option<CourierProblem> {
+        if (self.unknown_logos.iter()).any(|hash| !passed_over.contains(hash)) {
+            return Some(CourierProblem::UnknownLogo);
+        }
+        if self.courier.is_some() && !self.given.courier {
+            return None;
+        }
+        let mut named: Vec<&CourierCode> =
+            self.doubt.logos.iter().chain(&self.doubt.forms).collect();
+        named.sort();
+        named.dedup();
+        match named.len() {
+            0 | 1 => Some(CourierProblem::Unknown),
+            _ => Some(CourierProblem::Conflict),
         }
     }
 }
@@ -248,22 +273,31 @@ fn start_copy(
 ) -> Copy {
     // A captioned label's header images are the buying channel's strips: its caption names the
     // courier, and a strip named as a courier would unname every such label.
-    if found.caption.is_none() {
-        note_unseen(&mut read.unseen_logos, workflows, page, &order_id);
-    }
+    let unknown = match found.caption {
+        None => unknown_images(workflows, page),
+        Some(_) => Vec::new(),
+    };
+    note_unseen(&mut read.unseen_logos, &unknown, &order_id);
     let read_id = found.tracking_id;
     let given_id = given.tracking_ids.get(&at).filter(|_| read_id.is_none());
     let read_named = read_id.as_ref().map(|id| (id, found.caption));
     let (courier, courier_clue) = courier::name_label(workflows, page, read_named, given_id);
     let given_courier = given.couriers.get(&at).filter(|_| courier.is_none());
+    let tracking_id = read_id.or_else(|| given_id.cloned());
+    let doubt = match &courier {
+        Some(_) => CourierDoubt::default(),
+        None => doubt_of(workflows, page, tracking_id.as_ref()),
+    };
     Copy {
         order_id,
         input: at.input,
         page_start: at.page,
         page_end: at.page,
-        tracking_id: read_id.or_else(|| given_id.cloned()),
+        tracking_id,
         courier: courier.or_else(|| given_courier.cloned()),
         courier_clue,
+        unknown_logos: unknown.iter().map(|image| image.hash.clone()).collect(),
+        doubt,
         ship_by_date: find_ship_by(page, &workflows.ship_by),
         area: found.area,
         weight: find_weight(page),
@@ -314,18 +348,28 @@ fn is_split_slip(
         && (tracking_id.is_none() || *tracking_id == copy.tracking_id)
 }
 
-/// Count a header image no list knows, for the logo prompt.
-fn note_unseen(
-    unseen: &mut Vec<UnseenLogo>,
+/// What the clues of a page that names no courier point to: with no tracking ID no form is fitted,
+/// as an empty ID fits none, and the logos still name theirs.
+fn doubt_of(
     workflows: &Workflows,
-    page: &crate::text::PageText,
-    order_id: &OrderId,
-) {
-    for image in &page.logos {
-        let known = |hash: &String| workflows.knows_logo(hash);
-        if known(&image.hash) || image.appearance.as_ref().is_some_and(known) {
-            continue;
-        }
+    page: &PageText,
+    tracking_id: Option<&TrackingId>,
+) -> CourierDoubt {
+    let none = TrackingId::new("");
+    courier_doubt(workflows, page, tracking_id.unwrap_or(&none))
+}
+
+/// The header images of a page no list knows, by the hash of their bytes or of their appearance.
+fn unknown_images<'a>(workflows: &Workflows, page: &'a PageText) -> Vec<&'a LogoImage> {
+    let known = |hash: &String| workflows.knows_logo(hash);
+    (page.logos.iter())
+        .filter(|image| !known(&image.hash) && !image.appearance.as_ref().is_some_and(known))
+        .collect()
+}
+
+/// Count the header images no list knows, for the logo prompt.
+fn note_unseen(unseen: &mut Vec<UnseenLogo>, images: &[&LogoImage], order_id: &OrderId) {
+    for image in images {
         match unseen.iter_mut().find(|entry| entry.hash == image.hash) {
             Some(entry) => {
                 entry.pages += 1;

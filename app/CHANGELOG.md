@@ -61,6 +61,10 @@ Migration
   The date's card names the file. A missing `summary.toml` or `checksum.toml` is only a warning: the next
   change writes it again.
 
+### Stats page
+- [Improved] Summary of several dates reads each date's `summary.toml` alone
+  The figures are the same; a year of dates reads faster.
+
 ### Settings
 - [Changed] Check data's Fix never moves what was printed
   Fix writes the values the labels give into each saved page; the batch, group, output page and every
@@ -76,6 +80,9 @@ Migration
   `problems.toml`.
 - [Changed] `config.toml` names the sort rules as the dates do
   `sort_rules`, `groups` and `order_by`; every rule has its `order_by`.
+- [Improved] `problems.toml` keeps the three courier problems apart
+  An unknown logo, couriers that disagree and an unknown courier: `unknown_logo`, `courier_conflict`
+  and `unknown_courier`.
 
 ## 0.11.0-alpha.3 — 2026-12-18
 

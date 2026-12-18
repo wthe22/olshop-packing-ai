@@ -1,8 +1,10 @@
 //! Check data's Check and Fix (step 21) on the repeat fixture: a date checked as its files are, a
 //! group PDF that does not match noted and the Fix done, what differs from the labels named and put
-//! right, and what stops it: an input gone, a record file missing.
+//! right, the courier problems of the problems fixture kept by type, and what stops it: an input
+//! gone, a record file missing.
 
 use packing_batch::{CheckRequest, Checked, Difference, Field, FixOutcome, check_date, commit_fix};
+use packing_engine::ids::CourierCode;
 use packing_store::{
     CHECKSUM_TOML, DAY_TOML, ORDER_CONTENTS_CSV, PAGES_CSV, PROBLEMS_TOML, SUMMARY_TOML, StoreError,
 };
@@ -156,6 +158,66 @@ fn check_names_what_differs_from_the_labels_and_fix_puts_it_right() {
     committed(commit_fix(&mut day.files, checked.next).unwrap());
     assert_eq!(fs::read_to_string(&csv).unwrap(), text);
     assert!(day.check().unwrap().differences.is_empty());
+}
+
+#[test]
+fn a_fix_of_a_date_unchanged_writes_the_courier_problems_its_save_wrote() {
+    let Some(mut day) = day("batch-fix-couriers") else {
+        return skipped();
+    };
+    let rule = day.workflows.sort_rule("default").unwrap().clone();
+    let mut draft = (day.read(&[testdata("labels-problems.pdf")], &rule, None)).unwrap();
+    // The owner picks SiCepat for 805, whose J&T site and 12-digit ID name two couriers.
+    let conflict = (draft.copies.iter())
+        .find(|copy| copy.order_id.as_str() == "580000000000000805")
+        .unwrap()
+        .first_page();
+    draft
+        .given
+        .couriers
+        .insert(conflict, CourierCode::new("sicepat"));
+    draft.reclassify(&day.workflows).unwrap();
+    let record = saved(day.save(&draft, false)).record;
+    let courier_problems = |record: &BatchSaved| -> Vec<(String, String, Option<String>)> {
+        let kinds = ["unknown_logo", "unknown_courier", "courier_conflict"];
+        (record.warnings.iter())
+            .filter(|found| kinds.contains(&found.kind.as_str()))
+            .map(|found| {
+                let order = found.order_id.as_ref().unwrap().to_string();
+                (order, found.kind.as_str().to_string(), found.answer.clone())
+            })
+            .collect()
+    };
+    let problem = |order: &str, kind: &str, answer: Option<&str>| {
+        let order = format!("580000000000000{order}");
+        (order, kind.to_string(), answer.map(str::to_string))
+    };
+    assert_eq!(
+        courier_problems(&record),
+        [
+            problem("803", "unknown_courier", None),
+            problem("804", "unknown_courier", None),
+            problem("805", "courier_conflict", Some("sicepat")),
+        ],
+        "no clue, and clues that name two couriers, the courier picked its answer"
+    );
+
+    let checked = day.check().unwrap();
+    assert!(checked.differences.is_empty(), "{:?}", checked.differences);
+    committed(commit_fix(&mut day.files, checked.next).unwrap());
+    let opened = DateFiles::read(&day.folder).unwrap();
+    let fixed = &opened.day().live[&record.batch].saved;
+    let kinds = |problems: Vec<(String, String, Option<String>)>| -> Vec<(String, String)> {
+        problems
+            .into_iter()
+            .map(|(order, kind, _)| (order, kind))
+            .collect()
+    };
+    assert_eq!(
+        kinds(courier_problems(fixed)),
+        kinds(courier_problems(&record)),
+        "the labels read again give the same types"
+    );
 }
 
 #[test]

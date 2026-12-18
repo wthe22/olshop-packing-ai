@@ -59,6 +59,10 @@ export const startTexts = {
     changes: {
       "3.1": ["Added the shop names of each input PDF"],
       "3.2": ["Added the pages each batch left out"],
+      "4.0": [
+        "Each date is written as six files; every value saved or typed stays",
+        "The stored input PDFs are read once, for what older versions did not keep",
+      ],
     } as Record<string, readonly string[]>,
     migrate: "Migrate",
     readOnly: "Open read-only",
@@ -81,8 +85,6 @@ export const startTexts = {
           return `Making ${file ?? "a PDF"} of ${day} again`;
         case "mark":
           return `A mark on ${day}`;
-        case "read_again":
-          return `Reading the labels of ${day} again`;
         case "fix":
           return `Fixing ${day}`;
         case "migrate":

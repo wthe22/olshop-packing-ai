@@ -36,7 +36,7 @@ pub use seal::unseal;
 pub(crate) use seal::{seal_holds, sealed};
 pub use summary_toml::{
     BatchSummary, ContentSummary, CourierCount, GroupSummary, InputSummary, PageCount,
-    SUMMARY_TOML_SCHEMA, ShopSummary, SummaryToml, read_summary,
+    SUMMARY_TOML_SCHEMA, ShopSummary, SummaryToml, read_date_summary, read_summary,
 };
 pub(crate) use texts::texts;
 

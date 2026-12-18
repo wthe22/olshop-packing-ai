@@ -5,16 +5,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use packing_batch::Draft;
-use packing_engine::copies::{Copy, CourierDoubt, LeftOutPage, courier_doubt};
-use packing_engine::ids::{BatchId, CourierCode, TrackingId};
+use packing_engine::copies::{Copy, CourierProblem, LeftOutPage};
+use packing_engine::ids::{BatchId, CourierCode};
 use packing_engine::record::PageReason;
 use packing_engine::repeats::{LeftOutBecause, same_inputs};
 use packing_engine::workflows::{Workflows, courier_name};
 use serde::Serialize;
 
 use packing_engine::batch_record::page_reason;
-
-use super::questions::carries_unseen_logo;
 
 #[derive(Serialize)]
 pub struct ReportView {
@@ -163,7 +161,7 @@ pub(super) fn report(draft: &Draft, workflows: &Workflows, skipped: &[String]) -
     let mut order_rows = Vec::new();
     for &at in &draft.orders.kept {
         let copy = &draft.copies[at];
-        order_rows.push((at, copy_what(draft, copy, workflows, skipped)));
+        order_rows.push((at, copy_what(copy, workflows, skipped)));
     }
     let mut saved_in: BTreeMap<BatchId, BTreeSet<&str>> = BTreeMap::new();
     for left in &draft.orders.left_out {
@@ -264,29 +262,32 @@ fn waiting_picks(draft: &Draft) -> Vec<usize> {
         .collect()
 }
 
-/// What is wrong with a kept order's copy; none when nothing is. A label with an unknown logo is the
-/// logo's problem, not its courier's.
-fn copy_what(draft: &Draft, copy: &Copy, workflows: &Workflows, skipped: &[String]) -> Vec<What> {
+/// What is wrong with a kept order's copy; none when nothing is. Its courier's problem is the one
+/// its saved problems keep ([`Copy::courier_problem`]); one the owner answered shows among the
+/// values given.
+fn copy_what(copy: &Copy, workflows: &Workflows, skipped: &[String]) -> Vec<What> {
     let mut what = Vec::new();
-    let unseen = carries_unseen_logo(draft, copy, skipped);
-    if unseen {
+    let problem = copy.courier_problem(skipped);
+    if problem == Some(CourierProblem::UnknownLogo) {
         what.push(What::UnknownLogo);
     }
     if copy.tracking_id.is_none() {
         what.push(What::NoTrackingId);
     }
-    if copy.courier.is_none() && !unseen {
-        let doubt = doubt_of(draft, copy, workflows);
-        let name =
-            |code: &CourierCode| courier_name(&workflows.couriers, code.as_str()).to_string();
-        what.push(match doubt {
-            Some(doubt) if !doubt.logos.is_empty() || !doubt.forms.is_empty() => {
-                What::CourierDoubt {
-                    logos: doubt.logos.iter().map(name).collect(),
-                    forms: doubt.forms.iter().map(name).collect(),
-                }
-            }
-            _ => What::CourierUnknown,
+    let name = |code: &CourierCode| courier_name(&workflows.couriers, code.as_str()).to_string();
+    // Either courier problem shows the clues there are, one courier's or several.
+    let open = matches!(
+        problem,
+        Some(CourierProblem::Unknown | CourierProblem::Conflict)
+    );
+    if open && copy.courier.is_none() {
+        let doubt = &copy.doubt;
+        what.push(match doubt.logos.is_empty() && doubt.forms.is_empty() {
+            true => What::CourierUnknown,
+            false => What::CourierDoubt {
+                logos: doubt.logos.iter().map(name).collect(),
+                forms: doubt.forms.iter().map(name).collect(),
+            },
         });
     }
     let given = [
@@ -319,19 +320,6 @@ fn copy_what(draft: &Draft, copy: &Copy, workflows: &Workflows, skipped: &[Strin
         what.push(What::TotalDiffers { printed, sum });
     }
     what
-}
-
-/// What the clues of a copy with no courier say, as its courier question says them: with no tracking
-/// ID no form is fitted, as an empty ID fits none, and the logos still name theirs.
-pub(super) fn doubt_of(draft: &Draft, copy: &Copy, workflows: &Workflows) -> Option<CourierDoubt> {
-    let none = TrackingId::new("");
-    let tracking_id = copy.tracking_id.as_ref().unwrap_or(&none);
-    let first = usize::from(copy.page_start.saturating_sub(1));
-    let (_, _, page) = draft
-        .pages
-        .iter()
-        .find(|(input, page, _)| *input == copy.input && *page == first)?;
-    Some(courier_doubt(workflows, page, tracking_id))
 }
 
 /// Every file read with its rows in page order, the files it repeats and the batches that saved

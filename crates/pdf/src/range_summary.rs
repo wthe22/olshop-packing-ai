@@ -1,22 +1,46 @@
 //! The summary of several dates (range-summary.md), of every account or of one: each date's orders,
 //! units and batches, then over every date the accounts, the couriers, the units per item and the
-//! order contents. The dates are taken in one at a time and only their counts are kept, so a year of
-//! dates holds no order in memory. Drawn in the summary PDF's layout; nothing reads it back.
+//! order contents. The dates are taken in one at a time, each as its shops' counts, and only the
+//! counts are kept, so a year of dates holds no order in memory. Drawn in the summary PDF's layout;
+//! nothing reads it back.
 
 use std::collections::BTreeMap;
 
 use jiff::civil::Date;
-use packing_engine::accounts::Account;
-use packing_engine::record::{AccountCount, BatchSaved, account_counts};
+use packing_engine::ids::CourierCode;
+use packing_engine::orders::{short_name, shown_variation};
+use packing_engine::record::{AccountCount, OrderContent};
 use packing_engine::workflows::Courier;
 
-use crate::day_summary::content::{ContentTally, content_rows, contents_part, tally_contents};
+use crate::day_summary::content::{ContentTally, content_rows, contents_part};
 use crate::facts::{Row, Section, count};
 use crate::summary_pdf::content::{
-    CourierTally, PickTally, account_rows, counts as batch_counts, courier_tally_rows, pick_lines,
-    tally_couriers, tally_picks,
+    CourierTally, PickTally, account_rows, courier_tally_rows, pick_lines,
 };
 use crate::summary_view::{DayRow, Part, SummaryView, Totals};
+
+/// One shop's orders in a live batch of a date: the account that lists the shop, and its orders,
+/// by courier and by content.
+#[derive(Debug)]
+pub struct ShopOrders {
+    pub account: String,
+    pub orders: usize,
+    /// The orders of each courier code; none: the orders no clue named.
+    pub couriers: Vec<(Option<CourierCode>, usize)>,
+    /// The orders of each content; a content may come more than once.
+    pub contents: Vec<(OrderContent, usize)>,
+}
+
+impl ShopOrders {
+    fn units(&self) -> u32 {
+        (self.contents.iter())
+            .map(|(content, orders)| {
+                let each: u32 = content.items.iter().map(|i| u32::from(i.quantity)).sum();
+                each * *orders as u32
+            })
+            .sum()
+    }
+}
 
 /// What a summary of several dates is of.
 pub struct RangeFacts<'a> {
@@ -41,35 +65,51 @@ pub struct RangeTally {
 }
 
 impl RangeTally {
-    /// Take in a date's live batches (on an account's summary, that account's part of each), dates
-    /// oldest first. A batch without an order is not counted, nor a date without one.
-    pub fn add_date(&mut self, date: Date, records: &[&BatchSaved], accounts: &[Account]) {
-        let held: Vec<&BatchSaved> = records
-            .iter()
-            .copied()
-            .filter(|record| !record.orders.is_empty())
+    /// Take in a date's live batches, each as its shops (on an account's summary, that account's
+    /// shops), dates oldest first. A shop without an order is not counted, nor a batch or a date
+    /// without one.
+    pub fn add_date(&mut self, date: Date, batches: Vec<Vec<ShopOrders>>) {
+        let held: Vec<Vec<ShopOrders>> = (batches.into_iter())
+            .map(|shops| shops.into_iter().filter(|shop| shop.orders > 0).collect())
+            .filter(|shops: &Vec<ShopOrders>| !shops.is_empty())
             .collect();
         if held.is_empty() {
             return;
         }
-        for each in account_counts(held.iter().copied(), accounts) {
-            let (orders, units) = self.accounts.entry(each.account).or_default();
-            *orders += each.orders;
-            *units += each.units;
-        }
-        tally_couriers(
-            &mut self.couriers,
-            held.iter().flat_map(|record| &record.orders),
-        );
-        tally_picks(&mut self.picks, held.iter().copied());
-        tally_contents(&mut self.contents, held.iter().copied());
-        let counts: Vec<_> = held.iter().map(|record| batch_counts(record)).collect();
-        self.days.push(DayRow {
+        let mut day = DayRow {
             date,
-            orders: counts.iter().map(|c| c.orders).sum(),
-            units: counts.iter().map(|c| c.units).sum(),
+            orders: 0,
+            units: 0,
             batches: held.len(),
-        });
+        };
+        for shop in held.into_iter().flatten() {
+            let units = shop.units();
+            day.orders += shop.orders;
+            day.units += units;
+            self.add_shop(shop, units);
+        }
+        self.days.push(day);
+    }
+
+    fn add_shop(&mut self, shop: ShopOrders, units: u32) {
+        let (orders, all_units) = self.accounts.entry(shop.account).or_default();
+        *orders += shop.orders;
+        *all_units += units;
+        for (courier, orders) in shop.couriers {
+            *self.couriers.entry(courier).or_default() += orders;
+        }
+        for (content, orders) in shop.contents {
+            for item in &content.items {
+                let key = (
+                    short_name(&item.name).to_string(),
+                    shown_variation(&item.variant).to_string(),
+                    item.name.clone(),
+                    item.variant.clone(),
+                );
+                *self.picks.entry(key).or_default() += i64::from(item.quantity) * orders as i64;
+            }
+            *self.contents.entry(content).or_default() += orders;
+        }
     }
 
     /// The summary as its parts: the dates, the accounts (on the summary of all accounts), the

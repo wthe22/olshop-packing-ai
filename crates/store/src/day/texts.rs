@@ -24,10 +24,6 @@ pub(crate) fn texts(day: &Day) -> [(&'static str, String); 6] {
     let mut contents = Contents::of(day);
     let mut rows: BTreeMap<(u8, u16), PageRow> = BTreeMap::new();
     let mut problems = Problems::default();
-    let mut summary = SummaryToml {
-        schema: SUMMARY_TOML_SCHEMA.to_string(),
-        batches: Numbered::default(),
-    };
     for (&batch, live) in &day.live {
         let saved = &live.saved;
         for input in &saved.inputs {
@@ -38,21 +34,11 @@ pub(crate) fn texts(day: &Day) -> [(&'static str, String); 6] {
                 );
             }
         }
-        let content_ids: Vec<u16> = live.content_ids.clone();
-        print_rows(saved, &content_ids, &mut rows);
+        print_rows(saved, &live.content_ids, &mut rows);
         left_out_rows(saved, &mut contents, &mut rows);
         problems.of_batch(saved);
-        let facts = BatchFacts {
-            saved,
-            content_ids: &content_ids,
-            left_out: &problems.left_out,
-            problems: &problems.kinds,
-        };
-        summary
-            .batches
-            .0
-            .push((u16::from(batch.get()), summary_toml::batch_summary(&facts)));
     }
+    let summary = summary_of(day);
     let pages = pages_csv::text_of(rows.values());
     let contents = contents_csv::text_of(&contents.named);
     let problems = problems_toml::text_of(&problems.root());
@@ -69,6 +55,26 @@ pub(crate) fn texts(day: &Day) -> [(&'static str, String); 6] {
         (CHECKSUM_TOML, checksum),
         (DAY_TOML, day_toml(day)),
     ]
+}
+
+/// The date's `summary.toml` as a change writes it, counted from its live batches.
+pub(super) fn summary_of(day: &Day) -> SummaryToml {
+    let mut problems = Problems::default();
+    let mut batches = Vec::new();
+    for (&batch, live) in &day.live {
+        problems.of_batch(&live.saved);
+        let facts = BatchFacts {
+            saved: &live.saved,
+            content_ids: &live.content_ids,
+            left_out: &problems.left_out,
+            problems: &problems.kinds,
+        };
+        batches.push((u16::from(batch.get()), summary_toml::batch_summary(&facts)));
+    }
+    SummaryToml {
+        schema: SUMMARY_TOML_SCHEMA.to_string(),
+        batches: Numbered(batches),
+    }
 }
 
 /// `day.toml`, sealed.

@@ -2,8 +2,9 @@
 
 **Stats** in the title bar opens the figures of several dates over the current screen
 ([D-UI-27](../decisions/ui-screens.md)): how much was packed over a week, a month or every date, of every
-account or of one. It is read from the dates' files and writes nothing into the data folder, so it also works
-in read-only mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where the owner chooses
+account or of one. It is read from each date's `day.toml` and `summary.toml`
+([files](../data/files.md#summarytoml)) and writes nothing into the data folder, so it also works in read-only
+mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where the owner chooses
 ([range summary PDF](../labels/range-summary.md)).
 
 ```

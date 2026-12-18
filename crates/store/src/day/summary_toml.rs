@@ -1,5 +1,6 @@
 //! `summary.toml`: every count a summary shows, so the panel, Stats and a summary of many dates read
-//! it alone. Kept for speed: counted from the date's other files by every change that writes them.
+//! it alone. Kept for speed: counted from the date's other files by every change that writes them,
+//! and by a reader that finds it missing, which writes nothing.
 
 use std::collections::BTreeMap;
 
@@ -10,6 +11,10 @@ use packing_engine::schema::Schema;
 use serde::{Deserialize, Serialize};
 
 use super::numbered::Numbered;
+use super::texts::summary_of;
+use super::{DAY_TOML, SUMMARY_TOML, read_day_head};
+use crate::StoreError;
+use crate::date::{DateFiles, DateFolder, read_text};
 
 pub const SUMMARY_TOML_SCHEMA: Schema = Schema::new(1, 0);
 
@@ -88,6 +93,13 @@ pub struct ContentSummary {
     pub first_output_page: u16,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub items: Vec<ItemPick>,
+}
+
+impl ShopSummary {
+    /// The shop's name; none for the orders with no sender, which the file names `""`.
+    pub fn name(&self) -> Option<&str> {
+        Some(self.shop.as_str()).filter(|name| !name.is_empty())
+    }
 }
 
 impl SummaryToml {
@@ -321,4 +333,25 @@ pub(super) fn text_of(summary: &SummaryToml) -> String {
 /// The file read; none when it does not.
 pub fn read_summary(text: &str) -> Option<SummaryToml> {
     toml::from_str(text).ok()
+}
+
+/// A date's summary: its `summary.toml`, or, when that is missing or does not read, counted from
+/// the date's files as a change would write it, writing nothing. None for a date without
+/// `day.toml`, or whose `day.toml` (or, counted, another file) is damaged.
+pub fn read_date_summary(folder: &DateFolder) -> Result<Option<SummaryToml>, StoreError> {
+    let dir = folder.dir();
+    let Some(day) = read_text(&dir.join(DAY_TOML))? else {
+        return Ok(None);
+    };
+    if read_day_head(folder.date(), &day).is_err() {
+        return Ok(None);
+    }
+    if let Some(summary) = read_text(&dir.join(SUMMARY_TOML))?
+        .as_deref()
+        .and_then(read_summary)
+    {
+        return Ok(Some(summary));
+    }
+    let files = DateFiles::read(folder)?;
+    Ok(files.damage().is_none().then(|| summary_of(files.day())))
 }

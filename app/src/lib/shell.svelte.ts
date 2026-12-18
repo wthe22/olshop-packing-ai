@@ -107,7 +107,7 @@ export class Shell {
   writing = $state(false);
   // **Print**, *Sent*, the **Printed** tick, *Open* and **Restore** on the Day screen's outputs.
   readonly outputs = new DayOutputs(this);
-  // A file of the date changed outside the program, **Check data** and **Read labels again**.
+  // A file of the date changed outside the program or missing, and its **Read only** answer.
   readonly dateFiles = new DayFiles(this);
   // **Archive** of a date or a range, and the archive at start.
   readonly archiving = new Archiving(this);

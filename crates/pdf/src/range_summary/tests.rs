@@ -1,54 +1,50 @@
 use jiff::civil::date;
-use packing_engine::accounts::Account;
 use packing_engine::ids::CourierCode;
-use packing_engine::record::{BatchSaved, OutputFile};
 use packing_engine::workflows::Courier;
 use testkit::{TempDir, batch, vendor_dir};
 
-use super::{RangeFacts, RangeTally};
+use super::{RangeFacts, RangeTally, ShopOrders};
 use crate::facts::Row;
 use crate::summary_pdf::content::{ContentRow, ItemLine};
 use crate::summary_pdf::tests::printed;
 use crate::summary_pdf::write_view;
 use crate::summary_view::{DayRow, Part, Pick, SummaryView, Totals};
 
+const JNT: &str = "jnt-express";
+
 fn couriers() -> Vec<Courier> {
     vec![Courier {
-        code: CourierCode::new("jnt-express"),
+        code: CourierCode::new(JNT),
         name: "J&T Express".into(),
     }]
 }
 
-fn accounts() -> Vec<Account> {
-    vec![Account {
-        name: "Toko Alfa".into(),
-        shops: vec!["Toko Alfa".into()],
+/// A batch of testkit's three orders of Toko Alfa (two of one content, one of another), `unknown`
+/// of them with no courier.
+fn shops(unknown: usize) -> Vec<ShopOrders> {
+    let contents = batch(1, Vec::new()).contents;
+    let couriers = [(Some(CourierCode::new(JNT)), 3 - unknown), (None, unknown)];
+    vec![ShopOrders {
+        account: "Toko Alfa".into(),
+        orders: 3,
+        couriers: couriers.into_iter().filter(|(_, n)| *n > 0).collect(),
+        contents: vec![(contents[0].clone(), 2), (contents[1].clone(), 1)],
     }]
 }
 
-/// Batch `n` of three orders (two of one content, one of another), with a group PDF.
-fn record(n: u8) -> BatchSaved {
-    batch(
-        n,
-        vec![OutputFile {
-            file: format!("{n}-A Sepatu x2.pdf"),
-            group: Some("A".into()),
-        }],
-    )
-}
-
 /// Wed, 7 Oct with two batches and Fri, 9 Oct with one, one of its orders with no courier; Thu,
-/// 8 Oct has a batch without an order.
+/// 8 Oct has a batch whose one shop has no order (only a copy left out).
 fn view(account: Option<&str>) -> SummaryView {
-    let (first, second, mut third) = (record(1), record(2), record(1));
-    third.orders[2].courier = None;
-    let mut empty = record(1);
-    empty.orders.clear();
+    let no_order = ShopOrders {
+        orders: 0,
+        couriers: Vec::new(),
+        contents: Vec::new(),
+        ..shops(0).remove(0)
+    };
     let mut tally = RangeTally::default();
-    let accounts = accounts();
-    tally.add_date(date(2026, 10, 7), &[&first, &second], &accounts);
-    tally.add_date(date(2026, 10, 8), &[&empty], &accounts);
-    tally.add_date(date(2026, 10, 9), &[&third], &accounts);
+    tally.add_date(date(2026, 10, 7), vec![shops(0), shops(0)]);
+    tally.add_date(date(2026, 10, 8), vec![vec![no_order]]);
+    tally.add_date(date(2026, 10, 9), vec![shops(1)]);
     tally.view(&RangeFacts {
         from: date(2026, 10, 1),
         to: date(2026, 10, 9),

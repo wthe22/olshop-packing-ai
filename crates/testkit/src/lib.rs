@@ -9,7 +9,7 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use packing_engine::accounts::{Account, OrderAccount};
-use packing_engine::copies::{Copy, GivenFields};
+use packing_engine::copies::{Copy, CourierDoubt, GivenFields};
 use packing_engine::ids::OrderId;
 use packing_engine::record::{Area, CourierClue, CourierClueKind, Weight};
 use packing_engine::slip::SlipLine;
@@ -121,6 +121,8 @@ pub fn copy(order_id: &str, input: usize, page: u16, lines: Vec<SlipLine>) -> Co
             value: None,
             form: None,
         },
+        unknown_logos: Vec::new(),
+        doubt: CourierDoubt::default(),
         ship_by_date: None,
         area: Area::default(),
         weight: Weight::NotPrinted,

@@ -1,7 +1,7 @@
-//! The summary of several dates (range-summary.md), of every account or of one: the dates of the
-//! range read from disk one at a time, each counted and let go, so memory does not grow with the
-//! data folder; and its PDF, saved on request where the owner chooses, never into the data folder.
-//! It changes nothing in the dates' files.
+//! The summary of several dates (range-summary.md), of every account or of one: the range's dates
+//! read from disk one at a time, each from its `summary.toml` alone, counted and let go, so memory
+//! does not grow with the data folder; and its PDF, saved on request where the owner chooses, never
+//! into the data folder. It changes nothing in the dates' files.
 
 use std::collections::BTreeSet;
 use std::ops::RangeInclusive;
@@ -9,14 +9,14 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use jiff::civil::Date;
-use packing_engine::accounts::Account;
-use packing_engine::record::{BatchSaved, account_counts, of_account};
+use packing_engine::accounts::{Account, account_of_shop};
+use packing_engine::record::OrderContent;
 use packing_engine::workflows::Courier;
-use packing_pdf::range_summary::{RangeFacts, RangeTally};
+use packing_pdf::range_summary::{RangeFacts, RangeTally, ShopOrders};
 use packing_pdf::summary_pdf::write_view;
 use packing_pdf::summary_view::SummaryView;
 use packing_pdf::worker::PdfWorker;
-use packing_store::{DateFiles, DateFolder, dates};
+use packing_store::{DateFolder, ShopSummary, SummaryToml, dates, read_date_summary};
 
 use crate::BatchError;
 use crate::summaries::{flatten, now, partial_of, replace};
@@ -71,23 +71,11 @@ pub fn range_summary(
         if stop.load(Ordering::Relaxed) {
             return Ok(None);
         }
-        let files = DateFiles::read(&DateFolder::new(request.data_dir, *date))?;
-        if files.damage().is_none() {
-            let whole: Vec<&BatchSaved> =
-                files.day().live.values().map(|live| &live.saved).collect();
-            let counts = account_counts(whole.iter().copied(), request.accounts);
-            names.extend(counts.into_iter().map(|count| count.account));
-            match request.account {
-                None => tally.add_date(*date, &whole, request.accounts),
-                Some(account) => {
-                    let mine: Vec<BatchSaved> = whole
-                        .iter()
-                        .map(|record| of_account(record, account, request.accounts))
-                        .collect();
-                    let mine: Vec<&BatchSaved> = mine.iter().collect();
-                    tally.add_date(*date, &mine, request.accounts);
-                }
-            }
+        if let Some(summary) = read_date_summary(&DateFolder::new(request.data_dir, *date))? {
+            let batches = batch_shops(summary, request.accounts);
+            let with_orders = batches.iter().flatten().filter(|shop| shop.orders > 0);
+            names.extend(with_orders.map(|shop| shop.account.clone()));
+            tally.add_date(*date, of_account(batches, request.account));
         }
         read(done + 1, shown.len());
     }
@@ -103,6 +91,54 @@ pub fn range_summary(
         to,
         accounts: names.into_iter().collect(),
     }))
+}
+
+/// Each live batch of a date's summary as its shops, each with the account that lists it.
+fn batch_shops(summary: SummaryToml, accounts: &[Account]) -> Vec<Vec<ShopOrders>> {
+    (summary.batches.0.into_iter())
+        .map(|(_, batch)| {
+            (batch.shops.into_iter())
+                .map(|shop| shop_orders(shop, accounts))
+                .collect()
+        })
+        .collect()
+}
+
+fn shop_orders(shop: ShopSummary, accounts: &[Account]) -> ShopOrders {
+    let account = account_of_shop(shop.name(), accounts).to_string();
+    let couriers = (shop.couriers.into_iter())
+        .map(|courier| (courier.courier_code, usize::from(courier.order_count)))
+        .collect();
+    let runs = shop
+        .groups
+        .into_iter()
+        .flat_map(|group| group.order_contents);
+    let contents = runs
+        .map(|run| {
+            let content = OrderContent { items: run.items };
+            (content, usize::from(run.order_count))
+        })
+        .collect();
+    ShopOrders {
+        account,
+        orders: usize::from(shop.order_count),
+        couriers,
+        contents,
+    }
+}
+
+/// On an account's summary, each batch's shops of that account.
+fn of_account(batches: Vec<Vec<ShopOrders>>, account: Option<&str>) -> Vec<Vec<ShopOrders>> {
+    let Some(account) = account else {
+        return batches;
+    };
+    (batches.into_iter())
+        .map(|shops| {
+            (shops.into_iter())
+                .filter(|shop| shop.account == account)
+                .collect()
+        })
+        .collect()
 }
 
 /// Save a summary of several dates as a PDF at `target`, through a `.partial` file renamed over

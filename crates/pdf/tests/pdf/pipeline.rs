@@ -176,15 +176,15 @@ fn the_repeat_fixture_reads_plans_and_records_as_its_answer() {
             ),
         ]
     );
-    let warned: Vec<(Option<u8>, bool)> = saved
+    let warned: Vec<(Option<u8>, &str)> = saved
         .warnings
         .iter()
-        .map(|f| (f.pdf.map(PdfId::get), f.text.starts_with("Courier unknown")))
+        .map(|f| (f.pdf.map(PdfId::get), f.kind.as_str()))
         .collect();
     assert_eq!(
         warned,
-        [(Some(1), true)],
-        "SiCepat's form alone names nothing"
+        [(Some(1), "unknown_courier")],
+        "SiCepat's form alone names one courier, which does not decide it"
     );
 
     // Its orders are the already-saved set of a next batch.

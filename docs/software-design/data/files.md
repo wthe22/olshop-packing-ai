@@ -282,8 +282,8 @@ Problem {
 |---|---|---|
 | `unknown_logo` | a problem: a logo `parser.toml` does not know | none |
 | `no_order_id` | a problem | the Order ID typed; none: the copy left out, its row in no group |
-| `unknown_courier` | a problem: no clue names a courier | the courier picked |
-| `courier_conflict` | a problem: the clues name different couriers; the clues are not stored, the page is the trace ([D-LABEL-29](../decisions/label.md)) | the courier picked |
+| `unknown_courier` | a problem: no clue names a courier, or one courier alone that does not decide it | the courier picked |
+| `courier_conflict` | a problem: the clues name two or more different couriers; the clues are not stored, the page is the trace ([D-LABEL-29](../decisions/label.md)) | the courier picked |
 | `no_tracking_id` | a problem; after a Fix, only where the cell is still empty | the tracking ID typed; none: saved without one |
 | `changed_copies` | a problem: an order whose copies differ, on each copy left out when none was printed | none |
 | `saved_earlier` | left out: saved in another batch of this date, the printed row with the same Order ID (the 7 dates before are checked, never stored) | none |
@@ -301,8 +301,8 @@ account* (the shop against `config.toml`'s accounts) and *changed outside the pr
 
 Every count of each batch, counted from `pages.csv`, `problems.toml` and `order-contents.csv`, with a
 group's name from `day.toml`: kept for speed, written again by every change that changes it, and counted
-again by the verifier. The panel's count of a date's orders is read from it; without it, the orders are
-counted from the other files. Units are the picks summed. Batch 2 of the example:
+again by the verifier. The panel's count of a date's orders and the Stats page's figures are read from
+it; without it, they are counted from the other files in memory, and nothing is written. Units are the picks summed. Batch 2 of the example:
 
 ```toml
 schema = "1.0"

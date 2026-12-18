@@ -24,6 +24,7 @@ pub fn finding_text(kind: &str, named: &Named<'_>) -> String {
                  Check that order's slip when packing."
             )
         }
+        "unknown_logo" => format!("Unknown logo on the label of {label}."),
         "unknown_courier" => format!(
             "Courier unknown for {label}. It is sorted normally; only a filter on courier cannot \
              see it."

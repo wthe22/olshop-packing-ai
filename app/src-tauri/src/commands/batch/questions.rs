@@ -7,7 +7,9 @@
 use std::collections::BTreeMap;
 
 use packing_batch::Draft;
-use packing_engine::copies::{Copy, Given, PageAt, PageLeftOut, courier_doubt, read_copies};
+use packing_engine::copies::{
+    Copy, CourierProblem, Given, PageAt, PageLeftOut, courier_doubt, read_copies,
+};
 use packing_engine::ids::{CourierCode, OrderId, TrackingId};
 use packing_engine::label::{Caption, find_order_id, guess_order_id, guess_tracking_id};
 use packing_engine::orders::PageItem;
@@ -117,18 +119,6 @@ pub(super) fn questions(draft: &Draft, workflows: &Workflows, skipped: &[String]
     }
 }
 
-/// Whether the copy's label carries a header image the rules do not know, other than those passed
-/// over for this batch.
-pub(super) fn carries_unseen_logo(draft: &Draft, copy: &Copy, skipped: &[String]) -> bool {
-    let Some(page) = page_text(draft, copy.first_page()) else {
-        return false;
-    };
-    page.logos.iter().any(|logo| {
-        !skipped.contains(&logo.hash)
-            && (draft.unseen_logos.iter()).any(|unseen| unseen.hash == logo.hash)
-    })
-}
-
 fn file_name(draft: &Draft, input: usize) -> String {
     draft
         .files
@@ -232,17 +222,11 @@ fn courier_questions(
     let name = |code: &CourierCode| courier_name(&workflows.couriers, code.as_str()).to_string();
     let mut groups: BTreeMap<String, CourierQuestion> = BTreeMap::new();
     for copy in kept(draft).filter(|copy| copy.courier.is_none()) {
-        let Some(page) = page_text(draft, copy.first_page()) else {
-            continue;
-        };
-        if carries_unseen_logo(draft, copy, skipped) {
+        if copy.courier_problem(skipped) == Some(CourierProblem::UnknownLogo) {
             continue;
         }
-        // With no tracking ID no form is fitted: an empty ID fits none.
-        let none = TrackingId::new("");
-        let doubt = courier_doubt(workflows, page, copy.tracking_id.as_ref().unwrap_or(&none));
-        let logos: Vec<String> = doubt.logos.iter().map(name).collect();
-        let forms: Vec<String> = doubt.forms.iter().map(name).collect();
+        let logos: Vec<String> = copy.doubt.logos.iter().map(name).collect();
+        let forms: Vec<String> = copy.doubt.forms.iter().map(name).collect();
         let key = format!("{}|{}", logos.join(","), forms.join(","));
         groups
             .entry(key.clone())

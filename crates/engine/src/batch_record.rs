@@ -2,7 +2,7 @@
 //! inputs, the plan as used, the distinct contents, the orders in printing order, the copies and
 //! pages left out and the read's findings. The outputs come from whoever wrote them.
 
-use crate::copies::{Copy, LeftOutPage, PageLeftOut};
+use crate::copies::{Copy, CourierProblem, LeftOutPage, PageLeftOut};
 use crate::ids::{BatchId, OrderId};
 use crate::record::{
     BatchSaved, CopyRead, Finding, FindingKind, InputPdf, LeftOutCopy, LeftOutPages, LeftOutReason,
@@ -149,9 +149,10 @@ pub fn page_reason(reason: &PageLeftOut) -> PageReason {
 }
 
 /// The read's warnings of the orders kept, one per order and kind, in reading order: a printed
-/// total that differs from the lines, a courier not named, no tracking ID (an instant-service
-/// label prints none and is not warned), no packing slip, a split label, a value the owner gave,
-/// and a ship-by date or area not read; then each page kept with an order that shows no label.
+/// total that differs from the lines, a logo the rules do not know or a courier not named, no
+/// tracking ID (an instant-service label prints none and is not warned), no packing slip, a split
+/// label, a value the owner gave, and a ship-by date or area not read; then each page kept with an
+/// order that shows no label.
 pub fn read_findings(copies: &[Copy], kept: &[usize], inputs: &[InputPdf]) -> Vec<Finding> {
     let mut findings = Vec::new();
     for &at in kept {
@@ -196,9 +197,16 @@ fn kinds_of(copy: &Copy) -> Vec<(&'static str, Option<String>)> {
     if copy.total_differs().is_some() {
         found.push(("qty_total_differs", None));
     }
-    if copy.courier.is_none() || given.courier {
-        let courier = copy.courier.as_ref().map(ToString::to_string);
-        found.push(("unknown_courier", answer(given.courier, courier)));
+    if let Some(problem) = copy.courier_problem(&[]) {
+        let picked = answer(
+            given.courier,
+            copy.courier.as_ref().map(ToString::to_string),
+        );
+        found.push(match problem {
+            CourierProblem::UnknownLogo => ("unknown_logo", None),
+            CourierProblem::Unknown => ("unknown_courier", picked),
+            CourierProblem::Conflict => ("courier_conflict", picked),
+        });
     }
     if copy.tracking_id.is_none() || given.tracking_id {
         let tracking_id = copy.tracking_id.as_ref().map(ToString::to_string);

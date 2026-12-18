@@ -259,10 +259,22 @@ pub(super) fn logo_named(
 /// What a page's clues say when they name no courier, for the owner's question: the couriers its
 /// header images name, each once in the order printed (two when they disagree), and the couriers
 /// a tracking-ID form of `tracking_id` fits.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CourierDoubt {
     pub logos: Vec<CourierCode>,
     pub forms: Vec<CourierCode>,
+}
+
+/// What a label leaves open about its courier: one rule for the read's report and questions and
+/// for the problems a save keeps ([`Copy::courier_problem`](super::Copy::courier_problem)).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CourierProblem {
+    /// It carries a header image the rules do not know: the logo's problem, not its courier's.
+    UnknownLogo,
+    /// No clue points to a courier, or the clues point to one courier alone that did not decide it.
+    Unknown,
+    /// The clues point to two or more different couriers: the copy's doubt says which.
+    Conflict,
 }
 
 pub fn courier_doubt(
