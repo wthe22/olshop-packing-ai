@@ -7,8 +7,9 @@ snapshots, summary". The goal: "to be able to reparse/fix batch or dates in case
 and "each file has clear scope and no messy reads everywhere".
 
 Review 2 (2026-12-18) fixed four faults: a reread could move a printed order, drop an answer, leave a reprint
-pointing at nothing, and stop halfway with old and new files mixed. It is drawn on the recommended answers of
-the choices that wait for the owner, [Q1 to Q8](#waits-for-the-owner) at the end; Q6 to Q8 can wait.
+pointing at nothing, and stop halfway with old and new files mixed. The owner answered Q1 to Q5 on
+2026-12-18, each as recommended ([the owner's answers](#the-owners-answers)); Q6 to Q8
+[wait](#waits-for-the-owner), and can wait until the build.
 
 ## The files
 
@@ -605,27 +606,30 @@ add about 5 KB.
 - 3 reprints, 5 orders in them. 11 batches amended. No batch saved anyway; no warnings or errors stored; no
   input in two batches; no Order ID twice on a date.
 
-## Waits for the owner
+## The owner's answers
 
-The draft is drawn on each recommendation.
+The owner's words (2026-12-18): "q1 no, q2 keep, q3 stop, q4 keep, q5 warn". Each is the recommendation the
+draft was drawn on, so the draft keeps its shape.
 
-- **Q1.** May a reread move an order to another group, or to another place in its group PDF? **Recommended: no.**
+- **Q1.** May a reread move an order to another group, or to another place in its group PDF? **No.**
   It stays where it was printed and is listed (`placed_otherwise`); no printed PDF changes. If yes, a group
   PDF it changes keeps its *Sent* and its printed tick (the owner's choice, 2026-12-18), and the reread
   writes `day.toml` (the groups' pages), against "day.toml unchanged" in R-APP-21.
-- **Q2.** A reread finds a new problem that needs an answer: **recommended: keep the page as saved, and list
-  it** (`kept_as_saved`).
-- **Q3.** A reread fails the verifier: **recommended: stop, with nothing written, when the printed files fail
-  (V2 the inputs, V5 the group PDFs); list what the read's own checks find (V3, V4).** Stopping on those too
+- **Q2.** A reread finds a new problem that needs an answer: **keep the page as saved, and list it**
+  (`kept_as_saved`).
+- **Q3.** A reread fails the verifier: **stop, with nothing written, when the printed files fail (V2 the
+  inputs, V5 the group PDFs); list what the read's own checks find (V3, V4)**, as recommended. Stopping on those too
   would keep a date from ever being read again once a fix makes an Order ID equal one in another batch, or
   splits a copy otherwise.
-- **Q4.** The migration: **recommended: keep the saved and hand-typed values**, and take only what is missing
+- **Q4.** The migration: **keep the saved and hand-typed values**, and take only what is missing
   from the inputs. Its cost: 3.2 does not record which values were typed, so one becomes an answer only
   where the migration's read raises a problem; any other saved value lasts until the date is read again.
 - **Q5.** A reread meets an input whose bytes are not its SHA-256 (a file replaced by hand). The owner's
-  D-APP-68 says "dont enforce hash match, just warn". **Recommended: warn, as D-APP-68 says**, and stop only
+  D-APP-68 says "dont enforce hash match, just warn". **Warn, as D-APP-68 says**, and stop only
   when its page count differs or a group PDF it printed into is gone, since the printed pages are found by
   page number and V5 then cannot check them.
+
+## Waits for the owner
 
 These three can wait until the build: each is a rule or one field, cheap to add in the same alpha.
 
@@ -640,5 +644,8 @@ These three can wait until the build: each is a rule or one field, cheap to add 
   batch's `modify_time`, checked when a date opens**; a reread leaves both as they are.
 
 Not asked now: a typed value the fixed read finds otherwise (JY0000005678 typed, JY0000005679
-read) wins without a word; and a reread that corrects an Order ID leaves the v0.11 reminders as they were
-marked. Both are cheap to add later.
+read) wins without a word; a line listing both is cheap to add later.
+
+The reminders (v0.11, [D-APP-66](../software-design/decisions/reminders.md)) wait for the owner's own design:
+"for reminders i need to think about how it will work first in details" (2026-12-18). How a reread meets a
+reminder whose Order ID it corrects is settled with that design.
