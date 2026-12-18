@@ -9,7 +9,16 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-18)
 
-- **Handoff of 2026-12-18 (latest) — v0.11.0-alpha.3 for the owner's try.** On branch `v0.11`: every
+- **Handoff of 2026-12-18 (latest) — the date files draft after review 3.**
+  [day-toml-draft.md](../../reviews/day-toml-draft.md) has the owner's review 3: the printed pages in
+  `output-pages.csv`, `pages.csv` named `input-pages.csv`, the files' SHA-256 in `checksum.toml` (Q10),
+  `order-contents.csv`, no content ID counter (Q11). The schema-reviewer walked it three times after the
+  owner's "im done reviewing for now"; the fixes are in. To answer in chat: Q12, Q13 and Q15, which shape the
+  draft; Q6, Q14 and Q16 can wait until the build. Each answer goes into the draft's *The owner's answers*.
+  Nothing is built until the owner says the draft is ready; then it goes into `software-design/data/` and
+  `decisions/` with the decisions it names under *What it changes*, and is built in one alpha with its
+  migration. The reminders wait for the owner's own design.
+- **Handoff of 2026-12-18 — v0.11.0-alpha.3 for the owner's try.** On branch `v0.11`: every
   parse rule set from the app, at the owner's "q4 yes"
   ([D-UI-53](../../software-design/decisions/ui-screens.md)): **Move to** on a logo, an **Example ID** box under
   the patterns, *Read after* in **Add form** and **Change form** (**Save** checks it reads the ID on that
@@ -34,16 +43,10 @@ The status block holds the handoffs since the last release, newest first. A rele
   unread until the date files' migration drops them. What to try: `Packing-v0.11.0-alpha.2.7z` on a copy of
   the data folder: a batch with a logo question, then Search, **Open**, **Print**. Q-APP-32 and Q-APP-33
   are answered (D-APP-70, D-UI-53). `v0.11` goes into `main` once the owner has tried it.
-- **Handoff of 2026-12-18 — the date files draft.** [day-toml-draft.md](../../reviews/day-toml-draft.md)
-  has the owner's answers to Q1 to Q5 (each as recommended). Q6 and Q8 can wait until the build; Q7
-  went with the reprints. Nothing is
-  built until the owner says the draft is ready; then it goes into `software-design/data/` and `decisions/`.
-  The reminders wait for the owner's own design: "for reminders i need to think about how it will work first
-  in details" (2026-12-18).
 - **v0.11 is built on branch `v0.11`, in this checkout** (the owner's words of 2026-12-18: "do it here";
   "v0.10 is done, now it will be on v0.11"). The owner's words of 2026-12-17: "start a new branch for v0.11
   dev", "schema change and major breaking stuffs should be v0.11". **Not started:** the date files wait for
-  the owner's draft ("still drafting"), the reminders' file name is open ("tbd").
+  the owner's yes on the draft, the reminders' file name is open ("tbd").
 - **Next, once v0.10.0 is released: v0.11, reminders** ([v0.11-reminders.md](v0.11-reminders.md)). The
   owner's words of 2026-12-17: "this will only be a plan for the future": nothing of it is built in a
   v0.10 build. The owner chose a new file for the reminders, its name still open
@@ -59,9 +62,8 @@ The status block holds the handoffs since the last release, newest first. A rele
   filter reads ([day-toml-draft.md](../../reviews/day-toml-draft.md), *Who reads what*).
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
-- **Question for the owner (open).** Drop `summary_pdf_path` from `day.toml` in the same migration as the
-  planned `orders.csv` column change? It is empty for new batches and ignored on older ones. Default: yes,
-  once the owner confirms the `orders.csv` columns.
+- **Question for the owner (open).** Drop `summary_pdf_path` from `day.toml`? It is now Q14 of the date
+  files draft, with the input's size and times.
 
 ## Where to work
 
