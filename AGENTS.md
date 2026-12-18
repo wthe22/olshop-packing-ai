@@ -8,6 +8,7 @@ first unfinished task, its file in `docs/development/plan/`, is the work), then 
 |---|---|
 | Any code, and every subagent you start (name it in the instruction) | `docs/development/code-rules.md` |
 | A change the owner sees | `docs/development/ui-rules.md` |
+| A change to stored data: a file, a field, a rules file | `docs/development/schema-rules.md` |
 | Tests and coverage | `docs/development/testing.md`, `crate-tests.md`, `coverage.md` |
 | Docs: which folder, IDs, writing | `docs/README.md` |
 | The system being built | `docs/software-design/` (the workflow, the stored data, the decisions) |

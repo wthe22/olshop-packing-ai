@@ -1,0 +1,64 @@
+# Schema rules
+
+How to design or change stored data: a date's files, `config.toml`, `parser.toml`, `packing-app.toml`, and every
+field in them. Binding for every such change. The owner wants a schema right within three reviews; a screen
+can be fixed cheaply later, a schema cannot. Nothing is built before the owner's yes, and a choice that is the
+owner's is asked at once ([AGENTS.md](../../AGENTS.md)).
+
+A draft is one file in [`docs/reviews/`](../reviews/README.md) until the owner's yes. Then it is written into
+[`software-design/data/`](../software-design/data/README.md) and `decisions/`, and built in an alpha with its
+one migration ([D-APP-67](../software-design/decisions/versions.md)).
+
+## Review 1: what it is for, before any field is drawn
+
+One short message in chat, the best guess filled in; the owner only corrects.
+
+- **Jobs:** what the owner does with this data, most often first, and what is slow or annoying today.
+- **What is stored today**, field by field: kept, renamed or left out.
+- **One or many:** every "one X has one Y" the design would build in, each with a real case of two (an order
+  in two batches of a date, a courier with two label layouts, a page with two problems). Today's data is no
+  proof: today's schema may be what stops a second one. A limit that is hard to undo is asked first, never
+  put into a list of small open choices.
+- **Wrong, then fixed:** which values a wrong `parser.toml`, a wrong rule or a typing slip can make wrong, and
+  what must stay as it was once it left the screen: the batch and the group an order was printed in, a
+  printed group PDF, the printed tick, *Sent*, a reprint, each answer and each value the owner typed.
+- **Counts:** how often each case and each hand-made choice really happens, counted in the owner's data
+  (read-only, counts only, never a real ID or name). Chosen by hand in 1 of 20 rows is an exception, not a
+  field on every row.
+
+## Review 2: the whole schema
+
+Before the owner sees it:
+
+- Draw the simplest one that does the jobs, and one really different one. Show the pick; name the other in a
+  line.
+- **Split by who writes it:** what came in (the inputs, the rules as used), what the owner did, what a read
+  worked out. Reading the inputs again rewrites only the third and never moves what was printed.
+- **Every field has a reader and a writer.** No field, file, hash or history the owner did not ask for,
+  unless asked ([AGENTS.md](../../AGENTS.md)).
+- **A fact has one home.** A copy kept for speed is called a copy, says what keeps it alike, and is
+  rebuildable from its home.
+- **A problem or a warning is its parts** (type, place, values), never a sentence.
+- **One word per thing** in every file, screen and doc ([words](../README.md#words-used-everywhere)).
+- **Who reads what, who writes what:** two tables, every screen and every change in them. The panel, a
+  summary and Stats read one small file per date and never every date's orders; a tick writes one small
+  file ([a slow PC](ui-rules.md#a-slow-pc-for-years)).
+- **Every write can stop halfway:** one file is replaced last and decides old or new
+  ([save](../software-design/data/save.md)), a read again included.
+- **The migration says, field by field,** what it takes from the old files and what it works out again.
+  Nothing the owner typed is worked out again.
+- The `schema-reviewer` agent walks the draft with the owner's words, the counts and this file, not the
+  builder's reasons. Its faults are fixed and it walks again. The owner is never left to ask "any
+  problems?", "is it slow?", "are the names alike?".
+
+Show it as filled-in files: a normal date and the worst real cases, with made-up values. Then what changes
+against today, then at most five questions, each with a recommendation. The owner's review takes 20 minutes.
+
+## Review 3: the owner's corrections
+
+Apply each one, then the same thing everywhere else in the draft, then have it walked again.
+
+## Stop patching
+
+When the owner sends the same part back twice, when a rule needs more than two sentences, or when every
+screen drawn on it looks complicated, the shape is wrong: draw it again from the jobs.
