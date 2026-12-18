@@ -7,11 +7,14 @@
 use std::collections::BTreeMap;
 
 use packing_batch::Draft;
-use packing_engine::copies::{Copy, PageAt, PageLeftOut, courier_doubt};
+use packing_engine::copies::{Copy, Given, PageAt, PageLeftOut, courier_doubt, read_copies};
 use packing_engine::ids::{CourierCode, OrderId, TrackingId};
-use packing_engine::label::{guess_order_id, guess_tracking_id};
+use packing_engine::label::{Caption, find_order_id, guess_order_id, guess_tracking_id};
+use packing_engine::orders::PageItem;
 use packing_engine::text::PageText;
-use packing_engine::workflows::{Workflows, add_order_id_form, courier_name};
+use packing_engine::workflows::{
+    Workflows, add_order_id_form, courier_name, tracking_form_profile,
+};
 use serde::Serialize;
 
 use crate::settings;
@@ -83,6 +86,9 @@ pub struct CourierRef {
     name: String,
     /// Its tracking-ID form as written; none when it has none.
     form: Option<String>,
+    /// The label profile the form is saved in, and whether the form makes it.
+    profile: String,
+    new_profile: bool,
 }
 
 /// The orders whose clues say the same and name no courier.
@@ -195,10 +201,13 @@ fn tracking_id_questions(draft: &Draft, workflows: &Workflows) -> Vec<TrackingId
                     .find(|profile| &profile.courier == code)
                     .and_then(|profile| profile.tracking_ids.iter().find(|r| r.caption.is_none()))
                     .map(|rule| rule.form.source.clone());
+                let (profile, new_profile) = tracking_form_profile(workflows, code);
                 Some(CourierRef {
                     code: code.as_str().to_string(),
                     name: courier.name.clone(),
                     form,
+                    profile,
+                    new_profile,
                 })
             });
             TrackingIdQuestion {
@@ -303,15 +312,73 @@ pub(super) fn give_order_id(
     })
 }
 
-/// An Order ID form, written into `parser.toml`.
-pub(super) fn add_order_form(state: &AppState, form: &str) -> Result<ReadResult, String> {
+/// What **Save** says when a form read after `caption` reads no ID on the label of `pages`, the one
+/// it was made on: the words are not printed there, or no ID of the form follows them. Nothing is
+/// written.
+pub(crate) fn not_after(caption: &str, pages: &[PageItem]) -> String {
+    let words = caption.trim();
+    let caption = Caption::new(words);
+    match pages.iter().any(|(_, _, page)| caption.on(page)) {
+        true => format!("No ID of this form comes right after \"{words}\" on this label."),
+        false => format!("\"{words}\" is not printed on this label."),
+    }
+}
+
+/// An Order ID form read after `caption` (anywhere when it is empty), written into `parser.toml`.
+/// With a caption, it must read an Order ID on the page `at` it was made on.
+pub(super) fn add_order_form(
+    state: &AppState,
+    at: PageView,
+    caption: &str,
+    form: &str,
+) -> Result<ReadResult, String> {
     let program = state.program();
+    let pages = state.with_draft(|open| Ok(pages_of(&open.draft, at.into(), at.into())))?;
     let workflows = state.write_data(|_, _| {
         settings::change_parser(program, |parser, config| {
-            add_order_id_form(parser, config, form).map_err(|error| error.to_string())
+            let (written, workflows) = add_order_id_form(parser, config, caption, form)
+                .map_err(|error| error.to_string())?;
+            let rules = workflows.order_id_rules();
+            let reads = |(_, _, page): &PageItem| find_order_id(page, &rules).is_some();
+            if !caption.trim().is_empty() && !pages.iter().any(reads) {
+                return Err(not_after(caption, &pages));
+            }
+            Ok((written, workflows))
         })
     })?;
     state.with_draft(|open| read_again(state, open, &workflows))
+}
+
+/// The pages of the draft from `first` to `last`, of one input, as the read reads them.
+fn pages_of(draft: &Draft, first: PageAt, last: PageAt) -> Vec<PageItem> {
+    let within =
+        |page: usize| (usize::from(first.page)..=usize::from(last.page)).contains(&(page + 1));
+    (draft.pages.iter())
+        .filter(|(input, page, _)| *input == first.input && within(*page))
+        .cloned()
+        .collect()
+}
+
+/// The pages of the kept order `order_id` of the open draft, none when it holds no such order.
+pub(crate) fn order_pages(state: &AppState, order_id: &str) -> Result<Vec<PageItem>, String> {
+    state.with_draft(|open| {
+        let copy = kept(&open.draft).find(|copy| copy.order_id.as_str() == order_id);
+        Ok(copy.map_or_else(Vec::new, |copy| {
+            let at = |page| PageAt {
+                input: copy.input,
+                page,
+            };
+            pages_of(&open.draft, at(copy.page_start), at(copy.page_end))
+        }))
+    })
+}
+
+/// Whether `workflows` read a tracking ID on the label of `pages`, one order's.
+pub(crate) fn reads_tracking_id(pages: Vec<PageItem>, workflows: &Workflows) -> bool {
+    let read = read_copies(pages, workflows, &Given::default());
+    read.copies
+        .first()
+        .is_some_and(|copy| copy.tracking_id.is_some())
 }
 
 /// The tracking ID of the order `order_id`, typed: for this batch only.

@@ -12,6 +12,7 @@ use packing_engine::workflows::{
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
+use super::batch::questions::{not_after, order_pages, reads_tracking_id};
 use super::parse_rules::{ParseRulesView, write};
 use crate::AppState;
 
@@ -64,14 +65,26 @@ pub(crate) fn add(state: &AppState, edit: &NewCourier) -> Result<ParseRulesView,
 }
 
 /// A read's tracking-ID question: the courier's first label profile that is on reads its tracking
-/// ID anywhere by `tracking_id`.
+/// ID by `tracking_id` after `caption`, anywhere when it is empty. With a caption, it must read a
+/// tracking ID on the label of the order `order_id`, the one asked about.
 pub(crate) fn set_form(
     state: &AppState,
     code: &CourierCode,
+    caption: &str,
     tracking_id: &str,
+    order_id: &str,
 ) -> Result<ParseRulesView, String> {
+    let pages = match caption.trim().is_empty() {
+        true => Vec::new(),
+        false => order_pages(state, order_id)?,
+    };
     let workflows = write(state, |parser, config| {
-        set_tracking_form(parser, config, code, tracking_id).map_err(|error| error.to_string())
+        let (written, workflows) = set_tracking_form(parser, config, code, caption, tracking_id)
+            .map_err(|error| error.to_string())?;
+        if !pages.is_empty() && !reads_tracking_id(pages.clone(), &workflows) {
+            return Err(not_after(caption, &pages));
+        }
+        Ok((written, workflows))
     })?;
     Ok(ParseRulesView::of(&workflows))
 }
@@ -100,14 +113,18 @@ pub fn courier_rename(
     Ok(ParseRulesView::of(&workflows))
 }
 
-/// A read's tracking-ID question: the courier `code` given a pattern.
+/// A read's tracking-ID question: the courier `code` given a pattern, read after `caption` (anywhere
+/// when it is empty).
 #[tauri::command]
 pub fn courier_form(
     state: State<'_, AppState>,
     code: String,
+    caption: String,
     tracking_id: String,
+    order_id: String,
 ) -> Result<ParseRulesView, String> {
-    set_form(&state, &CourierCode::new(&code), &tracking_id)
+    let code = CourierCode::new(&code);
+    set_form(&state, &code, &caption, &tracking_id, &order_id)
 }
 
 /// The courier `code` taken out of the file with its label profiles.

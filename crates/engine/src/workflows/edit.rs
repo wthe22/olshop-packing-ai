@@ -310,6 +310,16 @@ fn rule_table<'a>(rules: &'a mut ArrayOfTables, rule: &str) -> Result<&'a mut Ta
 }
 
 /// Set a text key only when it changes, so an unchanged value keeps its spelling.
+/// Whether two captions are the same words as the label is read: whatever their spacing and case.
+pub(super) fn same_caption(one: &str, other: &str) -> bool {
+    let letters = |text: &str| -> String {
+        (text.chars().filter(|c| !c.is_whitespace()))
+            .flat_map(char::to_lowercase)
+            .collect()
+    };
+    letters(one) == letters(other)
+}
+
 pub(super) fn set_text(table: &mut Table, key: &str, value: &str) {
     if table.get(key).and_then(Item::as_str) != Some(value) {
         set_value(table, key, value.into());

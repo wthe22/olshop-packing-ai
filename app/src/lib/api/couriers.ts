@@ -32,6 +32,7 @@ export const renameCourier = (code: string, name: string): Promise<ParseRules> =
 // The courier `code` taken out with its label profiles.
 export const deleteCourier = (code: string): Promise<ParseRules> => invoke("courier_delete", { code });
 
-// A read's tracking-ID question: the courier's first label profile reads its tracking ID by `form`.
-export const setCourierForm = (code: string, form: string): Promise<ParseRules> =>
-  invoke("courier_form", { code, trackingId: form });
+// A read's tracking-ID question: the courier's first label profile reads its tracking ID by `form`
+// after `caption`; with a caption it must read one on the label of the order asked about, `orderId`.
+export const setCourierForm = (code: string, caption: string, form: string, orderId: string): Promise<ParseRules> =>
+  invoke("courier_form", { code, caption, trackingId: form, orderId });

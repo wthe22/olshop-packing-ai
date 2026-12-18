@@ -23,6 +23,10 @@ export const parseRulesTexts = {
   logosHead: "Logos",
   // Beside a courier no label profile names.
   noProfile: "No label profile",
+  // The label profiles' table with no courier written.
+  // With no courier yet: the line, then the tab named as a link to it.
+  noCouriers: "No couriers yet. A label profile names one: add it on",
+  noCouriersLink: "Couriers",
   // The plus on a courier's row and in the list beside a form: its name, and its tooltip.
   add: "Add",
   addProfile: "Add a label profile",
@@ -71,10 +75,19 @@ export const parseRulesTexts = {
     },
     not_courier: {
       title: "Not couriers",
-      hint: "Images on labels that name no courier, never asked about. × forgets one: the next read asks about it again.",
+      hint: "Images on labels that name no courier, never asked about. Move to gives one to a courier now; × forgets one, and the next read asks about it again.",
     },
   },
   readAfter: "Read after",
+  // Beside a logo: given to another courier at once.
+  moveTo: "Move to",
+  moveTitle: "Give this logo to another courier now",
+  // The box under patterns: an ID from a label tried on them, never saved, and the line beside it.
+  example: "Example ID",
+  exampleHint: "Paste an ID from a label to see which pattern fits it.",
+  // How many patterns the example fits, each marked in its row.
+  exampleFits: (n: number) =>
+    n === 0 ? "No pattern fits it." : n === 1 ? "Fits the marked pattern." : `Fits the ${n} marked patterns.`,
   // An empty Read after box: the pattern is looked for anywhere on the label.
   anywhere: "Anywhere",
   pattern: "Pattern",

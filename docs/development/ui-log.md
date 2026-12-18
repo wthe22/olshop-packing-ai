@@ -18,6 +18,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
@@ -37,6 +38,54 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## Parse rules set in full
+
+Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app
+itself, with a sensible way, dont make it unintuitive", and the answer "q4 yes" to the nine gaps
+([D-UI-53](../software-design/decisions/ui-screens.md)). Where each part went, all the agent's:
+
+- **Move to** is a choice on each logo's row, between the description and **×**, on a profile and on *Not
+  couriers*: a logo answered wrongly is put right in one choice, where its hash and note already stand.
+- The **Example ID** box stands under a pattern's rows, named before it, its verdict after it, never saved.
+- *Read after* stands before *Form* in **Add form** and **Change form**, the order Parse rules' rows have.
+- The two new warnings' fix stands as one line under the opened table, not in a column: a column of the
+  same sentence on every line was wide and pushed the file name into two lines.
+
+The logo pictures ([D-APP-70](../software-design/decisions/app.md)): asked to draw both ways first ("q3 try to
+draw the ui first. i want to see"), the agent drew (a) **Change** in the courier question with nothing
+stored and (b) the pictures on Parse rules, a column of tiles beside the keywords and a picture on each
+logo row while editing. The owner chose (b): "saving icons is way nicer tho. its superior in many ways".
+Not built until the pictures' schema is agreed.
+
+Found in the agent's own look before the reviewer: *J&T Express · Default* broke at its dot on a narrow
+window (now kept on one line); the example box lost its only name, the placeholder, once an ID was in it;
+the list beside *Not couriers* drew its divider with nothing above it on empty parse rules.
+
+The reviewer's pass, at 1920 × 1000 and 1093 × 580, light and dark, on the bundled rules and on empty rules:
+
+- Fixed: *Read after* was never checked against the page, so **Save** could keep a rule that reads nothing:
+  **Save** now reads the label with the new rule first and refuses in a line. Both questions say where
+  **Save** writes in one short line, the profile's name never broken;
+  the *Read after* hint no longer repeats its placeholder. The warning tables' pages stand under *Pages*, in
+  one place in every table; the two hints are written as steps. *Couriers* in the empty table's line opens
+  that tab. The example row stands on the rule rows' columns.
+- Kept: **Move to** acts at once, as **Delete** does, after asking about unsaved changes (the agent's: a move
+  changes two profiles, a form saves one). Logos shown by their hash, and **+ Add** by hash, wait for the
+  pictures (D-APP-70). The list beside a form scrolling on its own, the questions' two rows of buttons, the
+  *Not couriers* words and count: as approved before, not touched here. A button from a warning to Parse
+  rules: for the questions the owner chose a line over a button (D-UI-52).
+
+The reviewer's second pass, on the redrawn parts:
+
+- Fixed: the pages column ran into the file name where a span's style also hit the column. A refused
+  **Save** says which is wrong (the words not printed, or no ID after them), in place of the *Fits* line
+  that said yes beside it. The line before **Save** read as done (*Saved in…*): now *Save writes it into
+  Parse rules: …*. The *Read after* hint says again that empty reads anywhere, since the placeholder goes
+  once words are typed. The example names no row number, which the rows do not show: the fitting pattern's
+  box is shaded. A description too long for its box ends in … and shows whole on hover, in the logos too.
+- Kept: *no area read* points nowhere, since no parse rule reads the area; the other warnings are not
+  rule faults. The Parse rules panel's list and form scrolling apart: as approved before.
 
 ## Search and Day without reprints
 

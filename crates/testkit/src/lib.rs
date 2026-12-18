@@ -15,6 +15,7 @@ use packing_engine::record::{Area, CourierClue, CourierClueKind, Weight};
 use packing_engine::slip::SlipLine;
 use packing_engine::workflows::{Workflows, load_bundled};
 
+pub mod pages;
 mod record;
 
 pub use record::{batch, sha, time};
@@ -123,6 +124,7 @@ pub fn copy(order_id: &str, input: usize, page: u16, lines: Vec<SlipLine>) -> Co
         given: GivenFields::default(),
         slip_missing: false,
         split: false,
+        unknown_pages: Vec::new(),
     }
 }
 

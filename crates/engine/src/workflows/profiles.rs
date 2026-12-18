@@ -11,7 +11,7 @@ use std::str::FromStr;
 use toml_edit::{DocumentMut, Item, Table, Value};
 
 use super::couriers::{DEFAULT_PROFILE, tables};
-use super::edit::{literal, set_text};
+use super::edit::{literal, same_caption, set_text};
 use super::inline::{described, inline_of, put, spaced};
 use super::lists::set_list;
 use super::logos::{LogoEdit, LogoFault, checked_logos, logo_values};
@@ -128,21 +128,25 @@ pub fn enable_profile(
     change_profile(parser, config, courier, name, &edit)
 }
 
-/// A read's tracking-ID question: the courier's first profile that is on reads its tracking ID
-/// anywhere on the label by `pattern`, in place of the first such rule it has (its captions, the
-/// others and its words stay); a courier with no profile on gets one named `DEFAULT_PROFILE`, or
-/// `Default 2`, … past the names its profiles that are off have.
+/// A read's tracking-ID question: the courier's first profile that is on reads its tracking ID by
+/// `pattern` after `caption` (anywhere on the label when it is empty), in place of its first rule
+/// read after the same words, else as a rule of its own: first when read anywhere, last after a
+/// caption (its other rules and its words stay). A courier with no profile on gets one named
+/// `DEFAULT_PROFILE`, or `Default 2`, … past the names its profiles that are off have.
 pub fn set_tracking_form(
     parser: &str,
     config: &str,
     courier: &CourierCode,
+    caption: &str,
     pattern: &str,
 ) -> Result<(String, Workflows), ProfileError> {
     let workflows = load_workflows(parser, config)?;
     if workflows.courier(courier).is_none() {
         return Err(ProfileError::NoCourier(courier.as_str().to_string()));
     };
+    let caption = caption.trim();
     let rule = TrackingEdit {
+        caption: caption.to_string(),
         pattern: pattern.to_string(),
         ..TrackingEdit::default()
     };
@@ -158,11 +162,22 @@ pub fn set_tracking_form(
         return add_profile(parser, config, &edit);
     };
     let mut edit = as_edit(profile);
-    match (edit.tracking_ids.iter_mut()).find(|rule| rule.caption.is_empty()) {
+    match (edit.tracking_ids.iter_mut()).find(|old| same_caption(&old.caption, caption)) {
         Some(first) => first.pattern = pattern.to_string(),
-        None => edit.tracking_ids.insert(0, rule),
+        None if caption.is_empty() => edit.tracking_ids.insert(0, rule),
+        None => edit.tracking_ids.push(rule),
     }
     change_profile(parser, config, courier, &profile.name.clone(), &edit)
+}
+
+/// The label profile a read's tracking-ID question writes the courier's pattern into
+/// ([`set_tracking_form`]): the name of its first profile that is on, and false; else the name a new
+/// one gets, and true.
+pub fn tracking_form_profile(workflows: &Workflows, courier: &CourierCode) -> (String, bool) {
+    match workflows.profiles_on().find(|p| &p.courier == courier) {
+        Some(profile) => (profile.name.clone(), false),
+        None => (free_default(workflows, courier), true),
+    }
 }
 
 /// `DEFAULT_PROFILE`, or `Default 2`, … : the first name none of the courier's profiles has.

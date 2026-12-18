@@ -208,10 +208,25 @@ fn more_findings(copy: &Copy, label: &str) -> Vec<(&'static str, String)> {
     for (_, kind, field) in given.into_iter().filter(|(given, ..)| *given) {
         found.push((kind, format!("The {field} of {label} was given by hand.")));
     }
-    // The ship-by date and the weight are not warned: many labels print no ship-by date, and an
-    // instant label prints no weight.
+    // The weight is not warned: an instant label prints none. Every label prints a ship-by date,
+    // so none read means its rule did not fit.
     if copy.area.is_empty() {
         found.push(("area_missing", format!("No area read for {label}.")));
+    }
+    if copy.ship_by_date.is_none() {
+        found.push((
+            "ship_by_missing",
+            format!("No ship-by date read for {label}: see Parse rules, Ship by."),
+        ));
+    }
+    for page in &copy.unknown_pages {
+        found.push((
+            "page_unknown",
+            format!(
+                "Page {page} shows no label and no items; it is kept with {label}. A shop's packing \
+                 list is left out once its heading is in Parse rules, Packing list."
+            ),
+        ));
     }
     found
 }

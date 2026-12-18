@@ -67,7 +67,7 @@
           role="radio"
           aria-checked={page.mode === "edit"}
           class:chosen={page.mode === "edit"}
-          disabled={access.readOnly || !page.editable}
+          disabled={access.readOnly}
           onclick={() => page.setMode("edit")}>{t.edit}</button
         >
       </div>
@@ -174,6 +174,8 @@
                 <ListForm
                   kind="not_courier"
                   logos={rules.not_couriers}
+                  targets={page.logoTargets(null)}
+                  onMove={page.moveLogo}
                   bind:dirty={page.dirty}
                   onSubmit={page.saveList}
                   onReset={page.resetList}
@@ -185,6 +187,8 @@
                 <ProfileForm
                   {profile}
                   fresh={open.name === null}
+                  targets={open.name === null ? [] : page.logoTargets({ courier: open.courier, name: open.name })}
+                  onMove={page.moveLogo}
                   couriers={rules.couriers}
                   bind:dirty={page.dirty}
                   onSubmit={page.saveProfile}
@@ -204,15 +208,13 @@
           </div>
         </div>
       {:else}
-        <ProfilesTable {rules} />
-        {#if rules.not_couriers.length > 0}
-          <div class="card row">
-            <div class="what">
-              <span class="strong">{t.notCouriers(rules.not_couriers.length)}</span>
-              <span class="muted">{t.notCouriersHint}</span>
-            </div>
+        <ProfilesTable {rules} onCouriers={() => void page.go("couriers")} />
+        <div class="card row">
+          <div class="what">
+            <span class="strong">{t.notCouriers(rules.not_couriers.length)}</span>
+            <span class="muted">{t.notCouriersHint}</span>
           </div>
-        {/if}
+        </div>
       {/if}
     {:else}
       {@const kind = page.tab as ListKind}

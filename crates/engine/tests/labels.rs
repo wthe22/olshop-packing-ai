@@ -218,7 +218,7 @@ fn ship_by_is_read_from_the_label_and_from_a_spaced_page() {
 #[test]
 fn an_order_id_form_the_owner_adds_finds_what_no_form_before_it_does() {
     let (written, workflows) =
-        add_order_id_form(BUNDLED_PARSER, BUNDLED_CONFIG, " ORD-\\d{8} ").expect("a regex");
+        add_order_id_form(BUNDLED_PARSER, BUNDLED_CONFIG, "", " ORD-\\d{8} ").expect("a regex");
     let after_the_first = "description = \"TikTok Shop and Tokopedia: 18 digits from 5\"
 
 [[order_id]]
@@ -243,7 +243,7 @@ caption = \"Order ID\"";
         "matched fully, never in part"
     );
 
-    let refused = |form: &str| add_order_id_form(&written, BUNDLED_CONFIG, form).unwrap_err();
+    let refused = |form: &str| add_order_id_form(&written, BUNDLED_CONFIG, "", form).unwrap_err();
     assert_eq!(refused("ORD-\\d{8}"), FormError::Known);
     assert_eq!(refused("  "), FormError::Empty);
     assert!(matches!(refused("ORD-(\\d"), FormError::BadForm(_)));
@@ -255,6 +255,32 @@ caption = \"Order ID\"";
     assert_eq!(
         refused(r"ORD)|(X").to_string(),
         "The form is not a regex: unopened group."
+    );
+}
+
+#[test]
+fn an_order_id_form_read_after_words_comes_last_and_reads_only_after_them() {
+    let (written, workflows) =
+        add_order_id_form(BUNDLED_PARSER, BUNDLED_CONFIG, " Kode Order ", r"KO\d{6}").unwrap();
+    let table = "[[order_id]]\ncaption = \"Kode Order\"\npattern = 'KO\\d{6}'";
+    assert!(written.contains(table), "{written}");
+    let last = workflows.order_ids.last().unwrap();
+    assert_eq!(
+        last.form.source, r"KO\d{6}",
+        "after the rules already there"
+    );
+    let found = |text: &str| order_id(&workflows, text);
+    assert_eq!(found("Kode Order: KO000123").as_deref(), Some("KO000123"));
+    assert_eq!(found("Resi KO000123").as_deref(), None, "nowhere else");
+    let again = add_order_id_form(&written, BUNDLED_CONFIG, "kode  order", r"KO\d{6}");
+    assert_eq!(
+        again.unwrap_err(),
+        FormError::Known,
+        "the same words, whatever their case"
+    );
+    assert!(
+        add_order_id_form(&written, BUNDLED_CONFIG, "", r"KO\d{6}").is_ok(),
+        "read anywhere is another form"
     );
 }
 

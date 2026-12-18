@@ -61,9 +61,10 @@ export function rules() {
   };
 }
 
-// A fake back end that keeps the rules each write makes. A profile is found by its courier and name.
-export function backend() {
-  let now = rules();
+// A fake back end that keeps the rules each write makes, from `start`. A profile is found by its courier
+// and name.
+export function backend(start = rules()) {
+  let now = start;
   const same = (p, courier, name) => p.courier_code === courier && p.name === name;
   const calls = useBackend({
     parse_rules: () => now,
@@ -87,6 +88,16 @@ export function backend() {
       return (now = { ...now, profiles: now.profiles.map((p) => (same(p, courier, name) ? edit : p)) });
     },
     profile_add: ({ edit }) => (now = { ...now, profiles: [...now.profiles, edit] }),
+    logo_move: ({ hash, to }) => {
+      const out = (logos) => logos.filter((logo) => logo.hash !== hash);
+      const moved = [...now.not_couriers, ...now.profiles.flatMap((p) => p.logos)].find((logo) => logo.hash === hash);
+      const profiles = now.profiles.map((p) => ({
+        ...p,
+        logos: to.kind === "profile" && same(p, to.courier, to.name) ? [...out(p.logos), moved] : out(p.logos),
+      }));
+      const not_couriers = to.kind === "not_courier" ? [...out(now.not_couriers), moved] : out(now.not_couriers);
+      return (now = { ...now, profiles, not_couriers });
+    },
     profile_delete: ({ courier, name }) =>
       (now = { ...now, profiles: now.profiles.filter((p) => !same(p, courier, name)) }),
     parse_list_write: ({ edit }) => {

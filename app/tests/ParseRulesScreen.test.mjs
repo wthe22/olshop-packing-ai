@@ -228,6 +228,15 @@ test("a profile's form stands beside every profile, its switch on top; Reset; Sa
   await fireEvent.input(within(edit).getAllByRole("textbox", { name: t.pattern })[1], {
     target: { value: "[A-Z]{2}\\d{4}" },
   });
+  const example = within(edit).getByRole("textbox", { name: t.example });
+  assert.ok(within(edit).getByText(t.exampleHint));
+  await fireEvent.input(example, { target: { value: " AB1234 " } });
+  assert.ok(within(edit).getByText(t.exampleFits(1)));
+  const marked = () => within(edit).getAllByRole("textbox", { name: t.pattern }).map((box) => box.classList.contains("fits"));
+  assert.deepEqual(marked(), [false, true], "the row whose pattern the ID fits is marked");
+  await fireEvent.input(example, { target: { value: "AB12" } });
+  assert.ok(within(edit).getByText(t.exampleFits(0)));
+  assert.deepEqual(marked(), [false, false]);
   await fireEvent.click(toggle);
   assert.ok(within(edit).getByText(pw.disabled));
   assert.ok(within(edit).getByText(pw.disabledHint));
@@ -353,6 +362,53 @@ test("a logo is edited by its hash: forgotten with ×, added to another profile;
   await waitFor(() => heading(t.profileTitle("J&T Express", "Web")));
   await mode(t.view);
   assert.deepEqual(namesOf("J&T Express"), ["Default", "Web"]);
+});
+
+test("Move to gives a logo to another courier at once, its note with it; unsaved changes ask first", async () => {
+  const calls = backend();
+  const asked = answerQuestions(() => true);
+  render(ParseRulesScreen);
+  await screen.findByText("Kurir Kilat");
+  await tab(t.profiles);
+  await mode(t.edit);
+  await fireEvent.click(line("Default", 1));
+  assert.ok(heading(t.profileTitle("J&T Express", "Default")));
+  const move = within(form()).getByRole("combobox", { name: t.moveTo });
+  const options = [...move.querySelectorAll("option")].map((option) => option.textContent);
+  assert.deepEqual(options, [t.moveTo, "Gojek", texts.logo.notCourier], "every other profile that is on, then Not a courier");
+  await fireEvent.input(within(form()).getByRole("textbox", { name: pw.name }), { target: { value: "Changed" } });
+  move.value = "0";
+  await fireEvent.change(move);
+  await waitFor(() => assert.equal(sent(calls, "logo_move").length, 1));
+  assert.deepEqual(asked[0], t.askDiscard, "the unsaved name asked about first");
+  assert.deepEqual(sent(calls, "logo_move")[0], {
+    hash: "0123456789abcdef",
+    to: { kind: "profile", courier: "gojek", name: "Default" },
+  });
+  await waitFor(() => assert.equal(within(form()).queryByRole("textbox", { name: t.hash }), null));
+  assert.equal(within(form()).getByRole("textbox", { name: pw.name }).value, "Default", "drawn again as written");
+
+  await fireEvent.click(line(t.notCouriersItem));
+  const strips = within(form()).getAllByRole("combobox", { name: t.moveTo });
+  const choices = [...strips[0].querySelectorAll("option")].map((option) => option.textContent);
+  assert.deepEqual(choices, [t.moveTo, "J&T Express", "Gojek"], "a strip goes to a courier, in the logo question's order");
+});
+
+test("empty rules: the profiles' table says a courier comes first, the images that are not couriers are counted at 0, and Edit opens them", async () => {
+  backend({ ...rules(), couriers: [], profiles: [], not_couriers: [] });
+  render(ParseRulesScreen);
+  await screen.findByRole("tab", { name: t.couriers, selected: true });
+  await tab(t.profiles);
+  await screen.findByText((_, cell) => cell?.tagName === "TD" && cell.textContent === `${t.noCouriers} ${t.noCouriersLink}.`);
+  assert.ok(screen.getByText(t.notCouriers(0)), "counted, though none is written");
+  const edit = screen.getByRole("radio", { name: t.edit });
+  assert.equal(edit.disabled, false, "Edit is not greyed with no courier");
+  await mode(t.edit);
+  assert.ok(heading(t.notCouriersItem), "the one list there is to edit opens");
+  assert.equal(line(t.notCouriersItem).getAttribute("aria-current"), "true");
+  await mode(t.view);
+  await fireEvent.click(screen.getByRole("button", { name: t.noCouriersLink }));
+  await screen.findByRole("tab", { name: t.couriers, selected: true });
 });
 
 test("the images that are not couriers: counted under the table, no button; edited from the end of the profiles' list", async () => {

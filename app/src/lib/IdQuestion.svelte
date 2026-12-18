@@ -35,8 +35,8 @@
     busy: boolean;
     error: string | null;
     onUse: (value: string) => void;
-    // The form written; the error to show, or null.
-    onForm: (form: string) => Promise<string | null>;
+    // The form written, read after the caption (anywhere when empty); the error to show, or null.
+    onForm: (caption: string, form: string) => Promise<string | null>;
     onNewCourier: (edit: NewCourier) => Promise<string | null>;
     // Which question of the fix this is: "2 of 5".
     step: string;
@@ -55,6 +55,8 @@
   let mode = $state<"type" | "form" | "courier">("type");
   let typed = $state(untrack(() => question.asked.guess ?? ""));
   let form = $state("");
+  // The words the ID is read after; empty: anywhere on the label.
+  let caption = $state("");
   let formError = $state<string | null>(null);
   let saving = $state(false);
   const trying = new DisabledTry();
@@ -87,6 +89,7 @@
     if (old === null) form = draft;
     else if (token === null || fits(old, token) !== false) form = old;
     else form = `${old}|${draft}`;
+    caption = "";
     formError = null;
     mode = "form";
   }
@@ -94,7 +97,7 @@
   async function saveForm() {
     if (form.trim() === "" || fit === null) return;
     saving = true;
-    formError = await onForm(form.trim());
+    formError = await onForm(caption.trim(), form.trim());
     saving = false;
     if (formError === null) mode = "type";
   }
@@ -152,12 +155,25 @@
           }}
         >
           <label>
-            <span>{words.form.field}</span>
-            <input class="mono" bind:value={form} spellcheck="false" />
+            <span>{texts.parseRules.readAfter}</span>
+            <input
+              bind:value={caption}
+              placeholder={texts.parseRules.anywhere}
+              spellcheck="false"
+              oninput={() => (formError = null)}
+            />
           </label>
-          <span class="hint" class:off={fit === null || (token !== null && fit === false)}>{hint}</span>
-          {#if courier}<span class="hint">{words.trackingId.courierForm(courier.name)}</span>{/if}
-          {#if formError}<p class="refused">{formError}</p>{/if}
+          <span class="hint">{words.form.readAfter}</span>
+          <label>
+            <span>{words.form.field}</span>
+            <input class="mono" bind:value={form} spellcheck="false" oninput={() => (formError = null)} />
+          </label>
+          {#if formError}<p class="refused">{formError}</p>{:else}<span
+              class="hint"
+              class:off={fit === null || (token !== null && fit === false)}>{hint}</span
+            >{/if}
+          {#if courier}<span class="hint">{words.trackingId.courierForm(courier.name, courier.profile, courier.new_profile)}</span
+            >{:else if question.kind === "order_id"}<span class="hint">{words.orderId.formSaved}</span>{/if}
           <div class="row">
             <button class="primary" type="submit" disabled={saving || form.trim() === "" || fit === null}>{words.save}</button>
             <button type="button" onclick={() => (mode = "type")}>{words.back}</button>

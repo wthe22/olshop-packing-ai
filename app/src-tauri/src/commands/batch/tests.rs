@@ -445,7 +445,11 @@ fn a_logo_answer_is_remembered_in_the_rules_and_i_dont_know_writes_nothing() {
     };
     state
         .with_draft(|open| {
-            open.draft.unseen_logos = vec![unseen("0123456789abcdef"), unseen("fedcba9876543210")];
+            open.draft.unseen_logos = vec![
+                unseen("0123456789abcdef"),
+                unseen("fedcba9876543210"),
+                unseen("1111111111111111"),
+            ];
             open.pictures = state.with_worker(|worker| read_pictures(worker, &open.draft))?;
             Ok(())
         })
@@ -455,7 +459,7 @@ fn a_logo_answer_is_remembered_in_the_rules_and_i_dont_know_writes_nothing() {
     let asked: Vec<&str> = passed.logos.iter().map(|logo| logo.hash.as_str()).collect();
     assert_eq!(
         asked,
-        ["0123456789abcdef", "fedcba9876543210"],
+        ["0123456789abcdef", "fedcba9876543210", "1111111111111111"],
         "*I don't know* leaves the problem"
     );
     assert_eq!(
@@ -466,12 +470,11 @@ fn a_logo_answer_is_remembered_in_the_rules_and_i_dont_know_writes_nothing() {
     assert_eq!(passed.profiles[0].name, "Default");
     assert_eq!(passed.profiles[0].courier, "jnt-express");
     assert_eq!(passed.profiles[0].courier_name, "J&T Express");
-    assert!(
-        passed
-            .profiles
-            .iter()
-            .all(|profile| profile.courier != "grab"),
-        "Grab has no profile"
+    let grab = passed.profiles.last().unwrap();
+    assert_eq!(
+        (grab.courier.as_str(), grab.name.as_str()),
+        ("grab", "Default"),
+        "Grab has no profile: offered last, under the one an answer makes"
     );
     let nobody = LogoAnswer::Profile {
         courier: "jnt-express".into(),
@@ -489,7 +492,24 @@ fn a_logo_answer_is_remembered_in_the_rules_and_i_dont_know_writes_nothing() {
         "the copies were read again with the new rules"
     );
     answer_logo(&state, "fedcba9876543210", &LogoAnswer::NotCourier).unwrap();
+    let grab = LogoAnswer::Profile {
+        courier: "grab".into(),
+        name: "Default".into(),
+    };
+    let made = answer_logo(&state, "1111111111111111", &grab).unwrap();
+    assert!(made.profiles.iter().any(|p| p.courier == "grab"));
+    let again = LogoAnswer::Profile {
+        courier: "grab".into(),
+        name: "Default 2".into(),
+    };
+    assert!(
+        answer_logo(&state, "1111111111111111", &again).is_err(),
+        "a courier with a profile is answered by that profile's name"
+    );
     let rules = fs::read_to_string(program.path().join("data").join(PARSER_FILE)).unwrap();
+    let grab_profile =
+        "name = \"Default\"\ncourier_code = \"grab\"\nlogos = [{ hash = \"1111111111111111\" }]";
+    assert!(rules.contains(grab_profile), "{rules}");
     assert!(rules.contains("{ hash = \"0123456789abcdef\" }"), "{rules}");
     assert!(rules.contains("fedcba9876543210"));
 }

@@ -9,7 +9,22 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-18)
 
-- **Handoff of 2026-12-18 (latest) — v0.11.0-alpha.2 for the owner's try.** On branch `v0.11`, besides
+- **Handoff of 2026-12-18 (latest) — v0.11.0-alpha.3 for the owner's try.** On branch `v0.11`: every
+  parse rule set from the app, at the owner's "q4 yes"
+  ([D-UI-53](../../software-design/decisions/ui-screens.md)): **Move to** on a logo, an **Example ID** box under
+  the patterns, *Read after* in **Add form** and **Change form** (**Save** checks it reads the ID on that
+  label), both forms naming where **Save** writes, a
+  button in the logo question for a courier with no profile, **Edit** on empty parse rules, the keywords'
+  hint, and two warnings (no ship-by date read; a page kept with an order that is no label). The logo
+  pictures are chosen ([D-APP-70](../../software-design/decisions/app.md)) and not built: their schema waits
+  on the owner's answers to its first review, sent in chat, Q1 (a logo kept once with its several hashes,
+  or once per hash) and Q2 (an older logo's picture taken when a read next carries it, or found in the
+  saved input PDFs). With the answers: a draft in `docs/reviews/`, walked by the schema-reviewer, shown to
+  the owner; after the owner's yes, the pictures and the masked logo's appearance hash (D-UI-53's second gap)
+  are built in one alpha with their migration. What to try: `Packing-v0.11.0-alpha.3.7z` on a copy of the
+  data folder: Parse rules › Label profiles › **Edit**, **Move to** on a logo and the example box; a read's
+  **Add form** with *Read after*.
+- **Handoff of 2026-12-18 — v0.11.0-alpha.2 for the owner's try.** On branch `v0.11`, besides
   alpha.1's read and Sort screen: the walk's Q1 and Q2 as the owner answered ("q1 both"; on Q2, "there
   should be a text where it says to permanently remember rules, change parse rules"): the logo question boxes
   its logo, two logos that disagree are both named, a batch-only answer points to Parse rules
@@ -17,10 +32,8 @@ The status block holds the handoffs since the last release, newest first. A rele
   ([D-APP-69](../../software-design/decisions/app-features.md#d-app-69--no-reprints)): a label is printed
   again by **Open** in Search and **Print** in the viewer; `day.toml` keeps an older version's reprints
   unread until the date files' migration drops them. What to try: `Packing-v0.11.0-alpha.2.7z` on a copy of
-  the data folder: a batch with a logo question, then Search, **Open**, **Print**. Where to answer, in chat:
-  [Q-APP-32 and Q-APP-33](../../software-design/questions/app.md) (undoing a logo answered wrongly; the nine
-  gaps in setting parse rules from the app); each answer goes into `decisions/` and its question goes. `v0.11` goes into
-  `main` once the owner has tried it.
+  the data folder: a batch with a logo question, then Search, **Open**, **Print**. Q-APP-32 and Q-APP-33
+  are answered (D-APP-70, D-UI-53). `v0.11` goes into `main` once the owner has tried it.
 - **Handoff of 2026-12-18 — the date files draft.** [day-toml-draft.md](../../reviews/day-toml-draft.md)
   has the owner's answers to Q1 to Q5 (each as recommended). Q6 and Q8 can wait until the build; Q7
   went with the reprints. Nothing is

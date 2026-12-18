@@ -179,9 +179,16 @@ has, is refused. It never changes after: saved orders and sort rules name the co
 question's courier comes with a profile named *Default* holding the tracking-ID pattern typed
 ([D-UI-38](../decisions/ui-screens.md)); the Parse rules page's comes alone, its profiles added after
 ([D-UI-48](../decisions/ui-screens.md)).
-The tracking-ID question's **Save** sets the pattern of the courier's first profile that is on. **Enable**
+The tracking-ID question's **Save** writes the courier's first profile that is on (a courier with none gets
+one, *Default*): its `tracking_id` rule with the same `caption` (letters only, any case) gets the pattern;
+with none, the rule is added, with no caption first, else last. The logo question's button for a courier
+with no profile at all writes its profile *Default* with that logo and no tracking ID. **Move to** on Parse
+rules moves a logo, its description with it, from the list that holds it to another profile's `logos` or
+to `not_courier.logos` ([D-UI-53](../decisions/ui-screens.md)). **Enable**
 after **Try disabled** on a read's question sets a profile's `enabled = true`
 ([D-APP-65](../decisions/app.md)).
 
 **Add form** on the question *Which order is this page?* ([New batch](../ui/new-batch.md#the-read-questions))
-adds an `[[order_id]]` rule after the last one without a caption ([D-APP-59](../decisions/app.md)).
+adds an `[[order_id]]` rule with the *Read after* typed as its `caption`: with none, after the last rule
+without a caption, else last; a rule with the same caption and pattern is not added twice
+([D-APP-59](../decisions/app.md), [D-UI-53](../decisions/ui-screens.md)).

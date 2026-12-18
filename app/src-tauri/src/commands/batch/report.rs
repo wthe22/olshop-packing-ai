@@ -45,7 +45,9 @@ enum Kind {
     Differs,
     NotRead,
     PackingList,
+    UnknownPage,
     NoArea,
+    NoShipBy,
     Typed,
     NoSlip,
     Split,
@@ -100,6 +102,12 @@ enum What {
     NoSlip,
     Split,
     NoArea,
+    NoShipBy,
+    /// A page kept with the order that shows no label and no items, such as a packing list whose
+    /// heading no rule names.
+    UnknownPage {
+        page: u16,
+    },
     TotalDiffers {
         printed: i64,
         sum: i64,
@@ -130,6 +138,8 @@ impl What {
             What::NoAccount => Kind::NoAccount,
             What::Differs => Kind::Differs,
             What::NoArea => Kind::NoArea,
+            What::NoShipBy => Kind::NoShipBy,
+            What::UnknownPage { .. } => Kind::UnknownPage,
             What::Typed { .. } => Kind::Typed,
             What::NoSlip => Kind::NoSlip,
             What::Split => Kind::Split,
@@ -298,6 +308,12 @@ fn copy_what(draft: &Draft, copy: &Copy, workflows: &Workflows, skipped: &[Strin
     }
     if copy.area.is_empty() {
         what.push(What::NoArea);
+    }
+    if copy.ship_by_date.is_none() {
+        what.push(What::NoShipBy);
+    }
+    for &page in &copy.unknown_pages {
+        what.push(What::UnknownPage { page });
     }
     if let Some((printed, sum)) = copy.total_differs() {
         what.push(What::TotalDiffers { printed, sum });

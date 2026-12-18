@@ -68,6 +68,7 @@
             {:else}
               <FindingTable {row} />
             {/if}
+            {#if words.hint[row.kind]}<p class="hint">{words.hint[row.kind]}</p>{/if}
           </div>
         {/if}
       {/each}
@@ -135,5 +136,13 @@
   .table {
     grid-column: 1 / -1;
     border-top: 1px solid var(--border-soft);
+  }
+
+  /* Where a parse rule puts the row right, under its table. */
+  .hint {
+    margin: 0;
+    padding: 0.4rem 0.75rem;
+    border-top: 1px solid var(--border-soft);
+    color: var(--text-muted);
   }
 </style>

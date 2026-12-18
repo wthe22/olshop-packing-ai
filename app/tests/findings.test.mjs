@@ -133,3 +133,32 @@ test("two logos that disagree are both named, so a logo answered wrongly shows",
   assert.equal(texts.questions.courier.clues(["Anteraja", "IDX"], ["IDX"]), "The logos say Anteraja and IDX, the tracking ID fits IDX.");
   assert.equal(texts.questions.courier.clues(["SPX"], []), "The logo says SPX, the tracking ID fits no courier.");
 });
+
+test("an order with no ship-by date, or kept with a page that is no label, is warned for", () => {
+  const file = { path: "C:/labels/h.pdf", name: "h.pdf", same_orders_as: [], used_in: [] };
+  const read = {
+    summary: [line("unknown_page", 1), line("no_ship_by", 1)],
+    files: [
+      {
+        ...file,
+        rows: [
+          order([1, 2], "580000000000000010", { kind: "unknown_page", page: 2 }),
+          order([3, 3], "580000000000000011", { kind: "no_ship_by" }),
+        ],
+      },
+    ],
+  };
+  const rows = findingRows(read);
+  assert.deepEqual(
+    rows.warnings.map((row) => [row.count, row.words]),
+    [
+      [1, "order with a page that is no label"],
+      [1, "order with no ship-by date read"],
+    ],
+  );
+  assert.equal(rows.problems.length, 0);
+  assert.equal(rows.warnings[0].lines[0].detail, "p. 2");
+  assert.equal(rows.warnings[1].lines[0].detail, null);
+  assert.match(texts.findings.hint.unknown_page, /Parse rules, Packing list/);
+  assert.match(texts.findings.hint.no_ship_by, /Parse rules, Ship by/);
+});

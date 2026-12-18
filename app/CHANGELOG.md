@@ -40,6 +40,35 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.3 — 2026-12-18
+
+### Reading labels
+- [New] A Read after box in Add form and Change form
+  The words printed just before the ID; left empty, the ID is found anywhere on the label. It is saved with
+  the form, and Save first checks that it reads the ID on this label: if not, it writes nothing and says
+  whether the words are missing or no ID follows them.
+- [Improved] Add form and Change form say where Save writes
+  "Save writes it into Parse rules: Order ID", or names the label profile, such as "J&T Express · Default".
+- [Improved] A courier with no label profile has its button in the logo question
+  Pressing it makes the courier's profile Default, with that logo.
+- [New] Two warnings when a parse rule does not fit
+  Orders with no ship-by date read, and orders kept with a page that is no label, such as a packing list
+  whose heading Parse rules do not name. Each says what to add in Parse rules.
+- [Improved] The pages stand under Pages, in the same place in every warning's table
+
+### Parse rules
+- [New] Move to on each logo
+  Gives the logo to another courier, or to Not couriers, at once, so a logo answered wrongly is put right
+  in one choice.
+- [New] An Example ID box under the patterns
+  Paste an ID from a label to see which pattern fits it: its box is shaded green. It is never saved.
+- [Improved] A description too long for its box ends in …, shown whole on hover
+- [Fixed] Edit works on empty parse rules
+  It opens a new courier, or Not couriers. The profiles' table says there is no courier yet, with a link to
+  Couriers, and Not couriers is always shown.
+- [Improved] The keywords' hint says when they count
+  Only on a label with no image at its top; a shop strip counts as one.
+
 ## 0.11.0-alpha.2 — 2026-12-18
 
 ### Day screen

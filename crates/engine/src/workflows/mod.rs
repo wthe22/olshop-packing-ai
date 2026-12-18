@@ -49,9 +49,9 @@ pub use self::order_ids::{FormError, add_order_id_form};
 pub use self::parser_older::{convert_parser, migrate_parser, older_parser};
 pub use self::profiles::{
     ProfileEdit, ProfileError, TrackingEdit, add_profile, change_profile, delete_profile,
-    enable_profile, set_tracking_form,
+    enable_profile, set_tracking_form, tracking_form_profile,
 };
-pub use self::remember::{LogoIs, remember_logo};
+pub use self::remember::{LogoIs, move_logo, remember_logo};
 
 pub const PARSER_FILE: &str = "parser.toml";
 pub const CONFIG_FILE: &str = "config.toml";

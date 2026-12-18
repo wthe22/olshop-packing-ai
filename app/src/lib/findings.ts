@@ -73,6 +73,8 @@ function detailOf(what: What): string | null {
       return words.totals(what.printed, what.sum);
     case "saved_in":
       return words.batch(what.batch);
+    case "unknown_page":
+      return words.unknownPage(what.page);
     default:
       return null;
   }

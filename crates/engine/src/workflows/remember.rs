@@ -58,15 +58,73 @@ pub fn remember_logo(
     Ok((written, workflows))
 }
 
+/// The parser's text with the logo `hash` moved out of every list that holds it into the one `to`
+/// names, its entry whole (the owner's note and the keys a newer copy wrote with it), and the rules
+/// it now holds with `config`. A hash no list holds, or a profile the file does not hold, is an
+/// error and writes nothing.
+pub fn move_logo(
+    text: &str,
+    config: &str,
+    hash: &str,
+    to: &LogoIs,
+) -> Result<(String, Workflows), WorkflowsError> {
+    load_workflows(text, config)?;
+    let mut doc = DocumentMut::from_str(text).expect("a file the rules loaded from is TOML");
+    let mut taken = None;
+    for table in tables(&mut doc, "label_profile").iter_mut() {
+        if let Some(entry) = take_logo(table, hash) {
+            taken.get_or_insert(entry);
+        }
+    }
+    if let Some(table) = doc.get_mut("not_courier").and_then(Item::as_table_mut)
+        && let Some(entry) = take_logo(table, hash)
+    {
+        taken.get_or_insert(entry);
+    }
+    let Some(mut entry) = taken else {
+        return Err(fault(format!("there is no logo {hash:?}")));
+    };
+    entry.decor_mut().clear();
+    let table = match to {
+        LogoIs::Profile { courier, name } => (tables(&mut doc, "label_profile").iter_mut())
+            .find(|table| is_profile(table, courier, name))
+            .ok_or_else(|| no_profile(courier, name))?,
+        LogoIs::NotCourier => doc
+            .entry("not_courier")
+            .or_insert_with(|| Item::Table(Table::new()))
+            .as_table_mut()
+            .expect("the rules loaded it as a table"),
+    };
+    let mut logos: Vec<Value> = (table.get("logos").and_then(Item::as_array))
+        .map(|old| old.iter().cloned().collect())
+        .unwrap_or_default();
+    logos.push(entry);
+    set_list(table, "logos", logos);
+    let written = doc.to_string();
+    let workflows = load_workflows(&written, config)?;
+    Ok((written, workflows))
+}
+
+/// The entry of the logo `hash` taken out of the table's `logos`; none when it holds no such logo.
+fn take_logo(table: &mut Table, hash: &str) -> Option<Value> {
+    let mut logos: Vec<Value> = table.get("logos")?.as_array()?.iter().cloned().collect();
+    let at = logos.iter().position(|logo| holds(logo, hash))?;
+    let entry = logos.remove(at);
+    set_list(table, "logos", logos);
+    Some(entry)
+}
+
+/// Whether a `logos` entry is the logo `hash`.
+fn holds(logo: &Value, hash: &str) -> bool {
+    (logo.as_inline_table()).and_then(|logo| logo.get("hash")?.as_str()) == Some(hash)
+}
+
 /// Append `{ hash = "…" }` to the table's `logos`, unless it holds the hash.
 fn push_logo(table: &mut Table, hash: &str) {
     let mut logos: Vec<Value> = (table.get("logos").and_then(Item::as_array))
         .map(|old| old.iter().cloned().collect())
         .unwrap_or_default();
-    let held = |logo: &Value| {
-        (logo.as_inline_table()).and_then(|logo| logo.get("hash")?.as_str()) == Some(hash)
-    };
-    if logos.iter().any(held) {
+    if logos.iter().any(|logo| holds(logo, hash)) {
         return;
     }
     let mut logo = InlineTable::new();
@@ -77,13 +135,18 @@ fn push_logo(table: &mut Table, hash: &str) {
 
 /// A label profile the answer names that the file does not hold.
 fn no_profile(courier: &CourierCode, name: &str) -> WorkflowsError {
+    fault(format!(
+        "there is no label profile {name:?} of courier {:?}",
+        courier.as_str()
+    ))
+}
+
+/// What the answer or the move names that the file does not hold, as an error of the file.
+fn fault(message: String) -> WorkflowsError {
     WorkflowsError {
         file: super::PARSER_FILE,
         line: 0,
         col: 0,
-        message: format!(
-            "there is no label profile {name:?} of courier {:?}",
-            courier.as_str()
-        ),
+        message,
     }
 }

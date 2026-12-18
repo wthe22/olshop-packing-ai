@@ -6,7 +6,8 @@
   // (**View** on the page). Sending is the caller's; an error it gives back is shown.
   import { onMount, untrack, type Snippet } from "svelte";
   import type { Courier } from "./api/couriers";
-  import type { Profile } from "./api/parseRules";
+  import type { LogoTarget, Profile } from "./api/parseRules";
+  import type { LogoAnswer } from "./api/batch";
   import { fits } from "./courierForm";
   import { idRows, idRules, isHash, logoEntries } from "./ruleRows";
   import { texts } from "../texts";
@@ -23,6 +24,8 @@
     dirty = $bindable(false),
     onSubmit,
     onLeave,
+    targets = [],
+    onMove = null,
   }: {
     // The profile as written now; a new one comes empty.
     profile: Profile;
@@ -37,6 +40,9 @@
     onSubmit: (edit: Profile) => Promise<string | null>;
     // Esc: the form left.
     onLeave: () => void;
+    // **Move to** beside each logo: where it can go, and the move; none: no **Move to**.
+    targets?: LogoTarget[];
+    onMove?: ((hash: string, to: LogoAnswer) => void) | null;
   } = $props();
 
   const t = texts.parseRules;
@@ -149,7 +155,7 @@
 
     <span class="part">{words.logos}</span>
     <span class="note">{words.logosHint}</span>
-    <LogoRows bind:rows={logos} />
+    <LogoRows bind:rows={logos} {targets} {onMove} />
   </div>
 
   {#if error}<p class="refused">{error}</p>{/if}

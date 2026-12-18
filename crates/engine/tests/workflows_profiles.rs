@@ -6,7 +6,7 @@ use packing_engine::ids::CourierCode;
 use packing_engine::workflows::{
     BUNDLED_CONFIG, BUNDLED_PARSER, Logo, LogoEdit, LogoFault, ProfileEdit, ProfileError,
     TrackingEdit, add_profile, change_profile, delete_profile, enable_profile, load_bundled,
-    load_workflows, set_tracking_form,
+    load_workflows, set_tracking_form, tracking_form_profile,
 };
 
 fn code(courier: &str) -> CourierCode {
@@ -317,7 +317,8 @@ fn a_logo_moves_to_another_profile_by_its_hash() {
 #[test]
 fn the_tracking_question_sets_the_couriers_first_rule_read_anywhere() {
     let jne = CourierCode::new("jne");
-    let (_, rules) = set_tracking_form(BUNDLED_PARSER, BUNDLED_CONFIG, &jne, r"TG\d{12}").unwrap();
+    let (_, rules) =
+        set_tracking_form(BUNDLED_PARSER, BUNDLED_CONFIG, &jne, "", r"TG\d{12}").unwrap();
     let profile = rules.profile(&code("jne"), "Default").unwrap();
     assert_eq!(profile.tracking_ids.len(), 1);
     assert_eq!(profile.tracking_ids[0].form.source, r"TG\d{12}");
@@ -328,12 +329,14 @@ fn the_tracking_question_sets_the_couriers_first_rule_read_anywhere() {
 
     // A profile read only after a caption gets the rule first; a courier with none, a profile.
     let gojek = CourierCode::new("gojek");
-    let (_, rules) = set_tracking_form(BUNDLED_PARSER, BUNDLED_CONFIG, &gojek, r"GK\d{8}").unwrap();
+    let (_, rules) =
+        set_tracking_form(BUNDLED_PARSER, BUNDLED_CONFIG, &gojek, "", r"GK\d{8}").unwrap();
     let profile = rules.profile(&code("gojek"), "Default").unwrap();
     assert!(profile.tracking_ids[0].caption.is_none());
     assert_eq!(profile.tracking_ids.len(), 2);
     let grab = CourierCode::new("grab");
-    let (_, rules) = set_tracking_form(BUNDLED_PARSER, BUNDLED_CONFIG, &grab, r"GR\d{8}").unwrap();
+    let (_, rules) =
+        set_tracking_form(BUNDLED_PARSER, BUNDLED_CONFIG, &grab, "", r"GR\d{8}").unwrap();
     assert!(
         rules
             .profile(&code("grab"), "Default")
@@ -342,10 +345,61 @@ fn the_tracking_question_sets_the_couriers_first_rule_read_anywhere() {
             .is_some()
     );
 
+    // Read after words: the rule after the same words changed, else one added last.
+    let (_, rules) = set_tracking_form(
+        BUNDLED_PARSER,
+        BUNDLED_CONFIG,
+        &gojek,
+        " kode pengambilan ",
+        r"GK\d{4}",
+    )
+    .unwrap();
+    let profile = rules.profile(&code("gojek"), "Default").unwrap();
+    let captions: Vec<_> = (profile.tracking_ids.iter())
+        .map(|rule| {
+            (
+                rule.caption.as_ref().map(|c| c.words.as_str()),
+                rule.form.source.as_str(),
+            )
+        })
+        .collect();
+    assert_eq!(captions, [(Some("Kode Pengambilan"), r"GK\d{4}")]);
+    let (_, rules) = set_tracking_form(
+        BUNDLED_PARSER,
+        BUNDLED_CONFIG,
+        &jne,
+        "No. Resi",
+        r"TG\d{10}",
+    )
+    .unwrap();
+    let profile = rules.profile(&code("jne"), "Default").unwrap();
+    let last = profile.tracking_ids.last().unwrap();
+    assert_eq!(
+        last.caption.as_ref().map(|c| c.words.as_str()),
+        Some("No. Resi")
+    );
+    assert_eq!(
+        profile.tracking_ids.len(),
+        2,
+        "the rule read anywhere stays"
+    );
+
+    // The question names the profile it writes into before it writes.
+    let bundled = load_bundled();
+    assert_eq!(
+        tracking_form_profile(&bundled, &jne),
+        ("Default".to_string(), false)
+    );
+    assert_eq!(
+        tracking_form_profile(&bundled, &grab),
+        ("Default".to_string(), true)
+    );
+
     // A courier whose only profiles are off gets a new one past their names.
     let mut parser = BUNDLED_PARSER.to_string();
     for _ in 0..2 {
-        let (written, _) = set_tracking_form(&parser, BUNDLED_CONFIG, &grab, r"GR\d{8}").unwrap();
+        let (written, _) =
+            set_tracking_form(&parser, BUNDLED_CONFIG, &grab, "", r"GR\d{8}").unwrap();
         let rules = load_workflows(&written, BUNDLED_CONFIG).unwrap();
         let mut off = as_shown(
             rules
@@ -359,7 +413,12 @@ fn the_tracking_question_sets_the_couriers_first_rule_read_anywhere() {
         let name = off.name.clone();
         (parser, _) = change_profile(&written, BUNDLED_CONFIG, &grab, &name, &off).unwrap();
     }
-    let (_, rules) = set_tracking_form(&parser, BUNDLED_CONFIG, &grab, r"GR\d{8}").unwrap();
+    let before = load_workflows(&parser, BUNDLED_CONFIG).unwrap();
+    assert_eq!(
+        tracking_form_profile(&before, &grab),
+        ("Default 3".to_string(), true)
+    );
+    let (_, rules) = set_tracking_form(&parser, BUNDLED_CONFIG, &grab, "", r"GR\d{8}").unwrap();
     let names: Vec<&str> = (rules.profiles.iter())
         .filter(|p| p.courier == grab)
         .map(|p| p.name.as_str())

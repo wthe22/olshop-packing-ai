@@ -63,7 +63,9 @@ card, a row a kind:
 | Kind | The row |
 |---|---|
 | Pages left out | *2 pages left out*, *1 packing list page left out* |
+| A page kept with an order that shows no label and no items | *1 order with a page that is no label* |
 | No area read | *4 orders with no area read* |
+| No ship-by date read | *2 orders with no ship-by date read* |
 | Values typed or chosen | *3 orders with values given by hand* |
 | No packing list | *1 order with no packing list* |
 | The packing list on the next page | *1 label with the packing list on the next page* |
@@ -72,7 +74,8 @@ card, a row a kind:
 | Saved earlier today, the same label | *12 orders saved in batch 1, left out* |
 | Two files with the same orders | *2 files hold the same orders* |
 
-A row opens its table, closed at first: the Order ID, the file, the pages, and what more is known.
+A row opens its table, closed at first: the Order ID, the file, the pages (under *Pages*, in the same place
+in every table), and what more is known; a kind a parse rule puts right says where under its table.
 
 ## Each order's fields ([step 6](02-read.md#6-checks-problems-and-warnings))
 
@@ -83,7 +86,9 @@ A row opens its table, closed at first: the Order ID, the file, the pages, and w
 | `Qty Total` differs from the item lines | A warning: check the slip when packing |
 | No sender on the label | Saved under **No account** |
 | No area read | A warning |
-| Ship-by or weight not read | Left empty, no warning (many labels print none); a filter on it cannot see the order |
+| No ship-by date read | A warning: every label prints one, so none read means no `[[ship_by]]` rule fits it ([D-UI-53](../decisions/ui-screens.md)); a filter on it cannot see the order |
+| Weight not read | Left empty, no warning (an instant label prints none); a filter on it cannot see the order |
+| A page after the label with no label part and no items (a packing list whose heading no rule names) | Kept with the order as before, and a warning naming the page |
 
 ## Each Order ID ([steps 7–8](03-plan.md#7-orders-already-saved), [Repeated orders](../ui/duplicates.md))
 

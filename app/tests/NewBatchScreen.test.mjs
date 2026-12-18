@@ -88,7 +88,14 @@ test("after a read with problems each file says what it holds, and the problems 
     [...document.querySelectorAll(".part tbody tr")].map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent.trim()));
   assert.deepEqual(cells(), [], "folded");
   await press(found.row.no_order_id(2));
-  assert.deepEqual(cells(), [["b.pdf", "p. 2"], ["b.pdf", "p. 5"]], "pages with no Order ID: no Order ID column");
+  assert.deepEqual(
+    cells(),
+    [
+      ["b.pdf", "p. 2", ""],
+      ["b.pdf", "p. 5", ""],
+    ],
+    "pages with no Order ID: no Order ID column; the last takes the room left",
+  );
 
   assert.ok(screen.getByRole("button", { name: found.ignore }));
   assert.equal(screen.getByRole("button", { name: texts.newBatch.read }).disabled, false, "Read labels reads again");

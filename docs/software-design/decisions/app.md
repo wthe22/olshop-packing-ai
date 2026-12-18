@@ -341,3 +341,19 @@ to enable that label profile". The owner's *cancel* is **Back**, as every other 
 named; *Use* is for this batch only, as every answer of the read questions is. Both were the agent's picks.
 
 **Applies to.** [New batch](../ui/new-batch.md#try-disabled), [courier](../labels/courier.md).
+
+## D-APP-70 — A logo's picture is stored and shown
+
+**Decision.** Each logo the parse rules keep has its picture stored, so Parse rules and the courier question
+show the logo itself, not only its hash, and **Move to** puts a logo answered wrongly right
+([D-UI-53](ui-screens.md)). Where and how the pictures are kept is drawn in their schema review, built only
+after the owner's yes.
+
+**Why.** Q-APP-32 asked how to undo a logo answered wrongly when its hash says nothing: **Change** in the
+courier question with nothing stored, or the pictures stored. The owner asked to see both drawn ("q3 try to
+draw the ui first. i want to see"), asked their size (0.2 to 22 KB in the PDF; 3 to 20 KB as a 240-px
+picture, about 150 to 250 KB for the 12 logos kept), and chose: "saving icons is way nicer tho. its
+superior in many ways".
+
+**Applies to.** [parser.toml](../rules-file/parser.md), [Parse rules](../ui/parse-rules.md),
+[New batch](../ui/new-batch.md).

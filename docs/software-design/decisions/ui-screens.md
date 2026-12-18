@@ -630,3 +630,33 @@ think there should be a text where it says to permanently remember rules, change
 people might get confused why it keeps on asking". The wording is the agent's.
 
 **Applies to.** [New batch](../ui/new-batch.md).
+
+## D-UI-53 — Every parse rule set from the app
+
+**Decision.** What a walk of Parse rules and the read's questions found unset or set blindly is set in the
+app:
+
+- The logo question has a button for a courier with no label profile; pressing it makes its profile
+  *Default* with that logo.
+- **Add form** and **Change form** have a *Read after* box: the words printed just before the ID, empty for
+  anywhere. **Change form** names the label profile it changes, or says it makes one.
+- A pattern's rows on Parse rules have an **Example ID** box that says which row fits it, never saved.
+- The keywords' hint says they work only on a label with no image at its top, a shop strip counting.
+- Two read warnings say a rule does not fit: an order with no ship-by date read, and a page kept with an
+  order that shows no label and no items (a packing list whose heading no rule names).
+- **Move to** on a logo's row gives it to another profile or to *Not couriers* at once.
+- **Edit** is on with empty parse rules, the profiles' table says there is no courier yet, and *Not
+  couriers* is always shown.
+
+The masked logo's appearance hash (the second gap) waits on the stored logo pictures' schema
+([D-APP-70](app.md)), as both change how a logo is kept.
+
+**Why.** The owner's words (2026-12-18): "everything settings must be possible to fill in within the app
+itself, with a sensible way, dont make it unintuitive." The nine gaps were Q-APP-33; the owner's answer:
+"q4 yes". The wording, the places and the two warnings' conditions are the agent's. Every label in the
+owner's data prints a ship-by date (27,046 of 27,046 orders), and neither warning fires on the last 10
+dates (4,964 orders).
+
+**Applies to.** [Parse rules](../ui/parse-rules.md), [New batch](../ui/new-batch.md),
+[parser.toml](../rules-file/parser.md), [02 Read](../workflow/02-read.md),
+[outcomes](../workflow/outcomes.md), [messages](../ui/messages.md).

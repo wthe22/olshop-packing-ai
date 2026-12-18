@@ -23,7 +23,7 @@ pub(crate) mod earlier;
 mod inputs;
 pub(crate) mod logo;
 mod plan_view;
-mod questions;
+pub(crate) mod questions;
 mod read;
 mod repeats;
 mod report;
@@ -241,10 +241,16 @@ pub fn give_order_id(
     questions::give_order_id(&state, at, &order_id)
 }
 
-/// The Order ID question's form, written into `parser.toml`; the read as it now is.
+/// The Order ID question's form, read after `caption` (anywhere when it is empty), written into
+/// `parser.toml`; the read as it now is.
 #[tauri::command]
-pub fn add_order_id_form(state: State<'_, AppState>, form: String) -> Result<ReadResult, String> {
-    questions::add_order_form(&state, &form)
+pub fn add_order_id_form(
+    state: State<'_, AppState>,
+    at: questions::PageView,
+    caption: String,
+    form: String,
+) -> Result<ReadResult, String> {
+    questions::add_order_form(&state, at, &caption, &form)
 }
 
 /// The tracking-ID question's *Use*: the ID typed for the order, for this batch only.

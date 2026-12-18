@@ -19,7 +19,7 @@ use packing_engine::orders::PageItem;
 use packing_engine::repeats::Choices;
 use packing_engine::repeats::LeftOutBecause;
 
-use packing_engine::workflows::Workflows;
+use packing_engine::workflows::{Workflows, tracking_form_profile};
 use packing_pdf::worker::Progress;
 use packing_store::Day;
 
@@ -209,16 +209,26 @@ fn first_of(
     (first, earlier, choices)
 }
 
-/// The label profiles that are on, in file order, each with its courier's name.
+/// The label profiles that are on, in file order, each with its courier's name; then each courier
+/// with no profile at all, under the name the profile an answer makes for it gets (one whose
+/// profiles are off is found by **Try disabled**).
 fn profiles_on(workflows: &Workflows) -> Vec<ProfileOn> {
-    (workflows.profiles_on())
-        .map(|profile| ProfileOn {
-            courier: profile.courier.as_str().to_string(),
-            courier_name: (workflows.courier(&profile.courier))
-                .map_or_else(String::new, |courier| courier.name.clone()),
-            name: profile.name.clone(),
+    let on = (workflows.profiles_on()).map(|profile| ProfileOn {
+        courier: profile.courier.as_str().to_string(),
+        courier_name: (workflows.courier(&profile.courier))
+            .map_or_else(String::new, |courier| courier.name.clone()),
+        name: profile.name.clone(),
+    });
+    let has_one = |code| (workflows.profiles.iter()).any(|profile| &profile.courier == code);
+    let none_on = (workflows.couriers.iter()).filter_map(|courier| {
+        let (name, made) = tracking_form_profile(workflows, &courier.code);
+        (made && !has_one(&courier.code)).then(|| ProfileOn {
+            courier: courier.code.as_str().to_string(),
+            courier_name: courier.name.clone(),
+            name,
         })
-        .collect()
+    });
+    on.chain(none_on).collect()
 }
 
 /// The read as the screens show it: the counts, what the read could not do, the logos, IDs,

@@ -21,13 +21,21 @@ export const questionTexts = {
     title: "Which order is this page?",
     intro: "No Order ID was read on this page.",
     field: "Order ID",
+    // Where Save writes the form.
+    formSaved: "Save writes it into Parse rules: Order ID.",
   },
   trackingId: {
     title: (orderId: string) => `What is the tracking ID of order ${orderId}?`,
     intro: "No tracking ID was read on this label.",
     field: "Tracking ID",
-    // The form is the courier's own: setting it changes that courier in the parse rules.
-    courierForm: (courier: string) => `The form is saved with ${courier}.`,
+    // The form is a label profile's: the line names the one Save writes it into, the courier and its
+    // profile kept on one line by no-break spaces.
+    courierForm: (courier: string, profile: string, made: boolean) => {
+      const named = `${courier} · ${profile}`.replaceAll(" ", "\u00a0");
+      return made
+        ? `Save writes it into Parse rules, in a new label profile: ${named}.`
+        : `Save writes it into Parse rules: ${named}.`;
+    },
   },
   courier: {
     title: (orders: number) =>
@@ -49,6 +57,8 @@ export const questionTexts = {
   form: {
     field: "Form",
     hint: "A regex the whole ID fits, saved in the parse rules for every read.",
+    // Under the Read after box.
+    readAfter: "The words printed just before the ID. Leave it empty to find the ID anywhere.",
     fits: (token: string) => `Fits ${token}`,
     fitsNot: (token: string) => `Does not fit ${token}`,
     notRegex: "Not a regex",

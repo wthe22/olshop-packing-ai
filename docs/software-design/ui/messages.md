@@ -30,7 +30,9 @@ written; a **warning** is counted on the Warnings card and the batch can still b
 | Warning | Values typed or picked | *`<n>` orders with values given by hand*; its table's *Given*: *Order ID*, *Tracking ID*, *Courier* |
 | Warning | A label without a packing slip | *`<n>` orders with no packing list* |
 | Warning | The slip on the page after the label | *`<n>` labels with the packing list on the next page* |
+| Warning | A page kept with an order that is no label | *`<n>` orders with a page that is no label*; its table's *Not a label*: *p. `<p>`*; under the table: *Add the shop's packing-list heading in Parse rules, Packing list.* |
 | Warning | No area read | *`<n>` orders with no area read* |
+| Warning | No ship-by date read | *`<n>` orders with no ship-by date read*; under the table: *Add the words printed before the date, and its format, in Parse rules, Ship by.* |
 | Warning | `Qty Total` differs from the lines | *`<n>` orders whose slip total differs*; its table's *Slip total*: *`<a>`, its lines add up to `<b>`* |
 | Warning | Repeated copies | *`<n>` repeated copies left out*, opening the copies' table |
 | Warning | Orders already saved on this date, the same label | *`<n>` orders saved in batch `<b>`, left out*; a file whose every order was, marked *Used in batch `<b>`* |
@@ -40,6 +42,7 @@ written; a **warning** is counted on the Warnings card and the batch can still b
 | Refused | The open batch changed while **Check** ran | **The batch changed while it was checked. Check again.** |
 | Refused | A shop name another account lists, or an account name taken | Under the field: **`<name>` is already a shop of `<account>`.** / **There is already an account `<name>`.** |
 | Refused | A value typed that is empty or holds other than letters, digits and `-` | Under the box, and nothing is used |
+| Refused | **Save** of a form with Read after that reads no ID on the label asked about | Under the form, in place of *Fits*: *"`<words>`" is not printed on this label.* or *No ID of this form comes right after "`<words>`" on this label.*; nothing is written, and it goes when either box is changed |
 
 ## Saving and reverting
 

@@ -15,7 +15,7 @@
     extra: { text: string; open: boolean } | null;
     // The head's **+**: a new one in this group.
     onAdd: (() => void) | null;
-    // Set apart from the groups above by a rule: not one of them (*Not couriers*).
+    // Set apart from the groups above by a rule, when there are any: not one of them (*Not couriers*).
     apart?: boolean;
   }
 </script>
@@ -88,8 +88,8 @@
 </script>
 
 <nav class="list" bind:this={box} aria-label={label} style:max-height={room === null ? null : `${room}px`}>
-  {#each groups as group (group.key)}
-    {#if group.apart}<hr />{/if}
+  {#each groups as group, at (group.key)}
+    {#if group.apart && at > 0}<hr />{/if}
     {#if group.head !== null}
       <div class="head">
         <span class="label">{group.head}</span>

@@ -28,7 +28,8 @@
     tryDisabled = null,
   }: {
     logo: LogoView;
-    // The label profiles that are on: one button each, each courier's A–Z.
+    // The label profiles that are on, then each courier with none, whose answer makes its *Default*:
+    // one button each, each courier's A–Z.
     profiles: ProfileOn[];
     // The couriers' IDs, which a *New courier* cannot be given.
     taken?: readonly string[];

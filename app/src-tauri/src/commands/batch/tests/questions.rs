@@ -8,7 +8,13 @@ use packing_engine::workflows::PARSER_FILE;
 use serde_json::{Value, json};
 use testkit::testdata;
 
-use super::super::questions::{give_courier, give_order_id, give_tracking_id};
+use crate::commands::couriers::set_form;
+
+use packing_engine::ids::CourierCode;
+
+use super::super::questions::{
+    PageView, add_order_form, give_courier, give_order_id, give_tracking_id,
+};
 use super::super::read::{Reading, read_into_draft};
 use super::super::views::ReadResult;
 use super::{date, skipped, started};
@@ -137,8 +143,14 @@ fn a_tracking_id_question_names_the_courier_its_logo_says_when_the_id_fits_none(
         .unwrap_or_else(|| panic!("801's ID fits no form: {asked}"));
     assert_eq!(
         question["courier"],
-        json!({ "code": "jnt-express", "name": "J&T Express", "form": r"JX\d{10}" }),
-        "the logo's courier, so its form can be put right"
+        json!({
+            "code": "jnt-express",
+            "name": "J&T Express",
+            "form": r"JX\d{10}",
+            "profile": "Default",
+            "new_profile": false,
+        }),
+        "the logo's courier and the profile Change form changes, so its form can be put right"
     );
     assert_eq!(question["guess"], "JY0000000801");
     let unnamed = (asked["tracking_ids"].as_array().unwrap().iter())
@@ -156,4 +168,41 @@ fn a_tracking_id_question_names_the_courier_its_logo_says_when_the_id_fits_none(
             == json!({ "kind": "courier_doubt", "logos": ["J&T Express"], "forms": [] })),
         "{row}"
     );
+}
+
+#[test]
+fn a_form_read_after_words_is_saved_only_when_it_reads_the_label_it_was_made_on() {
+    let Some((program, state, _guard)) = started("app-questions-after") else {
+        return skipped();
+    };
+    let read = problems(&state);
+    let asked = json_of(&read.questions);
+    let at: PageView = serde_json::from_value(asked["order_ids"][0]["at"].clone()).unwrap();
+    let file = program.path().join("data").join(PARSER_FILE);
+    let before = fs::read_to_string(&file).unwrap();
+
+    let refused = add_order_form(&state, at, " No. Pesanan ", r"\d{18}");
+    let not_on = r#""No. Pesanan" is not printed on this label."#;
+    assert_eq!(refused.err().as_deref(), Some(not_on), "not on it");
+    let refused = add_order_form(&state, at, "Pengirim :", r"\d{18}");
+    let no_id = r#"No ID of this form comes right after "Pengirim :" on this label."#;
+    assert_eq!(refused.err().as_deref(), Some(no_id), "on it, no ID after");
+    let jnt = CourierCode::new("jnt-express");
+    let refused = set_form(&state, &jnt, "No. Resi", r"ZZ\d{10}", "580000000000000804");
+    let not_on = r#""No. Resi" is not printed on this label."#;
+    assert_eq!(refused.err().as_deref(), Some(not_on));
+    assert_eq!(
+        fs::read_to_string(&file).unwrap(),
+        before,
+        "nothing written"
+    );
+
+    // Words the page prints, with a token of the form right after them.
+    let read = add_order_form(&state, at, "Pengirim :", "Toko").unwrap();
+    let asked = json_of(&read.questions);
+    assert!(
+        asked["order_ids"].as_array().unwrap().is_empty(),
+        "the page reads its Order ID now: {asked}"
+    );
+    assert!(fs::read_to_string(&file).unwrap().contains("Pengirim"));
 }

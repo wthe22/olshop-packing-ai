@@ -132,7 +132,9 @@ the reading order. Under the list stand the **Problems** card, the **Warnings** 
   | *orders whose copies differ* | [The pick](#the-pick) of the copy to save |
 
   The warnings, in this order: pages left out (not a label, another order's page), packing list pages left
-  out, orders with no area read, values given by hand, no packing list, the packing list on the next page,
+  out, orders with a page that is no label (a packing list whose heading no rule names), orders with no area
+  read, orders with no ship-by date read, values given by hand, no packing list, the packing list on the
+  next page,
   a slip total that differs, repeated copies left out (its table is the copies' table of
   [Repeated orders](duplicates.md#after-the-read)), orders saved earlier today left out, files with the same
   orders ([outcomes](../workflow/outcomes.md#done-reading)).
@@ -179,7 +181,9 @@ left; on the right the image as printed, how many pages carry it, the answers, a
   alone when it has one profile that is on, else the courier and the profile, *SPX · Hemat*) names those
   orders with its courier at once, and the hash is added to that profile's `logos`
   ([D-LABEL-10](../decisions/label.md), [D-APP-62](../decisions/app.md), [D-APP-64](../decisions/app.md)): it
-  is never asked about again.
+  is never asked about again. A courier with no label profile at all (made by **New courier** with no
+  tracking ID) has its button too, by its name: pressing it makes its profile *Default*, with that logo
+  and no tracking ID ([D-UI-53](../decisions/ui-screens.md)).
 - **New courier** puts the courier form in place of the buttons, the label page still beside it
   ([D-UI-38](../decisions/ui-screens.md)):
 
@@ -235,6 +239,13 @@ stands on the left, the answers on the right:
 │  │   page)    │   For this batch only. To remember it for every batch, change Parse    │
 │  │            │   rules.                                                               │
 │  │            │   [Use] [Add form]                                                     │
+│  │            │   Read after  [Anywhere                     ]                          │
+│  │            │               The words printed just before the ID. Leave it empty to  │
+│  │            │               find the ID anywhere.                                    │
+│  │            │   Form        [\d{18}                       ]                          │
+│  │            │               Fits ZZ0000000803                                        │
+│  │            │               Save writes it into Parse rules: Order ID.               │
+│  │            │   [Save] [Back]                                                        │
 │  └────────────┘   ─────────────────────────────────────────────────────────────────    │
 │                   [Skip]                                                   [Close]     │
 └────────────────────────────────────────────────────────────────────────────────────────┘
@@ -247,13 +258,24 @@ stands on the left, the answers on the right:
   under the box.
 - **Add form** (Order ID) opens a box for a regex every Order ID of this style fits, drafted from the ID in
   the box (the page's token, or what the owner typed over it) and with the same *Fits …* line, for that ID,
-  as the courier form; **Save** adds it to `[order_id] forms` in
-  `parser.toml` ([parser](../rules-file/parser.md)), so every such page finds its Order ID at the next
-  **Read labels**. **Change form** (tracking ID, of an order whose courier is known, or whose logo names one
-  while the ID fits no form) opens that courier's form the same way, the draft of the ID in the box added
-  after a `|` when the form does not fit it, so its other IDs still do; *The form is saved with J&T
-  Express.* **New courier** (tracking ID, no courier) opens the
-  courier form. **Back** and Esc return to the box.
+  as the courier form, under a *Read after* box: the words printed just before the ID, empty (*Anywhere*)
+  for an ID found anywhere on the label ([D-UI-53](../decisions/ui-screens.md)). **Save** adds the rule to
+  `[[order_id]]` in `parser.toml` ([parser](../rules-file/parser.md)), so every such page finds its Order
+  ID at the next **Read labels**: a rule with no Read after after the last such rule, one with it last; a
+  rule the file already has (the same Read after and form) is not added twice. The line under the form
+  says where: *Save writes it into Parse rules: Order ID.* With a Read after, **Save** first reads the page
+  with the new rule; reading no Order ID there, it writes nothing and says which, in place of the *Fits*
+  line, until either box is changed: *"No. Pesanan" is not printed on this label.* or *No ID of this form
+  comes right after "No. Pesanan" on this label.* **Change form** (tracking ID, of an order
+  whose courier is known, or whose logo names one while the ID fits no form) opens that courier's form the
+  same way, the draft of the ID in the box added after a `|` when the form does not fit it, so its other
+  IDs still do. It changes the first of that courier's profiles that is on, named under the box, on one
+  line: *Save writes it into Parse rules: J&T Express · Default.*; a courier with no profile gets one, *Save
+  writes it into Parse rules, in a new label profile: JNE · Default.* Its rule with the same Read after
+  (letters only, any case)
+  has its form changed; with none, the rule is added, with no Read after on top, else last. With a Read
+  after, **Save** reads the order's label with it first, and refuses as **Add form** does. **New courier** (tracking ID, no courier) opens the courier form. **Back** and Esc return to
+  the box.
 - *Which courier are these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
   fits SiCepat.*; two logos naming two couriers, *The logos say Anteraja and IDX, …*,
   [D-UI-51](../decisions/ui-screens.md)) and has a button per courier, those a clue names in bold, and **New

@@ -3,7 +3,7 @@
 // Rust side sends snake_case fields; the types here match it.
 
 import { invoke } from "@tauri-apps/api/core";
-import type { ProfileOn } from "./batch";
+import type { LogoAnswer, ProfileOn } from "./batch";
 import type { Courier } from "./couriers";
 
 // How an ID is read: an empty caption reads it anywhere on the label. `origin` is its place in the
@@ -76,6 +76,15 @@ export const changeProfile = (courier: string, name: string, edit: Profile): Pro
 export const deleteProfile = (courier: string, name: string): Promise<ParseRules> =>
   invoke("profile_delete", { courier, name });
 
+// The logo `hash` moved with its note to the profile or the images that are not couriers `to` names.
+export const moveLogo = (hash: string, to: LogoAnswer): Promise<ParseRules> => invoke("logo_move", { hash, to });
+
+// Where a logo can be moved: its words on the list, and where it goes.
+export interface LogoTarget {
+  label: string;
+  to: LogoAnswer;
+}
+
 // The name a courier's first profile gets, and every profile of a new courier.
 export const DEFAULT_PROFILE = "Default";
 
@@ -96,14 +105,21 @@ export function byCourier<T extends { name: string }>(list: T[], courierOf: (ite
 }
 
 // The profiles that are on, which the logo prompt offers, in file order.
-export const profilesOn = (rules: ParseRules): ProfileOn[] =>
-  rules.profiles
+export const profilesOn = (rules: ParseRules): ProfileOn[] => {
+  const on = rules.profiles
     .filter((profile) => profile.enabled)
     .map((profile) => ({
       courier: profile.courier_code,
       courier_name: rules.couriers.find((courier) => courier.code === profile.courier_code)?.name ?? profile.courier_code,
       name: profile.name,
     }));
+  // Each courier with no profile at all, under the name the profile an answer makes for it; one whose
+  // profiles are off is found by *Try disabled*.
+  const none = rules.couriers
+    .filter((courier) => !rules.profiles.some((profile) => profile.courier_code === courier.code))
+    .map((courier) => ({ courier: courier.code, courier_name: courier.name, name: DEFAULT_PROFILE }));
+  return [...on, ...none];
+};
 
 // The profile *New courier* made with the courier `code`, as a logo answer names it.
 export function newCourierProfile(rules: ParseRules, code: string): { courier: string; name: string } {

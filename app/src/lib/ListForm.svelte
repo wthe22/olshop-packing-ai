@@ -6,7 +6,8 @@
   // is the caller's, and an error it gives back is shown over the foot. Read-only, every box and button
   // is off. The caller draws it anew after **Save** and **Reset**, which puts it back as the file has it.
   import { untrack } from "svelte";
-  import type { IdRule, ListEdit, ListKind, Logo, ShipByRule } from "./api/parseRules";
+  import type { IdRule, ListEdit, ListKind, Logo, LogoTarget, ShipByRule } from "./api/parseRules";
+  import type { LogoAnswer } from "./api/batch";
   import { fits } from "./courierForm";
   import { access } from "./readOnly.svelte";
   import { idRows, idRules, isHash, logoEntries, shipByRows, shipByRules } from "./ruleRows";
@@ -25,6 +26,8 @@
     onSubmit,
     onReset,
     onLeave,
+    targets = [],
+    onMove = null,
   }: {
     kind: ListKind;
     // The list as written now: the one of `kind` is used.
@@ -39,6 +42,9 @@
     onReset: () => void;
     // Esc: the form left, where it opens beside a list.
     onLeave?: () => void;
+    // **Move to** beside each logo: where it can go, and the move; none: no **Move to**.
+    targets?: LogoTarget[];
+    onMove?: ((hash: string, to: LogoAnswer) => void) | null;
   } = $props();
 
   const t = texts.parseRules;
@@ -97,7 +103,7 @@
       <ListBoxes bind:entries={words} label={t.lists[kind].title} />
     {:else if kind === "not_courier"}
       <span class="note">{t.lists[kind].hint}</span>
-      <LogoRows bind:rows={logos} />
+      <LogoRows bind:rows={logos} {targets} {onMove} />
     {:else}
       <RuleRows
         bind:rows

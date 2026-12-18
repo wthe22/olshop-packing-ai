@@ -9,7 +9,10 @@ use packing_batch::Draft;
 use packing_engine::ids::CourierCode;
 use packing_engine::label::guess_tracking_id;
 use packing_engine::orders::LogoAnswer;
-use packing_engine::workflows::{LogoIs, Profile, Workflows, remember_logo};
+use packing_engine::workflows::{
+    LogoEdit, LogoIs, Profile, ProfileEdit, Workflows, add_profile, remember_logo,
+    tracking_form_profile,
+};
 use packing_pdf::read;
 use packing_pdf::worker::PdfWorker;
 
@@ -166,7 +169,8 @@ pub(super) fn answer_logo(
 
 /// The owner's answer about the image `hash` written into `parser.toml` (none for *I don't
 /// know*): the rules as they now are, and whether anything was written. The logo prompt of a
-/// read and Check data's both answer here.
+/// read and Check data's both answer here. A courier with no profile is answered under the name
+/// its new profile gets, which is made holding the logo.
 pub(crate) fn remember_logo_answer(
     state: &AppState,
     hash: &str,
@@ -179,7 +183,13 @@ pub(crate) fn remember_logo_answer(
             let courier = CourierCode::new(courier);
             let on = |profile: &&Profile| profile.courier == courier && &profile.name == name;
             if workflows.profiles_on().find(on).is_none() {
-                return Err(format!("There is no label profile \"{name}\"."));
+                let none = !(workflows.profiles.iter()).any(|profile| profile.courier == courier);
+                let made = (workflows.courier(&courier).is_some() && none)
+                    && tracking_form_profile(&workflows, &courier) == (name.clone(), true);
+                if !made {
+                    return Err(format!("There is no label profile \"{name}\"."));
+                }
+                return made_profile(state, &courier, name, hash);
             }
             LogoIs::Profile {
                 courier,
@@ -192,6 +202,33 @@ pub(crate) fn remember_logo_answer(
     let workflows = state.write_data(|_, _| {
         settings::change_parser(program, |parser, config| {
             remember_logo(parser, config, hash, &logo).map_err(|error| error.to_string())
+        })
+    })?;
+    Ok((workflows, true))
+}
+
+/// The courier's new profile `name` made in `parser.toml` with the logo `hash` as its only rule.
+fn made_profile(
+    state: &AppState,
+    courier: &CourierCode,
+    name: &str,
+    hash: &str,
+) -> Result<(Workflows, bool), String> {
+    let edit = ProfileEdit {
+        name: name.to_string(),
+        courier: courier.clone(),
+        logos: vec![LogoEdit {
+            hash: hash.to_string(),
+            description: String::new(),
+        }],
+        tracking_ids: Vec::new(),
+        keywords: Vec::new(),
+        enabled: true,
+    };
+    let program = state.program();
+    let workflows = state.write_data(|_, _| {
+        settings::change_parser(program, |parser, config| {
+            add_profile(parser, config, &edit).map_err(|error| error.to_string())
         })
     })?;
     Ok((workflows, true))

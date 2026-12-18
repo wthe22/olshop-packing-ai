@@ -30,6 +30,7 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
         c.courier = Some(CourierCode::new("jnt"));
         c.tracking_id = Some(TrackingId::new("JY0000000001"));
         c.area.city = Some("Kota Contoh".into());
+        c.ship_by_date = Some(jiff::civil::date(2026, 12, 18));
         c
     };
     let mut wrong_total = named(copy(
@@ -74,9 +75,34 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
         vec![slip_line("A", "", "", 1)],
     ));
     no_area.area.city = None;
-    let copies = [wrong_total, no_courier, no_tracking, instant, fine, no_area];
+    let mut no_ship_by = named(copy(
+        "580000000000000007",
+        1,
+        4,
+        vec![slip_line("A", "", "", 1)],
+    ));
+    no_ship_by.ship_by_date = None;
+    // A shop's packing list whose heading no rule names, kept as the order's second page.
+    let mut unknown = named(copy(
+        "580000000000000008",
+        1,
+        5,
+        vec![slip_line("A", "", "", 1)],
+    ));
+    unknown.page_end = 6;
+    unknown.unknown_pages = vec![6];
+    let copies = [
+        wrong_total,
+        no_courier,
+        no_tracking,
+        instant,
+        fine,
+        no_area,
+        no_ship_by,
+        unknown,
+    ];
 
-    let findings = read_findings(&copies, &[0, 1, 2, 3, 4, 5], &[input(1), input(2)]);
+    let findings = read_findings(&copies, &[0, 1, 2, 3, 4, 5, 6, 7], &[input(1), input(2)]);
     let found: Vec<(&str, &str, Option<u8>, Option<u16>)> = findings
         .iter()
         .map(|f| {
@@ -100,6 +126,8 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
                 Some(3)
             ),
             ("580000000000000006", "area_missing", Some(2), Some(3)),
+            ("580000000000000007", "ship_by_missing", Some(2), Some(4)),
+            ("580000000000000008", "page_unknown", Some(2), Some(5)),
         ],
         "an instant label's pickup code is its tracking ID: not warned for"
     );
@@ -107,6 +135,12 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
     assert!(
         findings[1].text.contains("JY0000000001"),
         "named by its tracking ID"
+    );
+    assert!(findings[4].text.contains("Parse rules, Ship by"));
+    assert!(
+        findings[5]
+            .text
+            .starts_with("Page 6 shows no label and no items")
     );
 }
 

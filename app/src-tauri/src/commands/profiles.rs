@@ -1,11 +1,13 @@
 //! The label profiles of `parser.toml` (parse-rules.md): added, changed (a logo left out is
-//! forgotten), switched off and deleted on the Parse rules page, under the data folder's lock. A batch already read
+//! forgotten), switched off and deleted on the Parse rules page, and a logo moved to another
+//! profile or to the images that are not couriers, under the data folder's lock. A batch already read
 //! keeps the rules it was read with until it is read again; the next read uses the change.
 
 use packing_engine::ids::CourierCode;
+use packing_engine::orders::LogoAnswer;
 use packing_engine::workflows::{
-    Logo, LogoEdit, ProfileEdit, TrackingEdit, Workflows, add_profile, change_profile,
-    delete_profile,
+    Logo, LogoEdit, LogoIs, ProfileEdit, TrackingEdit, Workflows, add_profile, change_profile,
+    delete_profile, move_logo,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -120,6 +122,27 @@ pub fn profile_change(
     written(&state, |parser, config| {
         change_profile(parser, config, &CourierCode::new(&courier), &name, &edit)
             .map_err(|error| error.to_string())
+    })
+}
+
+/// The logo `hash` moved, with its note, to the profile or the images that are not couriers `to`
+/// names (the logo question's answers).
+#[tauri::command]
+pub fn logo_move(
+    state: State<'_, AppState>,
+    hash: String,
+    to: LogoAnswer,
+) -> Result<ParseRulesView, String> {
+    let to = match to {
+        LogoAnswer::Profile { courier, name } => LogoIs::Profile {
+            courier: CourierCode::new(&courier),
+            name,
+        },
+        LogoAnswer::NotCourier => LogoIs::NotCourier,
+        LogoAnswer::Skip => return Err("A logo moves to a profile or to Not couriers.".into()),
+    };
+    written(&state, |parser, config| {
+        move_logo(parser, config, &hash, &to).map_err(|error| error.to_string())
     })
 }
 

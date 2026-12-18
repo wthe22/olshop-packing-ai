@@ -528,6 +528,7 @@ pub fn run() {
             commands::profiles::profile_add,
             commands::profiles::profile_change,
             commands::profiles::profile_delete,
+            commands::profiles::logo_move,
             commands::parse_rules::parse_rules,
             commands::parse_rules::parse_list_write,
             commands::couriers::courier_add,

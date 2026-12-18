@@ -46,6 +46,11 @@ impl Caption {
         })
     }
 
+    /// Whether `page` prints the caption anywhere, whatever follows it.
+    pub fn on(&self, page: &PageText) -> bool {
+        self.found.is_match(&page.text) || page.runs.iter().any(|run| self.in_run(&run.text))
+    }
+
     /// Where the text after each place `text` prints the caption starts.
     fn ends<'t>(&'t self, text: &'t str) -> impl Iterator<Item = usize> + 't {
         self.found.find_iter(text).map(|found| found.end())

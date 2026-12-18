@@ -6,10 +6,10 @@ use packing_engine::copies::{
     page_fingerprint, page_list, read_copies,
 };
 use packing_engine::ids::{CourierCode, OrderId, TrackingId};
-use packing_engine::orders::PageItem;
 use packing_engine::record::CourierClueKind;
-use packing_engine::text::{LogoImage, PageText, Run};
+use packing_engine::text::PageText;
 use packing_engine::workflows::{BUNDLED_CONFIG, BUNDLED_PARSER, Workflows, load_bundled};
+use testkit::pages::{continuation, label, packing_list, page, pages, run, slip};
 
 const JNT_LOGO: &str = "39b9b7b9f61d0e7f";
 const SICEPAT_LOGO: &str = "cf33ed60daa291b1";
@@ -28,100 +28,6 @@ const TIKTOK_STRIP: &str = "f2cf7019646c955b";
 
 fn workflows() -> Workflows {
     load_bundled()
-}
-
-fn run(x: f64, y: f64, text: &str) -> Run {
-    Run {
-        x,
-        y,
-        right: x + 5.0 * text.chars().count() as f64,
-        text: text.to_string(),
-    }
-}
-
-/// A page from its runs: the text is the runs top to bottom, one per line.
-fn page(runs: Vec<Run>, logos: &[(&str, Option<&str>)]) -> PageText {
-    PageText {
-        text: runs
-            .iter()
-            .map(|r| r.text.as_str())
-            .collect::<Vec<_>>()
-            .join("\n"),
-        runs,
-        width: 298.0,
-        height: 420.0,
-        logos: logos
-            .iter()
-            .map(|(hash, appearance)| LogoImage {
-                hash: hash.to_string(),
-                appearance: appearance.map(str::to_string),
-            })
-            .collect(),
-    }
-}
-
-/// The slip table's header and one row of `quantity`; `total` printed under it.
-fn slip(name: &str, quantity: i64, total: Option<i64>) -> Vec<Run> {
-    let mut runs = vec![
-        run(5.8, 130.0, "Product Name"),
-        run(129.6, 130.0, "SKU"),
-        run(172.2, 130.0, "Seller SKU"),
-        run(264.6, 130.0, "Qty"),
-        run(5.8, 122.0, name),
-        run(129.6, 122.0, "honda"),
-        run(172.2, 122.0, "SELL-01"),
-        run(268.6, 122.0, &quantity.to_string()),
-    ];
-    if let Some(total) = total {
-        runs.push(run(240.0, 106.0, "Qty Total:"));
-        runs.push(run(288.3, 106.0, &total.to_string()));
-    }
-    runs
-}
-
-/// A label page: the Order ID, a tracking ID (when given), the deadline and a slip.
-fn label(order: &str, tracking: Option<&str>, extra: &[&str], slip_runs: Vec<Run>) -> Vec<Run> {
-    let mut runs = vec![run(5.8, 400.0, &format!("58000000000000000{order}"))];
-    if let Some(tracking) = tracking {
-        runs.push(run(5.8, 380.0, tracking));
-    }
-    runs.push(run(5.8, 370.0, "In transit by: 07/10/2026 23:59"));
-    for (index, text) in extra.iter().enumerate() {
-        runs.push(run(5.8, 360.0 - index as f64 * 10.0, text));
-    }
-    runs.extend(slip_runs);
-    runs
-}
-
-/// A continuation page: the slip's header, the Order ID and a row.
-fn continuation(order: &str, name: &str, quantity: i64, total: Option<i64>) -> Vec<Run> {
-    let mut runs = slip(name, quantity, total);
-    runs.push(run(
-        150.0,
-        98.0,
-        &format!("Order ID: 58000000000000000{order}"),
-    ));
-    runs
-}
-
-/// A packing list: the shop's page, headed `Packing List`, with no tracking ID and no courier.
-fn packing_list(order: &str, name: &str) -> Vec<Run> {
-    let mut runs = continuation(order, name, 1, None);
-    runs.push(run(5.8, 140.0, "Packing List"));
-    runs
-}
-
-fn pages(inputs: Vec<Vec<PageText>>) -> Vec<PageItem> {
-    inputs
-        .into_iter()
-        .enumerate()
-        .flat_map(|(input, pages)| {
-            pages
-                .into_iter()
-                .enumerate()
-                .map(move |(index, page)| (input, index, page))
-        })
-        .collect()
 }
 
 #[test]
@@ -670,6 +576,35 @@ fn the_packing_list_text_comes_from_parser_toml() {
     let rules = packing_engine::workflows::load_workflows(&marked, BUNDLED_CONFIG).unwrap();
     let read = read_copies(pages(vec![vec![list()]]), &rules, &Given::default());
     assert_eq!(read.left_out[0].reason, PageLeftOut::PackingList);
+
+    // After a label, its heading unknown, it is kept with the order and named as a page unknown;
+    // a slip's next page is not.
+    let label_page = || {
+        page(
+            label("1", Some("JY0000000001"), &[], slip("Sepatu", 1, Some(1))),
+            &[],
+        )
+    };
+    let read = read_copies(
+        pages(vec![vec![label_page(), list()]]),
+        &workflows(),
+        &Given::default(),
+    );
+    assert_eq!(read.copies[0].page_end, 2);
+    assert_eq!(read.copies[0].unknown_pages, [2]);
+    let read = read_copies(
+        pages(vec![vec![label_page(), list()]]),
+        &rules,
+        &Given::default(),
+    );
+    assert!(read.copies[0].unknown_pages.is_empty(), "named: left out");
+    let slip_next = page(continuation("1", "Sepatu", 2, Some(3)), &[]);
+    let read = read_copies(
+        pages(vec![vec![label_page(), slip_next]]),
+        &workflows(),
+        &Given::default(),
+    );
+    assert!(read.copies[0].unknown_pages.is_empty());
 }
 
 #[test]

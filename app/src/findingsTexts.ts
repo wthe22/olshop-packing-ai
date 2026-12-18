@@ -37,7 +37,9 @@ export const findingsTexts = {
     differs: (n: number) => `${orders(n)} whose copies differ`,
     not_read: (n: number) => `${pages(n)} left out`,
     packing_list: (n: number) => `packing list ${pages(n)} left out`,
+    unknown_page: (n: number) => `${orders(n)} with a page that is no label`,
     no_area: (n: number) => `${orders(n)} with no area read`,
+    no_ship_by: (n: number) => `${orders(n)} with no ship-by date read`,
     typed: (n: number) => `${orders(n)} with values given by hand`,
     no_slip: (n: number) => `${orders(n)} with no packing list`,
     split: (n: number) => `${n === 1 ? "label" : "labels"} with the packing list on the next page`,
@@ -55,9 +57,17 @@ export const findingsTexts = {
     not_read: "Why",
     courier_unknown: "Clues",
     typed: "Given",
+    unknown_page: "Not a label",
     total_differs: "Slip total",
     saved_earlier: "Saved in",
     same_orders: "Same orders as",
+  } as Partial<Record<SummaryKind, string>>,
+  // A page kept with an order that shows no label.
+  unknownPage: (page: number) => `p. ${page}`,
+  // Under a row's open table, for the kinds a parse rule puts right: where.
+  hint: {
+    unknown_page: "Add the shop's packing-list heading in Parse rules, Packing list.",
+    no_ship_by: "Add the words printed before the date, and its format, in Parse rules, Ship by.",
   } as Partial<Record<SummaryKind, string>>,
   // "p. 3", "p. 3–5".
   pages: ([first, last]: [number, number]) => (first === last ? `p. ${first}` : `p. ${first}–${last}`),

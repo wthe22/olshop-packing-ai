@@ -9,20 +9,24 @@
 import { addCourier, deleteCourier, renameCourier, type Courier, type NewCourier } from "./api/couriers";
 import {
   addProfile,
+  byCourier,
   byName,
   DEFAULT_PROFILE,
   changeProfile,
   courierProfiles,
   deleteProfile,
+  moveLogo,
   parseRules,
   writeList,
   type ListEdit,
   type ListKind,
+  type LogoTarget,
   type ParseRules,
   type Profile,
 } from "./api/parseRules";
 import { confirmBox } from "./confirm.svelte";
 import type { PickGroup } from "./PickList.svelte";
+import type { LogoAnswer } from "./api/batch";
 import { texts } from "../texts";
 
 export type Tab = "couriers" | "profiles" | Exclude<ListKind, "not_courier">;
@@ -175,11 +179,6 @@ export class ParseRulesPage {
     void this.openProfile(courier, name);
   };
 
-  // Whether there is a table to edit: a profile needs a courier.
-  get editable(): boolean {
-    return this.tab !== "profiles" || (this.rules?.couriers.length ?? 0) > 0;
-  }
-
   // The tab shown; unsaved changes are asked about first. Viewing, its table; editing, its first one.
   go = async (tab: Tab) => {
     if (tab === this.tab) return;
@@ -229,7 +228,7 @@ export class ParseRulesPage {
   };
 
   // The tab's first one open: the first courier, or the first courier's first profile; a new one when
-  // there is none.
+  // there is none, and the images that are not couriers when there is no courier to make one for.
   private openFirst() {
     const couriers = this.rules?.couriers ?? [];
     if (this.tab === "couriers") {
@@ -245,7 +244,7 @@ export class ParseRulesPage {
       }
     }
     if (couriers.length > 0) this.profile = { courier: couriers[0].code, name: null };
-    else this.mode = "view";
+    else this.notCouriers = true;
   }
 
   // Whether the form may be left: nothing unsaved, or the owner discards it.
@@ -316,6 +315,33 @@ export class ParseRulesPage {
   };
 
   // **Delete** on the profile form: asked first; the first profile opens.
+  // Where **Move to** can give a logo of the profile open (or of the images that are not couriers,
+  // `null`): every other profile that is on, in the order the logo question offers them, then *Not a
+  // courier*.
+  logoTargets = (from: { courier: string; name: string } | null): LogoTarget[] => {
+    const rules = this.rules;
+    if (rules === null) return [];
+    const on = rules.profiles.filter((profile) => profile.enabled);
+    const alone = (code: string) => on.filter((profile) => profile.courier_code === code).length === 1;
+    const others = byCourier(
+      on.filter((profile) => from === null || profile.courier_code !== from.courier || profile.name !== from.name),
+      (profile) => profile.courier_code,
+    ).map((profile) => ({
+      label: texts.logo.profile(this.courierName(profile.courier_code), profile.name, alone(profile.courier_code)),
+      to: { kind: "profile" as const, courier: profile.courier_code, name: profile.name },
+    }));
+    return from === null ? others : [...others, { label: texts.logo.notCourier, to: { kind: "not_courier" } }];
+  };
+
+  // A logo moved at once, its note with it; unsaved changes are asked about first, and the form is
+  // drawn again as the file now has it.
+  moveLogo = async (hash: string, to: LogoAnswer) => {
+    if (!(await this.leave())) return;
+    if (!(await this.write(() => moveLogo(hash, to)))) return;
+    this.dirty = false;
+    this.drawn += 1;
+  };
+
   deleteProfile = async (courier: string, name: string) => {
     if (!(await confirmBox.ask(texts.profiles.askDelete(this.courierName(courier), name)))) return;
     if (await this.write(() => deleteProfile(courier, name))) this.reopen();

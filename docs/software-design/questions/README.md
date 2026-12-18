@@ -10,7 +10,7 @@ used: `Q-LABEL-15`, `Q-APP-33`, `Q-UI-10`, `Q-RULES-3`); numbers are never reuse
 
 | File | Open questions |
 |---|---|
-| [app.md](app.md) | Q-APP-30: the name of the reminders file; Q-APP-31: a review of `day.toml`'s schema, in v0.11; Q-APP-32: undoing a logo answered wrongly; Q-APP-33: nine gaps in setting parse rules from the app |
+| [app.md](app.md) | Q-APP-30: the name of the reminders file; Q-APP-31: a review of `day.toml`'s schema, in v0.11 |
 | [label.md](label.md) | none |
 
 A new question goes into a file per scope (`label.md`, `app.md`, `ui.md`, `rules.md`), listed here.

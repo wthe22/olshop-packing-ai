@@ -144,13 +144,14 @@
     if (asked?.kind === "tracking_id") void send(() => read.giveTrackingId(asked.asked.order_id, value));
   }
 
-  function setForm(form: string): Promise<string | null> {
+  function setForm(caption: string, form: string): Promise<string | null> {
     const asked = step;
-    if (asked?.kind === "order_id") return send(() => read.addOrderIdForm(form), false);
+    if (asked?.kind === "order_id") return send(() => read.addOrderIdForm(asked.asked.at, caption, form), false);
     const courier = asked?.kind === "tracking_id" ? asked.asked.courier : null;
-    if (!courier) return Promise.resolve(null);
+    if (asked?.kind !== "tracking_id" || !courier) return Promise.resolve(null);
+    const orderId = asked.asked.order_id;
     return send(async () => {
-      await setCourierForm(courier.code, form);
+      await setCourierForm(courier.code, caption, form, orderId);
       return read.readDraftAgain();
     }, false);
   }

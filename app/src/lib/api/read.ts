@@ -16,7 +16,9 @@ export type SummaryKind =
   | "differs"
   | "not_read"
   | "packing_list"
+  | "unknown_page"
   | "no_area"
+  | "no_ship_by"
   | "typed"
   | "no_slip"
   | "split"
@@ -49,8 +51,11 @@ export type What =
         | "no_slip"
         | "split"
         | "no_area"
+        | "no_ship_by"
         | "repeat";
     }
+  // A page kept with the order that shows no label and no items.
+  | { kind: "unknown_page"; page: number }
   // The clues name different couriers: the logo's, and those whose form the tracking ID fits.
   // The couriers the logos name, two when they disagree, and those the tracking ID's form fits.
   | { kind: "courier_doubt"; logos: string[]; forms: string[] }
@@ -100,6 +105,9 @@ export interface CourierRef {
   code: string;
   name: string;
   form: string | null;
+  // The label profile the form is saved in, and whether saving it makes that profile.
+  profile: string;
+  new_profile: boolean;
 }
 
 export interface TrackingIdQuestion {
@@ -131,9 +139,9 @@ export interface QuestionsView {
 // The Order ID typed for the page `at`: for this batch only.
 export const giveOrderId = (at: PageAt, orderId: string): Promise<ReadResult> =>
   invoke("give_order_id", { at, orderId });
-// An Order ID form, written into the parse rules.
-export const addOrderIdForm = (form: string): Promise<ReadResult> =>
-  invoke("add_order_id_form", { form });
+// An Order ID form, written into the parse rules; with a caption it must read one on the page `at`.
+export const addOrderIdForm = (at: PageAt, caption: string, form: string): Promise<ReadResult> =>
+  invoke("add_order_id_form", { at, caption, form });
 // The tracking ID typed for an order: for this batch only.
 export const giveTrackingId = (orderId: string, trackingId: string): Promise<ReadResult> =>
   invoke("give_tracking_id", { orderId, trackingId });

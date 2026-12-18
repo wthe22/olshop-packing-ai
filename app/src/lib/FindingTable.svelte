@@ -1,7 +1,8 @@
 <script lang="ts">
   // The table a Problems or Warnings row opens: each order (or run of pages) it counts, its file and
   // pages, and what more is known of it under the kind's own head (the clues, the totals). A column
-  // every line leaves empty is not drawn. A long file name is cut in the middle, so its end stays in
+  // every line leaves empty is not drawn, but for the last, which takes the room left, so the pages
+  // stand in one place in every table. A long file name is cut in the middle, so its end stays in
   // view, and shown whole on hover, as in the copies' table.
   import type { FindingRow } from "./findings";
   import { texts } from "../texts";
@@ -24,16 +25,16 @@
 <table>
   <colgroup>
     {#if orders}<col class="order" />{/if}
-    <col />
+    <col class="name" />
     {#if pages}<col class="page" />{/if}
-    {#if details}<col class="detail" />{/if}
+    <col />
   </colgroup>
   <thead>
     <tr>
       {#if orders}<th>{words.columns.order}</th>{/if}
       <th>{words.columns.file}</th>
-      {#if pages}<th></th>{/if}
-      {#if details}<th>{words.detailHead[row.kind] ?? ""}</th>{/if}
+      {#if pages}<th>{words.columns.pages}</th>{/if}
+      <th>{details ? (words.detailHead[row.kind] ?? "") : ""}</th>
     </tr>
   </thead>
   <tbody>
@@ -47,7 +48,7 @@
           >
         </td>
         {#if pages}<td class="page">{line.pages}</td>{/if}
-        {#if details}<td>{line.detail ?? ""}</td>{/if}
+        <td>{line.detail ?? ""}</td>
       </tr>
     {/each}
   </tbody>
@@ -62,12 +63,12 @@
     width: 11rem;
   }
 
-  col.page {
-    width: 5rem;
+  col.name {
+    width: 18rem;
   }
 
-  col.detail {
-    width: 40%;
+  col.page {
+    width: 5rem;
   }
 
   .id,

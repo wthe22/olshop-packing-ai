@@ -52,7 +52,7 @@ fn a_courier_is_added_with_its_profile_and_deleted_in_the_data_folders_parser_fi
 
     // A read's tracking-ID question sets the pattern of the courier's first profile.
     let code = CourierCode::new("kurir-contoh");
-    let view = set_form(&state, &code, r"KC\d{12}").unwrap();
+    let view = set_form(&state, &code, "", r"KC\d{12}", "").unwrap();
     assert_eq!(
         view.profiles.last().unwrap().tracking_ids[0].pattern,
         r"KC\d{12}"

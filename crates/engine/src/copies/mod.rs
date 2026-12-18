@@ -60,6 +60,9 @@ pub struct Copy {
     pub slip_missing: bool,
     /// Its slip is on the page after its label (a split label).
     pub split: bool,
+    /// Its pages after the first that show no label and no items, such as a shop's packing list
+    /// whose heading no rule names: kept with it, and warned about.
+    pub unknown_pages: Vec<u16>,
 }
 
 impl Copy {
@@ -213,6 +216,9 @@ where
         }
         copy.split |= split_slip;
         copy.page_end = at.page;
+        if !label_part && found.slip.is_none() {
+            copy.unknown_pages.push(at.page);
+        }
         copy.fingerprints.push(page_fingerprint(&page));
         if copy.ship_by_date.is_none() {
             copy.ship_by_date = find_ship_by(&page, &workflows.ship_by);
@@ -277,6 +283,7 @@ fn start_copy(
         },
         slip_missing: false,
         split: false,
+        unknown_pages: Vec::new(),
     }
 }
 

@@ -2,7 +2,9 @@
 //! the owner's comments and descriptions stay, one already there changes nothing.
 
 use packing_engine::ids::CourierCode;
-use packing_engine::workflows::{BUNDLED_CONFIG, BUNDLED_PARSER, LogoIs, Workflows, remember_logo};
+use packing_engine::workflows::{
+    BUNDLED_CONFIG, BUNDLED_PARSER, LogoIs, Workflows, move_logo, remember_logo,
+};
 
 const HASH: &str = "0123456789abcdef";
 
@@ -106,4 +108,35 @@ fn a_logo_goes_into_the_profile_of_the_courier_named_when_two_share_the_name() {
     assert!(!hashes(&rules, "spx").contains(&HASH.to_string()));
     assert!(!hashes(&rules, "jnt-express").contains(&HASH.to_string()));
     assert!(text.contains(HASH));
+}
+
+#[test]
+fn a_logo_moves_whole_to_another_courier_or_to_not_a_courier() {
+    // An Anteraja logo answered J&T Express by mistake, moved to Anteraja: out of one, into the other.
+    let jnt = is("jnt-express", "Default");
+    let (text, _) = remember_logo(BUNDLED_PARSER, BUNDLED_CONFIG, HASH, &jnt).unwrap();
+    let (moved, rules) =
+        move_logo(&text, BUNDLED_CONFIG, HASH, &is("anteraja", "Default")).unwrap();
+    assert_eq!(hashes(&rules, "jnt-express"), ["39b9b7b9f61d0e7f"]);
+    assert!(hashes(&rules, "anteraja").contains(&HASH.to_string()));
+
+    // Its note goes with it.
+    let note = "975x377 px, the same asset in every sample file";
+    let (moved, rules) = move_logo(
+        &moved,
+        BUNDLED_CONFIG,
+        "39b9b7b9f61d0e7f",
+        &LogoIs::NotCourier,
+    )
+    .unwrap();
+    assert!(hashes(&rules, "jnt-express").is_empty());
+    let strip = (rules.not_courier_logos.iter()).find(|logo| logo.hash == "39b9b7b9f61d0e7f");
+    assert_eq!(strip.map(|logo| logo.description.as_str()), Some(note));
+    assert!(moved.contains(note));
+
+    // Nothing to move, or nowhere to: an error, nothing written.
+    let nowhere = move_logo(BUNDLED_PARSER, BUNDLED_CONFIG, "ffffffffffffffff", &jnt);
+    assert!(nowhere.unwrap_err().to_string().contains("no logo"));
+    let nobody = move_logo(&text, BUNDLED_CONFIG, HASH, &is("jnt-express", "Nobody"));
+    assert!(nobody.is_err());
 }

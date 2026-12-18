@@ -89,6 +89,9 @@ consecutive.
 - **Ignore and continue** goes on with the problems left as read: the page left out, the order with no
   tracking ID or courier (sorted normally; only a filter on `courier` or `tracking_id` cannot see it),
   under **No account**, the first copy kept. Everything else found is a **warning**, which needs no fix.
+  Two warnings say a rule does not fit ([D-UI-53](../decisions/ui-screens.md)): an order with no ship-by
+  date read (every label prints one, so no `[[ship_by]]` rule fits it), and a page kept with an order that
+  shows no label and no items (a packing list whose heading `[packing_list]` does not name).
 
 - **The account of each copy**: the longest listed shop name found in its sender names its shop; its account
   is the account that lists that shop ([accounts](../app/accounts.md#the-account-of-an-order)). A sender no

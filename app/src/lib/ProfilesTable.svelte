@@ -8,7 +8,14 @@
   import { courierProfiles, type ParseRules } from "./api/parseRules";
   import { texts } from "../texts";
 
-  let { rules }: { rules: ParseRules } = $props();
+  let {
+    rules,
+    onCouriers,
+  }: {
+    rules: ParseRules;
+    // The Couriers tab opened, from the line that says there is no courier yet.
+    onCouriers: () => void;
+  } = $props();
 
   const t = texts.parseRules;
   const of = (code: string) => courierProfiles(rules, code);
@@ -61,11 +68,33 @@
           </tr>
         {/each}
       </tbody>
+    {:else}
+      <tbody>
+        <tr
+          ><td class="muted" colspan="4"
+            >{t.noCouriers} <button class="link" onclick={onCouriers}>{t.noCouriersLink}</button>.</td
+          ></tr
+        >
+      </tbody>
     {/each}
   </table>
 </div>
 
 <style>
+  /* A word of the line that opens a tab. */
+  .link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .link:hover {
+    text-decoration: underline;
+  }
+
   /* A table in one box, as Check data and Cleanup. */
   .card {
     border: 1px solid var(--border);
