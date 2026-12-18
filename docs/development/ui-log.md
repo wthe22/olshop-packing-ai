@@ -371,6 +371,13 @@ line between some and none between others, so one gap token stands between every
 longer wraps in a narrow window; what stands beside it wraps on its own. Kept: the Sort screen's **Cancel
 amend**, an earlier design the reviewer took for new.
 
+The ui-reviewer's fourth pass on look 2, SHOW, its four small points taken: the pages table's head *Pages*,
+and each reason as plain as *No Order ID read* (*Packing list, not a label*, *Not a label or part of one*,
+*Names another order than its label*); the pages in a narrow column of their own, so they line up, and a
+long file name cut in the middle, so its end (where names differ) stays in view; each count on the fold line
+kept in one piece (at 1093 px *12 differ on some / date* broke inside a count); the left-out rows by Order
+ID on every screen.
+
 ## Sort rules
 
 Look 1 (2026-12-16), on alpha.18: *"at sort rules, if the screen is big, the move up, down, delete button becomes

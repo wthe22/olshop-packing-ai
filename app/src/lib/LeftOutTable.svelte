@@ -1,9 +1,10 @@
 <script lang="ts">
-  // The copies left out of a batch as a table, on New batch, the Sort screen and a Day card: the
-  // order, the copy left out (its file and pages) and the copy kept (its file and first page, the batch
-  // of the date that saved the order, or none); on a Day card the pages in no copy too, with why. A long
-  // file name is cut with … and shown whole on hover; the columns keep set widths. The card has no
-  // head: the fold line over it is its head.
+  // The copies left out of a batch as a table, on New batch, the Sort screen and a Day card, by Order ID:
+  // the order, the copy left out (its file and pages) and the copy kept (its file and first page, the
+  // batch of the date that saved the order, or none); on a Day card the pages in no copy too, with why.
+  // Pages stand in a narrow column of their own, so they line up. A long file name is cut in the middle,
+  // so its end stays in view, and shown whole on hover. The card has no head: the fold line over it is
+  // its head.
   import type { LeftOutRow, PagesRow } from "./repeats";
   import SummaryCard from "./SummaryCard.svelte";
   import { texts } from "../texts";
@@ -12,39 +13,54 @@
 
   const words = texts.repeats;
   const columns = words.leftOutColumns;
+  // How much of a name's end stays in view when it is cut.
+  const END = 16;
+
+  const rows = $derived(
+    [...copies].sort((a, b) => a.order_id.localeCompare(b.order_id, undefined, { numeric: true })),
+  );
+  const cut = (name: string) => {
+    const at = Math.max(0, name.length - END);
+    return [name.slice(0, at), name.slice(at)];
+  };
 </script>
 
-{#snippet where(file: string, start: number, end: number)}
-  <span class="where"
-    ><span class="file" title={file}>{file}</span>{" "}<span class="page">{words.pages(start, end)}</span></span
+{#snippet file(name: string)}
+  {@const [start, end] = cut(name)}
+  <span class="file" title={name}
+    >{#if start}<span class="start">{start}</span>{/if}<span class="end">{end}</span></span
   >
 {/snippet}
 
 <SummaryCard>
-  {#if copies.length > 0}
+  {#if rows.length > 0}
     <table>
-      <colgroup><col class="order" /><col /><col /></colgroup>
+      <colgroup><col class="order" /><col /><col class="page" /><col /><col class="page" /></colgroup>
       <thead>
         <tr>
           <th>{columns.order}</th>
           <th>{columns.leftOut}</th>
+          <th></th>
           <th>{columns.kept}</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
-        {#each copies as copy, i (i)}
+        {#each rows as copy, i (i)}
           <tr>
             <td class="id">{copy.order_id}</td>
-            <td>{@render where(copy.file, copy.start, copy.end)}</td>
-            <td>
-              {#if copy.kept === null}
-                <span class="muted">{words.keptNone}</span>
-              {:else if "batch" in copy.kept}
-                {words.keptBatch(copy.kept.batch)}
-              {:else}
-                {@render where(copy.kept.file, copy.kept.page, copy.kept.page)}
-              {/if}
-            </td>
+            <td>{@render file(copy.file)}</td>
+            <td class="page">{words.pages(copy.start, copy.end)}</td>
+            {#if copy.kept === null}
+              <td class="muted">{words.keptNone}</td>
+              <td></td>
+            {:else if "batch" in copy.kept}
+              <td>{words.keptBatch(copy.kept.batch)}</td>
+              <td></td>
+            {:else}
+              <td>{@render file(copy.kept.file)}</td>
+              <td class="page">{words.pages(copy.kept.page, copy.kept.page)}</td>
+            {/if}
           </tr>
         {/each}
       </tbody>
@@ -52,17 +68,19 @@
   {/if}
   {#if pages.length > 0}
     <table>
-      <colgroup><col /><col class="why" /></colgroup>
+      <colgroup><col /><col class="page" /><col class="why" /></colgroup>
       <thead>
         <tr>
           <th>{columns.pages}</th>
+          <th></th>
           <th>{columns.why}</th>
         </tr>
       </thead>
       <tbody>
         {#each pages as run, i (i)}
           <tr>
-            <td>{@render where(run.file, run.start, run.end)}</td>
+            <td>{@render file(run.file)}</td>
+            <td class="page">{words.pages(run.start, run.end)}</td>
             <td>{run.why}</td>
           </tr>
         {/each}
@@ -84,33 +102,36 @@
     width: 11rem;
   }
 
-  col.why {
-    width: 16rem;
+  col.page {
+    width: 5rem;
   }
 
-  .id {
+  col.why {
+    width: 18rem;
+  }
+
+  .id,
+  .page {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
-  /* A file name cut to its cell, its pages always shown after it. */
-  .where {
+  /* A file name cut in the middle: its start gives way with …, its end always shows. */
+  .file {
     display: flex;
     min-width: 0;
   }
 
-  .file {
+  .start {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: pre;
   }
 
-  .page {
+  .end {
     flex: none;
-    margin-left: 0.35em;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
+    white-space: pre;
   }
 
   .muted {

@@ -282,7 +282,7 @@ test("the dates before, last under the groups: not checked, none when nothing wa
   draw({ read: read({ earlier: [found("2026-10-05"), found("2026-10-02")] }) });
   assert.equal(screen.queryByText("580000000000000104"), null, "folded at first");
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.earlierFound(1) }));
-  assert.ok(screen.getByText(texts.repeats.earlierSplit(1, 0)), "the counts on the fold line");
+  assert.ok(screen.getByText(texts.repeats.earlierAllSame(1)), "the counts on the fold line");
   const cells = [...screen.getAllByRole("row").at(-1).querySelectorAll("td")].map((cell) => cell.textContent);
   assert.deepEqual(
     cells,
@@ -309,8 +309,9 @@ test("the copies left out are one line under the groups that opens a table, with
     picked: false,
     saved: null,
   };
-  const pressed = draw({ read: read({ repeats: [repeat] }) });
-  const fold = button(texts.repeats.leftOut(1));
+  const other = { ...repeat, order_id: "580000000000000099", copies: [copy(1, 1), copy(2, 3)] };
+  const pressed = draw({ read: read({ repeats: [repeat, other] }) });
+  const fold = button(texts.repeats.leftOut(2));
   assert.equal(screen.queryByText("p. 4", { exact: false }), null, "folded at first");
   const groups = screen.getAllByRole("table")[0];
   assert.ok(groups.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING, "under the groups");
@@ -319,8 +320,18 @@ test("the copies left out are one line under the groups that opens a table, with
     "over the dates before",
   );
   await fireEvent.click(fold);
-  const cells = [...screen.getAllByRole("row").at(-1).querySelectorAll("td")].map((cell) => cell.textContent);
-  assert.deepEqual(cells, ["580000000000000102", "labels_1.pdf p. 4", "labels_1.pdf p. 2"]);
+  const cells = screen
+    .getAllByRole("row")
+    .slice(-2)
+    .map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent));
+  assert.deepEqual(
+    cells,
+    [
+      ["580000000000000099", "labels_1.pdf", "p. 3", "labels_1.pdf", "p. 1"],
+      ["580000000000000102", "labels_1.pdf", "p. 4", "labels_1.pdf", "p. 2"],
+    ],
+    "by Order ID, each page in a column of its own",
+  );
   await fireEvent.click(within(fold.parentElement).getByRole("button", { name: words.changeRepeats }));
   assert.deepEqual(pressed, [["repeats"]]);
 });

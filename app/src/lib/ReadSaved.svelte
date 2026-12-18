@@ -36,16 +36,25 @@
       ? orders[0].saved
       : null,
   );
+  // The fold line's pieces, each kept on one line: the shared dates, the true repeats (marked), the rest.
+  const pieces = $derived(
+    orders === null
+      ? []
+      : [
+          allOn === null ? null : { text: words.earlierEach(allOn), mark: false },
+          same > 0 ? { text: words.earlierAllSame(same), mark: true } : null,
+          orders.length > same ? { text: words.earlierSomeDiffer(orders.length - same), mark: false } : null,
+        ].filter((piece) => piece !== null),
+  );
 </script>
 
 {#if orders !== null && orders.length > 0}
   <FoldedList label={words.earlierFound(orders.length)}>
     {#snippet beside()}
       <span class="split"
-        >{#if allOn}{words.earlierEach(allOn)}{" · "}{/if}{#if same > 0}<span class="mark" aria-hidden="true">⚠</span>{/if}{words.earlierSplit(
-          same,
-          orders.length - same,
-        )}</span
+        >{#each pieces as piece, i}{#if i > 0}{" · "}{/if}<span class="piece"
+            >{#if piece.mark}<span class="mark" aria-hidden="true">⚠</span>{/if}{piece.text}</span
+          >{/each}</span
       >
     {/snippet}
     <SummaryCard>
@@ -106,6 +115,11 @@
 
   .split {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* A count never breaks inside; the line wraps between the pieces. */
+  .piece {
+    white-space: nowrap;
   }
 
   button.small {

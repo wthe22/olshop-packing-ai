@@ -18,8 +18,13 @@ test("the Day screen's counts read singular where they should", () => {
   const words = texts.repeats;
   assert.equal(words.leftOut(14), "14 copies left out", "worded as on New batch and the Plan screen");
   assert.deepEqual(
-    [words.pages(12, 13), words.keptBatch(1), texts.day.pageReason("not_a_label")],
-    ["p. 12–13", "batch 1's copy", "Not a label"],
+    [words.pages(12, 13), words.keptBatch(1)],
+    ["p. 12–13", "batch 1's copy"],
+  );
+  assert.deepEqual(
+    ["packing_list", "not_a_label", "no_order_id", "other_order"].map((reason) => texts.day.pageReason(reason)),
+    ["Packing list, not a label", "Not a label or part of one", "No Order ID read", "Names another order than its label"],
+    "every reason pages are in no copy, said plainly",
   );
   assert.deepEqual(
     [

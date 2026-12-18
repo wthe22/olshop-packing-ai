@@ -105,8 +105,8 @@ test("the orders found on the dates before are one row each: the same on every d
   );
   assert.equal(texts.repeats.earlierEach("Fri 11 to Thu 17 Dec"), "each on Fri 11 to Thu 17 Dec");
   assert.equal(texts.repeats.earlierFound(5), "5 orders saved on the 7 dates before", "orders, not dates");
-  assert.equal(texts.repeats.earlierSplit(12, 18), "12 the same on every date · 18 differ on some date");
-  assert.equal(texts.repeats.earlierSplit(0, 3), "3 differ on some date");
+  assert.equal(texts.repeats.earlierAllSame(12), "12 the same on every date");
+  assert.equal(texts.repeats.earlierSomeDiffer(3), "3 differ on some date");
   assert.equal(texts.repeats.difference("courier"), "Differs: the courier");
 });
 

@@ -136,7 +136,7 @@ test("Check, under the cards, folds the orders saved on the 7 dates before into 
   const fold = await screen.findByRole("button", { name: texts.repeats.earlierFound(2) });
   assert.equal(fold.getAttribute("aria-expanded"), "false", "folded at first, two orders");
   assert.equal(screen.queryByText(texts.repeats.earlierHead), null, "the fold line is the only head");
-  assert.ok(screen.getByText(texts.repeats.earlierSplit(0, 2)), "the counts on the fold line");
+  assert.ok(screen.getByText(texts.repeats.earlierSomeDiffer(2)), "the counts on the fold line");
   assert.ok(fold.textContent.endsWith("▸"));
   assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "checked");
   await fireEvent.click(fold);
@@ -231,12 +231,12 @@ test("warnings, errors and left-out copies and pages open under the card at a pr
   assert.deepEqual(
     table,
     [
-      [columns.order, columns.leftOut, columns.kept],
-      ["580000000000000001", "labels.pdf p. 3", "batch 1's copy"],
-      [columns.pages, columns.why],
-      ["labels.pdf p. 1–2", "Not a label"],
+      [columns.order, columns.leftOut, "", columns.kept, ""],
+      ["580000000000000001", "labels.pdf", "p. 3", "batch 1's copy", ""],
+      [columns.pages, "", columns.why],
+      ["labels.pdf", "p. 1–2", texts.day.pageReason("not_a_label")],
     ],
-    "the copies left out as a table, as on New batch and the Sort screen, then the pages in no copy",
+    "the copies left out as a table, as on New batch and the Sort screen, then the pages in no copy; pages in a column of their own",
   );
   assert.equal(screen.getAllByTitle("labels.pdf").length, 2, "a file name shown whole on hover");
   const heads = [words.warningsHead, words.errorsHead, words.leftOutHead].map((head) => screen.getByText(head));

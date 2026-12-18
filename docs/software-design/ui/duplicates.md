@@ -55,7 +55,8 @@ A file that holds the same orders as another is marked *Same orders as file `<n>
 - **Copies that print the same** are kept once, the first in reading order, without asking. One line under
   the changed orders counts the copies left out, *11 copies left out ▸*, closed at first, as on the Sort
   screen and the Day card; it opens a table, *Order* · *Left out* (the file and its pages) · *Copy kept*
-  (the file and its first page, or *batch 1's copy*, or *none*), a long file name cut with … and whole on
+  (the file and its first page, or *batch 1's copy*, or *none*), by Order ID, the pages in a narrow column
+  of their own, a long file name cut with … in the middle, so its end shows, and whole on
   hover. **Continue** is the owner's yes to it.
 - **Changed orders**: an order whose copies differ (the tracking ID, the item lines, the pages) lists each
   copy with its file and page, courier and tracking ID. Nothing is picked for the owner: the owner checks

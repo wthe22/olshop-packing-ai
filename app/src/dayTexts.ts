@@ -7,12 +7,12 @@ import { formatShortDay } from "./dates";
 import { dayFilesTexts } from "./dayFilesTexts";
 import type { PageReason } from "./lib/api/read";
 
-// Why pages are in no copy, beside them on a Day card.
+// Why pages are in no copy, beside them on a Day card, each said plainly.
 const pageReasons: Record<PageReason, string> = {
-  packing_list: "Packing list",
-  not_a_label: "Not a label",
+  packing_list: "Packing list, not a label",
+  not_a_label: "Not a label or part of one",
   no_order_id: "No Order ID read",
-  other_order: "Names another order",
+  other_order: "Names another order than its label",
 };
 
 export const dayTexts = {

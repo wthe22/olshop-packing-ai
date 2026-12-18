@@ -90,8 +90,9 @@ The start screen: what has been saved on the open date, for every account, and t
 - **`<n>` copies left out ▸** (*1 copy and 3 pages left out ▸* when pages in no copy are left out too)
   appears when copies or pages were left out. It opens the table New batch and the Sort screen show,
   *Order* · *Left out* · *Copy kept* (*labels_1.pdf p. 4*, *batch 1's copy*, or *none*), a long file name cut
-  with … and whole on hover; then the pages in no copy, *Pages in no copy* · *Why* (*No Order ID read*,
-  *Packing list*, *Not a label*, *Names another order*), to print by hand from the input PDF
+  in the middle and whole on hover, the pages in a narrow column of their own, the rows by Order ID; then the
+  pages in no copy, *Pages* · *Why* (*No Order ID read*, *Packing list, not a label*, *Not a label or part of
+  one*, *Names another order than its label*), to print by hand from the input PDF
   ([D-APP-59](../decisions/app.md)). Open lists stand one group's gap apart.
 - **`<n>` errors, saved anyway ▸**, in red, appears on a batch saved anyway and lists the verifier's
   errors; its warnings are under **`<n>` warnings ▸**. They stay until the batch is reverted or amended.

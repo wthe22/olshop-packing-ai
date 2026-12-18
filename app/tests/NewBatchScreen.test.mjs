@@ -192,9 +192,9 @@ test("repeats across files follow their files, and a file chosen twice is marked
   assert.deepEqual(
     cells(),
     [
-      ["580000000000000001", "b.pdf p. 1", "a.pdf p. 1"],
-      ["580000000000000002", "c.pdf p. 1", "b.pdf p. 1"],
-      ["580000000000000003", "c.pdf p. 1", "c.pdf p. 1"],
+      ["580000000000000001", "b.pdf", "p. 1", "a.pdf", "p. 1"],
+      ["580000000000000002", "c.pdf", "p. 1", "b.pdf", "p. 1"],
+      ["580000000000000003", "c.pdf", "p. 1", "c.pdf", "p. 1"],
     ],
     "a row a copy: its file by name and pages, and the copy kept, as on the Day screen",
   );

@@ -48,7 +48,7 @@ export const repeatsTexts = {
     [copies > 0 ? count(copies, "copy", "copies") : null, pages > 0 ? count(pages, "page", "pages") : null]
       .filter((part) => part !== null)
       .join(" and ") + " left out",
-  leftOutColumns: { order: "Order", leftOut: "Left out", kept: "Copy kept", pages: "Pages in no copy", why: "Why" },
+  leftOutColumns: { order: "Order", leftOut: "Left out", kept: "Copy kept", pages: "Pages", why: "Why" },
   pages: (start: number, end: number) => (start === end ? `p. ${start}` : `p. ${start}–${end}`),
   keptBatch: (batch: number) => `batch ${batch}'s copy`,
   keptNone: "none",
@@ -64,10 +64,8 @@ export const repeatsTexts = {
   // Its count of the orders whose every saved label is the same as this batch's (true repeats, which
   // risk shipping twice) and of the rest; the dates, once, when every order has the same; the table it
   // opens, its columns, and an order's label: the same, or what differs and on which dates.
-  earlierSplit: (same: number, differ: number) =>
-    [same > 0 ? `${same} the same on every date` : null, differ > 0 ? `${differ} differ on some date` : null]
-      .filter((part) => part !== null)
-      .join(" · "),
+  earlierAllSame: (orders: number) => `${orders} the same on every date`,
+  earlierSomeDiffer: (orders: number) => `${orders} differ on some date`,
   earlierEach: (dates: string) => `each on ${dates}`,
   earlierColumns: { order: "Order", savedOn: "Saved on", label: "Label" },
   earlierSame: "Same",

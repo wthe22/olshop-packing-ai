@@ -158,8 +158,9 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   table's only head. A rare list stands last, under everything used daily, with the screen's foot in view;
   several lists open one under the other each keep a small head, one group's gap between them. One thing is
   worded one way on every screen, its files named the same way (by file name and pages). A row that names
-  files is a table with set column widths, a long name cut with … and whole on hover, never a line that
-  wraps. Dates are listed as they are, a run (*Fri 11 to Thu 17 Dec*) only for days that follow on; what
+  files is a table with set column widths, the pages in a narrow column of their own, a long name cut with
+  … in the middle (its end tells files apart) and whole on hover, never a line that wraps; its rows in a
+  plain order (by Order ID). A count on a fold line never breaks inside; the line wraps between counts. Dates are listed as they are, a run (*Fri 11 to Thu 17 Dec*) only for days that follow on; what
   every row shares is said once on the fold line, and its column goes. A cell under a head reads with that
   head: *Label: Same*, never *Differs: Same label*.
 - **A rare thing never gets a column.** What most rows lack (warnings, errors) goes on a line under its row,
