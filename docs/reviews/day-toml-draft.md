@@ -16,7 +16,7 @@ Review 3, the owner's corrections (2026-12-18), still going: each group's printe
 into `output-pages.csv` ("i want day.toml to be a readable file, not a bloated file"), and `pages.csv` becomes
 `input-pages.csv`. That settles Q8. The files' SHA-256 move out of `summary.toml` into `checksum.toml` (Q10).
 `order-contents.toml` becomes `order-contents.csv`, with the owner's columns `id,name,variant,quantity,sku`
-(`id` named `content_id`, as in `input-pages.csv`); its next free ID waits on Q11.
+(`id` named `content_id`, as in `input-pages.csv`), and no counter of the next free ID (Q11).
 
 ## The files
 
@@ -521,7 +521,11 @@ by `content_id`, then name, variant and quantity, as 1.1 sorts them. Two orders 
 content ([D-LABEL-15](../software-design/decisions/label.md)); a reread or an amend keeps the ID its earlier
 save gave each same content. The field names are the headers; the last column's header is `schema:1.0` and its
 cells are empty, as in `input-pages.csv`. A name or variant holding a comma or a quote is quoted, as CSV quotes
-it. Every content an `input-pages.csv` row names has rows here, and every content here is named by one.
+it. Every content an `input-pages.csv` row names has rows here, and every content here is named by one: an
+undo takes out the contents only its batch named.
+
+A new content takes the highest `content_id` in the file + 1, read from the date's `order-contents.csv` as the
+change began; there is no counter (Q11). An ID an undo freed may so be given again; nothing still names it.
 
 ```
 OrderContentItem {
@@ -671,7 +675,7 @@ takes from the inputs only what 3.2 never held. A later reread reads them all ag
 | an `orders.csv` value where the migration's read raises a problem that takes an answer (no Order ID, no tracking ID, a courier conflict) | also an answer in `day.toml`, with that value |
 | pages in no copy, a copy's other parts, the problems, the area of a page 3.2 left empty | taken from the migration's read |
 | `order-contents.toml` 1.1 `order_content` | `order-contents.csv`, a row for each item, every value kept |
-| `order-contents.toml` `auto_increment` | as Q11 says |
+| `order-contents.toml` `auto_increment` | gone: a new content takes the highest `content_id` + 1 (Q11) |
 
 ## Counts in the owner's data
 
@@ -720,6 +724,12 @@ stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q
   turning an Order ID into 5.8E+17, which only they show; the owner: "if kept then put it in another file.
   checksum.toml or similar". **Kept, in `checksum.toml`**, which also takes over the switch from
   `summary.toml`.
+- **Q11.** The next content ID. Today `order-contents.toml` keeps `auto_increment`, so an ID is never given
+  again: batch 2 alone has content 7, the owner undoes batch 2, and the next save gives its new content 8.
+  Nothing in the date's files still names the old 7 once its batch is undone, and the summary PDF numbers
+  contents its own way ([D-LABEL-19](../software-design/decisions/summaries.md)). The owner's words
+  (2026-12-18): "no counter should work fine, as long as data is handled properly". **No counter: a new
+  content takes the highest `content_id` in `order-contents.csv` + 1**, so after that undo it is 7 again.
 
 ## Waits for the owner
 
@@ -734,13 +744,6 @@ out of `day.toml`, unless the owner says otherwise.
   out of group A by hand, `summary.toml` still says 40 orders where there are now 39, and nothing notices.
   The pages are now in `output-pages.csv`, whose SHA-256 `checksum.toml` holds, so that edit shows when the
   date opens, as one of the read's files does. **Settled: the batch save time Q8 recommended is not added.**
-- **Q11. The next content ID** (asked in chat, 2026-12-18). Today `order-contents.toml` keeps
-  `auto_increment`, the next free ID, so an ID is never given again. Batch 2 alone has content 7; the owner
-  undoes batch 2, and content 7 leaves the file. Without the counter, the next save gives its new content
-  ID 7 again: the highest left + 1. Nothing in the date's files still names the old 7, and the summary PDF
-  numbers contents its own way ([D-LABEL-19](../software-design/decisions/summaries.md)). **Recommended: no
-  counter; a new content takes the highest ID + 1.** The other way: one line in `day.toml`,
-  `next_content_id`.
 
 Not asked now: a typed value the fixed read finds otherwise (JY0000005678 typed, JY0000005679
 read) wins without a word; a line listing both is cheap to add later.
