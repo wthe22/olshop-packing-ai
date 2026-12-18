@@ -9,6 +9,10 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-17)
 
+- **Handoff of 2026-12-18 — the date files draft, review 2.** [day-toml-draft.md](../../reviews/day-toml-draft.md)
+  now has the four faults the owner agreed to fixed, walked four times by the schema reviewer. The owner reads
+  its two *Filled in* sections and answers Q1 to Q5 at its end, in chat. Each answer goes into the draft
+  (review 3), then the reviewer walks it again; nothing is built until the owner says the draft is ready.
 - **v0.11 is built on branch `v0.11`, in this checkout, once v0.10.0 is released** (the owner's words of
   2026-12-18: "do it here"). The owner's words of 2026-12-17: "start a new branch for v0.11 dev", "schema
   change and major breaking stuffs should be v0.11". `main` stays v0.10 until its release: only changes that
