@@ -55,6 +55,18 @@ with the code:
   Repeated copies, orders saved in an earlier batch, no packing list and the like need no fix. With
   problems left, Ignore and continue goes on with them as they were read.
 - [Removed] Skip all and Abort on the read's questions
+- [Changed] The logo question laid out as the other questions
+  The label page on the left, the couriers on lines of their own and I don't know, the count and Close
+  at the foot, so a long list of couriers fits without scrolling.
+- [Fixed] A logo found only after an answer shows its picture
+  It showed only its code before.
+- [Improved] Add form and Change form drafted from the ID typed
+  The line under the form says whether that ID fits. A courier's form the ID does not fit is kept, the
+  new one added after a |, and the draft counts the part that differs from one ID to the next.
+- [Improved] Change form offered when the logo names the courier
+  On an order whose tracking ID fits no form, the form to change is the courier's the logo says.
+- [Fixed] A short tracking-ID form no longer reads a piece of another number
+  Such as the Order ID, or the end of a tracking ID run into the next word.
 
 ### Sort screen
 - [Changed] Only the sort rule and the Use tick change a batch here

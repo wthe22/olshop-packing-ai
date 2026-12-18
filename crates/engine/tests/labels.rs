@@ -124,6 +124,33 @@ fn a_tracking_id_is_the_most_frequent_token_and_never_the_order_id() {
 }
 
 #[test]
+fn a_short_form_never_reads_a_piece_of_the_order_id() {
+    // A pickup-code form an owner may write: two digits and two letters, or the other way round.
+    let source = r"[A-Z]{2}\d{4}|\d{2}[A-Z]{2}";
+    let full = regex::Regex::new(&format!("^(?:{source})$")).unwrap();
+    let unanchored = regex::Regex::new(source).unwrap();
+    let forms = [Form {
+        full: &full,
+        unanchored: &unanchored,
+    }];
+    let order_id = OrderId::new("260000000ZZTY2C");
+    let read = |text: &str| {
+        find_tracking_id(&page(text), &order_id, &forms).map(|id| id.as_str().to_string())
+    };
+    assert_eq!(read("No. Pesanan: 260000000ZZTY2C CM00000000001"), None);
+    assert_eq!(
+        read("CM00000000046 ADIPALA"),
+        None,
+        "nor the end of a number with the next word"
+    );
+    assert_eq!(
+        read("No. Pesanan: 260000000ZZTY2C Kode 00TA"),
+        Some("00TA".into()),
+        "the code printed on its own is still read"
+    );
+}
+
+#[test]
 fn the_guessed_tracking_id_is_the_label_number_no_form_names() {
     let cases = [
         // Printed once, beside the Order ID, the date, a masked phone number and a Seller SKU.

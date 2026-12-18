@@ -95,8 +95,9 @@
             >
           {/each}
         </div>
-        <!-- On a line of their own, so a long list of couriers never puts them among the couriers. -->
-        <div class="couriers">
+        <!-- On a line of their own, a group's gap below the couriers, so a long list never puts them
+             among the couriers. -->
+        <div class="couriers apart">
           <button disabled={busy} onclick={() => (making = question.key)}>{words.newCourier}</button>
           {#if tryDisabled !== null}
             {@const find = tryDisabled.find}
@@ -160,6 +161,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+  }
+
+  .couriers.apart {
+    margin-top: calc(var(--gap-group) - 0.6rem);
   }
 
   /* A courier a clue names stands out among the buttons. */

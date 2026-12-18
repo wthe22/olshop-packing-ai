@@ -71,10 +71,9 @@ fn most_frequent(counts: &[(String, usize)]) -> Option<&str> {
     best.map(|(token, _)| token.as_str())
 }
 
-/// One tracking-ID form: its pattern as written, matched fully against a token and unanchored
-/// against the whitespace-collapsed text.
+/// One tracking-ID form, matched fully against a token and unanchored against the
+/// whitespace-collapsed text.
 pub struct Form<'a> {
-    pub source: &'a str,
     pub full: &'a Regex,
     pub unanchored: &'a Regex,
 }
@@ -92,7 +91,8 @@ pub fn find_tracking_id(
 }
 
 /// The most frequent token of the text the label part prints, other than `except`, that one of
-/// `forms` matches fully; else the most frequent such match in the whitespace-collapsed text.
+/// `forms` matches fully; else the most frequent such match in the whitespace-collapsed text, never
+/// one inside `except` there: a short form fits a piece of the Order ID.
 fn find_form_token(label: &LabelPart, except: Option<&str>, forms: &[Form<'_>]) -> Option<String> {
     if forms.is_empty() {
         return None;
@@ -111,14 +111,22 @@ fn find_form_token(label: &LabelPart, except: Option<&str>, forms: &[Form<'_>]) 
     if counts.is_empty() {
         // Spaced-out IDX/Tokopedia pages: the tracking ID is only whole in the collapsed text.
         let collapsed = whitespace_re().replace_all(text, "");
+        let inside_except = |start: usize, end: usize| {
+            except.is_some_and(|id| {
+                !id.is_empty()
+                    && (collapsed.match_indices(id))
+                        .any(|(at, _)| at <= start && end <= at + id.len())
+            })
+        };
         for form in forms {
-            let (pattern, re) = (form.source, form.unanchored);
-            let left_boundary = pattern.starts_with(|c: char| c.is_ascii_digit());
-            for m in re.find_iter(&collapsed) {
-                if left_boundary && has_digit_left(&collapsed, m.start()) {
+            for m in form.unanchored.find_iter(&collapsed) {
+                // A match that starts with a digit is never the tail of a longer number, whatever
+                // the form starts with: `\d{2}[A-Z]{2}` after another branch.
+                let starts_digit = m.as_str().starts_with(|c: char| c.is_ascii_digit());
+                if starts_digit && has_digit_left(&collapsed, m.start()) {
                     continue;
                 }
-                if has_digit_right(&collapsed, m.end()) {
+                if has_digit_right(&collapsed, m.end()) || inside_except(m.start(), m.end()) {
                     continue;
                 }
                 if Some(m.as_str()) != except && label.prints(m.as_str()) {

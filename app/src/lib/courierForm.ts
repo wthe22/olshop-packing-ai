@@ -19,12 +19,26 @@ export function codeFault(code: string, taken: readonly string[]): "signs" | "ta
   return taken.includes(code) ? "taken" : null;
 }
 
-// The form of `token`: its letters as they are, each run of digits `\d{n}`, any other sign escaped.
-// `TG0000001234` drafts `TG\d{10}`.
+// The form of `token`, for the owner to put right: each run of letters and digits keeps the letters
+// it starts with, counts the digits that follow `\d{n}`, then what is left as letters `[A-Z]{n}` or
+// letters and digits `[0-9A-Z]{n}`, since that part differs from one ID to the next; any other sign
+// is escaped. `TG0000001234` drafts `TG\d{10}`, `SPXID00000000001A` `SPXID\d{11}[A-Z]` and
+// `260000ABCD1EFG` `\d{6}[0-9A-Z]{8}`.
 export function draftForm(token: string): string {
-  return token.replace(/\d+|[.*+?^${}()|[\]\\]/g, (part) =>
-    /\d/.test(part) ? (part.length === 1 ? "\\d" : `\\d{${part.length}}`) : `\\${part}`,
+  return token.replace(/[A-Za-z0-9]+|[.*+?^${}()|[\]\\]/g, (part) =>
+    /^[A-Za-z0-9]+$/.test(part) ? draftRun(part) : `\\${part}`,
   );
+}
+
+// A count after a class: none for one.
+const times = (n: number) => (n === 1 ? "" : `{${n}}`);
+
+function draftRun(run: string): string {
+  const [, letters, digits, rest] = /^([A-Za-z]*)(\d*)(.*)$/.exec(run) ?? ["", run, "", ""];
+  if (digits === "") return run;
+  const lower = /[a-z]/.test(rest);
+  const kind = /^[A-Za-z]*$/.test(rest) ? (lower ? "[A-Za-z]" : "[A-Z]") : lower ? "[0-9A-Za-z]" : "[0-9A-Z]";
+  return `${letters}\\d${times(digits.length)}${rest === "" ? "" : kind + times(rest.length)}`;
 }
 
 // Whether the whole of `token` fits `form`; null when `form` is no regex. Unicode mode refuses

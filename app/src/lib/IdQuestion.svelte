@@ -1,7 +1,8 @@
 <script lang="ts">
   // The Order ID or tracking-ID question: the label page beside the answers. The ID is typed for
-  // this batch only, or a form is added that finds it on every read: an Order ID form, or the form
-  // of the courier the label names; with no courier named, *New courier* makes one with its form.
+  // this batch only, or a form is added that finds it on every read, drafted from the ID typed: an
+  // Order ID form, or the form of the courier the label (or its logo) names; with no courier named,
+  // *New courier* makes one with its form.
   // A tracking ID question has **Try disabled** when a profile is off: those that fit in its place.
   // Only the view lives here; the flow is in `fixSteps.ts` and the answers are sent by the caller.
   import { untrack } from "svelte";
@@ -47,7 +48,6 @@
 
   const words = texts.questions;
   const asked = $derived(question.asked);
-  const guess = $derived(asked.guess);
   const courier = $derived(question.kind === "tracking_id" ? question.asked.courier : null);
   const last = $derived(question.kind === "order_id" ? question.asked.last : question.asked.at.page);
 
@@ -71,15 +71,22 @@
     }
   });
 
-  const fit = $derived(form.trim() === "" ? undefined : fits(form.trim(), guess ?? ""));
+  // The ID the form is drafted from and checked against: the one typed, which starts on the guess.
+  const token = $derived(typed.trim() === "" ? null : typed.trim());
+  const fit = $derived(form.trim() === "" ? undefined : fits(form.trim(), token ?? ""));
   const hint = $derived.by(() => {
     if (fit === null) return words.form.notRegex;
-    if (guess === null || fit === undefined) return words.form.hint;
-    return fit ? words.form.fits(guess) : words.form.fitsNot(guess);
+    if (token === null || fit === undefined) return words.form.hint;
+    return fit ? words.form.fits(token) : words.form.fitsNot(token);
   });
 
+  // The courier's form as it is, with a draft for the ID typed added when it does not fit it.
   function openForm() {
-    form = courier?.form ?? (guess === null ? "" : draftForm(guess));
+    const draft = token === null ? "" : draftForm(token);
+    const old = courier?.form ?? null;
+    if (old === null) form = draft;
+    else if (token === null || fits(old, token) !== false) form = old;
+    else form = `${old}|${draft}`;
     formError = null;
     mode = "form";
   }
@@ -129,7 +136,7 @@
         />
       {:else if mode === "courier"}
         <CourierForm
-          token={guess}
+          {token}
           {taken}
           asks="required"
           submit={texts.couriers.add}
@@ -148,7 +155,7 @@
             <span>{words.form.field}</span>
             <input class="mono" bind:value={form} spellcheck="false" />
           </label>
-          <span class="hint" class:off={fit === null || (guess !== null && fit === false)}>{hint}</span>
+          <span class="hint" class:off={fit === null || (token !== null && fit === false)}>{hint}</span>
           {#if courier}<span class="hint">{words.trackingId.courierForm(courier.name)}</span>{/if}
           {#if formError}<p class="refused">{formError}</p>{/if}
           <div class="row">

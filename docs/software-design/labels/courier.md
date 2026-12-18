@@ -38,7 +38,9 @@ when it names the label's courier as it would if it were on.
    order; one layout prints it on the line under `Resi:`, so only the ID printed whole along the edges
    names it); `CM` + 11 digits → SPX too (the regular layout, whose logo is its badge,
    [D-LABEL-25](../decisions/label.md)); `TSA-` + 11 digits → Anteraja (one sample page); `TG` + 10 digits → JNE (one sample page). The form must match a token, or a match in the
-   whitespace-collapsed text, **fully**; it need not be repeated (the boxed layouts print it once). The forms
+   whitespace-collapsed text, **fully**, never there a piece of the page's Order ID, nor a match that
+   starts with a digit right after another (a short form fits the end of a longer number); it need not
+   be repeated (the boxed layouts print it once). The forms
    are the profiles' `tracking_id` patterns: a form the platform adds is a line of `parser.toml`, not a
    program change.
 4. **Named only when the two agree.** The form gives the *candidate* couriers; the courier is named when the

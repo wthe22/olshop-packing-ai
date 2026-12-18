@@ -18,6 +18,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the reviewer's pass fixed; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
 | [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 0 | | Reworked 2026-12-18 from the owner's request; the reviewer's pass fixed; waits for the owner's look |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
@@ -35,6 +36,30 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## The logo question
+
+Reworked 2026-12-18 from a walk the owner asked for: *"test if parser is blank, how pleasant/unpleasant the
+experience is to slowly populate"*. Nine batches were read from empty parse rules, a few new couriers in the
+first ones and one at a time later. What the walk found in this dialog, and what changed (the agent's):
+
+- With three couriers or more the answers wrapped into one heap: **Close** alone on a line, then **I don't
+  know** among the couriers; with six to eight the dialog scrolled at 1536 × 800, and **New courier** put its
+  form under the label page, out of view. Now it is laid out as the read questions: the label page on the
+  left, the couriers on lines of their own, **New courier** and **Not a courier** a group apart, and **I don't
+  know**, the count and **Close** in the questions' foot.
+- A logo that only an answer's read brought up showed its hash, no picture: it is drawn now.
+- The separator of *Logo 4 of 4 ·1 page* was wrong; the count went to the foot.
+
+The reviewer's pass, at 1093 × 580 to 1920 × 1080, with sixteen couriers, long names among them:
+
+- Fixed: the buttons moved with each logo's height, so pressing through ten logos landed on the wrong
+  courier (now the logo is scaled into one box size); **New courier** and **Not a courier** read as two more
+  couriers (now a group's gap above them, on the courier question too).
+- Kept: the Courier ID field of the form (the owner's, [D-UI-48](../software-design/decisions/ui-screens.md));
+  *I don't know* and *Logo 1 of 3* (the design's words). Not built, as features not asked for: a courier
+  suggested from the tracking ID, *Fits 329 of 329 pages*, a box drawn round the logo on the page, going
+  back to the logo before.
 
 ## The Sort screen, simplified
 

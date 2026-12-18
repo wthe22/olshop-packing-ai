@@ -17,7 +17,7 @@ use packing_store::{DateFiles, DateFolder};
 use serde_json::{Value, json};
 use testkit::{PdfiumGuard, TempDir, testdata, vendor_dir};
 
-use super::logo::{answer_logo, read_pictures};
+use super::logo::{answer_logo, draw_new_pictures, read_pictures};
 use super::read::{Reading, read_into_draft};
 use super::save::save_draft;
 use super::shops::answer_shop;
@@ -396,6 +396,39 @@ name = \"Harian\"
         "default",
         "the Plan screen's Back keeps the rule just read"
     );
+}
+
+#[test]
+fn a_logo_an_answer_brings_up_gets_its_pictures_and_those_drawn_stay() {
+    let Some((_program, state, _guard)) = started("app-logo-new") else {
+        return skipped();
+    };
+    read(&state);
+    let unseen = |hash: &str| UnseenLogo {
+        hash: hash.into(),
+        appearance: None,
+        pages: 1,
+        order_ids: vec![OrderId::new("580000000000000101")],
+    };
+    let drawn = state
+        .with_draft(|open| {
+            open.draft.unseen_logos = vec![unseen("0123456789abcdef"), unseen("fedcba9876543210")];
+            let before = crate::Pictures {
+                logo: Some("drawn before".into()),
+                page: None,
+            };
+            open.pictures = [("0123456789abcdef".to_string(), before)].into();
+            draw_new_pictures(&state, open);
+            Ok(open.pictures.clone())
+        })
+        .unwrap();
+    assert_eq!(drawn.len(), 2, "the logo the read brought up is drawn");
+    assert_eq!(
+        drawn["0123456789abcdef"].logo.as_deref(),
+        Some("drawn before"),
+        "one drawn before is kept"
+    );
+    assert!(drawn.contains_key("fedcba9876543210"));
 }
 
 #[test]

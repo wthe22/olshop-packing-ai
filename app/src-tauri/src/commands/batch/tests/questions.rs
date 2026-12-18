@@ -2,6 +2,9 @@
 //! and the orders' problems reported per file; each question is asked, and an answer given for the
 //! batch fills only what the label does not print.
 
+use std::fs;
+
+use packing_engine::workflows::PARSER_FILE;
 use serde_json::{Value, json};
 use testkit::testdata;
 
@@ -113,4 +116,32 @@ fn every_page_the_reader_cannot_place_is_reported_and_asked_about() {
         give_order_id(&state, at, "58 00").is_err(),
         "an ID with a space is refused"
     );
+}
+
+#[test]
+fn a_tracking_id_question_names_the_courier_its_logo_says_when_the_id_fits_none() {
+    let Some((program, state, _guard)) = started("app-questions-logo") else {
+        return skipped();
+    };
+    // J&T's labels still print its mark, but their IDs no longer fit its form.
+    let file = program.path().join("data").join(PARSER_FILE);
+    let rules = fs::read_to_string(&file).unwrap();
+    let narrowed = rules.replacen(r"J[XY]\d{10}", r"JX\d{10}", 1);
+    assert_ne!(narrowed, rules);
+    fs::write(&file, narrowed).unwrap();
+
+    let asked = json_of(&problems(&state).questions);
+    let question = (asked["tracking_ids"].as_array().unwrap().iter())
+        .find(|question| question["order_id"] == "580000000000000801")
+        .unwrap_or_else(|| panic!("801's ID fits no form: {asked}"));
+    assert_eq!(
+        question["courier"],
+        json!({ "code": "jnt-express", "name": "J&T Express", "form": r"JX\d{10}" }),
+        "the logo's courier, so its form can be put right"
+    );
+    assert_eq!(question["guess"], "JY0000000801");
+    let unnamed = (asked["tracking_ids"].as_array().unwrap().iter())
+        .find(|question| question["order_id"] == "580000000000000804")
+        .unwrap();
+    assert_eq!(unnamed["courier"], Value::Null, "no logo, no courier");
 }

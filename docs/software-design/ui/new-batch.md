@@ -152,24 +152,34 @@ the reading order. Under the list stand the **Problems** card, the **Warnings** 
 A header image the app has never seen is a problem, *orders with an unknown logo*; its **Fix** asks about
 each such image, one at a time, the count saying which of how many (*Logo 1 of 3*). Only images in the
 page's top 40 pt are asked about ([D-LABEL-9](../decisions/label.md)), so the frame, the barcodes and the
-QR never are. The picture is the image as printed, and the count says how many pages carry it:
+QR never are. It is laid out as [the read questions](#the-read-questions) are: the label page on the
+left; on the right the image as printed, how many pages carry it, the answers, and the foot:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Which courier is this logo?                                                           │
-│    [ SICEPAT EKSPRES ]                                 4 pages · 4 orders               │
-│    [J&T Express] [SiCepat] [SPX · Default] [SPX · Hemat] [New courier]   [Not a courier] [I don't know] [Close] │
+│  ┌────────────┐   [ SICEPAT EKSPRES ]   4 pages · 4 orders                             │
+│  │  (the      │   [J&T Express] [SiCepat] [SPX · Default] [SPX · Hemat] [IDX] [JNE]    │
+│  │   label    │   [New courier] [Not a courier]                                        │
+│  │   page)    │                                                                        │
+│  │            │   ─────────────────────────────────────────────────────────────────    │
+│  └────────────┘   [I don't know]             Logo 1 of 3                   [Close]     │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Under them, the whole label page the image (or tag) is on, so the owner sees whose label it is
-  ([D-APP-53](../decisions/date-files.md)). The [Check data](check-data.md) page asks with the same prompt.
+- The couriers' buttons wrap on lines of their own, **New courier** and **Not a courier** on the line
+  under them, so a long list never mixes them; the foot is the questions' (**I don't know** where they
+  have **Skip**, the count, **Close**).
+- The label page is the whole page the image (or tag) is on, so the owner sees whose label it is
+  ([D-APP-53](../decisions/date-files.md)); an image an answer's read brings up is drawn as the first
+  read's are. The [Check data](check-data.md) page asks with the same prompt, *Skip all* in place of
+  **Close** and no count.
 - **A label profile's button** (the profiles of `parser.toml` that are on, each courier's together and A–Z: the courier's name
   alone when it has one profile that is on, else the courier and the profile, *SPX · Hemat*) names those
   orders with its courier at once, and the hash is added to that profile's `logos`
   ([D-LABEL-10](../decisions/label.md), [D-APP-62](../decisions/app.md), [D-APP-64](../decisions/app.md)): it
   is never asked about again.
-- **New courier** puts the courier form in place of the buttons, the label page still above it
+- **New courier** puts the courier form in place of the buttons, the label page still beside it
   ([D-UI-38](../decisions/ui-screens.md)):
 
   ```
@@ -188,8 +198,11 @@ QR never are. The picture is the image as printed, and the count says how many p
   *Courier ID* is drafted from the name as it is typed, as on [Parse rules](parse-rules.md#the-courier-form),
   and said wrong while another courier has it ([D-UI-48](../decisions/ui-screens.md)).
   *Tracking ID* is a regex the whole tracking ID fits, drafted from the token of the page most like a
-  tracking ID (the one printed most often with eight digits or more in a row, not the order ID): its
-  letters as they are, each run of digits `\d{n}` (`TG0000001234` → `TG\d{10}`). The owner puts it right
+  tracking ID (the one printed most often with eight digits or more in a row, not the order ID): the
+  letters an ID starts with as they are, its digits after them `\d{n}`, then what is left, which differs
+  from one ID to the next, as letters `[A-Z]{n}` or letters and digits `[0-9A-Z]{n}`; any other sign as it
+  is (`TG0000001234` → `TG\d{10}`, `SPXID00000000001A` → `SPXID\d{11}[A-Z]`, `260000ABCD1EFG` →
+  `\d{6}[0-9A-Z]{8}`). The owner puts it right
   when it is wrong; the line under it says *Fits TG0000001234 on this label*, *Does not fit …* or *Not a
   regex*. **Add** is off until the three are right; it writes the courier and a label profile named *Default*
   into `parser.toml` ([parser](../rules-file/parser.md)), then names the image with that profile. A refused name
@@ -229,11 +242,14 @@ stands on the left, the answers on the right:
   the value typed to this batch only; it is kept with the batch, so **Read labels** reads it again, and a
   new batch or an amend asks again. A value refused (empty, or other than letters, digits and `-`) is said
   under the box.
-- **Add form** (Order ID) opens a box for a regex every Order ID of this style fits, drafted from the page's
-  token and with the same *Fits …* line as the courier form; **Save** adds it to `[order_id] forms` in
+- **Add form** (Order ID) opens a box for a regex every Order ID of this style fits, drafted from the ID in
+  the box (the page's token, or what the owner typed over it) and with the same *Fits …* line, for that ID,
+  as the courier form; **Save** adds it to `[order_id] forms` in
   `parser.toml` ([parser](../rules-file/parser.md)), so every such page finds its Order ID at the next
-  **Read labels**. **Change form** (tracking ID, of an order whose courier is known) opens that courier's form
-  the same way; *The form is saved with J&T Express.* **New courier** (tracking ID, no courier) opens the
+  **Read labels**. **Change form** (tracking ID, of an order whose courier is known, or whose logo names one
+  while the ID fits no form) opens that courier's form the same way, the draft of the ID in the box added
+  after a `|` when the form does not fit it, so its other IDs still do; *The form is saved with J&T
+  Express.* **New courier** (tracking ID, no courier) opens the
   courier form. **Back** and Esc return to the box.
 - *Which courier are these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
   fits SiCepat.*) and has a button per courier, those a clue names in bold, and **New courier**, whose

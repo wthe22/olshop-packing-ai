@@ -64,9 +64,31 @@ const PAGE_WIDTH: u32 = 640;
 /// Each unseen logo read back from the first page carrying it, with that page drawn whole, as PNG
 /// data URLs keyed by the logo's hash; a picture is none when its page cannot be read.
 pub(crate) fn read_pictures(worker: &PdfWorker, draft: &Draft) -> HashMap<String, Pictures> {
+    draw_pictures(worker, draft, |_| true)
+}
+
+/// The pictures of the unseen logos an answer's read brought up, those drawn before kept: a page
+/// given its Order ID may carry a logo no read had counted.
+pub(super) fn draw_new_pictures(state: &AppState, open: &mut OpenDraft) {
+    let pictures = &open.pictures;
+    let new = |hash: &str| !pictures.contains_key(hash);
+    if open.draft.unseen_logos.iter().all(|logo| !new(&logo.hash)) {
+        return;
+    }
+    let drawn = state
+        .with_any_worker(|worker| worker.map(|worker| draw_pictures(worker, &open.draft, new)));
+    open.pictures.extend(drawn.unwrap_or_default());
+}
+
+fn draw_pictures(
+    worker: &PdfWorker,
+    draft: &Draft,
+    wanted: impl Fn(&str) -> bool,
+) -> HashMap<String, Pictures> {
     draft
         .unseen_logos
         .iter()
+        .filter(|logo| wanted(&logo.hash))
         .map(|logo| {
             let at = draft
                 .pages
@@ -168,6 +190,7 @@ fn read_again(
         open.draft
             .reclassify(workflows)
             .map_err(|error| error.to_string())?;
+        draw_new_pictures(state, open);
     }
     state.with_data(|data| {
         let day = data.open_day(open.date)?;

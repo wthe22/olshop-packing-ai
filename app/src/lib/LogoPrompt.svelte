@@ -1,10 +1,11 @@
 <script lang="ts">
-  // The logo prompt: one unseen logo of the batch, the
-  // logo as printed, how many pages and orders carry it, the label page it is on, and the answers.
-  // Only the view lives here; the caller sends the answers and nothing is written by this component. A
-  // logo is named by a label profile's button; **New courier** swaps the answers for the courier
-  // form, the label page still shown above it, and the logo goes to the new courier's profile.
-  // **Try disabled**, when a profile is off, shows those that fit the label in the answers' place.
+  // The logo prompt: one unseen logo of the batch, laid out as the read questions are: the label page
+  // it is on at the left; at the right the logo as printed, how many pages and orders carry it, and the
+  // answers. Only the view lives here; the caller sends the answers and nothing is written by this
+  // component. A logo is named by a label profile's button, the couriers on lines of their own;
+  // **New courier** swaps the answers for the courier form, the label page still beside it, and the
+  // logo goes to the new courier's profile. **Try disabled**, when a profile is off, shows those that
+  // fit the label in the answers' place. The foot is the questions': *I don't know*, the step, the end.
   import type { LogoAnswer, LogoView, ProfileOn } from "./api/batch";
   import type { NewCourier } from "./api/couriers";
   import { byCourier } from "./api/parseRules";
@@ -63,107 +64,150 @@
     );
 </script>
 
-<Dialog title={texts.logo.title} width="46rem">
-  <div class="logo">
-    {#if logo.picture}
-      <img src={logo.picture} alt="" />
+<Dialog title={texts.logo.title} width="52rem">
+  <div class="question">
+    {#if logo.page}
+      <img class="page" src={logo.page} alt={texts.logo.page} />
     {:else}
-      <!-- No page carried the image: the hash is what can still be recognised. -->
-      <code class="hash">{logo.hash}</code>
+      <div class="page blank" aria-hidden="true"></div>
     {/if}
-    <span class="counts">{#if step}{step} · {/if}{texts.logo.counts(logo.pages, logo.orders)}</span>
-  </div>
+    <div class="answers">
+      <div class="logo">
+        {#if logo.picture}
+          <img src={logo.picture} alt="" />
+        {:else}
+          <!-- No page carried the image: the hash is what can still be recognised. -->
+          <code class="hash">{logo.hash}</code>
+        {/if}
+        <span class="counts">{texts.logo.counts(logo.pages, logo.orders)}</span>
+      </div>
 
-  {#if logo.page}
-    <img class="page" src={logo.page} alt={texts.logo.page} />
-  {/if}
+      {#if making === logo.hash}
+        <CourierForm
+          token={logo.tracking_id}
+          {taken}
+          asks="required"
+          submit={texts.couriers.add}
+          cancel={texts.couriers.back}
+          onSubmit={onNewCourier}
+          onCancel={() => (making = null)}
+        />
+      {:else if tryDisabled !== null && fits !== null}
+        <DisabledFits
+          {fits}
+          {busy}
+          onUse={(fit) => {
+            trying.back();
+            tryDisabled.use(fit);
+          }}
+          onEnable={(fit) => {
+            trying.back();
+            tryDisabled.enable(fit);
+          }}
+          onBack={trying.back}
+        />
+      {:else}
+        {#if shown.length > 0}
+          <div class="row">
+            {#each shown as profile (`${profile.courier} ${profile.name}`)}
+              <button
+                disabled={busy}
+                onclick={() => onAnswer({ kind: "profile", courier: profile.courier, name: profile.name })}
+                >{label(profile)}</button
+              >
+            {/each}
+          </div>
+        {/if}
+        <!-- On a line of their own, a group's gap below the couriers, so a long list never puts them
+             among the couriers. -->
+        <div class="row" class:apart={shown.length > 0}>
+          <button disabled={busy} onclick={() => (making = logo.hash)}>{texts.couriers.newCourier}</button>
+          <button disabled={busy} onclick={() => onAnswer({ kind: "not_courier" })}>
+            {texts.logo.notCourier}
+          </button>
+          {#if tryDisabled !== null}
+            {@const find = tryDisabled.find}
+            {@const none = trying.none(logo.hash)}
+            <button
+              disabled={busy || trying.busy || none}
+              title={none ? texts.questions.disabled.none : texts.questions.disabled.title}
+              onclick={() => trying.run(logo.hash, find)}>{texts.questions.disabled.button}</button
+            >
+          {/if}
+        </div>
+        {#if trying.none(logo.hash)}<p class="none">{texts.questions.disabled.none}</p>{/if}
+      {/if}
 
-  {#if making === logo.hash}
-    <CourierForm
-      token={logo.tracking_id}
-      {taken}
-      asks="required"
-      submit={texts.couriers.add}
-      cancel={texts.couriers.back}
-      onSubmit={onNewCourier}
-      onCancel={() => (making = null)}
-    />
-  {:else if tryDisabled !== null && fits !== null}
-    <DisabledFits
-      {fits}
-      {busy}
-      onUse={(fit) => {
-        trying.back();
-        tryDisabled.use(fit);
-      }}
-      onEnable={(fit) => {
-        trying.back();
-        tryDisabled.enable(fit);
-      }}
-      onBack={trying.back}
-    />
-  {:else}
-  <div class="answers">
-    {#each shown as profile (`${profile.courier} ${profile.name}`)}
-      <button
-        disabled={busy}
-        onclick={() => onAnswer({ kind: "profile", courier: profile.courier, name: profile.name })}
-        >{label(profile)}</button
-      >
-    {/each}
-    <button disabled={busy} onclick={() => (making = logo.hash)}>{texts.couriers.newCourier}</button>
-    {#if tryDisabled !== null}
-      {@const find = tryDisabled.find}
-      {@const none = trying.none(logo.hash)}
-      <button
-        disabled={busy || trying.busy || none}
-        title={none ? texts.questions.disabled.none : texts.questions.disabled.title}
-        onclick={() => trying.run(logo.hash, find)}>{texts.questions.disabled.button}</button
-      >
-    {/if}
-    <span class="grow"></span>
-    <button disabled={busy} onclick={() => onAnswer({ kind: "not_courier" })}>
-      {texts.logo.notCourier}
-    </button>
-    <button disabled={busy} onclick={() => onAnswer({ kind: "skip" })}>
-      {texts.logo.dontKnow}
-    </button>
-    <button disabled={busy} onclick={onEnd}>{endLabel}</button>
+      <div class="leave">
+        <button disabled={busy} onclick={() => onAnswer({ kind: "skip" })}>{texts.logo.dontKnow}</button>
+        <span class="step">{step ?? ""}</span>
+        <button disabled={busy} onclick={onEnd}>{endLabel}</button>
+      </div>
+    </div>
   </div>
-  {#if trying.none(logo.hash)}<p class="none">{texts.questions.disabled.none}</p>{/if}
-  {/if}
 </Dialog>
 
 <style>
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    min-height: 4rem;
-    margin-bottom: 1rem;
+  .question {
+    display: grid;
+    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
   }
 
+  @media (max-width: 700px) {
+    .question {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* The whole label, as tall as the dialog allows, on the white it is printed on. */
+  .page {
+    display: block;
+    width: 100%;
+    aspect-ratio: 298 / 420;
+    max-height: 60vh;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid var(--border-soft);
+    border-radius: 4px;
+  }
+
+  .blank {
+    background: var(--surface-2);
+  }
+
+  .answers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-height: 100%;
+  }
+
+  .logo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  /* The logo scaled into a box of one size, so the answers stand in the same place from one logo to
+     the next. */
   .logo img {
-    max-width: 15rem;
-    max-height: 5rem;
+    width: 15rem;
+    height: 5rem;
+    object-fit: contain;
     /* The logo as printed, on the white it was composited onto. */
     background: #ffffff;
     border: 1px solid var(--border-soft);
     border-radius: 4px;
   }
 
-  /* The whole label, scaled to fit, so the logo is seen where it is printed. */
-  .page {
-    display: block;
-    max-width: 100%;
-    max-height: 50vh;
-    margin: 0 auto 1rem;
-    background: #ffffff;
-    border: 1px solid var(--border-soft);
-    border-radius: 4px;
-  }
-
   .hash {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 5rem;
     padding: 0.5rem 0.75rem;
     font-size: 0.9rem;
     background: var(--surface-2);
@@ -171,25 +215,40 @@
   }
 
   .counts {
-    margin-left: auto;
-    white-space: nowrap;
     color: var(--text-muted);
+    white-space: nowrap;
   }
 
-  .answers {
+  .row {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 0.5rem;
   }
 
-  .grow {
-    flex: 1;
+  .row.apart {
+    margin-top: calc(var(--gap-group) - 0.6rem);
   }
 
   .none {
-    margin: 0.5rem 0 0;
+    margin: 0;
     color: var(--text-muted);
     font-size: 0.88rem;
+  }
+
+  .leave {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  /* Which logo of the fix this is, between I don't know and the end. */
+  .step {
+    flex: 1;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 </style>

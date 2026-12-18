@@ -27,14 +27,17 @@ test("an ID typed is wrong with a sign the file does not take, or while another 
   assert.equal(codeFault("", []), null, "said nothing until typed");
 });
 
-test("a draft keeps the letters, counts each run of digits and escapes other signs", () => {
+test("a draft keeps the letters an ID starts with, counts its digits, then what differs, and escapes other signs", () => {
   const cases = [
     ["TG0000001234", "TG\\d{10}"],
     ["JY0000001234", "JY\\d{10}"],
-    ["SPXID00000000001A", "SPXID\\d{11}A"],
+    ["SPXID00000000001A", "SPXID\\d{11}[A-Z]"],
+    ["260000ABCD1EFG", "\\d{6}[0-9A-Z]{8}"],
+    ["00TA", "\\d{2}[A-Z]{2}"],
     ["TSA-00000000001", "TSA-\\d{11}"],
     ["A.B1", "A\\.B\\d"],
     ["000000001234", "\\d{12}"],
+    ["ab12cd", "ab\\d{2}[A-Za-z]{2}"],
   ];
   for (const [token, form] of cases) assert.equal(draftForm(token), form, token);
 });

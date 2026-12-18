@@ -215,7 +215,6 @@ impl IdForm {
 
     pub fn form(&self) -> Form<'_> {
         Form {
-            source: &self.source,
             full: &self.full,
             unanchored: &self.unanchored,
         }

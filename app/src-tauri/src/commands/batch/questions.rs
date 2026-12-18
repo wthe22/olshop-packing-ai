@@ -17,7 +17,7 @@ use serde::Serialize;
 use crate::settings;
 use crate::{AppState, OpenDraft};
 
-use super::logo::page_picture;
+use super::logo::{draw_new_pictures, page_picture};
 use super::read::read_result;
 use super::views::ReadResult;
 
@@ -70,7 +70,8 @@ pub struct TrackingIdQuestion {
     order_id: String,
     at: PageView,
     file: String,
-    /// The courier the label names, for a form of its own; none when none is named.
+    /// The courier the label names (the order's, else the one its logo says), for a form of its own;
+    /// none when none is named.
     courier: Option<CourierRef>,
     /// The token of the page most like a tracking ID.
     guess: Option<String>,
@@ -173,7 +174,13 @@ fn tracking_id_questions(draft: &Draft, workflows: &Workflows) -> Vec<TrackingId
     kept(draft)
         .filter(|copy| copy.tracking_id.is_none())
         .map(|copy| {
-            let courier = copy.courier.as_ref().and_then(|code| {
+            // The order's courier, else the one its logo says: an ID that fits no form names none,
+            // and the form to put right is that courier's.
+            let named = copy.courier.clone().or_else(|| {
+                let page = page_text(draft, copy.first_page())?;
+                courier_doubt(workflows, page, &TrackingId::new("")).logo
+            });
+            let courier = named.as_ref().and_then(|code| {
                 let courier = workflows.courier(code)?;
                 // The pattern the question sets: the first read anywhere of the courier's first
                 // profile that is on.
@@ -265,6 +272,7 @@ pub(super) fn read_again(
     open.draft
         .reclassify(workflows)
         .map_err(|error| error.to_string())?;
+    draw_new_pictures(state, open);
     open.apply_plan();
     state.with_data(|data| {
         let day = data.open_day(open.date)?;
