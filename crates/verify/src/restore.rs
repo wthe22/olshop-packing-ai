@@ -2,7 +2,7 @@
 //! batch in the date's files, V2 and V5, on the inputs its orders come from only.
 
 use crate::date_files::DateFiles;
-use crate::{Findings, RestoreCheck, files};
+use crate::{About, Findings, MISSING, RestoreCheck, files};
 
 pub(crate) fn check_restore(check: &RestoreCheck<'_>, date: &DateFiles, findings: &mut Findings) {
     let file = check.file;
@@ -11,7 +11,8 @@ pub(crate) fn check_restore(check: &RestoreCheck<'_>, date: &DateFiles, findings
         .values()
         .find(|batch| batch.groups.iter().any(|group| group.file == file));
     let Some(batch) = owner else {
-        findings.error(format!("{file} is not an output of a live batch"));
+        let text = format!("{file} is not an output of a live batch");
+        findings.error(MISSING, About::Batch, text);
         return;
     };
     let mut checked = batch.clone();

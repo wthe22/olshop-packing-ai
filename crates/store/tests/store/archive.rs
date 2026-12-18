@@ -25,12 +25,11 @@ fn input_name(folder: &DateFolder) -> String {
 
 /// Batch 1 saved on 2026-10-07 with its input, its group PDFs and the summary PDF an older save
 /// wrote; and files that are not the app's: summaries saved by hand, a backup copy, an older
-/// version's reprint the records still name, an owner's note and an update folder holding a PDF.
+/// version's reprint, an owner's note and an update folder holding a PDF.
 fn saved_date(tag: &str) -> (testkit::TempDir, DateFolder) {
     let (data, folder) = date_folder(tag);
     let dir = folder.dir().to_path_buf();
     commit_batch(&folder, batch(1, outputs(1)), false, "first");
-    commit_old_reprint(&folder, &["580000000000000001"]);
     for name in [
         input_name(&folder).as_str(),
         "Reprint 1 x1.pdf",
@@ -86,14 +85,16 @@ fn a_cleanup_deletes_the_known_pdfs_and_keeps_every_other_file() {
         names(dir),
         [
             "1 Summary - Toko Alfa.pdf",
-            "1 Summary.pdf",
             "Day Summary.pdf",
             "Reprint 1 x1.pdf",
             "backup.pdf",
+            "checksum.toml",
             "day.toml",
             "notes.txt",
-            "order-contents.toml",
-            "orders.csv",
+            "order-contents.csv",
+            "pages.csv",
+            "problems.toml",
+            "summary.toml",
             "update-0.8.0"
         ]
     );
@@ -122,10 +123,7 @@ fn delete_output_pdfs_keeps_the_input_pdfs_and_every_other_file() {
         "the group PDFs; no file the app does not make"
     );
     assert!(sizes.output_bytes > 0);
-    assert!(
-        sizes.data_bytes > 0,
-        "day.toml, orders.csv and order-contents.toml"
-    );
+    assert!(sizes.data_bytes > 0, "the date's six files");
     let plan = before.outputs.unwrap();
     assert_eq!(plan.pdfs.len(), 2);
     assert!(plan.pdfs.iter().all(|pdf| pdf.name != input));
@@ -133,7 +131,7 @@ fn delete_output_pdfs_keeps_the_input_pdfs_and_every_other_file() {
     assert!(!done.archived, "its input PDFs stay");
     for kept in [
         input.as_str(),
-        "1 Summary.pdf",
+        "1 Summary - Toko Alfa.pdf",
         "backup.pdf",
         "Reprint 1 x1.pdf",
     ] {

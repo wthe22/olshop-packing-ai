@@ -27,9 +27,10 @@ owner's. The app edits them keeping comments and order. The filter language is i
 Both files are read together, so the checks across them hold. Each check names its **file**, line and
 column; a file that does not parse stops the start.
 
-A missing required field; a schema of another major than `config.toml`'s `1.x` or `parser.toml`'s `2.x` (a
-key or table this copy does not know is kept, not used, and named in Settings unless the file is of a newer
-version, [D-APP-34](../decisions/versions.md), [D-APP-62](../decisions/app.md)); a duplicate courier code,
+A missing required field, a sort rule's `order_by` among them; a schema of another major than `2.x` (a key or
+table this copy does not know is kept, not used, and named in Settings unless the file is of a newer
+version, [D-APP-34](../decisions/versions.md), [D-APP-62](../decisions/app.md); a file of `1.x` is read as its
+2.0 form until the start's **Migrate** writes it, [parser](parser.md), [config](config.md#versions)); a duplicate courier code,
 label profile name, account, rule name, or group code or name within a rule; a courier code that is not
 lower-case letters, digits and `-`; a group code that is not 1–3 letters or digits; a label profile, a
 `courier equals` value or a logo answer naming no courier; a hash that is not 16 lower-case hex

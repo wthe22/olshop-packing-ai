@@ -1,0 +1,79 @@
+schema = "1.0"
+
+[batches.1.inputs.1]
+order_count = 3
+shops = ["Toko Alfa"]
+
+[[batches.1.inputs.1.left_out]]
+type = "repeat"
+page_count = 1
+
+[[batches.1.inputs.1.problems]]
+type = "qty_total_differs"
+page_count = 1
+
+[[batches.1.shops]]
+shop = ""
+order_count = 1
+earliest_ship_by_date = "2026-10-08"
+latest_ship_by_date = "2026-10-08"
+
+[[batches.1.shops.couriers]]
+courier_code = "jnt-express"
+order_count = 1
+
+[[batches.1.shops.picking_list]]
+name = "Spion Beat"
+variant = ""
+quantity = 2
+
+[[batches.1.shops.groups]]
+code = "Z"
+name = "Lainnya"
+order_count = 1
+
+[[batches.1.shops.groups.order_contents]]
+content_id = 2
+order_count = 1
+first_output_page = 1
+
+[[batches.1.shops.groups.order_contents.items]]
+name = "Spion Beat"
+variant = ""
+quantity = 2
+
+[[batches.1.shops.left_out]]
+type = "repeat"
+page_count = 1
+
+[[batches.1.shops]]
+shop = "Toko Alfa"
+order_count = 2
+earliest_ship_by_date = "2026-10-08"
+latest_ship_by_date = "2026-10-08"
+
+[[batches.1.shops.couriers]]
+courier_code = "jnt-express"
+order_count = 2
+
+[[batches.1.shops.picking_list]]
+name = "Sepatu Standar Samping Motor | Pelindung Rantai"
+variant = "honda"
+quantity = 2
+sku = "SELL-SEP-01"
+
+[[batches.1.shops.groups]]
+code = "A"
+name = "Sepatu"
+order_count = 2
+
+[[batches.1.shops.groups.order_contents]]
+content_id = 1
+order_count = 2
+first_output_page = 1
+
+[[batches.1.shops.groups.order_contents.items]]
+name = "Sepatu Standar Samping Motor | Pelindung Rantai"
+variant = "honda"
+quantity = 1
+sku = "SELL-SEP-01"

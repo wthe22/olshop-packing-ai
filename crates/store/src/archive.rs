@@ -14,7 +14,7 @@ use jiff::civil::Date;
 
 use crate::StoreError;
 use crate::date::{DateFiles, DateFolder};
-use crate::day::{DAY_TOML, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV};
+use crate::day::{Day, LiveBatch, RECORD_FILES};
 use crate::files::files_in;
 use crate::inputs::{is_input_name, is_known_input, live_inputs};
 use crate::working::working_of;
@@ -47,7 +47,7 @@ fn known_pdfs(dir: &Path, day: &Day) -> Result<(Vec<PdfFile>, Vec<PdfFile>, u64)
         .collect();
     let (mut inputs, mut known, mut data_bytes) = (Vec::new(), Vec::new(), 0);
     for name in files_in(dir)? {
-        let data = [DAY_TOML, ORDERS_CSV, ORDER_CONTENTS_TOML].contains(&name.as_str());
+        let data = RECORD_FILES.contains(&name.as_str());
         let input = is_known_input(&name, day);
         if !data && !input && !outputs.contains(&name) {
             continue;

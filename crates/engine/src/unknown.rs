@@ -9,7 +9,7 @@ use toml_edit::{Document, InlineTable, Item, Table, Value};
 /// A key of a TOML file this version does not read, with its line when it can be found.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UnknownKey {
-    /// From the top: `label_sort_rules[1].enabeld`.
+    /// From the top: `sort_rules[1].enabeld`.
     pub path: String,
     pub line: Option<usize>,
 }

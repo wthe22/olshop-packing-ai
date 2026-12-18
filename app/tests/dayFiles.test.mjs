@@ -1,15 +1,13 @@
-// A file of the date changed outside the program and **Read labels again**,
-// against the faked back end: each answer reaches its command and the date is shown again; the
-// read asks first and follows the `read-again-step` event in the shell's dialog.
+// A file of the date changed outside the program or missing, against the faked back end: the
+// answer reaches its command and the date is shown again.
 //
 // Run in `app/`: `npm test`.
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend, emitEvent } from "./backend.mjs";
+import { useBackend } from "./backend.mjs";
 import { Shell, backend } from "./shellKit.mjs";
-import { answerQuestions } from "./answers.mjs";
 import { texts } from "../src/texts.ts";
 import { startTexts } from "../src/startTexts.ts";
 
@@ -28,39 +26,12 @@ test("an answer to the date's changed files reaches its command and shows the da
   assert.equal(calls.filter((call) => call.command === "day_overview").length, 1);
 });
 
-test("read labels again asks first and shows its steps", async () => {
-  const lines = [];
-  let written = true;
-  const calls = useBackend({
-    ...backend(),
-    read_labels_again_of: () => {
-      emitEvent("read-again-step", { pdf: 2, pdfs: 5, page: 3, pages: 24 });
-      lines.push(shell.working);
-      return written ? { written: true, errors: [] } : { written: false, errors: ["page 3 is in no output."] };
-    },
-  });
-  const shell = new Shell();
-  shell.day = "2026-10-07";
-  const asked = answerQuestions(() => false);
-  await shell.dateFiles.readAgain();
-  assert.deepEqual(asked, [texts.day.askReadAgain]);
-  assert.equal(calls.filter((call) => call.command === "read_labels_again_of").length, 0, "no read on Cancel");
-
-  answerQuestions(() => true);
-  await shell.dateFiles.readAgain();
-  assert.deepEqual(lines, ["Reading labels: PDF 2 of 5, page 3 of 24"]);
-
-  written = false;
-  await shell.dateFiles.readAgain();
-  assert.equal(shell.error, texts.day.readAgainFailed(["page 3 is in no output."]));
-});
-
-test("the words of a changed file, of Read labels again and of read-only mode", () => {
+test("the words of a changed or missing file and of read-only mode", () => {
   const day = texts.day;
   for (const [said, want] of [
-    [day.fileChanged("orders.csv", true), "orders.csv is missing"],
-    [day.fileChanged("orders.csv", false), "orders.csv was changed outside the program: it is used as it is"],
-    [day.readPage(4, 7, 4, 9), "Reading labels: PDF 4 of 7, page 4 of 9"],
+    [day.fileChanged("pages.csv", true), "pages.csv is missing"],
+    [day.fileChanged("pages.csv", false), "pages.csv was changed outside the program: it is used as it is"],
+    [day.filesRefused, "Nothing of this date can be saved until the missing file is back."],
   ]) {
     assert.equal(said, want);
   }

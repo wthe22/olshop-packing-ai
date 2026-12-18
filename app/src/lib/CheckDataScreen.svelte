@@ -1,8 +1,7 @@
 <script lang="ts">
-  // The Check data page (ui/check-data.md): the sort rules and every date by month with what
-  // **Check** found. A date whose orders differ from their labels, or with a batch of no label
-  // order, unfolds them and has **Fix**, as the sort rules with no label order do; the foot sums
-  // them with **Fix all**. A month with a date to look at, or a date fixed, opens. The state is
+  // The Check data page (ui/check-data.md): every date by month with what **Check** found. A date
+  // whose orders differ from their labels, or of an older format, unfolds them and has **Fix**; the
+  // foot sums them with **Fix all**. A month with a date to look at, or a date fixed, opens. The state is
   // `checkDataPage.svelte.ts`.
   import { onMount } from "svelte";
   import type { Shell } from "./shell.svelte";
@@ -12,7 +11,6 @@
     differencesOf,
     namedOf,
     pagesOf,
-    noOrderOf,
     oldFormatOf,
     problemsOf,
     resultLine,
@@ -21,7 +19,6 @@
     unknownOf,
   } from "./checkDataPage.svelte";
   import LogoPrompt from "./LogoPrompt.svelte";
-  import { describe, legacyOrder } from "./labelOrder";
   import { Folds } from "./folds.svelte";
   import { months } from "./panel";
   import { access } from "./readOnly.svelte";
@@ -33,9 +30,6 @@
   let { shell }: { shell: Shell } = $props();
 
   const words = texts.check;
-  // The order **Fix** writes in, in words.
-  const legacy = describe(legacyOrder());
-  // The key of the sort rules' row among the dates unfolded.
   // Made as the page opens; closing it stops a check, ending the date being read.
   let page = $state<CheckDataPage | null>(null);
   onMount(() => {
@@ -70,39 +64,7 @@
 {#if page}
   {@const shown = page}
   {@const dates = shown.toFix()}
-  {@const rules = shown.rules ?? []}
   <div class="check">
-    {#if shown.rules !== null}
-      <section>
-        <div class="head">
-          <h3>{words.rulesHead}</h3>
-          {#if rules.length > 0 && !access.readOnly}
-            <button disabled={shown.busy()} onclick={() => shown.fix([], true)}>{words.fix}</button>
-          {/if}
-        </div>
-        <p class="hint">{rules.length > 0 ? words.rulesWithout(rules.length) : words.rulesFine}</p>
-        {#if rules.length > 0}
-          <div class="group">
-            <table>
-              <thead>
-                <tr>
-                  <th>{words.ruleHead}</th>
-                  <th>{words.orderHead}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {#each rules as rule (rule)}
-                  <tr>
-                    <td class="date">{rule}</td>
-                    <td class="result wrap">{words.ruleOrder(legacy)}</td>
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          </div>
-        {/if}
-      </section>
-    {/if}
     <section>
       <div class="head">
         <h3>{words.dates}</h3>
@@ -167,7 +129,6 @@
                 {#each month.rows as row (row.date)}
                   {@const result = shown.results[row.date]}
                   {@const differences = differencesOf(result)}
-                  {@const noOrder = noOrderOf(result)}
                   {@const unknown = unknownOf(result)}
                   {@const pages = pagesOf(result)}
                   {@const problems = problemsOf(result)}
@@ -237,22 +198,16 @@
                         <td colspan="2">{words.oldFormat(oldFormat)}</td>
                       </tr>
                     {/if}
-                    {#each noOrder as batch (batch)}
-                      <tr class="difference">
-                        <td></td>
-                        <td colspan="2">{words.noOrder(words.batch(batch), legacy)}</td>
-                      </tr>
-                    {/each}
                   {/if}
                 {/each}
               {/if}
             </tbody>
           {/each}
         </table>
-        {#if dates.length + rules.length > 0 && !access.readOnly}
+        {#if dates.length > 0 && !access.readOnly}
           <div class="foot">
-            <span class="grow">{words.foot(dates.length, rules.length)}</span>
-            <button class="primary" disabled={shown.busy()} onclick={() => shown.fix(dates, true)}
+            <span class="grow">{words.foot(dates.length)}</span>
+            <button class="primary" disabled={shown.busy()} onclick={() => shown.fix(dates)}
               >{words.fixAll}</button
             >
           </div>

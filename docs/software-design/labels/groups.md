@@ -24,10 +24,9 @@
   compares an order's items one by one in its content's order; text compares with upper and lower case the
   same. `order_content` compares the content as text in line order, name first (upper case before lower
   case; a quantity compares as a number). Orders still tied keep their **reading position**: the input's
-  place in the batch, then the page. The read order, no field, keeps that position alone; a rule saved
-  before v0.10 with no label order uses the **legacy order**, `["content_orders desc", "order_content
-  asc"]`: the orders of the same content, most first, then the content as text
-  ([D-RULES-10](../decisions/rules.md)).
+  place in the batch, then the page. The read order, no field, keeps that position alone. The **legacy order**, `["content_orders desc",
+  "order_content asc"]`, the orders of the same content, most first, then the content as text, is what a
+  rule saved before v0.10 with no label order gets from the migration ([D-RULES-10](../decisions/rules.md)).
 - **Runs**: the orders next to each other with the same content are one run. A field of the order (*Ship
   by*, *Courier*, …) may split one content into several runs.
 - **Pages**: every page of each order's written copy, unchanged and in its order.

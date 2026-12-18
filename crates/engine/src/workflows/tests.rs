@@ -70,13 +70,14 @@ const PARSER_HEAD: &str = "schema = \"2.0\"
 code = \"jnt\"
 name = \"J&T Express\"
 ";
-const CONFIG_HEAD: &str = "schema = \"1.0\"
+const CONFIG_HEAD: &str = "schema = \"2.0\"
 ";
 
 fn with_rule(groups: &str) -> String {
     format!(
-        "{CONFIG_HEAD}[[label_sort_rules]]
+        "{CONFIG_HEAD}[[sort_rules]]
 name = \"r\"
+order_by = []
 {groups}"
     )
 }
@@ -88,9 +89,9 @@ fn loaded(parser: &str, config: &str) -> Workflows {
 #[test]
 fn a_rule_file_with_filters_reads_its_groups_in_order() {
     let text = with_rule(
-        "[[label_sort_rules.label_groups]]\ncode = \"A\"\nname = \"Sepatu\"\nfilter = 'name contains \"sepatu\"'\n\
-         [[label_sort_rules.label_groups]]\ncode = \"B\"\nname = \"J&T\"\nfilter = '''\ncourier equals \"jnt\"\n'''\n\
-         [[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n",
+        "[[sort_rules.groups]]\ncode = \"A\"\nname = \"Sepatu\"\nfilter = 'name contains \"sepatu\"'\n\
+         [[sort_rules.groups]]\ncode = \"B\"\nname = \"J&T\"\nfilter = '''\ncourier equals \"jnt\"\n'''\n\
+         [[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n",
     );
     let workflows = loaded(PARSER_HEAD, &text);
     let rule = &workflows.sort_rules[0];
@@ -139,10 +140,10 @@ mode = "fast"
 #[test]
 fn a_newer_minor_reads_and_its_unknown_keys_and_tables_are_passed_over() {
     let config = with_rule(
-        "icon = \"star\"\n[[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\nicon = \"box\"\n\
+        "icon = \"star\"\n[[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\nicon = \"box\"\n\
          [[printers]]\nname = \"P\"\n[future]\nmode = 1\n",
     )
-    .replace("1.0", "1.4");
+    .replace("2.0", "2.4");
     let workflows = loaded(NEWER_PARSER, &config);
     assert_eq!(workflows.couriers[0].name, "J&T Express");
     let profile = workflows.profile(&CourierCode::new("jnt"), "J&T").unwrap();
@@ -189,9 +190,9 @@ fn a_parser_of_1_x_that_reaches_the_loader_is_refused_with_the_way_out() {
 
 #[test]
 fn a_rule_is_on_unless_the_file_says_it_is_off() {
-    let rest = "[[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n";
+    let rest = "[[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n";
     let text = format!(
-        "{}[[label_sort_rules]]\nname = \"promo\"\nenabled = false\n{rest}",
+        "{}[[sort_rules]]\nname = \"promo\"\norder_by = []\nenabled = false\n{rest}",
         with_rule(rest)
     );
     let workflows = loaded(PARSER_HEAD, &text);
@@ -206,7 +207,7 @@ fn a_rule_is_on_unless_the_file_says_it_is_off() {
 #[test]
 fn every_check_names_its_line_and_column() {
     let group = |code: &str, name: &str, filter: &str| {
-        format!("[[label_sort_rules.label_groups]]\ncode = \"{code}\"\nname = \"{name}\"\n{filter}")
+        format!("[[sort_rules.groups]]\ncode = \"{code}\"\nname = \"{name}\"\n{filter}")
     };
     let rest = group("Z", "Lainnya", "");
     let cases: Vec<Case> = vec![
@@ -232,11 +233,11 @@ fn every_check_names_its_line_and_column() {
             "schema 0.9 is of an older format: this copy reads 2.x. Packing migrates a 1.x file",
         ),
         (
-            "a config of the parser's new major",
+            "a config of a newer major",
             In::Config,
-            "schema = \"2.0\"\n".into(),
+            "schema = \"3.0\"\n".into(),
             (1, 10),
-            "schema 2.0 is of a newer format: this copy reads 1.x. Update this copy",
+            "schema 3.0 is of a newer format: this copy reads 2.x. Update this copy",
         ),
         (
             "an older major",
@@ -364,7 +365,7 @@ fn every_check_names_its_line_and_column() {
             "a group without a filter before the last",
             In::Config,
             with_rule(&format!("{}{rest}", group("A", "Sepatu", ""))),
-            (5, 8),
+            (6, 8),
             "not the last",
         ),
         (
@@ -375,14 +376,14 @@ fn every_check_names_its_line_and_column() {
                 group("Z", "One", "filter = 'name contains \"a\"'\n"),
                 group("z", "Two", "")
             )),
-            (9, 8),
+            (10, 8),
             "twice",
         ),
         (
             "a bad group code",
             In::Config,
             with_rule(&group("ABCD", "Long", "")),
-            (5, 8),
+            (6, 8),
             "1 to 3",
         ),
         (
@@ -392,7 +393,7 @@ fn every_check_names_its_line_and_column() {
                 "{}{rest}",
                 group("A", "Sepatu", "filter = 'name has \"x\"'\n")
             )),
-            (7, 16),
+            (8, 16),
             "expected a text operator",
         ),
         (
@@ -406,7 +407,7 @@ fn every_check_names_its_line_and_column() {
                     "filter = '''\nname contains \"a\"\nand ship_by < \"14:00\"\n'''\n"
                 )
             )),
-            (9, 15),
+            (10, 15),
             "expected a date",
         ),
         (
@@ -416,7 +417,7 @@ fn every_check_names_its_line_and_column() {
                 "{}{rest}",
                 group("A", "Sepatu", "filter = 'sku_id equals \"1\"'\n")
             )),
-            (7, 11),
+            (8, 11),
             "unknown field",
         ),
         (
@@ -426,7 +427,7 @@ fn every_check_names_its_line_and_column() {
                 "{}{rest}",
                 group("A", "Sepatu", "filter = 'courier equals \"J&T Express\"'\n")
             )),
-            (7, 11),
+            (8, 11),
             "names no courier",
         ),
     ];
@@ -467,7 +468,7 @@ enum In {
 
 #[test]
 fn accounts_are_read_and_checked_like_the_screens_check_them() {
-    let rest = with_rule("[[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n");
+    let rest = with_rule("[[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n");
     let rest = rest.strip_prefix(CONFIG_HEAD).unwrap();
     let config = |accounts: &str| format!("{CONFIG_HEAD}{accounts}{rest}");
     let listed = config(
@@ -566,9 +567,8 @@ fn a_config_without_a_sort_rule_stands_in_with_the_built_in_one() {
 
 #[test]
 fn a_key_no_reader_knows_is_named_unless_the_file_is_newer() {
-    let config = with_rule(
-        "[[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\nicon = \"box\"\n",
-    );
+    let config =
+        with_rule("[[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\nicon = \"box\"\n");
     let parser = format!("{PARSER_HEAD}colour = \"red\"\n");
     let found: Vec<String> = unknown_rules_keys(&parser, &config)
         .iter()
@@ -578,12 +578,14 @@ fn a_key_no_reader_knows_is_named_unless_the_file_is_newer() {
         found,
         [
             "parser.toml line 5: couriers[0].colour",
-            "config.toml line 7: label_sort_rules[0].label_groups[0].icon",
+            "config.toml line 8: sort_rules[0].groups[0].icon",
         ]
     );
-    let newer = config.replace("1.0", "1.4");
+    let newer = config.replace("2.0", "2.4");
     assert_eq!(unknown_rules_keys(PARSER_HEAD, &newer), []);
-    assert!(of_a_newer_version(&newer) && !of_a_newer_version(&config));
+    // `packing-app.toml`, beside the program, has its own schema.
+    let app = "schema = \"1.0\"\n";
+    assert!(of_a_newer_version(&app.replace("1.0", "1.2")) && !of_a_newer_version(app));
     let newer_parser = parser.replace("2.0", "2.3");
     assert_eq!(unknown_rules_keys(&newer_parser, CONFIG_HEAD), []);
 }
@@ -647,7 +649,7 @@ fn the_days_of_old_output_pdfs_are_read_written_and_removed_with_the_rest_kept()
     assert_eq!(rules.accounts[0].shops, ["Alfa"]);
     assert!(
         written.starts_with(
-            "# the owner's note\nschema = \"1.0\"\ndelete_output_pdfs_after_days = 30\n"
+            "# the owner's note\nschema = \"2.0\"\ndelete_output_pdfs_after_days = 30\n"
         ),
         "{written}"
     );

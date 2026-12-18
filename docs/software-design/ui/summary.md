@@ -34,7 +34,7 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 ```
 
 - **Opened** by **Summary** on a batch card (that batch) and **Day summary** on the
-  [Day screen](day.md) (the open date). It reads `day.toml`, `orders.csv` and `order-contents.toml` and
+  [Day screen](day.md) (the open date). It reads the date's files and
   writes nothing into the data folder, so it also works in read-only mode and on a date whose PDFs are gone.
 - **The account list** shows *All accounts*, then each account of the batch or date; choosing one shows that
   account's orders only, as its summary PDF does ([summary PDF › One account](../labels/summary-pdf.md#one-account)).

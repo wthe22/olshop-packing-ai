@@ -1,7 +1,8 @@
 <script lang="ts">
   // A file of the date changed outside the program, read as it is, or missing: named, with **Read
-  // labels again** and **Read only**, each titled with what it does. Once the owner answered *Read
-  // only*, one line says so and no button is left.
+  // only**, titled with what it does. Once the owner answered *Read only*, one line says so and no
+  // button is left. `pages.csv`, `order-contents.csv` or `problems.toml` missing: one line says
+  // nothing of the date is saved until it is back, and no button is offered.
   import { texts } from "../texts";
   import type { FilesChoice, FilesNote } from "./api/day";
   import { access } from "./readOnly.svelte";
@@ -9,11 +10,9 @@
   let {
     note,
     onAnswer,
-    onReadAgain,
   }: {
     note: FilesNote;
     onAnswer: (choice: FilesChoice) => void;
-    onReadAgain: () => void;
   } = $props();
 
 </script>
@@ -23,11 +22,12 @@
     {#each note.files as file (file.file)}
       <p class="head">{texts.day.fileChanged(file.file, file.missing)}</p>
     {/each}
-    {#if note.read_only}
+    {#if !note.writable}
+      <p class="foot">{texts.day.filesRefused}</p>
+    {:else if note.read_only}
       <p class="foot">{texts.day.filesReadOnly}</p>
     {:else if !access.readOnly && !access.archived}
       <div class="foot">
-        <button title={texts.day.readAgainTitle} onclick={onReadAgain}>{texts.day.readAgain}</button>
         <button title={texts.day.readOnlyTitle} onclick={() => onAnswer("read_only")}
           >{texts.day.readOnly}</button
         >

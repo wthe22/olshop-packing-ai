@@ -3,9 +3,9 @@
 //! summaries, read and saved where the owner chooses; and *Open* on an output, which writes a
 //! missing one again.
 
+pub mod check;
 mod damage;
 pub mod edited;
-pub mod read_again;
 pub mod summary;
 mod view;
 
@@ -125,11 +125,7 @@ pub(crate) fn restore_file(state: &AppState, day: &str, file: &str) -> Result<Re
             }
             RestoreOutcome::Findings(findings) => RestoreView {
                 restored: false,
-                errors: findings
-                    .errors
-                    .into_iter()
-                    .chain(findings.warnings)
-                    .collect(),
+                errors: [findings.error_texts(), findings.warning_texts()].concat(),
             },
         })
     })

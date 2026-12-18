@@ -19,7 +19,7 @@ pub fn write_accounts(
 ) -> Result<(String, Workflows), WorkflowsError> {
     load_workflows(parser, text)?;
     let mut doc = DocumentMut::from_str(text).expect("a file the rules loaded from is TOML");
-    let rules = doc.remove("label_sort_rules");
+    let rules = doc.remove("sort_rules");
     let old: Vec<Table> = doc
         .remove("accounts")
         .as_ref()
@@ -38,7 +38,7 @@ pub fn write_accounts(
         doc.insert("accounts", Item::ArrayOfTables(written));
     }
     if let Some(rules) = rules {
-        doc.insert("label_sort_rules", rules);
+        doc.insert("sort_rules", rules);
     }
     free_positions(&mut doc);
     let written = doc.to_string();

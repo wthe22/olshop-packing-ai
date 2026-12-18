@@ -80,7 +80,6 @@ fn resume_reason(why: CannotResume) -> String {
     match why {
         CannotResume::NoOperation => "its record of what it was doing is missing or damaged".into(),
         CannotResume::DateChanged => "the date was changed after it began".into(),
-        CannotResume::RecordsGone(file) => format!("the date's {file} is missing or damaged"),
     }
 }
 
@@ -158,8 +157,8 @@ pub(crate) fn resume_change(
             result.after_save = after_commit.iter().map(ToString::to_string).collect();
         }
         Resumed::Findings(findings) => {
-            result.errors = findings.errors;
-            result.warnings = findings.warnings;
+            result.errors = findings.error_texts();
+            result.warnings = findings.warning_texts();
         }
     }
     result.unfinished = pending(state)?;

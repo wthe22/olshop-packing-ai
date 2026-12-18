@@ -1,7 +1,7 @@
-//! The fixture: the repeat fixture's first input, the date's three files as the store writes them
+//! The fixture: the repeat fixture's first input, the date's four files as the store writes them
 //! for one batch of it, and outputs made from it by `lopdf`. The input's pages 1, 2–3 and 6 are
 //! orders 101 and 102 of Toko Alfa and 103 of Toko Beta, all in group Z; pages 4–5, order 102's
-//! second copy, are left out.
+//! second copy, are left out as a repeat.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -16,9 +16,8 @@ pub const GROUP_FILE: &str = "1-Z Lainnya x3.pdf";
 pub const SUMMARY_FILE: &str = "1 Summary.pdf";
 pub const DATE: &str = "2026-10-08";
 
-/// The kept copy of order 102's repeat, as `day.toml` writes it.
-pub const KEPT: &str =
-    "reason = \"repeat\"\n[label_batches.left_out.kept]\npdf = 1\npage_start = 2\n";
+/// `problems.toml` as the store writes it: order 102's second copy left out as a repeat.
+pub const REPEAT: &str = "schema = \"1.0\"\n\n[[pages]]\npdf_id = 1\npage = 4\n\n[[pages.problems]]\ntype = \"repeat\"\n";
 
 /// The accounts of `config.toml`: Toko Alfa and Toko Beta, each listing its own shop.
 pub fn accounts() -> Vec<Account> {
@@ -71,28 +70,40 @@ impl Drop for Folder {
     }
 }
 
-/// A date's `day.toml`, `orders.csv` and `order-contents.toml`.
+/// A date's `day.toml`, `pages.csv`, `order-contents.csv` and `problems.toml`.
 #[derive(Clone)]
 pub struct Files {
     pub day: String,
-    pub orders: String,
+    pub pages: String,
     pub contents: String,
+    pub problems: String,
 }
 
 impl Files {
-    /// The three files of a date whose one live batch is `batch`.
+    /// The four files of a date whose one live batch is `batch`.
     pub fn of(batch: u8) -> Self {
         Files {
             day: day_toml(batch),
-            orders: orders_csv(batch),
+            pages: pages_csv(batch),
             contents: CONTENTS.to_string(),
+            problems: REPEAT.to_string(),
         }
     }
 
     pub fn write(&self, dir: &Path) {
         fs::write(dir.join("day.toml"), &self.day).unwrap();
-        fs::write(dir.join("orders.csv"), &self.orders).unwrap();
-        fs::write(dir.join("order-contents.toml"), &self.contents).unwrap();
+        fs::write(dir.join("pages.csv"), &self.pages).unwrap();
+        fs::write(dir.join("order-contents.csv"), &self.contents).unwrap();
+        fs::write(dir.join("problems.toml"), &self.problems).unwrap();
+    }
+
+    /// `pages.csv` with the row of `page` taken out.
+    pub fn without_page(&mut self, page: u16) {
+        let start = format!("1,{page},");
+        let kept: Vec<&str> = (self.pages.lines())
+            .filter(|line| !line.starts_with(&start))
+            .collect();
+        self.pages = format!("{}\n", kept.join("\n"));
     }
 }
 
@@ -101,94 +112,62 @@ fn day_toml(batch: u8) -> String {
     let zero = "0".repeat(64);
     let time = "2026-10-08T09:00:00+07:00";
     format!(
-        r#"schema = "3.0"
+        r#"schema = "4.0"
 date = "{DATE}"
-orders_csv_sha256 = "{zero}"
-order_contents_sha256 = "{zero}"
 
 [input_pdfs.1]
-filename = "{INPUT}"
-size = 1000
-hash_sha256 = "{sha}"
-create_time = "{time}"
-modify_time = "{time}"
-order_count = 3
+file_name = "{INPUT}"
+sha256 = "{sha}"
 page_count = 6
-couriers = ["jnt-express"]
-warnings = []
-errors = []
 
-[label_sort_rules.1]
+[sort_rules.1]
 name = "default"
-[[label_sort_rules.1.label_groups]]
+order_by = ["content_orders desc", "order_content asc"]
+
+[[sort_rules.1.groups]]
 code = "Z"
 name = "Lainnya"
 
-[[label_batches]]
-id = {batch}
+[print_batches.{batch}]
 create_time = "{time}"
 modify_time = "{time}"
 input_pdfs = [1]
 sort_rule_id = 1
-earliest_ship_by_date = "{DATE}"
-latest_ship_by_date = "{DATE}"
-couriers = ["jnt-express"]
-warnings = []
-errors = []
-order_count = 3
-summary_pdf_path = "{SUMMARY_FILE}"
-[[label_batches.result_groups]]
+
+[[print_batches.{batch}.group_pdfs]]
 code = "Z"
-output_path = "{GROUP_FILE}"
+file_name = "{GROUP_FILE}"
 is_printed = false
-[[label_batches.result_groups.order_contents]]
-content_id = 1
-order_count = 1
-[[label_batches.picking_list]]
-name = "Sepatu"
-variant = ""
-quantity = 3
-[[label_batches.left_out]]
-order_id = "580000000000000102"
-pdf = 1
-page_start = 4
-page_end = 5
-{KEPT}# sha256: {zero}
+# sha256: {zero}
 "#
     )
 }
 
-fn orders_csv(batch: u8) -> String {
-    let mut text = "pdf_num,page_start,page_end,order_id,tracking_id,courier_code,shop,province,city,district,weight_grams,content_id,total_quantity,ship_by_date,batch_id,group_code,schema:3.0\n".to_string();
-    let rows = [
-        (1, 1, "101", "Toko Alfa", 1),
-        (2, 3, "102", "Toko Alfa", 2),
-        (6, 6, "103", "Toko Beta", 3),
-    ];
-    for (start, end, id, shop, content) in rows {
-        text.push_str(&format!(
-            "1,{start},{end},580000000000000{id},JY0000000{id},jnt-express,{shop},JAWA BARAT,KAB. CONTOH,\"CONTOH, \"\"TENGAH\"\"\",500,{content},1,{DATE},{batch},Z,\n"
-        ));
-    }
+/// The pages of the input: orders 101, 102 (two pages) and 103 printed, order 102's second copy
+/// not printed.
+fn pages_csv(batch: u8) -> String {
+    let mut text = "pdf_id,page,batch_id,group_code,output_page,order_id,part,shop,courier_code,tracking_id,content_id,total_quantity,ship_by_date,weight_grams,province,city,district,schema:1.0\n".to_string();
+    let first = |page: u16, output: &str, id: &str, shop: &str, content: u16| {
+        format!(
+            "1,{page},{batch},{output},580000000000000{id},1,{shop},jnt-express,JY0000000{id},{content},1,{DATE},500,JAWA BARAT,KAB. CONTOH,\"CONTOH, \"\"TENGAH\"\"\",\n"
+        )
+    };
+    text.push_str(&first(1, "Z,1", "101", "Toko Alfa", 1));
+    text.push_str(&first(2, "Z,2", "102", "Toko Alfa", 2));
+    text.push_str(&format!(
+        "1,3,{batch},Z,3,580000000000000102,2,,,,,,,,,,,\n"
+    ));
+    text.push_str(&first(4, ",", "102", "Toko Alfa", 2));
+    text.push_str(&format!("1,5,{batch},,,580000000000000102,2,,,,,,,,,,,\n"));
+    text.push_str(&first(6, "Z,4", "103", "Toko Beta", 3));
     text
 }
 
-const CONTENTS: &str = r#"schema = "1.1"
-auto_increment = 4
-[[order_content.1.items]]
-name = "Sepatu"
-variant = ""
-quantity = 1
-sku = "SKU-1"
-[[order_content.2.items]]
-name = "Sepatu"
-variant = "Hitam"
-quantity = 1
-[[order_content.3.items]]
-name = "Sepatu"
-variant = "Putih"
-quantity = 1
-"#;
+const CONTENTS: &str = "content_id,name,variant,quantity,sku,schema:1.0
+1,Sepatu,,1,SKU-1,
+2,Sepatu,Hitam,1,,
+3,Sepatu,Putih,1,,
+";
 
 /// The input's pages in `order` (1-based), as a group PDF: the same page objects, another tree.
 pub fn group_pdf(path: &Path, order: &[u32]) {
@@ -285,5 +264,5 @@ pub fn has(findings: &packing_verify::Findings, text: &str) -> bool {
         .errors
         .iter()
         .chain(&findings.warnings)
-        .any(|f| f.contains(text))
+        .any(|f| f.text.contains(text))
 }

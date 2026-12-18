@@ -130,22 +130,22 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
             Row::new("Unknown").count(0, 1, "order", "orders"),
         ]
     );
-    let inputs = |batch: &str| {
+    let inputs = |batch: &str, sha: &str| {
         [
             Row::new(format!("Batch {batch} · 1 file")).bold(),
             Row::new("labels_1.pdf")
                 .count(0, 4, "page", "pages")
-                .tail("aaaaaaaaaaaa")
+                .tail(sha)
                 .note("3 orders · 1 page left out · 1 warning")
                 .note(
-                    "Warning: Slip total differs for JY0000000002: printed 3, lines add up to 2.",
+                    "Warning: Slip total differs for JY0000000002: printed 1, lines add up to 2. Check that order's slip when packing.",
                 ),
             Row::new("4 pages read = 3 written + 1 left out (1 repeat)"),
         ]
     };
     assert_eq!(
         shown[4].rows,
-        [inputs("2"), inputs("1")].concat(),
+        [inputs("2", "bbbbbbbbbbbb"), inputs("1", "aaaaaaaaaaaa")].concat(),
         "each batch's line, its inputs and its ledger, newest batch first"
     );
     assert_eq!(

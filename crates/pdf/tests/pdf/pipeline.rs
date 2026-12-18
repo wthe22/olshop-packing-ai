@@ -12,7 +12,7 @@ use packing_engine::account_questions::assign_accounts;
 use packing_engine::batch_record::{BatchFacts, batch_saved, saved_orders};
 use packing_engine::copies::{Given, read_copies};
 use packing_engine::ids::{BatchId, PdfId};
-use packing_engine::record::{Datetime, InputPdf, LeftOutReason, Sha256};
+use packing_engine::record::{InputPdf, LeftOutReason, Sha256};
 use packing_engine::repeats::{Choices, same_inputs, sort_out};
 use packing_engine::sorting::{plan_of, sort_batch};
 use packing_engine::workflows::load_bundled;
@@ -21,15 +21,11 @@ use serde_json::Value;
 use testkit::{shop_accounts, testdata};
 
 fn input(pdf: u8, filename: &str, pages: u16) -> InputPdf {
-    let time = Datetime::parse("2026-10-08T07:00:00+07:00").unwrap();
     InputPdf {
         pdf: PdfId::new(pdf),
         sha256: Sha256::try_from(char::from(b'a' + pdf).to_string().repeat(64)).unwrap(),
         filename: filename.into(),
-        size: 1,
         page_count: pages,
-        create_time: time.clone(),
-        modify_time: time,
     }
 }
 

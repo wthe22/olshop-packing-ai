@@ -29,8 +29,9 @@ use packing_pdf::worker::PdfWorker;
 use packing_store::{DateFiles, DateFolder, input_path, open_date, working_of};
 use testkit::{PdfiumGuard, TempDir, shop_accounts, testdata, vendor_dir};
 
+mod fix;
+mod migrate;
 mod range;
-mod read_again;
 mod resume;
 
 const INPUTS: [&str; 2] = ["labels-repeat-1.pdf", "labels-repeat-2.pdf"];
@@ -363,12 +364,17 @@ fn a_finding_stops_the_save_until_save_anyway() {
         findings
             .errors
             .iter()
-            .map(String::as_str)
+            .map(|found| found.text.as_str())
             .collect::<Vec<_>>()
     );
+    let kinds = |errors: &[packing_engine::record::SavedFinding]| -> Vec<String> {
+        errors.iter().map(|f| f.kind.as_str().to_string()).collect()
+    };
+    let opened = DateFiles::read(&day.folder).unwrap();
     assert_eq!(
-        day.files.day().live[&record.batch].saved.errors,
-        record.errors
+        kinds(&opened.day().live[&record.batch].saved.errors),
+        ["doubled"],
+        "kept in problems.toml by its type: a shop under two accounts"
     );
 }
 

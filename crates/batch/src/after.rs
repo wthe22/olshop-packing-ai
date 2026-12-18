@@ -1,11 +1,9 @@
 //! Steps 16 and 17 (05-after-save.md): the Sent mark, the Printed tick and the revert of the
-//! newest live batch; and Check data's legacy order written into older batches. Each one change
-//! of the date.
+//! newest live batch. Each one change of the date.
 
 use std::path::PathBuf;
 
 use packing_engine::ids::BatchId;
-use packing_engine::label_order::LabelOrder;
 use packing_engine::record::Datetime;
 use packing_store::{DateFiles, Operation, OperationKind};
 
@@ -39,30 +37,6 @@ pub fn set_printed(
     let mut next = files.day().clone();
     next.set_printed(batch, group, printed)?;
     files.change(OperationKind::Mark, next)?;
-    Ok(())
-}
-
-/// The live batches saved with no label order (before v0.10), which print in the legacy order.
-pub fn without_label_order(files: &DateFiles) -> Vec<BatchId> {
-    let live = &files.day().live;
-    live.iter()
-        .filter(|(_, batch)| batch.saved.sort_rule.label_order.is_none())
-        .map(|(&batch, _)| batch)
-        .collect()
-}
-
-/// Check data's **Fix**: the legacy order written into each of those batches, so each keeps
-/// printing as before. Nothing is written when every batch has its order.
-pub fn write_legacy_orders(files: &mut DateFiles) -> Result<(), BatchError> {
-    if without_label_order(files).is_empty() {
-        return Ok(());
-    }
-    let mut next = files.day().clone();
-    for live in next.live.values_mut() {
-        let order = &mut live.saved.sort_rule.label_order;
-        order.get_or_insert_with(LabelOrder::legacy);
-    }
-    files.change(OperationKind::Fix, next)?;
     Ok(())
 }
 

@@ -7,14 +7,17 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-18)
+## Status (2026-12-19)
 
-- **Handoff of 2026-12-18 (latest) — the date files draft, being built.**
-  [day-toml-draft.md](../../reviews/day-toml-draft.md) opens with a page in plain words (the owner: "i cant
-  review the docs bcs its too long"); the rest is for the reviewer and the builder. Q18 and Q19 are answered,
-  no question is open. The owner's words of 2026-12-18: "for now just build it first". Next: write it into
-  `software-design/data/` and `decisions/` with the decisions under *What it changes*, and build it in one
-  alpha with its migration. The reminders wait for the owner's own design.
+- **Handoff of 2026-12-19 (latest) — v0.11.0-alpha.4 for the owner's try: the date files, built.** On
+  branch `v0.11`, at the owner's "for now just build it first": a date is six files
+  ([D-APP-71](../../software-design/decisions/date-files.md), [files](../../software-design/data/files.md));
+  Check data's **Fix** puts values right and never moves what was printed; **Read labels again** and Check
+  data's sort-rules section are gone; `config.toml` 2.0 takes the dates' names. **Migrate** at start writes
+  the dates (reading their stored inputs once) and `config.toml` (the old file kept as `config 1.0.toml`).
+  What to try: `Packing-v0.11.0-alpha.4.7z` on a copy of the data folder, on the dev PC (the owner: "i can
+  migrate it with dev pc"): **Migrate**, then a date's Day screen, then Settings › Check data › **Check
+  all**. No question is open.
 - **Handoff of 2026-12-18 — v0.11.0-alpha.3 for the owner's try.** On branch `v0.11`: every
   parse rule set from the app, at the owner's "q4 yes"
   ([D-UI-53](../../software-design/decisions/ui-screens.md)): **Move to** on a logo, an **Example ID** box under
@@ -42,18 +45,13 @@ The status block holds the handoffs since the last release, newest first. A rele
   are answered (D-APP-70, D-UI-53). `v0.11` goes into `main` once the owner has tried it.
 - **v0.11 is built on branch `v0.11`, in this checkout** (the owner's words of 2026-12-18: "do it here";
   "v0.10 is done, now it will be on v0.11"). The owner's words of 2026-12-17: "start a new branch for v0.11
-  dev", "schema change and major breaking stuffs should be v0.11". **Not started:** the date files wait for
-  the owner's yes on the draft, the reminders' file name is open ("tbd").
+  dev", "schema change and major breaking stuffs should be v0.11". **Not started:** the reminders' file name
+  is open ("tbd").
 - **Next, once v0.10.0 is released: v0.11, reminders** ([v0.11-reminders.md](v0.11-reminders.md)). The
   owner's words of 2026-12-17: "this will only be a plan for the future": nothing of it is built in a
   v0.10 build. The owner chose a new file for the reminders, its name still open
   ([Q-APP-30](../../software-design/questions/app.md)), and a reminder marked done when its order is saved
   ([D-APP-66](../../software-design/decisions/reminders.md)).
-- **v0.11 also: a review of `day.toml`'s schema** ([Q-APP-31](../../software-design/questions/app.md)): the
-  warnings and errors as data, not messages kept twice; the left-out pages per input. The owner's words of
-  2026-12-17: "all schema changes go to next version, v0.11. then for this release only ui changes"; "i need
-  a thorough review of day.toml schema". It opens v0.11, before the reminders' code, so every change to the
-  date's files is one migration.
 - **v0.11 also: Search reads only what its filter needs** (the owner's words of 2026-12-18: "let it be at
   v0.11a"): no date's file read that cannot change what it finds; the date files' draft names what each
   filter reads ([day-toml-draft.md](../../reviews/day-toml-draft.md), *Who reads what*).

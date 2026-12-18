@@ -16,7 +16,7 @@ use jiff::civil::Date;
 use packing_engine::ids::BatchId;
 
 use crate::StoreError;
-use crate::day::{DAY_TOML, Day, ORDER_CONTENTS_TOML, ORDERS_CSV, texts};
+use crate::day::{Day, texts};
 use crate::files::{files_in, write_replacing};
 
 pub use operation::{
@@ -100,6 +100,7 @@ pub struct Work {
     date_dir: PathBuf,
     remove: Vec<String>,
     copy_out_to: Option<PathBuf>,
+    migrates: bool,
 }
 
 impl Work {
@@ -121,22 +122,16 @@ impl Work {
         progress::append(&self.dir, code, fields)
     }
 
-    /// The three files of `next` written into the working folder, `day.toml` last, each replacing
+    /// The six files of `next` written into the working folder, `day.toml` last, each replacing
     /// the one there whole.
     pub fn stage(&self, next: &Day) -> Result<(), StoreError> {
-        let [
-            (orders, orders_text),
-            (contents, contents_text),
-            (day, day_text),
-        ] = texts(next);
-        write_records(
-            &self.dir,
-            [
-                (orders, &orders_text),
-                (contents, &contents_text),
-                (day, &day_text),
-            ],
-        )
+        let texts = texts(next);
+        write_records(&self.dir, texts.iter().map(|(name, text)| (*name, text)))
+    }
+
+    /// Whether the change is a migration: its date is of an older format.
+    pub(crate) fn migrates(&self) -> bool {
+        self.migrates
     }
 
     /// The files written into the working folder so far, past `operation.toml` and `progress.txt`.
@@ -157,6 +152,7 @@ impl Work {
             date_dir: date_dir.to_path_buf(),
             remove: operation.remove.clone(),
             copy_out_to: operation.copy_out_to.clone(),
+            migrates: operation.operation == OperationKind::Migrate,
         }
     }
 
@@ -172,7 +168,7 @@ impl Work {
 }
 
 /// Start `operation` for the date folder `date_dir`: its working folder made, `operation.toml`
-/// written and named in `progress.txt`, then its three files. A date with a change left unfinished
+/// written and named in `progress.txt`, then its six files. A date with a change left unfinished
 /// takes no other.
 pub(crate) fn start(date_dir: &Path, operation: &Operation) -> Result<Work, StoreError> {
     let data_dir = date_dir.parent().unwrap_or(date_dir);
@@ -187,21 +183,16 @@ pub(crate) fn start(date_dir: &Path, operation: &Operation) -> Result<Work, Stor
     progress::append(&dir, Code::Started, &[operation.operation.code()])?;
     let seal = operation::write(&dir, operation)?;
     progress::append(&dir, Code::OperationWritten, &[&seal])?;
-    let records = &operation.records;
-    write_records(
-        &dir,
-        [
-            (ORDERS_CSV, &records.orders_csv),
-            (ORDER_CONTENTS_TOML, &records.order_contents_toml),
-            (DAY_TOML, &records.day_toml),
-        ],
-    )?;
+    write_records(&dir, operation.records.files())?;
     progress::append(&dir, Code::RecordsWritten, &[])?;
     Ok(Work::of(dir, date_dir, operation))
 }
 
-/// The three files written into `dir` in this order, each through a temporary file and a rename.
-fn write_records(dir: &Path, files: [(&str, &String); 3]) -> Result<(), StoreError> {
+/// The files written into `dir` in this order, each through a temporary file and a rename.
+pub(crate) fn write_records<'a>(
+    dir: &Path,
+    files: impl IntoIterator<Item = (&'a str, &'a String)>,
+) -> Result<(), StoreError> {
     for (name, text) in files {
         write_replacing(&dir.join(name), text.as_bytes())?;
     }

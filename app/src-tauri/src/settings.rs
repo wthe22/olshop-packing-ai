@@ -12,8 +12,9 @@ use packing_engine::record::SCHEMA;
 use packing_engine::schema::{Schema, SchemaFit};
 use packing_engine::unknown::{UnknownKey, unknown_toml_keys};
 use packing_engine::workflows::{
-    BUNDLED_CONFIG, BUNDLED_PARSER, CONFIG_FILE, PARSER_FILE, Workflows, convert_parser,
-    load_workflows, of_a_newer_version, older_parser, unknown_rules_keys, write_accounts,
+    BUNDLED_CONFIG, BUNDLED_PARSER, CONFIG_FILE, PARSER_FILE, Workflows, WorkflowsError,
+    convert_config, convert_parser, load_workflows, of_a_newer_version, older_config, older_parser,
+    unknown_rules_keys, write_accounts,
 };
 use serde::{Deserialize, Serialize};
 
@@ -219,13 +220,44 @@ fn raw_texts(program: &Path) -> Result<(String, String), String> {
     ))
 }
 
-/// The texts of the two files for reading: a `parser.toml` of an older format is converted in
-/// memory, and written only by the owner's migration at start.
+/// The texts of the two files for reading: a file of an older format is converted in memory, and
+/// written only by the owner's migration at start.
 fn texts(program: &Path) -> Result<(String, String), String> {
     let (parser, config) = raw_texts(program)?;
-    match older_parser(&parser) {
-        Some(_) => Ok((convert_parser(&parser).map_err(|e| e.to_string())?, config)),
-        None => Ok((parser, config)),
+    let (parser, config) = (
+        in_memory(&parser, PARSER_FILE),
+        in_memory(&config, CONFIG_FILE),
+    );
+    Ok((
+        parser.map_err(|e| e.to_string())?,
+        config.map_err(|e| e.to_string())?,
+    ))
+}
+
+/// The text of `file` as this copy reads it: converted when it is of an older format.
+fn in_memory(text: &str, file: &str) -> Result<String, WorkflowsError> {
+    match file {
+        PARSER_FILE if older_parser(text).is_some() => convert_parser(text),
+        CONFIG_FILE if older_config(text).is_some() => convert_config(text),
+        _ => Ok(text.to_string()),
+    }
+}
+
+/// The schema of `file`'s `text` when it is of an older format, which this copy converts in memory.
+fn older(text: &str, file: &str) -> Option<String> {
+    match file {
+        PARSER_FILE => older_parser(text),
+        _ => older_config(text),
+    }
+}
+
+/// An edit of `file` refused while it is of an older format: the migration at start writes it.
+fn refuse_older(text: &str, file: &str) -> Result<(), String> {
+    match older(text, file) {
+        Some(schema) => Err(format!(
+            "{file} is of format {schema}: Packing migrates it when it starts."
+        )),
+        None => Ok(()),
     }
 }
 
@@ -248,27 +280,26 @@ pub(crate) struct RulesFault {
     pub reason: String,
 }
 
-/// What is wrong in the rules files, or none when they load. A `parser.toml` of an older format is
-/// shown as converted, which the reason says.
+/// What is wrong in the rules files, or none when they load. A file of an older format is shown
+/// as converted, which the reason says.
 pub(crate) fn rules_fault(program: &Path) -> Option<RulesFault> {
-    let (raw, config) = raw_texts(program).ok()?;
-    let older = older_parser(&raw);
+    let (raw_parser, raw_config) = raw_texts(program).ok()?;
     // A conversion that fails names a line of the old text; one that loads wrongly, of the new.
-    let (parser, error) = match older.as_ref().map(|_| convert_parser(&raw)) {
-        Some(Err(error)) => (raw, error),
-        Some(Ok(converted)) => {
-            let error = load_workflows(&converted, &config).err()?;
-            (converted, error)
-        }
-        None => {
-            let error = load_workflows(&raw, &config).err()?;
-            (raw, error)
+    let (parser, config, error) = match (
+        in_memory(&raw_parser, PARSER_FILE),
+        in_memory(&raw_config, CONFIG_FILE),
+    ) {
+        (Err(error), _) => (raw_parser.clone(), raw_config.clone(), error),
+        (_, Err(error)) => (raw_parser.clone(), raw_config.clone(), error),
+        (Ok(parser), Ok(config)) => {
+            let error = load_workflows(&parser, &config).err()?;
+            (parser, config, error)
         }
     };
-    let written = if error.file == PARSER_FILE {
-        &parser
+    let (written, raw) = if error.file == PARSER_FILE {
+        (&parser, &raw_parser)
     } else {
-        &config
+        (&config, &raw_config)
     };
     let why = error.message.lines().next().unwrap_or_default();
     let text = written
@@ -284,18 +315,17 @@ pub(crate) fn rules_fault(program: &Path) -> Option<RulesFault> {
             .to_string(),
         line: error.line,
         text: text.trim().to_string(),
-        reason: match older {
-            Some(schema) if error.file == PARSER_FILE => {
-                format!("{PARSER_FILE} {schema} could not be migrated: {why}")
-            }
-            _ => why.to_string(),
+        reason: match older(raw, error.file) {
+            Some(schema) => format!("{} {schema} could not be migrated: {why}", error.file),
+            None => why.to_string(),
         },
     })
 }
 
 /// The text of `parser.toml`, which the checks of `config.toml` read.
 pub(crate) fn parser_text(program: &Path) -> Result<String, String> {
-    texts(program).map(|(parser, _)| parser)
+    let (parser, _) = raw_texts(program)?;
+    in_memory(&parser, PARSER_FILE).map_err(|e| e.to_string())
 }
 
 /// Replace `config.toml` with `text`, through a temporary file renamed into place.
@@ -327,6 +357,7 @@ pub(crate) fn change_accounts(
     program: &Path,
     change: impl FnOnce(&mut Vec<Account>) -> Result<(), String>,
 ) -> Result<Vec<Account>, String> {
+    refuse_older(&raw_texts(program)?.1, CONFIG_FILE)?;
     let (parser, config) = texts(program)?;
     let mut accounts = load_workflows(&parser, &config)
         .map_err(|error| error.to_string())?
@@ -345,6 +376,7 @@ pub(crate) fn change_config(
     program: &Path,
     edit: impl FnOnce(&str, &str) -> Result<(String, Workflows), String>,
 ) -> Result<(Workflows, Workflows), String> {
+    refuse_older(&raw_texts(program)?.1, CONFIG_FILE)?;
     let (parser, config) = texts(program)?;
     let before = load_workflows(&parser, &config).map_err(|error| error.to_string())?;
     let (written, after) = edit(&parser, &config)?;
@@ -358,12 +390,9 @@ pub(crate) fn change_parser(
     program: &Path,
     edit: impl FnOnce(&str, &str) -> Result<(String, Workflows), String>,
 ) -> Result<Workflows, String> {
-    let (parser, config) = raw_texts(program)?;
-    if let Some(schema) = older_parser(&parser) {
-        return Err(format!(
-            "{PARSER_FILE} is of format {schema}: Packing migrates it when it starts."
-        ));
-    }
+    let (parser, _) = raw_texts(program)?;
+    refuse_older(&parser, PARSER_FILE)?;
+    let (_, config) = texts(program)?;
     let (written, rules) = edit(&parser, &config)?;
     write_parser(program, &written)?;
     Ok(rules)

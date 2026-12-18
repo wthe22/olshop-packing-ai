@@ -1,5 +1,5 @@
 //! V2, the inputs as `day.toml` names them, and V5, each group PDF page by page: its page *k* must
-//! have the digest of the source page `orders.csv` puts at *k*.
+//! have the digest of the source page `pages.csv` puts at *k*.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -9,9 +9,9 @@ use std::path::{Path, PathBuf};
 use lopdf::Document;
 use sha2::{Digest, Sha256};
 
-use crate::Findings;
 use crate::digest::Digester;
-use crate::record::Batch;
+use crate::record::{Batch, Group};
+use crate::{About, DOUBLED, Findings, MISSING, NO_INPUT, OTHER_ORDER_OF_PAGES, SPLIT_OVER_FILES};
 
 /// A file's SHA-256 in lower-case hex.
 fn sha256(path: &Path) -> Option<String> {
@@ -83,16 +83,19 @@ pub(crate) fn check_inputs(
 ) -> BTreeMap<u8, Vec<u64>> {
     let mut digests = BTreeMap::new();
     for input in &batch.inputs {
+        let about = About::Input(input.pdf);
         let changed = |findings: &mut Findings, why: &str| {
-            findings.error(format!("{}, an input of the batch, {why}", input.filename))
+            let text = format!("{}, an input of the batch, {why}", input.filename);
+            findings.error(NO_INPUT, about, text);
         };
         let pages = match input_pages(dirs, &input.sha256) {
             Ok(InputPages { digests, changed }) => {
                 if changed {
-                    findings.warning(format!(
+                    let text = format!(
                         "{}, an input of the batch, has changed since it was saved; it is used as it is",
                         input.filename
-                    ));
+                    );
+                    findings.warning(NO_INPUT, about, text);
                 }
                 digests
             }
@@ -120,7 +123,7 @@ pub(crate) fn check_inputs(
     digests
 }
 
-/// A source page `orders.csv` puts in a group PDF.
+/// A source page `pages.csv` puts in a group PDF.
 struct Due {
     output: usize,
     position: usize,
@@ -148,10 +151,11 @@ pub(crate) fn check_group_pdfs(
     let groups = &batch.groups;
     for order in &batch.orders {
         if !groups.iter().any(|group| group.code == order.group) {
-            findings.error(format!(
+            let text = format!(
                 "order {} is in group {}, which has no group PDF",
                 order.order_id, order.group
-            ));
+            );
+            findings.error(MISSING, About::Group(&order.group), text);
         }
     }
     let mut due: BTreeMap<u64, Vec<Due>> = BTreeMap::new();
@@ -178,7 +182,7 @@ pub(crate) fn check_group_pdfs(
                 position += 1;
             }
         }
-        for (position, digest) in output_pages(&group.file, position, output_dir, findings)
+        for (position, digest) in output_pages(group, position, output_dir, findings)
             .into_iter()
             .enumerate()
         {
@@ -198,6 +202,7 @@ pub(crate) fn check_group_pdfs(
     let place = |(output, position): (usize, usize)| {
         format!("{} page {}", groups[output].file, position + 1)
     };
+    let on = |output: usize| About::Group(&groups[output].code);
     let mut reordered: BTreeSet<usize> = BTreeSet::new();
     let mut wrong: BTreeSet<usize> = BTreeSet::new();
     let digests: BTreeSet<u64> = due.keys().chain(found.keys()).copied().collect();
@@ -207,14 +212,15 @@ pub(crate) fn check_group_pdfs(
         let Some(first) = expected.first() else {
             for &at in actual {
                 wrong.insert(at.0);
-                match source_of.get(&digest) {
-                    Some((pdf, page)) => findings.error(format!(
+                let text = match source_of.get(&digest) {
+                    Some((pdf, page)) => format!(
                         "{} is page {page} of {}, which the record does not write",
                         place(at),
                         name(*pdf)
-                    )),
-                    None => findings.error(format!("{} is a page of no input", place(at))),
-                }
+                    ),
+                    None => format!("{} is a page of no input", place(at)),
+                };
+                findings.error(DOUBLED, on(at.0), text);
             }
             continue;
         };
@@ -225,14 +231,20 @@ pub(crate) fn check_group_pdfs(
             first.order
         );
         if actual.is_empty() {
-            findings.error(format!("{what} is in no output"));
+            findings.error(MISSING, on(first.output), format!("{what} is in no output"));
         } else if actual.len() != expected.len() {
             let places: Vec<String> = actual.iter().map(|&at| place(at)).collect();
-            findings.error(format!(
+            let text = format!(
                 "{what} is written {} times: {}",
                 actual.len(),
                 places.join(", ")
-            ));
+            );
+            let kind = if actual.len() > expected.len() {
+                DOUBLED
+            } else {
+                MISSING
+            };
+            findings.error(kind, on(actual[0].0), text);
             wrong.extend(actual.iter().map(|at| at.0));
         } else {
             let mut due_outputs: Vec<usize> = expected.iter().map(|d| d.output).collect();
@@ -240,11 +252,12 @@ pub(crate) fn check_group_pdfs(
             due_outputs.sort_unstable();
             found_outputs.sort_unstable();
             if due_outputs != found_outputs {
-                findings.error(format!(
+                let text = format!(
                     "{what} is in {}, the record puts it in {}",
                     place(actual[0]),
                     groups[first.output].file
-                ));
+                );
+                findings.error(SPLIT_OVER_FILES, on(actual[0].0), text);
                 wrong.extend(found_outputs);
             } else if expected
                 .iter()
@@ -256,36 +269,37 @@ pub(crate) fn check_group_pdfs(
         }
     }
     for output in reordered.difference(&wrong) {
-        findings.warning(format!(
+        let text = format!(
             "{}: every page is there, but not in the printing order",
             groups[*output].file
-        ));
+        );
+        findings.warning(OTHER_ORDER_OF_PAGES, on(*output), text);
     }
 }
 
 /// The digests of an output's pages, after its page count is checked against `due`, the pages its
 /// orders give.
 pub(crate) fn output_pages(
-    file: &str,
+    group: &Group,
     due: usize,
     output_dir: &Path,
     findings: &mut Findings,
 ) -> Vec<u64> {
+    let (file, about) = (&group.file, About::Group(&group.code));
     let path = output_dir.join(file);
     if !path.is_file() {
-        findings.error(format!("{file} was not written"));
+        findings.error(MISSING, about, format!("{file} was not written"));
         return Vec::new();
     }
     let Ok(doc) = Document::load(&path) else {
-        findings.error(format!("{file} cannot be read as a PDF"));
+        findings.error(MISSING, about, format!("{file} cannot be read as a PDF"));
         return Vec::new();
     };
     let pages = Digester::new(&doc).pages();
     if pages.len() != due {
-        findings.error(format!(
-            "{file} has {} pages, its orders give {due}",
-            pages.len()
-        ));
+        let text = format!("{file} has {} pages, its orders give {due}", pages.len());
+        let kind = if pages.len() > due { DOUBLED } else { MISSING };
+        findings.error(kind, about, text);
     }
     pages
 }

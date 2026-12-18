@@ -1,221 +1,317 @@
-//! The three files of a [`Day`], `day.toml` last: it holds the SHA-256 of the two others.
+//! A [`Day`] as its six files' text: `day.toml` what the owner did, `pages.csv` a row for every
+//! page, `order-contents.csv` the items, `problems.toml` what to take note of, `summary.toml` the
+//! counts and `checksum.toml` the SHA-256 of the three before it.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
-use jiff::civil::Date;
-use packing_engine::ids::{CourierCode, PdfId};
-use packing_engine::orders::display_name;
-use packing_engine::record::{ItemPick, OrderContent, SavedFinding, SavedOrder};
+use packing_engine::ids::PdfId;
+use packing_engine::record::{BatchSaved, LeftOutReason, OrderContent, PageReason, SavedFinding};
 
-use super::day_toml::{
-    DAY_TOML_SCHEMA, LabelBatch, LabelGroup, LabelPdf, OrderContentSummary, Reprint, Root, sealed,
-};
+use super::day_toml::{DAY_TOML_SCHEMA, GroupPdf, InputToml, PrintBatch, Root, SortRuleToml};
 use super::numbered::Numbered;
-use super::{DAY_TOML, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV, contents_toml, orders_csv};
+use super::pages_csv::{PageRow, RowValues};
+use super::problems_toml::{self, PROBLEMS_TOML_SCHEMA, PageProblems, Problem, VERIFIER_TYPES};
+use super::seal::sealed;
+use super::summary_toml::{self, BatchFacts, SUMMARY_TOML_SCHEMA, SummaryToml, content_id};
+use super::{
+    CHECKSUM_TOML, DAY_TOML, Day, ORDER_CONTENTS_CSV, PAGES_CSV, PROBLEMS_TOML, SUMMARY_TOML,
+    checksum_toml, contents_csv, pages_csv,
+};
 use crate::files::sha256_of_bytes;
 
-/// Each file's name and text, `day.toml` last.
-pub(crate) fn texts(day: &Day) -> [(&'static str, String); 3] {
-    let orders = orders_csv::text(day.live.iter().flat_map(|(batch, live)| {
-        live.saved
-            .orders
-            .iter()
-            .map(move |order| (*batch, live.content_ids[order.content as usize], order))
-    }));
-    let contents = contents_toml::text(contents(day), day.next_content);
-    let root = Root {
-        schema: DAY_TOML_SCHEMA.to_string(),
-        date: day.date,
-        orders_csv_sha256: sha256_of_bytes(orders.as_bytes()),
-        order_contents_sha256: sha256_of_bytes(contents.as_bytes()),
-        input_pdfs: input_pdfs(day),
-        label_sort_rules: Numbered(
-            day.live
-                .values()
-                .map(|live| (live.rule_id, live.saved.sort_rule.clone()))
-                .collect::<BTreeMap<_, _>>()
-                .into_iter()
-                .collect(),
-        ),
-        label_batches: day.live.values().map(label_batch).collect(),
-        reprints: day
-            .reprints
-            .iter()
-            .map(|reprint| Reprint {
-                number: reprint.number,
-                output_path: reprint.file.clone(),
-                order_ids: reprint.order_ids.clone(),
-            })
-            .collect(),
+/// The six files of a date, by name, in the order a change writes them: `day.toml` last.
+pub(crate) fn texts(day: &Day) -> [(&'static str, String); 6] {
+    let mut contents = Contents::of(day);
+    let mut rows: BTreeMap<(u8, u16), PageRow> = BTreeMap::new();
+    let mut problems = Problems::default();
+    let mut summary = SummaryToml {
+        schema: SUMMARY_TOML_SCHEMA.to_string(),
+        batches: Numbered::default(),
     };
-    let text = toml::to_string(&root).expect("plain TOML");
-    let seal = sha256_of_bytes(text.as_bytes());
+    for (&batch, live) in &day.live {
+        let saved = &live.saved;
+        for input in &saved.inputs {
+            for page in 1..=input.page_count {
+                rows.insert(
+                    (input.pdf.get(), page),
+                    PageRow::blank(input.pdf, page, batch),
+                );
+            }
+        }
+        let content_ids: Vec<u16> = live.content_ids.clone();
+        print_rows(saved, &content_ids, &mut rows);
+        left_out_rows(saved, &mut contents, &mut rows);
+        problems.of_batch(saved);
+        let facts = BatchFacts {
+            saved,
+            content_ids: &content_ids,
+            left_out: &problems.left_out,
+            problems: &problems.kinds,
+        };
+        summary
+            .batches
+            .0
+            .push((u16::from(batch.get()), summary_toml::batch_summary(&facts)));
+    }
+    let pages = pages_csv::text_of(rows.values());
+    let contents = contents_csv::text_of(&contents.named);
+    let problems = problems_toml::text_of(&problems.root());
+    let checksum = checksum_toml::text_of(&[
+        (PAGES_CSV, &pages),
+        (ORDER_CONTENTS_CSV, &contents),
+        (PROBLEMS_TOML, &problems),
+    ]);
     [
-        (ORDERS_CSV, orders),
-        (ORDER_CONTENTS_TOML, contents),
-        (DAY_TOML, sealed(text, &seal)),
+        (PAGES_CSV, pages),
+        (ORDER_CONTENTS_CSV, contents),
+        (PROBLEMS_TOML, problems),
+        (SUMMARY_TOML, summary_toml::text_of(&summary)),
+        (CHECKSUM_TOML, checksum),
+        (DAY_TOML, day_toml(day)),
     ]
 }
 
-/// Each content a live batch names, by its ID.
-fn contents(day: &Day) -> Vec<(u16, OrderContent)> {
-    let mut by_id: BTreeMap<u16, OrderContent> = BTreeMap::new();
-    for live in day.live.values() {
-        for (id, content) in live.content_ids.iter().zip(&live.saved.contents) {
-            by_id.entry(*id).or_insert_with(|| content.clone());
-        }
-    }
-    by_id.into_iter().collect()
-}
-
-/// Every input of the date, with what the live batches' written orders and findings say of it.
-fn input_pdfs(day: &Day) -> Numbered<LabelPdf> {
-    let lives: Vec<&LiveBatch> = day.live.values().collect();
-    let entries = day
-        .inputs
-        .values()
-        .map(|input| {
-            let orders: Vec<&SavedOrder> = lives
-                .iter()
-                .flat_map(|live| &live.saved.orders)
-                .filter(|order| order.pdf == input.pdf)
-                .collect();
-            let (earliest, latest) = ship_by_range(&orders);
-            let named = |findings: fn(&LiveBatch) -> &Vec<SavedFinding>| {
-                naming(lives.iter().flat_map(|live| findings(live)), input.pdf)
-            };
-            let entry = LabelPdf {
-                filename: input.filename.clone(),
-                size: input.size,
-                hash_sha256: input.sha256.clone(),
-                create_time: input.create_time.clone(),
-                modify_time: input.modify_time.clone(),
-                order_count: orders.len() as u16,
-                page_count: input.page_count,
-                earliest_ship_by_date: earliest,
-                latest_ship_by_date: latest,
-                couriers: couriers(&orders),
-                shops: day.input_shops.get(&input.pdf).cloned().unwrap_or_default(),
-                warnings: named(|live| &live.saved.warnings),
-                errors: named(|live| &live.saved.errors),
-            };
-            (input.pdf.get() as u16, entry)
-        })
-        .collect();
-    Numbered(entries)
-}
-
-fn naming<'a>(findings: impl Iterator<Item = &'a SavedFinding>, pdf: PdfId) -> Vec<String> {
-    findings
-        .filter(|finding| finding.pdf == Some(pdf))
-        .map(|finding| finding.text.clone())
-        .collect()
-}
-
-fn label_batch(live: &LiveBatch) -> LabelBatch {
-    let saved = &live.saved;
-    let orders: Vec<&SavedOrder> = saved.orders.iter().collect();
-    let (earliest, latest) = ship_by_range(&orders);
-    let result_groups = saved
-        .outputs
-        .iter()
-        .filter_map(|output| {
-            let code = output.group.as_deref()?;
-            Some(LabelGroup {
-                code: code.to_string(),
-                output_path: output.file.clone(),
-                press_print_time: live.sent.get(code).cloned(),
-                is_printed: live.printed.contains(code),
-                order_contents: order_contents(live, code),
+/// `day.toml`, sealed.
+fn day_toml(day: &Day) -> String {
+    let mut rules: BTreeMap<u16, SortRuleToml> = BTreeMap::new();
+    let mut batches = Vec::new();
+    for (&batch, live) in &day.live {
+        rules
+            .entry(live.rule_id)
+            .or_insert_with(|| SortRuleToml::from(&live.saved.sort_rule));
+        let group_pdfs = (live.saved.outputs.iter())
+            .filter_map(|output| {
+                let code = output.group.clone()?;
+                Some(GroupPdf {
+                    press_print_time: live.sent.get(&code).cloned(),
+                    is_printed: live.printed.contains(&code),
+                    file_name: output.file.clone(),
+                    code,
+                })
             })
-        })
-        .collect();
-    let texts = |findings: &[SavedFinding]| findings.iter().map(|f| f.text.clone()).collect();
-    LabelBatch {
-        id: saved.batch,
-        create_time: live.create_time.clone(),
-        modify_time: live.modify_time.clone(),
-        input_pdfs: saved.inputs.iter().map(|input| input.pdf).collect(),
-        sort_rule_id: live.rule_id,
-        result_groups,
-        picking_list: picking_list(live),
-        earliest_ship_by_date: earliest,
-        latest_ship_by_date: latest,
-        couriers: couriers(&orders),
-        warnings: texts(&saved.warnings),
-        errors: texts(&saved.errors),
-        left_out: saved.left_out.clone(),
-        left_out_pages: saved.left_out_pages.clone(),
-        order_count: orders.len() as u16,
-        summary_pdf_path: saved
-            .outputs
-            .iter()
-            .find(|output| output.group.is_none())
-            .map_or_else(String::new, |output| output.file.clone()),
+            .collect();
+        batches.push((
+            u16::from(batch.get()),
+            PrintBatch {
+                create_time: live.create_time.clone(),
+                modify_time: live.modify_time.clone(),
+                input_pdfs: live.saved.inputs.iter().map(|input| input.pdf).collect(),
+                sort_rule_id: live.rule_id,
+                group_pdfs,
+            },
+        ));
     }
+    let root = Root {
+        schema: DAY_TOML_SCHEMA.to_string(),
+        date: day.date,
+        input_pdfs: Numbered(
+            (day.inputs.iter())
+                .map(|(pdf, input)| {
+                    (
+                        u16::from(pdf.get()),
+                        InputToml {
+                            file_name: input.filename.clone(),
+                            sha256: input.sha256.clone(),
+                            page_count: input.page_count,
+                        },
+                    )
+                })
+                .collect(),
+        ),
+        sort_rules: Numbered(rules.into_iter().collect()),
+        print_batches: Numbered(batches),
+    };
+    let body = toml::to_string(&root).expect("plain TOML");
+    let seal = sha256_of_bytes(body.as_bytes());
+    sealed(body, &seal)
 }
 
-/// A group's order contents, each once in the order it is first printed, with its number of orders.
-fn order_contents(live: &LiveBatch, group: &str) -> Vec<OrderContentSummary> {
-    let mut summaries: Vec<OrderContentSummary> = Vec::new();
-    for order in live
-        .saved
-        .orders
-        .iter()
-        .filter(|order| order.group == group)
-    {
-        let id = live.content_ids[order.content as usize];
-        match summaries
-            .iter_mut()
-            .find(|summary| summary.content_id == id)
-        {
-            Some(summary) => summary.order_count += 1,
-            None => summaries.push(OrderContentSummary {
-                content_id: id,
-                order_count: 1,
-            }),
+/// Each printed order's rows: its group and output pages, its Order ID and part, its values on
+/// part 1.
+fn print_rows(saved: &BatchSaved, content_ids: &[u16], rows: &mut BTreeMap<(u8, u16), PageRow>) {
+    let mut output_page: BTreeMap<&str, u16> = BTreeMap::new();
+    for order in &saved.orders {
+        let next = output_page.entry(order.group.as_str()).or_insert(1);
+        for page in order.page_start..=order.page_end {
+            let Some(row) = rows.get_mut(&(order.pdf.get(), page)) else {
+                continue;
+            };
+            let part = page - order.page_start + 1;
+            row.printed = Some((order.group.clone(), *next));
+            row.copy = Some((order.order_id.clone(), part_of(part)));
+            *next += 1;
+            if part == 1 {
+                let at = usize::from(order.content);
+                row.values = RowValues {
+                    shop: order.shop.clone(),
+                    courier: order.courier.clone(),
+                    tracking_id: order.tracking_id.clone(),
+                    content_id: content_id(&saved.contents[at], content_ids[at]),
+                    total_quantity: order.total_quantity,
+                    ship_by_date: order.ship_by_date,
+                    weight: grams(order.weight),
+                    area: order.area.clone(),
+                };
+            }
         }
     }
-    summaries
 }
 
-/// The units of each item over the batch, sorted by display name as the summary PDF prints them.
-fn picking_list(live: &LiveBatch) -> Vec<ItemPick> {
-    let mut units: BTreeMap<(String, String), u16> = BTreeMap::new();
-    for order in &live.saved.orders {
-        let content = &live.saved.contents[order.content as usize];
-        for item in &content.items {
-            let total = units
-                .entry((item.name.clone(), item.variant.clone()))
-                .or_default();
-            *total = total.saturating_add(item.quantity);
+/// Each copy left out's rows: in no group, its Order ID and part, what it read as on part 1.
+fn left_out_rows(
+    saved: &BatchSaved,
+    contents: &mut Contents,
+    rows: &mut BTreeMap<(u8, u16), PageRow>,
+) {
+    for left in &saved.left_out {
+        for page in left.page_start..=left.page_end {
+            let Some(row) = rows.get_mut(&(left.pdf.get(), page)) else {
+                continue;
+            };
+            let part = page - left.page_start + 1;
+            row.copy = Some((left.order_id.clone(), part_of(part)));
+            if part == 1 {
+                let read = &left.read;
+                row.values = RowValues {
+                    shop: read.shop.clone(),
+                    courier: read.courier.clone(),
+                    tracking_id: read.tracking_id.clone(),
+                    content_id: contents.id_of(&read.content),
+                    total_quantity: read.total_quantity,
+                    ship_by_date: read.ship_by_date,
+                    weight: grams(read.weight),
+                    area: read.area.clone(),
+                };
+            }
         }
     }
-    let mut list: Vec<ItemPick> = units
-        .into_iter()
-        .map(|((name, variant), quantity)| ItemPick {
-            name,
-            variant,
-            quantity,
-            sku: None,
-        })
-        .collect();
-    list.sort_by_cached_key(|item| {
-        (
-            display_name(&item.name, &item.variant),
-            item.name.clone(),
-            item.variant.clone(),
-        )
-    });
-    list
 }
 
-fn couriers(orders: &[&SavedOrder]) -> Vec<CourierCode> {
-    let set: BTreeSet<&CourierCode> = orders.iter().filter_map(|o| o.courier.as_ref()).collect();
-    set.into_iter().cloned().collect()
+fn part_of(part: u16) -> u8 {
+    u8::try_from(part).unwrap_or(u8::MAX)
 }
 
-fn ship_by_range(orders: &[&SavedOrder]) -> (Option<Date>, Option<Date>) {
-    let dates = orders.iter().filter_map(|order| order.ship_by_date);
-    (dates.clone().min(), dates.max())
+fn grams(weight: packing_engine::record::Weight) -> Option<u32> {
+    match weight {
+        packing_engine::record::Weight::Grams(grams) => Some(grams),
+        packing_engine::record::Weight::NotPrinted => None,
+    }
+}
+
+/// The date's contents by ID: each live batch's, and a copy left out's own when no batch holds the
+/// same, given the highest ID + 1.
+struct Contents {
+    named: BTreeMap<u16, OrderContent>,
+}
+
+impl Contents {
+    fn of(day: &Day) -> Self {
+        let mut named = BTreeMap::new();
+        for live in day.live.values() {
+            for (content, &id) in live.saved.contents.iter().zip(&live.content_ids) {
+                if !content.items.is_empty() {
+                    named.insert(id, content.clone());
+                }
+            }
+        }
+        Contents { named }
+    }
+
+    fn id_of(&mut self, content: &OrderContent) -> Option<u16> {
+        if content.items.is_empty() {
+            return None;
+        }
+        if let Some((&id, _)) = self.named.iter().find(|(_, held)| *held == content) {
+            return Some(id);
+        }
+        let id = self.named.keys().next_back().map_or(1, |id| id + 1);
+        self.named.insert(id, content.clone());
+        Some(id)
+    }
+}
+
+/// The problems of the date's pages and batches, and for the summary the type of each page left
+/// out and the types of each page's other problems.
+#[derive(Default)]
+struct Problems {
+    pages: BTreeMap<(u8, u16), Vec<Problem>>,
+    batch: Vec<(u16, Vec<Problem>)>,
+    left_out: BTreeMap<(u8, u16), String>,
+    kinds: BTreeMap<(u8, u16), Vec<String>>,
+}
+
+impl Problems {
+    fn of_batch(&mut self, saved: &BatchSaved) {
+        let mut on_batch = Vec::new();
+        for left in &saved.left_out {
+            let kind = match left.reason {
+                LeftOutReason::Repeat { .. } => "repeat",
+                LeftOutReason::RepeatNoneKept => "changed_copies",
+                LeftOutReason::SavedEarlier { .. } => "saved_earlier",
+            };
+            self.page(left.pdf, left.page_start, Problem::of(kind));
+            for page in left.page_start..=left.page_end {
+                self.left_out
+                    .insert((left.pdf.get(), page), kind.to_string());
+            }
+        }
+        for run in &saved.left_out_pages {
+            let kind = page_reason(run.reason);
+            for page in run.page_start..=run.page_end {
+                self.page(run.pdf, page, Problem::of(kind));
+                self.left_out
+                    .insert((run.pdf.get(), page), kind.to_string());
+            }
+        }
+        for finding in saved.warnings.iter().chain(&saved.errors) {
+            let problem = Problem {
+                answer: finding.answer.clone(),
+                ..Problem::of(finding.kind.as_str())
+            };
+            match (finding.pdf, finding.page, is_verifiers(finding)) {
+                (Some(pdf), Some(page), false) => {
+                    let at = (pdf.get(), page);
+                    self.kinds.entry(at).or_default().push(problem.kind.clone());
+                    self.page(pdf, page, problem);
+                }
+                _ => on_batch.push(Problem {
+                    pdf_id: finding.pdf,
+                    group_code: finding.group.clone(),
+                    ..problem
+                }),
+            }
+        }
+        if !on_batch.is_empty() {
+            self.batch.push((u16::from(saved.batch.get()), on_batch));
+        }
+    }
+
+    fn page(&mut self, pdf: PdfId, page: u16, problem: Problem) {
+        self.pages
+            .entry((pdf.get(), page))
+            .or_default()
+            .push(problem);
+    }
+
+    fn root(self) -> problems_toml::Root {
+        problems_toml::Root {
+            schema: PROBLEMS_TOML_SCHEMA.to_string(),
+            pages: (self.pages.into_iter())
+                .map(|((pdf, page), problems)| PageProblems {
+                    pdf_id: PdfId::new(pdf),
+                    page,
+                    problems,
+                })
+                .collect(),
+            batch: Numbered(self.batch),
+        }
+    }
+}
+
+fn is_verifiers(finding: &SavedFinding) -> bool {
+    VERIFIER_TYPES.contains(&finding.kind.as_str())
+}
+
+pub(super) fn page_reason(reason: PageReason) -> &'static str {
+    reason.kind()
 }

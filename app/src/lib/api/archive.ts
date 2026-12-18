@@ -39,8 +39,8 @@ export interface ArchiveRow {
   archived: boolean;
   // Its output PDFs were removed, its input PDFs kept.
   outputs_removed: boolean;
-  // The input PDFs and the output PDFs in its folder, and their sizes; the size of its data files
-  // (`day.toml`, `orders.csv`, `order-contents.toml`) and of every other file.
+  // The input PDFs and the output PDFs in its folder, and their sizes; the size of its date files
+  // (`day.toml`, `pages.csv` and the others files.md lists) and of every other file.
   input_pdfs: number;
   output_pdfs: number;
   input_bytes: number;

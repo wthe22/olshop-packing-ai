@@ -13,7 +13,6 @@ use packing_engine::accounts::Account;
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::orders::{LogoAnswer, UnseenLogo};
 use packing_engine::workflows::{CONFIG_FILE, PARSER_FILE};
-use packing_store::{DateFiles, DateFolder};
 use serde_json::{Value, json};
 use testkit::{PdfiumGuard, TempDir, testdata, vendor_dir};
 
@@ -23,9 +22,7 @@ use super::save::save_draft;
 use super::shops::answer_shop;
 use super::views::{PlanEdit, PlanView, ReadResult, SaveResultView};
 use super::{amend_start, checked, plan_view, sort_rules_of};
-use crate::commands::day::read_again::{
-    check_with_labels, fix_label_orders, migrate_one, read_again,
-};
+use crate::commands::day::check::{check_with_labels, fix, migrate_one};
 use crate::commands::day::{Mark, OpenView, mark, output_bytes, overview, ready_to_open, revert};
 use crate::commands::panel::panel;
 use crate::commands::rules::{
@@ -317,17 +314,19 @@ fn the_newest_batchs_rule_is_preselected_and_its_files_are_used_in_it() {
         return skipped();
     };
     let second = "
-[[label_sort_rules]]
+[[sort_rules]]
 name = \"default\"
+order_by = []
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = \"Z\"
 name = \"Lainnya\"
 
-[[label_sort_rules]]
+[[sort_rules]]
 name = \"harian\"
+order_by = []
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = \"H\"
 name = \"Harian\"
 ";
@@ -687,18 +686,18 @@ mod shops;
 mod summary;
 
 #[test]
-fn a_deleted_orders_csv_is_named_and_read_again_from_the_labels() {
-    let Some((program, state, _guard)) = started("app-read-again") else {
+fn a_deleted_pages_csv_stops_every_change_and_fix_writes_what_the_labels_give() {
+    let Some((program, state, _guard)) = started("app-fix") else {
         return skipped();
     };
     read(&state);
     save(&state);
-    let csv = program.path().join("data").join(DAY).join("orders.csv");
-    let written = fs::read(&csv).unwrap();
+    let csv = program.path().join("data").join(DAY).join("pages.csv");
+    let written = fs::read_to_string(&csv).unwrap();
     fs::remove_file(&csv).unwrap();
     assert_eq!(
-        day(&state)["files"]["files"],
-        json!([{ "file": "orders.csv", "missing": true }])
+        day(&state)["files"],
+        json!({ "files": [{ "file": "pages.csv", "missing": true }], "read_only": false, "writable": false })
     );
     let (steps, _) = std::sync::mpsc::channel();
     let checked = |state: &AppState| {
@@ -706,37 +705,39 @@ fn a_deleted_orders_csv_is_named_and_read_again_from_the_labels() {
     };
     assert_eq!(
         checked(&state),
-        json!({ "kind": "changed", "no_label_order": [], "problems": [], "old_format": null }),
-        "its Day screen asks"
+        json!({ "kind": "changed", "problems": [], "old_format": null }),
+        "its Day screen names it"
     );
-    let done = serde_json::to_value(read_again(&state, DAY, steps.clone()).unwrap()).unwrap();
+    assert!(fix(&state, DAY, steps.clone()).is_err(), "refused");
+    assert!(!csv.exists(), "nothing written");
+
+    // Back, with a shop emptied by hand: the check names it, the Fix writes it back.
+    fs::write(&csv, written.replacen(",Toko Contoh,", ",,", 1)).unwrap();
+    let found = checked(&state);
+    assert_eq!(found["kind"], "read");
+    assert_eq!(found["differences"][0]["field"], "shop");
+    let done = serde_json::to_value(fix(&state, DAY, steps.clone()).unwrap()).unwrap();
     assert_eq!(done, json!({ "written": true, "errors": [] }));
-    let lines = |text: &str| text.lines().count();
-    let again = fs::read_to_string(&csv).unwrap();
-    assert_eq!(lines(&again), lines(&String::from_utf8(written).unwrap()));
-    assert!(
-        again.contains(",1000,5,"),
-        "content IDs go on from order-contents.toml: {again}"
-    );
+    assert_eq!(fs::read_to_string(&csv).unwrap(), written);
     assert_eq!(day(&state)["files"]["files"], json!([]));
     assert_eq!(day(&state)["totals"]["orders"], 4);
     assert_eq!(
         checked(&state),
         json!({
-            "kind": "read", "differences": [], "unknown": [], "pages": [], "no_label_order": [],
-            "problems": [], "old_format": null
+            "kind": "read", "differences": [], "unknown": [], "pages": [], "problems": [],
+            "old_format": null
         }),
-        "the orders are as their labels give them, and its batch has its label order"
+        "the orders are as their labels give them"
     );
-    fix_label_orders(&state, DAY).unwrap();
-    assert_eq!(fs::read_to_string(&csv).unwrap(), again, "nothing to write");
-    migrate_one(&state, DAY).unwrap();
+    assert!(
+        migrate_one(&state, DAY, steps).is_err(),
+        "a date of this format is not migrated"
+    );
     assert_eq!(
         fs::read_to_string(&csv).unwrap(),
-        again,
-        "written as it was"
+        written,
+        "nothing written"
     );
-    assert_eq!(checked(&state)["old_format"], json!(null));
 }
 
 mod check_data;

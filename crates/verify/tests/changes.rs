@@ -30,26 +30,33 @@ fn restore_on_damaged(tag: &str, damage: impl Fn(&Path)) -> Findings {
 
 #[test]
 fn a_date_whose_files_do_not_read_names_the_file_and_why() {
-    let gone = restore_on_damaged("restore-no-orders", |dir| {
-        fs::remove_file(dir.join("orders.csv")).unwrap()
+    let gone = restore_on_damaged("restore-no-pages", |dir| {
+        fs::remove_file(dir.join("pages.csv")).unwrap()
     });
     assert!(
-        has(&gone, "orders.csv is missing beside day.toml"),
+        has(&gone, "pages.csv is missing beside day.toml"),
         "{gone:?}"
     );
     let contents = restore_on_damaged("restore-no-contents", |dir| {
-        fs::remove_file(dir.join("order-contents.toml")).unwrap()
+        fs::remove_file(dir.join("order-contents.csv")).unwrap()
     });
     assert!(
-        has(&contents, "order-contents.toml is missing"),
+        has(&contents, "order-contents.csv is missing"),
         "{contents:?}"
     );
     let broken = restore_on_damaged("restore-broken-contents", |dir| {
-        fs::write(dir.join("order-contents.toml"), "[order_content").unwrap()
+        fs::write(dir.join("order-contents.csv"), "content_id\n1\n").unwrap()
     });
     assert!(
-        has(&broken, "order-contents.toml does not read"),
+        has(&broken, "order-contents.csv does not read"),
         "{broken:?}"
+    );
+    let problems = restore_on_damaged("restore-broken-problems", |dir| {
+        fs::write(dir.join("problems.toml"), "[[pages]").unwrap()
+    });
+    assert!(
+        has(&problems, "problems.toml does not read"),
+        "{problems:?}"
     );
     let key = restore_on_damaged("restore-bad-key", |dir| {
         let day = fs::read_to_string(dir.join("day.toml")).unwrap();
@@ -59,7 +66,7 @@ fn a_date_whose_files_do_not_read_names_the_file_and_why() {
         )
         .unwrap()
     });
-    assert!(has(&key, "is no PdfID"), "{key:?}");
+    assert!(has(&key, "input_pdfs key \"x\" is no number"), "{key:?}");
 }
 
 /// The date holds batch 1; `file` is written again into the working folder.

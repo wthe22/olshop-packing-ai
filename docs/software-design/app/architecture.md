@@ -33,7 +33,7 @@ with the crates that read and write ([verification](verification.md)).
 | `packing-batch` | `packing-engine`, `packing-pdf`, `packing-store`, `packing-verify` | — |
 | `packing-app`, `packing-cli` | all of the above | — |
 
-`packing-verify` reads `day.toml`, `orders.csv` and `order-contents.toml` into types of its own, so a field the writer gets wrong
+`packing-verify` reads the date's files into types of its own, so a field the writer gets wrong
 is read as written, not as meant.
 
 ## Stack
@@ -45,7 +45,7 @@ is read as written, not as meant.
 | Screens | Svelte 5 + SvelteKit (static adapter) + TypeScript + Vite | Plain CSS, no component library |
 | Read, copy, write PDFs | `pdfium-render` 0.9.4 + `pdfium.dll` (bblanchon/pdfium-binaries, `chromium/7881`) | Text with positions, image bytes, page copy, a summary PDF saved on request ([D-APP-1](../decisions/app.md)) |
 | Verify PDFs | `lopdf` | The verifier's only PDF library: page objects, content streams, the summary's text |
-| TOML | `toml` (read) + `toml_edit` (write back keeping comments) | `packing-app.toml`, `parser.toml`, `config.toml`, `day.toml`, `order-contents.toml` |
+| TOML | `toml` (read) + `toml_edit` (write back keeping comments) | `packing-app.toml`, `parser.toml`, `config.toml`, `day.toml`, `problems.toml`, `summary.toml`, `checksum.toml` |
 | Dates | `jiff` | Dates of the labels, `*_time` |
 | Hashes | `xxhash-rust` (XXH3-64), `sha2` (SHA-256) | XXH3-64: logo and shape hashes, page fingerprints and digests. SHA-256: input files and the date's files; an input's name ends in its first 12 characters |
 | Tests | `cargo test`; `svelte-check` and vitest for the screens | Fixtures written by the Rust fixture writer ([testing](../../development/testing.md)) |

@@ -118,7 +118,7 @@ An amend leaves its own batch out of *saved earlier today*.
 |---|---|
 | The checker finds an error (a page doubled, missing, swapped or foreign; an order in two groups; an order twice in a batch, or in two batches of the date with the same label) | **Save anyway** (the card then says *Saved with 2 errors*) or **Cancel** |
 | An order with no account | Saved under **No account** (alpha.10) |
-| Pages left out | Kept with the batch in `day.toml` and listed on the Day card by file and page, to print by hand from the input PDF (alpha.12) |
+| Pages left out | Kept as their rows in `pages.csv`, in no group, their reason in `problems.toml`; listed on the Day card by file and page, to print by hand from the input PDF (alpha.12) |
 | An input file changed or gone since the read | The save stops, nothing saved: read the labels again ([step 11](04-save.md#11-begin-and-store-the-inputs)) |
 | Another copy of the app saved or reverted a batch of the date meanwhile | Refused: read the labels again |
 | An amend whose batch is no longer the newest | Refused |
@@ -129,4 +129,7 @@ An amend leaves its own batch out of *saved earlier today*.
 | Case | What happens |
 |---|---|
 | An order saved in two batches of a date | Search shows both; the older says *Saved again in batch 2* |
-| **Read labels again** of a batch that no longer reads the same | Refused, saying why; nothing is written |
+| A date file changed outside the program, or `summary.toml` or `checksum.toml` missing | A warning; the date is used as it is, and the next change writes the file again (0.11.0-alpha.4) |
+| `pages.csv`, `order-contents.csv` or `problems.toml` missing | Refused: every change of the date, until the file is back; the Day screen names it (0.11.0-alpha.4) |
+| **Fix**: a page that reads as another order or as no label now, or whose new Order ID another order of the date holds | Stays as saved, a warning on Check data's list; the rest of the date is fixed (0.11.0-alpha.4) |
+| **Fix**: an input missing or of another page count | Refused, the file named; nothing is written (0.11.0-alpha.4) |

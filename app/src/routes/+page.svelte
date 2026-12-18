@@ -140,7 +140,6 @@
             onAmend={shell.amend}
             onRevert={shell.revert}
             onFiles={shell.dateFiles.answer}
-            onReadAgain={shell.dateFiles.readAgain}
           />
         {:else if shell.screen === "summary" && shell.overview}
           <SummaryScreen

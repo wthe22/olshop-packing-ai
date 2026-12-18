@@ -2,6 +2,7 @@
 // sends snake_case fields; the types here match it.
 
 import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { LogoAnswer } from "./batch";
 
 // One field of a saved order that its label, read again, gives otherwise; `null`: empty.
@@ -39,7 +40,8 @@ export interface PageRead {
   with: string | null;
 }
 
-// What reading a date's labels again found.
+// What reading a date's labels again found; a date of an older format is `read` with nothing, its
+// labels not read before **Fix** migrates it.
 export type Found =
   | { kind: "read"; differences: Difference[]; unknown: Unknown[]; pages: PageRead[] }
   | { kind: "stopped" }
@@ -49,8 +51,6 @@ export type Found =
   | { kind: "input_missing"; file: string }
   | { kind: "not_read"; why: string };
 
-// What checking a date found, and its batches saved with no label order (before v0.10), which
-// print in the legacy order until **Fix** writes it in.
 // A saved value that opens but does not make sense; `value` is the text, code, shop, product or
 // pages it is about.
 export interface Problem {
@@ -61,23 +61,41 @@ export interface Problem {
   value: string | null;
 }
 
-// `old_format`: the older schema the date's day.toml names, which **Fix** migrates.
-export type DateCheck = Found & { no_label_order: number[]; problems: Problem[]; old_format: string | null };
+// What checking a date found. `old_format`: the older schema the date's day.toml names, which
+// **Fix** migrates.
+export type DateCheck = Found & { problems: Problem[]; old_format: string | null };
 
 // The date's labels read again and compared with its saved orders; nothing is written. Its steps
-// come as the `read-again-step` event (`onReadAgainStep`).
+// come as the `check-step` event (`onCheckStep`).
 export const checkDate = (day: string): Promise<DateCheck> => invoke("check_date", { day });
 
-// **Fix** of a date's label orders: the legacy order written into each batch saved with none.
-export const writeLabelOrders = (day: string): Promise<void> => invoke("write_label_orders", { day });
+// What **Fix** of a date did: the values its labels give written, or why the files written do not
+// read (nothing kept).
+export interface FixResult {
+  written: boolean;
+  errors: string[];
+}
 
-// **Fix** of a date of an older format: its files written as this version writes them.
+// **Fix** of a date whose orders differ from its labels: read again, the values found written.
+export const fixDate = (day: string): Promise<FixResult> => invoke("fix_date", { day });
+
+// **Fix** of a date of an older format: its files written as this version writes them, what they
+// never held read from its stored input PDFs.
 export const migrateDay = (day: string): Promise<void> => invoke("migrate_day", { day });
+
+// How far a check or a **Fix** is (the `check-step` event): the input PDF being read, counted over
+// the whole date, and its page; each from 1.
+export interface CheckStep {
+  pdf: number;
+  pdfs: number;
+  page: number;
+  pages: number;
+}
+
+export const onCheckStep = (handler: (step: CheckStep) => void): Promise<UnlistenFn> =>
+  listen<CheckStep>("check-step", (event) => handler(event.payload));
 
 // **Name**: the owner's answer about a logo, written into `parser.toml`.
 export const answerCheckLogo = (hash: string, answer: LogoAnswer): Promise<void> =>
   invoke("answer_check_logo", { hash, answer });
 
-// The sort rules `config.toml` holds no label order for, and their **Fix**.
-export const rulesWithoutLabelOrder = (): Promise<string[]> => invoke("rules_without_label_order");
-export const writeRuleOrders = (): Promise<void> => invoke("write_rule_orders");

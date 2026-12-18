@@ -1,9 +1,7 @@
 //! One batch as the date's files say it, in the verifier's own types: its inputs, orders, left-out
-//! copies, group PDFs and summary PDF, and the contents its orders name.
+//! copies and pages, group PDFs, and the contents its orders name.
 
 use std::collections::BTreeMap;
-
-use serde::Deserialize;
 
 #[derive(Clone, Debug)]
 pub(crate) struct Batch {
@@ -28,7 +26,7 @@ pub(crate) struct Input {
     pub page_count: u16,
 }
 
-/// A row of `orders.csv`.
+/// A copy printed: its rows of `pages.csv`, part 1 first.
 #[derive(Clone, Debug)]
 pub(crate) struct Order {
     pub order_id: String,
@@ -39,7 +37,6 @@ pub(crate) struct Order {
     pub pdf: u8,
     pub page_start: u16,
     pub page_end: u16,
-    pub batch: u8,
     pub group: String,
     pub shop: Option<String>,
 }
@@ -59,48 +56,53 @@ pub(crate) struct Group {
     pub file: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug)]
 pub(crate) struct Content {
     pub items: Vec<Item>,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug)]
 pub(crate) struct Item {
     pub quantity: u16,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+/// A copy not printed: a row of `pages.csv` with an Order ID and no group.
+#[derive(Clone, Debug)]
 pub(crate) struct LeftOut {
     pub order_id: String,
     pub pdf: u8,
     pub page_start: u16,
     pub page_end: u16,
-    pub reason: Reason,
-    /// None for a repeat left out whole.
-    pub kept: Option<Kept>,
+    /// Why, as `problems.toml` says on its part 1; none when it says none.
+    pub reason: Option<Reason>,
 }
 
 /// A run of an input's pages in no copy.
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug)]
 pub(crate) struct LeftOutPages {
     pub pdf: u8,
     pub page_start: u16,
     pub page_end: u16,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "snake_case")]
+/// Why a copy was left out (`problems.toml`): the same label as the batch's printed copy, an order
+/// whose copies differ and none printed, or saved in another batch of the date.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Reason {
     Repeat,
-    RepeatNoneKept,
+    ChangedCopies,
     SavedEarlier,
 }
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(untagged)]
-pub(crate) enum Kept {
-    Copy { pdf: u8, page_start: u16 },
-    Batch { batch: u8 },
+impl Reason {
+    pub fn of(kind: &str) -> Option<Self> {
+        match kind {
+            "repeat" => Some(Self::Repeat),
+            "changed_copies" => Some(Self::ChangedCopies),
+            "saved_earlier" => Some(Self::SavedEarlier),
+            _ => None,
+        }
+    }
 }
 
 /// The number of pages from `start` to `end`.

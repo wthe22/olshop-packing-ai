@@ -2,7 +2,7 @@
 // The start's question about dates an older version saved, drawn and pressed (start.md, *Older
 // dates*): a line why and a general note, *Details* closed at first and opened with what changes and
 // the dates, **Migrate** and **Open read-only** handed to the shell, the progress line while the
-// dates are written, and the reasons of the dates a migration left, shown at once. Parse rules of an
+// dates are written, and the reasons of the dates a migration left, shown at once. Rules files of an
 // older format are asked about in the same card, alone or with dates, their old file kept.
 //
 // Run in `app/`: `npm test`.
@@ -39,8 +39,8 @@ const details = () => screen.getByRole("button", { name: words.details });
 
 test("it asks in a line with a general note, the details closed", () => {
   draw();
-  assert.ok(screen.getByText(words.title(2, false)));
-  assert.equal(words.title(2, false), "Some dates are in an older format");
+  assert.ok(screen.getByText(words.title(2, null)));
+  assert.equal(words.title(2, null), "Some dates are in an older format");
   assert.ok(screen.getByText(words.why(2)));
   assert.ok(screen.getByText(words.note(2)));
   assert.equal(details().getAttribute("aria-expanded"), "false");
@@ -105,8 +105,8 @@ test("parse rules of an older format are asked about alone, their old file kept"
   assert.ok(
     screen.getByText("The parse rules were saved by an older version. Migrate them to make them compatible with this version."),
   );
-  assert.ok(screen.getByText(words.note(0, true)));
-  assert.match(words.note(0, true), /change them\.$/);
+  assert.ok(screen.getByText(words.note(0, "The parse rules")));
+  assert.match(words.note(0, "The parse rules"), /change them\.$/);
   await fireEvent.click(details());
   assert.ok(screen.getByText(words.rules));
   assert.ok(screen.getByText("parser.toml"));
@@ -127,4 +127,21 @@ test("parse rules and dates are asked about together; what a migration left of e
   assert.ok(screen.getByText("The parse rules could not be migrated and stay as they are."));
   assert.ok(screen.getByText("parser.toml line 9: bad"));
   assert.equal(details().getAttribute("aria-expanded"), "true");
+});
+
+const CONFIG = { schema: "1.0", to: "2.0", backup: "config 1.0.toml", reason: null };
+
+test("sort rules of an older format are named with the parse rules, each file in its own row", async () => {
+  draw({ migration: { to: "4.0", files: [], parser: PARSER, config: CONFIG } });
+  assert.ok(screen.getByText("The parse rules and the sort rules are in an older format"));
+  await fireEvent.click(details());
+  assert.ok(screen.getByText("parser.toml"));
+  assert.ok(screen.getByText("config.toml"));
+  assert.ok(screen.getByText("The sort rules are written in the new format: what they do stays the same"));
+  assert.ok(screen.getByText("The old file is kept as config 1.0.toml"));
+  cleanup();
+
+  draw({ attempted: true, migration: { to: "4.0", files: [], config: { ...CONFIG, reason: "config.toml line 9: bad" } } });
+  assert.ok(screen.getByText("The sort rules could not be migrated and stay as they are."));
+  assert.ok(screen.getByText("config.toml line 9: bad"));
 });

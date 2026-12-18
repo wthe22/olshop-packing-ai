@@ -31,8 +31,8 @@ mod tests {
             ),
             "{day}"
         );
-        let csv = date_problem(Some(&damage("orders.csv", Some(3)))).unwrap();
-        assert!(csv.contains("orders.csv, line 3: "), "{csv}");
+        let csv = date_problem(Some(&damage("pages.csv", Some(3)))).unwrap();
+        assert!(csv.contains("pages.csv, line 3: "), "{csv}");
         assert_eq!(date_problem(None), None);
     }
 }

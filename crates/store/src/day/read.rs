@@ -1,21 +1,23 @@
-//! A [`Day`] from its three files' text, with the checks of save.md, *When a date opens*, step 3:
-//! a file that does not read, a `date` that is not the folder's, or an order, group or content
-//! one file names and another lacks is damage, named by file and line.
+//! A [`Day`] from its files' text, with the checks of save.md, *When a date opens*: a file that does
+//! not read, a `date` that is not the folder's, a gap in `pages.csv`, or a batch, group, content or
+//! copy one file names and another lacks is damage, named by file and line.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use jiff::civil::Date;
 use packing_engine::ids::{BatchId, OrderId, PdfId};
-use packing_engine::record::{
-    BatchSaved, InputPdf, OrderContent, OutputFile, SavedFinding, SavedOrder,
-};
+use packing_engine::record::{BatchSaved, InputPdf, LabelSortRule, OrderContent, OutputFile};
 use packing_engine::schema::{Schema, SchemaFit};
 
-use super::day_toml::{DAY_TOML_SCHEMA, LabelBatch, LabelPdf, Root, body_of};
-use super::numbered::Numbered;
-use super::orders_csv::{Row, rows};
-use super::{DAY_TOML, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV, Reprint, contents_toml};
+use super::batch_read::{BatchRows, batch_saved};
+use super::day_toml::{DAY_TOML_SCHEMA, PrintBatch, Root};
+use super::pages_csv::PageRow;
+use super::problems_toml::{self, Problem};
+use super::seal::body_of;
+use super::{
+    DAY_TOML, Day, LiveBatch, ORDER_CONTENTS_CSV, PAGES_CSV, PROBLEMS_TOML, contents_csv, pages_csv,
+};
 
 /// What is wrong with a date's files: the file, the line when one is to blame, and why.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -34,74 +36,253 @@ impl fmt::Display for Damage {
     }
 }
 
-/// The text of a date's files. Without `orders` and `contents` the date shows its batches with
-/// no orders: `orders.csv` or `order-contents.toml` missing.
+impl Damage {
+    pub(super) fn of(file: &'static str, line: Option<usize>, reason: String) -> Self {
+        Damage { file, line, reason }
+    }
+}
+
+/// The text of a date's four files a [`Day`] is read from.
 pub struct DateText<'a> {
     pub day: &'a str,
-    pub orders_and_contents: Option<(&'a str, &'a str)>,
+    pub pages: &'a str,
+    pub contents: &'a str,
+    pub problems: &'a str,
 }
 
 pub fn read_day(date: Date, text: &DateText<'_>) -> Result<Day, Damage> {
     let root = read_day_toml(date, text.day)?;
-    let (rows, contents, auto_increment) = match text.orders_and_contents {
-        Some((orders, contents)) => {
-            let rows = rows(orders).map_err(|(line, reason)| Damage {
-                file: ORDERS_CSV,
-                line: Some(line),
-                reason,
-            })?;
-            let contents: contents_toml::Root = toml::from_str(contents)
-                .map_err(|error| toml_damage(ORDER_CONTENTS_TOML, contents, &error))?;
-            (rows, contents.order_content, contents.auto_increment)
-        }
-        None => (Vec::new(), Numbered::default(), 1),
-    };
-    assemble(
+    let rows = pages_csv::rows_of(text.pages)
+        .map_err(|(line, reason)| Damage::of(PAGES_CSV, Some(line), reason))?;
+    let contents = contents_csv::contents_of(text.contents)
+        .map_err(|(line, reason)| Damage::of(ORDER_CONTENTS_CSV, Some(line), reason))?;
+    let problems = problems_toml::read(text.problems)
+        .map_err(|error| toml_damage(PROBLEMS_TOML, text.problems, &error))?;
+    if let Some(kind) = problems_toml::unknown_type(&problems) {
+        let reason = format!("problem type {kind} is not one this copy knows");
+        return Err(Damage::of(PROBLEMS_TOML, None, reason));
+    }
+    let head = Head::of(&root)?;
+    check_pages(&head, &rows)?;
+    let mut by_page: BTreeMap<(u8, u16), Vec<Problem>> = BTreeMap::new();
+    for page in problems.pages {
+        by_page.insert((page.pdf_id.get(), page.page), page.problems);
+    }
+    let printed = printed_copies(&rows);
+    let mut live = BTreeMap::new();
+    for (&batch, print) in &head.batches {
+        let mine: Vec<&(usize, PageRow)> =
+            rows.iter().filter(|(_, row)| row.batch == batch).collect();
+        let on_batch = (problems.batch.0.iter())
+            .find(|(id, _)| *id == u16::from(batch.get()))
+            .map(|(_, list)| list.as_slice())
+            .unwrap_or_default();
+        let facts = BatchRows {
+            batch,
+            head: head.saved(batch, print)?,
+            rows: &mine,
+            contents: &contents,
+            problems: &by_page,
+            on_batch,
+            printed: &printed,
+        };
+        let (saved, content_ids) = batch_saved(&facts)?;
+        live.insert(batch, head.live(saved, content_ids, print));
+    }
+    let next_content = contents.keys().next_back().map_or(1, |id| id + 1);
+    let mut day = Day {
         date,
-        Files {
-            root,
-            rows,
-            contents,
-            auto_increment,
-            with_orders: text.orders_and_contents.is_some(),
-        },
-    )
+        live,
+        inputs: head.inputs,
+        input_shops: BTreeMap::new(),
+        next_content,
+    };
+    day.keep_content_ids_from(highest_content_id(&day) + 1);
+    day.refresh_input_shops();
+    Ok(day)
 }
 
-/// `day.toml` alone: the date's batches without their orders, and how many orders they hold.
-pub fn read_day_head(date: Date, day: &str) -> Result<(Day, usize), Damage> {
+/// `day.toml` alone: the date's batches, their inputs, group PDFs and marks, without their orders.
+pub fn read_day_head(date: Date, day: &str) -> Result<Day, Damage> {
     let root = read_day_toml(date, day)?;
-    let orders = root
-        .label_batches
-        .iter()
-        .map(|batch| usize::from(batch.order_count))
-        .sum();
-    let files = Files {
-        root,
-        rows: Vec::new(),
-        contents: Numbered::default(),
-        auto_increment: 1,
-        with_orders: false,
-    };
-    Ok((assemble(date, files)?, orders))
+    let head = Head::of(&root)?;
+    let mut live = BTreeMap::new();
+    for (&batch, print) in &head.batches {
+        let saved = head.saved(batch, print)?;
+        live.insert(batch, head.live(saved, Vec::new(), print));
+    }
+    Ok(Day {
+        date,
+        live,
+        inputs: head.inputs,
+        input_shops: BTreeMap::new(),
+        next_content: 1,
+    })
 }
 
-/// The three files as read, before they are checked against each other.
-struct Files {
-    root: Root,
-    rows: Vec<Row>,
-    contents: Numbered<OrderContent>,
-    auto_increment: u16,
-    /// False: `orders.csv` and `order-contents.toml` were not read; the batches have no orders.
-    with_orders: bool,
+fn highest_content_id(day: &Day) -> u16 {
+    (day.live.values())
+        .flat_map(|live| live.content_ids.iter().copied())
+        .max()
+        .unwrap_or(0)
 }
 
-fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
-    let damage = |reason: String| Damage {
-        file: DAY_TOML,
-        line: None,
-        reason,
-    };
+/// What `day.toml` holds, numbered: each input with its batch, each sort rule, each batch.
+struct Head {
+    inputs: BTreeMap<PdfId, InputPdf>,
+    input_batch: BTreeMap<PdfId, BatchId>,
+    rules: BTreeMap<u16, LabelSortRule>,
+    batches: BTreeMap<BatchId, PrintBatch>,
+}
+
+impl Head {
+    fn of(root: &Root) -> Result<Head, Damage> {
+        let damage = |reason: String| Damage::of(DAY_TOML, None, reason);
+        let mut inputs = BTreeMap::new();
+        for (pdf, input) in &root.input_pdfs.0 {
+            let pdf =
+                u8::try_from(*pdf).map_err(|_| damage(format!("input PDF {pdf} is above 255")))?;
+            let pdf = PdfId::new(pdf);
+            inputs.insert(
+                pdf,
+                InputPdf {
+                    pdf,
+                    sha256: input.sha256.clone(),
+                    filename: input.file_name.clone(),
+                    page_count: input.page_count,
+                },
+            );
+        }
+        let rules = (root.sort_rules.0.iter())
+            .map(|(id, rule)| (*id, LabelSortRule::from(rule.clone())))
+            .collect();
+        let mut batches = BTreeMap::new();
+        let mut input_batch = BTreeMap::new();
+        for (id, print) in &root.print_batches.0 {
+            let batch = u8::try_from(*id)
+                .map(BatchId::new)
+                .map_err(|_| damage(format!("batch {id} is above 255")))?;
+            for pdf in &print.input_pdfs {
+                if !inputs.contains_key(pdf) {
+                    return Err(damage(format!(
+                        "batch {batch} names input {pdf}, which it lacks"
+                    )));
+                }
+                if input_batch.insert(*pdf, batch).is_some() {
+                    return Err(damage(format!("input {pdf} is named by two batches")));
+                }
+            }
+            batches.insert(batch, print.clone());
+        }
+        Ok(Head {
+            inputs,
+            input_batch,
+            rules,
+            batches,
+        })
+    }
+
+    /// A batch's record without its pages: its inputs, rule and group PDFs.
+    fn saved(&self, batch: BatchId, print: &PrintBatch) -> Result<BatchSaved, Damage> {
+        let rule = self.rules.get(&print.sort_rule_id).ok_or_else(|| {
+            let reason = format!(
+                "batch {batch} names sort rule {}, which it lacks",
+                print.sort_rule_id
+            );
+            Damage::of(DAY_TOML, None, reason)
+        })?;
+        Ok(BatchSaved {
+            batch,
+            inputs: print
+                .input_pdfs
+                .iter()
+                .map(|pdf| self.inputs[pdf].clone())
+                .collect(),
+            sort_rule: rule.clone(),
+            contents: Vec::new(),
+            orders: Vec::new(),
+            left_out: Vec::new(),
+            left_out_pages: Vec::new(),
+            outputs: (print.group_pdfs.iter())
+                .map(|group| OutputFile {
+                    file: group.file_name.clone(),
+                    group: Some(group.code.clone()),
+                })
+                .collect(),
+            warnings: Vec::new(),
+            errors: Vec::new(),
+        })
+    }
+
+    fn live(&self, saved: BatchSaved, content_ids: Vec<u16>, print: &PrintBatch) -> LiveBatch {
+        LiveBatch {
+            saved,
+            rule_id: print.sort_rule_id,
+            content_ids,
+            create_time: print.create_time.clone(),
+            modify_time: print.modify_time.clone(),
+            sent: (print.group_pdfs.iter())
+                .filter_map(|g| Some((g.code.clone(), g.press_print_time.clone()?)))
+                .collect(),
+            printed: (print.group_pdfs.iter())
+                .filter(|g| g.is_printed)
+                .map(|g| g.code.clone())
+                .collect(),
+        }
+    }
+}
+
+/// Every page of every input once, in order, each of its input's batch: a gap is damage.
+fn check_pages(head: &Head, rows: &[(usize, PageRow)]) -> Result<(), Damage> {
+    let mut expected = (head.inputs.values())
+        .flat_map(|input| (1..=input.page_count).map(move |page| (input.pdf, page)));
+    for (line, row) in rows {
+        let damage = |reason: String| Damage::of(PAGES_CSV, Some(*line), reason);
+        let Some(&batch) = head.input_batch.get(&row.pdf) else {
+            return Err(damage(format!(
+                "input {} is in no batch of day.toml",
+                row.pdf
+            )));
+        };
+        match expected.next() {
+            Some(want) if want == (row.pdf, row.page) => {}
+            Some((pdf, page)) => {
+                return Err(damage(format!(
+                    "the row of input {pdf}, page {page} is missing"
+                )));
+            }
+            None => return Err(damage("a row past the inputs' last page".into())),
+        }
+        if row.batch != batch {
+            return Err(damage(format!("input {} is of batch {batch}", row.pdf)));
+        }
+    }
+    match expected.next() {
+        Some((pdf, page)) => Err(Damage::of(
+            PAGES_CSV,
+            None,
+            format!("the row of input {pdf}, page {page} is missing"),
+        )),
+        None => Ok(()),
+    }
+}
+
+/// The batch that printed each Order ID, for a copy left out as saved earlier.
+fn printed_copies(rows: &[(usize, PageRow)]) -> BTreeMap<OrderId, BTreeSet<BatchId>> {
+    let mut printed: BTreeMap<OrderId, BTreeSet<BatchId>> = BTreeMap::new();
+    for (_, row) in rows {
+        if let (Some(_), Some((order_id, 1))) = (&row.printed, &row.copy) {
+            printed
+                .entry(order_id.clone())
+                .or_default()
+                .insert(row.batch);
+        }
+    }
+    printed
+}
+
+pub(super) fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
+    let damage = |reason: String| Damage::of(DAY_TOML, None, reason);
     let body = body_of(text);
     let root: Root = toml::from_str(body).map_err(|error| toml_damage(DAY_TOML, body, &error))?;
     match Schema::parse(&root.schema).map(|found| DAY_TOML_SCHEMA.fit(found)) {
@@ -127,242 +308,7 @@ fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
     Ok(root)
 }
 
-fn assemble(date: Date, files: Files) -> Result<Day, Damage> {
-    let (root, rows) = (&files.root, &files.rows);
-    let day_damage = |reason: String| Damage {
-        file: DAY_TOML,
-        line: None,
-        reason,
-    };
-    let mut inputs: BTreeMap<PdfId, InputPdf> = BTreeMap::new();
-    for (pdf, input) in &root.input_pdfs.0 {
-        let pdf =
-            u8::try_from(*pdf).map_err(|_| day_damage(format!("input PDF {pdf} is above 255")))?;
-        inputs.insert(PdfId::new(pdf), input_pdf(pdf, input));
-    }
-    let mut seen: BTreeSet<(BatchId, &OrderId)> = BTreeSet::new();
-    for row in rows {
-        if !seen.insert((row.batch, &row.order.order_id)) {
-            return Err(row_damage(
-                row,
-                format!(
-                    "{} is there twice in batch {}",
-                    row.order.order_id, row.batch
-                ),
-            ));
-        }
-        if !root.label_batches.iter().any(|batch| batch.id == row.batch) {
-            return Err(row_damage(
-                row,
-                format!("batch {} is not in day.toml", row.batch),
-            ));
-        }
-    }
-    let mut live = BTreeMap::new();
-    for batch in &root.label_batches {
-        let mine: Vec<&Row> = rows.iter().filter(|row| row.batch == batch.id).collect();
-        let saved = batch_saved(batch, &files, &inputs, &mine).map_err(day_damage)?;
-        let content_ids = content_ids(&mine);
-        live.insert(
-            batch.id,
-            LiveBatch {
-                saved,
-                rule_id: batch.sort_rule_id,
-                content_ids,
-                create_time: batch.create_time.clone(),
-                modify_time: batch.modify_time.clone(),
-                sent: batch
-                    .result_groups
-                    .iter()
-                    .filter_map(|g| Some((g.code.clone(), g.press_print_time.clone()?)))
-                    .collect(),
-                printed: batch
-                    .result_groups
-                    .iter()
-                    .filter(|g| g.is_printed)
-                    .map(|g| g.code.clone())
-                    .collect(),
-            },
-        );
-    }
-    let highest = files
-        .contents
-        .0
-        .iter()
-        .map(|(id, _)| *id)
-        .max()
-        .unwrap_or(0);
-    let stored_shops = root
-        .input_pdfs
-        .0
-        .iter()
-        .filter(|(_, input)| !input.shops.is_empty())
-        .filter_map(|(pdf, input)| {
-            Some((PdfId::new(u8::try_from(*pdf).ok()?), input.shops.clone()))
-        })
-        .collect();
-    let mut day = Day {
-        date,
-        live,
-        inputs,
-        input_shops: stored_shops,
-        reprints: root
-            .reprints
-            .iter()
-            .map(|reprint| Reprint {
-                number: reprint.number,
-                file: reprint.output_path.clone(),
-                order_ids: reprint.order_ids.clone(),
-            })
-            .collect(),
-        next_content: files.auto_increment.max(highest + 1),
-    };
-    // The orders say it best when they are read; `day.toml`'s own words stand without them, and
-    // a date saved before `shops`, as schema 3.0, has none until its orders are read.
-    if files.with_orders {
-        day.refresh_input_shops();
-    }
-    Ok(day)
-}
-
-fn input_pdf(pdf: u8, input: &LabelPdf) -> InputPdf {
-    InputPdf {
-        pdf: PdfId::new(pdf),
-        sha256: input.hash_sha256.clone(),
-        filename: input.filename.clone(),
-        size: input.size,
-        page_count: input.page_count,
-        create_time: input.create_time.clone(),
-        modify_time: input.modify_time.clone(),
-    }
-}
-
-/// The batch as its `[[label_batches]]` entry and its rows of `orders.csv` hold it.
-fn batch_saved(
-    batch: &LabelBatch,
-    files: &Files,
-    inputs: &BTreeMap<PdfId, InputPdf>,
-    rows: &[&Row],
-) -> Result<BatchSaved, String> {
-    let (root, id) = (&files.root, batch.id);
-    let sort_rule = root
-        .label_sort_rules
-        .get(batch.sort_rule_id)
-        .ok_or_else(|| {
-            format!(
-                "batch {id} names sort rule {}, which it lacks",
-                batch.sort_rule_id
-            )
-        })?
-        .clone();
-    let batch_inputs = batch
-        .input_pdfs
-        .iter()
-        .map(|pdf| {
-            inputs
-                .get(pdf)
-                .cloned()
-                .ok_or_else(|| format!("batch {id} names input {pdf}, which it lacks"))
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    let ids = content_ids(rows);
-    let mut batch_contents = Vec::with_capacity(ids.len());
-    for content_id in &ids {
-        let content = files.contents.get(*content_id).ok_or_else(|| {
-            format!("batch {id} names content {content_id}, which order-contents.toml lacks")
-        })?;
-        batch_contents.push(content.clone());
-    }
-    let mut orders = Vec::with_capacity(rows.len());
-    for row in rows {
-        if !batch
-            .result_groups
-            .iter()
-            .any(|g| g.code == row.order.group)
-        {
-            return Err(format!(
-                "batch {id} has no group {}, which orders.csv line {} names",
-                row.order.group, row.line
-            ));
-        }
-        let content = ids
-            .iter()
-            .position(|c| *c == row.content_id)
-            .expect("numbered");
-        orders.push(SavedOrder {
-            content: content as u16,
-            ..row.order.clone()
-        });
-    }
-    if files.with_orders && usize::from(batch.order_count) != orders.len() {
-        return Err(format!(
-            "batch {id} has {} orders, and orders.csv {}",
-            batch.order_count,
-            orders.len()
-        ));
-    }
-    let mut outputs: Vec<OutputFile> = batch
-        .result_groups
-        .iter()
-        .map(|group| OutputFile {
-            file: group.output_path.clone(),
-            group: Some(group.code.clone()),
-        })
-        .collect();
-    // A summary PDF an older save wrote: kept in the record as it was, never an output.
-    if !batch.summary_pdf_path.is_empty() {
-        outputs.push(OutputFile {
-            file: batch.summary_pdf_path.clone(),
-            group: None,
-        });
-    }
-    let findings = |texts: &[String], of_input: fn(&LabelPdf) -> &Vec<String>| {
-        texts
-            .iter()
-            .map(|text| SavedFinding {
-                pdf: batch.input_pdfs.iter().copied().find(|pdf| {
-                    root.input_pdfs
-                        .get(pdf.get() as u16)
-                        .is_some_and(|input| of_input(input).contains(text))
-                }),
-                text: text.clone(),
-            })
-            .collect()
-    };
-    Ok(BatchSaved {
-        batch: id,
-        inputs: batch_inputs,
-        sort_rule,
-        contents: batch_contents,
-        orders,
-        left_out: batch.left_out.clone(),
-        left_out_pages: batch.left_out_pages.clone(),
-        outputs,
-        warnings: findings(&batch.warnings, |input| &input.warnings),
-        errors: findings(&batch.errors, |input| &input.errors),
-    })
-}
-
-/// The content IDs of a batch's rows in order of first appearance: the batch's contents.
-fn content_ids(rows: &[&Row]) -> Vec<u16> {
-    let mut ids = Vec::new();
-    for row in rows {
-        if !ids.contains(&row.content_id) {
-            ids.push(row.content_id);
-        }
-    }
-    ids
-}
-
-fn row_damage(row: &Row, reason: String) -> Damage {
-    Damage {
-        file: ORDERS_CSV,
-        line: Some(row.line),
-        reason,
-    }
-}
-
-fn toml_damage(file: &'static str, text: &str, error: &toml::de::Error) -> Damage {
+pub(super) fn toml_damage(file: &'static str, text: &str, error: &toml::de::Error) -> Damage {
     Damage {
         file,
         line: error
@@ -370,4 +316,9 @@ fn toml_damage(file: &'static str, text: &str, error: &toml::de::Error) -> Damag
             .map(|span| text[..span.start.min(text.len())].matches('\n').count() + 1),
         reason: error.message().to_string(),
     }
+}
+
+/// An empty content: a row that names none has no item lines read.
+pub(super) fn no_items() -> OrderContent {
+    OrderContent { items: Vec::new() }
 }

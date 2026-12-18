@@ -1,16 +1,15 @@
 //! The independent verifier (verification.md): checks a change's outputs against the date's files
-//! about to be committed (`day.toml`, `orders.csv`, `order-contents.toml` in the change's working
-//! folder). It reads
-//! them, and the date's current files, into types of its own, takes its expected side from the
-//! inputs and those files, never from the files it checks, and uses no other crate of the
-//! workspace and no PDFium.
+//! about to be committed (`day.toml`, `pages.csv`, `order-contents.csv`, `problems.toml` in the
+//! change's working folder). It reads them, and the date's current files, into types of its own,
+//! takes its expected side from the inputs and those files, never from the files it checks, and
+//! uses no other crate of the workspace and no PDFium.
 
+mod csv;
 mod date_files;
 mod digest;
 mod files;
+mod fix;
 mod ledger;
-mod orders_csv;
-mod read_again;
 mod record;
 mod restore;
 mod summary;
@@ -50,9 +49,10 @@ pub struct RestoreCheck<'a> {
     pub file: &'a str,
 }
 
-/// What a date's labels read again are checked against: the date folder, which holds the inputs and
-/// the group PDFs as they are, and the working folder, which holds the three files as they will be.
-pub struct ReadAgainCheck<'a> {
+/// What a date after Check data's Fix is checked against: the date folder, which holds the inputs
+/// and the group PDFs as they are, and the working folder, which holds the date's files as they
+/// will be.
+pub struct FixCheck<'a> {
     pub date_dir: &'a Path,
     pub work_dir: &'a Path,
 }
@@ -68,12 +68,41 @@ pub struct BatchSummaryCheck<'a> {
     pub path: &'a Path,
 }
 
-/// The findings, errors and warnings apart, each in plain words.
+/// The verifier's types of finding, as `problems.toml` stores a batch saved anyway: something the
+/// record writes that is not there; something there more than once; an Order ID saved twice; an
+/// input missing or not as saved; a page in another group PDF than the record puts it; and, a
+/// warning only, a group PDF whose pages are all there in another order.
+pub const MISSING: &str = "missing";
+pub const DOUBLED: &str = "doubled";
+pub const ORDER_ID_TWICE: &str = "order_id_twice";
+pub const NO_INPUT: &str = "no_input";
+pub const SPLIT_OVER_FILES: &str = "split_over_files";
+pub const OTHER_ORDER_OF_PAGES: &str = "other_order_of_pages";
+
+/// A finding: its type (one of the six above), the input or the group PDF it is about, if one,
+/// and its words.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Found {
+    pub kind: &'static str,
+    pub pdf: Option<u8>,
+    pub group: Option<String>,
+    pub text: String,
+}
+
+/// What a finding is about: the batch, one of its inputs, or one of its group PDFs.
+#[derive(Clone, Copy)]
+pub(crate) enum About<'a> {
+    Batch,
+    Input(u8),
+    Group(&'a str),
+}
+
+/// The findings, errors and warnings apart.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Findings {
-    pub errors: Vec<String>,
-    /// Only the right pages of a group PDF in another order.
-    pub warnings: Vec<String>,
+    pub errors: Vec<Found>,
+    /// A group PDF in another order, an input changed since it was saved.
+    pub warnings: Vec<Found>,
 }
 
 impl Findings {
@@ -81,12 +110,39 @@ impl Findings {
         self.errors.is_empty() && self.warnings.is_empty()
     }
 
-    pub(crate) fn error(&mut self, text: String) {
-        self.errors.push(text);
+    /// The words of each error, in order.
+    pub fn error_texts(&self) -> Vec<String> {
+        self.errors.iter().map(|found| found.text.clone()).collect()
     }
 
-    pub(crate) fn warning(&mut self, text: String) {
-        self.warnings.push(text);
+    /// The words of each warning, in order.
+    pub fn warning_texts(&self) -> Vec<String> {
+        self.warnings
+            .iter()
+            .map(|found| found.text.clone())
+            .collect()
+    }
+
+    pub(crate) fn error(&mut self, kind: &'static str, about: About<'_>, text: String) {
+        self.errors.push(found(kind, about, text));
+    }
+
+    pub(crate) fn warning(&mut self, kind: &'static str, about: About<'_>, text: String) {
+        self.warnings.push(found(kind, about, text));
+    }
+}
+
+fn found(kind: &'static str, about: About<'_>, text: String) -> Found {
+    let (pdf, group) = match about {
+        About::Batch => (None, None),
+        About::Input(pdf) => (Some(pdf), None),
+        About::Group(code) => (None, Some(code.to_string())),
+    };
+    Found {
+        kind,
+        pdf,
+        group,
+        text,
     }
 }
 
@@ -97,13 +153,14 @@ pub fn verify_batch(check: &BatchCheck<'_>) -> Findings {
         return findings;
     };
     let Some(batch) = new.batch(check.batch) else {
-        findings.error(format!("the new day.toml holds no batch {}", check.batch));
+        let text = format!("the new day.toml holds no batch {}", check.batch);
+        findings.error(MISSING, About::Batch, text);
         return findings;
     };
     let mut live = match DateFiles::read(check.date_dir) {
         Ok(current) => current.map(|current| current.live()).unwrap_or_default(),
         Err(why) => {
-            findings.error(why);
+            findings.error(MISSING, About::Batch, why);
             return findings;
         }
     };
@@ -127,15 +184,19 @@ pub fn verify_batch(check: &BatchCheck<'_>) -> Findings {
 }
 
 /// V6 on a summary of a live batch saved on request: of all accounts, or of the account's orders
-/// only.
+/// only. A summary on request is no save: its findings are shown, never stored, and each is a
+/// [`MISSING`].
 pub fn verify_batch_summary(check: &BatchSummaryCheck<'_>) -> Findings {
     let mut findings = Findings::default();
     match DateFiles::read(check.date_dir) {
         Ok(date) => match date.and_then(|date| date.batch(check.batch)) {
             Some(batch) => summary::check_batch_summary(&batch, check, &mut findings),
-            None => findings.error(format!("batch {} is not live", check.batch)),
+            None => {
+                let text = format!("batch {} is not live", check.batch);
+                findings.error(MISSING, About::Batch, text);
+            }
         },
-        Err(why) => findings.error(why),
+        Err(why) => findings.error(MISSING, About::Batch, why),
     }
     findings
 }
@@ -145,34 +206,39 @@ pub fn verify_restore(check: &RestoreCheck<'_>) -> Findings {
     let mut findings = Findings::default();
     match DateFiles::read(check.date_dir) {
         Ok(Some(date)) => restore::check_restore(check, &date, &mut findings),
-        Ok(None) => findings.error(format!("{} is not an output of a live batch", check.file)),
-        Err(why) => findings.error(why),
+        Ok(None) => {
+            let text = format!("{} is not an output of a live batch", check.file);
+            findings.error(MISSING, About::Batch, text);
+        }
+        Err(why) => findings.error(MISSING, About::Batch, why),
     }
     findings
 }
 
-/// V2 to V5 on every live batch of a date whose labels were read again, before its commit.
-pub fn verify_read_again(check: &ReadAgainCheck<'_>) -> Findings {
+/// V2 to V5 on every live batch of a date after Check data's Fix, before its commit, each finding
+/// with the batch it is of.
+pub fn verify_fix(check: &FixCheck<'_>) -> Vec<(u8, Findings)> {
     let mut findings = Findings::default();
-    if let Some(new) = read_staged(check.work_dir, &mut findings) {
-        read_again::check_read_again(check, &new, &mut findings);
+    match read_staged(check.work_dir, &mut findings) {
+        Some(new) => fix::check_fix(check, &new),
+        None => vec![(0, findings)],
     }
-    findings
 }
 
-/// The three files of the working folder; a finding when they do not read or are not there.
+/// The files of the working folder; a finding when they do not read or are not there.
 fn read_staged(work_dir: &Path, findings: &mut Findings) -> Option<DateFiles> {
     match DateFiles::read(work_dir) {
         Ok(Some(files)) => Some(files),
         Ok(None) => {
-            findings.error(format!(
+            let text = format!(
                 "{} was not written",
                 work_dir.join(date_files::DAY).display()
-            ));
+            );
+            findings.error(MISSING, About::Batch, text);
             None
         }
         Err(why) => {
-            findings.error(why);
+            findings.error(MISSING, About::Batch, why);
             None
         }
     }

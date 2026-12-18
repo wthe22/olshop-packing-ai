@@ -3,21 +3,12 @@
 use super::*;
 
 #[test]
-fn a_date_whose_shops_no_account_lists_is_still_checked_and_its_label_order_fixed() {
+fn a_date_whose_shops_no_account_lists_is_still_checked() {
     let Some((program, state, _guard)) = started("app-check-no-account") else {
         return skipped();
     };
     read(&state);
     save(&state);
-    let folder = DateFolder::new(&program.path().join("data"), date());
-    let mut files = DateFiles::read(&folder).unwrap();
-    let mut before = files.day().clone();
-    for live in before.live.values_mut() {
-        live.saved.sort_rule.label_order = None;
-    }
-    files
-        .change(packing_store::OperationKind::Fix, before)
-        .unwrap();
     // Its shops in no account now: each order keeps its shop.
     settings::change_accounts(program.path(), |accounts| {
         *accounts = vec![account("Toko Baru", &["Toko Baru"])];
@@ -25,15 +16,9 @@ fn a_date_whose_shops_no_account_lists_is_still_checked_and_its_label_order_fixe
     })
     .unwrap();
     let (steps, _) = std::sync::mpsc::channel();
-    let checked = |state: &AppState| {
-        serde_json::to_value(check_with_labels(state, DAY, steps.clone()).unwrap()).unwrap()
-    };
-    let found = checked(&state);
+    let found = serde_json::to_value(check_with_labels(&state, DAY, steps).unwrap()).unwrap();
     assert_eq!(found["kind"], "read");
     assert_eq!(found["differences"], json!([]), "the shops kept");
-    assert_eq!(found["no_label_order"], json!([1]));
-    fix_label_orders(&state, DAY).unwrap();
-    assert_eq!(checked(&state)["no_label_order"], json!([]));
 }
 
 #[test]
@@ -41,7 +26,7 @@ fn check_data_lists_an_unknown_logo_with_its_pictures() {
     use packing_batch::Unseen;
     use packing_engine::ids::BatchId;
 
-    use crate::commands::day::read_again::UnknownView;
+    use crate::commands::day::check::UnknownView;
 
     let Some((_program, state, _guard)) = started("app-check-name") else {
         return skipped();

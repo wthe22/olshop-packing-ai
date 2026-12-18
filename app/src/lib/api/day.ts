@@ -92,39 +92,20 @@ export interface DayOverview {
   files: FilesNote;
 }
 
-// The date's `orders.csv` or `order-contents.toml` changed outside the program, read as it is and
-// only warned about, or missing; none once a save writes them again.
+// The date's files changed outside the program, read as they are and only warned about, or
+// missing; none once a change writes them again. `writable` false: `pages.csv`,
+// `order-contents.csv` or `problems.toml` is missing, and every change is refused until it is back.
 export interface FilesNote {
   files: { file: string; missing: boolean }[];
   // The owner answered *Read only*: nothing of the date is written until the program starts again.
   read_only: boolean;
+  writable: boolean;
 }
 
 export type FilesChoice = "read_only";
 
 export const answerFiles = (day: string, choice: FilesChoice): Promise<void> =>
   invoke({ read_only: "files_read_only" }[choice], { day });
-
-// What **Read labels again** did: the files written, or the verifier's findings (nothing kept).
-export interface ReadAgainResult {
-  written: boolean;
-  errors: string[];
-}
-
-export const readLabelsAgain = (day: string): Promise<ReadAgainResult> =>
-  invoke("read_labels_again_of", { day });
-
-// How far a check or **Read labels again** is (the `read-again-step` event): the label PDF being
-// read, counted over the whole date, and its page; each from 1.
-export interface ReadAgainStep {
-  pdf: number;
-  pdfs: number;
-  page: number;
-  pages: number;
-}
-
-export const onReadAgainStep = (handler: (step: ReadAgainStep) => void): Promise<UnlistenFn> =>
-  listen<ReadAgainStep>("read-again-step", (event) => handler(event.payload));
 
 // One older version's data as the Day screen's note names it.
 export interface OlderData {

@@ -25,8 +25,8 @@ const about = {
   built: "2026-12-02",
   pdfium: "chromium/7881",
   schemas: [
-    { file: "day.toml", schema: "3.1", migrates: ["3.0"] },
-    { file: "parser.toml", schema: "1.0", migrates: [] },
+    { file: "day.toml", schema: "4.0", migrates: ["3.0", "3.1", "3.2"] },
+    { file: "packing-app.toml", schema: "1.0", migrates: [] },
   ],
 };
 
@@ -82,13 +82,17 @@ test("Version support: each stored file's schema, since the version the changelo
   const record = schemaRecord(changelogText);
   const since = (file) => record.find((line) => line.file === file).since;
   const row = (file) => screen.getByRole("rowheader", { name: file }).closest("tr").textContent.replace(/\s+/g, "");
-  const [older] = versionSupport([{ file: "day.toml", schema: "3.1", migrates: ["3.0"] }], changelogText)[0].migrates;
-  const saved = words.savedBy(older.from, older.to).replace(/\s+/g, "");
-  assert.equal(row("day.toml"), `day.toml3.1${words.orLater(since("day.toml")).replace(/\s+/g, "")}3.0${saved}`);
-  assert.equal(older.from, since("day.toml"), "3.0 runs from the version the major line names");
+  const [day] = versionSupport([about.schemas[0]], changelogText);
+  const saved = day.migrates.map((older) => `${older.schema}${words.savedBy(older.from, older.to).replace(/\s+/g, "")}`);
+  assert.equal(row("day.toml"), `day.toml4.0${words.orLater(since("day.toml")).replace(/\s+/g, "")}${saved.join("")}`);
+  assert.deepEqual(
+    day.migrates.map((older) => older.from),
+    ["0.8.0", "0.9.0", "0.10.0"],
+    "each older schema runs from the version that raised it",
+  );
   assert.equal(
-    row("parser.toml"),
-    `parser.toml1.0${words.orLater(since("parser.toml")).replace(/\s+/g, "")}${words.noMigration}`,
+    row("packing-app.toml"),
+    `packing-app.toml1.0${words.orLater(since("packing-app.toml")).replace(/\s+/g, "")}${words.noMigration}`,
   );
 });
 

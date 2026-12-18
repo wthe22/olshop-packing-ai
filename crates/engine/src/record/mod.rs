@@ -3,6 +3,7 @@
 //! back.
 
 mod accounts;
+mod finding_text;
 mod time;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -16,6 +17,7 @@ use crate::label_order::LabelOrder;
 use crate::schema::Schema;
 
 pub use self::accounts::{AccountCount, account_counts, of_account, order_units};
+pub use self::finding_text::{Named, finding_text};
 pub use self::time::Datetime;
 
 /// The shops of the orders `records` wrote, by the input each was written from: each name once,
@@ -69,11 +71,7 @@ pub struct InputPdf {
     pub sha256: Sha256,
     /// The name it had when it was chosen.
     pub filename: String,
-    pub size: u64,
     pub page_count: u16,
-    /// Of the chosen file.
-    pub create_time: Datetime,
-    pub modify_time: Datetime,
 }
 
 /// A named list of label groups, as a batch used it.
@@ -238,6 +236,37 @@ pub struct LeftOutCopy {
     pub page_end: u16,
     #[serde(flatten)]
     pub reason: LeftOutReason,
+    /// What its label read as; empty for a copy saved before 4.0, whose values were not kept.
+    #[serde(skip)]
+    pub read: CopyRead,
+}
+
+/// What a copy left out read as: an order's values, its content whole.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CopyRead {
+    pub tracking_id: Option<TrackingId>,
+    pub courier: Option<CourierCode>,
+    pub shop: Option<String>,
+    pub content: OrderContent,
+    pub total_quantity: Option<u16>,
+    pub ship_by_date: Option<Date>,
+    pub area: Area,
+    pub weight: Weight,
+}
+
+impl Default for CopyRead {
+    fn default() -> Self {
+        Self {
+            tracking_id: None,
+            courier: None,
+            shop: None,
+            content: OrderContent { items: Vec::new() },
+            total_quantity: None,
+            ship_by_date: None,
+            area: Area::default(),
+            weight: Weight::NotPrinted,
+        }
+    }
 }
 
 /// Stored as `reason` and `kept`: the copy written for a repeat, the batch that saved it earlier;
@@ -273,6 +302,18 @@ pub enum PageReason {
     OtherOrder,
 }
 
+impl PageReason {
+    /// Its type in `problems.toml`.
+    pub fn kind(self) -> &'static str {
+        match self {
+            PageReason::PackingList => "packing_list",
+            PageReason::NotALabel => "not_a_label",
+            PageReason::NoOrderId => "no_order_id",
+            PageReason::OtherOrder => "other_order",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OutputFile {
     /// The name in the date folder.
@@ -288,6 +329,8 @@ pub struct Finding {
     pub pdf: Option<PdfId>,
     pub page: Option<u16>,
     pub order_id: Option<OrderId>,
+    /// The Order ID or tracking ID typed, or the courier picked, for the problem it answers.
+    pub answer: Option<String>,
     pub text: String,
 }
 
@@ -307,17 +350,30 @@ impl FindingKind {
     }
 }
 
-/// A finding as a saved batch keeps it: its words, and the input it names, if any.
+/// A finding as a saved batch keeps it: its kind (a `problems.toml` type), the input, page,
+/// order and group PDF it names, if any, the owner's answer, and its words, which a date's files do
+/// not hold: they are made again from the rest ([`finding_text`]).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SavedFinding {
+    pub kind: FindingKind,
     pub pdf: Option<PdfId>,
+    pub page: Option<u16>,
+    pub order_id: Option<OrderId>,
+    /// The verifier's: the group PDF it is about.
+    pub group: Option<String>,
+    pub answer: Option<String>,
     pub text: String,
 }
 
 impl From<&Finding> for SavedFinding {
     fn from(finding: &Finding) -> Self {
         Self {
+            kind: finding.kind.clone(),
             pdf: finding.pdf,
+            page: finding.page,
+            order_id: finding.order_id.clone(),
+            group: None,
+            answer: finding.answer.clone(),
             text: finding.text.clone(),
         }
     }

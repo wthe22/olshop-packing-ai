@@ -7,11 +7,11 @@ use jiff::civil::date;
 use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{BatchSaved, OutputFile};
 use packing_store::{
-    DateFiles, DateFolder, MakePdf, Operation, OperationKind, Reprint, input_path, working_of,
+    DateFiles, DateFolder, MakePdf, Operation, OperationKind, input_path, working_of,
 };
 use testkit::TempDir;
 
-pub use testkit::{batch, sha, time};
+pub use testkit::{batch, input_sha, sha, time};
 
 /// A fresh data folder and the date 2026-10-07 in it.
 pub fn date_folder(tag: &str) -> (TempDir, DateFolder) {
@@ -29,7 +29,6 @@ pub fn outputs(number: u8) -> Vec<OutputFile> {
     vec![
         output(format!("{number}-A Sepatu x2.pdf"), Some("A")),
         output(format!("{number}-Z Lainnya x1.pdf"), Some("Z")),
-        output(format!("{number} Summary.pdf"), None),
     ]
 }
 
@@ -45,7 +44,12 @@ pub fn write_outputs(dir: &Path, saved: &BatchSaved, tag: &str) {
 /// the ones its record hashes.
 pub fn input_file(folder: &DateFolder, number: u8) {
     fs::create_dir_all(folder.dir()).unwrap();
-    let path = input_path(folder, BatchId::new(number), PdfId::new(1), &sha('a'));
+    let path = input_path(
+        folder,
+        BatchId::new(number),
+        PdfId::new(number),
+        &input_sha(number),
+    );
     fs::write(path, b"%PDF made up").unwrap();
 }
 
@@ -129,18 +133,5 @@ pub fn commit_revert(folder: &DateFolder, number: u8) -> DateFiles {
     operation.remove = gone.output_files();
     let work = files.begin(operation).unwrap();
     files.commit(&work, next).unwrap();
-    files
-}
-
-/// A reprint of `order_ids` in the date's `day.toml`, as an older version wrote it.
-pub fn commit_old_reprint(folder: &DateFolder, order_ids: &[&str]) -> DateFiles {
-    let mut files = read(folder);
-    let mut next = files.day().clone();
-    next.reprints.push(Reprint {
-        number: 1,
-        file: format!("Reprint 1 x{}.pdf", order_ids.len()),
-        order_ids: order_ids.iter().map(|id| OrderId::new(*id)).collect(),
-    });
-    files.change(OperationKind::Mark, next).unwrap();
     files
 }

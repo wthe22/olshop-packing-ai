@@ -1,14 +1,21 @@
 //! The migration of the data folder: at start, and when the data folder is changed, a
-//! `parser.toml` of an older format and the dates whose `day.toml` is of an older schema than this
-//! copy writes are named, and the window asks: **Migrate**, or **Open read-only**. Nothing is
-//! written before the answer; the old `parser.toml` is kept beside the new one.
+//! `parser.toml` or `config.toml` of an older format and the dates whose `day.toml` is of an older
+//! schema than this copy writes are named, and the window asks: **Migrate**, or **Open
+//! read-only**. Nothing is written before the answer; an old rules file is kept beside the new one.
+//! Each date's stored inputs are read to fill what its old files never held.
 
 use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
+use std::sync::mpsc;
 
-use packing_engine::workflows::{PARSER_FILE, PARSER_SCHEMA, migrate_parser, older_parser};
-use packing_store::{DAY_TOML_SCHEMA, StaleDate, StoreError, migrate_date, stale_dates};
+use packing_batch::CheckRequest;
+use packing_engine::schema::Schema;
+use packing_engine::workflows::{
+    CONFIG_FILE, CONFIG_SCHEMA, PARSER_FILE, PARSER_SCHEMA, migrate_config, migrate_parser,
+    older_config, older_parser,
+};
+use packing_store::{DAY_TOML_SCHEMA, StaleDate, StoreError, stale_dates};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -28,14 +35,14 @@ pub struct MigrationFile {
     pub reason: Option<String>,
 }
 
-/// The `parser.toml` of an older format a migration would write again.
+/// A rules file of an older format a migration would write again: `parser.toml` or `config.toml`.
 #[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct ParserMigration {
-    /// The schema `parser.toml` names now.
+pub struct RulesMigration {
+    /// The schema the file names now.
     pub schema: String,
     /// The schema it is brought to.
     pub to: String,
-    /// The file the old text is kept in, beside `parser.toml`.
+    /// The file the old text is kept in, beside it.
     pub backup: String,
     /// Why it was not migrated, after an attempt.
     pub reason: Option<String>,
@@ -47,7 +54,9 @@ pub struct Migration {
     /// The schema the dates are brought to.
     pub to: String,
     /// `parser.toml`, when it is of an older format.
-    pub parser: Option<ParserMigration>,
+    pub parser: Option<RulesMigration>,
+    /// `config.toml`, when it is of an older format.
+    pub config: Option<RulesMigration>,
     pub files: Vec<MigrationFile>,
 }
 
@@ -73,50 +82,85 @@ pub(crate) fn pending(state: &AppState) -> Result<Option<Migration>, String> {
         return Ok(None);
     }
     let stale = stale_dates(&dir).map_err(told)?;
-    let parser = older_parser_file(&dir)?.map(|(schema, _)| parser_migration(&dir, schema, None));
-    Ok((parser.is_some() || !stale.is_empty()).then(|| Migration {
-        to: DAY_TOML_SCHEMA.to_string(),
-        parser,
-        files: stale.iter().map(|stale| file_of(stale, None)).collect(),
-    }))
+    let parser =
+        older_file(&dir, PARSER)?.map(|(schema, _)| rules_migration(&dir, PARSER, schema, None));
+    let config =
+        older_file(&dir, CONFIG)?.map(|(schema, _)| rules_migration(&dir, CONFIG, schema, None));
+    Ok(
+        (parser.is_some() || config.is_some() || !stale.is_empty()).then(|| Migration {
+            to: DAY_TOML_SCHEMA.to_string(),
+            parser,
+            config,
+            files: stale.iter().map(|stale| file_of(stale, None)).collect(),
+        }),
+    )
 }
 
-/// The schema and text of `parser.toml` when it is of an older format.
-fn older_parser_file(dir: &Path) -> Result<Option<(String, String)>, String> {
-    let path = dir.join(PARSER_FILE);
+/// A rules file: its name, the stem of its backups, the schema this copy writes, and the schema of
+/// a text of an older format.
+#[derive(Clone, Copy)]
+struct Rules {
+    file: &'static str,
+    stem: &'static str,
+    schema: Schema,
+    older: fn(&str) -> Option<String>,
+}
+
+const PARSER: Rules = Rules {
+    file: PARSER_FILE,
+    stem: "parser",
+    schema: PARSER_SCHEMA,
+    older: older_parser,
+};
+
+const CONFIG: Rules = Rules {
+    file: CONFIG_FILE,
+    stem: "config",
+    schema: CONFIG_SCHEMA,
+    older: older_config,
+};
+
+/// The schema and text of the rules file when it is of an older format.
+fn older_file(dir: &Path, rules: Rules) -> Result<Option<(String, String)>, String> {
+    let path = dir.join(rules.file);
     match fs::read_to_string(&path) {
-        Ok(text) => Ok(older_parser(&text).map(|schema| (schema, text))),
+        Ok(text) => Ok((rules.older)(&text).map(|schema| (schema, text))),
         Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
         Err(error) => Err(format!("Cannot read {}: {error}.", path.display())),
     }
 }
 
-/// The name of the first free backup of `parser.toml` of `schema`: `parser 1.0.toml`, then
+/// The name of the first free backup of a rules file of `schema`: `parser 1.0.toml`, then
 /// `parser 1.0 (2).toml`, `parser 1.0 (3).toml`, …
-fn backup_name(schema: &str, nth: usize) -> String {
+fn backup_name(stem: &str, schema: &str, nth: usize) -> String {
     match nth {
-        1 => format!("parser {schema}.toml"),
-        _ => format!("parser {schema} ({nth}).toml"),
+        1 => format!("{stem} {schema}.toml"),
+        _ => format!("{stem} {schema} ({nth}).toml"),
     }
 }
 
-fn parser_migration(dir: &Path, schema: String, reason: Option<String>) -> ParserMigration {
+fn rules_migration(
+    dir: &Path,
+    rules: Rules,
+    schema: String,
+    reason: Option<String>,
+) -> RulesMigration {
     let free = (1..)
-        .map(|nth| backup_name(&schema, nth))
+        .map(|nth| backup_name(rules.stem, &schema, nth))
         .find(|name| !dir.join(name).exists())
         .expect("a free name");
-    ParserMigration {
+    RulesMigration {
         schema,
-        to: PARSER_SCHEMA.to_string(),
+        to: rules.schema.to_string(),
         backup: free,
         reason,
     }
 }
 
 /// Keep `text` in the first free backup file, never over another file; its name.
-fn keep_backup(dir: &Path, schema: &str, text: &str) -> Result<String, String> {
+fn keep_backup(dir: &Path, stem: &str, schema: &str, text: &str) -> Result<String, String> {
     for nth in 1.. {
-        let name = backup_name(schema, nth);
+        let name = backup_name(stem, schema, nth);
         let path = dir.join(&name);
         let created = OpenOptions::new().write(true).create_new(true).open(&path);
         match created {
@@ -133,22 +177,26 @@ fn keep_backup(dir: &Path, schema: &str, text: &str) -> Result<String, String> {
     unreachable!("an endless range")
 }
 
-/// Bring `parser.toml` to this copy's format, the old file kept as a backup beside it. The file
-/// is left as it is when it cannot be converted; what is left is the reason.
-fn migrate_parser_file(dir: &Path) -> Result<Option<ParserMigration>, String> {
-    let Some((schema, text)) = older_parser_file(dir)? else {
+/// Bring a rules file to this copy's format with `convert`, the old file kept as a backup beside
+/// it. The file is left as it is when it cannot be converted; what is left is the reason.
+fn migrate_rules_file(
+    dir: &Path,
+    rules: Rules,
+    convert: impl FnOnce(&str) -> Result<String, String>,
+) -> Result<Option<RulesMigration>, String> {
+    let Some((schema, text)) = older_file(dir, rules)? else {
         return Ok(None);
     };
     let attempt = || -> Result<(), String> {
-        let converted = migrate_parser(&text).map_err(|error| error.to_string())?;
-        let backup = keep_backup(dir, &schema, &text)?;
-        settings::replace(&dir.join(PARSER_FILE), &converted).inspect_err(|_| {
+        let converted = convert(&text)?;
+        let backup = keep_backup(dir, rules.stem, &schema, &text)?;
+        settings::replace(&dir.join(rules.file), &converted).inspect_err(|_| {
             let _ = fs::remove_file(dir.join(&backup));
         })
     };
     Ok(attempt()
         .err()
-        .map(|reason| parser_migration(dir, schema, Some(reason))))
+        .map(|reason| rules_migration(dir, rules, schema, Some(reason))))
 }
 
 /// A store's error as the window is told it.
@@ -160,8 +208,10 @@ fn location(state: &AppState) -> Result<(PathBuf, bool), String> {
     state.with_data(|data| Ok((data.dir.clone(), data.read_only)))
 }
 
-/// Migrate `parser.toml` first, then every date that needs it, one after the other, each told to
-/// `progress` as it starts. A file that cannot be migrated stays as it is: what comes back is the
+/// Migrate `parser.toml` first, then `config.toml`, whose filters name the parser's couriers, then
+/// every date that needs it, one after the other, each told to
+/// `progress` as it starts, its stored inputs read; with no rules or no PDF library to read them,
+/// from its files alone. A file that cannot be migrated stays as it is: what comes back is the
 /// files left, each with its reason, and none when all are done.
 pub(crate) fn migrate(
     state: &AppState,
@@ -171,18 +221,52 @@ pub(crate) fn migrate(
     if read_only {
         return Err("Read-only: nothing in the data folder is written.".to_string());
     }
-    let parser = migrate_parser_file(&dir)?;
+    let parser = migrate_rules_file(&dir, PARSER, |text| {
+        migrate_parser(text).map_err(|error| error.to_string())
+    })?;
+    let config = migrate_rules_file(&dir, CONFIG, |text| {
+        let parser = settings::parser_text(state.program())?;
+        let (written, _) = migrate_config(text, &parser).map_err(|error| error.to_string())?;
+        Ok(written)
+    })?;
     let stale = stale_dates(&dir).map_err(told)?;
     let mut left = Vec::new();
-    for (done, one) in stale.iter().enumerate() {
-        progress(done, stale.len());
-        if let Err(error) = migrate_date(&dir, one.date) {
-            left.push(file_of(one, Some(error.to_string())));
-        }
+    let rules = match stale.is_empty() {
+        true => None,
+        false => settings::workflows(state.program())
+            .ok()
+            .zip(settings::accounts(state.program()).ok()),
+    };
+    if rules.is_some() {
+        state.ensure_worker();
     }
+    state.with_any_worker(|worker| {
+        let (steps, _) = mpsc::channel();
+        let request = worker
+            .zip(rules.as_ref())
+            .map(|(worker, ((_, workflows), accounts))| CheckRequest {
+                worker,
+                workflows,
+                accounts,
+                progress: steps,
+                cancel: Default::default(),
+            });
+        for (done, one) in stale.iter().enumerate() {
+            progress(done, stale.len());
+            let migrated = match &request {
+                Some(request) => packing_batch::migrate_date(request, &dir, one.date)
+                    .map_err(|error| error.to_string()),
+                None => packing_store::migrate_date(&dir, one.date).map_err(told),
+            };
+            if let Err(reason) = migrated {
+                left.push(file_of(one, Some(reason)));
+            }
+        }
+    });
     Ok(Migration {
         to: DAY_TOML_SCHEMA.to_string(),
         parser,
+        config,
         files: left,
     })
 }

@@ -1,7 +1,7 @@
 //! The label order of a group (groups.md, config.md): the keys as the files write them, the chained
 //! sort with ties broken by the next key and then by reading position alone; each field sorting by
 //! its own value; the read order of no key; the legacy order built from two fields, of a rule or
-//! a saved batch whose file holds none, and written in by Check data; a group's own order over the
+//! a saved batch whose file holds none; a group's own order over the
 //! rule's; order fields that split a content into runs; `config.toml` read and written with it, and
 //! a batch's rule snapshot keeping it.
 
@@ -13,8 +13,7 @@ use packing_engine::label_order::{Direction, LabelOrder, LabelOrderError, SortFi
 use packing_engine::record::{Area, LabelSortRule};
 use packing_engine::sorting::{SortedBatch, plan_of, sort_batch};
 use packing_engine::workflows::{
-    BUNDLED_PARSER, GroupEdit, NewRule, RuleEdit, Workflows, add_rule, load_workflows,
-    rules_without_order, write_legacy_orders, write_rule,
+    BUNDLED_PARSER, GroupEdit, NewRule, RuleEdit, Workflows, add_rule, load_workflows, write_rule,
 };
 use testkit::{copy, slip_line as line};
 
@@ -149,15 +148,14 @@ fn order(id: u64, lines: &[(&str, i64)]) -> Copy {
     copy(&format!("58000000000000{id:04}"), 0, id as u16, lines)
 }
 
-/// A rule of one group `Z` with no filter, its label order the rule's or the group's own.
+/// A rule of one group `Z` with no filter, its order the rule's (the legacy order for none) or the
+/// group's own.
 fn rule(rule_order: Option<&str>, group_order: Option<&str>) -> Workflows {
-    let line =
-        |order: Option<&str>| order.map_or(String::new(), |o| format!("label_order = {o}\n"));
+    let rule_order = rule_order.unwrap_or(r#"["content_orders desc", "order_content asc"]"#);
+    let own = group_order.map_or(String::new(), |order| format!("order_by = {order}\n"));
     let config = format!(
-        "schema = \"1.0\"\n[[label_sort_rules]]\nname = \"harian\"\n{}\
-         [[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n{}",
-        line(rule_order),
-        line(group_order),
+        "schema = \"2.0\"\n[[sort_rules]]\nname = \"harian\"\norder_by = {rule_order}\n\
+         [[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n{own}",
     );
     load_workflows(BUNDLED_PARSER, &config).unwrap()
 }
@@ -363,20 +361,20 @@ fn an_order_field_splits_a_content_and_an_order_with_no_value_goes_last() {
     );
 }
 
-const ORDERED: &str = r#"schema = "1.0"
+const ORDERED: &str = r#"schema = "2.0"
 
 # The rule for the usual days.
-[[label_sort_rules]]
+[[sort_rules]]
 name = "harian"
-label_order = ["total_quantity desc", "name"] # biggest first
+order_by = ["total_quantity desc", "name"] # biggest first
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "A"
 name = "Sepatu"
 filter = 'name contains "sepatu"'
-label_order = ["ship_by asc"]
+order_by = ["ship_by asc"]
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "Z"
 name = "Lainnya"
 "#;
@@ -404,14 +402,11 @@ fn the_file_holds_a_rules_order_and_a_groups_own() {
 
     let bad = ORDERED.replace("\"ship_by asc\"", "\"ship_by soon\"");
     let error = load_workflows(BUNDLED_PARSER, &bad).unwrap_err();
-    assert_eq!((error.line, error.col), (12, 16), "{error}");
-    assert!(
-        error.message.starts_with("label_order: \"soon\""),
-        "{error}"
-    );
+    assert_eq!((error.line, error.col), (12, 13), "{error}");
+    assert!(error.message.starts_with("order_by: \"soon\""), "{error}");
     let twice = ORDERED.replace("\"ship_by asc\"", "\"name\", \"name desc\"");
     let error = load_workflows(BUNDLED_PARSER, &twice).unwrap_err();
-    assert_eq!((error.line, error.col), (12, 15), "{error}");
+    assert_eq!((error.line, error.col), (12, 12), "{error}");
 }
 
 fn edits(workflows: &Workflows) -> Vec<GroupEdit> {
@@ -455,12 +450,12 @@ fn an_order_is_written_only_when_it_changes_and_the_read_order_as_an_empty_list(
     let (written, again) = write_rule(BUNDLED_PARSER, ORDERED, "harian", &changed).unwrap();
     assert!(!written.contains("total_quantity"), "{written}");
     assert!(
-        written.contains("name = \"harian\"\nlabel_order = []"),
+        written.contains("name = \"harian\"\norder_by = []"),
         "{written}"
     );
     assert!(!written.contains("ship_by"), "{written}");
     assert!(
-        written.contains("name = \"Lainnya\"\nlabel_order = [\"courier desc\"]"),
+        written.contains("name = \"Lainnya\"\norder_by = [\"courier desc\"]"),
         "{written}"
     );
     assert!(
@@ -473,36 +468,6 @@ fn an_order_is_written_only_when_it_changes_and_the_read_order_as_an_empty_list(
         keys(rule.groups[1].label_order.as_ref().unwrap()),
         ["courier desc"]
     );
-}
-
-#[test]
-fn a_rule_with_none_prints_in_the_legacy_order_until_check_data_writes_it_in() {
-    let before = ORDERED.replace("label_order = [\"total_quantity desc\", \"name\"]", "");
-    let rule = &load_workflows(BUNDLED_PARSER, &before).unwrap().sort_rules[0];
-    assert_eq!(rule.label_order, LabelOrder::legacy());
-    assert_eq!(rules_without_order(&before), ["harian"]);
-    assert!(rules_without_order(ORDERED).is_empty());
-
-    let (written, workflows) = write_legacy_orders(BUNDLED_PARSER, &before).unwrap();
-    assert!(
-        written.contains(
-            "name = \"harian\"\nlabel_order = [\"content_orders desc\", \"order_content asc\"]"
-        ),
-        "{written}"
-    );
-    assert!(
-        written.contains("label_order = [\"ship_by asc\"]"),
-        "a group's own order stays: {written}"
-    );
-    assert_eq!(workflows.sort_rules[0].label_order, LabelOrder::legacy());
-    assert!(rules_without_order(&written).is_empty());
-
-    let (written, workflows) = add_rule(BUNDLED_PARSER, ORDERED, "baru", NewRule::Empty).unwrap();
-    assert!(
-        workflows.sort_rules[1].label_order.is_read(),
-        "a new rule prints as read"
-    );
-    assert!(rules_without_order(&written).is_empty());
 }
 
 #[test]
@@ -547,4 +512,10 @@ fn a_batch_keeps_the_orders_in_its_rule_snapshot_as_text() {
     let bad = written.replacen("name = ", "label_order = [\"name sideways\"]\nname = ", 1);
     let error = toml::from_str::<LabelSortRule>(&bad).unwrap_err();
     assert!(error.to_string().contains("\"sideways\""), "{error}");
+}
+
+#[test]
+fn a_new_rule_prints_as_read() {
+    let (_, workflows) = add_rule(BUNDLED_PARSER, ORDERED, "baru", NewRule::Empty).unwrap();
+    assert!(workflows.sort_rules[1].label_order.is_read());
 }

@@ -95,8 +95,8 @@ impl OpenDay {
                 Ok(())
             }
             SaveOutcome::Findings(findings) => Err(CliError::Findings(refusal(
-                &findings.errors,
-                &findings.warnings,
+                &findings.error_texts(),
+                &findings.warning_texts(),
                 options.quiet_ids,
             ))),
         }

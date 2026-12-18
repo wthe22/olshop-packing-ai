@@ -6,21 +6,17 @@ use std::collections::BTreeMap;
 use packing_engine::batch_record::{BatchFacts, batch_saved, read_findings};
 use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId, TrackingId};
 use packing_engine::label_order::LabelOrder;
-use packing_engine::record::{Datetime, InputPdf, LeftOutReason, Sha256};
+use packing_engine::record::{InputPdf, LeftOutReason, Sha256};
 use packing_engine::repeats::{Choices, SavedCopy, sort_out};
 use packing_engine::sorting::{Plan, PlanGroup, sort_batch};
 use testkit::{copy, slip_line};
 
 fn input(pdf: u8) -> InputPdf {
-    let time = Datetime::parse("2026-10-08T07:00:00+07:00").unwrap();
     InputPdf {
         pdf: PdfId::new(pdf),
         sha256: Sha256::try_from("c".repeat(64)).unwrap(),
         filename: format!("labels_{pdf}.pdf"),
-        size: 1,
         page_count: 3,
-        create_time: time.clone(),
-        modify_time: time,
     }
 }
 
@@ -117,17 +113,12 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
     assert_eq!(
         found,
         [
-            ("580000000000000001", "slip_total_differs", Some(1), Some(1)),
-            ("580000000000000002", "courier_unknown", Some(1), Some(2)),
-            (
-                "580000000000000003",
-                "tracking_id_missing",
-                Some(1),
-                Some(3)
-            ),
-            ("580000000000000006", "area_missing", Some(2), Some(3)),
-            ("580000000000000007", "ship_by_missing", Some(2), Some(4)),
-            ("580000000000000008", "page_unknown", Some(2), Some(5)),
+            ("580000000000000001", "qty_total_differs", Some(1), Some(1)),
+            ("580000000000000002", "unknown_courier", Some(1), Some(2)),
+            ("580000000000000003", "no_tracking_id", Some(1), Some(3)),
+            ("580000000000000006", "no_area", Some(2), Some(3)),
+            ("580000000000000007", "no_ship_by", Some(2), Some(4)),
+            ("580000000000000008", "unknown_page", Some(2), Some(6)),
         ],
         "an instant label's pickup code is its tracking ID: not warned for"
     );

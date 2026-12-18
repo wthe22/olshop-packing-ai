@@ -28,7 +28,7 @@ An order that still has two or more copies is a **repeat** ([duplicates](../app/
    the second's copies are repeats ([Repeated orders](../ui/duplicates.md#a-file-printed-again)).
 3. One copy of each repeat stays — the first in reading order when every copy prints the same, else the
    one the owner picks — or none, when the owner leaves the order out. The others are listed as left out
-   with the reason `repeat` and the copy kept (`repeat_none_kept` when none is).
+   with the reason `repeat` (`changed_copies` when no copy is kept).
 4. Each order is rebuilt from its kept copy alone: its pages, item lines and `Qty Total` check, so a doubled
    sum never shows as a false mismatch.
 
@@ -66,13 +66,13 @@ rest takes: no order is in two groups and none is in none.
   printed `Qty Total` is stored with the order, not with its content ([D-LABEL-15](../decisions/label.md)).
 - **Inside a group**, the orders are sorted by the group's label order, or the plan's when the group has
   none ([groups](../labels/groups.md#a-group-pdf), [D-RULES-9](../decisions/rules.md)); the read order, no
-  field, keeps them as read, and a rule saved before v0.10 with none uses the legacy order: the orders of
-  the same content, most first, then the content as text, name first ([D-RULES-10](../decisions/rules.md)).
+  field, keeps them as read. The legacy order, the orders of the same content, most first, then the content
+  as text, name first, is the order every rule had before v0.10 ([D-RULES-10](../decisions/rules.md)).
   Orders still tied keep their reading position. Orders with the same content are consecutive in the legacy
   order; another order may put them apart, in runs. A run of one content carries no number.
 - **Printing order** of the batch: group by group in plan order, order content by order content, order by
-  order; an order's pages in their own order. This is the order of the rows of `orders.csv`
-  ([files](../data/files.md#orderscsv)).
+  order; an order's pages in their own order. It is the `output_page` of each row of `pages.csv` within its
+  group ([files](../data/files.md#pagescsv)).
 - **File names**: `{batch}-{code} {name} x{count}.pdf` by the default file-name rule; two outputs of a
   batch cannot share a name.
 

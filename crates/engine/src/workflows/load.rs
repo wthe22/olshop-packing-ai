@@ -6,7 +6,7 @@ use std::ops::Range;
 use serde::de::DeserializeOwned;
 use toml::Spanned;
 
-use super::{PARSER_SCHEMA, Workflows, WorkflowsError, config_file, parser_file};
+use super::{CONFIG_SCHEMA, PARSER_SCHEMA, Workflows, WorkflowsError, config_file, parser_file};
 use crate::record::SCHEMA;
 use crate::schema::{Schema, SchemaFit};
 use crate::unknown::UnknownKey;
@@ -118,14 +118,13 @@ pub fn unknown_rules_keys(parser: &str, config: &str) -> Vec<(&'static str, Unkn
     .chain(named(
         super::CONFIG_FILE,
         config,
-        SCHEMA,
+        CONFIG_SCHEMA,
         config_file::unknown_keys,
     ))
     .collect()
 }
 
-/// Whether a TOML text names a `schema` newer than this copy writes in `config.toml` and
-/// `packing-app.toml`.
+/// Whether a TOML text names a `schema` newer than this copy writes in `packing-app.toml`.
 pub fn of_a_newer_version(text: &str) -> bool {
     newer_than(text, SCHEMA)
 }

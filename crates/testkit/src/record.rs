@@ -3,9 +3,11 @@
 
 use jiff::civil::date;
 use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId, TrackingId};
+use packing_engine::label_order::LabelOrder;
 use packing_engine::record::{
-    Area, BatchSaved, Datetime, InputPdf, ItemPick, LabelGroupRule, LabelSortRule, LeftOutCopy,
-    LeftOutReason, OrderContent, OutputFile, SavedFinding, SavedOrder, Sha256, Weight,
+    Area, BatchSaved, CopyRead, Datetime, FindingKind, InputPdf, ItemPick, LabelGroupRule,
+    LabelSortRule, LeftOutCopy, LeftOutReason, OrderContent, OutputFile, SavedFinding, SavedOrder,
+    Sha256, Weight,
 };
 
 pub fn time(text: &str) -> Datetime {
@@ -16,7 +18,7 @@ pub fn sha(letter: char) -> Sha256 {
     Sha256::try_from(letter.to_string().repeat(64)).expect("hex")
 }
 
-fn saved_order(id: &str, content: u16, group: &str, page: u16) -> SavedOrder {
+fn saved_order(id: &str, content: u16, group: &str, page: u16, pdf: u8) -> SavedOrder {
     SavedOrder {
         order_id: OrderId::new(id),
         tracking_id: Some(TrackingId::new(format!("JY{}", &id[8..]))),
@@ -31,30 +33,33 @@ fn saved_order(id: &str, content: u16, group: &str, page: u16) -> SavedOrder {
             district: Some("CONTOH TENGAH".into()),
         },
         weight: Weight::Grams(500),
-        pdf: PdfId::new(1),
+        pdf: PdfId::new(pdf),
         page_start: page,
         page_end: page,
         group: group.to_string(),
     }
 }
 
-/// Batch `number` of three orders read from input 1 (`sha('a')`): two of one content in group A,
-/// one in group B, a repeat left out, a warning; its outputs as given.
+/// The SHA-256 of test batch `number`'s input: `sha('a')` for batch 1, `sha('b')` for 2.
+pub fn input_sha(number: u8) -> Sha256 {
+    sha(char::from(b'a' + number - 1))
+}
+
+/// Batch `number` of three orders read from its input `number` ([`input_sha`]): two of one content
+/// in group A, one in group B, a repeat left out, a warning; its outputs as given.
 pub fn batch(number: u8, outputs: Vec<OutputFile>) -> BatchSaved {
+    let pdf = PdfId::new(number);
     BatchSaved {
         batch: BatchId::new(number),
         inputs: vec![InputPdf {
-            pdf: PdfId::new(1),
-            sha256: sha('a'),
+            pdf,
+            sha256: input_sha(number),
             filename: "labels_1.pdf".into(),
-            size: 1000,
             page_count: 4,
-            create_time: time("2026-10-07T07:00:00+07:00"),
-            modify_time: time("2026-10-07T07:01:00+07:00"),
         }],
         sort_rule: LabelSortRule {
             name: "default".into(),
-            label_order: None,
+            label_order: Some(LabelOrder::legacy()),
             label_groups: vec![
                 LabelGroupRule {
                     code: "A".into(),
@@ -89,25 +94,30 @@ pub fn batch(number: u8, outputs: Vec<OutputFile>) -> BatchSaved {
             },
         ],
         orders: vec![
-            saved_order("580000000000000001", 0, "A", 1),
-            saved_order("580000000000000003", 0, "A", 3),
-            saved_order("580000000000000002", 1, "Z", 2),
+            saved_order("580000000000000001", 0, "A", 1, number),
+            saved_order("580000000000000003", 0, "A", 3, number),
+            saved_order("580000000000000002", 1, "Z", 2, number),
         ],
         left_out_pages: Vec::new(),
         left_out: vec![LeftOutCopy {
             order_id: OrderId::new("580000000000000001"),
-            pdf: PdfId::new(1),
+            pdf,
             page_start: 4,
             page_end: 4,
-            reason: LeftOutReason::Repeat {
-                pdf: PdfId::new(1),
-                page_start: 1,
-            },
+            reason: LeftOutReason::Repeat { pdf, page_start: 1 },
+            read: CopyRead::default(),
         }],
         outputs,
         warnings: vec![SavedFinding {
-            pdf: Some(PdfId::new(1)),
-            text: "Slip total differs for JY0000000002: printed 3, lines add up to 2.".into(),
+            kind: FindingKind::new("qty_total_differs"),
+            pdf: Some(pdf),
+            page: Some(2),
+            order_id: Some(OrderId::new("580000000000000002")),
+            group: None,
+            answer: None,
+            text: "Slip total differs for JY0000000002: printed 1, lines add up to 2. Check that \
+                   order's slip when packing."
+                .into(),
         }],
         errors: Vec::new(),
     }

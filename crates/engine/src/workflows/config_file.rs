@@ -8,11 +8,10 @@ use serde::Deserialize;
 use toml::Spanned;
 
 use super::load::{File, position};
-use super::{Filter, GroupRule, SortRule, WorkflowsError};
+use super::{CONFIG_SCHEMA, Filter, GroupRule, SortRule, WorkflowsError};
 use crate::accounts::{Account, check_account_name, check_shop_name};
 use crate::ids::CourierCode;
 use crate::label_order::{LabelOrder, SortKey};
-use crate::record::SCHEMA;
 use crate::rules::{Condition, TextOp, parse_filter};
 use crate::unknown::{UnknownKey, unknown_toml_keys};
 
@@ -23,7 +22,7 @@ struct RawConfig {
     #[serde(default)]
     accounts: Vec<RawAccount>,
     #[serde(default)]
-    label_sort_rules: Vec<RawSortRule>,
+    sort_rules: Vec<RawSortRule>,
 }
 
 #[derive(Deserialize)]
@@ -38,8 +37,8 @@ struct RawSortRule {
     name: Spanned<String>,
     #[serde(default = "on")]
     enabled: bool,
-    label_order: Option<RawOrder>,
-    label_groups: Vec<RawGroup>,
+    order_by: Option<RawOrder>,
+    groups: Vec<RawGroup>,
 }
 
 /// A label order as written: `["total_quantity desc", "name asc"]`.
@@ -54,7 +53,7 @@ struct RawGroup {
     code: Spanned<String>,
     name: Spanned<String>,
     filter: Option<Spanned<String>>,
-    label_order: Option<RawOrder>,
+    order_by: Option<RawOrder>,
 }
 
 /// What `config.toml` holds, every check passed.
@@ -71,11 +70,11 @@ pub(super) fn unknown_keys(text: &str) -> Vec<UnknownKey> {
 
 pub(super) fn read(file: &File, codes: &[&CourierCode]) -> Result<Config, WorkflowsError> {
     let raw: RawConfig = file.parse()?;
-    file.check_schema(&raw.schema, SCHEMA, None)?;
+    file.check_schema(&raw.schema, CONFIG_SCHEMA, None)?;
     Ok(Config {
         delete_output_pdfs_after_days: file.days(raw.delete_output_pdfs_after_days.as_ref())?,
         accounts: file.accounts(&raw.accounts)?,
-        sort_rules: file.sort_rules(&raw.label_sort_rules, codes)?,
+        sort_rules: file.sort_rules(&raw.sort_rules, codes)?,
     })
 }
 
@@ -134,25 +133,27 @@ impl File<'_> {
                     format!("sort rule {name:?}: a name of its own"),
                 ));
             }
-            if entry.label_groups.is_empty() {
+            if entry.groups.is_empty() {
                 return Err(self.error(
                     &entry.name.span(),
                     format!("sort rule {name:?} has no label group"),
                 ));
             }
             let mut groups = Vec::new();
-            for (index, group) in entry.label_groups.iter().enumerate() {
-                let last = index + 1 == entry.label_groups.len();
+            for (index, group) in entry.groups.iter().enumerate() {
+                let last = index + 1 == entry.groups.len();
                 groups.push(self.group(group, &groups, last, codes)?);
             }
-            let label_order = match &entry.label_order {
-                Some(raw) => self.label_order(raw)?,
-                None => LabelOrder::legacy(),
+            let Some(order_by) = &entry.order_by else {
+                return Err(self.error(
+                    &entry.name.span(),
+                    format!("sort rule {name:?} has no order_by"),
+                ));
             };
             rules.push(SortRule {
                 name: name.clone(),
                 enabled: entry.enabled,
-                label_order,
+                label_order: self.label_order(order_by)?,
                 groups,
             });
         }
@@ -207,7 +208,7 @@ impl File<'_> {
                 ));
             }
         };
-        let label_order = match &raw.label_order {
+        let label_order = match &raw.order_by {
             Some(raw) => Some(self.label_order(raw)?),
             None => None,
         };
@@ -225,7 +226,7 @@ impl File<'_> {
         for text in texts {
             text.get_ref()
                 .parse::<SortKey>()
-                .map_err(|error| self.error(&text.span(), format!("label_order: {error}")))?;
+                .map_err(|error| self.error(&text.span(), format!("order_by: {error}")))?;
         }
         LabelOrder::parse(
             texts
@@ -234,7 +235,7 @@ impl File<'_> {
                 .collect::<Vec<_>>()
                 .as_slice(),
         )
-        .map_err(|error| self.error(&raw.span(), format!("label_order: {error}")))
+        .map_err(|error| self.error(&raw.span(), format!("order_by: {error}")))
     }
 
     fn filter(

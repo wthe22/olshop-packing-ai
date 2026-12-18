@@ -152,7 +152,7 @@ stored inputs by the migration the owner starts (D-APP-33), straight into `order
 **Why.** The owner's request: the area is on every label, and as printed it is the label's own truth;
 normalising would be a guess the owner did not ask for.
 
-**Applies to.** [reading](../labels/reading.md#the-receivers-area), [files](../data/files.md#orderscsv).
+**Applies to.** [reading](../labels/reading.md#the-receivers-area), [files](../data/files.md#pagescsv).
 
 ## D-LABEL-27 — The weight is read as printed, in grams
 
@@ -163,7 +163,7 @@ rest is unreliable or of no use to the owner.
 
 **Why.** The owner's request: the weight is worth keeping; it is on every label but the instant ones.
 
-**Applies to.** [reading](../labels/reading.md#the-weight), [files](../data/files.md#orderscsv), [Search](../ui/search.md).
+**Applies to.** [reading](../labels/reading.md#the-weight), [files](../data/files.md#pagescsv), [Search](../ui/search.md).
 
 ## D-LABEL-28 — A packing list stops the batch
 

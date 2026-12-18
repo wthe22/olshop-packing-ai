@@ -11,7 +11,7 @@ use regex::Regex;
 
 use crate::ledger::account_of;
 use crate::record::{Batch, Order, pages};
-use crate::{BatchSummaryCheck, Findings};
+use crate::{About, BatchSummaryCheck, Findings, MISSING};
 
 fn counts_re() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
@@ -52,7 +52,7 @@ pub(crate) fn check_batch_summary(
         .file_name()
         .map_or_else(String::new, |name| name.to_string_lossy().to_string());
     if !path.is_file() {
-        findings.error(format!("{file} was not written"));
+        findings.error(MISSING, About::Batch, format!("{file} was not written"));
         return;
     }
     let mut mine = batch.clone();
@@ -73,7 +73,11 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
         doc.extract_text(&pages).ok()
     });
     let Some(text) = text else {
-        findings.error(format!("{file} cannot be read as text"));
+        findings.error(
+            MISSING,
+            About::Batch,
+            format!("{file} cannot be read as text"),
+        );
         return;
     };
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -102,15 +106,17 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
         .sum();
 
     let mut compare = |what: &str, re: &Regex, want: [u64; 3]| match re.captures(&text) {
-        None => findings.error(format!("{file} prints no {what}")),
+        None => findings.error(MISSING, About::Batch, format!("{file} prints no {what}")),
         Some(caps) => {
             let printed: Vec<u64> = (1..=3)
                 .map(|i| caps[i].parse().unwrap_or(u64::MAX))
                 .collect();
             if printed != want {
-                findings.error(format!(
-                    "{file} prints the {what} {printed:?}, the record says {want:?}"
-                ));
+                findings.error(
+                    MISSING,
+                    About::Batch,
+                    format!("{file} prints the {what} {printed:?}, the record says {want:?}"),
+                );
             }
         }
     };
@@ -131,11 +137,15 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
         .map(|caps| Some([caps[1].parse().ok()?, caps[2].parse().ok()?]))
         .collect();
     if printed.len() != groups.len() {
-        findings.error(format!(
-            "{file} prints {} group bars, the record has {} group PDFs",
-            printed.len(),
-            groups.len()
-        ));
+        findings.error(
+            MISSING,
+            About::Batch,
+            format!(
+                "{file} prints {} group bars, the record has {} group PDFs",
+                printed.len(),
+                groups.len()
+            ),
+        );
     }
     for (at, group) in groups.iter().enumerate() {
         let orders: Vec<&Order> = shown
@@ -146,7 +156,7 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
         let want = [orders.len() as u64, units(shown, &orders)];
         let printed = printed.get(at).copied().flatten();
         if printed != Some(want) {
-            findings.error(format!(
+            findings.error(MISSING, About::Batch, format!(
                 "{file} prints the orders and units {printed:?} for {}, the record says {want:?}",
                 group.file
             ));

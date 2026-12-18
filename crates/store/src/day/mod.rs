@@ -1,33 +1,69 @@
-//! A date as its three files hold it (files.md): the live batches with their marks, every input
-//! stored in the date folder and the reprints an older version made. Every decision is taken from
-//! it, and each change makes the next value a commit writes whole.
+//! A date as its six files hold it (files.md): the live batches with their marks and every input
+//! stored in the date folder. Every decision is taken from it, and each change makes the next value
+//! a commit writes.
 
-mod contents_toml;
+mod batch_read;
+mod checksum_toml;
+mod contents_csv;
+mod csv;
 mod day_toml;
-mod numbered;
-mod orders_csv;
+pub(crate) mod numbered;
+mod pages_csv;
+mod problems_toml;
 mod read;
+mod seal;
+mod summary_toml;
 mod texts;
+pub(crate) mod v3;
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use jiff::civil::Date;
-use packing_engine::ids::{BatchId, OrderId, PdfId};
+use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{BatchSaved, Datetime, InputPdf, Sha256, input_shops};
 
 use crate::StoreError;
 
-pub(crate) use contents_toml::auto_increment_of;
-pub(crate) use day_toml::sealed;
-pub use day_toml::{DAY_TOML_SCHEMA, unseal};
-pub(crate) use day_toml::{body_of, seal_holds};
-pub use orders_csv::ORDERS_CSV_SCHEMA;
+pub use checksum_toml::CHECKSUM_TOML_SCHEMA;
+pub(crate) use checksum_toml::named as checksum_named;
+pub use contents_csv::ORDER_CONTENTS_CSV_SCHEMA;
+pub use day_toml::DAY_TOML_SCHEMA;
+pub use numbered::Numbered;
+pub use pages_csv::PAGES_CSV_SCHEMA;
+pub use problems_toml::{PROBLEM_TYPES, PROBLEMS_TOML_SCHEMA, VERIFIER_TYPES};
 pub use read::{Damage, DateText, read_day, read_day_head};
+pub use seal::unseal;
+pub(crate) use seal::{seal_holds, sealed};
+pub use summary_toml::{
+    BatchSummary, ContentSummary, CourierCount, GroupSummary, InputSummary, PageCount,
+    SUMMARY_TOML_SCHEMA, ShopSummary, SummaryToml, read_summary,
+};
 pub(crate) use texts::texts;
 
 pub const DAY_TOML: &str = "day.toml";
+pub const PAGES_CSV: &str = "pages.csv";
+pub const ORDER_CONTENTS_CSV: &str = "order-contents.csv";
+pub const PROBLEMS_TOML: &str = "problems.toml";
+pub const SUMMARY_TOML: &str = "summary.toml";
+pub const CHECKSUM_TOML: &str = "checksum.toml";
+/// The files of a date before 4.0, taken out by the migration.
 pub const ORDERS_CSV: &str = "orders.csv";
 pub const ORDER_CONTENTS_TOML: &str = "order-contents.toml";
+
+/// The files `checksum.toml` names.
+pub const CHECKED_FILES: [&str; 3] = [PAGES_CSV, ORDER_CONTENTS_CSV, PROBLEMS_TOML];
+
+/// Every file a date's records are, of 4.0 and before: none is an input or an output.
+pub const RECORD_FILES: [&str; 8] = [
+    PAGES_CSV,
+    ORDER_CONTENTS_CSV,
+    PROBLEMS_TOML,
+    SUMMARY_TOML,
+    CHECKSUM_TOML,
+    ORDERS_CSV,
+    ORDER_CONTENTS_TOML,
+    DAY_TOML,
+];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Day {
@@ -38,11 +74,8 @@ pub struct Day {
     /// The shops of the orders written from each input, by name, as `day.toml` keeps them (an input
     /// with none has no entry). Kept up to date by every change of the live batches.
     pub input_shops: BTreeMap<PdfId, Vec<String>>,
-    /// The reprints an older version made, kept as `day.toml` holds them: nothing reads them, and
-    /// every change of the date writes them back unchanged until a migration takes them out.
-    pub reprints: Vec<Reprint>,
-    /// The next `OrderContentID`: never one given before on the date.
-    next_content: u16,
+    /// The next `OrderContentID`: the highest the date holds + 1.
+    pub(crate) next_content: u16,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -61,14 +94,6 @@ pub struct LiveBatch {
     pub printed: BTreeSet<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Reprint {
-    pub number: u8,
-    pub file: String,
-    /// In printing order.
-    pub order_ids: Vec<OrderId>,
-}
-
 impl Day {
     pub fn new(date: Date) -> Self {
         Self {
@@ -76,7 +101,6 @@ impl Day {
             live: BTreeMap::new(),
             inputs: BTreeMap::new(),
             input_shops: BTreeMap::new(),
-            reprints: Vec::new(),
             next_content: 1,
         }
     }
@@ -143,7 +167,12 @@ impl Day {
                         input.pdf
                     )));
                 }
-                Some(_) => {}
+                Some(_) => {
+                    return Err(rejected(format!(
+                        "input {} is of another live batch",
+                        input.pdf
+                    )));
+                }
                 None if self.pdf_of(&input.sha256).is_some() => {
                     return Err(rejected(format!(
                         "the SHA-256 of input {} has another number",
@@ -204,7 +233,7 @@ impl Day {
 
     /// A live batch's orders read again from its stored inputs (step 21): its inputs, sort rule,
     /// outputs, times and marks stay.
-    pub fn read_again(&mut self, saved: BatchSaved) -> Result<(), StoreError> {
+    pub fn correct(&mut self, saved: BatchSaved) -> Result<(), StoreError> {
         let Some(earlier) = self.live.remove(&saved.batch) else {
             return Err(rejected(format!("batch {} is not live", saved.batch)));
         };
@@ -215,7 +244,7 @@ impl Day {
             let batch = saved.batch;
             self.live.insert(batch, earlier);
             return Err(rejected(format!(
-                "batch {batch} read again names other inputs, sort rule or outputs"
+                "batch {batch} corrected names other inputs, sort rule or outputs"
             )));
         }
         let content_ids = self.content_ids(&saved, Some(&earlier));

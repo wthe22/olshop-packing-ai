@@ -137,5 +137,5 @@ over.
 
 - The Sort screen's Warnings card, under its groups, counts the copies left out: *14 repeated copies left
   out ▸* opens the same table as New batch and the Day card; **Back** returns to the file list.
-- `day.toml` keeps every copy the saved batch left out; its Day card shows **14 copies left out ▸**, and
+- `pages.csv` keeps every copy the saved batch left out, its reason in `problems.toml`; its Day card shows **14 copies left out ▸**, and
   an amend opens with each repeat's kept copy picked.

@@ -1,6 +1,5 @@
-//! The sort rule chosen on the Plan screen and a plan changed for one batch, Check data's legacy
-//! order written into the rules that hold none, a read's stop named under its file, and two files
-//! with the same orders marked.
+//! The sort rule chosen on the Plan screen and a plan changed for one batch, a read's stop named
+//! under its file, and two files with the same orders marked.
 
 use std::fs;
 
@@ -14,21 +13,22 @@ use super::super::read::{Reading, read_into_draft};
 use super::super::views::PlanEdit;
 use super::{date, edit, read, read_with, save, skipped, started};
 use crate::commands::batch::{amend_start, checked, sort_rules_of};
-use crate::commands::rules::{legacy_orders, without_label_order};
 use crate::settings;
 
 const SECOND_RULE: &str = "
-[[label_sort_rules]]
+[[sort_rules]]
 name = \"default\"
+order_by = []
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = \"Z\"
 name = \"Lainnya\"
 
-[[label_sort_rules]]
+[[sort_rules]]
 name = \"harian\"
+order_by = []
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = \"H\"
 name = \"Harian\"
 ";
@@ -120,10 +120,10 @@ fn a_custom_batchs_amend_keeps_its_label_order_as_saved() {
     };
     let config = program.path().join("data").join(CONFIG_FILE);
     let text = fs::read_to_string(&config).unwrap();
-    let by_name = "label_order = [\"name desc\"]";
+    let by_name = "order_by = [\"name desc\"]";
     let rule = format!(
-        "\n[[label_sort_rules]]\nname = \"harian\"\n{by_name}\n\n\
-         [[label_sort_rules.label_groups]]\ncode = \"H\"\nname = \"Harian\"\n"
+        "\n[[sort_rules]]\nname = \"harian\"\n{by_name}\n\n\
+         [[sort_rules.groups]]\ncode = \"H\"\nname = \"Harian\"\n"
     );
     fs::write(&config, format!("{text}{rule}")).unwrap();
     read_with(&state, "harian").unwrap();
@@ -141,7 +141,7 @@ fn a_custom_batchs_amend_keeps_its_label_order_as_saved() {
 
     let changed = fs::read_to_string(&config)
         .unwrap()
-        .replace(by_name, "label_order = [\"order_id asc\"]");
+        .replace(by_name, "order_by = [\"order_id asc\"]");
     fs::write(&config, changed).unwrap();
     let amend = amend_start(&state, date(), BatchId::new(1), |_| {}).unwrap();
     assert_eq!(amend.read.plan.sort_rule, "Custom - Batch 1");
@@ -161,42 +161,6 @@ fn batch_order(state: &crate::AppState) -> Vec<SortKey> {
 
 fn name_desc() -> SortKey {
     SortKey::new(SortField::Name, Direction::Descending)
-}
-
-#[test]
-fn check_data_writes_the_legacy_order_into_the_rules_that_hold_none() {
-    let Some((program, state, _guard)) = started("app-rule-orders") else {
-        return skipped();
-    };
-    assert!(without_label_order(&state).unwrap().is_empty(), "no rule");
-    let config = program.path().join("data").join(CONFIG_FILE);
-    let text = fs::read_to_string(&config).unwrap();
-    fs::write(&config, format!("{text}{SECOND_RULE}")).unwrap();
-    assert_eq!(without_label_order(&state).unwrap(), ["default", "harian"]);
-    read(&state);
-    assert_eq!(batch_order(&state), legacy(), "until then, as before");
-
-    legacy_orders(&state).unwrap();
-    assert!(without_label_order(&state).unwrap().is_empty());
-    let written = fs::read_to_string(&config).unwrap();
-    let line = "label_order = [\"content_orders desc\", \"order_content asc\"]";
-    let lines = written.lines().filter(|text| *text == line).count();
-    assert_eq!(lines, 2, "{written}");
-    let (_, workflows) = settings::workflows(state.program()).unwrap();
-    let orders: Vec<&[SortKey]> = workflows
-        .sort_rules
-        .iter()
-        .map(|rule| rule.label_order.keys())
-        .collect();
-    assert_eq!(orders, [legacy(), legacy()], "each prints as before");
-}
-
-/// The order of a rule whose file has none, until Check data writes it in.
-fn legacy() -> Vec<SortKey> {
-    vec![
-        SortKey::new(SortField::ContentOrders, Direction::Descending),
-        SortKey::new(SortField::OrderContent, Direction::Ascending),
-    ]
 }
 
 #[test]

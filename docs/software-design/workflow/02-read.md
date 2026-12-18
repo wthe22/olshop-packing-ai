@@ -63,7 +63,8 @@ Pages are walked once, in reading order, page order ([duplicates](../app/duplica
 **Left out** ([D-APP-59](../decisions/app.md)), never a stop: a page headed *Packing List*; the first page of
 an input that would continue a copy (*Not a label*); a label page with no Order ID found or typed; a
 continuation page with another order's Order ID. The pages that continue a page left out go with it. They
-are kept with the batch in `day.toml` (`left_out_pages`) and listed on the Day card.
+are kept as their rows in `pages.csv`, in no group, their reason in `problems.toml`, and listed on the Day
+card.
 
 **Warnings:** a copy with no slip table (saved with no items, so it goes to the rest group); a label whose
 slip is on the next page (a split label).

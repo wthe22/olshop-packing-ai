@@ -3,12 +3,14 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use packing_engine::record::{ORDER_CONTENTS_SCHEMA, SCHEMA};
+use packing_engine::record::SCHEMA;
 use packing_engine::schema::Schema;
-use packing_engine::workflows::{CONFIG_FILE, PARSER_FILE, PARSER_SCHEMA};
+use packing_engine::workflows::{CONFIG_FILE, CONFIG_SCHEMA, PARSER_FILE, PARSER_SCHEMA};
 use packing_pdf::PDFIUM_VERSION;
 use packing_store::{
-    DAY_TOML, DAY_TOML_SCHEMA, ORDER_CONTENTS_TOML, ORDERS_CSV, ORDERS_CSV_SCHEMA, migrated_schemas,
+    CHECKSUM_TOML, CHECKSUM_TOML_SCHEMA, DAY_TOML, DAY_TOML_SCHEMA, ORDER_CONTENTS_CSV,
+    ORDER_CONTENTS_CSV_SCHEMA, PAGES_CSV, PAGES_CSV_SCHEMA, PROBLEMS_TOML, PROBLEMS_TOML_SCHEMA,
+    SUMMARY_TOML, SUMMARY_TOML_SCHEMA, migrated_schemas,
 };
 
 use serde::Serialize;
@@ -208,10 +210,13 @@ pub struct FileSchema {
 pub fn about() -> About {
     let schemas = [
         (DAY_TOML, DAY_TOML_SCHEMA, migrated_schemas()),
-        (ORDERS_CSV, ORDERS_CSV_SCHEMA, Vec::new()),
-        (ORDER_CONTENTS_TOML, ORDER_CONTENTS_SCHEMA, Vec::new()),
+        (PAGES_CSV, PAGES_CSV_SCHEMA, Vec::new()),
+        (ORDER_CONTENTS_CSV, ORDER_CONTENTS_CSV_SCHEMA, Vec::new()),
+        (PROBLEMS_TOML, PROBLEMS_TOML_SCHEMA, Vec::new()),
+        (SUMMARY_TOML, SUMMARY_TOML_SCHEMA, Vec::new()),
+        (CHECKSUM_TOML, CHECKSUM_TOML_SCHEMA, Vec::new()),
         (PARSER_FILE, PARSER_SCHEMA, vec![Schema::new(1, 0)]),
-        (CONFIG_FILE, SCHEMA, Vec::new()),
+        (CONFIG_FILE, CONFIG_SCHEMA, vec![Schema::new(1, 0)]),
         (APP_FILE, SCHEMA, Vec::new()),
     ];
     About {

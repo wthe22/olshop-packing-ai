@@ -2,51 +2,23 @@ use std::cell::RefCell;
 use std::fs;
 
 use jiff::civil::date;
-use packing_engine::record::OutputFile;
-use packing_engine::workflows::{BUNDLED_CONFIG, PARSER_FILE, load_workflows};
-use packing_store::{DateFolder, ORDERS_CSV, sha256_of, unseal};
+use packing_engine::workflows::{BUNDLED_CONFIG, CONFIG_FILE, PARSER_FILE, load_workflows};
+use packing_store::{DateFolder, ORDERS_CSV, PAGES_CSV};
 use testkit::TempDir;
 
 use super::*;
 use crate::commands::read_only::open_read_only;
 use crate::commands::start::{start_information, use_folder};
-use crate::{settings, testing};
+use crate::settings;
 
-/// A data folder with one batch saved on 2026-10-07, its `day.toml` as schema 3.0 wrote it.
+/// A data folder with one batch saved on 2026-10-07 by 3.2, its input not there.
 fn old_folder(tag: &str) -> (TempDir, AppState, DateFolder) {
     let program = TempDir::new(tag);
     let dir = settings::set_data_dir(program.path(), &program.path().join("data")).unwrap();
     let folder = DateFolder::new(&dir, date(2026, 10, 7));
-    let output = |file: &str, group: &str| OutputFile {
-        file: file.into(),
-        group: Some(group.into()),
-    };
-    let outputs = vec![
-        output("1-A Sepatu x2.pdf", "A"),
-        output("1-Z Lainnya x1.pdf", "Z"),
-    ];
-    testing::save(&folder, testkit::batch(1, outputs));
-    as_schema_3_0(&folder);
+    testkit::written_by_3_2(folder.dir());
     let state = AppState::new(program.path().to_path_buf());
     (program, state, folder)
-}
-
-/// `folder`'s `day.toml` as schema 3.0 wrote it: no `shops`, sealed again.
-fn as_schema_3_0(folder: &DateFolder) {
-    let path = folder.dir().join("day.toml");
-    let text = fs::read_to_string(&path).unwrap();
-    let (body, _) = unseal(&text).unwrap();
-    let old: String = body
-        .replace("schema = \"3.2\"", "schema = \"3.0\"")
-        .lines()
-        .filter(|line| !line.starts_with("shops = "))
-        .map(|line| format!("{line}\n"))
-        .collect();
-    let scratch = folder.dir().join("scratch.txt");
-    fs::write(&scratch, &old).unwrap();
-    let seal = sha256_of(&scratch).unwrap();
-    fs::remove_file(&scratch).unwrap();
-    fs::write(&path, format!("{old}# sha256: {seal}\n")).unwrap();
 }
 
 fn day_toml(folder: &DateFolder) -> String {
@@ -61,11 +33,12 @@ fn start_names_the_files_and_writes_nothing_before_the_answer() {
     assert_eq!(
         info.migration,
         Some(Migration {
-            to: "3.2".into(),
+            to: "4.0".into(),
             parser: None,
+            config: None,
             files: vec![MigrationFile {
                 date: "2026-10-07".into(),
-                schema: "3.0".into(),
+                schema: "3.2".into(),
                 reason: None,
             }],
         })
@@ -97,8 +70,10 @@ fn migrate_writes_each_date_again_and_tells_its_progress() {
     assert_eq!(left.files, []);
     assert_eq!(*told.borrow(), [(0, 1)]);
     let text = day_toml(&folder);
-    assert!(text.starts_with("schema = \"3.2\"\n"), "{text}");
-    assert!(text.contains("shops = [\"Toko Alfa\"]"), "{text}");
+    assert!(text.starts_with("schema = \"4.0\"\n"), "{text}");
+    assert!(!folder.dir().join(ORDERS_CSV).exists());
+    let pages = fs::read_to_string(folder.dir().join(PAGES_CSV)).unwrap();
+    assert!(pages.contains("Toko Alfa"), "{pages}");
     assert_eq!(pending(&state).unwrap(), None);
 }
 
@@ -109,7 +84,7 @@ fn a_date_that_cannot_be_migrated_stays_and_says_why_while_the_others_go_on() {
     fs::create_dir_all(other.dir()).unwrap();
     fs::write(
         other.dir().join("day.toml"),
-        "schema = \"3.0\"\nnot toml [\n",
+        "schema = \"3.2\"\nnot toml [\n",
     )
     .unwrap();
     start_information(&state).unwrap();
@@ -117,7 +92,7 @@ fn a_date_that_cannot_be_migrated_stays_and_says_why_while_the_others_go_on() {
     assert_eq!(left.files.len(), 1);
     assert_eq!(left.files[0].date, "2026-10-08");
     assert!(left.files[0].reason.is_some());
-    assert!(day_toml(&folder).starts_with("schema = \"3.2\"\n"));
+    assert!(day_toml(&folder).starts_with("schema = \"4.0\"\n"));
     assert!(
         fs::read_to_string(other.dir().join("day.toml"))
             .unwrap()
@@ -134,8 +109,9 @@ fn a_date_whose_orders_were_changed_outside_the_program_is_migrated_as_it_is() {
     start_information(&state).unwrap();
     let left = migrate(&state, &|_, _| ()).unwrap();
     assert!(left.files.is_empty());
-    assert!(day_toml(&folder).starts_with("schema = \"3.2\"\n"));
-    assert!(fs::read_to_string(&csv).unwrap().contains("Toko Beta"));
+    assert!(day_toml(&folder).starts_with("schema = \"4.0\"\n"));
+    let pages = fs::read_to_string(folder.dir().join(PAGES_CSV)).unwrap();
+    assert!(pages.contains("Toko Beta") && !pages.contains("Toko Alfa"));
 }
 
 #[test]
@@ -171,8 +147,8 @@ fn old_parser_folder(tag: &str, text: &str) -> (TempDir, AppState, PathBuf) {
     (program, state, dir)
 }
 
-fn parser_migration(backup: &str) -> ParserMigration {
-    ParserMigration {
+fn parser_migration(backup: &str) -> RulesMigration {
+    RulesMigration {
         schema: "1.0".into(),
         to: "2.0".into(),
         backup: backup.into(),
@@ -187,8 +163,9 @@ fn a_parser_of_format_1_0_is_named_at_start_and_read_in_memory() {
     assert_eq!(
         info.migration,
         Some(Migration {
-            to: "3.2".into(),
+            to: "4.0".into(),
             parser: Some(parser_migration("parser 1.0.toml")),
+            config: None,
             files: vec![],
         })
     );
@@ -272,7 +249,7 @@ fn a_parser_that_cannot_be_converted_is_left_as_it_is_and_the_dates_go_on() {
     assert_eq!(left.files, []);
     assert_eq!(fs::read_to_string(dir.join(PARSER_FILE)).unwrap(), bad);
     assert!(!dir.join("parser 1.0.toml").exists());
-    assert!(day_toml(&folder).starts_with("schema = \"3.2\"\n"));
+    assert!(day_toml(&folder).starts_with("schema = \"4.0\"\n"));
 }
 
 #[test]
@@ -292,4 +269,89 @@ fn a_parser_that_cannot_be_converted_is_shown_as_a_rules_fault() {
     );
     assert!(fault.text.contains("(open"), "{}", fault.text);
     assert!(fault.line > 0);
+}
+
+/// The last 1.0 `config.toml`: an account, a rule with its label order and one without.
+const CONFIG_1_0: &str = "schema = \"1.0\"\n\n[[accounts]]\nname = \"Toko Alfa\"\nshops = [\"Toko Alfa\"]\n\n\
+    # Sepatu first.\n[[label_sort_rules]]\nname = \"harian\"\nlabel_order = [\"name asc\"]\n\n\
+    [[label_sort_rules.label_groups]]\ncode = \"A\"\nname = \"Sepatu\"\nfilter = 'name contains \"sepatu\"'\n\n\
+    [[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n\n\
+    [[label_sort_rules]]\nname = \"lama\"\n\n\
+    [[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n";
+
+#[test]
+fn a_config_of_format_1_0_is_read_in_memory_named_at_start_and_migrated_beside_its_backup() {
+    let (program, state, folder) = old_folder("app-migrate-config");
+    let dir = folder.dir().parent().unwrap().to_path_buf();
+    fs::write(dir.join(CONFIG_FILE), CONFIG_1_0).unwrap();
+    let info = start_information(&state).unwrap();
+    assert_eq!(
+        info.migration.unwrap().config,
+        Some(RulesMigration {
+            schema: "1.0".into(),
+            to: "2.0".into(),
+            backup: "config 1.0.toml".into(),
+            reason: None,
+        })
+    );
+    let (_, rules) = settings::workflows(program.path()).unwrap();
+    let names: Vec<&str> = rules
+        .sort_rules
+        .iter()
+        .map(|rule| rule.name.as_str())
+        .collect();
+    assert_eq!(names, ["harian", "lama"], "read in memory");
+    assert!(settings::rules_fault(program.path()).is_none());
+    let edit = settings::change_accounts(program.path(), |_| Ok(()));
+    assert!(edit.unwrap_err().contains("config.toml is of format 1.0"));
+
+    let left = migrate(&state, &|_, _| ()).unwrap();
+    assert_eq!((left.config, left.files), (None, vec![]));
+    assert_eq!(
+        fs::read_to_string(dir.join("config 1.0.toml")).unwrap(),
+        CONFIG_1_0
+    );
+    let now = fs::read_to_string(dir.join(CONFIG_FILE)).unwrap();
+    assert!(now.starts_with("schema = \"2.0\""), "{now}");
+    assert!(now.contains("# Sepatu first.\n[[sort_rules]]"), "{now}");
+    assert!(!now.contains("label_"), "{now}");
+    let (_, after) = settings::workflows(program.path()).unwrap();
+    let orders = |rules: &packing_engine::workflows::Workflows| -> Vec<Vec<String>> {
+        (rules.sort_rules.iter())
+            .map(|rule| rule.label_order.texts())
+            .collect()
+    };
+    assert_eq!(
+        orders(&after),
+        orders(&rules),
+        "the same orders, the legacy one written in"
+    );
+    assert_eq!(pending(&state).unwrap(), None);
+}
+
+#[test]
+fn a_config_that_cannot_be_converted_is_left_as_it_is_with_why() {
+    let (program, state, folder) = old_folder("app-migrate-config-bad");
+    let dir = folder.dir().parent().unwrap().to_path_buf();
+    start_information(&state).unwrap();
+    let bad = CONFIG_1_0.replace(
+        "name contains",
+        "courier equals \"nobody\" and name contains",
+    );
+    fs::write(dir.join(CONFIG_FILE), &bad).unwrap();
+    let fault = settings::rules_fault(program.path()).unwrap();
+    assert_eq!(fault.file, CONFIG_FILE);
+    assert!(
+        (fault.reason).starts_with("config.toml 1.0 could not be migrated: "),
+        "{}",
+        fault.reason
+    );
+    let left = migrate(&state, &|_, _| ()).unwrap();
+    assert!(left.config.unwrap().reason.unwrap().contains("nobody"));
+    assert_eq!(fs::read_to_string(dir.join(CONFIG_FILE)).unwrap(), bad);
+    assert!(!dir.join("config 1.0.toml").exists());
+    assert!(
+        day_toml(&folder).starts_with("schema = \"4.0\"\n"),
+        "the dates go on"
+    );
 }

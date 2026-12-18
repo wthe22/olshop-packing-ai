@@ -17,13 +17,15 @@ name and a line under it) and its control at the right, then the table *Version 
 │ │ make an output PDF again.                                                             │ │
 │ │ Check data                                                                     [View] │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.11.0-alpha.3 — Sorts the day's input PDFs into group PDFs to print       │ │
-│ │ Version v0.11.0-alpha.3 · Built 2026-12-10 10:52 · PDFium chromium/7881, a row each   │ │
+│ │ ◈ Packing v0.11.0-alpha.4 — Sorts the day's input PDFs into group PDFs to print       │ │
+│ │ Version v0.11.0-alpha.4 · Built 2026-12-19 10:52 · PDFium chromium/7881, a row each   │ │
 │ │ Changelog                                                            [View Changelog] │ │
 │ VERSION SUPPORT                                                                           │
 │ │ FILE                      VERSION                         MIGRATION                   │ │
-│ │ day.toml                  3.1 (v0.8.0 or later)           3.0 (v0.8.0)                │ │
-│ │ orders.csv                2.1 (v0.8.0 or later)           None                        │ │
+│ │ day.toml                  4.0 (v0.11.0-alpha.4 or later)  3.0 (v0.8.0)                │ │
+│ │                                                           3.1 (v0.9.0)                │ │
+│ │                                                           3.2 (v0.10.0 – v0.11.0-al…  │ │
+│ │ pages.csv                 1.0 (v0.11.0-alpha.4 or later)  None                        │ │
 │ │ …, a row each stored file                                                             │ │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -53,24 +55,25 @@ written relative to it) and opens the folder as at start
 
 ## Version support
 
-The stored files, a row each in the program's order (`day.toml`, `orders.csv`, `order-contents.toml`,
-`parser.toml`, `config.toml`, `packing-app.toml`), under the column heads *File*, *Version* and *Migration*
+The stored files, a row each in the program's order (`day.toml`, `pages.csv`, `order-contents.csv`,
+`problems.toml`, `summary.toml`, `checksum.toml`, `parser.toml`, `config.toml`, `packing-app.toml`), under the column heads *File*, *Version* and *Migration*
 ([D-UI-32](../decisions/ui-screens.md)):
 
-- **Version**: the schema this copy writes, `3.1`, and after it, muted, *(v0.8.0 or later)*: the version that
+- **Version**: the schema this copy writes, `4.0`, and after it, muted, *(v0.11.0-alpha.4 or later)*: the version that
   raised the file's major number last, so the oldest Packing whose saved file this copy reads. It comes from
   the record in the note of `app/CHANGELOG.md`, which the tests hold to the code
   ([D-APP-49](../decisions/versions.md)); the schema from the program.
 - **Migration**: the older schemas of the file this copy can migrate, oldest first, as the program says:
-  `day.toml` *3.0*, which **Migrate** at the start writes again as `3.1`
-  ([D-APP-51](../decisions/versions.md)); the date's other two files are written again with it. After
+  `day.toml` *3.0*, *3.1* and *3.2*, which **Migrate** at the start writes again as `4.0` with the date's
+  other five files ([D-APP-51](../decisions/versions.md)); `parser.toml` and `config.toml` *1.0*, written
+  as `2.0`. After
   each, muted, the Packing versions that saved it: *(v0.8.0)*, or a range in a test build, *(v0.8.0 –
   v0.9.0-alpha.6)*. It runs from the version that raised it (the record's line of its Y, of its X for
   `X.0`) to the build or release before the next Y's raise; the record has a line for each Y of
   `day.toml`, which the tests hold to the code. *None*,
-  muted, when this copy can migrate none of the file's older schemas: `orders.csv` and
-  `order-contents.toml` have had no other version in a data folder this copy reads, the three settings
-  files no other, and a file of an older major is not read at all ([D-APP-34](../decisions/versions.md)).
+  muted, when this copy can migrate none of the file's older schemas: the date's other five files and
+  `packing-app.toml` have had no other version, and a file of an older major is not read at all
+  ([D-APP-34](../decisions/versions.md)).
 
 ## The version
 

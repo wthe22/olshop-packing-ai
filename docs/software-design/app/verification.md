@@ -2,16 +2,16 @@
 
 Wrong code could copy a page twice, drop one, put an order in two group PDFs, write the pages in the wrong
 order, or print a wrong count. **The verifier**, crate `packing-verify`, checks every output against the
-`day.toml`, `orders.csv` and `order-contents.toml` about to be committed, before the commit ([D-APP-12](../decisions/app.md)). Which invariant
-each check proves is the [verification matrix](../workflow/README.md#verification-matrix).
+date's [files](../data/files.md) about to be committed, before the commit ([D-APP-12](../decisions/app.md)).
+Which invariant each check proves is the [verification matrix](../workflow/README.md#verification-matrix).
 
 ## Independent of what it checks
 
 - Its only PDF library is `lopdf`; it does not use `packing-engine`, `packing-pdf`, `packing-store` or
   PDFium ([architecture](architecture.md#who-may-use-whom)).
-- It reads the three files in the change's working folder, and the date's current files for the already-saved guard, into
-  types of its own.
-- Its expected side comes from the inputs and the three files, never from the files it checks.
+- It reads the date's files in the change's working folder, and the date's current files for the
+  already-saved guard, into types of its own.
+- Its expected side comes from the inputs and the date's files, never from the files it checks.
 
 ## The page digest
 
@@ -35,10 +35,10 @@ has a digest of its own.
 
 | # | Check | Finding when it fails |
 |---|---|---|
-| V2 | Every input file in the date folder has the `hash_sha256` and `page_count` of `day.toml`; the verifier finds it by its name, ` Input ` in it and a space and the first 12 characters of the SHA-256 at its end, and checks the bytes | Error: an input missing; Warning: an input changed, compared as it is ([D-APP-68](../decisions/date-files.md)) |
-| V3 | **The ledger**: every page of every input lies in exactly one written copy or one left-out copy; *pages read = written + left out* | Error: a page in no copy (1:0), a page in two (1:N) |
-| V4 | Order IDs are unique in `orders.csv` and in no other live batch of the date; each `repeat` names a kept copy that is written; a `repeat_none_kept` order has no copy written; each `saved_earlier` names a live batch that holds the order | Error |
-| V5 | Each group PDF has the page count its orders give, and its page *k* has the digest of the source page `orders.csv` puts at *k* | Error: missing (1:0), doubled (1:N), a page of no input, an order split over two files. Warning: every page there once, in another order |
+| V2 | Every input file in the date folder has the `sha256` and `page_count` of `day.toml`; the verifier finds it by its name, ` Input ` in it and a space and the first 12 characters of the SHA-256 at its end, and checks the bytes | Error: an input missing; Warning: an input changed, compared as it is ([D-APP-68](../decisions/date-files.md)) |
+| V3 | **The ledger**: every page of every input lies in exactly one written copy or one left-out copy, or is left out as a page in no copy; *pages read = written + left out* | Error: a page in no copy (1:0), a page in two (1:N) |
+| V4 | Order IDs are unique among the batch's printed rows of `pages.csv` and in no other live batch of the date with the same label; each `repeat` has a copy of its order printed; a `changed_copies` order has none; each `saved_earlier` order is printed by a live batch; the batch's number follows the date's | Error |
+| V5 | Each group PDF has the page count its rows give, and its page *k* has the digest of the source page whose row in `pages.csv` has `output_page` *k* | Error: missing (1:0), doubled (1:N), a page of no input, an order split over two files. Warning: every page there once, in another order |
 | V6 | A summary saved on request (**Save to PDF**): its printed counts (orders, units, pages read, written and left out, each group bar's orders and units), read as text, equal the files'; on an account's summary saved on request, those of its orders | Error |
 
 Saving a batch writes no summary PDF, so V6 does not run at save ([D-APP-55](../decisions/date-files.md)). The
@@ -48,17 +48,36 @@ and an account's against the orders whose shop the account lists in `config.toml
 listed shop) only ([summary PDF](../labels/summary-pdf.md#saved-on-request)). A finding stops it and nothing
 is kept.
 
-## What it checks when labels are read again
+## What it checks at a Fix
 
-**Read labels again** ([21](../workflow/05-after-save.md#21-read-labels-again)) writes no output: the group
-PDFs stay. It puts right the records (`orders.csv`, `order-contents.toml`, `day.toml`); the outputs can be
-written again from them at any time ([D-APP-55](../decisions/date-files.md)). The verifier runs V2 to V4 on
-every live batch with the three new files from the working folder, and V5 on each group PDF still in the date
-folder; a group PDF that is not there is not looked for. A finding stops it: *The labels were
-not read again: the group PDFs do not match. Nothing was written.*, with the findings.
+Check data's **Fix** ([21](../workflow/05-after-save.md#21-check-and-fix)) writes no output: the group PDFs
+stay. It puts right the values of the pages' rows; the outputs can be written again from the files at any
+time ([D-APP-55](../decisions/date-files.md)). The verifier runs V2 to V4 on every live batch with the new
+files from the working folder, and V5 on each group PDF still in the date folder; a group PDF that is not
+there is not looked for. A finding does not stop the Fix: each batch's findings are noted in
+`problems.toml`, in place of that batch's earlier verifier findings, but for those about a group PDF not in
+the folder, which stay. Files written that do not read stop it: *Not fixed: the files written do not read.
+Nothing was written.*, with why.
 
 V4 also checks the accounts: no shop name (spaces and case ignored) stands under two accounts in
 `config.toml`.
+
+## The findings as stored
+
+Each finding has one of six types, and the input or group PDF it is about when it is about one. A batch
+saved anyway, or a Fix, keeps them in `problems.toml` under the batch ([files](../data/files.md#problemstoml));
+the words are made when they are shown.
+
+| Type | The findings of that type |
+|---|---|
+| `missing` | Something the files name that is not there: a page in no copy (V3); a page in no output, a group PDF not written, not a PDF or short of pages (V5); a repeat with no copy printed (V4); a batch number past the next |
+| `doubled` | Something there more than once: a page in two copies (V3); a page written twice, a page the files do not write, a group PDF with pages too many (V5); a `changed_copies` order with a copy printed (V4); a batch number below the newest; a shop under two accounts |
+| `order_id_twice` | An Order ID printed twice in the batch, or saved in another live batch with the same label (V4) |
+| `no_input` | An input missing, or changed (a warning) (V2); a copy naming an input the batch did not read, or pages past its end (V3) |
+| `split_over_files` | An order whose pages are in two group PDFs (V5) |
+| `other_order_of_pages` | A warning: every page of a group PDF there once, in another order (V5) |
+
+A finding of V6 on a summary saved on request is `missing` and never stored.
 
 ## Two severities, never one list
 
@@ -68,11 +87,10 @@ once. Either stops the save ([D-APP-18](../decisions/app-features.md)):
 - The dialog names the findings in plain words, errors and warnings in two lists, and offers
   **Save anyway** and **Cancel — nothing is saved** ([Sort › Saving](../ui/sort.md#saving)).
 - **Cancel** deletes the working folder and keeps the draft.
-- **Save anyway** commits the batch with the findings in its `errors` and `warnings`; the Day card shows
-  them until the batch is reverted or amended.
+- **Save anyway** commits the batch with the findings in `problems.toml`; the Day card shows them until
+  the batch is reverted or amended.
 
-A missing output written again or a read again has no *anyway*: a finding stops it and nothing
-is kept.
+A missing output written again has no *anyway*: a finding stops it and nothing is kept.
 
 ## Messages
 

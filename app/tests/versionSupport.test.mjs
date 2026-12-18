@@ -65,6 +65,15 @@ test("a schema replaced by the changelog's first release was saved by the releas
   assert.deepEqual(day.migrates, [{ schema: "3.0", from: "0.8.0", to: "0.8.0" }]);
 });
 
+test("an older major number's raised minor numbers keep the versions their lines name", () => {
+  const text = changelog("0.9.0-beta.4").replace("- `day.toml` 3 since 0.8.0", "- `day.toml` 4 since 0.9.0-beta.5");
+  const [day] = versionSupport([{ file: "day.toml", schema: "4.0", migrates: ["3.0", "3.1"] }], text);
+  assert.deepEqual(day.migrates, [
+    { schema: "3.0", from: "0.8.0", to: "0.9.0-beta.3" },
+    { schema: "3.1", from: "0.9.0-beta.4", to: "0.9.0-beta.4" },
+  ]);
+});
+
 test("a migrated schema whose next raise the record lacks is an error", () => {
   const two = [{ file: "day.toml", schema: "3.2", migrates: ["3.0", "3.1"] }];
   assert.throws(() => versionSupport(two, changelog("0.9.0-beta.4")), /no line for day\.toml 3\.2/);

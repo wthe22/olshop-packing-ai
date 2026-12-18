@@ -1,5 +1,5 @@
-//! Each date's summary (accounts.md, *Listing and opening dates*), read from its `day.toml` alone:
-//! its number of orders and its live inputs, which tell an archived date. A date is read the first
+//! Each date's summary (accounts.md, *Listing and opening dates*), read from its `day.toml` and
+//! `summary.toml`: its number of orders and its live inputs, which tell an archived date. A date is read the first
 //! time it is asked for and kept: the panel lists the dates of the months it shows from them without
 //! reading any date's orders.
 
@@ -10,8 +10,8 @@ use jiff::civil::Date;
 
 use crate::StoreError;
 use crate::archive::is_archived;
-use crate::date::{DateFolder, missing_day_toml, read_text};
-use crate::day::{DAY_TOML, Damage, Day, read_day_head};
+use crate::date::{DateFiles, DateFolder, missing_day_toml, read_text};
+use crate::day::{DAY_TOML, Damage, Day, SUMMARY_TOML, read_day_head, read_summary};
 use crate::inputs::live_inputs;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -30,6 +30,21 @@ impl DateSummary {
     }
 }
 
+/// The orders printed on a date: from `summary.toml`, else counted from its files.
+fn order_count(folder: &DateFolder) -> Result<usize, StoreError> {
+    let summary = read_text(&folder.dir().join(SUMMARY_TOML))?;
+    if let Some(summary) = summary.as_deref().and_then(read_summary) {
+        return Ok(summary.order_count());
+    }
+    let files = DateFiles::read(folder)?;
+    Ok(files
+        .day()
+        .live
+        .values()
+        .map(|live| live.saved.orders.len())
+        .sum())
+}
+
 #[derive(Clone, Debug, PartialEq)]
 enum Found {
     Summary(DateSummary),
@@ -46,11 +61,16 @@ pub struct DateRead {
 }
 
 impl DateRead {
-    /// Read `date`'s `day.toml` from `data_dir`.
+    /// Read `date`'s `day.toml` and `summary.toml` from `data_dir`; without `summary.toml` its
+    /// orders are counted from its files.
     pub fn of(data_dir: &Path, date: Date) -> Result<Self, StoreError> {
-        let dir = DateFolder::new(data_dir, date).dir().to_path_buf();
+        let folder = DateFolder::new(data_dir, date);
+        let dir = folder.dir().to_path_buf();
         let read = match read_text(&dir.join(DAY_TOML))? {
-            Some(text) => read_day_head(date, &text).map(Some),
+            Some(text) => match read_day_head(date, &text) {
+                Ok(day) => Ok(Some((day, order_count(&folder)?))),
+                Err(damage) => Err(damage),
+            },
             None => missing_day_toml(&dir).map_or(Ok(None), Err),
         };
         let found = match read {

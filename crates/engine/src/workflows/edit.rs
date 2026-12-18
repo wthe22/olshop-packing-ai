@@ -55,7 +55,7 @@ pub fn write_rule(
         let table = rule_table(rules, rule)?;
         set_order(table, Some(&card.label_order));
         let old: Vec<Table> = table
-            .get("label_groups")
+            .get("groups")
             .and_then(Item::as_array_of_tables)
             .map(|groups| groups.iter().cloned().collect())
             .unwrap_or_default();
@@ -79,16 +79,16 @@ pub fn write_rule(
             set_order(&mut table, group.label_order.as_ref());
             written.push(table);
         }
-        table.insert("label_groups", Item::ArrayOfTables(written));
+        table.insert("groups", Item::ArrayOfTables(written));
         Ok(())
     })
 }
 
-/// Write `label_order`, or take the key away for none; an order that reads the same as the one
+/// Write `order_by`, or take the key away for none; an order that reads the same as the one
 /// written keeps its spelling.
 fn set_order(table: &mut Table, order: Option<&LabelOrder>) {
     let written = table
-        .get("label_order")
+        .get("order_by")
         .and_then(Item::as_array)
         .and_then(|texts| {
             let texts: Option<Vec<&str>> = texts.iter().map(|text| text.as_str()).collect();
@@ -98,13 +98,13 @@ fn set_order(table: &mut Table, order: Option<&LabelOrder>) {
         Some(order) if written.as_ref() != Some(order) => {
             set_value(
                 table,
-                "label_order",
+                "order_by",
                 Value::Array(order.texts().iter().collect()),
             );
         }
         Some(_) => {}
         None => {
-            table.remove("label_order");
+            table.remove("order_by");
         }
     }
 }
@@ -214,11 +214,11 @@ fn edit(
 ) -> Result<(String, Workflows), EditError> {
     load_workflows(parser, text)?;
     let mut doc = DocumentMut::from_str(text).expect("a file the rules loaded from is TOML");
-    if doc.get("label_sort_rules").is_none() {
-        doc.insert("label_sort_rules", Item::ArrayOfTables(built_in_tables()));
+    if doc.get("sort_rules").is_none() {
+        doc.insert("sort_rules", Item::ArrayOfTables(built_in_tables()));
     }
     let rules = doc
-        .get_mut("label_sort_rules")
+        .get_mut("sort_rules")
         .and_then(Item::as_array_of_tables_mut)
         .expect("the rules loaded it as an array of tables");
     change(rules)?;
@@ -226,38 +226,6 @@ fn edit(
     let written = doc.to_string();
     let workflows = load_workflows(parser, &written)?;
     Ok((written, workflows))
-}
-
-/// The rules the file holds no label order for, by name, in file order; a file without rules
-/// holds none of them.
-pub fn rules_without_order(text: &str) -> Vec<String> {
-    let Ok(doc) = DocumentMut::from_str(text) else {
-        return Vec::new();
-    };
-    doc.get("label_sort_rules")
-        .and_then(Item::as_array_of_tables)
-        .map(|rules| {
-            rules
-                .iter()
-                .filter(|table| !table.contains_key("label_order"))
-                .filter_map(|table| table.get("name").and_then(Item::as_str))
-                .map(str::to_string)
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-/// The file with the legacy order written into every rule that holds no label order, so each
-/// prints as before.
-pub fn write_legacy_orders(parser: &str, text: &str) -> Result<(String, Workflows), EditError> {
-    edit(parser, text, |rules| {
-        for table in rules.iter_mut() {
-            if !table.contains_key("label_order") {
-                set_order(table, Some(&LabelOrder::legacy()));
-            }
-        }
-        Ok(())
-    })
 }
 
 /// The built-in rule as tables, written into a file that had no rule when an edit touches the
@@ -271,10 +239,10 @@ fn built_in_tables() -> ArrayOfTables {
     let mut rule = Table::new();
     rule.insert("name", toml_edit::value(BUILT_IN_RULE));
     rule.insert(
-        "label_order",
+        "order_by",
         Item::Value(Value::Array(toml_edit::Array::new())),
     );
-    rule.insert("label_groups", Item::ArrayOfTables(groups));
+    rule.insert("groups", Item::ArrayOfTables(groups));
     let mut rules = ArrayOfTables::new();
     rules.push(rule);
     rules
@@ -284,7 +252,7 @@ fn built_in_tables() -> ArrayOfTables {
 /// after the table before them.
 pub(super) fn free_positions(doc: &mut DocumentMut) {
     let Some(rules) = doc
-        .get_mut("label_sort_rules")
+        .get_mut("sort_rules")
         .and_then(Item::as_array_of_tables_mut)
     else {
         return;
@@ -292,7 +260,7 @@ pub(super) fn free_positions(doc: &mut DocumentMut) {
     for rule in rules.iter_mut() {
         rule.set_position(None);
         if let Some(groups) = rule
-            .get_mut("label_groups")
+            .get_mut("groups")
             .and_then(Item::as_array_of_tables_mut)
         {
             for group in groups.iter_mut() {

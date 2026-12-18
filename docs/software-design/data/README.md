@@ -4,7 +4,7 @@ Where the app keeps what it knows. The rules that fill the files are in [../work
 
 | File | Content |
 |---|---|
-| [files.md](files.md) | `day.toml`, `orders.csv`, `order-contents.toml`: the truth of a date and their fields |
+| [files.md](files.md) | `day.toml`, `pages.csv`, `order-contents.csv`, `problems.toml`, `summary.toml`, `checksum.toml`: the truth of a date and their fields |
 | [save.md](save.md) | How a change is carried out and committed, a change that did not finish, and what is checked when a date opens |
 
 ## The files
@@ -17,16 +17,19 @@ packing-data\             the data folder (its name is the owner's choice)
   parser.toml             how labels are read: couriers, courier clues
   config.toml             the accounts, the sort rules, deleting old output PDFs on its own
   2026-10-07\ …           one folder per date, every file of the date directly in it:
-    day.toml              the truth, with orders.csv and order-contents.toml
-    orders.csv
-    order-contents.toml
+    day.toml              what the owner did: inputs, sort rules, batches, group PDFs, marks
+    pages.csv             a row for every page of every input
+    order-contents.csv    the items of each order content
+    problems.toml         what to take note of, by page
+    summary.toml          every count, kept for speed
+    checksum.toml         the SHA-256 of pages.csv, order-contents.csv and problems.toml
     2 Input 03 61459e8a8203.pdf   an input of batch 2
     2-A Sepatu x12.pdf    a group PDF of batch 2
   working\               a change being carried out, until it is done
     2026-10-07_2\         a change of batch 2 of that date; 2026-10-07\: of no batch
       operation.toml      the change, whole, written once
       progress.txt        its steps so far
-      replaced\           the date's three files, and the files it takes away, until it is done
+      replaced\           the date's files, and the files it takes away, until it is done
 ```
 
 - `packing-app.toml` (beside the program): the program's own preferences, nothing that touches the data.
@@ -48,16 +51,18 @@ Root {
 }
 ```
 A date folder holds the work of one date for every account ([accounts](../app/accounts.md)); batch numbers
-run through a date. A date folder has no subfolder ([D-APP-32](../decisions/app.md)); a file `day.toml` does
-not name is the owner's. A change is carried out in `working\` and moved into the date folder when it is done
+run through a date. A date folder has no subfolder ([D-APP-32](../decisions/app.md)); a file other than the
+six that `day.toml` does not name is the owner's. A change is carried out in `working\` and moved into the date folder when it is done
 ([save](save.md)).
 
 ## What is truth, and what is derived
 
 | File | Kind | Written | Read for |
 |---|---|---|---|
-| `day.toml`, `orders.csv`, `order-contents.toml` | **Truth** | Whole, at every commit ([save](save.md)) | Every decision, the screens, the owner and other programs |
-| `{batch} Input {pdf} {short hash}.pdf` | Inputs | Copied into the working folder at save, moved in after the switch; taken out by an undo | Reading, amend, reading labels again, a missing output, the verifier |
+| `day.toml`, `pages.csv`, `order-contents.csv`, `problems.toml` | **Truth** | Each that differs, at every commit ([save](save.md)) | Every decision, the screens, the owner and other programs |
+| `summary.toml` | Counts kept for speed | Every commit that changes them | The panel's count of a date's orders |
+| `checksum.toml` | Hashes | Every commit that changes `pages.csv`, `order-contents.csv` or `problems.toml` | Naming a file changed outside the program |
+| `{batch} Input {pdf} {short hash}.pdf` | Inputs | Copied into the working folder at save, moved in after the switch; taken out by an undo | Reading, amend, Check data's **Check** and **Fix**, the migration, a missing output, the verifier |
 | The group PDFs | Outputs | Made in the working folder, verified, moved in after the switch | Printing |
 | `parser.toml` | The owner's parser rules | The owner, the logo prompt | Reading labels; a saved batch keeps what it used |
 | `config.toml` | The accounts and the sort rules | The owner, the Sort rules screen, the Accounts screen, the shop prompt | Planning, and an order's account when it is shown ([accounts](../app/accounts.md#the-account-of-an-order)); a saved batch keeps its own copy of the rule it used |
@@ -67,8 +72,9 @@ not name is the owner's. A change is carried out in `working\` and moved into th
 them after the save. Every value is traceable to the label page it was read from; the history of what was
 done to it is not kept.
 
-Every saved fact has one home in the three files; nothing else holds a copy of them. An
-output is reproducible from the inputs and the three files ([search](../app/search.md)).
+Every saved fact has one home in the date's files; `summary.toml` and a row's `batch_id` are copies kept
+for speed, written by every change from the files they are counted from. An output is reproducible from the
+inputs and the date's files ([search](../app/search.md)).
 
 ## One writer
 
@@ -80,8 +86,8 @@ it moves, Resume or Discard of a change that did not finish, a summary made on r
 the lock, a minute at most, then names the holder ([Messages](../ui/messages.md)).
 
 Reading needs no lock. A copy finds another's commit by the seal on `day.toml`'s last line and reads the
-date again, and a hand edit of `orders.csv` or `order-contents.toml` by its SHA-256 differing from what it
-read; a write reads it again under the lock before it decides. A date opened while another copy holds the
+date again, and a hand edit of another of the date's files by its SHA-256 differing from what it read; a
+write reads it again under the lock before it decides. A date opened while another copy holds the
 lock is opened for viewing only — a working folder is that copy's — and opened again once the lock is free.
 
 ## Types, versions and names
@@ -89,15 +95,18 @@ lock is opened for viewing only — a working folder is that copy's — and open
 - `Date` is `2026-10-07`, `Time` is `14:26`, `Datetime` is ISO 8601 with the UTC offset
   (`2026-10-07T14:26:00+07:00`). A `*_time` field is a `Datetime`.
 - `PdfID: u8` (an input of the date), `BatchID: u8` (1, 2, 3, … within the date),
-  `OrderContentID: u16` and `RuleID: u8`. `CourierCode` is `Courier.code` of `parser.toml`.
-- Every TOML file and `orders.csv` (its last column's header, `schema:2.2`) carry `schema` as an `X.Y`
-  version, starting at `1.0`. The schema version is not the app version: `day.toml` `3.2`, `orders.csv` `2.2`
-  (a date for all accounts), `packing-app.toml`, `config.toml` and `order-contents.toml` `1.1`, `parser.toml`
-  `2.0` ([D-APP-3](../decisions/app.md), [D-APP-62](../decisions/app.md)).
+  `OrderContentID: u16` and `RuleID: u8`. `CourierCode` is `Courier.code` of `parser.toml`. `Sha256` is 64
+  hex digits in lower case; `Path` a file name in the date folder.
+- Every TOML file and CSV file (its last column's header, `schema:1.0`) carry `schema` as an `X.Y`
+  version, starting at `1.0`. The schema version is not the app version: `day.toml` `4.0`; `pages.csv`,
+  `order-contents.csv`, `problems.toml`, `summary.toml`, `checksum.toml` and `packing-app.toml` `1.0`;
+  `parser.toml` and `config.toml` `2.0` ([D-APP-3](../decisions/app.md), [D-APP-62](../decisions/app.md)).
 - **A copy reads every version of its own X** and passes over what it does not know: a key, a field, a
   column. A change an older copy of the same X can pass over keeps X; one that needs another way of reading
   or changes what data means raises X. A file of a higher X is not read: the copy says it is of a newer
-  format. A file of a lower X is not read by the app ([D-APP-46](../decisions/versions.md)).
+  format. A file of a lower X is not read by the app ([D-APP-46](../decisions/versions.md)), but for a
+  `day.toml` of 3.x and a `parser.toml` or `config.toml` of 1.x, which the start's **Migrate** writes as
+  this copy does ([start](../ui/start.md#older-dates)).
 - **Nothing is lost** but by an action meant to remove it: a copy writes no date whose files hold a key or a
   column it does not know, nor any file of a newer Y; such a date opens for viewing only, and the Day screen
   says why ([D-APP-34](../decisions/versions.md)).

@@ -357,7 +357,7 @@ data: "allowing it is fine, since different dates can also contain same orders a
 think im shifting the concept to be more like an order print history instead".
 
 **Applies to.** [Repeated orders](../ui/duplicates.md), [New batch](../ui/new-batch.md), [Sort](../ui/sort.md),
-[Search](../ui/search.md), [`orders.csv`](../data/files.md#orderscsv), [Steps 7–10](../workflow/03-plan.md).
+[Search](../ui/search.md), [`orders.csv`](../data/files.md#pagescsv), [Steps 7–10](../workflow/03-plan.md).
 
 ## D-UI-38 — A new courier from the logo prompt, its tracking ID a drafted regex; couriers in Settings
 

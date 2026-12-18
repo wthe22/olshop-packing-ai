@@ -1,6 +1,5 @@
 // The texts of the Check data page (check-data.md): each date's labels read again and compared with
-// its saved orders, the batches and sort rules with no label order, and **Fix**; part of `texts`
-// (`texts.check`).
+// its saved orders, and **Fix**; part of `texts` (`texts.check`).
 
 import type { PageRead } from "./lib/api/check";
 import type { Question } from "./lib/confirm.svelte";
@@ -41,12 +40,6 @@ const reads = (page: PageRead): string => {
   return said[page.reads ?? ""] ?? "no order";
 };
 
-// "3 dates", "2 sort rules": what there is to fix, each part only when there is some.
-const parts = (dates: number, rules: number) => [
-  ...(dates > 0 ? [count(dates, "date", "dates")] : []),
-  ...(rules > 0 ? [count(rules, "sort rule", "sort rules")] : []),
-];
-
 export const checkTexts = {
   title: "Check data",
   // The Settings row that opens the page.
@@ -76,7 +69,6 @@ export const checkTexts = {
   // A date's result: its parts joined with a comma; one that unfolds opens with ▸.
   matches: "Matches its labels",
   differ: (orders: number) => count(orders, "order differs", "orders differ"),
-  noLabelOrder: "no label order",
   olderFormat: "older format",
   toName: (logos: number) => count(logos, "courier logo to name", "courier logos to name"),
   // Logos named on this page since the date was checked: its result is as it was, nothing read again.
@@ -98,9 +90,6 @@ export const checkTexts = {
           page.with === null ? "in no group PDF" : `printed with order ${page.with}`
         }`
       : `${page.order_id} · Its page now reads as ${reads(page)}`,
-  // A batch or a sort rule with no label order, and the order Fix writes in: "Batch 1 · Label
-  // order: (none) → Orders of the same content High to low, then by Order content A to Z".
-  batch: (batch: number) => `Batch ${batch}`,
   // A logo the rules do not know: "Courier logo not known · 3 orders keep their courier".
   unknown: (orders: number) =>
     `Courier logo not known · ${count(
@@ -110,7 +99,6 @@ export const checkTexts = {
     )}`,
   // Asks about each of the date's logos, as reading labels does.
   name: "Name",
-  noOrder: (what: string, order: string) => `${what} · Label order: (none) → ${order}`,
   // An older format, which Fix writes as this version does.
   oldFormat: (schema: string) => `Older format (${schema}): Fix writes it as this version does`,
   problems: (problems: number) => count(problems, "value to look at", "values to look at"),
@@ -129,25 +117,18 @@ export const checkTexts = {
     return `${order} · ${what[kind] ?? kind}`;
   },
 
-  // The sort rules' section, over the dates, once checked.
-  rulesHead: "Sort rules",
-  rulesFine: "Each sort rule has its label order.",
-  rulesWithout: (rules: number) =>
-    `${count(rules, "rule has no label order and prints", "rules have no label order and print")} in the legacy order.`,
-  ruleHead: "Rule",
-  orderHead: "Label order",
-  ruleOrder: (order: string) => `(none) → ${order}`,
 
   // The foot: what there is to fix.
-  foot: (dates: number, rules: number) => `${parts(dates, rules).join(" and ")} to fix`,
+  foot: (dates: number) => `${count(dates, "date", "dates")} to fix`,
 
   // **Fix** and **Fix all** ask first; `day` is the date when there is one.
-  askFix: (dates: number, rules: number, day: string): Question => ({
-    title: `Fix ${(dates === 1 ? [day, ...parts(0, rules)] : parts(dates, rules)).join(" and ")}?`,
-    body: "Orders that differ are read again from their labels; a missing label order becomes the legacy order; an older format is written as this version does. Group PDFs, Sent marks and Printed ticks stay.",
+  askFix: (dates: number, day: string): Question => ({
+    title: `Fix ${dates === 1 ? day : count(dates, "date", "dates")}?`,
+    body: "Values that differ are written as the labels give them; an older format is written as this version does. Group PDFs, Sent marks and Printed ticks stay.",
     ok: "Fix",
   }),
-  // The dialog while dates and the sort rules are fixed.
+  // The dialog while dates are fixed.
   fixing: (day: string, number: number, of: number) => `Fixing: ${day}, ${number} of ${of}`,
-  fixingRules: "Fixing: the sort rules",
+  // The files a **Fix** wrote do not read: nothing was kept.
+  fixFailed: (errors: string[]) => `Not fixed: the files written do not read. Nothing was written. ${errors.join(" ")}`,
 };

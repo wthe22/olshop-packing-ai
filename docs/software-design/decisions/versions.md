@@ -128,6 +128,8 @@ one shop unless this app generated it.
 
 ## D-APP-51 — Dates saved by an older schema are migrated only when the owner says so
 
+**Changed by [D-APP-71](date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed):** a `day.toml` of 3.x and a `config.toml` of 1.x are asked about and migrated the same way, with a `parser.toml` of 1.x ([D-APP-64](app.md)).
+
 **Decision.** At start, and when a data folder is chosen, the app reads the first line of every `day.toml`.
 A date whose schema has this copy's X and a lower Y is saved by an older version. Before any date opens the
 window asks: **Migrate** or **Open read-only**. Nothing is written before the answer,

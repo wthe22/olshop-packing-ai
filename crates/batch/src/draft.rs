@@ -129,10 +129,7 @@ impl Draft {
                     pdf,
                     sha256: file.sha256.clone(),
                     filename: file.filename.clone(),
-                    size: file.size,
                     page_count: file.page_count,
-                    create_time: file.create_time.clone(),
-                    modify_time: file.modify_time.clone(),
                 }
             })
             .collect()

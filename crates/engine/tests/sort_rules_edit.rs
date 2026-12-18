@@ -9,24 +9,26 @@ use packing_engine::workflows::{
 };
 
 const HARIAN: &str = r#"
-[[label_sort_rules]]
+[[sort_rules]]
 name = "default"
+order_by = []
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "Z"
 name = "Lainnya"
 
 # The rule for the usual days.
-[[label_sort_rules]]
+[[sort_rules]]
 name = "harian"
+order_by = []
 
 # Shoes first: they go out with the first pickup.
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "A"
 name = "Sepatu"
 filter = 'name contains "sepatu"'
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "B"
 name = "Spion & Knalpot"
 filter = '''
@@ -34,7 +36,7 @@ not name contains "sepatu"
 and (name contains "spion" or name contains "knalpot")
 '''
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "Z"
 name = "Lainnya"
 "#;
@@ -102,7 +104,12 @@ fn a_rules_groups_are_written_in_order_with_comments_and_unchanged_filters_kept(
         "another rule is untouched"
     );
     assert!(written.contains("# The rule for the usual days."));
-    assert!(written.contains("# Shoes first: they go out with the first pickup.\n[[label_sort_rules.label_groups]]\ncode = \"A\""), "{written}");
+    assert!(
+        written.contains(
+            "# Shoes first: they go out with the first pickup.\n[[sort_rules.groups]]\ncode = \"A\""
+        ),
+        "{written}"
+    );
     assert!(
         written.contains("filter = '''\nnot name contains \"sepatu\"\nand (name contains"),
         "an unchanged filter keeps its lines"
@@ -189,7 +196,7 @@ fn a_rule_is_switched_off_and_on_and_one_always_stays_on() {
     assert!(!on(&workflows, "default"));
     assert!(on(&workflows, "harian"));
     assert!(
-        off.contains("name = \"default\"\nenabled = false\n"),
+        off.contains("name = \"default\"\norder_by = []\nenabled = false\n"),
         "{off}"
     );
     assert!(off.contains("# The rule for the usual days."));

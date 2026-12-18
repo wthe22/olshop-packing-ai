@@ -48,6 +48,8 @@ app learns.
 
 ## D-APP-39 — A date's truth is day.toml, orders.csv and order-contents.toml
 
+**Changed by [D-APP-71](date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed):** a date is six files, the hashes in `checksum.toml`.
+
 **Decision.** The three files of the owner's draft are the truth of a date, for every account, and every
 decision reads them. A change writes them whole into its working folder with its outputs; renaming
 the working `day.toml` over `day.toml` is the switch ([D-APP-56](date-files.md)). They hold what is true now: no history of saves,

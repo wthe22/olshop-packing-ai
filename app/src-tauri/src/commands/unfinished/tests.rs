@@ -119,10 +119,6 @@ fn why_a_change_cannot_be_resumed_or_discarded_reads_in_plain_words() {
         "the date was changed after it began"
     );
     assert_eq!(
-        resume_reason(CannotResume::RecordsGone("orders.csv")),
-        "the date's orders.csv is missing or damaged"
-    );
-    assert_eq!(
         discard_reason(CannotDiscard::KeptRecordsDamaged("day.toml")),
         "the copy of the date's day.toml from before it is missing or damaged"
     );

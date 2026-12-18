@@ -8,13 +8,13 @@ pub mod common;
 use std::fs;
 
 use common::{
-    Files, Folder, GROUP_FILE, KEPT, accounts, draw_on, group_pdf, has, input_sha, right_summary,
+    Files, Folder, GROUP_FILE, accounts, draw_on, group_pdf, has, input_sha, right_summary,
     summary_pdf, testdata,
 };
 use lopdf::{Document, Object};
 use packing_verify::{
-    Account, BatchCheck, BatchSummaryCheck, Findings, page_digests, verify_batch,
-    verify_batch_summary,
+    Account, BatchCheck, BatchSummaryCheck, DOUBLED, Findings, MISSING, NO_INPUT, ORDER_ID_TWICE,
+    OTHER_ORDER_OF_PAGES, page_digests, verify_batch, verify_batch_summary,
 };
 
 /// Where a save left the batch's input, and its bytes.
@@ -138,6 +138,11 @@ fn a_wrong_page_of_a_group_pdf_is_found() {
         assert!(has(&findings, finding), "{what}: {findings:?}");
         if what == "swapped" {
             assert!(findings.errors.is_empty(), "a warning alone: {findings:?}");
+            let warning = &findings.warnings[0];
+            assert_eq!(
+                (warning.kind, warning.group.as_deref()),
+                (OTHER_ORDER_OF_PAGES, Some("Z"))
+            );
         }
     }
     let foreign = Save {
@@ -159,71 +164,77 @@ fn a_wrong_page_of_a_group_pdf_is_found() {
 }
 
 #[test]
-fn files_that_do_not_add_up_are_found() {
+fn files_that_do_not_add_up_are_found_each_by_its_type() {
     type Tamper = fn(&mut Files);
-    let cases: [(&str, Tamper, &str); 9] = [
+    let cases: [(&str, Tamper, &str, &str); 9] = [
         (
             "a page in no copy",
-            |f| {
-                let start = f.day.find("[[label_batches.left_out]]").unwrap();
-                let end = f.day.find("# sha256").unwrap();
-                f.day.replace_range(start..end, "");
-            },
+            |f| f.without_page(4),
             "page 4 of labels-repeat-1.pdf is in no copy",
+            MISSING,
         ),
         (
             "a page in two copies",
-            |f| f.orders = f.orders.replace("1,6,6,", "1,5,6,"),
+            |f| {
+                f.pages
+                    .push_str("1,6,1,,,580000000000000104,1,,,,,,,,,,,\n")
+            },
             "in 2 copies",
+            DOUBLED,
         ),
         (
             "an order twice",
-            |f| f.orders = f.orders.replace("580000000000000103", "580000000000000101"),
+            |f| f.pages = f.pages.replace("580000000000000103", "580000000000000101"),
             "written twice",
+            ORDER_ID_TWICE,
         ),
         (
             "a repeat kept nowhere",
-            |f| f.day = f.day.replace("page_start = 2\n", "page_start = 4\n"),
-            "not written",
+            |f| {
+                f.pages = f
+                    .pages
+                    .replace("1,4,1,,,580000000000000102", "1,4,1,,,580000000000000104")
+            },
+            "left out as a repeat, but no copy of it is written",
+            MISSING,
         ),
         (
             "a repeat left out whole but written",
-            |f| f.day = f.day.replace(KEPT, "reason = \"repeat_none_kept\"\n"),
+            |f| f.problems = f.problems.replace("\"repeat\"", "\"changed_copies\""),
             "left out whole, but a copy of it is written",
+            DOUBLED,
         ),
         (
             "saved earlier in no batch",
-            |f| {
-                let earlier =
-                    "reason = \"saved_earlier\"\n[label_batches.left_out.kept]\nbatch = 1\n";
-                f.day = f.day.replace(KEPT, earlier);
-            },
-            "left out as saved in batch 1, which does not hold it",
+            |f| f.problems = f.problems.replace("\"repeat\"", "\"saved_earlier\""),
+            "left out as saved in another batch, which none holds",
+            DOUBLED,
         ),
         (
             "an input changed",
             |f| f.day = f.day.replace("page_count = 6", "page_count = 7"),
             "has 6 pages, the record says 7",
+            NO_INPUT,
         ),
         (
             "an order of no group PDF",
-            |f| f.orders = f.orders.replace(",1,Z,\n", ",1,Y,\n"),
+            |f| f.pages = f.pages.replace("1,6,1,Z,4,", "1,6,1,Y,1,"),
             "is in group Y, which has no group PDF",
+            MISSING,
         ),
         (
             "a new day.toml that does not read",
-            |f| f.day = f.day.replace("schema = \"3.0\"", "schema = "),
+            |f| f.day = f.day.replace("schema = \"4.0\"", "schema = "),
             "day.toml does not read",
+            MISSING,
         ),
     ];
-    for (what, tamper, finding) in cases {
+    for (what, tamper, finding, kind) in cases {
         let mut save = Save::right();
         tamper(&mut save.new);
         let findings = save.verify(&what.replace(' ', "-"));
-        assert!(
-            findings.errors.iter().any(|f| f.contains(finding)),
-            "{what}: {findings:?}"
-        );
+        let found = findings.errors.iter().find(|f| f.text.contains(finding));
+        assert_eq!(found.map(|f| f.kind), Some(kind), "{what}: {findings:?}");
     }
 }
 
@@ -264,9 +275,9 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
     );
     // The owner saved an order again whose shipping changed: its label differs from batch 1's.
     let mut changed = Files::of(2);
-    changed.orders = changed
-        .orders
-        .replace("JY0000000101,jnt-express", "TKP0000000301,idx");
+    changed.pages = changed
+        .pages
+        .replace("jnt-express,JY0000000101", "idx,TKP0000000301");
     let saved_again = Save {
         batch: 2,
         current: Some(Files::of(1)),
@@ -286,13 +297,13 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
         "order 580000000000000102 is saved in batch 1 already"
     ));
     let mut broken = Files::of(1);
-    broken.orders = "pdf_num\n".into();
+    broken.pages = "pdf_id\n".into();
     let current = Save {
         current: Some(broken),
         ..Save::right()
     }
     .verify("current-broken");
-    assert!(has(&current, "orders.csv does not read"), "{current:?}");
+    assert!(has(&current, "pages.csv does not read"), "{current:?}");
 }
 
 #[test]
@@ -351,12 +362,19 @@ fn a_shop_two_accounts_list_is_found() {
     );
 }
 
-/// Pages 4 and 5 left out as a run the reader could not read, not as a repeat of order 102.
+/// Pages 4 and 5 left out as pages the reader could not read, not as a repeat of order 102.
 fn left_out_unread(files: &mut Files) {
-    let start = files.day.find("[[label_batches.left_out]]").unwrap();
-    let end = files.day.find("# sha256").unwrap();
-    let pages = "[[label_batches.left_out_pages]]\npdf = 1\npage_start = 4\npage_end = 5\nreason = \"not_a_label\"\n";
-    files.day.replace_range(start..end, pages);
+    files.without_page(4);
+    files.without_page(5);
+    let rows: Vec<&str> = files.pages.lines().collect();
+    let mut rows: Vec<String> = rows.iter().map(|row| row.to_string()).collect();
+    rows.insert(4, "1,4,1,,,,,,,,,,,,,,,".into());
+    rows.insert(5, "1,5,1,,,,,,,,,,,,,,,".into());
+    files.pages = format!("{}\n", rows.join("\n"));
+    files.problems = ["4", "5"]
+        .map(|page| format!("\n[[pages]]\npdf_id = 1\npage = {page}\n\n[[pages.problems]]\ntype = \"not_a_label\"\n"))
+        .concat();
+    files.problems.insert_str(0, "schema = \"1.0\"\n");
 }
 
 #[test]

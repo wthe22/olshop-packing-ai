@@ -12,8 +12,8 @@ fn account(name: &str, shops: &[&str]) -> Account {
 
 #[test]
 fn accounts_are_written_before_the_sort_rules_and_the_rest_of_the_file_stays() {
-    let rule = "[[label_sort_rules]]\nname = \"harian\"\n\n\
-                [[label_sort_rules.label_groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n";
+    let rule = "[[sort_rules]]\nname = \"harian\"\norder_by = []\n\n\
+                [[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n";
     let config = format!("{BUNDLED_CONFIG}\n{rule}\n# last word\n");
     let accounts = [
         account("Toko Alfa", &["Toko Alfa", "Toko Alfa Official"]),
@@ -23,7 +23,7 @@ fn accounts_are_written_before_the_sort_rules_and_the_rest_of_the_file_stays() {
     assert_eq!(workflows.accounts, accounts);
     assert!(written.contains("# Sort rules: a batch is sorted by the rule chosen for it."));
     assert!(
-        written.find("[[accounts]]").unwrap() < written.find("[[label_sort_rules]]").unwrap(),
+        written.find("[[accounts]]").unwrap() < written.find("[[sort_rules]]").unwrap(),
         "{written}"
     );
     let (again, _) = write_accounts(BUNDLED_PARSER, &written, &accounts).unwrap();

@@ -1,7 +1,6 @@
 use std::fmt;
 
 use jiff::civil::Date;
-use packing_engine::ids::BatchId;
 use packing_engine::repeats::ChoiceError;
 use packing_engine::rules::RulesError;
 use packing_engine::sorting::FileNameError;
@@ -34,7 +33,7 @@ pub enum BatchError {
     DateChanged,
     /// A filter of the sort rule an amend takes from the batch's record does not parse.
     Rule(RulesError),
-    /// An input Read labels again reads is missing.
+    /// An input Check data or the migration reads is missing.
     InputChanged {
         file: String,
         date: Date,
@@ -43,10 +42,11 @@ pub enum BatchError {
     NoOutput {
         file: String,
     },
-    /// A batch whose labels, read again, do not give back its group PDFs as they are.
-    NotReadAgain {
-        batch: BatchId,
-        why: String,
+    /// An input Check data reads has another page count than saved: another file's bytes.
+    PageCount {
+        file: String,
+        saved: u16,
+        now: u16,
     },
 }
 
@@ -82,9 +82,10 @@ impl fmt::Display for BatchError {
             BatchError::NoOutput { file } => {
                 write!(f, "{file} is not a file of a saved batch of this date.")
             }
-            BatchError::NotReadAgain { batch, why } => {
-                write!(f, "Batch {batch} cannot be read again: {why}. Nothing was written.")
-            }
+            BatchError::PageCount { file, saved, now } => write!(
+                f,
+                "{file} has {now} pages, and {saved} were saved: its labels cannot be read."
+            ),
         }
     }
 }

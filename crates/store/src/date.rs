@@ -1,18 +1,18 @@
-//! A date folder, its files as read when it opens (save.md, *When a date opens*): the hashes of
-//! `orders.csv` and `order-contents.toml`, the three files read, the inputs and the outputs checked.
-//! An archived date has no inputs and outputs to check.
+//! A date folder, its files as read when it opens (save.md, *When a date opens*): each file checked
+//! against `checksum.toml`, the files read, the inputs and the outputs checked. An archived date has
+//! no inputs and outputs to check.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use jiff::civil::Date;
-use serde::Deserialize;
 
 use crate::StoreError;
 use crate::archive::is_archived;
 use crate::day::{
-    DAY_TOML, Damage, DateText, Day, ORDER_CONTENTS_TOML, ORDERS_CSV, auto_increment_of, body_of,
-    read_day, seal_holds, unseal,
+    CHECKED_FILES, CHECKSUM_TOML, DAY_TOML, Damage, DateText, Day, ORDER_CONTENTS_CSV, PAGES_CSV,
+    PROBLEMS_TOML, RECORD_FILES, SUMMARY_TOML, checksum_named, read_day, read_day_head, seal_holds,
+    unseal,
 };
 use crate::files::sha256_of_bytes;
 use crate::inputs::{InputProblem, check_inputs, live_inputs};
@@ -47,12 +47,22 @@ impl DateFolder {
     }
 }
 
-/// `orders.csv` or `order-contents.toml` not as `day.toml` says.
+/// A file of the date changed outside the program, or missing: `day.toml` whose seal does not hold,
+/// a file `checksum.toml` names that is not as it says, or one of the five beside `day.toml` gone.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChangedFile {
     pub file: &'static str,
     pub missing: bool,
 }
+
+/// The files beside `day.toml`, as `DateFiles::seen` holds their SHA-256.
+pub const DATA_FILES: [&str; 5] = [
+    PAGES_CSV,
+    ORDER_CONTENTS_CSV,
+    PROBLEMS_TOML,
+    SUMMARY_TOML,
+    CHECKSUM_TOML,
+];
 
 /// A date's files as read: its [`Day`], or the damage that stops it.
 pub struct DateFiles {
@@ -60,8 +70,8 @@ pub struct DateFiles {
     pub(crate) day: Day,
     /// The SHA-256 the last line of `day.toml` named when it was read; none: no `day.toml`.
     pub(crate) seal: Option<String>,
-    /// The SHA-256 of `orders.csv` and `order-contents.toml` as read; none: not there.
-    pub(crate) seen: [Option<String>; 2],
+    /// The SHA-256 of each of [`DATA_FILES`] as read; none: not there.
+    pub(crate) seen: [Option<String>; 5],
     damage: Option<Damage>,
     changed: Vec<ChangedFile>,
 }
@@ -73,13 +83,15 @@ impl DateFiles {
     }
 
     /// Read the date's files; damage is kept, not returned, so the date can still be viewed. A file
-    /// changed outside the program is read as it is, and named in [`DateFiles::changed`].
+    /// changed outside the program is read as it is, and named in [`DateFiles::changed`]; with
+    /// `pages.csv`, `order-contents.csv` or `problems.toml` missing the batches show without their
+    /// pages.
     pub fn read(folder: &DateFolder) -> Result<Self, StoreError> {
         let mut files = DateFiles {
             folder: folder.clone(),
             day: Day::new(folder.date()),
             seal: None,
-            seen: [None, None],
+            seen: Default::default(),
             damage: None,
             changed: Vec::new(),
         };
@@ -89,38 +101,37 @@ impl DateFiles {
             return Ok(files);
         };
         files.seal = unseal(&day_text).map(|(_, hex)| hex.to_string());
-        let orders = read_data_file(&dir.join(ORDERS_CSV))?;
-        let contents = read_data_file(&dir.join(ORDER_CONTENTS_TOML))?;
-        files.seen = [&orders, &contents].map(|file| file.as_ref().map(|f| f.sha256.clone()));
-        files.changed = changed(&day_text, [&orders, &contents]);
-        let not_text = [(ORDERS_CSV, &orders), (ORDER_CONTENTS_TOML, &contents)]
-            .into_iter()
+        let mut read: Vec<Option<DataFile>> = Vec::new();
+        for name in DATA_FILES {
+            read.push(read_data_file(&dir.join(name))?);
+        }
+        for (at, file) in read.iter().enumerate() {
+            files.seen[at] = file.as_ref().map(|f| f.sha256.clone());
+        }
+        files.changed = changed(&day_text, &read);
+        let not_text = (DATA_FILES.iter().zip(&read).take(3))
             .find(|(_, file)| file.as_ref().is_some_and(|f| f.text.is_none()));
-        let both = text_of(&orders).zip(text_of(&contents));
-        let read = |orders_and_contents| {
-            read_day(
-                folder.date(),
-                &DateText {
-                    day: &day_text,
-                    orders_and_contents,
-                },
-            )
-        };
-        let result = match both {
+        let date = folder.date();
+        let result = match (text_of(&read[0]), text_of(&read[1]), text_of(&read[2])) {
             _ if not_text.is_some() => Err(Damage {
-                file: not_text.map_or(ORDERS_CSV, |(file, _)| file),
+                file: not_text.map_or(PAGES_CSV, |(file, _)| file),
                 line: None,
                 reason: "it is not UTF-8 text; save it again as CSV UTF-8".into(),
             }),
-            Some(_) => read(both),
-            None => read(None),
+            (Some(pages), Some(contents), Some(problems)) => read_day(
+                date,
+                &DateText {
+                    day: &day_text,
+                    pages,
+                    contents,
+                    problems,
+                },
+            ),
+            _ => read_day_head(date, &day_text),
         };
         match result {
             Ok(day) => files.day = day,
             Err(damage) => files.damage = Some(damage),
-        }
-        if let Some(next) = text_of(&contents).and_then(auto_increment_of) {
-            files.day.keep_content_ids_from(next);
         }
         Ok(files)
     }
@@ -142,15 +153,18 @@ impl DateFiles {
         &self.changed
     }
 
-    /// The SHA-256 of `orders.csv` and `order-contents.toml` as read; none: not there.
-    pub fn seen(&self) -> &[Option<String>; 2] {
-        &self.seen
+    /// The SHA-256 of `checksum.toml` as read; none: not there.
+    pub(crate) fn checksum_seen(&self) -> Option<String> {
+        self.seen[4].clone()
     }
 
-    /// Whether a change may be written: no damage, and neither file missing. A file changed outside
-    /// the program is only warned about: it is read, and written, as it is.
+    /// Whether a change may be written: no damage, and none of `pages.csv`, `order-contents.csv`
+    /// and `problems.toml` missing. A file changed outside the program, or `summary.toml` or
+    /// `checksum.toml` missing, is only warned about: the change writes it again.
     pub fn writable(&self) -> bool {
-        self.damage.is_none() && self.changed.iter().all(|changed| !changed.missing)
+        self.damage.is_none()
+            && (self.changed.iter())
+                .all(|changed| !changed.missing || !CHECKED_FILES.contains(&changed.file))
     }
 
     /// Whether a file of the date on disk is no longer the one read: another copy of the app
@@ -158,21 +172,35 @@ impl DateFiles {
     /// read counts as changed, so the read that follows names it.
     pub fn changed_on_disk(&self) -> bool {
         let dir = self.folder.dir();
-        let seal = |text: Option<String>| {
-            text.as_deref()
-                .and_then(|t| unseal(t).map(|(_, hex)| hex.to_string()))
+        let day = match read_text(&dir.join(DAY_TOML)) {
+            Ok(text) => text
+                .as_deref()
+                .and_then(|t| unseal(t).map(|(_, hex)| hex.to_string())),
+            Err(_) => return true,
         };
-        let now = |name| read_data_file(&dir.join(name)).map(|file| file.map(|f| f.sha256));
-        match (
-            read_text(&dir.join(DAY_TOML)),
-            now(ORDERS_CSV),
-            now(ORDER_CONTENTS_TOML),
-        ) {
-            (Ok(day), Ok(orders), Ok(contents)) => {
-                seal(day) != self.seal || [orders, contents] != self.seen
-            }
-            _ => true,
+        if day != self.seal {
+            return true;
         }
+        DATA_FILES.iter().zip(&self.seen).any(|(name, seen)| {
+            match read_data_file(&dir.join(name)) {
+                Ok(file) => file.map(|f| f.sha256) != *seen,
+                Err(_) => true,
+            }
+        })
+    }
+
+    /// After a commit: the seal and SHA-256 of the files the change wrote.
+    pub(crate) fn wrote(&mut self, texts: &[(&'static str, String); 6], next: Day) {
+        let sha = |text: &String| sha256_of_bytes(text.as_bytes()).as_str().to_string();
+        for (at, name) in DATA_FILES.iter().enumerate() {
+            self.seen[at] = (texts.iter())
+                .find(|(file, _)| file == name)
+                .map(|(_, t)| sha(t));
+        }
+        let day = &texts[5].1;
+        self.seal = unseal(day).map(|(_, hex)| hex.to_string());
+        self.day = next;
+        self.clear_changed();
     }
 }
 
@@ -209,10 +237,7 @@ pub fn open_date(folder: &DateFolder) -> Result<OpenedDate, StoreError> {
     })
 }
 
-/// Each of `orders.csv` and `order-contents.toml` that is missing, or whose SHA-256 is not the
-/// one `day.toml` holds. A `day.toml` that does not read names none: the read names it.
-/// `orders.csv` or `order-contents.toml` as on disk: the SHA-256 of its bytes, and its text when it
-/// is UTF-8.
+/// A file beside `day.toml` as on disk: the SHA-256 of its bytes, and its text when it is UTF-8.
 struct DataFile {
     sha256: String,
     text: Option<String>,
@@ -233,54 +258,44 @@ fn read_data_file(path: &Path) -> Result<Option<DataFile>, StoreError> {
     }
 }
 
-/// The SHA-256 `day.toml` names for `orders.csv` and `order-contents.toml`.
-pub(crate) fn named_hashes(day: &str) -> Option<[String; 2]> {
-    #[derive(Deserialize)]
-    struct Hashes {
-        orders_csv_sha256: String,
-        order_contents_sha256: String,
-    }
-    let hashes = toml::from_str::<Hashes>(body_of(day)).ok()?;
-    Some([hashes.orders_csv_sha256, hashes.order_contents_sha256])
-}
-
-fn changed(day: &str, [orders, contents]: [&Option<DataFile>; 2]) -> Vec<ChangedFile> {
-    let day_toml = (!seal_holds(day)).then_some(ChangedFile {
-        file: DAY_TOML,
-        missing: false,
-    });
-    let Some([orders_want, contents_want]) = named_hashes(day) else {
-        return day_toml.into_iter().collect();
-    };
-    let others = [
-        (ORDERS_CSV, orders, orders_want),
-        (ORDER_CONTENTS_TOML, contents, contents_want),
-    ]
-    .into_iter()
-    .filter_map(|(file, read, want)| match read {
-        None => Some(ChangedFile {
-            file,
-            missing: true,
-        }),
-        Some(read) if read.sha256 != want => Some(ChangedFile {
-            file,
+/// `day.toml` when its seal does not hold; each file beside it that is missing; each file
+/// `checksum.toml` names whose SHA-256 is not the one it names.
+fn changed(day: &str, read: &[Option<DataFile>]) -> Vec<ChangedFile> {
+    let mut changed: Vec<ChangedFile> = Vec::new();
+    if !seal_holds(day) {
+        changed.push(ChangedFile {
+            file: DAY_TOML,
             missing: false,
-        }),
-        Some(_) => None,
-    });
-    day_toml.into_iter().chain(others).collect()
+        });
+    }
+    let named = text_of(&read[4])
+        .and_then(checksum_named)
+        .unwrap_or_default();
+    for (name, file) in DATA_FILES.iter().zip(read) {
+        let differs = match (file, named.get(*name)) {
+            (None, _) => true,
+            (Some(file), Some(want)) => file.sha256 != *want,
+            (Some(_), None) => false,
+        };
+        if differs {
+            changed.push(ChangedFile {
+                file: name,
+                missing: file.is_none(),
+            });
+        }
+    }
+    changed
 }
 
-/// A file's text; none when it is not there.
 /// The damage of a date folder without `day.toml`: none unless its other files are there.
 pub(crate) fn missing_day_toml(dir: &Path) -> Option<Damage> {
-    [ORDERS_CSV, ORDER_CONTENTS_TOML]
-        .iter()
+    (RECORD_FILES.iter())
+        .filter(|f| **f != DAY_TOML)
         .any(|f| dir.join(f).exists())
         .then(|| Damage {
             file: DAY_TOML,
             line: None,
-            reason: "it is missing beside orders.csv and order-contents.toml".into(),
+            reason: "it is missing beside the date's other files".into(),
         })
 }
 

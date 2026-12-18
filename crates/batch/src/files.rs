@@ -190,6 +190,19 @@ pub(crate) fn used_in(day: &Day, sha256: &Sha256, redo: Option<BatchId>) -> Opti
         .map(|(batch, _)| *batch)
 }
 
+/// A file's size, and when it was made and last changed; none known (a file not there): 0 and the
+/// Unix epoch.
+pub(crate) fn size_and_times(path: &Path) -> (u64, Datetime, Datetime) {
+    match std::fs::metadata(path) {
+        Ok(meta) => (
+            meta.len(),
+            time(meta.created().ok()),
+            time(meta.modified().ok()),
+        ),
+        Err(_) => (0, time(None), time(None)),
+    }
+}
+
 /// A file time on the PC's clock, to the second; the Unix epoch when the system gives none.
 fn time(system: Option<SystemTime>) -> Datetime {
     let second = system

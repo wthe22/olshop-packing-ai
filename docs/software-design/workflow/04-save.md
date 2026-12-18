@@ -6,8 +6,8 @@ Nothing of the date changes until step 14.
 ## 11. Begin, and store the inputs
 
 The save is a change ([save](../data/save.md#a-change)): `working\{date}_{batch}\` is made in the data folder,
-and `operation.toml` written into it whole — the three files as they will be, the inputs to copy, the PDFs
-to make and their pages, what it sets aside — then the three files.
+and `operation.toml` written into it whole — the six files as they will be, the inputs to copy, the PDFs
+to make and their pages, what it sets aside — then the six files.
 
 Each input of the batch is copied into the working folder as `{batch} Input {pdf} {short hash}.pdf`
 ([D-APP-10](../decisions/app.md)): through a temporary name, `sync_all`, its size and SHA-256 checked again,
@@ -28,20 +28,20 @@ before.
 
 ## 13. Verify
 
-`packing-verify` checks the three files in the working folder against the date's current files, the stored
+`packing-verify` checks the date's files in the working folder against the date's current files, the stored
 inputs and the outputs there: V2–V5 of [verification](../app/verification.md).
 
 - **No finding**: go on.
 - **A finding** (an error, or a warning alone) stops: the dialog lists errors and warnings apart.
   **Cancel — nothing is saved** deletes the working folder and keeps the draft. **Save anyway** adds the
-  findings to the batch's `errors` and `warnings` in the working `day.toml` (nothing else in it changes) and
-  goes on. The Summary screen and `day.toml` list them.
+  findings to the batch in the working `problems.toml`, each by its type and the input or group PDF it is
+  about ([files](../data/files.md#problemstoml)), and goes on. The Summary screen and the Day card list them.
 
 **Keeps:** proves I1–I5 and I12 on the files themselves.
 
 ## 14. Switch ([save](../data/save.md#a-change))
 
-1. The date's three files are kept in `replaced\`.
+1. The date's files are kept in `replaced\`.
 2. **Amend only**: every output and input PDF of the batch's earlier save is set aside in `replaced\`. A
    file Windows refuses to move (a viewer has it open) stops the save: the files moved go back, and the
    message names the file to close.
@@ -52,9 +52,9 @@ inputs and the outputs there: V2–V5 of [verification](../app/verification.md).
 
 ## 15. Move the rest in
 
-1. Move every other file of the working folder (the inputs, the outputs, `orders.csv`,
-   `order-contents.toml`) into the date folder, replacing a file of the same name; delete the working
-   folder with `replaced\`. A move Windows refuses leaves the batch saved: the message names the file, and
+1. Move every other file of the working folder (the inputs, the outputs, the date files that differ from
+   the date's) into the date folder, replacing a file of the same name; delete the working folder with
+   `replaced\`. A move Windows refuses leaves the batch saved: the message names the file, and
    the next start asks to finish it.
 2. Take the date's summary from the files written. The Day screen shows the batch on top.
 

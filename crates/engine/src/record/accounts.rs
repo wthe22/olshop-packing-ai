@@ -62,17 +62,17 @@ pub fn of_account(record: &BatchSaved, account: &str, accounts: &[Account]) -> B
         None => true,
     });
     let names_mine = |finding: &SavedFinding| {
-        mine.orders
-            .iter()
-            .any(|order| names_order(&finding.text, order))
+        mine.orders.iter().any(|order| {
+            finding.order_id.as_ref() == Some(&order.order_id) || names_order(&finding.text, order)
+        })
     };
     mine.warnings.retain(&names_mine);
     mine.errors.retain(&names_mine);
     mine
 }
 
-/// Whether a finding's words name the order, by its Order ID or its tracking ID: a saved finding
-/// keeps its words only.
+/// Whether a finding's words name the order, by its Order ID or its tracking ID: a finding of a copy
+/// whose Order ID was not read names it by its tracking ID.
 fn names_order(text: &str, order: &SavedOrder) -> bool {
     text.contains(order.order_id.as_str())
         || order

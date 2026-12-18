@@ -67,11 +67,9 @@ pub(crate) fn save_pdf(
             .map_err(|error| error.to_string())?;
         Ok(match outcome {
             SummaryOutcome::Written => Vec::new(),
-            SummaryOutcome::Findings(findings) => findings
-                .errors
-                .into_iter()
-                .chain(findings.warnings)
-                .collect(),
+            SummaryOutcome::Findings(findings) => {
+                [findings.error_texts(), findings.warning_texts()].concat()
+            }
         })
     })
 }

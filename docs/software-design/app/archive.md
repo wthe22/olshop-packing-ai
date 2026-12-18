@@ -12,8 +12,8 @@ A cleanup deletes only the PDFs the date's records name:
 - **Output PDFs**: the live batches' group PDFs.
 
 Every other file stays and counts under *Other*: backups, copies, summaries saved by hand, old summary PDFs
-(a summary PDF in a date folder is not a thing any more, [summary PDF](../labels/summary-pdf.md)). `day.toml`,
-`orders.csv` and `order-contents.toml` always stay.
+(a summary PDF in a date folder is not a thing any more, [summary PDF](../labels/summary-pdf.md)). The date's six
+[files](../data/files.md) always stay.
 
 - **Delete All PDFs**: every known input and output PDF.
 - **Delete Output PDFs**: every known output PDF; the input PDFs stay, so each can be made again.
@@ -52,7 +52,7 @@ A date with some input PDFs missing is not cleaned up: it shows the missing inpu
 
 - **Panel**: its row is muted with the mark; tooltip *All PDFs deleted* ([panel](../ui/panel.md)).
 - **Day screen**: each batch card keeps its groups, counts, order contents, Sent times, printed ticks,
-  warnings and **Left out**. Every output PDF row says *PDF deleted* with no button; **Read labels again**,
+  warnings and **Left out**. Every output PDF row says *PDF deleted* with no button;
   **Amend**, **Revert** and **+ New batch** are not shown. **Day summary** and the summaries still work: they
   are read from the date's files.
 - **Search**: its orders are found and shown; the mark is shown on them, and
@@ -67,4 +67,4 @@ Its input PDFs are there, so everything works. The Day screen shows each gone ou
 ([search › A missing output](search.md#a-missing-output)), *⚠ missing* only where an input PDF it is made
 from is gone or changed. Search's **Open** on an order whose group PDF is not there shows its input PDF at the
 order's first page. Check data compares only the group PDFs still in the folder
-([verification](verification.md#what-it-checks-when-labels-are-read-again)).
+([verification](verification.md#what-it-checks-at-a-fix)).

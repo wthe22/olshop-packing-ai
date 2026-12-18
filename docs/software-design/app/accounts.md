@@ -9,7 +9,7 @@ together ([data](../data/README.md#the-files)): a batch may hold the orders of s
 |---|---|
 | **Account** | A name and the shop names its labels are sent by, in `config.toml` |
 | **Shop** | A name an account lists, as the label prints it after `Pengirim` ([reading](../labels/reading.md#the-sender)) |
-| **Date** | A calendar date of the data folder: one folder with its three files, inputs and outputs |
+| **Date** | A calendar date of the data folder: one folder with its six files, inputs and outputs |
 
 ## What a date holds for all accounts
 
@@ -66,7 +66,7 @@ shops = ["Toko Beta"]
 - **A label with no sender** (no `Pengirim` caption) is not asked about: its order has no shop and is under
   **No account**.
 - **Skip** on the shop prompt goes on to the plan and writes nothing: those orders are under **No account**,
-  their shop kept in `orders.csv` as read. Listing that shop in an account later moves them to it; it is
+  their shop kept in `pages.csv` as read. Listing that shop in an account later moves them to it; it is
   asked about again at the next read ([D-APP-58](../decisions/accounts.md)).
 
 ## Creating, renaming and deleting

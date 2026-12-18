@@ -1,5 +1,5 @@
 //! `operation.toml`: the whole change, written once before anything else and never edited. With it
-//! alone the change can be carried out again: the date's three files as they will be, each input PDF
+//! alone the change can be carried out again: the date's six files as they will be, each input PDF
 //! to copy in and where from, the pages of each PDF to make, the files it takes away and the check
 //! to run. Its last line is the SHA-256 of the text before it, as in `day.toml`.
 
@@ -12,7 +12,10 @@ use packing_engine::record::{Datetime, Sha256};
 use serde::{Deserialize, Serialize};
 
 use crate::StoreError;
-use crate::day::{DateText, Day, read_day, sealed, texts, unseal};
+use crate::day::{
+    CHECKSUM_TOML, DAY_TOML, DateText, Day, ORDER_CONTENTS_CSV, PAGES_CSV, PROBLEMS_TOML,
+    SUMMARY_TOML, read_day, sealed, texts, unseal,
+};
 use crate::files::{sha256_of_bytes, write_replacing};
 
 use super::OPERATION_TOML;
@@ -31,8 +34,7 @@ pub enum OperationKind {
     MakeAgain,
     /// The *Sent* mark or the **Printed** tick.
     Mark,
-    ReadAgain,
-    /// Check data's legacy label order written into older batches.
+    /// Check data's **Fix**: the pages' values put right from the inputs read again.
     Fix,
     Migrate,
 }
@@ -46,29 +48,53 @@ impl OperationKind {
             OperationKind::Undo => "undo",
             OperationKind::MakeAgain => "make_again",
             OperationKind::Mark => "mark",
-            OperationKind::ReadAgain => "read_again",
             OperationKind::Fix => "fix",
             OperationKind::Migrate => "migrate",
         }
     }
 }
 
-/// The date's three files as the change leaves them.
+/// The date's six files as the change leaves them, whole.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Records {
-    pub orders_csv: String,
-    pub order_contents_toml: String,
+    pub pages_csv: String,
+    pub order_contents_csv: String,
+    pub problems_toml: String,
+    pub summary_toml: String,
+    pub checksum_toml: String,
     pub day_toml: String,
 }
 
 impl Records {
     pub fn of(day: &Day) -> Self {
-        let [(_, orders_csv), (_, order_contents_toml), (_, day_toml)] = texts(day);
+        let [
+            (_, pages_csv),
+            (_, order_contents_csv),
+            (_, problems_toml),
+            (_, summary_toml),
+            (_, checksum_toml),
+            (_, day_toml),
+        ] = texts(day);
         Records {
-            orders_csv,
-            order_contents_toml,
+            pages_csv,
+            order_contents_csv,
+            problems_toml,
+            summary_toml,
+            checksum_toml,
             day_toml,
         }
+    }
+
+    /// Each file by name, in the order a change writes them: `day.toml` last.
+    pub fn files(&self) -> [(&'static str, &String); 6] {
+        [
+            (PAGES_CSV, &self.pages_csv),
+            (ORDER_CONTENTS_CSV, &self.order_contents_csv),
+            (PROBLEMS_TOML, &self.problems_toml),
+            (SUMMARY_TOML, &self.summary_toml),
+            (CHECKSUM_TOML, &self.checksum_toml),
+            (DAY_TOML, &self.day_toml),
+        ]
     }
 }
 
@@ -117,7 +143,8 @@ pub enum Check {
     Restore {
         file: String,
     },
-    ReadAgain,
+    /// Check data's **Fix**: the verifier's V2 to V5 on every batch.
+    Fix,
 }
 
 /// The whole change of a date.
@@ -134,6 +161,9 @@ pub struct Operation {
     /// The SHA-256 the date's `day.toml` named when the change began; none: there was none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub began_from: Option<String>,
+    /// The SHA-256 of the date's `checksum.toml` when the change began; none: there was none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub began_from_checksum: Option<String>,
     pub start_time: Datetime,
     pub app_version: String,
     /// The owner chose *Save anyway*: the check's findings are kept with the batch.
@@ -163,6 +193,7 @@ impl Operation {
             batch: None,
             file: None,
             began_from: None,
+            began_from_checksum: None,
             start_time: Datetime::now(),
             app_version: env!("CARGO_PKG_VERSION").to_string(),
             save_anyway: false,
@@ -182,7 +213,9 @@ impl Operation {
         let records = &self.records;
         let text = DateText {
             day: &records.day_toml,
-            orders_and_contents: Some((&records.orders_csv, &records.order_contents_toml)),
+            pages: &records.pages_csv,
+            contents: &records.order_contents_csv,
+            problems: &records.problems_toml,
         };
         read_day(self.date, &text).map_err(StoreError::Damaged)
     }

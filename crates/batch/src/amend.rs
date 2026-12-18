@@ -8,7 +8,7 @@ use packing_engine::rules::parse_filter;
 use packing_engine::workflows::{Filter, GroupRule, SortRule, Workflows};
 use packing_store::{DateFolder, Day, input_path};
 
-use crate::files::used_in;
+use crate::files::{size_and_times, used_in};
 use crate::{BatchError, ChosenFile, Draft};
 
 pub struct Amend {
@@ -35,15 +35,19 @@ pub(crate) fn stored_files(folder: &DateFolder, day: &Day, batch: BatchId) -> Ve
         .saved
         .inputs
         .iter()
-        .map(|input| ChosenFile {
-            path: input_path(folder, batch, input.pdf, &input.sha256),
-            filename: input.filename.clone(),
-            sha256: input.sha256.clone(),
-            size: input.size,
-            page_count: input.page_count,
-            create_time: input.create_time.clone(),
-            modify_time: input.modify_time.clone(),
-            used_in: used_in(day, &input.sha256, Some(batch)),
+        .map(|input| {
+            let path = input_path(folder, batch, input.pdf, &input.sha256);
+            let (size, create_time, modify_time) = size_and_times(&path);
+            ChosenFile {
+                path,
+                filename: input.filename.clone(),
+                sha256: input.sha256.clone(),
+                size,
+                page_count: input.page_count,
+                create_time,
+                modify_time,
+                used_in: used_in(day, &input.sha256, Some(batch)),
+            }
         })
         .collect()
 }

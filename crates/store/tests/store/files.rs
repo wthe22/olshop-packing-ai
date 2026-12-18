@@ -1,12 +1,14 @@
-//! A date's three files: their text for a small batch, read back as written, and each change
-//! (save, amend, revert, marks) as the files of the design give it, an older version's reprints
-//! kept.
+//! A date's six files: their text for a small batch, read back as written, and each change
+//! (save, amend, revert, marks) as the files of the design give it.
 
 use std::fs;
 
-use packing_engine::ids::{BatchId, OrderId, PdfId};
+use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{Area, Weight};
-use packing_store::{DAY_TOML, DateFolder, ORDER_CONTENTS_TOML, ORDERS_CSV, OperationKind};
+use packing_store::{
+    CHECKSUM_TOML, DAY_TOML, DateFolder, ORDER_CONTENTS_CSV, OperationKind, PAGES_CSV,
+    PROBLEMS_TOML, SUMMARY_TOML,
+};
 
 use crate::common::*;
 
@@ -40,7 +42,14 @@ fn expected(name: &str) -> String {
 #[test]
 fn the_files_of_a_small_batch_are_the_designs() {
     let (_data, folder) = marked_batch("files-text");
-    for name in [ORDERS_CSV, ORDER_CONTENTS_TOML, DAY_TOML] {
+    for name in [
+        PAGES_CSV,
+        ORDER_CONTENTS_CSV,
+        PROBLEMS_TOML,
+        SUMMARY_TOML,
+        CHECKSUM_TOML,
+        DAY_TOML,
+    ] {
         assert_eq!(text(&folder, name), expected(name), "{name}");
     }
     assert!(no_change_left(&folder));
@@ -73,6 +82,9 @@ fn an_amend_replaces_the_batch_and_a_revert_takes_it_away() {
     let mut amended = second();
     amended.orders.truncate(2);
     amended.contents.truncate(1);
+    amended
+        .outputs
+        .retain(|output| output.group.as_deref() != Some("Z"));
     let files = commit_batch(&folder, amended, true, "two again");
     let two = &files.day().live[&BatchId::new(2)];
     assert_eq!(two.saved.orders.len(), 2);
@@ -96,7 +108,7 @@ fn an_amend_replaces_the_batch_and_a_revert_takes_it_away() {
         1,
         "batch 1 uses the input too: it stays numbered"
     );
-    assert!(!text(&folder, ORDERS_CSV).contains(",2,A,"));
+    assert!(!text(&folder, PAGES_CSV).contains(",2,A,"));
 }
 
 #[test]
@@ -157,7 +169,7 @@ fn a_change_the_date_does_not_allow_is_refused() {
         "no batch 2"
     );
     let mut other = batch(2, outputs(2));
-    other.inputs[0].sha256 = sha('b');
+    other.inputs[0].sha256 = sha('a');
     assert!(
         day.save_batch(other, false, time("2026-10-07T10:00:00+07:00"))
             .is_err()
@@ -169,20 +181,4 @@ fn a_change_the_date_does_not_allow_is_refused() {
     )
     .unwrap();
     assert!(day.revert(one).is_err(), "only the newest");
-}
-
-#[test]
-fn an_older_versions_reprint_is_written_back_unchanged() {
-    let (_data, folder) = marked_batch("files-reprint");
-    commit_old_reprint(&folder, &["580000000000000001"]);
-    let mut files = read(&folder);
-    let mut next = files.day().clone();
-    next.set_printed(BatchId::new(1), "A", false).unwrap();
-    files.change(OperationKind::Mark, next).unwrap();
-    let day = read(&folder).day().clone();
-    assert_eq!(
-        day.reprints[0].order_ids,
-        [OrderId::new("580000000000000001")]
-    );
-    assert!(text(&folder, DAY_TOML).contains("output_path = \"Reprint 1 x1.pdf\""));
 }

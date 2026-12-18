@@ -138,7 +138,7 @@ fn operation_of(
             file: name.clone(),
             source: file.path.clone(),
             sha256: input.sha256.clone(),
-            size: input.size,
+            size: file.size,
         })
         .collect();
     let make = made_pdfs(draft, sorted, &input_files, day);

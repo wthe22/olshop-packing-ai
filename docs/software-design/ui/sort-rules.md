@@ -76,8 +76,8 @@ The rule shown is one card: its head is the rule, its rows the groups.
   once. The fields are *Orders of the same content*, *Order content* and the condition's. The hint says
   labels still tied stay in the order read. With no row, the order is the **read order**
   ([D-RULES-10](../decisions/rules.md)): the line reads *Read order: the labels print as they were read.*
-  and **+ Sort by** adds the first field. A new rule starts with the read order; a rule whose file has no
-  label order (written before v0.10) shows the legacy order until [Check data](check-data.md) writes it in.
+  and **+ Sort by** adds the first field. A new rule starts with the read order; a rule that had no label order before v0.10 has the legacy
+  order, written in by the migration ([config](../rules-file/config.md#versions)).
 - **The column head** reads *Group*, the hint on order, and *In batch 3* over the counts while a draft
   is open. No draft → no counts.
 

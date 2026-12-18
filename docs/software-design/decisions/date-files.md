@@ -1,9 +1,47 @@
 # Decisions: a date's files
 
 When a date's files are changed, missing or older than this version. The files themselves are
-[D-APP-39](app.md); the step that writes them again is [21 Read labels again](../workflow/05-after-save.md#21-read-labels-again).
+[D-APP-39](app.md); the step that puts their values right is [21 Check and Fix](../workflow/05-after-save.md#21-check-and-fix).
+
+## D-APP-71 — A date is six files; Fix puts values right and never what was printed
+
+**Decision.** (v0.11, the date files' migration to `day.toml` 4.0.)
+1. A date is `day.toml` (what the owner did), `pages.csv` (a row for each page of each input),
+   `order-contents.csv`, `problems.toml` (what to take note of, by type and page), `summary.toml` (every count,
+   kept for speed and rebuilt by every change) and `checksum.toml` (the SHA-256 of `pages.csv`,
+   `order-contents.csv` and `problems.toml`) ([files](../data/files.md)).
+2. A change writes the files that differ from the date's, a missing one included, and always `day.toml`,
+   last: its rename is the switch, as today. A mark writes `day.toml` alone.
+3. Check reads the stored inputs again with today's `parser.toml` and lists what reads otherwise. Fix writes
+   into each row of a copy that reads as the same copy and part the values found; a value not found keeps the
+   saved one, a typed one too; a row that reads otherwise, or whose new Order ID another order of the date
+   holds, stays as saved. Batch, group, output page, part and every PDF stay. Only a missing input, an input
+   of another page count, or a missing `pages.csv`, `order-contents.csv` or `problems.toml` stops it.
+4. A typed value is the row's value; the owner's answers are kept in `problems.toml` for reference only. A
+   page holds one label at most.
+5. `pages.csv`, `order-contents.csv` or `problems.toml` missing: named, and every change of the date is
+   refused until it is back. **Read labels again** on the Day screen is gone.
+6. `config.toml` 2.0 takes the snapshot's names: `label_sort_rules` → `sort_rules`, `label_groups` →
+   `groups`, `label_order` → `order_by`, and every sort rule has its `order_by`. A `config.toml` of 1.0 is
+   read as 2.0 in memory, its edits refused, and migrated with the dates at the start's **Migrate**, after
+   `parser.toml`, the old file kept as `config 1.0.toml`; a rule with no order gets the legacy order.
+
+**Why.** The owner's draft and words (2026-12-17, 2026-12-18) in
+[day-toml-draft.md](../../reviews/day-toml-draft.md): "day.toml: what i do", "pages.csv: like orders.csv",
+"problems: anything to take note of", "checksum: since you always say accidental excel editing is dangerous";
+"q1 no, q2 keep, q3 stop"; "i always use a6 size exports. always max 1 per page"; "for now just build it
+first". Point 6 is the owner's choice of 2026-12-17, in the same draft.
+
+**Applies to.** [files](../data/files.md), [save](../data/save.md), [21](../workflow/05-after-save.md#21-check-and-fix),
+[Check data](../ui/check-data.md), [Day](../ui/day.md), [config](../rules-file/config.md#versions),
+[start](../ui/start.md#older-dates). It changes D-APP-39 (three files), D-APP-40 (a missing file read
+again), D-APP-51 (dates of 3.x and rules files of 1.x asked about too), D-APP-55 point 6 (`summary_pdf_path`
+gone), D-APP-61's last sentence (an Order ID held twice no longer refuses a Fix), D-APP-68 point 1 (the
+hashes in `checksum.toml`) and D-RULES-10 (the migrations write the legacy order).
 
 ## D-APP-68 — A hash that does not match only warns
+
+**Changed by [D-APP-71](#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed):** point 1's hashes are in `checksum.toml`.
 
 **Decision.** A date's hashes warn and never block:
 
@@ -27,6 +65,8 @@ set because of this", then "i mean data file like day.toml or something", and al
 D-APP-40: its **Accept** is gone.
 
 ## D-APP-40 — A changed or missing file: Accept, Read only or Read labels again
+
+**Changed by [D-APP-71](#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed):** a missing file is not read again; every change is refused until it is back.
 
 **Changed by [D-APP-68](#d-app-68--a-hash-that-does-not-match-only-warns):** a changed file is read as it
 is, with no **Accept**.
@@ -104,6 +144,8 @@ An undo leaves no gap in the input numbers. A reprint's orders must stay where i
 
 ## D-APP-55 — Cleanup: known PDFs only, two buttons, no summary PDF at save
 
+**Changed by [D-APP-71](#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed):** point 6's `summary_pdf_path` is gone.
+
 **Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* *(Settings' row and its question are changed by [D-APP-57](#d-app-57--old-dates-lose-only-their-output-pdfs-on-their-own-by-a-number-in-configtoml).)*
 1. The Archive page is **Cleanup** (panel button *Cleanup*, trash icon). The word archive is gone from the
    screens: a date whose PDFs were all deleted says *All PDFs deleted*; one whose output PDFs were deleted,
@@ -175,7 +217,7 @@ order-content.csv. output pdf is not important and can be reconstructed from day
 
 **Applies to.** [archive](../app/archive.md), [Archive](../ui/archive.md), [Day](../ui/day.md),
 [Search](../ui/search.md), [search › A missing output](../app/search.md#a-missing-output),
-[verification](../app/verification.md#what-it-checks-when-labels-are-read-again).
+[verification](../app/verification.md#what-it-checks-at-a-fix).
 
 ## D-APP-63 — Check all carries on after Stop; Name checks no date
 
@@ -196,6 +238,8 @@ should be fixed and never happen again."
 
 ## D-APP-61 — Check data pairs each order with its label by its page
 
+**Changed by [D-APP-71](#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed):** an Order ID put right that another order holds stays as saved; it no longer refuses the Fix.
+
 **Decision.** Check data and its **Fix** pair each saved order with its label by the page it starts on
 (its input PDF, by its bytes, and the page), not by its Order ID. An Order ID an older build read wrong
 is then one more field that differs (*Order ID: X → Y*), and **Fix** writes the label's, the order staying
@@ -211,7 +255,7 @@ parse correctly. just in case."; then "sure, close the gaps", the gaps being an 
 Check did not see, and a page left out before that reads now.
 
 **Applies to.** [Check data](../ui/check-data.md),
-[21 Read labels again](../workflow/05-after-save.md#21-read-labels-again).
+[21 Read labels again](../workflow/05-after-save.md#21-check-and-fix).
 
 ## D-APP-53 — Check data never gives up: each order is corrected where it was printed
 
@@ -230,7 +274,7 @@ clearly want every data to be consistent"; the check against the latest format o
 about a logo, can the pdf page also be shown?".
 
 **Applies to.** [Check data](../ui/check-data.md), [the logo prompt](../ui/new-batch.md#the-logo-prompt),
-[21 Read labels again](../workflow/05-after-save.md#21-read-labels-again).
+[21 Read labels again](../workflow/05-after-save.md#21-check-and-fix).
 
 ## D-APP-52 — Check data is a page of its own: what differs from the labels, and Fix
 
@@ -238,7 +282,7 @@ about a logo, can the pdf page also be shown?".
 every date's stored input PDFs again, newest first, writes nothing but a missing logo picture (below), and
 names each field of a saved order
 that its label gives otherwise, with both values. **Fix** on a date and **Fix all** read the dates' labels
-again ([21](../workflow/05-after-save.md#21-read-labels-again)), asked first. Nothing is stored about a check.
+again ([21](../workflow/05-after-save.md#21-check-and-fix)), asked first. Nothing is stored about a check.
 Once the logos' pictures are built, a Check takes a kept logo's missing picture ([D-APP-70](app.md)).
 It replaces D-APP-41, whose button named only empty cells.
 
@@ -249,7 +293,7 @@ data integrity so the uis are clean. check data, see whats different, then add o
 reconstruct/reread data. per date or all at once any is fine."
 
 **Applies to.** [Check data](../ui/check-data.md), [Settings](../ui/settings.md),
-[21 Read labels again](../workflow/05-after-save.md#21-read-labels-again).
+[21 Read labels again](../workflow/05-after-save.md#21-check-and-fix).
 
 ## D-APP-43 — Archive deletes a date's PDFs and keeps its data; one page holds it
 

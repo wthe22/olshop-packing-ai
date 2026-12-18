@@ -32,8 +32,8 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
   ([D-APP-48](../decisions/app.md)).
 - **Columns**: one row of heads: Date, Orders, Inputs, Outputs, Data, Other, Total, then a state column.
   *Inputs* and *Outputs* show the size with the PDF count small under it; they count known PDFs only
-  ([cleanup](../app/archive.md#known-pdfs-only)). *Data* is `day.toml`, `orders.csv` and
-  `order-contents.toml`; *Other* is every other file and folder; *Total* is the whole folder (`KB`, `MB` or
+  ([cleanup](../app/archive.md#known-pdfs-only)). *Data* is the date's six
+  [files](../data/files.md); *Other* is every other file and folder; *Total* is the whole folder (`KB`, `MB` or
   `GB`, one decimal under 10). Dates are newest first under month heads that fold as on the panel; a folded
   month's row adds up its dates. The data folder's total stands at the right of the group's head. The state
   column says *All PDFs deleted* or *Output PDFs deleted* in grey.

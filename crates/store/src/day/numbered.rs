@@ -7,7 +7,7 @@ use serde::de::{Deserialize, Deserializer, Error};
 use serde::ser::{Serialize, SerializeMap, Serializer};
 
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Numbered<T>(pub Vec<(u16, T)>);
+pub struct Numbered<T>(pub Vec<(u16, T)>);
 
 impl<T> Default for Numbered<T> {
     fn default() -> Self {
@@ -16,7 +16,11 @@ impl<T> Default for Numbered<T> {
 }
 
 impl<T> Numbered<T> {
-    pub(crate) fn get(&self, key: u16) -> Option<&T> {
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    pub fn get(&self, key: u16) -> Option<&T> {
         self.0
             .iter()
             .find(|(at, _)| *at == key)

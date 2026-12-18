@@ -1,0 +1,15 @@
+schema = "1.0"
+
+[[pages]]
+pdf_id = 1
+page = 2
+
+[[pages.problems]]
+type = "qty_total_differs"
+
+[[pages]]
+pdf_id = 1
+page = 4
+
+[[pages.problems]]
+type = "repeat"

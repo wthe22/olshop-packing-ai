@@ -7,6 +7,7 @@
 mod accounts;
 mod cleanup;
 mod config_file;
+mod config_older;
 mod couriers;
 mod edit;
 mod inline;
@@ -34,13 +35,14 @@ use crate::schema::Schema;
 
 pub use self::accounts::write_accounts;
 pub use self::cleanup::write_delete_output_pdfs_after_days;
+pub use self::config_older::{convert_config, migrate_config, older_config};
 pub use self::couriers::{
     CourierError, DEFAULT_PROFILE, NewCourier, add_courier, delete_courier, rename_courier,
     rule_picking,
 };
 pub use self::edit::{
-    EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule,
-    rules_without_order, set_rule_enabled, write_legacy_orders, write_rule,
+    EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule, set_rule_enabled,
+    write_rule,
 };
 pub use self::lists::{IdRuleEdit, ListEdit, ListError, ShipByEdit, write_list};
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
@@ -60,6 +62,12 @@ pub const CONFIG_FILE: &str = "config.toml";
 /// and ordered lists. A 1.x file is converted in memory ([`convert_parser`]) and written only by
 /// the owner's migration at start ([`migrate_parser`]).
 pub const PARSER_SCHEMA: Schema = Schema::new(2, 0);
+
+/// The schema of `config.toml`: 2.0 since v0.11.0-alpha.4, which names the sort rules as a date's
+/// `day.toml` does (`sort_rules`, `groups`, `order_by`) and gives every rule its order. A 1.x file is
+/// converted in memory ([`convert_config`]) and written only by the owner's migration at start
+/// ([`migrate_config`]).
+pub const CONFIG_SCHEMA: Schema = Schema::new(2, 0);
 
 /// The parser the program carries: its couriers and their label profiles, the channel strips that
 /// are not couriers, the Order ID rules, the ship-by rules and the packing-list headings.

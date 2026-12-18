@@ -2,38 +2,51 @@
 // (start.md, *Read-only*).
 
 export const startTexts = {
-  // The dates saved by an older schema of the same major number, and parse rules of an older format,
-  // asked about before any date opens: a line why and a general note, the plain changes, the parse rules
-  // and the dates behind *Details*. `count` is the dates; `rules` whether the parse rules are asked
-  // about too.
+  // The dates saved by an older schema of the same major number, and rules files of an older format,
+  // asked about before any date opens: a line why and a general note, the plain changes, the rules
+  // files and the dates behind *Details*. `count` is the dates; `rules` names the rules files asked
+  // about too, "The parse rules", or is null.
   migration: {
-    title: (count: number, rules: boolean) => {
-      if (!rules) return "Some dates are in an older format";
-      return count === 0 ? "The parse rules are in an older format" : "Some files are in an older format";
+    // The rules files of an older format in words, null for none.
+    rulesNamed: (parser: boolean, config: boolean) => {
+      const named = [...(parser ? ["the parse rules"] : []), ...(config ? ["the sort rules"] : [])];
+      if (named.length === 0) return null;
+      const said = named.join(" and ");
+      return said[0].toUpperCase() + said.slice(1);
     },
-    why: (count: number, rules = false) => {
+    title: (count: number, rules: string | null) => {
+      if (rules === null) return "Some dates are in an older format";
+      return count === 0 ? `${rules} are in an older format` : "Some files are in an older format";
+    },
+    why: (count: number, rules: string | null = null) => {
       const dates = count === 1 ? "1 date" : `${count} dates`;
-      const what = rules ? (count === 0 ? "The parse rules" : `The parse rules and ${dates}`) : dates;
-      const them = rules || count !== 1 ? "them" : "it";
-      return `${what} ${rules || count !== 1 ? "were" : "was"} saved by an older version. Migrate ${them} to make ${them} compatible with this version.`;
+      const what = rules === null ? dates : count === 0 ? rules : `${rules} and ${dates}`;
+      const one = rules === null && count === 1;
+      const them = one ? "it" : "them";
+      return `${what} ${one ? "was" : "were"} saved by an older version. Migrate ${them} to make ${them} compatible with this version.`;
     },
-    note: (count: number, rules = false) =>
-      `Note: after migrating, older versions of Packing may not be able to open or change ${count === 1 && !rules ? "it" : "them"}.`,
-    // After a migration that left something: the parse rules, the dates or both.
-    left: (count: number, rules = false) => {
+    note: (count: number, rules: string | null = null) =>
+      `Note: after migrating, older versions of Packing may not be able to open or change ${count === 1 && rules === null ? "it" : "them"}.`,
+    // After a migration that left something: the rules files, the dates or both.
+    left: (count: number, rules: string | null = null) => {
       const dates =
         count === 1
           ? "1 date could not be migrated and stays as it is."
           : `${count} dates could not be migrated and stay as they are.`;
-      if (!rules) return dates;
-      const own = "The parse rules could not be migrated and stay as they are.";
+      if (rules === null) return dates;
+      const own = `${rules} could not be migrated and stay as they are.`;
       return count === 0 ? own : `${own} ${dates}`;
     },
-    // The parse rules' part of *Details*: what migrating them changes, and their row.
-    rules: "Parse rules",
-    rulesFile: "parser.toml",
-    rulesChanges: (backup: string) => [
+    // The rules files' part of *Details*: what migrating each changes, and their rows.
+    rules: "Rules files",
+    parserFile: "parser.toml",
+    configFile: "config.toml",
+    parserChanges: (backup: string) => [
       "Each courier's logos, tracking ID and words become a label profile named Default",
+      `The old file is kept as ${backup}`,
+    ],
+    configChanges: (backup: string) => [
+      "The sort rules are written in the new format: what they do stays the same",
       `The old file is kept as ${backup}`,
     ],
     details: "Details",

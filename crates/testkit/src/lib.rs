@@ -18,7 +18,18 @@ use packing_engine::workflows::{Workflows, load_bundled};
 pub mod pages;
 mod record;
 
-pub use record::{batch, sha, time};
+pub use record::{batch, input_sha, sha, time};
+
+/// The date 2026-10-07 as 3.2 wrote it, the store's design fixture: its `day.toml`, `orders.csv` and
+/// `order-contents.toml`, written into `dir`, its date folder. Its one input is not there.
+pub fn written_by_3_2(dir: &Path) {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../store/tests/store/expected/v3");
+    std::fs::create_dir_all(dir).unwrap();
+    for name in ["day.toml", "orders.csv", "order-contents.toml"] {
+        let text = std::fs::read_to_string(fixture.join(name)).unwrap();
+        std::fs::write(dir.join(name), text.replace("\r\n", "\n")).unwrap();
+    }
+}
 
 /// The pinned `pdfium.dll` directory, or `None` when it has not been downloaded.
 pub fn vendor_dir() -> Option<PathBuf> {

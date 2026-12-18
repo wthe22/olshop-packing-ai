@@ -171,15 +171,16 @@ fn a_courier_is_deleted_with_its_profiles_unless_a_sort_rule_picks_it() {
     let config = format!(
         "{BUNDLED_CONFIG}{}",
         r#"
-[[label_sort_rules]]
+[[sort_rules]]
 name = "harian"
+order_by = []
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "A"
 name = "Instan"
 filter = 'not (courier equals "GOJEK" or courier contains "Grab")'
 
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "Z"
 name = "Lainnya"
 "#

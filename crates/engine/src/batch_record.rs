@@ -5,8 +5,8 @@
 use crate::copies::{Copy, LeftOutPage, PageLeftOut};
 use crate::ids::{BatchId, OrderId};
 use crate::record::{
-    BatchSaved, Finding, FindingKind, InputPdf, LeftOutCopy, LeftOutPages, LeftOutReason,
-    OrderContent, OutputFile, PageReason, SavedFinding, SavedOrder,
+    BatchSaved, CopyRead, Finding, FindingKind, InputPdf, LeftOutCopy, LeftOutPages, LeftOutReason,
+    Named, OrderContent, OutputFile, PageReason, SavedFinding, SavedOrder, finding_text,
 };
 use crate::repeats::{LeftOutBecause, Orders, SavedCopy};
 use crate::sorting::{Plan, SortedBatch, content_of, plan_snapshot};
@@ -79,6 +79,7 @@ pub fn batch_saved(facts: BatchFacts<'_>) -> BatchSaved {
                 page_start: copy.page_start,
                 page_end: copy.page_end,
                 reason,
+                read: copy_read(copy),
             }
         })
         .collect();
@@ -96,6 +97,22 @@ pub fn batch_saved(facts: BatchFacts<'_>) -> BatchSaved {
             .map(SavedFinding::from)
             .collect(),
         errors: Vec::new(),
+    }
+}
+
+/// What a copy left out read as.
+fn copy_read(copy: &Copy) -> CopyRead {
+    CopyRead {
+        tracking_id: copy.tracking_id.clone(),
+        courier: copy.courier.clone(),
+        shop: copy.saved_shop().map(str::to_string),
+        content: content_of(copy),
+        total_quantity: copy
+            .total_quantity
+            .map(|n| u16::try_from(n).unwrap_or(u16::MAX)),
+        ship_by_date: copy.ship_by_date,
+        area: copy.area.clone(),
+        weight: copy.weight,
     }
 }
 
@@ -134,7 +151,7 @@ pub fn page_reason(reason: &PageLeftOut) -> PageReason {
 /// The read's warnings of the orders kept, one per order and kind, in reading order: a printed
 /// total that differs from the lines, a courier not named, no tracking ID (an instant-service
 /// label prints none and is not warned), no packing slip, a split label, a value the owner gave,
-/// and a ship-by date, area or weight not read.
+/// and a ship-by date or area not read; then each page kept with an order that shows no label.
 pub fn read_findings(copies: &[Copy], kept: &[usize], inputs: &[InputPdf]) -> Vec<Finding> {
     let mut findings = Vec::new();
     for &at in kept {
@@ -143,91 +160,65 @@ pub fn read_findings(copies: &[Copy], kept: &[usize], inputs: &[InputPdf]) -> Ve
             .tracking_id
             .as_ref()
             .map_or_else(|| copy.order_id.to_string(), ToString::to_string);
-        let finding = |kind: &str, text: String| Finding {
-            kind: FindingKind::new(kind),
-            pdf: Some(inputs[copy.input].pdf),
-            page: Some(copy.page_start),
-            order_id: Some(copy.order_id.clone()),
-            text,
+        let mut finding = |(kind, answer): (&str, Option<String>), page: u16| {
+            let named = Named {
+                label: &label,
+                order_id: &copy.order_id,
+                page: Some(page),
+                totals: copy.total_differs(),
+            };
+            findings.push(Finding {
+                kind: FindingKind::new(kind),
+                pdf: Some(inputs[copy.input].pdf),
+                page: Some(page),
+                order_id: Some(copy.order_id.clone()),
+                answer,
+                text: finding_text(kind, &named),
+            });
         };
-        if let Some((printed, sum)) = copy.total_differs() {
-            findings.push(finding(
-                "slip_total_differs",
-                format!(
-                    "Slip total differs for {label}: printed {printed}, lines add up to {sum}. \
-                     Check that order's slip when packing."
-                ),
-            ));
+        for found in kinds_of(copy) {
+            finding(found, copy.page_start);
         }
-        if copy.courier.is_none() {
-            findings.push(finding(
-                "courier_unknown",
-                format!(
-                    "Courier unknown for {label}. It is sorted normally; only a filter on \
-                     courier cannot see it."
-                ),
-            ));
-        }
-        if copy.tracking_id.is_none() {
-            findings.push(finding(
-                "tracking_id_missing",
-                format!(
-                    "No tracking ID read for order {}. Its label is saved as usual; only a filter \
-                     on tracking_id cannot see it.",
-                    copy.order_id
-                ),
-            ));
-        }
-        for (kind, text) in more_findings(copy, &label) {
-            findings.push(finding(kind, text));
+        for &page in &copy.unknown_pages {
+            finding(("unknown_page", None), page);
         }
     }
     findings
 }
 
-/// The warnings an order's label gives beyond the three above.
-fn more_findings(copy: &Copy, label: &str) -> Vec<(&'static str, String)> {
+/// The kinds of problem and warning an order's label gives, each with the owner's answer: the
+/// value typed or picked. The weight is not warned: an instant label prints none. Every label
+/// prints a ship-by date, so none read means its rule did not fit.
+fn kinds_of(copy: &Copy) -> Vec<(&'static str, Option<String>)> {
+    let given = copy.given;
+    let answer = |typed: bool, value: Option<String>| if typed { value } else { None };
     let mut found = Vec::new();
-    if copy.slip_missing {
-        found.push((
-            "slip_missing",
-            format!("No packing slip for {label}: its items are not known."),
-        ));
+    if copy.total_differs().is_some() {
+        found.push(("qty_total_differs", None));
     }
-    if copy.split {
-        found.push((
-            "split_label",
-            format!("The slip of {label} is on the page after its label."),
-        ));
+    if copy.courier.is_none() || given.courier {
+        let courier = copy.courier.as_ref().map(ToString::to_string);
+        found.push(("unknown_courier", answer(given.courier, courier)));
     }
-    let given = [
-        (copy.given.order_id, "order_id_typed", "Order ID"),
-        (copy.given.tracking_id, "tracking_id_typed", "tracking ID"),
-        (copy.given.courier, "courier_chosen", "courier"),
+    if copy.tracking_id.is_none() || given.tracking_id {
+        let tracking_id = copy.tracking_id.as_ref().map(ToString::to_string);
+        found.push(("no_tracking_id", answer(given.tracking_id, tracking_id)));
+    }
+    if given.order_id {
+        found.push(("no_order_id", Some(copy.order_id.to_string())));
+    }
+    let plain = [
+        ("no_packing_slip", copy.slip_missing),
+        ("slip_next_page", copy.split),
+        ("no_area", copy.area.is_empty()),
+        ("no_ship_by", copy.ship_by_date.is_none()),
     ];
-    for (_, kind, field) in given.into_iter().filter(|(given, ..)| *given) {
-        found.push((kind, format!("The {field} of {label} was given by hand.")));
-    }
-    // The weight is not warned: an instant label prints none. Every label prints a ship-by date,
-    // so none read means its rule did not fit.
-    if copy.area.is_empty() {
-        found.push(("area_missing", format!("No area read for {label}.")));
-    }
-    if copy.ship_by_date.is_none() {
-        found.push((
-            "ship_by_missing",
-            format!("No ship-by date read for {label}: see Parse rules, Ship by."),
-        ));
-    }
-    for page in &copy.unknown_pages {
-        found.push((
-            "page_unknown",
-            format!(
-                "Page {page} shows no label and no items; it is kept with {label}. A shop's packing \
-                 list is left out once its heading is in Parse rules, Packing list."
-            ),
-        ));
-    }
+    found.extend(
+        plain
+            .into_iter()
+            .filter(|(_, is)| *is)
+            .map(|(kind, _)| (kind, None)),
+    );
     found
 }
 

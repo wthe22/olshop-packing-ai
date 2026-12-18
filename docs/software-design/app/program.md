@@ -23,9 +23,10 @@
 | `output_pdf(day, file)` | The bytes of an output that is there, for the preview or the viewer | The PDF's bytes |
 | `set_sent(day, batch, group, sent)` | Sets the group's `press_print_time` to now once its preview is open, clears it from the **Sent** mark's ✕ | — |
 | `open_output(day, file)` | The viewer's **Open with default app**: a group PDF in the PC's PDF viewer; one that is not there is written again first and checked ([search](search.md#a-missing-output)) | Opened, written again, or not kept with the verifier's findings |
-| `accept_files(day)` / `files_read_only(day)` | **Accept** and **Read only** of a changed or missing file ([D-APP-40](../decisions/date-files.md)) | — |
-| `check_date(day)` | **Check** on the [Check data](../ui/check-data.md) page: the date as its files are on disk, its labels read again without writing, on its own thread; the date open on the Day screen stays open ([D-APP-52](../decisions/date-files.md)). Emits `read-again-step` | Each field of a saved order its label gives otherwise, with both values; or no batch, archived, changed outside the program, or an input PDF missing |
-| `read_labels_again_of(day)` | **Read labels again** ([21](../workflow/05-after-save.md#21-read-labels-again)) on its own thread. Emits `read-again-step` (the batch, the page) | The files written, or why nothing was written |
+| `files_read_only(day)` | **Read only** on the files card of a changed file ([Day](../ui/day.md)) | — |
+| `check_date(day)` | **Check** on the [Check data](../ui/check-data.md) page: the date as its files are on disk, its labels read again without writing, on its own thread; the date open on the Day screen stays open ([D-APP-52](../decisions/date-files.md)). Emits `check-step` (the PDF, the page) | Each field of a saved order its label gives otherwise, with both values, and each page that reads otherwise; or no batch, archived, changed outside the program, an older format, or an input PDF missing |
+| `fix_date(day)` | **Fix** on the Check data page ([21](../workflow/05-after-save.md#21-check-and-fix)) on its own thread. Emits `check-step` | Whether the files were written, or why nothing was written |
+| `migrate_day(day)` | **Fix** of a date of an older format on the Check data page: the date migrated as at the start ([start](../ui/start.md#older-dates)). Emits `check-step` | — , or why nothing was written |
 | `day_summary(day, account)` | Write the date's [day summary](../labels/day-summary.md), of all accounts (`account` none) or of one, on its own thread, then the window opens it | Its path |
 | `account_summary(day, batch, account)` | Write a batch's [summary of one account](../labels/summary-pdf.md#one-account), check it, then the window opens it | Its path, or the verifier's findings |
 | `accounts_list()` | The [Accounts](../ui/accounts.md) screen: each account with its shops | The accounts |
@@ -79,16 +80,16 @@ Packing\
 3. **The data folder can be written**: its `.lock` file opens ([data](../data/README.md#one-writer)).
    Another copy of the app using the folder is no stop.
 4. **The rules.** Read `parser.toml` and `config.toml` of the data folder; a missing one is written from the
-   bundled copy. A file that does not parse stops the app with its name, line and column; a filter error
-   opens the Sort rules screen on that rule.
+   bundled copy, and one of 1.x is read as its 2.0 form in memory. A file that does not parse stops the app
+   with its name, line and column; a filter error opens the Sort rules screen on that rule.
 5. **A change that did not finish.** Each change left in `working\` is named and asked about, one at a
    time: **Resume** or **Discard** ([Start](../ui/start.md#a-change-that-did-not-finish),
    [D-APP-56](../decisions/date-files.md)). Only while this copy can take the lock; nothing is written
    before the answer, and no date opens.
-6. **Older dates.** The first line of every `day.toml` is read. Dates saved by an older schema of this copy's X
-   are named and asked about: **Migrate**, or **Open read-only**
-   ([Start](../ui/start.md#older-dates), [D-APP-51](../decisions/versions.md)). Nothing is written before the
-   answer, and no date opens.
+6. **Older dates.** The first line of every `day.toml` is read. Dates saved by 3.x or by an older schema of
+   this copy's X, and a `parser.toml` or `config.toml` of 1.x, are named and asked about: **Migrate**, or
+   **Open read-only** ([Start](../ui/start.md#older-dates), [D-APP-51](../decisions/versions.md)). Nothing is
+   written before the answer, and no date opens.
 7. **The accounts** of `config.toml` ([accounts](accounts.md#the-accounts-file)); none yet is no stop.
 8. **Today's date**, opened as in `day_open`; every date's summary is read beside it.
 

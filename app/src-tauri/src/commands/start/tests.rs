@@ -21,12 +21,15 @@ fn about_names_the_schema_of_every_stored_file_and_what_it_migrates() {
         .into_iter()
         .map(|row| (row.file, row.schema, row.migrates))
         .collect();
-    let want: [(&str, &str, &[&str]); 6] = [
-        ("day.toml", "3.2", &["3.0", "3.1"]),
-        ("orders.csv", "2.2", &[]),
-        ("order-contents.toml", "1.1", &[]),
+    let want: [(&str, &str, &[&str]); 9] = [
+        ("day.toml", "4.0", &["3.0", "3.1", "3.2"]),
+        ("pages.csv", "1.0", &[]),
+        ("order-contents.csv", "1.0", &[]),
+        ("problems.toml", "1.0", &[]),
+        ("summary.toml", "1.0", &[]),
+        ("checksum.toml", "1.0", &[]),
         ("parser.toml", "2.0", &["1.0"]),
-        ("config.toml", "1.0", &[]),
+        ("config.toml", "2.0", &["1.0"]),
         ("packing-app.toml", "1.0", &[]),
     ];
     assert_eq!(

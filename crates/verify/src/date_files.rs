@@ -1,5 +1,5 @@
-//! A folder's `day.toml`, `orders.csv` and `order-contents.toml` read into the verifier's own
-//! types, only the keys it needs; and each live batch as they say it.
+//! A folder's `day.toml`, `pages.csv`, `order-contents.csv` and `problems.toml` read into the
+//! verifier's own types, only the keys it needs; and each live batch as they say it.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -8,17 +8,20 @@ use std::path::Path;
 
 use serde::Deserialize;
 
-use crate::orders_csv;
-use crate::record::{Batch, Content, Group, Input, LeftOut, LeftOutPages, Order};
+use crate::csv::{PageRow, read_contents, read_pages};
+use crate::record::{Batch, Content, Group, Input, LeftOut, LeftOutPages, Order, Reason};
 
 pub(crate) const DAY: &str = "day.toml";
-const ORDERS: &str = "orders.csv";
-const CONTENTS: &str = "order-contents.toml";
+const PAGES: &str = "pages.csv";
+const CONTENTS: &str = "order-contents.csv";
+const PROBLEMS: &str = "problems.toml";
 
 pub(crate) struct DateFiles {
     pub inputs: BTreeMap<u8, Input>,
-    batches: Vec<BatchToml>,
-    pub orders: Vec<Order>,
+    batches: BTreeMap<u8, BatchToml>,
+    rows: Vec<PageRow>,
+    /// The types `problems.toml` notes on each page, by input and page.
+    problems: BTreeMap<(u8, u16), Vec<String>>,
     contents: BTreeMap<u16, Content>,
 }
 
@@ -27,110 +30,194 @@ struct DayToml {
     #[serde(default)]
     input_pdfs: BTreeMap<String, InputToml>,
     #[serde(default)]
-    label_batches: Vec<BatchToml>,
+    print_batches: BTreeMap<String, BatchToml>,
 }
 
 #[derive(Deserialize)]
 struct InputToml {
-    filename: String,
-    hash_sha256: String,
+    file_name: String,
+    sha256: String,
     page_count: u16,
 }
 
 #[derive(Deserialize)]
 struct BatchToml {
-    id: u8,
     input_pdfs: Vec<u8>,
     #[serde(default)]
-    result_groups: Vec<GroupToml>,
-    #[serde(default)]
-    left_out: Vec<LeftOut>,
-    #[serde(default)]
-    left_out_pages: Vec<LeftOutPages>,
+    group_pdfs: Vec<GroupToml>,
 }
 
 #[derive(Deserialize)]
 struct GroupToml {
     code: String,
-    output_path: String,
+    file_name: String,
 }
 
 #[derive(Deserialize)]
-struct ContentsToml {
+struct ProblemsToml {
     #[serde(default)]
-    order_content: BTreeMap<String, Content>,
+    pages: Vec<PageProblems>,
+}
+
+#[derive(Deserialize)]
+struct PageProblems {
+    pdf_id: u8,
+    page: u16,
+    problems: Vec<ProblemToml>,
+}
+
+#[derive(Deserialize)]
+struct ProblemToml {
+    #[serde(rename = "type")]
+    kind: String,
 }
 
 impl DateFiles {
-    /// The three files of `dir`; `None` when it has no `day.toml` (an empty date). An error names
+    /// The four files of `dir`; `None` when it has no `day.toml` (an empty date). An error names
     /// the file that does not read and why.
     pub fn read(dir: &Path) -> Result<Option<Self>, String> {
         let Some(day) = text(dir, DAY)? else {
             return Ok(None);
         };
         let day: DayToml = toml::from_str(&day).map_err(|e| unread(dir, DAY, e))?;
-        let orders = text(dir, ORDERS)?.ok_or_else(|| missing(dir, ORDERS))?;
-        let orders = orders_csv::read(&orders).map_err(|e| unread(dir, ORDERS, e))?;
-        let contents = text(dir, CONTENTS)?.ok_or_else(|| missing(dir, CONTENTS))?;
-        let contents: ContentsToml =
-            toml::from_str(&contents).map_err(|e| unread(dir, CONTENTS, e))?;
+        let needed = |name: &str| text(dir, name)?.ok_or_else(|| missing(dir, name));
+        let rows = read_pages(&needed(PAGES)?).map_err(|e| unread(dir, PAGES, e))?;
+        let contents = read_contents(&needed(CONTENTS)?).map_err(|e| unread(dir, CONTENTS, e))?;
+        let problems: ProblemsToml =
+            toml::from_str(&needed(PROBLEMS)?).map_err(|e| unread(dir, PROBLEMS, e))?;
+        let number = |key: &str, what: &str| -> Result<u8, String> {
+            key.parse()
+                .map_err(|_| unread(dir, DAY, format!("{what} key {key:?} is no number")))
+        };
         let mut inputs = BTreeMap::new();
         for (key, input) in day.input_pdfs {
-            let pdf: u8 = key
-                .parse()
-                .map_err(|_| unread(dir, DAY, format!("input_pdfs key {key:?} is no PdfID")))?;
+            let pdf = number(&key, "input_pdfs")?;
             let input = Input {
                 pdf,
-                sha256: input.hash_sha256,
-                filename: input.filename,
+                sha256: input.sha256,
+                filename: input.file_name,
                 page_count: input.page_count,
             };
             inputs.insert(pdf, input);
         }
-        let mut by_id = BTreeMap::new();
-        for (key, content) in contents.order_content {
-            let id: u16 = key.parse().map_err(|_| {
-                unread(dir, CONTENTS, format!("order_content key {key:?} is no ID"))
-            })?;
-            by_id.insert(id, content);
+        let mut batches = BTreeMap::new();
+        for (key, batch) in day.print_batches {
+            batches.insert(number(&key, "print_batches")?, batch);
         }
+        let problems = (problems.pages.into_iter())
+            .map(|page| {
+                let kinds = page.problems.into_iter().map(|p| p.kind).collect();
+                ((page.pdf_id, page.page), kinds)
+            })
+            .collect();
         Ok(Some(Self {
             inputs,
-            batches: day.label_batches,
-            orders,
-            contents: by_id,
+            batches,
+            rows,
+            problems,
+            contents,
         }))
     }
 
-    /// The live batch `id` as the files say it.
+    /// The live batch `id` as the files say it: its printed copies in printing order (by group,
+    /// then output page), its copies not printed and its pages in no copy.
     pub fn batch(&self, id: u8) -> Option<Batch> {
-        let batch = self.batches.iter().find(|batch| batch.id == id)?;
+        let batch = self.batches.get(&id)?;
+        let groups: Vec<Group> = (batch.group_pdfs.iter())
+            .map(|group| Group {
+                code: group.code.clone(),
+                file: group.file_name.clone(),
+            })
+            .collect();
+        let mut printed: Vec<(usize, u16, Order)> = Vec::new();
+        let mut left_out: Vec<LeftOut> = Vec::new();
+        let mut left_out_pages: Vec<LeftOutPages> = Vec::new();
+        for row in self.rows.iter().filter(|row| row.batch == id) {
+            if row.order_id.is_empty() {
+                match left_out_pages.last_mut() {
+                    Some(run) if run.pdf == row.pdf && run.page_end + 1 == row.page => {
+                        run.page_end = row.page;
+                    }
+                    _ => left_out_pages.push(LeftOutPages {
+                        pdf: row.pdf,
+                        page_start: row.page,
+                        page_end: row.page,
+                    }),
+                }
+                continue;
+            }
+            let follows = |order_id: &str, pdf: u8, page_end: u16| {
+                row.part.unwrap_or(1) > 1
+                    && order_id == row.order_id
+                    && pdf == row.pdf
+                    && page_end + 1 == row.page
+            };
+            if row.group.is_empty() {
+                match left_out.last_mut() {
+                    Some(left) if follows(&left.order_id, left.pdf, left.page_end) => {
+                        left.page_end = row.page;
+                    }
+                    _ => left_out.push(LeftOut {
+                        order_id: row.order_id.clone(),
+                        pdf: row.pdf,
+                        page_start: row.page,
+                        page_end: row.page,
+                        reason: self.reason_of(row.pdf, row.page),
+                    }),
+                }
+                continue;
+            }
+            match printed.last_mut() {
+                Some((_, _, order)) if follows(&order.order_id, order.pdf, order.page_end) => {
+                    order.page_end = row.page;
+                }
+                _ => {
+                    let at = (groups.iter().position(|group| group.code == row.group))
+                        .unwrap_or(groups.len());
+                    printed.push((at, row.output_page.unwrap_or(0), order_of(row)));
+                }
+            }
+        }
+        printed.sort_by_key(|(group, output_page, _)| (*group, *output_page));
         Some(Batch {
             id,
             inputs: (batch.input_pdfs.iter())
                 .filter_map(|pdf| self.inputs.get(pdf).cloned())
                 .collect(),
-            orders: (self.orders.iter())
-                .filter(|order| order.batch == id)
-                .cloned()
-                .collect(),
-            left_out: batch.left_out.clone(),
-            left_out_pages: batch.left_out_pages.clone(),
-            groups: (batch.result_groups.iter())
-                .map(|group| Group {
-                    code: group.code.clone(),
-                    file: group.output_path.clone(),
-                })
-                .collect(),
+            orders: printed.into_iter().map(|(_, _, order)| order).collect(),
+            left_out,
+            left_out_pages,
+            groups,
             contents: self.contents.clone(),
         })
     }
 
     /// Every live batch, by number.
     pub fn live(&self) -> BTreeMap<u8, Batch> {
-        (self.batches.iter())
-            .filter_map(|batch| Some((batch.id, self.batch(batch.id)?)))
+        (self.batches.keys())
+            .filter_map(|id| Some((*id, self.batch(*id)?)))
             .collect()
+    }
+
+    /// Why the copy whose part 1 is `page` of `pdf` was left out: the first reason noted there.
+    fn reason_of(&self, pdf: u8, page: u16) -> Option<Reason> {
+        let kinds = self.problems.get(&(pdf, page))?;
+        kinds.iter().find_map(|kind| Reason::of(kind))
+    }
+}
+
+/// The printed copy whose part 1 is `row`.
+fn order_of(row: &PageRow) -> Order {
+    Order {
+        order_id: row.order_id.clone(),
+        tracking_id: row.tracking_id.clone(),
+        courier: row.courier.clone(),
+        content: row.content.unwrap_or(0),
+        pdf: row.pdf,
+        page_start: row.page,
+        page_end: row.page,
+        group: row.group.clone(),
+        shop: row.shop.clone(),
     }
 }
 

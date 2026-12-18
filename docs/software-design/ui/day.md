@@ -104,17 +104,22 @@ The start screen: what has been saved on the open date, for every account, and t
   under the cards so an open list never moves a batch's **Print** and **Open**, shows while the date has
   orders, and keeps nothing: the result goes when the date or its orders change
   ([D-UI-47](../decisions/ui-screens.md)).
-- **Read labels again**: [below](#read-labels-again). Checking saved orders against their labels has a page of
-  its own, [Check data](check-data.md).
-- A file changed outside the program or missing (`day.toml` whose seal does not hold, `orders.csv` or
-  `order-contents.toml` whose hash `day.toml` does not hold, or one that is not there; [D-APP-40](../decisions/date-files.md)) is a yellow card
-  above the batches: *orders.csv was changed outside the program: it is used as it is*, or *orders.csv is
-  missing*. A changed file is only a warning ([D-APP-68](../decisions/date-files.md)): it is read as it is, every write goes ahead, and
-  the next save writes its hash, so the card goes; one that is not UTF-8 text or does not agree with
-  `day.toml` is damage, named. A missing file takes no write. **Read labels again** writes both files from
-  the stored input PDFs ([21](../workflow/05-after-save.md#21-read-labels-again)); **Read only** shows what
-  is there, hides every write of the date and refuses it until the program starts again. Each button's tooltip says so. Once Read only, the card's foot is the line *Read only
-  until the program starts again*.
+- Checking saved orders against their labels has a page of its own, [Check data](check-data.md).
+- **The files card**: a file of the date changed outside the program or missing (`day.toml` whose seal does
+  not hold, a file whose SHA-256 is not the one `checksum.toml` holds, or one of the five beside `day.toml`
+  not there) is a yellow card above the batches, a line a file: *pages.csv was changed outside the program:
+  it is used as it is*, or *pages.csv is missing* ([files](../data/files.md)).
+  - A changed file, or `summary.toml` or `checksum.toml` missing, is only a warning
+    ([D-APP-68](../decisions/date-files.md)): it is read as it is, every write goes ahead, and the next
+    change writes it again, so the card goes. **Read only** shows what is there, hides every write of the
+    date and refuses it until the program starts again; its tooltip says so. Once Read only, the card's foot
+    is the line *Read only until the program starts again: nothing of this date is saved.* Read-only mode
+    does not offer it.
+  - `pages.csv`, `order-contents.csv` or `problems.toml` missing: the card's foot is *Nothing of this date
+    can be saved until the missing file is back.*, with no button, and every change of the date is refused
+    ([D-APP-71](../decisions/date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed)).
+    The batches show without their pages.
+  - A file that is not UTF-8 text or does not agree with the others is damage, named.
 - A file of the date that cannot be read as written is a line of its own above the batches. The inputs
   that are missing or changed are a fold of their batch's foot (above).
 - A data folder that also holds data of an older version shows one line: *This folder also holds data of
@@ -131,13 +136,3 @@ The start screen: what has been saved on the open date, for every account, and t
   [Add] [Cancel] ([D-UI-15](../decisions/ui.md)).
 - After **Save batch**, the new batch is on top with a green line "Batch 3 saved: 3 group PDFs and the
   summary." for a few seconds.
-
-## Read labels again
-
-- **Read labels again** (on the yellow card) asks first: "Read labels again?" — "Every batch of this
-  date is read again from its stored input PDFs, and orders.csv and order-contents.toml are written again.
-  The group PDFs, Sent marks and Printed ticks stay." [Read] [Cancel]. The waiting dialog shows *Reading
-  labels: PDF 2 of 5, page 3 of 24*, the date's input PDFs counted over all its batches. What stops it is in
-  [21 Read labels again](../workflow/05-after-save.md#21-read-labels-again) and
-  [Messages](messages.md#checking-and-reading-labels-again).
-- Read-only mode offers neither **Read labels again** nor the yellow card's buttons.

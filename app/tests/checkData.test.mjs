@@ -3,9 +3,9 @@
 // The Check data page against the faked back end: **Check all** reads the sort rules, then every date
 // newest first, and keeps what each gave; **Stop** ends the date being read, and **Check all** then
 // carries on where it stopped; **Name** checks no date on its own; **Fix** asks
-// first, writes the legacy order into the rules and batches with none, reads a date's labels again
-// only when its orders differ, and checks it again; read-only, nothing is fixed. Then its words,
-// and the page drawn: the sort rules and a date to fix unfold, and closing it stops a check.
+// first, writes the legacy order into the rules with none, fixes a date whose orders differ,
+// migrates one of an older format, and checks it again; read-only, nothing is fixed. Then its
+// words, and the page drawn: the sort rules and a date to fix unfold, and closing it stops a check.
 //
 // Run in `app/`: `npm test`.
 
@@ -27,7 +27,6 @@ const VARIANT = { batch: 1, order_id: ORDER, field: "variant", saved: "Chrome,Ya
 const TRACKING = { batch: 1, order_id: ORDER, field: "tracking_id", saved: "JY0000001234", label: "JY0000001234A" };
 // A courier logo the rules do not know, on 2026-09-30.
 const LOGO = { key: "0123456789abcdef", pages: 2, orders: 2, picture: null, page: "data:image/png;base64,page" };
-const LEGACY = "Orders of the same content High to low, then by Order content A to Z";
 // A label profile of the rules, as the Parse rules page gets it.
 const profile = (name) => ({ name, courier_code: "jnt", enabled: true, logos: [], tracking_ids: [], keywords: [] });
 const JNT = { code: "jnt", name: "J&T Express" };
@@ -42,25 +41,23 @@ const NO_ORDER = { batch: 1, file: "labels_1.pdf", page: 3, kind: "no_order", or
 // A saved city with a stray space, on the archived date.
 const SPACES = { batch: 1, order_id: ORDER, kind: "spaces", field: "city", value: "Kota Bandung " };
 
-// What each saved date gives at first: one whose orders differ, one archived of an older format
-// with a value to look at, one with a logo to name; the first two saved with no label order in
-// batch 1.
+// What each saved date gives at first: one whose orders differ, one of an older format, its
+// labels not read, one with a logo to name.
 const FOUND = {
-  "2026-11-23": { kind: "read", differences: [VARIANT, TRACKING], unknown: [], no_label_order: [1] },
-  "2026-10-26": { kind: "archived", no_label_order: [1], problems: [SPACES], old_format: "3.0" },
-  "2026-09-30": { kind: "read", differences: [], unknown: [LOGO], no_label_order: [] },
+  "2026-11-23": { kind: "read", differences: [VARIANT, TRACKING], unknown: [], problems: [], old_format: null },
+  "2026-10-26": { kind: "read", differences: [], unknown: [], pages: [], problems: [], old_format: "3.2" },
+  "2026-09-30": { kind: "read", differences: [], unknown: [LOGO], problems: [], old_format: null },
 };
+// The date of an older format once migrated: archived, with a value to look at.
+const MIGRATED = { kind: "archived", problems: [SPACES], old_format: null };
 
-// A shell whose back end lists four dates (one never saved) and one sort rule with no label order,
-// and checks each date as `FOUND` says; a date read again matches its labels from then on, and one
-// whose label orders were written has none missing. `onCheck` hears each date as its check starts.
+// A shell whose back end lists four dates (one never saved), and checks each date as `FOUND` says; a date fixed matches its labels from then on, and one
+// migrated is `MIGRATED`. `onCheck` hears each date as its check starts.
 function checking(onCheck = () => {}) {
   const read = new Set();
-  const ordered = new Set();
   const named = new Set();
   const migrated = new Set();
   let cancelled = false;
-  let rules = ["harian"];
   const calls = useBackend({
     ...backend(),
     panel_dates: () => ({
@@ -69,20 +66,14 @@ function checking(onCheck = () => {}) {
         folder: date === "2026-11-24" ? null : `D:/data/${date}`,
       })),
     }),
-    rules_without_label_order: () => rules,
-    write_rule_orders: () => {
-      rules = [];
-      return null;
-    },
     check_date: ({ day }) => {
       cancelled = false;
       onCheck(day);
-      emitEvent("read-again-step", { pdf: 2, pdfs: 5, page: 3, pages: 24 });
-      if (cancelled) return { kind: "stopped", unknown: [], no_label_order: [], problems: [], old_format: null };
+      emitEvent("check-step", { pdf: 2, pdfs: 5, page: 3, pages: 24 });
+      if (cancelled) return { kind: "stopped", unknown: [], problems: [], old_format: null };
+      if (migrated.has(day)) return { ...MIGRATED };
       const found = { ...FOUND[day] };
       if (read.has(day)) found.differences = [];
-      if (ordered.has(day)) found.no_label_order = [];
-      if (migrated.has(day)) found.old_format = null;
       if (found.unknown) found.unknown = found.unknown.filter((unknown) => !named.has(unknown.key));
       return found;
     },
@@ -101,13 +92,9 @@ function checking(onCheck = () => {}) {
       if (answer.kind !== "skip") named.add(hash);
       return null;
     },
-    read_labels_again_of: ({ day }) => {
+    fix_date: ({ day }) => {
       read.add(day);
       return { written: true, errors: [] };
-    },
-    write_label_orders: ({ day }) => {
-      ordered.add(day);
-      return null;
     },
     migrate_day: ({ day }) => {
       migrated.add(day);
@@ -122,7 +109,7 @@ function checking(onCheck = () => {}) {
   return { shell, commands };
 }
 
-test("check reads the sort rules, then every saved date newest first, and keeps what each gave", async () => {
+test("check reads every saved date newest first, and keeps what each gave", async () => {
   const { shell, commands } = checking();
   const page = new CheckDataPage(shell);
   await page.load();
@@ -130,10 +117,9 @@ test("check reads the sort rules, then every saved date newest first, and keeps 
   await page.check();
   assert.deepEqual(commands("check_date"), page.dates);
   assert.equal(page.progress, null);
-  assert.deepEqual(page.rules, ["harian"]);
   assert.deepEqual(page.toFix(), ["2026-11-23", "2026-10-26"]);
-  assert.equal(resultLine(page.results["2026-11-23"]), "1 order differs, no label order", "two fields of one order");
-  assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 value to look at, older format, no label order");
+  assert.equal(resultLine(page.results["2026-11-23"]), "1 order differs", "two fields of one order");
+  assert.equal(resultLine(page.results["2026-10-26"]), "Older format");
   assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo to name");
 });
 
@@ -228,10 +214,8 @@ test("Check all after Stop carries on where it stopped; with none left it starts
   await page.check();
   assert.deepEqual(commands("check_date").slice(2), ["2026-10-26", "2026-09-30"], "the stopped date, then on");
   assert.equal(page.results["2026-11-23"], kept, "what was checked stays");
-  assert.equal(commands("rules_without_label_order").length, 1, "the sort rules were looked at already");
   await page.check();
   assert.deepEqual(commands("check_date").slice(4), page.dates, "all were checked: a new round");
-  assert.equal(commands("rules_without_label_order").length, 2);
 });
 
 test("stop ends the date being read, which says so, and starts no other", async () => {
@@ -246,7 +230,7 @@ test("stop ends the date being read, which says so, and starts no other", async 
   assert.equal(page.results["2026-10-26"], undefined);
 });
 
-test("fix asks first, writes the legacy order in, reads labels only where orders differ; read-only, nothing", async () => {
+test("fix asks first, fixes where orders differ, migrates an older format; read-only, nothing", async () => {
   const { shell, commands } = checking();
   const page = new CheckDataPage(shell);
   await page.load();
@@ -254,26 +238,22 @@ test("fix asks first, writes the legacy order in, reads labels only where orders
 
   const asked = answerQuestions(() => false);
   await page.fix(["2026-11-23"]);
-  await page.fix([], true);
   assert.deepEqual(
     asked.map((question) => question.title),
-    ["Fix Mon, 23 Nov?", "Fix 1 sort rule?"],
+    ["Fix Mon, 23 Nov?"],
   );
-  assert.deepEqual(commands("read_labels_again_of"), [], "nothing on Cancel");
+  assert.deepEqual(commands("fix_date"), [], "nothing on Cancel");
 
   access.readOnly = true;
-  await page.fix(page.toFix(), true);
+  await page.fix(page.toFix());
   access.readOnly = false;
-  assert.equal(asked.length, 2, "read-only asks nothing");
+  assert.equal(asked.length, 1, "read-only asks nothing");
 
   const yes = answerQuestions(() => true);
-  await page.fix(page.toFix(), true);
-  assert.equal(yes[0].title, "Fix 2 dates and 1 sort rule?");
-  assert.equal(commands("write_rule_orders").length, 1);
-  assert.deepEqual(page.rules, []);
-  assert.deepEqual(commands("read_labels_again_of"), ["2026-11-23"], "the archived date's labels are not read");
-  assert.deepEqual(commands("write_label_orders"), ["2026-11-23", "2026-10-26"]);
-  assert.deepEqual(commands("migrate_day"), ["2026-10-26"], "a date read again is written in the latest format");
+  await page.fix(page.toFix());
+  assert.equal(yes[0].title, "Fix 2 dates?");
+  assert.deepEqual(commands("fix_date"), ["2026-11-23"], "the date of an older format is not fixed");
+  assert.deepEqual(commands("migrate_day"), ["2026-10-26"], "it is migrated");
   assert.equal(resultLine(page.results["2026-11-23"]), "Matches its labels");
   assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 value to look at", "only listed");
   assert.deepEqual(page.toFix(), []);
@@ -298,24 +278,24 @@ test("while fix runs, a check or another fix starts only after it", async () => 
   assert.deepEqual(page.toFix(), []);
 });
 
-test("the words of a date's result, a difference, a missing label order and the foot", () => {
+test("the words of a date's result, a difference, an older format and the foot", () => {
   const words = texts.check;
-  const found = (kind, extra = {}) => ({ kind, unknown: [], no_label_order: [], problems: [], old_format: null, ...extra });
+  const found = (kind, extra = {}) => ({ kind, unknown: [], problems: [], old_format: null, ...extra });
   for (const [said, want] of [
     [resultLine(undefined), ""],
     [resultLine({ kind: "checking", line: words.checkingPage(words.reading(2, 5, 3, 24)) }), "Checking, PDF 2 of 5, page 3 of 24"],
     [words.checkingDay("Mon, 23 Nov", null), "Checking Mon, 23 Nov"],
     [words.checkingDay("Mon, 23 Nov", words.reading(2, 5, 3, 24)), "Checking Mon, 23 Nov: PDF 2 of 5, page 3 of 24"],
     [resultLine(found("read", { differences: [] })), "Matches its labels"],
-    [resultLine(found("read", { differences: [], no_label_order: [2] })), "No label order"],
+    [resultLine(found("read", { differences: [], old_format: "3.2" })), "Older format"],
     [resultLine(found("no_batch")), "No batch"],
     [resultLine(found("changed")), "Changed outside Packing: open the date"],
     [resultLine(found("input_missing", { file: "1 Input 01 2365f9d158e9.pdf" })), "Input PDF missing: 1 Input 01 2365f9d158e9.pdf"],
     [resultLine({ kind: "error", message: "the shop of order 1 is in no account" }), "the shop of order 1 is in no account"],
     [resultLine(found("not_read", { why: "batch 1 cannot be read again: a logo is not known" })), "Batch 1 cannot be read again: a logo is not known"],
     [
-      resultLine(found("not_read", { why: "batch 1 cannot be read again: a logo is not known", no_label_order: [1] })),
-      "Batch 1 cannot be read again: a logo is not known; no label order",
+      resultLine(found("not_read", { why: "input.pdf has 2 pages, and 4 were saved", problems: [SPACES] })),
+      "Input.pdf has 2 pages, and 4 were saved; 1 value to look at",
     ],
     [words.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha"), `${ORDER} · Variant: Chrome,Yamah a → Chrome,Yamaha`],
     [words.difference(ORDER, "weight", null, "450"), `${ORDER} · Weight: (empty) → 450 g`],
@@ -331,21 +311,18 @@ test("the words of a date's result, a difference, a missing label order and the 
     [words.page({ ...NO_ORDER, reads: "part_of", with: "580000000000000002" }), `${ORDER} · Its page now reads as part of order 580000000000000002`],
     [words.page({ ...NO_ORDER, reads: "copy_of", with: "580000000000000002" }), `${ORDER} · Its page now reads as a left-out copy of order 580000000000000002`],
     [words.page({ ...NO_ORDER, reads: "nothing" }), `${ORDER} · Its page now reads as no order`],
-    [words.noOrder(words.batch(1), LEGACY), `Batch 1 · Label order: (none) → ${LEGACY}`],
-    [resultLine(found("read", { differences: [VARIANT], unknown: [LOGO, LOGO], no_label_order: [1] })), "1 order differs, 2 courier logos to name, no label order"],
+    [resultLine(found("read", { differences: [VARIANT], unknown: [LOGO, LOGO] })), "1 order differs, 2 courier logos to name"],
     [words.unknown(3), "Courier logo not known · 3 orders keep their courier"],
-    [resultLine(found("archived", { problems: [SPACES, SPACES], old_format: "3.0" })), "All PDFs deleted, 2 values to look at, older format"],
+    [resultLine(found("archived", { problems: [SPACES, SPACES] })), "All PDFs deleted, 2 values to look at"],
     [words.problem(ORDER, "spaces", "city", "Kota Bandung "), `${ORDER} · City: "Kota Bandung " has stray spaces`],
     [words.problem(ORDER, "unknown_courier", null, "zzz"), `${ORDER} · Courier zzz is not in the rules`],
     [words.problem(ORDER, "pages", null, "3-9"), `${ORDER} · Pages 3-9 are not in its input PDF`],
-    [words.oldFormat("3.0"), "Older format (3.0): Fix writes it as this version does"],
-    [words.rulesWithout(1), "1 rule has no label order and prints in the legacy order."],
-    [words.rulesWithout(2), "2 rules have no label order and print in the legacy order."],
-    [words.ruleOrder(LEGACY), `(none) → ${LEGACY}`],
-    [words.foot(3, 2), "3 dates and 2 sort rules to fix"],
-    [words.foot(1, 0), "1 date to fix"],
-    [words.askFix(3, 0, "Mon, 23 Nov").title, "Fix 3 dates?"],
-    [words.askFix(1, 2, "Mon, 23 Nov").title, "Fix Mon, 23 Nov and 2 sort rules?"],
+    [words.oldFormat("3.2"), "Older format (3.2): Fix writes it as this version does"],
+    [words.fixFailed(["page 3 is in no output."]), "Not fixed: the files written do not read. Nothing was written. page 3 is in no output."],
+    [words.foot(3), "3 dates to fix"],
+    [words.foot(1), "1 date to fix"],
+    [words.askFix(3, "Mon, 23 Nov").title, "Fix 3 dates?"],
+    [words.askFix(1, "Mon, 23 Nov").title, "Fix Mon, 23 Nov?"],
     [words.checkingOf(12, 32), "Checking dates: 12 of 32"],
     [words.fixing("Mon, 23 Nov", 1, 3), "Fixing: Mon, 23 Nov, 1 of 3"],
   ]) {
@@ -353,22 +330,18 @@ test("the words of a date's result, a difference, a missing label order and the 
   }
 });
 
-test("the page lists the sort rules over the dates, unfolds a date to fix, and fixes them all from its foot", async () => {
+test("the page unfolds a date to fix, and fixes them all from its foot", async () => {
   const { shell, commands } = checking();
   render(CheckDataScreen, { shell });
   await fireEvent.click(await screen.findByRole("button", { name: texts.check.checkAll }));
   await waitFor(() => assert.equal(screen.queryByRole("button", { name: texts.check.stop }), null));
   assert.equal(screen.queryByText(texts.check.matches), null, "a month with nothing to look at stays folded");
-  assert.ok(screen.getByText(texts.check.rulesWithout(1)));
-  assert.ok(screen.getByText("harian"));
-  assert.ok(screen.getByText(texts.check.ruleOrder(LEGACY)));
-  const unfold = screen.getByRole("button", { name: "1 order differs, no label order" });
+  const unfold = screen.getByRole("button", { name: "1 order differs" });
   assert.ok(unfold.textContent.endsWith("▸"), "closed");
   await fireEvent.click(unfold);
   assert.ok(unfold.textContent.endsWith("▾"), "open");
   assert.ok(screen.getByText(texts.check.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha")));
-  assert.ok(screen.getByText(texts.check.noOrder("Batch 1", LEGACY)));
-  assert.ok(screen.getByText(texts.check.foot(2, 1)));
+  assert.ok(screen.getByText(texts.check.foot(2)));
   // A logo to name: Name asks it with the label page it is on.
   await fireEvent.click(screen.getByRole("button", { name: texts.check.name }));
   await waitFor(() => assert.ok(screen.getByAltText(texts.logo.page)));
@@ -380,8 +353,7 @@ test("the page lists the sort rules over the dates, unfolds a date to fix, and f
   answerQuestions(() => true);
   await fireEvent.click(screen.getByRole("button", { name: texts.check.fixAll }));
   await screen.findByText(texts.check.matches);
-  assert.ok(screen.getByText(texts.check.rulesFine));
-  assert.deepEqual(commands("read_labels_again_of"), ["2026-11-23"]);
+  assert.deepEqual(commands("fix_date"), ["2026-11-23"]);
   await waitFor(() => assert.equal(screen.queryByRole("button", { name: texts.check.fixAll }), null));
 });
 
@@ -398,13 +370,11 @@ test("a page that reads differently unfolds its date with a line each, and offer
   useBackend({
     ...backend(),
     panel_dates: () => ({ dates: [{ date: "2026-12-01", folder: "D:/data/2026-12-01" }] }),
-    rules_without_label_order: () => [],
     check_date: () => ({
       kind: "read",
       differences: [],
       unknown: [],
       pages: [NEW_ORDER, NO_ORDER],
-      no_label_order: [],
       problems: [],
       old_format: null,
     }),

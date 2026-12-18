@@ -1,7 +1,7 @@
 <script lang="ts">
-  // The start when dates or the parse rules were saved by an older version (start.md, *Older dates*): a
-  // line why and a general note, then *Details*, closed at first: what migrating changes in plain words,
-  // the parse rules' file and the dates. The owner chooses **Migrate** or **Open read-only**. Nothing is
+  // The start when dates or the rules files were saved by an older version (start.md, *Older dates*):
+  // a line why and a general note, then *Details*, closed at first: what migrating changes in plain
+  // words, the rules files and the dates. The owner chooses **Migrate** or **Open read-only**. Nothing is
   // written, and no date opens, before the answer. A migration that left something opens the details,
   // with each one's reason.
   import { formatDay } from "../dates";
@@ -42,15 +42,23 @@
 
   const count = $derived(migration.files.length);
   const parser = $derived(migration.parser ?? null);
+  const config = $derived(migration.config ?? null);
+  const rules = $derived(words.rulesNamed(parser !== null, config !== null));
+  // Each rules file of an older format: its name, how far it goes, and why it was left.
+  const files = $derived([
+    ...(parser === null ? [] : [{ name: words.parserFile, file: parser }]),
+    ...(config === null ? [] : [{ name: words.configFile, file: config }]),
+  ]);
   const changes = $derived([
-    ...(parser === null ? [] : words.rulesChanges(parser.backup)),
+    ...(parser === null ? [] : words.parserChanges(parser.backup)),
+    ...(config === null ? [] : words.configChanges(config.backup)),
     ...migrationChanges(migration),
   ]);
 </script>
 
-<StartCard title={words.title(count, parser !== null)} {version}>
-  <p class="why">{attempted ? words.left(count, parser !== null) : words.why(count, parser !== null)}</p>
-  <p class="note">{words.note(count, parser !== null)}</p>
+<StartCard title={words.title(count, rules)} {version}>
+  <p class="why">{attempted ? words.left(count, rules) : words.why(count, rules)}</p>
+  <p class="note">{words.note(count, rules)}</p>
   <button class="details" class:open aria-expanded={open} onclick={() => (open = !open)}>
     {words.details}<Icon name="chevron" size={14} />
   </button>
@@ -64,14 +72,16 @@
           {/each}
         </ul>
       {/if}
-      {#if parser !== null}
+      {#if files.length > 0}
         <p class="head">{words.rules}</p>
         <ul class="dates">
-          <li>
-            <span>{words.rulesFile}</span>
-            <span class="schema">{words.fromTo(parser.schema, parser.to)}</span>
-            {#if parser.reason}<span class="reason">{parser.reason}</span>{/if}
-          </li>
+          {#each files as { name, file } (name)}
+            <li>
+              <span>{name}</span>
+              <span class="schema">{words.fromTo(file.schema, file.to)}</span>
+              {#if file.reason}<span class="reason">{file.reason}</span>{/if}
+            </li>
+          {/each}
         </ul>
       {/if}
       {#if count > 0}

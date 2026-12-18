@@ -35,7 +35,6 @@
     onAmend,
     onRevert,
     onFiles,
-    onReadAgain,
   }: {
     // The open date, the screen's title, and today, which it is marked as.
     day: string;
@@ -65,7 +64,6 @@
     onRevert: (batch: BatchView) => void;
     // The owner's answer to a file of the date changed outside the program.
     onFiles: (choice: FilesChoice) => void;
-    onReadAgain: () => void;
   } = $props();
 
   // *Check*'s result for the date and orders it was pressed on: shown only while they are the same.
@@ -125,7 +123,7 @@
   {/if}
 
   {#if overview}
-    <DateFilesCard note={overview.files} onAnswer={onFiles} {onReadAgain} />
+    <DateFilesCard note={overview.files} onAnswer={onFiles} />
     {#if overview.damage}
       <p class="line">{overview.damage}</p>
     {/if}

@@ -1,7 +1,7 @@
-//! A date whose `orders.csv` or `order-contents.toml` was changed outside the program or is missing:
-//! the Day screen names each file. A changed file is read and written as it is, only warned about;
-//! a missing one stops every write until **Read labels again** writes it. **Read only** holds until
-//! the program closes.
+//! A date whose files were changed outside the program or are missing: the Day screen names each
+//! file. A changed file, or `summary.toml` or `checksum.toml` missing, is read and written as it is,
+//! only warned about, and **Read only** is offered, which holds until the program closes.
+//! `pages.csv`, `order-contents.csv` or `problems.toml` missing stops every write until it is back.
 
 use serde::Serialize;
 use tauri::State;
@@ -15,6 +15,8 @@ pub struct FilesNote {
     files: Vec<FileView>,
     /// The owner answered *Read only*: nothing of the date is written.
     read_only: bool,
+    /// A change may be written: no record file is missing.
+    writable: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -33,6 +35,7 @@ pub(super) fn note(day: &OpenDay, read_only: bool) -> FilesNote {
             })
             .collect(),
         read_only,
+        writable: day.files.writable(),
     }
 }
 

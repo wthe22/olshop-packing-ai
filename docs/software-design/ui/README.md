@@ -8,7 +8,7 @@ column. Sketches show the English texts and made-up names, IDs and counts.
 | Screen | Content |
 |---|---|
 | [Panel](panel.md) | The side panel: the dates of every account |
-| [Day](day.md) | The start screen: the batches of the open date, printed ticks, revert, amend, the day summary and Read labels again |
+| [Day](day.md) | The start screen: the batches of the open date, printed ticks, revert, amend, the day summary and the files card |
 | [New batch](new-batch.md) | Choosing the label files, reading them with the stops under their file, the logo and shop prompts |
 | [Repeated orders](duplicates.md) | The orders that appear more than once in a batch, settled on the New batch file list: a file printed again, and the copy that stays |
 | [Sort](sort.md) | The sort rule, the label groups, the per-batch changes (*Custom*) and Save |

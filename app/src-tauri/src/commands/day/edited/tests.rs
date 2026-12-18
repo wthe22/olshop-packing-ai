@@ -3,7 +3,7 @@ use std::fs;
 use jiff::civil::date;
 use packing_engine::ids::BatchId;
 use packing_engine::record::OutputFile;
-use packing_store::{DateFolder, ORDER_CONTENTS_TOML, ORDERS_CSV};
+use packing_store::{DateFolder, PAGES_CSV, PROBLEMS_TOML, SUMMARY_TOML};
 use serde_json::{Value, json};
 use testkit::TempDir;
 
@@ -41,9 +41,9 @@ fn printed(state: &AppState) -> Result<(), String> {
     mark(state, DAY, (BatchId::new(1), "A"), Mark::Printed, true)
 }
 
-/// `orders.csv` with Toko Alfa renamed in every cell, as a spreadsheet would save it.
+/// `pages.csv` with Toko Alfa renamed in every cell, as a spreadsheet would save it.
 fn rename_shop(folder: &DateFolder) {
-    let csv = folder.dir().join(ORDERS_CSV);
+    let csv = folder.dir().join(PAGES_CSV);
     let text = fs::read_to_string(&csv).unwrap();
     assert!(text.contains("Toko Alfa"));
     fs::write(
@@ -56,11 +56,14 @@ fn rename_shop(folder: &DateFolder) {
 #[test]
 fn a_changed_file_is_named_read_as_it_is_and_written_again_by_the_next_write() {
     let (_program, state, folder) = saved_folder("app-files-changed");
-    assert_eq!(shown(&state), json!({ "files": [], "read_only": false }));
+    assert_eq!(
+        shown(&state),
+        json!({ "files": [], "read_only": false, "writable": true })
+    );
     rename_shop(&folder);
     assert_eq!(
         shown(&state),
-        json!({ "files": [{ "file": ORDERS_CSV, "missing": false }], "read_only": false })
+        json!({ "files": [{ "file": PAGES_CSV, "missing": false }], "read_only": false, "writable": true })
     );
     printed(&state).unwrap();
     assert_eq!(
@@ -68,34 +71,45 @@ fn a_changed_file_is_named_read_as_it_is_and_written_again_by_the_next_write() {
         json!([]),
         "written again: as day.toml says"
     );
-    let text = fs::read_to_string(folder.dir().join(ORDERS_CSV)).unwrap();
+    let text = fs::read_to_string(folder.dir().join(PAGES_CSV)).unwrap();
     assert!(text.contains("Toko Beta") && !text.contains('\r'), "{text}");
 }
 
 #[test]
-fn a_missing_file_stops_every_write_and_read_only_refuses_them_too() {
-    let (_program, state, folder) = saved_folder("app-files-read-only");
-    fs::remove_file(folder.dir().join(ORDER_CONTENTS_TOML)).unwrap();
+fn a_missing_record_file_stops_every_write() {
+    let (_program, state, folder) = saved_folder("app-files-missing");
+    fs::remove_file(folder.dir().join(PROBLEMS_TOML)).unwrap();
     assert_eq!(
-        shown(&state)["files"],
-        json!([{ "file": ORDER_CONTENTS_TOML, "missing": true }])
+        shown(&state),
+        json!({ "files": [{ "file": PROBLEMS_TOML, "missing": true }], "read_only": false, "writable": false })
     );
     let refused = printed(&state).unwrap_err();
     assert!(refused.contains("missing"), "{refused}");
+    assert!(!folder.dir().join(PROBLEMS_TOML).exists());
+}
+
+#[test]
+fn a_missing_summary_toml_is_named_and_read_only_refuses_every_write() {
+    let (_program, state, folder) = saved_folder("app-files-read-only");
+    fs::remove_file(folder.dir().join(SUMMARY_TOML)).unwrap();
+    assert_eq!(
+        shown(&state),
+        json!({ "files": [{ "file": SUMMARY_TOML, "missing": true }], "read_only": false, "writable": true })
+    );
     read_only(&state, DAY).unwrap();
     assert_eq!(shown(&state)["read_only"], true);
     assert_eq!(printed(&state), Err(DATE_READ_ONLY.to_string()));
-    assert!(!folder.dir().join(ORDER_CONTENTS_TOML).exists());
+    assert!(!folder.dir().join(SUMMARY_TOML).exists());
 }
 
 #[test]
 fn a_change_that_disagrees_with_day_toml_is_damage_and_takes_no_write() {
     let (_program, state, folder) = saved_folder("app-files-disagree");
-    let csv = folder.dir().join(ORDERS_CSV);
+    let csv = folder.dir().join(PAGES_CSV);
     let text = fs::read_to_string(&csv).unwrap();
     let last = text.lines().last().unwrap().to_string();
-    fs::write(&csv, format!("{text}{}\n", last.replacen("1,", "9,", 1))).unwrap();
+    fs::write(&csv, format!("{text}{last}\n")).unwrap();
     assert!(printed(&state).is_err(), "a damaged date takes no write");
     let damage = serde_json::to_value(overview(&state, DAY).unwrap()).unwrap()["damage"].clone();
-    assert!(damage.to_string().contains(ORDERS_CSV), "{damage}");
+    assert!(damage.to_string().contains(PAGES_CSV), "{damage}");
 }

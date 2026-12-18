@@ -66,8 +66,8 @@ pub(super) fn save_draft(
             batch,
             pdfs: 0,
             saved: false,
-            errors: findings.errors,
-            warnings: findings.warnings,
+            errors: findings.error_texts(),
+            warnings: findings.warning_texts(),
             after_save: Vec::new(),
         },
     })

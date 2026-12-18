@@ -60,7 +60,6 @@ fn draft(pdfium: &Pdfium, data: &Path) -> Draft {
         BatchId::new(1),
         &workflows.couriers,
     );
-    let time = Datetime::parse("2026-10-08T07:00:00+07:00").unwrap();
     let inputs: Vec<InputPdf> = paths
         .iter()
         .enumerate()
@@ -73,10 +72,7 @@ fn draft(pdfium: &Pdfium, data: &Path) -> Draft {
                 pdf,
                 sha256,
                 filename: INPUTS[at].to_string(),
-                size: fs::metadata(path).unwrap().len(),
                 page_count: [6, 2][at],
-                create_time: time.clone(),
-                modify_time: time.clone(),
             }
         })
         .collect();
@@ -203,7 +199,7 @@ fn outputs_pdfium_wrote_are_checked_page_by_page() {
             &findings.warnings
         };
         assert!(
-            list.iter().any(|f| f.contains(finding)),
+            list.iter().any(|f| f.text.contains(finding)),
             "{what}: {findings:?}"
         );
         if !error {

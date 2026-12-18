@@ -6,15 +6,16 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use packing_engine::record::SavedFinding;
+use packing_engine::ids::{BatchId, PdfId};
+use packing_engine::record::{BatchSaved, FindingKind, SavedFinding};
 use packing_pdf::worker::PdfWorker;
 use packing_pdf::{read, write};
 use packing_store::{
-    Check, Code, DateFiles, Day, Operation, PdfSource, StoreError, Work, copy_in, is_input_name,
-    sha256_of,
+    Check, Code, DateFiles, Day, Operation, PdfSource, StoreError, VERIFIER_TYPES, Work, copy_in,
+    is_input_name, sha256_of,
 };
 use packing_verify::{
-    Account, BatchCheck, Findings, ReadAgainCheck, RestoreCheck, verify_batch, verify_read_again,
+    Account, BatchCheck, Findings, FixCheck, Found, RestoreCheck, verify_batch, verify_fix,
     verify_restore,
 };
 
@@ -112,13 +113,18 @@ pub(crate) fn carry_and_commit(
 }
 
 /// Findings stop the change, unless it is a save the owner chose *Save anyway* for: then they are
-/// kept with the batch and its `day.toml` written again.
+/// kept with the batch and its files written again. A Fix's are noted on their batches and do not
+/// stop it, but for files that do not read.
 fn settle_findings(
     job: &Job<'_>,
     work: &Work,
     next: &mut Day,
-    findings: Findings,
+    checked: Checked,
 ) -> Result<Option<Findings>, BatchError> {
+    let findings = match checked {
+        Checked::Once(findings) => findings,
+        Checked::ByBatch(by_batch) => return note_fix_findings(work, next, by_batch),
+    };
     if findings.is_clean() {
         return Ok(None);
     }
@@ -129,24 +135,83 @@ fn settle_findings(
     };
     if let Some(live) = next.live.get_mut(&batch) {
         let saved = &mut live.saved;
-        saved
-            .errors
-            .extend(findings.errors.iter().map(|text| verifier(text)));
+        saved.errors.extend(findings.errors.iter().map(verifier));
         saved
             .warnings
-            .extend(findings.warnings.iter().map(|text| verifier(text)));
+            .extend(findings.warnings.iter().map(verifier));
     }
     work.stage(next)?;
     work.progress(Code::SavedAnyway, &[])?;
     Ok(None)
 }
 
-/// A finding of the verifier as the batch keeps it when saved anyway.
-fn verifier(text: &str) -> SavedFinding {
-    SavedFinding {
-        pdf: None,
-        text: text.to_string(),
+/// A Fix's findings, each on its batch: they replace the verifier's findings the batch kept, but
+/// those about a group PDF not in the date folder, which the Fix did not look at. Findings on no
+/// batch (the files written do not read) stop it.
+fn note_fix_findings(
+    work: &Work,
+    next: &mut Day,
+    by_batch: Vec<(u8, Findings)>,
+) -> Result<Option<Findings>, BatchError> {
+    if let Some((_, findings)) = by_batch.iter().find(|(batch, _)| *batch == 0) {
+        return Ok(Some(findings.clone()));
     }
+    let mut changed = false;
+    for (batch, findings) in by_batch {
+        let Some(live) = next.live.get_mut(&BatchId::new(batch)) else {
+            continue;
+        };
+        let saved = &mut live.saved;
+        let unseen = |finding: &SavedFinding| not_looked_at(work, saved, finding);
+        let kept = |list: &[SavedFinding]| -> Vec<SavedFinding> {
+            let verifier = |f: &SavedFinding| VERIFIER_TYPES.contains(&f.kind.as_str());
+            (list.iter())
+                .filter(|f| !verifier(f) || unseen(f))
+                .cloned()
+                .collect()
+        };
+        let mut errors = kept(&saved.errors);
+        errors.extend(findings.errors.iter().map(verifier));
+        let mut warnings = kept(&saved.warnings);
+        warnings.extend(findings.warnings.iter().map(verifier));
+        if (&errors, &warnings) != (&saved.errors, &saved.warnings) {
+            (saved.errors, saved.warnings) = (errors, warnings);
+            changed = true;
+        }
+    }
+    if changed {
+        work.stage(next)?;
+    }
+    Ok(None)
+}
+
+/// Whether `finding` is about a group PDF of `saved` that is not in the date folder.
+fn not_looked_at(work: &Work, saved: &BatchSaved, finding: &SavedFinding) -> bool {
+    let Some(code) = &finding.group else {
+        return false;
+    };
+    let file = (saved.outputs.iter()).find(|output| output.group.as_ref() == Some(code));
+    file.is_some_and(|output| !work.date_dir().join(&output.file).is_file())
+}
+
+/// A finding of the verifier as the batch keeps it: its type, the input or group PDF it is about,
+/// and its words.
+fn verifier(found: &Found) -> SavedFinding {
+    SavedFinding {
+        kind: FindingKind::new(found.kind),
+        pdf: found.pdf.map(PdfId::new),
+        page: None,
+        order_id: None,
+        group: found.group.clone(),
+        answer: None,
+        text: found.text.clone(),
+    }
+}
+
+/// What a change's check found: once, or for a Fix by batch (0: on none).
+pub(crate) enum Checked {
+    Once(Findings),
+    ByBatch(Vec<(u8, Findings)>),
 }
 
 /// Each PDF the change made, with its SHA-256, once its check passed: after the switch only these
@@ -160,7 +225,7 @@ fn mark_checked(work: &Work, operation: &Operation) -> Result<(), StoreError> {
 }
 
 /// The copies, the PDFs and the check of `job`'s operation; the findings.
-fn carry_out(job: &Job<'_>, work: &Work) -> Result<Findings, BatchError> {
+fn carry_out(job: &Job<'_>, work: &Work) -> Result<Checked, BatchError> {
     let operation = job.operation;
     if let Some(folder) = &operation.copy_out_to {
         copy_out(work.date_dir(), folder, &operation.remove)?;
@@ -240,9 +305,9 @@ fn copy_out(date_dir: &Path, folder: &Path, remove: &[String]) -> Result<(), Sto
     Ok(())
 }
 
-fn check(work: &Work, check: &Check) -> Findings {
+fn check(work: &Work, check: &Check) -> Checked {
     let (date_dir, work_dir) = (work.date_dir(), work.dir());
-    match check {
+    let once = match check {
         Check::None => Findings::default(),
         Check::Batch { batch, accounts } => {
             let accounts: Vec<Account> = accounts
@@ -264,6 +329,7 @@ fn check(work: &Work, check: &Check) -> Findings {
             work_dir,
             file,
         }),
-        Check::ReadAgain => verify_read_again(&ReadAgainCheck { date_dir, work_dir }),
-    }
+        Check::Fix => return Checked::ByBatch(verify_fix(&FixCheck { date_dir, work_dir })),
+    };
+    Checked::Once(once)
 }

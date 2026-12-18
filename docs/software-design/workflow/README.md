@@ -14,7 +14,7 @@ each step against what the shop needs; a step that is wrong is a review item
                                                                                                    │
  ┌─────────────────────────────────────────────────────────────────────────────────────────────────┘
  ▼
- 14 Commit ─► 15 Move the rest in ─► 16 Printed · 17 Revert · 18 Amend · 19 Search · 20 A missing output · 21 Read labels again
+ 14 Commit ─► 15 Move the rest in ─► 16 Printed · 17 Revert · 18 Amend · 19 Search · 20 A missing output · 21 Check and Fix
 ```
 
 | Steps | File | In → out |
@@ -23,7 +23,7 @@ each step against what the shop needs; a step that is wrong is a review item
 | 3–6 | [02 Read](02-read.md) | Chosen files → pages → copies → orders, warnings, courier names |
 | 7–10 | [03 Plan](03-plan.md) | Orders → one copy each → label groups → order contents and file names |
 | 11–15 | [04 Save](04-save.md) | Plan → inputs stored, outputs and files written and verified, the commit |
-| 16–21 | [05 After the save](05-after-save.md) | Print marks, revert, amend, search, a missing output, read labels again |
+| 16–21 | [05 After the save](05-after-save.md) | Print marks, revert, amend, search, a missing output, Check data's Check and Fix |
 | 3–21 | [What stops, what is left out, what is saved](outcomes.md) | Every rule a batch meets in one list ([D-APP-59](../decisions/app.md)) |
 
 ## What must always hold
@@ -37,7 +37,7 @@ each step against what the shop needs; a step that is wrong is a review item
 | **I5** | An output page is its source page unchanged, and an order's pages are written together in their order |
 | **I6** | Batch numbers are consecutive within a date; a `PdfID` names one input, a `sha256` one `PdfID` |
 | **I7** | A batch is saved whole or not at all: renaming the working `day.toml` over `day.toml` is the only switch, and the other files follow it |
-| **I8** | The date's three files hold every saved fact once; nothing else decides |
+| **I8** | The date's six files hold every saved fact once (`summary.toml` a copy counted from the others); nothing else decides |
 | **I9** | An input is used only while its bytes have the SHA-256 `day.toml` names |
 | **I10** | Each date's summary says what its `day.toml` says |
 | **I12** | A summary PDF's printed counts are the files', of all its accounts or of the one it names |
@@ -53,11 +53,11 @@ writer ([verification](../app/verification.md)); the store's checks re-read what
 | I2 | Engine: guard and repeats (steps 7–8) | Verifier V4: order IDs unique in a batch, and in the date's live batches unless the labels differ | Every save |
 | I3 | Engine: the plan (step 9) | Verifier V4 and V5: each order in one group, its pages in that group's PDF only | Every save |
 | I4 | Engine and the PDF writer (steps 9, 12) | Verifier V3 and V5: ledger and page digests | Every save |
-| I5 | PDF writer (step 12) | Verifier V5: page digest at every position | Save, a missing output, read labels again |
-| I6 | Store: the batch takes the next number (step 14) | Store: the read of the three files at every open | Open, save |
+| I5 | PDF writer (step 12) | Verifier V5: page digest at every position | Save, a missing output, a Fix |
+| I6 | Store: the batch takes the next number (step 14) | Store: the read of the date's files at every open | Open, save |
 | I7 | Store: switch and move (steps 14–15) | Store: a change that did not finish found by its working folder, resumed or discarded on the owner's answer | Every start |
-| I8 | Store: the three files written whole in one commit (step 14) | Store: their SHA-256 against `day.toml` at open | Open |
-| I9 | Store: inputs by content (step 11) | Store: SHA-256 at open; verifier V2 | Open, save, read labels again |
+| I8 | Store: the date's files written whole in one commit (step 14) | Store: `day.toml`'s seal, and the others' SHA-256 against `checksum.toml`, at open | Open |
+| I9 | Store: inputs by content (step 11) | Store: SHA-256 at open; verifier V2 | Open, save, a Fix |
 | I10 | Store: the summary taken after every commit (step 15) | Store: every summary read at every start; a changed seal read again | Open, focus |
 | I12 | Summary writer (on request) | Verifier V6: the counts read back as text | A summary saved on request |
 

@@ -177,10 +177,13 @@ test("a release sums up its alpha, beta and rc builds: none of them is left besi
 // Each saved file with a `schema`, and the constant of the code that sets it.
 const SCHEMAS = {
   "day.toml": ["crates/store/src/day/day_toml.rs", "DAY_TOML_SCHEMA"],
-  "orders.csv": ["crates/store/src/day/orders_csv.rs", "ORDERS_CSV_SCHEMA"],
-  "order-contents.toml": ["crates/engine/src/record/mod.rs", "ORDER_CONTENTS_SCHEMA"],
+  "pages.csv": ["crates/store/src/day/pages_csv.rs", "PAGES_CSV_SCHEMA"],
+  "order-contents.csv": ["crates/store/src/day/contents_csv.rs", "ORDER_CONTENTS_CSV_SCHEMA"],
+  "problems.toml": ["crates/store/src/day/problems_toml.rs", "PROBLEMS_TOML_SCHEMA"],
+  "summary.toml": ["crates/store/src/day/summary_toml.rs", "SUMMARY_TOML_SCHEMA"],
+  "checksum.toml": ["crates/store/src/day/checksum_toml.rs", "CHECKSUM_TOML_SCHEMA"],
   "parser.toml": ["crates/engine/src/workflows/mod.rs", "PARSER_SCHEMA"],
-  "config.toml": ["crates/engine/src/record/mod.rs", "SCHEMA"],
+  "config.toml": ["crates/engine/src/workflows/mod.rs", "CONFIG_SCHEMA"],
   "packing-app.toml": ["crates/engine/src/record/mod.rs", "SCHEMA"],
 };
 
@@ -217,8 +220,17 @@ test("day.toml, which Migrate writes, has a line for each minor number raised si
   const code = readFileSync(new URL("../crates/store/src/day/day_toml.rs", appDir), "utf8");
   const [, major, minor] = /const DAY_TOML_SCHEMA: Schema = Schema::new\((\d+), (\d+)\)/.exec(code);
   const lines = minorRecord(changelog);
+  const ofMajor = (line) => line.schema.split(".")[0] === major;
   const want = Array.from({ length: Number(minor) }, (_, at) => `${major}.${at + 1}`);
-  assert.deepEqual(lines.map((line) => `${line.file} ${line.schema}`), want.map((schema) => `day.toml ${schema}`));
+  assert.deepEqual(
+    lines.filter(ofMajor).map((line) => `${line.file} ${line.schema}`),
+    want.map((schema) => `day.toml ${schema}`),
+  );
+  // The older major number's lines date the schemas Migrate reads.
+  for (const line of lines.filter((line) => !ofMajor(line))) {
+    assert.equal(line.file, "day.toml", `${line.file} ${line.schema}: only day.toml is migrated by Migrate`);
+    assert.equal(Number(line.schema.split(".")[0]), Number(major) - 1, `day.toml ${line.schema}: of the major before`);
+  }
   const versions = releases.map((release) => release.version);
   for (const { schema, since } of lines) {
     assert.ok(

@@ -39,15 +39,14 @@ export function versionSupport(schemas: About["schemas"], changelog: string): Su
   return schemas.map(({ file, schema, migrates }) => {
     const line = record.find((entry) => entry.file === file);
     if (!line) throw new Error(`The changelog's record has no line for ${file}`);
-    // The version that raised `older` to what it is: the major line's for `X.0` of this major
-    // number, the record's floor for an older major number.
+    // The version that raised `older` to what it is: its minor line's when it has one, else the major
+    // line's for `X.0` of this major number, and the record's floor for `X.0` of an older one.
     const major = schema.split(".")[0];
     const sinceOf = (older: string) => {
-      if (older.split(".")[0] !== major) return FLOOR;
-      if (older.endsWith(".0")) return line.since;
       const raise = minors.find((entry) => entry.file === file && entry.schema === older);
-      if (!raise) throw new Error(`The changelog's record has no line for ${file} ${older}`);
-      return raise.since;
+      if (raise) return raise.since;
+      if (!older.endsWith(".0")) throw new Error(`The changelog's record has no line for ${file} ${older}`);
+      return older.split(".")[0] === major ? line.since : FLOOR;
     };
     const after = [...migrates.slice(1), schema];
     const migrated = migrates.map((older, at) => {

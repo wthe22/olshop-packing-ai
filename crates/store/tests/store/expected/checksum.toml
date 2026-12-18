@@ -1,0 +1,6 @@
+schema = "1.0"
+
+[sha256]
+"order-contents.csv" = "63265a29fceecb336519e78566d5610728f1444f7bd4e589591bcddf67dcef5b"
+"pages.csv" = "044ed76035b91057a3e92879922ad30f5e50bc96c8a631165c411001a6fd522e"
+"problems.toml" = "974c40144679667c21f5e366aa87ffcbfa8d90345c33cd5c4ee8c088be76f6a4"

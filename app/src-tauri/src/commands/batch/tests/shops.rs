@@ -91,7 +91,7 @@ fn a_shop_left_unanswered_saves_its_orders_with_the_name_read() {
     .unwrap();
     read(&state);
     save(&state);
-    let orders = program.path().join("data").join(DAY).join("orders.csv");
+    let orders = program.path().join("data").join(DAY).join("pages.csv");
     let text = fs::read_to_string(orders).unwrap();
     assert!(text.contains(",Toko Lain,"), "{text}");
     assert_eq!(

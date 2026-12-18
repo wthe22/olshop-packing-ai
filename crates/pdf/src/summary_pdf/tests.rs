@@ -5,7 +5,7 @@ use packing_engine::accounts::Account;
 use packing_engine::ids::{CourierCode, PdfId};
 use packing_engine::label_order::LabelOrder;
 use packing_engine::record::{
-    BatchSaved, LeftOutPages, OutputFile, PageReason, SavedFinding, of_account,
+    BatchSaved, FindingKind, LeftOutPages, OutputFile, PageReason, SavedFinding, of_account,
 };
 use packing_engine::workflows::Courier;
 use pdfium_render::prelude::*;
@@ -254,7 +254,7 @@ fn the_facts_page_says_what_the_batch_is() {
                         .count(0, 4, "page", "pages")
                         .tail("aaaaaaaaaaaa")
                         .note("3 orders · 1 page left out · 1 warning")
-                        .note("Warning: Slip total differs for JY0000000002: printed 3, lines add up to 2."),
+                        .note("Warning: Slip total differs for JY0000000002: printed 1, lines add up to 2. Check that order's slip when packing."),
                     Row::new("4 pages read = 3 written + 1 left out (1 repeat)")
                         .bold(),
                 ]
@@ -309,7 +309,7 @@ fn an_input_names_the_shops_of_its_orders_beside_its_file() {
             .count(0, 4, "page", "pages")
             .tail("aaaaaaaaaaaa")
             .note("3 orders · 1 page left out · 1 warning")
-            .note("Warning: Slip total differs for JY0000000002: printed 3, lines add up to 2.")
+            .note("Warning: Slip total differs for JY0000000002: printed 1, lines add up to 2. Check that order's slip when packing.")
     );
 }
 
@@ -322,14 +322,25 @@ fn an_input_counts_its_orders_and_pages_left_out_and_lists_what_names_it() {
         page_end: 6,
         reason: PageReason::NotALabel,
     });
-    record.warnings.push(SavedFinding {
-        pdf: None,
-        text: "Courier unknown for JY0000000009.".into(),
-    });
-    record.errors.push(SavedFinding {
-        pdf: Some(PdfId::new(1)),
-        text: "A page is in two copies.".into(),
-    });
+    let finding = |kind: &str, pdf: Option<PdfId>, text: &str| SavedFinding {
+        kind: FindingKind::new(kind),
+        pdf,
+        page: None,
+        order_id: None,
+        group: None,
+        answer: None,
+        text: text.into(),
+    };
+    record.warnings.push(finding(
+        "unknown_courier",
+        None,
+        "Courier unknown for JY0000000009.",
+    ));
+    record.errors.push(finding(
+        "doubled",
+        Some(PdfId::new(1)),
+        "A page is in two copies.",
+    ));
     let inputs = super::content::batch_inputs(&record, None, &NO_SHOPS);
     let file = &inputs.files[0];
     assert_eq!(
@@ -339,7 +350,9 @@ fn an_input_counts_its_orders_and_pages_left_out_and_lists_what_names_it() {
     );
     assert_eq!(
         file.warnings,
-        ["Slip total differs for JY0000000002: printed 3, lines add up to 2."]
+        [
+            "Slip total differs for JY0000000002: printed 1, lines add up to 2. Check that order's slip when packing."
+        ]
     );
     assert_eq!(file.errors, ["A page is in two copies."]);
     assert_eq!(
@@ -347,7 +360,7 @@ fn an_input_counts_its_orders_and_pages_left_out_and_lists_what_names_it() {
         [
             "3 orders · 3 pages left out · 1 error · 1 warning",
             "Error: A page is in two copies.",
-            "Warning: Slip total differs for JY0000000002: printed 3, lines add up to 2.",
+            "Warning: Slip total differs for JY0000000002: printed 1, lines add up to 2. Check that order's slip when packing.",
         ]
     );
     let warnings = facts(&record, &record, "0.3.3", &couriers())
@@ -370,7 +383,12 @@ fn a_file_with_many_findings_goes_on_over_the_page_under_its_name_again() {
     let mut record = record();
     for n in 100..160 {
         record.warnings.push(SavedFinding {
+            kind: FindingKind::new("qty_total_differs"),
             pdf: Some(PdfId::new(1)),
+            page: Some(1),
+            order_id: None,
+            group: None,
+            answer: None,
             text: format!("Slip total differs for JY0000000{n}: printed 3, lines add up to 2."),
         });
     }

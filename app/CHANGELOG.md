@@ -27,18 +27,55 @@ How to write an entry (the tests check the form):
 
 The X of each saved file's schema and the version that raised it last (0.8.0 for an X older than this
 changelog); for `day.toml`, which **Migrate** writes, also each Y raised since and the version that
-raised it. Settings › Version support shows them. A build that raises an X or a Y changes its line here,
+raised it, and each Y of the older X it migrates. Settings › Version support shows them. A build that raises an X or a Y changes its line here,
 an X also marked `Migration`; a release names itself in place of its builds. The tests compare these lines
 with the code:
 
-- `day.toml` 3 since 0.8.0
+- `day.toml` 4 since 0.11.0-alpha.4
 - `day.toml` 3.1 since 0.9.0
 - `day.toml` 3.2 since 0.10.0
-- `orders.csv` 2 since 0.8.0
-- `order-contents.toml` 1 since 0.8.0
+- `pages.csv` 1 since 0.11.0-alpha.4
+- `order-contents.csv` 1 since 0.11.0-alpha.4
+- `problems.toml` 1 since 0.11.0-alpha.4
+- `summary.toml` 1 since 0.11.0-alpha.4
+- `checksum.toml` 1 since 0.11.0-alpha.4
 - `parser.toml` 2 since 0.10.0
-- `config.toml` 1 since 0.8.0
+- `config.toml` 2 since 0.11.0-alpha.4
 - `packing-app.toml` 1 since 0.8.0
+
+## 0.11.0-alpha.4 — 2026-12-19
+
+Migration
+
+### Start
+- [Changed] Migrate writes each date as six files
+  `day.toml` keeps what was done; each page of each input PDF has its row in `pages.csv`; things to take
+  note of are in `problems.toml`; the counts in `summary.toml`. Every value saved or typed is kept. The
+  stored input PDFs are read once for what older dates never held.
+- [Changed] Migrate also writes the sort rules in the new format
+  What they do stays the same. The old file is kept as config 1.0.toml.
+
+### Day screen
+- [Removed] Read labels again
+- [Changed] A date missing one of its files cannot be changed until the file is back
+  The date's card names the file. A missing `summary.toml` or `checksum.toml` is only a warning: the next
+  change writes it again.
+
+### Settings
+- [Changed] Check data's Fix never moves what was printed
+  Fix writes the values the labels give into each saved page; the batch, group, output page and every
+  PDF stay. A page that reads as another order stays as saved. Only a missing input PDF, or one with
+  another number of pages, stops it.
+- [Removed] The sort rules' section of Check data
+  Every sort rule has its label order now.
+
+### Data files
+- [Changed] A date is six files in place of three
+  `day.toml`, `pages.csv`, `order-contents.csv`, `problems.toml`, `summary.toml` and `checksum.toml`;
+  `orders.csv` and `order-contents.toml` are gone. A batch saved anyway keeps the verifier's findings in
+  `problems.toml`.
+- [Changed] `config.toml` names the sort rules as the dates do
+  `sort_rules`, `groups` and `order_by`; every rule has its `order_by`.
 
 ## 0.11.0-alpha.3 — 2026-12-18
 

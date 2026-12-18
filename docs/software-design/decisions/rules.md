@@ -131,6 +131,8 @@ reading position; the editor as rows.
 
 ## D-RULES-10 — No label order is the read order; older data gets the legacy order from Check data
 
+**Changed by [D-APP-71](date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed):** the date files' migration writes the legacy order into a batch's rule with none, and `config.toml` 2.0's migration into a sort rule with none; every rule then has its order, so Check data no longer names or fixes one without.
+
 **Decision.** A label order of no field is the **read order**: the labels print as they were read. The
 editor allows it (its last row removed), shows *Read order: the labels print as they were read.* and
 **Sort by** to add a field; a new sort rule and the built-in rule start with it. It is written

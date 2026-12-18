@@ -75,7 +75,7 @@ answer. It is asked only while this copy can take the data folder's lock, never 
 
 - **The title** says what the change was doing, from its `operation.toml`: *Saving batch 5 of …*,
   *Amending batch 5 of …*, *Undoing batch 5 of …*, *Making 1-A Sepatu
-  x2.pdf of … again*, *A mark on …*, *Reading the labels of … again*, *Fixing …*, *Migrating …*; *A change
+  x2.pdf of … again*, *A mark on …*, *Fixing …*, *Migrating …*; *A change
   of …* when `operation.toml` cannot be used.
 - **The line** says where it stopped: before the switch *Packing stopped before it finished. The date is as
   it was before.*; after it *Packing stopped while moving its files. Discard puts the date back as it was
@@ -95,21 +95,23 @@ answer. It is asked only while this copy can take the data folder's lock, never 
 
 ## Older dates
 
-When the data folder opens, and a date's `day.toml` was saved by an older version of this X
-([D-APP-51](../decisions/versions.md)): the first line of each `day.toml` names a lower Y than this copy
-writes; or when its `parser.toml` is of schema 1.x, from before v0.10.0-alpha.16
-([D-APP-64](../decisions/app.md)). The same card appears when Settings › **Change** chooses such a folder.
-No date opens before the answer, and nothing is written. Its title and line name what is asked about:
-*Some dates are in an older format*, *The parse rules are in an older format* (*The parse rules were saved
-by an older version. Migrate them …*), or with both *Some files are in an older format* (*The parse rules
-and 2 dates were saved …*).
+When the data folder opens, and a date's `day.toml` was saved by an older version
+([D-APP-51](../decisions/versions.md)): the first line of each `day.toml` names 3.x, or a lower Y of 4 than
+this copy writes; or when its `parser.toml` is of schema 1.x, from before v0.10.0-alpha.16
+([D-APP-64](../decisions/app.md)), or its `config.toml` of schema 1.x, from before v0.11.0-alpha.4
+([config](../rules-file/config.md#versions)). The same card appears when Settings › **Change** chooses such
+a folder. No date opens before the answer, and nothing is written. Its title and line name what is asked
+about: *Some dates are in an older format*, *The parse rules are in an older format* (*The parse rules were
+saved by an older version. Migrate them …*), *The sort rules are in an older format*, *The parse rules and
+the sort rules are in an older format*, or with dates too *Some files are in an older format* (*The parse
+rules and 2 dates were saved …*).
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.11.0-alpha.2                                                             │
-│  Some dates are in an older format                                                     │
-│  2 dates were saved by an older version. Migrate them to make them compatible with     │
-│  this version.                                                                         │
+│  ◈ Packing v0.11.0-alpha.4                                                             │
+│  Some files are in an older format                                                     │
+│  The sort rules and 2 dates were saved by an older version. Migrate them to make them  │
+│  compatible with this version.                                                         │
 │  Note: after migrating, older versions of Packing may not be able to open or change    │
 │  them.                                                                                 │
 │  Details ⌄                                                                             │
@@ -117,10 +119,13 @@ and 2 dates were saved …*).
 │  Details opened:                                                                       │
 │  ┌────────────────────────────────────────────────────────────────────────────────┐    │
 │  │ WHAT CHANGES                                                                   │    │
-│  │ Added the shop names of each input PDF                                         │    │
+│  │ The sort rules are written in the new format: what they do stays the same      │    │
+│  │ The old file is kept as config 1.0.toml                                        │    │
+│  │ RULES FILES                                                                    │    │
+│  │ config.toml                                                          1.0 → 2.0 │    │
 │  │ DATES                                                                          │    │
-│  │ Wed, 7 Oct 2026                                                      3.0 → 3.1 │    │
-│  │ Thu, 8 Oct 2026                                                      3.0 → 3.1 │    │
+│  │ Wed, 7 Oct 2026                                                      3.2 → 4.0 │    │
+│  │ Thu, 8 Oct 2026                                                      3.2 → 4.0 │    │
 │  └────────────────────────────────────────────────────────────────────────────────┘    │
 │                                                       [ Open read-only ]  [ Migrate ]  │
 └────────────────────────────────────────────────────────────────────────────────────────┘
@@ -130,32 +135,45 @@ and 2 dates were saved …*).
   **Details**, as under a stopped read, closed each time the card opens. The owner reads the question
   without versions or file names ([D-APP-51](../decisions/versions.md)).
 - **Details**: *What changes*, a plain line per change that each `day.toml` schema above the oldest date's
-  brought, named by what it gives (`3.1`: *Added the shop names of each input PDF*), and for the parse rules
+  brought, named by what it gives (`3.1`: *Added the shop names of each input PDF*); for the parse rules
   *Each courier's logos, tracking ID and words become a label profile named Default* and *The old file is
-  kept as parser 1.0.toml*; then *Parse rules*, `parser.toml` with *1.0 → 2.0*; then *Dates*, each date as
-  the Day screen names it with its schema now and the one it becomes (*3.0 → 3.1*). The box scrolls when
-  long.
-- **Migrate** first keeps the old `parser.toml` beside it as `parser 1.0.toml` (another free name when that
-  one is taken; never overwritten) and writes the 2.0 file; then writes the dates again one after the
-  other, each as an ordinary commit under the data folder's lock, on its own thread, the card showing
-  *Migrating dates: 12 of 300*. Both buttons wait. When everything is done, the Day screen opens as at any
-  start.
-- **A date that cannot be migrated** (damaged, a file changed outside the program, another copy writing)
-  stays as it was. The card then says *2 dates could not be migrated and stay as they are* and opens
-  **Details**, each date with its reason in red; **Migrate** tries again, **Open read-only** opens every
-  date as it is. Parse rules whose 2.0 form fails a check stay as they are, with *The parse rules could not
-  be migrated and stay as they are.* and the reason on their row.
-- **Open read-only** opens the data folder read-only ([below](#read-only)): the dates are looked at in the
-  older format, their inputs' shops taken from their orders, the parse rules read as their 2.0 form in
-  memory, and nothing is written.
-- The question is asked at every start until no date is of an older schema and `parser.toml` is 2.x.
+  kept as parser 1.0.toml*; for the sort rules *The sort rules are written in the new format: what they do
+  stays the same* and *The old file is kept as config 1.0.toml*. Then *Rules files*, a row each,
+  `parser.toml` or `config.toml` with *1.0 → 2.0*; then *Dates*, each date as the Day screen names it with
+  its schema now and the one it becomes (*3.2 → 4.0*). The box scrolls when long.
+- **Migrate** first keeps the old `parser.toml` beside it as `parser 1.0.toml` and writes the 2.0 file;
+  then the same for `config.toml`, kept as `config 1.0.toml` ([config](../rules-file/config.md#versions));
+  a backup takes another free name when that one is taken and never overwrites. Then it writes the dates
+  again one after the other, each as an ordinary commit under the data folder's lock, on its own thread,
+  the card showing *Migrating dates: 12 of 300*. Both buttons wait. When everything is done, the Day screen
+  opens as at any start.
+- **A date of 3.x** is written as six files
+  ([D-APP-71](../decisions/date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed)):
+  every value saved or typed is kept, and its stored inputs are read only for what 3.x never held (a value
+  saved empty, the pages of a batch in no copy, the problems), as [21](../workflow/05-after-save.md#21-check-and-fix)
+  reads them. A batch one of whose inputs is missing is migrated from its files alone: its pages 3.x does
+  not cover get their rows, in no group and with no problem. When the rules or the PDF library cannot be
+  loaded, every date is migrated from its files alone. `orders.csv` and `order-contents.toml` are taken
+  away; a 3.x left-out reason becomes the row's problem, and its reprints are dropped
+  ([D-APP-69](../decisions/app-features.md#d-app-69--no-reprints)).
+- **A date that cannot be migrated** (damaged, `orders.csv` or `order-contents.toml` missing, an input of another page
+  count, another copy writing) stays as it was. The card then says *2 dates could not be migrated and stay
+  as they are* and opens **Details**, each date with its reason in red; **Migrate** tries again, **Open
+  read-only** opens every date as it is. A rules file whose 2.0 form fails a check stays as it is, with
+  *The parse rules could not be migrated and stay as they are.* (or *The sort rules …*) and the reason on
+  its row.
+- **Open read-only** opens the data folder read-only ([below](#read-only)): a date of a lower Y of 4 is
+  looked at in its format; a date of 3.x is not read and shows as damage naming its schema; the rules files
+  are read as their 2.0 form in memory; nothing is written.
+- The question is asked at every start until no date is of an older schema and `parser.toml` and
+  `config.toml` are 2.x.
 
 ## Read-only
 
 The title bar shows a red *Read-only* mark beside the version, and the Day screen shows the line *Read-only:
 this copy changes nothing in the data folder.* under its title. Nothing in the data folder is written: no lock file, no change that did not finish asked about,
 no date file, no `parser.toml` or `config.toml` written from the bundled copies. What would write is not offered:
-**+ New batch**, **Amend**, **Revert**, **Read labels again**, **Print**, the *Sent* and **Printed** marks, the summaries
+**+ New batch**, **Amend**, **Revert**, Check data's **Fix**, **Print**, the *Sent* and **Printed** marks, the summaries
 made on request, the Accounts screen's changes, and the Sort
 rules screen's changes (its groups take no input; its switch shows the rule's state). The **Printed** tick shows
 its state and cannot be clicked. **Open**, Search, the panel and the Day screen of any date work as usual; a

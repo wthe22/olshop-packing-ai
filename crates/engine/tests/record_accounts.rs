@@ -4,7 +4,7 @@
 
 use packing_engine::accounts::{Account, NO_ACCOUNT, account_of_shop};
 use packing_engine::ids::OrderId;
-use packing_engine::record::{AccountCount, SavedFinding, account_counts, of_account};
+use packing_engine::record::{AccountCount, FindingKind, SavedFinding, account_counts, of_account};
 use testkit::batch;
 
 fn account(name: &str, shops: &[&str]) -> Account {
@@ -101,11 +101,13 @@ fn an_accounts_part_keeps_its_orders_groups_and_findings_and_the_batchs_ledger()
     record.orders[beta].shop = Some("Toko Beta Official".into());
     let beta_id = record.orders[beta].order_id.clone();
     let finding = |order_id: Option<OrderId>| SavedFinding {
+        kind: FindingKind::new("no_area"),
         pdf: None,
-        text: order_id.map_or_else(
-            || "a finding".to_string(),
-            |id| format!("a finding of {id}"),
-        ),
+        page: None,
+        group: None,
+        answer: None,
+        text: "a finding".to_string(),
+        order_id,
     };
     record.warnings = vec![finding(Some(beta_id.clone())), finding(None)];
     record.errors = vec![finding(Some(record.orders[0].order_id.clone()))];

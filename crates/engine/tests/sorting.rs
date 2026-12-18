@@ -57,10 +57,10 @@ fn fixture_copies() -> Vec<Copy> {
 /// A test's couriers and sort rules written in one text: the parser is what comes before the first
 /// sort rule, the config what follows.
 fn from_one_text(text: &str) -> Workflows {
-    let (parser, rules) = text.split_once("[[label_sort_rules]]").unwrap();
+    let (parser, rules) = text.split_once("[[sort_rules]]").unwrap();
     let config = format!(
-        "schema = \"1.0\"
-[[label_sort_rules]]{rules}"
+        "schema = \"2.0\"
+[[sort_rules]]{rules}"
     );
     load_workflows(parser, &config).unwrap()
 }
@@ -74,24 +74,25 @@ name = "J&T Express"
 [[couriers]]
 code = "idx"
 name = "IDX"
-[[label_sort_rules]]
+[[sort_rules]]
 name = "fixture"
-[[label_sort_rules.label_groups]]
+order_by = ["content_orders desc", "order_content asc"]
+[[sort_rules.groups]]
 code = "A"
 name = "Sepatu"
 filter = 'name contains "sepatu"'
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "B"
 name = "Spion & Knalpot"
 filter = '''
 not name contains "sepatu"
 and (name contains "spion" or name contains "knalpot")
 '''
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "C"
 name = "Banyak unit"
 filter = 'total_quantity >= 3'
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "Z"
 name = "J&T"
 filter = 'courier equals "jnt"'
@@ -358,17 +359,18 @@ fn each_filter_field_reads_its_value_of_the_order() {
 #[test]
 fn total_quantity_is_the_units_of_the_lines() {
     let rule = r#"schema = "2.0"
-[[label_sort_rules]]
+[[sort_rules]]
 name = "quantities"
-[[label_sort_rules.label_groups]]
+order_by = ["content_orders desc", "order_content asc"]
+[[sort_rules.groups]]
 code = "S1"
 name = "Sepatu x1"
 filter = 'distinct_items = 1 and name contains "sepatu" and total_quantity = 1'
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "S2"
 name = "Sepatu x2"
 filter = 'distinct_items = 1 and name contains "sepatu" and total_quantity = 2'
-[[label_sort_rules.label_groups]]
+[[sort_rules.groups]]
 code = "SN"
 name = "Sepatu x3+"
 filter = 'distinct_items = 1 and name contains "sepatu"'

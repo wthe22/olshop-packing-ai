@@ -1,8 +1,7 @@
-//! **Read labels again** and the Check data page: a date's files written again from its stored
-//! label PDFs, each order that differs from what its labels give now, with its progress, the
-//! courier logos the rules do not know, with the label page each is on, the pages that read
-//! otherwise than they were saved, and the batches saved with no label order, which **Fix** gives
-//! the legacy order.
+//! The Check data page: a date's labels read again from its stored input PDFs, each order that
+//! differs from what they give now, with its progress, the courier logos the rules do not know,
+//! with the label page each is on, and the pages that read otherwise than they were saved. **Fix**
+//! writes the values found; a date of an older format is migrated, its inputs read.
 
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -10,35 +9,32 @@ use std::sync::mpsc::{self, Sender};
 use std::thread;
 
 use packing_batch::{
-    BatchError, Difference, Field, PageNow, PageRead, Problem, ProblemKind, ReadAgainOutcome,
-    ReadAgainRequest, ReadAgainStep, Reads, Unseen, commit_read_again, read_labels_again,
-    value_problems, without_label_order, write_legacy_orders,
+    BatchError, CheckRequest, CheckStep, Difference, Field, FixOutcome, PageNow, PageRead, Problem,
+    ProblemKind, Reads, Unseen, check_date as check_labels, commit_fix, migrate_date,
+    value_problems,
 };
 use packing_engine::record::PageReason;
 use packing_engine::workflows::{Workflows, courier_name};
 use packing_pdf::PdfError;
 use packing_pdf::worker::PdfWorker;
-use packing_store::{DateFiles, DateFolder, InputState, OperationKind, open_date, stale_schema};
+use packing_store::{DateFiles, DateFolder, InputState, open_date, stale_schema};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, Manager};
 
 use super::date_of;
 use crate::commands::batch::logo;
-use crate::{AppState, settings};
+use crate::{AppState, READ_ONLY, settings};
 
 /// What checking a date found (Check data page).
 #[derive(Debug, Serialize)]
 pub struct DateCheck {
     #[serde(flatten)]
     found: Found,
-    /// The batches saved with no label order (before v0.10): they print in the legacy order until
-    /// **Fix** writes it in. None for a date changed outside the program.
-    no_label_order: Vec<u8>,
     /// The saved values that open but do not make sense; none for a date changed outside the
     /// program.
     problems: Vec<ProblemView>,
-    /// The older schema its `day.toml` names (`3.0`), which **Fix** migrates; none when it is the
-    /// latest.
+    /// The older schema its `day.toml` names (`3.2`), which **Fix** migrates, its inputs read; none
+    /// when it is the latest. Its labels are not read before.
     old_format: Option<String>,
 }
 
@@ -77,7 +73,7 @@ impl From<Problem> for ProblemView {
     }
 }
 
-/// What reading a date's labels again found.
+/// What reading a date's labels again found; a date of an older format is `Read` with nothing.
 #[derive(Debug, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Found {
@@ -244,7 +240,7 @@ fn field_name(field: Field) -> &'static str {
     }
 }
 
-/// How far a read is, as the `read-again-step` event sends it.
+/// How far a read is, as the `check-step` event sends it.
 #[derive(Clone, Debug, Serialize)]
 pub struct StepEvent {
     pdf: usize,
@@ -253,9 +249,9 @@ pub struct StepEvent {
     pages: usize,
 }
 
-impl From<ReadAgainStep> for StepEvent {
-    fn from(step: ReadAgainStep) -> Self {
-        let ReadAgainStep {
+impl From<CheckStep> for StepEvent {
+    fn from(step: CheckStep) -> Self {
+        let CheckStep {
             pdf,
             pdfs,
             page,
@@ -270,12 +266,28 @@ impl From<ReadAgainStep> for StepEvent {
     }
 }
 
+/// The request of a read of `day`'s labels, with the rules and accounts in use.
+fn request<'a>(
+    worker: &'a PdfWorker,
+    (workflows, accounts): (&'a Workflows, &'a [packing_engine::accounts::Account]),
+    steps: Sender<CheckStep>,
+    cancel: Arc<AtomicBool>,
+) -> CheckRequest<'a> {
+    CheckRequest {
+        worker,
+        workflows,
+        accounts,
+        progress: steps,
+        cancel,
+    }
+}
+
 /// Check `day` as its files are on disk, without opening it on the Day screen: its labels read
 /// again and compared with what was saved; nothing is written.
 pub(crate) fn check_with_labels(
     state: &AppState,
     day: &str,
-    steps: Sender<ReadAgainStep>,
+    steps: Sender<CheckStep>,
 ) -> Result<DateCheck, String> {
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
@@ -283,18 +295,25 @@ pub(crate) fn check_with_labels(
     let dir = state.with_data(|data| Ok(data.dir.clone()))?;
     let folder = DateFolder::new(&dir, date);
     let old_format = stale_schema(&folder).map_err(|e| e.to_string())?;
+    if let Some(schema) = old_format {
+        return Ok(DateCheck {
+            found: Found::Read {
+                differences: Vec::new(),
+                unknown: Vec::new(),
+                pages: Vec::new(),
+            },
+            problems: Vec::new(),
+            old_format: Some(schema),
+        });
+    }
     let opened = open_date(&folder).map_err(|e| e.to_string())?;
     let with = |found: Found, files: Option<&DateFiles>| DateCheck {
         found,
-        no_label_order: files.map_or_else(Vec::new, |files| {
-            let batches = without_label_order(files);
-            batches.iter().map(|batch| batch.get()).collect()
-        }),
         problems: files.map_or_else(Vec::new, |files| {
             let problems = value_problems(files.day(), &workflows.couriers, &accounts);
             problems.into_iter().map(ProblemView::from).collect()
         }),
-        old_format: old_format.clone(),
+        old_format: None,
     };
     if opened.files.damage().is_some() || !opened.files.writable() {
         return Ok(with(Found::Changed, None));
@@ -313,14 +332,8 @@ pub(crate) fn check_with_labels(
     let cancel = Arc::new(AtomicBool::new(false));
     state.set_cancel(cancel.clone());
     let read = state.with_worker(|worker| {
-        let request = ReadAgainRequest {
-            worker,
-            workflows: &workflows,
-            accounts: &accounts,
-            progress: steps,
-            cancel,
-        };
-        read_labels_again(&request, &opened.files).map(|read| {
+        let request = request(worker, (&workflows, &accounts), steps, cancel);
+        check_labels(&request, &opened.files).map(|read| {
             let unknown = UnknownView::of(read.unseen, worker);
             (read.differences, unknown, read.pages)
         })
@@ -337,10 +350,6 @@ pub(crate) fn check_with_labels(
         },
         Err(BatchError::Pdf(PdfError::Cancelled)) => Found::Stopped,
         Err(BatchError::InputChanged { file, .. }) => Found::InputMissing { file },
-        // Nothing is written on a check, so the error's last words are left out.
-        Err(BatchError::NotReadAgain { batch, why }) => Found::NotRead {
-            why: format!("batch {batch} cannot be read again: {why}"),
-        },
         Err(error) => Found::NotRead {
             why: error.to_string(),
         },
@@ -348,53 +357,41 @@ pub(crate) fn check_with_labels(
     Ok(with(found, Some(&opened.files)))
 }
 
-/// Check data's **Fix** of a date's label orders: the legacy order written into each batch saved
-/// with none, so it prints as before; the date's labels are not read.
-pub(crate) fn fix_label_orders(state: &AppState, day: &str) -> Result<(), String> {
+/// Check data's **Fix** of a date of an older format: its files written as this copy writes them,
+/// what they never held read from its stored inputs; as **Migrate** does at start.
+pub(crate) fn migrate_one(
+    state: &AppState,
+    day: &str,
+    steps: Sender<CheckStep>,
+) -> Result<(), String> {
     let date = date_of(day)?;
-    state.write_data(|data, lock| {
-        let open = data.day_to_write(date, lock)?;
-        write_legacy_orders(&mut open.files).map_err(|error| error.to_string())?;
-        state.summaries().refresh(open.files.day());
-        Ok(())
-    })
+    let (_, workflows) = settings::workflows(state.program())?;
+    let accounts = settings::accounts(state.program())?;
+    let dir = state.with_data(|data| match data.read_only {
+        true => Err(READ_ONLY.to_string()),
+        false => Ok(data.dir.clone()),
+    })?;
+    state.with_worker(|worker| {
+        let request = request(worker, (&workflows, &accounts), steps, Arc::default());
+        migrate_date(&request, &dir, date).map_err(|error| error.to_string())
+    })?
 }
 
-#[tauri::command]
-pub fn write_label_orders(state: State<'_, AppState>, day: String) -> Result<(), String> {
-    fix_label_orders(&state, &day)
-}
-
-/// Check data's **Fix** of a date of an older format: its files written again as this copy
-/// writes them, as **Migrate** does.
-pub(crate) fn migrate_one(state: &AppState, day: &str) -> Result<(), String> {
-    let date = date_of(day)?;
-    state.write_data(|data, lock| {
-        let open = data.day_to_write(date, lock)?;
-        let same = open.files.day().clone();
-        open.files
-            .change(OperationKind::Migrate, same)
-            .map_err(|error| error.to_string())
-    })
-}
-
-#[tauri::command]
-pub fn migrate_day(state: State<'_, AppState>, day: String) -> Result<(), String> {
-    migrate_one(&state, &day)
-}
-
-/// What **Read labels again** did: the files written, or the verifier's findings (nothing kept).
+/// What Check data's **Fix** of a date did: the values found written, or why its files written
+/// do not read (nothing kept).
 #[derive(Debug, Serialize)]
-pub struct ReadAgainView {
+pub struct FixView {
     written: bool,
     errors: Vec<String>,
 }
 
-pub(crate) fn read_again(
+/// Check data's **Fix** of a date whose orders differ from its labels: read again and the values
+/// found written; what the verifier finds is noted on its batch.
+pub(crate) fn fix(
     state: &AppState,
     day: &str,
-    steps: Sender<ReadAgainStep>,
-) -> Result<ReadAgainView, String> {
+    steps: Sender<CheckStep>,
+) -> Result<FixView, String> {
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
     let accounts = settings::accounts(state.program())?;
@@ -402,30 +399,19 @@ pub(crate) fn read_again(
         let open = data.day_to_write(date, lock)?;
         open.not_archived()?;
         let read = state.with_worker(|worker| {
-            let request = ReadAgainRequest {
-                worker,
-                workflows: &workflows,
-                accounts: &accounts,
-                progress: steps,
-                cancel: Arc::default(),
-            };
-            read_labels_again(&request, &open.files)
+            let request = request(worker, (&workflows, &accounts), steps, Arc::default());
+            check_labels(&request, &open.files)
         })?;
         let read = read.map_err(|error| error.to_string())?;
-        let outcome =
-            commit_read_again(&mut open.files, read.next).map_err(|error| error.to_string())?;
+        let outcome = commit_fix(&mut open.files, read.next).map_err(|error| error.to_string())?;
         let view = match outcome {
-            ReadAgainOutcome::Committed { .. } => ReadAgainView {
+            FixOutcome::Committed { .. } => FixView {
                 written: true,
                 errors: Vec::new(),
             },
-            ReadAgainOutcome::Findings(findings) => ReadAgainView {
+            FixOutcome::Findings(findings) => FixView {
                 written: false,
-                errors: findings
-                    .errors
-                    .into_iter()
-                    .chain(findings.warnings)
-                    .collect(),
+                errors: [findings.error_texts(), findings.warning_texts()].concat(),
             },
         };
         if view.written {
@@ -436,17 +422,17 @@ pub(crate) fn read_again(
     })
 }
 
-/// Run `work` on its own thread, each step it sends emitted as `read-again-step`.
+/// Run `work` on its own thread, each step it sends emitted as `check-step`.
 async fn with_steps<R: Send + 'static>(
     app: AppHandle,
-    work: impl FnOnce(&AppState, Sender<ReadAgainStep>) -> Result<R, String> + Send + 'static,
+    work: impl FnOnce(&AppState, Sender<CheckStep>) -> Result<R, String> + Send + 'static,
 ) -> Result<R, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let (steps, sent) = mpsc::channel::<ReadAgainStep>();
+        let (steps, sent) = mpsc::channel::<CheckStep>();
         let window = app.clone();
         let forwarder = thread::spawn(move || {
             for step in sent {
-                let _ = window.emit("read-again-step", StepEvent::from(step));
+                let _ = window.emit("check-step", StepEvent::from(step));
             }
         });
         let done = work(&app.state::<AppState>(), steps);
@@ -466,8 +452,13 @@ pub async fn check_date(app: AppHandle, day: String) -> Result<DateCheck, String
 }
 
 #[tauri::command]
-pub async fn read_labels_again_of(app: AppHandle, day: String) -> Result<ReadAgainView, String> {
-    with_steps(app, move |state, steps| read_again(state, &day, steps)).await
+pub async fn fix_date(app: AppHandle, day: String) -> Result<FixView, String> {
+    with_steps(app, move |state, steps| fix(state, &day, steps)).await
+}
+
+#[tauri::command]
+pub async fn migrate_day(app: AppHandle, day: String) -> Result<(), String> {
+    with_steps(app, move |state, steps| migrate_one(state, &day, steps)).await
 }
 
 #[cfg(test)]
