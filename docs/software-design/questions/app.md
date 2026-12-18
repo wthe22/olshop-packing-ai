@@ -11,6 +11,8 @@ The reminders of [D-APP-66](../decisions/reminders.md) are kept in a new file of
 - `reminders.toml`: says what it holds, as `config.toml` and `parser.toml` do.
 - Another name of the owner's.
 
+The owner's words (2026-12-18): "tbd".
+
 **Default:** `reminders.toml`.
 
 ## Q-APP-31 — A review of `day.toml`'s schema, in v0.11

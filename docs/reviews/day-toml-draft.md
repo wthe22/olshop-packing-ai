@@ -9,7 +9,8 @@ and "each file has clear scope and no messy reads everywhere".
 ## The files
 
 - `day.toml`: what went in and what the owner did: the inputs, the rules as used, the batches, the prints,
-  the reprints. A reread reads it and writes nothing to it.
+  the reprints. A reread reads it and writes nothing to it: a group PDF it changes keeps its *Sent* and its
+  printed tick, since the labels printed are the same pages of the inputs (the owner's choice, 2026-12-18).
 - `pages.csv`: the read, one row for every page of every input; a page is never skipped. A gap, or pages
   missing at an input's end, is invalid data.
 - `problems.toml`: what went wrong in the read, and the owner's answers to it. A reread keeps an answer while
@@ -291,7 +292,3 @@ Path           = String           // a file name in the date folder
 Date           = 2026-10-07       // YYYY-MM-DD
 Datetime       = 2026-10-07T14:26:00+07:00
 ```
-
-## Open
-
-- A group PDF a reread changes keeps its tick in `day.toml`, though the pages printed were the old ones.
