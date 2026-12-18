@@ -643,15 +643,19 @@ stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q
 
 These three can wait until the build: each is a rule or one field, cheap to add in the same alpha.
 
-- **Q6.** Two inputs with the same SHA-256 on one date would make a reprint's copy ambiguous. **Recommended:
-  keep refusing the same file twice on a date, as now** (*Same file as file 2*, *Used in batch 2*), so the
-  SHA-256 names one input.
-- **Q7.** An amend that swaps an input for a new download of it is refused while a reprint holds one of its
-  copies (the reprint names the old file's bytes). **Recommended: refused, naming the reprint**, as an amend
-  that leaves out a reprinted order is today.
-- **Q8.** Nothing ties `summary.toml` to the `day.toml` whose groups' pages its counts come from: a hand edit
-  of the pages, or a stop between the two, goes unseen. **Recommended: `summary.toml` keeps a copy of each
-  batch's `modify_time`, checked when a date opens**; a reread leaves both as they are.
+- **Q6. The same file in two batches of one date.** In the morning the owner saves `labels.pdf` as batch 1.
+  In the afternoon the same `labels.pdf` is chosen again, by mistake, for batch 3. Today the app refuses it
+  (*Used in batch 1*). If it were let in, a reprint of one of its orders could not tell which batch's copy it
+  meant. **Recommended: keep refusing it.**
+- **Q7. Swapping a file a reprint used.** On Monday the owner reprints one order from batch 2's
+  `labels-A.pdf`. On Tuesday batch 2 is amended and `labels-A.pdf` is swapped for a fresh download of the same
+  labels, a file with other bytes. The reprint still points at the old file. **Recommended: refuse that amend,
+  naming the reprint**, as an amend that drops a reprinted order is refused today.
+- **Q8. A hand edit the app cannot see.** `day.toml` says which pages each group PDF printed; `summary.toml`
+  holds the counts made from them. Someone edits `day.toml` by hand and takes a page out of group A, so
+  `summary.toml` still says 40 orders where there are now 39, and nothing notices. **Recommended:
+  `summary.toml` keeps each batch's last save time; when a date opens and they differ, the Day screen says the
+  files were changed outside the app.**
 
 Not asked now: a typed value the fixed read finds otherwise (JY0000005678 typed, JY0000005679
 read) wins without a word; a line listing both is cheap to add later.
