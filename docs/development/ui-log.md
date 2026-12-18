@@ -18,6 +18,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
@@ -32,6 +33,24 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## Flow diagrams
+
+Made 2026-12-18 from the owner's words: *"now app flow review and handling is very complicated. can you make
+some sort of diagram for each functionality?"* A private claude.ai page beside the docs, not part of the app:
+one diagram for each of 18 functions, drawn from [software-design/](../software-design/README.md). Each shows
+what the owner presses, what the app checks and asks, and where each case ends. The agent's choices: a box's
+colour says how a case ends (done or saved, a warning, left out, stopped, nothing changed); a link to another
+diagram is its underlined name; a map on top; the legend under the side list on a wide window.
+
+The ui-reviewer's first pass, taken: presses and stops in colours set apart (presses violet), a grey end for
+"nothing changed", every question's answers drawn to an end, file names and inside words said plainly,
+legend words that fit every function. The second pass, taken: an end colour only on a path's last box; one
+wording for a stop (*Stops, nothing written: …*); the rules-file check moved under **Read labels**; boxes
+that held two cases split; the source lines folded into one closed *Sources*. The third pass, taken: one
+colour for one case in every diagram, notes drawn as notes, Check data's eight results drawn from their step,
+one example batch, stronger dark fills. Not taken: what closing the folder picker at a first start does (not
+in the docs, so not drawn); a hint that a diagram scrolls sideways in a narrow window.
 
 ## Parse rules
 
