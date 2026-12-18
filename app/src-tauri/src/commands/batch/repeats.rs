@@ -47,6 +47,7 @@ pub struct CopyView {
     /// The file's number in the batch, from 1.
     file: usize,
     page_start: u16,
+    page_end: u16,
     /// The courier's name, as the rules name it.
     courier: Option<String>,
     tracking_id: Option<String>,
@@ -96,6 +97,7 @@ pub(super) fn repeats_view(draft: &Draft, couriers: &[Courier]) -> Vec<RepeatVie
                     copy: c,
                     file: copies[c].input + 1,
                     page_start: copies[c].page_start,
+                    page_end: copies[c].page_end,
                     courier: courier_of(couriers, copies[c].courier.as_ref()),
                     tracking_id: copies[c].tracking_id.as_ref().map(ToString::to_string),
                 })

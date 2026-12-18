@@ -3,7 +3,8 @@
 // out, the orders whose copies differ and wait for a pick, the list of the copies left out, and the
 // orders found on the dates before, one row each.
 
-import type { EarlierView, FileCheck, ReadResult, RepeatView } from "./api/batch";
+import type { Difference, EarlierView, FileCheck, RepeatCopy, RepeatView } from "./api/batch";
+import { formatShortDay, formatWeekdayDay } from "../dates";
 import { texts } from "../texts";
 
 // A repeated order whose copies differ.
@@ -19,29 +20,35 @@ export const settled = (repeats: RepeatView[]): boolean => changed(repeats).ever
 // The orders whose copies print the same: the first copy kept, the others left out.
 export const same = (repeats: RepeatView[]): RepeatView[] => repeats.filter((order) => order.difference === null);
 
-// The list of the copies left out: the order, where the copy is, the copy kept.
-export function leftOutLines(repeats: RepeatView[]): string[] {
+// The list of the copies left out: the order, the file and pages of the copy, the copy kept by its
+// first page. `names`: the read's input PDFs, a copy's `file` counting them from 1.
+export function leftOutLines(repeats: RepeatView[], names: string[]): string[] {
+  const words = texts.repeats;
+  const where = (copy: RepeatCopy, end = copy.page_end) => words.where(names[copy.file - 1], copy.page_start, end);
   return repeats.flatMap((order) => {
     const kept = order.copies.find((copy) => copy.copy === order.kept);
     return order.copies
       .filter((copy) => copy.copy !== order.kept)
       .map((copy) => {
-        if (kept) return texts.repeats.leftOutLine(order.order_id, copy.file, copy.page_start, kept.file, kept.page_start);
-        if (order.saved) return texts.repeats.leftOutKept(order.order_id, copy.file, copy.page_start, order.saved.batch);
-        return texts.repeats.leftOutNone(order.order_id, copy.file, copy.page_start);
+        if (kept) return words.leftOutLine(order.order_id, where(copy), where(kept, kept.page_start));
+        if (order.saved) return words.leftOutKept(order.order_id, where(copy), order.saved.batch);
+        return words.leftOutNone(order.order_id, where(copy));
       });
   });
 }
-// An order *Check* found on the dates before: every date and batch that saved it, newest first, and
-// whether one of them saved the same label, a true repeat.
+
+// An order *Check* found on the dates before, as its row: whether every date saved the same label
+// as this batch's, a true repeat that risks shipping twice; the dates that saved it; what its label
+// differs in, and on which dates.
 export interface EarlierOrder {
   order_id: string;
   same: boolean;
-  saved: EarlierView[];
+  saved: string;
+  differs: string;
 }
 
-// The orders *Check* found, one each however many dates saved them: the true repeats first, then by
-// the newest date that saved them, newest first, then by order ID.
+// The orders *Check* found, one row each however many dates saved them: the true repeats first, then
+// by the newest date that saved them, newest first, then by order ID.
 export function earlierOrders(earlier: EarlierView[]): EarlierOrder[] {
   const byOrder = new Map<string, EarlierView[]>();
   for (const view of earlier) {
@@ -49,19 +56,54 @@ export function earlierOrders(earlier: EarlierView[]): EarlierOrder[] {
     if (saved) saved.push(view);
     else byOrder.set(view.order_id, [view]);
   }
-  const newest = (a: EarlierView, b: EarlierView) => b.day.localeCompare(a.day) || a.batch - b.batch;
   return [...byOrder.entries()]
-    .map(([order_id, saved]) => ({
-      order_id,
-      same: saved.some((view) => view.difference === null),
-      saved: saved.sort(newest),
-    }))
+    .map(([order_id, views]) => {
+      const days = [...new Set(views.map((view) => view.day))].sort();
+      const same = views.every((view) => view.difference === null);
+      return { order_id, same, newest: days[days.length - 1], views, days };
+    })
     .sort(
       (a, b) =>
         Number(b.same) - Number(a.same) ||
-        newest(a.saved[0], b.saved[0]) ||
+        b.newest.localeCompare(a.newest) ||
         a.order_id.localeCompare(b.order_id, undefined, { numeric: true }),
-    );
+    )
+    .map(({ order_id, same, views, days }) => ({
+      order_id,
+      same,
+      saved: savedOn(views, days),
+      differs: same ? texts.repeats.earlierSame : differsOn(views, days),
+    }));
+}
+
+// One date written out with its batches, more as a run: "7 dates, Fri 11 to Thu 17 Dec".
+function savedOn(views: EarlierView[], days: string[]): string {
+  const words = texts.repeats;
+  if (days.length === 1) {
+    return words.earlierOn(formatShortDay(days[0]), views.map((view) => view.batch).sort((a, b) => a - b));
+  }
+  const [first, last] = [days[0], days[days.length - 1]];
+  const from = formatWeekdayDay(first, first.slice(0, 7) !== last.slice(0, 7));
+  return words.earlierRun(days.length, from, formatWeekdayDay(last, true));
+}
+
+// What differs, each with its dates when more than one date saved the order: "Tracking ID on Thu 17".
+function differsOn(views: EarlierView[], days: string[]): string {
+  const words = texts.repeats;
+  const byWhat = new Map<Difference, string[]>();
+  for (const view of views) {
+    if (view.difference === null) continue;
+    const on = byWhat.get(view.difference) ?? [];
+    if (!on.includes(view.day)) on.push(view.day);
+    byWhat.set(view.difference, on);
+  }
+  return [...byWhat.entries()]
+    .map(([what, on]) => {
+      if (days.length === 1) return words.earlierDiffers(what, null);
+      if (on.length === days.length) return words.earlierDiffers(what, words.earlierEvery);
+      return words.earlierDiffers(what, on.sort().map((day) => formatWeekdayDay(day)).join(", "));
+    })
+    .join(" · ");
 }
 
 // The file list's line beside each file that holds a repeat, by its path: how many of its orders

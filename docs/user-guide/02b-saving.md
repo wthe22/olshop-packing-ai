@@ -29,8 +29,9 @@ order the group PDF prints them, under a line that says how the group's labels a
 order", or the order you set in words); then what to take from stock. The Summary screen shows the same
 line under each group.
 
-- **3 left out ▸** on a card lists each copy left out and why: a repeat (and the copy that stays) or
-  an order saved earlier in another batch. **1 input PDF missing ▸** lists the input PDFs gone from the
+- **3 copies left out ▸** on a card lists each copy left out, its file and pages, and the copy that stays
+  (or *batch 1's copy stays* for an order saved earlier in another batch). Each open list has a small head,
+  so two open lists stay apart. **1 input PDF missing ▸** lists the input PDFs gone from the
   date's folder (an amend cannot use them) or changed since they were saved (used as they are).
 - A group PDF that is gone from the date's folder shows **Print** and **Open** greyed: press one and the
   file is made again from the stored input PDFs, checked like the original, then opened. *⚠ missing* with no

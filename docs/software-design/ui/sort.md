@@ -7,10 +7,10 @@ on a normal day the owner checks the counts and presses **Save batch**.
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Wed, 7 Oct 2026 (today)                                                               │
 │  Batch 3 · Sort rule: [default ▾] · 2 files · 257 pages · 256 orders            [Back] │
-│  3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50   Inputs ▸                       │
-│  ┌ Warnings ─────────────────────────────────────────────────────── Details ▸ ┐       │
-│  │ • Cannot read all info of 1 order  • 1 order has no packing list             │       │
-│  └──────────────────────────────────────────────────────────────────────────────┘       │
+│  3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50   2 input PDFs ▸                │
+│  ┌ Warnings ───────────────────────────────────────────────────────── Details ▸ ┐      │
+│  │ • Cannot read all info of 1 order  • 1 order has no packing list             │      │
+│  └──────────────────────────────────────────────────────────────────────────────┘      │
 │  LABEL ORDER  Total quantity High to low  [Change]                                     │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  Use  Group                    Orders  Order contents  File name                       │
@@ -21,6 +21,7 @@ on a normal day the owner checks the counts and presses **Save batch**.
 │  [✓]  3-Z  Lainnya (the rest)     106              31  [3-Z Lainnya x106         ]      ▸│
 │                                                                                        │
 │  [Add Group]                                         [Edit sort rule]                  │
+│  Saved on the 7 dates before: not checked                                              │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                    [ Save batch ]      │
 └────────────────────────────────────────────────────────────────────────────────────────┘
@@ -29,14 +30,16 @@ on a normal day the owner checks the counts and presses **Save batch**.
 - **Rows** are the groups of the chosen sort rule ([The sort rule](#the-sort-rule)), in order; each takes its orders from what the rows above left ([03 Plan](../workflow/03-plan.md#9-the-plan)).
   The header counts *· 12 already saved today* when an earlier batch of the date saved some of the read's
   orders, and leaves it out at 0. When the batch held repeats a line under the shops says *14 copies left
-  out ▸*, with **Change** back to the file list and its [repeated orders](duplicates.md). When **Check**
-  found orders on the dates before, a line under the warnings says *2 orders saved on the 7 dates before ▸*
-  and opens their table ([Check](duplicates.md#check-the-dates-before)). A fold's **▸** turns to **▾** while
-  it is open.
+  out ▸*, with **Change** back to the file list and its [repeated orders](duplicates.md). The dates before
+  stand last, under the groups and their buttons: *Saved on the 7 dates before: not checked* (no **Check**
+  here), *none*, or *2 orders saved on the 7 dates before ▸* opening their table
+  ([Check](duplicates.md#check-the-dates-before)). A fold's **▸** turns to **▾** while it is open. The foot
+  with **Save batch** stays in view at the window's bottom while a long plan scrolls.
 - **Shops** under the header: the batch's shops, each with the orders it saves, the most first, and *No
   shop name* last for the labels that name none, so a download left out shows as a shop missing.
-  **Inputs ▸** opens each input PDF in reading order with its shops, its pages and the orders it holds a
-  label of, in the card of the [Summary](summary.md) screen's inputs ([D-UI-34](../decisions/ui-screens.md)).
+  **`<n>` input PDFs ▸** opens each input PDF in reading order with its shops, its pages and the orders it
+  holds a label of, in the card of the [Summary](summary.md) screen's inputs with no head of its own, its
+  shops column wide enough for two shop names ([D-UI-34](../decisions/ui-screens.md)).
 - **Use** unticked skips the group for this batch only: its orders fall to the rows below. Unticking the
   rest row sends its orders to a new last row `? Uncategorised`, so every order is still saved
   ([D-UI-1](../decisions/ui.md)).

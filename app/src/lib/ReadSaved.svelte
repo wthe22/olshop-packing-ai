@@ -1,14 +1,13 @@
 <script lang="ts">
-  // The orders *Check* found saved on the 7 dates before, a warning only: under the New batch file
-  // list after a read, under the Day screen's batches, and under the Plan screen's warnings. Found
-  // orders are folded into one line, an order counted once; it opens a table of them, one row an
-  // order with every date and batch that saved it and what its label there differs in, the true
-  // repeats (the same label) first. *none* when nothing was found. Before a check, *not checked* and
-  // **Check** where the screen has one; the Plan screen has none and shows nothing until then. The
-  // result is never saved.
+  // The orders *Check* found saved on the 7 dates before, a warning only: last on the New batch
+  // screen after a read and on the Plan screen, under the Day screen's batches. Found orders are
+  // folded into one line, an order counted once, with how many were saved the same on every date
+  // (true repeats, which risk shipping twice) and how many differ; it opens a table of them, one row
+  // an order with the dates that saved it and what its label there differs in, the true repeats
+  // first with a mark. *none* when nothing was found; before a check, *not checked*, and **Check**
+  // where the screen has one (the Plan screen has none). The result is never saved.
   import type { EarlierView } from "./api/batch";
   import { earlierOrders } from "./repeats";
-  import { formatShortDay } from "../dates";
   import FoldedList from "./FoldedList.svelte";
   import SummaryCard from "./SummaryCard.svelte";
   import { texts } from "../texts";
@@ -34,7 +33,15 @@
 
 {#if orders !== null && orders.length > 0}
   <FoldedList label={words.earlierFound(orders.length)}>
-    <SummaryCard heading={words.earlierHead} right={words.earlierSplit(same, orders.length - same)}>
+    {#snippet beside()}
+      <span class="split"
+        >{#if same > 0}<span class="mark" aria-hidden="true">⚠</span>{/if}{words.earlierSplit(
+          same,
+          orders.length - same,
+        )}</span
+      >
+    {/snippet}
+    <SummaryCard>
       <table>
         <thead>
           <tr>
@@ -43,28 +50,30 @@
             <th>{columns.differs}</th>
           </tr>
         </thead>
-        {#each orders as order (order.order_id)}
-          <tbody>
-            {#each order.saved as saved, i (i)}
-              <tr>
-                {#if i === 0}<td class="order" rowspan={order.saved.length}>{order.order_id}</td>{/if}
-                <td>{words.earlierSaved(formatShortDay(saved.day), saved.batch)}</td>
-                <td>{words.earlierDiffers(saved.difference)}</td>
-              </tr>
-            {/each}
-          </tbody>
-        {/each}
+        <tbody>
+          {#each orders as order (order.order_id)}
+            <tr>
+              <td class="order"
+                ><span class="mark" aria-hidden="true">{order.same ? "⚠" : ""}</span>{order.order_id}</td
+              >
+              <td>{order.saved}</td>
+              <td>{order.differs}</td>
+            </tr>
+          {/each}
+        </tbody>
       </table>
     </SummaryCard>
   </FoldedList>
-{:else if orders !== null || onCheck}
+{:else}
   <p class="earlier">
     <span>{words.earlierHead}:</span>
     {#if orders !== null}
       <span class="muted">{words.earlierNone}</span>
     {:else}
       <span class="muted">{checking ? words.earlierChecking : words.earlierNotChecked}</span>
-      <button class="small" disabled={checking} onclick={onCheck}>{words.check}</button>
+      {#if onCheck}
+        <button class="small" disabled={checking} onclick={onCheck}>{words.check}</button>
+      {/if}
     {/if}
   </p>
 {/if}
@@ -83,8 +92,13 @@
     gap: 0.5rem;
   }
 
-  .muted {
+  .muted,
+  .split {
     color: var(--text-muted);
+  }
+
+  .split {
+    font-variant-numeric: tabular-nums;
   }
 
   button.small {
@@ -92,19 +106,25 @@
     font-size: 0.86rem;
   }
 
-  /* An order's dates are lines of one row: no rule between them, and none under the table's last. */
-  tbody tr:not(:last-child) td:not(.order),
-  tbody:last-child td.order {
-    border-bottom: none;
+  /* A true repeat's mark before its ID, in a slot every row keeps, so the IDs line up; the same mark
+     before the count of them on the fold line. */
+  .mark {
+    display: inline-block;
+    width: 1.25rem;
+    color: var(--warn);
   }
 
   th.order,
   td.order {
-    width: 13rem;
+    width: 14rem;
     font-variant-numeric: tabular-nums;
   }
 
+  th.order {
+    padding-left: 2rem;
+  }
+
   th.saved {
-    width: 14rem;
+    width: 17rem;
   }
 </style>

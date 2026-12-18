@@ -142,7 +142,7 @@ test("two files with the same orders name each other until one is taken off", as
   assert.ok(screen.getByText(texts.newBatch.read), "read again");
 });
 
-const copy = (n, file) => ({ copy: n, file, page_start: 1, courier: "J&T Express", tracking_id: "JY0000001234" });
+const copy = (n, file) => ({ copy: n, file, page_start: 1, page_end: 1, courier: "J&T Express", tracking_id: "JY0000001234" });
 const repeated = (id, copies, extra = {}) => ({
   order_id: id,
   difference: null,
@@ -185,10 +185,11 @@ test("repeats across files follow their files, and a file chosen twice is marked
   });
   renderScreen({ lastRead, draftOpen: true });
   assert.ok(screen.getByText(texts.repeats.continue));
-  const leftOut = screen.getByRole("button", { name: texts.plan.leftOut(3) });
-  assert.equal(screen.queryByText(texts.repeats.leftOutLine("580000000000000002", 3, 1, 2, 1)), null, "folded");
+  const leftOut = screen.getByRole("button", { name: texts.repeats.leftOut(3) });
+  const line = "580000000000000002 · c.pdf p. 1 · the copy in b.pdf p. 1 stays";
+  assert.equal(screen.queryByText(line), null, "folded");
   await fireEvent.click(leftOut);
-  assert.ok(screen.getByText(texts.repeats.leftOutLine("580000000000000002", 3, 1, 2, 1)), "each copy, its file");
+  assert.ok(screen.getByText(line), "each copy, its file by name, as on the Day screen");
   assert.ok(screen.getByText(texts.repeats.alsoIn(2, [1, 3])), "b's orders are in a and c");
 
   await fireEvent.click(screen.getByText(texts.newBatch.addFiles));
@@ -271,12 +272,12 @@ test("a read stays on the list: a changed order saved today offers Keep, and Che
 
   assert.ok(screen.getByText(texts.repeats.earlierNotChecked));
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.check }));
-  const line = texts.repeats.earlierSaved(formatShortDay("2026-12-14"), 2);
+  const line = texts.repeats.earlierOn(formatShortDay("2026-12-14"), [2]);
   const fold = await screen.findByRole("button", { name: texts.repeats.earlierFound(1) });
   assert.equal(screen.queryByText(line), null, "folded at first");
   await fireEvent.click(fold);
   assert.ok(screen.getByText(line));
-  assert.ok(screen.getByText(texts.repeats.earlierDiffers(null)));
+  assert.ok(screen.getByText(texts.repeats.earlierSame));
   assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "checked once per read");
 });
 

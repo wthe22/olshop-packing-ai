@@ -334,6 +334,25 @@ reads *count, words, ▸* (*21 warnings ▸*, *3 left out ▸*, *2 errors, saved
 under the cards 8 px apart and 16 px from a card, as the tokens `--gap` and `--gap-group`. Not taken: the
 stale list of inputs after a revert (the owner has not decided on it).
 
+The ui-reviewer's second pass on look 2, FIX FIRST, taken (the reviewer's choices, not the owner's), drawn on a
+week of 210 hits (30 orders on 7 dates): the open table stood over **Save batch** and **Continue** about 6,000
+px down, so the dates before stand last, under the groups on the Sort screen and under the Warnings card and
+the changed orders on New batch, and both screens' foot stays in view at the window's bottom; one row an
+order, not one a date (210 rows became 30), *Saved on* one date written out or a run, *7 dates, Fri 11 to Thu
+17 Dec*, *Differs* only what differs and on which date, *Tracking ID on Thu 17*, or *Same label*; the counts
+*18 the same on every date · 12 differ on some date* on the fold line, which is the table's only head (the
+card's own title under it said the same words again), the same-on-every-date orders first with an amber ⚠ on
+the mark alone; the Sort screen says *not checked*, as the other screens, where it said nothing (no
+**Check** there); a Day card's open lists each under a small head, *Left out of the output PDFs*, *Errors the
+check before saving found*, *Warnings*, so two open lists no longer run together; one wording for the copies
+left out on all three screens, *2 copies left out ▸* (*1 copy and 3 pages left out ▸* on a Day card), each
+line naming its file and pages by name, *580000000000000042 · labels_3.pdf p. 12–13 · the copy in
+labels_1.pdf p. 4 stays*, where New batch said *file 2 p. 4* and the Day card *repeat in this batch: …*; the
+Sort screen's *4 input PDFs ▸* with a count, its card with no head under the fold line, the shops' column
+wide enough for two shop names. Not taken: the Warnings card's *2 repeated copies left out*, which the fold
+under it repeats, and how warnings read (both wait for the owner, R-UI-61); the changed orders' *File 2 p. 4*
+and the file list's *also in file 3*, which stand beside the numbered list.
+
 ## Sort rules
 
 Look 1 (2026-12-16), on alpha.18: *"at sort rules, if the screen is big, the move up, down, delete button becomes

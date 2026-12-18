@@ -66,7 +66,7 @@ A file that holds the same orders as another is marked *Same orders as file `<n>
 - **Check** looks at the 7 dates before ([below](#check-the-dates-before)).
 - **An order left out** is not saved. Once it is checked, the file that holds its right copy is read as a
   later batch: the other orders of that file are already saved, so only that order goes in. Until then the
-  Day card's **`<n>` left out ▸** names it.
+  Day card's **`<n>` copies left out ▸** names it.
 - **Every read** stays here, with or without a repeat: **Continue** goes on.
 - **A file taken off or added** hides the repeats and **Continue**: **Read labels** reads the list
   again, and the picks go with the old read. The file lines follow their files meanwhile, a repeat staying
@@ -93,27 +93,32 @@ An order that a live batch of the date saved (of any account; an amend leaves ou
 answered ([D-UI-47](../decisions/ui-screens.md)), and the Sort screen says *none* when nothing was found.
 The Day screen's **Check**, under its cards, does the same for every order the date saved. **Check** looks
 for the batch's orders (each kept order, and each changed order) on the 7 dates before the batch's date and
-folds what it found into one line, *2 orders saved on the 7 dates before ▸*, an order counted once however
-many dates saved it, closed at first. It opens a table, its head *Saved on the 7 dates before* and *1 the same
-label · 1 differs*:
+folds what it found into one line, an order counted once however many dates saved it, closed at first, with
+its counts beside it: *3 orders saved on the 7 dates before ▸ ⚠ 1 the same on every date · 2 differ on some
+date*. It opens a table under the line, with no head of its own:
 
 ```
-Order                Saved on               Differs
-580000000000000042   Mon, 14 Dec, batch 2   Nothing: the same label
-                     Fri, 11 Dec, batch 1   Tracking ID
-580000000000000057   Sun, 13 Dec, batch 1   Courier
+Order                  Saved on                        Differs
+⚠ 580000000000000042   7 dates, Fri 11 to Thu 17 Dec   Same label
+  580000000000000057   7 dates, Fri 11 to Thu 17 Dec   Tracking ID on Mon 14, Thu 17
+  580000000000000061   Sun, 13 Dec, batch 1            Courier
 ```
 
-One row an order, every date and batch that saved it in its *Saved on* cell, newest first, with what its
-label there differs in: *Tracking ID*, *Courier*, *Page count*, or *Nothing: the same label*. The
-orders saved with the same label, the true repeats, come first, then by their newest date, newest first, then
-by Order ID. Nothing found says *none*. It only warns: nothing is left out for it, and the Sort screen shows the
-same line, under its Warnings card. The result is not stored: a read again forgets it, and a pick keeps it. A
-date that cannot be read is passed over.
+One row an order. *Saved on* is the one date written out with its batch (*batches 1 and 2*), or more dates
+as a run, how many and the first and last. *Differs* names only what differs, *Tracking ID*, *Courier*,
+*Item lines*, *Page count* or *Pages*, and on which dates when more than one saved it (*on every date* when
+on all); *Same label* when every date saved the same label. Those, the true repeats that risk shipping
+twice, come first with an amber ⚠ on the mark alone, then by their newest date, newest first, then by Order
+ID. Nothing found says *none*. It only warns: nothing is left out for it. It stands last, under everything
+the owner uses daily: on New batch under the Warnings card and the changed orders, on the Sort screen under
+the groups (where it says *not checked* with no **Check** before a check), on the Day screen under the cards.
+The result is not stored: a read again forgets it, and a pick keeps it. A date that cannot be read is passed
+over.
 
 ## After the choice
 
 - The Sort screen counts the copies left out under its header: *14 copies left out ▸* lists them (order,
-  file, page, the copy kept); **Change** beside it returns to the file list.
-- `day.toml` keeps every copy the saved batch left out; its Day card shows **14 left out ▸**, and an amend
-  opens with each repeat's kept copy picked.
+  file and pages by name, the copy kept), as New batch and the Day card do; **Change** beside it returns to
+  the file list.
+- `day.toml` keeps every copy the saved batch left out; its Day card shows **14 copies left out ▸**, and
+  an amend opens with each repeat's kept copy picked.

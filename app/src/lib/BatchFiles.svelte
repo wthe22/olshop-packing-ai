@@ -389,12 +389,18 @@
     white-space: pre-wrap;
   }
 
-  /* The screen's foot: a group's gap over it, as over a card. */
+  /* The screen's foot: a group's gap over it, as over a card; it stays in view at the window's
+     bottom while a long read's lists scroll. */
   .foot {
+    position: sticky;
+    bottom: 0;
     display: flex;
     align-items: center;
     gap: 1rem;
     margin-top: var(--gap-group);
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
   }
 
   .selected {

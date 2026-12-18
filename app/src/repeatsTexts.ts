@@ -1,6 +1,6 @@
 // The texts of the orders that appear more than once in a batch or were saved before, part of
 // `texts` (`texts.repeats`): shown on the New batch screen after a read, on the Plan screen, and
-// the dates before on the Day screen too.
+// the copies left out and the dates before on the Day screen too.
 
 import { count, listed } from "./count";
 import type { Difference } from "./lib/api/batch";
@@ -41,12 +41,19 @@ export const repeatsTexts = {
   // Beside *Continue to the plan* while a changed order has no pick.
   pickAll: "Pick a copy of each changed order.",
   continue: "Continue",
-  // A copy left out, on the list of the Plan screen and of New batch.
-  leftOutLine: (order: string, file: number, page: number, keptFile: number, keptPage: number) =>
-    `${order} · file ${file} p. ${page} · the copy in file ${keptFile} p. ${keptPage} stays`,
-  leftOutNone: (order: string, file: number, page: number) => `${order} · file ${file} p. ${page} · every copy left out`,
-  leftOutKept: (order: string, file: number, page: number, batch: number) =>
-    `${order} · file ${file} p. ${page} · batch ${batch}'s copy stays`,
+  // The copies left out, on New batch, the Plan screen and a Day card's foot, where the pages in no
+  // copy count too: the fold's line, then a line each.
+  leftOut: (copies: number, pages = 0) =>
+    [copies > 0 ? count(copies, "copy", "copies") : null, pages > 0 ? count(pages, "page", "pages") : null]
+      .filter((part) => part !== null)
+      .join(" and ") + " left out",
+  // "labels_3.pdf p. 12–13": a copy's file and pages.
+  where: (file: string, start: number, end: number) =>
+    start === end ? `${file} p. ${start}` : `${file} p. ${start}–${end}`,
+  // "580000000000000042 · labels_3.pdf p. 12–13 · the copy in labels_1.pdf p. 4 stays".
+  leftOutLine: (order: string, where: string, kept: string) => `${order} · ${where} · the copy in ${kept} stays`,
+  leftOutNone: (order: string, where: string) => `${order} · ${where} · every copy left out`,
+  leftOutKept: (order: string, where: string, batch: number) => `${order} · ${where} · batch ${batch}'s copy stays`,
   // *Check*: the batch's orders saved on the dates before, a warning only.
   earlierHead: "Saved on the 7 dates before",
   earlierNotChecked: "not checked",
@@ -56,15 +63,20 @@ export const repeatsTexts = {
   // The found orders folded into one line, on New batch, the Day screen and the Plan screen, an order
   // counted once however many dates saved it.
   earlierFound: (orders: number) => `${count(orders, "order", "orders")} saved on the 7 dates before`,
-  // The table it opens: its head's count of true repeats and of the rest, its columns, an order's
-  // date and batch, and what its label there differs in.
+  // Its count of the orders whose every saved label is the same as this batch's (true repeats, which
+  // risk shipping twice) and of the rest; the table it opens, its columns, an order's dates (one
+  // written out with its batches, more as a run) and what its label differs in, and on which dates.
   earlierSplit: (same: number, differ: number) =>
-    [same > 0 ? `${same} the same label` : null, differ > 0 ? `${differ} differ` : null]
+    [same > 0 ? `${same} the same on every date` : null, differ > 0 ? `${differ} differ on some date` : null]
       .filter((part) => part !== null)
       .join(" · "),
   earlierColumns: { order: "Order", savedOn: "Saved on", differs: "Differs" },
-  earlierSaved: (day: string, batch: number) => `${day}, batch ${batch}`,
-  earlierDiffers: (what: Difference | null) => (what === null ? "Nothing: the same label" : CELLS[what]),
+  earlierOn: (day: string, batches: number[]) =>
+    `${day}, ${batches.length === 1 ? "batch" : "batches"} ${listed(batches)}`,
+  earlierRun: (dates: number, from: string, to: string) => `${dates} dates, ${from} to ${to}`,
+  earlierSame: "Same label",
+  earlierEvery: "every date",
+  earlierDiffers: (what: Difference, on: string | null) => (on === null ? CELLS[what] : `${CELLS[what]} on ${on}`),
   // The tick beside *Read labels*: the read checks too, before the plan; and its line while it does.
   checkBefore: "Check the 7 dates before",
   checkBeforeTitle: "After the read, look for this batch's orders on the 7 dates before",

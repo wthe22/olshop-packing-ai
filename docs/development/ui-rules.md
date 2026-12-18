@@ -152,9 +152,12 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
 - **Data that could be long is folded.** A list of found items (orders, pages, warnings) that could run long
   stands as one line, its count and ▸, closed at first; a press opens it (the owner's words: "for data that
   could be long, this feature is required"). Every fold reads the same: its count, then what it counts, then
-  ▸ (*21 warnings ▸*, *3 left out ▸*), and ▸ turns to ▾ while it is open. A list of many things to compare
-  opens as a table with column heads. A rare list opens where it moves no daily button: under the cards or
-  the warnings, never over them.
+  ▸ (*21 warnings ▸*, *3 copies left out ▸*), and ▸ turns to ▾ while it is open. A list of many things to
+  compare opens as a table with column heads, one row a thing (an order, not an order on each date), and
+  what can be counted plainly is counted on the fold line, not in a card head under it: the fold line is the
+  table's only head. A rare list stands last, under everything used daily, with the screen's foot in view;
+  several lists open one under the other each keep a small head. One thing is worded one way on every
+  screen, its files named the same way (by file name and pages).
 - **A rare thing never gets a column.** What most rows lack (warnings, errors) goes on a line under its row,
   only on the rows that have it; a column for it is width lost on every row, most of all in a window
   ([space is shared out](#before-building); the owner's words: "warnings/errors rarely happens so this is a

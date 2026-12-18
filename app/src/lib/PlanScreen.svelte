@@ -67,7 +67,7 @@
   // The read result is fixed for the life of the screen; the view is then updated by `plan`.
   // (`untrack`: the screen starts from it once; it is not a value the read keeps in step.)
   let view = $state<batch.PlanView>(untrack(() => read.plan));
-  const leftOut = $derived(leftOutLines(read.repeats));
+  const leftOut = $derived(leftOutLines(read.repeats, read.inputs.map((input) => input.name)));
   let expanded = $state<string[]>([]);
   // The batch's label order opened for a change under its line.
   let changingOrder = $state(false);
@@ -202,7 +202,7 @@
   <PlanInputs shops={read.shop_orders} inputs={read.inputs} />
 
   {#if leftOut.length > 0}
-    <FoldedList label={texts.plan.leftOut(leftOut.length)} lines={leftOut}>
+    <FoldedList label={texts.repeats.leftOut(leftOut.length)} lines={leftOut}>
       {#snippet beside()}
         <button onclick={onChangeRepeats}>{texts.plan.changeRepeats}</button>
       {/snippet}
@@ -210,9 +210,6 @@
   {/if}
 
   <ReadReport report={read.report} />
-
-  <!-- What *Check* on the file list found on the dates before: a warning, also here. -->
-  <ReadSaved earlier={read.earlier} />
 
   {#if error}
     <p class="error">{error}</p>
@@ -277,29 +274,36 @@
     <AddGroupForm onAdd={addGroup} onClose={() => (showAdd = false)} />
   {/if}
 
-  <SaveProgress
-    {saving}
-    progress={saveProgress}
-    {findings}
-    onSaveAnyway={() => save(true)}
-    onCancel={() => (findings = null)}
-  />
+  <!-- What *Check* on the file list found on the dates before: a warning, also here, last, so its
+       table never pushes a daily button down. -->
+  <ReadSaved earlier={read.earlier} />
 
-  <div class="foot">
-    <span class="grow"></span>
-    {#if buttons.discard}
-      <button onclick={onCancel}>{buttons.discard}</button>
+  <!-- The foot stays in view at the window's bottom while the plan scrolls. -->
+  <div class="end">
+    <SaveProgress
+      {saving}
+      progress={saveProgress}
+      {findings}
+      onSaveAnyway={() => save(true)}
+      onCancel={() => (findings = null)}
+    />
+
+    <div class="foot">
+      <span class="grow"></span>
+      {#if buttons.discard}
+        <button onclick={onCancel}>{buttons.discard}</button>
+      {/if}
+      <button
+        class="primary"
+        disabled={view.has_duplicate_names || saving}
+        onclick={() => save()}>{texts.plan.save}</button
+      >
+    </div>
+
+    {#if saveError}
+      <p class="error">{saveError}</p>
     {/if}
-    <button
-      class="primary"
-      disabled={view.has_duplicate_names || saving}
-      onclick={() => save()}>{texts.plan.save}</button
-    >
   </div>
-
-  {#if saveError}
-    <p class="error">{saveError}</p>
-  {/if}
 </main>
 
 <style>
@@ -441,11 +445,19 @@
     font-weight: 400;
   }
 
+  .end {
+    position: sticky;
+    bottom: 0;
+    margin-top: var(--gap-group);
+    padding-bottom: 0.6rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
   .foot {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--border);
+    padding-top: 0.6rem;
   }
 </style>

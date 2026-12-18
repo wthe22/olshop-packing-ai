@@ -222,13 +222,14 @@ test("the batch's label order is one line; Change opens it, and its edits and a 
   );
 });
 
-test("the shops of the batch with their orders, and Inputs opening each input PDF", async () => {
+test("the shops of the batch with their orders, and the input PDFs' fold opening each with no head of its own", async () => {
   useBackend({});
   draw({ read: read({ shop_orders: [...read().shop_orders, { shop: null, orders: 1 }] }) });
   assert.ok(screen.getByText(words.shops(3)));
   assert.ok(screen.getByText("Toko Alfa 5 · Toko Beta 2 · Toko Gamma 1 · No shop name 1"));
   assert.equal(screen.queryByText("labels_1.pdf"), null, "the inputs stay closed at first");
-  await fireEvent.click(button(words.inputs));
+  await fireEvent.click(button(words.inputs(2)));
+  assert.equal(document.querySelector(".part .head"), null, "the fold line is the card's head");
   const rows = [...document.querySelectorAll(".part tbody tr")].map((row) =>
     [...row.querySelectorAll("td")].map((cell) => cell.textContent),
   );
@@ -260,27 +261,38 @@ test("the warnings are counted, and Details opens a table of each file's pages",
   assert.ok(screen.getByText("580000000000000001"));
 });
 
-test("the dates before, under the warnings: nothing said unchecked, none when nothing was found, else a table that opens", async () => {
+test("the dates before, last under the groups: not checked, none when nothing was found, else a table that opens", async () => {
   const head = `${texts.repeats.earlierHead}:`;
   draw();
-  assert.equal(screen.queryByText(head), null, "not checked");
+  assert.ok(screen.getByText(head));
+  assert.ok(screen.getByText(texts.repeats.earlierNotChecked), "not checked says so, as on the other screens");
+  assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "with no Check here");
+  const groups = screen.getByRole("table");
+  assert.ok(groups.compareDocumentPosition(screen.getByText(head)) & Node.DOCUMENT_POSITION_FOLLOWING, "under the groups");
+  assert.ok(
+    screen.getByText(head).compareDocumentPosition(button(words.save)) & Node.DOCUMENT_POSITION_FOLLOWING,
+    "Save batch after it, in the foot",
+  );
   cleanup();
   draw({ read: read({ earlier: [] }) });
   assert.ok(screen.getByText(head));
   assert.ok(screen.getByText(texts.repeats.earlierNone));
-  const warnings = screen.getByText(texts.report.none).closest("section");
-  assert.ok(warnings.compareDocumentPosition(screen.getByText(head)) & Node.DOCUMENT_POSITION_FOLLOWING);
   cleanup();
   const found = (day) => ({ order_id: "580000000000000104", day, batch: 2, difference: null });
   draw({ read: read({ earlier: [found("2026-10-05"), found("2026-10-02")] }) });
   assert.equal(screen.queryByText("580000000000000104"), null, "folded at first");
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.earlierFound(1) }));
-  assert.ok(screen.getByRole("cell", { name: "580000000000000104" }), "one row for both dates");
-  assert.ok(screen.getByText(texts.repeats.earlierSplit(1, 0)));
+  assert.ok(screen.getByText(texts.repeats.earlierSplit(1, 0)), "the counts on the fold line");
+  const cells = [...screen.getAllByRole("row").at(-1).querySelectorAll("td")].map((cell) => cell.textContent);
+  assert.deepEqual(
+    cells,
+    ["⚠580000000000000104", "2 dates, Fri 2 to Mon 5 Oct", texts.repeats.earlierSame],
+    "one row for both dates, the same on both: marked",
+  );
 });
 
 test("the copies left out are one line that opens, with Change beside it", async () => {
-  const copy = (n, page_start) => ({ copy: n, file: 1, page_start, courier: null, tracking_id: null });
+  const copy = (n, page_start) => ({ copy: n, file: 1, page_start, page_end: page_start, courier: null, tracking_id: null });
   const repeat = {
     order_id: "580000000000000102",
     difference: null,
@@ -290,9 +302,9 @@ test("the copies left out are one line that opens, with Change beside it", async
     saved: null,
   };
   const pressed = draw({ read: read({ repeats: [repeat] }) });
-  const line = texts.repeats.leftOutLine("580000000000000102", 1, 4, 1, 2);
+  const line = "580000000000000102 · labels_1.pdf p. 4 · the copy in labels_1.pdf p. 2 stays";
   assert.equal(screen.queryByText(line), null, "folded at first");
-  const fold = button(words.leftOut(1));
+  const fold = button(texts.repeats.leftOut(1));
   await fireEvent.click(fold);
   assert.ok(screen.getByText(line));
   await fireEvent.click(within(fold.parentElement).getByRole("button", { name: words.changeRepeats }));

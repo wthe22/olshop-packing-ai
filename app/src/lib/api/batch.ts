@@ -244,6 +244,7 @@ export interface RepeatCopy {
   // The file's number in the batch, from 1.
   file: number;
   page_start: number;
+  page_end: number;
   courier: string | null;
   tracking_id: string | null;
 }

@@ -48,8 +48,13 @@ fn a_repeat_keeps_its_first_copy_until_another_is_picked_and_the_batch_saves() {
     );
     let copy = &first["repeats"][1]["copies"][1];
     assert_eq!(
-        (&copy["copy"], &copy["file"], &copy["page_start"]),
-        (&json!(4), &json!(2), &json!(1))
+        (
+            &copy["copy"],
+            &copy["file"],
+            &copy["page_start"],
+            &copy["page_end"]
+        ),
+        (&json!(4), &json!(2), &json!(1), &json!(1))
     );
 
     assert!(

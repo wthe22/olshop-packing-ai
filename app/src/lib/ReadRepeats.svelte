@@ -14,11 +14,14 @@
 
   let {
     repeats,
+    names,
     busy,
     error,
     onPick,
   }: {
     repeats: RepeatView[];
+    // The read's input PDFs by name, in reading order: where a copy left out is.
+    names: string[];
     busy: boolean;
     error: string | null;
     // A copy picked, or `null` to leave every copy of the order out.
@@ -26,12 +29,12 @@
   } = $props();
 
   const words = texts.repeats;
-  const leftOut = $derived(leftOutLines(same(repeats)));
+  const leftOut = $derived(leftOutLines(same(repeats), names));
   const differing = $derived(changed(repeats));
 </script>
 
 {#if leftOut.length > 0}
-  <FoldedList label={texts.plan.leftOut(leftOut.length)} lines={leftOut} />
+  <FoldedList label={words.leftOut(leftOut.length)} lines={leftOut} />
 {/if}
 {#if error}
   <p class="error">{error}</p>

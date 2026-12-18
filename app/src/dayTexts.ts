@@ -67,20 +67,13 @@ export const dayTexts = {
   // PDF's orders and their order contents ("88 orders  3 contents").
   orderWord: (n: number) => (n === 1 ? "order" : "orders"),
   contentWord: (n: number) => (n === 1 ? "content" : "contents"),
-  // A batch's copies and pages left out (repeats, orders saved earlier, pages in no copy),
-  // expanding to one line each. Each fold of the card's foot is its count, then what it counts.
-  leftOut: (n: number) => `${n} left out`,
-  // "580000000000000042 · labels_3.pdf p. 12–13 · repeat in this batch: the copy in labels_1.pdf p. 4 stays".
-  leftOutRepeat: (order: string, where: string, keptInput: string, keptPage: number) =>
-    `${order} · ${where} · repeat in this batch: the copy in ${keptInput} p. ${keptPage} stays`,
-  leftOutNone: (order: string, where: string) => `${order} · ${where} · repeat in this batch: every copy left out`,
-  leftOutSaved: (order: string, where: string, batch: number) =>
-    `${order} · ${where} · saved earlier in batch ${batch}`,
-  // "labels_3.pdf p. 1 · not a label": pages in no copy.
+  // A batch's copies and pages left out, worded as on New batch and the Plan screen
+  // (`texts.repeats`), and pages in no copy: "labels_3.pdf p. 1 · not a label".
   leftOutPages: (where: string, reason: PageReason) => `${where} · ${pageReasons[reason]}`,
-  // "labels_3.pdf p. 12–13".
-  pages: (input: string, start: number, end: number) =>
-    start === end ? `${input} p. ${start}` : `${input} p. ${start}–${end}`,
+  // The small heads over a card's open lists, so two lists open one under the other stay apart.
+  leftOutHead: "Left out of the output PDFs",
+  errorsHead: "Errors the check before saving found",
+  warningsHead: "Warnings",
   // An output PDF not in the folder: the tooltip of its greyed **Print** and **Open**, which make it
   // again; the mark, and its tooltip, when an input PDF it is made from is gone too; and the mark on
   // a date whose PDFs were deleted.

@@ -15,11 +15,10 @@ export const planTexts = {
   shopOrders: (shop: string, orders: number) => `${shop} ${orders}`,
   // The orders whose label names no shop.
   noShop: "No shop name",
-  // Opens each input PDF with its shops, pages and orders, in the card the Summary screen's inputs use.
-  inputs: "Inputs",
-  inputsHead: "Inputs",
-  // After the header when the batch held repeats, a fold: "14 copies left out".
-  leftOut: (n: number) => `${count(n, "copy", "copies")} left out`,
+  // "4 input PDFs", a fold that opens each input PDF with its shops, pages and orders, in the card the
+  // Summary screen's inputs use.
+  inputs: (n: number) => count(n, "input PDF", "input PDFs"),
+  // *Change* beside the copies left out.
   changeRepeats: "Change",
   use: "Use",
   group: "Group",

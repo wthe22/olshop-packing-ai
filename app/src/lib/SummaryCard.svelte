@@ -1,15 +1,16 @@
 <script lang="ts">
   // One part of a summary as a card under its shaded head, as the PDF's grey bars; the tables in it
   // share the column heads and ruled rows styled here. `tools` are small controls at the head's right.
+  // With no heading, no right and no tools, the card has no head: a table a fold line above opens.
   import type { Snippet } from "svelte";
 
   let {
-    heading,
+    heading = null,
     right = null,
     tools,
     children,
   }: {
-    heading: string;
+    heading?: string | null;
     right?: string | null;
     tools?: Snippet;
     children: Snippet;
@@ -17,11 +18,13 @@
 </script>
 
 <section class="part">
-  <div class="head">
-    <span class="heading">{heading}</span>
-    {#if right}<span class="right">{right}</span>{/if}
-    {#if tools}{@render tools()}{/if}
-  </div>
+  {#if heading || right || tools}
+    <div class="head">
+      <span class="heading">{heading ?? ""}</span>
+      {#if right}<span class="right">{right}</span>{/if}
+      {#if tools}{@render tools()}{/if}
+    </div>
+  {/if}
   {@render children()}
 </section>
 

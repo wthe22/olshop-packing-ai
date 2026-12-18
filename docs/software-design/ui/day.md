@@ -17,7 +17,7 @@ The start screen: what has been saved on the open date, for every account, and t
 │  │  1-A  Sepatu           172 orders    4 contents               [ ] [Print] [Open]  │ │
 │  │  1-B  Spion & Knalpot   35 orders    4 contents    [ ]  ⚠ missing                 │ │
 │  │  1-Z  Lainnya          393 orders   38 contents               [ ] [Print] [Open]  │ │
-│  │  [Summary]  3 left out ▸  No warnings  1 input PDF missing ▸       [Open folder]  │ │
+│  │  [Summary]  1 copy left out ▸  No warnings  1 input PDF missing ▸  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
 │  ┌ Reprints · 1 file · 3 orders ─────────────────────────────────────────────────────┐ │
 │  │  R1   made 09:40     3 orders                        Orders ▾   [Print] [Open]    │ │
@@ -82,11 +82,15 @@ The start screen: what has been saved on the open date, for every account, and t
   A group PDF is made again from only the input PDFs its own orders come from; another input of the batch
   may be gone. A reprint row follows the same table.
 - **The card's foot** holds **Summary**, then its folds, each its count and then what it counts, closed at
-  first: **▸** turns to **▾** while it is open, and its list stands under the foot. **Open folder** ends it.
+  first: **▸** turns to **▾** while it is open, and its list stands under the foot under a small head
+  (*Left out of the output PDFs*, *Errors the check before saving found*, *Warnings*), so two lists open
+  one under the other stay apart. **Open folder** ends it.
 - **`<n>` warnings ▸** expands the batch's warnings (the same texts as on the Sort screen); *No warnings*
   when there are none.
-- **`<n>` left out ▸** appears when copies or pages were left out: each order, its input and pages, the
-  reason (*repeat in this batch* or *saved earlier*) and the copy that stays; then each run of pages in no
+- **`<n>` copies left out ▸** (*1 copy and 3 pages left out ▸* when pages in no copy are left out too)
+  appears when copies or pages were left out, worded as on New batch and the Sort screen: each order, its
+  input and pages, and the copy that stays, *580000000000000042 · labels_3.pdf p. 12–13 · the copy in
+  labels_1.pdf p. 4 stays* (or *batch 1's copy stays*, *every copy left out*); then each run of pages in no
   copy, *labels_1.pdf p. 3 · no Order ID read* (or *packing list*, *not a label*, *names another order*), to
   print by hand from the input PDF ([D-APP-59](../decisions/app.md)).
 - **`<n>` errors, saved anyway ▸**, in red, appears on a batch saved anyway and lists the verifier's
@@ -105,7 +109,8 @@ The start screen: what has been saved on the open date, for every account, and t
   [day summary](../labels/day-summary.md) where the owner chooses. It is off while the date has no batch.
 - **Check**, on the line under the cards, *Saved on the 7 dates before: not checked*, looks for every
   order the date saved on the 7 dates before and folds what it finds into that line, as the New batch list
-  does: *31 orders saved on the 7 dates before ▸*, an order counted once, closed at first. It opens a table
+  does: *31 orders saved on the 7 dates before ▸ ⚠ 12 the same on every date · 19 differ on some date*, an
+  order counted once, closed at first. It opens a table
   of them ([Check](duplicates.md#check-the-dates-before)); or the line says *none*. It only warns, stands
   under the cards so an open list never moves a batch's **Print** and **Open**, shows while the date has
   orders, and keeps nothing: the result goes when the date or its orders change

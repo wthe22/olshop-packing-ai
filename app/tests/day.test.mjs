@@ -15,15 +15,18 @@ test("the Day screen's counts read singular where they should", () => {
       ["orders", "contents"],
     ],
   );
-  assert.equal(texts.day.leftOut(14), "14 left out");
+  const words = texts.repeats;
+  assert.equal(words.leftOut(14), "14 copies left out", "worded as on New batch and the Plan screen");
   assert.deepEqual(
     [
-      texts.day.leftOutRepeat("580000000000000042", texts.day.pages("labels_3.pdf", 12, 13), "labels_1.pdf", 4),
-      texts.day.leftOutSaved("580000000000000057", texts.day.pages("labels_2.pdf", 7, 7), 1),
+      words.leftOutLine("580000000000000042", words.where("labels_3.pdf", 12, 13), words.where("labels_1.pdf", 4, 4)),
+      words.leftOutKept("580000000000000057", words.where("labels_2.pdf", 7, 7), 1),
+      texts.day.leftOutPages(words.where("labels_2.pdf", 1, 1), "not_a_label"),
     ],
     [
-      "580000000000000042 · labels_3.pdf p. 12–13 · repeat in this batch: the copy in labels_1.pdf p. 4 stays",
-      "580000000000000057 · labels_2.pdf p. 7 · saved earlier in batch 1",
+      "580000000000000042 · labels_3.pdf p. 12–13 · the copy in labels_1.pdf p. 4 stays",
+      "580000000000000057 · labels_2.pdf p. 7 · batch 1's copy stays",
+      "labels_2.pdf p. 1 · not a label",
     ],
   );
   assert.deepEqual(

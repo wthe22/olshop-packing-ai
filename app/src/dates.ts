@@ -4,6 +4,7 @@
 const weekdayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short" });
 const dayMonthFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+const shortMonthFormat = new Intl.DateTimeFormat("en-GB", { month: "short" });
 
 const dateOf = (day: string) => new Date(`${day}T00:00:00`);
 
@@ -11,6 +12,13 @@ const dateOf = (day: string) => new Date(`${day}T00:00:00`);
 export function formatShortDay(day: string): string {
   const date = dateOf(day);
   return `${weekdayFormat.format(date)}, ${dayMonthFormat.format(date)}`;
+}
+
+// A date in a short run of dates, "Thu 17", or with its month, "Thu 17 Dec".
+export function formatWeekdayDay(day: string, withMonth = false): string {
+  const date = dateOf(day);
+  const month = withMonth ? ` ${shortMonthFormat.format(date)}` : "";
+  return `${weekdayFormat.format(date)} ${date.getDate()}${month}`;
 }
 
 // The Day screen's title, "Wed, 7 Oct 2026".

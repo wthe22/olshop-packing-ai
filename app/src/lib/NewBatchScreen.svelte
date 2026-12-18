@@ -300,7 +300,13 @@
   {#snippet readPanel()}
     {#if opened}
       <ReadReport report={opened.report} />
-      <ReadRepeats repeats={opened.repeats} busy={picking} error={pickError} onPick={pick} />
+      <ReadRepeats
+        repeats={opened.repeats}
+        names={opened.inputs.map((input) => input.name)}
+        busy={picking}
+        error={pickError}
+        onPick={pick}
+      />
       <ReadSaved earlier={opened.earlier} {checking} error={checkError} onCheck={check} />
     {/if}
   {/snippet}

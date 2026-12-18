@@ -15,7 +15,7 @@ import { useBackend } from "./backend.mjs";
 const { default: DayScreen } = await import("../src/lib/DayScreen.svelte");
 const { texts } = await import("../src/texts.ts");
 const { access } = await import("../src/lib/readOnly.svelte.ts");
-const { formatShortDay } = await import("../src/dates.ts");
+const { formatShortDay, formatWeekdayDay } = await import("../src/dates.ts");
 
 const words = texts.day;
 
@@ -135,21 +135,29 @@ test("Check, under the cards, folds the orders saved on the 7 dates before into 
   assert.deepEqual(calls.at(-1), { command: "check_day_before", args: { day: "2026-10-07" } });
   const fold = await screen.findByRole("button", { name: texts.repeats.earlierFound(2) });
   assert.equal(fold.getAttribute("aria-expanded"), "false", "folded at first, two orders");
+  assert.equal(screen.queryByText(texts.repeats.earlierHead), null, "the fold line is the only head");
+  assert.ok(screen.getByText(texts.repeats.earlierSplit(0, 2)), "the counts on the fold line");
   assert.ok(fold.textContent.endsWith("▸"));
   assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "checked");
   await fireEvent.click(fold);
   assert.ok(fold.textContent.endsWith("▾"));
   const columns = texts.repeats.earlierColumns;
-  const saved = (day, batch) => texts.repeats.earlierSaved(formatShortDay(day), batch);
   assert.deepEqual(
-    rows().slice(-4),
+    rows().slice(-3),
     [
       [columns.order, columns.savedOn, columns.differs],
-      ["580000000000000104", saved("2026-10-05", 2), texts.repeats.earlierDiffers(null)],
-      [saved("2026-10-02", 1), texts.repeats.earlierDiffers("tracking_id")],
-      ["580000000000000105", saved("2026-10-06", 1), texts.repeats.earlierDiffers("courier")],
+      [
+        "580000000000000105",
+        texts.repeats.earlierOn(formatShortDay("2026-10-06"), [1]),
+        texts.repeats.earlierDiffers("courier", null),
+      ],
+      [
+        "580000000000000104",
+        texts.repeats.earlierRun(2, formatWeekdayDay("2026-10-02"), formatWeekdayDay("2026-10-05", true)),
+        texts.repeats.earlierDiffers("tracking_id", formatWeekdayDay("2026-10-02")),
+      ],
     ],
-    "the same label first, an order's dates newest first",
+    "one row an order, the newest first; the dates as a run, and which date differs",
   );
 });
 
@@ -221,13 +229,19 @@ test("warnings, errors and left-out copies and pages open under the card at a pr
   assert.equal(screen.queryByText("A page has no tracking ID"), null);
   await fireEvent.click(button(words.warnings(1)));
   await fireEvent.click(button(words.savedWithErrors(1)));
-  await fireEvent.click(button(words.leftOut(2)));
+  await fireEvent.click(button(texts.repeats.leftOut(1, 2)));
   assert.equal(button(words.warnings(1)).getAttribute("aria-expanded"), "true");
   assert.ok(button(words.warnings(1)).textContent.endsWith("▾"), "an open fold turns its mark");
   assert.ok(screen.getByText("A page has no tracking ID"));
   assert.ok(screen.getByText("1-SN.pdf has one page too few"));
-  assert.ok(screen.getByText(/580000000000000001/));
+  assert.ok(screen.getByText("580000000000000001 · labels.pdf p. 3 · batch 1's copy stays"));
   assert.ok(screen.getByText("labels.pdf p. 1–2 · not a label"));
+  const heads = [words.warningsHead, words.errorsHead, words.leftOutHead].map((head) => screen.getByText(head));
+  assert.ok(
+    heads[2].compareDocumentPosition(heads[1]) & Node.DOCUMENT_POSITION_FOLLOWING &&
+      heads[1].compareDocumentPosition(heads[0]) & Node.DOCUMENT_POSITION_FOLLOWING,
+    "each open list under its head, in the order of the folds",
+  );
 });
 
 test("a batch with no warnings says none", () => {

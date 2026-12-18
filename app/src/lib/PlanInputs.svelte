@@ -1,7 +1,8 @@
 <script lang="ts">
   // The Plan screen's check of what was read, before saving: the batch's orders by shop on one
-  // line, so a missing download shows as a missing shop, and *Inputs ▸* opening each input PDF
-  // with its shops, pages and orders in the card the Summary screen's inputs use.
+  // line, so a missing download shows as a missing shop, and *4 input PDFs ▸* opening each input
+  // PDF with its shops, pages and orders in the card the Summary screen's inputs use, with no head of
+  // its own under the fold line; the shops' column holds two shop names on a big window.
   import type { InputView, ShopOrders } from "./api/batch";
   import SummaryCard from "./SummaryCard.svelte";
   import FoldButton from "./FoldButton.svelte";
@@ -20,16 +21,16 @@
   <span class="list">
     {shops.map((shop) => words.shopOrders(shop.shop ?? words.noShop, shop.orders)).join(" · ")}
   </span>
-  <FoldButton label={words.inputs} {open} onToggle={() => (open = !open)} />
+  <FoldButton label={words.inputs(inputs.length)} {open} onToggle={() => (open = !open)} />
 </div>
 
 {#if open}
-  <SummaryCard heading={words.inputsHead}>
+  <SummaryCard>
     <table>
       <thead>
         <tr>
           <th>{columns.file}</th>
-          <th>{columns.shops}</th>
+          <th class="shops-column">{columns.shops}</th>
           <th class="num">{columns.pages}</th>
           <th class="num">{columns.orders}</th>
         </tr>
@@ -64,5 +65,9 @@
 
   .muted {
     color: var(--text-muted);
+  }
+
+  th.shops-column {
+    width: min(22rem, 20vw);
   }
 </style>
