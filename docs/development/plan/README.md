@@ -19,9 +19,9 @@ The status block holds the handoffs since the last release, newest first. A rele
   pictures are chosen ([D-APP-70](../../software-design/decisions/app.md)) and not built. Their first
   review is answered (one row per hash; a picture taken at the next read). The draft,
   [logo-pictures-draft.md](../../reviews/logo-pictures-draft.md), walked three times by the schema-reviewer,
-  waits for the owner's review: Q1 to Q4 there, answered in chat. With the answers: apply them (review 3);
-  after the owner's yes, write it into `software-design/` and `decisions/` and build it in an alpha. It
-  needs no migration. What to try: `Packing-v0.11.0-alpha.3.7z` on a copy of the
+  has the owner's answers to Q1 to Q3 (in D-APP-70 and D-UI-53); Q4 (a removed logo's picture file kept or
+  deleted) was asked again in chat. With the answer and the owner's yes: write it into `software-design/` and
+  `decisions/` (D-APP-52 gets Check's one write) and build it in an alpha. It needs no migration. What to try: `Packing-v0.11.0-alpha.3.7z` on a copy of the
   data folder: Parse rules › Label profiles › **Edit**, **Move to** on a logo and the example box; a read's
   **Add form** with *Read after*.
 - **Handoff of 2026-12-18 — v0.11.0-alpha.2 for the owner's try.** On branch `v0.11`, besides

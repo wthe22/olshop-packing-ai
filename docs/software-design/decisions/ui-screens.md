@@ -648,8 +648,10 @@ app:
 - **Edit** is on with empty parse rules, the profiles' table says there is no courier yet, and *Not
   couriers* is always shown.
 
-The masked logo's appearance hash (the second gap) waits on the stored logo pictures' schema
-([D-APP-70](app.md)), as both change how a logo is kept.
+The second gap is closed and not built: the logo question keeps a new logo by its byte hash, so a masked
+logo answered there is not kept by its appearance hash, as the one masked logo in `parser.toml` is. In the
+owner's 42 dates that masked logo printed under a single byte hash, and the owner left it as it is ("sure",
+2026-12-18). If one is ever drawn anew, the logo question asks once more.
 
 **Why.** The owner's words (2026-12-18): "everything settings must be possible to fill in within the app
 itself, with a sensible way, dont make it unintuitive." The nine gaps were Q-APP-33; the owner's answer:

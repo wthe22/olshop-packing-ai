@@ -344,9 +344,10 @@ named; *Use* is for this batch only, as every answer of the read questions is. B
 
 ## D-APP-70 — A logo's picture is stored and shown
 
-**Decision.** Each logo the parse rules keep has its picture stored, so Parse rules and the courier question
-show the logo itself, not only its hash, and **Move to** puts a logo answered wrongly right
-([D-UI-53](ui-screens.md)). Where and how the pictures are kept is drawn in their schema review, built only
+**Decision.** Each logo the parse rules keep has its picture stored, so Parse rules shows the logo itself,
+not only its hash, and **Move to** puts a logo answered wrongly right ([D-UI-53](ui-screens.md)). The
+courier question shows the logo by a box round it on the label page, drawn from where the read found it,
+so it needs no picture file. Where and how the pictures are kept is drawn in their schema review, built only
 after the owner's yes.
 
 **Why.** Q-APP-32 asked how to undo a logo answered wrongly when its hash says nothing: **Change** in the
@@ -355,7 +356,10 @@ draw the ui first. i want to see"), asked their size (0.2 to 22 KB in the PDF; 3
 picture, about 150 to 250 KB for the 12 logos kept), and chose: "saving icons is way nicer tho. its
 superior in many ways". In the schema's first review the owner chose one logo row per hash, as today ("i
 think each with its own hash"), and an older logo's picture taken at the next read that carries it ("sure.
-next read"). The draft: [logo-pictures-draft.md](../../reviews/logo-pictures-draft.md).
+next read"). In the second review: a Check of a date takes a missing picture too, the one thing Check
+writes ("take for now, we can adjust it in the future if not needed anymore"), and the courier question
+shows the logo by a box on the page, not by a stored picture ("if drawing the box is always possible then
+good"). The draft: [logo-pictures-draft.md](../../reviews/logo-pictures-draft.md).
 
 **Applies to.** [parser.toml](../rules-file/parser.md), [Parse rules](../ui/parse-rules.md),
 [New batch](../ui/new-batch.md).

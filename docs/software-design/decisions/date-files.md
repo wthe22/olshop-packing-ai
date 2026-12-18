@@ -235,9 +235,11 @@ about a logo, can the pdf page also be shown?".
 ## D-APP-52 — Check data is a page of its own: what differs from the labels, and Fix
 
 **Decision.** **Check data** is a page opened from Settings, not a button of the Day screen. **Check** reads
-every date's stored input PDFs again, newest first, writes nothing, and names each field of a saved order
+every date's stored input PDFs again, newest first, writes nothing but a missing logo picture (below), and
+names each field of a saved order
 that its label gives otherwise, with both values. **Fix** on a date and **Fix all** read the dates' labels
 again ([21](../workflow/05-after-save.md#21-read-labels-again)), asked first. Nothing is stored about a check.
+Once the logos' pictures are built, a Check takes a kept logo's missing picture ([D-APP-70](app.md)).
 It replaces D-APP-41, whose button named only empty cells.
 
 **Why.** The owner (2026-12-10): the Check button was unclear in what it does and how it helps; older dates
