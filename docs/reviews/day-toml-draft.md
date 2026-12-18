@@ -15,6 +15,8 @@ the draft holds none, and the migration drops the ones older versions wrote.
 Review 3, the owner's corrections (2026-12-18), still going: each group's printed pages move out of `day.toml`
 into `output-pages.csv` ("i want day.toml to be a readable file, not a bloated file"), and `pages.csv` becomes
 `input-pages.csv`. That settles Q8. The files' SHA-256 move out of `summary.toml` into `checksum.toml` (Q10).
+`order-contents.toml` becomes `order-contents.csv`, with the owner's columns `id,name,variant,quantity,sku`
+(`id` named `content_id`, as in `input-pages.csv`); its next free ID waits on Q11.
 
 ## The files
 
@@ -35,7 +37,8 @@ but a mark writes last.
   `output-pages.csv`'s.
 - `problems.toml`: what went wrong in the read, by input and page. The owner's answers are in `day.toml`, by
   page.
-- `order-contents.toml`: what the orders are packed with, as now (1.1, [files](../software-design/data/files.md)).
+- `order-contents.csv`: what the orders are packed with, a row for each item of each order content; the
+  values of today's `order-contents.toml` 1.1 ([files](../software-design/data/files.md)), as CSV.
 - `summary.toml`: the counts every summary shows, by shop, never by account; small, so many dates read fast.
   Nothing in it is not worked out from the other files: a copy kept for speed.
 - `checksum.toml`: the SHA-256 of each file but `day.toml`, as the app last wrote it, so a file changed
@@ -100,13 +103,13 @@ A page is found by its input and page, never by its Order ID. Within a date's fi
 | Reader | Reads |
 |---|---|
 | The panel, a date at a time | `summary.toml` (its orders); the folder's listing (*All PDFs deleted*, [D-APP-55](../software-design/decisions/date-files.md)) |
-| Day screen | `day.toml` (with the findings saved anyway), `summary.toml`, `problems.toml` (with the answers in `day.toml`), `order-contents.toml`; `checksum.toml` when it opens, each file checked against it; `input-pages.csv` and `output-pages.csv` whole, for that check, then for **Left out**, the reminders' lines (v0.11) and a group PDF made again |
-| A summary of a batch or a date, of all accounts or one | `day.toml`, `summary.toml`, `order-contents.toml`, `problems.toml` |
-| Stats | `summary.toml`; `order-contents.toml` after the other parts show, for the order contents |
-| Search | Each order found's group and page from its date's `output-pages.csv`. Only what its filter needs: `summary.toml` first when it can pass a date over (its shops, couriers, items, ship-by dates); `input-pages.csv`; `order-contents.toml` for an item filter; a date's `output-pages.csv`, `day.toml` and `order-contents.toml` only when it holds an order found |
-| Save, amend | `day.toml` (the batches), `output-pages.csv` (the pages written), `input-pages.csv` (their Order IDs, the already-saved guard), `order-contents.toml` (its content IDs) |
+| Day screen | `day.toml` (with the findings saved anyway), `summary.toml`, `problems.toml` (with the answers in `day.toml`), `order-contents.csv`; `checksum.toml` when it opens, each file checked against it; `input-pages.csv` and `output-pages.csv` whole, for that check, then for **Left out**, the reminders' lines (v0.11) and a group PDF made again |
+| A summary of a batch or a date, of all accounts or one | `day.toml`, `summary.toml`, `order-contents.csv`, `problems.toml` |
+| Stats | `summary.toml`; `order-contents.csv` after the other parts show, for the order contents |
+| Search | Each order found's group and page from its date's `output-pages.csv`. Only what its filter needs: `summary.toml` first when it can pass a date over (its shops, couriers, items, ship-by dates); `input-pages.csv`; `order-contents.csv` for an item filter; a date's `output-pages.csv`, `day.toml` and `order-contents.csv` only when it holds an order found |
+| Save, amend | `day.toml` (the batches), `output-pages.csv` (the pages written), `input-pages.csv` (their Order IDs, the already-saved guard), `order-contents.csv` (its content IDs) |
 | Saved earlier, the 7 dates before | `input-pages.csv`, `output-pages.csv` (the pages written) |
-| Reread | `day.toml` (inputs, rules as used, answers), `output-pages.csv` (the pages written), `input-pages.csv` (a row kept as saved, a saved courier or shop), `order-contents.toml` (its content IDs), the stored inputs |
+| Reread | `day.toml` (inputs, rules as used, answers), `output-pages.csv` (the pages written), `input-pages.csv` (a row kept as saved, a saved courier or shop), `order-contents.csv` (its content IDs), the stored inputs |
 
 ## Who writes what
 
@@ -123,11 +126,11 @@ of its `checksum.toml`. A date without the file keeps an empty one in `replaced\
 
 | Change | Writes | Switch |
 |---|---|---|
-| Save, amend, undo | `day.toml`, `output-pages.csv`, `input-pages.csv`, `problems.toml`, `order-contents.toml`, `summary.toml`, `checksum.toml`; the PDFs it makes or takes away | `checksum.toml` |
+| Save, amend, undo | `day.toml`, `output-pages.csv`, `input-pages.csv`, `problems.toml`, `order-contents.csv`, `summary.toml`, `checksum.toml`; the PDFs it makes or takes away | `checksum.toml` |
 | A mark: *Sent*, the printed tick | `day.toml` | `day.toml` |
 | A missing output made again | the PDF | the PDF |
 | A fix by Check data | the files whose data it fixes; `checksum.toml` when it writes a file other than `day.toml` | `checksum.toml` if it writes one, else `day.toml` |
-| Reread | `input-pages.csv`, `problems.toml`, `order-contents.toml` that come out different, `summary.toml` and `checksum.toml`; no PDF, never `output-pages.csv` | `checksum.toml` |
+| Reread | `input-pages.csv`, `problems.toml`, `order-contents.csv` that come out different, `summary.toml` and `checksum.toml`; no PDF, never `output-pages.csv` | `checksum.toml` |
 | Migration | every file | `checksum.toml` |
 
 ## Filled in: a normal date
@@ -213,6 +216,15 @@ pdf_id,page,shop,order_id,part,courier_code,tracking_id,content_id,ship_by_date,
 2,2,,580000000000000003,2,,,,,…,
 ```
 
+`order-contents.csv`
+
+```
+content_id,name,variant,quantity,sku,schema:1.0
+1,Sepatu Lari,42,1,,
+2,"Kaos Polos, Hitam",L,2,KP-HT-L,
+2,Kaus Kaki,,3,,
+```
+
 `problems.toml`
 
 ```toml
@@ -264,7 +276,7 @@ schema = "1.0"
 "output-pages.csv" = "3b9d…"
 "input-pages.csv" = "c4e1…"
 "problems.toml" = "77ab…"
-"order-contents.toml" = "e019…"
+"order-contents.csv" = "e019…"
 "summary.toml" = "8f20…"
 ```
 
@@ -321,7 +333,7 @@ packing-data\
     input-pages.csv       new
     problems.toml         old
     summary.toml          old
-    order-contents.toml   old (unchanged by this reread, so not written)
+    order-contents.csv    old (unchanged by this reread, so not written)
     day.toml              untouched
     output-pages.csv      untouched
   working\2026-10-07\
@@ -502,11 +514,30 @@ Problem {                         // its answer, if any, is in day.toml at the s
 A warning about the batch as a whole (two inputs holding the same orders) is not stored: it is worked out from
 `input-pages.csv` when shown.
 
+## `order-contents.csv`
+
+What the orders are packed with: a row for each item of each order content, a content's rows together, sorted
+by `content_id`, then name, variant and quantity, as 1.1 sorts them. Two orders with the same items share one
+content ([D-LABEL-15](../software-design/decisions/label.md)); a reread or an amend keeps the ID its earlier
+save gave each same content. The field names are the headers; the last column's header is `schema:1.0` and its
+cells are empty, as in `input-pages.csv`. A name or variant holding a comma or a quote is quoted, as CSV quotes
+it. Every content an `input-pages.csv` row names has rows here, and every content here is named by one.
+
+```
+OrderContentItem {
+  content_id: OrderContentID      // the owner's column `id`
+  name: String
+  variant: String                 // empty for `Default` or none
+  quantity: u16
+  sku: Option<String>             // the Seller SKU on the slip; empty: the slip prints none
+}
+```
+
 ## `summary.toml`
 
 A summary of all accounts adds the shops up; one account's adds its shops, found in `config.toml` when shown.
 Units are the picks summed. The panel and Stats check its seal only. Every value in it is counted from
-`input-pages.csv`, `output-pages.csv`, `problems.toml`, `order-contents.toml` and `day.toml` (which input is of
+`input-pages.csv`, `output-pages.csv`, `problems.toml`, `order-contents.csv` and `day.toml` (which input is of
 which batch): a copy kept so that many dates read fast, rebuilt from them.
 
 ```
@@ -568,14 +599,14 @@ not write.
 checksum.toml {
   schema: String                  // "1.0"
   sha256: Map<Path, Sha256>       // by file name: output-pages.csv, input-pages.csv, problems.toml,
-                                  // order-contents.toml, summary.toml
+                                  // order-contents.csv, summary.toml
 }
 ```
 
 ## The types the files share
 
 ```
-ItemPick {                        // as in order-contents.toml
+ItemPick {                        // as in order-contents.csv
   name: String
   variant: String                 // empty for `Default` or none
   quantity: u16
@@ -639,7 +670,8 @@ takes from the inputs only what 3.2 never held. A later reread reads them all ag
 | `orders.csv` order columns | the part 1 row of `input-pages.csv`, every value kept as saved |
 | an `orders.csv` value where the migration's read raises a problem that takes an answer (no Order ID, no tracking ID, a courier conflict) | also an answer in `day.toml`, with that value |
 | pages in no copy, a copy's other parts, the problems, the area of a page 3.2 left empty | taken from the migration's read |
-| `order-contents.toml` | kept as it is (1.1) |
+| `order-contents.toml` 1.1 `order_content` | `order-contents.csv`, a row for each item, every value kept |
+| `order-contents.toml` `auto_increment` | as Q11 says |
 
 ## Counts in the owner's data
 
@@ -702,6 +734,13 @@ out of `day.toml`, unless the owner says otherwise.
   out of group A by hand, `summary.toml` still says 40 orders where there are now 39, and nothing notices.
   The pages are now in `output-pages.csv`, whose SHA-256 `checksum.toml` holds, so that edit shows when the
   date opens, as one of the read's files does. **Settled: the batch save time Q8 recommended is not added.**
+- **Q11. The next content ID** (asked in chat, 2026-12-18). Today `order-contents.toml` keeps
+  `auto_increment`, the next free ID, so an ID is never given again. Batch 2 alone has content 7; the owner
+  undoes batch 2, and content 7 leaves the file. Without the counter, the next save gives its new content
+  ID 7 again: the highest left + 1. Nothing in the date's files still names the old 7, and the summary PDF
+  numbers contents its own way ([D-LABEL-19](../software-design/decisions/summaries.md)). **Recommended: no
+  counter; a new content takes the highest ID + 1.** The other way: one line in `day.toml`,
+  `next_content_id`.
 
 Not asked now: a typed value the fixed read finds otherwise (JY0000005678 typed, JY0000005679
 read) wins without a word; a line listing both is cheap to add later.
