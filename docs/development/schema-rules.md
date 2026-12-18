@@ -36,11 +36,11 @@ One short message in chat, the best guess filled in; the owner only corrects.
 ### The draft is for the owner to read, whole
 
 The owner (2026-12-18): "i cant review the docs bcs its too long. only ai can review it. humans won't. i
-want to review it but its way too long". A draft is written for the owner. It is never the proof that a
-check was done, and never the builder's notes. It is at most 250 lines, its examples counted, a small
-change far fewer, and the owner reads all of it in 20 minutes. It has five parts and no other:
+want to review it but its way too long". A draft is written for the owner, who reads all of it, in about
+20 minutes. It is never the proof that a check was done, and never the builder's notes. It has five parts
+and no other:
 
-1. **In short:** what changes for the owner, ten lines at most. Its last line names the really different
+1. **In short:** what changes for the owner, in a few lines. The last one names the really different
    schema that was not picked.
 2. **Questions:** at most five, Q1, Q2 and so on, each a short scenario with a recommendation. One that can
    wait until the build is listed apart, drawn on its default. A choice a decision in force already answers
@@ -48,8 +48,7 @@ change far fewer, and the owner reads all of it in 20 minutes. It has five parts
 3. **The files:** each file once, filled in with made-up values: a normal date, and the worst real cases as
    more rows of the same example. A line of words only for a field whose name does not say what it holds; a
    field with a fixed set of values lists them in one line. No type definition beside an example. A file
-   is shown as it is written, line for line: the length is kept by showing less (one batch, a few rows),
-   never by pressing lines together.
+   is shown as it is written, line for line.
 4. **Cases:** one table per screen where the owner meets the case, never one mixed table. A row is a case
    that is new or changed: the case, today, in the draft, a few words each, the outcome in the words of
    [outcomes.md](../software-design/workflow/outcomes.md). The cases that stay as today are named in one
@@ -58,11 +57,28 @@ change far fewer, and the owner reads all of it in 20 minutes. It has five parts
    choice) with the owner's words that ask for it, and each decision in force it goes against, told in
    words: what was decided, and what the draft does. One line each, or "none".
 
-Plain short sentences in the owner's words, a few words in a table cell, the present state only: no earlier
+**The form that shows it at a glance.** No line count measures a draft. The owner (2026-12-19): "line
+limits are not good in general ... there are many other ways to represent information in a more readable /
+easily understandable way". A short draft can still be hard to read, and a draft pressed together to look
+short is worse. The measure is that the owner understands each part in one read. So each thing gets the
+form that shows it, and words only where no form does:
+
+| To show | Form |
+|---|---|
+| What a file holds | the file, filled in |
+| A change | before and after, side by side |
+| Many things of one kind: cases, fields, files | a table, a few words a cell |
+| Steps in order, or what feeds what | a small drawing in text, or a numbered list |
+| What the owner will see | the screen's own words, as the screen has them |
+
+One thing is said once. A sentence says one thing, in the owner's words. The present state only: no earlier
 drawing, no list of answers given, no finding of a walk. An answered question is drawn in and its line
-deleted. What does not fit is cut, never moved: no second file, no appendix, no part "for the reviewer and
-the builder". A draft that cannot be cut to its length holds too much, or its shape is wrong (Stop
-patching).
+deleted. What the owner need not read to decide is left out, never moved: no second file, no appendix, no
+part "for the reviewer and the builder".
+
+**Read back.** Before the owner sees a draft, a fresh `schema-reviewer` reads it once, without the
+builder's notes, and writes back in a few lines what changes for the owner and what the owner must answer.
+A part it gets wrong, reads twice or has to look up elsewhere is drawn again in another form, or left out.
 
 **The builder's notes.** Who reads and writes what, the migration field by field, the counts and the full
 types are worked out, kept in `tmp/` and given to the reviewer. They are no part of the draft and they
@@ -103,19 +119,19 @@ of the five questions.
 - The `schema-reviewer` agent walks the draft with the builder's notes, the owner's words, the counts and
   this file, not the builder's reasons. A fix that removes, or uses what is there, is applied. A fix that
   adds a field, a state, a file, a choice or a rule is never applied: it becomes a question for the owner,
-  inside the five. A walk never makes the draft longer: a fix is worded in place of what it corrects. A
+  inside the five. A walk never adds a part to the draft: a fix is worded in place of what it corrects. A
   fresh one walks again: three walks at most, then the draft is shown, and chat says in a line or two what
   the last walk still raised. The owner is never left to ask "any problems?", "is it slow?", "are the
   names alike?".
 
 ## Review 3: the owner's corrections
 
-Apply each one, then the same thing everywhere else in the draft, then have it walked again. The draft
-stays inside its length.
+Apply each one, then the same thing everywhere else in the draft, then have it walked and read back
+again.
 
 ## Stop patching
 
 When the owner sends the same part back twice, when a rule needs more than two sentences, or when every
 screen drawn on it looks complicated, the shape is wrong: draw it again from the jobs. The same when a fix
-adds a state, a stored answer or a rule to square two things with each other, when the draft does not fit
-its 250 lines, or when more than five questions are open.
+adds a state, a stored answer or a rule to square two things with each other, when a fresh reader cannot
+read the draft back after it was drawn again, or when more than five questions are open.
