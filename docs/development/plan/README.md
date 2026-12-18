@@ -9,25 +9,26 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-18)
 
-- **Handoff of 2026-12-18 (latest) — v0.10.0 built; its tag waits for the owner's try.** The
-  owner tries the build first; the tag `v0.10.0` comes after the owner's yes. Its changelog entry sums up
-  the 20 alphas and 4 betas, and the folds built since beta.4: the copies left out and the orders found on
-  the 7 dates before, each a line that opens a table, last on the Day, New batch and Sort screens. It is
-  marked Migration: `parser.toml` 2.0, which v0.9 cannot read, and `day.toml` 3.2. The handoffs since
-  v0.9.0 moved to the archive. What to try: `Packing-v0.10.0.7z` (Packing.exe with pdfium.dll) on a copy
-  of the data folder: **Migrate** at the start, a batch with copies left out, the Day screen's **Check**;
-  Settings › About says *v0.10.0*. Where to answer: in chat; a yes tags `v0.10.0`.
+- **Handoff of 2026-12-18 (latest) — v0.11.0-alpha.1 built for the owner's try.** On branch `v0.11`: the
+  read never stops to ask, each problem with **Fix** and warnings apart ([D-UI-49](../../software-design/decisions/ui-screens.md));
+  the Sort screen a rule to pick and groups to untick ([D-UI-50](../../software-design/decisions/ui-screens.md));
+  and the fixes from a walk of nine batches from empty parse rules (the owner's words: "test if parser is
+  blank, how pleasant/unpleasant the experience is to slowly populate"): the logo question laid out as the
+  other questions, forms drafted from the ID typed, short forms never reading a piece of another number.
+  What to try: `Packing-v0.11.0-alpha.1.7z` on a copy of the data folder: a batch with problems, **Fix**,
+  **Read labels**, then Sort. Where to answer: in chat, the walk's Q1 (a box round the logo asked, and
+  the courier question saying when two logos disagree) and Q2 (a line on the courier question pointing to
+  Parse rules for a courier with no logo); each answer goes into `decisions/`, unanswered into `questions/`.
+  `v0.11` goes into `main` once the owner has tried it.
 - **Handoff of 2026-12-18 — the date files draft.** [day-toml-draft.md](../../reviews/day-toml-draft.md)
   has the owner's answers to Q1 to Q5 (each as recommended). Q6 to Q8 can wait until the build. Nothing is
   built until the owner says the draft is ready; then it goes into `software-design/data/` and `decisions/`.
   The reminders wait for the owner's own design: "for reminders i need to think about how it will work first
   in details" (2026-12-18).
-- **v0.11 is built on branch `v0.11`, in this checkout, once v0.10.0 is released** (the owner's words of
-  2026-12-18: "do it here"). The owner's words of 2026-12-17: "start a new branch for v0.11 dev", "schema
-  change and major breaking stuffs should be v0.11". `main` stays v0.10 until its release: only changes that
-  touch no stored data and no screen's workflow. **Not started:** the owner's words of 2026-12-18: "wait stop
-  dev first"; the date files wait for the owner's draft ("still drafting"), the reminders' file name is open
-  ("tbd").
+- **v0.11 is built on branch `v0.11`, in this checkout** (the owner's words of 2026-12-18: "do it here";
+  "v0.10 is done, now it will be on v0.11"). The owner's words of 2026-12-17: "start a new branch for v0.11
+  dev", "schema change and major breaking stuffs should be v0.11". **Not started:** the date files wait for
+  the owner's draft ("still drafting"), the reminders' file name is open ("tbd").
 - **Next, once v0.10.0 is released: v0.11, reminders** ([v0.11-reminders.md](v0.11-reminders.md)). The
   owner's words of 2026-12-17: "this will only be a plan for the future": nothing of it is built in a
   v0.10 build. The owner chose a new file for the reminders, its name still open
@@ -41,12 +42,6 @@ The status block holds the handoffs since the last release, newest first. A rele
 - **v0.11 also: Search reads only what its filter needs** (the owner's words of 2026-12-18: "let it be at
   v0.11a"): no date's file read that cannot change what it finds; the date files' draft names what each
   filter reads ([day-toml-draft.md](../../reviews/day-toml-draft.md), *Who reads what*).
-- **v0.11 also: check the code of a one-off group** (Sort screen › **Add group**). The owner's words of
-  2026-12-17: "note this down for v0.11 check". A code in `config.toml` must be 1 to 3 letters or digits,
-  once in its rule ([config.md](../../software-design/rules-file/config.md)); a one-off group's code is taken
-  as typed (`app/src-tauri/src/commands/batch/plan_view.rs`, `PlanEdit::Add`): no length or character check,
-  none against the other groups' codes. It goes into the group PDF's name and `orders.csv`. Done: the same
-  check as the rules file, the refusal shown in the Add group form, with a test.
 - **Open from the owner's first look:** the warnings are not as expected, [R-UI-61](../../reviews/ui.md),
   drawn again by [UI rules › Few looks](../ui-rules.md#few-looks).
 - **Question for the owner (open).** Drop `summary_pdf_path` from `day.toml` in the same migration as the
