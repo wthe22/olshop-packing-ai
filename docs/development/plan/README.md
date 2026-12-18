@@ -9,14 +9,14 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-18)
 
-- **Handoff of 2026-12-18 (latest) — the date files draft after review 3.**
-  [day-toml-draft.md](../../reviews/day-toml-draft.md) has the owner's review 3: the printed pages in
-  `output-pages.csv`, `pages.csv` named `input-pages.csv`, the files' SHA-256 in `checksum.toml` (Q10),
-  `order-contents.csv`, no content ID counter (Q11). The schema-reviewer walked it three times after the
-  owner's "im done reviewing for now"; the fixes are in. To answer in chat: Q12, Q13 and Q15, which shape the
-  draft; Q6, Q14 and Q16 can wait until the build. Each answer goes into the draft's *The owner's answers*.
-  Nothing is built until the owner says the draft is ready; then it goes into `software-design/data/` and
-  `decisions/` with the decisions it names under *What it changes*, and is built in one alpha with its
+- **Handoff of 2026-12-18 (latest) — the date files draft, redrawn on the owner's shape.**
+  [day-toml-draft.md](../../reviews/day-toml-draft.md) is drawn on the owner's six files (`day.toml` what the
+  owner did, `pages.csv`, `order-contents.csv`, `summary.toml`, `problems.toml`, `checksum.toml`) and the
+  owner's rule, "a dumb program that is simple and predictable is better". A saved date is read again only by
+  Check and Fix: Fix corrects the printed pages' values and never what was printed. The schema-reviewer
+  walked it once; its fixes are in. For the owner to review; only Q6 is open, and it can wait until the
+  build. Nothing is built until the owner says the draft is ready; then it goes into `software-design/data/`
+  and `decisions/` with the decisions it names under *What it changes*, and is built in one alpha with its
   migration. The reminders wait for the owner's own design.
 - **Handoff of 2026-12-18 — v0.11.0-alpha.3 for the owner's try.** On branch `v0.11`: every
   parse rule set from the app, at the owner's "q4 yes"

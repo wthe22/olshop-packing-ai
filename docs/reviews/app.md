@@ -18,10 +18,10 @@ points R1 had to settle are listed in [the plan's status](../development/plan/RE
 
 **Present.** [files.md](../software-design/data/files.md): `day.toml` 3.2, `orders.csv` 2.2, `order-contents.toml` 1.1.
 
-**Wanted.** A batch or a date read again after a fix to `parser.toml`, `day.toml` unchanged: what went in
-(`day.toml`), where each page was printed (`output-pages.csv`), the read of every page (`input-pages.csv`), its
-problems and answers (`problems.toml`), the order
-contents (`order-contents.toml`) and the counts (`summary.toml`), apart; the owner's draft is [day-toml-draft.md](day-toml-draft.md).
+**Wanted.** A batch or a date made again from what the owner did (`day.toml`) after a fix to `parser.toml`,
+what differs shown and fixed: every page, where it was printed and what it reads as (`pages.csv`), the order
+contents (`order-contents.csv`), anything to take note of (`problems.toml`), the counts (`summary.toml`) and the
+files' SHA-256 (`checksum.toml`), apart; the owner's draft is [day-toml-draft.md](day-toml-draft.md).
 
 **Waits for the owner's draft.** The owner is still writing it; nothing of it is planned or built until the
 owner says it is ready.
