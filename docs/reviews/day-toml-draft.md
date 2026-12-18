@@ -8,49 +8,59 @@ and "each file has clear scope and no messy reads everywhere".
 
 Review 2 (2026-12-18) fixed four faults: a reread could move a printed order, drop an answer, leave a reprint
 pointing at nothing, and stop halfway with old and new files mixed. The owner answered Q1 to Q5 on
-2026-12-18 ([the owner's answers](#the-owners-answers)): with its inputs all there, a reread never stops; Q6 and Q8
-[wait](#waits-for-the-owner), and can wait until the build. The owner then removed reprints ([D-APP-69](../software-design/decisions/app-features.md#d-app-69--no-reprints)):
+2026-12-18 ([the owner's answers](#the-owners-answers)): with its inputs all there, a reread never stops; Q6
+[waits](#waits-for-the-owner), and can wait until the build. The owner then removed reprints ([D-APP-69](../software-design/decisions/app-features.md#d-app-69--no-reprints)):
 the draft holds none, and the migration drops the ones older versions wrote.
+
+Review 3, the owner's corrections (2026-12-18), still going: each group's printed pages move out of `day.toml`
+into `output-pages.csv` ("i want day.toml to be a readable file, not a bloated file"), and `pages.csv` becomes
+`input-pages.csv`. That settles Q8.
 
 ## The files
 
-Split by who writes them: what came in and what the owner did in `day.toml`; what a read worked out in the
-other four. A reread rewrites only those four.
+Split by who writes them: what came in and what the owner did in `day.toml` and `output-pages.csv`; what a
+read worked out in the other four. A reread rewrites only those four.
 
-- `day.toml`: what went in and what the owner did: the inputs, the rules as used, the batches, each group's
-  printed pages, the prints, the findings a batch was saved anyway with, the owner's answers. A
-  reread reads it and writes nothing to it.
-- `pages.csv`: the read, one row for every page of every input; a page is never skipped. A gap, or pages
-  missing at an input's end, is invalid data. Where a page was printed is not in it: that is `day.toml`'s.
-  An order's page in its group PDF is its part 1's place in its group's `pages`, stored in that order by the
-  save; Search and the reminders' lines read it there, never counting `pages.csv` rows.
+- `day.toml`: what went in and what the owner did: the inputs, the rules as used, the batches and their
+  group PDFs, the prints, the findings a batch was saved anyway with, the owner's answers. A reread reads it
+  and writes nothing to it.
+- `output-pages.csv`: where each page was printed, one row for every page of every group PDF, written by a
+  save or an amend. A reread reads it and writes nothing to it. An order's page in its group PDF is its
+  part 1's `output_page` there; Search and the reminders' lines read it there, never counting rows. It holds
+  no Order ID: a reread may correct a printed page's Order ID in `input-pages.csv`, and a copy here would
+  keep the old one.
+- `input-pages.csv`: the read, one row for every page of every input; a page is never skipped. A gap, or pages
+  missing at an input's end, is invalid data. Where a page was printed is not in it: that is
+  `output-pages.csv`'s.
 - `problems.toml`: what went wrong in the read, by input and page. The owner's answers are in `day.toml`, by
   page.
 - `order-contents.toml`: what the orders are packed with, as now (1.1, [files](../software-design/data/files.md)).
 - `summary.toml`: the counts every summary shows, by shop, never by account; small, so many dates read fast.
-  It holds the SHA-256 of the read's three other files, written with it.
+  It holds the SHA-256 of the read's three other files and of `output-pages.csv`, as written; a reread copies
+  the last one unchanged.
 - One word for an input PDF in every file: `pdf_id` (the owner's column name, 2026-12-17), so `PdfID` and
   `pdf_summaries`; `input_pdfs` where the whole input is meant.
 - `day.toml` and `summary.toml` end with their seal, `# sha256: <hex>` of the text before it.
 - Stored twice, checked by the verifier: a problem's order and shop (a copy of its copy's part 1 row, written
-  by the same read, so the warnings list needs no `pages.csv`); the counts (`summary.toml`, counted again from
-  `pages.csv` and `day.toml`).
+  by the same read, so the warnings list needs no `input-pages.csv`); the counts (`summary.toml`, counted again from
+  `input-pages.csv`, `output-pages.csv` and `day.toml`).
 - `config.toml` takes the snapshot's names (the owner's choice, 2026-12-17): `label_sort_rules` → `sort_rules`,
   `label_groups` → `groups`, `label_order` → `order_by`. Keys renamed are a new X: `config.toml` 2.0, migrated
   with the dates.
 - From 3.2, the migration reads the stored inputs again, on the dev PC (the owner's words: "i can migrate it
   with dev pc"). Every date of the owner's data keeps its inputs today; one without migrates from its 3.2 files alone (Q9).
 
-The other shape, not picked: `pages.csv` keeps the batch, group and output page of each row, and a reread copies
-them from the rows it replaces. It keeps `day.toml` about 5 KB smaller on a date of 650 pages, but leaves the
-printed places in the file a reread rewrites.
+The other shape, not picked: `input-pages.csv` keeps the batch, group and output page of each row, and a reread
+copies them from the rows it replaces. It needs one file fewer, but leaves the printed places in the file a
+reread rewrites. Review 2 kept each group's pages in `day.toml`; the owner moved them out (2026-12-18): "i want
+day.toml to be a readable file, not a bloated file".
 
 ## A reread
 
 Read labels again, for a batch or a date, with today's `parser.toml`:
 
-- **What was printed stays** (Q1): each group's pages are in `day.toml`, which a reread never writes, so no
-  group PDF changes and a reread writes no PDF. A page in a group's `pages` always keeps its order and its
+- **What was printed stays** (Q1): where each page was printed is in `output-pages.csv`, which a reread never
+  writes, so no group PDF changes and a reread writes no PDF. A printed page always keeps its order and its
   part: where the read would give it none (`not_a_label`, `packing_list`, `other_order`, no Order ID) or
   split its copy otherwise, its row stays the saved one, listed as `kept_as_saved`. A copy the read now puts
   in another group, or leaves out where it was written, or writes where it was left out, is listed:
@@ -71,7 +81,7 @@ Read labels again, for a batch or a date, with today's `parser.toml`:
   looked for, as now. A date whose inputs Cleanup deleted can still be viewed, but not read again.
 - **Otherwise it never stops** (Q3): every finding of the verifier is recorded in `problems.toml` (`verifier`,
   by batch), as the read's problems are, and the Day screen lists them. A group PDF whose pages differ from
-  its `pages` in `day.toml` (V5) is left as it is. What the read's own checks (V3, V4) find is also listed on
+  its rows in `output-pages.csv` (V5) is left as it is. What the read's own checks (V3, V4) find is also listed on
   its pages: a printed copy now split otherwise as `kept_as_saved`; an Order ID now in two written copies, of one batch or two, as `order_id_twice`, on both copies, but for a copy saved again
   over the other by the owner's `save_again`. Between copies already written a reread never raises
   `saved_earlier`: that guard is a new save's; a copy left out as `saved_earlier` is checked again.
@@ -87,13 +97,13 @@ A page is found by its input and page, never by its Order ID. Within a date's fi
 | Reader | Reads |
 |---|---|
 | The panel, a date at a time | `summary.toml` (its orders); the folder's listing (*All PDFs deleted*, [D-APP-55](../software-design/decisions/date-files.md)) |
-| Day screen | `day.toml` (with the findings saved anyway), `summary.toml`, `problems.toml` (with the answers in `day.toml`), `order-contents.toml`; `pages.csv` whole when it opens, to check its SHA-256, then for **Left out**, the reminders' lines (v0.11) and a group PDF made again |
+| Day screen | `day.toml` (with the findings saved anyway), `summary.toml`, `problems.toml` (with the answers in `day.toml`), `order-contents.toml`; `input-pages.csv` and `output-pages.csv` whole when it opens, to check their SHA-256, then for **Left out**, the reminders' lines (v0.11) and a group PDF made again |
 | A summary of a batch or a date, of all accounts or one | `day.toml`, `summary.toml`, `order-contents.toml`, `problems.toml` |
 | Stats | `summary.toml`; `order-contents.toml` after the other parts show, for the order contents |
-| Search | Each order found's group and page from its date's `day.toml`. Only what its filter needs: `summary.toml` first when it can pass a date over (its shops, couriers, items, ship-by dates); `pages.csv`; `order-contents.toml` for an item filter; a date's `day.toml` and `order-contents.toml` only when it holds an order found |
-| Save, amend | `day.toml` (the pages written), `pages.csv` (their Order IDs, the already-saved guard), `order-contents.toml` (its content IDs) |
-| Saved earlier, the 7 dates before | `pages.csv`, `day.toml` (the pages written) |
-| Reread | `day.toml` (inputs, rules as used, answers, the pages written), `pages.csv` (a row kept as saved, a saved courier or shop), `order-contents.toml` (its content IDs), the stored inputs |
+| Search | Each order found's group and page from its date's `output-pages.csv`. Only what its filter needs: `summary.toml` first when it can pass a date over (its shops, couriers, items, ship-by dates); `input-pages.csv`; `order-contents.toml` for an item filter; a date's `output-pages.csv`, `day.toml` and `order-contents.toml` only when it holds an order found |
+| Save, amend | `day.toml` (the batches), `output-pages.csv` (the pages written), `input-pages.csv` (their Order IDs, the already-saved guard), `order-contents.toml` (its content IDs) |
+| Saved earlier, the 7 dates before | `input-pages.csv`, `output-pages.csv` (the pages written) |
+| Reread | `day.toml` (inputs, rules as used, answers), `output-pages.csv` (the pages written), `input-pages.csv` (a row kept as saved, a saved courier or shop), `order-contents.toml` (its content IDs), the stored inputs |
 
 ## Who writes what
 
@@ -109,11 +119,11 @@ date's; `operation.toml` names it, and `began_from` holds the seals of the date'
 
 | Change | Writes | Switch |
 |---|---|---|
-| Save, amend, undo | `day.toml`, `pages.csv`, `problems.toml`, `order-contents.toml`, `summary.toml`; the PDFs it makes or takes away | `summary.toml` |
+| Save, amend, undo | `day.toml`, `output-pages.csv`, `input-pages.csv`, `problems.toml`, `order-contents.toml`, `summary.toml`; the PDFs it makes or takes away | `summary.toml` |
 | A mark: *Sent*, the printed tick | `day.toml` | `day.toml` |
 | A missing output made again | the PDF | the PDF |
-| A fix by Check data | the files whose data it fixes | `summary.toml` if it writes one of the read's files, else `day.toml` |
-| Reread | `pages.csv`, `problems.toml`, `order-contents.toml` that come out different, and `summary.toml`; no PDF | `summary.toml` |
+| A fix by Check data | the files whose data it fixes | `summary.toml` if it writes a file whose SHA-256 `summary.toml` holds, else `day.toml` |
+| Reread | `input-pages.csv`, `problems.toml`, `order-contents.toml` that come out different, and `summary.toml`; no PDF, never `output-pages.csv` | `summary.toml` |
 | Migration | every file | `summary.toml` |
 
 ## Filled in: a normal date
@@ -162,8 +172,8 @@ input_pdfs = [1]
 sort_rule_id = 1
 saved_anyway = []
 group_pdfs = [
-  { code = "A", pages = [[1, 1]], file_name = "1-A Sepatu x1.pdf", press_print_time = 2026-10-07T08:06:02+07:00, is_printed = true },
-  { code = "Z", pages = [[1, 2]], file_name = "1-Z Lainnya x1.pdf", press_print_time = 2026-10-07T08:06:30+07:00, is_printed = true },
+  { code = "A", file_name = "1-A Sepatu x1.pdf", press_print_time = 2026-10-07T08:06:02+07:00, is_printed = true },
+  { code = "Z", file_name = "1-Z Lainnya x1.pdf", press_print_time = 2026-10-07T08:06:30+07:00, is_printed = true },
 ]
 
 [print_batches.2]
@@ -173,12 +183,22 @@ input_pdfs = [2]
 sort_rule_id = 1
 saved_anyway = []
 group_pdfs = [
-  { code = "A", pages = [[2, 1], [2, 2]], file_name = "2-A Sepatu x1.pdf", is_printed = false },
+  { code = "A", file_name = "2-A Sepatu x1.pdf", is_printed = false },
 ]
 # sha256: 0a1b2c…
 ```
 
-`pages.csv` (the order columns after `tracking_id` shortened here)
+`output-pages.csv`
+
+```
+batch_id,group_code,output_page,pdf_id,page,schema:1.0
+1,A,1,1,1,
+1,Z,1,1,2,
+2,A,1,2,1,
+2,A,2,2,2,
+```
+
+`input-pages.csv` (the order columns after `tracking_id` shortened here)
 
 ```
 pdf_id,page,shop,order_id,part,courier_code,tracking_id,content_id,ship_by_date,…,schema:1.0
@@ -213,9 +233,10 @@ problems = [{ type = "slip_next_page" }, { type = "no_tracking_id" }]   # answer
 
 ```toml
 schema = "1.0"
-pages_sha256 = "c4e1…"
+input_pages_sha256 = "c4e1…"
 problems_sha256 = "77ab…"
 order_contents_sha256 = "e019…"
+output_pages_sha256 = "3b9d…"
 
 [pdf_summaries.2]
 order_count = 1
@@ -243,11 +264,12 @@ groups = [{ code = "A", order_count = 1, order_contents = [{ content_id = 1, ord
 1,1,Toko Alfa,580000000000000091,1,jnt-express,JY0000001234,1,2026-10-08,…,
 ```
 
-Only the Order ID changes. Group PDF A still lists `[1, 1]` in `day.toml`, and Search finds the new Order ID
-there. The answer of input 2, page 1 is applied again.
+Only the Order ID changes. `output-pages.csv` still prints input 1, page 1 on page 1 of group A
+(`1,A,1,1,1`), and Search finds the new Order ID there. The answer of input 2, page 1 is applied again.
 
 **The read now places a copy otherwise** (Q1). Fixed, the read finds "sepatu" on input 1, page 2, which group A
-takes. Group PDF Z still lists `[1, 2]`; the row takes the new item lines, and is listed:
+takes. `output-pages.csv` still prints it in group Z (`1,Z,1,1,2`); the row takes the new item lines, and is
+listed:
 
 ```toml
 [[page]]
@@ -275,25 +297,26 @@ problems = [{ type = "slip_next_page" }, { type = "kept_as_saved", why = "no_ord
 guard and Search still find the order. Listed as `{ type = "kept_as_saved", why = "not_a_label" }`.
 
 **A typed value the read now finds otherwise.** Fixed, the read finds JY0000005679 on input 2, page 1. The
-answer wins: `pages.csv` keeps JY0000005678.
+answer wins: `input-pages.csv` keeps JY0000005678.
 
-**A reread stopped halfway.** The PC went off after the switch, with `pages.csv` moved in and the rest not yet:
+**A reread stopped halfway.** The PC went off after the switch, with `input-pages.csv` moved in and the rest not yet:
 
 ```
 packing-data\
   2026-10-07\
-    summary.toml          new: names the new pages.csv, problems.toml, order-contents.toml
-    pages.csv             new
+    summary.toml          new: names the new input-pages.csv, problems.toml, order-contents.toml
+    input-pages.csv       new
     problems.toml         old
     order-contents.toml   old (unchanged by this reread, so not written)
     day.toml              untouched
+    output-pages.csv      untouched
   working\2026-10-07\
     operation.toml        operation = "read_again", switch = "summary.toml", began_from: both seals,
-                          pages.csv, problems.toml, summary.toml whole
+                          input-pages.csv, problems.toml, summary.toml whole
     progress.txt          started, operation_written, records_written, records_kept, switched
     problems.toml         new, waiting to move in
     replaced\
-      summary.toml, pages.csv, problems.toml   the date's, as they were
+      summary.toml, input-pages.csv, problems.toml   the date's, as they were
 ```
 
 At the next start the owner is asked: **Resume** moves `problems.toml` in (from the working folder or
@@ -316,7 +339,7 @@ InputPdf {
   file_name: String               // the name it had when it was chosen
   size: u64
   sha256: Sha256                  // stored as {batch} Input {pdf} {first 12}.pdf
-  page_count: u16                 // pages.csv has a row for each
+  page_count: u16                 // input-pages.csv has a row for each
   create_time: Datetime           // of the chosen file
   modify_time: Datetime
   answers: List<Answer>           // the owner's answers to its pages' problems, by page
@@ -350,23 +373,42 @@ PrintBatch {
   input_pdfs: List<PdfID>         // reading order; an input is of one batch
   sort_rule_id: RuleID
   saved_anyway: List<VerifierError>   // the findings the owner saved it anyway with; empty: none
-  group_pdfs: List<GroupPdf>      // one per group of its rule with a written page, in the rule's order
+  group_pdfs: List<GroupPdf>      // one per group of its rule with a row in output-pages.csv, in the rule's
+                                  // order
 }
 
-GroupPdf {
+GroupPdf {                        // its pages are its rows in output-pages.csv
   code: String                    // GroupRule.code
-  pages: List<PageRef>            // the group PDF's pages, in order: written by a save or an amend
   file_name: Path                 // written by the save: {batch}-{code} {name} x{count}.pdf, or a name given
                                   // for this batch; a reread never changes it, though it may count otherwise
   press_print_time: Option<Datetime>  // when Print last opened its preview (Sent)
   is_printed: bool                // the owner's tick
 }
-
-PageRef = [PdfID, u16]            // an input of this date and its page
-
 ```
 
-## `pages.csv`
+## `output-pages.csv`
+
+Where each page was printed: a row for every page of every group PDF, in print order (by batch, its groups in
+`day.toml`'s order, then `output_page`). Written by a save or an amend, never by a reread. The field names are
+the headers; the last column's header is `schema:1.0` and its cells are empty, as in `input-pages.csv`.
+
+- An input page is on one output page at most: the app makes no reprints
+  ([D-APP-69](../software-design/decisions/app-features.md#d-app-69--no-reprints)).
+- A group's rows run from `output_page` 1 with no gap; each group with rows has its `GroupPdf` in `day.toml`, and
+  each `GroupPdf` has rows (V5).
+- A two-page order takes two rows in a row, part 1 first, as `input-pages.csv` parts them.
+
+```
+OutputPage {
+  batch_id: BatchID
+  group_code: String              // GroupPdf.code of that batch in day.toml
+  output_page: u16                // its page in the group PDF, from 1
+  pdf_id: PdfID                   // the input page printed there: an input of that batch
+  page: u16
+}
+```
+
+## `input-pages.csv`
 
 Rows sorted by input and page. The field names are the headers; an absent value is an empty cell. The last
 column's header is `schema:1.0` and its cells are empty; a new column goes before it.
@@ -381,7 +423,7 @@ column's header is `schema:1.0` and its cells are empty; a new column goes befor
   of its part 1; the copy kept of a repeat is found by its Order ID in the batch.
 
 ```
-Page {
+InputPage {
   pdf_id: PdfID
   page: u16                       // 1 to the input's page_count
   shop: String                    // part 1: the shop found, else the sender as read; empty: no sender
@@ -442,7 +484,7 @@ Problem {                         // its answer, if any, is in day.toml at the s
 | `placed_otherwise`, `kept_as_saved`, `order_id_twice` | no answer: a reread's, listed on the Day screen |
 
 A warning about the batch as a whole (two inputs holding the same orders) is not stored: it is worked out from
-`pages.csv` when shown.
+`input-pages.csv` when shown.
 
 ## `summary.toml`
 
@@ -453,9 +495,11 @@ date opens. It is the switch file of every change that writes the read.
 ```
 summary.toml {
   schema: String                  // "1.0"
-  pages_sha256: Sha256            // of pages.csv as written
+  input_pages_sha256: Sha256      // of input-pages.csv as written
   problems_sha256: Sha256         // of problems.toml as written
   order_contents_sha256: Sha256   // of order-contents.toml as written
+  output_pages_sha256: Sha256     // of output-pages.csv as written by the last save or amend; a reread
+                                  // copies it
   pdf_summaries: Map<PdfID, PdfSummary>
   batch_summaries: Map<BatchID, BatchSummary>
 }
@@ -473,7 +517,7 @@ PageCount { type: ProblemType, page_count: u16 }
 BatchSummary { shops: List<ShopSummary> }
 
 ShopSummary {
-  shop: String                    // as pages.csv holds it; empty: no sender
+  shop: String                    // as input-pages.csv holds it; empty: no sender
   order_count: u16
   earliest_ship_by_date: Option<Date>
   latest_ship_by_date: Option<Date>
@@ -556,14 +600,14 @@ takes from the inputs only what 3.2 never held. A later reread reads them all ag
 | `label_sort_rules` | kept: `sort_rules`, its names as `config.toml` 2.0; a rule with no `label_order` (before v0.10, none in the owner's data) gets the legacy order written in, `["content_orders desc", "order_content asc"]`, here and in `config.toml` |
 | `label_batches` `id`, times, `input_pdfs`, `sort_rule_id` | kept: `print_batches`, keyed by `id` |
 | `result_groups`: `LabelGroup` `code`, `output_path`, `press_print_time`, `is_printed` | kept: `group_pdfs`, `output_path` → `file_name` |
-| `orders.csv` `batch_id`, `group_code`, its row order, `page_start` to `page_end` | the group's `pages` in `day.toml` |
+| `orders.csv` `batch_id`, `group_code`, its row order, `page_start` to `page_end` | `output-pages.csv`, a row for each page |
 | `LabelGroup` `order_contents`, the batch's `picking_list`, ship-by dates, `couriers`, `order_count` | `summary.toml`, counted |
 | `left_out` `saved_earlier` | the copy's rows, in no group, with its problem, and an answer `keep_earlier` |
 | `left_out` `repeat`, `repeat_none_kept` | the copy's rows with `repeat`; for `repeat_none_kept`, `changed_copies` answered `leave_out` for each copy |
 | `left_out_pages` | the pages' rows with their problem; a `no_order_id` run also an answer with no value (skipped) |
 | `summary_pdf_path` | gone (ignored since D-APP-55; the plan's open question, default yes) |
 | `reprints` | gone: read by nothing since [D-APP-69](../software-design/decisions/app-features.md#d-app-69--no-reprints) |
-| `orders.csv` order columns | the part 1 row of `pages.csv`, every value kept as saved |
+| `orders.csv` order columns | the part 1 row of `input-pages.csv`, every value kept as saved |
 | an `orders.csv` value where the migration's read raises a problem that takes an answer (no Order ID, no tracking ID, a courier conflict) | also an answer in `day.toml`, with that value |
 | pages in no copy, a copy's other parts, the problems, the area of a page 3.2 left empty | taken from the migration's read |
 | `order-contents.toml` | kept as it is (1.1) |
@@ -571,8 +615,8 @@ takes from the inputs only what 3.2 never held. A later reread reads them all ag
 ## Counts in the owner's data
 
 Read 2026-12-18, counts only: 42 dates, 321 batches (1 to 15 a date), 522 inputs (1 shop each), 27,209
-pages (at most 1,618 a date), 27,046 orders. Today's `day.toml` is 46 KB on a median date; the groups' pages
-add about 5 KB.
+pages (at most 1,618 a date), 27,046 orders. Today's `day.toml` is 46 KB on a median date; `output-pages.csv` is
+about 9 KB on a date of 650 pages.
 
 - 1,371 of 1,399 groups (98%) are ticked printed: a reread almost always meets printed groups.
 - 286 of 321 batches store only the groups with orders: 1,399 of the rules' 2,211.
@@ -590,7 +634,7 @@ stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q
 - **Q1.** May a reread move an order to another group, or to another place in its group PDF? **No.**
   It stays where it was printed and is listed (`placed_otherwise`); no printed PDF changes. If yes, a group
   PDF it changes keeps its *Sent* and its printed tick (the owner's choice, 2026-12-18), and the reread
-  writes `day.toml` (the groups' pages), against "day.toml unchanged" in R-APP-21.
+  writes `output-pages.csv`, which a reread otherwise never writes.
 - **Q2.** A reread finds a new problem that needs an answer: **keep the page as saved, and list it**
   (`kept_as_saved`).
 - **Q3.** A reread fails the verifier: **it never stops while its inputs are all there; a missing input stops
@@ -613,17 +657,17 @@ stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q
 
 ## Waits for the owner
 
-These two can wait until the build: each is a rule or one field, cheap to add in the same alpha.
+Q6 can wait until the build: it is a rule, cheap to add in the same alpha. Q8 is settled by moving the pages
+out of `day.toml`, unless the owner says otherwise.
 
 - **Q6. The same file in two batches of one date.** In the morning the owner saves `labels.pdf` as batch 1.
   In the afternoon the same `labels.pdf` is chosen again, by mistake, for batch 3. Today the app refuses it
-  (*Used in batch 1*). If it were let in, `pages.csv`, one row for each page of an input, would hold one row for
+  (*Used in batch 1*). If it were let in, `input-pages.csv`, one row for each page of an input, would hold one row for
   a page two batches read. **Recommended: keep refusing it.**
-- **Q8. A hand edit the app cannot see.** `day.toml` says which pages each group PDF printed; `summary.toml`
-  holds the counts made from them. Someone edits `day.toml` by hand and takes a page out of group A, so
-  `summary.toml` still says 40 orders where there are now 39, and nothing notices. **Recommended:
-  `summary.toml` keeps each batch's last save time; when a date opens and they differ, the Day screen says the
-  files were changed outside the app.**
+- **Q8. A hand edit the app cannot see.** Asked when `day.toml` held each group's pages: someone takes a page
+  out of group A by hand, `summary.toml` still says 40 orders where there are now 39, and nothing notices.
+  The pages are now in `output-pages.csv`, whose SHA-256 `summary.toml` holds, so that edit shows when the
+  date opens, as one of the read's files does. **Settled: the batch save time Q8 recommended is not added.**
 
 Not asked now: a typed value the fixed read finds otherwise (JY0000005678 typed, JY0000005679
 read) wins without a word; a line listing both is cheap to add later.
