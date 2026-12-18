@@ -43,6 +43,7 @@ Before the owner sees it:
   that is far more than is shown, or a changed row order would make it wrong, it is stored.
 - **A problem or a warning is its parts** (type, place, values), never a sentence.
 - **One word per thing** in every file, screen and doc ([words](../README.md#words-used-everywhere)).
+- **A draft never quietly goes against a decision in force** (`decisions/`): it names the decision and asks.
 - **Who reads what, who writes what:** two tables, every screen and every change in them. The panel, a
   summary and Stats read one small file per date and never every date's orders; a tick writes one small
   file ([a slow PC](ui-rules.md#a-slow-pc-for-years)).
@@ -51,11 +52,13 @@ Before the owner sees it:
 - **The migration says, field by field,** what it takes from the old files and what it works out again.
   Nothing the owner typed is worked out again.
 - The `schema-reviewer` agent walks the draft with the owner's words, the counts and this file, not the
-  builder's reasons. Its faults are fixed and it walks again. The owner is never left to ask "any
-  problems?", "is it slow?", "are the names alike?".
+  builder's reasons. Its faults are fixed and a fresh one walks again: three walks at most, then the draft
+  is shown with what the last walk still raised. The owner is never left to ask "any problems?", "is it
+  slow?", "are the names alike?".
 
 Show it as filled-in files: a normal date and the worst real cases, with made-up values. Then what changes
-against today, then at most five questions, each with a recommendation. The owner's review takes 20 minutes.
+against today, then at most five questions, each with a recommendation; one that can wait until the build is
+listed apart, drawn on its default. The owner's review takes 20 minutes.
 
 ## Review 3: the owner's corrections
 
