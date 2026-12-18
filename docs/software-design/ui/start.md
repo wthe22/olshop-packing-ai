@@ -8,7 +8,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.10.0                                                                     │
+│  ◈ Packing v0.11.0-alpha.2                                                             │
 │  Where should Packing keep its data?                                                   │
 │  The input PDFs and group PDFs are kept there, one folder per date.          │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
@@ -56,7 +56,7 @@ answer. It is asked only while this copy can take the data folder's lock, never 
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.10.0                                                                     │
+│  ◈ Packing v0.11.0-alpha.2                                                             │
 │  Saving batch 5 of Mon, 23 Nov 2026 did not finish                                     │
 │  Packing stopped before it finished. The date is as it was before.                     │
 │  Details ⌄                                                                             │
@@ -74,7 +74,7 @@ answer. It is asked only while this copy can take the data folder's lock, never 
 ```
 
 - **The title** says what the change was doing, from its `operation.toml`: *Saving batch 5 of …*,
-  *Amending batch 5 of …*, *Undoing batch 5 of …*, *Making Reprint 2 x3.pdf on …*, *Making 1-A Sepatu
+  *Amending batch 5 of …*, *Undoing batch 5 of …*, *Making 1-A Sepatu
   x2.pdf of … again*, *A mark on …*, *Reading the labels of … again*, *Fixing …*, *Migrating …*; *A change
   of …* when `operation.toml` cannot be used.
 - **The line** says where it stopped: before the switch *Packing stopped before it finished. The date is as
@@ -106,7 +106,7 @@ and 2 dates were saved …*).
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◈ Packing v0.10.0                                                                     │
+│  ◈ Packing v0.11.0-alpha.2                                                             │
 │  Some dates are in an older format                                                     │
 │  2 dates were saved by an older version. Migrate them to make them compatible with     │
 │  this version.                                                                         │
@@ -156,7 +156,7 @@ The title bar shows a red *Read-only* mark beside the version, and the Day scree
 this copy changes nothing in the data folder.* under its title. Nothing in the data folder is written: no lock file, no change that did not finish asked about,
 no date file, no `parser.toml` or `config.toml` written from the bundled copies. What would write is not offered:
 **+ New batch**, **Amend**, **Revert**, **Read labels again**, **Print**, the *Sent* and **Printed** marks, the summaries
-made on request, **Reprint** and the ticks that choose its orders, the Accounts screen's changes, and the Sort
+made on request, the Accounts screen's changes, and the Sort
 rules screen's changes (its groups take no input; its switch shows the rule's state). The **Printed** tick shows
 its state and cannot be clicked. **Open**, Search, the panel and the Day screen of any date work as usual; a
 write asked for anyway is refused with the same line. It lasts until the program starts again. The theme and

@@ -29,7 +29,7 @@ date files keep them all.
 **Why.** The open date covers daily use; a reprint of an older label needs the other dates, and a short range
 keeps a search of months of data small.
 
-**Applies to.** [Search](../ui/search.md), [reprint](../app/reprint.md#search).
+**Applies to.** [Search](../ui/search.md), [search](../app/search.md#search).
 
 ## D-UI-4 — "No groups yet" on the Sort rules and Sort screens
 
@@ -116,7 +116,7 @@ open: the owner wants a batch there to be a choice, never a slip, and the date i
 
 ## D-UI-16 — Search shows each order as a card under heads; its first box is *Order ID contains*
 
-**Decision.** Search's results are the heads *Order*, *Tracking*, *Saved* and *Label*, with **Select all** as
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* Search's results are the heads *Order*, *Tracking*, *Saved* and *Label*, with **Select all** as
 their tick, then one card per order (R-UI-57, R-UI-58). The card's head is one row on the heads' columns: the
 shop and the Order ID, the courier and the tracking ID, the date and time its batch was saved, the batch and
 the group's code, then the group's name and the order's page in its PDF where the row has room (else in the

@@ -1,34 +1,29 @@
 <script lang="ts">
   // One order of Search's results as a card. Its head is one row on the results' columns, under the
-  // heads `SearchScreen` puts above the cards: the tick; the shop and the Order ID; the courier and
-  // the tracking ID; the date and time its batch was saved; the batch, the group's code, its name and
-  // the order's page in the group PDF (the name and page move to the details when the row has no
-  // room); the *Reprinted* mark, **Open** and the details' chevron. Under the head the items, one
-  // line each in one size (quantity, name, variation, the Seller SKU as a chip), with the Qty Total
-  // at their foot when it says more than the one line. A click on the card, or on the chevron, opens
-  // and closes the rest (`SearchDetails`); only the tick ticks. An order of an archived date has
-  // the archive icon in its tick's place and no **Open**.
+  // heads `SearchScreen` puts above the cards: the shop and the Order ID; the courier and the
+  // tracking ID; the date and time its batch was saved; the batch, the group's code, its name and the
+  // order's page in the group PDF (the name and page move to the details when the row has no room);
+  // the *Saved again* mark, **Open** and the details' chevron. Under the head the items, one line
+  // each in one size (quantity, name, variation, the Seller SKU as a chip), with the Qty Total at
+  // their foot when it says more than the one line. A click on the card, or on the chevron, opens and
+  // closes the rest (`SearchDetails`). An order of an archived date says *PDF deleted*, as the Day
+  // screen does, in **Open**'s place.
   import type { SearchRow } from "./api/search";
-  import { reprintedMark, totalLine } from "./search.svelte";
+  import { totalLine } from "./search.svelte";
   import { texts } from "../texts";
   import { formatShortDay } from "../dates";
   import Icon from "./Icon.svelte";
   import SearchDetails from "./SearchDetails.svelte";
-  import { access } from "./readOnly.svelte";
 
   let {
     row,
-    ticked,
     traced,
-    onToggle,
     onTrace,
     onClickText,
     onOpenOutput,
   }: {
     row: SearchRow;
-    ticked: boolean;
     traced: boolean;
-    onToggle: () => void;
     onTrace: () => void;
     // A click on the card's text: its click count, and whether it ended a text selection.
     onClickText: (clicks: number, selecting: boolean) => void;
@@ -43,13 +38,12 @@
       : onOpenOutput(row.file, row.first_page);
 
   const words = texts.search;
-  const mark = $derived(reprintedMark(row));
   const total = $derived(totalLine(row));
 
-  // The tick and the buttons have their own clicks; the open details are for reading and copying.
+  // The buttons have their own clicks; the open details are for reading and copying.
   const cardClicks = (card: HTMLElement) => {
     const onClick = (event: MouseEvent) => {
-      if ((event.target as Element).closest("button, input, .details")) return;
+      if ((event.target as Element).closest("button, .details")) return;
       onClickText(event.detail, (window.getSelection()?.toString() ?? "") !== "");
     };
     card.addEventListener("click", onClick);
@@ -57,16 +51,7 @@
   };
 </script>
 
-<div class="card" class:ticked {@attach cardClicks}>
-  {#if row.archived}
-    <span class="tick archived" role="img" title={texts.archive.archivedRow} aria-label={texts.archive.archivedRow}
-      ><Icon name="archive" size={16} /></span
-    >
-  {:else if access.readOnly || row.saved_again !== null}
-    <span class="tick"></span>
-  {:else}
-    <input class="tick" type="checkbox" aria-label={words.tick(row.order_id)} checked={ticked} onchange={onToggle} />
-  {/if}
+<div class="card" {@attach cardClicks}>
   <div class="cell">
     {#if row.shop}
       <span class="shop" title={row.shop}>{row.shop}</span>
@@ -91,8 +76,9 @@
   </div>
   <div class="cell tools">
     {#if row.saved_again !== null}<span class="mark">{words.savedAgain(row.saved_again)}</span>{/if}
-    {#if mark}<span class="mark" title={mark.title}>{mark.text}</span>{/if}
-    {#if !row.archived}
+    {#if row.archived}
+      <span class="deleted" title={texts.archive.archivedRow}>{texts.day.deleted}</span>
+    {:else}
       <button
         class="small"
         title={row.opens_input ? words.openInput(row.input) : words.openFile(row.file)}
@@ -150,18 +136,6 @@
 
   .card:hover {
     background: var(--surface-hover);
-  }
-
-  .card.ticked {
-    border-color: var(--accent-border);
-    background: var(--selected);
-    box-shadow: inset 3px 0 0 var(--accent);
-  }
-
-  /* The tick in the first column; the head's cells fill the next ones in their order. */
-  .tick {
-    grid-row: 1;
-    grid-column: 1;
   }
 
   .cell {
@@ -229,11 +203,11 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* An archived date's order: the archive icon, grey, where the tick would be. */
-  .archived {
-    display: flex;
-    justify-content: center;
+  /* An archived date's order: the Day screen's words, grey, where **Open** would be. */
+  .deleted {
     color: var(--text-faint);
+    font-size: 0.86rem;
+    white-space: nowrap;
   }
 
   .muted {
@@ -286,7 +260,7 @@
   .items {
     display: grid;
     grid-row: 2;
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
     grid-template-columns: 2.4rem minmax(0, 1fr) minmax(0, 11rem) minmax(0, 9.5rem);
     align-items: baseline;
     gap: 0.15rem 0.9rem;

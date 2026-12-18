@@ -1,7 +1,7 @@
 use std::fmt;
 
 use jiff::civil::Date;
-use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::ids::BatchId;
 use packing_engine::repeats::ChoiceError;
 use packing_engine::rules::RulesError;
 use packing_engine::sorting::FileNameError;
@@ -34,16 +34,6 @@ pub enum BatchError {
     DateChanged,
     /// A filter of the sort rule an amend takes from the batch's record does not parse.
     Rule(RulesError),
-    /// A reprint names an order no live batch of that date holds.
-    NotSaved {
-        order_id: OrderId,
-        date: Date,
-    },
-    /// An input a reprint needs is missing.
-    InputUnusable {
-        file: String,
-        date: Date,
-    },
     /// An input Read labels again reads is missing.
     InputChanged {
         file: String,
@@ -53,16 +43,10 @@ pub enum BatchError {
     NoOutput {
         file: String,
     },
-    TooManyReprints,
     /// A batch whose labels, read again, do not give back its group PDFs as they are.
     NotReadAgain {
         batch: BatchId,
         why: String,
-    },
-    /// An undo or amend would take out orders this reprint holds.
-    Reprinted {
-        number: u8,
-        date: Date,
     },
 }
 
@@ -91,13 +75,6 @@ impl fmt::Display for BatchError {
                 "Another copy of the app saved or reverted a batch of this date after these labels were read. Nothing was saved: read the labels again.",
             ),
             BatchError::Rule(error) => write!(f, "the batch's sort rule: {error}"),
-            BatchError::NotSaved { order_id, date } => {
-                write!(f, "Order {order_id} is not saved on {date}.")
-            }
-            BatchError::InputUnusable { file, date } => write!(
-                f,
-                "{file}, an input of {date}, is missing. It cannot be printed again."
-            ),
             BatchError::InputChanged { file, date } => write!(
                 f,
                 "{file}, an input of {date}, is missing: its labels cannot be read."
@@ -105,14 +82,9 @@ impl fmt::Display for BatchError {
             BatchError::NoOutput { file } => {
                 write!(f, "{file} is not a file of a saved batch of this date.")
             }
-            BatchError::TooManyReprints => f.write_str("This date has too many reprints."),
             BatchError::NotReadAgain { batch, why } => {
                 write!(f, "Batch {batch} cannot be read again: {why}. Nothing was written.")
             }
-            BatchError::Reprinted { number, date } => write!(
-                f,
-                "Reprint {number} of {date} holds orders of this batch, so they cannot be taken out of it."
-            ),
         }
     }
 }

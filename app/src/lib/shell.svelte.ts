@@ -384,11 +384,6 @@ export class Shell {
     }
   };
 
-  // A reprint was written into today: today's Day screen lists it.
-  afterReprint = async () => {
-    await Promise.all([this.refreshOverview(), this.refreshPanel()]);
-  };
-
   closeOverlay = () => {
     this.overlay = null;
   };

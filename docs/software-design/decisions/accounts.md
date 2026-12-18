@@ -56,7 +56,7 @@ label prints it.
 
 ## D-APP-29 — One account's summary is made on request; a summary is opened, not printed in the app
 
-**Decision.** The batch's summary PDF of all accounts is saved and verified as before. An account's
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* The batch's summary PDF of all accounts is saved and verified as before. An account's
 summary of a batch, and the day summary of all accounts or of one, are made on request from the files,
 checked, and not recorded (Q-APP-15). Summary PDFs have **Open** and no **Print**; group PDFs and reprints
 keep **Print** (D-APP-26).

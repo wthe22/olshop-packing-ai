@@ -127,9 +127,8 @@ pub struct News {
 /// Where a search stands after a page.
 #[derive(Debug, Default, PartialEq, Serialize)]
 pub struct PageView {
-    /// The orders found so far, the ones a tick can take among them, and their batches.
+    /// The orders found so far and their batches.
     pub(crate) found: usize,
-    pub(crate) tickable: usize,
     pub(crate) batches: usize,
     /// Every date is read: `found` is the whole result.
     pub(crate) finished: bool,
@@ -144,7 +143,6 @@ pub(crate) struct Walk {
     next: usize,
     ahead: VecDeque<OrderRow>,
     found: usize,
-    tickable: usize,
     batches: BTreeSet<(Date, BatchId)>,
     /// **Cancel** stopped it: no more pages.
     stopped: bool,
@@ -159,7 +157,6 @@ impl Walk {
             next: 0,
             ahead: VecDeque::new(),
             found: 0,
-            tickable: 0,
             batches: BTreeSet::new(),
             stopped: false,
             page: PAGE,
@@ -185,7 +182,7 @@ impl Walk {
     pub(crate) fn page(
         &mut self,
         stop: &AtomicBool,
-        mut rows_of: impl FnMut(&DateFound) -> Result<Vec<OrderRow>, String>,
+        mut rows_of: impl FnMut(&DateFound) -> Vec<OrderRow>,
         mut news: impl FnMut(News),
     ) -> Result<PageView, String> {
         let (all, page) = (self.query.dates.len(), self.page);
@@ -206,7 +203,7 @@ impl Walk {
             let found = self.query.found(self.next)?;
             self.next += 1;
             self.count(&found);
-            let mut rows = rows_of(&found)?;
+            let mut rows = rows_of(&found);
             let mine: Vec<OrderRow> = rows.drain(..rows.len().min(page - given)).collect();
             given += mine.len();
             self.ahead.extend(rows);
@@ -221,13 +218,6 @@ impl Walk {
 
     fn count(&mut self, found: &DateFound) {
         self.found += found.orders.len();
-        if !found.archived {
-            self.tickable += found
-                .orders
-                .iter()
-                .filter(|o| o.saved_again.is_none())
-                .count();
-        }
         let batches = found.orders.iter().map(|order| (found.date, order.batch));
         self.batches.extend(batches);
     }
@@ -236,7 +226,6 @@ impl Walk {
         let finished = self.next >= self.query.dates.len();
         PageView {
             found: self.found,
-            tickable: self.tickable,
             batches: self.batches.len(),
             finished,
             more: !self.ahead.is_empty() || (!finished && !self.stopped),

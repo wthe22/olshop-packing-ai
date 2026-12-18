@@ -135,7 +135,7 @@ export const texts = {
   sortRules: sortRulesTexts,
   labelOrder: labelOrderTexts,
 
-  // Find saved orders by a filter made with the boxes; only **Reprint** writes a file.
+  // Find saved orders by a filter made with the boxes; searching changes nothing.
   search: searchTexts,
 } as const;
 

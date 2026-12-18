@@ -42,6 +42,10 @@ with the code:
 
 ## 0.11.0-alpha.2 — 2026-12-18
 
+### Day screen
+- [Removed] The Reprints card
+  A label is printed again from Search instead.
+
 ### Reading labels
 - [Improved] The logo question boxes the logo it asks about
   On the label page beside it, so it is clear which picture of the page's top is meant.
@@ -50,6 +54,11 @@ with the code:
   answered wrongly before shows.
 - [Improved] A batch-only answer says Parse rules keep it
   Under the courier, Order ID and tracking-ID questions, so it is clear why the next batch asks again.
+
+### Search
+- [Removed] Ticks, Select all and Reprint
+  To print a label again, open its order and press Print in the viewer. Nothing records it, and
+  an undo or amend no longer looks for reprints.
 
 ## 0.11.0-alpha.1 — 2026-12-18
 

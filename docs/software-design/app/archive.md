@@ -9,7 +9,7 @@ The page is [Cleanup](../ui/archive.md); the file is still `archive.md`, and the
 A cleanup deletes only the PDFs the date's records name:
 
 - **Input PDFs**: the stored inputs `day.toml` names by number and fingerprint, live batches' or not.
-- **Output PDFs**: the live batches' group PDFs and the reprints.
+- **Output PDFs**: the live batches' group PDFs.
 
 Every other file stays and counts under *Other*: backups, copies, summaries saved by hand, old summary PDFs
 (a summary PDF in a date folder is not a thing any more, [summary PDF](../labels/summary-pdf.md)). `day.toml`,
@@ -55,7 +55,7 @@ A date with some input PDFs missing is not cleaned up: it shows the missing inpu
   warnings and **Left out**. Every output PDF row says *PDF deleted* with no button; **Read labels again**,
   **Amend**, **Revert** and **+ New batch** are not shown. **Day summary** and the summaries still work: they
   are read from the date's files.
-- **Search**: its orders are found and shown; the mark stands in place of their tick for **Reprint**, and
+- **Search**: its orders are found and shown; the mark is shown on them, and
   they have no **Open**; the trace names the input and pages they came from. Tooltip *All PDFs deleted*.
 - **Check data**: *All PDFs deleted*: nothing to read.
 - The already-saved guard still counts its orders as saved.
@@ -64,7 +64,7 @@ A date with some input PDFs missing is not cleaned up: it shows the missing inpu
 
 Its input PDFs are there, so everything works. The Day screen shows each gone output PDF by the table in
 [Day](../ui/day.md): greyed **Print** and **Open** that make it again
-([reprint › A missing output](reprint.md#a-missing-output)), *⚠ missing* only where an input PDF it is made
+([search › A missing output](search.md#a-missing-output)), *⚠ missing* only where an input PDF it is made
 from is gone or changed. Search's **Open** on an order whose group PDF is not there shows its input PDF at the
 order's first page. Check data compares only the group PDFs still in the folder
 ([verification](verification.md#what-it-checks-when-labels-are-read-again)).

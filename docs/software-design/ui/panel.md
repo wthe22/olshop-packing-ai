@@ -22,7 +22,7 @@ or hides it.
 
 - **Cleanup** (trash icon) beside the *Dates* head opens the [Cleanup](archive.md) page.
 - **Dates** of the data folder, newest first (*Wed, 21 Oct*), each with its number of orders of every
-  account, from the date's summary ([reprint](../app/reprint.md#reading-the-dates)). Today is always listed, with *· today*, even before it has a folder. The
+  account, from the date's summary ([search](../app/search.md#reading-the-dates)). Today is always listed, with *· today*, even before it has a folder. The
   open date is marked ▌ and shaded. One account's orders are on the [Stats](range-summary.md) page, its account chosen.
 - A date's row shows only the date and its orders: whether its group PDFs are printed is on the
   [Day](day.md) screen, its size on the [Cleanup](archive.md) page.
@@ -30,7 +30,7 @@ or hides it.
   row is muted; its tooltip says *All PDFs deleted*.
 - **Months fold**: the month of the open date and the current month start open, the others closed. Only
   the dates of an open month are read; a month is read the first time it is unfolded, and kept
-  ([reprint › Reading the dates](../app/reprint.md#reading-the-dates)).
+  ([search › Reading the dates](../app/search.md#reading-the-dates)).
 - **Click a date** to open it ([01 Start and open](../workflow/01-start-and-open.md#2-open-a-date)). A draft
   being prepared asks first.
 - **A damaged date** shows ⚠ and *damaged*; it opens for viewing only, with the message.

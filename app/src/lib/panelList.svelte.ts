@@ -1,6 +1,6 @@
 // The side panel's list: the dates of the data folder, with the facts of its open months. Only an
 // open month's dates are read, a month the first time it opens; at start, the current month's and
-// the open date's (reprint.md › Reading the dates).
+// the open date's (search.md › Reading the dates).
 
 import * as panelData from "./api/panel";
 import { Folds } from "./folds.svelte";

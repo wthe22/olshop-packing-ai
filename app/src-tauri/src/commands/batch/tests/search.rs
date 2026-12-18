@@ -1,5 +1,5 @@
 //! Search on the saved repeat fixture: every field of a row, ranges, pages and a stopped search,
-//! Export, Select all and a reprint of the ticked orders, its marks, and a lost output restored.
+//! Export, and a lost output restored.
 
 use std::fs;
 use std::path::Path;
@@ -11,8 +11,7 @@ use super::{DAY, GROUP_FILE, day, read, save, skipped, started};
 use crate::AppState;
 use crate::commands::day::{overview, restore_file};
 use crate::commands::search::{
-    Asked, DateRange, News, ReprintChoice, STOPPED, Selection, export_csv, more, reprint_orders,
-    reprinted_orders, search, selected, selection, shown_query,
+    Asked, DateRange, News, STOPPED, export_csv, more, search, shown_query,
 };
 
 /// A filter every order matches.
@@ -50,9 +49,7 @@ pub(super) fn find(
         view = more(state, &stop, &mut take)?;
     }
     assert!(view.finished);
-    Ok(
-        json!({ "orders": view.found, "tickable": view.tickable, "batches": view.batches, "rows": rows }),
-    )
+    Ok(json!({ "orders": view.found, "batches": view.batches, "rows": rows }))
 }
 
 /// Export writes every order found, one line per item line, the order's columns on its first; a
@@ -99,7 +96,7 @@ fn assert_paged_and_stopped(state: &AppState) {
 }
 
 #[test]
-fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
+fn a_saved_order_is_found_exported_and_a_lost_output_restored() {
     let Some((program, state, _guard)) = started("app-search") else {
         return skipped();
     };
@@ -129,18 +126,16 @@ fn a_saved_order_is_found_reprinted_and_a_lost_output_restored() {
 
     find(&state, ALL, None).unwrap();
     assert_exported(&state, &program.path().join("Search.csv"));
-    assert_reprinted(&state, found["rows"].as_array().unwrap());
     assert_restored(&state, &program.path().join("data").join(DAY));
 
-    // A later date whose day.toml cannot be opened, as a folder of that name: the search of the
-    // saved date alone cannot tell its orders' reprints, so it says so.
+    // A later date whose day.toml cannot be opened, as a folder of that name, does not stop a
+    // search of the saved date alone.
     std::fs::create_dir_all(program.path().join("data/2026-10-20/day.toml")).unwrap();
     let day = DateRange {
         from: DAY.into(),
         to: DAY.into(),
     };
-    let refused = find(&state, ALL, Some(&day)).unwrap_err();
-    assert!(refused.contains("2026-10-20"), "{refused}");
+    assert_eq!(find(&state, ALL, Some(&day)).unwrap()["orders"], 4);
 }
 
 /// A range finds the orders of its dates, both ends included; a range that runs backwards and a
@@ -166,64 +161,14 @@ fn assert_ranges(state: &AppState) {
     assert!(find(state, "name has \"x\"", None).is_err());
 }
 
-/// Select all but two picks the same orders as ticking those two; their reprint is written into
-/// today, listed there, and marks them in a new search and in Select all's count.
-fn assert_reprinted(state: &AppState, rows: &[Value]) {
-    let choice = |row: &Value| ReprintChoice {
-        day: DAY.into(),
-        order_id: row["order_id"].as_str().unwrap().into(),
-    };
-    let stop = AtomicBool::new(false);
-    let all = selection(state, &[], &stop, |_| {}).unwrap();
-    assert_eq!(json!(all), json!({ "orders": 4, "reprinted_before": 0 }));
-    let except: Vec<ReprintChoice> = rows[2..].iter().map(choice).collect();
-    let chosen = selected(state, &Selection::All { except }, &stop, |_| {}).unwrap();
-    let ticked: Vec<ReprintChoice> = rows[..2].iter().map(choice).collect();
-    let listed = Selection::Orders { orders: ticked };
-    assert_eq!(chosen, selected(state, &listed, &stop, |_| {}).unwrap());
-    let made = serde_json::to_value(reprint_orders(state, &chosen).unwrap()).unwrap();
-    assert_eq!(made["errors"], Value::Array(Vec::new()));
-    assert_eq!(made["made"]["file"], "Reprint 1 x2.pdf");
-    let today = crate::today().to_string();
-    assert_eq!(
-        made["made"]["day"],
-        today.as_str(),
-        "written into today, which Open shows"
-    );
-    let shown = serde_json::to_value(overview(state, &today).unwrap()).unwrap();
-    assert_eq!(shown["reprints"][0]["orders"], 2);
-    assert_eq!(shown["reprints"][0]["file"], "Reprint 1 x2.pdf");
-    assert!(Path::new(shown["reprints"][0]["path"].as_str().unwrap()).is_file());
-    let again = find(state, ALL, None).unwrap();
-    let before = selection(state, &[], &stop, |_| {}).unwrap();
-    assert_eq!(json!(before)["reprinted_before"], 2);
-    assert_eq!(
-        again["rows"][0]["reprints"][0]["number"], 1,
-        "the order printed again is marked"
-    );
-    assert_eq!(again["rows"][3]["reprints"], Value::Array(Vec::new()));
-    let listed = serde_json::to_value(reprinted_orders(state, &today, 1).unwrap()).unwrap();
-    assert_eq!(listed["orders"][0]["order_id"], rows[0]["order_id"]);
-    assert_eq!(listed["orders"][1]["found"]["group"], "1-Z");
-    assert!(reprinted_orders(state, &today, 2).is_err(), "no reprint 2");
-
-    let file = "Reprint 1 x2.pdf";
-    let path = Path::new(shown["reprints"][0]["path"].as_str().unwrap()).to_path_buf();
-    fs::remove_file(&path).unwrap();
-    let restored = serde_json::to_value(restore_file(state, &today, file).unwrap()).unwrap();
-    assert_eq!(restored["restored"], true, "{restored}");
-    assert!(path.is_file(), "written again from the input PDFs");
-    let shown = serde_json::to_value(overview(state, &today).unwrap()).unwrap();
-    assert_eq!(shown["reprints"][0]["orders"], 2, "the record unchanged");
-}
-
 /// A group PDF deleted from the date folder, its input there, is shown gone and written again.
 fn assert_restored(state: &AppState, output: &Path) {
     fs::remove_file(output.join(GROUP_FILE)).unwrap();
+    overview(state, "2026-10-09").unwrap();
     let missing = day(state);
     assert_eq!(
         missing["batches"][0]["pdfs"][0]["problem"], "gone",
-        "the reprint opened today, so the date is checked again when it opens"
+        "another date opened, so the date is checked again when it opens"
     );
     let found = find(state, ALL, None).unwrap();
     let row = &found["rows"][0];

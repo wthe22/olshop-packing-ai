@@ -20,8 +20,7 @@ use crate::day::{DAY_TOML, Day, ORDER_CONTENTS_TOML, ORDERS_CSV, texts};
 use crate::files::{files_in, write_replacing};
 
 pub use operation::{
-    Check, CheckedAccount, CheckedOrder, CopyIn, MakePdf, Operation, OperationKind, PdfSource,
-    Records,
+    Check, CheckedAccount, CopyIn, MakePdf, Operation, OperationKind, PdfSource, Records,
 };
 pub use progress::{Code, Step};
 pub use unfinished::{

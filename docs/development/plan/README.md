@@ -9,19 +9,21 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-18)
 
-- **Handoff of 2026-12-18 (latest) — v0.11.0-alpha.1 built for the owner's try.** On branch `v0.11`: the
-  read never stops to ask, each problem with **Fix** and warnings apart ([D-UI-49](../../software-design/decisions/ui-screens.md));
-  the Sort screen a rule to pick and groups to untick ([D-UI-50](../../software-design/decisions/ui-screens.md));
-  and the fixes from a walk of nine batches from empty parse rules (the owner's words: "test if parser is
-  blank, how pleasant/unpleasant the experience is to slowly populate"): the logo question laid out as the
-  other questions, forms drafted from the ID typed, short forms never reading a piece of another number.
-  What to try: `Packing-v0.11.0-alpha.1.7z` on a copy of the data folder: a batch with problems, **Fix**,
-  **Read labels**, then Sort. Where to answer: in chat, the walk's Q1 (a box round the logo asked, and
-  the courier question saying when two logos disagree) and Q2 (a line on the courier question pointing to
-  Parse rules for a courier with no logo); each answer goes into `decisions/`, unanswered into `questions/`.
-  `v0.11` goes into `main` once the owner has tried it.
+- **Handoff of 2026-12-18 (latest) — v0.11.0-alpha.2 for the owner's try.** On branch `v0.11`, besides
+  alpha.1's read and Sort screen: the walk's Q1 and Q2 as the owner answered ("q1 both"; on Q2, "there
+  should be a text where it says to permanently remember rules, change parse rules"): the logo question boxes
+  its logo, two logos that disagree are both named, a batch-only answer points to Parse rules
+  ([D-UI-51, D-UI-52](../../software-design/decisions/ui-screens.md)). Reprints are gone, at the owner's word
+  ([D-APP-69](../../software-design/decisions/app-features.md#d-app-69--no-reprints)): a label is printed
+  again by **Open** in Search and **Print** in the viewer; `day.toml` keeps an older version's reprints
+  unread until the date files' migration drops them. What to try: `Packing-v0.11.0-alpha.2.7z` on a copy of
+  the data folder: a batch with a logo question, then Search, **Open**, **Print**. Where to answer, in chat:
+  [Q-APP-32 and Q-APP-33](../../software-design/questions/app.md) (undoing a logo answered wrongly; the nine
+  gaps in setting parse rules from the app); each answer goes into `decisions/` and its question goes. `v0.11` goes into
+  `main` once the owner has tried it.
 - **Handoff of 2026-12-18 — the date files draft.** [day-toml-draft.md](../../reviews/day-toml-draft.md)
-  has the owner's answers to Q1 to Q5 (each as recommended). Q6 to Q8 can wait until the build. Nothing is
+  has the owner's answers to Q1 to Q5 (each as recommended). Q6 and Q8 can wait until the build; Q7
+  went with the reprints. Nothing is
   built until the owner says the draft is ready; then it goes into `software-design/data/` and `decisions/`.
   The reminders wait for the owner's own design: "for reminders i need to think about how it will work first
   in details" (2026-12-18).

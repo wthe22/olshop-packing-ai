@@ -31,7 +31,7 @@ A scope groups the documents of one part of the system. IDs carry it.
 |---|---|---|
 | LABEL | Reading labels and packing slips, courier deduction, label groups and order contents, the summary PDF | `software-design/labels/` |
 | RULES | `parser.toml` (couriers) and `config.toml` (accounts, sort rules) and the filter language | `software-design/rules-file/` |
-| APP | Architecture, accounts, the data folder and a date's files, save, revert and amend, the verifier, reprint, the program folder | `software-design/app/`, `software-design/data/`, `software-design/workflow/` |
+| APP | Architecture, accounts, the data folder and a date's files, save, revert and amend, the verifier, search, the program folder | `software-design/app/`, `software-design/data/`, `software-design/workflow/` |
 | UI | The window and every screen | `software-design/ui/` |
 
 | ID | Meaning | Lives in |

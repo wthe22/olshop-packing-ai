@@ -18,7 +18,6 @@ const CONTENTS: &str = "order-contents.toml";
 pub(crate) struct DateFiles {
     pub inputs: BTreeMap<u8, Input>,
     batches: Vec<BatchToml>,
-    pub reprints: Vec<Reprint>,
     pub orders: Vec<Order>,
     contents: BTreeMap<u16, Content>,
 }
@@ -29,8 +28,6 @@ struct DayToml {
     input_pdfs: BTreeMap<String, InputToml>,
     #[serde(default)]
     label_batches: Vec<BatchToml>,
-    #[serde(default)]
-    reprints: Vec<Reprint>,
 }
 
 #[derive(Deserialize)]
@@ -56,13 +53,6 @@ struct BatchToml {
 struct GroupToml {
     code: String,
     output_path: String,
-}
-
-#[derive(Deserialize)]
-pub(crate) struct Reprint {
-    pub number: u8,
-    pub output_path: String,
-    pub order_ids: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -107,7 +97,6 @@ impl DateFiles {
         Ok(Some(Self {
             inputs,
             batches: day.label_batches,
-            reprints: day.reprints,
             orders,
             contents: by_id,
         }))

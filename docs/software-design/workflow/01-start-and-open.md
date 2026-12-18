@@ -21,7 +21,7 @@
 7. **Accounts.** Read `accounts` of `config.toml` ([accounts](../app/accounts.md#the-accounts-file));
    none is no stop: the first read asks.
 8. **Each date's summary.** Read the `day.toml` alone of each date of this month and of the open date's
-   month, on its own thread; the other dates when needed ([reprint](../app/reprint.md#reading-the-dates)).
+   month, on its own thread; the other dates when needed ([search](../app/search.md#reading-the-dates)).
 
 **Stops:** `parser.toml` or `config.toml` that does not parse (its name, line and column); a data folder that cannot be
 written. Each offers **Open read-only** (step 2).
@@ -35,7 +35,7 @@ Today's date (the PC's date) at start; another from the [panel](../ui/panel.md),
 1. **Hashes** of `orders.csv` and `order-contents.toml` compared with `day.toml`; a changed or missing one
    is named ([D-APP-40](../decisions/date-files.md)).
 2. **Read** `day.toml`, `orders.csv` and `order-contents.toml`. The result: the live batches with their
-   orders, groups, files, Sent times and printed ticks; the inputs table; the reprints; the next batch number
+   orders, groups, files, Sent times and printed ticks; the inputs table; the next batch number
    (highest live + 1) and the next `PdfID` (highest held + 1).
 3. **Inputs**: SHA-256 of every input of a live batch, compared with `hash_sha256`.
 4. **Outputs**: each output of a live batch exists; a missing one is marked *⚠ missing*.
@@ -52,7 +52,7 @@ opened again whenever the seal on `day.toml`'s last line changed: another copy c
 that one file names and another lacks. The date opens for viewing only, with the file and line named; the app
 writes nothing to it and repairs nothing.
 
-**Warnings:** an input missing (named; an amend, reprint, read again or missing output that needs it
+**Warnings:** an input missing (named; an amend, read again or missing output that needs it
 stops) or changed (named, and used as it is, [D-APP-68](../decisions/date-files.md)); `orders.csv` or `order-contents.toml` changed (read as it is); an output missing (*⚠ missing* on its card; **Open** and **Print** write it again).
 
 **Keeps:** I6, I7, I8, I9, I10 — every decision below is taken from these files.

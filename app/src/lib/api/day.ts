@@ -88,7 +88,6 @@ export interface DayOverview {
   damage: string | null;
   // Data of older versions in the data folder, which is not read.
   older: OlderData[];
-  reprints: ReprintRow[];
   // The date's files changed outside the program or missing.
   files: FilesNote;
 }
@@ -133,16 +132,6 @@ export interface OlderData {
   version: string;
   // The files and folders that show it; a folder's name ends in `\`.
   names: string[];
-}
-
-// One reprint made on the date.
-export interface ReprintRow {
-  number: number;
-  // `HH:MM` of its file; null when the file is not there.
-  time: string | null;
-  file: string;
-  orders: number;
-  path: string;
 }
 
 export const dayOverview = (day: string): Promise<DayOverview> =>

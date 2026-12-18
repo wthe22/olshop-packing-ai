@@ -16,7 +16,7 @@ it, a write waiting for the other's lock and a date viewed meanwhile opened agai
 listed; the repeat fixture read and saved through the commands gives the same Day screen after a restart;
 Sent, Printed, an amend and a revert committing the date; a one-off group, a rename and a skip changing this
 batch only; a label order changed for one batch making it *Custom* and its amend sorting as saved; the newest batch's sort rule preselected and its files *used in batch 1*; a logo answer remembered
-in the rules; a saved order found, reprinted, and a lost output written again; **Open** writing a deleted
+in the rules; a saved order found and a lost output written again; **Open** writing a deleted
 summary again; the panel's dates with their orders; *Keep the last copies* and a repeat left out whole saved;
 a sort rule saved with the file's comments kept and the open plan following it; a changed file accepted or
 kept read only, and a deleted `orders.csv` named and read again from the labels through the commands; the
@@ -32,9 +32,9 @@ command; Read labels again asked first with its steps; the Check data page (ever
 first after the sort rules, **Stop**, **Fix** asked first writing the legacy order in and reading labels
 only where orders differ, then checked again, no check or second fix while it runs, nothing fixed
 read-only, the sort rules and a date to fix unfolded); Print, the Sent
-mark's ✕ and the printed tick; the Day card's left-out lines and reprints; Search (the boxes as filter text,
-the rows, a tick and *Select all results*, a click that ticks and a drag or double click that does not, the
-courier list, **Reprint** written or refused, an index still being built asked again); the Accounts screen (a
+mark's ✕ and the printed tick; the Day card's left-out lines; Search (the boxes as filter text,
+the rows, a click that opens details and a drag or double click that does not, the
+courier list, **Open** on an order, an index still being built asked again); the Accounts screen (a
 rename or a shop refused, a delete asked first, the shop prompt's rows); repeated orders (the copies left out by file, a
 changed order waiting for its pick and *Continue* once it has one, files with the same orders
 naming each other until one is taken off, the Sort screen's list of copies left out, the file lines, the route file

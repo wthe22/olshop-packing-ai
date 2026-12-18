@@ -1,7 +1,6 @@
 //! The batch steps on the repeat fixture (an order printed twice in a row, an order in both
 //! inputs): read → plan → save → verify → reopen, a second read of the same files, revert, the
-//! marks, amend, a finding that stops the save until *Save anyway*, reprint, restore and the shop
-//! prompt.
+//! marks, amend, a finding that stops the save until *Save anyway*, restore and the shop prompt.
 //!
 //! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
 
@@ -13,10 +12,9 @@ use std::sync::mpsc;
 
 use jiff::civil::date;
 use packing_batch::{
-    BatchError, Draft, ReadRequest, ReprintOutcome, ReprintRequest, RestoreOutcome, RestoreRequest,
-    RevertedPdfs, SaveOutcome, SaveRequest, Saved, SummaryOutcome, SummaryRequest, amend,
-    check_files, read_draft, reprint, restore, restore_reprint, revert, save, save_summary,
-    set_printed, set_sent,
+    BatchError, Draft, ReadRequest, RestoreOutcome, RestoreRequest, RevertedPdfs, SaveOutcome,
+    SaveRequest, Saved, SummaryOutcome, SummaryRequest, amend, check_files, read_draft, restore,
+    revert, save, save_summary, set_printed, set_sent,
 };
 use packing_engine::account_questions::ShopQuestion;
 use packing_engine::accounts::{Account, ShopAccount, add_shop};
@@ -371,78 +369,6 @@ fn a_finding_stops_the_save_until_save_anyway() {
     assert_eq!(
         day.files.day().live[&record.batch].saved.errors,
         record.errors
-    );
-}
-
-#[test]
-fn a_reprint_writes_the_chosen_orders_pages_into_today_in_printing_order() {
-    let Some(mut day) = day("batch-reprint") else {
-        return skipped();
-    };
-    let draft = day.read_inputs().unwrap();
-    let record = saved(day.save(&draft, false)).record;
-    let saved_on = day.folder.date();
-    let chosen: Vec<(jiff::civil::Date, OrderId)> = record
-        .orders
-        .iter()
-        .rev()
-        .take(2)
-        .map(|order| (saved_on, order.order_id.clone()))
-        .collect();
-
-    let today = DateFolder::new(day._data.path(), date(2026, 10, 9));
-    let mut files = open_date(&today).unwrap().files;
-    let request = ReprintRequest {
-        worker: &day.worker,
-        data_dir: day._data.path(),
-        orders: &chosen,
-    };
-    let made = match reprint(&request, &mut files).unwrap() {
-        ReprintOutcome::Made(made) => made,
-        ReprintOutcome::Findings(findings) => panic!("the verifier found {findings:?}"),
-    };
-    assert_eq!(made.number, 1);
-    assert_eq!(made.file, "Reprint 1 x2.pdf");
-    let in_order: Vec<&OrderId> = record
-        .orders
-        .iter()
-        .rev()
-        .take(2)
-        .rev()
-        .map(|o| &o.order_id)
-        .collect();
-    let reprinted: Vec<&OrderId> = made.order_ids.iter().collect();
-    assert_eq!(reprinted, in_order, "their original printing order");
-    assert!(today.dir().join(&made.file).is_file());
-    fs::remove_file(today.dir().join(&made.file)).unwrap();
-    let mut files = open_date(&today).unwrap().files;
-    match restore_reprint(&request, &mut files, made.number).unwrap() {
-        ReprintOutcome::Made(again) => assert_eq!(again, made),
-        ReprintOutcome::Findings(findings) => panic!("the verifier found {findings:?}"),
-    }
-    assert!(
-        today.dir().join(&made.file).is_file(),
-        "written again from the label PDFs"
-    );
-    let reprints = &open_date(&today).unwrap().files.day().reprints.clone();
-    assert_eq!(reprints, &[made]);
-    assert_eq!(
-        day.files.day().live[&record.batch].saved,
-        record,
-        "no batch changes"
-    );
-
-    let unknown = [(saved_on, OrderId::new("580000000000000999"))];
-    let refused = reprint(
-        &ReprintRequest {
-            orders: &unknown,
-            ..request
-        },
-        &mut files,
-    );
-    assert!(
-        matches!(refused, Err(BatchError::NotSaved { .. })),
-        "{refused:?}"
     );
 }
 

@@ -63,23 +63,15 @@ export interface SearchRow {
   input_hash: string;
   input_first_page: number;
   input_last_page: number;
-  // The reprints that printed it again, oldest first.
-  reprints: ReprintMark[];
-  // Its date is archived: it has no tick and no *Open*.
+  // Its date is archived: it has no *Open*.
   archived: boolean;
-  // A newer batch of its date saved the order again, its shipping changed: this copy has no tick.
+  // A newer batch of its date saved the order again, its shipping changed: that batch, marked on
+  // this older copy.
   saved_again: number | null;
   // Its group PDF is not in the date folder (Archive's *Output PDFs only*): *Open* shows its label
   // PDF, `stored_input`, at its first page there.
   opens_input: boolean;
   stored_input: string;
-}
-
-// A reprint that printed an order again.
-export interface ReprintMark {
-  // The date the reprint was made on.
-  day: string;
-  number: number;
 }
 
 // How far a page has come: the dates read of all, and the orders it adds to the list.
@@ -91,9 +83,8 @@ export interface SearchNews {
 
 // Where a search stands after a page.
 export interface SearchPage {
-  // The orders found so far, the ones a tick can take among them, and their batches.
+  // The orders found so far, and their batches.
   found: number;
-  tickable: number;
   batches: number;
   // Every date is read: `found` is the whole result.
   finished: boolean;
@@ -120,66 +111,12 @@ export const searchOrders = (
 export const searchMore = (onNews: (news: SearchNews) => void): Promise<SearchPage> =>
   invoke("search_more", { news: channel(onNews) });
 
-// **Cancel**: the running search, export or reprint stops.
+// **Cancel**: the running search or export stops.
 export const cancelSearch = (): Promise<void> => invoke("search_cancel");
 
 // Search closed: the back end drops its search.
 export const closeSearch = (): Promise<void> => invoke("search_close");
 
-// One ticked row: the order and the date it was saved on.
-export interface ReprintChoice {
-  day: string;
-  order_id: string;
-}
-
-// The orders a reprint prints: the ones ticked, or under **Select all** every order the search finds
-// that a tick can take, but the ones unticked.
-export type Selection = { kind: "orders"; orders: ReprintChoice[] } | { kind: "all"; except: ReprintChoice[] };
-
-// How many orders **Select all** takes, and how many of them were printed again before.
-export interface SelectionCount {
-  orders: number;
-  reprinted_before: number;
-}
-
-// **Select all**'s count before a reprint; `onProgress` is told each date read.
-export const searchSelection = (
-  except: ReprintChoice[],
-  onProgress: (progress: Progress) => void,
-): Promise<SelectionCount> => invoke("search_selection", { except, progress: channel(onProgress) });
-
-export interface ReprintMade {
-  number: number;
-  // The date it was written into: today's.
-  day: string;
-  file: string;
-  orders: number;
-}
-
-// What **Reprint** did: the file written into today, or the verifier's findings (nothing kept).
-export interface ReprintResult {
-  made: ReprintMade | null;
-  errors: string[];
-}
-
 // **Export**: every order the search finds, written into `path`; `onProgress` is told each date.
 export const exportCsv = (path: string, onProgress: (progress: Progress) => void): Promise<void> =>
   invoke("search_export", { path, progress: channel(onProgress) });
-
-export const reprint = (selection: Selection, onProgress: (progress: Progress) => void): Promise<ReprintResult> =>
-  invoke("reprint", { selection, progress: channel(onProgress) });
-
-// An order of a reprint: the newest live order of that ID on the reprint's date or before; `null`
-// once no live batch holds it (its batch was reverted since).
-export interface ReprintedOrder {
-  order_id: string;
-  found: SearchRow | null;
-}
-
-export interface ReprintedOrders {
-  orders: ReprintedOrder[];
-}
-
-// The orders of reprint `number` of `day`, for the Day screen's *Orders ▸*.
-export const reprintedOrders = (day: string, number: number): Promise<ReprintedOrders> =>
-  invoke("reprint_orders_of", { day, number });

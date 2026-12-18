@@ -23,7 +23,7 @@ When a date's files are changed, missing or older than this version. The files t
 set because of this", then "i mean data file like day.toml or something", and all three when asked.
 
 **Applies to.** [save › When a date opens](../data/save.md#when-a-date-opens), [Day](../ui/day.md),
-[files](../data/files.md), [verification](../app/verification.md), [reprint](../app/reprint.md). It changes
+[files](../data/files.md), [verification](../app/verification.md), [search](../app/search.md). It changes
 D-APP-40: its **Accept** is gone.
 
 ## D-APP-40 — A changed or missing file: Accept, Read only or Read labels again
@@ -74,7 +74,7 @@ and [D-APP-43](#d-app-43--archive-deletes-a-dates-pdfs-and-keeps-its-data-one-pa
 
 ## D-APP-56 — Each change in a working folder of its own; one that did not finish is always asked about
 
-**Decision.**
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)*
 1. Every change of a date is carried out in `working\{date}_{batch}\` of the data folder
    (`working\{date}\` for a change of no batch), never in the date folder. One change a date at a time.
 2. `operation.toml` is written first, whole, and never changed: everything the change needs, so that it
@@ -104,7 +104,7 @@ An undo leaves no gap in the input numbers. A reprint's orders must stay where i
 
 ## D-APP-55 — Cleanup: known PDFs only, two buttons, no summary PDF at save
 
-**Decision.** *(Settings' row and its question are changed by [D-APP-57](#d-app-57--old-dates-lose-only-their-output-pdfs-on-their-own-by-a-number-in-configtoml).)*
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* *(Settings' row and its question are changed by [D-APP-57](#d-app-57--old-dates-lose-only-their-output-pdfs-on-their-own-by-a-number-in-configtoml).)*
 1. The Archive page is **Cleanup** (panel button *Cleanup*, trash icon). The word archive is gone from the
    screens: a date whose PDFs were all deleted says *All PDFs deleted*; one whose output PDFs were deleted,
    *Output PDFs deleted* (Cleanup page). Settings reads *Delete all PDFs of dates older than [60] days*, hint
@@ -154,11 +154,11 @@ choice and Day line; [D-APP-16](app-features.md)'s summary PDF at save.
 **Applies to.** [cleanup](../app/archive.md), [Cleanup](../ui/archive.md), [Day](../ui/day.md),
 [panel](../ui/panel.md), [Search](../ui/search.md), [Settings](../ui/settings.md),
 [summary PDF](../labels/summary-pdf.md), [verification](../app/verification.md),
-[reprint](../app/reprint.md#a-missing-output).
+[search](../app/search.md#a-missing-output).
 
 ## D-APP-54 — Archive may delete the output PDFs only; the records stay the truth
 
-**Decision.** *(The foot choice and the Day line are changed by [D-APP-55](#d-app-55--cleanup-known-pdfs-only-two-buttons-no-summary-pdf-at-save); *Automatic* by [D-APP-57](#d-app-57--old-dates-lose-only-their-output-pdfs-on-their-own-by-a-number-in-configtoml).)* The Archive page's foot has a choice beside **Archive**: *All PDFs* · *Output PDFs only*.
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* *(The foot choice and the Day line are changed by [D-APP-55](#d-app-55--cleanup-known-pdfs-only-two-buttons-no-summary-pdf-at-save); *Automatic* by [D-APP-57](#d-app-57--old-dates-lose-only-their-output-pdfs-on-their-own-by-a-number-in-configtoml).)* The Archive page's foot has a choice beside **Archive**: *All PDFs* · *Output PDFs only*.
 *Output PDFs only* deletes every PDF of the ticked dates but their input PDFs: the group PDFs, summary PDFs,
 reprints and day summaries. *Automatic* always deletes every PDF. Nothing is stored to say so: a date that
 is not archived and holds none of its live batches' outputs shows that its output PDFs were removed, and no
@@ -174,7 +174,7 @@ On Check data: "the main purpose of check / fix data is to fix records like orde
 order-content.csv. output pdf is not important and can be reconstructed from day.toml at any time."
 
 **Applies to.** [archive](../app/archive.md), [Archive](../ui/archive.md), [Day](../ui/day.md),
-[Search](../ui/search.md), [reprint › A missing output](../app/reprint.md#a-missing-output),
+[Search](../ui/search.md), [search › A missing output](../app/search.md#a-missing-output),
 [verification](../app/verification.md#what-it-checks-when-labels-are-read-again).
 
 ## D-APP-63 — Check all carries on after Stop; Name checks no date

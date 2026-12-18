@@ -1,6 +1,6 @@
 // The Search screen's state against a faked back end: the boxes become filter text, the rows come a
-// page at a time, a tick and *Select all* choose orders, **Reprint** writes them or shows why
-// nothing was kept, and **Export** and **Cancel** run with their progress.
+// page at a time, a click opens a card's details, and **Export** and **Cancel** run with their
+// progress.
 //
 // Run in `app/`: `npm test`.
 
@@ -9,9 +9,8 @@ import assert from "node:assert/strict";
 
 import { useBackend } from "./backend.mjs";
 import { searchSummary, texts } from "../src/texts.ts";
-import { answerQuestions } from "./answers.mjs";
 
-const { Search, detailLines, itemsText, reprintedMark, totalLine } = await import("../src/lib/search.svelte.ts");
+const { Search, detailLines, totalLine } = await import("../src/lib/search.svelte.ts");
 
 const row = (order_id, group = "1-A") => ({
   day: "2026-10-07",
@@ -25,14 +24,12 @@ const row = (order_id, group = "1-A") => ({
   batch: 1,
   group,
   file: `${group} Sepatu x2.pdf`,
-  reprints: [],
   archived: false,
   saved_again: null,
 });
 
 const page = (found, more = false, finished = !more) => ({
   found,
-  tickable: found,
   batches: 1,
   finished,
   more,
@@ -47,73 +44,26 @@ const sends = (rows, answer) => (args) => {
 const two = [row("580000000000000042"), row("580000000000000057")];
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-test("the result line, a row's items and the fixed texts", () => {
+test("the result line and the fixed texts", () => {
   const words = texts.search;
   assert.equal(searchSummary(1, 1), "1 order in 1 batch");
   assert.equal(searchSummary(3, 2), "3 orders in 2 batches");
   assert.deepEqual([words.foundSoFar(200), words.foundSoFar(1200)], ["200+ orders found", "1,200+ orders found"]);
   assert.equal(words.cancelledAfter(37), "Search cancelled: 37 orders found");
-  assert.equal(itemsText(row("580000000000000042")), "Sepatu ×2, Spion Beat ×1");
-  assert.deepEqual([words.reprint, words.made(1, 2)], ["Reprint", "Reprint 1 written: 2 orders."]);
   assert.equal(words.noMatch, "No saved order matches.");
   assert.equal(texts.nav.search, "Search");
   assert.deepEqual(
-    [words.selected(2, 3, true), words.selected(2, 200, false), words.allSelected(0), words.allSelected(2)],
-    ["2 of 3 selected", "2 of 200+ selected", "All selected", "All but 2 selected"],
+    [words.progress("search", 0, 0), words.progress("search", 2, 31), words.progress("export", 2, 31)],
+    ["Searching", "Searching: date 2 of 31", "Exporting: date 2 of 31"],
   );
-  assert.deepEqual(
-    [words.reprintedBefore(1), words.reprintedBefore(2)],
-    ["1 of them was reprinted before", "2 of them were reprinted before"],
-  );
-  assert.deepEqual(
-    [words.askAgain(1, 3), words.askAgain(2, 3)],
-    [
-      { title: "Reprint 3 orders?", body: "1 of them was reprinted before.", ok: "Reprint" },
-      { title: "Reprint 3 orders?", body: "2 of them were reprinted before.", ok: "Reprint" },
-    ],
-  );
-  assert.deepEqual(
-    [words.askAll(1200, 0).body, words.askAll(1200, 3).body],
-    ["Every order found is printed again.", "Every order found is printed again; 3 of them were reprinted before."],
-  );
-  assert.deepEqual(
-    [
-      words.progress("search", 0, 0),
-      words.progress("search", 2, 31),
-      words.progress("export", 2, 31),
-      words.progress("count", 2, 31),
-      words.progress("reprint", 2, 31),
-      words.progress("reprint", 31, 31),
-    ],
-    [
-      "Searching",
-      "Searching: date 2 of 31",
-      "Exporting: date 2 of 31",
-      "Counting the orders: date 2 of 31",
-      "Gathering the orders: date 2 of 31",
-      "Writing the reprint",
-    ],
-  );
-  assert.equal(reprintedMark(row("580000000000000042")), null);
-  const twice = { ...row("580000000000000042"), reprints: [{ day: "2026-10-07", number: 1 }, { day: "2026-10-08", number: 2 }] };
-  assert.deepEqual(reprintedMark(twice), {
-    text: "Reprinted 2×",
-    title: "Reprint 1 on Wed, 7 Oct\nReprint 2 on Thu, 8 Oct",
-  });
 });
 
-test("a search finds rows, ticks choose them and Reprint writes them into today", async () => {
-  let reprinted = 0;
-  let refused = false;
+test("a search finds the rows the boxes match on the dates chosen", async () => {
   const calls = useBackend({
     tree_to_filter: () => 'tracking_id starts_with "JY"',
     search_orders: sends(two, page(2)),
-    reprint: (args) =>
-      refused
-        ? { made: null, errors: ["page 2 of the reprint is not the source page."] }
-        : { made: { number: 1, file: "Reprint 1 x2.pdf", path: "C:/r.pdf", orders: args.selection.orders.length }, errors: [] },
   });
-  const search = new Search(() => "2026-10-07", () => "2026-10-27", () => (reprinted += 1));
+  const search = new Search(() => "2026-10-07", () => "2026-10-27");
   const boxes = search.tree.root.children.map((box) => [box.field, box.operator, box.value]);
   assert.deepEqual(
     boxes,
@@ -131,45 +81,13 @@ test("a search finds rows, ticks choose them and Reprint writes them into today"
   ]);
   assert.deepEqual([search.page.found, search.rows.length, search.running], [2, 2, null]);
 
-  search.toggle(search.rows[1]);
-  assert.equal(search.isTicked(search.rows[1]), true);
-  assert.equal(search.selectedText(), "1 of 2 selected");
-  search.toggle(search.rows[0]);
   search.toggleTrace(search.rows[0]);
   assert.equal(search.isTraced(search.rows[0]), true);
 
-  await search.reprint();
-  const selection = calls.findLast((call) => call.command === "reprint").args.selection;
-  assert.deepEqual(selection, {
-    kind: "orders",
-    orders: [
-      { day: "2026-10-07", order_id: "580000000000000057" },
-      { day: "2026-10-07", order_id: "580000000000000042" },
-    ],
-  });
-  assert.equal(search.made.orders, 2);
-  assert.equal(reprinted, 1, "the Day screen and the panel recount");
-  assert.equal(search.ticked.size, 0, "the ticks clear once written");
-  assert.equal(
-    calls.filter((call) => !call.command.startsWith("plugin:")).at(-1).command,
-    "search_orders",
-    "the rows are searched again for their marks",
-  );
-  assert.notEqual(search.made, null, "the written line stays");
-
-  refused = true;
-  search.toggle(search.rows[0]);
-  await search.reprint();
-  assert.equal(search.made, null);
-  assert.deepEqual(search.findings, ["page 2 of the reprint is not the source page."]);
-  assert.equal(reprinted, 1, "nothing was kept, nothing to recount");
-
-  // A change of dates clears the rows, so they always match what is shown.
+  // A change of dates clears the rows and the open details, so they always match what is shown.
   search.setPreset("month");
-  assert.deepEqual([search.page, search.rows], [null, []]);
+  assert.deepEqual([search.page, search.rows, search.traced.size], [null, [], 0]);
   assert.deepEqual(search.range, { from: "2026-09-28", to: "2026-10-27" }, "thirty dates ending today");
-  await search.reprint();
-  assert.equal(calls.filter((call) => call.command === "reprint").length, 2, "no rows, no reprint");
 
   // *All days* sends no range; *Custom range* finds the dates shown before again.
   search.setPreset("all");
@@ -194,7 +112,7 @@ test("a filter that does not parse shows its error", async () => {
       throw "line 1, col 13: a value is missing";
     },
   });
-  const broken = new Search(() => "2026-10-07", () => "2026-10-27", () => {});
+  const broken = new Search(() => "2026-10-07", () => "2026-10-27");
   await broken.run();
   assert.equal(broken.error, "line 1, col 13: a value is missing");
   assert.equal(broken.busy, false);
@@ -211,7 +129,7 @@ test("Cancel stops a search: the rows it handed over stay and no more come", asy
     },
     search_cancel: () => null,
   });
-  const search = new Search(() => "2026-10-07", () => "2026-10-27", () => {});
+  const search = new Search(() => "2026-10-07", () => "2026-10-27");
   const running = search.run();
   await tick();
   assert.equal(search.running, "search");
@@ -227,8 +145,6 @@ test("Cancel stops a search: the rows it handed over stay and no more come", asy
   answer.reject("The search was stopped.");
   await running;
   assert.deepEqual([search.rows.length, search.error], [2, null], "a stopped search's news and error are dropped");
-  search.selectAll(true);
-  assert.deepEqual([search.all, search.ticked.size, search.allTicked()], [false, 2, true], "Select all ticks the rows shown");
 
   // Cancelled before a row came, it shows nothing; a change of the boxes stops a search too.
   const empty = search.run();
@@ -246,7 +162,7 @@ test("Cancel stops a search: the rows it handed over stay and no more come", asy
   assert.equal(search.page, null);
 });
 
-test("the next page comes as the list nears its end; the dates still to read say 100+ found", async () => {
+test("the next page comes as the list nears its end, and none once none are left", async () => {
   const many = (from, n) => Array.from({ length: n }, (_, i) => row(`5800000000000${String(from + i).padStart(5, "0")}`));
   const pages = [
     [many(100, 100), page(250, true, true)],
@@ -257,54 +173,16 @@ test("the next page comes as the list nears its end; the dates still to read say
     search_orders: sends(many(0, 100), page(200, true, false)),
     search_more: (args) => sends(...pages.shift())(args),
   });
-  const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
+  const search = new Search(() => "2026-10-07", () => "2026-10-07");
   await search.run();
   assert.deepEqual([search.rows.length, search.page.more, search.page.finished], [100, true, false]);
-  search.selectAll(true);
-  assert.equal(search.isTicked(search.rows[99]), true);
-  assert.equal(search.selectedText(), "All selected", "the count is not known until every date is read");
   await search.showMore();
-  assert.equal(search.rows.length, 200);
-  assert.equal(search.isTicked(search.rows[150]), true, "Select all takes the rows handed over later too");
-  search.toggle(search.rows[150]);
-  assert.deepEqual([search.someTicked(), search.selectedText()], [true, "249 of 250 selected"]);
+  assert.deepEqual([search.rows.length, search.page.found, search.page.finished], [200, 250, true]);
 
   await search.showMore();
   assert.deepEqual([search.rows.length, search.page.more], [250, false]);
   await search.showMore();
   assert.equal(calls.filter((call) => call.command === "search_more").length, 2, "none asked for once none are left");
-});
-
-test("Select all reprints every order found but the ones unticked, counted first", async () => {
-  let answer = true;
-  const asked = answerQuestions(() => answer);
-  const calls = useBackend({
-    tree_to_filter: () => "",
-    search_orders: sends(two, page(1200, true, false)),
-    search_selection: (args) => {
-      args.progress.onmessage({ done: 1, all: 2 });
-      return { orders: 1199, reprinted_before: 3 };
-    },
-    reprint: () => ({ made: { number: 1, file: "Reprint 1 x1199.pdf", path: "C:/r.pdf", orders: 1199 }, errors: [] }),
-  });
-  const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
-  await search.run();
-  search.selectAll(true);
-  search.toggle(search.rows[0]);
-  assert.equal(search.selectedText(), "All but 1 selected");
-  assert.equal(search.reprintedBefore(), null, "counted over every date when Reprint is pressed");
-
-  answer = false;
-  await search.reprint();
-  const except = [{ day: "2026-10-07", order_id: "580000000000000042" }];
-  assert.deepEqual(calls.findLast((call) => call.command === "search_selection").args.except, except);
-  assert.deepEqual(asked.at(-1), texts.search.askAll(1199, 3));
-  assert.equal(calls.some((call) => call.command === "reprint"), false, "Cancel prints nothing");
-
-  answer = true;
-  await search.reprint();
-  assert.deepEqual(calls.findLast((call) => call.command === "reprint").args.selection, { kind: "all", except });
-  assert.equal(search.made.orders, 1199);
 });
 
 test("Export writes every order found into the file chosen, with its progress", async () => {
@@ -318,7 +196,7 @@ test("Export writes every order found into the file chosen, with its progress", 
       return null;
     },
   });
-  const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
+  const search = new Search(() => "2026-10-07", () => "2026-10-07");
   await search.exportCsv();
   assert.equal(calls.some((call) => call.command === "plugin:dialog|save"), false, "nothing found, nothing to export");
   await search.run();
@@ -330,44 +208,13 @@ test("Export writes every order found into the file chosen, with its progress", 
   assert.equal(calls.filter((call) => call.command === "search_export").length, 1, "no file chosen, none written");
 });
 
-test("one order found is ticked; an order reprinted before is printed again only when the owner says so", async () => {
-  let answer = false;
-  const asked = answerQuestions(() => answer);
-  const before = { ...row("580000000000000042"), reprints: [{ day: "2026-10-07", number: 1 }] };
-  const calls = useBackend({
-    tree_to_filter: () => 'tracking_id starts_with "JY0000001234"',
-    search_orders: sends([before], page(1)),
-    reprint: () => ({ made: { number: 2, file: "Reprint 2 x1.pdf", path: "C:/r.pdf", orders: 1 }, errors: [] }),
-  });
-  const search = new Search(() => "2026-10-07", () => "2026-10-27", () => {});
-  await search.run();
-  assert.equal(search.isTicked(before), true, "a scanned tracking ID is one click from its reprint");
-  assert.equal(search.reprintedBefore(), 1);
-  assert.equal(search.someTicked(), false, "all of one is not some");
-
-  await search.reprint();
-  assert.deepEqual(asked, [{ title: "Reprint 1 order?", body: "It was reprinted before.", ok: "Reprint" }]);
-  assert.equal(calls.some((call) => call.command === "reprint"), false, "Cancel prints nothing");
-  assert.equal(search.isTicked(before), true, "the tick stays for another try");
-
-  answer = true;
-  await search.reprint();
-  assert.equal(calls.filter((call) => call.command === "reprint").length, 1);
-  assert.equal(search.made.number, 2);
-
-  search.selectAll(true);
-  search.clear();
-  assert.deepEqual([search.all, search.ticked.size, search.anyTicked()], [false, 0, false]);
-});
-
-test("a click on a card opens its details and ticks nothing; a drag or a double click selects its text", async () => {
+test("a click on a card opens its details; a drag or a double click selects its text", async () => {
   useBackend({ tree_to_filter: () => "", search_orders: sends(two, page(2)) });
-  const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
+  const search = new Search(() => "2026-10-07", () => "2026-10-07");
   await search.run();
   const [first, second] = search.rows;
   search.clickCard(first, 1, false);
   assert.equal(search.isTraced(first), true, "a click opens the details");
-  assert.equal(search.isTicked(first), false, "only the tick ticks");
   search.clickCard(first, 1, true);
   assert.equal(search.isTraced(first), true, "a drag that selected text leaves them open");
   search.clickCard(second, 1, false);
@@ -384,7 +231,7 @@ test("a click on a card opens its details and ticks nothing; a drag or a double 
 test("the Courier box lists the couriers of the rules, and a card names its page", async () => {
   const couriers = [{ code: "jnt", name: "J&T Express" }];
   useBackend({ rules_list: () => ({ rules: ["default"], text: "", couriers, draft_rule: null }) });
-  const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
+  const search = new Search(() => "2026-10-07", () => "2026-10-07");
   await search.loadCouriers();
   assert.deepEqual(search.couriers, couriers);
   assert.deepEqual(
@@ -409,8 +256,6 @@ test("a card shows the Qty Total only when it says more; its details say what th
     area: { province: "JAWA BARAT", city: "KOTA CONTOH", district: null },
     weight: "not_printed",
   };
-  assert.equal(itemsText(order), "Spion Beat — honda ×2");
-
   assert.equal(totalLine(order), null, "one line of the whole total says it already");
   assert.equal(totalLine({ ...order, total_quantity: 3 }), 3, "a total its line does not add up to");
   assert.equal(totalLine({ ...row("580000000000000042"), total_quantity: null }), null, "no Qty Total printed");
@@ -435,12 +280,12 @@ test("a card shows the Qty Total only when it says more; its details say what th
 
 test("Search opens again with the boxes it was left with, the dates the last 7 days; Reset starts over", () => {
   useBackend({});
-  const first = new Search(() => "2026-10-07", () => "2026-10-27", () => {});
+  const first = new Search(() => "2026-10-07", () => "2026-10-27");
   first.reset();
   first.tree.root.children[0].value = "JY0000001234";
   first.setPreset("all");
 
-  const again = new Search(() => "2026-10-08", () => "2026-10-27", () => {});
+  const again = new Search(() => "2026-10-08", () => "2026-10-27");
   assert.equal(again.tree.root.children[0].value, "JY0000001234", "the boxes are kept");
   assert.equal(again.preset, "week", "the dates are not");
   assert.deepEqual(again.range, { from: "2026-10-21", to: "2026-10-27" });
@@ -451,37 +296,13 @@ test("Search opens again with the boxes it was left with, the dates the last 7 d
   assert.deepEqual([again.tree.root.children.length, box.field, box.operator, box.value], [2, "order_id", "contains", ""]);
   assert.equal(again.preset, "week");
   assert.equal(again.page, null);
-  const third = new Search(() => "2026-10-08", () => "2026-10-27", () => {});
+  const third = new Search(() => "2026-10-08", () => "2026-10-27");
   assert.equal(third.tree.root.children[0].value, "", "what Reset left is kept");
-});
-
-test("an order of an archived date takes no tick: Select all passes it over, one found is not ticked", async () => {
-  const archived = { ...row("580000000000000099"), archived: true };
-  useBackend({ tree_to_filter: () => "", search_orders: sends([...two, archived], { ...page(3), tickable: 2 }) });
-  const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
-  await search.run();
-  search.selectAll(true);
-  assert.equal(search.isTicked(archived), false);
-  assert.deepEqual([search.allTicked(), search.selectedText()], [true, "2 of 3 selected"]);
-
-  useBackend({ tree_to_filter: () => "", search_orders: sends([archived], { ...page(1), tickable: 0 }) });
-  await search.run();
-  assert.equal(search.ticked.size, 0);
-});
-
-test("the older copy of an order saved again takes no tick: Select all passes it over", async () => {
-  const older = { ...row("580000000000000099"), saved_again: 2 };
-  useBackend({ tree_to_filter: () => "", search_orders: sends([...two, older], { ...page(3), tickable: 2 }) });
-  const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
-  await search.run();
-  search.selectAll(true);
-  assert.equal(search.isTicked(older), false);
-  assert.deepEqual([search.allTicked(), search.selectedText()], [true, "2 of 3 selected"]);
 });
 
 test("the Saved head searches again newest first", async () => {
   const calls = useBackend({ tree_to_filter: () => "", search_orders: sends(two, page(2)) });
-  const search = new Search(() => "2026-10-07", () => "2026-10-07", () => {});
+  const search = new Search(() => "2026-10-07", () => "2026-10-07");
   await search.toggleOrder();
   assert.equal(calls.some((call) => call.command === "search_orders"), false, "nothing shown, nothing searched");
   await search.run();

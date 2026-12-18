@@ -18,6 +18,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
 | [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 0 | | Reworked 2026-12-18 from the owner's request; the reviewer's pass fixed; waits for the owner's look |
@@ -36,6 +37,25 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## Search and Day without reprints
+
+Taken out 2026-12-18 at the owner's word ([D-APP-69](../software-design/decisions/app-features.md#d-app-69--no-reprints)):
+*"i dont need the reprint feature. i can just directly print it after searching and opening it."* Search
+lost each card's tick, **Select all**, the bar with **Reprint** and the *Reprinted* mark; the Day screen lost
+its *Reprints* card. The card's columns close up: the shop first, under *Order*. An order of a date whose PDFs
+were cleaned up says *PDF deleted* in grey where **Open** would be, as the Day screen does, its tooltip
+*All PDFs deleted*.
+
+The reviewer's pass, at 1093 × 580 and 1920 × 1000, 240 orders over 8 dates, one date cleaned up:
+
+- Fixed: the archive icon first put where **Open** was said nothing; now the Day screen's words.
+- Kept, as the owner's design and not touched by taking reprints out: the first boxes and the conditions
+  ([D-UI-36](../software-design/decisions/ui-screens.md)), cards under heads (D-UI-16), *210+ orders found*
+  while a search reads (D-UI-24), the details with the input's short hash, the group name and page moving to
+  the details on a narrow window. Not built, as features not asked for: **Print** on each row (the owner's
+  words: "i can just directly print it after searching and opening it"), the form fixed while the list
+  scrolls.
 
 ## The logo question
 

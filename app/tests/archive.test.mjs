@@ -84,7 +84,7 @@ test("the question names the dates, the PDFs and their size, what stays and what
     title: "Permanently delete all PDFs of 3 dates?",
     facts: ["24–26 Nov 2026", "78 PDFs, 42 MB"],
     body: "The orders stay: Search finds them, and Summary and Day summary count them.",
-    note: "Note: their PDFs can never be made again: no Open, Print, Reprint, Amend, Revert or Check data for these dates.",
+    note: "Note: their PDFs can never be made again: no Open, Print, Amend, Revert or Check data for these dates.",
     ok: "Delete",
   });
   const outputs = texts.archive.ask("outputs", 1, "26 Nov 2026", 1, "40 MB");

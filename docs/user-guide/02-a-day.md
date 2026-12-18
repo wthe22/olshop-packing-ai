@@ -49,9 +49,6 @@ The **Day** screen shows what has been saved on the open date and is the way to 
   the app the same way: its facts, each group with its order contents, the picks. There **Save to PDF**
   saves the batch's summary, or with one account chosen the summary of that account's orders, where you
   choose.
-- **Reprints**, under the batches, lists each reprint made on the date: `R1`, when it was made, its
-  orders, **Print**, **Open**, and **Orders ▸** for the orders in it. An order whose batch was undone since
-  shows its Order ID and *no longer saved*.
 - The tick beside **Open** notes that you have printed that group PDF. It is only a note — nothing is
   blocked — and it is saved the moment you click it. A batch you amend starts with its ticks cleared.
 - **Open** shows the PDF inside the app, with its zoom, pages and search. **Open with default app** at its
@@ -154,7 +151,7 @@ row for each such shop name, and a row for each file whose labels show no shop n
 An order can be in the files more than once: a download printed again from the seller centre, or an
 order printed again after its shipping changed.
 
-- **The same orders in two files** (one may be a reprint): both files are marked *Same orders as file 2*,
+- **The same orders in two files** (one may be a download printed again): both files are marked *Same orders as file 2*,
   and only the first file's copies are kept. Take one off and read again if one was a mistake.
 - **Copies that print the same** are kept once, the first; the warning "2 repeated copies left out ▸"
   opens a table of them: each order, the copy left out and the copy kept, by file and page, as the

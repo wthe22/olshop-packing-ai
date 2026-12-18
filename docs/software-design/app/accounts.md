@@ -3,7 +3,7 @@
 An **account** is one shop owner's group of shops ([D-APP-27](../decisions/accounts.md)). Every order
 names the shop its label was sent by; its account is the account that lists that shop now
 ([D-APP-37](../decisions/accounts.md)). The data folder holds one folder per date for all accounts
-together ([data](../data/README.md#the-data-folder)): a batch may hold the orders of several accounts.
+together ([data](../data/README.md#the-files)): a batch may hold the orders of several accounts.
 
 | Word | Meaning |
 |---|---|
@@ -17,7 +17,7 @@ together ([data](../data/README.md#the-data-folder)): a batch may hold the order
 - The **already-saved guard**: an order saved in a live batch of a date is left out of a later batch of
   that date, whatever its account ([03 Plan](../workflow/03-plan.md#7-orders-already-saved)).
 - The *used in batch n* hint, revert and amend: each date has its own newest batch.
-- The reprints ([reprint](reprint.md)). Search reads every date ([reprint](reprint.md#reading-the-dates)).
+- Search reads every date ([search](search.md#reading-the-dates)).
 
 ## The accounts file
 

@@ -108,7 +108,7 @@ pub enum InputState {
     Changed,
 }
 
-/// An input of a live batch that is missing, which amend, reprint and restore stop on, or changed
+/// An input of a live batch that is missing, which amend and restore stop on, or changed
 /// since it was saved, which is warned about and used as it is.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InputProblem {

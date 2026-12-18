@@ -44,8 +44,8 @@ push after each task, the handoff. This file adds the rules of the build itself.
   procedure, with the exact command or click path. `setup.md` is a procedure, not a log.
 - Commits are small and their message says what works. The remote is `origin main`
   (`https://github.com/wthe22/olshop-packing-ai`).
-- **Version numbers** follow semantic versioning: now `0.10.0`, then `0.11.0-alpha.1` (`0.10.0` is
-  released; its tag waits for the owner's try). Before a version is released, every build is a
+- **Version numbers** follow semantic versioning: now `0.11.0-alpha.2`, then `0.11.0-alpha.3` (`0.10.0`
+  is released; its tag waits for the owner's try). Before a version is released, every build is a
   pre-release of it; only the number after `alpha.`, `beta.` or `rc.` goes up, never the patch or minor
   number (`0.9.10-alpha` is wrong). The version is set in `Cargo.toml` and `app/package.json`, and the
   docs that show it follow; a release is tagged `v<version>`.

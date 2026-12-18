@@ -18,10 +18,10 @@
   }: {
     file: string;
     problem: FileProblem | null;
-    // The group a **Print** marks *Sent*; `null` marks nothing.
-    mark: SentMark | null;
+    // The group a **Print** marks *Sent*.
+    mark: SentMark;
     printable: boolean;
-    onPrint: (file: string, mark: SentMark | null) => void;
+    onPrint: (file: string, mark: SentMark) => void;
     onOpenOutput: (file: string) => void;
   } = $props();
 

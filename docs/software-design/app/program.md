@@ -6,8 +6,8 @@
 |---|---|---|
 | `start_info()` | The data folder, opened as at [Start](#start) | The folder, why it did not open (then **Open read-only** is offered), whether it is open read-only, the dates of an older schema (then **Migrate** and **Open read-only** are offered) |
 | `read_only()` | **Open read-only**: the folder opens without its lock; every command that writes is refused | — |
-| `dates_list()` | The panel: the dates of the data folder from their summaries ([reprint](reprint.md#reading-the-dates)) | Per date its orders, whether it is damaged, its folder; whether today has a group PDF not printed |
-| `day_open(date)` | Open a date: the open-time checks ([save](../data/save.md#when-a-date-opens)) | Its batches, groups, Sent times and printed ticks, reprints, findings; or the damage message |
+| `dates_list()` | The panel: the dates of the data folder from their summaries ([search](search.md#reading-the-dates)) | Per date its orders, whether it is damaged, its folder; whether today has a group PDF not printed |
+| `day_open(date)` | Open a date: the open-time checks ([save](../data/save.md#when-a-date-opens)) | Its batches, groups, Sent times and printed ticks, findings; or the damage message |
 | `check_files(paths)` | SHA-256 and page count of each chosen file; *used in batch n*; one file chosen twice is listed once | The file list |
 | `read_labels(paths, sort_rule, redo)` | Read on the worker thread with the chosen sort rule; `redo` is the batch an amend redoes. Emits `read-progress {page, pages}` | Orders, warnings, unseen logos, the senders and files to ask an account for, repeats, the plan; or the stop |
 | `sort_rules()` | The Sort screen's **Sort rule**: the rules that are on, and the one to preselect ([Sort](../ui/sort.md#the-sort-rule)) | The names, the preselected one, the rule used last |
@@ -19,10 +19,10 @@
 | `save_batch(save_anyway)` | Write, verify, commit, move ([04 Save](../workflow/04-save.md)). Emits `save-progress {stage, page, pages}` | The saved batch, or the verifier's findings (nothing saved until *Save anyway*) |
 | `revert_last(day, batch, save_to)` / `start_amend(day, batch)` | Revert the newest batch, its input PDFs copied into a new folder of `save_to` or, without one, discarded / read its inputs again for an amend ([05 After the save](../workflow/05-after-save.md)); a `batch` that is no longer the newest is refused | The new folder of the PDFs, when saved / the amend's file list and read |
 | `set_printed(day, batch, group, printed)` | The **Printed** tick: sets the group's `is_printed` | — |
-| `print_output(day, file)` | **Print** a group PDF or a reprint, and **Open** in the app's viewer: the output made ready, one not there written again first, like `open_output`; the preview and the viewer are the front end's | Opened, written again, or not kept with the verifier's findings |
+| `print_output(day, file)` | **Print** a group PDF, and **Open** in the app's viewer: the output made ready, one not there written again first, like `open_output`; the preview and the viewer are the front end's | Opened, written again, or not kept with the verifier's findings |
 | `output_pdf(day, file)` | The bytes of an output that is there, for the preview or the viewer | The PDF's bytes |
 | `set_sent(day, batch, group, sent)` | Sets the group's `press_print_time` to now once its preview is open, clears it from the **Sent** mark's ✕ | — |
-| `open_output(day, file)` | The viewer's **Open with default app**: a group PDF or reprint in the PC's PDF viewer; one that is not there is written again first and checked ([reprint](reprint.md#a-missing-output)) | Opened, written again, or not kept with the verifier's findings |
+| `open_output(day, file)` | The viewer's **Open with default app**: a group PDF in the PC's PDF viewer; one that is not there is written again first and checked ([search](search.md#a-missing-output)) | Opened, written again, or not kept with the verifier's findings |
 | `accept_files(day)` / `files_read_only(day)` | **Accept** and **Read only** of a changed or missing file ([D-APP-40](../decisions/date-files.md)) | — |
 | `check_date(day)` | **Check** on the [Check data](../ui/check-data.md) page: the date as its files are on disk, its labels read again without writing, on its own thread; the date open on the Day screen stays open ([D-APP-52](../decisions/date-files.md)). Emits `read-again-step` | Each field of a saved order its label gives otherwise, with both values; or no batch, archived, changed outside the program, or an input PDF missing |
 | `read_labels_again_of(day)` | **Read labels again** ([21](../workflow/05-after-save.md#21-read-labels-again)) on its own thread. Emits `read-again-step` (the batch, the page) | The files written, or why nothing was written |
@@ -34,11 +34,9 @@
 | `rules_check_text(text)` / `rules_save_text(text)` | *Edit file as text* | The first check that fails, with its line and column |
 | `rule_new(name, copy_from)` / `rule_rename(rule, name)` / `rule_enable(rule, enabled)` / `rule_delete(rule)` | **+ New rule**, **Rename**, the rule's switch (the draft's plan stays as it is), **Delete** | — |
 | `filter_to_tree(text)` / `tree_to_filter(tree)` | The boxes editor: the engine's parser and printer, so the window has no second parser | Tree, or an error with line and column / the text |
-| `search_orders(filter, range, newest_first, news)` / `search_more(news)` | A new search on the dates `from`–`to`, both included (no range: every date), or its next page; the dates read one at a time on its own thread ([reprint](reprint.md#reading-the-dates)), each date's rows sent on `news` | Where it stands: the orders found so far, their batches, every date read or not, more to come or not |
-| `search_cancel()` / `search_close()` | **Cancel** the running search, export or reprint / Search closed: its search dropped | — |
+| `search_orders(filter, range, newest_first, news)` / `search_more(news)` | A new search on the dates `from`–`to`, both included (no range: every date), or its next page; the dates read one at a time on its own thread ([search](search.md#reading-the-dates)), each date's rows sent on `news` | Where it stands: the orders found so far, their batches, every date read or not, more to come or not |
+| `search_cancel()` / `search_close()` | **Cancel** the running search or export / Search closed: its search dropped | — |
 | `search_export(path, progress)` | **Export**: every order found, written into `path` date by date | — |
-| `search_selection(except, progress)` | **Select all**'s count: every order found that a tick can take, but `except` | The orders, and how many were reprinted before |
-| `reprint(selection, progress)` | One PDF of the ticked orders' pages (or under **Select all** every order found but the unticked), verified, committed ([reprint](reprint.md#reprint)) | The file, or the verifier's findings |
 | `show_in_folder(path)` | `explorer.exe "<path>"`, the path the only argument; a path that is not there is refused, since Explorer would open its home page | — |
 | `settings_get()` / `settings_set(data_dir)` | Settings ([settings](../ui/settings.md)) | — |
 | `about()` | The app version, the build time, the PDFium version and the schema this copy writes of each stored file | — |

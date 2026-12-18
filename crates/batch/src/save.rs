@@ -3,10 +3,8 @@
 //! written and checked — and committed. Nothing of the date changes before the switch; after it the
 //! batch is saved, whatever a later move says.
 
-use std::collections::BTreeSet;
-
 use packing_engine::batch_record::{BatchFacts, batch_saved};
-use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::ids::BatchId;
 use packing_engine::record::{BatchSaved, Datetime, InputPdf, OutputFile};
 use packing_engine::sorting::{SortedBatch, check_file_names};
 use packing_pdf::worker::PdfWorker;
@@ -17,7 +15,6 @@ use packing_store::{
 use packing_verify::Findings;
 
 use crate::carry::{Carried, Job, OnStop, SaveProgress, carry_and_commit};
-use crate::reprinted::refuse_reprinted;
 use crate::summaries::delete_account_summaries;
 use crate::{BatchError, Draft};
 
@@ -62,17 +59,6 @@ pub fn save(request: &SaveRequest<'_>, files: &mut DateFiles) -> Result<SaveOutc
 
     let record = record_of(draft, &inputs, &sorted);
     let amends = draft.redo.is_some();
-    if let Some(earlier) = day.live.get(&batch).filter(|_| amends) {
-        let kept: BTreeSet<&OrderId> = record.orders.iter().map(|order| &order.order_id).collect();
-        let left_out = earlier
-            .saved
-            .orders
-            .iter()
-            .map(|order| order.order_id.clone())
-            .filter(|order_id| !kept.contains(order_id))
-            .collect();
-        refuse_reprinted(request.folder.data_dir(), &day, &left_out)?;
-    }
     let mut next = day.clone();
     next.save_batch(record, amends, Datetime::now())?;
     let operation = operation_of(request, &day, &next, &inputs, &sorted);

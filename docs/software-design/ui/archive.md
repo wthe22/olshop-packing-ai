@@ -56,7 +56,7 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
 │ │ 24–26 Nov, 1 Dec 2026                                         │ │
 │ │ 78 PDFs, 42 MB                                                │ │
 │ └───────────────────────────────────────────────────────────────┘ │
-│ The input PDFs and the orders stay: Search, Summary, Reprint,     │
+│ The input PDFs and the orders stay: Search, Summary,             │
 │ Amend and Check data still work.                                  │
 │ Note: Open and Print make an output PDF again from its input PDFs.│
 │                                             [Delete]  [Cancel]    │
@@ -65,7 +65,7 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
 
   The lines above are for **Delete Output PDFs** (title *Permanently delete output PDFs of 3 dates?*). For
   **Delete All PDFs** they read *The orders stay: Search finds them, and Summary and Day summary count
-  them.* and *Note: their PDFs can never be made again: no Open, Print, Reprint, Amend, Revert or Check data
+  them.* and *Note: their PDFs can never be made again: no Open, Print, Amend, Revert or Check data
   for these dates.* The output-PDFs question is asked when Settings' number is turned on or changed and
   would delete output PDFs now. While it runs, a progress dialog (*2 of 3*); a file that could not be deleted is
   named after it.

@@ -40,10 +40,10 @@ pub use lock::DataLock;
 pub use migrate::{StaleDate, migrate_date, migrated_schemas, stale_dates, stale_schema};
 pub use older::{OlderData, OlderVersion, older_data};
 pub use outputs::{MissingOutput, missing_outputs};
-pub use summary::{DateRead, ReprintMark, Summaries};
+pub use summary::{DateRead, Summaries};
 pub use working::{
-    CannotDiscard, CannotResume, Check, CheckedAccount, CheckedOrder, Code, CopyIn, Finished,
-    MakePdf, OPERATION_TOML, Operation, OperationKind, PROGRESS_TXT, PdfSource, REPLACED, Records,
-    Step, Unfinished, WORKING, Work, discard_unfinished, finish_unfinished, reopen_unfinished,
+    CannotDiscard, CannotResume, Check, CheckedAccount, Code, CopyIn, Finished, MakePdf,
+    OPERATION_TOML, Operation, OperationKind, PROGRESS_TXT, PdfSource, REPLACED, Records, Step,
+    Unfinished, WORKING, Work, discard_unfinished, finish_unfinished, reopen_unfinished,
     unfinished, working_dir, working_of,
 };

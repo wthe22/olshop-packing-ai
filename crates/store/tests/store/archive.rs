@@ -24,16 +24,16 @@ fn input_name(folder: &DateFolder) -> String {
 }
 
 /// Batch 1 saved on 2026-10-07 with its input, its group PDFs and the summary PDF an older save
-/// wrote, and a reprint; and files that are not the app's: summaries saved by hand, a backup copy,
-/// an owner's note and an update folder holding a PDF.
+/// wrote; and files that are not the app's: summaries saved by hand, a backup copy, an older
+/// version's reprint the records still name, an owner's note and an update folder holding a PDF.
 fn saved_date(tag: &str) -> (testkit::TempDir, DateFolder) {
     let (data, folder) = date_folder(tag);
     let dir = folder.dir().to_path_buf();
     commit_batch(&folder, batch(1, outputs(1)), false, "first");
-    commit_reprint(&folder, &["580000000000000001"]);
+    commit_old_reprint(&folder, &["580000000000000001"]);
     for name in [
         input_name(&folder).as_str(),
-        "R1 x3.pdf",
+        "Reprint 1 x1.pdf",
         "Day Summary.pdf",
         "1 Summary - Toko Alfa.pdf",
         "backup.pdf",
@@ -71,11 +71,7 @@ fn a_cleanup_deletes_the_known_pdfs_and_keeps_every_other_file() {
     let input = input_name(&folder);
     let plan = plan_archive(&folder, TODAY, ArchiveWhat::All).unwrap();
     let planned: Vec<&str> = plan.pdfs.iter().map(|pdf| pdf.name.as_str()).collect();
-    assert_eq!(
-        planned.len(),
-        4,
-        "the group PDFs, the reprint and the input"
-    );
+    assert_eq!(planned.len(), 3, "the group PDFs and the input");
     assert_eq!(planned.last(), Some(&input.as_str()), "the input goes last");
     assert_eq!(
         plan.bytes(),
@@ -85,14 +81,14 @@ fn a_cleanup_deletes_the_known_pdfs_and_keeps_every_other_file() {
     let done = archive(plan);
     assert!(done.archived);
     assert!(done.left.is_empty());
-    assert_eq!(done.deleted.len(), 4);
+    assert_eq!(done.deleted.len(), 3);
     assert_eq!(
         names(dir),
         [
             "1 Summary - Toko Alfa.pdf",
             "1 Summary.pdf",
             "Day Summary.pdf",
-            "R1 x3.pdf",
+            "Reprint 1 x1.pdf",
             "backup.pdf",
             "day.toml",
             "notes.txt",
@@ -122,8 +118,8 @@ fn delete_output_pdfs_keeps_the_input_pdfs_and_every_other_file() {
     let sizes = before.sizes;
     assert_eq!(
         (sizes.inputs, sizes.outputs, sizes.input_bytes),
-        (1, 3, pdf),
-        "the group PDFs and the reprint; no file the records do not name"
+        (1, 2, pdf),
+        "the group PDFs; no file the app does not make"
     );
     assert!(sizes.output_bytes > 0);
     assert!(
@@ -131,14 +127,19 @@ fn delete_output_pdfs_keeps_the_input_pdfs_and_every_other_file() {
         "day.toml, orders.csv and order-contents.toml"
     );
     let plan = before.outputs.unwrap();
-    assert_eq!(plan.pdfs.len(), 3);
+    assert_eq!(plan.pdfs.len(), 2);
     assert!(plan.pdfs.iter().all(|pdf| pdf.name != input));
     let done = archive(plan);
     assert!(!done.archived, "its input PDFs stay");
-    for kept in [input.as_str(), "1 Summary.pdf", "backup.pdf", "R1 x3.pdf"] {
+    for kept in [
+        input.as_str(),
+        "1 Summary.pdf",
+        "backup.pdf",
+        "Reprint 1 x1.pdf",
+    ] {
         assert!(dir.join(kept).is_file(), "{kept}");
     }
-    assert!(!dir.join("1-A Sepatu x2.pdf").exists() && !dir.join("Reprint 1 x1.pdf").exists());
+    assert!(!dir.join("1-A Sepatu x2.pdf").exists());
 
     assert!(!open_date(&folder).unwrap().archived);
     let after = look_at_date(&folder, TODAY).unwrap();
@@ -200,7 +201,7 @@ fn a_pdf_windows_refuses_to_delete_is_left_and_the_date_is_not_archived() {
         .unwrap();
     let done = archive(plan_archive(&folder, TODAY, ArchiveWhat::All).unwrap());
     assert_eq!(done.left, [input_name(&folder)]);
-    assert_eq!(done.deleted.len(), 3, "the rest went on");
+    assert_eq!(done.deleted.len(), 2, "the rest went on");
     assert!(!done.archived);
     assert_eq!(refusal(&folder, TODAY), None, "it can be archived again");
 

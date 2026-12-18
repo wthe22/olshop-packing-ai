@@ -80,10 +80,10 @@ pub struct Files {
 }
 
 impl Files {
-    /// The three files of a date whose one live batch is `batch`; `reprints` is the TOML array.
-    pub fn of(batch: u8, reprints: &str) -> Self {
+    /// The three files of a date whose one live batch is `batch`.
+    pub fn of(batch: u8) -> Self {
         Files {
-            day: day_toml(batch, reprints),
+            day: day_toml(batch),
             orders: orders_csv(batch),
             contents: CONTENTS.to_string(),
         }
@@ -96,7 +96,7 @@ impl Files {
     }
 }
 
-fn day_toml(batch: u8, reprints: &str) -> String {
+fn day_toml(batch: u8) -> String {
     let sha = input_sha();
     let zero = "0".repeat(64);
     let time = "2026-10-08T09:00:00+07:00";
@@ -105,7 +105,6 @@ fn day_toml(batch: u8, reprints: &str) -> String {
 date = "{DATE}"
 orders_csv_sha256 = "{zero}"
 order_contents_sha256 = "{zero}"
-reprints = [{reprints}]
 
 [input_pdfs.1]
 filename = "{INPUT}"

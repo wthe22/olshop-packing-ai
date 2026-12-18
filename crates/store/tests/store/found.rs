@@ -1,6 +1,6 @@
 //! The orders of a date as Search finds them, by their fields, with their pages in their group PDF
 //! and their trace; and each date's summary from its `day.toml`, read when asked for:
-//! its orders, a reverted batch gone, a damaged date named, an order's reprints.
+//! its orders, a reverted batch gone, a damaged date named.
 
 use std::fs;
 
@@ -8,12 +8,10 @@ use jiff::civil::date;
 use packing_engine::ids::OrderId;
 use packing_engine::record::BatchSaved;
 use packing_engine::rules::parse_filter;
-use packing_store::{
-    DAY_TOML, DateFolder, DateRead, Day, ReprintMark, Summaries, date_seal, find, matching,
-};
+use packing_store::{DAY_TOML, DateFolder, DateRead, Day, Summaries, date_seal, find, matching};
 use testkit::TempDir;
 
-use crate::common::{batch, commit_batch, commit_reprint, commit_revert, outputs, read, second};
+use crate::common::{batch, commit_batch, commit_revert, outputs, read, second};
 
 fn october(data: &TempDir, day: i8) -> DateFolder {
     DateFolder::new(data.path(), date(2026, 10, day))
@@ -154,41 +152,6 @@ fn a_damaged_day_toml_is_named() {
     fs::remove_dir_all(folder.dir()).unwrap();
     summaries.take_in(data.path(), date(2026, 10, 7)).unwrap();
     assert!(summaries.damaged.is_empty(), "a date gone is not named");
-}
-
-#[test]
-fn an_order_printed_again_carries_each_reprint() {
-    let data = TempDir::new("summaries-reprints");
-    commit_batch(&october(&data, 7), batch(1, outputs(1)), false, "one");
-    commit_reprint(&october(&data, 7), &["580000000000000001"]);
-    let mut summaries = Summaries::default();
-    summaries.take_in(data.path(), date(2026, 10, 7)).unwrap();
-    let marks = |summaries: &Summaries, id: &str| {
-        summaries.reprints_of(&OrderId::new(id), date(2026, 10, 1))
-    };
-    let on = |day: i8| ReprintMark {
-        date: date(2026, 10, day),
-        number: 1,
-    };
-    assert_eq!(marks(&summaries, "580000000000000001"), [on(7)]);
-    assert!(marks(&summaries, "580000000000000002").is_empty());
-
-    let eighth = commit_reprint(
-        &october(&data, 8),
-        &["580000000000000001", "580000000000000002"],
-    );
-    summaries.refresh(eighth.day());
-    assert_eq!(
-        marks(&summaries, "580000000000000001"),
-        [on(7), on(8)],
-        "a reprint of another date marks the order too"
-    );
-    assert_eq!(marks(&summaries, "580000000000000002").len(), 1);
-    assert_eq!(
-        summaries.reprints_of(&OrderId::new("580000000000000001"), date(2026, 10, 8)),
-        [on(8)],
-        "saved again on the eighth: the reprint of the seventh printed its other label"
-    );
 }
 
 #[test]

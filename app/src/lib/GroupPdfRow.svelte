@@ -19,7 +19,7 @@
   }: {
     batch: BatchView;
     pdf: GroupPdfView;
-    onPrint: (file: string, mark: SentMark | null) => void;
+    onPrint: (file: string, mark: SentMark) => void;
     onOpenOutput: (file: string) => void;
     // The *Sent* mark's ✕.
     onUnsend: (batch: BatchView, pdf: GroupPdfView) => void;

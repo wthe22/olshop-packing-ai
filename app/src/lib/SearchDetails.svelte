@@ -39,7 +39,7 @@
   .details {
     display: grid;
     grid-row: 3;
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
     grid-template-columns: max-content minmax(0, 1fr);
     align-items: center;
     gap: 0.3rem 1.1rem;

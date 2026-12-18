@@ -1,7 +1,7 @@
 //! The batch steps of the workflow over the crates that do the work: the chosen files read into a
 //! draft (steps 3–10), the draft saved into the date's files (11–15), and what follows a save —
-//! the marks, revert and the amend's read (16–18) — reprint and restore (19–20), the labels read
-//! again (21) and the summaries.
+//! the marks, revert and the amend's read (16–18) — a missing group PDF made again (20), the labels
+//! read again (21) and the summaries.
 //! The app and the command line both call them.
 
 mod after;
@@ -15,8 +15,6 @@ mod files;
 mod pairing;
 mod range;
 mod read_again;
-mod reprint;
-mod reprinted;
 mod restore;
 mod resume;
 mod reverted;
@@ -42,7 +40,6 @@ pub use read_again::{
     ReadAgain, ReadAgainOutcome, ReadAgainRequest, ReadAgainStep, commit_read_again,
     read_labels_again,
 };
-pub use reprint::{ReprintOutcome, ReprintRequest, reprint, restore_reprint};
 pub use restore::{RestoreOutcome, RestoreRequest, restore};
 pub use resume::{ResumeRequest, Resumed, discard, resume};
 pub use reverted::RevertedPdfs;

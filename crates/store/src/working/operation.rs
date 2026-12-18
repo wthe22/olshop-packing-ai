@@ -27,8 +27,7 @@ pub enum OperationKind {
     Save,
     Amend,
     Undo,
-    Reprint,
-    /// A group PDF or a reprint written again.
+    /// A group PDF written again.
     MakeAgain,
     /// The *Sent* mark or the **Printed** tick.
     Mark,
@@ -45,7 +44,6 @@ impl OperationKind {
             OperationKind::Save => "save",
             OperationKind::Amend => "amend",
             OperationKind::Undo => "undo",
-            OperationKind::Reprint => "reprint",
             OperationKind::MakeAgain => "make_again",
             OperationKind::Mark => "mark",
             OperationKind::ReadAgain => "read_again",
@@ -100,13 +98,6 @@ pub struct MakePdf {
     pub sources: Vec<PdfSource>,
 }
 
-/// A reprinted order and the date it was saved on.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CheckedOrder {
-    pub order_id: String,
-    pub date: Date,
-}
-
 /// An account as the batch check knows it: its name and the shop names it lists.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CheckedAccount {
@@ -123,10 +114,6 @@ pub enum Check {
         batch: BatchId,
         accounts: Vec<CheckedAccount>,
     },
-    Reprint {
-        number: u8,
-        orders: Vec<CheckedOrder>,
-    },
     Restore {
         file: String,
     },
@@ -141,7 +128,7 @@ pub struct Operation {
     pub date: Date,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub batch: Option<BatchId>,
-    /// The PDF a reprint or a *make again* writes.
+    /// The PDF a *make again* writes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file: Option<String>,
     /// The SHA-256 the date's `day.toml` named when the change began; none: there was none.

@@ -21,9 +21,6 @@ After a question that names the batch and its files and offers to save its input
 ([D-APP-31](../decisions/app-features.md)). *Save* opens the Windows folder picker; closing it reverts
 nothing.
 
-It is refused when a reprint holds an order of the batch: the message names the reprint and its date
-([D-APP-56](../decisions/date-files.md)).
-
 It is a change ([save](../data/save.md#a-change)) whose `operation.toml` lists the batch's outputs and input
 PDFs to take away:
 
@@ -52,28 +49,22 @@ For "a filter was wrong, do the last batch again":
    taken off leaves its orders unsaved, for a later batch ([D-APP-19](../decisions/app-features.md)).
 3. **Save batch** runs steps 11–15 with `amends: true` and the same number. Its inputs are numbered as if
    the batch were undone first, and every output and input PDF of the batch's earlier save is set aside.
-   An amend that leaves out an order a reprint holds is refused, naming the reprint
-   ([D-APP-56](../decisions/date-files.md)). **Cancel amend** writes nothing.
+   **Cancel amend** writes nothing.
 
 **Check:** printed labels may no longer match the batch written again; its Sent time and printed tick start empty.
 
-## 19. Search and reprint
+## 19. Search
 
-- **Search** reads the dates of a range or all of them one at a time, a page of orders at a time, and
-  shows each order with its trace ([reprint](../app/reprint.md#reading-the-dates)).
-- **Reprint** writes one PDF of the ticked orders' pages: the sources read from each order's date files, the pages unchanged from the stored inputs in the original printing order, written through
-  today's working folder, verified (V2, V5), switched with the reprint added to today's `day.toml`, then
-  moved into today's folder ([reprint](../app/reprint.md#reprint)). A finding stops it; nothing is kept.
-
-**Keeps:** I11. A reprint changes no batch and not the already-saved guard.
+**Search** reads the dates of a range or all of them one at a time, a page of orders at a time, and shows
+each order with its trace ([search](../app/search.md#reading-the-dates)). It writes nothing. **Open** on an
+order shows its group PDF at the order's first page, and the viewer's **Print** prints it again.
 
 ## 20. A missing output
 
-An output of a live batch or a reprint that is not there (found missing when the date opened, deleted since,
+An output of a live batch that is not there (found missing when the date opened, deleted since,
 or deleted by Cleanup) is written again by **Open** or **Print** when every input PDF it is made from is
-there: a group PDF from only the stored inputs its own orders come from, by the files, a reprint from its
-orders' stored inputs; verified (V2 or V5), committed, moved into the date folder
-([reprint](../app/reprint.md#a-missing-output)). A gone output whose input PDF is gone or changed shows
+there: a group PDF from only the stored inputs its own orders come from, by the files; verified (V2 or V5), committed, moved into the date folder
+([search](../app/search.md#a-missing-output)). A gone output whose input PDF is gone or changed shows
 *⚠ missing* and no button; on a date with no input PDF, *PDF deleted* ([D-APP-55](../decisions/date-files.md)).
 
 **Keeps:** I5, I12 — the file written again is checked like the original.
@@ -101,7 +92,7 @@ PDF 2 of 5, page 3 of 24*, the PDFs counted over all the date's batches). Read-o
    not there is not looked for ([D-APP-55](../decisions/date-files.md)). A finding stops the step and
    nothing is written.
 5. Switch in `orders.csv`, `order-contents.toml` and `day.toml` (its content counts and picking lists);
-   the group PDFs, Sent times, printed ticks and reprints stay.
+   the group PDFs, Sent times, printed ticks stay.
 
 **Keeps:** I8, I12 — every value comes from its label page, checked against what was printed.
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // A Search card's **Open**: it names the order's group PDF and asks for it; an order of an archived
-// date has none. No back end is called.
+// date says *PDF deleted* in its place. No back end is called.
 //
 // Run in `app/`: `npm test`.
 
@@ -31,7 +31,6 @@ const row = {
   input_hash: "3f1c0a9be2d4",
   input_first_page: 7,
   input_last_page: 7,
-  reprints: [],
   archived: false,
   saved_again: null,
   opens_input: false,
@@ -43,9 +42,7 @@ function card(shown) {
   const noop = () => {};
   render(SearchRow, {
     row: shown,
-    ticked: false,
     traced: false,
-    onToggle: noop,
     onTrace: noop,
     onClickText: noop,
     onOpenOutput: (file, page) => opened.push([file, page]),
@@ -69,13 +66,13 @@ test("Open shows the order's label PDF at its page when its group PDF was remove
   assert.deepEqual(opened, [["1 Input 01 3f1c0a9be2d4.pdf", 7]]);
 });
 
-test("an order of an archived date has no Open", () => {
+test("an order of an archived date says PDF deleted in Open's place, its reason in the tooltip", () => {
   card({ ...row, archived: true });
   assert.equal(screen.queryByRole("button", { name: texts.search.open }), null);
+  assert.equal(screen.getByText(texts.day.deleted).title, texts.archive.archivedRow);
 });
 
-test("the older copy of an order saved again is marked and has no tick", () => {
+test("the older copy of an order saved again is marked", () => {
   card({ ...row, saved_again: 2 });
   assert.ok(screen.getByText(texts.search.savedAgain(2)));
-  assert.equal(screen.queryByRole("checkbox"), null);
 });

@@ -1,5 +1,6 @@
 //! A date's three files: their text for a small batch, read back as written, and each change
-//! (save, amend, revert, marks, reprint) as the files of the design give it.
+//! (save, amend, revert, marks) as the files of the design give it, an older version's reprints
+//! kept.
 
 use std::fs;
 
@@ -171,10 +172,13 @@ fn a_change_the_date_does_not_allow_is_refused() {
 }
 
 #[test]
-fn a_reprint_is_listed_with_its_orders() {
+fn an_older_versions_reprint_is_written_back_unchanged() {
     let (_data, folder) = marked_batch("files-reprint");
-    commit_reprint(&folder, &["580000000000000001"]);
-    assert!(folder.dir().join("Reprint 1 x1.pdf").is_file());
+    commit_old_reprint(&folder, &["580000000000000001"]);
+    let mut files = read(&folder);
+    let mut next = files.day().clone();
+    next.set_printed(BatchId::new(1), "A", false).unwrap();
+    files.change(OperationKind::Mark, next).unwrap();
     let day = read(&folder).day().clone();
     assert_eq!(
         day.reprints[0].order_ids,

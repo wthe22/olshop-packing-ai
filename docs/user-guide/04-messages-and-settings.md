@@ -17,13 +17,12 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **`<n>` orders already saved in batch `<b>`, left out** | Those labels were done in an earlier batch of this date. Take the file off if you did not mean to read it again. |
 | **No order is left to save.** | Every order of the files was saved already. Nothing to do. |
 | **`<n>` repeated copies left out** | The copy of each order was settled on the file list ([Repeated orders](02-a-day.md#repeated-orders)). |
-| **Same orders as file `<f>`** | Two files hold the same orders: one may be a reprint. Only the first file's copies are kept. |
+| **Same orders as file `<f>`** | Two files hold the same orders: one may be a download printed again. Only the first file's copies are kept. |
 | **Cannot read all info of `<n>` orders** | No tracking ID or courier: they are sorted normally; only a filter on those cannot see them. |
 | **Slip total differs** | Check that order's packing slip when you pack it. |
 | **`<file>` is open in another program.** | Close the PDF viewer, then press the button again. |
 | **The data folder cannot be opened** | It cannot be written, or `parser.toml` or `config.toml` has an error (its line and column are named). **Open read-only** to look at the data; fix the cause, then start Packing again ([When the data folder cannot be opened](01-setup.md#when-the-data-folder-cannot-be-opened)). |
 | **Saving batch `<n>` of `<date>` did not finish** (or another change) | Packing stopped in the middle: **Resume** finishes it, **Discard** puts the date back ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |
-| **Reprint `<n>` of `<date>` holds orders of this batch** | The batch cannot be undone, or amended without those orders, while a reprint holds them. |
 | **Some dates are in an older format** | Dates saved by an older Packing: **Migrate** brings them up to date, or **Open read-only** to look at them as they are ([When some dates are in an older format](01-setup.md#when-some-dates-are-in-an-older-format)). *The parse rules are in an older format* and *Some files are in an older format* ask the same about `parser.toml`, the old file kept as `parser 1.0.toml`. |
 | **Sort rule `<name>` has an error** | Fix the rule in **Sort rules**. |
 | **Another copy of the app is still writing to the data folder** | Another PC is saving a big batch: try again in a moment. |
@@ -33,7 +32,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 
 When the checker finds something while saving, a dialog lists the errors and the warnings apart, with
 **Save anyway** and **Cancel — nothing is saved** ([Saving and the check](02b-saving.md#saving-and-the-check)).
-A reprint, a file written again or a read of the labels again that the checker refuses keeps nothing and
+A file written again or a read of the labels again that the checker refuses keeps nothing and
 says why.
 
 ## Settings
@@ -87,7 +86,7 @@ The app is in English. Every screen text is in one file, so another language can
 
 An old date needs its orders, not its PDFs. **Cleanup** (the trash icon beside *Dates* at the top of the
 panel) deletes the PDFs the date's records name: its input PDFs (the downloads) and its output PDFs (the group
-PDFs and reprints). Every other file stays and counts under *Other*: backups, copies, summaries you saved
+PDFs). Every other file stays and counts under *Other*: backups, copies, summaries you saved
 yourself. `Esc` closes the page. Deleting old output PDFs on its own is a setting (above).
 
 - **Dates** — every date, newest first, by month, with its orders and its size by part: *Inputs* and
@@ -107,9 +106,9 @@ yourself. `Esc` closes the page. Deleting old output PDFs on its own is a settin
 - What stays: the date's orders, its order contents and each batch's facts. The Day screen still shows
   the batches with their groups, counts, Sent times, Printed ticks, warnings and **Left out**; **Day summary**
   and an account's summary still work; Search still finds the orders.
-- What goes with **Delete All PDFs**: the date can no longer be printed, amended, reverted, reprinted or read
+- What goes with **Delete All PDFs**: the date can no longer be printed, amended, reverted or read
   again. Each output PDF row on the Day screen says *PDF deleted*, with no **Amend**, **Revert** or
-  **+ New batch**; in Search its orders show the mark in place of their tick.
+  **+ New batch**; in Search its orders show the mark.
 - Today is never cleaned up, and neither is a date with nothing saved.
 - A PDF open in a viewer cannot be deleted: it is named and stays. The input PDFs go last, so close the viewer
   and delete again.

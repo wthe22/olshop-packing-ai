@@ -1,8 +1,7 @@
 <script lang="ts">
   // The Day screen: what has been saved on the date. Batches come from the date's files, each
-  // with its warnings and each group PDF with its *Sent* mark and **Printed** tick (notes), then the
-  // date's reprints; *New batch* starts the batch flow; *Day summary* and a batch's *Summary* open the
-  // Summary screen. Under the cards, *Check* looks for the date's orders on the 7 dates before and
+  // with its warnings and each group PDF with its *Sent* mark and **Printed** tick (notes); *New
+  // batch* starts the batch flow; *Day summary* and a batch's *Summary* open the Summary screen. Under the cards, *Check* looks for the date's orders on the 7 dates before and
   // lists them there, folded, until the date or its orders change; nothing is kept.
   import { texts } from "../texts";
   import { formatShortDay } from "../dates";
@@ -13,7 +12,6 @@
   import ReadSaved from "./ReadSaved.svelte";
   import DayBatchFoot from "./DayBatchFoot.svelte";
   import GroupPdfRow from "./GroupPdfRow.svelte";
-  import ReprintsCard from "./ReprintsCard.svelte";
   import DayTitle from "./DayTitle.svelte";
   import { access } from "./readOnly.svelte";
   import { startTexts } from "../startTexts";
@@ -49,12 +47,11 @@
     // *Amend*'s read of the batch's own files (`read-progress`): its page progress is shown until
     // the Plan screen opens; `null` when nothing reads.
     reading: { page: number; pages: number } | null;
-    // *Open* a group PDF, summary PDF or reprint of the date in the app's viewer, by its file name:
-    // one that is not there any more is written again first.
+    // *Open* a group PDF of the date in the app's viewer, by its file name: one that is not there
+    // any more is written again first.
     onOpenOutput: (file: string) => void;
-    // **Print** an output of the date, by its file name; a group PDF names the group it marks
-    // *Sent*.
-    onPrint: (file: string, mark: SentMark | null) => void;
+    // **Print** a group PDF of the date, by its file name, and the group it marks *Sent*.
+    onPrint: (file: string, mark: SentMark) => void;
     onOpenFolder: (path: string) => void;
     // The *Sent* mark's ✕.
     onUnsend: (batch: BatchView, pdf: GroupPdfView) => void;
@@ -95,7 +92,7 @@
     <span class="stats">
       {#if overview}
         {@const { batches, orders, pdfs } = overview.totals}
-        {#each texts.day.stats(batches, orders, pdfs, overview.reprints.length) as stat (stat.word)}
+        {#each texts.day.stats(batches, orders, pdfs) as stat (stat.word)}
           <span class="stat"><b>{stat.n}</b> {stat.word}</span>
         {/each}
       {/if}
@@ -183,17 +180,6 @@
         <DayBatchFoot {batch} onSummary={() => onSummary(batch.batch)} onOpenFolder={() => onOpenFolder(batch.folder)} />
       </section>
     {/each}
-  {/if}
-
-  {#if overview && overview.reprints.length > 0}
-    {#key overview.day}
-      <ReprintsCard
-        day={overview.day}
-        reprints={overview.reprints}
-        onOpen={onOpenOutput}
-        onPrint={(file) => onPrint(file, null)}
-      />
-    {/key}
   {/if}
 
   {#if overview && overview.totals.orders > 0}

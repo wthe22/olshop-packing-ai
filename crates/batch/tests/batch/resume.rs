@@ -1,10 +1,9 @@
 //! A change left unfinished, asked about at start (save.md, *A change that did not finish*):
-//! resumed from its `operation.toml` with its PDFs made again and checked, or discarded; and the
-//! orders a reprint holds, which an undo does not take out.
+//! resumed from its `operation.toml` with its PDFs made again and checked, or discarded.
 
 use std::fs;
 
-use packing_batch::{ResumeRequest, Resumed, RevertedPdfs, discard, resume, revert};
+use packing_batch::{ResumeRequest, Resumed, discard, resume};
 use packing_store::{Check, MakePdf, Operation, OperationKind, PdfSource, input_name, unfinished};
 
 use super::*;
@@ -111,27 +110,4 @@ fn a_resume_whose_check_finds_something_waits_and_is_discarded() {
     discard(day.folder.data_dir(), &name).unwrap();
     assert!(no_change_left(&day.folder));
     assert!(!day.output(GROUP_FILE).exists(), "the date as it was");
-}
-
-#[test]
-fn a_batch_whose_orders_a_reprint_holds_is_not_undone() {
-    let Some(mut day) = day("undo-reprinted") else {
-        return skipped();
-    };
-    let draft = day.read_inputs().unwrap();
-    let record = saved(day.save(&draft, false)).record;
-    let chosen = [(day.folder.date(), record.orders[0].order_id.clone())];
-    let request = ReprintRequest {
-        worker: &day.worker,
-        data_dir: day.folder.data_dir(),
-        orders: &chosen,
-    };
-    let made = reprint(&request, &mut day.files).unwrap();
-    assert!(matches!(made, ReprintOutcome::Made(_)), "{made:?}");
-    let refused = revert(&mut day.files, RevertedPdfs::Discard);
-    assert!(
-        matches!(refused, Err(BatchError::Reprinted { number: 1, date }) if date == day.folder.date()),
-        "{refused:?}"
-    );
-    assert!(day.output(GROUP_FILE).is_file() && no_change_left(&day.folder));
 }

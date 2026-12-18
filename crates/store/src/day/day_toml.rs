@@ -1,6 +1,6 @@
 //! `day.toml` as written and read: the date's inputs, sort rules, live batches with their group
-//! PDFs, marks and order contents, and the reprints. Its last line, `# sha256: <hex>`, is the
-//! SHA-256 of the text before it.
+//! PDFs, marks and order contents, and the reprints an older version made. Its last line,
+//! `# sha256: <hex>`, is the SHA-256 of the text before it.
 
 use jiff::civil::Date;
 use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId};

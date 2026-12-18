@@ -25,7 +25,6 @@
       day={shell.day}
       today={shell.today}
       onOpenOutput={shell.outputs.view}
-      onReprinted={shell.afterReprint}
     />
   </Overlay>
 {:else if shell.overlay === "summary"}

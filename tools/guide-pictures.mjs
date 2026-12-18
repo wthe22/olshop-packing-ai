@@ -154,17 +154,9 @@ try {
   await until(shows("Last 7 days"));
   await click("Search", ".search .scope button");
   await until(shows("orders in 1 batch"));
-  await run(`document.querySelector(".search .cards .card input[type=checkbox]").click()`);
   await run(`document.querySelector(".search .cards .card button.expand").click()`);
   await wait(400);
   await picture("06-search.png");
-  await click("Reprint");
-  await until(shows("Reprint 1 written"));
-  await click("Close");
-  await until(shows("Reprints · 1 file"));
-  await click("Orders");
-  await wait(800);
-  await picture("08-reprints.png");
 
   await click("Accounts");
   await until(shows("+ Add shop"));

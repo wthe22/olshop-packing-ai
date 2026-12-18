@@ -1,4 +1,4 @@
-# Find and reprint a saved order (Search)
+# Find a saved order and print it again (Search)
 
 ![Search with a card's details open](images/06-search.png)
 
@@ -43,19 +43,10 @@
   Batch, Input Hash, Input Page, Shop, Order ID, Courier, Tracking ID, Weight, Ship By, Province, City,
   District) are filled on its first line only. An order of two label pages has Input Page `4..5`. It works
   in read-only mode too.
-- An order printed again before carries **Reprinted** beside **Open**; point at it to see which reprint and when.
 - An order saved again in a later batch of its date, its label changed, shows twice: the older carries
-  *Saved again in batch 2* and has no tick. A reprint prints the newer.
-- Tick the orders to print again with their ticks; the tick in the heads' row (**Select all**) ticks every
-  order found, those not shown yet too, or none; untick a card to leave it out. A search that finds one
-  order ticks it. Under **Select all**, **Reprint** first counts the orders and asks with the number. A double click or a drag on a card selects text to
-  copy (an Order ID, a tracking ID) and leaves the card as it was.
-- The bar at the foot says how many are selected and has **Reprint**: one PDF of their label
-  pages, in their original printing order, checked like a save, written into today: "Reprint 1 written:
-  2 orders." with **Open**. When one of them was reprinted before, the app asks first. The
-  orders stay in their batches; today's Day screen lists it under **Reprints**.
-
-![The Reprints card with a reprint's orders open](images/08-reprints.png)
+  *Saved again in batch 2*.
+- To print a label again, find its order, press **Open**, and press **Print** in the viewer. Nothing is
+  recorded.
 
 ## How much was packed over several dates (Stats)
 

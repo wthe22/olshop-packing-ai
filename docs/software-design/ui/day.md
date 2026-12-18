@@ -4,7 +4,7 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing v0.10.0 [Search] [Stats] [Accounts] [Sort rules] [Parse rules] [Settings]       │
+│ [☰] Packing [Search] [Stats] [Accounts] [Sort rules] [Parse rules] [Settings]          │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Day summary] [+ New batch] │
 │                                                                                        │
@@ -19,23 +19,17 @@ The start screen: what has been saved on the open date, for every account, and t
 │  │  1-Z  Lainnya          393 orders   38 contents               [ ] [Print] [Open]  │ │
 │  │  [Summary]  1 copy left out ▸  No warnings  1 input PDF missing ▸  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
-│  ┌ Reprints · 1 file · 3 orders ─────────────────────────────────────────────────────┐ │
-│  │  R1   made 09:40     3 orders                        Orders ▾   [Print] [Open]    │ │
-│  │       580000000000000042  JY0000001234  jnt  Sepatu ×1      Wed, 7 Oct · 2-A     │ │
-│  │       580000000000000057  JY0000001235  jnt  Spion Beat ×2  Wed, 7 Oct · 2-B     │ │
-│  │       580000000000000061  JY0000001240  jnt  Sepatu ×2      Tue, 6 Oct · 1-A     │ │
-│  └───────────────────────────────────────────────────────────────────────────────────┘ │
 │  Saved on the 7 dates before: not checked [Check]                                      │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **The open date** is the title, *Wed, 7 Oct 2026*, with a *today* pill when it is today; the title bar
-  does not repeat it (R-UI-37). Its counts stand beside it as pills (no reprint, no pill for them).
+  does not repeat it (R-UI-37). Its counts stand beside it as pills.
 - Newest batch on top, each a card whose shaded head is *Batch 2* in bold and its save time, files and
   orders, then how many accounts its orders are of (*2 accounts*). Each group PDF: `<batch>-<code>`, the group's name, its orders and their order
   contents (*88 orders*, *3 contents*); the code is a chip in the logo's blue. Each count is a column of its own, its number right-aligned in a
   fixed width and its word after it in the muted colour, so the numbers of a card stand under each other.
-- **Print** opens the print preview of a group PDF or a reprint over the app's window,
+- **Print** opens the print preview of a group PDF over the app's window,
   the one Chrome shows: printer, pages, copies, paper size, scale, margins, two-sided
   ([D-APP-26](../decisions/app-features.md)).
 - **Sent hh:mm** stands before the tick of a group PDF from the moment its **Print** opens the preview: the
@@ -54,7 +48,7 @@ The start screen: what has been saved on the open date, for every account, and t
   44 rem, so the web view keeps **Print** on its toolbar; its **Open with default app** sends the
   file to the PC's PDF viewer, and its close or Escape returns to the screen ([D-UI-26](../decisions/ui-screens.md)). A print from either viewer
   marks nothing. Before **Print** or **Open**, an output PDF that is not there any more is written again and
-  checked ([reprint › A missing output](../app/reprint.md#a-missing-output)), with the dialog *Writing `<file>`
+  checked ([search › A missing output](../app/search.md#a-missing-output)), with the dialog *Writing `<file>`
   again*. **Open folder** opens the date folder in Explorer.
 - **Summary** opens the batch's [Summary](summary.md) in the app, read from the date's files; its **Save to
   PDF** saves it where the owner chooses.
@@ -80,7 +74,7 @@ The start screen: what has been saved on the open date, for every account, and t
   | is gone, the date holds no input PDF (cleaned up) | *PDF deleted*, no button |
 
   A group PDF is made again from only the input PDFs its own orders come from; another input of the batch
-  may be gone. A reprint row follows the same table.
+  may be gone.
 - **The card's foot** holds **Summary**, then its folds, each its count and then what it counts, closed at
   first: **▸** turns to **▾** while it is open, and its list stands under the foot under a small head
   (*Left out of the output PDFs*, *Errors the check before saving found*, *Warnings*), so two lists open
@@ -100,12 +94,6 @@ The start screen: what has been saved on the open date, for every account, and t
   the batch is not in the date's input folder or has changed since it was saved. It opens the files under
   what each kind means: *Missing: an amend cannot use them*, then the file names; *Changed since saved:
   used as they are*, then the file names ([D-APP-68](../decisions/date-files.md)).
-- **Reprints**, a card under the batches when the date has any: one row per reprint like a group PDF's —
-  `R<n>`, *made hh:mm* (the reprint file's modify time; none when the file is not there), its orders as a
-  count column, **Print**, **Open** — and **Orders ▸**, which lists its orders as Search shows them (Order
-  ID, tracking ID, courier, items, the date and group PDF it was saved in). A reprint stores only Order IDs,
-  so each is shown as the newest live order of that ID on the reprint's date or before; one whose batch was
-  reverted since shows its Order ID and *no longer saved*. Reprints are made on [Search](search.md).
 - **Day summary** opens the open date's [Summary](summary.md) in the app; its **Save to PDF** saves the
   [day summary](../labels/day-summary.md) where the owner chooses. It is off while the date has no batch.
 - **Check**, on the line under the cards, *Saved on the 7 dates before: not checked*, looks for every

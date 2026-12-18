@@ -432,11 +432,10 @@ fn brought_in(
     Ok(after.difference(&before).cloned().collect())
 }
 
-/// The files a date's records name: each live batch's input PDFs and group PDFs, and the reprints.
+/// The files a date's records name: each live batch's input PDFs and group PDFs.
 fn named_files(day: &Day) -> BTreeSet<String> {
     live_inputs(day)
         .into_iter()
         .chain(day.live.values().flat_map(|live| live.output_files()))
-        .chain(day.reprints.iter().map(|reprint| reprint.file.clone()))
         .collect()
 }

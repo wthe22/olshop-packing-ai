@@ -1,6 +1,6 @@
-//! The orders of one date as Search finds them (reprint.md): each order of a live batch with the
+//! The orders of one date as Search finds them (search.md): each order of a live batch with the
 //! fields a filter reads, where it is in its group PDF and its trace back to the input page. Search
-//! and a reprint's orders read a date's files when asked; nothing of them is kept.
+//! reads a date's files when asked; nothing of them is kept.
 
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;

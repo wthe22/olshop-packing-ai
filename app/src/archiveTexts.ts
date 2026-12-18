@@ -28,10 +28,10 @@ export const archiveTexts = {
     body:
       what === "all"
         ? "The orders stay: Search finds them, and Summary and Day summary count them."
-        : "The input PDFs and the orders stay: Search, Summary, Reprint, Amend and Check data still work.",
+        : "The input PDFs and the orders stay: Search, Summary, Amend and Check data still work.",
     note:
       what === "all"
-        ? "Note: their PDFs can never be made again: no Open, Print, Reprint, Amend, Revert or Check data for these dates."
+        ? "Note: their PDFs can never be made again: no Open, Print, Amend, Revert or Check data for these dates."
         : "Note: Open and Print make an output PDF again from its input PDFs.",
     ok: "Delete",
   }),

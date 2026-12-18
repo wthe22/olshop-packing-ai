@@ -1,5 +1,5 @@
 // What the Day and Search screens do with a date's outputs: **Print** (the preview over the app's
-// window; a group PDF is marked *Sent* as it opens), the *Sent* mark's ✕, the **Printed** tick, *Open*
+// window; the group PDF is marked *Sent* as it opens), the *Sent* mark's ✕, the **Printed** tick, *Open*
 // in the app's viewer, and the viewer's own *Open* in the PC's PDF viewer. An output that is not there
 // any more is written again first and checked, with the shell's dialog.
 
@@ -10,7 +10,7 @@ import { PdfView } from "./pdfView.svelte";
 import { togglePrinted } from "./printed";
 import { texts } from "../texts";
 
-// The label group a **Print** marks *Sent*; a summary PDF or a reprint marks nothing.
+// The label group a **Print** marks *Sent*.
 export interface SentMark {
   batch: number;
   group: string;
@@ -30,7 +30,7 @@ export class DayOutputs {
   }
 
   // **Print** output `file` of `day`. *Sent* is written once the preview is open.
-  print = async (day: string, file: string, mark: SentMark | null) => {
+  print = async (day: string, file: string, mark: SentMark) => {
     const ready = await this.shell.waitFor(texts.day.writingAgain(file), () =>
       dayData.printOutput(day, file),
     );
@@ -40,14 +40,12 @@ export class DayOutputs {
     } else {
       try {
         await this.preview(await dayData.outputPdf(day, file));
-        if (mark) await dayData.setSent(day, mark.batch, mark.group, true);
+        await dayData.setSent(day, mark.batch, mark.group, true);
       } catch (e) {
         this.shell.error = String(e);
       }
     }
-    if ((mark || ready.kind !== "opened") && day === this.shell.day) {
-      await this.shell.refreshOverview();
-    }
+    if (day === this.shell.day) await this.shell.refreshOverview();
   };
 
   // The *Sent* mark's ✕: the print was cancelled or failed.

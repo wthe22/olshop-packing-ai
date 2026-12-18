@@ -42,8 +42,8 @@ has a digest of its own.
 | V6 | A summary saved on request (**Save to PDF**): its printed counts (orders, units, pages read, written and left out, each group bar's orders and units), read as text, equal the files'; on an account's summary saved on request, those of its orders | Error |
 
 Saving a batch writes no summary PDF, so V6 does not run at save ([D-APP-55](../decisions/date-files.md)). The
-checks of a **reprint** and a **missing output written again** are V2 and V5 for the files they write
-([reprint](reprint.md)); a **batch's summary saved on request** is checked by V6 against its batch's files,
+checks of a **missing output written again** are V2 and V5 for the file it writes
+([search](search.md)); a **batch's summary saved on request** is checked by V6 against its batch's files,
 and an account's against the orders whose shop the account lists in `config.toml` (*No account*: those of no
 listed shop) only ([summary PDF](../labels/summary-pdf.md#saved-on-request)). A finding stops it and nothing
 is kept.
@@ -71,7 +71,7 @@ once. Either stops the save ([D-APP-18](../decisions/app-features.md)):
 - **Save anyway** commits the batch with the findings in its `errors` and `warnings`; the Day card shows
   them until the batch is reverted or amended.
 
-A reprint, a missing output written again or a read again has no *anyway*: a finding stops it and nothing
+A missing output written again or a read again has no *anyway*: a finding stops it and nothing
 is kept.
 
 ## Messages

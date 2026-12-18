@@ -6,7 +6,7 @@ data folder ([D-UI-23](../decisions/ui-screens.md)); its picks and order content
 screen shows, the order below to begin with. It says what the files said ([files](../data/files.md#the-summaries-made-on-request)): written again
 on every request, never read for a decision, not checked by the verifier. It holds the
 batches as their Day cards show them, the couriers, the inputs, the day's picks and the day's order
-contents, not the reprints, and is drawn in the [summary PDF](summary-pdf.md#the-layout)'s layout
+contents, and is drawn in the [summary PDF](summary-pdf.md#the-layout)'s layout
 ([D-LABEL-20](../decisions/summaries.md), [D-LABEL-23](../decisions/summaries.md)).
 
 ```

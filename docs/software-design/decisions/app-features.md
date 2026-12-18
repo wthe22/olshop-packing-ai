@@ -1,6 +1,6 @@
 # Decisions: app — features
 
-D-APP-14 to D-APP-26, D-APP-30 and D-APP-31. Sources, data and checks are in [app.md](app.md); accounts in [accounts.md](accounts.md). Where a record names a former
+D-APP-15 to D-APP-26, D-APP-30, D-APP-31 and D-APP-69. Sources, data and checks are in [app.md](app.md); accounts in [accounts.md](accounts.md). Where a record names a former
 question (`Q-…`), the owner accepted its default.
 
 ## D-APP-31 — A revert can keep copies of the batch's input PDFs
@@ -42,20 +42,31 @@ dates, which the app reads and writes.
 
 **Applies to.** [rules files](../rules-file/README.md), [data](../data/README.md#the-files).
 
-## D-APP-14 — Reprint the labels of chosen orders
+## D-APP-69 — No reprints
 
-**Decision.** Search has a tick per row, *Select all results* and **Reprint**: one PDF of the chosen orders'
-pages from the stored inputs, in their original printing order, unchanged, verified, committed to
-today's `day.toml`. It never changes a batch or the already-saved guard.
+**Decision.** The app keeps no reprints. Search has no ticks, **Select all**, **Reprint** or *Reprinted*
+mark; the Day screen has no *Reprints* card; an undo or an amend no longer looks for reprints. A label is
+printed again by **Open** on its order in Search, which shows its group PDF at its page, and **Print** in the
+viewer; nothing records it. The `reprints` list older versions wrote into `day.toml` is read by nothing and
+written back as it is until the date files' migration takes it out
+([draft](../../reviews/day-toml-draft.md)); a reprint PDF still in a date folder is an *other* file to
+Cleanup.
 
-**Why.** The owner's draft: a label sometimes needs printing again (damage, a mistake), and printing twice by
-mistake must be avoidable and traceable.
+**Why.** The owner (2026-12-18): "i dont need the reprint feature. i can just directly print it after
+searching and opening it. i dont need to keep track of it. so remove all reprint related features and codes.
+if i need to keep track of it, probably the reminder feature can handle that job." The owner's data holds
+three reprints, on three dates, and none of their PDFs.
 
-**Applies to.** [reprint](../app/reprint.md#reprint), [Search](../ui/search.md).
+**Replaces.** D-APP-14, which made one verified PDF of the ticked orders' pages and recorded it in today's
+`day.toml`; and the reprint parts of D-APP-11, D-APP-12, D-APP-15, D-APP-18, D-APP-26, D-APP-29, D-APP-32,
+D-APP-54, D-APP-55, D-APP-56, D-LABEL-20, D-UI-16, D-UI-24, D-UI-26 and D-UI-37.
+
+**Applies to.** [Search](../ui/search.md), [search and a missing output](../app/search.md),
+[Day](../ui/day.md), [files](../data/files.md).
 
 ## D-APP-15 — Search reads the dates from disk; only each date's summary is kept
 
-**Decision.** No index of the orders is kept. A date's summary, its number of orders, its live inputs and
+**Decision.** *(Its reprint parts are gone: [D-APP-69](#d-app-69--no-reprints).)* No index of the orders is kept. A date's summary, its number of orders, its live inputs and
 its reprints, comes from its `day.toml` alone, read the first time it is needed and kept while the file is
 unchanged: when the data folder opens, only the dates of this month and of the open date's month; another
 month's when the panel unfolds it, or when the Archive page, Search's *Reprinted* mark or a reprint needs
@@ -71,7 +82,7 @@ only the current month's label data at start and the rest on demand, remembered 
 twice. A year of dates took 0.4 s to read on the development PC, several times that on the owner's; a
 month takes about 30 ms.
 
-**Applies to.** [reprint › Reading the dates](../app/reprint.md#reading-the-dates).
+**Applies to.** [search › Reading the dates](../app/search.md#reading-the-dates).
 
 ## D-APP-16 — One summary PDF per batch, and no output options
 
@@ -85,7 +96,7 @@ scopes and layouts, and their setting, are gone.
 
 ## D-APP-18 — A finding of the verifier stops the save
 
-**Decision.** An error, or a warning alone, stops the save (Q-APP-1). **Save anyway** commits the batch with the
+**Decision.** *(Its reprint parts are gone: [D-APP-69](#d-app-69--no-reprints).)* An error, or a warning alone, stops the save (Q-APP-1). **Save anyway** commits the batch with the
 findings in `day.toml`; a reprint or a restore has no *anyway*.
 
 **Why.** A finding is never a message that scrolls away, and the batch keeps what was accepted.
@@ -132,7 +143,7 @@ owner may leave every copy out ([D-UI-35](ui-screens.md)).
 
 ## D-APP-26 — Print in the app; a group PDF is marked Sent, then Printed
 
-**Decision.** **Print** opens the web view's print preview of a group PDF or a reprint (the one Chrome shows)
+**Decision.** *(Its reprint parts are gone: [D-APP-69](#d-app-69--no-reprints).)* **Print** opens the web view's print preview of a group PDF or a reprint (the one Chrome shows)
 over the app's window. For a group PDF, opening the preview marks it **Sent** (`press_print_time`, shown as *Sent hh:mm*);
 the mark's ✕ clears it. The **Printed** tick stays the owner's mark that the labels came out, and can
 be ticked with or without *Sent*. **Open** stays, and marks nothing.

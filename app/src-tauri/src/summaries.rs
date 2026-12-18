@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
 use jiff::civil::Date;
-use packing_store::{DateRead, Day, StoreError, Summaries, date_seal, dates};
+use packing_store::{DateRead, Day, StoreError, Summaries, date_seal};
 
 /// How far a long run has come: `done` of `all` dates.
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
@@ -72,18 +72,6 @@ impl DateSummaries {
             }
         }
         Ok(())
-    }
-
-    /// Read the summaries of every date of the data folder from `since` on.
-    pub(crate) fn read_since(&self, since: Date) -> Result<(), StoreError> {
-        let Some(data_dir) = self.holder().data_dir.clone() else {
-            return Ok(());
-        };
-        let later: Vec<Date> = dates(&data_dir)?
-            .into_iter()
-            .filter(|date| *date >= since)
-            .collect();
-        self.read(&later)
     }
 
     /// Take a committed date in again.

@@ -1,34 +1,24 @@
 //! Each date's summary (accounts.md, *Listing and opening dates*), read from its `day.toml` alone:
-//! its number of orders, its live inputs, which tell an archived date, and its reprints. A date is read
-//! the first time it is asked for and kept: the panel lists the dates of the months it shows and Search
-//! marks a reprinted order from them without reading any date's orders.
+//! its number of orders and its live inputs, which tell an archived date. A date is read the first
+//! time it is asked for and kept: the panel lists the dates of the months it shows from them without
+//! reading any date's orders.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use jiff::civil::Date;
-use packing_engine::ids::OrderId;
 
 use crate::StoreError;
 use crate::archive::is_archived;
 use crate::date::{DateFolder, missing_day_toml, read_text};
-use crate::day::{DAY_TOML, Damage, Day, Reprint, read_day_head};
+use crate::day::{DAY_TOML, Damage, Day, read_day_head};
 use crate::inputs::live_inputs;
-
-/// A reprint that printed an order again.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ReprintMark {
-    /// The date the reprint was made on.
-    pub date: Date,
-    pub number: u8,
-}
 
 #[derive(Clone, Debug, PartialEq)]
 struct DateSummary {
     orders: usize,
     /// The file names of its live batches' inputs.
     live_inputs: Vec<String>,
-    reprints: Vec<Reprint>,
 }
 
 impl DateSummary {
@@ -36,7 +26,6 @@ impl DateSummary {
         DateSummary {
             orders,
             live_inputs: live_inputs(day),
-            reprints: day.reprints.clone(),
         }
     }
 }
@@ -138,20 +127,5 @@ impl Summaries {
         self.dates.get(&date).is_some_and(|summary| {
             is_archived(DateFolder::new(data_dir, date).dir(), &summary.live_inputs)
         })
-    }
-
-    /// Every reprint made on `since` or later, of the dates read, that printed the order of `order_id`
-    /// again, oldest first. A reprint prints labels already saved, so one made before an order's date
-    /// printed another label of it.
-    pub fn reprints_of(&self, order_id: &OrderId, since: Date) -> Vec<ReprintMark> {
-        self.dates
-            .range(since..)
-            .flat_map(|(date, summary)| summary.reprints.iter().map(move |made| (*date, made)))
-            .filter(|(_, reprint)| reprint.order_ids.contains(order_id))
-            .map(|(date, reprint)| ReprintMark {
-                date,
-                number: reprint.number,
-            })
-            .collect()
     }
 }

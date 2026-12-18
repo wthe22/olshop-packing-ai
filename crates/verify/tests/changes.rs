@@ -1,5 +1,5 @@
-//! The verifier on the changes past a save: a reprint, a restored output and an account's summary,
-//! each right and broken.
+//! The verifier on the changes past a save: a restored output and an account's summary, each right
+//! and broken.
 
 pub mod common;
 
@@ -7,104 +7,67 @@ use std::fs;
 use std::path::Path;
 
 use common::{
-    DATE, Files, Folder, GROUP_FILE, SUMMARY_FILE, accounts, group_pdf, has, right_summary,
-    summary_pdf,
+    Files, Folder, GROUP_FILE, SUMMARY_FILE, accounts, group_pdf, has, right_summary, summary_pdf,
 };
 use packing_verify::{
-    Account, BatchSummaryCheck, Findings, ReprintCheck, ReprintSource, RestoreCheck,
-    verify_batch_summary, verify_reprint, verify_restore,
+    Account, BatchSummaryCheck, Findings, RestoreCheck, verify_batch_summary, verify_restore,
 };
 
-const REPRINT_FILE: &str = "Reprint 1 x2.pdf";
-const REPRINTED: [&str; 2] = ["580000000000000103", "580000000000000101"];
-
-/// A reprint of orders 103 and 101, saved on `DATE`, into today's working folder, its pages in
-/// `order`; `today` is the TOML of the new `day.toml`'s reprints; `tamper` runs before the check.
-fn verify_a_reprint(tag: &str, order: &[u32], today: &str, tamper: impl Fn(&Folder)) -> Findings {
+/// The date's files as `damage` leaves them, checked for a restore of the group PDF.
+fn restore_on_damaged(tag: &str, damage: impl Fn(&Path)) -> Findings {
     let folder = Folder::new(tag);
     folder.store_input();
-    Files::of(1, "").write(&folder.date());
-    Files::of(1, today).write(&folder.work());
-    group_pdf(&folder.work().join(REPRINT_FILE), order);
-    tamper(&folder);
-    let orders: Vec<ReprintSource> = REPRINTED
-        .map(|id| ReprintSource {
-            order_id: id.into(),
-            date: DATE.into(),
-        })
-        .into();
-    verify_reprint(&ReprintCheck {
-        data_dir: &folder.0,
+    Files::of(1).write(&folder.date());
+    Files::of(1).write(&folder.work());
+    group_pdf(&folder.work().join(GROUP_FILE), &[1, 2, 3, 6]);
+    damage(&folder.date());
+    verify_restore(&RestoreCheck {
+        date_dir: &folder.date(),
         work_dir: &folder.work(),
-        number: 1,
-        orders: &orders,
+        file: GROUP_FILE,
     })
 }
 
-fn reprint_toml(ids: [&str; 2]) -> String {
-    format!(
-        "{{ number = 1, output_path = \"{REPRINT_FILE}\", order_ids = [\"{}\", \"{}\"] }}",
-        ids[0], ids[1]
-    )
-}
-
 #[test]
-fn a_reprint_holds_exactly_its_orders_pages_in_their_order() {
-    let named = reprint_toml(REPRINTED);
-    let right = verify_a_reprint("reprint", &[6, 1], &named, |_| {});
-    assert!(right.is_clean(), "{right:?}");
-
-    let swapped = verify_a_reprint("reprint-swapped", &[1, 6], &named, |_| {});
-    assert!(
-        has(&swapped, "page 1 of Reprint 1 x2.pdf is not page 6"),
-        "{swapped:?}"
-    );
-    let short = verify_a_reprint("reprint-short", &[6], &named, |_| {});
-    assert!(has(&short, "is not in Reprint"), "{short:?}");
-    assert!(has(&short, "has 1 pages, its orders give 2"), "{short:?}");
-    let changed = verify_a_reprint("reprint-input", &[6, 1], &named, |folder| {
-        for entry in fs::read_dir(folder.date()).unwrap() {
-            let path = entry.unwrap().path();
-            if path.to_string_lossy().contains(" Input ") {
-                fs::write(path, b"not the labels").unwrap();
-            }
-        }
+fn a_date_whose_files_do_not_read_names_the_file_and_why() {
+    let gone = restore_on_damaged("restore-no-orders", |dir| {
+        fs::remove_file(dir.join("orders.csv")).unwrap()
     });
     assert!(
-        has(&changed, "cannot be read as a PDF"),
-        "changed, it is used as it is: here it is no PDF. {changed:?}"
+        has(&gone, "orders.csv is missing beside day.toml"),
+        "{gone:?}"
     );
-    let other = reprint_toml([REPRINTED[1], REPRINTED[0]]);
-    let misnamed = verify_a_reprint("reprint-named", &[6, 1], &other, |_| {});
-    assert!(
-        has(&misnamed, "the new day.toml names the orders"),
-        "{misnamed:?}"
-    );
-    let none = verify_a_reprint("reprint-none", &[6, 1], "", |_| {});
-    assert!(
-        has(&none, "the new day.toml holds no reprint 1"),
-        "{none:?}"
-    );
-    let unsaved = verify_a_reprint("reprint-unsaved", &[6, 1], &named, |folder| {
-        let orders = folder.date().join("orders.csv");
-        let text = fs::read_to_string(&orders).unwrap();
-        fs::write(orders, text.replace(REPRINTED[1], "580000000000000999")).unwrap();
+    let contents = restore_on_damaged("restore-no-contents", |dir| {
+        fs::remove_file(dir.join("order-contents.toml")).unwrap()
     });
     assert!(
-        has(
-            &unsaved,
-            "order 580000000000000101 is not in the orders of 2026-10-08"
-        ),
-        "{unsaved:?}"
+        has(&contents, "order-contents.toml is missing"),
+        "{contents:?}"
     );
+    let broken = restore_on_damaged("restore-broken-contents", |dir| {
+        fs::write(dir.join("order-contents.toml"), "[order_content").unwrap()
+    });
+    assert!(
+        has(&broken, "order-contents.toml does not read"),
+        "{broken:?}"
+    );
+    let key = restore_on_damaged("restore-bad-key", |dir| {
+        let day = fs::read_to_string(dir.join("day.toml")).unwrap();
+        fs::write(
+            dir.join("day.toml"),
+            day.replace("[input_pdfs.1]", "[input_pdfs.x]"),
+        )
+        .unwrap()
+    });
+    assert!(has(&key, "is no PdfID"), "{key:?}");
 }
 
 /// The date holds batch 1; `file` is written again into the working folder.
 fn verify_a_restore(tag: &str, file: &str, write: impl Fn(&Path)) -> Findings {
     let folder = Folder::new(tag);
     folder.store_input();
-    Files::of(1, "").write(&folder.date());
-    Files::of(1, "").write(&folder.work());
+    Files::of(1).write(&folder.date());
+    Files::of(1).write(&folder.work());
     write(&folder.work().join(file));
     verify_restore(&RestoreCheck {
         date_dir: &folder.date(),
@@ -152,7 +115,7 @@ fn account_summary(
     batch: u8,
 ) -> Findings {
     let folder = Folder::new(tag);
-    Files::of(1, "").write(&folder.date());
+    Files::of(1).write(&folder.date());
     let path = folder
         .date()
         .join(format!("{batch} Summary - {account}.pdf"));
@@ -177,7 +140,7 @@ fn an_accounts_summary_counts_its_orders_and_the_whole_ledger() {
     assert!(right.is_clean(), "{right:?}");
 
     let folder = Folder::new("all-accounts");
-    Files::of(1, "").write(&folder.date());
+    Files::of(1).write(&folder.date());
     let path = folder.date().join("saved summary.pdf");
     summary_pdf(&path, &right_summary());
     let all = verify_batch_summary(&BatchSummaryCheck {

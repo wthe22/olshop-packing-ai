@@ -1,9 +1,8 @@
 // The Search screen's state and commands: the filter boxes turned into filter text by the engine's
 // printer, the search over a range of dates or all of them, read by the back end date by date and
-// handed over a page at a time as the list is scrolled, the ticked rows and their reprint. Searching
-// changes nothing; only **Reprint** writes a file, and it asks first when a ticked order was printed
-// again before. A search, an export and a reprint of every order found show how far they have come,
-// and **Cancel** stops them. The markup is `SearchScreen.svelte`.
+// handed over a page at a time as the list is scrolled, and **Export** of what it finds. Searching
+// changes nothing. A search and an export show how far they have come, and **Cancel** stops them.
+// The markup is `SearchScreen.svelte`.
 
 import { save } from "@tauri-apps/plugin-dialog";
 import * as api from "./api/search";
@@ -12,19 +11,16 @@ import type { Courier } from "./api/couriers";
 import { accountsList } from "./api/accounts";
 import { newRow, newTree, toRustTree, type UiTree } from "./conditions";
 import { texts } from "../texts";
-import { formatDay, formatShortDay } from "../dates";
-import { confirmBox } from "./confirm.svelte";
+import { formatDay } from "../dates";
 import { presetRange, rangePresets, type DateRange, type RangePreset } from "./searchRange";
 
 // What the back end answers for work **Cancel** stopped.
 const STOPPED = "The search was stopped.";
 
 const key = (row: { day: string; order_id: string }) => `${row.day} ${row.order_id}`;
-// The order a key names: the date is the first ten characters.
-const choice = (key: string): api.ReprintChoice => ({ day: key.slice(0, 10), order_id: key.slice(11) });
 
-// The work that may run: the search's pages, an export, Select all's count and a reprint.
-export type Job = "search" | "more" | "export" | "count" | "reprint";
+// The work that may run: the search's pages and an export.
+export type Job = "search" | "more" | "export";
 // How far the running work has come: the dates read.
 export type SearchProgress = api.Progress & { stage: Job };
 
@@ -49,37 +45,27 @@ export class Search {
   page = $state.raw<api.SearchPage | null>(null);
   // **Cancel** stopped the search shown: no more rows come.
   cancelled = $state(false);
-  // **Select all**: every order the search finds is ticked, but the ones in `ticked`; otherwise
-  // `ticked` holds the ticked rows by `key`.
-  all = $state(false);
-  ticked = $state.raw(new Set<string>());
   // The rows newest first; oldest first by default. Changing it searches again.
   newestFirst = $state(false);
   // The rows whose details are open.
   traced = $state.raw(new Set<string>());
-  made = $state<api.ReprintMade | null>(null);
   // The file the last **Export** wrote, until the next search.
   exported = $state<string | null>(null);
-  // The verifier's findings of a reprint that was not kept.
-  findings = $state<string[]>([]);
   // For the Courier and Account boxes' lists.
   couriers = $state<Courier[]>([]);
   accounts = $state<string[]>([]);
-  // The row a single click just ticked or unticked, so the double click it starts can undo it.
+  // The row a single click just opened or closed, so the double click it starts can undo it.
   private clicked: string | null = null;
   // Counts the searches started and the work cancelled, so a late answer is dropped.
   private runs = 0;
 
-  // The viewed date and today, which the choices of dates count from; and what lets the Day screen
-  // and the panel recount after a reprint.
+  // The viewed date and today, which the choices of dates count from.
   private readonly day: () => string;
   private readonly today: () => string;
-  private readonly onReprinted: () => void;
 
-  constructor(day: () => string, today: () => string, onReprinted: () => void) {
+  constructor(day: () => string, today: () => string) {
     this.day = day;
     this.today = today;
-    this.onReprinted = onReprinted;
     keptTree = this.tree;
     this.setFirstDates();
   }
@@ -111,8 +97,6 @@ export class Search {
     this.page = null;
     this.cancelled = false;
     this.exported = null;
-    this.all = false;
-    this.ticked = new Set();
     this.traced = new Set();
   };
 
@@ -140,20 +124,11 @@ export class Search {
     this.tree = firstTree();
     keptTree = this.tree;
     this.setFirstDates();
-    this.made = null;
-    this.findings = [];
     this.edited();
   };
 
-  // **Search** (or Enter in a box): a new search, the last reprint's line gone.
+  // **Search** (or Enter in a box): the first page for the boxes and scope shown.
   run = async () => {
-    this.made = null;
-    this.findings = [];
-    await this.find();
-  };
-
-  // The first page for the boxes and scope shown.
-  private find = async () => {
     const run = ++this.runs;
     this.running = "search";
     this.progress = null;
@@ -174,23 +149,12 @@ export class Search {
     if (run !== this.runs) return;
     if (news.rows.length > 0) this.rows = [...this.rows, ...news.rows];
     this.progress = { stage: this.running === "more" ? "more" : "search", done: news.done, all: news.all };
-    this.tickTheOne();
   };
 
   private settle = (page: api.SearchPage) => {
     this.page = page;
     this.running = null;
     this.progress = null;
-    this.tickTheOne();
-  };
-
-  // A search that finds one order ticks it, so a scanned tracking ID is one click from its reprint.
-  private tickTheOne = () => {
-    const page = this.page;
-    const [only] = this.rows;
-    if (page?.finished && page.found === 1 && only && !only.archived && !this.all && this.ticked.size === 0) {
-      this.ticked = new Set([key(only)]);
-    }
   };
 
   private failed = (e: unknown) => {
@@ -220,8 +184,7 @@ export class Search {
     this.running = null;
     this.progress = null;
     if (job === "search" && this.rows.length > 0) {
-      const tickable = this.rows.filter(isTickable).length;
-      this.page = { found: this.rows.length, tickable, batches: 0, finished: false, more: false };
+      this.page = { found: this.rows.length, batches: 0, finished: false, more: false };
     }
     if (job === "more" && this.page) this.page = { ...this.page, more: false };
     if (job === "search" || job === "more") this.cancelled = true;
@@ -273,20 +236,14 @@ export class Search {
   // The *Saved* head: oldest first, or newest first; a search shown is searched again in that order.
   toggleOrder = async () => {
     this.newestFirst = !this.newestFirst;
-    if (this.page) await this.find();
+    if (this.page) await this.run();
   };
 
-  isTicked = (row: api.SearchRow) =>
-    isTickable(row) && (this.all ? !this.ticked.has(key(row)) : this.ticked.has(key(row)));
   isTraced = (row: api.SearchRow) => this.traced.has(key(row));
 
-  toggle = (row: api.SearchRow) => {
-    this.ticked = flip(this.ticked, key(row));
-  };
-
-  // A click on a card opens or closes its details; only its tick ticks it. A drag or a double click
-  // selects text instead and leaves the details as they were: `selecting` says the click ended a
-  // selection, and a double click's second click undoes its first.
+  // A click on a card opens or closes its details. A drag or a double click selects text instead
+  // and leaves the details as they were: `selecting` says the click ended a selection, and a double
+  // click's second click undoes its first.
   clickCard = (row: api.SearchRow, clicks: number, selecting: boolean) => {
     if (clicks === 1 && !selecting) {
       this.toggleTrace(row);
@@ -299,85 +256,6 @@ export class Search {
 
   toggleTrace = (row: api.SearchRow) => {
     this.traced = flip(this.traced, key(row));
-  };
-
-  // The rows handed over that a tick can take: an order of an archived date has none.
-  private tickable = () => this.rows.filter(isTickable);
-
-  // **Select all**: every order the search finds that can be ticked, the ones not handed over yet
-  // too; after **Cancel**, the rows shown. Or none.
-  selectAll = (on: boolean) => {
-    this.all = on && !this.cancelled;
-    this.ticked = new Set(on && this.cancelled ? this.tickable().map(key) : []);
-  };
-
-  clear = () => {
-    this.all = false;
-    this.ticked = new Set();
-  };
-
-  // Every order that can be ticked is: under Select all, none unticked; otherwise each row ticked
-  // and none to come.
-  allTicked = () => {
-    if (this.all) return this.ticked.size === 0;
-    const tickable = this.tickable().length;
-    const whole = this.cancelled || (this.page?.finished && tickable === this.page.tickable);
-    return Boolean(whole) && tickable > 0 && this.ticked.size === tickable;
-  };
-
-  // Some rows ticked, not all: the head row's tick shows a dash.
-  someTicked = () => (this.all ? this.ticked.size > 0 : this.ticked.size > 0 && !this.allTicked());
-
-  // How many are ticked; `null` under Select all until every date is read.
-  tickedCount = (): number | null => {
-    if (!this.all) return this.ticked.size;
-    return this.page?.finished ? this.page.tickable - this.ticked.size : null;
-  };
-
-  anyTicked = () => (this.tickedCount() ?? 1) > 0;
-
-  // The bar's "2 of 40 selected", "2 of 200+ selected" while more dates are to be read, or "All
-  // selected" until they are.
-  selectedText = () => {
-    const words = texts.search;
-    const found = this.page?.found ?? 0;
-    const ticked = this.tickedCount();
-    if (ticked === null) return words.allSelected(this.ticked.size);
-    return words.selected(ticked, found, this.page?.finished ?? false);
-  };
-
-  // The ticked rows handed over that were printed again before; `null` under Select all, which
-  // counts them over every date when **Reprint** is pressed.
-  reprintedBefore = (): number | null => {
-    if (this.all) return null;
-    return this.rows.filter((row) => this.isTicked(row) && row.reprints.length > 0).length;
-  };
-
-  // **Reprint**: one PDF of the ticked orders' label pages, written into today. Under Select all
-  // the back end counts the orders first, and the owner is asked with that count. The rows are
-  // searched again afterwards, so the orders just printed carry their mark.
-  reprint = async () => {
-    if (!this.anyTicked()) return;
-    const keys = [...this.ticked].map(choice);
-    if (this.all) {
-      const count = await this.job("count", (onProgress) => api.searchSelection(keys, onProgress));
-      if (!count || count.orders === 0) return;
-      if (!(await confirmBox.ask(texts.search.askAll(count.orders, count.reprinted_before)))) return;
-    } else {
-      const before = this.reprintedBefore() ?? 0;
-      if (before > 0 && !(await confirmBox.ask(texts.search.askAgain(before, keys.length)))) return;
-    }
-    const selection: api.Selection = this.all ? { kind: "all", except: keys } : { kind: "orders", orders: keys };
-    this.made = null;
-    this.findings = [];
-    const result = await this.job("reprint", (onProgress) => api.reprint(selection, onProgress));
-    if (!result) return;
-    this.made = result.made;
-    this.findings = result.errors;
-    if (result.made) {
-      this.onReprinted();
-      await this.find();
-    }
   };
 }
 
@@ -392,25 +270,10 @@ function firstTree(): UiTree {
   return tree;
 }
 
-// A row a tick can take: not of an archived date, and not a copy a newer batch saved again.
-export function isTickable(row: api.SearchRow): boolean {
-  return !row.archived && row.saved_again === null;
-}
-
 function flip(set: Set<string>, item: string): Set<string> {
   const flipped = new Set(set);
   if (!flipped.delete(item)) flipped.add(item);
   return flipped;
-}
-
-// One row's items: "Sepatu ×2, Spion Beat ×1".
-export function itemsText(row: api.SearchRow): string {
-  return row.items.map((item) => texts.search.item(itemName(item), item.quantity)).join(", ");
-}
-
-// An item as the row names it: "Spion Beat — honda", or the name alone without a variation.
-export function itemName(item: api.SearchItem): string {
-  return item.variant ? `${item.name} — ${item.variant}` : item.name;
 }
 
 // The Qty Total at the foot of a card's items, when it says more than its one item line: an order of
@@ -442,14 +305,4 @@ export function detailLines(row: api.SearchRow): DetailLine[] {
   if (row.weight !== "not_printed") add(heads.weight, words.grams(row.weight.grams));
   if (row.shop !== null && row.shop !== row.account) add(heads.account, row.account);
   return lines;
-}
-
-// The mark of an order printed again before, and its tooltip naming each reprint:
-// "Reprinted", "Reprint 1 on Wed, 7 Oct".
-export function reprintedMark(row: api.SearchRow): { text: string; title: string } | null {
-  if (row.reprints.length === 0) return null;
-  return {
-    text: texts.search.reprinted(row.reprints.length),
-    title: row.reprints.map((mark) => texts.search.reprintOn(mark.number, formatShortDay(mark.day))).join("\n"),
-  };
 }

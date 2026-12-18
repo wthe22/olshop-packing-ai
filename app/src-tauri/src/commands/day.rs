@@ -12,17 +12,13 @@ mod view;
 use std::path::PathBuf;
 
 use jiff::civil::Date;
-use packing_batch::{
-    ReprintOutcome, ReprintRequest, RestoreOutcome, RestoreRequest, RevertedPdfs, restore,
-    restore_reprint,
-};
+use packing_batch::{RestoreOutcome, RestoreRequest, RevertedPdfs, restore};
 use packing_engine::ids::BatchId;
 use packing_store::{Day, older_data};
 use serde::Serialize;
 use tauri::ipc::Response;
 use tauri::{AppHandle, Manager, State};
 
-use crate::commands::search::reprint::reprint_order_dates;
 use crate::commands::start::open_with_explorer;
 use crate::{AppState, settings};
 
@@ -114,51 +110,8 @@ pub struct RestoreView {
 
 pub(crate) fn restore_file(state: &AppState, day: &str, file: &str) -> Result<RestoreView, String> {
     let date = date_of(day)?;
-    let data_dir = state.with_data(|data| Ok(data.dir.clone()))?;
     state.write_day(date, |open| {
         open.not_archived()?;
-        let reprint = open
-            .files
-            .day()
-            .reprints
-            .iter()
-            .find(|reprint| reprint.file == file)
-            .map(|reprint| (reprint.number, reprint.order_ids.clone()));
-        if let Some((number, printed)) = reprint {
-            let orders = reprint_order_dates(&data_dir, date, &printed)?;
-            if let Some(gone) = printed
-                .iter()
-                .find(|id| !orders.iter().any(|(_, found)| found == *id))
-            {
-                return Err(format!(
-                    "Order {gone} is no longer saved, so {file} cannot be written again."
-                ));
-            }
-            let outcome = state
-                .with_worker(|worker| {
-                    let request = ReprintRequest {
-                        worker,
-                        data_dir: &data_dir,
-                        orders: &orders,
-                    };
-                    restore_reprint(&request, &mut open.files, number)
-                })?
-                .map_err(|error| error.to_string())?;
-            return Ok(match outcome {
-                ReprintOutcome::Made(_) => RestoreView {
-                    restored: true,
-                    errors: Vec::new(),
-                },
-                ReprintOutcome::Findings(findings) => RestoreView {
-                    restored: false,
-                    errors: findings
-                        .errors
-                        .into_iter()
-                        .chain(findings.warnings)
-                        .collect(),
-                },
-            });
-        }
         let outcome = state
             .with_worker(|worker| restore(&RestoreRequest { worker, file }, &mut open.files))?
             .map_err(|error| error.to_string())?;
@@ -287,7 +240,7 @@ pub async fn open_output(app: AppHandle, day: String, file: String) -> Result<Op
     .map_err(|error| format!("the open task stopped: {error}"))?
 }
 
-/// **Print** a group PDF, summary PDF or reprint, on its own thread: one that is not there any more
+/// **Print** a group PDF or summary PDF, on its own thread: one that is not there any more
 /// is written again first. The print preview is the front end's, over its PDF bytes.
 #[tauri::command]
 pub async fn print_output(app: AppHandle, day: String, file: String) -> Result<OpenView, String> {

@@ -1,6 +1,6 @@
 //! A date as its three files hold it (files.md): the live batches with their marks, every input
-//! stored in the date folder and the reprints. Every decision is taken from it, and each change
-//! makes the next value a commit writes whole.
+//! stored in the date folder and the reprints an older version made. Every decision is taken from
+//! it, and each change makes the next value a commit writes whole.
 
 mod contents_toml;
 mod day_toml;
@@ -38,6 +38,8 @@ pub struct Day {
     /// The shops of the orders written from each input, by name, as `day.toml` keeps them (an input
     /// with none has no entry). Kept up to date by every change of the live batches.
     pub input_shops: BTreeMap<PdfId, Vec<String>>,
+    /// The reprints an older version made, kept as `day.toml` holds them: nothing reads them, and
+    /// every change of the date writes them back unchanged until a migration takes them out.
     pub reprints: Vec<Reprint>,
     /// The next `OrderContentID`: never one given before on the date.
     next_content: u16,
@@ -294,11 +296,6 @@ impl Day {
             live.printed.remove(group);
         }
         Ok(())
-    }
-
-    /// The number the next reprint of the date gets.
-    pub fn next_reprint(&self) -> Option<u8> {
-        u8::try_from(self.reprints.len() + 1).ok()
     }
 
     /// The live batch that has label group `group`.

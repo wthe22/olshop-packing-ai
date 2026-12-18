@@ -1,5 +1,5 @@
-//! A restored group PDF (reprint.md, *Restore*): checked as at the save against its live batch in
-//! the date's files, V2 and V5, on the inputs its orders come from only.
+//! A restored group PDF (search.md, *A missing output*): checked as at the save against its live
+//! batch in the date's files, V2 and V5, on the inputs its orders come from only.
 
 use crate::date_files::DateFiles;
 use crate::{Findings, RestoreCheck, files};

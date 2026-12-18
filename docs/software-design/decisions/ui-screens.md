@@ -83,7 +83,7 @@ screen's order, and saving in read-only mode like Search's export.
 
 ## D-UI-24 — A search comes a page at a time, shows its progress and can be cancelled
 
-**Decision.** The back end reads the dates of a search one at a time and hands over 100 orders, keeping the
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* The back end reads the dates of a search one at a time and hands over 100 orders, keeping the
 next 100 ready; more come as the list is scrolled near its end. While it reads, a line and a bar say how
 far it is (*Searching: date 12 of 31*), and **Cancel** stands in **Search**'s place: the cards shown stay
 and no more come. Until every date is read the count line says *200+ orders found*. **Select all** ticks
@@ -99,7 +99,7 @@ if it feels wrong on the slowest PC, a 2nd-generation i3), *100+ orders found* i
 known yet, and **Select all** as every order found: the reprint processes them and only the screen lags
 behind.
 
-**Applies to.** [Search](../ui/search.md), [reading the dates](../app/reprint.md#reading-the-dates).
+**Applies to.** [Search](../ui/search.md), [reading the dates](../app/search.md#reading-the-dates).
 
 ## D-UI-25 — The changelog opens from Settings › About, only when asked
 
@@ -113,7 +113,7 @@ stored for it.
 
 ## D-UI-26 — Open shows a PDF in the app, with Open to the PC's viewer
 
-**Decision.** **Open** on a group PDF, summary PDF or reprint (the Day screen) and on an order or a reprint
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* **Open** on a group PDF, summary PDF or reprint (the Day screen) and on an order or a reprint
 just written (Search; [D-UI-30](#d-ui-30--searchs-open-stays-on-the-group-pdf)) shows the file in the app's
 own viewer, over the current screen: the web view's PDF
 viewer, titled with the date and the file, as wide as the first page at its own size and a little more, and
@@ -184,7 +184,7 @@ The dates are no longer counted by shop when the data folder opens.
 several dates shows them exactly; without the counts the dates are only links to the Day screen, which the
 panel has, and the owner chose to take the whole part off.
 
-**Applies to.** [Accounts](../ui/accounts.md), [reprint › Reading the dates](../app/reprint.md#reading-the-dates),
+**Applies to.** [Accounts](../ui/accounts.md), [search › Reading the dates](../app/search.md#reading-the-dates),
 [D-UI-13](ui.md), [D-APP-15](app-features.md).
 
 ## D-UI-30 — Search's Open stays on the group PDF
@@ -331,7 +331,7 @@ order id contains and tracking id contains by default".
 
 ## D-UI-37 — Orders saved before: named, chosen, or checked
 
-**Decision.** Every read stays on the New batch file list with what it found, and **Continue to the plan**
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* Every read stays on the New batch file list with what it found, and **Continue to the plan**
 goes on. An order of the batch that a live batch of the date saved:
 
 - **printing the same** (tracking ID, courier, page count) is left out as before, and named under the list

@@ -1,9 +1,8 @@
 //! Search (search.md): saved orders found by a filter, read date by date from disk and handed to the
-//! window a page at a time, each with where it came from and the reprints that printed it again;
-//! every order found exported into a CSV file. Reprint is [`reprint`].
+//! window a page at a time, each with where it came from; every order found exported into a CSV
+//! file.
 
 mod export;
-pub mod reprint;
 mod walk;
 
 use std::ops::RangeInclusive;
@@ -17,7 +16,7 @@ use packing_engine::ids::BatchId;
 use packing_engine::record::Weight;
 use packing_engine::rules::parse_filter;
 use packing_engine::workflows::{Courier, courier_name};
-use packing_store::{FoundOrder, ReprintMark};
+use packing_store::FoundOrder;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
@@ -29,10 +28,6 @@ use crate::{AppState, Stops};
 
 #[cfg(test)]
 pub(crate) use export::export as export_csv;
-#[cfg(test)]
-pub(crate) use reprint::{
-    ReprintChoice, Selection, reprint_orders, reprinted_orders, selected, selection,
-};
 pub(crate) use walk::{DateFound, Query, Walk};
 pub use walk::{News, PageView};
 
@@ -102,24 +97,14 @@ pub struct OrderRow {
     input_hash: String,
     input_first_page: u16,
     input_last_page: u16,
-    /// The reprints that printed it again, oldest first.
-    reprints: Vec<ReprintMarkView>,
-    /// Its date is archived: it is not reprinted and its group PDF is not opened.
+    /// Its date is archived: its group PDF is not opened.
     archived: bool,
-    /// A newer batch of its date saved the order again, its shipping changed: this copy has no
-    /// tick.
+    /// A newer batch of its date saved the order again, its shipping changed.
     saved_again: Option<BatchId>,
     /// Its group PDF is not in the date folder (Archive's *Output PDFs only*): **Open** shows its
     /// label PDF, `stored_input`, at its first page there.
     opens_input: bool,
     stored_input: String,
-}
-
-#[derive(Serialize)]
-pub struct ReprintMarkView {
-    /// The date the reprint was made on.
-    day: String,
-    number: u8,
 }
 
 #[derive(Serialize)]
@@ -152,7 +137,6 @@ pub(crate) struct OnDate<'a> {
 
 pub(crate) fn row(
     order: &FoundOrder,
-    marks: Vec<ReprintMark>,
     couriers: &[Courier],
     accounts: &[Account],
     date: &OnDate,
@@ -199,13 +183,6 @@ pub(crate) fn row(
         input_hash: order.input_hash.clone(),
         input_first_page: saved.page_start,
         input_last_page: saved.page_end,
-        reprints: marks
-            .into_iter()
-            .map(|mark| ReprintMarkView {
-                day: mark.date.to_string(),
-                number: mark.number,
-            })
-            .collect(),
         archived,
         saved_again: order.saved_again,
         opens_input,
@@ -213,38 +190,14 @@ pub(crate) fn row(
     }
 }
 
-/// The reprints that printed each of `orders` again: those made on its date or later, whose summaries
-/// are read first.
-pub(crate) fn marks_of(
-    state: &AppState,
-    orders: &[FoundOrder],
-) -> Result<Vec<Vec<ReprintMark>>, String> {
-    let Some(earliest) = orders.iter().map(|order| order.date).min() else {
-        return Ok(Vec::new());
-    };
-    state
-        .summaries()
-        .read_since(earliest)
-        .map_err(|error| error.to_string())?;
-    Ok(state.summaries().with(|summaries| {
-        orders
-            .iter()
-            .map(|order| summaries.reprints_of(&order.order.order_id, order.date))
-            .collect()
-    }))
-}
-
 /// The rows of the orders a query found on one date.
-fn rows_of(state: &AppState, query: &Query, found: &DateFound) -> Result<Vec<OrderRow>, String> {
-    let marks = marks_of(state, &found.orders)?;
-    Ok(found
+fn rows_of(query: &Query, found: &DateFound) -> Vec<OrderRow> {
+    found
         .orders
         .iter()
-        .zip(marks)
-        .map(|(order, marks)| {
+        .map(|order| {
             row(
                 order,
-                marks,
                 &query.couriers,
                 &query.accounts,
                 &OnDate {
@@ -253,7 +206,7 @@ fn rows_of(state: &AppState, query: &Query, found: &DateFound) -> Result<Vec<Ord
                 },
             )
         })
-        .collect())
+        .collect()
 }
 
 /// A new search: its first page.
@@ -275,7 +228,7 @@ pub(crate) fn search(
     )?;
     let walk = Arc::new(Mutex::new(walk_of(query)));
     *state.search().lock().unwrap() = Some(walk.clone());
-    page_of(state, &walk, stop, news)
+    page_of(&walk, stop, news)
 }
 
 #[cfg(not(test))]
@@ -296,7 +249,7 @@ pub(crate) fn more(
     news: impl FnMut(News),
 ) -> Result<PageView, String> {
     let walk = shown(state)?;
-    page_of(state, &walk, stop, news)
+    page_of(&walk, stop, news)
 }
 
 fn shown(state: &AppState) -> Result<Arc<Mutex<Walk>>, String> {
@@ -310,14 +263,13 @@ pub(crate) fn shown_query(state: &AppState) -> Result<Arc<Query>, String> {
 }
 
 fn page_of(
-    state: &AppState,
     walk: &Mutex<Walk>,
     stop: &AtomicBool,
     news: impl FnMut(News),
 ) -> Result<PageView, String> {
     let mut walk = walk.lock().unwrap();
     let query = walk.query();
-    walk.page(stop, |found| rows_of(state, &query, found), news)
+    walk.page(stop, |found| rows_of(&query, found), news)
 }
 
 /// Run `work` on a thread of its own with a new stop flag of `stops`, so the window can show its
@@ -369,7 +321,7 @@ pub async fn search_more(app: AppHandle, news: Channel<News>) -> Result<PageView
     .await
 }
 
-/// **Cancel** while searching, exporting or gathering a reprint.
+/// **Cancel** while searching or exporting.
 #[tauri::command]
 pub fn search_cancel(state: State<'_, AppState>) {
     state.search_stop().stop();

@@ -77,8 +77,8 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
 - Every text the owner reads is in a texts module of `app/src/` (`texts.ts`, or its area's module such as
   `searchTexts.ts`); no screen text is written in a component. A new area's texts get their own module,
   joined in `texts.ts`.
-- A button is one short word or two for what it does (*Add*, *Save*, *Discard*, *Delete*, *Reprint*). It
-  never names its target: not *Add to Wed, 7 Oct*, not *Delete account*, not *Reprint 3 orders*. The
+- A button is one short word or two for what it does (*Add*, *Save*, *Discard*, *Delete*, *Open*). It
+  never names its target: not *Add to Wed, 7 Oct*, not *Delete account*, not *Open order 3*. The
   question's title names the thing; its one line says plainly what will happen and any side effect.
   Where a short word could be read two ways beside another button, the button may say how in a few words:
   *Open with default app* in the PDF viewer, beside the app's own *Open* (D-UI-26, the owner's words).
@@ -86,7 +86,7 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
   owner's words: "no one calls that option as use"). A button that runs every row says so: **Check all**,
   beside a row's **Check**.
 - **Input PDF and output PDF.** The PDFs the owner downloads and the app reads are *input PDFs*; the group
-  PDFs and reprints the app writes are *output PDFs*. Never *label PDF*, in the app, the docs or the code's
+  PDFs the app writes are *output PDFs*. Never *label PDF*, in the app, the docs or the code's
   texts.
 - **No trailing dots** on the app's own words: a button, a menu item, an option, a prompt, a state, a
   progress line (`Read file`, not `Read file…`). Progress reads `Reading labels: page 3 of 10`, `Writing

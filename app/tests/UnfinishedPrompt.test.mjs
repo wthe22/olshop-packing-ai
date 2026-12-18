@@ -110,15 +110,15 @@ test("a save's findings offer Save anyway; another change's only Discard", async
   await fireEvent.click(button(words.saveAnyway));
   assert.deepEqual(pressed, ["saveAnyway"]);
   document.body.innerHTML = "";
-  draw({ findings, change: change({ operation: "reprint", file: "Reprint 2 x3.pdf", batch: null }) });
+  draw({ findings, change: change({ operation: "make_again", file: "1-A Sepatu x2.pdf", batch: null }) });
   assert.equal(button(words.saveAnyway), null);
   assert.ok(button(words.discard));
 });
 
 test("each change reads in words of its own", () => {
   const day = "Mon, 23 Nov 2026";
-  const said = ["save", "amend", "undo", "reprint", "make_again", "mark", "read_again", "fix", "migrate"].map(
-    (operation) => words.what(operation, day, 5, "Reprint 2 x3.pdf"),
+  const said = ["save", "amend", "undo", "make_again", "mark", "read_again", "fix", "migrate"].map((operation) =>
+    words.what(operation, day, 5, "1-A Sepatu x2.pdf"),
   );
   assert.equal(new Set(said).size, said.length);
   assert.ok(said.every((line) => line.includes(day)));

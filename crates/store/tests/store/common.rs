@@ -132,21 +132,15 @@ pub fn commit_revert(folder: &DateFolder, number: u8) -> DateFiles {
     files
 }
 
-/// The date's next reprint of `order_ids`, its file `Reprint {n} x{count}.pdf` written.
-pub fn commit_reprint(folder: &DateFolder, order_ids: &[&str]) -> DateFiles {
+/// A reprint of `order_ids` in the date's `day.toml`, as an older version wrote it.
+pub fn commit_old_reprint(folder: &DateFolder, order_ids: &[&str]) -> DateFiles {
     let mut files = read(folder);
     let mut next = files.day().clone();
-    let number = next.next_reprint().unwrap();
-    let file = format!("Reprint {number} x{}.pdf", order_ids.len());
     next.reprints.push(Reprint {
-        number,
-        file: file.clone(),
+        number: 1,
+        file: format!("Reprint 1 x{}.pdf", order_ids.len()),
         order_ids: order_ids.iter().map(|id| OrderId::new(*id)).collect(),
     });
-    let work = files
-        .begin(Operation::new(OperationKind::Reprint, &next))
-        .unwrap();
-    fs::write(work.dir().join(file), b"%PDF made up").unwrap();
-    files.commit(&work, next).unwrap();
+    files.change(OperationKind::Mark, next).unwrap();
     files
 }

@@ -32,7 +32,7 @@ orders. The verifier reads each group's counts from its bar instead.
 
 ## D-LABEL-20 — The day summary: the batches as their Day cards
 
-**Decision.** The day summary draws each live batch as its Day card shows it — a bar with the batch, its save
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* The day summary draws each live batch as its Day card shows it — a bar with the batch, its save
 time and files, its orders and units; a row per group PDF with its orders and order contents (*3 contents*) —
 then the orders per courier by name, and from a new page the day's pick pages. No Printed ticks, no reprints.
 It replaces D-LABEL-17.

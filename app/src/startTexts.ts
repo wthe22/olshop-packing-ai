@@ -64,8 +64,6 @@ export const startTexts = {
           return `Amending batch ${batch} of ${day}`;
         case "undo":
           return `Undoing batch ${batch} of ${day}`;
-        case "reprint":
-          return `Making ${file ?? "a reprint"} on ${day}`;
         case "make_again":
           return `Making ${file ?? "a PDF"} of ${day} again`;
         case "mark":

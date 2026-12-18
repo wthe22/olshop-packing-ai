@@ -43,7 +43,7 @@ pub(crate) const READ_ONLY: &str = "Read-only: this copy changes nothing in the 
 pub(crate) const DATE_READ_ONLY: &str = "This date is read only until the program starts again: a file of it was changed outside the program.";
 
 /// What a change that needs a date's PDFs says on an archived date.
-pub(crate) const ARCHIVED: &str = "This date is archived: its PDFs were removed, so it can no longer be printed, amended, reverted, reprinted or read again.";
+pub(crate) const ARCHIVED: &str = "This date is archived: its PDFs were removed, so it can no longer be printed, amended, reverted or read again.";
 
 /// The data folder in use and its open date.
 pub(crate) struct Data {
@@ -385,7 +385,7 @@ impl AppState {
         &self.search
     }
 
-    /// The stop flag of the running search, its export or its reprint.
+    /// The stop flag of the running search or its export.
     pub(crate) fn search_stop(&self) -> &Stops {
         &self.search_stop
     }
@@ -503,9 +503,6 @@ pub fn run() {
             commands::range::range_summary_cancel,
             commands::range::range_summary_close,
             commands::range::save_range_summary_pdf,
-            commands::search::reprint::search_selection,
-            commands::search::reprint::reprint,
-            commands::search::reprint::reprint_orders_of,
             commands::batch::check_files,
             commands::batch::sort_rules,
             commands::batch::read_labels,

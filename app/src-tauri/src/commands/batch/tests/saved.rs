@@ -103,11 +103,7 @@ fn an_order_saved_today_is_named_when_it_prints_the_same_and_waits_when_its_labe
         [(&json!(1), &json!(2)), (&json!(2), &Value::Null)],
         "both copies shown, batch 1's marked"
     );
-    assert_eq!(
-        (&found["orders"], &found["tickable"]),
-        (&json!(4), &json!(3)),
-        "batch 1's copy has no tick"
-    );
+    assert_eq!(found["orders"], 4);
 }
 
 #[test]

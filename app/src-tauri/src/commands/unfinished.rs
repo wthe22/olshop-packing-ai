@@ -24,7 +24,7 @@ pub struct UnfinishedChange {
     pub batch: Option<u8>,
     /// What it was doing, as `operation.toml` writes it; none when that file is damaged.
     pub operation: Option<String>,
-    /// The PDF a reprint or a *make again* writes.
+    /// The PDF a *make again* writes.
     pub file: Option<String>,
     /// The date's files are already the change's: what is left is moving its files in.
     pub switched: bool,

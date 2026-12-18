@@ -14,8 +14,8 @@ use packing_store::{
     sha256_of,
 };
 use packing_verify::{
-    Account, BatchCheck, Findings, ReadAgainCheck, ReprintCheck, ReprintSource, RestoreCheck,
-    verify_batch, verify_read_again, verify_reprint, verify_restore,
+    Account, BatchCheck, Findings, ReadAgainCheck, RestoreCheck, verify_batch, verify_read_again,
+    verify_restore,
 };
 
 use crate::BatchError;
@@ -257,21 +257,6 @@ fn check(work: &Work, check: &Check) -> Findings {
                 work_dir,
                 batch: batch.get(),
                 accounts: &accounts,
-            })
-        }
-        Check::Reprint { number, orders } => {
-            let orders: Vec<ReprintSource> = orders
-                .iter()
-                .map(|order| ReprintSource {
-                    order_id: order.order_id.clone(),
-                    date: order.date.to_string(),
-                })
-                .collect();
-            verify_reprint(&ReprintCheck {
-                data_dir: work.data_dir(),
-                work_dir,
-                number: *number,
-                orders: &orders,
             })
         }
         Check::Restore { file } => verify_restore(&RestoreCheck {

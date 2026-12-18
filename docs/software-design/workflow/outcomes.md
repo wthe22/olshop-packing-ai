@@ -116,13 +116,12 @@ An amend leaves its own batch out of *saved earlier today*.
 | Pages left out | Kept with the batch in `day.toml` and listed on the Day card by file and page, to print by hand from the input PDF (alpha.12) |
 | An input file changed or gone since the read | The save stops, nothing saved: read the labels again ([step 11](04-save.md#11-begin-and-store-the-inputs)) |
 | Another copy of the app saved or reverted a batch of the date meanwhile | Refused: read the labels again |
-| An amend whose batch is no longer the newest, or that would take out an order a reprint holds | Refused |
+| An amend whose batch is no longer the newest | Refused |
 | The disk fails partway | Nothing half-saved: the change is resumed or discarded whole ([failure model](04-save.md#failure-model-in-one-table)) |
 
 ## After the save ([steps 16–21](05-after-save.md))
 
 | Case | What happens |
 |---|---|
-| An order saved in two batches of a date | Search shows both; the older says *Saved again in batch 2* and has no tick; a reprint prints the newer (alpha.9) |
-| A reprint whose input PDF is missing | Refused: it cannot be printed again; a changed one is used as it is, with a warning |
+| An order saved in two batches of a date | Search shows both; the older says *Saved again in batch 2* |
 | **Read labels again** of a batch that no longer reads the same | Refused, saying why; nothing is written |

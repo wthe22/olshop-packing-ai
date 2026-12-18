@@ -45,7 +45,7 @@ impl Save<'_> {
         Save {
             batch: 1,
             current: None,
-            new: Files::of(1, ""),
+            new: Files::of(1),
             group: &[1, 2, 3, 6],
             foreign: false,
             accounts: accounts(),
@@ -231,7 +231,7 @@ fn files_that_do_not_add_up_are_found() {
 fn a_batch_number_and_the_other_live_batches_are_checked() {
     let skips = Save {
         batch: 2,
-        new: Files::of(2, ""),
+        new: Files::of(2),
         ..Save::right()
     }
     .verify("skips");
@@ -243,15 +243,15 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
         "{skips:?}"
     );
     let amend = Save {
-        current: Some(Files::of(1, "")),
+        current: Some(Files::of(1)),
         ..Save::right()
     }
     .verify("amend");
     assert!(amend.is_clean(), "an amend of the newest: {amend:?}");
     let again = Save {
         batch: 2,
-        current: Some(Files::of(1, "")),
-        new: Files::of(2, ""),
+        current: Some(Files::of(1)),
+        new: Files::of(2),
         ..Save::right()
     }
     .verify("again");
@@ -263,13 +263,13 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
         "{again:?}"
     );
     // The owner saved an order again whose shipping changed: its label differs from batch 1's.
-    let mut changed = Files::of(2, "");
+    let mut changed = Files::of(2);
     changed.orders = changed
         .orders
         .replace("JY0000000101,jnt-express", "TKP0000000301,idx");
     let saved_again = Save {
         batch: 2,
-        current: Some(Files::of(1, "")),
+        current: Some(Files::of(1)),
         new: changed,
         ..Save::right()
     }
@@ -285,7 +285,7 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
         &saved_again,
         "order 580000000000000102 is saved in batch 1 already"
     ));
-    let mut broken = Files::of(1, "");
+    let mut broken = Files::of(1);
     broken.orders = "pdf_num\n".into();
     let current = Save {
         current: Some(broken),
@@ -322,7 +322,7 @@ fn a_summary_that_prints_other_counts_is_found() {
     ];
     for (tag, summary, finding) in cases {
         let folder = Folder::new(tag);
-        Files::of(1, "").write(&folder.date());
+        Files::of(1).write(&folder.date());
         let path = folder.date().join("saved summary.pdf");
         summary_pdf(&path, &summary);
         let findings = verify_batch_summary(&BatchSummaryCheck {
@@ -376,7 +376,7 @@ fn pages_left_out_as_not_read_close_the_ledger_and_count_as_left_out() {
         ("unread-miscounted", miscounted, false),
     ] {
         let folder = Folder::new(tag);
-        let mut files = Files::of(1, "");
+        let mut files = Files::of(1);
         left_out_unread(&mut files);
         files.write(&folder.date());
         let path = folder.date().join("saved summary.pdf");

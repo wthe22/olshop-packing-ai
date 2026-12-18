@@ -60,7 +60,7 @@ If the data folder cannot be written (a shared folder that became read-only, say
 says why (for a file: its name, line and column) and offers **Open read-only**. Read-only shows the data as
 it is and changes nothing in the data folder. The title bar says *Read-only*, and what would change
 something is not shown: **+ New batch**, **Amend**, **Revert**, **Print**, the **Printed** tick, **Read
-labels again**, **Reprint**, and the changes on the Accounts and Sort rules screens. A screen that needs the
+labels again**, and the changes on the Accounts and Sort rules screens. A screen that needs the
 sort rules names the file with the error. It lasts until Packing starts again; fix the cause, then start
 Packing again.
 

@@ -4,7 +4,7 @@
 
 | Tool | Runs on | Does |
 |---|---|---|
-| **PC app** | Windows PC, Rust + Tauri window | The input PDFs with packing slip of every shop → label groups shown and adjusted on screen, one PDF per group, each verified before it is saved, and a summary made from the records; revert and amend of the newest batch; search and reprint ([PC app](app/README.md), [Screens](ui/README.md)) |
+| **PC app** | Windows PC, Rust + Tauri window | The input PDFs with packing slip of every shop → label groups shown and adjusted on screen, one PDF per group, each verified before it is saved, and a summary made from the records; revert and amend of the newest batch; search ([PC app](app/README.md), [Screens](ui/README.md)) |
 
 The owner of the app prepares the labels of one or more shop owners, each an **account** with its shops
 ([accounts](app/accounts.md)); one batch may hold the labels of several accounts.
@@ -26,7 +26,6 @@ The owner of the app prepares the labels of one or more shop owners, each an **a
 | **Order** | Key: the number its label prints (`Order ID`) — 18 digits on the TikTok and Tokopedia labels, 14 characters on the Shopee-style one. One tracking ID and one or more item lines |
 | **Item line** | Product, variation, Seller SKU and quantity, from the label's packing slip. An item is its name and variation |
 | **Display name** | Product name up to the first `\|`, trimmed; then ` — ` and the variation, left out when empty. Examples: `Spion Beat — Standard, honda`; `Sepatu Standar Samping Motor` |
-| **Reprint** | One PDF of chosen saved orders' label pages, printed again ([reprint](app/reprint.md)) |
 
 ## Features
 
@@ -66,8 +65,8 @@ Each requirement has a scoped ID `F-<SCOPE>-n` ([scopes](../README.md#scopes)).
   shop on its label, and a shop no account lists is asked about once before the plan ([accounts](app/accounts.md)).
 - **F-APP-9** Every saved fact is kept once, in the date's three files, and every order is traceable to its input and
   pages ([data](data/README.md)).
-- **F-APP-10** Saved orders can be found and their labels printed again in one verified PDF; a lost output is
-  written again from the stored inputs ([reprint](app/reprint.md)).
+- **F-APP-10** Saved orders can be found and their group PDF opened and printed again; a lost output is
+  written again from the stored inputs ([search](app/search.md)).
 
 ### Screens (UI)
 
@@ -84,6 +83,5 @@ Each requirement has a scoped ID `F-<SCOPE>-n` ([scopes](../README.md#scopes)).
   it out, before the plan ([Repeated orders](ui/duplicates.md)).
 - **F-UI-7** A side panel lists the dates of every account and opens another date ([Panel](ui/panel.md)).
 - **F-UI-8** Search finds saved orders of every account by any filter field, the account and shop among them,
-  shows each one's trace, and reprints the ticked
-  ones ([Search](ui/search.md)).
+  shows each one's trace, and opens its group PDF ([Search](ui/search.md)).
 - **F-UI-9** An Accounts screen shows one account at a time: its shops, rename and delete ([Accounts](ui/accounts.md)).

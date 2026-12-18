@@ -21,7 +21,7 @@ One short message in chat, the best guess filled in; the owner only corrects.
   put into a list of small open choices.
 - **Wrong, then fixed:** which values a wrong `parser.toml`, a wrong rule or a typing slip can make wrong, and
   what must stay as it was once it left the screen: the batch and the group an order was printed in, a
-  printed group PDF, the printed tick, *Sent*, a reprint, each answer and each value the owner typed.
+  printed group PDF, the printed tick, *Sent*, each answer and each value the owner typed.
 - **Counts:** how often each case and each hand-made choice really happens, counted in the owner's data
   (read-only, counts only, never a real ID or name). Chosen by hand in 1 of 20 rows is an exception, not a
   field on every row.

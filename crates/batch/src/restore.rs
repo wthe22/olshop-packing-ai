@@ -1,6 +1,6 @@
-//! Step 20 (reprint.md, *Restore*): a group PDF of a live batch that is not in the date folder,
-//! made again from the inputs and the date's files by the reprint path, verified, then committed
-//! with the date's files unchanged.
+//! Step 20 (search.md, *A missing output*): a group PDF of a live batch that is not in the date
+//! folder, made again from the inputs and the date's files, verified, then committed with the
+//! date's files unchanged.
 
 use packing_pdf::worker::PdfWorker;
 use packing_store::{Check, DateFiles, MakePdf, Operation, OperationKind, PdfSource, input_name};

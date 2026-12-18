@@ -18,11 +18,7 @@ function printing(fail = "") {
   const calls = useBackend({
     ...backend(),
     print_output: (args) =>
-      args.file === "1 summary.pdf"
-        ? { kind: "written_again" }
-        : args.file === "1-B Spion x2.pdf"
-          ? { kind: "not_kept", errors: NOT_KEPT }
-          : { kind: "opened" },
+      args.file === "1-B Spion x2.pdf" ? { kind: "not_kept", errors: NOT_KEPT } : { kind: "opened" },
     output_pdf: () => BYTES,
     set_sent: () => {
       if (fail === "set_sent") throw "the batch is gone";
@@ -49,16 +45,12 @@ test("**Print** shows a group PDF's preview, then marks it Sent and recounts the
   assert.equal(shell.error, null);
 });
 
-test("a summary PDF or reprint marks nothing; one written again recounts its own date only", async () => {
+test("a print of another date than the one shown recounts nothing", async () => {
   const { shell, previews, sent, recounts } = printing();
-  await shell.outputs.print("2026-10-07", "R1 x3.pdf", null);
-  assert.equal(recounts(), 0, "nothing changed");
-  await shell.outputs.print("2026-10-07", "1 summary.pdf", null);
-  assert.equal(recounts(), 1);
-  await shell.outputs.print("2026-10-06", "1 summary.pdf", null);
-  assert.equal(recounts(), 1, "another date's Day screen is not shown");
-  assert.equal(previews.length, 3);
-  assert.deepEqual(sent(), []);
+  await shell.outputs.print("2026-10-06", "1-A Sepatu x2.pdf", { batch: 1, group: "A" });
+  assert.equal(previews.length, 1);
+  assert.deepEqual(sent(), [{ day: "2026-10-06", batch: 1, group: "A", sent: true }]);
+  assert.equal(recounts(), 0, "another date's Day screen is not shown");
 });
 
 test("an output not kept is told and not printed; a failed preview marks nothing", async () => {

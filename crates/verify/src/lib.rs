@@ -12,7 +12,6 @@ mod ledger;
 mod orders_csv;
 mod read_again;
 mod record;
-mod reprint;
 mod restore;
 mod summary;
 
@@ -40,23 +39,6 @@ pub struct BatchCheck<'a> {
     pub work_dir: &'a Path,
     pub batch: u8,
     pub accounts: &'a [Account],
-}
-
-/// What a reprint is checked against: the data folder (each order's date folder is
-/// `data_dir/<date>/`), today's working folder with the reprint file and today's three files as they
-/// will be, the reprint's number there and its orders in printing order.
-pub struct ReprintCheck<'a> {
-    pub data_dir: &'a Path,
-    pub work_dir: &'a Path,
-    pub number: u8,
-    pub orders: &'a [ReprintSource],
-}
-
-/// An order reprinted and the date it was saved on (`2026-10-07`).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ReprintSource {
-    pub order_id: String,
-    pub date: String,
 }
 
 /// What a restored output is checked against: the date folder, which holds the inputs and the
@@ -154,15 +136,6 @@ pub fn verify_batch_summary(check: &BatchSummaryCheck<'_>) -> Findings {
             None => findings.error(format!("batch {} is not live", check.batch)),
         },
         Err(why) => findings.error(why),
-    }
-    findings
-}
-
-/// V2 and V5 on a reprint before its commit.
-pub fn verify_reprint(check: &ReprintCheck<'_>) -> Findings {
-    let mut findings = Findings::default();
-    if let Some(today) = read_staged(check.work_dir, &mut findings) {
-        reprint::check_reprint(check, &today, &mut findings);
     }
     findings
 }

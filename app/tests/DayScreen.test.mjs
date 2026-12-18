@@ -64,7 +64,6 @@ const overview = (batches) => ({
   totals: { batches: batches.length, orders: 12, pdfs: 4 },
   damage: null,
   older: [],
-  reprints: [],
   files: { files: [], read_only: false },
 });
 

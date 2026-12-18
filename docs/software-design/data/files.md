@@ -23,7 +23,7 @@ Root {
   input_pdfs: Map<PdfID, LabelPdf>               // the inputs stored in the date folder; an undo takes out those no other live batch uses (D-APP-56)
   label_sort_rules: Map<RuleID, LabelSortRule>   // each rule a live batch used, as it was, its label orders included (rules-file/config.md); one saved before v0.10 has no label_order: the legacy order until Check data writes it in (D-RULES-10)
   label_batches: List<LabelBatch>                // the live batches
-  reprints: List<Reprint>
+  reprints: List<Reprint>                        // an older version's reprints, where it made one: used by nothing, written back unchanged by every change of the date until the date files' migration drops them
 }                               // then the line # sha256: <hex> of the text before it
 
 LabelPdf {
@@ -89,7 +89,7 @@ LeftOutPages {                  // a run of pages of one input in no copy, for o
   reason: PageReason            // packing_list | not_a_label | no_order_id | other_order
 }
 
-Reprint {
+Reprint {                       // an older version's, carried through as written and used by nothing (D-APP-69)
   number: u8                    // 1, 2, … within the date
   output_path: Path             // Reprint {n} x{count}.pdf
   order_ids: List<String>       // in printing order

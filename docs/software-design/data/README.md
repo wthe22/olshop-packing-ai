@@ -22,7 +22,6 @@ packing-data\             the data folder (its name is the owner's choice)
     order-contents.toml
     2 Input 03 61459e8a8203.pdf   an input of batch 2
     2-A Sepatu x12.pdf    a group PDF of batch 2
-    Reprint 1 x4.pdf      a reprint
   working\               a change being carried out, until it is done
     2026-10-07_2\         a change of batch 2 of that date; 2026-10-07\: of no batch
       operation.toml      the change, whole, written once
@@ -58,8 +57,8 @@ not name is the owner's. A change is carried out in `working\` and moved into th
 | File | Kind | Written | Read for |
 |---|---|---|---|
 | `day.toml`, `orders.csv`, `order-contents.toml` | **Truth** | Whole, at every commit ([save](save.md)) | Every decision, the screens, the owner and other programs |
-| `{batch} Input {pdf} {short hash}.pdf` | Inputs | Copied into the working folder at save, moved in after the switch; taken out by an undo | Reading, amend, reprint, reading labels again, a missing output, the verifier |
-| The group PDFs, `Reprint {n} x{count}.pdf` | Outputs | Made in the working folder, verified, moved in after the switch | Printing |
+| `{batch} Input {pdf} {short hash}.pdf` | Inputs | Copied into the working folder at save, moved in after the switch; taken out by an undo | Reading, amend, reading labels again, a missing output, the verifier |
+| The group PDFs | Outputs | Made in the working folder, verified, moved in after the switch | Printing |
 | `parser.toml` | The owner's parser rules | The owner, the logo prompt | Reading labels; a saved batch keeps what it used |
 | `config.toml` | The accounts and the sort rules | The owner, the Sort rules screen, the Accounts screen, the shop prompt | Planning, and an order's account when it is shown ([accounts](../app/accounts.md#the-account-of-an-order)); a saved batch keeps its own copy of the rule it used |
 | `packing-app.toml` (beside the program) | Preferences | First start, Settings | Finding the data folder; the theme |
@@ -69,7 +68,7 @@ them after the save. Every value is traceable to the label page it was read from
 done to it is not kept.
 
 Every saved fact has one home in the three files; nothing else holds a copy of them. An
-output is reproducible from the inputs and the three files ([reprint](../app/reprint.md)).
+output is reproducible from the inputs and the three files ([search](../app/search.md)).
 
 ## One writer
 

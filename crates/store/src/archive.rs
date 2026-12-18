@@ -1,6 +1,6 @@
 //! Cleanup (archive.md): a date kept without its PDFs. Only the PDFs the date's records name are
-//! known: its inputs (stored input PDFs) and its outputs (the live batches' group PDFs and the
-//! reprints); any other file is not the app's and stays. *Delete All PDFs* deletes the known PDFs,
+//! known: its inputs (stored input PDFs) and its outputs (the live batches' group PDFs); any other
+//! file is not the app's and stays. *Delete All PDFs* deletes the known PDFs,
 //! the live batches' inputs last, so a date that stops half way still holds them and can be cleaned
 //! up again; *Delete Output PDFs* deletes the known outputs. Nothing is recorded: a date's PDFs were
 //! all deleted when it has a live batch and none of their inputs is in its folder.
@@ -44,7 +44,6 @@ fn known_pdfs(dir: &Path, day: &Day) -> Result<(Vec<PdfFile>, Vec<PdfFile>, u64)
         .live
         .values()
         .flat_map(LiveBatch::output_files)
-        .chain(day.reprints.iter().map(|reprint| reprint.file.clone()))
         .collect();
     let (mut inputs, mut known, mut data_bytes) = (Vec::new(), Vec::new(), 0);
     for name in files_in(dir)? {
@@ -73,7 +72,7 @@ pub enum ArchiveWhat {
     /// Every known PDF: the inputs and the outputs.
     #[default]
     All,
-    /// The known outputs: the group PDFs and the reprints.
+    /// The known outputs: the group PDFs.
     Outputs,
 }
 

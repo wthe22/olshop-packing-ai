@@ -1,11 +1,10 @@
 <script lang="ts">
   // Search: saved orders found by a filter made with the boxes, over a range of dates or all of them.
-  // Each order is a card (`SearchRow`) that opens its group PDF and its details and carries its
-  // *Reprinted* mark; the *Saved* head sorts them oldest or newest first; the ticked cards are
-  // reprinted into one PDF from the bar at the foot. Enter in a box searches, so a scanned tracking
-  // ID finds its order at once. The cards come a page at a time as the list is scrolled; a long
-  // search, export or reprint shows its progress, and **Cancel** in **Search**'s place stops it. The
-  // state and the commands are `search.svelte.ts`.
+  // Each order is a card (`SearchRow`) that opens its group PDF and its details; the *Saved* head
+  // sorts them oldest or newest first; **Export** writes them into a CSV file. Enter in a box
+  // searches, so a scanned tracking ID finds its order at once. The cards come a page at a time as
+  // the list is scrolled; a long search or export shows its progress, and **Cancel** in **Search**'s
+  // place stops it. The state and the commands are `search.svelte.ts`.
   import { onDestroy, onMount } from "svelte";
   import { closeSearch } from "./api/search";
   import { Search } from "./search.svelte";
@@ -14,33 +13,25 @@
   import { conditionFields } from "../fields";
   import BoxesEditor from "./BoxesEditor.svelte";
   import Icon from "./Icon.svelte";
-  import SearchBar from "./SearchBar.svelte";
   import SearchRow from "./SearchRow.svelte";
   import ProgressLine from "./ProgressLine.svelte";
-  import { access } from "./readOnly.svelte";
   import { nearEnd } from "./steps.svelte";
 
   let {
     day,
     today,
     onOpenOutput,
-    onReprinted,
   }: {
     // The date the Day screen shows: *Viewed day*.
     day: string;
     // The other choices of dates end today.
     today: string;
-    // An output in the app's viewer: a row's group PDF at the order's first page, or the reprint
-    // just written; by its date and file name.
+    // A row's file in the app's viewer, by its date and file name: its group PDF, or its input PDF,
+    // at the order's first page.
     onOpenOutput: (day: string, file: string, page?: number) => void;
-    onReprinted: () => void;
   } = $props();
 
-  const search = new Search(
-    () => day,
-    () => today,
-    () => onReprinted(),
-  );
+  const search = new Search(() => day, () => today);
 
   let filters: HTMLDivElement;
 
@@ -159,18 +150,6 @@
       <div class="results">
         <div class="cards">
           <div class="head">
-            {#if access.readOnly}
-              <span></span>
-            {:else}
-              <input
-                type="checkbox"
-                aria-label={words.selectAll}
-                title={words.selectAll}
-                checked={search.allTicked()}
-                indeterminate={search.someTicked()}
-                onchange={(event) => search.selectAll(event.currentTarget.checked)}
-              />
-            {/if}
             <span>{words.columns.order}</span>
             <span>{words.columns.tracking}</span>
             <button
@@ -185,9 +164,7 @@
           {#each search.rows as row (`${row.day} ${row.batch} ${row.order_id}`)}
             <SearchRow
               {row}
-              ticked={search.isTicked(row)}
               traced={search.isTraced(row)}
-              onToggle={() => search.toggle(row)}
               onTrace={() => search.toggleTrace(row)}
               onClickText={(clicks, selecting) => search.clickCard(row, clicks, selecting)}
               onOpenOutput={(file, page) => onOpenOutput(row.day, file, page)}
@@ -204,20 +181,8 @@
           {/key}
         {/if}
       </div>
-      {#if search.findings.length > 0}
-        <div class="error">
-          <p>{words.notKept}</p>
-          <ul>
-            {#each search.findings as finding}
-              <li>{finding}</li>
-            {/each}
-          </ul>
-        </div>
-      {/if}
     {/if}
   {/if}
-
-  <SearchBar {search} onOpen={onOpenOutput} />
 </div>
 
 <style>
@@ -225,7 +190,6 @@
     container: search / inline-size;
     display: flex;
     flex-direction: column;
-    min-height: 100%;
   }
 
   /* The filter at the left, the dates and **Search** at the right. The boxes editor's outer box is
@@ -362,8 +326,8 @@
     text-align: center;
   }
 
-  /* The heads, then one card per order, on columns all share: the tick, the order, the tracking and
-     the date as wide as their longest, the label taking the rest, then **Open** (`SearchRow`). */
+  /* The heads, then one card per order, on columns all share: the order, the tracking and the date
+     as wide as their longest, the label taking the rest, then **Open** (`SearchRow`). */
   .results {
     container: results / inline-size;
     margin-bottom: 1rem;
@@ -371,7 +335,7 @@
 
   .cards {
     display: grid;
-    grid-template-columns: auto max-content max-content max-content minmax(0, 1fr) auto;
+    grid-template-columns: max-content max-content max-content minmax(0, 1fr) auto;
     gap: 0.5rem 1.2rem;
   }
 

@@ -1,5 +1,5 @@
-// The Day screen's texts, part of `texts` (`texts.day`): the date's title and counts, the batch and
-// reprint cards, Amend and Revert and their questions.
+// The Day screen's texts, part of `texts` (`texts.day`): the date's title and counts, the batch
+// cards, Amend and Revert and their questions.
 
 import type { Choice, Question } from "./lib/confirm.svelte";
 import { count } from "./count";
@@ -19,17 +19,15 @@ export const dayTexts = {
   // A group row's **▸**: the orders of one order content.
   runOrders: (n: number) => count(n, "order", "orders"),
   // The title is the date, "Wed, 7 Oct 2026", marked *today* when it is; its counts stand beside
-  // it, "2 batches  729 orders  5 group PDFs  1 reprint"; a day with no reprint shows no count of them.
+  // it, "2 batches  729 orders  5 group PDFs".
   today: "today",
   // The batch flow's title on a date that is not today, which the batch is saved into.
   notToday: "not today",
-  stats: (batches: number, orders: number, pdfs: number, reprints: number) =>
-    [
-      { n: batches, word: batches === 1 ? "batch" : "batches" },
-      { n: orders, word: orders === 1 ? "order" : "orders" },
-      { n: pdfs, word: pdfs === 1 ? "group PDF" : "group PDFs" },
-      { n: reprints, word: reprints === 1 ? "reprint" : "reprints" },
-    ].filter((stat, i) => i < 3 || stat.n > 0),
+  stats: (batches: number, orders: number, pdfs: number) => [
+    { n: batches, word: batches === 1 ? "batch" : "batches" },
+    { n: orders, word: orders === 1 ? "order" : "orders" },
+    { n: pdfs, word: pdfs === 1 ? "group PDF" : "group PDFs" },
+  ],
   nothing: "Nothing saved on this date yet.",
   newBatch: "+ New batch",
   // *New batch* on a date that is not today is muted, and asks before the batch starts.
@@ -85,15 +83,6 @@ export const dayTexts = {
   ...dayFilesTexts,
   restoreFailed: (file: string, errors: string[]) =>
     `${file} was not restored: the written file did not pass the check. ${errors.join(" ")}`,
-  // The Reprints card: "Reprints · 2 files · 5 orders", then one row per reprint,
-  // "R1   made 09:40   3 orders", and its orders under *Orders ▸*.
-  reprints: (files: number, orders: number) =>
-    `Reprints · ${count(files, "file", "files")} · ${count(orders, "order", "orders")}`,
-  reprintCode: (n: number) => `R${n}`,
-  reprintMade: (time: string) => `made ${time}`,
-  reprintOrders: "Orders",
-  // An order of a reprint whose batch was reverted since: only its Order ID is left.
-  notSaved: "no longer saved",
   daySummary: "Day summary",
   // The dialog while an output that *Open* found missing is written again.
   writingAgain: (file: string) => `Writing ${file} again`,

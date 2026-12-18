@@ -91,18 +91,18 @@ PDF prints beside each input.
 
 ## D-APP-11 — Outputs are written aside, verified, committed, then moved; a lost one is restored
 
-**Decision.** Outputs are made in the change's working folder, verified there, then the switch, then
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* Outputs are made in the change's working folder, verified there, then the switch, then
 moved into the date folder. A change that did not finish is asked about at the next start
 ([D-APP-56](date-files.md)). A lost output is written again from the inputs and the date's files.
 
 **Why.** A batch is saved whole or not at all even when the app stops between two steps, and an output is
 reproducible, so losing one costs nothing.
 
-**Applies to.** [04 Save](../workflow/04-save.md), [save](../data/save.md#a-change), [reprint](../app/reprint.md#a-missing-output).
+**Applies to.** [04 Save](../workflow/04-save.md), [save](../data/save.md#a-change), [search](../app/search.md#a-missing-output).
 
 ## D-APP-12 — An independent verifier checks every output
 
-**Decision.** Crate `packing-verify`, whose only PDF library is `lopdf` and which uses none of the crates that
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* Crate `packing-verify`, whose only PDF library is `lopdf` and which uses none of the crates that
 read and write, checks every save, reprint, missing output written again and reading of labels again by page digest, ledger and counts. It replaces D-APP-2
 (the read-back with the app's own page reader).
 
@@ -113,7 +113,7 @@ it. On 1,309 pages, every page PDFium copied kept its `lopdf` digest and every p
 
 ## D-APP-32 — One flat folder per date
 
-**Decision.** Every file of a date sits directly in its date folder: `day.toml`, `orders.csv`, `order-contents.toml`, the inputs, the
+**Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* Every file of a date sits directly in its date folder: `day.toml`, `orders.csv`, `order-contents.toml`, the inputs, the
 group PDFs, the summary PDF, the reprints and the summaries made on request (R-APP-12); there is no `input/`
 and no `output/`. What a change writes waits in its working folder of the data folder until the switch
 (D-APP-11, [D-APP-56](date-files.md)). The names: `{batch} Input

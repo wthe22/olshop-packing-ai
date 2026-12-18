@@ -11,7 +11,6 @@ use packing_store::{DateFiles, Operation, OperationKind};
 
 use crate::BatchError;
 use crate::carry::{Job, OnStop, carry_and_commit};
-use crate::reprinted::refuse_reprinted;
 use crate::reverted::{RevertedPdfs, free_folder};
 use crate::save::replaced;
 use crate::summaries::delete_account_summaries;
@@ -76,20 +75,12 @@ pub struct Reverted {
 
 /// Revert the newest live batch: its input PDFs copied into a folder of their own when `pdfs`
 /// says so, then the date's files written without it — its inputs no other batch uses with them,
-/// so their numbers are free again — and its input PDFs and group PDFs taken away. A batch whose
-/// orders a reprint holds is not reverted. A file Windows refuses to move stops it with the file
-/// named, and the date is as before.
+/// so their numbers are free again — and its input PDFs and group PDFs taken away. A file Windows
+/// refuses to move stops it with the file named, and the date is as before.
 pub fn revert(files: &mut DateFiles, pdfs: RevertedPdfs) -> Result<Reverted, BatchError> {
     let folder = files.folder().clone();
     let mut next = files.day().clone();
     let batch = next.newest_live().ok_or(BatchError::NoBatch)?;
-    let orders = next.live[&batch]
-        .saved
-        .orders
-        .iter()
-        .map(|order| order.order_id.clone())
-        .collect();
-    refuse_reprinted(folder.data_dir(), files.day(), &orders)?;
     let remove = replaced(files.day(), batch);
     next.revert(batch)?;
     let mut operation = Operation::new(OperationKind::Undo, &next);

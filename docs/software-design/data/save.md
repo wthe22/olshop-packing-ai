@@ -1,13 +1,13 @@
 # How a date is saved
 
-Every change to a date — a save, an amend, an undo, a reprint, a missing output made again, reading labels
+Every change to a date — a save, an amend, an undo, a missing output made again, reading labels
 again, a mark, a fix by Check data, a migration — writes the date's [files](files.md) again whole. Crate
 `packing-store` owns this.
 
 ## A change
 
 Each change is carried out in a working folder of the data folder, `working\{date}_{batch}\`
-(`working\{date}\` for a change of no batch: a reprint, a missing output made again, a mark, reading labels
+(`working\{date}\` for a change of no batch: a missing output made again, a mark, reading labels
 again, a migration). A date has one change at a time: while a working folder of it is there, every other
 change of it is refused ([D-APP-56](../decisions/date-files.md)).
 
@@ -41,17 +41,17 @@ the change out.
 ```
 Root {
   schema: String                // "1.0"
-  operation: Operation          // save | amend | undo | reprint | make_again | mark | read_again | fix | migrate
+  operation: Operation          // save | amend | undo | make_again | mark | read_again | fix | migrate
   date: Date
   batch: Option<BatchID>
-  file: Option<String>          // the PDF a reprint or a make again writes
+  file: Option<String>          // the PDF a make again writes
   began_from: Option<Sha256>    // the seal of the date's day.toml when it began; none: the date had none
   start_time: Datetime
   app_version: String
   save_anyway: bool
   copy_out_to: Option<Path>     // an undo: the folder its input PDFs are copied into
   remove: List<String>          // the date's files it takes away or replaces
-  check: Check                  // none | batch { batch, accounts } | reprint { number, orders } | restore { file } | read_again
+  check: Check                  // none | batch { batch, accounts } | restore { file } | read_again
   records: { orders_csv, order_contents_toml, day_toml: String }   // the three files, whole
   copy: List<CopyIn>            // CopyIn { file, source: Path, sha256, size }: an input PDF to copy in
   make: List<MakePdf>           // MakePdf { file, sources: List<{ date, file }>, pages: List<[source, page]> }
@@ -112,7 +112,7 @@ the first leaves only by the switch, the second is written just before it.
   working folder or `operation.toml`, whichever has the SHA-256 the date's `day.toml` names. Each input is
   checked by its SHA-256 and copied in again from its source when it does not hold. A made PDF is moved in
   only when a `pdf_checked` line has its SHA-256; one that does not is deleted and named, and the date shows
-  it missing, to be made again by **Open** or **Print** ([reprint](../app/reprint.md#a-missing-output)). Then
+  it missing, to be made again by **Open** or **Print** ([search](../app/search.md#a-missing-output)). Then
   `finished`, and the rest moves in. It cannot when the date's `day.toml` is damaged, or a file it names is
   nowhere to be had.
 - **Discard** takes the change back: the files it brought in that replaced none move out of the date
@@ -136,11 +136,11 @@ Opening a date writes nothing. It is read in this order:
    naming the file and line ([Messages](../ui/messages.md)); it can be viewed, nothing is written to it. It is
    never a crash, and the app never repairs it. A file changed in step 1 that does not read is damage too.
 3. **Inputs**: every input of a live batch must exist in the date folder with its `hash_sha256`. One that is
-   missing is reported and never used: an amend, reprint, read again or missing output that needs it stops
+   missing is reported and never used: an amend, read again or missing output that needs it stops
    with its name. One whose bytes are not its `hash_sha256`, or whose `hash_sha256` is any other text
    than a SHA-256 (a hand-made date), is warned about and used as it is ([D-APP-68](../decisions/date-files.md)).
 4. **Outputs**: every output of a live batch must exist in the date folder. A missing one is shown on its
-   batch card as *⚠ missing*; **Open** and **Print** write it again ([reprint](../app/reprint.md#a-missing-output)).
+   batch card as *⚠ missing*; **Open** and **Print** write it again ([search](../app/search.md#a-missing-output)).
 
 A date folder with none of the three files is empty: nothing is read and no file is made until its first
 commit.
@@ -149,4 +149,4 @@ commit.
 
 `orders.csv` takes about 150 bytes an order: a date of three batches and 600 orders is about 90 KB. The
 start reads only the `day.toml` of this month's dates and the open date's month's, the others when needed; a search reads the `orders.csv` and `order-contents.toml` of the
-dates it covers ([reprint](../app/reprint.md#reading-the-dates)).
+dates it covers ([search](../app/search.md#reading-the-dates)).

@@ -41,19 +41,17 @@ written; a **warning** is counted on the Warnings card and the batch can still b
 | Refused | A shop name another account lists, or an account name taken | Under the field: **`<name>` is already a shop of `<account>`.** / **There is already an account `<name>`.** |
 | Refused | A value typed that is empty or holds other than letters, digits and `-` | Under the box, and nothing is used |
 
-## Saving, reverting, reprinting
+## Saving and reverting
 
 | Kind | When | Message |
 |---|---|---|
 | Stop | A file to replace or delete is open in another program | **`<file>` is open in another program.** Close it (e.g. the PDF viewer) and press `<button>` again. Nothing was changed. |
 | Stop | Disk full or folder not writable | **Cannot write to `<folder>`:** `<reason>`. Nothing was saved. |
-| Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel — nothing is saved**. A reprint or an output written again has no *anyway*: **The reprint does not match its orders:** `<finding>`. Nothing was kept. / **`<file>` was not restored: the written file did not pass the check.** `<findings>` |
+| Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel — nothing is saved**. An output written again has no *anyway*: **`<file>` was not restored: the written file did not pass the check.** `<findings>` |
 | Note | Saved, but a file could not be moved into place | **Batch `<b>` is saved, but `<file>` is open in another program.** Close it; the next start asks to finish it. |
-| Stop | A reprint written again names an order no live batch holds any more | **Order `<id>` is no longer saved, so `<file>` cannot be written again.** |
-| Stop | An input an amend, reprint, read again or missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |
+| Stop | An input an amend, read again or missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |
 | Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of the app is still writing to the data folder** (`<computer>`, process `<pid>`, since `<time>`); try again in a moment. |
 | Stop | A change of the date did not finish and waits for an answer at start | **A change of `<date>` did not finish (`<folder>`); open Packing again to resume or discard it.** |
-| Stop | An undo, or an amend that leaves out an order, while a reprint holds an order of the batch | **Reprint `<n>` of `<date>` holds orders of this batch, so they cannot be taken out of it.** Nothing was changed. |
 | Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Another copy of the app saved or reverted a batch of this date after these labels were read.** Nothing was saved: read the labels again. |
 | Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Batch `<b>` is no longer the newest batch of this date:** another copy of the app changed the date. It now shows as it is. |
 

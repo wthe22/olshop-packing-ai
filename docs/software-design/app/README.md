@@ -19,7 +19,7 @@ in [workflow/](../workflow/README.md).
 | Outputs | One PDF per label group, `{batch}-{code} {name} x{count}.pdf`, and no summary PDF: a summary is made from the records, saved on request ([groups](../labels/groups.md), [summary PDF](../labels/summary-pdf.md)) |
 | Correctness | An independent verifier checks every output before it is committed ([verification](verification.md)) |
 | Undo | **Revert** (undo the newest batch of a date) and **Amend** (redo it in place) |
-| Printing again | Search, tick, **Reprint**; a lost output is written again from the stored inputs ([reprint](reprint.md)) |
+| Printing again | Search, **Open**, **Print** in the viewer; a lost output is written again from the stored inputs ([search](search.md)) |
 
 ## Words used in this folder
 
@@ -39,4 +39,4 @@ in [workflow/](../workflow/README.md).
 - [accounts.md](accounts.md) — accounts and their shops, an order's account, dates, data of older versions
 - [duplicates.md](duplicates.md) — an order that appears more than once in a batch: copies, repeats, the choice
 - [verification.md](verification.md) — the verifier: the page digest, its checks, the two severities
-- [reprint.md](reprint.md) — reading the dates, search, reprint and a missing output written again
+- [search.md](search.md) — reading the dates, search and a missing output written again

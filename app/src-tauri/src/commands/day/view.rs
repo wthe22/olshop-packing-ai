@@ -161,18 +161,6 @@ pub struct DayOverview {
     files: FilesNote,
     /// Data of older versions in the data folder, which is not read.
     older: Vec<OlderView>,
-    /// The reprints made on this date.
-    reprints: Vec<ReprintRow>,
-}
-
-#[derive(Serialize)]
-pub struct ReprintRow {
-    number: u8,
-    /// `HH:MM` of its file; none when the file is not there.
-    time: Option<String>,
-    file: String,
-    orders: usize,
-    path: String,
 }
 
 pub(super) fn overview(
@@ -182,7 +170,6 @@ pub(super) fn overview(
     accounts: &[Account],
 ) -> DayOverview {
     let date = day.files.day();
-    let output = day.folder.dir();
     let batches: Vec<BatchView> = date
         .live
         .iter()
@@ -201,20 +188,6 @@ pub(super) fn overview(
         damage: date_problem(day.files.damage()),
         files,
         older,
-        reprints: date
-            .reprints
-            .iter()
-            .map(|reprint| {
-                let path = output.join(&reprint.file);
-                ReprintRow {
-                    number: reprint.number,
-                    time: modify_time(&path),
-                    file: reprint.file.clone(),
-                    orders: reprint.order_ids.len(),
-                    path: path.display().to_string(),
-                }
-            })
-            .collect(),
     }
 }
 
@@ -313,17 +286,6 @@ fn inputs_in(day: &OpenDay, batch: BatchId, state: InputState) -> Vec<String> {
         .filter(|input| input.batch == batch && input.state == state)
         .map(|input| input.filename.clone())
         .collect()
-}
-
-/// `HH:MM` of the file's last change, in the PC's time zone.
-fn modify_time(path: &Path) -> Option<String> {
-    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
-    let at = jiff::Timestamp::try_from(modified).ok()?;
-    Some(
-        at.to_zoned(jiff::tz::TimeZone::system())
-            .strftime("%H:%M")
-            .to_string(),
-    )
 }
 
 /// The file name of a batch's input.
