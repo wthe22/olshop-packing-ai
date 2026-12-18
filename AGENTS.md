@@ -27,9 +27,12 @@ first unfinished task, its file in `docs/development/plan/`, is the work), then 
   feature the owner did not ask for or approve. A tool an agent needs for its own work stays the agent's:
   never stored in the owner's data, never shipped, never written into the design. When a goal seems to need
   new data or machinery, ask at once, with the simplest option as the default.
-- **Few outcomes.** However many cases there are, the owner has only a few outcomes to remember: the
-  program goes on; New batch asks (*Skip*, *Skip all*, *Abort*); a problem is listed and the program goes
-  on; the program stops and writes nothing. Every case ends in one of these. A guard is welcome; a guard
+- **Few outcomes.** However many cases there are, the owner has only a few outcomes to remember, the
+  words of [outcomes.md](docs/software-design/workflow/outcomes.md): saved; a **block**; a **problem**
+  (its **Fix**, or **Ignore and continue**); a **warning**; **left out**; **refused**, with nothing
+  changed. Every case ends in one of these: a new case is a row on that page, never a new word. A
+  question the app already asks (**Save anyway** or **Cancel**, a change that did not finish) is reused
+  as it is. A guard is welcome; a guard
   with an outcome of its own is not. A new outcome, a new state, a stored answer, or a rule that squares
   two things with each other is the owner's choice: asked at once, with "none" as the default. Before
   asking, check whether the program can simply not do the thing that needs it, and whether a decision in
