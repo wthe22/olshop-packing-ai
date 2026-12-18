@@ -603,3 +603,30 @@ not useful for customizing rules. basically its useless and ugly for daily use";
 *Rule pick + untick only*. **Edit** beside the rule, in place of a button under the groups, was the agent's.
 
 **Applies to.** [Sort](../ui/sort.md), [03 Plan](../workflow/03-plan.md), [D-RULES-7 and D-RULES-9](rules.md).
+
+## D-UI-51 — The logo question boxes its logo; the courier question names every logo's courier
+
+**Decision.** The label page beside the logo question (New batch and Check data) has a box drawn round the
+logo being asked about, so the owner sees which of the page's header images it is. When a page's logos
+name two couriers, the courier question says both (*The logos say Anteraja and IDX, the tracking ID fits
+IDX.*) in place of *no logo says which*, both couriers' buttons in bold, and the problems table says
+*Logos Anteraja and IDX*. Neither stores anything.
+
+**Why.** A walk from empty parse rules: a shop's strip, asked first while its courier did not exist yet,
+was answered **New courier** and became that courier's logo; every later label carrying the strip and its
+real courier's logo was asked *Which courier?* with *no logo says which*, which hid the cause. The owner's
+answer (2026-12-18): "q1 both".
+
+**Applies to.** [New batch](../ui/new-batch.md), [Check data](../ui/check-data.md),
+[courier](../labels/courier.md).
+
+## D-UI-52 — An answer for this batch only says Parse rules keep it
+
+**Decision.** Under the courier question and the Order ID and tracking-ID questions, the line about the
+answer reads *For this batch only. To remember it for every batch, change Parse rules.*
+
+**Why.** An answer counts for one batch, so the next batch asks again. The owner's words (2026-12-18): "i
+think there should be a text where it says to permanently remember rules, change parse rules. if not,
+people might get confused why it keeps on asking". The wording is the agent's.
+
+**Applies to.** [New batch](../ui/new-batch.md).

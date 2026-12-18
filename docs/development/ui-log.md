@@ -18,7 +18,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the reviewer's pass fixed; waits for the owner's look |
+| [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
 | [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 0 | | Reworked 2026-12-18 from the owner's request; the reviewer's pass fixed; waits for the owner's look |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
@@ -60,6 +60,26 @@ The reviewer's pass, at 1093 × 580 to 1920 × 1080, with sixteen couriers, long
   *I don't know* and *Logo 1 of 3* (the design's words). Not built, as features not asked for: a courier
   suggested from the tracking ID, *Fits 329 of 329 pages*, a box drawn round the logo on the page, going
   back to the logo before.
+
+The walk's two questions to the owner, answered 2026-12-18 (not a look: nothing had been shown):
+
+- *"q1 both"* ([D-UI-51](../software-design/decisions/ui-screens.md)): the box round the logo on the page,
+  and the courier question naming both couriers when two logos disagree. The box is drawn into the page
+  picture, in the accent, a little clear of the logo (the agent's: a box laid over it in the screen would
+  drift, as the page is fitted into its frame).
+- *"there should be a text where it says to permanently remember rules, change parse rules"*
+  ([D-UI-52](../software-design/decisions/ui-screens.md)): the line under a batch-only answer says so; the
+  wording is the agent's.
+
+The reviewer's pass on both, at 1093 × 580 and 1920 × 1080, light and dark:
+
+- Fixed: the box was thin where the page is shown at about half its size; it is drawn thicker and a little
+  further from the logo.
+- Waits for the owner's Q3: the courier question names the couriers of two logos but shows neither picture,
+  so which one was answered wrongly, and where to undo it, is left to the owner.
+- Kept: the couriers a clue names in bold (the design's), the couriers in the order they were added (the
+  code's), *I don't know* and *Skip* (the design's words). Not built, as features not asked for: **Back**
+  in the logo question, its file and page line, a zoomed strip of the label's top.
 
 ## The Sort screen, simplified
 

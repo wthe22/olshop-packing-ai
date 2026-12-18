@@ -82,13 +82,31 @@ pub fn picture_png(rgba: &[u8], width: u32, height: u32) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
+/// Where the logo a prompt asks about lies on its drawn page, in pixels from the page's top left.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Mark {
+    pub left: f64,
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+}
+
+/// The box round a [`Mark`]: drawn this many pixels clear of the logo, this many pixels thick, in
+/// the app's accent on the page's white (a page is drawn 640 px wide and shown at about half that).
+const MARK_GAP: f64 = 10.0;
+const MARK_LINE: u32 = 6;
+const MARK_COLOUR: [u8; 3] = [0xc9, 0x64, 0x42];
+
 /// A whole page drawn by PDFium, composited onto white and written as **PNG bytes** at its own
-/// size. `None` when the pixels cannot be built or encoded.
-pub fn page_png(rgba: &[u8], width: u32, height: u32) -> Option<Vec<u8>> {
+/// size, with a box round `mark` when given. `None` when the pixels cannot be built or encoded.
+pub fn page_png(rgba: &[u8], width: u32, height: u32, mark: Option<Mark>) -> Option<Vec<u8>> {
     if rgba.len() != (width as usize) * (height as usize) * 4 {
         return None;
     }
-    let rgb = composite_on_white(rgba, width as usize, height as usize);
+    let mut rgb = composite_on_white(rgba, width as usize, height as usize);
+    if let Some(mark) = mark {
+        draw_mark(&mut rgb, width, height, mark);
+    }
     let image = image::DynamicImage::ImageRgb8(image::RgbImage::from_raw(width, height, rgb)?);
     let mut bytes = Vec::new();
     image
@@ -98,6 +116,32 @@ pub fn page_png(rgba: &[u8], width: u32, height: u32) -> Option<Vec<u8>> {
         )
         .ok()?;
     Some(bytes)
+}
+
+/// A box round `mark` on the `width` x `height` RGB pixels, cut off at the page's edges.
+fn draw_mark(rgb: &mut [u8], width: u32, height: u32, mark: Mark) {
+    // A float to a pixel saturates: what lies left of or above the page is its edge.
+    let at = |value: f64, end: u32| (value.round() as u32).min(end);
+    let (left, right) = (
+        at(mark.left - MARK_GAP, width),
+        at(mark.right + MARK_GAP, width),
+    );
+    let (top, bottom) = (
+        at(mark.top - MARK_GAP, height),
+        at(mark.bottom + MARK_GAP, height),
+    );
+    for y in top..bottom {
+        for x in left..right {
+            let edge = x < left + MARK_LINE
+                || x + MARK_LINE >= right
+                || y < top + MARK_LINE
+                || y + MARK_LINE >= bottom;
+            if edge {
+                let pixel = (y as usize * width as usize + x as usize) * 3;
+                rgb[pixel..pixel + 3].copy_from_slice(&MARK_COLOUR);
+            }
+        }
+    }
 }
 
 /// XXH3-64 of an image's appearance: `rgba` is the image composited onto white, `width` x

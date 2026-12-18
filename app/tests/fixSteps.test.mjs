@@ -15,7 +15,7 @@ const orderId = (page) => ({ at: at(0, page), file: "a.pdf", last: page, guess: 
 const trackingId = (order) => ({ order_id: order, at: at(0, 4), file: "a.pdf", courier: null, guess: null });
 const courier = (key) => ({
   key,
-  logo: null,
+  logos: [],
   forms: ["J&T Express", "SiCepat"],
   order_ids: ["580000000000000001"],
   at: at(0, 6),

@@ -52,7 +52,8 @@ export type What =
         | "repeat";
     }
   // The clues name different couriers: the logo's, and those whose form the tracking ID fits.
-  | { kind: "courier_doubt"; logo: string | null; forms: string[] }
+  // The couriers the logos name, two when they disagree, and those the tracking ID's form fits.
+  | { kind: "courier_doubt"; logos: string[]; forms: string[] }
   | { kind: "typed"; field: "order_id" | "tracking_id" | "courier" }
   | { kind: "total_differs"; printed: number; sum: number }
   | { kind: "saved_in"; batch: number };
@@ -112,7 +113,8 @@ export interface TrackingIdQuestion {
 // The orders whose clues say the same and name no courier.
 export interface CourierQuestion {
   key: string;
-  logo: string | null;
+  // The couriers the logos name, two when they disagree.
+  logos: string[];
   forms: string[];
   order_ids: string[];
   at: PageAt;

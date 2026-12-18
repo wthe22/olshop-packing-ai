@@ -40,6 +40,17 @@ with the code:
 - `config.toml` 1 since 0.8.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.2 — 2026-12-18
+
+### Reading labels
+- [Improved] The logo question boxes the logo it asks about
+  On the label page beside it, so it is clear which picture of the page's top is meant.
+- [Improved] Two logos that disagree are both named
+  The courier question says "The logos say Anteraja and IDX", and the table says the same, so a logo
+  answered wrongly before shows.
+- [Improved] A batch-only answer says Parse rules keep it
+  Under the courier, Order ID and tracking-ID questions, so it is clear why the next batch asks again.
+
 ## 0.11.0-alpha.1 — 2026-12-18
 
 ### Reading labels

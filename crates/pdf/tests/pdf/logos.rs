@@ -245,6 +245,38 @@ fn the_prompt_picture_is_the_band_image_of_the_page() {
 }
 
 #[test]
+fn the_page_the_prompt_shows_boxes_the_logo_it_asks_about() {
+    let Some(pdfium) = common::bind() else {
+        eprintln!("skipped: run tools/get-pdfium.sh");
+        return;
+    };
+    let path = common::temp_path("marked-page");
+    std::fs::write(&path, band_pdf()).expect("write the probe pdf");
+    let file = read::open(&pdfium, &path).expect("open");
+    // Drawn one pixel a point: the in-band image spans x 10..30, y 20..30 from the top.
+    let draw = |mark: Option<&str>| {
+        let png = file.page_png(0, 298, mark).expect("draw").expect("a page");
+        image::load_from_memory(&png).expect("decode").to_rgb8()
+    };
+    let accent = image::Rgb([0xc9, 0x64, 0x42]);
+    let marked = draw(Some(&logo::hash_bytes(&in_band_bytes())));
+    assert_eq!(marked.dimensions(), (298, 420));
+    // The box stands clear of the image on every side: left, right, above, below...
+    for (x, y) in [(3, 25), (36, 25), (20, 13), (20, 36)] {
+        assert_eq!(*marked.get_pixel(x, y), accent, "the box at ({x}, {y})");
+    }
+    // ...never over it, nor anywhere else on the page.
+    assert_ne!(*marked.get_pixel(20, 25), accent);
+    assert_ne!(*marked.get_pixel(150, 200), accent);
+    // No logo asked about, or one the page does not carry: no box.
+    for plain in [draw(None), draw(Some("ffffffffffffffff"))] {
+        assert!(plain.pixels().all(|pixel| *pixel != accent));
+    }
+    drop(file);
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
 fn a_masked_picture_is_the_wordmark_on_white_and_capped() {
     let Some(pdfium) = common::bind() else {
         eprintln!("skipped: run tools/get-pdfium.sh");

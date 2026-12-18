@@ -67,14 +67,36 @@ impl<'a> OpenedFile<'a> {
     }
 
     /// One 0-based page drawn whole, `width` pixels wide, as PNG bytes: the logo prompt shows the
-    /// label a logo or tag is printed on. Drawn on the scratch copy, as an image is.
-    pub fn page_png(&self, index: usize, width: u32) -> Result<Option<Vec<u8>>, PdfError> {
+    /// label a logo or tag is printed on, with a box round the header image whose byte hash is
+    /// `mark`, the one it asks about. Drawn on the scratch copy, as an image is.
+    pub fn page_png(
+        &self,
+        index: usize,
+        width: u32,
+        mark: Option<&str>,
+    ) -> Result<Option<Vec<u8>>, PdfError> {
         let scratch = self.scratch()?;
         let page = page_at(&scratch, &self.path, index)?;
+        let (page_width, page_height) = (page.width().value as f64, page.height().value as f64);
+        let bounds = match mark {
+            Some(hash) => with_band_image(&page, hash, |_, bounds| {
+                [bounds.left(), bounds.top(), bounds.right(), bounds.bottom()]
+                    .map(|points| points.value as f64)
+            })?,
+            None => None,
+        };
         let config = PdfRenderConfig::new().set_target_width(width as Pixels);
         let bitmap = page.render_with_config(&config)?;
         let (width, height) = (bitmap.width() as u32, bitmap.height() as u32);
-        Ok(logo::page_png(&bitmap.as_rgba_bytes(), width, height))
+        // Points count up from the page bottom; pixels count down from its top.
+        let scale = f64::from(width) / page_width;
+        let mark = bounds.map(|[left, top, right, bottom]| logo::Mark {
+            left: left * scale,
+            top: (page_height - top) * scale,
+            right: right * scale,
+            bottom: (page_height - bottom) * scale,
+        });
+        Ok(logo::page_png(&bitmap.as_rgba_bytes(), width, height, mark))
     }
 
     /// A second, throw-away copy of the file for rendering an image. `get_processed_image`
@@ -126,6 +148,22 @@ pub fn page_picture(
     document: &PdfDocument<'_>,
     hash: &str,
 ) -> Result<Option<Vec<u8>>, PdfError> {
+    let picture = with_band_image(page, hash, |image, _| {
+        let rendered = image.get_processed_image(document).ok()?;
+        let rgba = rendered.to_rgba8();
+        let (width, height) = rgba.dimensions();
+        logo::picture_png(rgba.as_raw(), width, height)
+    })?;
+    Ok(picture.flatten())
+}
+
+/// `found` run on the header-band image whose encoded bytes hash to `hash`, with its box; `None`
+/// when the page carries no such image.
+fn with_band_image<T>(
+    page: &PdfPage<'_>,
+    hash: &str,
+    found: impl FnOnce(&PdfPageImageObject<'_>, &PdfQuadPoints) -> T,
+) -> Result<Option<T>, PdfError> {
     let page_height = page.height().value as f64;
     for object in page.objects().iter() {
         let Some(image) = object.as_image_object() else {
@@ -141,12 +179,7 @@ pub fn page_picture(
         if bytes.is_empty() || logo::hash_bytes(&bytes) != hash {
             continue;
         }
-        let Some(rendered) = image.get_processed_image(document).ok() else {
-            return Ok(None);
-        };
-        let rgba = rendered.to_rgba8();
-        let (width, height) = rgba.dimensions();
-        return Ok(logo::picture_png(rgba.as_raw(), width, height));
+        return Ok(Some(found(image, &bounds)));
     }
     Ok(None)
 }

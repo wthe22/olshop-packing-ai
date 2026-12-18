@@ -90,8 +90,9 @@ pub struct CourierRef {
 pub struct CourierQuestion {
     /// What the screen keeps a skip by.
     key: String,
-    /// The courier the header image names, and those whose tracking-ID form the ID fits.
-    logo: Option<String>,
+    /// The couriers the header images name (two when they disagree), and those whose tracking-ID
+    /// form the ID fits.
+    logos: Vec<String>,
     forms: Vec<String>,
     order_ids: Vec<String>,
     /// The first order's label page.
@@ -175,10 +176,16 @@ fn tracking_id_questions(draft: &Draft, workflows: &Workflows) -> Vec<TrackingId
         .filter(|copy| copy.tracking_id.is_none())
         .map(|copy| {
             // The order's courier, else the one its logo says: an ID that fits no form names none,
-            // and the form to put right is that courier's.
+            // and the form to put right is that courier's. Two logos that disagree name none.
             let named = copy.courier.clone().or_else(|| {
                 let page = page_text(draft, copy.first_page())?;
-                courier_doubt(workflows, page, &TrackingId::new("")).logo
+                match courier_doubt(workflows, page, &TrackingId::new(""))
+                    .logos
+                    .as_slice()
+                {
+                    [one] => Some(one.clone()),
+                    _ => None,
+                }
             });
             let courier = named.as_ref().and_then(|code| {
                 let courier = workflows.courier(code)?;
@@ -225,18 +232,14 @@ fn courier_questions(
         // With no tracking ID no form is fitted: an empty ID fits none.
         let none = TrackingId::new("");
         let doubt = courier_doubt(workflows, page, copy.tracking_id.as_ref().unwrap_or(&none));
-        let logo = doubt.logo.as_ref().map(name);
+        let logos: Vec<String> = doubt.logos.iter().map(name).collect();
         let forms: Vec<String> = doubt.forms.iter().map(name).collect();
-        let key = format!(
-            "{}|{}",
-            logo.as_deref().unwrap_or_default(),
-            forms.join(",")
-        );
+        let key = format!("{}|{}", logos.join(","), forms.join(","));
         groups
             .entry(key.clone())
             .or_insert_with(|| CourierQuestion {
                 key,
-                logo,
+                logos,
                 forms,
                 order_ids: Vec::new(),
                 at: copy.first_page().into(),
@@ -360,5 +363,5 @@ pub(super) fn question_page(state: &AppState, at: PageView) -> Result<Option<Str
         return Ok(None);
     };
     let index = usize::from(at.page.saturating_sub(1));
-    state.with_worker(|worker| page_picture(worker, path, index))
+    state.with_worker(|worker| page_picture(worker, path, index, None))
 }

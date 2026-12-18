@@ -45,8 +45,9 @@ when it names the label's courier as it would if it were on.
    program change.
 4. **Named only when the two agree.** The form gives the *candidate* couriers; the courier is named when the
    logo's profile (by its bytes, else by its appearance) names a courier among them. A logo whose courier and form
-   disagree, a logo with no form, a form with no logo, or neither → no name: `courier` stays empty and a
-   warning lists the orders. A page with **no header image at all** (only made-up test labels) is named by
+   disagree, a logo with no form, a form with no logo, two logos naming two couriers, or neither → no name:
+   `courier` stays empty and a problem lists the orders, saying which couriers the logos name (both when
+   they disagree, [D-UI-51](../decisions/ui-screens.md)) and which the form fits. A page with **no header image at all** (only made-up test labels) is named by
    a lettered form that fits one courier (`JY`, `TKP`, `SPXID`), never by a bare-number form (`00`, `57`)
    ([D-LABEL-11](../decisions/label.md)).
 5. **A keyword** (`keywords`: `jet.co.id`, `FastTrack`) stands in for the logo only where no candidate

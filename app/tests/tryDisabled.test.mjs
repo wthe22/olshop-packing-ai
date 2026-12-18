@@ -19,7 +19,7 @@ const at = (input, page) => ({ input, page });
 
 const courierQuestion = {
   key: "|",
-  logo: null,
+  logos: [],
   forms: [],
   order_ids: ["580000000000000001", "580000000000000002"],
   at: at(0, 1),

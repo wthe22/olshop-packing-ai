@@ -12,6 +12,10 @@ const pages = (n: number) => (n === 1 ? "page" : "pages");
 const either = (names: string[]) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
 
+// "Anteraja and IDX".
+const both = (names: string[]) =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
 export const findingsTexts = {
   // A file's status beside its name.
   ok: "OK",
@@ -63,11 +67,13 @@ export const findingsTexts = {
     no_order_id: "No Order ID",
     other_order: "Another order's page",
   } satisfies Record<PageReason, string>,
-  // An order whose clues name no one courier: "Logo J&T Express, tracking ID fits SiCepat".
-  clues: (logo: string | null, forms: string[]) =>
-    [logo === null ? "No logo" : `Logo ${logo}`, forms.length === 0 ? "tracking ID fits none" : `tracking ID fits ${either(forms)}`].join(
-      ", ",
-    ),
+  // An order whose clues name no one courier: "Logo J&T Express, tracking ID fits SiCepat"; two logos
+  // that disagree, "Logos Anteraja and IDX, …".
+  clues: (logos: string[], forms: string[]) =>
+    [
+      logos.length === 0 ? "No logo" : `${logos.length > 1 ? "Logos" : "Logo"} ${both(logos)}`,
+      forms.length === 0 ? "tracking ID fits none" : `tracking ID fits ${either(forms)}`,
+    ].join(", "),
   given: { order_id: "Order ID", tracking_id: "Tracking ID", courier: "Courier" },
   totals: (printed: number, sum: number) => `${printed}, its lines add up to ${sum}`,
   batch: (batch: number) => `batch ${batch}`,

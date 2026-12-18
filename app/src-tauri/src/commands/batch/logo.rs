@@ -97,7 +97,7 @@ fn draw_pictures(
                 .map(|(file, page, _)| (*file, *page));
             let pictures = Pictures {
                 logo: at.and_then(|(file, page)| band(worker, draft, file, page, &logo.hash)),
-                page: at.and_then(|(file, page)| page_of(worker, draft, file, page)),
+                page: at.and_then(|(file, page)| page_of(worker, draft, file, page, &logo.hash)),
             };
             (logo.hash.clone(), pictures)
         })
@@ -108,8 +108,19 @@ fn band(worker: &PdfWorker, draft: &Draft, file: usize, page: usize, hash: &str)
     band_picture(worker, draft.files.get(file)?.path.clone(), page, hash)
 }
 
-fn page_of(worker: &PdfWorker, draft: &Draft, file: usize, page: usize) -> Option<String> {
-    page_picture(worker, draft.files.get(file)?.path.clone(), page)
+fn page_of(
+    worker: &PdfWorker,
+    draft: &Draft,
+    file: usize,
+    page: usize,
+    hash: &str,
+) -> Option<String> {
+    page_picture(
+        worker,
+        draft.files.get(file)?.path.clone(),
+        page,
+        Some(hash),
+    )
 }
 
 /// The logo with byte hash `hash` on the 0-based `page` of `path`, as a PNG data URL.
@@ -127,10 +138,17 @@ pub(crate) fn band_picture(
     Some(data_url(&png))
 }
 
-/// The 0-based `page` of `path` drawn whole, as a PNG data URL.
-pub(crate) fn page_picture(worker: &PdfWorker, path: PathBuf, page: usize) -> Option<String> {
+/// The 0-based `page` of `path` drawn whole, as a PNG data URL, with a box round the header image
+/// with byte hash `mark`, the logo a question asks about.
+pub(crate) fn page_picture(
+    worker: &PdfWorker,
+    path: PathBuf,
+    page: usize,
+    mark: Option<&str>,
+) -> Option<String> {
+    let mark = mark.map(str::to_string);
     let png = worker
-        .run(move |pdfium| read::open(pdfium, &path)?.page_png(page, PAGE_WIDTH))
+        .run(move |pdfium| read::open(pdfium, &path)?.page_png(page, PAGE_WIDTH, mark.as_deref()))
         .ok()?
         .ok()??;
     Some(data_url(&png))

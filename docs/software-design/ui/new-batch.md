@@ -171,7 +171,8 @@ left; on the right the image as printed, how many pages carry it, the answers, a
   under them, so a long list never mixes them; the foot is the questions' (**I don't know** where they
   have **Skip**, the count, **Close**).
 - The label page is the whole page the image (or tag) is on, so the owner sees whose label it is
-  ([D-APP-53](../decisions/date-files.md)); an image an answer's read brings up is drawn as the first
+  ([D-APP-53](../decisions/date-files.md)), with a box drawn round the image asked about
+  ([D-UI-51](../decisions/ui-screens.md)); an image an answer's read brings up is drawn as the first
   read's are. The [Check data](check-data.md) page asks with the same prompt, *Skip all* in place of
   **Close** and no count.
 - **A label profile's button** (the profiles of `parser.toml` that are on, each courier's together and A–Z: the courier's name
@@ -231,7 +232,8 @@ stands on the left, the answers on the right:
 │  ┌────────────┐   labels_1.pdf · page 3                                                │
 │  │  (the      │   No Order ID was read on this page.                                   │
 │  │   label    │   Order ID  [ZZ0000000803                      ]                       │
-│  │   page)    │   For this batch only. A new read asks again.                          │
+│  │   page)    │   For this batch only. To remember it for every batch, change Parse    │
+│  │            │   rules.                                                               │
 │  │            │   [Use] [Add form]                                                     │
 │  └────────────┘   ─────────────────────────────────────────────────────────────────    │
 │                   [Skip]                                                   [Close]     │
@@ -240,7 +242,8 @@ stands on the left, the answers on the right:
 
 - **The box** starts on the token of the page most like the ID, as **New courier** drafts it. **Use** gives
   the value typed to this batch only; it is kept with the batch, so **Read labels** reads it again, and a
-  new batch or an amend asks again. A value refused (empty, or other than letters, digits and `-`) is said
+  new batch or an amend asks again: the line under the box says so, and that Parse rules keep it for every
+  batch ([D-UI-52](../decisions/ui-screens.md)), as **Add form** and **Change form** do. A value refused (empty, or other than letters, digits and `-`) is said
   under the box.
 - **Add form** (Order ID) opens a box for a regex every Order ID of this style fits, drafted from the ID in
   the box (the page's token, or what the owner typed over it) and with the same *Fits …* line, for that ID,
@@ -252,9 +255,11 @@ stands on the left, the answers on the right:
   Express.* **New courier** (tracking ID, no courier) opens the
   courier form. **Back** and Esc return to the box.
 - *Which courier are these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
-  fits SiCepat.*) and has a button per courier, those a clue names in bold, and **New courier**, whose
-  *Tracking ID* may stay empty when the page shows none: the courier then comes with no label profile. A
-  courier picked is for these orders in this batch only.
+  fits SiCepat.*; two logos naming two couriers, *The logos say Anteraja and IDX, …*,
+  [D-UI-51](../decisions/ui-screens.md)) and has a button per courier, those a clue names in bold, and **New
+  courier**, whose *Tracking ID* may stay empty when the page shows none: the courier then comes with no
+  label profile. A courier picked is for these orders in this batch only, the same line under the buttons
+  saying that Parse rules keep it.
 - **Skip** shows the next question of the same problem, the last one ending the fix. **Close** (and Esc)
   ends it; what was answered stays answered. Nothing is passed over for good: an unanswered question stays
   a problem until **Ignore and continue**, which leaves the page out, or the order with no tracking ID or

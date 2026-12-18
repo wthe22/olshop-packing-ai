@@ -8,6 +8,10 @@ import { count } from "./count";
 const either = (names: string[]) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
 
+// "Anteraja and IDX".
+const both = (names: string[]) =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
 export const questionTexts = {
   // Where the page is: "labels.pdf · page 3", "labels.pdf · pages 3–4".
   where: (file: string, page: number, last: number) =>
@@ -28,16 +32,19 @@ export const questionTexts = {
   courier: {
     title: (orders: number) =>
       orders === 1 ? "Which courier is this order?" : `Which courier are these ${count(orders, "order", "orders")}?`,
-    clues: (logo: string | null, forms: string[]) => {
-      if (logo !== null && forms.length > 0) return `The logo says ${logo}, the tracking ID fits ${either(forms)}.`;
-      if (logo !== null) return `The logo says ${logo}, the tracking ID fits no courier.`;
+    // Two logos that disagree are both named, so a logo answered wrongly shows.
+    clues: (logos: string[], forms: string[]) => {
+      const fits = forms.length > 0 ? `the tracking ID fits ${either(forms)}` : "the tracking ID fits no courier";
+      if (logos.length > 1) return `The logos say ${both(logos)}, ${fits}.`;
+      if (logos.length === 1) return `The logo says ${logos[0]}, ${fits}.`;
       if (forms.length > 0) return `The tracking ID fits ${either(forms)}, and no logo says which.`;
       return "No clue on the label names a courier.";
     },
     orders: (n: number) => count(n, "order", "orders"),
   },
-  // A value typed or picked is kept with this batch only: Read labels keeps it, a new batch asks again.
-  thisBatch: "For this batch only.",
+  // A value typed or picked is kept with this batch only: Read labels keeps it, a new batch asks again,
+  // so the line says where it is kept for good.
+  thisBatch: "For this batch only. To remember it for every batch, change Parse rules.",
   // The form editor.
   form: {
     field: "Form",

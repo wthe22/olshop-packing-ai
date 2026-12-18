@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use packing_batch::Draft;
 use packing_engine::copies::{Copy, CourierDoubt, LeftOutPage, courier_doubt};
-use packing_engine::ids::{BatchId, CourierCode};
+use packing_engine::ids::{BatchId, CourierCode, TrackingId};
 use packing_engine::record::PageReason;
 use packing_engine::repeats::{LeftOutBecause, same_inputs};
 use packing_engine::workflows::{Workflows, courier_name};
@@ -88,9 +88,10 @@ enum What {
     NoAccount,
     /// The order's copies differ and wait for the owner's pick.
     Differs,
-    /// The clues name no one courier: the logo's, and those whose form the tracking ID fits.
+    /// The clues name no one courier: the logos' (two when they disagree), and those whose form the
+    /// tracking ID fits.
     CourierDoubt {
-        logo: Option<String>,
+        logos: Vec<String>,
         forms: Vec<String>,
     },
     Typed {
@@ -269,10 +270,12 @@ fn copy_what(draft: &Draft, copy: &Copy, workflows: &Workflows, skipped: &[Strin
         let name =
             |code: &CourierCode| courier_name(&workflows.couriers, code.as_str()).to_string();
         what.push(match doubt {
-            Some(doubt) if doubt.logo.is_some() || !doubt.forms.is_empty() => What::CourierDoubt {
-                logo: doubt.logo.as_ref().map(name),
-                forms: doubt.forms.iter().map(name).collect(),
-            },
+            Some(doubt) if !doubt.logos.is_empty() || !doubt.forms.is_empty() => {
+                What::CourierDoubt {
+                    logos: doubt.logos.iter().map(name).collect(),
+                    forms: doubt.forms.iter().map(name).collect(),
+                }
+            }
             _ => What::CourierUnknown,
         });
     }
@@ -302,9 +305,11 @@ fn copy_what(draft: &Draft, copy: &Copy, workflows: &Workflows, skipped: &[Strin
     what
 }
 
-/// What the clues of a copy with a tracking ID and no courier say; none without a tracking ID.
+/// What the clues of a copy with no courier say, as its courier question says them: with no tracking
+/// ID no form is fitted, as an empty ID fits none, and the logos still name theirs.
 pub(super) fn doubt_of(draft: &Draft, copy: &Copy, workflows: &Workflows) -> Option<CourierDoubt> {
-    let tracking_id = copy.tracking_id.as_ref()?;
+    let none = TrackingId::new("");
+    let tracking_id = copy.tracking_id.as_ref().unwrap_or(&none);
     let first = usize::from(copy.page_start.saturating_sub(1));
     let (_, _, page) = draft
         .pages

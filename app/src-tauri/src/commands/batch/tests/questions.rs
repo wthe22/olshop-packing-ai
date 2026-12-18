@@ -130,7 +130,8 @@ fn a_tracking_id_question_names_the_courier_its_logo_says_when_the_id_fits_none(
     assert_ne!(narrowed, rules);
     fs::write(&file, narrowed).unwrap();
 
-    let asked = json_of(&problems(&state).questions);
+    let read = problems(&state);
+    let asked = json_of(&read.questions);
     let question = (asked["tracking_ids"].as_array().unwrap().iter())
         .find(|question| question["order_id"] == "580000000000000801")
         .unwrap_or_else(|| panic!("801's ID fits no form: {asked}"));
@@ -144,4 +145,15 @@ fn a_tracking_id_question_names_the_courier_its_logo_says_when_the_id_fits_none(
         .find(|question| question["order_id"] == "580000000000000804")
         .unwrap();
     assert_eq!(unnamed["courier"], Value::Null, "no logo, no courier");
+
+    // The problems table says what the courier question says: the logo's courier, no form fitted.
+    let report = json_of(&read.report);
+    let mut rows = (report["files"].as_array().unwrap().iter())
+        .flat_map(|file| file["rows"].as_array().unwrap().iter());
+    let row = (rows.find(|row| row["order_id"] == "580000000000000801")).unwrap();
+    assert!(
+        (row["what"].as_array().unwrap().iter()).any(|what| *what
+            == json!({ "kind": "courier_doubt", "logos": ["J&T Express"], "forms": [] })),
+        "{row}"
+    );
 }

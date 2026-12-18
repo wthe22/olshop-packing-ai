@@ -61,7 +61,8 @@ writing the legacy label order into the sort rules and batches saved before v0.1
     field (*Order ID: 580000000000000009 → 580000000000000001*) ([D-APP-61](../decisions/date-files.md)).
   - *1 courier logo to name ▸*: a logo the rules do not know; its orders keep their saved
     courier. **Name** asks about each with the [logo prompt](new-batch.md#the-logo-prompt), **New courier**
-    too, the label page shown ([D-APP-53](../decisions/date-files.md)). It checks no date: each date that
+    too, the label page shown with the logo boxed ([D-APP-53](../decisions/date-files.md),
+    [D-UI-51](../decisions/ui-screens.md)). It checks no date: each date that
     carries an answered one says so (*1 courier logo named: check again*), and its **Check**, or **Check
     all**, reads it with the answer ([D-APP-63](../decisions/date-files.md)).
   - *2 pages read differently now ▸*: pages that read otherwise than they were saved, one line each;

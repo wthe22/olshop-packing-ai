@@ -256,11 +256,12 @@ pub(super) fn logo_named(
     }
 }
 
-/// What a page's clues say when they name no courier, for the owner's question: the courier its
-/// header images name, if exactly one, and the couriers a tracking-ID form of `tracking_id` fits.
+/// What a page's clues say when they name no courier, for the owner's question: the couriers its
+/// header images name, each once in the order printed (two when they disagree), and the couriers
+/// a tracking-ID form of `tracking_id` fits.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CourierDoubt {
-    pub logo: Option<CourierCode>,
+    pub logos: Vec<CourierCode>,
     pub forms: Vec<CourierCode>,
 }
 
@@ -276,15 +277,25 @@ pub fn courier_doubt(
             .find(|profile| keywords.found(profile).is_some())
             .map(|profile| profile.courier.clone())
     };
-    let logo = if page.logos.is_empty() {
-        printed()
+    let logos = if page.logos.is_empty() {
+        printed().into_iter().collect()
     } else {
-        logo_named(workflows, page).map(|(courier, _)| courier)
+        let mut named: Vec<CourierCode> = Vec::new();
+        for (profile, ..) in page
+            .logos
+            .iter()
+            .filter_map(|image| image_profile(workflows, image))
+        {
+            if !named.contains(&profile.courier) {
+                named.push(profile.courier.clone());
+            }
+        }
+        named
     };
     let fitting =
         (workflows.profiles_on()).filter(|profile| profile.fits_any(tracking_id.as_str()));
     CourierDoubt {
-        logo,
+        logos,
         forms: couriers_of(fitting).into_iter().cloned().collect(),
     }
 }
@@ -336,27 +347,11 @@ enum Named<'a> {
 /// of its bytes, else of its appearance (a masked logo). An image answered *Not a courier* says
 /// nothing.
 fn logo_courier<'a>(workflows: &'a Workflows, logos: &[LogoImage]) -> Option<Named<'a>> {
-    let held = |profile: &Profile, hash: &str| profile.logos.iter().any(|logo| logo.hash == hash);
     let mut named: Option<Named<'a>> = None;
-    for image in logos {
-        let appearance = image.appearance.as_deref();
-        let not_courier = (workflows.not_courier_logos.iter())
-            .any(|known| known.hash == image.hash || Some(known.hash.as_str()) == appearance);
-        if not_courier {
-            continue;
-        }
-        let by_bytes = (workflows.profiles_on())
-            .find(|profile| held(profile, &image.hash))
-            .map(|profile| (profile, CourierClueKind::Logo, image.hash.clone()));
-        let found = by_bytes.or_else(|| {
-            let appearance = appearance?;
-            (workflows.profiles_on())
-                .find(|profile| held(profile, appearance))
-                .map(|profile| (profile, CourierClueKind::Shape, appearance.to_string()))
-        });
-        let Some((profile, kind, value)) = found else {
-            continue;
-        };
+    for (profile, kind, value) in logos
+        .iter()
+        .filter_map(|image| image_profile(workflows, image))
+    {
         named = match named {
             Some(Named::Courier(other, ..)) if other.courier != profile.courier => {
                 Some(Named::Conflict)
@@ -366,6 +361,30 @@ fn logo_courier<'a>(workflows: &'a Workflows, logos: &[LogoImage]) -> Option<Nam
         };
     }
     named
+}
+
+/// The profile that is on whose logo `image` is, by its bytes, else by its appearance; none for an
+/// image `not_courier` holds or no profile knows.
+fn image_profile<'a>(
+    workflows: &'a Workflows,
+    image: &LogoImage,
+) -> Option<(&'a Profile, CourierClueKind, String)> {
+    let held = |profile: &Profile, hash: &str| profile.logos.iter().any(|logo| logo.hash == hash);
+    let appearance = image.appearance.as_deref();
+    let not_courier = (workflows.not_courier_logos.iter())
+        .any(|known| known.hash == image.hash || Some(known.hash.as_str()) == appearance);
+    if not_courier {
+        return None;
+    }
+    let by_bytes = (workflows.profiles_on())
+        .find(|profile| held(profile, &image.hash))
+        .map(|profile| (profile, CourierClueKind::Logo, image.hash.clone()));
+    by_bytes.or_else(|| {
+        let appearance = appearance?;
+        (workflows.profiles_on())
+            .find(|profile| held(profile, appearance))
+            .map(|profile| (profile, CourierClueKind::Shape, appearance.to_string()))
+    })
 }
 
 #[cfg(test)]

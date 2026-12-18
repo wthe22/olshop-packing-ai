@@ -64,9 +64,9 @@ function detailOf(what: What): string | null {
     case "not_read":
       return what.reason === "not_a_label" || what.reason === "other_order" ? words.why[what.reason] : null;
     case "courier_doubt":
-      return words.clues(what.logo, what.forms);
+      return words.clues(what.logos, what.forms);
     case "courier_unknown":
-      return words.clues(null, []);
+      return words.clues([], []);
     case "typed":
       return words.given[what.field];
     case "total_differs":

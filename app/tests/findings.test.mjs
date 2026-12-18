@@ -8,6 +8,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 
 const { fileCounts, findingRows, fixedCount, hasProblems, kindOf, problemFiles } = await import("../src/lib/findings.ts");
+const { texts } = await import("../src/texts.ts");
 
 const line = (kind, count, batches = []) => ({ kind, count, batches });
 const order = (pages, id, ...what) => ({ pages, order_id: id, what });
@@ -42,7 +43,7 @@ const report = {
       same_orders_as: ["d.pdf"],
       used_in: [],
       rows: [
-        order([2, 2], "580000000000000002", { kind: "courier_doubt", logo: "J&T Express", forms: ["SiCepat"] }),
+        order([2, 2], "580000000000000002", { kind: "courier_doubt", logos: ["J&T Express"], forms: ["SiCepat"] }),
         order([5, 5], "580000000000000001", { kind: "saved_in", batch: 1 }),
       ],
     },
@@ -119,4 +120,16 @@ test("an order with no clue to its courier says so", () => {
     files: [{ ...file, rows: [order([1, 1], "580000000000000007", { kind: "courier_unknown" })] }],
   };
   assert.equal(findingRows(plain).problems[0].lines[0].detail, "No logo, tracking ID fits none");
+});
+
+test("two logos that disagree are both named, so a logo answered wrongly shows", () => {
+  const file = { path: "C:/labels/g.pdf", name: "g.pdf", same_orders_as: [], used_in: [] };
+  const what = { kind: "courier_doubt", logos: ["Anteraja", "IDX"], forms: ["IDX"] };
+  const disputed = {
+    summary: [line("courier_unknown", 1)],
+    files: [{ ...file, rows: [order([1, 1], "580000000000000008", what)] }],
+  };
+  assert.equal(findingRows(disputed).problems[0].lines[0].detail, "Logos Anteraja and IDX, tracking ID fits IDX");
+  assert.equal(texts.questions.courier.clues(["Anteraja", "IDX"], ["IDX"]), "The logos say Anteraja and IDX, the tracking ID fits IDX.");
+  assert.equal(texts.questions.courier.clues(["SPX"], []), "The logo says SPX, the tracking ID fits no courier.");
 });

@@ -59,7 +59,7 @@
         {words.where(asked.file, asked.at.page, asked.at.page)} ·
         <span class="whole">{words.courier.orders(asked.order_ids.length)}</span>
       </p>
-      <p>{words.courier.clues(asked.logo, asked.forms)}</p>
+      <p>{words.courier.clues(asked.logos, asked.forms)}</p>
 
       {#if making === question.key}
         <CourierForm
@@ -89,7 +89,7 @@
         <div class="couriers">
           {#each couriers as name (name)}
             <button
-              class:clue={name === asked.logo || asked.forms.includes(name)}
+              class:clue={asked.logos.includes(name) || asked.forms.includes(name)}
               disabled={busy}
               onclick={() => onPick(name)}>{name}</button
             >

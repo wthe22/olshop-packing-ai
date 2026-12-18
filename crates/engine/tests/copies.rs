@@ -2,8 +2,8 @@
 //! the clue that named its courier, the pages left out and the values the owner gives.
 
 use packing_engine::copies::{
-    DisabledFit, Given, LeftOutPage, PageAt, PageLeftOut, disabled_fits, page_fingerprint,
-    page_list, read_copies,
+    DisabledFit, Given, LeftOutPage, PageAt, PageLeftOut, courier_doubt, disabled_fits,
+    page_fingerprint, page_list, read_copies,
 };
 use packing_engine::ids::{CourierCode, OrderId, TrackingId};
 use packing_engine::orders::PageItem;
@@ -523,6 +523,48 @@ fn the_courier_and_the_clue_that_named_it() {
             );
         }
     }
+}
+
+#[test]
+fn the_doubt_names_every_courier_the_logos_say_so_a_logo_answered_wrongly_shows() {
+    let workflows = workflows();
+    let doubt = |logos: &[(&str, Option<&str>)], id: &str| {
+        courier_doubt(&workflows, &page(Vec::new(), logos), &TrackingId::new(id))
+    };
+    let codes = |codes: &[&str]| {
+        codes
+            .iter()
+            .map(|code| CourierCode::new(*code))
+            .collect::<Vec<_>>()
+    };
+    let two = doubt(
+        &[
+            (JNT_LOGO, None),
+            (TOKOPEDIA_STRIP, None),
+            (SICEPAT_LOGO, None),
+        ],
+        "000000000001",
+    );
+    assert_eq!(
+        two.logos,
+        codes(&["jnt-express", "sicepat"]),
+        "in the order printed"
+    );
+    assert_eq!(two.forms, codes(&["sicepat"]));
+    let one = doubt(
+        &[
+            (ANTERAJA_LOGO, None),
+            (TOKOPEDIA_STRIP, None),
+            (ANTERAJA_LOGO, None),
+        ],
+        "",
+    );
+    assert_eq!(
+        one.logos,
+        codes(&["anteraja"]),
+        "each courier once, the strip none"
+    );
+    assert!(one.forms.is_empty());
 }
 
 #[test]
