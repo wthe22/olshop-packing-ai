@@ -8,7 +8,7 @@ and "each file has clear scope and no messy reads everywhere".
 
 Review 2 (2026-12-18) fixed four faults: a reread could move a printed order, drop an answer, leave a reprint
 pointing at nothing, and stop halfway with old and new files mixed. The owner answered Q1 to Q5 on
-2026-12-18, each as recommended ([the owner's answers](#the-owners-answers)); Q6 to Q8
+2026-12-18 ([the owner's answers](#the-owners-answers)): with its inputs all there, a reread never stops; Q6 to Q8
 [wait](#waits-for-the-owner), and can wait until the build.
 
 ## The files
@@ -65,16 +65,17 @@ Read labels again, for a batch or a date, with today's `parser.toml`:
   shop.
 - **A new problem that needs an answer `day.toml` lacks** (Q2): the page's row stays the saved one, its content
   ID kept, and `kept_as_saved` names the problem in `why`. The Day screen lists it.
-- **A finding on the printed files stops it** (Q3): V2 (the inputs) and V5 (each group PDF against its
-  `pages` in `day.toml`); nothing is written, and the findings are shown. A finding its batch was saved
-  anyway with (`saved_anyway` in `day.toml`) does not stop it again. What the read's own checks (V3, V4) would
-  refuse is listed and does not stop it: a printed copy now split otherwise as `kept_as_saved`; an Order ID now
-  in two written copies, of one batch or two, as `order_id_twice`, on both copies, but for a copy saved again
+- **A missing input stops it** (Q3), named, with nothing written; so does one whose page count differs from
+  `day.toml`'s, since its printed pages cannot be found. A group PDF deleted by Cleanup is not needed and not
+  looked for, as now.
+- **Otherwise it never stops** (Q3): every finding of the verifier is recorded in `problems.toml` (`verifier`,
+  by batch), as the read's problems are, and the Day screen lists them. A group PDF whose pages differ from
+  its `pages` in `day.toml` (V5) is left as it is. What the read's own checks (V3, V4) find is also listed on
+  its pages: a printed copy now split otherwise as `kept_as_saved`; an Order ID now in two written copies, of one batch or two, as `order_id_twice`, on both copies, but for a copy saved again
   over the other by the owner's `save_again`. Between copies already written a reread never raises
   `saved_earlier`: that guard is a new save's; a copy left out as `saved_earlier` is checked again.
 - **An input whose bytes are not its SHA-256 is read as it is, with a warning** (Q5), as
-  [D-APP-68](../software-design/decisions/date-files.md) says; the reread stops, naming it, only when its page
-  count differs or a group PDF it printed into is gone, so V5 cannot check it.
+  [D-APP-68](../software-design/decisions/date-files.md) says, recorded with the other findings.
 - **It switches by `summary.toml`**: written last, renamed first; before it the date is as it was, after it the
   reread is saved ([Who writes what](#who-writes-what)).
 
@@ -432,6 +433,9 @@ Page {
 problems.toml {
   schema: String                                // "1.0"
   page: List<PageProblems>        // [[page]], sorted by input and page; a page with no problem is not in it
+  verifier: Map<BatchID, List<VerifierError>>   // what the verifier found in this read, by batch; a reread
+                                  // records them and goes on. The findings a batch was saved anyway with are
+                                  // the owner's, in day.toml (saved_anyway)
 }
 
 PageProblems {                    // its page, then a copy of what the page's lines need, then its problems
@@ -608,8 +612,8 @@ add about 5 KB.
 
 ## The owner's answers
 
-The owner's words (2026-12-18): "q1 no, q2 keep, q3 stop, q4 keep, q5 warn". Each is the recommendation the
-draft was drawn on, so the draft keeps its shape.
+The owner's words (2026-12-18): "q1 no, q2 keep, q3 stop, q4 keep, q5 warn"; then, on Q3, a reread never
+stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q5 are the recommendations the draft was drawn on.
 
 - **Q1.** May a reread move an order to another group, or to another place in its group PDF? **No.**
   It stays where it was printed and is listed (`placed_otherwise`); no printed PDF changes. If yes, a group
@@ -617,17 +621,17 @@ draft was drawn on, so the draft keeps its shape.
   writes `day.toml` (the groups' pages), against "day.toml unchanged" in R-APP-21.
 - **Q2.** A reread finds a new problem that needs an answer: **keep the page as saved, and list it**
   (`kept_as_saved`).
-- **Q3.** A reread fails the verifier: **stop, with nothing written, when the printed files fail (V2 the
-  inputs, V5 the group PDFs); list what the read's own checks find (V3, V4)**, as recommended. Stopping on those too
-  would keep a date from ever being read again once a fix makes an Order ID equal one in another batch, or
-  splits a copy otherwise.
+- **Q3.** A reread fails the verifier: **it never stops while its inputs are all there; a missing input stops
+  it, with nothing written.** The owner's words (2026-12-18): "i think re-read should never stop, just that
+  the problems should be recorded as always"; "if the files are complete of course, for missing ones, jsut
+  stop". Every finding is recorded in `problems.toml` and listed. A group PDF deleted by Cleanup does not
+  count as missing.
 - **Q4.** The migration: **keep the saved and hand-typed values**, and take only what is missing
   from the inputs. Its cost: 3.2 does not record which values were typed, so one becomes an answer only
   where the migration's read raises a problem; any other saved value lasts until the date is read again.
 - **Q5.** A reread meets an input whose bytes are not its SHA-256 (a file replaced by hand). The owner's
-  D-APP-68 says "dont enforce hash match, just warn". **Warn, as D-APP-68 says**, and stop only
-  when its page count differs or a group PDF it printed into is gone, since the printed pages are found by
-  page number and V5 then cannot check them.
+  D-APP-68 says "dont enforce hash match, just warn". **Warn, as D-APP-68 says**, recorded with the other
+  findings; by Q3 it stops the reread only when its page count differs.
 
 ## Waits for the owner
 
