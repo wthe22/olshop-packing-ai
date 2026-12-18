@@ -38,7 +38,7 @@ other four. A reread rewrites only those four.
   `label_groups` → `groups`, `label_order` → `order_by`. Keys renamed are a new X: `config.toml` 2.0, migrated
   with the dates.
 - From 3.2, the migration reads the stored inputs again, on the dev PC (the owner's words: "i can migrate it
-  with dev pc"). Every date of the owner's data keeps its inputs today; one without stops it, named.
+  with dev pc"). Every date of the owner's data keeps its inputs today; one without waits for Q9.
 
 The other shape, not picked: `pages.csv` keeps the batch, group and output page of each row, and a reread copies
 them from the rows it replaces. It keeps `day.toml` about 5 KB smaller on a date of 650 pages, but leaves the
@@ -66,8 +66,8 @@ Read labels again, for a batch or a date, with today's `parser.toml`:
 - **A new problem that needs an answer `day.toml` lacks** (Q2): the page's row stays the saved one, its content
   ID kept, and `kept_as_saved` names the problem in `why`. The Day screen lists it.
 - **A missing input stops it** (Q3), named, with nothing written; so does one whose page count differs from
-  `day.toml`'s, since its printed pages cannot be found. A group PDF deleted by Cleanup is not needed and not
-  looked for, as now.
+  `day.toml`'s: the file matched is not the one saved. A group PDF deleted by Cleanup is not needed and not
+  looked for, as now. A date whose inputs Cleanup deleted can still be viewed, but not read again.
 - **Otherwise it never stops** (Q3): every finding of the verifier is recorded in `problems.toml` (`verifier`,
   by batch), as the read's problems are, and the Day screen lists them. A group PDF whose pages differ from
   its `pages` in `day.toml` (V5) is left as it is. What the read's own checks (V3, V4) find is also listed on
@@ -624,8 +624,9 @@ stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q
 - **Q3.** A reread fails the verifier: **it never stops while its inputs are all there; a missing input stops
   it, with nothing written.** The owner's words (2026-12-18): "i think re-read should never stop, just that
   the problems should be recorded as always"; "if the files are complete of course, for missing ones, jsut
-  stop". Every finding is recorded in `problems.toml` and listed. A group PDF deleted by Cleanup does not
-  count as missing.
+  stop". Every finding is recorded in `problems.toml` and listed. An input whose page count differs stops it
+  too: "unless the file matching has problem and mistakenly read another pdf. then probably it should stop".
+  A group PDF deleted by Cleanup does not count as missing: "group pdfs are meant to be cleanup".
 - **Q4.** The migration: **keep the saved and hand-typed values**, and take only what is missing
   from the inputs. Its cost: 3.2 does not record which values were typed, so one becomes an answer only
   where the migration's read raises a problem; any other saved value lasts until the date is read again.
@@ -634,6 +635,11 @@ stops while its files are complete, and a missing one stops it. Q1, Q2, Q4 and Q
   findings; by Q3 it stops the reread only when its page count differs.
 
 ## Waits for the owner
+
+- **Q9.** The owner's words (2026-12-18): "input pdf cleanup is optional, but i would also want to delete them
+  some day to save space". The migration reads each date's inputs again; a date whose inputs were deleted
+  would stop it. **Recommended: such a date migrates from its 3.2 files alone**: its saved values kept, its
+  pages in no copy taken from `left_out_pages`, its problems left empty. It is never read again either way.
 
 These three can wait until the build: each is a rule or one field, cheap to add in the same alpha.
 
