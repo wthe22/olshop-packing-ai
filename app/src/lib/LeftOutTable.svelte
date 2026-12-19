@@ -4,12 +4,18 @@
   // batch of the date that saved the order, or none); on a Day card the pages in no copy too, with why.
   // Pages stand in a narrow column of their own, so they line up. A long file name is cut in the middle,
   // so its end stays in view, and shown whole on hover. The card has no head: the fold line over it is
-  // its head; `bare`, inside a card already (the Warnings card's row), it is the table alone.
+  // its head; `bare`, inside a card already (the Warnings card's row), it is the table alone. Under a
+  // file on New batch every copy left out is that file's, so its name is not repeated (`leftOutFile` false).
   import type { LeftOutRow, PagesRow } from "./repeats";
   import SummaryCard from "./SummaryCard.svelte";
   import { texts } from "../texts";
 
-  let { copies, pages = [], bare = false }: { copies: LeftOutRow[]; pages?: PagesRow[]; bare?: boolean } = $props();
+  let {
+    copies,
+    pages = [],
+    bare = false,
+    leftOutFile = true,
+  }: { copies: LeftOutRow[]; pages?: PagesRow[]; bare?: boolean; leftOutFile?: boolean } = $props();
 
   const words = texts.repeats;
   const columns = words.leftOutColumns;
@@ -35,12 +41,16 @@
 {#snippet tables()}
   {#if rows.length > 0}
     <table>
-      <colgroup><col class="order" /><col /><col class="page" /><col /><col class="page" /></colgroup>
+      <colgroup
+        ><col class="order" />{#if leftOutFile}<col /><col class="page" />{:else}<col class="left" />{/if}<col /><col
+          class="page"
+        /></colgroup
+      >
       <thead>
         <tr>
           <th>{columns.order}</th>
           <th>{columns.leftOut}</th>
-          <th></th>
+          {#if leftOutFile}<th></th>{/if}
           <th>{columns.kept}</th>
           <th></th>
         </tr>
@@ -49,7 +59,7 @@
         {#each rows as copy, i (i)}
           <tr>
             <td class="id">{copy.order_id}</td>
-            <td>{@render file(copy.file)}</td>
+            {#if leftOutFile}<td>{@render file(copy.file)}</td>{/if}
             <td class="page">{words.pages(copy.start, copy.end)}</td>
             {#if copy.kept === null}
               <td class="muted">{words.keptNone}</td>
@@ -110,6 +120,11 @@
 
   col.page {
     width: 5rem;
+  }
+
+  /* The pages left out alone, under their file: room for the column's head. */
+  col.left {
+    width: 7rem;
   }
 
   col.why {

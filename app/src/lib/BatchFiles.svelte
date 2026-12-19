@@ -2,8 +2,9 @@
   // A batch's file list: the drop hint with *Add files*, the chosen label PDFs and the foot with
   // the selection summary, the tick, *Ignore and continue* or *Continue* while a read stands, and *Read
   // labels*, which reads again. Every row keeps its name, pages, download time and *Remove* in the same
-  // columns; what the read found of a file (*OK*, *3 problems*, *2 warnings*) and a file that cannot
-  // be read stand after the name in the room it leaves, and a mark opens what to do under it. A file
+  // columns; what the read found of a file (*OK*, *3 problems*) and a file that cannot be read stand
+  // after the name in the room it leaves, and a mark opens what to do under it. The file's warnings
+  // stand under its row (`under`), so a file with warnings only says nothing beside its name. A file
   // that cannot be read greys *Read labels*, and a line under the list says so. After a read, the
   // files it found nothing in are listed first, those with problems last. While the labels are read
   // the screen's progress stands in the foot's place. The screen keeps the list and runs the
@@ -27,6 +28,7 @@
     statuses,
     reading,
     after,
+    under,
     go,
     checkBefore = $bindable(),
     onAdd,
@@ -46,8 +48,10 @@
     statuses: Map<string, FileStatus>;
     // The progress while the labels are read, in the foot's place; `null` when not reading.
     reading: Snippet | null;
-    // What stands between the list and the foot: the read's problems and warnings.
+    // What stands between the list and the foot: the read's problems.
     after: Snippet | null;
+    // What stands under a file's row, by its path: its warnings.
+    under: Snippet<[string]> | null;
     // *Ignore and continue* or *Continue* before *Read labels*, while a read stands.
     go: { label: string; title?: string; primary: boolean; busy: boolean; onGo: () => void } | null;
     // The tick beside *Read labels*: the read checks the 7 dates before too.
@@ -111,8 +115,6 @@
               <span class="status">{found.reading}</span>
             {:else if status?.kind === "problems"}
               <span class="status bad">{found.problems(status.n)}</span>
-            {:else if status?.kind === "warnings"}
-              <span class="status warn">{found.warnings(status.n)}</span>
             {/if}
             {#if lines.length > 0 && helps.length === 0}
               <span class="used">{lines.map((mark) => mark.name).join(" · ")}</span>
@@ -139,6 +141,7 @@
             {/each}
           </dl>
         {/if}
+        {#if under}{@render under(file.path)}{/if}
       </li>
     {/each}
   </ul>
@@ -275,8 +278,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* What the read found in the file: muted when nothing, the number of problems red, of warnings
-     amber. */
+  /* What the read found in the file: muted when nothing, the number of problems red. */
   .status {
     color: var(--text-muted);
     font-size: 0.9rem;
@@ -285,11 +287,6 @@
 
   .status.bad {
     color: var(--danger);
-    font-weight: 600;
-  }
-
-  .status.warn {
-    color: var(--warn);
     font-weight: 600;
   }
 

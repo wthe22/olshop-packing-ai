@@ -662,3 +662,20 @@ dates (4,964 orders).
 **Applies to.** [Parse rules](../ui/parse-rules.md), [New batch](../ui/new-batch.md),
 [parser.toml](../rules-file/parser.md), [02 Read](../workflow/02-read.md),
 [outcomes](../workflow/outcomes.md), [messages](../ui/messages.md).
+
+## D-UI-54 — On New batch a read's warnings stand under their file
+
+**Decision.** This changes where [D-UI-49](#d-ui-49--the-read-never-stops-to-ask-problems-and-warnings-apart-a-problem-fixed-by-its-fix)
+puts the warnings on New batch. Under each file the read found warnings in, a line a kind: an amber ⚠ in
+the file number's room, the file's own count, what it counts and ▸, which opens the table of that file's orders and pages (no File column; the
+repeated copies left out open the copies' table). Holding the same orders as other files is one line,
+*Same orders as file 3*, with nothing to open. Beside the name a file says *OK* or *3 problems* only. The
+Warnings card is gone from New batch; the Problems card stays under the list. The Sort screen, which has no
+file list, keeps its Warnings card.
+
+**Why.** The owner's words (2026-12-19): "i think for warnings, better put in below each pdf. problem stays
+below." The lines' form, the count left out beside the name and the Sort screen keeping its card are the
+agent's.
+
+**Applies to.** [New batch](../ui/new-batch.md), [Messages](../ui/messages.md),
+[outcomes](../workflow/outcomes.md), [Repeated orders](../ui/duplicates.md).

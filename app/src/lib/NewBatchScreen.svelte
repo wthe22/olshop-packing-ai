@@ -3,8 +3,8 @@
   // again with the files still there — and read them, a progress bar under the list with Cancel; the
   // top *Cancel* discards the draft. A file that cannot be read greys *Read labels* until it is taken
   // off. The read never stops to ask: with no problem left the Sort screen opens; otherwise the batch
-  // stays here, each file saying what the read found in it, the Problems and Warnings cards under the
-  // list. A problem's **Fix** (`FixDialog.svelte`) puts its answers into the batch at once, but the
+  // stays here, each file saying what the read found in it, its warnings under it, the Problems card
+  // under the list. A problem's **Fix** (`FixDialog.svelte`) puts its answers into the batch at once, but the
   // list keeps showing the read until **Read labels** reads again, the files with problems first:
   // once they are read, their rows and the cards show what they now hold while the rest is read.
   // **Ignore and continue** goes on with the problems left. With *Check the 7 dates before* ticked,
@@ -21,7 +21,9 @@
   import * as batch from "../lib/api/batch";
   import { readDraftAgain } from "../lib/api/read";
   import BatchFiles from "./BatchFiles.svelte";
-  import { hasProblems, problemFiles, type ProblemKind } from "./findings";
+  import { fileWarnings, hasProblems, problemFiles, type ProblemKind } from "./findings";
+  import FileWarnings from "./FileWarnings.svelte";
+  import { leftAsRepeats, leftOutRows } from "./repeats";
   import FixDialog from "./FixDialog.svelte";
   import { stepsOf } from "./fixSteps";
   import { fileStatuses, stillListed } from "./readProblems";
@@ -116,6 +118,11 @@
     fileStatuses(shown?.report ?? null, !reading ? [] : early ? early.pending : first),
   );
   const current = $derived(latest ?? opened);
+  // Each file's warnings and its copies left out as repeats, from the read shown.
+  const warnings = $derived(shown ? fileWarnings(shown.report) : new Map());
+  const leftOut = $derived(
+    shown ? leftOutRows(leftAsRepeats(shown.repeats), shown.inputs.map((input) => input.name)) : [],
+  );
   const problemsLeft = $derived(opened !== null && hasProblems(opened.report));
   const note = $derived(notAdded.length === 0 ? null : texts.readProblems.notAdded(notAdded));
   const firstPages = $derived(
@@ -323,11 +330,20 @@
         latest={reading ? null : (latest?.report ?? null)}
         canFix={(kind) => !reading && current !== null && stepsOf(kind, current).length > 0}
         onFix={(kind) => (fixing = kind)}
+        withWarnings={false}
       />
       {#if !reading}
         <ReadSaved earlier={shown.earlier} {checking} error={checkError} onCheck={check} />
       {/if}
       {#if goError}<p class="error">{goError}</p>{/if}
+    {/if}
+  {/snippet}
+
+  {#snippet fileWarningsOf(path: string)}
+    {@const rows = statuses.get(path)?.kind === "reading" ? [] : (warnings.get(path) ?? [])}
+    {#if rows.length > 0}
+      {@const name = shown?.report.files.find((file) => file.path === path)?.name}
+      <FileWarnings {rows} copies={leftOut.filter((copy) => copy.file === name)} />
     {/if}
   {/snippet}
 
@@ -343,6 +359,7 @@
     reading={reading || (checking && !opened) ? readingProgress : null}
     bind:checkBefore
     after={shown ? readPanel : null}
+    under={shown ? fileWarningsOf : null}
     go={opened && !reading
       ? {
           label: problemsLeft ? words.ignore : words.continue,

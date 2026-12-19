@@ -7,7 +7,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 
-const { fileCounts, findingRows, fixedCount, hasProblems, kindOf, problemFiles } = await import("../src/lib/findings.ts");
+const { fileCounts, fileWarnings, findingRows, fixedCount, hasProblems, kindOf, problemFiles } = await import("../src/lib/findings.ts");
 const { texts } = await import("../src/texts.ts");
 
 const line = (kind, count, batches = []) => ({ kind, count, batches });
@@ -161,4 +161,55 @@ test("an order with no ship-by date, or kept with a page that is no label, is wa
   assert.equal(rows.warnings[1].lines[0].detail, null);
   assert.match(texts.findings.hint.unknown_page, /Parse rules, Packing list/);
   assert.match(texts.findings.hint.no_ship_by, /Parse rules, Ship by/);
+});
+
+test("each file's warnings: its own rows, counted as the batch's, and the same orders named by number", () => {
+  const read = {
+    summary: [
+      { kind: "unknown_logo", count: 1, batches: [] },
+      { kind: "not_read", count: 3, batches: [] },
+      { kind: "no_slip", count: 2, batches: [] },
+      { kind: "saved_earlier", count: 2, batches: [1, 2] },
+      { kind: "same_orders", count: 2, batches: [] },
+    ],
+    files: [
+      {
+        path: "C:/labels/a.pdf",
+        name: "a.pdf",
+        same_orders_as: ["b.pdf"],
+        used_in: [],
+        rows: [
+          { pages: [1, 2], order_id: null, what: [{ kind: "not_read", reason: "not_a_label" }] },
+          { pages: [3, 3], order_id: "580000000000000001", what: [{ kind: "no_slip" }, { kind: "unknown_logo" }] },
+          { pages: [4, 4], order_id: "580000000000000002", what: [{ kind: "saved_in", batch: 2 }] },
+        ],
+      },
+      {
+        path: "C:/labels/b.pdf",
+        name: "b.pdf",
+        same_orders_as: ["a.pdf"],
+        used_in: [],
+        rows: [{ pages: [5, 5], order_id: null, what: [{ kind: "not_read", reason: "not_a_label" }] }],
+      },
+      { path: "C:/labels/c.pdf", name: "c.pdf", same_orders_as: [], used_in: [], rows: [] },
+    ],
+  };
+  const warnings = fileWarnings(read);
+  const shown = (path) => warnings.get(path).map((row) => [row.kind, row.count, row.words]);
+  assert.deepEqual(shown("C:/labels/a.pdf"), [
+    ["not_read", 2, "pages left out"],
+    ["no_slip", 1, "order with no packing list"],
+    ["saved_earlier", 1, "order saved in batch 2, left out"],
+    ["same_orders", 0, "Same orders as file 2"],
+  ], "a problem is no row here; a run of pages by its pages; the file's own batch");
+  assert.deepEqual(shown("C:/labels/b.pdf"), [
+    ["not_read", 1, "page left out"],
+    ["same_orders", 0, "Same orders as file 1"],
+  ]);
+  assert.equal(warnings.has("C:/labels/c.pdf"), false, "nothing found: no rows");
+  assert.deepEqual(
+    warnings.get("C:/labels/a.pdf")[2].lines.map((found) => [found.order, found.file, found.detail]),
+    [["580000000000000002", "a.pdf", null]],
+    "one batch: said on the row, not on its lines",
+  );
 });

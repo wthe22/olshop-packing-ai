@@ -3,7 +3,9 @@
   // the **Warnings** card, a row per kind, its count, its words and ▸, which opens the table of its
   // orders and pages (the repeated copies left out open the copies' table). On New batch a problem has
   // **Fix**, and after a fix the row says how many are fixed until the labels are read again; on the
-  // Sort screen the problems left are *Problems ignored*, with no Fix. Nothing is written here.
+  // Sort screen the problems left are *Problems ignored*, with no Fix. New batch shows each file's
+  // warnings under it (`FileWarnings.svelte`), so there the Warnings card is left out (`withWarnings`
+  // false). Nothing is written here.
   import type { RepeatView } from "./api/batch";
   import type { ReportView, SummaryKind } from "./api/read";
   import { findingRows, fixedCount, isProblem, type FindingRow, type ProblemKind } from "./findings";
@@ -21,6 +23,7 @@
     latest = null,
     canFix = () => false,
     onFix = null,
+    withWarnings = true,
   }: {
     // The read shown.
     report: ReportView;
@@ -33,6 +36,8 @@
     canFix?: (kind: ProblemKind) => boolean;
     // *Fix* on a problem's row; none on the Sort screen, where the problems are ignored.
     onFix?: ((kind: ProblemKind) => void) | null;
+    // The Warnings card; New batch has the warnings under each file instead.
+    withWarnings?: boolean;
   } = $props();
 
   const words = texts.findings;
@@ -79,7 +84,7 @@
 {#if rows.problems.length > 0}
   {@render card(onFix ? words.problemsHead : words.ignoredHead, rows.problems, onFix !== null)}
 {/if}
-{#if rows.warnings.length > 0}
+{#if withWarnings && rows.warnings.length > 0}
   {@render card(words.warningsHead, rows.warnings, false)}
 {/if}
 

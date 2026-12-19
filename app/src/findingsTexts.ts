@@ -48,6 +48,8 @@ export const findingsTexts = {
     saved_earlier: (n: number, batches: number[]) => `${orders(n)} saved in batch ${listed(batches)}, left out`,
     same_orders: (n: number) => `${n === 1 ? "file holds" : "files hold"} the same orders`,
   } satisfies Record<SummaryKind, (n: number, batches: number[]) => string>,
+  // Under a file holding the same orders as others: "Same orders as file 3", "… as files 1 and 3".
+  sameAs: (numbers: number[]) => `Same orders as ${numbers.length === 1 ? "file" : "files"} ${listed(numbers)}`,
   fix: "Fix",
   // After *Fix*, until *Read labels*: "1 fixed: read again".
   fixed: (n: number) => `${n} fixed: read again`,

@@ -75,13 +75,13 @@ The **Day** screen shows what has been saved on the open date and is the way to 
 3. Click **Read labels**. "Reading labels: page 143 of 257 (file 1 of 2)" and a progress bar stand under
    the list; **Cancel** stops and writes nothing. The read never stops to ask.
 4. With no problem, the Sort screen opens, warnings or not. Otherwise the batch stays on the file list.
-   Each file says *OK*, *3 problems* (red) or *2 warnings* (amber); files with something found move to
-   the bottom, keeping their numbers. Under the list:
+   Each file says *OK* or *3 problems* (red); files with something found move to the bottom, keeping
+   their numbers. Under each file stand its warnings, such as *4 orders with no packing list*: nothing to
+   fix, just to know when packing. Under the list:
    - **Problems**, a row a kind, such as *16 orders with an unknown courier*, each with **Fix**. **Fix**
      asks that row's questions one at a time, the label page beside them (below). What you answer is used
      at once, but the list stays until you click **Read labels** again; the row says *13 fixed: read
      again*. **Read labels** reads the files with problems first and shows them as soon as they are read.
-   - **Warnings**, such as *4 orders with no packing list*: nothing to fix, just to know when packing.
    - Click a row to see its orders and pages.
    - **Ignore and continue** goes on with the problems left as read: a page left out, an order with no
      courier or tracking ID, a shop under **No account**. The Sort screen lists them as *Problems ignored*.
@@ -163,7 +163,7 @@ order printed again after its shipping changed.
   in the seller centre and pick the copy to save, or **Leave out, save it later**. Ignored, the first copy
   is kept. An order left out is not saved: once checked, read the file with its right copy as a
   later batch; its other orders are already saved, so only that order goes in.
-- **An order saved earlier today**: printed the same, it is left out and counted on the Warnings card
+- **An order saved earlier today**: printed the same, it is left out and counted under its file
   (*12 orders saved in batch 1, left out*). Printed otherwise, its copies differ: in the **Fix**, **Keep
   batch 1's** leaves it out, or pick the new copy to save it again in this batch.
 - **Check**, last under the list, looks for the batch's orders on the 7 dates before: one line counts them,

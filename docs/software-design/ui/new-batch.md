@@ -99,28 +99,30 @@ read the same way, saying that `parser.toml` 1.0 could not be migrated and why.
 ## After the read
 
 A read with a problem left stays on the file list ([D-UI-49](../decisions/ui-screens.md)). Each file says
-beside its name what the read found in it: *OK*, *3 problems* in red, or *2 warnings* in amber (a file with
-both says its problems). The files with nothing come first, then the others, each keeping its number in
-the reading order. Under the list stand the **Problems** card, the **Warnings** card, and **Check** of the
-7 dates before:
+beside its name *OK* or *3 problems* in red; its warnings stand under it, a line a kind
+([D-UI-54](../decisions/ui-screens.md)). The files with nothing come first, then those with warnings, then
+those with problems, each keeping its number in the reading order. Under the list stand the **Problems**
+card and **Check** of the 7 dates before:
 
 ```
 │  1  10-07_11-02-10_Shipping label+Packing slip_1.pdf  OK   200 pages  downloaded 11:02  [×] │
-│  3  10-07_11-05-40_Shipping label+Packing slip_3.pdf  2 warnings  57 pages  …           [×] │
+│  3  10-07_11-05-40_Shipping label+Packing slip_3.pdf        57 pages  …                 [×] │
+│  ⚠  3 orders with no packing list ▸                                                         │
+│  ⚠  1 order saved in batch 1, left out ▸                                                    │
 │  2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  3 problems  57 pages  …           [×] │
+│  ⚠  1 page left out ▸                                                                       │
 │  ┌ Problems ─────────────────────────────────────────────────────────────────────────┐  │
 │  │   2  pages with no Order ID ▸          [Fix]                                      │  │
 │  │   1  order with no tracking ID ▸       [Fix]  1 fixed: read again                 │  │
-│  ├ Warnings ─────────────────────────────────────────────────────────────────────────┤  │
-│  │   3  orders with no packing list ▸                                                │  │
-│  │   1  order saved in batch 1, left out ▸                                           │  │
 │  └───────────────────────────────────────────────────────────────────────────────────┘  │
 │  Selected: 3 files · 314 pages   [ ] Check the 7 dates before  [Ignore and continue] [Read labels] │
 ```
 
 - **A problem has a Fix; a warning needs none.** Each kind is a row: its count, what it counts, ▸ (closed
   at first, it opens the table of its pages and orders: the file, the pages, the Order ID, and what more
-  is known, such as the clues or the totals), and on a problem **Fix**. The problems, in this order:
+  is known, such as the clues or the totals), and on a problem **Fix**. A warning's line under a file
+  has an amber ⚠ in the file number's room, counts that file's own and its table has no File column; *Same orders as file 3* has no count and
+  nothing to open. The problems, in this order:
 
   | Row | Fix opens |
   |---|---|
@@ -145,9 +147,10 @@ the reading order. Under the list stand the **Problems** card, the **Warnings** 
   fix given so far in it: what is left stays as it was read (a page left out, an order with no courier or
   no tracking ID, under **No account**, or the first copy kept), and the Sort screen lists it as ignored.
   With no problem left, **Continue** stands in its place (after **Back** from the Sort screen).
-- The rows follow their files: with a file taken off or added, the cards and **Continue** go until the
-  list is read again; a read that is cancelled keeps the read that stood.
-- The Sort screen shows the same cards, without **Fix**: *Problems ignored* and *Warnings* ([Sort](sort.md)).
+- The rows follow their files: with a file taken off or added, the card, the lines under the files and
+  **Continue** go until the list is read again; a read that is cancelled keeps the read that stood.
+- The Sort screen, which has no file list, shows the problems without **Fix** as *Problems ignored* and
+  the warnings of every file on the **Warnings** card ([Sort](sort.md)).
 
 ## The logo prompt
 

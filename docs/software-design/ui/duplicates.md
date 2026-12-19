@@ -14,8 +14,9 @@ dates before, are under the same list ([D-UI-37](../decisions/ui-screens.md)).
 ## A file printed again
 
 Two files that hold the same orders, every copy printing the same, are read like any repeat
-([D-APP-59](../decisions/app.md)): the first file's copies are kept, the second's left out. The Warnings card
-counts *2 files hold the same orders*, its table naming each file's twin under *Same orders as*. The owner
+([D-APP-59](../decisions/app.md)): the first file's copies are kept, the second's left out. Under each of the two
+files a line says *Same orders as file 2*; the Sort screen's Warnings card counts *2 files hold the same
+orders*, its table naming each file's twin under *Same orders as*. The owner
 may take one off and read again; the warning goes with it, as it is about the pair. The
 same bytes under two paths are a block instead: *Same file as file 1* ([New batch](new-batch.md)).
 
@@ -95,8 +96,8 @@ the two cards under the list:
 An order that a live batch of the date saved (of any account; an amend leaves out its own batch):
 
 - **Its copies print the same** as the saved one (tracking ID, courier, page count): every copy is left out
-  with the reason `saved_earlier` and that batch. The Warnings card counts them, *12 orders already saved
-  in batch 1, left out*, and **Details** names each with its pages; a file whose every order was saved is
+  with the reason `saved_earlier` and that batch. A line under their file counts them, *12 orders saved
+  in batch 1, left out ▸*, which names each with its pages; a file whose every order was saved is
   marked *Used in batch 1*. **Save batch** of nothing else is refused: *No order is left to save.*
 - **A copy prints otherwise** (as after a change of shipping): the order is among *orders whose copies
   differ*, its **Fix** marking it *Saved in batch 1* and what differs. **Keep batch 1's**, with that batch's courier and tracking ID, leaves
@@ -128,7 +129,7 @@ when every date saved the same label, or what differs, *Tracking ID differs*, *C
 lines differ*, *Page count differs*, *Pages differ*, and on which dates when more than one saved it (*on
 every date* when on all). The true repeats, *Same*, which risk shipping twice, come first with an amber ⚠ on
 the mark alone, then by their newest date, newest first, then by Order ID. Nothing found says *none*. It only warns: nothing is left out for it. It stands last, under everything
-the owner uses daily: on New batch under the Warnings card, on the Sort screen under
+the owner uses daily: on New batch under the Problems card, on the Sort screen under
 the groups (where it says *not checked* with no **Check** before a check), on the Day screen under the cards.
 The result is not stored: a read again forgets it, and a pick keeps it. A date that cannot be read is passed
 over.

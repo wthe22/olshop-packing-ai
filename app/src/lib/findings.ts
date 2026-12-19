@@ -2,7 +2,7 @@
 // warnings, a row per kind with its count and the table it opens; each file's own counts; and what a
 // fix has put right since the read. Pure, so the counts and the words are tested without a window.
 
-import type { ReportRow, ReportView, SummaryKind, SummaryLine, What } from "./api/read";
+import type { FileReport, ReportRow, ReportView, SummaryKind, SummaryLine, What } from "./api/read";
 import { texts } from "../texts";
 
 // The problems, in the order their rows stand: what a Fix can put right.
@@ -80,15 +80,15 @@ function detailOf(what: What): string | null {
   }
 }
 
-// The lines of a kind, from every file: the pages left out in reading order, the orders by Order ID.
-function linesOf(report: ReportView, kind: SummaryKind): FindingLine[] {
+// The lines of a kind, from the files given: the pages left out in reading order, the orders by Order ID.
+function linesOf(files: FileReport[], kind: SummaryKind): FindingLine[] {
   if (kind === "same_orders") {
-    return report.files
+    return files
       .filter((file) => file.same_orders_as.length > 0)
       .map((file) => ({ order: "", file: file.name, pages: "", detail: file.same_orders_as.join(", ") }));
   }
   const lines: FindingLine[] = [];
-  for (const file of report.files) {
+  for (const file of files) {
     for (const row of file.rows) {
       const found = row.what.filter((what) => kindOf(what) === kind);
       if (found.length === 0) continue;
@@ -108,8 +108,8 @@ function linesOf(report: ReportView, kind: SummaryKind): FindingLine[] {
 }
 
 // The batch of an order saved earlier is said on the row when every order has the same.
-function rowOf(report: ReportView, line: SummaryLine): FindingRow {
-  const lines = linesOf(report, line.kind);
+function rowOf(files: FileReport[], line: SummaryLine): FindingRow {
+  const lines = linesOf(files, line.kind);
   const same = line.kind === "saved_earlier" && line.batches.length < 2;
   return {
     kind: line.kind,
@@ -121,11 +121,49 @@ function rowOf(report: ReportView, line: SummaryLine): FindingRow {
 
 // The rows of the two cards, each in the summary's order.
 export function findingRows(report: ReportView): { problems: FindingRow[]; warnings: FindingRow[] } {
-  const rows = report.summary.map((line) => rowOf(report, line));
+  const rows = report.summary.map((line) => rowOf(report.files, line));
   return {
     problems: rows.filter((row) => isProblem(row.kind)),
     warnings: rows.filter((row) => !isProblem(row.kind)),
   };
+}
+
+// Each file's warnings by its path, on New batch under the file: a row per kind in the summary's
+// order, its table only the file's lines, counted as the back end counts the batch's: a run of pages
+// left out by its pages, an order once a kind, an order saved earlier once. Holding the same orders
+// as other files is a row with no count and no table, naming them by their numbers in reading order.
+export function fileWarnings(report: ReportView): Map<string, FindingRow[]> {
+  const kinds = report.summary.map((line) => line.kind).filter((kind) => !isProblem(kind));
+  const numberOf = (name: string) => report.files.findIndex((file) => file.name === name) + 1;
+  const warnings = new Map<string, FindingRow[]>();
+  for (const file of report.files) {
+    const rows: FindingRow[] = [];
+    for (const kind of kinds) {
+      if (kind === "same_orders") {
+        if (file.same_orders_as.length === 0) continue;
+        const numbers = file.same_orders_as.map(numberOf).filter((n) => n > 0);
+        rows.push({ kind, count: 0, words: words.sameAs(numbers), lines: [] });
+        continue;
+      }
+      const found = file.rows.filter((row) => row.what.some((what) => kindOf(what) === kind));
+      if (found.length === 0) continue;
+      rows.push(rowOf([file], { kind, ...countOf(kind, found) }));
+    }
+    if (rows.length > 0) warnings.set(file.path, rows);
+  }
+  return warnings;
+}
+
+// A kind's count and batches in one file's rows.
+function countOf(kind: SummaryKind, rows: ReportRow[]): { count: number; batches: number[] } {
+  if (kind === "saved_earlier") {
+    const batches = new Set<number>();
+    for (const row of rows) for (const what of row.what) if (what.kind === "saved_in") batches.add(what.batch);
+    const orders = new Set(rows.map((row) => row.order_id));
+    return { count: orders.size, batches: [...batches].sort((a, b) => a - b) };
+  }
+  const count = rows.reduce((sum, row) => sum + (row.order_id === null ? row.pages[1] - row.pages[0] + 1 : 1), 0);
+  return { count, batches: [] };
 }
 
 // What a file holds, each place once: a page of a run left out, an order otherwise, a problem when

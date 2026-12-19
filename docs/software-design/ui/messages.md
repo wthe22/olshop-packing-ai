@@ -2,8 +2,8 @@
 
 Every message says what happened and what to do. A **block** marks its file on the New batch list, short
 until opened, and greys **Read labels** until the file is taken off; a **stop** ends the step with nothing
-written; a **warning** is counted on the Warnings card and the batch can still be saved
-([D-APP-59](../decisions/app.md), [D-UI-39](../decisions/ui-screens.md)).
+written; a **warning** is counted under its file on New batch and on the Sort screen's Warnings card, and the batch
+can still be saved ([D-APP-59](../decisions/app.md), [D-UI-54](../decisions/ui-screens.md)).
 
 ## Reading a batch
 

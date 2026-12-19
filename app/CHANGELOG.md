@@ -43,6 +43,14 @@ with the code:
 - `config.toml` 2 since 0.11.0-alpha.4
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.5 — 2026-12-19
+
+### Reading labels
+- [Changed] Warnings stand under their file
+  Under each file, a line per warning with ⚠ and that file's count; ▸ opens that file's orders. Beside the
+  name a file says OK or its problems only. The Problems card stays under the list; the Sort screen keeps
+  its Warnings card.
+
 ## 0.11.0-alpha.4 — 2026-12-19
 
 Migration

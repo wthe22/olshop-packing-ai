@@ -6,8 +6,8 @@ brackets marks a rule that changed since alpha.9.
 
 The words: a **block** marks its file and greys **Read labels** until the file is taken off; a **problem**
 is counted on the Problems card with **Fix**, which asks its questions one at a time, and **Ignore and
-continue** goes on without it; a **warning** is counted on the Warnings card, needs no fix, and the batch is
-saved; **left out** is not saved and is listed on the Day card under **Left
+continue** goes on without it; a **warning** is counted under its file (on the Sort screen, the Warnings
+card), needs no fix, and the batch is saved; **left out** is not saved and is listed on the Day card under **Left
 out ▸**; **refused** changes nothing.
 
 ## Choosing the files ([step 3](02-read.md#3-choose-the-files))
@@ -57,8 +57,8 @@ the list at the next **Read labels**, which reads the files with problems first.
 
 As [New batch › After the read](../ui/new-batch.md#after-the-read) shows it: with no problem left, the
 Sort screen opens, warnings or not. Otherwise the file list stays, the files the read found nothing in on
-top, each file saying *OK*, *3 problems* or *2 warnings*, and under it the Problems card and the Warnings
-card, a row a kind:
+top, each file saying *OK* or *3 problems* with its warnings under it, and under the list the Problems
+card; a row or line a kind:
 
 | Kind | The row |
 |---|---|

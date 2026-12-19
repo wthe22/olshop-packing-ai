@@ -22,7 +22,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
-| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 0 | | Reworked 2026-12-18 from the owner's request; the reviewer's pass fixed; waits for the owner's look |
+| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 1 | job | Look 1: the warnings under each file (alpha.5); waits for the owner's look |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
@@ -197,6 +197,21 @@ The reviewer's pass, on pictures with seven long-named files and every kind foun
 - Kept, being the owner's earlier choices: the files with nothing on top (D-UI-39, the owner's words); the
   tick *Check the 7 dates before* beside **Check** after a read (D-UI-47); the courier a clue names drawn in
   bold on the question; red counts on *Problems ignored*, so it stays seen that they were ignored.
+
+Look 1 (2026-12-19), on alpha.4: *"i think for warnings, better put in below each pdf. problem stays below."*
+Cause: job (which file holds which warning was one press away, in a card apart from the files). What changed
+in alpha.5 ([D-UI-54](../software-design/decisions/ui-screens.md)): under each file a line a warning kind, an
+amber ⚠ in the number's room, the file's own count and ▸ opening that file's table (no File column, the
+copies' table without the left-out file's name); beside the name only *OK* or *N problems*; no Warnings card
+on New batch (the Sort screen keeps it).
+
+The reviewer's pass, on seven test files with every warning kind: fixed, the warning lines read as the
+problems named beside the name (now the ⚠), and the copies' table repeated the file's name on every row.
+Not taken, being the owner's earlier choices: the files with nothing on top (D-UI-39); *Read labels* always
+pressable (D-UI-49); the tick and **Check** both for the dates before (D-UI-47). Not taken, from before this
+change: a file's problem count against the card's (a file counts each order once, the card each kind).
+Left for the owner's look: many warnings push the Problems card down; folding them behind *4 warnings ▸* would
+undo "below each pdf".
 
 ## Flow diagrams
 
