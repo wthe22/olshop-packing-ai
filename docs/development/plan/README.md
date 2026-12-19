@@ -13,7 +13,7 @@ The status block holds the handoffs since the last release, newest first. A rele
   "for warnings, better put in below each pdf. problem stays below"
   ([D-UI-54](../../software-design/decisions/ui-screens.md)): on New batch each file's warnings stand under
   it, a line a kind with ⚠ and ▸; the Problems card stays under the list; the Sort screen keeps its Warnings
-  card. Checks pass; `tools/make-portable.sh` waits for `var\Packing.exe` to be closed. What to try:
+  card. Checks pass; the build is made. What to try:
   `Packing-v0.11.0-alpha.5.7z` on a copy of the data folder, a batch whose files have
   warnings and a problem. Waits for the owner's look ([UI log](../ui-log.md#the-reads-problems-and-warnings)).
 - **Handoff of 2026-12-19 — v0.11.0-alpha.4 for the owner's try: the date files, built.** On
