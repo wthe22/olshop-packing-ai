@@ -42,17 +42,19 @@ and no other:
 
 1. **In short:** what changes for the owner, in a few lines. The last one names the really different
    schema that was not picked.
-2. **Questions:** at most five, Q1, Q2 and so on, each a short scenario with a recommendation. One that can
-   wait until the build is listed apart, drawn on its default. A choice a decision in force already answers
-   is no question.
+2. **Questions:** at most five, Q1, Q2 and so on, in the order the owner meets them in the workflow, each a
+   short scenario with a recommendation. Each is marked again at its case in part 4. One that can wait
+   until the build is listed apart, drawn on its default. A choice a decision in force already answers is
+   no question.
 3. **The files:** each file once, filled in with made-up values: a normal date, and the worst real cases as
    more rows of the same example. A line of words only for a field whose name does not say what it holds; a
    field with a fixed set of values lists them in one line. No type definition beside an example. A file
    is shown as it is written, line for line.
-4. **Cases:** one table per screen where the owner meets the case, never one mixed table. A row is a case
-   that is new or changed: the case, today, in the draft, a few words each, the outcome in the words of
-   [outcomes.md](../software-design/workflow/outcomes.md). The cases that stay as today are named in one
-   line under their table.
+4. **Cases:** one drawing per screen where the owner meets the case, never one mixed drawing. What the
+   owner does goes down the left, in order; each case leaves to the right and ends in its outcome, in the
+   words of [outcomes.md](../software-design/workflow/outcomes.md). A case that is new or changed carries,
+   at its place, today, an example, what it costs and the owner's words that ask for it, a few words each,
+   and its question's number. A case that stays as today has its outcome only.
 5. **To remember:** each thing the draft adds that the owner must remember (a file, an outcome, a state, a
    choice) with the owner's words that ask for it, and each decision in force it goes against, told in
    words: what was decided, and what the draft does. One line each, or "none".
@@ -70,6 +72,16 @@ form that shows it, and words only where no form does:
 | Many things of one kind: cases, fields, files | a table, a few words a cell |
 | Steps in order, or what feeds what | a small drawing in text, or a numbered list |
 | What the owner will see | the screen's own words, as the screen has them |
+| A case, a change, a question | at its place in the workflow: what the owner does to get there, then today and the draft side by side |
+| The whole of a screen or a file | once, whole, as a preview |
+
+**Each thing at its place.** The owner picked this form out of seven and out of five, on the same content
+(2026-12-19, 2026-12-20): "its easier to know where it come from, the flow is clear, unlike others which
+require extra context to understand where it comes from, how to re-produce it". So nothing is told
+without its place: what the owner does to get there comes first, in the workflow's order, and a part that
+moves to another place in the workflow says so. Today and the draft stand next to each other, never a
+scroll apart. No block of text stands before the first drawing. The questions are listed on top by their
+numbers, where the owner cannot miss them, and marked again at their places.
 
 One thing is said once. A sentence says one thing, in the owner's words. The present state only: no earlier
 drawing, no list of answers given, no finding of a walk. An answered question is drawn in and its line

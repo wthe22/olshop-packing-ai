@@ -58,7 +58,10 @@ still cite old IDs (`D2`, `D24`, …); `archive/id-map.md` maps them to the new 
   it asks of the owner comes first, and it has no part that only proves a check was done or that only the
   builder needs. What the owner need not read to decide is left out, never moved to a second file. Each
   thing is shown in the form that shows it at a glance (a filled-in example, before and after, a table, a
-  small drawing), and told in words only where no form does. A schema draft has its own five parts
+  small drawing), and told in words only where no form does. Each case, change and question stands at its
+  place in the workflow: what the owner does to get there, then today and the proposal side by side, and
+  the whole screen or file once as a preview. The questions are listed on top by their numbers; no block of
+  text stands before the first drawing. A schema draft has its own five parts
   ([schema rules](development/schema-rules.md)).
 - Each fact has one home; link instead of repeating.
 - The dropship supplier's real name never appears: write "the supplier".
