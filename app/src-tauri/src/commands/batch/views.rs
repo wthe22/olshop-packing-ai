@@ -168,6 +168,8 @@ pub struct LogoView {
     pub(super) page: Option<String>,
     /// The token of that page most like its tracking ID, for a new courier's form.
     pub(super) tracking_id: Option<String>,
+    /// The inputs whose pages carry it, by their place in the reading order.
+    pub(super) files: Vec<usize>,
 }
 
 /// The Plan screen's data.

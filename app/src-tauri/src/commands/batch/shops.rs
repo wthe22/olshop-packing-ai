@@ -19,11 +19,13 @@ pub struct ShopPromptView {
     shops: Vec<ShopRowView>,
 }
 
-/// A sender no account lists: the name as first read and its orders.
+/// A sender no account lists: the name as first read, its orders and the inputs that hold them, by
+/// their place in the reading order.
 #[derive(Serialize)]
 struct ShopRowView {
     name: String,
     orders: usize,
+    files: Vec<usize>,
 }
 
 /// *Continue*: every row's answer.
@@ -48,6 +50,7 @@ pub(super) fn shop_prompt(draft: &Draft) -> ShopPromptView {
             .map(|shop| ShopRowView {
                 name: shop.name,
                 orders: shop.orders,
+                files: shop.inputs,
             })
             .collect(),
     }

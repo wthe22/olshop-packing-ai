@@ -6,7 +6,7 @@
 //! out, and why is kept. Inputs that hold the same orders, every copy printing the same, are found
 //! for the read to stop.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fmt;
 
 use crate::copies::Copy;
@@ -241,34 +241,6 @@ pub fn sort_out(
         left_out,
         repeats,
     })
-}
-
-/// The inputs that hold the same orders as another input, every copy of those orders printing the
-/// same: a download printed again. Each set of such inputs in reading order, the sets by their first
-/// input.
-pub fn same_inputs(copies: &[Copy]) -> Vec<Vec<usize>> {
-    let mut by_order: BTreeMap<&OrderId, Vec<usize>> = BTreeMap::new();
-    let mut held: BTreeMap<usize, BTreeSet<&OrderId>> = BTreeMap::new();
-    for (index, copy) in copies.iter().enumerate() {
-        by_order.entry(&copy.order_id).or_default().push(index);
-        held.entry(copy.input).or_default().insert(&copy.order_id);
-    }
-    let mut sets: Vec<(BTreeSet<&OrderId>, Vec<usize>)> = Vec::new();
-    for (input, orders) in held {
-        match sets.iter_mut().find(|(known, _)| *known == orders) {
-            Some((_, inputs)) => inputs.push(input),
-            None => sets.push((orders, vec![input])),
-        }
-    }
-    sets.into_iter()
-        .filter(|(orders, inputs)| {
-            inputs.len() > 1
-                && orders
-                    .iter()
-                    .all(|order| difference(copies, &by_order[order]).is_none())
-        })
-        .map(|(_, inputs)| inputs)
-        .collect()
 }
 
 fn difference(copies: &[Copy], list: &[usize]) -> Option<Difference> {

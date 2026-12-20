@@ -50,10 +50,13 @@ export function renderScreen(overrides) {
   return view;
 }
 
+// A file's row on the list, by its name; the findings' file tags name it too.
+export const rowOf = (name) =>
+  [...document.querySelectorAll("ul.files li")].find((row) => row.querySelector(".name").lastChild.textContent === name);
+
 export const removeFile = async (name) => {
-  const row = screen.getByText(name).closest("li");
-  await fireEvent.click(row.querySelector("button.remove"));
-  await waitFor(() => assert.equal(screen.queryByText(name), null));
+  await fireEvent.click(rowOf(name).querySelector("button.remove"));
+  await waitFor(() => assert.equal(rowOf(name), undefined));
 };
 
 export const press = (name) => fireEvent.click(screen.getByRole("button", { name }));
@@ -62,7 +65,6 @@ export const line = (kind, count, batches = []) => ({ kind, count, batches });
 export const fileReport = (name, rows = [], extra = {}) => ({
   path: `C:/labels/${name}`,
   name,
-  same_orders_as: [],
   used_in: [],
   rows,
   ...extra,
@@ -98,8 +100,14 @@ export const readOf = (names, extra) => ({
   ...extra,
 });
 // The status beside a file's name.
-export const statusOf = (name) => screen.getByText(name).closest("li").querySelector(".status")?.textContent ?? null;
-export const shownNames = () => [...document.querySelectorAll("ul.files li .name")].map((name) => name.textContent);
+export const statusOf = (name) => rowOf(name).querySelector(".status")?.textContent ?? null;
+export const shownNames = () =>
+  [...document.querySelectorAll("ul.files li .name")].map((name) => name.lastChild.textContent);
+// The marks beside a file's name, a solved one struck.
+export const marksOf = (name) =>
+  [...rowOf(name).querySelectorAll(".marks .chip")].map(
+    (mark) => mark.textContent.trim() + (mark.classList.contains("solved") ? " struck" : ""),
+  );
 
 // a.pdf: nothing; b.pdf: pages 2 and 5 name no Order ID; c.pdf: an order with no packing list.
 export const pageQuestion = (page) => ({ at: at(1, page), file: "b.pdf", last: page, guess: null });

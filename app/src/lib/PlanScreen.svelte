@@ -16,6 +16,7 @@
   import SaveProgress from "./SaveProgress.svelte";
   import { findingsOf, type Findings } from "./saveCheck";
   import ReadFindings from "./ReadFindings.svelte";
+  import { findingsOf as readFindings } from "./findings";
   import DayTitle from "./DayTitle.svelte";
   import ReadSaved from "./ReadSaved.svelte";
 
@@ -184,7 +185,7 @@
 
   <!-- The problems ignored, the warnings and what *Check* on the file list found on the dates before,
        last, so their tables never push a daily button down. -->
-  <ReadFindings report={read.report} repeats={read.repeats} names={read.inputs.map((input) => input.name)} />
+  <ReadFindings findings={readFindings(read)} inputs={read.inputs} />
   <ReadSaved earlier={read.earlier} />
 
   <!-- The foot stays in view at the window's bottom while the plan scrolls. -->

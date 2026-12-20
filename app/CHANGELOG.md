@@ -43,6 +43,19 @@ with the code:
 - `config.toml` 2 since 0.11.0-alpha.4
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.6 — 2026-12-20
+
+### Reading labels
+- [Changed] Each finding is marked beside its files
+  Problems are P1, P2 …, warnings W1, W2 …, beside each file they are about; the Problems and Warnings
+  cards under the list name the files of each line. A click on a mark goes to its line.
+- [Changed] Repeated orders say which files share them
+  One line per set of files, such as 2 orders repeated: the copies in file 3 left out.
+- [Changed] The files stay in the order they were added
+- [Changed] Fix asks about its own line's files only
+- [Changed] Taking a file off or adding one takes nothing away
+  What the file solved is struck through and greyed; an added file says Not read; Read labels goes on.
+
 ## 0.11.0-alpha.5 — 2026-12-19
 
 ### Reading labels

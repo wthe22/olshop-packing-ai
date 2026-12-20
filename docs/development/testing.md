@@ -37,7 +37,7 @@ the rows, a click that opens details and a drag or double click that does not, t
 courier list, **Open** on an order, an index still being built asked again); the Accounts screen (a
 rename or a shop refused, a delete asked first, the shop prompt's rows); repeated orders (the copies left out by file, a
 changed order waiting for its pick and *Continue* once it has one, files with the same orders
-naming each other until one is taken off, the Sort screen's list of copies left out, the file lines, the route file
+one warning for the pair, struck once one is taken off, the Sort screen's list of copies left out, the file lines, the route file
 list → Sort → *Change* → file list); the sort rule preselected, the Sort rules screen's
 opening rule, a rule name refused, the open plan rebuilt after a rules save, the *No groups yet* rule; the Day
 screen's counts singular and plural; the logo prompt's flow (a courier name, *Not a courier*, *I don't know*,

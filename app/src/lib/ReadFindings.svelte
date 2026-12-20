@@ -1,15 +1,17 @@
 <script lang="ts">
-  // What a read found, under the New batch file list and on the Sort screen: the **Problems** card and
-  // the **Warnings** card, a row per kind, its count, its words and ▸, which opens the table of its
-  // orders and pages (the repeated copies left out open the copies' table). On New batch a problem has
-  // **Fix**, and after a fix the row says how many are fixed until the labels are read again; on the
-  // Sort screen the problems left are *Problems ignored*, with no Fix. New batch shows each file's
-  // warnings under it (`FileWarnings.svelte`), so there the Warnings card is left out (`withWarnings`
-  // false). Nothing is written here.
-  import type { RepeatView } from "./api/batch";
-  import type { ReportView, SummaryKind } from "./api/read";
-  import { findingRows, fixedCount, isProblem, type FindingRow, type ProblemKind } from "./findings";
-  import { leftAsRepeats, leftOutRows } from "./repeats";
+  // What a read found, under the New batch file list and on the Sort screen: the **Problems** card,
+  // then the **Warnings** card, a line a finding (`findings.ts`): its mark (P1, W2), its words and ▸,
+  // which opens the table of its orders and pages (repeated orders open the copies' table), then, on
+  // New batch, **Fix** at one place on every problem's line, then the files it names, each by its
+  // number and name. Every line keeps set shares, so the words and the files start at one x in both
+  // cards. On New batch a finding stays where it is until the next read: solved (its file taken off,
+  // or put right by Fix) it is grey, its mark and words struck, with no Fix; a file it names that was
+  // taken off is crossed out in its tag. Hovering a line lights it and its files (`onHover`). On the
+  // Sort screen the problems left are *Problems ignored*, with no Fix. Nothing is written here.
+  import type { Finding } from "./findings";
+  import { solvedBy, type FindingState } from "./findingStates";
+  import { leftOutRows } from "./repeats";
+  import FindingMark from "./FindingMark.svelte";
   import FindingTable from "./FindingTable.svelte";
   import FoldButton from "./FoldButton.svelte";
   import LeftOutTable from "./LeftOutTable.svelte";
@@ -17,137 +19,284 @@
   import { texts } from "../texts";
 
   let {
-    report,
-    repeats,
-    names,
-    latest = null,
-    canFix = () => false,
-    onFix = null,
-    withWarnings = true,
+    findings,
+    inputs,
+    states = null,
+    fix = null,
+    lit = [],
+    flash = null,
+    onHover = null,
   }: {
-    // The read shown.
-    report: ReportView;
-    // Its repeated orders, and its input PDFs by name in reading order: the copies' table.
-    repeats: RepeatView[];
-    names: string[];
-    // The read as the fixes since have made it, for the rows' *fixed* counts; none on the Sort screen.
-    latest?: ReportView | null;
-    // Whether a problem's Fix has anything left to ask.
-    canFix?: (kind: ProblemKind) => boolean;
-    // *Fix* on a problem's row; none on the Sort screen, where the problems are ignored.
-    onFix?: ((kind: ProblemKind) => void) | null;
-    // The Warnings card; New batch has the warnings under each file instead.
-    withWarnings?: boolean;
+    // The read's findings, numbered, and its input PDFs in reading order.
+    findings: Finding[];
+    inputs: { path: string; name: string }[];
+    // What became of each finding since the read, by its mark; none on the Sort screen.
+    states?: Map<string, FindingState> | null;
+    // *Fix* on a problem's line: whether it has anything left to ask, and why it waits (the list
+    // changed since the read), `null` while it does not; none on the Sort screen.
+    fix?: { can: (finding: Finding) => boolean; waiting: string | null; onFix: (finding: Finding) => void } | null;
+    // The marks of the lines lit by a hover, and the one just gone to from a file.
+    lit?: string[];
+    flash?: string | null;
+    onHover?: ((mark: string | null) => void) | null;
   } = $props();
 
   const words = texts.findings;
-  const rows = $derived(findingRows(report));
-  const leftOut = $derived(leftOutRows(leftAsRepeats(repeats), names));
-  // The rows whose tables are open, by kind.
-  let opened = $state<SummaryKind[]>([]);
+  const problems = $derived(findings.filter((finding) => finding.problem));
+  const warnings = $derived(findings.filter((finding) => !finding.problem));
+  // The lines whose tables are open: a new read's findings, numbered again, open none.
+  let opened = $state.raw<Finding[]>([]);
 
-  const toggle = (kind: SummaryKind) =>
-    (opened = opened.includes(kind) ? opened.filter((other) => other !== kind) : [...opened, kind]);
+  const toggle = (finding: Finding) =>
+    (opened = opened.includes(finding) ? opened.filter((other) => other !== finding) : [...opened, finding]);
+  const stateOf = (finding: Finding): FindingState =>
+    states?.get(finding.mark) ?? { solved: false, fixed: 0, gone: [] };
+  const wordsOf = (finding: Finding) => words.finding({ ...finding, left: finding.left.map((input) => input + 1) });
+  // A name cut, when it must be, in the middle: its start gives way with …, its last part stays.
+  const cut = (name: string) => {
+    const at = Math.max(name.lastIndexOf(" "), name.length - 9, 0);
+    return [name.slice(0, at), name.slice(at)];
+  };
 </script>
 
-{#snippet card(heading: string, list: FindingRow[], fixing: boolean)}
-  <SummaryCard {heading}>
-    <div class="rows" class:fixing>
-      {#each list as row (row.kind)}
-        {@const open = opened.includes(row.kind)}
-        {@const problem = isProblem(row.kind)}
-        {@const fixed = latest && problem ? fixedCount(row.kind, report, latest) : 0}
-        <div class="row">
-          <span class="n" class:problem>{row.count}</span>
-          <span class="what"><FoldButton label={row.words} {open} onToggle={() => toggle(row.kind)} /></span>
-          {#if fixing && onFix && isProblem(row.kind)}
-            {@const kind = row.kind}
-            <button class="fix" disabled={!canFix(kind)} onclick={() => onFix(kind)}>{words.fix}</button>
-            <span class="fixed">{fixed > 0 ? words.fixed(fixed) : ""}</span>
-          {/if}
-        </div>
-        {#if open}
-          <div class="table">
-            {#if row.kind === "repeats" && leftOut.length > 0}
-              <LeftOutTable copies={leftOut} bare />
-            {:else}
-              <FindingTable {row} />
-            {/if}
-            {#if words.hint[row.kind]}<p class="hint">{words.hint[row.kind]}</p>{/if}
-          </div>
+{#snippet tag(input: number, gone: boolean)}
+  {@const name = inputs[input]?.name ?? ""}
+  {@const [start, end] = cut(name)}
+  <span class="tag" class:gone title={gone ? words.takenOff(name) : name}
+    ><span class="number">{input + 1}</span><span class="name"
+      >{#if start}<span class="start">{start}</span>{/if}<span class="end">{end}</span></span
+    ></span
+  >
+{/snippet}
+
+{#snippet line(finding: Finding)}
+  {@const state = stateOf(finding)}
+  {@const open = opened.includes(finding)}
+  <div
+    class="line"
+    class:solved={state.solved}
+    class:lit={lit.includes(finding.mark)}
+    class:flash={flash === finding.mark}
+    id="finding-{finding.mark}"
+    role="group"
+    onmouseenter={() => onHover?.(finding.mark)}
+    onmouseleave={() => onHover?.(null)}
+  >
+    <FindingMark mark={finding.mark} problem={finding.problem} solved={states ? solvedBy(finding, states) : null} />
+    <span class="words"><FoldButton label={wordsOf(finding)} {open} onToggle={() => toggle(finding)} /></span>
+    {#if fix}
+      <span class="after">
+        {#if finding.problem && !state.solved}
+          <button
+            class="fix"
+            disabled={fix.waiting !== null || !fix.can(finding)}
+            title={fix.waiting ?? undefined}
+            onclick={() => fix.onFix(finding)}>{words.fix}</button
+          >
         {/if}
-      {/each}
+        {#if state.fixed > 0}<span class="fixed">{words.fixed(state.fixed)}</span>{/if}
+      </span>
+    {/if}
+    <span class="tags">
+      {#each finding.files as input (input)}{@render tag(input, state.gone.includes(input))}{/each}
+    </span>
+  </div>
+  {#if open}
+    <div class="table">
+      <div class="box">
+        {#if finding.kind === "repeats" || finding.kind === "same_orders"}
+          {@const names = inputs.map((input) => input.name)}
+          <LeftOutTable copies={leftOutRows(finding.copies, names, state.gone)} bare />
+        {:else}
+          <FindingTable kind={finding.kind} lines={finding.lines} gone={state.gone} />
+        {/if}
+      </div>
+      {#if finding.kind !== "same_orders" && words.hint[finding.kind]}
+        <p class="hint">{words.hint[finding.kind]}</p>
+      {/if}
+    </div>
+  {/if}
+{/snippet}
+
+{#snippet card(heading: string, list: Finding[])}
+  <SummaryCard {heading}>
+    <div class="lines" class:fixing={fix !== null}>
+      {#each list as finding (finding.mark)}{@render line(finding)}{/each}
     </div>
   </SummaryCard>
 {/snippet}
 
-{#if rows.problems.length > 0}
-  {@render card(onFix ? words.problemsHead : words.ignoredHead, rows.problems, onFix !== null)}
+{#if problems.length > 0}
+  {@render card(fix ? words.problemsHead : words.ignoredHead, problems)}
 {/if}
-{#if withWarnings && rows.warnings.length > 0}
-  {@render card(words.warningsHead, rows.warnings, false)}
+{#if warnings.length > 0}
+  {@render card(words.warningsHead, warnings)}
 {/if}
 
 <style>
-  /* One grid down the card, so the words, Fix and its note stand in columns on every row. */
-  .rows {
+  /* Set shares on every line of both cards: the mark, the words, Fix and its note, the files. */
+  .lines {
+    --mark: 3.4rem;
+    --words: 27.5rem;
+    --after: 9rem;
+  }
+
+  .line {
     display: grid;
-    grid-template-columns: 4ch minmax(0, 1fr);
+    grid-template-columns: var(--mark) var(--words) minmax(0, 1fr);
     column-gap: 0.75rem;
-  }
-
-  .rows.fixing {
-    grid-template-columns: 4ch max-content max-content minmax(0, 1fr);
-  }
-
-  .row {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
     align-items: center;
     min-height: 2.1rem;
-    padding: 0.2rem 0.75rem;
+    padding: 0.25rem 0.75rem;
     border-top: 1px solid var(--border-soft);
+    transition: background 0.1s;
   }
 
-  .row:first-child {
+  .fixing .line {
+    grid-template-columns: var(--mark) var(--words) var(--after) minmax(0, 1fr);
+  }
+
+  .lines > .line:first-child {
     border-top: none;
   }
 
-  .n {
-    text-align: right;
-    color: var(--warn);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .n.problem {
-    color: var(--danger);
-  }
-
-  .what {
+  .words {
     min-width: 0;
   }
 
+  .after {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+
   .fix {
-    padding: 0.1rem 0.75rem;
+    padding: 0.05rem 0.7rem;
+    font-size: 0.86rem;
   }
 
   .fixed {
-    color: var(--text);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    white-space: nowrap;
   }
 
-  /* A row's table under it, across the card. */
+  /* A file a line names: its number, then its name, cut in the middle only when the row has no room. */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.3rem;
+    min-width: 0;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-2);
+    font-size: 0.86rem;
+    line-height: 1.35rem;
+    white-space: nowrap;
+  }
+
+  .tag .number {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tag .name {
+    display: flex;
+    min-width: 0;
+  }
+
+  .tag .start {
+    min-width: 1.5em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
+  .tag .end {
+    flex: none;
+    white-space: pre;
+  }
+
+  /* A file taken off since the read: its tag dashed, its name struck through. */
+  .tag.gone {
+    border-style: dashed;
+    border-color: var(--border-strong);
+    background: transparent;
+    color: var(--text-faint);
+  }
+
+  .tag.gone .name {
+    text-decoration: line-through;
+    text-decoration-color: var(--text-muted);
+  }
+
+  /* A solved finding: the whole line grey on a faint band, its words struck too. */
+  .line.solved {
+    background: var(--surface-2);
+  }
+
+  .line.solved :global(.fold),
+  .line.solved .tag,
+  .line.solved .tag .number {
+    color: var(--text-faint);
+  }
+
+  .line.solved :global(.fold) {
+    text-decoration: line-through;
+    text-decoration-color: var(--text-faint);
+  }
+
+  .line.solved .tag:not(.gone) {
+    background: transparent;
+  }
+
+  /* Lit by a hover on the line or on one of its files. */
+  .line.lit {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent-border);
+  }
+
+  /* Gone to from a mark beside a file. */
+  .line.flash {
+    animation: flash 1.4s ease-out;
+  }
+
+  @keyframes flash {
+    0%,
+    40% {
+      background: var(--accent-soft);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+
+  /* A line's table under its words, then where a parse rule puts it right. */
   .table {
-    grid-column: 1 / -1;
-    border-top: 1px solid var(--border-soft);
+    padding: 0 0.75rem 0.55rem calc(0.75rem + var(--mark) + 0.75rem);
   }
 
-  /* Where a parse rule puts the row right, under its table. */
+  .box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: clip;
+  }
+
   .hint {
     margin: 0;
-    padding: 0.4rem 0.75rem;
-    border-top: 1px solid var(--border-soft);
+    padding: 0.4rem 0 0;
     color: var(--text-muted);
   }
 </style>

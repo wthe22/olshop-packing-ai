@@ -7,9 +7,18 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-19)
+## Status (2026-12-20)
 
-- **Handoff of 2026-12-19 (latest) — v0.11.0-alpha.5: a read's warnings under their file.** At the owner's
+- **Handoff of 2026-12-20 (latest) — v0.11.0-alpha.6: each finding marked beside its files.** At the
+  owner's "i think strikethrough looks more natural. the design is already good. we can start building
+  it" ([New batch, After the read](../../software-design/ui/new-batch.md#after-the-read)): the list keeps
+  the order the files were added; problems P1 …, warnings W1 … beside their files; the Problems and
+  Warnings cards name each line's files; repeated orders one line per set of files; **Fix** asks about its
+  own line only; × or an added file takes nothing away (solved lines struck, *Not read*, **Read labels**
+  to go on). The Sort screen shows the same lines without **Fix**. Waits for the owner's look:
+  `Packing-v0.11.0-alpha.6.7z`, a batch with a problem, a repeated order and a file printed again; then
+  × on a file, **Fix**, a file added, **Read labels**.
+- **Handoff of 2026-12-19 — v0.11.0-alpha.5: a read's warnings under their file.** At the owner's
   "for warnings, better put in below each pdf. problem stays below"
   ([D-UI-54](../../software-design/decisions/ui-screens.md)): on New batch each file's warnings stand under
   it, a line a kind with ⚠ and ▸; the Problems card stays under the list; the Sort screen keeps its Warnings

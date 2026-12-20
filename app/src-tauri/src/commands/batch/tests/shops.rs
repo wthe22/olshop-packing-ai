@@ -26,7 +26,7 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
     let shown = serde_json::to_value(read(&state)).unwrap();
     let prompt = json!({
         "accounts": ["Toko Contoh"],
-        "shops": [{"name": "Toko Lain", "orders": 1}],
+        "shops": [{"name": "Toko Lain", "orders": 1, "files": [1]}],
     });
     assert_eq!(shown["shops"], prompt);
     assert_eq!(

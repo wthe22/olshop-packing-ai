@@ -57,8 +57,20 @@ pub(super) fn logo_views(open: &OpenDraft) -> Vec<LogoView> {
                         .map(|copy| &copy.order_id);
                     guess_tracking_id(text, order_id)
                 }),
+            files: logo_files(open, &logo.hash),
         })
         .collect()
+}
+
+/// The inputs with a page that carries the logo `hash`, in reading order.
+fn logo_files(open: &OpenDraft, hash: &str) -> Vec<usize> {
+    let mut files: Vec<usize> = (open.draft.pages.iter())
+        .filter(|(_, _, text)| text.logos.iter().any(|seen| seen.hash == hash))
+        .map(|(file, _, _)| *file)
+        .collect();
+    files.sort_unstable();
+    files.dedup();
+    files
 }
 
 /// The width a label page is drawn at for the prompt, in pixels.

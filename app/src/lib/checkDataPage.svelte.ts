@@ -55,6 +55,8 @@ export const asked = (unknown: Unknown): LogoView => ({
   picture: unknown.picture,
   page: unknown.page,
   tracking_id: unknown.tracking_id,
+  // A saved date's logo is about no file of a read.
+  files: [],
 });
 
 // The saved values of a result that do not make sense, and the older format it is in.

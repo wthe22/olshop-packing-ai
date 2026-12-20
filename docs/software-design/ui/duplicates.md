@@ -14,10 +14,10 @@ dates before, are under the same list ([D-UI-37](../decisions/ui-screens.md)).
 ## A file printed again
 
 Two files that hold the same orders, every copy printing the same, are read like any repeat
-([D-APP-59](../decisions/app.md)): the first file's copies are kept, the second's left out. Under each of the two
-files a line says *Same orders as file 2*; the Sort screen's Warnings card counts *2 files hold the same
-orders*, its table naming each file's twin under *Same orders as*. The owner
-may take one off and read again; the warning goes with it, as it is about the pair. The
+([D-APP-59](../decisions/app.md)): the first file's copies are kept, the second's left out. The Warnings
+card says it once for the pair, *All 6 orders repeated: the copies in file 2 left out*, both files marked,
+its table the copies' table ([New batch](new-batch.md#after-the-read)). The owner may take one off; the
+warning is then solved and struck until the next read. The
 same bytes under two paths are a block instead: *Same file as file 1* ([New batch](new-batch.md)).
 
 ## After the read

@@ -1,5 +1,5 @@
 //! The sort rule chosen on the Plan screen and a plan changed for one batch, a read's stop named
-//! under its file, and two files with the same orders marked.
+//! under its file, and a file printed again read whole as repeats.
 
 use std::fs;
 
@@ -287,7 +287,7 @@ fn a_parser_of_1_x_that_cannot_be_converted_stops_the_read() {
 }
 
 #[test]
-fn two_files_with_the_same_orders_are_read_and_each_names_the_other() {
+fn a_file_printed_again_holds_only_orders_another_file_holds() {
     let Some((_program, state, _guard)) = started("app-reprint") else {
         return skipped();
     };
@@ -303,21 +303,23 @@ fn two_files_with_the_same_orders_are_read_and_each_names_the_other() {
     };
     let read =
         read_into_draft(&state, reading, |_| {}, &|_| {}).expect("a file printed again reads");
-    let report = serde_json::to_value(&read.report).unwrap();
-    let same: Vec<&serde_json::Value> = (report["files"].as_array().unwrap().iter())
-        .map(|file| &file["same_orders_as"])
+    let result = serde_json::to_value(&read).unwrap();
+    let orders: Vec<&serde_json::Value> = (result["inputs"].as_array().unwrap().iter())
+        .map(|input| &input["orders"])
         .collect();
+    // Every order of the reprint is repeated in file 2: the screen says all of them are repeated.
+    let in_two_and_three = (result["repeats"].as_array().unwrap().iter())
+        .filter(|repeat| {
+            let files: Vec<&serde_json::Value> = (repeat["copies"].as_array().unwrap().iter())
+                .map(|copy| &copy["file"])
+                .collect();
+            files.contains(&&serde_json::json!(2)) && files.contains(&&serde_json::json!(3))
+        })
+        .count();
+    assert_eq!(orders[1], orders[2], "{result}");
     assert_eq!(
-        same,
-        [
-            &serde_json::json!([]),
-            &serde_json::json!(["labels-reprint.pdf"]),
-            &serde_json::json!(["labels-repeat-2.pdf"]),
-        ]
-    );
-    assert!(
-        (report["summary"].as_array().unwrap().iter())
-            .any(|line| line["kind"] == "same_orders" && line["count"] == 2),
-        "{report}"
+        Some(in_two_and_three as u64),
+        orders[2].as_u64(),
+        "{result}"
     );
 }

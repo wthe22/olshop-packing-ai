@@ -33,7 +33,7 @@ out ▸**; **refused** changes nothing.
 | A label of a courier no clue names (a new courier) | A new order when it has an Order ID and a label part (tracking ID, header image, area or sender); its courier a problem (alpha.12) |
 | A label without a packing slip | Saved with no items, so it goes to the rest group; a warning (alpha.12) |
 | A label whose packing slip is on the next page | Read as one order; a warning (alpha.12) |
-| Two files with the same orders | Both marked *Same orders as file 2*, a warning; the second copies are repeats (alpha.12) |
+| Two files with the same orders | A warning, *All 6 orders repeated: the copies in file 2 left out*; the second copies are repeats (alpha.12) |
 
 ## Problems ([step 6](02-read.md#6-checks-problems-and-warnings))
 
@@ -70,9 +70,9 @@ card; a row or line a kind:
 | No packing list | *1 order with no packing list* |
 | The packing list on the next page | *1 label with the packing list on the next page* |
 | `Qty Total` differs from the item lines | *1 order whose slip total differs* |
-| Repeated copies | *4 repeated copies left out* |
+| Repeated copies | *2 orders repeated: the copies in file 6 left out*, one line per set of files |
 | Saved earlier today, the same label | *12 orders saved in batch 1, left out* |
-| Two files with the same orders | *2 files hold the same orders* |
+| Two files with the same orders | *All 6 orders repeated: the copies in file 5 left out* |
 
 A row opens its table, closed at first: the Order ID, the file, the pages (under *Pages*, in the same place
 in every table), and what more is known; a kind a parse rule puts right says where under its table.

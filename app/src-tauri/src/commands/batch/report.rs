@@ -8,7 +8,7 @@ use packing_batch::Draft;
 use packing_engine::copies::{Copy, CourierProblem, LeftOutPage};
 use packing_engine::ids::{BatchId, CourierCode};
 use packing_engine::record::PageReason;
-use packing_engine::repeats::{LeftOutBecause, same_inputs};
+use packing_engine::repeats::LeftOutBecause;
 use packing_engine::workflows::{Workflows, courier_name};
 use serde::Serialize;
 
@@ -25,7 +25,7 @@ pub struct ReportView {
 #[derive(Serialize)]
 pub struct SummaryLine {
     kind: Kind,
-    /// Pages for `not_read` and `packing_list`, files for `same_orders`, orders otherwise.
+    /// Pages for `not_read` and `packing_list`, orders otherwise.
     count: usize,
     /// The saved batches, for `saved_earlier`.
     batches: Vec<BatchId>,
@@ -52,15 +52,12 @@ enum Kind {
     TotalDiffers,
     Repeats,
     SavedEarlier,
-    SameOrders,
 }
 
 #[derive(Serialize)]
 pub struct FileReport {
     path: String,
     name: String,
-    /// The other files read that hold the same orders, every copy printing the same, by name.
-    same_orders_as: Vec<String>,
     /// The saved batches of the date that hold every order of the file.
     used_in: Vec<BatchId>,
     rows: Vec<ReportRow>,
@@ -198,10 +195,6 @@ pub(super) fn report(draft: &Draft, workflows: &Workflows, skipped: &[String]) -
         ));
     }
     let files = file_reports(draft, rows);
-    let same = files
-        .iter()
-        .filter(|file| !file.same_orders_as.is_empty())
-        .count();
     let mut summary: Vec<SummaryLine> = counts
         .into_iter()
         .map(|(kind, count)| SummaryLine {
@@ -216,13 +209,6 @@ pub(super) fn report(draft: &Draft, workflows: &Workflows, skipped: &[String]) -
             kind: Kind::SavedEarlier,
             count: orders.len(),
             batches: saved_in.keys().copied().collect(),
-        });
-    }
-    if same > 0 {
-        summary.push(SummaryLine {
-            kind: Kind::SameOrders,
-            count: same,
-            batches: Vec::new(),
         });
     }
     summary.sort_by_key(|line| line.kind);
@@ -322,8 +308,7 @@ fn copy_what(copy: &Copy, workflows: &Workflows, skipped: &[String]) -> Vec<What
     what
 }
 
-/// Every file read with its rows in page order, the files it repeats and the batches that saved
-/// all its orders.
+/// Every file read with its rows in page order and the batches that saved all its orders.
 fn file_reports(draft: &Draft, rows: Vec<(usize, ReportRow)>) -> Vec<FileReport> {
     let mut by_file: Vec<Vec<ReportRow>> = draft.files.iter().map(|_| Vec::new()).collect();
     for (input, row) in rows {
@@ -331,23 +316,15 @@ fn file_reports(draft: &Draft, rows: Vec<(usize, ReportRow)>) -> Vec<FileReport>
             file.push(row);
         }
     }
-    let sets = same_inputs(&draft.copies);
     by_file
         .into_iter()
         .enumerate()
         .map(|(input, mut rows)| {
             rows.sort_by_key(|row| row.pages[0]);
             let file = &draft.files[input];
-            let same_orders_as = (sets.iter())
-                .filter(|set| set.contains(&input))
-                .flatten()
-                .filter(|&&other| other != input)
-                .map(|&other| draft.files[other].filename.clone())
-                .collect();
             FileReport {
                 path: file.path.display().to_string(),
                 name: file.filename.clone(),
-                same_orders_as,
                 used_in: used_in(draft, input),
                 rows,
             }

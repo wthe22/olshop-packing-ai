@@ -28,7 +28,7 @@ const courierQuestion = {
 };
 const trackingQuestion = { order_id: "580000000000000003", at: at(0, 3), file: "a.pdf", courier: null, guess: null };
 const orderIdQuestion = { at: at(0, 5), file: "a.pdf", last: 5, guess: null };
-const logo = { hash: "0123456789abcdef", pages: 1, orders: 1, picture: null, page: null, tracking_id: null };
+const logo = { hash: "0123456789abcdef", pages: 1, orders: 1, picture: null, page: null, tracking_id: null, files: [0] };
 
 const readOf = (extra) => ({
   logos: [],
@@ -49,10 +49,10 @@ const fit = (orders, asked, tracking_id = null) => ({
   tracking_id,
 });
 
-// The Fix of the problem `kind` opened on `result`: the reads its answers came back with.
+// The Fix of a problem of `kind` in the first file, opened on `result`: the reads its answers came back with.
 function draw(result, kind) {
   const done = [];
-  render(FixDialog, { kind, result, onResult: (read) => done.push(read), onClose: () => {} });
+  render(FixDialog, { scope: { kind, files: [0], orders: [] }, result, onResult: (read) => done.push(read), onClose: () => {} });
   return done;
 }
 

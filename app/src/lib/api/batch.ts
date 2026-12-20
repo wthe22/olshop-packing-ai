@@ -107,6 +107,8 @@ export interface LogoView {
   page: string | null;
   // The token of that page most like its tracking ID, for a new courier's form; null: none.
   tracking_id: string | null;
+  // The input PDFs whose pages carry it, by their place in the reading order (from 0).
+  files: number[];
 }
 
 // One input PDF as read: the path it was chosen from (a repeat's file number counts in the list of
@@ -192,10 +194,12 @@ export interface ShopPromptView {
   shops: ShopRowView[];
 }
 
-// A shop name no account has: the name as first read and its orders.
+// A shop name no account has: the name as first read, its orders, and the input PDFs holding them by
+// their place in the reading order (from 0).
 export interface ShopRowView {
   name: string;
   orders: number;
+  files: number[];
 }
 
 // Where the owner puts a shop: an account already listed, or a new one by this name.

@@ -42,11 +42,16 @@ test("the table lists every copy the warning counts; a changed order waits for i
   assert.deepEqual(
     leftOutRows(leftAsRepeats(repeats), names),
     [
-      { order_id: "580000000000000102", file: "labels-1.pdf", start: 4, end: 5, kept: { file: "labels-1.pdf", page: 2 } },
-      { order_id: "580000000000000103", file: "labels-2.pdf", start: 1, end: 1, kept: { file: "labels-1.pdf", page: 6 } },
-      { order_id: "580000000000000104", file: "labels-2.pdf", start: 2, end: 2, kept: { file: "labels-1.pdf", page: 7 } },
+      { order_id: "580000000000000102", file: "labels-1.pdf", start: 4, end: 5, kept: { file: "labels-1.pdf", page: 2 }, gone: false },
+      { order_id: "580000000000000103", file: "labels-2.pdf", start: 1, end: 1, kept: { file: "labels-1.pdf", page: 6 }, gone: false },
+      { order_id: "580000000000000104", file: "labels-2.pdf", start: 2, end: 2, kept: { file: "labels-1.pdf", page: 7 }, gone: false },
     ],
     "the changed order with its first copy kept, as it is saved if ignored",
+  );
+  assert.deepEqual(
+    leftOutRows(leftAsRepeats(repeats), names, [1]).map((row) => row.gone),
+    [false, true, true],
+    "file 2 taken off: its copies crossed out",
   );
   assert.deepEqual(changed(repeats).map((item) => item.order_id), ["580000000000000104"]);
   const saved = { batch: 1, courier: "J&T Express", tracking_id: "JY0000001234" };

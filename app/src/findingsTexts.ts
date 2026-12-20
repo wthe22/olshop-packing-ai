@@ -5,6 +5,18 @@
 import { count, listed } from "./count";
 import type { PageReason, SummaryKind } from "./lib/api/read";
 
+// A finding's words: its kind, its count and the saved batches; of repeated orders, the files whose
+// copies are left out, by their numbers.
+interface FindingWords {
+  kind: SummaryKind | "same_orders";
+  count: number;
+  batches: number[];
+  left: number[];
+}
+
+// Why a finding is solved, on its mark's hover.
+const SOLVED = { fixed: ": fixed, read again", taken_off: ": its file was taken off" };
+
 const orders = (n: number) => (n === 1 ? "order" : "orders");
 const pages = (n: number) => (n === 1 ? "page" : "pages");
 
@@ -17,17 +29,32 @@ const both = (names: string[]) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
 export const findingsTexts = {
-  // A file's status beside its name.
+  // Beside a file's name: nothing found in it, not yet read, or added since the read.
   ok: "OK",
-  problems: (n: number) => count(n, "problem", "problems"),
-  warnings: (n: number) => count(n, "warning", "warnings"),
-  // A file still being read while the files with problems already were.
   reading: "Reading",
+  notRead: "Not read",
+  // Under the list once a file was taken off or added since the read, and on the buttons that wait.
+  listChanged: "The list changed since the read. Read labels to go on.",
+  listChangedTitle: "The list changed since the read. Read labels first.",
+  // A finding's mark on hover: "Problem P1", "Warning W2: its file was taken off".
+  markTitle: (mark: string, problem: boolean, solved: "fixed" | "taken_off" | null) =>
+    `${problem ? "Problem" : "Warning"} ${mark}${solved === null ? "" : SOLVED[solved]}`,
+  // A file a finding names, taken off since the read, on hover.
+  takenOff: (name: string) => `${name} (taken off)`,
+  // A finding's words: "2 pages with no Order ID", "1 order repeated: the copy in file 2 left out".
+  finding: ({ kind, count: n, batches, left }: FindingWords) => {
+    if (kind !== "repeats" && kind !== "same_orders") return `${n} ${findingsTexts.row[kind](n, batches)}`;
+    const copies = n * left.length;
+    const files = `${left.length === 1 ? "file" : "files"} ${listed(left)}`;
+    const what = copies === 1 ? "copy" : "copies";
+    const repeated = `${count(n, "order", "orders")} repeated: the ${what} in ${files} left out`;
+    return kind === "same_orders" ? `All ${repeated}` : repeated;
+  },
   // The cards' heads; on the Sort screen the problems left are ignored.
   problemsHead: "Problems",
   ignoredHead: "Problems ignored",
   warningsHead: "Warnings",
-  // A row's words after its count: "2 pages with no Order ID".
+  // A kind's words after its count: "pages with no Order ID".
   row: {
     unknown_logo: (n: number) => `${orders(n)} with an unknown logo`,
     no_order_id: (n: number) => `${pages(n)} with no Order ID`,
@@ -44,12 +71,9 @@ export const findingsTexts = {
     no_slip: (n: number) => `${orders(n)} with no packing list`,
     split: (n: number) => `${n === 1 ? "label" : "labels"} with the packing list on the next page`,
     total_differs: (n: number) => `${orders(n)} whose slip total differs`,
-    repeats: (n: number) => `repeated ${n === 1 ? "copy" : "copies"} left out`,
+    repeats: (n: number) => `${orders(n)} repeated`,
     saved_earlier: (n: number, batches: number[]) => `${orders(n)} saved in batch ${listed(batches)}, left out`,
-    same_orders: (n: number) => `${n === 1 ? "file holds" : "files hold"} the same orders`,
   } satisfies Record<SummaryKind, (n: number, batches: number[]) => string>,
-  // Under a file holding the same orders as others: "Same orders as file 3", "… as files 1 and 3".
-  sameAs: (numbers: number[]) => `Same orders as ${numbers.length === 1 ? "file" : "files"} ${listed(numbers)}`,
   fix: "Fix",
   // After *Fix*, until *Read labels*: "1 fixed: read again".
   fixed: (n: number) => `${n} fixed: read again`,
@@ -62,7 +86,6 @@ export const findingsTexts = {
     unknown_page: "Not a label",
     total_differs: "Slip total",
     saved_earlier: "Saved in",
-    same_orders: "Same orders as",
   } as Partial<Record<SummaryKind, string>>,
   // A page kept with an order that shows no label.
   unknownPage: (page: number) => `p. ${page}`,

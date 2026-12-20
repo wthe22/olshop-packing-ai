@@ -212,8 +212,9 @@ fn tracking_id_questions(draft: &Draft, workflows: &Workflows) -> Vec<TrackingId
         .collect()
 }
 
-/// The kept orders with no courier, grouped by what their clues say; an order whose label carries a
-/// logo the rules do not know is the logo question's.
+/// The kept orders with no courier, grouped by their file and what their clues say, so a Fix asks
+/// about its own file's orders; an order whose label carries a logo the rules do not know is the logo
+/// question's.
 fn courier_questions(
     draft: &Draft,
     workflows: &Workflows,
@@ -227,7 +228,7 @@ fn courier_questions(
         }
         let logos: Vec<String> = copy.doubt.logos.iter().map(name).collect();
         let forms: Vec<String> = copy.doubt.forms.iter().map(name).collect();
-        let key = format!("{}|{}", logos.join(","), forms.join(","));
+        let key = format!("{}|{}|{}", copy.input, logos.join(","), forms.join(","));
         groups
             .entry(key.clone())
             .or_insert_with(|| CourierQuestion {

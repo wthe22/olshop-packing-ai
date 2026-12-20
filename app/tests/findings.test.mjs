@@ -1,215 +1,149 @@
-// What a read found: the problems apart from the warnings, a row per kind in words, the table each row
-// opens, what a file holds counted as the cards count, what a fix has put right since the read, and
-// the files a read again reads first.
+// What a read found, one finding a kind for one set of files: a kind about one file a finding per
+// file, repeated orders one per set of files (three files sharing an order its own beside the two-file
+// ones, files holding the same orders "All n orders"), the problems P1 … and warnings W1 … numbered by
+// the first file they name; each finding's words and table; and the files a read again reads first.
 //
 // Run in `app/`: `npm test`.
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
 
-const { fileCounts, fileWarnings, findingRows, fixedCount, hasProblems, kindOf, problemFiles } = await import("../src/lib/findings.ts");
+const { findingKey, findingsOf, hasProblems, kindOf, problemInputs } = await import("../src/lib/findings.ts");
 const { texts } = await import("../src/texts.ts");
 
 const line = (kind, count, batches = []) => ({ kind, count, batches });
 const order = (pages, id, ...what) => ({ pages, order_id: id, what });
+const file = (name, rows = []) => ({ path: `C:/labels/${name}`, name, used_in: [], rows });
+const input = (name, orders) => ({ path: `C:/labels/${name}`, name, pages: 4, orders, shops: [] });
+const copy = (n, number) => ({ copy: n, file: number, page_start: n, page_end: n, courier: null, tracking_id: null });
+const repeated = (id, copies, extra = {}) => ({
+  order_id: id,
+  difference: null,
+  copies,
+  kept: copies[0].copy,
+  picked: false,
+  saved: null,
+  ...extra,
+});
+const words = (finding) => texts.findings.finding({ ...finding, left: finding.left.map((at) => at + 1) });
+const shown = (findings) => findings.map((finding) => [finding.mark, words(finding), finding.files.map((at) => at + 1)]);
 
 // a.pdf: nothing; b.pdf: 3 pages with no Order ID and an order with no tracking ID typed by hand;
-// c.pdf: an order whose courier the clues dispute, saved in batch 1, and the same orders as d.pdf;
-// e.pdf: an order with no area read and no packing list, its two copies on two pages.
-const report = {
-  summary: [
-    line("no_order_id", 3),
-    line("courier_unknown", 1),
-    line("no_tracking_id", 1),
-    line("typed", 1),
-    line("saved_earlier", 1, [1]),
-    line("same_orders", 1),
-  ],
-  files: [
-    { path: "C:/labels/a.pdf", name: "a.pdf", same_orders_as: [], used_in: [], rows: [] },
-    {
-      path: "C:/labels/b.pdf",
-      name: "b.pdf",
-      same_orders_as: [],
-      used_in: [],
-      rows: [
+// c.pdf: an order whose courier the clues dispute, and one saved in batch 1; d.pdf: an order with no
+// area read and no packing list.
+const read = {
+  report: {
+    summary: [line("no_order_id", 3), line("courier_unknown", 1), line("no_tracking_id", 1), line("typed", 1)],
+    files: [
+      file("a.pdf"),
+      file("b.pdf", [
         order([1, 3], null, { kind: "not_read", reason: "no_order_id" }),
         order([4, 4], "580000000000000009", { kind: "no_tracking_id" }, { kind: "typed", field: "courier" }),
-      ],
-    },
-    {
-      path: "C:/labels/c.pdf",
-      name: "c.pdf",
-      same_orders_as: ["d.pdf"],
-      used_in: [],
-      rows: [
+      ]),
+      file("c.pdf", [
         order([2, 2], "580000000000000002", { kind: "courier_doubt", logos: ["J&T Express"], forms: ["SiCepat"] }),
         order([5, 5], "580000000000000001", { kind: "saved_in", batch: 1 }),
-      ],
-    },
-    {
-      path: "C:/labels/e.pdf",
-      name: "e.pdf",
-      same_orders_as: [],
-      used_in: [],
-      rows: [
-        order([1, 1], "580000000000000005", { kind: "no_area" }, { kind: "no_slip" }),
-        order([2, 2], "580000000000000005", { kind: "repeat" }),
-      ],
-    },
-  ],
+      ]),
+      file("d.pdf", [order([1, 1], "580000000000000005", { kind: "no_area" }, { kind: "no_slip" })]),
+    ],
+  },
+  repeats: [],
+  inputs: [input("a.pdf", 0), input("b.pdf", 1), input("c.pdf", 2), input("d.pdf", 1)],
 };
 
-test("the problems stand apart from the warnings, each row its count and words", () => {
-  const rows = findingRows(report);
-  assert.deepEqual(
-    rows.problems.map((row) => [row.count, row.words]),
-    [
-      [3, "pages with no Order ID"],
-      [1, "order with an unknown courier"],
-      [1, "order with no tracking ID"],
-    ],
-  );
-  assert.deepEqual(
-    rows.warnings.map((row) => [row.count, row.words]),
-    [
-      [1, "order with values given by hand"],
-      [1, "order saved in batch 1, left out"],
-      [1, "file holds the same orders"],
-    ],
-  );
-  assert.equal(hasProblems(report), true);
+test("a kind about one file is a finding per file; problems and warnings are numbered by their first file", () => {
+  const findings = findingsOf(read);
+  assert.deepEqual(shown(findings), [
+    ["P1", "3 pages with no Order ID", [2]],
+    ["P2", "1 order with no tracking ID", [2]],
+    ["P3", "1 order with an unknown courier", [3]],
+    ["W1", "1 order with values given by hand", [2]],
+    ["W2", "1 order saved in batch 1, left out", [3]],
+    ["W3", "1 order with no area read", [4]],
+    ["W4", "1 order with no packing list", [4]],
+  ]);
+  assert.deepEqual(findings.map((finding) => finding.problem), [true, true, true, false, false, false, false]);
+  assert.equal(hasProblems(read.report), true);
   assert.equal(hasProblems({ summary: [line("no_slip", 2)], files: [] }), false, "warnings only: on to the Sort screen");
+  assert.deepEqual(problemInputs(findings), [1, 2], "a read again reads b and c first");
 });
 
-test("a row's table: its orders or pages, and what more is known under the kind's head", () => {
-  const rows = findingRows(report);
-  const row = (kind) => [...rows.problems, ...rows.warnings].find((found) => found.kind === kind).lines;
-  assert.deepEqual(row("no_order_id"), [{ order: "", file: "b.pdf", pages: "p. 1–3", detail: null }]);
-  assert.deepEqual(row("courier_unknown"), [
-    { order: "580000000000000002", file: "c.pdf", pages: "p. 2", detail: "Logo J&T Express, tracking ID fits SiCepat" },
+test("a finding's table: its orders or pages, and what more is known under the kind's head", () => {
+  const findings = findingsOf(read);
+  const lines = (kind) => findings.find((finding) => finding.kind === kind).lines;
+  assert.deepEqual(lines("no_order_id"), [{ order: "", input: 1, file: "b.pdf", pages: "p. 1–3", detail: null }]);
+  assert.deepEqual(lines("courier_unknown"), [
+    { order: "580000000000000002", input: 2, file: "c.pdf", pages: "p. 2", detail: "Logo J&T Express, tracking ID fits SiCepat" },
   ]);
-  assert.deepEqual(row("typed"), [{ order: "580000000000000009", file: "b.pdf", pages: "p. 4", detail: "Courier" }]);
-  assert.equal(row("saved_earlier")[0].detail, null, "one batch: the row says it");
-  assert.deepEqual(row("same_orders"), [{ order: "", file: "c.pdf", pages: "", detail: "d.pdf" }]);
+  assert.equal(lines("typed")[0].detail, "Courier");
+  assert.equal(lines("saved_earlier")[0].detail, null, "one batch: the words say it");
+  assert.deepEqual(findings.find((finding) => finding.kind === "no_tracking_id").orders, ["580000000000000009"]);
   assert.equal(kindOf({ kind: "not_read", reason: "packing_list" }), "packing_list");
   assert.equal(kindOf({ kind: "not_read", reason: "other_order" }), "not_read");
   assert.equal(kindOf({ kind: "repeat" }), "repeats");
 });
 
-test("a file counts each page or order once, and the files with problems are read first", () => {
-  const counts = fileCounts(report);
-  assert.deepEqual(counts.get("C:/labels/a.pdf"), { problems: 0, warnings: 0 });
-  assert.deepEqual(counts.get("C:/labels/b.pdf"), { problems: 4, warnings: 0 }, "a problem's order is no warning too");
-  assert.deepEqual(counts.get("C:/labels/e.pdf"), { problems: 0, warnings: 1 }, "an order once, whatever it holds");
-  assert.deepEqual(counts.get("C:/labels/c.pdf"), { problems: 1, warnings: 2 });
-  assert.deepEqual(problemFiles(report), ["C:/labels/b.pdf", "C:/labels/c.pdf"]);
-});
-
-test("a fix counts on its row until the labels are read again", () => {
-  const latest = { summary: [line("no_order_id", 1), line("courier_unknown", 2)], files: [] };
-  assert.equal(fixedCount("no_order_id", report, latest), 2);
-  assert.equal(fixedCount("no_tracking_id", report, latest), 1, "none left");
-  assert.equal(fixedCount("courier_unknown", report, latest), 0, "more than before is no fix");
-});
-
-test("an order with no clue to its courier says so", () => {
-  const file = { path: "C:/labels/f.pdf", name: "f.pdf", same_orders_as: [], used_in: [] };
-  const plain = {
-    summary: [line("courier_unknown", 1)],
-    files: [{ ...file, rows: [order([1, 1], "580000000000000007", { kind: "courier_unknown" })] }],
+test("repeated orders: one finding per set of files, three files sharing an order its own", () => {
+  // Order 1 in files 1 and 2; orders 2 and 3 in files 2 and 3; order 4 in files 1, 2 and 3; order 5
+  // twice in file 4.
+  const repeats = {
+    report: { summary: [line("repeats", 7)], files: [file("a.pdf"), file("b.pdf"), file("c.pdf"), file("d.pdf")] },
+    inputs: [input("a.pdf", 2), input("b.pdf", 4), input("c.pdf", 3), input("d.pdf", 1)],
+    repeats: [
+      repeated("580000000000000001", [copy(1, 1), copy(2, 2)]),
+      repeated("580000000000000002", [copy(3, 2), copy(4, 3)]),
+      repeated("580000000000000003", [copy(5, 2), copy(6, 3)]),
+      repeated("580000000000000004", [copy(7, 1), copy(8, 2), copy(9, 3)]),
+      repeated("580000000000000005", [copy(10, 4), copy(11, 4)]),
+    ],
   };
-  assert.equal(findingRows(plain).problems[0].lines[0].detail, "No logo, tracking ID fits none");
+  assert.deepEqual(shown(findingsOf(repeats)), [
+    ["W1", "1 order repeated: the copy in file 2 left out", [1, 2]],
+    ["W2", "1 order repeated: the copies in files 2 and 3 left out", [1, 2, 3]],
+    ["W3", "2 orders repeated: the copies in file 3 left out", [2, 3]],
+    ["W4", "1 order repeated: the copy in file 4 left out", [4]],
+  ]);
+  assert.deepEqual(findingsOf(repeats)[2].orders, ["580000000000000002", "580000000000000003"]);
 });
 
-test("two logos that disagree are both named, so a logo answered wrongly shows", () => {
-  const file = { path: "C:/labels/g.pdf", name: "g.pdf", same_orders_as: [], used_in: [] };
-  const what = { kind: "courier_doubt", logos: ["Anteraja", "IDX"], forms: ["IDX"] };
-  const disputed = {
-    summary: [line("courier_unknown", 1)],
-    files: [{ ...file, rows: [order([1, 1], "580000000000000008", what)] }],
+test("files holding the same orders: all of them repeated; copies that differ are a problem of their files", () => {
+  const reprint = {
+    report: { summary: [line("repeats", 2), line("differs", 1)], files: [file("a.pdf"), file("b.pdf"), file("c.pdf")] },
+    inputs: [input("a.pdf", 1), input("b.pdf", 3), input("c.pdf", 2)],
+    repeats: [
+      repeated("580000000000000001", [copy(1, 1), copy(2, 2)], { difference: "tracking_id" }),
+      repeated("580000000000000002", [copy(3, 2), copy(4, 3)]),
+      repeated("580000000000000003", [copy(5, 2), copy(6, 3)]),
+    ],
   };
-  assert.equal(findingRows(disputed).problems[0].lines[0].detail, "Logos Anteraja and IDX, tracking ID fits IDX");
+  // b holds orders 1, 2 and 3 but c only 2 and 3: c is not b printed again.
+  assert.deepEqual(shown(findingsOf(reprint)), [
+    ["P1", "1 order whose copies differ", [1, 2]],
+    ["W1", "2 orders repeated: the copies in file 3 left out", [2, 3]],
+  ]);
+  const same = { ...reprint, inputs: [input("a.pdf", 1), input("b.pdf", 2), input("c.pdf", 2)], repeats: reprint.repeats.slice(1) };
+  assert.deepEqual(shown(findingsOf(same)), [["W1", "All 2 orders repeated: the copies in file 3 left out", [2, 3]]]);
+  const picked = { ...reprint, repeats: [repeated("580000000000000001", [copy(1, 1), copy(2, 2)], { difference: "courier", picked: true, kept: 2 })] };
+  assert.deepEqual(shown(findingsOf(picked)), [["W1", "1 order repeated: the copy in file 1 left out", [1, 2]]], "picked: the copy not picked");
+  const keptSaved = { ...reprint, repeats: [repeated("580000000000000001", [copy(1, 1)], { kept: null, saved: { batch: 1 } })] };
+  assert.deepEqual(findingsOf(keptSaved), [], "batch 1's copy kept: the order is its file's saved-earlier finding");
+});
+
+test("a finding is the same in two reads of the same files by its kind and files", () => {
+  const [p1] = findingsOf(read);
+  assert.equal(findingKey(p1), "no_order_id|1|");
+});
+
+test("the clues of an unknown courier, a page that is no label and no ship-by date are said in the table", () => {
+  const clues = (what) => {
+    const one = { report: { summary: [], files: [file("f.pdf", [order([1, 1], "580000000000000007", what)])] }, repeats: [], inputs: [] };
+    return findingsOf(one)[0].lines[0].detail;
+  };
+  assert.equal(clues({ kind: "courier_unknown" }), "No logo, tracking ID fits none");
+  assert.equal(clues({ kind: "courier_doubt", logos: ["Anteraja", "IDX"], forms: ["IDX"] }), "Logos Anteraja and IDX, tracking ID fits IDX");
+  assert.equal(clues({ kind: "unknown_page", page: 2 }), "p. 2");
+  assert.equal(clues({ kind: "no_ship_by" }), null);
   assert.equal(texts.questions.courier.clues(["Anteraja", "IDX"], ["IDX"]), "The logos say Anteraja and IDX, the tracking ID fits IDX.");
-  assert.equal(texts.questions.courier.clues(["SPX"], []), "The logo says SPX, the tracking ID fits no courier.");
-});
-
-test("an order with no ship-by date, or kept with a page that is no label, is warned for", () => {
-  const file = { path: "C:/labels/h.pdf", name: "h.pdf", same_orders_as: [], used_in: [] };
-  const read = {
-    summary: [line("unknown_page", 1), line("no_ship_by", 1)],
-    files: [
-      {
-        ...file,
-        rows: [
-          order([1, 2], "580000000000000010", { kind: "unknown_page", page: 2 }),
-          order([3, 3], "580000000000000011", { kind: "no_ship_by" }),
-        ],
-      },
-    ],
-  };
-  const rows = findingRows(read);
-  assert.deepEqual(
-    rows.warnings.map((row) => [row.count, row.words]),
-    [
-      [1, "order with a page that is no label"],
-      [1, "order with no ship-by date read"],
-    ],
-  );
-  assert.equal(rows.problems.length, 0);
-  assert.equal(rows.warnings[0].lines[0].detail, "p. 2");
-  assert.equal(rows.warnings[1].lines[0].detail, null);
   assert.match(texts.findings.hint.unknown_page, /Parse rules, Packing list/);
   assert.match(texts.findings.hint.no_ship_by, /Parse rules, Ship by/);
-});
-
-test("each file's warnings: its own rows, counted as the batch's, and the same orders named by number", () => {
-  const read = {
-    summary: [
-      { kind: "unknown_logo", count: 1, batches: [] },
-      { kind: "not_read", count: 3, batches: [] },
-      { kind: "no_slip", count: 2, batches: [] },
-      { kind: "saved_earlier", count: 2, batches: [1, 2] },
-      { kind: "same_orders", count: 2, batches: [] },
-    ],
-    files: [
-      {
-        path: "C:/labels/a.pdf",
-        name: "a.pdf",
-        same_orders_as: ["b.pdf"],
-        used_in: [],
-        rows: [
-          { pages: [1, 2], order_id: null, what: [{ kind: "not_read", reason: "not_a_label" }] },
-          { pages: [3, 3], order_id: "580000000000000001", what: [{ kind: "no_slip" }, { kind: "unknown_logo" }] },
-          { pages: [4, 4], order_id: "580000000000000002", what: [{ kind: "saved_in", batch: 2 }] },
-        ],
-      },
-      {
-        path: "C:/labels/b.pdf",
-        name: "b.pdf",
-        same_orders_as: ["a.pdf"],
-        used_in: [],
-        rows: [{ pages: [5, 5], order_id: null, what: [{ kind: "not_read", reason: "not_a_label" }] }],
-      },
-      { path: "C:/labels/c.pdf", name: "c.pdf", same_orders_as: [], used_in: [], rows: [] },
-    ],
-  };
-  const warnings = fileWarnings(read);
-  const shown = (path) => warnings.get(path).map((row) => [row.kind, row.count, row.words]);
-  assert.deepEqual(shown("C:/labels/a.pdf"), [
-    ["not_read", 2, "pages left out"],
-    ["no_slip", 1, "order with no packing list"],
-    ["saved_earlier", 1, "order saved in batch 2, left out"],
-    ["same_orders", 0, "Same orders as file 2"],
-  ], "a problem is no row here; a run of pages by its pages; the file's own batch");
-  assert.deepEqual(shown("C:/labels/b.pdf"), [
-    ["not_read", 1, "page left out"],
-    ["same_orders", 0, "Same orders as file 1"],
-  ]);
-  assert.equal(warnings.has("C:/labels/c.pdf"), false, "nothing found: no rows");
-  assert.deepEqual(
-    warnings.get("C:/labels/a.pdf")[2].lines.map((found) => [found.order, found.file, found.detail]),
-    [["580000000000000002", "a.pdf", null]],
-    "one batch: said on the row, not on its lines",
-  );
 });

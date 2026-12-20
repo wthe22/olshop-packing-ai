@@ -16,8 +16,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Cannot read `<n>` pages** | Those pages are left out: open **Details** to see which, and print them by hand from the input PDF. |
 | **`<n>` orders already saved in batch `<b>`, left out** | Those labels were done in an earlier batch of this date. Take the file off if you did not mean to read it again. |
 | **No order is left to save.** | Every order of the files was saved already. Nothing to do. |
-| **`<n>` repeated copies left out** | The copy of each order was settled on the file list ([Repeated orders](02-a-day.md#repeated-orders)). |
-| **Same orders as file `<f>`** | Two files hold the same orders: one may be a download printed again. Only the first file's copies are kept. |
+| **`<n>` orders repeated: the copies in file `<f>` left out** | The copy of each order was settled on the file list ([Repeated orders](02-a-day.md#repeated-orders)). *All `<n>` orders repeated* means a whole file is a download printed again: only the first file's copies are kept. |
 | **Cannot read all info of `<n>` orders** | No tracking ID or courier: they are sorted normally; only a filter on those cannot see them. |
 | **Slip total differs** | Check that order's packing slip when you pack it. |
 | **`<file>` is open in another program.** | Close the PDF viewer, then press the button again. |

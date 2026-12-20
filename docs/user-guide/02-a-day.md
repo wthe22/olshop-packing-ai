@@ -75,14 +75,19 @@ The **Day** screen shows what has been saved on the open date and is the way to 
 3. Click **Read labels**. "Reading labels: page 143 of 257 (file 1 of 2)" and a progress bar stand under
    the list; **Cancel** stops and writes nothing. The read never stops to ask.
 4. With no problem, the Sort screen opens, warnings or not. Otherwise the batch stays on the file list.
-   Each file says *OK* or *3 problems* (red); files with something found move to the bottom, keeping
-   their numbers. Under each file stand its warnings, such as *4 orders with no packing list*: nothing to
-   fix, just to know when packing. Under the list:
-   - **Problems**, a row a kind, such as *16 orders with an unknown courier*, each with **Fix**. **Fix**
-     asks that row's questions one at a time, the label page beside them (below). What you answer is used
-     at once, but the list stays until you click **Read labels** again; the row says *13 fixed: read
-     again*. **Read labels** reads the files with problems first and shows them as soon as they are read.
-   - Click a row to see its orders and pages.
+   Each file shows *OK*, or the marks of what was found in it: **P1**, **P2** … for problems (red),
+   **W1**, **W2** … for warnings (amber). Click a mark to go to its line. Under the list:
+   - **Problems**, a line each, such as *P1 16 orders with an unknown courier*, with **Fix** and the files
+     it is about. **Fix** asks that line's questions one at a time, the label page beside them (below).
+     What you answer is used at once, but the list stays until you click **Read labels** again; the line
+     says *13 fixed: read again*. **Read labels** reads the files with problems first and shows them as
+     soon as they are read.
+   - **Warnings**, such as *W1 4 orders with no packing list*: nothing to fix, just to know when packing.
+     *2 orders repeated: the copies in file 3 left out* names the files that share them.
+   - Click a line to see its orders and pages. Point at a line to light its files, or at a file to light
+     its lines.
+   - Taking a file off or adding one takes nothing away: what the file solved is struck through (grey),
+     a file added says *Not read*, and you click **Read labels** to go on.
    - **Ignore and continue** goes on with the problems left as read: a page left out, an order with no
      courier or tracking ID, a shop under **No account**. The Sort screen lists them as *Problems ignored*.
 

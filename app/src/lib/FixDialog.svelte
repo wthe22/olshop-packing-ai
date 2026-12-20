@@ -1,7 +1,8 @@
 <script lang="ts">
-  // A problem's **Fix**, one step at a time (`fixSteps.ts`): each unknown logo (the logo prompt), each
-  // run of pages with no Order ID, each group of orders with an unknown courier, each order with no
-  // tracking ID, the shops with no account at once, the orders whose copies differ at once. An answer
+  // A problem's **Fix**, one step at a time (`fixSteps.ts`), about that finding's files and orders
+  // only: each unknown logo (the logo prompt), each run of pages with no Order ID, each group of orders
+  // with an unknown courier, each order with no tracking ID, the shops with no account at once, the
+  // orders whose copies differ at once. An answer
   // goes into the batch at once and is saved where its question says; each one's read goes to
   // `onResult`, while the file list keeps showing the read until *Read labels*. **Skip** and *I don't
   // know* show the next step, the last one ending the fix; **Close** and Esc end it. While a label
@@ -12,8 +13,7 @@
   import { newCourierProfile, profilesOn } from "./api/parseRules";
   import * as read from "./api/read";
   import type { TryDisabled } from "./disabledTry.svelte";
-  import type { ProblemKind } from "./findings";
-  import { FixSteps, type Step } from "./fixSteps";
+  import { FixSteps, picksIn, shopsIn, type FixScope, type Step } from "./fixSteps";
   import CourierQuestion from "./CourierQuestion.svelte";
   import IdQuestion from "./IdQuestion.svelte";
   import LogoPrompt from "./LogoPrompt.svelte";
@@ -22,12 +22,12 @@
   import { texts } from "../texts";
 
   let {
-    kind,
+    scope,
     result,
     onResult,
     onClose,
   }: {
-    kind: ProblemKind;
+    scope: FixScope;
     // The read as it is when the fix opens: the fixes given since the list's read in it.
     result: batch.ReadResult;
     // An answer's read: the batch as it now is.
@@ -37,7 +37,7 @@
 
   const words = texts.findings;
   const steps = new FixSteps(
-    untrack(() => kind),
+    untrack(() => scope),
     untrack(() => result),
   );
   let step = $state<Step | null>(steps.current);
@@ -247,9 +247,9 @@
     {onClose}
   />
 {:else if step?.kind === "shops"}
-  <ShopPrompt prompt={latest.shops} {onClose} onSave={saveShops} />
+  <ShopPrompt prompt={shopsIn(scope, latest)} {onClose} onSave={saveShops} />
 {:else if step?.kind === "picks"}
-  <RepeatPicks repeats={latest.repeats} {busy} {error} onPick={pickCopy} {onClose} />
+  <RepeatPicks repeats={picksIn(scope, latest)} {busy} {error} onPick={pickCopy} {onClose} />
 {/if}
 
 <style>

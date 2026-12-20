@@ -20,10 +20,12 @@ export const leftAsRepeats = (repeats: RepeatView[]): RepeatView[] =>
   repeats.filter((order) => order.kept !== null || order.saved === null);
 
 // A copy left out, a row of its table: the order, the copy's file and pages, and the copy kept, by its
-// file and first page, or the batch of the date that saved the order, or none.
+// file and first page, or the batch of the date that saved the order, or none. `gone`: the copy's file
+// was taken off the list since the read.
 export interface LeftOutRow {
   order_id: string;
   file: string;
+  gone?: boolean;
   start: number;
   end: number;
   kept: { file: string; page: number } | { batch: number } | null;
@@ -37,8 +39,9 @@ export interface PagesRow {
   why: string;
 }
 
-// The copies left out after a read. `names`: the read's input PDFs, a copy's `file` counting them from 1.
-export function leftOutRows(repeats: RepeatView[], names: string[]): LeftOutRow[] {
+// The copies left out after a read. `names`: the read's input PDFs, a copy's `file` counting them from 1;
+// `gone`: the files taken off since, by their place in the read (from 0).
+export function leftOutRows(repeats: RepeatView[], names: string[], gone: number[] = []): LeftOutRow[] {
   return repeats.flatMap((order) => {
     const kept = order.copies.find((copy) => copy.copy === order.kept);
     return order.copies
@@ -46,6 +49,7 @@ export function leftOutRows(repeats: RepeatView[], names: string[]): LeftOutRow[
       .map((copy) => ({
         order_id: order.order_id,
         file: names[copy.file - 1],
+        gone: gone.includes(copy.file - 1),
         start: copy.page_start,
         end: copy.page_end,
         kept: kept

@@ -6,8 +6,7 @@ use std::collections::BTreeMap;
 use packing_engine::copies::Copy;
 use packing_engine::ids::{BatchId, CourierCode, OrderId, TrackingId};
 use packing_engine::repeats::{
-    ChoiceError, Choices, Difference, LeftOut, LeftOutBecause, Repeat, SavedCopy, same_inputs,
-    sort_out,
+    ChoiceError, Choices, Difference, LeftOut, LeftOutBecause, Repeat, SavedCopy, sort_out,
 };
 use testkit::slip_line;
 
@@ -281,36 +280,4 @@ fn the_first_difference_of_a_repeat_is_named() {
         let orders = sort_out(&copies, &BTreeMap::new(), &Choices::default()).unwrap();
         assert_eq!(orders.repeats[0].difference, Some(want));
     }
-}
-
-#[test]
-fn inputs_that_hold_the_same_orders_printing_the_same_are_found() {
-    // Inputs 1 and 3 hold orders 1 and 2 in another order: a download printed again.
-    let copies = [
-        copy(1, 0, 1, 10),
-        copy(1, 1, 2, 10),
-        copy(2, 1, 1, 20),
-        copy(3, 2, 1, 30),
-        copy(2, 3, 1, 20),
-        copy(1, 3, 2, 10),
-    ];
-    assert_eq!(same_inputs(&copies), [vec![1, 3]]);
-}
-
-#[test]
-fn inputs_that_overlap_or_print_an_order_otherwise_are_not_the_same() {
-    let overlap = [copy(1, 0, 1, 10), copy(2, 0, 2, 20), copy(2, 1, 1, 20)];
-    assert!(same_inputs(&overlap).is_empty(), "input 0 holds more");
-    let mut changed = copy(2, 1, 1, 20);
-    changed.tracking_id = Some(TrackingId::new("JY0000000099"));
-    let changed = [
-        copy(1, 0, 1, 10),
-        copy(2, 0, 2, 20),
-        copy(1, 1, 2, 10),
-        changed,
-    ];
-    assert!(
-        same_inputs(&changed).is_empty(),
-        "an order printed with another tracking ID is picked, not a reprint"
-    );
 }

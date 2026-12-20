@@ -3,9 +3,9 @@
   // the order, the copy left out (its file and pages) and the copy kept (its file and first page, the
   // batch of the date that saved the order, or none); on a Day card the pages in no copy too, with why.
   // Pages stand in a narrow column of their own, so they line up. A long file name is cut in the middle,
-  // so its end stays in view, and shown whole on hover. The card has no head: the fold line over it is
-  // its head; `bare`, inside a card already (the Warnings card's row), it is the table alone. Under a
-  // file on New batch every copy left out is that file's, so its name is not repeated (`leftOutFile` false).
+  // so its end stays in view, and shown whole on hover. A copy whose file was taken off since the read is
+  // struck through. The card has no head: the fold line over it is its head; `bare`, inside a card
+  // already (a finding's line), it is the table alone.
   import type { LeftOutRow, PagesRow } from "./repeats";
   import SummaryCard from "./SummaryCard.svelte";
   import { texts } from "../texts";
@@ -14,8 +14,7 @@
     copies,
     pages = [],
     bare = false,
-    leftOutFile = true,
-  }: { copies: LeftOutRow[]; pages?: PagesRow[]; bare?: boolean; leftOutFile?: boolean } = $props();
+  }: { copies: LeftOutRow[]; pages?: PagesRow[]; bare?: boolean } = $props();
 
   const words = texts.repeats;
   const columns = words.leftOutColumns;
@@ -41,25 +40,21 @@
 {#snippet tables()}
   {#if rows.length > 0}
     <table>
-      <colgroup
-        ><col class="order" />{#if leftOutFile}<col /><col class="page" />{:else}<col class="left" />{/if}<col /><col
-          class="page"
-        /></colgroup
-      >
+      <colgroup><col class="order" /><col /><col class="page" /><col /><col class="page" /></colgroup>
       <thead>
         <tr>
           <th>{columns.order}</th>
           <th>{columns.leftOut}</th>
-          {#if leftOutFile}<th></th>{/if}
+          <th></th>
           <th>{columns.kept}</th>
           <th></th>
         </tr>
       </thead>
       <tbody>
         {#each rows as copy, i (i)}
-          <tr>
+          <tr class:gone={copy.gone}>
             <td class="id">{copy.order_id}</td>
-            {#if leftOutFile}<td>{@render file(copy.file)}</td>{/if}
+            <td>{@render file(copy.file)}</td>
             <td class="page">{words.pages(copy.start, copy.end)}</td>
             {#if copy.kept === null}
               <td class="muted">{words.keptNone}</td>
@@ -122,11 +117,6 @@
     width: 5rem;
   }
 
-  /* The pages left out alone, under their file: room for the column's head. */
-  col.left {
-    width: 7rem;
-  }
-
   col.why {
     width: 18rem;
   }
@@ -157,5 +147,11 @@
 
   .muted {
     color: var(--text-muted);
+  }
+
+  /* A copy in a file taken off since the read: grey and struck, never colour alone. */
+  tr.gone td {
+    color: var(--text-faint);
+    text-decoration: line-through;
   }
 </style>

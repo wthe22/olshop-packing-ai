@@ -387,6 +387,10 @@ Order ID, and each thing wrong a line of its row). A read with nothing to warn a
 one that found something stays on the list, the files it found nothing in on top, each keeping its number.
 The questions after the read show the label page beside the answers.
 
+Since 0.11.0-alpha.6 the sort order no longer fits New batch: it put the files to look at last, and the
+list now keeps the order the files were added in, each finding marked beside its files; [New
+batch](../ui/new-batch.md#after-the-read) holds what is built.
+
 **Why.** The owner's words (2026-12-15): "if no warnings or errors, go to the sort rule page. if any
 warnings or errors, re-order the PDF, with the one with no problems on top, the one with problems on the
 bottom"; "warning summary: … warning details per page or order id"; and "WHEN SHOWING WARNINGS OR ERROR,
@@ -676,6 +680,10 @@ file list, keeps its Warnings card.
 **Why.** The owner's words (2026-12-19): "i think for warnings, better put in below each pdf. problem stays
 below." The lines' form, the count left out beside the name and the Sort screen keeping its card are the
 agent's.
+
+Since 0.11.0-alpha.6 this no longer fits New batch: it showed which file a warning was about, and a
+warning about two files now stands once on the Warnings card with both files' marks and tags; [New
+batch](../ui/new-batch.md#after-the-read) holds what is built.
 
 **Applies to.** [New batch](../ui/new-batch.md), [Messages](../ui/messages.md),
 [outcomes](../workflow/outcomes.md), [Repeated orders](../ui/duplicates.md).

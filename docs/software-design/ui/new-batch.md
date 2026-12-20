@@ -31,15 +31,15 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
   file cannot be read. Take it off to read the labels.*, and **Read labels** is grey, its tooltip saying
   why. **×** takes a file off the list, and with it only what was about that file
   ([D-UI-33](../decisions/ui-screens.md)).
-- Files are read in the order of the list, sorted by file name (= download time and part number). **Read
-  labels** needs at least one file.
+- Files are listed and read in the order they were added; the files of one drop or one choice go in by
+  file name (= download time and part number). **Read labels** needs at least one file.
 - **Check the 7 dates before**, a tick beside **Read labels**, off for each new batch and each amend:
   ticked, the read also looks for the batch's orders on the 7 dates before once every page is read
   ([Check: the dates before](duplicates.md#check-the-dates-before),
   [D-UI-47](../decisions/ui-screens.md)), *Checking the 7 dates before* in the progress' place. A check
   that fails keeps the batch here with why.
 - **The read never stops to ask** ([D-UI-49](../decisions/ui-screens.md)). With no problem left, the
-  Sort screen opens, warnings or not. Otherwise the batch stays here with its problems under the list
+  Sort screen opens, warnings or not. Otherwise the batch stays here with its findings under the list
   ([After the read](#after-the-read)).
 - **Read labels** can always be pressed while files are listed and none is marked: it reads again, the
   files with problems first ([Reading](#reading)).
@@ -73,7 +73,7 @@ cannot read never stops the read: it is a problem or a warning ([D-APP-59](../de
 
 **Reading again.** Once a read stands, **Read labels** reads every file from the start again, with the
 rules as they now are: first the files with problems, in list order, then the rest. As soon as the files
-with problems are read, their rows and the cards show what they hold now, and the other files say
+with problems are read, their marks and the cards show what they hold now, and the other files say
 *Reading* until they are read too. The progress line says which part it is in: *Reading the files with
 problems: page 12 of 57*, then *Reading the other files: page 80 of 257*. What was given for this batch
 (a value typed, a courier picked, a copy picked) is kept for the same files; a file taken off takes its
@@ -98,33 +98,44 @@ read the same way, saying that `parser.toml` 1.0 could not be migrated and why.
 
 ## After the read
 
-A read with a problem left stays on the file list ([D-UI-49](../decisions/ui-screens.md)). Each file says
-beside its name *OK* or *3 problems* in red; its warnings stand under it, a line a kind
-([D-UI-54](../decisions/ui-screens.md)). The files with nothing come first, then those with warnings, then
-those with problems, each keeping its number in the reading order. Under the list stand the **Problems**
-card and **Check** of the 7 dates before:
+A read with a problem left stays on the file list ([D-UI-49](../decisions/ui-screens.md)). The files keep
+the order they were added in. Each file shows, at one place for the whole list, the marks of its findings
+(**P1** a problem, red; **W2** a warning, amber), or *OK* when it has none. Under the list stand the
+**Problems** card, the **Warnings** card and **Check** of the 7 dates before:
 
 ```
-│  1  10-07_11-02-10_Shipping label+Packing slip_1.pdf  OK   200 pages  downloaded 11:02  [×] │
-│  3  10-07_11-05-40_Shipping label+Packing slip_3.pdf        57 pages  …                 [×] │
-│  ⚠  3 orders with no packing list ▸                                                         │
-│  ⚠  1 order saved in batch 1, left out ▸                                                    │
-│  2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  3 problems  57 pages  …           [×] │
-│  ⚠  1 page left out ▸                                                                       │
-│  ┌ Problems ─────────────────────────────────────────────────────────────────────────┐  │
-│  │   2  pages with no Order ID ▸          [Fix]                                      │  │
-│  │   1  order with no tracking ID ▸       [Fix]  1 fixed: read again                 │  │
-│  └───────────────────────────────────────────────────────────────────────────────────┘  │
+│   1  10-07_11-02-10_Shipping label+Packing slip_1.pdf  W1           200 pages  downloaded 11:02  [×] │
+│   2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  P1 W1 W2      57 pages  …                 [×] │
+│   3  10-07_11-05-40_Shipping label+Packing slip_3.pdf  OK            57 pages  …                 [×] │
+│  ┌ Problems ──────────────────────────────────────────────────────────────────────────────────┐  │
+│  │ P1  2 pages with no Order ID ▸            [Fix]                  2 10-07_…slip_2.pdf       │  │
+│  └────────────────────────────────────────────────────────────────────────────────────────────┘  │
+│  ┌ Warnings ──────────────────────────────────────────────────────────────────────────────────┐  │
+│  │ W1  1 order repeated: the copy in file 2 left out ▸     1 10-07_…slip_1.pdf  2 10-07_…_2.pdf │  │
+│  │ W2  1 page left out ▸                                    2 10-07_…slip_2.pdf               │  │
+│  └────────────────────────────────────────────────────────────────────────────────────────────┘  │
 │  Selected: 3 files · 314 pages   [ ] Check the 7 dates before  [Ignore and continue] [Read labels] │
 ```
 
-- **A problem has a Fix; a warning needs none.** Each kind is a row: its count, what it counts, ▸ (closed
-  at first, it opens the table of its pages and orders: the file, the pages, the Order ID, and what more
-  is known, such as the clues or the totals), and on a problem **Fix**. A warning's line under a file
-  has an amber ⚠ in the file number's room, counts that file's own and its table has no File column; *Same orders as file 3* has no count and
-  nothing to open. The problems, in this order:
+- **A finding is one kind for one set of files.** A kind about one file is a finding per file. Repeated
+  orders are a finding per set of files: the orders exactly those files share. Problems are numbered P1,
+  P2 …, warnings W1, W2 …, each in the order of the first file they name; the numbers start again at each
+  read.
+- **A line** holds the mark, the words with ▸, **Fix** on a problem (at one place on every line), then the
+  file tags: the file's number and whole name, cut in the middle only where there is no room. ▸ (closed
+  at first) opens the table of its pages and orders: the file, the pages, the Order ID, and what more is
+  known, such as the clues or the totals; repeated orders open the copies' table of
+  [Repeated orders](duplicates.md#after-the-read).
+- **Repeated orders' words** name the files whose copies are left out: *1 order repeated: the copy in
+  file 2 left out*, *2 orders repeated: the copies in file 6 left out*, *1 order repeated: the copies in
+  files 6 and 7 left out*. Files that hold only orders all of them hold say *All 6 orders repeated: the
+  copies in file 5 left out*.
+- **Hovering** a finding lights its files; hovering a file lights its findings. A press on a mark beside a
+  file scrolls to its finding's line.
+- **A problem has a Fix; a warning needs none.** **Fix** asks about that finding only: its own files'
+  pages, logos, orders and shops. The problems, in this order:
 
-  | Row | Fix opens |
+  | Line | Fix opens |
   |---|---|
   | *orders with an unknown logo* | [The logo prompt](#the-logo-prompt), a logo at a time |
   | *pages with no Order ID* | [The Order ID question](#the-read-questions), a page at a time |
@@ -133,24 +144,28 @@ card and **Check** of the 7 dates before:
   | *orders from a shop with no account* | [The shop prompt](#the-shop-prompt), every shop at once |
   | *orders whose copies differ* | [The pick](#the-pick) of the copy to save |
 
-  The warnings, in this order: pages left out (not a label, another order's page), packing list pages left
-  out, orders with a page that is no label (a packing list whose heading no rule names), orders with no area
-  read, orders with no ship-by date read, values given by hand, no packing list, the packing list on the
-  next page,
-  a slip total that differs, repeated copies left out (its table is the copies' table of
-  [Repeated orders](duplicates.md#after-the-read)), orders saved earlier today left out, files with the same
-  orders ([outcomes](../workflow/outcomes.md#done-reading)).
-- **A fix waits for Read labels.** What a fix gives is saved at once, where its question says
-  (Parse rules, Accounts, or this batch only), but the list does not change: the row says *1 fixed: read
-  again* after **Fix**, counted as the row is. **Read labels** reads again and the list shows what is left.
-- **Ignore and continue**, while a problem is left, opens the Sort screen with the batch as it is, every
-  fix given so far in it: what is left stays as it was read (a page left out, an order with no courier or
-  no tracking ID, under **No account**, or the first copy kept), and the Sort screen lists it as ignored.
-  With no problem left, **Continue** stands in its place (after **Back** from the Sort screen).
-- The rows follow their files: with a file taken off or added, the card, the lines under the files and
-  **Continue** go until the list is read again; a read that is cancelled keeps the read that stood.
-- The Sort screen, which has no file list, shows the problems without **Fix** as *Problems ignored* and
-  the warnings of every file on the **Warnings** card ([Sort](sort.md)).
+  The warnings: pages left out (not a label, another order's page), packing list pages left out, orders
+  with a page that is no label (a packing list whose heading no rule names), orders with no area read,
+  orders with no ship-by date read, values given by hand, no packing list, the packing list on the next
+  page, a slip total that differs, repeated orders, orders saved earlier today left out
+  ([outcomes](../workflow/outcomes.md#done-reading)).
+- **A fix waits for Read labels.** What a fix gives is saved at once, where its question says (Parse
+  rules, Accounts, or this batch only), but the list does not change: the line says *1 fixed: read again*.
+- **A change of the list takes nothing away.** After **×** or a file added, every finding and every number
+  stays. An added file gets the next unused number and says *Not read*. A line under the list says *The
+  list changed since the read. Read labels to go on.*; **Fix**, **Check** and **Continue** or **Ignore and
+  continue** are grey, and **Read labels** is the main button.
+- **Solved.** A finding is solved when its file was taken off (repeated orders: fewer than two of its files
+  still listed), or when Fix put all of it right. It stays until the next read: grey, its mark struck
+  beside the files and on its line, its words struck, no **Fix**. A finding that still holds for the files
+  left stays as it was, the tag of the file taken off crossed out. **Read labels** gives a fresh read: the
+  files numbered 1 … n, the findings numbered again, nothing struck.
+- **Ignore and continue**, while a problem is left unsolved, opens the Sort screen with the batch as it is,
+  every fix given so far in it: what is left stays as it was read (a page left out, an order with no
+  courier or no tracking ID, under **No account**, or the first copy kept), and the Sort screen lists it as
+  ignored. With none left, **Continue** stands in its place.
+- The Sort screen, which has no file list, shows the same lines with their marks and file tags, without
+  **Fix**: the problems as *Problems ignored*, then the **Warnings** card ([Sort](sort.md)).
 
 ## The logo prompt
 

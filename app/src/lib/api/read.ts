@@ -24,11 +24,10 @@ export type SummaryKind =
   | "split"
   | "total_differs"
   | "repeats"
-  | "saved_earlier"
-  | "same_orders";
+  | "saved_earlier";
 
-// One line of the summary: pages for `no_order_id`, `not_read` and `packing_list`, files for
-// `same_orders`, orders otherwise; `batches` names the saved batches of `saved_earlier`.
+// One line of the summary: pages for `no_order_id`, `not_read` and `packing_list`, orders otherwise;
+// `batches` names the saved batches of `saved_earlier`.
 export interface SummaryLine {
   kind: SummaryKind;
   count: number;
@@ -70,12 +69,10 @@ export interface ReportRow {
   what: What[];
 }
 
-// A file read, with its rows in page order. `same_orders_as`: the other files read holding the
-// same orders, by name; `used_in`: the saved batches holding every order of it.
+// A file read, with its rows in page order. `used_in`: the saved batches holding every order of it.
 export interface FileReport {
   path: string;
   name: string;
-  same_orders_as: string[];
   used_in: number[];
   rows: ReportRow[];
 }

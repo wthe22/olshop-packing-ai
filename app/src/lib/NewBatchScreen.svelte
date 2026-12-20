@@ -3,10 +3,12 @@
   // again with the files still there — and read them, a progress bar under the list with Cancel; the
   // top *Cancel* discards the draft. A file that cannot be read greys *Read labels* until it is taken
   // off. The read never stops to ask: with no problem left the Sort screen opens; otherwise the batch
-  // stays here, each file saying what the read found in it, its warnings under it, the Problems card
-  // under the list. A problem's **Fix** (`FixDialog.svelte`) puts its answers into the batch at once, but the
-  // list keeps showing the read until **Read labels** reads again, the files with problems first:
-  // once they are read, their rows and the cards show what they now hold while the rest is read.
+  // stays here: beside each file the marks of its findings, under the list the Problems and Warnings
+  // cards (`ReadFindings.svelte`). A problem's **Fix** (`FixDialog.svelte`) puts its answers into the
+  // batch at once, but the list keeps showing the read until **Read labels** reads again, the files with
+  // problems first: once they are read, their rows and the cards show what they now hold while the rest
+  // is read. A file taken off or added keeps every finding and every number: what it solved goes grey,
+  // and going on waits for **Read labels**.
   // **Ignore and continue** goes on with the problems left. With *Check the 7 dates before* ticked,
   // the read checks them too. The sort rule is chosen on the Sort screen.
   //
@@ -14,19 +16,18 @@
   // titled *Redo batch `<b>`*, with the current selection listed — the batch's own `download/` files
   // in their `state.json` order at first, then what the owner chose — and *Read labels* reading that
   // selection as an amend (`amend`).
-  import { onMount } from "svelte";
+  import { onDestroy, onMount, tick } from "svelte";
   import { open } from "@tauri-apps/plugin-dialog";
   import { listen } from "@tauri-apps/api/event";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import * as batch from "../lib/api/batch";
   import { readDraftAgain } from "../lib/api/read";
   import BatchFiles from "./BatchFiles.svelte";
-  import { fileWarnings, hasProblems, problemFiles, type ProblemKind } from "./findings";
-  import FileWarnings from "./FileWarnings.svelte";
-  import { leftAsRepeats, leftOutRows } from "./repeats";
+  import { findingsOf, hasProblems, problemInputs, type Finding } from "./findings";
+  import { fileFound, fileNumbers, findingStates, numberAdded, type FileFound } from "./findingStates";
   import FixDialog from "./FixDialog.svelte";
-  import { stepsOf } from "./fixSteps";
-  import { fileStatuses, stillListed } from "./readProblems";
+  import { stepsOf, type FixScope } from "./fixSteps";
+  import { stillListed } from "./readProblems";
   import ReadFindings from "./ReadFindings.svelte";
   import ReadSaved from "./ReadSaved.svelte";
   import DayTitle from "./DayTitle.svelte";
@@ -89,45 +90,91 @@
   let early = $state<{ result: batch.ReadResult; pending: string[] } | null>(null);
   // The batch as the fixes since the read shown have made it; `null` while none was given.
   let latest = $state<batch.ReadResult | null>(null);
-  // The problem whose Fix is open.
-  let fixing = $state<ProblemKind | null>(null);
+  // The finding whose Fix is open.
+  let fixing = $state<FixScope | null>(null);
   let going = $state(false);
   let goError = $state<string | null>(null);
   let checking = $state(false);
   let checkError = $state<string | null>(null);
+  // The numbers of the files added since the read shown, by path; none once a read went through.
+  let added = $state(new Map<string, number>());
+  // What a hover lights: a file, by its path, or a finding, by its mark; and the finding just gone to.
+  let hover = $state<{ path: string } | { mark: string } | null>(null);
+  let flash = $state<string | null>(null);
+  let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
   const totalPages = $derived(files.reduce((sum, file) => sum + (file.pages ?? 0), 0));
-  // A new batch lists (and reads) its files by name = download time and part number; an amend
-  // keeps the list's order, which is the batch's `download/` copy in the `state.json` order.
-  const listed = $derived(
-    amend === null ? [...files].sort((a, b) => a.name.localeCompare(b.name)) : [...files],
-  );
-  const readPaths = $derived(lastRead?.inputs.map((input) => input.path) ?? []);
-  // The open draft's read stands under the list only while the list is the one it read.
-  const opened = $derived(
-    draftOpen &&
-      lastRead !== null &&
-      readPaths.length === listed.length &&
-      readPaths.every((path, index) => path === listed[index].path)
-      ? lastRead
-      : null,
-  );
+  // The files in the order they were added (an amend: its own inputs first, in the `state.json`
+  // order); the labels are read in this order.
+  const listed = $derived(files);
+  const paths = $derived(listed.map((file) => file.path));
+  // The open draft's read stands under the list, the list changed since or not.
+  const opened = $derived(draftOpen && lastRead !== null ? lastRead : null);
   // The read shown: while reading again, the one with the files with problems new once they are read.
   const shown = $derived(early?.result ?? opened);
-  const statuses = $derived(
-    fileStatuses(shown?.report ?? null, !reading ? [] : early ? early.pending : first),
+  const shownPaths = $derived(shown?.inputs.map((input) => input.path) ?? null);
+  const changed = $derived(
+    opened !== null &&
+      !reading &&
+      (opened.inputs.some((input) => !paths.includes(input.path)) ||
+        paths.some((path) => !opened.inputs.some((input) => input.path === path))),
   );
   const current = $derived(latest ?? opened);
-  // Each file's warnings and its copies left out as repeats, from the read shown.
-  const warnings = $derived(shown ? fileWarnings(shown.report) : new Map());
-  const leftOut = $derived(
-    shown ? leftOutRows(leftAsRepeats(shown.repeats), shown.inputs.map((input) => input.name)) : [],
+  const findings = $derived(shown ? findingsOf(shown) : []);
+  const states = $derived(
+    findingStates(
+      findings,
+      (input) => shownPaths !== null && paths.includes(shownPaths[input]),
+      latest && !reading ? findingsOf(latest) : null,
+    ),
   );
-  const problemsLeft = $derived(opened !== null && hasProblems(opened.report));
+  const numbers = $derived(fileNumbers(shownPaths, paths, added));
+  // The files being read again, while the files with problems were read first.
+  const pending = $derived(!reading ? [] : early ? early.pending : first);
+  const problemsLeft = $derived(findings.some((finding) => finding.problem && !states.get(finding.mark)?.solved));
   const note = $derived(notAdded.length === 0 ? null : texts.readProblems.notAdded(notAdded));
   const firstPages = $derived(
     listed.filter((file) => first.includes(file.path)).reduce((sum, file) => sum + (file.pages ?? 0), 0),
   );
+  // What a hover lights: a file and the findings that name it, or a finding and the files it names.
+  const litMarks = $derived.by(() => {
+    if (hover === null) return [];
+    if ("mark" in hover) return [hover.mark];
+    const input = shownPaths?.indexOf(hover.path) ?? -1;
+    return findings.filter((finding) => finding.files.includes(input)).map((finding) => finding.mark);
+  });
+  const litPaths = $derived.by(() => {
+    if (hover === null) return [];
+    if ("path" in hover) return [hover.path];
+    const mark = hover.mark;
+    const finding = findings.find((one) => one.mark === mark);
+    return (finding?.files ?? []).map((input) => shownPaths?.[input] ?? "");
+  });
+
+  // What the list says beside a file, from the read shown.
+  function foundOf(path: string): FileFound {
+    if (pending.includes(path)) return { kind: "reading" };
+    const input = shownPaths?.indexOf(path) ?? -1;
+    return fileFound(input < 0 ? null : input, findings, states);
+  }
+
+  const scopeOf = (finding: Finding): FixScope => ({
+    kind: finding.kind as FixScope["kind"],
+    files: finding.files,
+    orders: finding.orders,
+  });
+
+  // A mark beside a file: its finding's line scrolled into view, lit for a moment.
+  async function goTo(mark: string) {
+    flash = null;
+    clearTimeout(flashTimer);
+    await tick();
+    flash = mark;
+    document.getElementById(`finding-${mark}`)?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    flashTimer = setTimeout(() => (flash = null), 1400);
+  }
+
+  onDestroy(() => clearTimeout(flashTimer));
 
   // The file a page falls into, from the per-file page counts (the read order is the list's).
   // `page` counts from 1.
@@ -153,20 +200,26 @@
 
   // A path listed already is listed once, and nothing is said; a file of the same bytes from another
   // path is listed and marked, and greys *Read labels* until one is taken off. A dropped file that
-  // is no PDF is not listed: a line names it.
-  async function addPaths(paths: string[]) {
-    notAdded = paths.filter((path) => !isPdf(path)).map((path) => path.split(/[\\/]/).pop() ?? path);
-    const fresh = paths.filter(isPdf).filter(
+  // is no PDF is not listed: a line names it. The files of one drop or choice go after the list, by
+  // name (= download time and part number); after a read, each gets the next number.
+  async function addPaths(chosen: string[]) {
+    notAdded = chosen.filter((path) => !isPdf(path)).map((path) => path.split(/[\\/]/).pop() ?? path);
+    const fresh = chosen.filter(isPdf).filter(
       (path) => !files.some((file) => file.path.toLowerCase() === path.toLowerCase()),
     );
     if (fresh.length === 0) return;
     busy = true;
     error = null;
     try {
-      const added = await batch.checkFiles(fresh, amend);
-      if (added.length > 0) {
-        stop = stillListed(stop, [...files, ...added]);
-        onFiles([...files, ...added]);
+      const checked = (await batch.checkFiles(fresh, amend)).sort((a, b) => a.name.localeCompare(b.name));
+      if (checked.length > 0) {
+        const read = shownPaths;
+        if (read !== null) {
+          const since = checked.map((file) => file.path).filter((path) => !read.includes(path));
+          added = numberAdded(read.length, added, since);
+        }
+        stop = stillListed(stop, [...files, ...checked]);
+        onFiles([...files, ...checked]);
       }
     } catch (e) {
       error = String(e);
@@ -209,7 +262,7 @@
   async function read() {
     if (listed.length === 0) return;
     const stood = draftOpen ? lastRead : null;
-    const troubled = stood ? problemFiles(stood.report) : [];
+    const troubled = stood ? problemInputs(findingsOf(stood)).map((input) => stood.inputs[input].path) : [];
     const paths = listed.map((file) => file.path);
     first = paths.filter((path) => troubled.includes(path));
     reading = true;
@@ -247,6 +300,7 @@
   // opens, warnings or not; otherwise, or when the check failed, the batch stays here.
   async function done(result: batch.ReadResult) {
     latest = null;
+    added = new Map();
     let failed = false;
     if (checkBefore) {
       checking = true;
@@ -324,26 +378,28 @@
   {#snippet readPanel()}
     {#if shown}
       <ReadFindings
-        report={shown.report}
-        repeats={shown.repeats}
-        names={shown.inputs.map((input) => input.name)}
-        latest={reading ? null : (latest?.report ?? null)}
-        canFix={(kind) => !reading && current !== null && stepsOf(kind, current).length > 0}
-        onFix={(kind) => (fixing = kind)}
-        withWarnings={false}
+        {findings}
+        inputs={shown.inputs}
+        {states}
+        fix={{
+          can: (finding) => !reading && current !== null && stepsOf(scopeOf(finding), current).length > 0,
+          waiting: changed ? words.listChangedTitle : null,
+          onFix: (finding) => (fixing = scopeOf(finding)),
+        }}
+        lit={litMarks}
+        {flash}
+        onHover={(mark) => (hover = mark === null ? null : { mark })}
       />
       {#if !reading}
-        <ReadSaved earlier={shown.earlier} {checking} error={checkError} onCheck={check} />
+        <ReadSaved
+          earlier={shown.earlier}
+          {checking}
+          error={checkError}
+          onCheck={check}
+          waiting={changed ? words.listChangedTitle : null}
+        />
       {/if}
       {#if goError}<p class="error">{goError}</p>{/if}
-    {/if}
-  {/snippet}
-
-  {#snippet fileWarningsOf(path: string)}
-    {@const rows = statuses.get(path)?.kind === "reading" ? [] : (warnings.get(path) ?? [])}
-    {#if rows.length > 0}
-      {@const name = shown?.report.files.find((file) => file.path === path)?.name}
-      <FileWarnings {rows} copies={leftOut.filter((copy) => copy.file === name)} />
     {/if}
   {/snippet}
 
@@ -354,18 +410,24 @@
     {error}
     {note}
     {stop}
-    report={shown?.report ?? null}
-    {statuses}
+    {numbers}
+    found={shown ? foundOf : null}
+    {changed}
+    lit={{
+      paths: litPaths,
+      onHover: (path) => (hover = path === null ? null : { path }),
+      onGo: goTo,
+    }}
     reading={reading || (checking && !opened) ? readingProgress : null}
     bind:checkBefore
     after={shown ? readPanel : null}
-    under={shown ? fileWarningsOf : null}
     go={opened && !reading
       ? {
           label: problemsLeft ? words.ignore : words.continue,
-          title: problemsLeft ? words.ignoreTitle : undefined,
-          primary: !problemsLeft,
+          title: changed ? words.listChangedTitle : problemsLeft ? words.ignoreTitle : undefined,
+          primary: !problemsLeft && !changed,
           busy: going,
+          disabled: changed,
           onGo: go,
         }
       : null}
@@ -375,7 +437,7 @@
   />
 
   {#if fixing && current}
-    <FixDialog kind={fixing} result={current} onResult={(next) => (latest = next)} onClose={() => (fixing = null)} />
+    <FixDialog scope={fixing} result={current} onResult={(next) => (latest = next)} onClose={() => (fixing = null)} />
   {/if}
 </main>
 

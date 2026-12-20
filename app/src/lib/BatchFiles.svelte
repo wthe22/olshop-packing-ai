@@ -1,21 +1,35 @@
 <script lang="ts">
-  // A batch's file list: the drop hint with *Add files*, the chosen label PDFs and the foot with
-  // the selection summary, the tick, *Ignore and continue* or *Continue* while a read stands, and *Read
-  // labels*, which reads again. Every row keeps its name, pages, download time and *Remove* in the same
-  // columns; what the read found of a file (*OK*, *3 problems*) and a file that cannot be read stand
-  // after the name in the room it leaves, and a mark opens what to do under it. The file's warnings
-  // stand under its row (`under`), so a file with warnings only says nothing beside its name. A file
-  // that cannot be read greys *Read labels*, and a line under the list says so. After a read, the
-  // files it found nothing in are listed first, those with problems last. While the labels are read
-  // the screen's progress stands in the foot's place. The screen keeps the list and runs the
-  // commands; nothing is read or written here.
+  // A batch's file list: the drop hint with *Add files*, the label PDFs in the order added, and the foot
+  // with the selection summary, the tick, *Ignore and continue* or *Continue* and *Read labels*. Each row
+  // keeps its number, name, pages, download time and *Remove* in the same columns; after the name, at one
+  // x for the list, *OK*, the marks of its findings (going to their line), *Not read* or *Reading*, then
+  // the red mark of a file that cannot be read, which opens what to do and greys *Read labels*. Hovering
+  // a file lights it and its findings. The screen keeps the list and runs the commands.
   import type { Snippet } from "svelte";
   import type { FileCheck, ReadStop } from "../lib/api/batch";
-  import type { ReportView } from "../lib/api/read";
   import { showInFolder } from "../lib/api/start";
-  import { blockedFiles, marker, marksByFile, shownOrder, unfiledLines, type FileStatus } from "./readProblems";
+  import type { FileFound } from "./findingStates";
+  import { blockedFiles, marker, marksByFile, unfiledLines } from "./readProblems";
+  import FindingMark from "./FindingMark.svelte";
   import Icon from "./Icon.svelte";
   import { texts } from "../texts";
+
+  // *Ignore and continue* or *Continue*: grey while the list changed since the read, `title` saying why.
+  interface Go {
+    label: string;
+    title?: string;
+    primary: boolean;
+    busy: boolean;
+    disabled: boolean;
+    onGo: () => void;
+  }
+
+  // The files lit by a hover, by path; a hover on a file, and a press on a mark beside it.
+  interface Lit {
+    paths: string[];
+    onHover: (path: string | null) => void;
+    onGo: (mark: string) => void;
+  }
 
   let {
     listed,
@@ -24,11 +38,12 @@
     error,
     note,
     stop,
-    report,
-    statuses,
+    numbers,
+    found,
+    changed,
+    lit,
     reading,
     after,
-    under,
     go,
     checkBefore = $bindable(),
     onAdd,
@@ -42,18 +57,19 @@
     // The files just dropped that are no PDF, named: they are not listed.
     note: string | null;
     stop: ReadStop | null;
-    // The read shown, for the order of the list; `null` before a read.
-    report: ReportView | null;
-    // What the read found in each file, by its path.
-    statuses: Map<string, FileStatus>;
+    // Each file's number by its path: its place in the read shown, kept when others are taken off.
+    numbers: Map<string, number>;
+    // What the read shown says beside a file, by its path; `null` before a read.
+    found: ((path: string) => FileFound) | null;
+    // The list changed since the read shown: a line under the list says so.
+    changed: boolean;
+    lit: Lit;
     // The progress while the labels are read, in the foot's place; `null` when not reading.
     reading: Snippet | null;
-    // What stands between the list and the foot: the read's problems.
+    // What stands between the list and the foot: the read's findings.
     after: Snippet | null;
-    // What stands under a file's row, by its path: its warnings.
-    under: Snippet<[string]> | null;
     // *Ignore and continue* or *Continue* before *Read labels*, while a read stands.
-    go: { label: string; title?: string; primary: boolean; busy: boolean; onGo: () => void } | null;
+    go: Go | null;
     // The tick beside *Read labels*: the read checks the 7 dates before too.
     checkBefore: boolean;
     onAdd: () => void;
@@ -62,11 +78,10 @@
   } = $props();
 
   const words = texts.readProblems;
-  const found = texts.findings;
-  const marks = $derived(marksByFile(listed, stop));
+  const findings = texts.findings;
+  const marks = $derived(marksByFile(listed, stop, numbers));
   const blocked = $derived(blockedFiles(marks));
   const unfiled = $derived(unfiledLines(stop, listed));
-  const shown = $derived(shownOrder(listed, statuses, report));
   // The files whose marks are open, by path.
   let opened = $state<string[]>([]);
   let showError = $state<string | null>(null);
@@ -99,22 +114,33 @@
 
 {#if listed.length > 0}
   <ul class="files">
-    {#each shown as { file, number } (file.path)}
-      {@const status = statuses.get(file.path)}
+    {#each listed as file (file.path)}
+      {@const status = found?.(file.path) ?? null}
       {@const lines = marks.get(file.path) ?? []}
       {@const blocks = lines.some((mark) => mark.blocks)}
       {@const helps = lines.filter((mark) => mark.help !== "")}
       {@const open = opened.includes(file.path)}
-      <li class:stopped={blocks}>
+      <li
+        class:stopped={blocks}
+        class:lit={lit.paths.includes(file.path)}
+        onmouseenter={() => lit.onHover(file.path)}
+        onmouseleave={() => lit.onHover(null)}
+      >
         <div class="row">
+          <span class="name"><span class="number">{numbers.get(file.path) ?? ""}</span>{file.name}</span>
           <span class="lead">
-            <span class="name"><span class="number">{number}</span>{file.name}</span>
             {#if status?.kind === "ok"}
-              <span class="status">{found.ok}</span>
+              <span class="status">{findings.ok}</span>
             {:else if status?.kind === "reading"}
-              <span class="status">{found.reading}</span>
-            {:else if status?.kind === "problems"}
-              <span class="status bad">{found.problems(status.n)}</span>
+              <span class="status">{findings.reading}</span>
+            {:else if status?.kind === "not_read"}
+              <em class="status">{findings.notRead}</em>
+            {:else if status?.kind === "marks"}
+              <span class="marks">
+                {#each status.marks as one (one.mark)}
+                  <FindingMark {...one} onGo={() => lit.onGo(one.mark)} />
+                {/each}
+              </span>
             {/if}
             {#if lines.length > 0 && helps.length === 0}
               <span class="used">{lines.map((mark) => mark.name).join(" · ")}</span>
@@ -141,7 +167,6 @@
             {/each}
           </dl>
         {/if}
-        {#if under}{@render under(file.path)}{/if}
       </li>
     {/each}
   </ul>
@@ -149,6 +174,9 @@
 
 {#if blocked > 0 && !reading}
   <p class="stopped-line">{words.blocked(blocked)}</p>
+{/if}
+{#if changed && !reading}
+  <p class="changed">{findings.listChanged}</p>
 {/if}
 
 {#if stop?.rules}
@@ -189,7 +217,9 @@
       {texts.repeats.checkBefore}
     </label>
     {#if go}
-      <button class:primary={go.primary} disabled={go.busy} title={go.title} onclick={go.onGo}>{go.label}</button>
+      <button class:primary={go.primary} disabled={go.busy || go.disabled} title={go.title} onclick={go.onGo}
+        >{go.label}</button
+      >
     {/if}
     <button
       class:primary={!go?.primary}
@@ -225,7 +255,12 @@
     margin-bottom: var(--gap);
   }
 
+  /* One grid down the list, so the marks after the names start at one x on every row: the names take
+     the widest one's room, up to half the list. */
   .files {
+    display: grid;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr) 6rem 10rem auto;
+    column-gap: 0.75rem;
     list-style: none;
     margin: 0 0 var(--gap-group);
     padding: 0;
@@ -237,7 +272,17 @@
   }
 
   .files li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     border-bottom: 1px solid var(--border-soft);
+    transition: background 0.1s;
+  }
+
+  /* Lit by a hover on the file or on one of its findings. */
+  .files li.lit {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent-border);
   }
 
   .files li:last-child {
@@ -247,14 +292,13 @@
   /* The same columns on every row, marks or not. */
   .row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 6rem 10rem auto;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: 0.75rem;
     padding: 0.45rem 0.75rem;
   }
 
-  /* The number hangs in the lead's left room, so a wrapped name and the lines after it stand under the
-     name, not under the number. */
+  /* What the read found, then a file's own marks, after the name. */
   .lead {
     display: flex;
     flex-wrap: wrap;
@@ -262,20 +306,31 @@
     column-gap: 0.75rem;
     row-gap: 0.15rem;
     min-width: 0;
-    padding-left: 1.5rem;
   }
 
+  /* The number hangs in the name's left room, so a wrapped name stands under the name. */
   .name {
+    min-width: 0;
+    padding-left: 2.1rem;
     overflow-wrap: anywhere;
   }
 
-  /* The file's number, which the lines about repeats and problems name. */
+  /* The file's number, which the findings' lines name. */
   .number {
     display: inline-block;
-    width: 1.5rem;
-    margin-left: -1.5rem;
+    width: 2.1rem;
+    margin-left: -2.1rem;
+    padding-right: 0.6rem;
     color: var(--text-muted);
+    text-align: right;
     font-variant-numeric: tabular-nums;
+  }
+
+  .marks {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
   }
 
   /* What the read found in the file: muted when nothing, the number of problems red. */
@@ -283,11 +338,6 @@
     color: var(--text-muted);
     font-size: 0.9rem;
     white-space: nowrap;
-  }
-
-  .status.bad {
-    color: var(--danger);
-    font-weight: 600;
   }
 
   .pages {
@@ -335,6 +385,7 @@
   }
 
   .problems {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 0.2rem 1rem;
@@ -357,6 +408,10 @@
   .stopped-line {
     margin: -0.25rem 0 0.75rem;
     color: var(--danger);
+  }
+
+  .changed {
+    margin: calc(-1 * var(--gap)) 0 var(--gap-group);
   }
 
   /* A rules file that does not load: the file, its line as written, why, and what to do. */

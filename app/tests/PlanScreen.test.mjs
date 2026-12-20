@@ -170,7 +170,7 @@ test("the shops of the batch with their orders, and the input PDFs' fold opening
   ]);
 });
 
-test("the problems left are ignored, with no Fix; the warnings are counted, and a row opens its table", async () => {
+test("the problems left are ignored, with no Fix; the warnings are counted, marked and tagged, and a line opens its table", async () => {
   useBackend({});
   const report = {
     summary: [
@@ -181,7 +181,6 @@ test("the problems left are ignored, with no Fix; the warnings are counted, and 
       {
         path: "C:/labels/1.pdf",
         name: "labels_1.pdf",
-        same_orders_as: [],
         used_in: [],
         rows: [
           { pages: [2, 2], order_id: "580000000000000001", what: [{ kind: "no_tracking_id" }] },
@@ -195,7 +194,10 @@ test("the problems left are ignored, with no Fix; the warnings are counted, and 
   assert.ok(screen.getByText(texts.findings.warningsHead));
   assert.equal(screen.queryByRole("button", { name: texts.findings.fix }), null);
   assert.equal(screen.queryByText("580000000000000001"), null, "folded at first");
-  await fireEvent.click(button(texts.findings.row.no_tracking_id(1)));
+  const marks = [...document.querySelectorAll(".line .chip")].map((mark) => mark.textContent);
+  assert.deepEqual(marks, ["P1", "W1"]);
+  assert.ok(document.querySelector(".line .tag").textContent.endsWith("labels_1.pdf"), "its file");
+  await fireEvent.click(button(texts.findings.finding({ kind: "no_tracking_id", count: 1, batches: [], left: [] })));
   assert.ok(screen.getByText("580000000000000001"));
 });
 
@@ -237,7 +239,7 @@ test("the dates before, last under the groups: not checked, none when nothing wa
   assert.deepEqual(last, ["580000000000000105", texts.repeats.earlierDiffers("courier", texts.repeats.earlierEvery)]);
 });
 
-test("the copies left out are a warning under the groups whose row opens a table", async () => {
+test("the copies left out are a warning under the groups whose line opens a table", async () => {
   const copy = (n, page_start) => ({ copy: n, file: 1, page_start, page_end: page_start, courier: null, tracking_id: null });
   const repeat = {
     order_id: "580000000000000102",
@@ -250,7 +252,7 @@ test("the copies left out are a warning under the groups whose row opens a table
   const other = { ...repeat, order_id: "580000000000000099", copies: [copy(1, 1), copy(2, 3)] };
   const report = { summary: [{ kind: "repeats", count: 2, batches: [] }], files: [] };
   draw({ read: read({ repeats: [repeat, other], report }) });
-  const fold = button(texts.findings.row.repeats(2));
+  const fold = button(texts.findings.finding({ kind: "repeats", count: 2, batches: [], left: [1] }));
   assert.equal(screen.queryByText("p. 4", { exact: false }), null, "folded at first");
   const groups = screen.getAllByRole("table")[0];
   assert.ok(groups.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING, "under the groups");

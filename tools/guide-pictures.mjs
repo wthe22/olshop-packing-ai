@@ -136,7 +136,7 @@ try {
   // The repeats stay on the file list: the copies that print the same, a warning with its table open,
   // and order 103, which waits for a pick.
   await until(shows("fixed: read again"));
-  await click("repeated copies left out");
+  await click("1 order repeated");
   await wait(400);
   await picture("03-repeats.png");
   await click("Fix");
