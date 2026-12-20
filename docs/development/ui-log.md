@@ -24,7 +24,7 @@ a review. **Why a look was needed:**
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
-| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 3 | job, lost | Looks 2 and 3 on mock-ups, nothing built: three arrangements shown 2026-12-20; waits for the owner's pick |
+| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 4 | job, lost | **Failure (4 looks).** Looks 2 to 4 on mock-ups, nothing built: A with *P1* / *W1* and a sign for solved shown 2026-12-20; waits for the owner's look |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
@@ -240,6 +240,28 @@ starting at a different place in each read; what the page goes against stood at 
 only an easy set of 12 files (a set of 30 added, with a chain of five files and a file in eight findings).
 Left for the owner's look: with 30 files the findings start two screens under the first file in A and B; C
 shows both at once but loses the download time and is A on a narrow window.
+
+Look 4 (2026-12-20), on the three: *"i think view A is okay, B is hard to check, C makes layout looks weird"*;
+*"i want to try using P1 for problem 1, W1 for warning 1"*; *"try to add tick or whatever sign as an indicator
+that its solved or something? color only is not really good"*, then *"or maybe strikethrough instead of tick?"*.
+On the examples: *"12 or 30, then a single pdf with 8 problems. this is not good for examples. very
+unrealistic ... lean toward real view ill most likely see (both in dev or prod)"*. On the box "It goes
+against": *"this feature is still WIP. there is no such thing as against. there is just, fits or did not / no
+longer fit well"*. Causes: wish (the marks, the sign), hard data the wrong way (a pile-up no read has), words
+(the box). What was shown, a mock-up: A alone with *P1* / *W1*; four sets sized from counts of 321 real reads
+(the usual 2 files, the hardest 5, one case of 3, all 35 cases); steps Read labels, × on a file, Fix, Add a
+file, Read labels again. The agent's choices: a finding solved by × or by **Fix** stays until the next read
+with a ✓ and grey on its mark, and strikethrough means only a file name taken off (the reviewer's "one sign
+per meaning"; strikethrough on the mark is on a switch for the owner to compare, the two-letter marks are hard
+to read struck); a finding that still holds for the files left stays as it is with the one file crossed out;
+an added file takes the next number never used and says *Not read*; **Fix** at one place on every row and the
+marks at one left edge. Going on after a change of the list waits for **Read labels**, as today, no longer
+asked.
+
+The reviewer's pass on look 4's page: fixed, an added file's number shown as "undefined"; the main button
+changing place between steps; the wider ✓ mark pushing a solved row out of its columns; an × inside a
+taken-off file's tag that read as a button; file names in the tags cut where they differ. Left for the
+owner's look: with 35 files the findings start more than a screen under the first file.
 
 ## Flow diagrams
 
