@@ -22,7 +22,7 @@ or fewer is the goal; four or more is a failure. **Why a look was needed:**
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
-| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 1 | job | Look 1: the warnings under each file (alpha.5); waits for the owner's look |
+| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 3 | job, lost | Looks 2 and 3 on mock-ups, nothing built: three arrangements shown 2026-12-20; waits for the owner's pick |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
@@ -212,6 +212,32 @@ pressable (D-UI-49); the tick and **Check** both for the dates before (D-UI-47).
 change: a file's problem count against the card's (a file counts each order once, the card each kind).
 Left for the owner's look: many warnings push the Problems card down; folding them behind *4 warnings ▸* would
 undo "below each pdf".
+
+Look 2 (2026-12-20), on alpha.5 with the owner's test files: *"i find it odd that 2 files that causes the
+warning is written as 1st pdf ok, 2nd pdf warning ... they should be mentioned together, grouped together"*,
+and *"removing a pdf automatically remove all warnings and problems ... this is a disaster"*. Causes: job (a
+finding about several files was drawn under the later file only) and lost (the lines of the other files went
+with any change of the list, against D-UI-33, since alpha.1). What was shown, a mock-up and no build: the
+files that share an order standing together in the list with one line under them, and a change of the list
+keeping every line still true. The agent's choice.
+
+Look 3 (2026-12-20), on that mock-up: *"i think the proposal isnt good enough yet. how about trying to put N
+warnings (warning #1, #2 .etc) beside the pdf. order may follow original pdf order then. then warnings goes
+below the pdfs. if pdfs are removed, the warning stays but greyed out"*. Cause: job. The same part sent back
+twice, so three arrangements in one message, a mock-up on 12 and on 30 files: A, the owner's (a mark *#n*
+beside each file, the findings under the list, each naming its files); B, the agent's (no second numbers: a
+count beside the file, each finding starting with its files' numbers); C, the agent's (A with the findings
+beside the files). In all three, the agent's choices: problems numbered with the warnings; one finding per
+set of files, so a chain is several findings and needs no grouping; a finding that names a file taken off
+turns grey with that file crossed out; a file added says *Not read*; **Fix** and going on wait for **Read
+labels**, as today (asked as Q1).
+
+The reviewer's pass on the three: fixed, the marks read as file numbers (now *#n*); three looks for a file
+taken off (now one); two wordings for repeated orders (now one, ending in *left out*); the words and **Fix**
+starting at a different place in each read; what the page goes against stood at the bottom (now beside Q1);
+only an easy set of 12 files (a set of 30 added, with a chain of five files and a file in eight findings).
+Left for the owner's look: with 30 files the findings start two screens under the first file in A and B; C
+shows both at once but loses the download time and is A on a narrow window.
 
 ## Flow diagrams
 
