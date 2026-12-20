@@ -22,7 +22,10 @@ first unfinished task, its file in `docs/development/plan/`, is the work), then 
   session while requested work is unbuilt.
 - **Ask at once.** A choice only the owner can make is asked in chat the moment it is found (options and a
   recommended default), before building on it, never picked silently; the answer goes into `decisions/`.
-  `questions/` only keeps a question the owner leaves unanswered.
+  `questions/` only keeps a question the owner leaves unanswered. An answer about how a feature still in
+  work looks or behaves is kept in that feature's entry in the
+  [UI log](docs/development/ui-log.md) and gets its D- number when the owner accepts the built feature;
+  an answer about stored data is numbered at once.
 - **Fit, not rules.** What the owner said about a screen, a flow, a wording or a schema is an idea that
   fitted a need at one place, not a rule; a feature still in work has nothing fixed. Every design and every
   review starts from what the job needs at this place. An earlier idea or decision fits, does not fit or no
