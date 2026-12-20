@@ -24,7 +24,7 @@ a review. **Why a look was needed:**
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
-| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 4 | job, lost | **Failure (4 looks).** Looks 2 to 4 on mock-ups, nothing built: A with *P1* / *W1* and a sign for solved shown 2026-12-20; waits for the owner's look |
+| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 5 | job, lost | **Failure (5 looks).** Looks 2 to 5 on mock-ups; look 5 accepted the design with the solved lines struck through. Built in alpha.6, 2026-12-20; the built screen waits for the owner's look |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
@@ -262,6 +262,19 @@ The reviewer's pass on look 4's page: fixed, an added file's number shown as "un
 changing place between steps; the wider ✓ mark pushing a solved row out of its columns; an × inside a
 taken-off file's tag that read as a button; file names in the tags cut where they differ. Left for the
 owner's look: with 35 files the findings start more than a screen under the first file.
+
+Look 5 (2026-12-20), on the page with the sign for solved on a switch: *"i think strikethrough looks more
+natural. the design is already good. we can start building it"*. Accepted on the mock-up: a solved finding
+has its mark and its words struck through, grey, with no tick.
+
+Built in 0.11.0-alpha.6 (2026-12-20), not yet seen by the owner. What differs from the page: **Fix** is grey
+after a change of the list, so a fix comes before ×; *All n orders* counts every order the set's files hold.
+Pictures of the built screen were taken on made-up files only: five files through all the steps, and the 35
+cases in a data folder with no accounts, where every file adds a line *1 order from a shop with no account*
+(about 30 lines no read of the owner's has). The reviewer's points left for the owner's look: one line per
+file for the same shop; the cards are long with 35 files; the numbers change at **Read labels**; every
+**Fix** goes grey after any change of the list; a struck dark mark is faint. No D- number yet: the answers
+stay here until the owner accepts the built screen.
 
 ## Flow diagrams
 
