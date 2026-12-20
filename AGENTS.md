@@ -55,7 +55,8 @@ first unfinished task, its file in `docs/development/plan/`, is the work), then 
   requested change to that data, in one build with its migration. The app never migrates on its own, and
   read-only writes nothing ([D-APP-33](docs/software-design/decisions/app.md)). A schema changes only in an
   alpha build: from a version's first beta on, a needed change goes to the next version's alpha
-  ([D-APP-67](docs/software-design/decisions/versions.md)).
+  ([D-APP-67](docs/software-design/decisions/versions.md)). Within the alphas a file's schema number is
+  raised once; a later alpha's change keeps it and has no migration of its own.
 - **Confidential:** `samples/`, `work/` and `tmp/` are real data. Never commit them; never copy a real ID,
   name, phone number or address into code, tests, docs or commit messages. Use made-up values
   (`JY0000001234`, `580000000000000001`).

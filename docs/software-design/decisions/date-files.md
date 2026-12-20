@@ -3,6 +3,28 @@
 When a date's files are changed, missing or older than this version. The files themselves are
 [D-APP-39](app.md); the step that puts their values right is [21 Check and Fix](../workflow/05-after-save.md#21-check-and-fix).
 
+## D-APP-72 — `summary.toml` keeps no items; they are read from `order-contents.csv`
+
+**Decision.** (v0.11, in alpha; `summary.toml` stays 1.0.)
+1. An order content in `summary.toml` keeps its number, its orders and its first output page; its items are
+   no longer copied there. The Summary screen, its PDF and Stats read a content's items from the date's
+   `order-contents.csv` by its number. Every count stays as it was.
+2. The picking list stays in `summary.toml` as it is, until the owner decides
+   ([Q-APP-34](../questions/app.md)).
+3. No new schema number and no migration ([D-APP-67](versions.md)): a `summary.toml` written by alpha.4 to
+   alpha.6 still holds the items; they are passed over, and the next change of its date writes the file
+   without them.
+
+**Why.** On the busiest migrated date the copied items were 1,351 of `summary.toml`'s 4,011 lines. The
+owner's words (2026-12-20): "summary.toml becomes too bloated with order contents and picking list. i think
+it should read from order-contents.csv"; then "probably just remove order contents for now for cheap fix.
+picking list will not be touched for now", and "what i mean is just schema change. nothing to do with how
+app counts. just how it reads (from where)". Built without a draft at the owner's "cheap fix": it only
+takes a copy out.
+
+**Applies to.** [files](../data/files.md#summarytoml), [Stats](../ui/range-summary.md),
+[Summary](../ui/summary.md). It changes D-APP-71 point 1 (`summary.toml` holds every count, not the items).
+
 ## D-APP-71 — A date is six files; Fix puts values right and never what was printed
 
 **Decision.** (v0.11, the date files' migration to `day.toml` 4.0.)

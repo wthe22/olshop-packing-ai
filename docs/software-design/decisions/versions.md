@@ -163,9 +163,16 @@ in an alpha build of a version. From its first beta on, a version changes no sch
 then is planned for the next version, built in its alpha, with every other change to that file in one
 migration. Only the owner's words in chat make an exception.
 
+Within a version's alphas a file's schema number is raised once, from the last release's; a later alpha's
+change to that file keeps the number and has no migration of its own, because the owner's data migrates
+only from the first beta. A date written by an earlier alpha is read as it is, or migrated again from a copy
+of the released version's data.
+
 **Why.** The owner's words (2026-12-17): "breaking schema changes are only allowed on alpha versions.
 normally beta or higher shouldnt change schema. if any schema changes is needed, it would be strongly
 recommended to do it at the next version, usually at alpha". It came with the warnings kept as text in
-`day.toml`, found in v0.10.0-beta.2 and left for v0.11 ([Q-APP-31](../questions/app.md)).
+`day.toml`, found in v0.10.0-beta.2 and left for v0.11 ([Q-APP-31](../questions/app.md)). The second
+paragraph: the owner's words (2026-12-20), "dont bump version. i would prefer to bump version once only
+while still in alpha. prod only migrates at beta (so far)".
 
 **Applies to.** [development › Rules](../../development/README.md#rules), [AGENTS.md](../../../AGENTS.md).

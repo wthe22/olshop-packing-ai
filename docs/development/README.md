@@ -63,7 +63,9 @@ push after each task, the handoff. This file adds the rules of the build itself.
 - **A schema changes only in an alpha.** A breaking change to a saved file's schema is built only in an
   alpha build; from the first beta on, no schema changes. One found then goes to the next version's alpha
   with every other change to that file, unless the owner says otherwise in words
-  ([D-APP-67](../software-design/decisions/versions.md)).
+  ([D-APP-67](../software-design/decisions/versions.md)). Within the alphas a file's schema number is raised
+  once, from the last release's; a later alpha's change to it keeps the number and has no migration of its
+  own, because the owner's data migrates only from the first beta.
 
 ## Repository layout
 
