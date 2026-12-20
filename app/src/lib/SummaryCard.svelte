@@ -98,6 +98,16 @@
     font-weight: 600;
   }
 
+  /* A count's share of all beside it, quieter than the count. */
+  .part :global(.share) {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    font-weight: 400;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
   /* The muted line under a head that says how labels are ordered: a group's, a sort rule's. */
   .part :global(.label-order) {
     margin: 0;

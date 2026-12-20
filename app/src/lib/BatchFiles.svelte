@@ -14,7 +14,7 @@
   import Icon from "./Icon.svelte";
   import { texts } from "../texts";
 
-  // *Ignore and continue* or *Continue*: grey while the list changed since the read, `title` saying why.
+  // *Ignore and continue* or *Continue*: grey while a file listed is not read, `title` saying why.
   interface Go {
     label: string;
     title?: string;
@@ -40,7 +40,7 @@
     stop,
     numbers,
     found,
-    changed,
+    unread,
     lit,
     reading,
     after,
@@ -61,8 +61,9 @@
     numbers: Map<string, number>;
     // What the read shown says beside a file, by its path; `null` before a read.
     found: ((path: string) => FileFound) | null;
-    // The list changed since the read shown: a line under the list says so.
-    changed: boolean;
+    // The files listed that the batch does not hold, added since the read: a line under the list says
+    // so, and going on waits for **Read labels**.
+    unread: number;
     lit: Lit;
     // The progress while the labels are read, in the foot's place; `null` when not reading.
     reading: Snippet | null;
@@ -175,8 +176,8 @@
 {#if blocked > 0 && !reading}
   <p class="stopped-line">{words.blocked(blocked)}</p>
 {/if}
-{#if changed && !reading}
-  <p class="changed">{findings.listChanged}</p>
+{#if unread > 0 && !reading}
+  <p class="unread">{findings.unread(unread)}</p>
 {/if}
 
 {#if stop?.rules}
@@ -410,7 +411,7 @@
     color: var(--danger);
   }
 
-  .changed {
+  .unread {
     margin: calc(-1 * var(--gap)) 0 var(--gap-group);
   }
 

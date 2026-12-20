@@ -11,6 +11,7 @@
 
   let {
     repeats,
+    fileNumber,
     busy,
     error,
     onPick,
@@ -18,6 +19,8 @@
   }: {
     // The read's repeated orders as they now are.
     repeats: RepeatView[];
+    // The number the list gives the batch's file at a place (from 1).
+    fileNumber: (file: number) => number;
     busy: boolean;
     error: string | null;
     // A copy picked, or `null` to leave every copy of the order out.
@@ -58,7 +61,7 @@
             checked={order.picked && order.kept === copy.copy}
             onchange={() => onPick(order.order_id, copy.copy)}
           />
-          <span>{words.copy(copy.file, copy.page_start)}</span>
+          <span>{words.copy(fileNumber(copy.file), copy.page_start)}</span>
           <span>{copy.courier ?? ""}</span>
           <span class="id">{copy.tracking_id ?? ""}</span>
         </label>

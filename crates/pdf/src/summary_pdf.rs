@@ -18,8 +18,8 @@ use pdfium_render::prelude::Pdfium;
 
 use crate::PdfError;
 use crate::facts::{
-    Columns, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, Row, TEXT_RIGHT, TEXT_X, count, draw_bar,
-    draw_rows, draw_rule, draw_section, keep_together, kept_lines, new_page,
+    Columns, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, Row, SHARE_W, TEXT_RIGHT, TEXT_X, count,
+    draw_bar, draw_rows, draw_rule, draw_section, keep_together, kept_lines, new_page, share,
 };
 use crate::page::emit::{emit, header_ops};
 use crate::page::fonts::{FONT_DIR, Font};
@@ -99,6 +99,7 @@ pub fn summary_view(facts: &SummaryFacts<'_>) -> SummaryView {
             .chain(groups)
             .chain(Part::picks(PICKS_HEADING, content::picks([record])))
             .collect(),
+        shares: false,
     }
 }
 
@@ -283,12 +284,18 @@ pub fn write_view(
                 if let Some(line) = label_order {
                     draw_note(&mut builder, line, &measure);
                 }
+                let at = ContentColumns {
+                    items_x: columns.text,
+                    total: (view.shares).then(|| rows.iter().map(|row| row.orders as u64).sum()),
+                };
                 for row in rows {
-                    draw_content(&mut builder, row, columns.text, &measure, heading);
+                    draw_content(&mut builder, row, at, &measure, heading);
                 }
                 builder.y += GAP_BELOW_SECTION;
             }
-            Part::Picks { heading, rows } => draw_picks(&mut builder, heading, rows, &measure),
+            Part::Picks { heading, rows } => {
+                draw_picks(&mut builder, heading, rows, view.shares, &measure)
+            }
         }
     }
 
@@ -324,17 +331,27 @@ fn draw_note(builder: &mut Builder<'_, '_>, text: &str, measure: &Measure<'_>) {
     builder.y += RULE_GAP;
 }
 
-/// One order content: its number, its items from `x`, each wrapped at spaces, and its number of
-/// orders at the right; a content that does not fit starts on the next page under its section's
-/// bar.
+/// Where an order content's items start, and the orders of every content when each prints its
+/// share of them.
+#[derive(Clone, Copy)]
+struct ContentColumns {
+    items_x: f32,
+    total: Option<u64>,
+}
+
+/// One order content: its number, its items, each wrapped at spaces, and its number of orders at the
+/// right, its share of all orders just before it when the summary prints shares; a content that does
+/// not fit starts on the next page under its section's bar.
 fn draw_content(
     builder: &mut Builder<'_, '_>,
     content: &ContentRow,
-    x: f32,
+    at: ContentColumns,
     measure: &Measure<'_>,
     heading: &str,
 ) {
-    let width = TEXT_RIGHT - COUNT_W - x;
+    let x = at.items_x;
+    let share_w = at.total.map_or(0.0, |_| SHARE_W);
+    let width = TEXT_RIGHT - COUNT_W - share_w - x;
     let lines: Vec<String> = content
         .items
         .iter()
@@ -372,6 +389,19 @@ fn draw_content(
         },
         COUNT_W,
     );
+    if let Some(total) = at.total {
+        builder.cell_right(
+            Cell {
+                x: TEXT_RIGHT + CELL_MARGIN - COUNT_W - SHARE_W,
+                y: top,
+                h: ROW_H,
+                size_pt: ROW_PT,
+                font: Font::Arial,
+                text: &share(content.orders as u64, total),
+            },
+            SHARE_W,
+        );
+    }
     draw_rule(builder, top + height);
 }
 

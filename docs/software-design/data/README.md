@@ -60,7 +60,7 @@ six that `day.toml` does not name is the owner's. A change is carried out in `wo
 | File | Kind | Written | Read for |
 |---|---|---|---|
 | `day.toml`, `pages.csv`, `order-contents.csv`, `problems.toml` | **Truth** | Each that differs, at every commit ([save](save.md)) | Every decision, the screens, the owner and other programs |
-| `summary.toml` | Counts kept for speed | Every commit that changes them | The panel's count of a date's orders |
+| `summary.toml` | Counts kept for speed | Every commit that changes them | The panel's count of a date's orders, Stats |
 | `checksum.toml` | Hashes | Every commit that changes `pages.csv`, `order-contents.csv` or `problems.toml` | Naming a file changed outside the program |
 | `{batch} Input {pdf} {short hash}.pdf` | Inputs | Copied into the working folder at save, moved in after the switch; taken out by an undo | Reading, amend, Check data's **Check** and **Fix**, the migration, a missing output, the verifier |
 | The group PDFs | Outputs | Made in the working folder, verified, moved in after the switch | Printing |

@@ -269,6 +269,16 @@ pub(super) fn read_again(
     open.draft
         .reclassify(workflows)
         .map_err(|error| error.to_string())?;
+    changed(state, open, workflows)
+}
+
+/// The read as it now is, once the draft's copies changed: the pictures of logos new to it drawn
+/// and the plan applied.
+pub(super) fn changed(
+    state: &AppState,
+    open: &mut OpenDraft,
+    workflows: &Workflows,
+) -> Result<ReadResult, String> {
     draw_new_pictures(state, open);
     open.apply_plan();
     state.with_data(|data| {

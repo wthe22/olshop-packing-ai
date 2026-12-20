@@ -37,6 +37,7 @@ fn written(tag: &str, picks: Vec<Pick>) -> Option<Vec<Vec<Drawn>>> {
             heading: PICKS_HEADING.into(),
             rows: picks,
         }],
+        shares: false,
     };
     write_view(&pdfium, &path, &view, "09:12").expect("write the picks");
     let doc = pdfium.load_pdf_from_file(&path, None).expect("open it");

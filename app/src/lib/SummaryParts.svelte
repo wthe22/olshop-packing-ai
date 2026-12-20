@@ -18,6 +18,7 @@
     from = "",
     to = "",
     onOpenDate = () => {},
+    shares = false,
   }: {
     parts: SummaryPart[];
     order: SummaryOrder;
@@ -27,6 +28,9 @@
     from?: string;
     to?: string;
     onOpenDate?: (day: string) => void;
+    // Each item's units and each content's orders with their share of all (the summary of several
+    // dates).
+    shares?: boolean;
   } = $props();
 
   // The parts in rows: one part, or two counts beside each other.
@@ -60,9 +64,10 @@
       rows={part.rows}
       sort={order.contents}
       onSort={onSortContents}
+      {shares}
     />
   {:else}
-    <SummaryPicks heading={part.heading} rows={part.rows} sort={order.picks} onSort={onSortPicks} />
+    <SummaryPicks heading={part.heading} rows={part.rows} sort={order.picks} onSort={onSortPicks} {shares} />
   {/if}
 {/snippet}
 

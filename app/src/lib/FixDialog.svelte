@@ -24,12 +24,16 @@
   let {
     scope,
     result,
+    fileNumber,
     onResult,
     onClose,
   }: {
     scope: FixScope;
-    // The read as it is when the fix opens: the fixes given since the list's read in it.
+    // The read as it is when the fix opens: the fixes given and the files taken off since the list's
+    // read in it.
     result: batch.ReadResult;
+    // The number the list gives the batch's file at a place (from 1), which a file taken off shifts.
+    fileNumber: (file: number) => number;
     // An answer's read: the batch as it now is.
     onResult: (result: batch.ReadResult) => void;
     onClose: () => void;
@@ -249,7 +253,7 @@
 {:else if step?.kind === "shops"}
   <ShopPrompt prompt={shopsIn(scope, latest)} {onClose} onSave={saveShops} />
 {:else if step?.kind === "picks"}
-  <RepeatPicks repeats={picksIn(scope, latest)} {busy} {error} onPick={pickCopy} {onClose} />
+  <RepeatPicks repeats={picksIn(scope, latest)} {fileNumber} {busy} {error} onPick={pickCopy} {onClose} />
 {/if}
 
 <style>

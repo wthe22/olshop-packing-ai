@@ -30,8 +30,8 @@ pub use day::{
     DAY_TOML, DAY_TOML_SCHEMA, Damage, Day, GroupSummary, InputSummary, LiveBatch, Numbered,
     ORDER_CONTENTS_CSV, ORDER_CONTENTS_CSV_SCHEMA, ORDER_CONTENTS_TOML, ORDERS_CSV, PAGES_CSV,
     PAGES_CSV_SCHEMA, PROBLEM_TYPES, PROBLEMS_TOML, PROBLEMS_TOML_SCHEMA, PageCount, RECORD_FILES,
-    SUMMARY_TOML, SUMMARY_TOML_SCHEMA, ShopSummary, SummaryToml, VERIFIER_TYPES, read_date_summary,
-    read_day_head, read_summary, unseal,
+    SUMMARY_TOML, SUMMARY_TOML_SCHEMA, ShopSummary, SummaryToml, VERIFIER_TYPES,
+    read_date_contents, read_date_summary, read_day_head, read_summary, unseal,
 };
 pub use error::StoreError;
 pub use files::{folder_size, sha256_of};

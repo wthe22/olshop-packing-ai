@@ -128,6 +128,22 @@ pub(crate) fn count(n: usize, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
 }
 
+/// The width of a share's column beside its number: `100.0%` and the room before it.
+pub(crate) const SHARE_W: f32 = 16.0;
+
+/// `n`'s share of `total` to a tenth of a percent, a half rounded up as the Stats page does:
+/// `12.4%`, `0.3%`, `<0.1%` for a share too small to show.
+pub(crate) fn share(n: u64, total: u64) -> String {
+    let tenths = match total {
+        0 => 0,
+        total => (2 * n * 1000 + total) / (2 * total),
+    };
+    match (tenths, n) {
+        (0, 1..) => "<0.1%".to_string(),
+        _ => format!("{}.{}%", tenths / 10, tenths % 10),
+    }
+}
+
 pub(crate) fn new_page(builder: &mut Builder<'_, '_>) {
     builder.pages.push(Vec::new());
     builder.y = BODY_TOP;

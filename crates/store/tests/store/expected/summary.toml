@@ -37,11 +37,6 @@ content_id = 2
 order_count = 1
 first_output_page = 1
 
-[[batches.1.shops.groups.order_contents.items]]
-name = "Spion Beat"
-variant = ""
-quantity = 2
-
 [[batches.1.shops.left_out]]
 type = "repeat"
 page_count = 1
@@ -71,9 +66,3 @@ order_count = 2
 content_id = 1
 order_count = 2
 first_output_page = 1
-
-[[batches.1.shops.groups.order_contents.items]]
-name = "Sepatu Standar Samping Motor | Pelindung Rantai"
-variant = "honda"
-quantity = 1
-sku = "SELL-SEP-01"

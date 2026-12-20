@@ -52,7 +52,7 @@ const fit = (orders, asked, tracking_id = null) => ({
 // The Fix of a problem of `kind` in the first file, opened on `result`: the reads its answers came back with.
 function draw(result, kind) {
   const done = [];
-  render(FixDialog, { scope: { kind, files: [0], orders: [] }, result, onResult: (read) => done.push(read), onClose: () => {} });
+  render(FixDialog, { scope: { kind, files: [0], orders: [] }, result, fileNumber: (file) => file, onResult: (read) => done.push(read), onClose: () => {} });
   return done;
 }
 

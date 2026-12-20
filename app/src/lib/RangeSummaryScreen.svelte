@@ -123,6 +123,7 @@
           from={shown.from}
           to={shown.to}
           {onOpenDate}
+          shares={shown.view.shares}
         />
       {/if}
     </div>

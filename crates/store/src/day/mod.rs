@@ -26,7 +26,7 @@ use crate::StoreError;
 
 pub use checksum_toml::CHECKSUM_TOML_SCHEMA;
 pub(crate) use checksum_toml::named as checksum_named;
-pub use contents_csv::ORDER_CONTENTS_CSV_SCHEMA;
+pub use contents_csv::{ORDER_CONTENTS_CSV_SCHEMA, read_date_contents};
 pub use day_toml::DAY_TOML_SCHEMA;
 pub use numbered::Numbered;
 pub use pages_csv::PAGES_CSV_SCHEMA;

@@ -1,7 +1,8 @@
-// What a read found, one finding a kind for one set of files: a kind about one file a finding per
-// file, repeated orders one per set of files (three files sharing an order its own beside the two-file
-// ones, files holding the same orders "All n orders"), the problems P1 … and warnings W1 … numbered by
-// the first file they name; each finding's words and table; and the files a read again reads first.
+// What a read found, one finding a kind for one set of files: a problem about one file a finding per
+// file, a warning about one file one finding per kind naming every file that has it, repeated orders
+// one per set of files (three files sharing an order its own beside the two-file ones, files holding
+// the same orders "All n orders"), the problems P1 … and warnings W1 … numbered by the first file they
+// name; each finding's words and table; and the files a read again reads first.
 //
 // Run in `app/`: `npm test`.
 
@@ -68,6 +69,51 @@ test("a kind about one file is a finding per file; problems and warnings are num
   assert.deepEqual(problemInputs(findings), [1, 2], "a read again reads b and c first");
 });
 
+test("a warning kind in several files is one finding naming them all; a problem stays one per file", () => {
+  // a.pdf: an order with no ship-by date and no packing list; b.pdf: 2 pages with no Order ID and an
+  // order with no packing list saved in batch 1; c.pdf: a page with no Order ID, an order with no
+  // ship-by date and no packing list, and one with no packing list saved in batch 2.
+  const many = {
+    report: {
+      summary: [],
+      files: [
+        file("a.pdf", [order([1, 1], "580000000000000003", { kind: "no_ship_by" }, { kind: "no_slip" })]),
+        file("b.pdf", [
+          order([1, 2], null, { kind: "not_read", reason: "no_order_id" }),
+          order([3, 3], "580000000000000001", { kind: "no_slip" }, { kind: "saved_in", batch: 1 }),
+        ]),
+        file("c.pdf", [
+          order([1, 1], null, { kind: "not_read", reason: "no_order_id" }),
+          order([2, 2], "580000000000000002", { kind: "no_ship_by" }, { kind: "no_slip" }),
+          order([3, 3], "580000000000000004", { kind: "no_slip" }, { kind: "saved_in", batch: 2 }),
+        ]),
+      ],
+    },
+    repeats: [],
+    inputs: [],
+  };
+  const findings = findingsOf(many);
+  assert.deepEqual(shown(findings), [
+    ["P1", "2 pages with no Order ID", [2]],
+    ["P2", "1 page with no Order ID", [3]],
+    ["W1", "2 orders with no ship-by date read", [1, 3]],
+    ["W2", "4 orders with no packing list", [1, 2, 3]],
+    ["W3", "2 orders saved in batch 1 and 2, left out", [2, 3]],
+  ]);
+  const table = (mark) => findings.find((finding) => finding.mark === mark).lines.map((line) => [line.order, line.file, line.detail]);
+  assert.deepEqual(table("W2"), [
+    ["580000000000000003", "a.pdf", null],
+    ["580000000000000001", "b.pdf", null],
+    ["580000000000000002", "c.pdf", null],
+    ["580000000000000004", "c.pdf", null],
+  ], "file by file, as the tags, then by Order ID");
+  assert.deepEqual(table("W3"), [
+    ["580000000000000001", "b.pdf", "batch 1"],
+    ["580000000000000004", "c.pdf", "batch 2"],
+  ], "two batches: each line says its own");
+  assert.equal(findings.find((finding) => finding.mark === "W2").orders.length, 4, "every file's Order IDs");
+});
+
 test("a finding's table: its orders or pages, and what more is known under the kind's head", () => {
   const findings = findingsOf(read);
   const lines = (kind) => findings.find((finding) => finding.kind === kind).lines;
@@ -129,9 +175,11 @@ test("files holding the same orders: all of them repeated; copies that differ ar
   assert.deepEqual(findingsOf(keptSaved), [], "batch 1's copy kept: the order is its file's saved-earlier finding");
 });
 
-test("a finding is the same in two reads of the same files by its kind and files", () => {
+test("a finding is the same in two reads by its kind and its files' paths, of those kept", () => {
   const [p1] = findingsOf(read);
-  assert.equal(findingKey(p1), "no_order_id|1|");
+  const paths = ["C:/a.pdf", "C:/b.pdf"];
+  assert.equal(findingKey(p1, paths), "no_order_id|C:/b.pdf|");
+  assert.equal(findingKey(p1, paths, (input) => input !== 1), "no_order_id||", "its file not kept");
 });
 
 test("the clues of an unknown courier, a page that is no label and no ship-by date are said in the table", () => {

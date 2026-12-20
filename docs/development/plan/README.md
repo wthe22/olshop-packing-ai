@@ -7,9 +7,26 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-20)
+## Status (2026-12-21)
 
-- **Handoff of 2026-12-20 (latest) — v0.11.0-alpha.6: each finding marked beside its files.** At the
+- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.7: a warning on one line for all its files; × takes the
+  file out of the batch; shares on Stats; a smaller summary file.** At the owner's *"i think its better if
+  they are grouped (for compatible ones only, like no ship-by date, no packing list, etc.)"*: a warning is
+  one line per kind naming every file that has it
+  ([New batch, After the read](../../software-design/ui/new-batch.md#after-the-read)); problems stay one
+  line per file. At *"it should be fixable, as long as the problem is independent of the pdf removed"* and
+  *"after adding a file, the fix button should still works"*: × takes the file out of the batch, each line
+  saying what is left of it; **Fix** and **Check** work at any time, and only a file added and not read
+  holds going on; a solved mark is plainer in the dark look. At *"at stats i think it would be nice if
+  items can also show % of total, order contents too"*: Items and Order contents show each row's share, on
+  the page and in its PDF ([Stats](../../software-design/ui/range-summary.md)). At *"probably just remove
+  order contents for now for cheap fix"*: `summary.toml` no longer copies each content's items; Stats reads
+  them from `order-contents.csv`, still schema 1.0. What to try: `Packing-v0.11.0-alpha.7.7z` (or
+  `var/Packing.exe`); a read of the `samples/cases` files, × on a file with a warning, a file added, and
+  **Fix** on a problem left; the three `in-three-files` files with × on each in turn; **Stats** over All
+  days, Items in both views and Order contents, then **Save to PDF**. Waits for the owner's look
+  ([UI log](../ui-log.md#the-reads-problems-and-warnings), [Stats, the shares](../ui-log.md#stats-the-shares)).
+- **Handoff of 2026-12-20 — v0.11.0-alpha.6: each finding marked beside its files.** At the
   owner's "i think strikethrough looks more natural. the design is already good. we can start building
   it" ([New batch, After the read](../../software-design/ui/new-batch.md#after-the-read)): the list keeps
   the order the files were added; problems P1 …, warnings W1 … beside their files; the Problems and

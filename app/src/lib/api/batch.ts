@@ -353,6 +353,11 @@ export const saveBatch = (saveAnyway = false): Promise<SaveResult> =>
 
 export const discardDraft = (): Promise<void> => invoke("discard_draft");
 
+// × on a file of the read: the file taken out of the batch, with what was given on its pages and the
+// copies picked in it, and the batch worked out again from the pages already read: the read as it
+// now is. No file is read again.
+export const takeOffFile = (path: string): Promise<ReadResult> => invoke("take_off_file", { path });
+
 // *Amend* `batch`, the newest (one that no longer is, because another copy of the app saved since,
 // is refused): read the batch's own inputs (`input\`) again and return
 // its file list with the read, so the Plan screen opens at once with the draft open. Nothing is

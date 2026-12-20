@@ -1,7 +1,8 @@
 //! The summary of several dates on the repeat fixture: a range's dates counted, one account's
 //! part, a stop, and its PDF saved where chosen, never into the date folder. Then on made-up
 //! dates written as a change writes them: every figure as each date's records give it, the same
-//! with a date's `summary.toml` gone, and nothing written.
+//! with a date's `summary.toml` gone, nothing written, and a date without its
+//! `order-contents.csv` counted as nothing.
 
 use std::collections::BTreeSet;
 
@@ -12,7 +13,7 @@ use packing_engine::record::{
 };
 use packing_engine::workflows::Courier;
 use packing_pdf::summary_view::{Part, SummaryView};
-use packing_store::{DAY_TOML, SUMMARY_TOML, write_migrated};
+use packing_store::{DAY_TOML, ORDER_CONTENTS_CSV, SUMMARY_TOML, write_migrated};
 use testkit::{batch, time};
 
 use super::*;
@@ -331,4 +332,10 @@ fn a_range_shows_each_dates_records_with_or_without_its_summary_toml() {
     assert_eq!(summary(None), all, "counted from its files the same");
     assert_eq!(summary(Some("Beta")), beta);
     assert_eq!(listed(), before, "nothing is written");
+
+    let eighth = DateFolder::new(data.path(), date(2026, 10, 8));
+    fs::remove_file(eighth.dir().join(ORDER_CONTENTS_CSV)).unwrap();
+    let without = lines(&summary(None).view);
+    assert_eq!(without[1], "9 orders · 13 units · 3 batches");
+    assert!(!without.iter().any(|line| line.starts_with("2026-10-08")));
 }

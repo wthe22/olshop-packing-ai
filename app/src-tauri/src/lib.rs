@@ -516,6 +516,7 @@ pub fn run() {
             commands::batch::give_tracking_id,
             commands::batch::give_courier,
             commands::batch::read_draft_again,
+            commands::batch::take_off_file,
             commands::batch::try_disabled,
             commands::batch::use_disabled,
             commands::batch::enable_disabled,

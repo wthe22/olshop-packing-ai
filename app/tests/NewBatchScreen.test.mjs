@@ -2,7 +2,8 @@
 // New batch (new-batch.md): a file that cannot be read greys *Read labels* until it is taken off, and
 // taking one file off takes only what was about it. The read never stops to ask: with no problem left
 // the Sort screen opens; otherwise each file shows the marks of its findings and the Problems and
-// Warnings cards stand under the list; a file taken off or added takes nothing away. *Read labels*
+// Warnings cards stand under the list; a file taken off or added takes nothing away, and one taken off
+// is taken out of the batch, so the rest can still be fixed and gone on with. *Read labels*
 // reads the files with problems first and shows them as soon as they are read; *Ignore and continue*
 // goes on with the problems left.
 //
@@ -21,7 +22,9 @@ import {
   inWindow,
   line,
   marksOf,
+  noOrderId,
   order,
+  pageQuestion,
   press,
   readOf,
   removeFile,
@@ -49,6 +52,7 @@ test("a file that cannot be read greys Read labels until it is taken off", async
 
 test("a stopped read marks its files and keeps the read that stood; taking one off keeps the others' marks", async () => {
   useBackend({
+    take_off_file: () => readOf(["b.pdf", "c.pdf"]),
     read_labels: () => {
       throw {
         problems: [
@@ -126,33 +130,94 @@ test("after a read each file shows its marks or OK; the Problems and Warnings ca
   assert.equal(screen.getByRole("button", { name: texts.newBatch.read }).disabled, false, "Read labels reads again");
 });
 
-test("a file taken off or added takes nothing away: its findings struck, numbers kept, going on waits for Read labels", async () => {
-  useBackend({ "plugin:dialog|open": () => ["C:/labels/d.pdf"], check_files: () => [file("d.pdf")] });
+// The batch after × on a.pdf of `troubled`: b.pdf and c.pdf, numbered afresh from 0.
+const withoutA = readOf(["b.pdf", "c.pdf"], {
+  report: {
+    summary: [line("no_order_id", 2), line("no_slip", 1)],
+    files: [
+      fileReport("b.pdf", [noOrderId(2), noOrderId(5)]),
+      fileReport("c.pdf", [order("580000000000000001", 3, { kind: "no_slip" })]),
+    ],
+  },
+  questions: { order_ids: [2, 5].map((page) => ({ ...pageQuestion(page), at: at(0, page) })), tracking_ids: [], couriers: [] },
+});
+
+test("× takes the file out of the batch: its findings struck, numbers kept, the rest fixed and gone on with; a file added holds going on only", async () => {
+  const withoutB = readOf(["a.pdf", "c.pdf"], {
+    report: { summary: [line("no_slip", 1)], files: [fileReport("a.pdf"), fileReport("c.pdf", [order("580000000000000001", 3, { kind: "no_slip" })])] },
+  });
+  const calls = useBackend({ "plugin:dialog|open": () => ["C:/labels/d.pdf"], check_files: () => [file("d.pdf")], take_off_file: () => withoutB });
   inWindow();
   renderScreen({ lastRead: troubled, draftOpen: true });
   await removeFile("b.pdf");
-  assert.ok(screen.getByText(found.listChanged));
+  assert.deepEqual(calls.filter((call) => call.command === "take_off_file").map((call) => call.args), [{ path: "C:/labels/b.pdf" }]);
   assert.ok(lineOf("P1").classList.contains("solved"), "its file taken off: solved, still shown");
   assert.equal(lineOf("P1").querySelector(".fix"), null, "no Fix on a solved line");
   assert.ok(lineOf("P1").querySelector(".tag.gone"), "the file crossed out");
   assert.deepEqual(marksOf("c.pdf"), ["W1"]);
-  const ignore = screen.getByRole("button", { name: found.continue });
-  assert.equal(ignore.disabled, true, "no problem left, but the list changed");
-  assert.equal(ignore.title, found.listChangedTitle);
-  assert.equal(screen.getByRole("button", { name: texts.repeats.check }).disabled, true);
-  assert.ok(screen.getByRole("button", { name: texts.newBatch.read }).classList.contains("primary"));
+  const go = screen.getByRole("button", { name: found.continue });
+  await waitFor(() => assert.equal(go.disabled, false, "no problem left: going on needs no read"));
+  assert.equal(document.querySelector("p.unread"), null, "nothing waits for Read labels");
+  assert.ok(go.classList.contains("primary"));
+  assert.equal(screen.getByRole("button", { name: texts.repeats.check }).disabled, false);
 
   await press(texts.newBatch.addFiles);
   await waitFor(() => assert.ok(rowOf("d.pdf")));
   assert.equal(statusOf("d.pdf"), found.notRead);
+  assert.ok(screen.getByText(found.unread(1)), "a file not read: going on waits for Read labels");
+  assert.equal(go.disabled, true);
+  assert.equal(go.title, found.unreadTitle(1));
+  assert.equal(screen.getByRole("button", { name: texts.repeats.check }).disabled, false, "Check works on what was read");
+  assert.ok(screen.getByRole("button", { name: texts.newBatch.read }).classList.contains("primary"));
   const number = (name) => rowOf(name).querySelector(".number").textContent;
   assert.deepEqual(["a.pdf", "c.pdf", "d.pdf"].map(number), ["1", "3", "4"], "numbers do not shift; d is the next");
+
+  await removeFile("d.pdf");
+  assert.equal(document.querySelector("p.unread"), null);
+  assert.equal(go.disabled, false, "the file added taken off: going on is back");
+  assert.equal(calls.filter((call) => call.command === "take_off_file").length, 1, "d was never in the batch");
+});
+
+test("a file added changes no problem: Fix still works, only going on waits for Read labels", async () => {
+  useBackend({ "plugin:dialog|open": () => ["C:/labels/d.pdf"], check_files: () => [file("d.pdf")] });
+  inWindow();
+  renderScreen({ lastRead: troubled, draftOpen: true });
+  await press(texts.newBatch.addFiles);
+  await waitFor(() => assert.ok(rowOf("d.pdf")));
+  assert.equal(lineOf("P1").querySelector(".fix").disabled, false, "the problem is still there to fix");
+  assert.equal(lineOf("P1").classList.contains("solved"), false);
+  const ignore = screen.getByRole("button", { name: found.ignore });
+  assert.equal(ignore.disabled, true);
+  assert.ok(screen.getByText(found.unread(1)));
+  await removeFile("d.pdf");
+  assert.equal(ignore.disabled, false);
+  assert.equal(document.querySelector("p.unread"), null);
+});
+
+test("after × a problem in another file is fixed in the batch as it now is, its file numbered afresh", async () => {
+  useBackend({ take_off_file: () => withoutA });
+  inWindow();
+  renderScreen({ lastRead: troubled, draftOpen: true });
+  await removeFile("a.pdf");
+  const fix = lineOf("P1").querySelector(".fix");
+  await waitFor(() => assert.equal(fix.disabled, false, "b.pdf is file 1 of the batch now, its questions there"));
+  assert.equal(lineOf("P1").classList.contains("solved"), false);
+  assert.deepEqual(marksOf("b.pdf"), ["P1"]);
+  assert.equal(document.querySelector("p.unread"), null);
+  assert.equal(screen.getByRole("button", { name: found.ignore }).disabled, false);
 });
 
 test("repeated orders are one finding per set of files; a hover lights them, a mark goes to its line", async () => {
   useBackend({
     "plugin:dialog|open": () => ["C:/downloads/a again.pdf"],
     check_files: () => [{ ...file("a again.pdf"), path: "C:/downloads/a again.pdf", sha256: "a.pdf" }],
+    take_off_file: () =>
+      readOf(["b.pdf", "c.pdf"], {
+        repeats: [
+          repeated("580000000000000002", [copy(3, 1), copy(4, 2)]),
+          repeated("580000000000000003", [copy(5, 2), copy(6, 2)]),
+        ],
+      }),
   });
   inWindow();
   // Read from a, b, c: order 1 in a and b, order 2 in b and c, order 3 twice in c.

@@ -7,9 +7,10 @@
   // cards (`ReadFindings.svelte`). A problem's **Fix** (`FixDialog.svelte`) puts its answers into the
   // batch at once, but the list keeps showing the read until **Read labels** reads again, the files with
   // problems first: once they are read, their rows and the cards show what they now hold while the rest
-  // is read. A file taken off or added keeps every finding and every number: what it solved goes grey,
-  // and going on waits for **Read labels**.
-  // **Ignore and continue** goes on with the problems left. With *Check the 7 dates before* ticked,
+  // is read. A file taken off or added keeps every finding and every number. A file of the read taken
+  // off is taken out of the batch too, worked out again from the pages already read, each line saying
+  // what is left of it. A file added is not in the batch: **Fix** and **Check** work on what was read,
+  // and only going on waits for **Read labels**. **Ignore and continue** goes on with the problems left. With *Check the 7 dates before* ticked,
   // the read checks them too. The sort rule is chosen on the Sort screen.
   //
   // The same screen is the amend's selection page, reached from the amend's Sort screen's *Back*:
@@ -88,7 +89,8 @@
   // still being read.
   let first = $state<string[]>([]);
   let early = $state<{ result: batch.ReadResult; pending: string[] } | null>(null);
-  // The batch as the fixes since the read shown have made it; `null` while none was given.
+  // The batch as the fixes and the files taken off since the read shown have made it; `null` while
+  // nothing was done since.
   let latest = $state<batch.ReadResult | null>(null);
   // The finding whose Fix is open.
   let fixing = $state<FixScope | null>(null);
@@ -113,21 +115,14 @@
   // The read shown: while reading again, the one with the files with problems new once they are read.
   const shown = $derived(early?.result ?? opened);
   const shownPaths = $derived(shown?.inputs.map((input) => input.path) ?? null);
-  const changed = $derived(
-    opened !== null &&
-      !reading &&
-      (opened.inputs.some((input) => !paths.includes(input.path)) ||
-        paths.some((path) => !opened.inputs.some((input) => input.path === path))),
-  );
   const current = $derived(latest ?? opened);
+  const inBatch = (path: string) => current?.inputs.some((input) => input.path === path) ?? false;
+  // The files listed that the batch does not hold, added since the read: going on waits for **Read
+  // labels**, as it does with none of the batch's listed.
+  const unread = $derived(opened === null || reading ? 0 : paths.filter((path) => !inBatch(path)).length);
+  const canGo = $derived(unread === 0 && paths.some(inBatch));
   const findings = $derived(shown ? findingsOf(shown) : []);
-  const states = $derived(
-    findingStates(
-      findings,
-      (input) => shownPaths !== null && paths.includes(shownPaths[input]),
-      latest && !reading ? findingsOf(latest) : null,
-    ),
-  );
+  const states = $derived(shown ? findingStates(findings, shown, paths, reading ? null : latest) : new Map());
   const numbers = $derived(fileNumbers(shownPaths, paths, added));
   // The files being read again, while the files with problems were read first.
   const pending = $derived(!reading ? [] : early ? early.pending : first);
@@ -158,9 +153,13 @@
     return fileFound(input < 0 ? null : input, findings, states);
   }
 
+  // A finding's Fix asks about its files in the batch as it now is, which numbers them afresh once a
+  // file was taken off.
   const scopeOf = (finding: Finding): FixScope => ({
     kind: finding.kind as FixScope["kind"],
-    files: finding.files,
+    files: finding.files
+      .map((input) => current?.inputs.findIndex((now) => now.path === shownPaths?.[input]) ?? -1)
+      .filter((input) => input >= 0),
     orders: finding.orders,
   });
 
@@ -236,12 +235,19 @@
     await addPaths(typeof picked === "string" ? [picked] : picked);
   }
 
-  // The file's own problems go with it; every other file's stay (`stillListed`).
-  function remove(path: string) {
+  // The file's own problems go with it; every other file's stay (`stillListed`). A file of the batch
+  // read is taken out of the batch too, unless it is the last one listed.
+  async function remove(path: string) {
     notAdded = [];
     const rest = files.filter((file) => file.path !== path);
     stop = stillListed(stop, rest);
     onFiles(rest);
+    if (!inBatch(path) || !rest.some((file) => inBatch(file.path))) return;
+    try {
+      latest = await batch.takeOffFile(path);
+    } catch (e) {
+      error = String(e);
+    }
   }
 
   async function check() {
@@ -383,7 +389,6 @@
         {states}
         fix={{
           can: (finding) => !reading && current !== null && stepsOf(scopeOf(finding), current).length > 0,
-          waiting: changed ? words.listChangedTitle : null,
           onFix: (finding) => (fixing = scopeOf(finding)),
         }}
         lit={litMarks}
@@ -396,7 +401,6 @@
           {checking}
           error={checkError}
           onCheck={check}
-          waiting={changed ? words.listChangedTitle : null}
         />
       {/if}
       {#if goError}<p class="error">{goError}</p>{/if}
@@ -412,7 +416,7 @@
     {stop}
     {numbers}
     found={shown ? foundOf : null}
-    {changed}
+    {unread}
     lit={{
       paths: litPaths,
       onHover: (path) => (hover = path === null ? null : { path }),
@@ -424,10 +428,10 @@
     go={opened && !reading
       ? {
           label: problemsLeft ? words.ignore : words.continue,
-          title: changed ? words.listChangedTitle : problemsLeft ? words.ignoreTitle : undefined,
-          primary: !problemsLeft && !changed,
+          title: unread > 0 ? words.unreadTitle(unread) : problemsLeft ? words.ignoreTitle : undefined,
+          primary: !problemsLeft && canGo,
           busy: going,
-          disabled: changed,
+          disabled: !canGo,
           onGo: go,
         }
       : null}
@@ -437,7 +441,13 @@
   />
 
   {#if fixing && current}
-    <FixDialog scope={fixing} result={current} onResult={(next) => (latest = next)} onClose={() => (fixing = null)} />
+    <FixDialog
+      scope={fixing}
+      result={current}
+      fileNumber={(file) => numbers.get(current.inputs[file - 1]?.path ?? "") ?? file}
+      onResult={(next) => (latest = next)}
+      onClose={() => (fixing = null)}
+    />
   {/if}
 </main>
 

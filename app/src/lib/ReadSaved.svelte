@@ -18,15 +18,12 @@
     checking = false,
     error = null,
     onCheck,
-    waiting = null,
   }: {
     // What *Check* found; `null` before it.
     earlier: EarlierView[] | null;
     checking?: boolean;
     error?: string | null;
     onCheck?: () => void;
-    // Why **Check** waits (the list changed since the read), `null` while it can be pressed.
-    waiting?: string | null;
   } = $props();
 
   const words = texts.repeats;
@@ -91,7 +88,7 @@
     {:else}
       <span class="muted">{checking ? words.earlierChecking : words.earlierNotChecked}</span>
       {#if onCheck}
-        <button class="small" disabled={checking || waiting !== null} title={waiting ?? undefined} onclick={onCheck}
+        <button class="small" disabled={checking} onclick={onCheck}
           >{words.check}</button
         >
       {/if}

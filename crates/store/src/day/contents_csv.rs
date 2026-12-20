@@ -7,7 +7,10 @@ use std::collections::BTreeMap;
 use packing_engine::record::{ItemPick, OrderContent};
 use packing_engine::schema::Schema;
 
+use super::ORDER_CONTENTS_CSV;
 use super::csv::{Table, number, text, text_cell};
+use crate::StoreError;
+use crate::date::{DateFolder, read_text};
 
 pub const ORDER_CONTENTS_CSV_SCHEMA: Schema = Schema::new(1, 0);
 
@@ -52,6 +55,15 @@ pub(super) fn contents_of(text: &str) -> Result<BTreeMap<u16, OrderContent>, (us
             .push(item);
     }
     Ok(contents)
+}
+
+/// A date's order contents by ID as its `order-contents.csv` holds them; none when the file is
+/// missing or does not read.
+pub fn read_date_contents(
+    folder: &DateFolder,
+) -> Result<Option<BTreeMap<u16, OrderContent>>, StoreError> {
+    let text = read_text(&folder.dir().join(ORDER_CONTENTS_CSV))?;
+    Ok(text.as_deref().and_then(|text| contents_of(text).ok()))
 }
 
 #[cfg(test)]

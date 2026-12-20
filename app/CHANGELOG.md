@@ -43,6 +43,32 @@ with the code:
 - `config.toml` 2 since 0.11.0-alpha.4
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.7 — 2026-12-21
+
+### Reading labels
+- [Changed] A warning stands on one line for all its files
+  Such as W1 4 orders with no packing list, naming every file that has it; its table lists them file by
+  file. A problem stays one line per file. The Sort screen shows the same lines.
+- [Changed] A file taken off leaves the batch; the rest can still be fixed
+  Each line then says what is left of it, and a copy kept in that file moves to the next file. No file is
+  read again.
+- [Changed] Fix and Check still work after a file is added
+  Only going on waits for Read labels, with a line under the list saying so.
+- [Improved] A solved line's mark is easier to see in the dark look
+
+### Stats page
+- [New] Each item and each order content shows its share
+  Items show each row's share of all units packed, Order contents each content's share of all orders,
+  such as 12.4%.
+
+### Summary PDFs
+- [New] The Stats PDF shows the shares too
+
+### Data files
+- [Changed] A date's summary file no longer copies the items of each order content
+  Stats reads them from the date's order contents file. A date saved by an earlier alpha keeps them until
+  its next change.
+
 ## 0.11.0-alpha.6 — 2026-12-20
 
 ### Reading labels

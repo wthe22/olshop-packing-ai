@@ -302,7 +302,10 @@ account* (the shop against `config.toml`'s accounts) and *changed outside the pr
 Every count of each batch, counted from `pages.csv`, `problems.toml` and `order-contents.csv`, with a
 group's name from `day.toml`: kept for speed, written again by every change that changes it, and counted
 again by the verifier. The panel's count of a date's orders and the Stats page's figures are read from
-it; without it, they are counted from the other files in memory, and nothing is written. Units are the picks summed. Batch 2 of the example:
+it, Stats with each order content's items from `order-contents.csv` by its `content_id`; without it,
+they are counted from the other files in memory, and nothing is written. Units are the picks summed.
+A file written by 0.11.0-alpha.4 to alpha.6 still holds each content's items: they are passed over, and
+the next change of the date writes the file without them. Batch 2 of the example:
 
 ```toml
 schema = "1.0"
@@ -343,11 +346,6 @@ order_count = 1
 content_id = 1
 order_count = 1
 first_output_page = 1
-
-[[batches.2.shops.groups.order_contents.items]]
-name = "Sepatu Lari"
-variant = "42"
-quantity = 1
 ```
 
 ```
@@ -392,10 +390,9 @@ GroupSummary {
 }
 
 ContentSummary {
-  content_id: Option<OrderContentID>     // none: no item lines read
+  content_id: Option<OrderContentID>     // none: no item lines read; its items: order-contents.csv
   order_count: u16
   first_output_page: u16          // where the run starts in the group PDF
-  items: List<ItemPick>           // kept for speed: its rows in order-contents.csv
 }
 
 ItemPick { name: String, variant: String, quantity: u16, sku: Option<String> }

@@ -140,6 +140,7 @@ impl RangeTally {
                 true => Vec::new(),
                 false => self.parts(facts),
             },
+            shares: true,
         }
     }
 

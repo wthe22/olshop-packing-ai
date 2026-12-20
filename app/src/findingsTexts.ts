@@ -33,9 +33,9 @@ export const findingsTexts = {
   ok: "OK",
   reading: "Reading",
   notRead: "Not read",
-  // Under the list once a file was taken off or added since the read, and on the buttons that wait.
-  listChanged: "The list changed since the read. Read labels to go on.",
-  listChangedTitle: "The list changed since the read. Read labels first.",
+  // Under the list while files added since the read are listed, and on the buttons that wait.
+  unread: (n: number) => `${count(n, "file", "files")} not read. Read labels to go on.`,
+  unreadTitle: (n: number) => `${count(n, "file", "files")} not read. Read labels first.`,
   // A finding's mark on hover: "Problem P1", "Warning W2: its file was taken off".
   markTitle: (mark: string, problem: boolean, solved: "fixed" | "taken_off" | null) =>
     `${problem ? "Problem" : "Warning"} ${mark}${solved === null ? "" : SOLVED[solved]}`,

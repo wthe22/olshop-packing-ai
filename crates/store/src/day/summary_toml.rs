@@ -1,6 +1,8 @@
-//! `summary.toml`: every count a summary shows, so the panel, Stats and a summary of many dates read
-//! it alone. Kept for speed: counted from the date's other files by every change that writes them,
-//! and by a reader that finds it missing, which writes nothing.
+//! `summary.toml`: every count a summary shows, so the panel reads it alone and Stats with each
+//! order content's items from `order-contents.csv`. Kept for speed: counted from the date's other
+//! files by every change that writes them, and by a reader that finds it missing, which writes
+//! nothing. A file of 0.11.0-alpha.4 to alpha.6 still holds each content's items: they are passed
+//! over, and the next change of the date writes it without them.
 
 use std::collections::BTreeMap;
 
@@ -91,8 +93,6 @@ pub struct ContentSummary {
     pub content_id: Option<u16>,
     pub order_count: u16,
     pub first_output_page: u16,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub items: Vec<ItemPick>,
 }
 
 impl ShopSummary {
@@ -245,7 +245,6 @@ fn groups(facts: &BatchFacts<'_>, orders: &[usize]) -> Vec<GroupSummary> {
                 content_id: content_id(&saved.contents[content], facts.content_ids[content]),
                 order_count: 1,
                 first_output_page,
-                items: saved.contents[content].items.clone(),
             }),
         }
         last = Some(at);

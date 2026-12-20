@@ -21,6 +21,9 @@ pub struct SummaryView {
     /// The same counts as numbers, for the screen's figures.
     pub totals: Totals,
     pub parts: Vec<Part>,
+    /// Each item's units and each order content's orders shown with their share of all: on the
+    /// summary of several dates, which tells what sold most.
+    pub shares: bool,
 }
 
 /// What a summary counts: its orders and units, and the batches and group PDFs that hold them (a

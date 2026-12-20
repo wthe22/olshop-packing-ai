@@ -104,23 +104,26 @@ the order they were added in. Each file shows, at one place for the whole list, 
 **Problems** card, the **Warnings** card and **Check** of the 7 dates before:
 
 ```
-│   1  10-07_11-02-10_Shipping label+Packing slip_1.pdf  W1           200 pages  downloaded 11:02  [×] │
-│   2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  P1 W1 W2      57 pages  …                 [×] │
+│   1  10-07_11-02-10_Shipping label+Packing slip_1.pdf  W1 W2        200 pages  downloaded 11:02  [×] │
+│   2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  P1 W1 W2 W3   57 pages  …                 [×] │
 │   3  10-07_11-05-40_Shipping label+Packing slip_3.pdf  OK            57 pages  …                 [×] │
 │  ┌ Problems ──────────────────────────────────────────────────────────────────────────────────┐  │
 │  │ P1  2 pages with no Order ID ▸            [Fix]                  2 10-07_…slip_2.pdf       │  │
 │  └────────────────────────────────────────────────────────────────────────────────────────────┘  │
 │  ┌ Warnings ──────────────────────────────────────────────────────────────────────────────────┐  │
-│  │ W1  1 order repeated: the copy in file 2 left out ▸     1 10-07_…slip_1.pdf  2 10-07_…_2.pdf │  │
-│  │ W2  1 page left out ▸                                    2 10-07_…slip_2.pdf               │  │
+│  │ W1  3 orders with no packing list ▸                              1 …_1.pdf  2 …_2.pdf      │  │
+│  │ W2  1 order repeated: the copy in file 2 left out ▸              1 …_1.pdf  2 …_2.pdf      │  │
+│  │ W3  1 page left out ▸                                            2 10-07_…slip_2.pdf       │  │
 │  └────────────────────────────────────────────────────────────────────────────────────────────┘  │
 │  Selected: 3 files · 314 pages   [ ] Check the 7 dates before  [Ignore and continue] [Read labels] │
 ```
 
-- **A finding is one kind for one set of files.** A kind about one file is a finding per file. Repeated
-  orders are a finding per set of files: the orders exactly those files share. Problems are numbered P1,
-  P2 …, warnings W1, W2 …, each in the order of the first file they name; the numbers start again at each
-  read.
+- **A finding is one kind for one set of files.** A problem about one file is a finding per file, as its
+  **Fix** asks about that file only. A warning about one file is one finding per kind: it names every file
+  that has it, in reading order, counts them all (*3 orders with no packing list*) and its table lists
+  every file's orders and pages, file by file. Repeated orders are a finding per set of files: the orders
+  exactly those files share. Problems are numbered P1, P2 …, warnings W1, W2 …, each in the order of the
+  first file they name, then by kind; the numbers start again at each read.
 - **A line** holds the mark, the words with ▸, **Fix** on a problem (at one place on every line), then the
   file tags: the file's number and whole name, cut in the middle only where there is no room. ▸ (closed
   at first) opens the table of its pages and orders: the file, the pages, the Order ID, and what more is
@@ -151,15 +154,38 @@ the order they were added in. Each file shows, at one place for the whole list, 
   ([outcomes](../workflow/outcomes.md#done-reading)).
 - **A fix waits for Read labels.** What a fix gives is saved at once, where its question says (Parse
   rules, Accounts, or this batch only), but the list does not change: the line says *1 fixed: read again*.
-- **A change of the list takes nothing away.** After **×** or a file added, every finding and every number
-  stays. An added file gets the next unused number and says *Not read*. A line under the list says *The
-  list changed since the read. Read labels to go on.*; **Fix**, **Check** and **Continue** or **Ignore and
-  continue** are grey, and **Read labels** is the main button.
-- **Solved.** A finding is solved when its file was taken off (repeated orders: fewer than two of its files
-  still listed), or when Fix put all of it right. It stays until the next read: grey, its mark struck
-  beside the files and on its line, its words struck, no **Fix**. A finding that still holds for the files
-  left stays as it was, the tag of the file taken off crossed out. **Read labels** gives a fresh read: the
-  files numbered 1 … n, the findings numbered again, nothing struck.
+- **A change of the list keeps every mark and number.** After **×** or a file added, every finding keeps
+  its mark and every file its number until **Read labels**. **Fix** and **Check** work at any time on what
+  was read; only going on needs every listed file read.
+- **A file added** is not in the batch and changes no finding. It gets the next unused number and says
+  *Not read*; a line under the list says *1 file not read. Read labels to go on.*, **Continue** or
+  **Ignore and continue** is grey, and **Read labels** is the main button. **×** on that file brings
+  them back.
+- **× on a file of the read** takes it out of the batch: its pages, what was given on them and the copies
+  picked in it go, and the batch is worked out again from the pages already read, no file read again.
+  Each line then says what is left of it in the batch as it now is, matched by what it is about (its
+  orders, or its pages), the tag of the file taken off crossed out and that file's rows struck in its
+  table:
+
+  | Line | What is left after × |
+  |---|---|
+  | A kind about one file (a page left out, no packing list …) | What its files still listed hold |
+  | Repeated orders | The orders still in two of its files listed, the copies left out as the batch now keeps them: a kept copy in the file taken off moves to the next file |
+  | Orders whose copies differ | The orders whose copies still differ; its **Fix** asks about those only |
+
+  For example, three files read (file 1: orders a, b, c; file 2: a, b, c; file 3: c, d):
+
+  | | W1 | W2 |
+  |---|---|---|
+  | Read | *1 order repeated: the copies in files 2 and 3 left out* | *All 3 orders repeated: the copies in file 2 left out* |
+  | × file 1 | *1 order repeated: the copy in file 3 left out* | solved |
+  | × file 3 | *1 order repeated: the copy in file 2 left out* | as read |
+
+  The last file of the read taken off leaves nothing to go on with: going on is grey until a file is read.
+- **Solved.** A line with nothing left, or one a Fix put all of right, is solved. It stays until the next
+  read: grey, its mark struck beside the files and on its line, its words struck, no **Fix**. A Fix keeps
+  the line's count and adds *1 fixed: read again*. **Read labels** gives a fresh read: the files numbered
+  1 … n, the findings numbered again, nothing struck.
 - **Ignore and continue**, while a problem is left unsolved, opens the Sort screen with the batch as it is,
   every fix given so far in it: what is left stays as it was read (a page left out, an order with no
   courier or no tracking ID, under **No account**, or the first copy kept), and the Sort screen lists it as

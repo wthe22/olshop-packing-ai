@@ -4,7 +4,7 @@ use packing_engine::workflows::Courier;
 use testkit::{TempDir, batch, vendor_dir};
 
 use super::{RangeFacts, RangeTally, ShopOrders};
-use crate::facts::Row;
+use crate::facts::{Row, share};
 use crate::summary_pdf::content::{ContentRow, ItemLine};
 use crate::summary_pdf::tests::printed;
 use crate::summary_pdf::write_view;
@@ -173,4 +173,29 @@ fn the_pdf_lists_the_dates_then_the_items_then_the_order_contents_from_new_pages
     }
     assert!(texts[1].contains("Items (units packed)"), "{}", texts[1]);
     assert!(texts[2].contains("Order contents"), "{}", texts[2]);
+    // Each item's share of the 12 units, each content's of the 9 orders, beside its count.
+    assert_eq!(texts[1].matches("50.0%").count(), 2, "{}", texts[1]);
+    for shown in ["66.7%", "33.3%"] {
+        assert!(texts[2].contains(shown), "{shown}: {}", texts[2]);
+    }
+}
+
+#[test]
+fn a_share_is_said_to_a_tenth_of_a_percent_a_half_rounded_up() {
+    for (n, total, said) in [
+        (2, 3, "66.7%"),
+        (1, 8, "12.5%"),
+        (1, 16, "6.3%"),
+        (1, 2000, "0.1%"),
+        (1, 2001, "<0.1%"),
+        (0, 5, "0.0%"),
+        (5, 5, "100.0%"),
+        (0, 0, "0.0%"),
+    ] {
+        assert_eq!(share(n, total), said, "{n} of {total}");
+    }
+    assert!(
+        view(None).shares,
+        "the summary of several dates shows its shares"
+    );
 }

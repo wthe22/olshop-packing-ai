@@ -699,6 +699,7 @@ fn a_long_group_code_does_not_run_into_its_text() {
                 }],
             },
         ],
+        shares: false,
     };
     super::write_view(&pdfium, &path, &view, "09:12").expect("write the summary");
     let doc = pdfium.load_pdf_from_file(&path, None).expect("open it");

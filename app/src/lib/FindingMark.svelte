@@ -55,10 +55,11 @@
     color: var(--danger);
   }
 
-  /* Solved: the letters stay dark enough to read, the line through them thin and fainter. */
+  /* Solved: no fill, a grey outline that shows on dark too, grey letters struck by a thin fainter line,
+     so the number stays readable and it never reads as a live mark. */
   .chip.solved {
-    border-color: var(--border-strong);
-    background: var(--surface-2);
+    border-color: var(--text-faint);
+    background: transparent;
     color: var(--text-muted);
   }
 

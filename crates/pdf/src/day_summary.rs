@@ -85,6 +85,7 @@ pub fn day_summary_view(facts: &DayFacts<'_>) -> SummaryView {
             .chain(Part::picks(PICKS_HEADING, content::picks(shown)))
             .chain(contents)
             .collect(),
+        shares: false,
     }
 }
 

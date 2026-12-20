@@ -3,13 +3,14 @@
   // then the **Warnings** card, a line a finding (`findings.ts`): its mark (P1, W2), its words and ▸,
   // which opens the table of its orders and pages (repeated orders open the copies' table), then, on
   // New batch, **Fix** at one place on every problem's line, then the files it names, each by its
-  // number and name. Every line keeps set shares, so the words and the files start at one x in both
-  // cards. On New batch a finding stays where it is until the next read: solved (its file taken off,
-  // or put right by Fix) it is grey, its mark and words struck, with no Fix; a file it names that was
-  // taken off is crossed out in its tag. Hovering a line lights it and its files (`onHover`). On the
-  // Sort screen the problems left are *Problems ignored*, with no Fix. Nothing is written here.
+  // number and name, those taken off last. Every line keeps set shares, so the words and the files
+  // start at one x in both cards. On New batch a finding stays where it is until the next read; after
+  // × its words say what is left of it, a file it names that was taken off crossed out in its tag and
+  // its table; solved (nothing left, or put right by Fix) it is grey, its mark and words struck, with
+  // no Fix. Hovering a line lights it and its files (`onHover`). On the Sort screen the problems left
+  // are *Problems ignored*, with no Fix. Nothing is written here.
   import type { Finding } from "./findings";
-  import { solvedBy, type FindingState } from "./findingStates";
+  import type { FindingState } from "./findingStates";
   import { leftOutRows } from "./repeats";
   import FindingMark from "./FindingMark.svelte";
   import FindingTable from "./FindingTable.svelte";
@@ -32,9 +33,8 @@
     inputs: { path: string; name: string }[];
     // What became of each finding since the read, by its mark; none on the Sort screen.
     states?: Map<string, FindingState> | null;
-    // *Fix* on a problem's line: whether it has anything left to ask, and why it waits (the list
-    // changed since the read), `null` while it does not; none on the Sort screen.
-    fix?: { can: (finding: Finding) => boolean; waiting: string | null; onFix: (finding: Finding) => void } | null;
+    // *Fix* on a problem's line, and whether it has anything left to ask; none on the Sort screen.
+    fix?: { can: (finding: Finding) => boolean; onFix: (finding: Finding) => void } | null;
     // The marks of the lines lit by a hover, and the one just gone to from a file.
     lit?: string[];
     flash?: string | null;
@@ -50,8 +50,14 @@
   const toggle = (finding: Finding) =>
     (opened = opened.includes(finding) ? opened.filter((other) => other !== finding) : [...opened, finding]);
   const stateOf = (finding: Finding): FindingState =>
-    states?.get(finding.mark) ?? { solved: false, fixed: 0, gone: [] };
-  const wordsOf = (finding: Finding) => words.finding({ ...finding, left: finding.left.map((input) => input + 1) });
+    states?.get(finding.mark) ?? { ...finding, solved: null, fixed: 0, gone: [] };
+  const wordsOf = (finding: Finding, state: FindingState) =>
+    words.finding({ ...state, kind: finding.kind, left: state.left.map((input) => input + 1) });
+  // A line's files: those still listed first, so they lead, then those taken off.
+  const tagOrder = (files: number[], gone: number[]) => [
+    ...files.filter((input) => !gone.includes(input)),
+    ...files.filter((input) => gone.includes(input)),
+  ];
   // A name cut, when it must be, in the middle: its start gives way with …, its last part stays.
   const cut = (name: string) => {
     const at = Math.max(name.lastIndexOf(" "), name.length - 9, 0);
@@ -82,23 +88,18 @@
     onmouseenter={() => onHover?.(finding.mark)}
     onmouseleave={() => onHover?.(null)}
   >
-    <FindingMark mark={finding.mark} problem={finding.problem} solved={states ? solvedBy(finding, states) : null} />
-    <span class="words"><FoldButton label={wordsOf(finding)} {open} onToggle={() => toggle(finding)} /></span>
+    <FindingMark mark={finding.mark} problem={finding.problem} solved={state.solved} />
+    <span class="words"><FoldButton label={wordsOf(finding, state)} {open} onToggle={() => toggle(finding)} /></span>
     {#if fix}
       <span class="after">
         {#if finding.problem && !state.solved}
-          <button
-            class="fix"
-            disabled={fix.waiting !== null || !fix.can(finding)}
-            title={fix.waiting ?? undefined}
-            onclick={() => fix.onFix(finding)}>{words.fix}</button
-          >
+          <button class="fix" disabled={!fix.can(finding)} onclick={() => fix.onFix(finding)}>{words.fix}</button>
         {/if}
         {#if state.fixed > 0}<span class="fixed">{words.fixed(state.fixed)}</span>{/if}
       </span>
     {/if}
     <span class="tags">
-      {#each finding.files as input (input)}{@render tag(input, state.gone.includes(input))}{/each}
+      {#each tagOrder(finding.files, state.gone) as input (input)}{@render tag(input, state.gone.includes(input))}{/each}
     </span>
   </div>
   {#if open}
@@ -106,7 +107,7 @@
       <div class="box">
         {#if finding.kind === "repeats" || finding.kind === "same_orders"}
           {@const names = inputs.map((input) => input.name)}
-          <LeftOutTable copies={leftOutRows(finding.copies, names, state.gone)} bare />
+          <LeftOutTable copies={leftOutRows(state.copies, names, state.gone)} bare />
         {:else}
           <FindingTable kind={finding.kind} lines={finding.lines} gone={state.gone} />
         {/if}
@@ -141,11 +142,14 @@
     --after: 9rem;
   }
 
+  /* A line's parts on its first line's baseline, so a finding whose files wrap keeps its mark and
+     words at the top, by its first file. */
   .line {
     display: grid;
     grid-template-columns: var(--mark) var(--words) minmax(0, 1fr);
     column-gap: 0.75rem;
-    align-items: center;
+    align-items: baseline;
+    align-content: center;
     min-height: 2.1rem;
     padding: 0.25rem 0.75rem;
     border-top: 1px solid var(--border-soft);

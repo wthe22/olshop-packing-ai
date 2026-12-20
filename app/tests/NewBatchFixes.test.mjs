@@ -23,6 +23,7 @@ import {
   pageQuestion,
   press,
   readOf,
+  removeFile,
   renderScreen,
   repeated,
   texts,
@@ -143,6 +144,25 @@ test("Fix on changed orders opens the pick; a pick is sent at once and waits for
   });
   await press(found.close);
   await screen.findByText(found.fixed(1));
+});
+
+test("after × the pick names each copy's file by the list's number, which the batch now counts afresh", async () => {
+  const changed = (files) => repeated("580000000000000004", [copy(1, files[0]), copy(2, files[1])], { difference: "tracking_id" });
+  const report = (names) => ({
+    summary: [line("differs", 1)],
+    files: names.map((name) => fileReport(name, name === "a.pdf" ? [] : [order("580000000000000004", 1, { kind: "differs" })])),
+  });
+  const lastRead = readOf(["a.pdf", "b.pdf", "c.pdf"], { repeats: [changed([2, 3])], report: report(["a.pdf", "b.pdf", "c.pdf"]) });
+  const withoutA = readOf(["b.pdf", "c.pdf"], { repeats: [changed([1, 2])], report: report(["b.pdf", "c.pdf"]) });
+  useBackend({ take_off_file: () => withoutA });
+  inWindow();
+  renderScreen({ lastRead, draftOpen: true });
+  await removeFile("a.pdf");
+  await waitFor(() => assert.equal(screen.getByRole("button", { name: found.fix }).disabled, false));
+  await press(found.fix);
+  await screen.findByText(found.picksTitle(1));
+  assert.ok(screen.getByText(texts.repeats.copy(2, 1)), "b.pdf is still file 2 on the list");
+  assert.ok(screen.getByText(texts.repeats.copy(3, 1)));
 });
 
 test("Fix fixes its own finding only: the pages of another file are not asked", async () => {

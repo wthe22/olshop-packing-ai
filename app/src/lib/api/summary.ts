@@ -9,6 +9,9 @@ export interface SummaryView {
   // The same counts as numbers, for the figures at the top.
   totals: Totals;
   parts: SummaryPart[];
+  // Each item's units and each order content's orders shown with their share of all: on the summary
+  // of several dates.
+  shares: boolean;
 }
 
 // A summary's orders and units, and the batches and group PDFs that hold them (none counted on a

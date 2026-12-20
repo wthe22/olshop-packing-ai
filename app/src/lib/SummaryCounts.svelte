@@ -68,11 +68,6 @@
 
   .share {
     width: 3.5rem;
-    white-space: nowrap;
-    color: var(--text-muted);
-    font-size: 0.88rem;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 
   td.num {

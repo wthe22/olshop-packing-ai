@@ -7,7 +7,7 @@ use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{Area, Weight};
 use packing_store::{
     CHECKSUM_TOML, DAY_TOML, DateFolder, ORDER_CONTENTS_CSV, OperationKind, PAGES_CSV,
-    PROBLEMS_TOML, SUMMARY_TOML,
+    PROBLEMS_TOML, SUMMARY_TOML, read_date_summary, read_summary,
 };
 
 use crate::common::*;
@@ -53,6 +53,25 @@ fn the_files_of_a_small_batch_are_the_designs() {
         assert_eq!(text(&folder, name), expected(name), "{name}");
     }
     assert!(no_change_left(&folder));
+}
+
+#[test]
+fn a_summary_toml_that_still_holds_each_contents_items_reads_as_one_without() {
+    let (_data, folder) = marked_batch("files-summary-items");
+    let now = text(&folder, SUMMARY_TOML);
+    let items = "\n[[batches.1.shops.groups.order_contents.items]]\n\
+                 name = \"Spion Beat\"\nvariant = \"\"\nquantity = 2\n";
+    let at = now.find("\n[[batches.1.shops.left_out]]").unwrap();
+    let old = format!("{}{items}{}", &now[..at], &now[at..]);
+    assert_eq!(read_summary(&old), read_summary(&now));
+    assert!(read_summary(&now).is_some());
+    fs::write(folder.dir().join(SUMMARY_TOML), &old).unwrap();
+    assert_eq!(
+        read_date_summary(&folder).unwrap(),
+        read_summary(&now),
+        "read from the file, as it is"
+    );
+    assert_eq!(text(&folder, SUMMARY_TOML), old, "nothing is written");
 }
 
 #[test]

@@ -1,6 +1,7 @@
 // What a read found, as New batch and the Sort screen show it (new-batch.md › After the read): one
-// finding a kind for one set of files. A kind about one file gives a finding per file; repeated orders
-// give one per set of files, the orders exactly those files share. Problems (each has a Fix) are
+// finding a kind for one set of files. A problem about one file gives a finding per file; a warning
+// about one file gives one finding per kind, naming every file that has it; repeated orders give one
+// per set of files, the orders exactly those files share. Problems (each has a Fix) are
 // numbered P1, P2 …, warnings W1, W2 …, each in the order of the first file they name. Pure, so the
 // sets, the numbers and the counts are tested without a window.
 
@@ -115,7 +116,7 @@ function detailOf(what: What): string | null {
   }
 }
 
-// The lines of a kind in the files given: the pages left out in reading order, the orders by Order ID.
+// The lines of a kind in the files given, in reading order: file by file, page by page.
 function linesOf(files: { input: number; file: FileReport }[], kind: SummaryKind): FindingLine[] {
   const lines: FindingLine[] = [];
   for (const { input, file } of files) {
@@ -132,45 +133,78 @@ function linesOf(files: { input: number; file: FileReport }[], kind: SummaryKind
       });
     }
   }
-  return lines
+  return lines;
+}
+
+// Lines by Order ID, so the copies of one order stand together; lines of one order keep their order.
+const byOrder = (lines: FindingLine[]): FindingLine[] =>
+  lines
     .map((line, at) => ({ line, at }))
     .sort((a, b) => a.line.order.localeCompare(b.line.order, undefined, { numeric: true }) || a.at - b.at)
     .map(({ line }) => line);
+
+// A kind's count in one file's rows: a run of pages left out by its pages, an order once, an order
+// saved earlier once.
+function countOf(kind: SummaryKind, rows: ReportRow[]): number {
+  if (kind === "saved_earlier") return new Set(rows.map((row) => row.order_id)).size;
+  return rows.reduce((sum, row) => sum + (row.order_id === null ? row.pages[1] - row.pages[0] + 1 : 1), 0);
 }
 
-// A kind's count and batches in one file's rows: a run of pages left out by its pages, an order once,
-// an order saved earlier once.
-function countOf(kind: SummaryKind, rows: ReportRow[]): { count: number; batches: number[] } {
-  if (kind === "saved_earlier") {
-    const batches = new Set<number>();
-    for (const row of rows) for (const what of row.what) if (what.kind === "saved_in") batches.add(what.batch);
-    const orders = new Set(rows.map((row) => row.order_id));
-    return { count: orders.size, batches: [...batches].sort((a, b) => a - b) };
-  }
-  const count = rows.reduce((sum, row) => sum + (row.order_id === null ? row.pages[1] - row.pages[0] + 1 : 1), 0);
-  return { count, batches: [] };
+// The batches the orders saved earlier were saved in.
+function batchesOf(rows: ReportRow[]): number[] {
+  const batches = new Set<number>();
+  for (const row of rows) for (const what of row.what) if (what.kind === "saved_in") batches.add(what.batch);
+  return [...batches].sort((a, b) => a - b);
 }
 
 // The kinds about orders held by several files, which the repeated orders give.
 const shared = (kind: SummaryKind) => kind === "repeats" || kind === "differs";
 
-// The findings of a kind about one file: a finding per kind per file.
+// The rows of one file that have a kind.
+interface Held {
+  input: number;
+  file: FileReport;
+  rows: ReportRow[];
+}
+
+const heldOf = (report: ReportView, kind: SummaryKind, input: number): Held => {
+  const file = report.files[input];
+  return { input, file, rows: file.rows.filter((row) => row.what.some((what) => kindOf(what) === kind)) };
+};
+
+// The finding of a kind in the files given, in reading order: its count the sum of theirs, its table
+// in reading order, so it follows the files it names.
+function heldFinding(kind: SummaryKind, held: Held[]): Found {
+  const rows = held.flatMap((at) => at.rows);
+  const orders = [...new Set(rows.flatMap((row) => (row.order_id === null ? [] : [row.order_id])))];
+  const count = held.reduce((sum, at) => sum + countOf(kind, at.rows), 0);
+  const batches = kind === "saved_earlier" ? batchesOf(rows) : [];
+  // The batch of an order saved earlier is said in the words when every order has the same.
+  const said = kind === "saved_earlier" && batches.length < 2;
+  const lines = linesOf(held, kind).map((line) => (said ? { ...line, detail: null } : line));
+  return { kind, files: held.map((at) => at.input), left: [], count, batches, orders, lines, copies: [] };
+}
+
+// The findings of a kind about one file: a problem a finding per file, as its Fix asks about its
+// own files only; a warning one finding per kind, naming every file that has it.
 function fileFindings(report: ReportView): Found[] {
   const found: Found[] = [];
-  report.files.forEach((file, input) => {
-    for (const kind of kindOrder) {
-      if (kind === "same_orders" || shared(kind)) continue;
-      const rows = file.rows.filter((row) => row.what.some((what) => kindOf(what) === kind));
-      if (rows.length === 0) continue;
-      const orders = [...new Set(rows.flatMap((row) => (row.order_id === null ? [] : [row.order_id])))];
-      const counted = countOf(kind, rows);
-      // The batch of an order saved earlier is said in the words when every order has the same.
-      const said = kind === "saved_earlier" && counted.batches.length < 2;
-      const lines = linesOf([{ input, file }], kind).map((line) => (said ? { ...line, detail: null } : line));
-      found.push({ kind, files: [input], left: [], ...counted, orders, lines, copies: [] });
-    }
-  });
+  for (const kind of kindOrder) {
+    if (kind === "same_orders" || shared(kind)) continue;
+    const held = report.files.map((_, input) => heldOf(report, kind, input)).filter((at) => at.rows.length > 0);
+    if (held.length === 0) continue;
+    const sets = isProblem(kind) ? held.map((at) => [at]) : [held];
+    for (const set of sets) found.push(heldFinding(kind, set));
+  }
   return found;
+}
+
+// What a kind about one file holds in the files given, by their place in the read: its count and the
+// batches its orders were saved in, as its finding counts them.
+export function heldIn(report: ReportView, kind: SummaryKind, inputs: number[]): { count: number; batches: number[] } {
+  const held = inputs.filter((input) => report.files[input] !== undefined).map((input) => heldOf(report, kind, input));
+  const { count, batches } = heldFinding(kind, held);
+  return { count, batches };
 }
 
 const unique = (numbers: number[]) => [...new Set(numbers)].sort((a, b) => a - b);
@@ -210,7 +244,7 @@ function repeatFindings(report: ReportView, repeats: RepeatView[], inputs: Input
   return [...groups.values()].map((group) => {
     if (group.kind === "differs") {
       const files = group.files.map((input) => ({ input, file: report.files[input] })).filter((at) => at.file);
-      const lines = linesOf(files, "differs").filter((line) => group.orders.includes(line.order));
+      const lines = byOrder(linesOf(files, "differs")).filter((line) => group.orders.includes(line.order));
       return { ...group, lines };
     }
     const same = sameOrders(group.files, repeats, inputs);
@@ -241,9 +275,12 @@ export function findingsOf(read: { report: ReportView; repeats: RepeatView[]; in
   return [...numbered(found, true), ...numbered(found, false)];
 }
 
-// What a finding is, the same in two reads of the same files: its kind and files.
-export const findingKey = (finding: Finding): string =>
-  `${finding.kind}|${finding.files.join(",")}|${finding.left.join(",")}`;
+// What a finding is, the same in two reads: its kind and its files by path (`paths`: the read's
+// files by place), of those `kept` only.
+export function findingKey(finding: Finding, paths: string[], kept: (input: number) => boolean = () => true): string {
+  const named = (inputs: number[]) => inputs.filter(kept).map((input) => paths[input]).join(",");
+  return `${finding.kind}|${named(finding.files)}|${named(finding.left)}`;
+}
 
 // The files a problem names, by their place in the read: a read again reads them first.
 export const problemInputs = (findings: Finding[]): number[] =>

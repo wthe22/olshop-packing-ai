@@ -24,7 +24,8 @@ a review. **Why a look was needed:**
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
-| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 5 | job, lost | **Failure (5 looks).** Looks 2 to 5 on mock-ups; look 5 accepted the design with the solved lines struck through. Built in alpha.6, 2026-12-20; the built screen waits for the owner's look |
+| [Stats, the shares](#stats-the-shares) | 0.11 | 1 | wish | Look 1: each item's and order content's share, built in alpha.7, 2026-12-21; waits for the owner's look |
+| [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 6 | job, lost, hard data | **Failure (6 looks).** Looks 2 to 5 on mock-ups; built in alpha.6; look 6: one warning line a kind, × takes the file out of the batch, solved marks plainer, in alpha.7, 2026-12-21; waits for the owner's look |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
@@ -275,6 +276,57 @@ cases in a data folder with no accounts, where every file adds a line *1 order f
 file for the same shop; the cards are long with 35 files; the numbers change at **Read labels**; every
 **Fix** goes grey after any change of the list; a struck dark mark is faint. No D- number yet: the answers
 stay here until the owner accepts the built screen.
+
+Look 6 (2026-12-20), on alpha.6 with the 35 test files: *"for warnings. i see there are many similar warnings
+if i test it with samples/cases. i think its better if they are grouped (for compatible ones only, like no
+ship-by date, no packing list, etc.)"*. Cause: hard data (a warning kind drew one line per file: 12 warning
+lines for the 35 files, the same two kinds four times). What changed in alpha.7: a warning is one line per
+kind, naming every file that has it in reading order, its count theirs summed, its table every file's rows
+in reading order; solved when all its files are taken off. A problem stays one line per file (its **Fix**
+asks about that file), repeated orders one line per set of files. The 35 files now give 6 warning lines.
+
+Look 6 went on (2026-12-21), on the picture after × on a file, where **Fix**, **Check** and **Ignore and
+continue** were grey: *"so its not fixable after a pdf is removed? it should be fixable, as long as the
+problem is independent of the pdf removed. but why is ignore and continue also greyed out? i thought only
+greyed out if new pdfs are added."* On the zoomed solved marks: *"yes, kinda true. maybe needs a little
+adjustment"*. Then, on the rules for × and an added file: *"the built one should be the correct one"* (the
+*All n orders* line counts every order its files hold, as built), and *"i think, after adding a file, the fix
+button should still works. its not like problems suddenly disappear after you add a pdf file. its more like
+you might see more problems than less. you need to think about these cases properly. dont make ui mistakes
+that makes no sense. fragile ui"*. Causes: job (× and an added file changed the list only; the batch kept
+the file, so everything waited for **Read labels**) and looks (a solved mark faint on dark). What changed
+in alpha.7: × takes the file out of the batch, worked out again from the pages already read, no file read
+again, and each line says what is left of it, matched by its orders or pages (the copy kept moves to the
+next file; differing orders count while they still differ). **Fix** and **Check** work at any time on what
+was read. Only a file added and not read holds going on, with *1 file not read. Read labels to go on.*
+under the list. A solved mark has no fill, a grey outline that shows on dark, and a thin fainter strike.
+
+The reviewer's passes: fixed, a table ordered by Order ID, so a file's pages jumped and a struck row went
+to the top (now file by file, page by page); the copy pick after × naming files by the batch's new places
+(now the list's numbers); a struck copy in a line's table paired with a copy kept it never had (its copy
+kept is now empty); a strike in the letters' own colour made *P1* read as *P+* (now thin and fainter); a
+file taken off stood first on a line still live (now after the files still listed). Left for the owner's
+look: *no ship-by date read* and *no packing list* name the same files in every read seen, so the two
+lines say one thing twice; a solved finding keeps its room and its struck mark beside a file still listed
+(the reviewer would fold it to one line); the reviewer would strike only the words and leave the mark's
+letters plain, which look 5's strikethrough does not ask; **Read labels** stays the main button while a
+problem is left; **Fix** stands in its own column, apart from the words; at 1093 wide the foot sits on
+the last card with no gap; the main button changes place between a read with problems and one with
+warnings only (from before).
+
+## Stats, the shares
+
+Look 1 (2026-12-20), on alpha.6: *"at stats i think it would be nice if items can also show % of total, order
+contents too"*. Cause: wish. Built in alpha.7 (2026-12-21): each item row (a variant, an item, the variants
+opened under an item) with its units' share of all units, each order content with its orders' share of all
+orders, one decimal (*12.4%*, *<0.1%*), muted, standing between the name and its number as the Accounts'
+share does; the Stats PDF the same. The Summary of one date shows none.
+
+The reviewer's pass, on the real 31 dates: fixed, the share of Order contents stood after its number (now
+before it, as on every other card). Left for the owner's look: Accounts and Couriers keep whole percents
+(*<1%*) beside one decimal in Items and Order contents; the Items head names no total of units; the heads'
+counts have no thousands comma (*3732 orders*, also in the PDFs, from before); two items whose names shorten
+to the same words show as two rows that read alike (from before).
 
 ## Flow diagrams
 

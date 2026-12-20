@@ -9,7 +9,8 @@
   // The units per item, sorted by the head clicked, in columns as Search's items: the units, the
   // item's name, its variation. One row a variation, each row with its item's name, so a row reads on
   // its own in any sort. One row an item: its units over every variation, which open under its name,
-  // each variation indented in the name's column. A long list is drawn in steps.
+  // each variation indented in the name's column. With `shares`, each row's units say their share of
+  // all units beside them. A long list is drawn in steps.
   import { SvelteSet } from "svelte/reactivity";
   import { texts } from "../texts";
   import type { Pick, PickKey, Sort } from "./api/summary";
@@ -25,11 +26,13 @@
     rows,
     sort,
     onSort,
+    shares = false,
   }: {
     heading: string;
     rows: Pick[];
     sort: Sort<PickKey>;
     onSort: (key: PickKey) => void;
+    shares?: boolean;
   } = $props();
 
   const words = texts.summary;
@@ -40,8 +43,16 @@
   // The items of more than one variation: their pick of no variation says so.
   const several = $derived(new Set(groups.filter((group) => group.variants.length > 1).map((group) => group.name)));
 
+  const total = $derived(rows.reduce((sum, pick) => sum + pick.units, 0));
+
   const toggle = (name: string) => (open.has(name) ? open.delete(name) : open.add(name));
 </script>
+
+<!-- A row's units, then their share of all when shown. -->
+{#snippet units(n: number)}
+  <td class="num units">{grouped(n)}</td>
+  {#if shares}<td class="share">{words.shareOf(n, total)}</td>{/if}
+{/snippet}
 
 <!-- A pick's variation; an item's pick of no variation beside its others says so. -->
 {#snippet variant(text: string, others: boolean)}
@@ -67,6 +78,7 @@
         <th class="num units">
           <SortHead label={words.columns.units} key="units" {sort} title={words.sortBy(words.columns.units)} {onSort} />
         </th>
+        {#if shares}<th class="share"></th>{/if}
         <th class="name">
           <SortHead label={words.columns.item} key="item" {sort} title={words.sortBy(words.columns.item)} {onSort} />
         </th>
@@ -77,7 +89,7 @@
       <tbody>
         {#each rows.slice(0, steps.shown) as pick, i (i)}
           <tr>
-            <td class="num units">{grouped(pick.units)}</td>
+            {@render units(pick.units)}
             <td class="name">{pick.name}</td>
             {@render variant(pick.variant, several.has(pick.name))}
           </tr>
@@ -89,7 +101,7 @@
         {@const opened = many && open.has(group.name)}
         <tbody class:opened>
           <tr>
-            <td class="num units">{grouped(group.units)}</td>
+            {@render units(group.units)}
             <td class="name">
               {#if many}
                 <button
@@ -112,7 +124,7 @@
           {#if opened}
             {#each group.variants as pick, i (i)}
               <tr class="sub">
-                <td class="num units">{grouped(pick.units)}</td>
+                {@render units(pick.units)}
                 <td class="variant branch" class:none={!pick.variant}>{pick.variant || words.noVariant}</td>
                 <td></td>
               </tr>
@@ -134,6 +146,12 @@
 
   td.units {
     font-weight: 600;
+  }
+
+  /* The share right by its units. */
+  .share {
+    width: 4.2rem;
+    padding-left: 0;
   }
 
   /* The name's column as wide as a long name, so the variation follows it on a wide window; the

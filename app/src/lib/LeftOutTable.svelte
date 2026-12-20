@@ -4,7 +4,7 @@
   // batch of the date that saved the order, or none); on a Day card the pages in no copy too, with why.
   // Pages stand in a narrow column of their own, so they line up. A long file name is cut in the middle,
   // so its end stays in view, and shown whole on hover. A copy whose file was taken off since the read is
-  // struck through. The card has no head: the fold line over it is its head; `bare`, inside a card
+  // struck through, its copy kept left empty: it is in the batch no more. The card has no head: the fold line over it is its head; `bare`, inside a card
   // already (a finding's line), it is the table alone.
   import type { LeftOutRow, PagesRow } from "./repeats";
   import SummaryCard from "./SummaryCard.svelte";
@@ -56,7 +56,10 @@
             <td class="id">{copy.order_id}</td>
             <td>{@render file(copy.file)}</td>
             <td class="page">{words.pages(copy.start, copy.end)}</td>
-            {#if copy.kept === null}
+            {#if copy.gone}
+              <td></td>
+              <td></td>
+            {:else if copy.kept === null}
               <td class="muted">{words.keptNone}</td>
               <td></td>
             {:else if "batch" in copy.kept}

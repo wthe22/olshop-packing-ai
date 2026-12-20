@@ -40,6 +40,7 @@ fn view() -> SummaryView {
                 ],
             },
         ],
+        shares: false,
     }
 }
 

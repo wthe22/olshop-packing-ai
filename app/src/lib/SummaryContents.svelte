@@ -1,6 +1,7 @@
 <script lang="ts">
-  // A part's order contents, each with its number, its items and its orders, sorted by the head
-  // clicked; a long list is drawn in steps. An item is a line as Search's: its quantity, its name and
+  // A part's order contents, each with its number, its items and its orders (with `shares`, their
+  // share of all orders just before them, between the items and the number, as the Accounts' share
+  // stands), sorted by the head clicked; a long list is drawn in steps. An item is a line as Search's: its quantity, its name and
   // its variation, each in its own column. A batch's group says the order of its labels under its
   // head, as the PDF does under its bar.
   import { texts } from "../texts";
@@ -16,6 +17,7 @@
     rows,
     sort,
     onSort,
+    shares = false,
   }: {
     heading: string;
     right: string;
@@ -24,6 +26,7 @@
     rows: ContentRow[];
     sort: Sort<ContentKey>;
     onSort: (key: ContentKey) => void;
+    shares?: boolean;
   } = $props();
 
   const words = texts.summary;
@@ -33,6 +36,7 @@
     ["items", words.columns.items],
     ["orders", words.columns.orders],
   ];
+  const total = $derived(rows.reduce((sum, row) => sum + row.orders, 0));
 </script>
 
 <SummaryCard {heading} {right}>
@@ -41,6 +45,7 @@
     <thead>
       <tr>
         {#each heads as [key, label] (key)}
+          {#if key === "orders" && shares}<th class="share"></th>{/if}
           <th class:number={key === "number"} class:num={key === "orders"}>
             <SortHead {label} {key} {sort} title={words.sortBy(label)} {onSort} />
           </th>
@@ -60,6 +65,7 @@
               </div>
             {/each}
           </td>
+          {#if shares}<td class="share">{words.shareOf(row.orders, total)}</td>{/if}
           <td class="num">{row.orders.toLocaleString("en-US")}</td>
         </tr>
       {/each}
@@ -79,6 +85,12 @@
 
   td.num {
     font-weight: 600;
+  }
+
+  /* The share right by its orders. */
+  .share {
+    width: 4.2rem;
+    padding-right: 0;
   }
 
   .line {

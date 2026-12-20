@@ -58,6 +58,12 @@ export const summaryTexts = {
   },
   // A name's part of the orders beside its bar: `42%`, `<1%` for a part too small to show.
   share: (part: number) => (part > 0 && part < 0.005 ? "<1%" : `${Math.round(part * 100)}%`),
+  // An item's units or an order content's orders as a share of all, to a tenth of a percent, a half
+  // rounded up as the Stats PDF does: `12.4%`, `<0.1%` for a share too small to show.
+  shareOf: (n: number, total: number) => {
+    const tenths = total === 0 ? 0 : Math.round((n * 1000) / total);
+    return tenths === 0 && n > 0 ? "<0.1%" : `${Math.floor(tenths / 10)}.${tenths % 10}%`;
+  },
   // The mark before a warning or an error under its input.
   finding: { warning: "Warning", error: "Error" },
   // The word after a count of errors or of warnings, whose number stands in its colour.

@@ -1,13 +1,15 @@
 //! The pick pages: one table across the page, as the Summary screen shows the picks one row a
-//! variation. Under column heads, each pick's units in bold, its item's name and its variation in
-//! columns of their own, a rule under each row; every row names its item, so a row reads on its own,
-//! and an item's pick of no variation beside its others says so. A row that does not fit at the foot
-//! of a page starts the next one, under the bar again and the heads.
+//! variation. Under column heads, each pick's units in bold (on the summary of several dates with
+//! their share of all units beside them), its item's name and its variation in columns of their own,
+//! a rule under each row; every row names its item, so a row reads on its own, and an item's pick of
+//! no variation beside its others says so. A row that does not fit at the foot of a page starts the
+//! next one, under the bar again and the heads.
 
 use std::collections::BTreeSet;
 
 use crate::facts::{
-    GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, TEXT_RIGHT, TEXT_X, draw_bar, draw_rule, new_page,
+    GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, SHARE_W, TEXT_RIGHT, TEXT_X, draw_bar, draw_rule,
+    new_page, share,
 };
 use crate::page::fonts::Font;
 use crate::page::measure::Measure;
@@ -25,37 +27,63 @@ const HEAD_H: f32 = 5.0;
 /// An item's pick of no variation, beside the item's others.
 const NO_VARIANT: &str = "No variant";
 
-/// The pick part: its bar, the column heads, then each pick a row.
+/// The pick part: its bar, the column heads, then each pick a row; with `shares`, each pick's share
+/// of all units beside its units.
 pub(crate) fn draw_picks(
     builder: &mut Builder<'_, '_>,
     heading: &str,
     picks: &[Pick],
+    shares: bool,
     measure: &Measure<'_>,
 ) {
     let several = several(picks);
+    let table = Table::new(picks, shares);
     draw_bar(builder, heading, None, HEAD_H + ROW_H + 4.0 * RULE_GAP);
-    draw_heads(builder);
+    draw_heads(builder, table);
     for pick in picks {
-        let row = PickRow::new(pick, &several, measure);
+        let row = PickRow::new(pick, &several, table, measure);
         // A page just begun takes the row whatever its height.
         if row.height() > BOTTOM - builder.y - 2.0 * RULE_GAP {
-            continue_page(builder, heading);
+            continue_page(builder, heading, table);
         }
-        draw_row(builder, &row);
+        draw_row(builder, &row, table);
     }
     builder.y += GAP_BELOW_SECTION;
 }
 
-/// A pick as the page prints it: its units, its item's name and its variation wrapped in their
-/// columns.
+/// Where the item's name starts, and the units of every pick when each row prints its share of them.
+#[derive(Clone, Copy)]
+struct Table {
+    item_x: f32,
+    total: Option<u64>,
+}
+
+impl Table {
+    fn new(picks: &[Pick], shares: bool) -> Table {
+        match shares {
+            true => Table {
+                item_x: ITEM_X + SHARE_W,
+                total: Some(picks.iter().map(|pick| pick.units.unsigned_abs()).sum()),
+            },
+            false => Table {
+                item_x: ITEM_X,
+                total: None,
+            },
+        }
+    }
+}
+
+/// A pick as the page prints it: its units and their share, its item's name and its variation
+/// wrapped in their columns.
 struct PickRow {
     units: String,
+    share: Option<String>,
     name: Vec<String>,
     variant: Vec<String>,
 }
 
 impl PickRow {
-    fn new(pick: &Pick, several: &Several<'_>, measure: &Measure<'_>) -> PickRow {
+    fn new(pick: &Pick, several: &Several<'_>, table: Table, measure: &Measure<'_>) -> PickRow {
         let wrap = |text: &str, width: f32| match text {
             "" => Vec::new(),
             text => measure.wrap(text, width - 2.0 * CELL_MARGIN, Font::Arial, ROW_PT),
@@ -66,7 +94,8 @@ impl PickRow {
         };
         PickRow {
             units: grouped(pick.units),
-            name: wrap(&pick.name, VARIANT_X - COLUMN_GAP - ITEM_X),
+            share: (table.total).map(|total| share(pick.units.unsigned_abs(), total)),
+            name: wrap(&pick.name, VARIANT_X - COLUMN_GAP - table.item_x),
             variant: wrap(variant, TEXT_RIGHT - VARIANT_X),
         }
     }
@@ -77,21 +106,22 @@ impl PickRow {
     }
 }
 
-/// The row's units, name and variation, and the rule under it.
-fn draw_row(builder: &mut Builder<'_, '_>, row: &PickRow) {
+/// The row's units, their share, name and variation, and the rule under it.
+fn draw_row(builder: &mut Builder<'_, '_>, row: &PickRow, table: Table) {
     let top = builder.y;
-    builder.cell_right(
-        Cell {
-            x: TEXT_X,
-            y: top,
-            h: ROW_H,
-            size_pt: ROW_PT,
-            font: Font::ArialBold,
-            text: &row.units,
-        },
-        UNITS_W,
-    );
-    for (x, lines) in [(ITEM_X, &row.name), (VARIANT_X, &row.variant)] {
+    let cell = |text, font| Cell {
+        x: TEXT_X,
+        y: top,
+        h: ROW_H,
+        size_pt: ROW_PT,
+        font,
+        text,
+    };
+    builder.cell_right(cell(&row.units, Font::ArialBold), UNITS_W);
+    if let Some(share) = &row.share {
+        builder.cell_right(cell(share, Font::Arial), UNITS_W + SHARE_W);
+    }
+    for (x, lines) in [(table.item_x, &row.name), (VARIANT_X, &row.variant)] {
         for (index, line) in lines.iter().enumerate() {
             text(builder, x, top + ROW_H * index as f32, line);
         }
@@ -110,8 +140,8 @@ fn text(builder: &mut Builder<'_, '_>, x: f32, y: f32, text: &str) {
     });
 }
 
-/// *Units*, *Item* and *Variant* over their columns.
-fn draw_heads(builder: &mut Builder<'_, '_>) {
+/// *Units*, *Item* and *Variant* over their columns; the shares' column has no head, its `%` says it.
+fn draw_heads(builder: &mut Builder<'_, '_>, table: Table) {
     let top = builder.y;
     let head = |x, text| Cell {
         x,
@@ -122,15 +152,15 @@ fn draw_heads(builder: &mut Builder<'_, '_>) {
         text,
     };
     builder.cell_right(head(TEXT_X, "Units"), UNITS_W);
-    builder.cell(head(ITEM_X, "Item"));
+    builder.cell(head(table.item_x, "Item"));
     builder.cell(head(VARIANT_X, "Variant"));
     draw_rule(builder, top + HEAD_H);
 }
 
-fn continue_page(builder: &mut Builder<'_, '_>, heading: &str) {
+fn continue_page(builder: &mut Builder<'_, '_>, heading: &str, table: Table) {
     new_page(builder);
     draw_bar(builder, &format!("{heading} (continued)"), None, 0.0);
-    draw_heads(builder);
+    draw_heads(builder, table);
 }
 
 /// The items of more than one pick.

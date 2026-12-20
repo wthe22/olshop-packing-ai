@@ -27,4 +27,6 @@ Stats · All accounts · 2026-12-01 to 2026-12-07                               
 - **Orders per day**: each date with an order, oldest first, with its batches, orders and units.
 - **Accounts** (all accounts only) and **Couriers** as on the day summary, over every date.
 - Then the **items** (the units per item over every date, as the pick pages) and the **order contents** over
-  every date, numbered by most orders, each part from a new page.
+  every date, numbered by most orders, each part from a new page. As on the page, each item's units and each
+  content's orders have their share of all beside them, to a tenth of a percent (*12.4%*, *<0.1%*): the
+  share's column right of the units, and just left of the orders, which keep the page's right edge.

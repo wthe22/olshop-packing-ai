@@ -20,7 +20,7 @@ use super::super::day::date_of;
 use super::read::read_result;
 use super::repeats::{DifferenceView, difference_view};
 use super::views::ReadResult;
-use crate::{AppState, settings};
+use crate::{AppState, OpenDraft, settings};
 
 /// How many dates before the batch's the check reads.
 const DAYS_BEFORE: i64 = 7;
@@ -61,6 +61,14 @@ pub(crate) fn checked(state: &AppState) -> Result<ReadResult, String> {
             Ok(read_result(open, day.files.day(), &workflows))
         })
     })
+}
+
+/// What **Check** found, of the orders still in the batch: after a file was taken off.
+pub(super) fn keep_batch_orders(open: &mut OpenDraft) {
+    let now = batch_orders(&open.draft);
+    if let Some(found) = &mut open.earlier {
+        found.retain(|view| now.contains_key(&OrderId::new(view.order_id.as_str())));
+    }
 }
 
 /// The orders the batch may save, each with the copy it holds now: the orders kept, and each order

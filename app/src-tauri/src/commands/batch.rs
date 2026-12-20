@@ -30,6 +30,7 @@ mod report;
 mod save;
 mod shops;
 mod stop;
+mod take_off;
 
 mod views;
 
@@ -310,6 +311,14 @@ pub fn enable_disabled(
 #[tauri::command]
 pub fn read_draft_again(state: State<'_, AppState>) -> Result<ReadResult, String> {
     questions::read_with_rules(&state)
+}
+
+/// × on a file of the read: the file taken out of the batch, what was given on its pages and the
+/// copies picked in it with it, and the batch worked out again from the pages already read; the
+/// read as it now is.
+#[tauri::command]
+pub fn take_off_file(state: State<'_, AppState>, path: String) -> Result<ReadResult, String> {
+    take_off::take_off(&state, &PathBuf::from(path))
 }
 
 /// A question's label page, drawn whole; none when it cannot be drawn.

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // A summary's items: one row a variation, each with its item's name, or one row an item whose
 // variations open under its name; and the order contents' items in the same columns, the quantity, the
-// name and the variation, under a batch group's label order.
+// name and the variation, under a batch group's label order; on the Stats page, each row's share of all.
 //
 // Run in `app/`: `npm test`.
 
@@ -132,4 +132,30 @@ test("a batch's group says the order of its labels under its head; a date's cont
 
   render(SummaryContents, contents(null));
   assert.equal(document.querySelector(".label-order"), null);
+});
+
+test("on the Stats page each row says its share of all: a variation's, an item's and its variations' units, a content's orders", async () => {
+  const { unmount } = render(SummaryPicks, { heading: "Items", rows: picks, sort: byItem, onSort: () => {}, shares: true });
+  await fireEvent.click(screen.getByRole("radio", { name: words.pickViews.variants }));
+  const shares = () => cells().slice(1).map((row) => row.slice(0, 2));
+  // 22 units in all.
+  assert.deepEqual(shares(), [["3", "13.6%"], ["5", "22.7%"], ["4", "18.2%"], ["1", "4.5%"], ["9", "40.9%"]]);
+  await fireEvent.click(screen.getByRole("radio", { name: words.pickViews.items }));
+  await fireEvent.click(screen.getByRole("button", { name: "Jok Kulit" }));
+  assert.deepEqual(shares(), [["8", "36.4%"], ["3", "13.6%"], ["5", "22.7%"], ["5", "22.7%"], ["9", "40.9%"]]);
+  unmount();
+
+  const content = (number, orders) => ({ number, items: [{ name: "Spion Beat", variant: "", quantity: 1 }], orders });
+  render(SummaryContents, {
+    heading: "Order contents",
+    right: "2 contents · 4 orders",
+    rows: [content("1", 3), content("2", 1)],
+    sort: { key: "number", direction: "ascending" },
+    onSort: () => {},
+    shares: true,
+  });
+  assert.deepEqual(cells().slice(1).map((row) => row.slice(2)), [["75.0%", "3"], ["25.0%", "1"]]);
+  for (const [n, total, said] of [[1, 16, "6.3%"], [1, 2000, "0.1%"], [1, 2001, "<0.1%"], [0, 0, "0.0%"], [5, 5, "100.0%"]]) {
+    assert.equal(words.shareOf(n, total), said, `${n} of ${total}, as the Stats PDF says it`);
+  }
 });

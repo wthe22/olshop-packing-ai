@@ -1,7 +1,9 @@
 //! A batch read but not saved (steps 4–10): the chosen files read into copies, each copy given its
 //! account, the copies into orders by the already-saved guard and the repeat choices, and the orders
-//! into the plan's label groups. A choice works out the orders again from the copies.
+//! into the plan's label groups. A choice works out the orders again from the copies, and a file
+//! taken off works out the batch again from the other files' pages.
 
+use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -11,7 +13,7 @@ use std::sync::mpsc::Sender;
 use packing_engine::account_questions::{ShopQuestion, account_questions, assign_accounts};
 use packing_engine::accounts::Account;
 use packing_engine::batch_record::{read_findings, saved_orders};
-use packing_engine::copies::{Copy, Given, LeftOutPage, read_copies};
+use packing_engine::copies::{Copy, Given, LeftOutPage, PageAt, read_copies};
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::orders::{PageItem, UnseenLogo};
 use packing_engine::record::{Finding, InputPdf};
@@ -156,12 +158,76 @@ impl Draft {
     /// Read the copies again with `workflows` (a logo, a tag or a form answered) and the values given:
     /// the owner's choices stay where they still apply.
     pub fn reclassify(&mut self, workflows: &Workflows) -> Result<(), BatchError> {
+        self.read_pages(workflows);
+        self.sort_out_kept()
+    }
+
+    /// Take the file at `file`, its place in the reading order, out of the batch: its pages, the
+    /// values given on them and the copies picked in it go, the files after it move up one, and the
+    /// batch is worked out again from the pages already read. A repeated order whose picked copy
+    /// was in the file keeps its first copy left, as one never picked.
+    pub fn take_off(&mut self, file: usize, workflows: &Workflows) -> Result<(), BatchError> {
+        let place = |input: usize| match input.cmp(&file) {
+            Ordering::Less => Some(input),
+            Ordering::Equal => None,
+            Ordering::Greater => Some(input - 1),
+        };
+        let moved = |at: &PageAt| {
+            Some(PageAt {
+                input: place(at.input)?,
+                page: at.page,
+            })
+        };
+        let mut picks: Vec<(OrderId, Option<PageAt>)> = Vec::new();
+        for (order, copy) in &self.choices.by_hand {
+            match copy.map(|copy| &self.copies[copy]) {
+                None => picks.push((order.clone(), None)),
+                Some(copy) => {
+                    if let Some(input) = place(copy.input) {
+                        let page = copy.page_start;
+                        picks.push((order.clone(), Some(PageAt { input, page })));
+                    }
+                }
+            }
+        }
+        self.files.remove(file);
+        self.pages = (std::mem::take(&mut self.pages).into_iter())
+            .filter_map(|(input, page, text)| Some((place(input)?, page, text)))
+            .collect();
+        self.given = Given {
+            order_ids: moved_keys(&self.given.order_ids, moved),
+            tracking_ids: moved_keys(&self.given.tracking_ids, moved),
+            couriers: moved_keys(&self.given.couriers, moved),
+        };
+        self.read_pages(workflows);
+        let copies = &self.copies;
+        let found = |order: &OrderId, at: PageAt| {
+            copies.iter().position(|copy| {
+                &copy.order_id == order && copy.input == at.input && copy.page_start == at.page
+            })
+        };
+        let by_hand = (picks.into_iter())
+            .filter_map(|(order, at)| match at {
+                None => Some((order, None)),
+                Some(at) => found(&order, at).map(|copy| (order, Some(copy))),
+            })
+            .collect();
+        self.choices = Choices { by_hand };
+        self.sort_out_kept()
+    }
+
+    /// The copies read from the pages with `workflows` and the values given.
+    fn read_pages(&mut self, workflows: &Workflows) {
         let read = read_copies(self.pages.clone(), workflows, &self.given);
         self.copies = read.copies;
         self.left_out_pages = read.left_out;
         self.assign_accounts();
         self.unseen_logos = read.unseen_logos;
         self.couriers = workflows.couriers.clone();
+    }
+
+    /// The orders out of the copies, with the owner's choices where they still apply.
+    fn sort_out_kept(&mut self) -> Result<(), BatchError> {
         self.orders = match sort_out(&self.copies, &self.saved, &self.choices) {
             Ok(orders) => orders,
             Err(_) => {
@@ -171,6 +237,16 @@ impl Draft {
         };
         Ok(())
     }
+}
+
+/// `values` at their pages as `moved` places them; a value whose page goes goes with it.
+fn moved_keys<V: Clone>(
+    values: &BTreeMap<PageAt, V>,
+    moved: impl Fn(&PageAt) -> Option<PageAt>,
+) -> BTreeMap<PageAt, V> {
+    (values.iter())
+        .filter_map(|(at, value)| Some((moved(at)?, value.clone())))
+        .collect()
 }
 
 /// Read the chosen files on the worker and work out the draft. A page that cannot be placed is

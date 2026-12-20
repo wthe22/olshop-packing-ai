@@ -2,7 +2,7 @@
 
 **Stats** in the title bar opens the figures of several dates over the current screen
 ([D-UI-27](../decisions/ui-screens.md)): how much was packed over a week, a month or every date, of every
-account or of one. It is read from each date's `day.toml` and `summary.toml`
+account or of one. It is read from each date's `day.toml`, `summary.toml` and `order-contents.csv`
 ([files](../data/files.md#summarytoml)) and writes nothing into the data folder, so it also works in read-only
 mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where the owner chooses
 ([range summary PDF](../labels/range-summary.md)).
@@ -27,12 +27,13 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
 │   Toko Alfa  ███████░░░  67%  860 orders  1,390 units   J&T Express  ███████░░░  71%  912 orders       │
 │   Toko Beta  ███░░░░░░░  33%  424 orders    681 units   SPX          ███░░░░░░░  29%  372 orders       │
 │ ▓ Items (units packed)                                                              [Variants│Items] ▓ │
-│   UNITS ▼  ITEM                                              VARIANT                                   │
-│     820    Sepatu Standar Samping Motor                      honda                                     │
-│     410    Sepatu Standar Samping Motor                      yamaha                                    │
-│     388    Spion Beat                                                                                  │
+│   UNITS ▼          ITEM                                              VARIANT                           │
+│     820   39.6%    Sepatu Standar Samping Motor                      honda                             │
+│     410   19.8%    Sepatu Standar Samping Motor                      yamaha                            │
+│       3    0.1%    Spion Beat                                                                          │
 │ ▓ Order contents (orders per content)                                 212 contents · 1,284 orders    ▓ │
 │   NO. ▲   ITEMS                                                                  ORDERS                │
+│   1       ×1 Sepatu Standar Samping Motor  honda                         47.7%      612                │
 └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -65,6 +66,11 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
 - **Items (units packed)**: the units per item, the most packed first, in the columns and the two views of
   the [Summary](summary.md) screen's picks; **Order contents**: each content with its number (1 is the most
   ordered), its items as Search's and its orders. Their heads sort them as on the Summary screen.
+- **Each share** stands right by its number, on the side of the name and muted, as the Accounts'
+  percentages: a row's units as a share of all units in Items (a variation, an item, and the variations
+  opened under an item, each of all units), a content's orders as a share of all orders in Order contents.
+  Most rows of a month are a small part, so the share has one decimal: *12.4%*, *0.3%*, and *<0.1%* for a
+  share that rounds to nothing. The Summary screen of one date or batch shows no shares.
 - **Save to PDF** asks where to save, offering `{first} to {last} Stats.pdf` or
   `{first} to {last} Stats - {account}.pdf`, and saves the figures shown there, sorted as shown; the line
   *Saved {file}* shows beside the button until the summary shown changes. Closing the dialog saves nothing.
