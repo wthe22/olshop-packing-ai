@@ -72,12 +72,14 @@ between its rows. The title bar and the panel are the darkest layer (in the ligh
 ## Questions, waits and how things are written
 
 - **A question** before an action that deletes or redoes something is the app's own dialog, never Windows'
-  message box: a title that asks ("Undo batch 2?"), one short line that says plainly what will happen,
-  the button that does it, a second one when there are two ways to do it, and **Cancel**. Enter answers
+  message box: a title that asks ("Undo batch 2?"), one short line that says plainly what will happen
+  and any side effect, the button that does it, a second one when there are two ways to do it, and **Cancel**. Enter answers
   with the first button, `Esc` with **Cancel**.
 - **A button** is one short word or two for what it does, in the owner's words: *Add*, *Save*, *Discard*,
-  *Delete*, *Rename*. It never names its target (not *Add to Wed, 7 Oct*, not *Delete account*): the title
-  and the place say what it acts on (R-UI-51).
+  *Delete*, *Rename*. It never names its target (not *Add to Wed, 7 Oct*, not *Delete account*, not *Open
+  order 3*): the title and the place say what it acts on (R-UI-51). Where a short word could be read two
+  ways beside another button, the button may say how in a few words: *Open with default app* in the PDF
+  viewer, beside the app's own *Open* ([D-UI-26](../decisions/ui-screens.md)).
 - **A wait**: a file the owner waits for (a summary saved, an output written again) shows a dialog with its
   line and a moving bar once it takes longer than a moment, over a backdrop that takes the clicks; a second
   click while it is written starts nothing.

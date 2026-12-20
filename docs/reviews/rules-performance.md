@@ -3,14 +3,6 @@
 Read from the records of five projects on 2026-12-20: 110 review rounds of the owner's, the rule files'
 history, the UI logs.
 
-## Questions
-
-| | Scenario | Recommended |
-|---|---|---|
-| **Q1** | On 19 Dec the owner says of a screen still in work: "for warnings, better put in below each pdf". The same day it is decision D-UI-54. One day later the next mock-up of that screen (the Read page) has a box "It goes against" and lists the answer in it. | An answer about a feature still in work is kept in that feature's entry in the UI log. It gets a D- number when the owner accepts the built feature. Stored data and the hard rules are numbered at once, as today. |
-| **Q2** | The UI rules are 243 lines after 22 changes; no change ever made them shorter. Beside rules every screen needs stand fixes of one screen written for all ("Add on a row is an icon"). | They are written again in two parts: what every screen needs, each with its need; and one screen's fixes, moved to that screen's design page. The owner sees before and after side by side first. |
-| **Q3** | `docs/README.md` says "About 150 lines per file at most". The owner, 18 Dec: "line limits are not good in general". A copy of the line was applied in wsh-draft, where it did not fit. | The line is taken out. |
-
 ## Is every review recorded?
 
 | What | Where | Recorded |
@@ -82,7 +74,8 @@ picture is marked. The Read page: one finding per set of files.
 
 ## Changed today
 
-Small edits to lines that were there; no new check, list or file.
+Small edits to lines that were there; no new check, list or file. The last three rows are the owner's
+answer of 2026-12-20: "for the rules just adjust them".
 
 | Where | Before | Now |
 |---|---|---|
@@ -93,9 +86,19 @@ Small edits to lines that were there; no new check, list or file.
 | The same part sent back twice | Three arrangements | First ask whether what lies under it is wrong, then three arrangements |
 | What is asked | "Ask at once" and "build the best pick", apart | Asked: the job, what is stored, an outcome, a state. Counted, never asked: what the data answers. Looks: the best pick |
 | The record | Looks at screens | Looks at drafts, proposals and mock-ups too |
+| An answer about a feature still in work | A numbered decision the same day (D-UI-54 one day before the next mock-up changed it) | Kept in the feature's entry in the UI log; numbered when the owner accepts the built feature. Stored data is numbered at once |
+| The UI rules | 244 lines, one screen's fixes among the rules for every screen | 232 lines. Twelve fixes left the file; each already stood on its screen's page. A rule that stays says what it is for, where that could be named |
+| A line limit for docs | "About 150 lines per file at most" | Gone |
 
 ## Left alone
 
+- The UI rules got only a little shorter: most of them do hold for every screen. Eleven have no need that
+  could be named from the records (the spacing steps, one size per kind, left edges line up, among them);
+  they stand as they were.
+- Five places where the UI rules and a screen's page say different things are not changed: one thing
+  scrolls (Parse rules' list scrolls on its own, the owner's pick); a daily screen shows no rule's working
+  (Summary shows each group's filter); a file name never wraps (Summary's inputs show it whole); long work
+  shows **Cancel** (Check data has **Stop**); the screens' page still names a 15-inch screen at 125 %.
 - olshop-manager-ai's own rule files still have the goal of five looks, the rules of point 5 that disagree,
   and the schema rules in their older form. That is for a session in that project.
 - Nothing was added for point 2: each thing in its table already is a rule. The records say the sentence

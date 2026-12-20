@@ -16,14 +16,17 @@ against" it ([AGENTS.md](../../AGENTS.md), Fit, not rules).
 
 - **Start from what the owner does there,** never from the file or the list behind it. Write it into the
   screen's design page first, in a few lines: what the owner comes to do, what is looked for first, the most
-  it must hold, how two that look alike are told apart. A page that shows a file part by part is not a design.
+  it must hold, how two that look alike are told apart. A page that shows a file part by part is not a design
+  (why Parse rules came back: [UI log](ui-log.md#parse-rules)).
 - **Space is shared out, never given.** The parts of a screen fight for its room, in a window too. Rank them
   by how often the owner needs them: what is used every time gets room set aside for it; what is rare takes
-  none until it is there (a line under its row, a count that opens, never a column most rows leave empty).
-  Weigh this for every part added (the owner's words: "ui space is precious. components fight for it. some
-  must be prioritized, spaces reserved for it, some dont").
+  none until it is there (a line under its row, only on the rows that have it, a count that opens, never a
+  column most rows leave empty). Weigh this for every part added (the owner's words: "ui space is precious.
+  components fight for it. some must be prioritized, spaces reserved for it, some dont"; of a column of
+  warnings: "warnings/errors rarely happens so this is a real waste of space").
 - **Pick the model by what is shown,** then do what it does: the same part, in the same place, with the same
-  word. Never a second way to do what another screen already does.
+  word, so the screen looks like the rest of the app. Never a second way to do what another screen already
+  does.
 
   | Shown | Model |
   |---|---|
@@ -32,32 +35,31 @@ against" it ([AGENTS.md](../../AGENTS.md), Fit, not rules).
   | Orders and files of a batch | Day and Sort |
   | Counts by kind (warnings, totals) | The numbers under each other (`Count`), then the words |
 - **The owner's list in chat says what to show, not how it looks.** Lines typed with dashes are not a bulleted
-  list on the screen.
-- **Words that can be drawn in two ways:** draw both and send both pictures, or ask in one line. The
-  arrangement itself is not a question: build the best one and show it.
-- **Few choices.** Every option, setting and question on a screen is a cost to the owner. One is added
-  only when it stands on its own: its answer changes nothing about what another choice means, and it can
-  be answered without thinking through what follows. Otherwise the program does one fixed, dull thing
-  (the owner's words: "too many options, each affects one another ... i rather not use the program";
-  [AGENTS.md](../../AGENTS.md)).
+  list on the screen (why the read's warnings came back: [UI log](ui-log.md#warnings-after-a-read)).
+- **Words that can be drawn in two ways:** draw both and send both pictures, or ask in one line (the owner's
+  words: "try to draw the ui first. i want to see"). The arrangement itself is not a question: build the
+  best one and show it.
+- **Few choices:** the hard rule in [AGENTS.md](../../AGENTS.md). Every option, setting and question on a
+  screen is a cost to the owner (the owner's words: "too many options, each affects one another ... i
+  rather not use the program").
 - **Nothing runs that the owner did not press.** A press does what its word says and stops: an answer, a
   name or a save starts no check, read or fix of anything else. What it put out of date says so on its row
   (*check again*) and waits for the owner's press (D-APP-63, the owner's words: "never happen again").
-- **Stop keeps what was done.** The button that started a long run, pressed after **Stop**, carries on where
-  it stopped; it starts over only when nothing is left (D-APP-63).
 - **No dialog over a screen that is itself over another.** A row of such a screen is edited in place of its
-  table (D-UI-42).
+  table (D-UI-42, the owner's words: "i dont like that its a dialog inside a bigger dialog").
 - **A table is for reading and copying; editing is a mode.** Its rows open nothing, so text can be selected.
-  **View** / **Edit** on top, at the right, switches to the form beside the list of them; **Save** keeps the
-  form open, **View** (or Esc) brings the table back, so there is no **Cancel** (D-UI-44, the owner's words:
-  "its not possible to select and copy the text"). The viewed table has no button at all: adding, like any
-  change, is in **Edit** (the owner's words: "why even add + button on view mode").
+  **View** / **Edit** on top, at the right, switches to the form beside the list of them; **Save** and
+  **Reset** (back as saved) keep the form open, **View** (or Esc) brings the table back, so there is no
+  **Cancel** (D-UI-44, the owner's words: "its not possible to select and copy the text"). The viewed table
+  has no button at all: adding, like any change, is in **Edit** (the owner's words: "why even add + button
+  on view mode").
 - Read the screen's design page and build every rule in it.
 - A layout oddity found on the screen being changed is fixed in the same change.
 
 ## The shared parts
 
-In `app/src/lib/`. A part that almost fits is changed for every screen, never copied into one.
+In `app/src/lib/`, so a part looks and works the same on every screen. A part that almost fits is changed
+for every screen, never copied into one.
 
 | For | Use |
 |---|---|
@@ -87,14 +89,11 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
 - Every text the owner reads is in a texts module of `app/src/` (`texts.ts`, or its area's module such as
   `searchTexts.ts`); no screen text is written in a component. A new area's texts get their own module,
   joined in `texts.ts`.
-- A button is one short word or two for what it does (*Add*, *Save*, *Discard*, *Delete*, *Open*). It
-  never names its target: not *Add to Wed, 7 Oct*, not *Delete account*, not *Open order 3*. The
-  question's title names the thing; its one line says plainly what will happen and any side effect.
-  Where a short word could be read two ways beside another button, the button may say how in a few words:
-  *Open with default app* in the PDF viewer, beside the app's own *Open* (D-UI-26, the owner's words).
+- **A button and a question** are worded as [the screens' page](../software-design/ui/README.md#questions-waits-and-how-things-are-written)
+  says: a button is one short word or two for what it does and never names its target; the question's
+  one line says plainly what will happen.
 - **On and off is *Enabled* and *Disabled*,** the words every program uses; never *Use* (D-UI-42, the
-  owner's words: "no one calls that option as use"). A button that runs every row says so: **Check all**,
-  beside a row's **Check**.
+  owner's words: "no one calls that option as use").
 - **Input PDF and output PDF.** The PDFs the owner downloads and the app reads are *input PDFs*; the group
   PDFs the app writes are *output PDFs*. Never *label PDF*, in the app, the docs or the code's
   texts.
@@ -108,7 +107,8 @@ In `app/src/lib/`. A part that almost fits is changed for every screen, never co
   not be able to open or change them*); exact versions, file names and rules go behind **Details**, closed at
   first and short too.
 - **No walls of text.** A question or progress card says what will happen and how much in one or two lines,
-  never a table or list of every item it touches. Progress is one line and a bar.
+  never a table or list of every item it touches. Progress is one line and a bar (the owner's words: "NEVER
+  SHOW A WALL OF TEXT OR MESSY TEXT").
 - Daily screens (Day, the panel) show only what daily work needs. Upkeep (sizes, storage, cleanup) has a
   page of its own.
 - No technical words: no table name, file format, hash or engine text in front of the owner unless the
@@ -149,19 +149,14 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
 - **Left edges line up** down the whole card, and a head stands over its column's own edge.
 - Things of one kind have one size. Nothing is bigger or bolder than its neighbours unless it is what to see
   first.
-- **A pattern, a regex or a format** that is shown, not typed, is code: mono, in a shaded box, after the
-  words it is read after and a colon (`No. Resi: JP\d{10}`), as the owner reads a label.
 - **Product names and order contents** are in the app's own type, never mono: mono is for codes only (a
   hash, a pattern, a file's text). The owner's words: "its ugly and inconsistent with other uis".
 - **A daily screen shows no rule's working.** A group's filter or a parse pattern is read and changed on its
   rules screen; where the day's work is checked, the group's code and name stand alone (the owner: "mine is
   long. its ugly when displayed").
 - **Comparing comes before editing.** Where the owner checks many of a kind, the table shows what tells them
-  apart, so nothing needs opening to be compared; the form is a press away.
-- **A form that edits one of many** has **Save** and **Reset** (back as saved); both keep the form open.
-  **View** leaves it, never a **Cancel** in its foot.
-- **Add on a row is an icon.** A **+** alone at the row's right end (its words on hover), never words after a
-  name (D-UI-44, the owner's words: "the add button right aligned with just a + icon").
+  apart, so nothing needs opening to be compared; the form is a press away (the owner's words: "now its
+  tiring to check each profile by pressing change").
 - **Columns keep set shares.** A table whose text varies (patterns, chips) gives its columns set widths, so
   one long value never pushes the rest aside (the owner's words: "not evenly distributed").
 - **Data that could be long is folded.** A list of found items (orders, pages, warnings) that could run long
@@ -170,18 +165,11 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   ▸ (*21 warnings ▸*, *3 copies left out ▸*), and ▸ turns to ▾ while it is open. A list of many things to
   compare opens as a table with column heads, one row a thing (an order, not an order on each date), and
   what can be counted plainly is counted on the fold line, not in a card head under it: the fold line is the
-  table's only head. A rare list stands last, under everything used daily, with the screen's foot in view;
-  several lists open one under the other each keep a small head, one group's gap between them. One thing is
-  worded one way on every screen, its files named the same way (by file name and pages). A row that names
-  files is a table with set column widths, the pages in a narrow column of their own, a long name cut with
-  … in the middle (its end tells files apart) and whole on hover, never a line that wraps; its rows in a
-  plain order (by Order ID). A count on a fold line never breaks inside; the line wraps between counts. Dates are listed as they are, a run (*Fri 11 to Thu 17 Dec*) only for days that follow on; what
-  every row shares is said once on the fold line, and its column goes. A cell under a head reads with that
-  head: *Label: Same*, never *Differs: Same label*.
-- **A rare thing never gets a column.** What most rows lack (warnings, errors) goes on a line under its row,
-  only on the rows that have it; a column for it is width lost on every row, most of all in a window
-  ([space is shared out](#before-building); the owner's words: "warnings/errors rarely happens so this is a
-  real waste of space").
+  table's only head. A rare list stands last, under everything used daily, with the screen's foot in view.
+  One thing is worded one way on every screen, its files named the same way (by file name and pages). A
+  count on a fold line never breaks inside; the line wraps between counts. A cell under a head reads with
+  that head: *Label: Same*, never *Differs: Same label*.
+- **A rare thing never gets a column:** [space is shared out](#before-building).
 
 | The owner says | Change first |
 |---|---|
