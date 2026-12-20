@@ -7,6 +7,11 @@ how a question or a button is worded is the design: [software-design/ui/](../sof
 **What a screen is judged by:** whether it looks like the rest of the app, and what it costs the owner in
 reading, presses and waiting. The owner is not a developer.
 
+**How to read these rules:** each one came from a need at one screen; its D- number and the owner's words
+say which. Before applying one, check that the need is there. Where it is not, build what fits the job
+and say so in the [UI log](ui-log.md): the rule "no longer fits here, because", never "the design goes
+against" it ([AGENTS.md](../../AGENTS.md), Fit, not rules).
+
 ## Before building
 
 - **Start from what the owner does there,** never from the file or the list behind it. Write it into the
@@ -191,10 +196,13 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
 A screen is right within **two** of the owner's looks; four or more is a failure to learn from. A look is one
 message, or a run of them, that asks for changes to a screen already shown.
 
-1. Read the screen's entry in the [UI log](ui-log.md): what was dropped is not drawn again.
-2. Take the pictures with **hard data**: a busy day's worth of rows, the longest names, every kind of warning at
-   once, several alike, and none. `testdata/` is the easy case. A copy of real data stays in `tmp/`, and so do
-   its pictures.
+1. Read the screen's entry in the [UI log](ui-log.md): what was dropped, and why. It is drawn again only
+   where that reason is gone.
+2. Take the pictures with **data the owner really sees**, sized from counts of the real data: the usual
+   case and the hardest on record in production, and in development one case alone and all the cases
+   together; the longest names, several alike, and none. Never a pile-up no read has (the owner's words, on
+   one file in eight findings: "very unrealistic ... lean toward real view ill most likely see (both in dev
+   or prod)"). `testdata/` is the easy case. A copy of real data stays in `tmp/`, and so do its pictures.
 3. **A new or reworked screen or part** goes to the `ui-reviewer` agent before the owner sees it (where it is
    missing, a subagent on Opus, never a dearer model): the pictures, what the owner does there, the owner's own
    words, and this page; never what was intended. Fix, take the pictures again. A changed word or one moved

@@ -56,8 +56,8 @@ and no other:
    at its place, today, an example, what it costs and the owner's words that ask for it, a few words each,
    and its question's number. A case that stays as today has its outcome only.
 5. **To remember:** each thing the draft adds that the owner must remember (a file, an outcome, a state, a
-   choice) with the owner's words that ask for it, and each decision in force it goes against, told in
-   words: what was decided, and what the draft does. One line each, or "none".
+   choice) with the owner's words that ask for it, and each decision in force it changes, told in words:
+   what was decided and what for, and why that no longer fits here. One line each, or "none".
 
 **The form that shows it at a glance.** No line count measures a draft. The owner (2026-12-19): "line
 limits are not good in general ... there are many other ways to represent information in a more readable /
@@ -119,8 +119,10 @@ of the five questions.
   far more than is shown, or a changed row order would make it wrong, it is stored.
 - **A problem or a warning is its parts** (type, place, values), never a sentence.
 - **One word per thing** in every file, screen and doc ([words](../README.md#words-used-everywhere)).
-- **A draft never quietly goes against a decision in force** (`decisions/`): it names the decision under
-  *To remember*, or asks.
+- **A draft never quietly changes a decision in force** (`decisions/`): it names the decision under
+  *To remember*, or asks. A decision is an idea that fitted a need, not a rule: the draft says what it was
+  for and why it fits, does not fit or no longer fits here, never that it "goes against" it
+  ([AGENTS.md](../../AGENTS.md), Fit, not rules).
 - **Who reads what, who writes what:** every screen and every change. The panel, a summary and Stats read
   one small file per date and never every date's orders; a tick writes one small file
   ([a slow PC](ui-rules.md#a-slow-pc-for-years)).

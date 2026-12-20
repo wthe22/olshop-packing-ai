@@ -23,6 +23,12 @@ first unfinished task, its file in `docs/development/plan/`, is the work), then 
 - **Ask at once.** A choice only the owner can make is asked in chat the moment it is found (options and a
   recommended default), before building on it, never picked silently; the answer goes into `decisions/`.
   `questions/` only keeps a question the owner leaves unanswered.
+- **Fit, not rules.** What the owner said about a screen, a flow, a wording or a schema is an idea that
+  fitted a need at one place, not a rule; a feature still in work has nothing fixed. Every design and every
+  review starts from what the job needs at this place. An earlier idea or decision fits, does not fit or no
+  longer fits, said with what it was for, never "goes against"; a better idea is never held back because of
+  an earlier choice. A rule in the guides is applied where its need is, not wherever its words match. The
+  hard rules on this page stay: they are needs the owner has everywhere.
 - **Nothing the owner did not approve.** Never add a stored file, a field, a record, a mechanism or a
   feature the owner did not ask for or approve. A tool an agent needs for its own work stays the agent's:
   never stored in the owner's data, never shipped, never written into the design. When a goal seems to need

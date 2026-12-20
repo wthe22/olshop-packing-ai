@@ -28,9 +28,9 @@ order-contents.toml         ─▸    order-contents.csv   the items, a row each
 
 **Q1 · Day screen: a date file deleted by hand.** `problems.toml` of Wed, 7 Oct is deleted. The Day screen
 says *problems.toml is missing* and *Nothing of this date can be saved until the missing file is back.*,
-with no button: no new batch, amend, undo, tick or Fix on that date; it can still be viewed. This goes against
-the owner's answer of 2026-11-27 (D-APP-40): today **Read labels again** writes the file again from the
-stored input PDFs. A read cannot make again what the owner chose at the save: where each page was printed,
+with no button: no new batch, amend, undo, tick or Fix on that date; it can still be viewed. The owner's
+answer of 2026-11-27 (D-APP-40) had **Read labels again** write the file again from the stored input PDFs.
+That no longer fits these files: a read cannot make again what the owner chose at the save: where each page was printed,
 which copy was kept, which page was skipped. No date of the owner's has a file missing. **Recommended: keep
 as built:** the file is put back from a backup; with no backup, the date stays as it is.
 
@@ -624,7 +624,7 @@ Settings › Version support
 
 ## To remember
 
-- **Six files a date**, against D-APP-39 (a date is three files). New: `problems.toml` ("problems.csv/toml:
+- **Six files a date**, where D-APP-39 had three. New: `problems.toml` ("problems.csv/toml:
   anything to take note of"), `summary.toml` ("summary.toml: a self contained summary"), `checksum.toml`
   ("checksum.csv/toml: since you always say accidental excel editing is dangerous"). `pages.csv` stands for
   `orders.csv` ("pages.csv: like orders.csv, like input-pages + output-pages"), `order-contents.csv` for
@@ -634,10 +634,10 @@ Settings › Version support
 - **`config.toml`** names its sort rules `sort_rules`, `groups` and `order_by`, and `config 1.0.toml` lies
   beside it after **Migrate** (the owner's choice: "config takes the snapshot's names").
 - **A date with `pages.csv`, `order-contents.csv` or `problems.toml` missing** cannot be changed until the
-  file is back, against D-APP-40 (2026-11-27: Read labels again writes a missing file again) (Q1). **Read
+  file is back; D-APP-40 (2026-11-27: Read labels again writes a missing file again) no longer fits (Q1). **Read
   labels again** is gone. No new outcome: a missing file ends in *refused*, a missing summary in *a warning*.
-- Against D-APP-61 (an Order ID put right that another order holds refused the whole Fix): that row stays as
-  saved, the rest is fixed ("i think re-read should never stop").
+- D-APP-61 (an Order ID put right that another order holds refused the whole Fix) no longer fits: that row
+  stays as saved, the rest is fixed ("i think re-read should never stop").
 - Against D-APP-68 (the files' hashes were kept in `day.toml`): in `checksum.toml` ("if kept then put it in
   another file. checksum.toml or similar").
 - Against D-APP-55 (`day.toml` kept the summary PDF's name): gone.
