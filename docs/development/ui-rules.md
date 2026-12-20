@@ -205,12 +205,13 @@ message, or a run of them, that asks for changes to a screen already shown.
    or prod)"). `testdata/` is the easy case. A copy of real data stays in `tmp/`, and so do its pictures.
 3. **A new or reworked screen or part** goes to the `ui-reviewer` agent before the owner sees it (where it is
    missing, a subagent on Opus, never a dearer model): the pictures, what the owner does there, the owner's own
-   words, and this page; never what was intended. Fix, take the pictures again. A changed word or one moved
+   words, the counts of the real data, and this page; never what was intended. Fix, take the pictures again. A changed word or one moved
    button needs no reviewer.
 4. On the owner's words, fix what was named, then the same fault everywhere else on the screen, and compare
    with the pictures of before: nothing the owner could read or do is lost.
-5. **The same part sent back twice for its looks:** stop adjusting it. Send pictures of three different
-   arrangements in one message, the best first, before any release build.
+5. **The same part sent back twice:** stop adjusting it. First ask whether what lies under it is wrong (the
+   data, the flow, what is grouped with what): looks that keep failing are often that. Then send pictures of
+   three different arrangements in one message, the best first, before any release build.
 6. Write each look and each choice into the [UI log](ui-log.md), in the commit that answers it.
 
 ## A slow PC, for years

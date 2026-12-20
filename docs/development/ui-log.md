@@ -5,7 +5,9 @@ takes fewer ([UI rules](ui-rules.md#few-looks)), so it keeps history, unlike the
 now is in [software-design/ui/](../software-design/ui/README.md).
 
 **A look** is one message of the owner's, or a run of them, that asks for changes to a screen already shown. Two
-or fewer is the goal; four or more is a failure. **Why a look was needed:**
+or fewer is the goal; four or more is a failure. A look at a mock-up, a draft or a proposal counts and is
+logged the same way, with the owner's words: the owner deletes sessions, so this log is the only record of
+a review. **Why a look was needed:**
 
 | Cause | Means |
 |---|---|
