@@ -13,6 +13,7 @@ use super::WorkflowsError;
 use super::edit::{kept_tables, set_value};
 use super::load::{File, newer_than};
 use crate::ids::OrderId;
+use crate::record::Datetime;
 use crate::reminders::Reminder;
 use crate::schema::{Schema, SchemaFit};
 use crate::unknown::{UnknownKey, unknown_toml_keys};
@@ -52,6 +53,7 @@ struct RawApp {
 #[derive(Deserialize)]
 struct RawReminder {
     order_id: Spanned<String>,
+    create_time: Option<Spanned<String>>,
     #[serde(default)]
     notes: String,
     found_date: Option<Spanned<String>>,
@@ -115,6 +117,12 @@ impl AppToml {
 fn reminder_table(one: &Reminder, mut table: Table) -> Table {
     table.set_position(None);
     set_value(&mut table, "order_id", one.order_id.as_str().into());
+    match &one.create_time {
+        Some(made) => set_value(&mut table, "create_time", made.to_string().into()),
+        None => {
+            table.remove("create_time");
+        }
+    }
     set_value(&mut table, "notes", one.notes.as_str().into());
     match one.found_date {
         Some(date) => set_value(&mut table, "found_date", date.to_string().into()),
@@ -147,6 +155,17 @@ impl File<'_> {
             if reminders.iter().any(|one| one.order_id.same_as(&order_id)) {
                 return Err(self.error(&at, format!("reminder {order_id}: listed twice")));
             }
+            let create_time = (entry.create_time.as_ref())
+                .map(|time| {
+                    Datetime::parse(time.get_ref()).map_err(|_| {
+                        let text = time.get_ref();
+                        let message = format!(
+                            "create_time {text:?} is not a time (2026-10-07T14:26:00+07:00)"
+                        );
+                        self.error(&time.span(), message)
+                    })
+                })
+                .transpose()?;
             let found_date = (entry.found_date.as_ref())
                 .map(|date| {
                     let text = date.get_ref();
@@ -158,6 +177,7 @@ impl File<'_> {
                 .transpose()?;
             reminders.push(Reminder {
                 order_id,
+                create_time,
                 notes: entry.notes,
                 found_date,
             });

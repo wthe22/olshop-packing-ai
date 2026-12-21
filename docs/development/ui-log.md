@@ -20,7 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Reminders](#reminders) | 0.11 | 1 | wish | Drawn and accepted, then built in alpha.10, 2026-12-21; waits for the owner's look at the built screens |
+| [Reminders](#reminders) | 0.11 | 2 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; waits for the owner's look |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
@@ -87,6 +87,29 @@ The reviewer's two passes on the built screens, at 1920 × 1000 and 1093 × 580,
 - Not taken, a rule the owner did not ask for: refusing an Order ID of an unusual length. Left: lines found on
   one date stand in the order they were added, not in the day's; the panel's right margin is wider than its
   left, on every such panel.
+
+Look 2 (2026-12-21), on the built page of alpha.10: *"i also need create_time so i know when i made it. if its
+already stale then i can just delete it"*; *"for found, no need to add Found text in front. its redundant and
+takes space. for pdf which is deleted, still show page number. display must be consistent"*; *"add and open
+button, same behavior as search"*; *"the ui looks a bit odd. it doesnt look the same like other uis. make ui
+experience consistent"*; *"dont name the column order. ... name it Label or something"*; *"make create time,
+order id, and the so called "order" column sortable"*; then *"add 7 day limit from creation date"* and *"also
+add note that it search within 7 days, so users dont get confused"*.
+
+- Cause: looks, and a wish. The page had loose boxes on the panel's background and a table of its own, where
+  Search and Stats start with a white box, a bold line and cards or tables under it. The need: every page is
+  read the same way, so nothing on this one has to be learned.
+- Changed: the page is made of Search's parts, moved into shared ones (`OrderCards`, `OpenPrinted`), so the
+  two cannot drift apart: the box on top, the line that counts, a card for each reminder, its notes across it.
+  *Label* says the place in Search's words, its page also when the PDF was deleted; **Open** is Search's;
+  *Created*, *Order ID* and *Label* sort. The Day screen says *page 5* too, no longer *p. 5*.
+- The owner's: `create_time`, the 7 days, the note, *Label*, no *Found*. The agent's: *from creation date* read
+  as the 7 days after it, the same limit on Sort and Day, the note's words and its place under the boxes; the
+  first click on *Created* puts the oldest on top, to find the stale ones.
+- The reviewer's pass: fixed, the ones not found in no order (now the newest made first), the cursor not in
+  *Order ID* on opening, *Created* close to the label's date, a wide ×, a plain **Save**. Kept: the ones not
+  found on top and in bold, as in the accepted drawing; an order listed already opens its card. Not taken, it
+  adds a word to remember: a mark on a reminder whose 7 days are over.
 
 ## Parse rules set in full
 

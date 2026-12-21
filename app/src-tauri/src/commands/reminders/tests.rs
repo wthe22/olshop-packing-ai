@@ -6,7 +6,7 @@ use std::fs;
 
 use jiff::civil::{Date, date};
 use packing_engine::ids::{BatchId, PdfId};
-use packing_engine::record::OutputFile;
+use packing_engine::record::{Datetime, OutputFile};
 use packing_engine::workflows::APP_TOML;
 use packing_store::input_path;
 use serde_json::{Value, json};
@@ -21,6 +21,11 @@ const ONE: &str = "580000000000000001";
 const NONE: &str = "580000000000000099";
 const SIXTH: Date = date(2026, 10, 6);
 const SEVENTH: Date = date(2026, 10, 7);
+
+/// Reminders made on the sixth, before the first save.
+fn made() -> Datetime {
+    Datetime::parse("2026-10-06T06:00:00+07:00").unwrap()
+}
 
 /// A data folder in use, order 1 printed on each of `dates`.
 fn saved_on(tag: &str, dates: &[Date]) -> (TempDir, AppState) {
@@ -65,23 +70,26 @@ fn found_on(line: &Value) -> &Value {
 fn an_order_added_is_looked_for_and_named_with_its_group_and_page() {
     let (program, state) = saved_on("reminders-add", &[SIXTH, SEVENTH]);
     let not_found = json!({ "kind": "not_found" });
-    let added = lines(add(&state, ONE, "Black,\nnot pink."));
+    let added = lines(add(&state, ONE, "Black,\nnot pink.", made()));
     assert_eq!(
         added[0],
-        json!({ "order_id": ONE, "notes": "Black, not pink.", "place": not_found }),
+        json!({
+            "order_id": ONE, "create_time": "2026-10-06T06:00:00+07:00",
+            "notes": "Black, not pink.", "place": not_found,
+        }),
         "written before it is looked for"
     );
-    add(&state, NONE, "").unwrap();
+    add(&state, NONE, "", made()).unwrap();
     let shown = lines(look(&state, &[ONE.into(), NONE.into()]));
-    assert_eq!(shown[0]["order_id"], NONE, "not found first");
-    assert_eq!(shown[0]["place"], not_found);
+    assert_eq!(shown[1]["order_id"], NONE, "in the order they were added");
+    assert_eq!(shown[1]["place"], not_found);
     let at = json!({
-        "day": "2026-10-07", "group": "1-A", "file": "1-A Sepatu x2.pdf",
+        "day": "2026-10-07", "group": "1-A", "group_name": "Sepatu", "file": "1-A Sepatu x2.pdf",
         "first_page": 1, "last_page": 1, "archived": false, "opens_input": false,
-        "stored_input": shown[1]["place"]["at"]["stored_input"], "input_first_page": 1,
+        "stored_input": shown[0]["place"]["at"]["stored_input"], "input_first_page": 1,
     });
     assert_eq!(
-        shown[1]["place"],
+        shown[0]["place"],
         json!({ "kind": "found", "day": "2026-10-07", "at": at }),
         "the newest date"
     );
@@ -90,13 +98,13 @@ fn an_order_added_is_looked_for_and_named_with_its_group_and_page() {
     // Its group PDF deleted: its page opens the input PDF; then every PDF: nothing opens.
     let dir = folder(&program, SEVENTH).dir().to_path_buf();
     fs::remove_file(dir.join("1-A Sepatu x2.pdf")).unwrap();
-    let line = &lines(listed(&state))[1]["place"]["at"];
+    let line = &lines(listed(&state))[0]["place"]["at"];
     assert_eq!(
         (&line["opens_input"], &line["archived"]),
         (&json!(true), &json!(false))
     );
     fs::remove_file(dir.join(line["stored_input"].as_str().unwrap())).unwrap();
-    let line = &lines(listed(&state))[1]["place"]["at"];
+    let line = &lines(listed(&state))[0]["place"]["at"];
     assert_eq!(
         (&line["opens_input"], &line["archived"]),
         (&json!(false), &json!(true))
@@ -106,7 +114,7 @@ fn an_order_added_is_looked_for_and_named_with_its_group_and_page() {
 #[test]
 fn a_reverted_order_is_named_to_look_for_and_found_on_the_date_before() {
     let (_program, state) = saved_on("reminders-revert", &[SIXTH, SEVENTH]);
-    add(&state, ONE, "Check it.").unwrap();
+    add(&state, ONE, "Check it.", made()).unwrap();
     look(&state, &[ONE.into()]).unwrap();
     revert(&state, "2026-10-07", BatchId::FIRST, None).unwrap();
     let shown = lines(listed(&state));
@@ -122,19 +130,22 @@ fn a_reverted_order_is_named_to_look_for_and_found_on_the_date_before() {
 #[test]
 fn an_edit_and_a_delete_change_the_line_and_a_listed_order_id_is_refused() {
     let (_program, state) = saved_on("reminders-edit", &[SEVENTH]);
-    add(&state, ONE, "").unwrap();
-    add(&state, NONE, "").unwrap();
+    add(&state, ONE, "", made()).unwrap();
+    add(&state, NONE, "", made()).unwrap();
     look(&state, &[ONE.into()]).unwrap();
     let listed_twice = "580000000000000001 is already in the list.";
-    assert_eq!(add(&state, ONE, "").unwrap_err(), listed_twice);
+    assert_eq!(add(&state, ONE, "", made()).unwrap_err(), listed_twice);
     assert_eq!(edit(&state, NONE, ONE, "").unwrap_err(), listed_twice);
-    assert!(add(&state, "  ", "Whose?").is_err(), "an Order ID it needs");
+    assert!(
+        add(&state, "  ", "Whose?", made()).is_err(),
+        "an Order ID it needs"
+    );
     let gone = edit(&state, "580000000000000098", NONE, "").unwrap_err();
     assert_eq!(gone, "580000000000000098 is no longer in the list.");
 
     let edited = lines(edit(&state, ONE, ONE, "Black."));
-    assert_eq!(edited[1]["notes"], "Black.");
-    assert_eq!(found_on(&edited[1]), "2026-10-07", "the same order");
+    assert_eq!(edited[0]["notes"], "Black.");
+    assert_eq!(found_on(&edited[0]), "2026-10-07", "the same order");
     let edited = lines(edit(&state, ONE, "580000000000000097", "Black."));
     assert!(
         edited
@@ -149,8 +160,8 @@ fn an_edit_and_a_delete_change_the_line_and_a_listed_order_id_is_refused() {
 #[test]
 fn the_day_shows_the_reminders_of_its_orders_under_their_group_pdf() {
     let (program, state) = saved_on("reminders-day", &[SEVENTH]);
-    add(&state, NONE, "").unwrap();
-    add(&state, ONE, "Black.").unwrap();
+    add(&state, NONE, "", made()).unwrap();
+    add(&state, ONE, "Black.", made()).unwrap();
     let pdfs = || {
         let shown = overview(&state, "2026-10-07").unwrap();
         serde_json::to_value(shown).unwrap()["batches"][0]["pdfs"].clone()
@@ -162,12 +173,16 @@ fn the_day_shows_the_reminders_of_its_orders_under_their_group_pdf() {
         (&row, &json!([])),
         "the date's own orders, whether they were looked for or not"
     );
+    delete(&state, ONE).unwrap();
+    let late = Datetime::parse("2026-10-08T00:00:01+07:00").unwrap();
+    add(&state, ONE, "Black.", late).unwrap();
+    assert_eq!(pdfs()[0]["reminders"], json!([]), "made after its date");
     let file = program.path().join("data").join(APP_TOML);
     fs::write(&file, "schema = \"2.0\"\n").unwrap();
     assert_eq!(pdfs()[0]["reminders"], json!([]), "none to show");
     let newer = listed(&state).unwrap_err();
     assert!(newer.starts_with("app.toml, line 1"), "{newer}");
-    assert_eq!(add(&state, NONE, "").unwrap_err(), newer);
+    assert_eq!(add(&state, NONE, "", made()).unwrap_err(), newer);
     assert_eq!(
         fs::read_to_string(&file).unwrap(),
         "schema = \"2.0\"\n",
@@ -180,7 +195,7 @@ fn a_key_of_app_toml_this_version_does_not_know_is_named() {
     let (program, state) = saved_on("reminders-unknown", &[]);
     let file = program.path().join("data").join(APP_TOML);
     fs::write(&file, "schema = \"1.0\"\ncolour = \"red\"\n").unwrap();
-    add(&state, ONE, "").unwrap();
+    add(&state, ONE, "", made()).unwrap();
     assert_eq!(
         settings::unknown_keys(program.path()).unwrap(),
         ["app.toml, line 2: colour is not a key this version knows. It is kept and not used."]
@@ -190,7 +205,7 @@ fn a_key_of_app_toml_this_version_does_not_know_is_named() {
 #[test]
 fn read_only_shows_where_an_order_is_and_writes_nothing() {
     let (program, state) = saved_on("reminders-read-only", &[SEVENTH]);
-    add(&state, ONE, "").unwrap();
+    add(&state, ONE, "", made()).unwrap();
     let file = program.path().join("data").join(APP_TOML);
     let before = fs::read_to_string(&file).unwrap();
     state
@@ -202,7 +217,7 @@ fn read_only_shows_where_an_order_is_and_writes_nothing() {
     let looked = lines(look(&state, &[ONE.into()]));
     assert_eq!(found_on(&looked[0]), "2026-10-07");
     for refused in [
-        add(&state, NONE, ""),
+        add(&state, NONE, "", made()),
         edit(&state, ONE, ONE, "Black."),
         delete(&state, ONE),
     ] {

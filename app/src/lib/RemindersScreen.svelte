@@ -1,12 +1,15 @@
 <script lang="ts">
   // Reminders (ui/reminders.md): the orders that need the owner's attention once their label is printed,
-  // each with its notes and where it is printed now. On top the line that adds one; under it the table, the
-  // ones not found first. The state and the commands are `remindersState.svelte.ts`.
+  // each with its notes and where its label is now. On top the box that adds one; under it a card for each,
+  // as Search's, sorted by the head clicked: the ones not found first until then. The state and the commands
+  // are `remindersState.svelte.ts`.
   import { onMount, untrack } from "svelte";
   import { texts } from "../texts";
   import NotesBox from "./NotesBox.svelte";
-  import ReminderPlace from "./ReminderPlace.svelte";
+  import OrderCards from "./OrderCards.svelte";
   import ReminderRow from "./ReminderRow.svelte";
+  import SortHead from "./SortHead.svelte";
+  import type { ReminderKey } from "./reminderOrder";
   import { RemindersState } from "./remindersState.svelte";
   import { access } from "./readOnly.svelte";
   import type { Shell } from "./shell.svelte";
@@ -17,8 +20,16 @@
   const words = texts.reminders;
   const typed = $derived(list.orderId.trim() !== "");
   let orderIdBox = $state<HTMLInputElement>();
+  const sorts: [ReminderKey, string][] = [
+    ["order_id", words.orderId],
+    ["created", words.created],
+    ["label", words.label],
+  ];
 
-  onMount(list.load);
+  onMount(() => {
+    void list.load();
+    orderIdBox?.focus();
+  });
 
   // The cursor goes back to the Order ID box for the next one, unless a listed line was opened.
   const add = () => {
@@ -27,21 +38,24 @@
   };
 </script>
 
-{#if !access.readOnly}
-  <div class="add">
-    <input
-      aria-label={words.orderId}
-      placeholder={words.orderId}
-      bind:value={list.orderId}
-      bind:this={orderIdBox}
-      onkeydown={(event) => event.key === "Enter" && add()}
-    />
-    <NotesBox bind:value={list.notes} onEnter={add} />
-    <button class="primary" disabled={!typed} title={typed ? undefined : words.needsOrderId} onclick={add}
-      >{words.add}</button
-    >
-  </div>
-{/if}
+<div class="add">
+  {#if !access.readOnly}
+    <div class="boxes">
+      <input
+        aria-label={words.orderId}
+        placeholder={words.orderId}
+        bind:value={list.orderId}
+        bind:this={orderIdBox}
+        onkeydown={(event) => event.key === "Enter" && add()}
+      />
+      <NotesBox bind:value={list.notes} onEnter={add} />
+      <button class="primary" disabled={!typed} title={typed ? undefined : words.needsOrderId} onclick={add}
+        >{words.add}</button
+      >
+    </div>
+  {/if}
+  <p class="hint">{words.looksFor}</p>
+</div>
 
 {#if list.error}
   <p class="error">{list.error}</p>
@@ -50,102 +64,68 @@
 {#if list.rows?.length === 0}
   <p class="none">{words.none}</p>
 {:else if list.rows}
-  <div class="card">
-    <table>
-      <thead>
-        <tr>
-          <th class="id">{words.orderId}</th>
-          <th class="place">{words.order}</th>
-          <th>{words.notes}</th>
-          {#if !access.readOnly}<th class="tools"></th>{/if}
-        </tr>
-      </thead>
-      <tbody>
-        {#each list.rows as row (row.order_id)}
-          <ReminderRow
-            {row}
-            editing={list.editing.includes(row.order_id)}
-            onEdit={() => list.edit(row.order_id)}
-            onCancel={() => list.cancel(row.order_id)}
-            onSave={(orderId, notes) => list.save(row.order_id, orderId, notes)}
-            onDelete={() => list.remove(row.order_id)}
-          >
-            {#snippet place()}
-              {#if !list.isLooking(row)}
-                <ReminderPlace place={row.place} onOpenDate={shell.openDate} onOpenPage={shell.outputs.view} />
-              {/if}
-            {/snippet}
-          </ReminderRow>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+  <p class="count">{words.count(list.rows.length, list.rows.filter(list.isNotFound).length)}</p>
+  <OrderCards columns="12.9rem 9rem minmax(0, 1fr) auto">
+    {#snippet heads()}
+      {#each sorts as [key, label] (key)}
+        <SortHead {label} {key} sort={list.sort} title={texts.summary.sortBy(label)} onSort={list.sortBy} />
+      {/each}
+      <span></span>
+    {/snippet}
+    {#each list.shown as row (row.order_id)}
+      <ReminderRow
+        {row}
+        looking={list.isLooking(row)}
+        editing={list.editing.includes(row.order_id)}
+        onOpenDate={shell.openDate}
+        onOpenOutput={shell.outputs.view}
+        onEdit={() => list.edit(row.order_id)}
+        onCancel={() => list.cancel(row.order_id)}
+        onSave={(orderId, notes) => list.save(row.order_id, orderId, notes)}
+        onDelete={() => list.remove(row.order_id)}
+      />
+    {/each}
+  </OrderCards>
 {/if}
 
 <style>
-  .add,
-  table {
-    --id-width: 12.4rem;
-  }
-
+  /* As the box on top of Search and of Stats. */
   .add {
-    display: grid;
-    grid-template-columns: var(--id-width) minmax(0, 1fr) 6rem;
-    gap: 0.75rem;
-    align-items: start;
-    margin-bottom: var(--gap-group);
-  }
-
-  .error {
-    margin: 0 0 var(--gap-group);
-  }
-
-  .none {
-    margin: 0;
-    color: var(--text-muted);
-  }
-
-  .card {
+    padding: 0.75rem 0.9rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow);
-    overflow: hidden;
   }
 
-  table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
+  .boxes {
+    display: grid;
+    grid-template-columns: 12.4rem minmax(0, 1fr) 6rem;
+    gap: 0.5rem;
+    align-items: start;
+    margin-bottom: 0.5rem;
   }
 
-  thead tr {
-    background: var(--surface-2);
-  }
-
-  th {
-    padding: 0.4rem 0.75rem 0.4rem 0;
+  .hint {
+    margin: 0;
     color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-align: left;
-    text-transform: uppercase;
+    font-size: 0.88rem;
   }
 
-  th:first-child {
-    padding-left: 0.75rem;
+  .error {
+    margin: var(--gap) 0 0;
   }
 
-  th.id {
-    width: var(--id-width);
+  .none {
+    margin: 1.5rem 0;
+    color: var(--text-muted);
+    text-align: center;
   }
 
-  th.place {
-    width: 21.2rem;
-  }
-
-  th.tools {
-    width: 6rem;
+  /* As Search's line over its cards. */
+  .count {
+    margin: 0.8rem 0 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 650;
   }
 </style>

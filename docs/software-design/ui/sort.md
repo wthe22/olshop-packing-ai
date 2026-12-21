@@ -42,7 +42,7 @@ another rule or untick a group; every other change is made to the rule itself, o
   ([Check](duplicates.md#check-the-dates-before)). A fold's **▸** turns to **▾** while it is open. The foot
   with **Save batch** stays in view at the window's bottom while a long plan scrolls.
 - **Reminders**, on top of the groups, only when the batch holds the order of one
-  ([Reminders](reminders.md)): each with its Order ID, the batch and group its label goes to and its notes, in
+  that is for its date ([Reminders](reminders.md)): each with its Order ID, the batch and group its label goes to and its notes, in
   printing order. A copy left out is not there. A tick or another rule changes the group as it does the rows.
   They ask nothing and do not hold the read.
 - **Shops** under the header: the batch's shops, each with the orders it saves, the most first, and *No

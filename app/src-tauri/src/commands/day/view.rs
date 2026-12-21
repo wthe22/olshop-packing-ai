@@ -174,7 +174,7 @@ pub(super) fn overview(
     accounts: &[Account],
 ) -> DayOverview {
     let date = day.files.day();
-    let kept = reminders::kept(day.folder.data_dir());
+    let kept = reminders::kept(day.folder.data_dir(), date.date);
     let reminded = match kept.is_empty() {
         true => Vec::new(),
         false => printed(date, |id| kept.iter().any(|one| one.order_id.same_as(id))),

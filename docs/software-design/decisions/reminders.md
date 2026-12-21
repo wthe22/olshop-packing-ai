@@ -25,15 +25,18 @@ edit; what the app writes by itself stands apart from them.
 
 **Decision.**
 1. A reminder is an Order ID and its notes, for an order whose label is not printed or not made yet. The
-   **Reminders** page in the title bar adds, edits and deletes them. Each line says **Not found**, or
-   **Found** with the date, the batch and group (*3-A*) and the page. Not found stands first. A reminder
-   leaves the list only when the owner deletes it.
+   **Reminders** page in the title bar adds, edits and deletes them. Each says under *Label* where the label
+   is (the date, the batch and group, *3-A*, and the page), or **Not found**. A reminder leaves the list only
+   when the owner deletes it.
 2. After a read, the reminders of the batch's orders stand on top of the Sort screen with their group. They
    do not hold the read.
 3. After the save, each stands on the Day screen under the group PDF its label is in, with its page.
 4. Found means printed in a live batch. A reminder keeps `found_date` only; the batch, the group and the page
    are read from that date's `pages.csv` when they are shown. An order not on that date any more (a revert,
    an amend) is looked for again on the other dates, newest first, and is **Not found** when none has it.
+5. A reminder keeps `create_time`, shown as *Created*. It is for the date it was added on and the 7 after it:
+   an order saved before or later is **Not found** and is not shown on the Sort and Day screens. The page says
+   so under its boxes. One made by 0.11.0-alpha.10, which kept no time, is for every date.
 
 **Why.** The owner's words (2026-12-17): "use case: an existing order but with label not printed or not
 created yet. these labels needs attention. so after reading, these reminders should be shown"; "after save,
@@ -44,6 +47,10 @@ the order is found or not. if its found, i need to see where its saved at"; "use
 then" to the drawn proposal. Only the date is stored because a batch number is given again after a revert,
 so a stored one could name a batch without the order; on the 31 migrated dates (21,710 orders) no order is
 printed in two places on one date. The date is stored so the list never reads every date.
+Point 5, after the first built page (2026-12-21): "i also need create_time so i know when i made it. if its
+already stale then i can just delete it"; "add 7 day limit from creation date"; "also add note that it search
+within 7 days, so users dont get confused". *From creation date* is read as the days after it: a reminder is
+for a label not printed yet.
 
 **Replaces.** D-APP-66 (a reminder marked done with its date and batch), and answers Q-APP-30, the file.
 

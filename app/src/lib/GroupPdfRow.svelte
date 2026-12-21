@@ -93,10 +93,10 @@
       <span class="id">{one.order_id}</span>
       {#if opens}
         <button class="link" title={texts.search.openFile(pdf.file)} onclick={() => onOpenOutput(pdf.file, one.first_page)}
-          >{texts.reminders.pages(one.first_page, one.last_page)}</button
+          >{texts.search.pages(one.first_page, one.last_page)}</button
         >
       {:else}
-        <span>{texts.reminders.pages(one.first_page, one.last_page)}</span>
+        <span>{texts.search.pages(one.first_page, one.last_page)}</span>
       {/if}
       <span class="notes">{one.notes}</span>
     </div>
@@ -149,7 +149,7 @@
   .reminder {
     display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: var(--code-width) 11.5rem 5rem minmax(0, 1fr);
+    grid-template-columns: var(--code-width) 11.5rem 7rem minmax(0, 1fr);
     gap: 0.75rem;
     align-items: baseline;
     padding: 0.1rem 0.75rem 0.45rem;

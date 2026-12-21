@@ -112,9 +112,9 @@ test("a reminder stands under the group PDF its label is in, its page opening th
   const deleted = pdf("JX", { problem: "deleted", reminders: [{ ...reminders[0], first_page: 12, last_page: 12 }] });
   const pressed = draw({ overview: overview([batch(1, { pdfs: [pdf("SN", { reminders }), deleted] })]) });
   assert.equal(screen.getAllByText("Black, not pink.").length, 2);
-  await fireEvent.click(button("p. 5–6"));
+  await fireEvent.click(button("pages 5–6"));
   assert.deepEqual(pressed, [["openOutput", "1-SN.pdf", 5]]);
-  assert.equal(screen.getByText("p. 12").tagName, "SPAN", "nothing to open: its PDF was deleted");
+  assert.equal(screen.getByText("page 12").tagName, "SPAN", "nothing to open: its PDF was deleted");
 });
 
 test("a date with nothing saved says so", () => {

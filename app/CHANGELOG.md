@@ -44,6 +44,25 @@ with the code:
 - `app.toml` 1 since 0.11.0-alpha.10
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.11 — 2026-12-21
+
+### Day screen
+- [Improved] A reminder names its page as Search does: page 5, pages 5–6
+
+### Reminders
+- [New] Each reminder shows when it was made
+  Reminders made with 0.11.0-alpha.10 show none.
+- [New] Created, Order ID and Label sort the list
+  Press a head again to turn the order around. The ones not found stand first until you press one.
+- [New] Open shows the label's PDF at its page, as on Search
+- [Changed] A reminder looks for its order for 7 days
+  From the day you add it until 7 days after. An order saved before or later says Not found, and its
+  reminder is not shown on the Sort and Day screens. Reminders made with
+  0.11.0-alpha.10 still look on every date.
+- [Improved] The page looks like Search: a card for each reminder, its notes under it
+  The place of the label is under Label, without the word Found, and its page stays when the PDF was
+  deleted.
+
 ## 0.11.0-alpha.10 — 2026-12-21
 
 ### Day screen

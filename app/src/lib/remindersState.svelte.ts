@@ -3,7 +3,9 @@
 // Sort screens under the page show the reminders again.
 
 import * as api from "./api/reminders";
+import { nextSort, type Sort } from "./api/summary";
 import { confirmBox } from "./confirm.svelte";
+import { FIRST_ORDER, ordered, type ReminderKey } from "./reminderOrder";
 import type { Shell } from "./shell.svelte";
 import { texts } from "../texts";
 
@@ -21,6 +23,8 @@ export class RemindersState {
   editing = $state<string[]>([]);
   looking = $state<string[]>([]);
   error = $state<string | null>(null);
+  sort = $state<Sort<ReminderKey>>(FIRST_ORDER);
+  shown = $derived(ordered(this.rows ?? [], this.sort));
 
   private readonly shell: Under;
   private running = 0;
@@ -56,7 +60,7 @@ export class RemindersState {
     }
   };
 
-  // Look for orders through the dates; each line's place is empty meanwhile.
+  // Look for orders on their dates; each line's place is empty meanwhile.
   private look = async (orderIds: string[]) => {
     this.looking = [...this.looking, ...orderIds];
     try {
@@ -69,6 +73,13 @@ export class RemindersState {
 
   isLooking = (row: api.Reminder): boolean =>
     row.place.kind === "not_there" || this.looking.some((id) => sameOrder(id, row.order_id));
+
+  isNotFound = (row: api.Reminder): boolean => row.place.kind === "not_found" && !this.isLooking(row);
+
+  // A head clicked: the oldest made first, the ones not found first, or the Order IDs from the lowest.
+  sortBy = (key: ReminderKey) => {
+    this.sort = nextSort(this.sort, key, ["label"]);
+  };
 
   // The reminders changed: the screens under the page follow.
   private changed = () => {

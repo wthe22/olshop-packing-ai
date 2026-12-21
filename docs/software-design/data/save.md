@@ -39,7 +39,7 @@ date has one change at a time: while a working folder of it is there, every othe
 6. **Move in** every other file of the working folder, replacing a file of the same name; a date file the
    same as the date's is not moved, so one open in Excel that the change does not alter stays as it is.
 7. **Reminders**, after a save, an amend and a Fix: `found_date` of [`app.toml`](README.md#apptoml) is set to
-   the date for each [reminder](../ui/reminders.md#found) whose order the date prints now. The change is saved
+   the date for each [reminder](../ui/reminders.md#found) that is for it and whose order it prints now. The change is saved
    whether or not this can be written.
 8. **Delete** the working folder, `replaced\` with it. A stop before this is finished by **Resume**, which
    does step 7 again.

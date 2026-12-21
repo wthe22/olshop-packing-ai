@@ -67,14 +67,14 @@ pub(super) fn plan_view(open: &OpenDraft, day: &OpenDay, workflows: &Workflows) 
     }
 }
 
-/// The reminders of the orders the batch prints, in printing order, each with its group.
+/// The reminders for the batch's date whose orders it prints, in printing order, each with its group.
 fn reminders_of(
     open: &OpenDraft,
     day: &OpenDay,
     batch: BatchId,
     groups: &[SortedGroup],
 ) -> Vec<PlanReminder> {
-    let kept = reminders::kept(day.folder.data_dir());
+    let kept = reminders::kept(day.folder.data_dir(), day.folder.date());
     if kept.is_empty() {
         return Vec::new();
     }

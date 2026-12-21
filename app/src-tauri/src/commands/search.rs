@@ -68,6 +68,8 @@ pub struct PrintedAt {
     day: String,
     /// `<batch>-<code>`.
     group: String,
+    /// The group's name in the batch's sort rule, `Sepatu`.
+    group_name: String,
     /// The group PDF's file name, for *Open*.
     file: String,
     /// The pages the order fills in that group PDF, counted from 1.
@@ -88,6 +90,7 @@ impl PrintedAt {
         PrintedAt {
             day: order.date.to_string(),
             group: format!("{}-{}", order.batch, order.order.group),
+            group_name: order.group_name.clone(),
             file: order.file.clone(),
             first_page: *order.file_pages.start(),
             last_page: *order.file_pages.end(),
@@ -118,8 +121,6 @@ pub struct OrderRow {
     area: AreaView,
     weight: Weight,
     batch: BatchId,
-    /// The group's name in the batch's sort rule, `Sepatu`.
-    group_name: String,
     /// The batch's last save, `09:12`.
     batch_time: String,
     /// The input PDF it was read from, by the name it had when it was chosen, its short hash, and the
@@ -195,7 +196,6 @@ pub(crate) fn row(
         },
         weight: saved.weight,
         batch: order.batch,
-        group_name: order.group_name.clone(),
         batch_time: order.batch_time.zoned().strftime("%H:%M").to_string(),
         input: order.input.clone(),
         input_hash: order.input_hash.clone(),

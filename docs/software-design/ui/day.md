@@ -57,7 +57,8 @@ The start screen: what has been saved on the open date, for every account, and t
   [on the Sort screen](sort.md), each content's orders under the row's own number, read from the date's
   files. The row's own tick, **Print** and **Open** stay where they are.
 - **A reminder** whose order a group PDF holds stands right under its row, never behind **▸**: a bell, the
-  Order ID, the page or pages of its label in the PDF, and the notes ([Reminders](reminders.md)). The page
+  Order ID, the page or pages of its label in the PDF (*page 5*, *pages 5–6*), and the notes, when the
+  reminder is for this date ([Reminders](reminders.md)). The page
   opens the PDF there in the viewer, made again first when it is not in the folder; it is plain text when
   the row has no **Open**.
 - **Amend** and **Revert** appear only on the newest batch ([05 After the save](../workflow/05-after-save.md)):

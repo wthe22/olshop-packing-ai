@@ -1,11 +1,13 @@
 //! The Reminders page (ui/reminders.md): the reminders of `app.toml`, each with where its order is
-//! printed now; one added, edited or deleted under the data folder's lock; and orders looked for
-//! through the dates. Everything is read from disk on a thread of its own, the data folder's state
-//! free meanwhile. The Sort and Day screens read the kept reminders with [`kept`].
+//! printed now; one added, edited or deleted under the data folder's lock; and orders looked for on
+//! the dates their reminders are for. Everything is read from disk on a thread of its own, the data
+//! folder's state free meanwhile. The Sort and Day screens read the kept reminders with [`kept`].
 
 use std::path::Path;
 
+use jiff::civil::Date;
 use packing_engine::ids::OrderId;
+use packing_engine::record::Datetime;
 use packing_engine::reminders::{
     Reminder, ReminderError, add_reminder, delete_reminder, edit_reminder,
 };
@@ -22,6 +24,8 @@ use crate::commands::search::{PrintedAt, data_dir};
 #[derive(Debug, Serialize)]
 pub struct ReminderView {
     order_id: String,
+    /// `2026-10-07T14:26:00+07:00`; none: made by a version that kept none.
+    create_time: Option<String>,
     notes: String,
     place: PlaceView,
 }
@@ -40,19 +44,21 @@ pub enum PlaceView {
     },
 }
 
-/// The reminders of the data folder; none when `app.toml` does not read, which the Reminders page
+/// The reminders that are for `date`; none when `app.toml` does not read, which the Reminders page
 /// says.
-pub(crate) fn kept(data_dir: &Path) -> Vec<Reminder> {
-    read_app_toml(data_dir).map_or_else(|_| Vec::new(), |app| app.reminders)
+pub(crate) fn kept(data_dir: &Path, date: Date) -> Vec<Reminder> {
+    let mut kept = read_app_toml(data_dir).map_or_else(|_| Vec::new(), |app| app.reminders);
+    kept.retain(|one| one.is_for(date));
+    kept
 }
 
-/// The lines, each with where its order is: not found first, then the newest date first.
-fn views(dir: &Path, mut reminders: Vec<Reminder>) -> Result<Vec<ReminderView>, String> {
-    reminders.sort_by_key(|one| (one.found_date.is_some(), std::cmp::Reverse(one.found_date)));
+/// The lines in the order they were added, each with where its order is.
+fn views(dir: &Path, reminders: Vec<Reminder>) -> Result<Vec<ReminderView>, String> {
     let places = places(dir, &reminders).map_err(|error| error.to_string())?;
     Ok((reminders.into_iter().zip(places))
         .map(|(one, place)| ReminderView {
             order_id: one.order_id.to_string(),
+            create_time: one.create_time.map(|made| made.to_string()),
             notes: one.notes,
             place: match place {
                 ReminderPlace::NotFound => PlaceView::NotFound,
@@ -91,13 +97,14 @@ fn changed(
     listed(state)
 }
 
-/// **Add**: written at once; its order is looked for after.
+/// **Add** at `now`: written at once; its order is looked for after.
 pub(crate) fn add(
     state: &AppState,
     order_id: &str,
     notes: &str,
+    now: Datetime,
 ) -> Result<Vec<ReminderView>, String> {
-    changed(state, |list| add_reminder(list, order_id, notes))
+    changed(state, |list| add_reminder(list, order_id, notes, now))
 }
 
 /// **Edit** of the reminder `was`: another Order ID is looked for after.
@@ -119,7 +126,7 @@ pub(crate) fn delete(state: &AppState, order_id: &str) -> Result<Vec<ReminderVie
     })
 }
 
-/// Look for the orders of the reminders `order_ids` through the dates, and write where each is.
+/// Look for the orders of the reminders `order_ids` on the dates each is for, and write where each is.
 /// Read-only, the lines say it and nothing is written.
 pub(crate) fn look(state: &AppState, order_ids: &[String]) -> Result<Vec<ReminderView>, String> {
     let (dir, read_only) = state.with_data(|data| Ok((data.dir.clone(), data.read_only)))?;
@@ -165,7 +172,10 @@ pub async fn reminder_add(
     order_id: String,
     notes: String,
 ) -> Result<Vec<ReminderView>, String> {
-    on_thread(app, move |state| add(state, &order_id, &notes)).await
+    on_thread(app, move |state| {
+        add(state, &order_id, &notes, Datetime::now())
+    })
+    .await
 }
 
 #[tauri::command]

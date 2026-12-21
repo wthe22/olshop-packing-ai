@@ -13,7 +13,9 @@
   import { conditionFields } from "../fields";
   import BoxesEditor from "./BoxesEditor.svelte";
   import Icon from "./Icon.svelte";
+  import OrderCards from "./OrderCards.svelte";
   import SearchRow from "./SearchRow.svelte";
+  import SortHead from "./SortHead.svelte";
   import ProgressLine from "./ProgressLine.svelte";
   import { nearEnd } from "./steps.svelte";
 
@@ -148,19 +150,20 @@
         <button title={words.exportTitle} disabled={search.busy} onclick={search.exportCsv}>{words.export}</button>
       </div>
       <div class="results">
-        <div class="cards">
-          <div class="head">
+        <OrderCards columns="max-content max-content max-content minmax(0, 1fr) auto">
+          {#snippet heads()}
             <span>{words.columns.order}</span>
             <span>{words.columns.tracking}</span>
-            <button
-              class="sort"
+            <SortHead
+              label={words.columns.saved}
+              key="saved"
+              sort={{ key: "saved", direction: search.newestFirst ? "descending" : "ascending" }}
               title={search.newestFirst ? words.newestFirst : words.oldestFirst}
-              onclick={search.toggleOrder}
-              >{words.columns.saved}<Icon name={search.newestFirst ? "down" : "up"} size={13} /></button
-            >
+              onSort={search.toggleOrder}
+            />
             <span>{words.columns.label}</span>
             <span></span>
-          </div>
+          {/snippet}
           {#each search.rows as row (`${row.day} ${row.batch} ${row.order_id}`)}
             <SearchRow
               {row}
@@ -170,7 +173,7 @@
               onOpenOutput={(file, page) => onOpenOutput(row.day, file, page)}
             />
           {/each}
-        </div>
+        </OrderCards>
         {#if search.page.more}
           {#key search.rows.length}
             <p class="more" use:nearEnd={search.showMore}>
@@ -326,58 +329,10 @@
     text-align: center;
   }
 
-  /* The heads, then one card per order, on columns all share: the order, the tracking and the date
-     as wide as their longest, the label taking the rest, then **Open** (`SearchRow`). */
+  /* The order, the tracking and the date as wide as their longest, the label taking the rest, then
+     **Open** (`SearchRow`). */
   .results {
     container: results / inline-size;
     margin-bottom: 1rem;
-  }
-
-  .cards {
-    display: grid;
-    grid-template-columns: max-content max-content max-content minmax(0, 1fr) auto;
-    gap: 0.5rem 1.2rem;
-  }
-
-  /* The heads line up with the cards' heads: the cards' border and padding. */
-  .head {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: center;
-    padding: 0.3rem calc(0.8rem + 1px);
-    border-radius: var(--radius-lg);
-    background: var(--surface-2);
-    color: var(--text-faint);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-
-  /* A head's words never widen its column. */
-  .head span {
-    contain: inline-size;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* The *Saved* head is a button that reads as a head, with the arrow of the order shown. */
-  .head button.sort {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    justify-self: start;
-    padding: 0;
-    border: none;
-    background: none;
-    color: inherit;
-    font: inherit;
-    letter-spacing: inherit;
-    cursor: pointer;
-  }
-
-  .head button.sort:hover {
-    color: var(--text);
   }
 </style>

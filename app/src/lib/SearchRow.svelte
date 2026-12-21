@@ -8,11 +8,12 @@
   // their foot when it says more than the one line. A click on the card, or on the chevron, opens and
   // closes the rest (`SearchDetails`). An order of an archived date says *PDF deleted*, as the Day
   // screen does, in **Open**'s place.
-  import { printedPage, type SearchRow } from "./api/search";
+  import type { SearchRow } from "./api/search";
   import { totalLine } from "./search.svelte";
   import { texts } from "../texts";
   import { formatShortDay } from "../dates";
   import Icon from "./Icon.svelte";
+  import OpenPrinted from "./OpenPrinted.svelte";
   import SearchDetails from "./SearchDetails.svelte";
 
   let {
@@ -71,15 +72,7 @@
   </div>
   <div class="cell tools">
     {#if row.saved_again !== null}<span class="mark">{words.savedAgain(row.saved_again)}</span>{/if}
-    {#if row.archived}
-      <span class="deleted" title={texts.archive.archivedRow}>{texts.day.deleted}</span>
-    {:else}
-      <button
-        class="small"
-        title={row.opens_input ? words.openInput(row.input) : words.openFile(row.file)}
-        onclick={() => onOpenOutput(...printedPage(row))}>{words.open}</button
-      >
-    {/if}
+    <OpenPrinted at={row} input={row.input} onOpen={onOpenOutput} />
     <button
       class="icon expand"
       class:open={traced}
@@ -89,7 +82,7 @@
       onclick={onTrace}><Icon name="chevron" size={16} /></button
     >
   </div>
-  <ul class="items">
+  <ul class="items under">
     {#each row.items as item, i (i)}
       <li>
         <span class="qty">×{item.quantity}</span>
@@ -113,49 +106,14 @@
 </div>
 
 <style>
-  /* The columns are the results' own (`SearchScreen`), so every card's head lines up under the
-     heads. */
+  /* The card and its first row are `OrderCards`'. */
   .card {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: center;
-    padding: 0.5rem 0.8rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow);
     cursor: pointer;
     transition: background-color 0.12s;
   }
 
   .card:hover {
     background: var(--surface-hover);
-  }
-
-  .cell {
-    display: flex;
-    grid-row: 1;
-    align-items: center;
-    gap: 0.55rem;
-    min-width: 0;
-    white-space: nowrap;
-  }
-
-  .tools {
-    justify-content: flex-end;
-    gap: 0.4rem;
-  }
-
-  /* The label's column takes the room left: a long group name ends with dots before the page does. */
-  .label {
-    overflow: hidden;
-  }
-
-  .group-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   /* A long shop name ends with dots; its tooltip has it whole. */
@@ -170,12 +128,6 @@
   /* The label printed no sender: the account stands in the shop's place. */
   .shop.account {
     font-style: italic;
-  }
-
-  .order {
-    font-size: 0.92rem;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
   }
 
   .courier {
@@ -198,22 +150,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* An archived date's order: the Day screen's words, grey, where **Open** would be. */
-  .deleted {
-    color: var(--text-faint);
-    font-size: 0.86rem;
-    white-space: nowrap;
-  }
-
-  .muted {
-    color: var(--text-muted);
-    font-size: 0.88rem;
-  }
-
-  .strong {
-    font-weight: 600;
-  }
-
   .faint {
     color: var(--text-faint);
   }
@@ -224,11 +160,6 @@
     font-weight: 600;
     letter-spacing: 0.03em;
     text-transform: uppercase;
-  }
-
-  button.small {
-    padding: 0.05rem 0.7rem;
-    font-size: 0.86rem;
   }
 
   .mark {
@@ -246,15 +177,9 @@
      then the variation and the Seller SKU at fixed widths, so they line up from card to card. */
   .items {
     display: grid;
-    grid-row: 2;
-    grid-column: 1 / -1;
     grid-template-columns: 2.4rem minmax(0, 1fr) minmax(0, 11rem) minmax(0, 9.5rem);
     align-items: baseline;
     gap: 0.15rem 0.9rem;
-    margin: 0.4rem 0 0;
-    padding: 0.4rem 0 0;
-    border-top: 1px solid var(--border-soft);
-    font-size: 0.9rem;
     list-style: none;
   }
 

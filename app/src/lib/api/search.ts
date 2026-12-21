@@ -31,6 +31,8 @@ export interface PrintedAt {
   day: string;
   // `<batch>-<code>`.
   group: string;
+  // The group's name in the batch's sort rule, `Sepatu`.
+  group_name: string;
   // The group PDF's file name, for *Open*.
   file: string;
   // The pages the order fills in that group PDF, counted from 1.
@@ -68,8 +70,6 @@ export interface SearchRow extends PrintedAt {
   area: SearchArea;
   weight: SearchWeight;
   batch: number;
-  // The group's name in the batch's sort rule, `Sepatu`.
-  group_name: string;
   // The batch's last save, `09:12`.
   batch_time: string;
   // The input PDF it was read from, by the name it had when it was chosen, and the last of its

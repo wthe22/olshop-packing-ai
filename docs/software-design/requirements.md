@@ -68,8 +68,8 @@ Each requirement has a scoped ID `F-<SCOPE>-n` ([scopes](../README.md#scopes)).
 - **F-APP-10** Saved orders can be found and their group PDF opened and printed again; a lost output is
   written again from the stored inputs ([search](app/search.md)).
 - **F-APP-11** Reminders: an Order ID with notes, kept until the owner deletes it; each says whether the order
-  is printed in a saved batch, and where. It is shown when its label is read and on the day it is saved
-  ([Reminders](ui/reminders.md)).
+  is printed in a saved batch, and where. It is for the date it was added on and the 7 after it, and is shown
+  when its label is read and on the day it is saved ([Reminders](ui/reminders.md)).
 
 ### Screens (UI)
 

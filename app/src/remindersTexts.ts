@@ -8,19 +8,22 @@ export const remindersTexts = {
   title: "Reminders",
   none: "No reminders yet.",
   orderId: "Order ID",
-  // The column that says where the order is.
-  order: "Order",
+  // The heads: when it was made, and where the order's label is.
+  created: "Created",
+  label: "Label",
   notes: "Notes",
+  // Under the boxes: the dates a reminder is for.
+  looksFor: "A reminder looks for its order from the day you add it until 7 days after.",
+  // Over the cards: "11 reminders · 2 not found".
+  count: (all: number, notFound: number) =>
+    [`${all} ${all === 1 ? "reminder" : "reminders"}`, ...(notFound > 0 ? [`${notFound} not found`] : [])].join(" · "),
   add: "Add",
   // Why **Add** and **Save** are off.
   needsOrderId: "Type an Order ID first",
   // Under the two boxes, as that order's line opens for editing.
   listed: (orderId: string) => `${orderId} is already in the list.`,
-  found: "Found",
   notFound: "Not found",
   openDate: (day: string) => `Open ${formatDay(day)}`,
-  // The pages of the order in its group PDF: "p. 41", "p. 5–6".
-  pages: (first: number, last: number) => (first === last ? `p. ${first}` : `p. ${first}–${last}`),
   edit: "Edit",
   save: "Save",
   cancel: "Cancel",

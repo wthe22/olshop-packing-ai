@@ -1,26 +1,34 @@
 <script lang="ts">
-  // One reminder of the list: its Order ID; where the order is (`ReminderPlace`); its notes; **Edit** and
-  // ×. **Edit** turns the Order ID and the notes into boxes in the line, with **Save** and **Cancel**;
-  // Enter saves and Escape cancels.
-  import { untrack, type Snippet } from "svelte";
+  // One reminder as a card (`OrderCards`): its Order ID; when it was made; its label, as Search names one:
+  // the date, which opens that date, the batch and group and the page, or *Not found*, or nothing while it is
+  // looked for; **Open** as on Search, **Edit** and ×. Its notes stand under them. **Edit** turns the Order ID
+  // and the notes into boxes in the card, with **Save** and **Cancel**; Enter saves and Escape cancels.
+  import { untrack } from "svelte";
   import type { Reminder } from "./api/reminders";
+  import { formatDay, formatShortDay } from "../dates";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
   import NotesBox from "./NotesBox.svelte";
+  import OpenPrinted from "./OpenPrinted.svelte";
   import { access } from "./readOnly.svelte";
 
   let {
     row,
-    place,
+    looking,
     editing,
+    onOpenDate,
+    onOpenOutput,
     onEdit,
     onCancel,
     onSave,
     onDelete,
   }: {
     row: Reminder;
-    place: Snippet;
+    looking: boolean;
     editing: boolean;
+    onOpenDate: (day: string) => void;
+    // The date, the file and the page to show.
+    onOpenOutput: (day: string, file: string, page: number) => void;
     onEdit: () => void;
     onCancel: () => void;
     // Resolves to why the line was refused, or `null` when it was written.
@@ -29,6 +37,9 @@
   } = $props();
 
   const words = texts.reminders;
+  // `2026-10-07T14:26:00+07:00`, by the clock it was made at.
+  const made = $derived(row.create_time && { day: row.create_time.slice(0, 10), time: row.create_time.slice(11, 16) });
+  const at = $derived(row.place.kind === "found" && !looking ? row.place.at : null);
 
   let orderId = $state("");
   let notes = $state("");
@@ -45,125 +56,99 @@
   };
 
   // Escape cancels the line, and does not close the page.
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key !== "Escape") return;
-    event.stopPropagation();
-    onCancel();
+  const escapes = (card: HTMLElement) => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !editing) return;
+      event.stopPropagation();
+      onCancel();
+    };
+    card.addEventListener("keydown", onKey);
+    return () => card.removeEventListener("keydown", onKey);
   };
 </script>
 
-{#if editing}
-  <tr class="editing" onkeydown={onKey}>
-    <td>
-      <div class="box">
-        <input
-          aria-label={words.orderId}
-          bind:value={orderId}
-          onkeydown={(event) => event.key === "Enter" && save()}
-        />
-      </div>
-      {#if refused}<p class="refused">{refused}</p>{/if}
-    </td>
-    <td>{@render place()}</td>
-    <td>
-      <div class="box notes-box"><NotesBox bind:value={notes} focused onEnter={save} /></div>
-    </td>
-    <td>
-      <div class="tools">
-        <button class="small" disabled={!typed} title={typed ? undefined : words.needsOrderId} onclick={save}
-          >{words.save}</button
-        >
-        <button class="small" onclick={onCancel}>{words.cancel}</button>
-      </div>
-    </td>
-  </tr>
-{:else}
-  <tr>
-    <td class="id">{row.order_id}</td>
-    <td>{@render place()}</td>
-    <td class="notes">{row.notes}</td>
-    {#if !access.readOnly}
-      <td>
-        <div class="tools">
-          <button class="small" onclick={onEdit}>{words.edit}</button>
-          <button
-            class="small close"
-            title={words.delete(row.order_id)}
-            aria-label={words.delete(row.order_id)}
-            onclick={onDelete}><Icon name="close" size={14} /></button
-          >
-        </div>
-      </td>
+<div class="card" {@attach escapes}>
+  <div class="cell">
+    {#if editing}
+      <input
+        aria-label={words.orderId}
+        bind:value={orderId}
+        onkeydown={(event) => event.key === "Enter" && save()}
+      />
+    {:else}
+      <span class="order">{row.order_id}</span>
     {/if}
-  </tr>
-{/if}
+  </div>
+  <div class="cell muted">
+    {#if made}<span title={formatDay(made.day)}>{formatShortDay(made.day)} {made.time}</span>{/if}
+  </div>
+  <div class="cell label">
+    {#if looking}
+      <!-- Nothing is said until it is looked for. -->
+    {:else if row.place.kind === "found"}
+      {@const day = row.place.day}
+      <button class="link" title={words.openDate(day)} onclick={() => onOpenDate(day)}>{formatShortDay(day)}</button>
+      {#if at}
+        <span class="group-code">{at.group}</span>
+        <span class="group-name" title={at.group_name}>{at.group_name}</span>
+        <span class="strong">{texts.search.pages(at.first_page, at.last_page)}</span>
+      {/if}
+    {:else}
+      <span class="strong">{words.notFound}</span>
+    {/if}
+  </div>
+  <div class="cell tools">
+    {#if editing}
+      <button
+        class="small primary"
+        disabled={!typed}
+        title={typed ? undefined : words.needsOrderId}
+        onclick={save}>{words.save}</button
+      >
+      <button class="small" onclick={onCancel}>{words.cancel}</button>
+    {:else}
+      {#if at}<OpenPrinted {at} onOpen={(file, page) => onOpenOutput(at.day, file, page)} />{/if}
+      {#if !access.readOnly}
+        <button class="small" onclick={onEdit}>{words.edit}</button>
+        <button
+          class="small close"
+          title={words.delete(row.order_id)}
+          aria-label={words.delete(row.order_id)}
+          onclick={onDelete}><Icon name="close" size={14} /></button
+        >
+      {/if}
+    {/if}
+  </div>
+  {#if editing}
+    <div class="under">
+      {#if refused}<p class="refused">{refused}</p>{/if}
+      <NotesBox bind:value={notes} focused onEnter={save} />
+    </div>
+  {:else if row.notes}
+    <p class="under notes">{row.notes}</p>
+  {/if}
+</div>
 
 <style>
-  tr {
-    border-top: 1px solid var(--border-soft);
-  }
-
-  tr:first-child {
-    border-top-color: var(--border);
-  }
-
-  td {
-    padding: 0.4rem 0.75rem 0.4rem 0;
-    vertical-align: baseline;
-  }
-
-  td:first-child {
-    padding-left: 0.75rem;
-  }
-
-  .id {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
   .notes {
     overflow-wrap: anywhere;
   }
 
-  .tools {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.4rem;
-  }
-
-  .small {
-    padding: 0.05rem 0.6rem;
-    font-size: 0.86rem;
-  }
-
-  .close {
+  /* A square as high as **Edit** beside it. */
+  .tools button.small.close {
     display: grid;
     place-items: center;
-    padding-inline: 0.35rem;
-  }
-
-  .editing {
-    background: var(--surface-2);
-  }
-
-  /* The words in the boxes stand where the line's words stood. */
-  .box {
-    margin-left: -0.5rem;
-  }
-
-  /* **Save** and **Cancel** are wider than **Edit** and ×: they run over the end of this column. */
-  .notes-box {
-    margin-right: 2.6rem;
+    align-self: stretch;
+    width: 1.5rem;
+    padding: 0;
   }
 
   input {
     width: 100%;
   }
 
-  /* Under the Order ID's box, running on under the next column, whose words are one line. */
   .refused {
-    width: 32rem;
-    margin: 0.3rem 0 0;
+    margin: 0 0 0.4rem;
     color: var(--danger);
   }
 </style>

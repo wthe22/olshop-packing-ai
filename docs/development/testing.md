@@ -47,7 +47,7 @@ screen's counts singular and plural; the logo prompt's flow (a courier name, *No
 window side (the findings dialog for errors and for warnings alone, the four stage texts of `save-progress`);
 Archive; and the look for other copies' writes (the Day screen and the panel read again only where something
 changed); the Reminders page (`reminders.test.mjs`: an order added, listed already, edited, refused, deleted,
-looked for again, answers that overlap, read-only). No window opens and nothing is written
+looked for again, sorted by each head, its label opened, answers that overlap, read-only). No window opens and nothing is written
 
 ## Screen tests
 

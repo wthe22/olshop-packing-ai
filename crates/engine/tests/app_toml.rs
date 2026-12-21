@@ -3,6 +3,7 @@
 
 use jiff::civil::date;
 use packing_engine::ids::OrderId;
+use packing_engine::record::Datetime;
 use packing_engine::reminders::Reminder;
 use packing_engine::workflows::{AppToml, newer_app_toml, unknown_app_toml_keys};
 
@@ -12,6 +13,7 @@ delete_output_pdfs_after_days = 31
 
 [[reminders]]
 order_id = "580000000000000001"
+create_time = "2026-10-06T14:26:00+07:00"
 notes = "Buyer wants black, not pink."
 found_date = "2026-10-07"
 
@@ -22,9 +24,12 @@ notes = "Add bubble wrap."
 colour = "red"
 "#;
 
+const MADE: &str = "2026-10-06T14:26:00+07:00";
+
 fn reminder(id: &str, notes: &str) -> Reminder {
     Reminder {
         order_id: OrderId::new(id),
+        create_time: None,
         notes: notes.to_string(),
         found_date: None,
     }
@@ -35,6 +40,7 @@ fn the_days_and_the_reminders_are_read_and_a_missing_file_holds_none() {
     let read = AppToml::read(FILE).unwrap();
     assert_eq!(read.delete_output_pdfs_after_days, Some(31));
     let first = Reminder {
+        create_time: Some(Datetime::parse(MADE).unwrap()),
         found_date: Some(date(2026, 10, 7)),
         ..reminder("580000000000000001", "Buyer wants black, not pink.")
     };
@@ -45,7 +51,7 @@ fn the_days_and_the_reminders_are_read_and_a_missing_file_holds_none() {
     let unknown: Vec<String> = (unknown_app_toml_keys(FILE).iter())
         .map(ToString::to_string)
         .collect();
-    assert_eq!(unknown, ["line 14: reminders[1].colour"]);
+    assert_eq!(unknown, ["line 15: reminders[1].colour"]);
 }
 
 #[test]
@@ -54,6 +60,7 @@ fn a_first_file_is_written_with_its_schema() {
         delete_output_pdfs_after_days: Some(30),
         reminders: vec![
             Reminder {
+                create_time: Some(Datetime::parse(MADE).unwrap()),
                 found_date: Some(date(2026, 10, 7)),
                 ..reminder("580000000000000001", "Say \"thanks\".")
             },
@@ -68,6 +75,7 @@ delete_output_pdfs_after_days = 30
 
 [[reminders]]
 order_id = "580000000000000001"
+create_time = "2026-10-06T14:26:00+07:00"
 notes = 'Say "thanks".'
 found_date = "2026-10-07"
 
@@ -123,22 +131,27 @@ fn each_fault_names_its_place_and_nothing_is_written_over_it() {
         (
             "\"580000000000000014\"",
             "\" 580000000000000001\"",
-            "line 12, col 12: reminder 580000000000000001: listed twice",
+            "line 13, col 12: reminder 580000000000000001: listed twice",
         ),
         (
             "\"580000000000000014\"",
             "\" \"",
-            "line 12, col 12: a reminder without an order_id",
+            "line 13, col 12: a reminder without an order_id",
         ),
         (
             "\"2026-10-07\"",
             "\"7 Oct\"",
-            "line 8, col 14: found_date \"7 Oct\" is not a date (YYYY-MM-DD)",
+            "line 9, col 14: found_date \"7 Oct\" is not a date (YYYY-MM-DD)",
+        ),
+        (
+            "\"2026-10-06T14:26:00+07:00\"",
+            "\"2026-10-06\"",
+            "line 7, col 15: create_time \"2026-10-06\" is not a time (2026-10-07T14:26:00+07:00)",
         ),
         (
             "order_id = \"580000000000000014\"\n",
             "",
-            "line 11, col 1: missing field `order_id`",
+            "line 12, col 1: missing field `order_id`",
         ),
     ];
     for (from, to, says) in faults {

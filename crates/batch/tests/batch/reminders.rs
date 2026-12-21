@@ -2,16 +2,19 @@
 //! after an amend that leaves the order out, and not found after a revert.
 
 use jiff::civil::Date;
+use packing_engine::record::Datetime;
 use packing_engine::reminders::add_reminder;
 use packing_store::{ReminderPlace, change_app_toml, look_for, places, read_app_toml, settle};
 
 use super::*;
 
-/// The orders of `ids` reminded, none looked for yet.
+/// The orders of `ids` reminded on the day's own date, none looked for yet.
 pub(super) fn remind(day: &Day, ids: &[&str]) {
+    let made = format!("{}T08:00:00+07:00", day.folder.date());
+    let made = Datetime::parse(&made).unwrap();
     change_app_toml(day.folder.data_dir(), |app| {
         for id in ids {
-            add_reminder(&mut app.reminders, id, "Check it.").unwrap();
+            add_reminder(&mut app.reminders, id, "Check it.", made.clone()).unwrap();
         }
     })
     .unwrap();

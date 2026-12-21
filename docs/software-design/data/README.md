@@ -66,11 +66,13 @@ delete_output_pdfs_after_days = 31
 
 [[reminders]]
 order_id = "580000000000000001"
+create_time = "2026-10-06T14:26:00+07:00"
 notes = "Buyer wants black, not pink. Check before packing."
 found_date = "2026-10-07"
 
 [[reminders]]
 order_id = "580000000000000014"
+create_time = "2026-10-07T09:10:00+07:00"
 notes = "Add bubble wrap, the last one arrived broken."
 ```
 
@@ -83,6 +85,9 @@ Root {
 
 Reminder {
   order_id: String // unique, spaces around it and upper or lower case not counted
+  // when it was added; the reminder is for that date and the 7 after it; missing: made by 0.11.0-alpha.10,
+  // for every date
+  create_time: Option<Datetime>
   notes: String // one line, may be empty
   found_date: Option<Date> // the date whose live batch prints the order; missing: not found
 }

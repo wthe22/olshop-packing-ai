@@ -1,12 +1,14 @@
 // Typed wrappers around the Tauri commands for the Reminders page. The Rust side sends snake_case
-// fields; the interfaces here match it. Each command resolves to the page's lines as they now are, the
-// ones not found first, then the newest date first, or rejects with the message to show.
+// fields; the interfaces here match it. Each command resolves to the page's lines as they now are, in the
+// order they were added, or rejects with the message to show.
 
 import { invoke } from "@tauri-apps/api/core";
 import type { PrintedAt } from "./search";
 
 export interface Reminder {
   order_id: string;
+  // `2026-10-07T14:26:00+07:00`; `null` when it was made by a version that kept none.
+  create_time: string | null;
   notes: string;
   place: ReminderPlace;
 }
@@ -30,5 +32,5 @@ export const reminderEdit = (was: string, orderId: string, notes: string): Promi
 
 export const reminderDelete = (orderId: string): Promise<Reminder[]> => invoke("reminder_delete", { orderId });
 
-// Look for the orders of these reminders through every date, newest first.
+// Look for the orders of these reminders on the dates each is for, newest first.
 export const remindersLook = (orderIds: string[]): Promise<Reminder[]> => invoke("reminders_look", { orderIds });

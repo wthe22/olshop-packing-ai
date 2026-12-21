@@ -9,7 +9,19 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-21)
 
-- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.10: reminders, and `app.toml`.** At the owner's *"build it
+- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.11: the Reminders page on Search's parts, *Created*, 7
+  days.** At the owner's look at alpha.10 ([UI log](../ui-log.md#reminders), look 2): a card for each reminder
+  as Search's, *Created* (`create_time`), the place under *Label* without *Found* and with its page when the PDF
+  was deleted, **Open**, and the three heads sort. At *"add 7 day limit from creation date"*: a reminder is for
+  the date it was added on and the 7 after it, on Sort and Day too, and the page says so
+  ([Reminders](../../software-design/ui/reminders.md),
+  [D-APP-73](../../software-design/decisions/reminders.md)). `app.toml` keeps schema 1.0. What to try:
+  `Packing-v0.11.0-alpha.11.7z` (or `var/Packing.exe`); add an order, read and save a batch that holds it,
+  **Open** it from the list, sort by each head. Waits for the owner's look. If the 7 days should count back
+  from the day it was added, or both ways, `Reminder::is_for` and the page's line are the places. The owner's
+  word is also needed for v0.11's first beta: from it on no stored file changes its shape
+  ([D-APP-67](../../software-design/decisions/versions.md)).
+- **Handoff of 2026-12-21 — v0.11.0-alpha.10: reminders, and `app.toml`.** At the owner's *"build it
   after a9 is done"*, from the drawn proposal
   ([D-APP-73, D-APP-74](../../software-design/decisions/reminders.md)): **Reminders** in the title bar keeps an
   Order ID with its notes and says *Not found*, or *Found* with the date, group and page; after a read they
@@ -19,9 +31,8 @@ The status block holds the handoffs since the last release, newest first. A rele
   there. **To do once**: a data folder an earlier 0.11 alpha opened, with Delete output PDFs on, has it off
   now; turn it on again in Settings. What to try: `Packing-v0.11.0-alpha.10.7z` (or `var/Packing.exe`); add an
   order that is saved already, one that is not, and one twice; read a batch that holds one, save it, open its
-  page from the Day screen; **Revert** and look at the list. Waits for the owner's look
-  ([UI log](../ui-log.md#reminders)). The owner's word is also needed for v0.11's first beta: from it on no
-  stored file changes its shape ([D-APP-67](../../software-design/decisions/versions.md)).
+  page from the Day screen; **Revert** and look at the list. Looked at; the page reworked in alpha.11
+  ([UI log](../ui-log.md#reminders)).
 - **Handoff of 2026-12-21 — v0.11.0-alpha.9: the dates before name their file and hold the read;
   a group's contents a table; 31 days.** At the owner's *"it shows the list, but doesnt tell which file its
   from. i need this info."*: each order found on the 7 dates before has its file and pages, on New batch,

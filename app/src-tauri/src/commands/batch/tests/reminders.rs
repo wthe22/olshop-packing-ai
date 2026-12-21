@@ -1,8 +1,15 @@
 //! The reminders of a batch's orders: on the Sort screen with their group, on the Day screen with
 //! their page once saved, found on the Reminders page; a copy left out has none.
 
+use packing_engine::record::Datetime;
+
 use super::*;
-use crate::commands::reminders::{add, listed};
+use crate::commands::reminders::{add, delete, listed};
+
+/// Reminders made on the batch's date.
+fn made() -> Datetime {
+    Datetime::parse(&format!("{DAY}T06:00:00+07:00")).unwrap()
+}
 
 /// Input `at` of the repeat fixture read as a batch of its own.
 fn read_input(state: &AppState, at: usize) -> Value {
@@ -36,10 +43,17 @@ fn a_batchs_reminders_show_on_sort_then_on_the_day() {
     read_input(&state, 0);
     let first = orders(&state);
     let both = first.iter().find(|id| second.contains(id)).unwrap();
-    add(&state, both, "Black, not pink.").unwrap();
-    add(&state, "580000000000000099", "Not in the batch.").unwrap();
+    add(&state, both, "Black, not pink.", made()).unwrap();
+    add(&state, "580000000000000099", "Not in the batch.", made()).unwrap();
     let row = json!({ "order_id": both, "group": "1-Z", "notes": "Black, not pink." });
     assert_eq!(read_input(&state, 0), json!([row]));
+    let earlier = Datetime::parse("2026-01-01T06:00:00+07:00").unwrap();
+    delete(&state, both).unwrap();
+    add(&state, both, "Black, not pink.", earlier).unwrap();
+    assert_eq!(read_input(&state, 0), json!([]), "its 7 days are over");
+    delete(&state, both).unwrap();
+    add(&state, both, "Black, not pink.", made()).unwrap();
+    read_input(&state, 0);
 
     assert!(save(&state).after_save.is_empty());
     let pdf = &day(&state)["batches"][0]["pdfs"][0];

@@ -1,13 +1,13 @@
 //! The reminders of `app.toml`: marked found by each change that prints their order, before its
-//! working folder goes; where each order is, and one looked for through the dates; two copies writing
-//! at once; and a file that does not read, never written over.
+//! working folder goes; where each order is, and one looked for on the dates it is for; two copies
+//! writing at once; and a file that does not read, never written over.
 
 use std::fs;
 use std::thread;
 
 use jiff::civil::{Date, date};
 use packing_engine::ids::OrderId;
-use packing_engine::record::LeftOutReason;
+use packing_engine::record::{Datetime, LeftOutReason};
 use packing_engine::reminders::{Reminder, add_reminder};
 use packing_engine::workflows::APP_TOML;
 use packing_store::{
@@ -23,11 +23,16 @@ const ONE: &str = "580000000000000001";
 const TWO: &str = "580000000000000002";
 const NONE: &str = "580000000000000099";
 
+/// Made on the third: for the dates up to the tenth.
+fn made() -> Datetime {
+    Datetime::parse("2026-10-03T08:00:00+07:00").unwrap()
+}
+
 /// The reminders of `ids`, none looked for yet, in the data folder.
 fn remind(data: &TempDir, ids: &[&str]) {
     change_app_toml(data.path(), |app| {
         for id in ids {
-            add_reminder(&mut app.reminders, id, "Check it.").unwrap();
+            add_reminder(&mut app.reminders, id, "Check it.", made()).unwrap();
         }
     })
     .unwrap();
@@ -137,6 +142,27 @@ fn a_reverted_order_is_looked_for_on_the_other_dates_newest_first() {
 }
 
 #[test]
+fn an_order_saved_outside_the_7_days_is_not_found() {
+    let (data, _) = date_folder("reminders-7-days");
+    let on = |day: i8| DateFolder::new(data.path(), date(2026, 10, day));
+    remind(&data, &[ONE]);
+    for day in [2, 11] {
+        commit_batch(&on(day), batch(1, outputs(1)), false, "one");
+        assert_eq!(found(&data), [None], "a save on the {day} marks nothing");
+    }
+    assert_eq!(look(&data), [None]);
+    let tenth = Some(date(2026, 10, 10));
+    commit_batch(&on(10), batch(1, outputs(1)), false, "one");
+    assert_eq!(found(&data), [tenth], "the last of the 7 days");
+    change_app_toml(data.path(), |app| app.reminders[0].found_date = None).unwrap();
+    assert_eq!(look(&data), [tenth]);
+
+    // One made by a version that kept no time is looked for on every date.
+    change_app_toml(data.path(), |app| app.reminders[0].create_time = None).unwrap();
+    assert_eq!(look(&data), [Some(date(2026, 10, 11))]);
+}
+
+#[test]
 fn a_look_leaves_what_a_save_marked_meanwhile() {
     let (data, folder) = date_folder("reminders-meanwhile");
     remind(&data, &[ONE]);
@@ -228,7 +254,7 @@ fn two_copies_writing_at_once_keep_each_others_reminders() {
             let _lock = DataLock::acquire(data.path()).unwrap();
             let id = format!("5800000000000{copy}{at:04}");
             change_app_toml(data.path(), |app| {
-                add_reminder(&mut app.reminders, &id, "").unwrap();
+                add_reminder(&mut app.reminders, &id, "", made()).unwrap();
             })
             .unwrap();
         }

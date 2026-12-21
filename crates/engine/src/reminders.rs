@@ -1,20 +1,39 @@
 //! Reminders (ui/reminders.md): the Order IDs the owner waits for, whose label is not printed or not
-//! made yet, each with its notes and the date that prints it once one does.
+//! made yet, each with its notes and the date that prints it once one does. A reminder is for the dates
+//! from the one it was made on until 7 days after.
 
 use std::fmt;
 
+use jiff::ToSpan;
 use jiff::civil::Date;
 
 use crate::ids::OrderId;
+use crate::record::Datetime;
+
+/// The days after the one a reminder was made on that its order is still looked for.
+const DAYS_AFTER: i32 = 7;
 
 /// One reminder. Only the owner deletes it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Reminder {
     pub order_id: OrderId,
+    /// When it was made; none: by 0.11.0-alpha.10, which kept none.
+    pub create_time: Option<Datetime>,
     /// One line of text; may be empty.
     pub notes: String,
     /// The date whose live batches print the order, when it was last looked for; none: not found.
     pub found_date: Option<Date>,
+}
+
+impl Reminder {
+    /// Whether its order is looked for on `date`: from the date it was made on until 7 days after.
+    /// One that does not say when it was made is for every date.
+    pub fn is_for(&self, date: Date) -> bool {
+        self.create_time.as_ref().is_none_or(|made| {
+            let made = made.zoned().date();
+            made <= date && date <= made.saturating_add(DAYS_AFTER.days())
+        })
+    }
 }
 
 /// Why a change of the reminders is refused.
@@ -56,11 +75,12 @@ fn place(reminders: &[Reminder], id: &OrderId) -> Option<usize> {
     reminders.iter().position(|one| one.order_id.same_as(id))
 }
 
-/// **Add**: a reminder, not found until its order is looked for.
+/// **Add**: a reminder made at `now`, not found until its order is looked for.
 pub fn add_reminder(
     reminders: &mut Vec<Reminder>,
     order_id: &str,
     notes: &str,
+    now: Datetime,
 ) -> Result<(), ReminderError> {
     let order_id = typed(order_id)?;
     if let Some(at) = place(reminders, &order_id) {
@@ -68,13 +88,15 @@ pub fn add_reminder(
     }
     reminders.push(Reminder {
         order_id,
+        create_time: Some(now),
         notes: one_line(notes),
         found_date: None,
     });
     Ok(())
 }
 
-/// **Edit** of the reminder `was`: another Order ID is not found until it is looked for.
+/// **Edit** of the reminder `was`: another Order ID is not found until it is looked for. When it was
+/// made stays.
 pub fn edit_reminder(
     reminders: &mut [Reminder],
     was: &OrderId,
@@ -108,6 +130,25 @@ mod tests {
 
     const ID: &str = "580000000000000001";
 
+    fn made() -> Datetime {
+        Datetime::parse("2026-10-07T23:50:00+07:00").unwrap()
+    }
+
+    #[test]
+    fn a_reminder_is_for_the_date_it_was_made_on_and_the_7_after() {
+        let mut list = Vec::new();
+        add_reminder(&mut list, ID, "", made()).unwrap();
+        let on = |month, day| list[0].is_for(date(2026, month, day));
+        assert!(!on(10, 6), "saved before it was made");
+        assert!(on(10, 7) && on(10, 14));
+        assert!(!on(10, 15));
+        let older = Reminder {
+            create_time: None,
+            ..list[0].clone()
+        };
+        assert!(older.is_for(date(2026, 1, 1)) && older.is_for(date(2027, 1, 1)));
+    }
+
     #[test]
     fn a_reminder_is_added_edited_and_deleted_by_its_order_id() {
         let mut list = Vec::new();
@@ -115,15 +156,16 @@ mod tests {
             &mut list,
             &format!(" {ID} "),
             "Black, not pink.\r\n\r\n Check. ",
+            made(),
         )
         .unwrap();
         assert_eq!(list[0].order_id, OrderId::new(ID));
         assert_eq!(list[0].notes, "Black, not pink. Check.");
-        add_reminder(&mut list, "jy0000001234", "").unwrap();
-        let again = add_reminder(&mut list, "JY0000001234 ", "x").unwrap_err();
+        add_reminder(&mut list, "jy0000001234", "", made()).unwrap();
+        let again = add_reminder(&mut list, "JY0000001234 ", "x", made()).unwrap_err();
         assert_eq!(again.to_string(), "jy0000001234 is already in the list.");
         assert_eq!(
-            add_reminder(&mut list, "  ", "x"),
+            add_reminder(&mut list, "  ", "x", made()),
             Err(ReminderError::NoOrderId)
         );
 
@@ -138,6 +180,7 @@ mod tests {
         );
         edit_reminder(&mut list, &second, "JY0000009999", "").unwrap();
         assert_eq!(list[1].found_date, None, "another order is looked for");
+        assert_eq!(list[1].create_time, Some(made()), "it stays as made");
         assert_eq!(
             edit_reminder(&mut list, &first, "jy0000009999", ""),
             Err(ReminderError::Listed(OrderId::new("jy0000009999")))

@@ -70,6 +70,7 @@ for every screen, never copied into one.
 | A long run's line and bar | `ProgressLine` |
 | A count in a card's row, numbers under each other | `Count` |
 | A column head that sorts its table | `SortHead` |
+| Orders as cards under one line of heads (Search's results, the reminders) | `OrderCards`; its **Open**, or *PDF deleted*, `OpenPrinted` |
 | A line icon | `Icon` |
 | Words in a line that open something: a date, a page | `button.link` in `app.css` |
 | A group's code with its batch (`2-A`) in a line of text | `.group-code` in `app.css` |

@@ -141,6 +141,6 @@ date's summary (`found.rs`): every live order found by each filter field, its pa
 orders of a date, the counts from `day.toml`, a damaged `day.toml` named,
 a seal read from the file's end; reminders (`reminders.rs`): found by a save, by a change stopped before that
 step and resumed, and on another date after a revert or an amend without the order; an order on two pages; a
-copy left out not found; two copies writing `app.toml` one after the other; one that cannot be written
+copy left out not found; one saved outside a reminder's 7 days not found; two copies writing `app.toml` one after the other; one that cannot be written
 leaving the batch saved
 

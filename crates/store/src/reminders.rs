@@ -1,5 +1,6 @@
 //! Whether the orders the reminders wait for are printed (ui/reminders.md): marked by the change that
-//! prints them, looked for through the dates, newest first, when one is added, and where each one is.
+//! prints them, looked for on the dates each is for, newest first, when one is added, and where each
+//! one is.
 //! Printed means in a live batch of a date: a copy left out does not count. A date whose files cannot
 //! be read as they are is passed over.
 
@@ -27,7 +28,10 @@ use crate::inputs::live_inputs;
 pub(crate) fn mark_found(data_dir: &Path, day: &Day) -> Result<(), StoreError> {
     change_app_toml(data_dir, |app| {
         for one in &mut app.reminders {
-            if one.found_date.is_none_or(|on| on < day.date) && find(day, &one.order_id).is_some() {
+            if one.is_for(day.date)
+                && one.found_date.is_none_or(|on| on < day.date)
+                && find(day, &one.order_id).is_some()
+            {
                 one.found_date = Some(day.date);
             }
         }
@@ -45,8 +49,8 @@ pub struct Looked {
     found: Option<Date>,
 }
 
-/// Look for the orders of `reminders` through the data folder's dates, newest first, one date read
-/// at a time; it ends when every one is found. Reads only: no lock is needed.
+/// Look for the orders of `reminders`, each on the dates it is for, newest first, one date read at a
+/// time. Reads only: no lock is needed.
 pub fn look_for(data_dir: &Path, reminders: &[Reminder]) -> Result<Vec<Looked>, StoreError> {
     let mut looked: Vec<Looked> = (reminders.iter())
         .map(|one| Looked {
@@ -56,11 +60,12 @@ pub fn look_for(data_dir: &Path, reminders: &[Reminder]) -> Result<Vec<Looked>, 
         })
         .collect();
     for date in dates(data_dir)?.into_iter().rev() {
-        let mut left: Vec<&mut Looked> = (looked.iter_mut())
-            .filter(|one| one.found.is_none())
+        let mut left: Vec<&mut Looked> = (looked.iter_mut().zip(reminders))
+            .filter(|(looked, one)| looked.found.is_none() && one.is_for(date))
+            .map(|(looked, _)| looked)
             .collect();
         if left.is_empty() {
-            break;
+            continue;
         }
         let folder = DateFolder::new(data_dir, date);
         let ids: Vec<&OrderId> = left.iter().map(|one| &one.order_id).collect();
@@ -108,7 +113,7 @@ pub fn settle(app: &mut AppToml, looked: &[Looked]) {
 /// Where a reminder's order is.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ReminderPlace {
-    /// No date printed it when it was last looked for.
+    /// No date it is for printed it when it was last looked for.
     NotFound,
     /// Its `found_date` does not print it any more: it is to be looked for.
     NotThere,
