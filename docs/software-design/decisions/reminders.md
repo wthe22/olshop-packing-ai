@@ -25,8 +25,9 @@ edit; what the app writes by itself stands apart from them.
 
 **Decision.**
 1. A reminder is an Order ID and its notes, for an order whose label is not printed or not made yet. The
-   **Reminders** page in the title bar adds, edits and deletes them. Each says under *Label* where the label
-   is (the date, the batch and group, *3-A*, and the page), or **Not found**. A reminder leaves the list only
+   **Reminders** page in the title bar adds and deletes them, and their notes are typed in its list. Each says
+   under *Found* when its label was saved, or **Not found**, and under *Label* where it is (the batch and
+   group, *3-A*, and the page). A wrong Order ID is deleted and added again. A reminder leaves the list only
    when the owner deletes it.
 2. After a read, the reminders of the batch's orders stand on top of the Sort screen with their group. They
    do not hold the read.
@@ -51,6 +52,9 @@ Point 5, after the first built page (2026-12-21): "i also need create_time so i 
 already stale then i can just delete it"; "add 7 day limit from creation date"; "also add note that it search
 within 7 days, so users dont get confused". *From creation date* is read as the days after it: a reminder is
 for a label not printed yet.
+The list, two lines for each reminder with the notes typed in place, was accepted from its drawing (2026-12-21):
+"i prefer using list view instead of cards"; "normal font is better. i think the reminder layout is okay for
+now".
 
 **Replaces.** D-APP-66 (a reminder marked done with its date and batch), and answers Q-APP-30, the file.
 

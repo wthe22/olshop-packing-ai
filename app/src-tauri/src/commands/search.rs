@@ -66,6 +66,8 @@ pub(crate) struct Asked<'a> {
 #[derive(Debug, Serialize)]
 pub struct PrintedAt {
     day: String,
+    /// Its batch's last save, `09:12`.
+    batch_time: String,
     /// `<batch>-<code>`.
     group: String,
     /// The group's name in the batch's sort rule, `Sepatu`.
@@ -89,6 +91,7 @@ impl PrintedAt {
     pub(crate) fn of(order: &FoundOrder, archived: bool, dir: &Path) -> Self {
         PrintedAt {
             day: order.date.to_string(),
+            batch_time: order.batch_time.zoned().strftime("%H:%M").to_string(),
             group: format!("{}-{}", order.batch, order.order.group),
             group_name: order.group_name.clone(),
             file: order.file.clone(),
@@ -121,8 +124,6 @@ pub struct OrderRow {
     area: AreaView,
     weight: Weight,
     batch: BatchId,
-    /// The batch's last save, `09:12`.
-    batch_time: String,
     /// The input PDF it was read from, by the name it had when it was chosen, its short hash, and the
     /// last of its pages there.
     input: String,
@@ -196,7 +197,6 @@ pub(crate) fn row(
         },
         weight: saved.weight,
         batch: order.batch,
-        batch_time: order.batch_time.zoned().strftime("%H:%M").to_string(),
         input: order.input.clone(),
         input_hash: order.input_hash.clone(),
         input_last_page: saved.page_end,

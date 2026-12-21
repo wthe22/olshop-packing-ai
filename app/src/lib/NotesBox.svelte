@@ -5,20 +5,30 @@
 
   let {
     value = $bindable(),
-    focused = false,
+    rows = 1,
     onEnter,
+    onFocus,
+    onLeave,
   }: {
     value: string;
-    // The cursor starts here, after the text.
-    focused?: boolean;
+    // The lines it is high when its text needs fewer.
+    rows?: number;
     onEnter: () => void;
+    onFocus?: () => void;
+    onLeave?: () => void;
   } = $props();
 
-  const starts = (box: HTMLTextAreaElement) => {
-    if (!focused) return;
+  let box: HTMLTextAreaElement;
+
+  // The cursor goes here, after the text.
+  export function focus() {
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
-  };
+  }
+
+  export function leave() {
+    box.blur();
+  }
 
   const onKey = (event: KeyboardEvent) => {
     if (event.key !== "Enter") return;
@@ -28,12 +38,15 @@
 </script>
 
 <textarea
+  bind:this={box}
+  style:min-height="calc({rows} * 1.35em + 0.65rem)"
   rows="1"
   aria-label={texts.reminders.notes}
   placeholder={texts.reminders.notes}
   bind:value={() => value, (typed) => (value = typed.replace(/\s*[\r\n]+\s*/g, " "))}
   onkeydown={onKey}
-  use:starts
+  onfocus={onFocus}
+  onblur={onLeave}
 ></textarea>
 
 <style>
@@ -41,6 +54,7 @@
     display: block;
     width: 100%;
     resize: none;
+    line-height: 1.35;
     field-sizing: content;
   }
 </style>

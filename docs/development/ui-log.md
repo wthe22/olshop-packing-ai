@@ -20,8 +20,8 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, waits for the owner's yes |
-| [Item name separators](#item-name-separators) | 0.11 | 1 | job | Moved from Settings to a section of Parse rules, 2026-12-21, not in an exe yet; its pictures wait for the owner's look |
+| [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
+| [Item name separators](#item-name-separators) | 0.11 | 2 | job | To move from Parse rules to the Accounts page, renamed Shops: drawn 2026-12-21, waits for the owner's yes |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
@@ -70,6 +70,18 @@ appearance means? i think maybe just put it at parser. it fits more. but create 
   `config.toml`, the owner's word; whether it moves to `parser.toml` is asked.
 - The reviewer's pass: fixed, the line said the rule without an example, the boxes had no name, no words for
   an empty list. Kept: the wide card and foot, as on every tab of the page.
+
+Look 2 (2026-12-21), on the *Item names* tab: *"actually moving it to account also make sense. probably it should
+be renamed to shop config or something. because its not really parsing, just shop naming convention. then i think
+accounts ui can also be reworked/simplified for this"*.
+
+- Cause: job, the same as at look 1: the place. How a shop writes its item names belongs with the shops.
+- Drawn: one page, **Shops**. A table of the accounts, a row each with its name and shops typed in place, no
+  tabs (4 accounts with 1 to 2 shops); under it *Item names*; one **Save** for the page. The agent's: the name
+  *Shops*, one list of separators for every shop, the key staying in `config.toml` beside the accounts.
+- The reviewer's pass: fixed, a rename without its line about the saved orders, both lines of explanation, two
+  shops side by side in one width and stacked in the other, **Delete** far from its account. Not taken: the quote
+  marks at the box's edges, which hide the space at the end.
 
 ## Reminders
 
@@ -175,6 +187,11 @@ say delete"*.
 - The reviewer's pass: fixed, the found dates out of line with the created ones, *Label* over a date (now
   *Found*, with *Label* under *Order ID*), *PDF deleted* wider than the buttons, the widest label close to the
   notes. Found by the agent: the two rows apart beside a long note.
+
+The verdict (2026-12-21): *"normal font is better. i think the reminder layout is okay for now"*. Built from the
+drawing. The agent's, in building it: Enter or leaving the notes saves them and `Esc` puts the saved ones back;
+an order already listed gets the cursor in its notes; a wrong Order ID is deleted and added again, as there is
+no **Edit**.
 
 ## Parse rules set in full
 

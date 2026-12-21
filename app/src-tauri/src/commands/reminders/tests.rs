@@ -84,10 +84,12 @@ fn an_order_added_is_looked_for_and_named_with_its_group_and_page() {
     assert_eq!(shown[1]["order_id"], NONE, "in the order they were added");
     assert_eq!(shown[1]["place"], not_found);
     let at = json!({
-        "day": "2026-10-07", "group": "1-A", "group_name": "Sepatu", "file": "1-A Sepatu x2.pdf",
+        "day": "2026-10-07", "batch_time": shown[0]["place"]["at"]["batch_time"], "group": "1-A", "group_name": "Sepatu", "file": "1-A Sepatu x2.pdf",
         "first_page": 1, "last_page": 1, "archived": false, "opens_input": false,
         "stored_input": shown[0]["place"]["at"]["stored_input"], "input_first_page": 1,
     });
+    let time = at["batch_time"].as_str().unwrap();
+    assert!(time.len() == 5 && time.contains(':'), "its save: {time}");
     assert_eq!(
         shown[0]["place"],
         json!({ "kind": "found", "day": "2026-10-07", "at": at }),
@@ -128,33 +130,25 @@ fn a_reverted_order_is_named_to_look_for_and_found_on_the_date_before() {
 }
 
 #[test]
-fn an_edit_and_a_delete_change_the_line_and_a_listed_order_id_is_refused() {
-    let (_program, state) = saved_on("reminders-edit", &[SEVENTH]);
+fn notes_and_a_delete_change_the_line_and_a_listed_order_id_is_refused() {
+    let (_program, state) = saved_on("reminders-notes", &[SEVENTH]);
     add(&state, ONE, "", made()).unwrap();
     add(&state, NONE, "", made()).unwrap();
     look(&state, &[ONE.into()]).unwrap();
     let listed_twice = "580000000000000001 is already in the list.";
     assert_eq!(add(&state, ONE, "", made()).unwrap_err(), listed_twice);
-    assert_eq!(edit(&state, NONE, ONE, "").unwrap_err(), listed_twice);
     assert!(
         add(&state, "  ", "Whose?", made()).is_err(),
         "an Order ID it needs"
     );
-    let gone = edit(&state, "580000000000000098", NONE, "").unwrap_err();
-    assert_eq!(gone, "580000000000000098 is no longer in the list.");
-
-    let edited = lines(edit(&state, ONE, ONE, "Black."));
-    assert_eq!(edited[0]["notes"], "Black.");
-    assert_eq!(found_on(&edited[0]), "2026-10-07", "the same order");
-    let edited = lines(edit(&state, ONE, "580000000000000097", "Black."));
-    assert!(
-        edited
-            .iter()
-            .all(|line| line["place"]["kind"] == "not_found")
-    );
+    let noted = lines(set_notes(&state, ONE, "Black."));
+    assert_eq!(noted[0]["notes"], "Black.");
+    assert_eq!(found_on(&noted[0]), "2026-10-07", "still where it was");
     let left = lines(delete(&state, NONE));
     assert_eq!(left.len(), 1);
-    assert_eq!(left[0]["order_id"], "580000000000000097");
+    assert_eq!(left[0]["order_id"], ONE);
+    let gone = set_notes(&state, NONE, "Pink.").unwrap_err();
+    assert_eq!(gone, "580000000000000099 is no longer in the list.");
 }
 
 #[test]
@@ -218,7 +212,7 @@ fn read_only_shows_where_an_order_is_and_writes_nothing() {
     assert_eq!(found_on(&looked[0]), "2026-10-07");
     for refused in [
         add(&state, NONE, "", made()),
-        edit(&state, ONE, ONE, "Black."),
+        set_notes(&state, ONE, "Black."),
         delete(&state, ONE),
     ] {
         assert_eq!(refused.unwrap_err(), READ_ONLY);

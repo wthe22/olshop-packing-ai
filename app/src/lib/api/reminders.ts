@@ -26,9 +26,9 @@ export const remindersList = (): Promise<Reminder[]> => invoke("reminders_list")
 export const reminderAdd = (orderId: string, notes: string): Promise<Reminder[]> =>
   invoke("reminder_add", { orderId, notes });
 
-// **Save** of the line `was`: another Order ID is *Not found* until it is looked for.
-export const reminderEdit = (was: string, orderId: string, notes: string): Promise<Reminder[]> =>
-  invoke("reminder_edit", { was, orderId, notes });
+// The notes typed in a line.
+export const reminderSetNotes = (orderId: string, notes: string): Promise<Reminder[]> =>
+  invoke("reminder_set_notes", { orderId, notes });
 
 export const reminderDelete = (orderId: string): Promise<Reminder[]> => invoke("reminder_delete", { orderId });
 

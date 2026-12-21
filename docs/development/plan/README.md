@@ -18,10 +18,11 @@ The status block holds the handoffs since the last release, newest first. A rele
   try: `Packing-v0.11.0-alpha.13.7z` (or `var/Packing.exe`); open a group's contents on Sort and on a Day card,
   then **Summary** and its **Save to PDF**. Waits for the owner's look
   ([UI log](../ui-log.md#the-sort-screen-simplified), look 5). Next, for
-  alpha.14: `item_name_separators` in `config.toml`, by default `[" | "]`, set on Parse rules, *Item names*, is built and
-  its pictures wait for the owner's look ([UI log](../ui-log.md#item-name-separators)); the Reminders page as
-  a list is drawn in one row (A) and two (D), in three date formats, and nothing of it is built until the
-  owner picks ([UI log](../ui-log.md#reminders), look 4). Then both go into one exe.
+  alpha.14: `item_name_separators` in `config.toml`, by default `[" | "]`, set on Parse rules, *Item names*, is built;
+  at the owner's *"its not really parsing, just shop naming convention"* it moves to the Accounts page, reworked
+  and renamed **Shops**: drawn, nothing of it built until the owner says yes
+  ([UI log](../ui-log.md#item-name-separators), look 2). The Reminders page as a list of two rows is accepted and
+  built ([UI log](../ui-log.md#reminders), look 5). Both go into one exe.
 - **Handoff of 2026-12-21 — v0.11.0-alpha.12: a group's contents on the table's columns.** At the
   owner's *"the order contents are not properly aligned in sort page. looks like the list itself is glitching to
   the right"* and, of the grey under it, *"is the color the same as the header? it looks ugly"*: the item names

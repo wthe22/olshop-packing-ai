@@ -1,5 +1,5 @@
 //! The Reminders page (ui/reminders.md): the reminders of `app.toml`, each with where its order is
-//! printed now; one added, edited or deleted under the data folder's lock; and orders looked for on
+//! printed now; one added, noted or deleted under the data folder's lock; and orders looked for on
 //! the dates their reminders are for. Everything is read from disk on a thread of its own, the data
 //! folder's state free meanwhile. The Sort and Day screens read the kept reminders with [`kept`].
 
@@ -9,7 +9,7 @@ use jiff::civil::Date;
 use packing_engine::ids::OrderId;
 use packing_engine::record::Datetime;
 use packing_engine::reminders::{
-    Reminder, ReminderError, add_reminder, delete_reminder, edit_reminder,
+    Reminder, ReminderError, add_reminder, delete_reminder, set_reminder_notes,
 };
 use packing_store::{
     DataLock, DateFolder, ReminderPlace, change_app_toml, look_for, places, read_app_toml, settle,
@@ -107,15 +107,14 @@ pub(crate) fn add(
     changed(state, |list| add_reminder(list, order_id, notes, now))
 }
 
-/// **Edit** of the reminder `was`: another Order ID is looked for after.
-pub(crate) fn edit(
+/// The notes typed in a line.
+pub(crate) fn set_notes(
     state: &AppState,
-    was: &str,
     order_id: &str,
     notes: &str,
 ) -> Result<Vec<ReminderView>, String> {
     changed(state, |list| {
-        edit_reminder(list, &OrderId::new(was), order_id, notes)
+        set_reminder_notes(list, &OrderId::new(order_id), notes)
     })
 }
 
@@ -179,13 +178,12 @@ pub async fn reminder_add(
 }
 
 #[tauri::command]
-pub async fn reminder_edit(
+pub async fn reminder_set_notes(
     app: AppHandle,
-    was: String,
     order_id: String,
     notes: String,
 ) -> Result<Vec<ReminderView>, String> {
-    on_thread(app, move |state| edit(state, &was, &order_id, &notes)).await
+    on_thread(app, move |state| set_notes(state, &order_id, &notes)).await
 }
 
 #[tauri::command]

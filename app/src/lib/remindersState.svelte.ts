@@ -1,5 +1,5 @@
 // The Reminders page's state (ui/reminders.md): its lines as the back end gives them, the two boxes of
-// **Add**, the lines open for editing, and the orders being looked for. After each change the Day and
+// **Add**, and the orders being looked for. After each change the Day and
 // Sort screens under the page show the reminders again.
 
 import * as api from "./api/reminders";
@@ -19,12 +19,19 @@ export class RemindersState {
   rows = $state<api.Reminder[] | null>(null);
   orderId = $state("");
   notes = $state("");
-  // By their Order ID, as the two below.
-  editing = $state<string[]>([]);
+  // The order **Add** found listed already: its notes get the cursor. A new object each time.
+  listed = $state.raw<{ orderId: string } | null>(null);
+  // By their Order ID.
   looking = $state<string[]>([]);
   error = $state<string | null>(null);
   sort = $state<Sort<ReminderKey>>(FIRST_ORDER);
   shown = $derived(ordered(this.rows ?? [], this.sort));
+  // What stands under the boxes: that an order is listed already, while it is still in the box.
+  said = $derived(
+    this.listed && sameOrder(this.listed.orderId, this.orderId)
+      ? texts.reminders.listed(this.listed.orderId)
+      : this.error,
+  );
 
   private readonly shell: Under;
   private running = 0;
@@ -78,7 +85,7 @@ export class RemindersState {
 
   // A head clicked: the oldest made first, the ones not found first, or the Order IDs from the lowest.
   sortBy = (key: ReminderKey) => {
-    this.sort = nextSort(this.sort, key, ["label"]);
+    this.sort = nextSort(this.sort, key, ["found"]);
   };
 
   // The reminders changed: the screens under the page follow.
@@ -88,15 +95,14 @@ export class RemindersState {
   };
 
   // **Add**. The boxes are empty for the next one at once; a refusal puts the words back. An order
-  // listed already is said and opens its line, and the boxes stay as typed.
+  // listed already is said, and the boxes stay as typed.
   add = async () => {
     const [id, notes] = [this.orderId.trim(), this.notes];
     if (id === "") return;
     this.error = null;
     const listed = this.rows?.find((row) => sameOrder(row.order_id, id));
     if (listed) {
-      this.error = texts.reminders.listed(listed.order_id);
-      this.edit(listed.order_id);
+      this.listed = { orderId: listed.order_id };
       return;
     }
     [this.orderId, this.notes] = ["", ""];
@@ -111,28 +117,16 @@ export class RemindersState {
     await this.look([id]);
   };
 
-  edit = (orderId: string) => {
-    if (!this.editing.includes(orderId)) this.editing = [...this.editing, orderId];
-  };
-
-  // The line closes, and what was said of it goes.
-  cancel = (orderId: string) => {
+  // The notes typed in a line; when they were not written, the line keeps them as typed.
+  setNotes = async (orderId: string, notes: string) => {
     this.error = null;
-    this.editing = this.editing.filter((id) => id !== orderId);
-  };
-
-  // **Save** of the line `was`. Resolves to why it was refused, for the line, or `null` when it was
-  // written.
-  save = async (was: string, orderId: string, notes: string): Promise<string | null> => {
     try {
-      await this.show(() => api.reminderEdit(was, orderId, notes));
+      await this.show(() => api.reminderSetNotes(orderId, notes));
     } catch (e) {
-      return String(e);
+      this.error = String(e);
+      return;
     }
-    this.cancel(was);
     this.changed();
-    if (!sameOrder(was, orderId)) void this.look([orderId.trim()]);
-    return null;
   };
 
   remove = async (orderId: string) => {

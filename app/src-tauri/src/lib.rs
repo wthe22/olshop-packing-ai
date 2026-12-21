@@ -506,7 +506,7 @@ pub fn run() {
             commands::range::save_range_summary_pdf,
             commands::reminders::reminders_list,
             commands::reminders::reminder_add,
-            commands::reminders::reminder_edit,
+            commands::reminders::reminder_set_notes,
             commands::reminders::reminder_delete,
             commands::reminders::reminders_look,
             commands::batch::check_files,

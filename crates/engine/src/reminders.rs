@@ -42,7 +42,7 @@ pub enum ReminderError {
     NoOrderId,
     /// Another reminder has the Order ID.
     Listed(OrderId),
-    /// No reminder has it any more: another copy of the app deleted it, or gave it another.
+    /// No reminder has it any more: another copy of the app deleted it.
     NotListed(OrderId),
 }
 
@@ -95,29 +95,19 @@ pub fn add_reminder(
     Ok(())
 }
 
-/// **Edit** of the reminder `was`: another Order ID is not found until it is looked for. When it was
-/// made stays.
-pub fn edit_reminder(
+/// The notes typed in a reminder's line. When it was made and where its order is stay.
+pub fn set_reminder_notes(
     reminders: &mut [Reminder],
-    was: &OrderId,
-    order_id: &str,
+    order_id: &OrderId,
     notes: &str,
 ) -> Result<(), ReminderError> {
-    let order_id = typed(order_id)?;
-    let at = place(reminders, was).ok_or_else(|| ReminderError::NotListed(was.clone()))?;
-    if place(reminders, &order_id).is_some_and(|other| other != at) {
-        return Err(ReminderError::Listed(order_id));
-    }
-    let one = &mut reminders[at];
-    if !one.order_id.same_as(&order_id) {
-        one.found_date = None;
-    }
-    one.order_id = order_id;
-    one.notes = one_line(notes);
+    let at =
+        place(reminders, order_id).ok_or_else(|| ReminderError::NotListed(order_id.clone()))?;
+    reminders[at].notes = one_line(notes);
     Ok(())
 }
 
-/// **×**: a reminder another copy of the app deleted already is gone all the same.
+/// **Delete**: a reminder another copy of the app deleted already is gone all the same.
 pub fn delete_reminder(reminders: &mut Vec<Reminder>, order_id: &OrderId) {
     reminders.retain(|one| !one.order_id.same_as(order_id));
 }
@@ -150,7 +140,7 @@ mod tests {
     }
 
     #[test]
-    fn a_reminder_is_added_edited_and_deleted_by_its_order_id() {
+    fn a_reminder_is_added_noted_and_deleted_by_its_order_id() {
         let mut list = Vec::new();
         add_reminder(
             &mut list,
@@ -171,26 +161,16 @@ mod tests {
 
         let (first, second) = (OrderId::new(ID), OrderId::new("JY0000001234"));
         list[0].found_date = Some(date(2026, 10, 7));
-        list[1].found_date = Some(date(2026, 10, 7));
-        edit_reminder(&mut list, &first, ID, "Pink after all.").unwrap();
-        assert_eq!(
-            list[0].found_date,
-            Some(date(2026, 10, 7)),
-            "the same order"
-        );
-        edit_reminder(&mut list, &second, "JY0000009999", "").unwrap();
-        assert_eq!(list[1].found_date, None, "another order is looked for");
-        assert_eq!(list[1].create_time, Some(made()), "it stays as made");
-        assert_eq!(
-            edit_reminder(&mut list, &first, "jy0000009999", ""),
-            Err(ReminderError::Listed(OrderId::new("jy0000009999")))
-        );
-        let gone = edit_reminder(&mut list, &second, "JY0000005555", "").unwrap_err();
-        assert_eq!(gone.to_string(), "JY0000001234 is no longer in the list.");
+        set_reminder_notes(&mut list, &first, "Pink\n after all. ").unwrap();
+        assert_eq!(list[0].notes, "Pink after all.");
+        assert_eq!(list[0].found_date, Some(date(2026, 10, 7)));
+        assert_eq!(list[0].create_time, Some(made()), "it stays as made");
 
         delete_reminder(&mut list, &first);
         delete_reminder(&mut list, &first);
         assert_eq!(list.len(), 1);
-        assert_eq!(list[0].order_id, OrderId::new("JY0000009999"));
+        assert!(list[0].order_id.same_as(&second));
+        let gone = set_reminder_notes(&mut list, &first, "Black.").unwrap_err();
+        assert_eq!(gone.to_string(), format!("{ID} is no longer in the list."));
     }
 }

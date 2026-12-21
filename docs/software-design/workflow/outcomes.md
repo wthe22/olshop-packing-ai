@@ -134,8 +134,7 @@ An amend leaves its own batch out of *saved earlier today*.
 | Its copy is left out | Nothing changes: a copy left out is not printed |
 | Its batch is reverted, or amended without it | Looked for on the other dates it is for, the newest first; none: *Not found* |
 | The found date cannot be written | The batch is saved, and the reason is said |
-| An Order ID already in the list is added | Its line opens for editing, nothing is written |
-| A line is given an Order ID another line has | Refused |
+| An Order ID already in the list is added | Nothing is written, the cursor goes to its notes |
 | `app.toml` is of a newer format | Refused on the Reminders page; the Sort and Day screens show none |
 
 ## After the save ([steps 16–21](05-after-save.md))

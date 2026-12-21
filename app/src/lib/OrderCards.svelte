@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Orders as cards under one line of heads, on columns all share: Search's results and the reminders. A
-  // card is the caller's `.card`: its first row is `.cell`s, one for each column, and what stands under
+  // Orders as cards under one line of heads, on columns all share: Search's results. A card is
+  // the caller's `.card`: its first row is `.cell`s, one for each column, and what stands under
   // them, across the card, is the caller's `.under`.
   import type { Snippet } from "svelte";
 

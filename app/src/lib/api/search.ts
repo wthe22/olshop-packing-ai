@@ -29,6 +29,8 @@ export type SearchWeight = { grams: number } | "not_printed";
 // Where a saved order is printed, and what its page's link and *Open* show.
 export interface PrintedAt {
   day: string;
+  // Its batch's last save, `09:12`.
+  batch_time: string;
   // `<batch>-<code>`.
   group: string;
   // The group's name in the batch's sort rule, `Sepatu`.
@@ -70,8 +72,6 @@ export interface SearchRow extends PrintedAt {
   area: SearchArea;
   weight: SearchWeight;
   batch: number;
-  // The batch's last save, `09:12`.
-  batch_time: string;
   // The input PDF it was read from, by the name it had when it was chosen, and the last of its
   // pages there.
   input: string;

@@ -1,12 +1,11 @@
 <script lang="ts">
   // Reminders (ui/reminders.md): the orders that need the owner's attention once their label is printed,
-  // each with its notes and where its label is now. On top the box that adds one; under it a card for each,
-  // as Search's, sorted by the head clicked: the ones not found first until then. The state and the commands
+  // each with its notes and where its label is now. On top the box that adds one; under it a list, each
+  // reminder on two lines, sorted by the head clicked: the ones not found first until then. The state and the commands
   // are `remindersState.svelte.ts`.
   import { onMount, untrack } from "svelte";
   import { texts } from "../texts";
   import NotesBox from "./NotesBox.svelte";
-  import OrderCards from "./OrderCards.svelte";
   import ReminderRow from "./ReminderRow.svelte";
   import SortHead from "./SortHead.svelte";
   import type { ReminderKey } from "./reminderOrder";
@@ -20,11 +19,6 @@
   const words = texts.reminders;
   const typed = $derived(list.orderId.trim() !== "");
   let orderIdBox = $state<HTMLInputElement>();
-  const sorts: [ReminderKey, string][] = [
-    ["order_id", words.orderId],
-    ["created", words.created],
-    ["label", words.label],
-  ];
 
   onMount(() => {
     void list.load();
@@ -57,35 +51,38 @@
   <p class="hint">{words.looksFor}</p>
 </div>
 
-{#if list.error}
-  <p class="error">{list.error}</p>
+{#snippet sort(key: ReminderKey, label: string)}
+  <span><SortHead {label} {key} sort={list.sort} title={texts.summary.sortBy(label)} onSort={list.sortBy} /></span>
+{/snippet}
+
+{#if list.said}
+  <p class="error">{list.said}</p>
 {/if}
 
 {#if list.rows?.length === 0}
   <p class="none">{words.none}</p>
 {:else if list.rows}
   <p class="count">{words.count(list.rows.length, list.rows.filter(list.isNotFound).length)}</p>
-  <OrderCards columns="12.9rem 9rem minmax(0, 1fr) auto">
-    {#snippet heads()}
-      {#each sorts as [key, label] (key)}
-        <SortHead {label} {key} sort={list.sort} title={texts.summary.sortBy(label)} onSort={list.sortBy} />
-      {/each}
-      <span></span>
-    {/snippet}
+  <div class="list">
+    <div class="heads">
+      {@render sort("created", words.created)}
+      {@render sort("order_id", words.orderId)}
+      <span class="notes">{words.notes}</span>
+      {@render sort("found", words.found)}
+      <span>{words.label}</span>
+    </div>
     {#each list.shown as row (row.order_id)}
       <ReminderRow
         {row}
         looking={list.isLooking(row)}
-        editing={list.editing.includes(row.order_id)}
+        listed={list.listed?.orderId === row.order_id ? list.listed : null}
         onOpenDate={shell.openDate}
         onOpenOutput={shell.outputs.view}
-        onEdit={() => list.edit(row.order_id)}
-        onCancel={() => list.cancel(row.order_id)}
-        onSave={(orderId, notes) => list.save(row.order_id, orderId, notes)}
+        onNotes={(notes) => list.setNotes(row.order_id, notes)}
         onDelete={() => list.remove(row.order_id)}
       />
     {/each}
-  </OrderCards>
+  </div>
 {/if}
 
 <style>
@@ -127,5 +124,37 @@
     margin: 0.8rem 0 0.5rem;
     font-size: 1.05rem;
     font-weight: 650;
+  }
+
+  .list {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  /* The columns of every line and of the heads: the times, the order and its label, the notes, the
+     buttons. */
+  .list > :global(*) {
+    display: grid;
+    grid-template-columns: 8.3rem 18.6rem minmax(0, 1fr) 5rem;
+    column-gap: 1.1rem;
+    padding: 0.45rem 0.75rem 0.45rem 0.9rem;
+  }
+
+  /* Two lines, as each reminder. */
+  .heads {
+    padding-block: 0.3rem;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .heads .notes {
+    grid-column: 3 / -1;
   }
 </style>
