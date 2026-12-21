@@ -9,7 +9,17 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-21)
 
-- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.14: Shops, and the Reminders list.** Both accepted on
+- **Handoff of 2026-12-21 (latest) — v0.11.0-beta.1: the first beta.** The owner's words, on the pictures of
+  the units at the right of Stats and Summary: *"Build the beta"* ([UI log](../ui-log.md#stats-the-shares),
+  look 2). From it on no saved file changes its shape
+  ([D-APP-67](../../software-design/decisions/versions.md)); a needed change waits for the next version's
+  alpha, and the next builds are `0.11.0-beta.N`. It is the build v0.10's data migrates with. Tried on a
+  copy of four of the owner's v0.10 dates: **Migrate** kept every order in its batch and group; **Check
+  all** matches three dates to their labels, and one has a courier logo to name and one value to look at.
+  What to try: `Packing-v0.11.0-beta.1.7z` (or `var/Packing.exe`) on a copy of the data folder first:
+  **Migrate**, a date's Day screen, **Stats** over All days, a batch read, sorted and saved. A fault found
+  is a fix in the next beta.
+- **Handoff of 2026-12-21 — v0.11.0-alpha.14: Shops, and the Reminders list.** Both accepted on
   pictures. The Accounts page is **Shops** with the tabs *Accounts* (one table, one **Save**) and *Item names* (the
   separators, `" | "` to begin with, in `config.toml`)
   ([Shops](../../software-design/ui/shops.md), [D-UI-55](../../software-design/decisions/ui-screens.md)); the

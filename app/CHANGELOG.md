@@ -45,6 +45,24 @@ with the code:
 - `app.toml` 1 since 0.11.0-alpha.10
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-beta.1 — 2026-12-21
+
+### Batch and day summary
+- [Changed] The pick summary shows its units at the right
+  They stand in line with the orders of the order contents. Fewer item names need a second line.
+
+### Stats page
+- [Changed] The items show their units at the right
+  The units and their share stand in line with the orders of the order contents and theirs.
+
+### Summary PDFs
+- [Changed] The pick pages show their units at the right
+  In line with the orders of the order contents, in the PDFs of a batch, a day and the Stats page.
+
+### Whole app
+- [Changed] The first beta of 0.11.0
+  The next builds of 0.11.0 are betas, and none of them changes how the data is saved.
+
 ## 0.11.0-alpha.14 — 2026-12-21
 
 ### Reminders
