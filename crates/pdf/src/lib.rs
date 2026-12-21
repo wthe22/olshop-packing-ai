@@ -21,6 +21,7 @@ mod page;
 mod picks;
 pub mod range_summary;
 pub mod read;
+mod sku;
 pub mod summary_order;
 pub mod summary_pdf;
 pub mod summary_view;

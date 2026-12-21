@@ -37,13 +37,13 @@ Day summary · All accounts · 2026-10-07                                       
 
   (from a new page: the pick pages; then from another new page:)
 ▓ Order contents (orders per content)                               212 contents · 729 orders ▓
-  1       Sepatu Standar Samping Motor — honda ×1                                        301
+  1       Sepatu Standar Samping Motor — honda ×1                    SELL-SEP-01         301
   ─────────────────────────────────────────────────────────────────────────────────────────────
-  2       Sepatu Standar Samping Motor — honda ×2                                         42
+  2       Sepatu Standar Samping Motor — honda ×2                    SELL-SEP-01          42
   ─────────────────────────────────────────────────────────────────────────────────────────────
   …
-  212     Kaca Spion ×1                                                                    1
-          Spion Beat ×1
+  212     Kaca Spion ×1                                              SELL-SPI-L            1
+          Spion Beat ×1                                              SELL-SPI-B
 ```
 
 - Header `Day summary · <All accounts | account> · <date>`, then `<orders> orders · <units> units · <batches> batches ·
@@ -68,8 +68,8 @@ Day summary · All accounts · 2026-10-07                                       
   the summary PDF's pick pages, under the bar *Pick summary (units to take from stock)*.
 - Last, from a new page, the day's **order contents** under the bar *Order contents (orders per content)*,
   with `<n> contents · <orders> orders` at its right: each order content of every live batch and group
-  once, numbered from 1 as its key, its items as `display name ×quantity`, one per line, and its orders at
-  the right in bold, as the summary PDF's group pages draw a content. Most orders first, as a group PDF
+  once, numbered from 1 as its key, its items as `display name ×quantity`, one per line with its Seller SKU
+  beside it, and its orders at the right in bold, as the summary PDF's group pages draw a content. Most orders first, as a group PDF
   orders its contents; among contents with as many orders, the ones of one line come first, by display
   name and then quantity, then the mixed ones (two lines or more), by their lines. It shows how many
   orders are one of an item, two of it, or a mix; it is the longest part, so it comes last.

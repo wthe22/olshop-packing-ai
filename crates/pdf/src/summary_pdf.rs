@@ -27,12 +27,15 @@ use crate::page::measure::Measure;
 use crate::page::{BODY_TOP, BOTTOM, Builder, CELL_MARGIN, Cell, Op};
 use crate::picks::draw_picks;
 use crate::range_summary::days_section;
+use crate::sku::{COLUMN_GAP, SKU_W, draw_sku, sku_lines};
 use crate::summary_view::{BatchInputs, PICKS_HEADING, Part, SummaryView, Totals};
 
 use self::content::ContentRow;
 
 /// The width of an order content's count of orders, at the right edge.
 const COUNT_W: f32 = 20.0;
+/// The items of an order content whose orders have no packing list.
+const NO_CONTENTS: &str = "No packing list";
 /// A line under a group's bar, its label order: a little smaller than a row.
 const NOTE_PT: f32 = 9.5;
 const NOTE_H: f32 = 5.0;
@@ -339,9 +342,39 @@ struct ContentColumns {
     total: Option<u64>,
 }
 
-/// One order content: its number, its items, each wrapped at spaces, and its number of orders at the
-/// right, its share of all orders just before it when the summary prints shares; a content that does
-/// not fit starts on the next page under its section's bar.
+/// An item of an order content in lines: its text wrapped at spaces, and its SKU beside it.
+struct ItemLines {
+    text: Vec<String>,
+    sku: Vec<String>,
+}
+
+impl ItemLines {
+    /// The content's items, their text in `width`; an order content with no packing list says so.
+    fn all(content: &ContentRow, width: f32, measure: &Measure<'_>) -> Vec<ItemLines> {
+        if content.items.is_empty() {
+            return vec![ItemLines {
+                text: vec![NO_CONTENTS.to_string()],
+                sku: Vec::new(),
+            }];
+        }
+        content
+            .items
+            .iter()
+            .map(|item| ItemLines {
+                text: measure.wrap(&item.text(), width, Font::Arial, ROW_PT),
+                sku: sku_lines(item.sku.as_deref(), measure),
+            })
+            .collect()
+    }
+
+    fn height(&self) -> f32 {
+        ROW_H * self.text.len().max(self.sku.len()) as f32
+    }
+}
+
+/// One order content: its number, its items, each with its SKU beside it, and its number of orders at
+/// the right, its share of all orders just before it when the summary prints shares; a content that
+/// does not fit starts on the next page under its section's bar.
 fn draw_content(
     builder: &mut Builder<'_, '_>,
     content: &ContentRow,
@@ -351,13 +384,9 @@ fn draw_content(
 ) {
     let x = at.items_x;
     let share_w = at.total.map_or(0.0, |_| SHARE_W);
-    let width = TEXT_RIGHT - COUNT_W - share_w - x;
-    let lines: Vec<String> = content
-        .items
-        .iter()
-        .flat_map(|item| measure.wrap(&item.text(), width, Font::Arial, ROW_PT))
-        .collect();
-    let height = ROW_H * lines.len() as f32;
+    let sku_x = TEXT_RIGHT - COUNT_W - share_w - SKU_W;
+    let items = ItemLines::all(content, sku_x - COLUMN_GAP - x, measure);
+    let height = items.iter().map(ItemLines::height).sum::<f32>();
     keep_together(builder, height + 2.0 * RULE_GAP, heading);
     let top = builder.y;
     builder.cell(Cell {
@@ -368,15 +397,20 @@ fn draw_content(
         font: Font::ArialBold,
         text: &content.number,
     });
-    for (index, text) in lines.iter().enumerate() {
-        builder.cell(Cell {
-            x,
-            y: top + ROW_H * index as f32,
-            h: ROW_H,
-            size_pt: ROW_PT,
-            font: Font::Arial,
-            text,
-        });
+    let mut y = top;
+    for item in &items {
+        for (index, text) in item.text.iter().enumerate() {
+            builder.cell(Cell {
+                x,
+                y: y + ROW_H * index as f32,
+                h: ROW_H,
+                size_pt: ROW_PT,
+                font: Font::Arial,
+                text,
+            });
+        }
+        draw_sku(builder, sku_x, y, &item.sku);
+        y += item.height();
     }
     builder.cell_right(
         Cell {

@@ -154,12 +154,14 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
             Pick {
                 units: 4,
                 name: "Sepatu Standar Samping Motor".into(),
-                variant: "honda".into()
+                variant: "honda".into(),
+                sku: Some("SELL-SEP-01".into()),
             },
             Pick {
                 units: 4,
                 name: "Spion Beat".into(),
-                variant: "".into()
+                variant: "".into(),
+                sku: None,
             },
         ],
         "the units of both batches"
@@ -186,22 +188,26 @@ fn the_order_contents_are_the_days_most_orders_first_one_line_ones_before_mixed(
     let couriers = couriers();
     let day = facts(&first, &second, &couriers);
 
-    let row = |number: &str, items: &[(&str, &str, u16)], orders| ContentRow {
+    let row = |number: &str, items: Vec<ItemLine>, orders| ContentRow {
         number: number.into(),
-        items: items
-            .iter()
-            .map(|&(name, variant, quantity)| ItemLine::new(name, variant, quantity))
-            .collect(),
+        items,
         orders,
     };
+    let sepatu = ItemLine::new(
+        "Sepatu Standar Samping Motor",
+        "honda",
+        Some("SELL-SEP-01"),
+        1,
+    );
+    let line = |name, quantity| ItemLine::new(name, "", None, quantity);
     let contents = order_contents(&day);
     assert_eq!(
         contents,
         [
-            row("1", &[("Sepatu Standar Samping Motor", "honda", 1)], 2),
-            row("2", &[("Spion Beat", "", 2)], 2),
-            row("3", &[("Spion Beat", "", 1)], 1),
-            row("4", &[("Kaca Spion", "", 1), ("Spion Beat", "", 1)], 1),
+            row("1", vec![sepatu], 2),
+            row("2", vec![line("Spion Beat", 2)], 2),
+            row("3", vec![line("Spion Beat", 1)], 1),
+            row("4", vec![line("Kaca Spion", 1), line("Spion Beat", 1)], 1),
         ],
         "the same content over both batches is one row; most orders first"
     );

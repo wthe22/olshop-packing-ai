@@ -53,12 +53,13 @@ export interface ContentRow {
   orders: number;
 }
 
-// One item of an order content: its name up to the first `|`, its variation (empty for none) and
-// its quantity.
+// One item of an order content: its name up to the first `|`, its variation (empty for none), its
+// quantity and its Seller SKU, none when the label prints none.
 export interface ItemLine {
   name: string;
   variant: string;
   quantity: number;
+  sku: string | null;
 }
 
 // An order content of a group PDF and how many orders in a row carry it; no items: the orders with no
@@ -68,12 +69,13 @@ export interface ContentRun {
   orders: number;
 }
 
-// The units of one item to take from stock: its name up to the first `|`, and its variation,
-// empty for none.
+// The units of one item to take from stock: its name up to the first `|`, its variation, empty for
+// none, and its Seller SKU.
 export interface Pick {
   units: number;
   name: string;
   variant: string;
+  sku: string | null;
 }
 
 // A label PDF as the batch read it, with the shops its orders name (none: no sender on them), the

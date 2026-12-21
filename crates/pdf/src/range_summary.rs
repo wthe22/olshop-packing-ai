@@ -8,14 +8,13 @@ use std::collections::BTreeMap;
 
 use jiff::civil::Date;
 use packing_engine::ids::CourierCode;
-use packing_engine::orders::{short_name, shown_variation};
 use packing_engine::record::{AccountCount, OrderContent};
 use packing_engine::workflows::Courier;
 
 use crate::day_summary::content::{ContentTally, content_rows, contents_part};
 use crate::facts::{Row, Section, count};
 use crate::summary_pdf::content::{
-    CourierTally, PickTally, account_rows, courier_tally_rows, pick_lines,
+    CourierTally, PickItem, PickTally, account_rows, courier_tally_rows, pick_lines,
 };
 use crate::summary_view::{DayRow, Part, SummaryView, Totals};
 
@@ -100,13 +99,8 @@ impl RangeTally {
         }
         for (content, orders) in shop.contents {
             for item in &content.items {
-                let key = (
-                    short_name(&item.name).to_string(),
-                    shown_variation(&item.variant).to_string(),
-                    item.name.clone(),
-                    item.variant.clone(),
-                );
-                *self.picks.entry(key).or_default() += i64::from(item.quantity) * orders as i64;
+                let units = i64::from(item.quantity) * orders as i64;
+                *self.picks.entry(PickItem::of(item)).or_default() += units;
             }
             *self.contents.entry(content).or_default() += orders;
         }

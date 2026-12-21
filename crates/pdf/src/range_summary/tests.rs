@@ -108,6 +108,7 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
             units: 6,
             name: "Spion Beat".into(),
             variant: String::new(),
+            sku: None,
         }
     );
     let Part::Contents { right, rows, .. } = &view.parts[4] else {
@@ -118,7 +119,12 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
         rows[0],
         ContentRow {
             number: "1".into(),
-            items: vec![ItemLine::new("Sepatu Standar Samping Motor", "honda", 1)],
+            items: vec![ItemLine::new(
+                "Sepatu Standar Samping Motor",
+                "honda",
+                Some("SELL-SEP-01"),
+                1
+            )],
             orders: 6,
         }
     );

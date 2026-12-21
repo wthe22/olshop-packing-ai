@@ -152,22 +152,24 @@ test("another sort rule builds the plan again from it, and the reminders' groups
 test("a group's contents count opens its order contents, the orders with no packing list named", async () => {
   useBackend({});
   const runs = [
-    { items: [{ name: "Blue cup", variant: "Large", quantity: 2 }, { name: "Red cup", variant: "", quantity: 1 }], orders: 3 },
+    { items: [{ name: "Blue cup", variant: "Large", quantity: 2, sku: "CUP-BLUE-L" }, { name: "Red cup", variant: "", quantity: 1, sku: null }], orders: 3 },
     { items: [], orders: 1 },
-    { items: [{ name: "Blue cup", variant: "", quantity: 1 }], orders: 1200 },
+    { items: [{ name: "Blue cup", variant: "", quantity: 1, sku: "CUP-BLUE" }], orders: 1200 },
   ];
   draw({ read: read({ plan: planView([row(0, "SN", { runs }), row(1, "JX")]) }) });
   assert.equal(screen.queryByText("Blue cup"), null);
   await fireEvent.click(button("3"));
-  const contents = [...document.querySelectorAll(".contents table tr")].map((row) => [
-    ...[...row.querySelectorAll(".items > *")].map((line) => line.textContent.trim().split(/\s{2,}|(?<=×\d) /)),
-    row.querySelector(".orders").textContent,
+  const partsOf = (cell) => [...cell.children].map((part) => part.textContent.trim());
+  const contents = [...document.querySelectorAll(".contents tbody tr")].map((row) => [
+    row.querySelector(".number").textContent,
+    ...[...row.querySelectorAll(".item-line")].map(partsOf),
+    row.querySelector(".num").textContent,
   ]);
   assert.deepEqual(contents, [
-    [["×2", "Blue cup Large"], ["×1", "Red cup"], "3"],
-    [[words.noContents], "1"],
-    [["×1", "Blue cup"], "1,200"],
-  ], "in printing order, an item a line");
+    ["SN-1", ["×2", "Blue cup", "Large", "CUP-BLUE-L"], ["×1", "Red cup", ""], "3"],
+    ["SN-2", ["", words.noContents], "1"],
+    ["SN-3", ["×1", "Blue cup", "", "CUP-BLUE"], "1,200"],
+  ], "in printing order, numbered as on Summary, an item a line");
 });
 
 test("the shops of the batch with their orders, and the input PDFs' fold opening each with no head of its own", async () => {

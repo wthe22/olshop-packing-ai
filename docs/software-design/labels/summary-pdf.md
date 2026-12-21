@@ -76,7 +76,9 @@ order* ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-o
 it wraps when long and has no rule under it. Then each of its order contents in the
 order the group PDF prints them, as rows: its **number** in the group as the key (`A-1`, `A-2`, … — the
 group's code and the place, so a number names one content of the batch), its items as
-`display name ×quantity`, one per line, and its number of orders at the right in bold. A content that does
+`display name ×quantity`, one per line, each with its Seller SKU beside it in a column of its own (9 pt
+Consolas, from 138 mm, a SKU over 22 characters going on under itself), and its number of orders at the right
+in bold. A content with no item reads *No packing list*. A content that does
 not fit at the foot of a page starts on the next one under the bar again, *A  Sepatu (continued)*, without
 the label order line. No tracking ID.
 
@@ -85,10 +87,10 @@ the label order line. No tracking ID.
 What to take from stock for the whole batch, under the bar *Pick summary (units to take from stock)*: one
 table across the page, as the [Summary](../ui/summary.md) screen shows the picks
 ([D-LABEL-32](../decisions/summaries.md#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)).
-Under the bar the heads *Units*, *Item* and *Variant* (9 pt bold) over their columns; then one row per item
+Under the bar the heads *Units*, *Item*, *Variant* and *SKU* (9 pt bold) over their columns; then one row per item
 (product name and variation): its units in bold ending at 24 mm, the name up to its first `|` from 29 mm,
-wrapped at spaces, and the variation from 129 mm, empty for none ([D-UI-28](../decisions/ui-screens.md)),
-in the row's 10.5 pt and 5.5 mm a line. The rows are sorted by name, then variation (on request, in the
+wrapped at spaces, the variation from 111 mm, empty for none ([D-UI-28](../decisions/ui-screens.md)),
+in the row's 10.5 pt and 5.5 mm a line, and the Seller SKU from 158 mm in 9 pt Consolas. The rows are sorted by name, then variation (on request, in the
 Summary screen's order: [Saved on request](#saved-on-request)). Every row prints its item's name, as the
 screen does ([D-UI-31](../decisions/ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row)), with a rule under each row; an item's pick of no variation beside its
 others reads *No variant*. A row that does not fit at the foot of a page starts on the next one under the
@@ -96,13 +98,13 @@ bar again, *(continued)*, and the heads; a row is never broken over two pages.
 
 ```
 ▓ Pick summary (units to take from stock)                                                     ▓
-  Units  Item                                              Variant
+  Units  Item                                              Variant          SKU
   ─────────────────────────────────────────────────────────────────────────────────────────────
-      1  Sepatu Standar Samping Motor                      No variant
+      1  Sepatu Standar Samping Motor                      No variant       SELL-SEP-00
   ─────────────────────────────────────────────────────────────────────────────────────────────
-     96  Sepatu Standar Samping Motor                      honda
+     96  Sepatu Standar Samping Motor                      honda            SELL-SEP-01
   ─────────────────────────────────────────────────────────────────────────────────────────────
-     10  Sepatu Standar Samping Motor                      yamaha
+     10  Sepatu Standar Samping Motor                      yamaha           SELL-SEP-02
   ─────────────────────────────────────────────────────────────────────────────────────────────
      12  Spion Beat
   ─────────────────────────────────────────────────────────────────────────────────────────────

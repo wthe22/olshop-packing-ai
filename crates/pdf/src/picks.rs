@@ -1,7 +1,7 @@
 //! The pick pages: one table across the page, as the Summary screen shows the picks one row a
 //! variation. Under column heads, each pick's units in bold (on the summary of several dates with
-//! their share of all units beside them), its item's name and its variation in columns of their own,
-//! a rule under each row; every row names its item, so a row reads on its own, and an item's pick of
+//! their share of all units beside them), its item's name, its variation and its Seller SKU in columns
+//! of their own, a rule under each row; every row names its item, so a row reads on its own, and an item's pick of
 //! no variation beside its others says so. A row that does not fit at the foot of a page starts the
 //! next one, under the bar again and the heads.
 
@@ -14,14 +14,15 @@ use crate::facts::{
 use crate::page::fonts::Font;
 use crate::page::measure::Measure;
 use crate::page::{BOTTOM, Builder, CELL_MARGIN, Cell};
+use crate::sku::{COLUMN_GAP, SKU_W, draw_sku, sku_lines};
 use crate::summary_view::Pick;
 
 /// The units' column: their numbers end at its right, 1 mm in.
 const UNITS_W: f32 = 14.0;
-/// Where the item's name starts, its variation's, and the room kept between the two.
+/// Where the item's name starts, its variation and its SKU.
 const ITEM_X: f32 = TEXT_X + 17.0;
-const VARIANT_X: f32 = 128.0;
-const COLUMN_GAP: f32 = 4.0;
+const VARIANT_X: f32 = 110.0;
+const SKU_X: f32 = TEXT_RIGHT - SKU_W;
 const HEAD_PT: f32 = 9.0;
 const HEAD_H: f32 = 5.0;
 /// An item's pick of no variation, beside the item's others.
@@ -73,13 +74,14 @@ impl Table {
     }
 }
 
-/// A pick as the page prints it: its units and their share, its item's name and its variation
-/// wrapped in their columns.
+/// A pick as the page prints it: its units and their share, its item's name, its variation and its
+/// SKU wrapped in their columns.
 struct PickRow {
     units: String,
     share: Option<String>,
     name: Vec<String>,
     variant: Vec<String>,
+    sku: Vec<String>,
 }
 
 impl PickRow {
@@ -96,17 +98,19 @@ impl PickRow {
             units: grouped(pick.units),
             share: (table.total).map(|total| share(pick.units.unsigned_abs(), total)),
             name: wrap(&pick.name, VARIANT_X - COLUMN_GAP - table.item_x),
-            variant: wrap(variant, TEXT_RIGHT - VARIANT_X),
+            variant: wrap(variant, SKU_X - COLUMN_GAP - VARIANT_X),
+            sku: sku_lines(pick.sku.as_deref(), measure),
         }
     }
 
-    /// The row's height without the rule under it: its name's lines or its variation's.
+    /// The row's height without the rule under it: the most lines a column of it takes.
     fn height(&self) -> f32 {
-        ROW_H * self.name.len().max(self.variant.len()).max(1) as f32
+        let lines = self.name.len().max(self.variant.len()).max(self.sku.len());
+        ROW_H * lines.max(1) as f32
     }
 }
 
-/// The row's units, their share, name and variation, and the rule under it.
+/// The row's units, their share, name, variation and SKU, and the rule under it.
 fn draw_row(builder: &mut Builder<'_, '_>, row: &PickRow, table: Table) {
     let top = builder.y;
     let cell = |text, font| Cell {
@@ -126,6 +130,7 @@ fn draw_row(builder: &mut Builder<'_, '_>, row: &PickRow, table: Table) {
             text(builder, x, top + ROW_H * index as f32, line);
         }
     }
+    draw_sku(builder, SKU_X, top, &row.sku);
     draw_rule(builder, top + row.height());
 }
 
@@ -140,7 +145,7 @@ fn text(builder: &mut Builder<'_, '_>, x: f32, y: f32, text: &str) {
     });
 }
 
-/// *Units*, *Item* and *Variant* over their columns; the shares' column has no head, its `%` says it.
+/// *Units*, *Item*, *Variant* and *SKU* over their columns; the shares' column has no head, its `%` says it.
 fn draw_heads(builder: &mut Builder<'_, '_>, table: Table) {
     let top = builder.y;
     let head = |x, text| Cell {
@@ -154,6 +159,7 @@ fn draw_heads(builder: &mut Builder<'_, '_>, table: Table) {
     builder.cell_right(head(TEXT_X, "Units"), UNITS_W);
     builder.cell(head(table.item_x, "Item"));
     builder.cell(head(VARIANT_X, "Variant"));
+    builder.cell(head(SKU_X, "SKU"));
     draw_rule(builder, top + HEAD_H);
 }
 

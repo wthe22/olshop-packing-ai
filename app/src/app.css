@@ -47,6 +47,8 @@
   /* The space between the lines of one group, and between groups: a card, a screen's bar or foot. */
   --gap: 8px;
   --gap-group: 16px;
+  /* How far a group's order contents, opened under its row, stand in from the group's code. */
+  --contents-indent: 1rem;
   --font-mono: Consolas, "Cascadia Mono", monospace;
   /* How wide a screen grows on a big window, so its rows keep their words, numbers and buttons
      together; a smaller window is unchanged. The day's screens and the panels over them. */
@@ -318,6 +320,35 @@ button.link:hover:not(:disabled) {
   color: var(--chip-text);
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* An item of an order content, and the heads over its columns: the quantity, the name, the variation and
+   the Seller SKU. On a wide card the longest name and SKU stand on one line; a narrow one (its container's
+   width) gives the name what the others leave. */
+.item-line {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 32rem) minmax(9.5rem, 1fr) minmax(0, 11.5rem);
+  align-items: baseline;
+  gap: 0 0.75rem;
+}
+
+@container (max-width: 60rem) {
+  .item-line {
+    grid-template-columns: 2.2rem minmax(0, 1fr) 9.5rem 8.7rem;
+  }
+}
+
+/* An item's Seller SKU as a code: a quiet chip at its column's start. */
+.sku {
+  justify-self: start;
+  max-width: 100%;
+  padding: 0 0.4rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 
 /* A form edited in place of a table (Parse rules): a card, an optional head, its fields, then the band of

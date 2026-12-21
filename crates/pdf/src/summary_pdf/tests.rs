@@ -120,12 +120,14 @@ fn the_counts_and_the_picks_come_from_the_record() {
             Pick {
                 units: 2,
                 name: "Sepatu Standar Samping Motor".into(),
-                variant: "honda".into()
+                variant: "honda".into(),
+                sku: Some("SELL-SEP-01".into()),
             },
             Pick {
                 units: 2,
                 name: "Spion Beat".into(),
-                variant: "".into()
+                variant: "".into(),
+                sku: None,
             },
         ]
     );
@@ -144,7 +146,12 @@ fn each_group_lists_its_order_contents_in_printing_order() {
                 label_order: LEGACY.to_string(),
                 contents: vec![ContentRow {
                     number: "A-1".to_string(),
-                    items: vec![ItemLine::new("Sepatu Standar Samping Motor", "honda", 1)],
+                    items: vec![ItemLine::new(
+                        "Sepatu Standar Samping Motor",
+                        "honda",
+                        Some("SELL-SEP-01"),
+                        1
+                    )],
                     orders: 2,
                 }],
             },
@@ -156,7 +163,7 @@ fn each_group_lists_its_order_contents_in_printing_order() {
                 label_order: LEGACY.to_string(),
                 contents: vec![ContentRow {
                     number: "Z-1".to_string(),
-                    items: vec![ItemLine::new("Spion Beat", "", 2)],
+                    items: vec![ItemLine::new("Spion Beat", "", None, 2)],
                     orders: 1,
                 }],
             },
@@ -656,6 +663,7 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
             units: 2,
             name: "Spion Beat".to_string(),
             variant: String::new(),
+            sku: None,
         }
     );
 }
@@ -694,7 +702,7 @@ fn a_long_group_code_does_not_run_into_its_text() {
                 label_order: None,
                 rows: vec![ContentRow {
                     number: "PAGI-SEKALI-12".to_string(),
-                    items: vec![ItemLine::new("Spion Beat", "", 1)],
+                    items: vec![ItemLine::new("Spion Beat", "", None, 1)],
                     orders: 3,
                 }],
             },

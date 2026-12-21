@@ -6,7 +6,7 @@ fn view() -> SummaryView {
         number: number.to_string(),
         items: items
             .iter()
-            .map(|&(name, quantity)| ItemLine::new(name, "", quantity))
+            .map(|&(name, quantity)| ItemLine::new(name, "", None, quantity))
             .collect(),
         orders,
     };
@@ -14,6 +14,7 @@ fn view() -> SummaryView {
         units,
         name: name.to_string(),
         variant: variant.to_string(),
+        sku: None,
     };
     SummaryView {
         title: String::new(),

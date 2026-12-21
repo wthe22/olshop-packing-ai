@@ -9,7 +9,17 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-21)
 
-- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.12: a group's contents on the table's columns.** At the
+- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.13: a group's contents as Summary's table, and SKUs.** At the
+  owner's *"the old one looks better. why do you have to force align the contents with the batch's alignment?"*
+  and *"i want to see sku too"*: on the Sort and Day screens a group's order contents open as Summary's own
+  table, set in a small step under the group, the rows' columns as in alpha.11; the Seller SKU stands in the
+  order contents and the picks of Summary, Day summary and Stats, and in their PDFs
+  ([Sort](../../software-design/ui/sort.md), [summary PDF](../../software-design/labels/summary-pdf.md)). What to
+  try: `Packing-v0.11.0-alpha.13.7z` (or `var/Packing.exe`); open a group's contents on Sort and on a Day card,
+  then **Summary** and its **Save to PDF**. Waits for the owner's look
+  ([UI log](../ui-log.md#the-sort-screen-simplified), look 5). Next, approved by the owner and in work for
+  alpha.14: `item_name_separators` in `config.toml`, by default `[" | "]`, with a box in Settings.
+- **Handoff of 2026-12-21 — v0.11.0-alpha.12: a group's contents on the table's columns.** At the
   owner's *"the order contents are not properly aligned in sort page. looks like the list itself is glitching to
   the right"* and, of the grey under it, *"is the color the same as the header? it looks ugly"*: the item names
   stand under the group names, the quantities under the codes, the orders under *Orders*, on the Sort screen

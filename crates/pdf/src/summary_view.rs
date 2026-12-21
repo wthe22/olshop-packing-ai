@@ -94,13 +94,14 @@ pub struct DayRow {
     pub batches: usize,
 }
 
-/// The units of one item to take from stock: its name up to the first `|`, and its variation,
-/// empty for none.
+/// The units of one item to take from stock: its name up to the first `|`, its variation, empty for
+/// none, and its Seller SKU.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Pick {
     pub units: i64,
     pub name: String,
     pub variant: String,
+    pub sku: Option<String>,
 }
 
 /// A batch's label PDFs in reading order, and its ledger.

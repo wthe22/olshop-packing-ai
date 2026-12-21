@@ -1,8 +1,6 @@
 <script lang="ts">
   // One Sort row: the *Use* tick, the group's code and name, its counts and the name of its
-  // group PDF; its contents count opens its order contents under it on the table's own columns: the
-  // quantities under the code, the items' names under the group's, their variations under the file
-  // name, their orders under its orders.
+  // group PDF; its contents count opens its order contents under it, a table of its own across the card.
   import type { PlanRow } from "./api/batch";
   import { texts } from "../texts";
   import ContentRuns from "./ContentRuns.svelte";
@@ -34,12 +32,16 @@
     {/if}
   </td>
   <td class="c-group">
-    <div class="group">
-      <span class="code">{row.code}</span>
-      <span class="name">{row.name}</span>
-      {#if row.kind !== "entry"}<span class="tag">{texts.plan.rest}</span>{/if}
-      {#if row.skipped}<span class="tag">{texts.plan.skipped}</span>{/if}
-    </div>
+    <span class="code">{row.code}</span>
+    <span class="name">{row.name}</span>
+    {#if row.kind !== "entry"}<span class="tag">{texts.plan.rest}</span>{/if}
+    {#if row.skipped}<span class="tag">{texts.plan.skipped}</span>{/if}
+  </td>
+  <td class="c-orders">{row.skipped ? "" : row.orders}</td>
+  <td class="c-runs">
+    {#if row.runs.length > 0}
+      <FoldButton label={String(row.runs.length)} {open} onToggle={onToggleOpen} />
+    {/if}
   </td>
   <td class="c-file">
     {#if row.orders === 0 && !row.skipped}
@@ -51,16 +53,11 @@
       {/if}
     {/if}
   </td>
-  <td class="c-runs">
-    {#if row.runs.length > 0}
-      <FoldButton label={String(row.runs.length)} {open} onToggle={onToggleOpen} />
-    {/if}
-  </td>
-  <td class="c-orders">{row.skipped ? "" : row.orders}</td>
 </tr>
 {#if open}
   <tr class="opened">
-    <td colspan="5"><div class="contents"><ContentRuns runs={row.runs} /></div></td>
+    <td></td>
+    <td colspan="4"><ContentRuns code={row.code} runs={row.runs} /></td>
   </tr>
 {/if}
 
@@ -75,10 +72,6 @@
     padding-left: 0.75rem;
   }
 
-  td:last-child {
-    padding-right: 0.75rem;
-  }
-
   .c-orders,
   .c-runs {
     text-align: right;
@@ -89,15 +82,10 @@
     font-weight: 600;
   }
 
-  .group {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-  }
-
   .code {
-    flex: none;
-    min-width: var(--code-width);
+    display: inline-block;
+    min-width: 3rem;
+    margin-right: 0.15rem;
     padding: 0 0.4rem;
     border-radius: var(--radius);
     background: var(--chip);
@@ -112,7 +100,7 @@
   }
 
   .tag {
-    flex: none;
+    margin-left: 0.4rem;
     color: var(--text-muted);
     font-size: 0.85rem;
   }
@@ -135,23 +123,12 @@
     color: var(--text-faint);
   }
 
-  /* The order contents, from the codes' edge to where the orders end. They stand on the card's own ground:
-     shaded, they read as a head. */
-  tr.opened td {
-    padding: 0 0 0.35rem;
-  }
-
-  /* No line between a group and its contents: they are one block. */
+  /* A group and its contents are one block. */
   tr:has(+ tr.opened) td {
     border-bottom: none;
   }
 
-  .contents {
-    --item-quantity: var(--code-width);
-    --item-name: minmax(0, 1fr);
-    --item-variation: calc(var(--file-width) + var(--runs-width) - 0.4rem);
-    --orders-width: calc(var(--orders-column) - 0.75rem);
-
-    margin: 0 0.75rem 0 calc(var(--use-width) + 0.4rem);
+  tr.opened td:last-child {
+    padding: 0.1rem 0.75rem 0 calc(0.4rem + var(--contents-indent));
   }
 </style>

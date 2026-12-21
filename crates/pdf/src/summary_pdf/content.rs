@@ -8,8 +8,8 @@ use packing_engine::ids::{BatchId, CourierCode, PdfId};
 use packing_engine::label_order::LabelOrder;
 use packing_engine::orders::{short_name, shown_variation};
 use packing_engine::record::{
-    AccountCount, BatchSaved, LeftOutReason, OrderContent, SCHEMA, SavedFinding, SavedOrder,
-    account_counts, order_units,
+    AccountCount, BatchSaved, ItemPick, LeftOutReason, OrderContent, SCHEMA, SavedFinding,
+    SavedOrder, account_counts, order_units,
 };
 use packing_engine::sorting::{REST_CODE, REST_NAME};
 use packing_engine::workflows::{Courier, courier_name};
@@ -40,12 +40,34 @@ pub(crate) fn counts(record: &BatchSaved) -> Counts {
     }
 }
 
-/// The units per item: (name and variation as shown, name, variation) → units, so the variations
-/// of an item follow each other.
-pub(crate) type PickTally = BTreeMap<(String, String, String, String), i64>;
+/// The units per item, so the variations of an item follow each other.
+pub(crate) type PickTally = BTreeMap<PickItem, i64>;
 
-/// The units to take from stock per item (name and variation) over the batches, sorted by the
-/// name and variation they are shown with.
+/// An item to take from stock: its name and variation as shown, the two as the slip prints them, and
+/// its Seller SKU. The same name and variation with another SKU is another item.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct PickItem {
+    shown_name: String,
+    shown_variant: String,
+    name: String,
+    variant: String,
+    sku: Option<String>,
+}
+
+impl PickItem {
+    pub(crate) fn of(item: &ItemPick) -> PickItem {
+        PickItem {
+            shown_name: short_name(&item.name).to_string(),
+            shown_variant: shown_variation(&item.variant).to_string(),
+            name: item.name.clone(),
+            variant: item.variant.clone(),
+            sku: item.sku.clone(),
+        }
+    }
+}
+
+/// The units to take from stock per item (name, variation and Seller SKU) over the batches, sorted by
+/// the name and variation they are shown with.
 pub(crate) fn picks<'r>(records: impl IntoIterator<Item = &'r BatchSaved>) -> Vec<Pick> {
     let mut tally = PickTally::new();
     tally_picks(&mut tally, records);
@@ -60,13 +82,7 @@ pub(crate) fn tally_picks<'r>(
     for record in records {
         for order in &record.orders {
             for item in &record.contents[order.content as usize].items {
-                let key = (
-                    short_name(&item.name).to_string(),
-                    shown_variation(&item.variant).to_string(),
-                    item.name.clone(),
-                    item.variant.clone(),
-                );
-                *tally.entry(key).or_default() += i64::from(item.quantity);
+                *tally.entry(PickItem::of(item)).or_default() += i64::from(item.quantity);
             }
         }
     }
@@ -76,10 +92,11 @@ pub(crate) fn tally_picks<'r>(
 pub(crate) fn pick_lines(tally: PickTally) -> Vec<Pick> {
     tally
         .into_iter()
-        .map(|((name, variant, _, _), units)| Pick {
+        .map(|(item, units)| Pick {
             units,
-            name,
-            variant,
+            name: item.shown_name,
+            variant: item.shown_variant,
+            sku: item.sku,
         })
         .collect()
 }
@@ -105,13 +122,14 @@ pub struct ContentRow {
     pub orders: usize,
 }
 
-/// One item of an order content: its name up to the first `|`, its variation (empty for none) and
-/// its quantity.
+/// One item of an order content: its name up to the first `|`, its variation (empty for none), its
+/// quantity and its Seller SKU, none when the slip prints none.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct ItemLine {
     pub name: String,
     pub variant: String,
     pub quantity: u16,
+    pub sku: Option<String>,
 }
 
 impl ItemLine {
@@ -120,15 +138,19 @@ impl ItemLine {
         content
             .items
             .iter()
-            .map(|item| ItemLine::new(&item.name, &item.variant, item.quantity))
+            .map(|item| {
+                let sku = item.sku.as_deref();
+                ItemLine::new(&item.name, &item.variant, sku, item.quantity)
+            })
             .collect()
     }
 
-    pub(crate) fn new(name: &str, variation: &str, quantity: u16) -> ItemLine {
+    pub(crate) fn new(name: &str, variation: &str, sku: Option<&str>, quantity: u16) -> ItemLine {
         ItemLine {
             name: short_name(name).to_string(),
             variant: shown_variation(variation).to_string(),
             quantity,
+            sku: sku.map(str::to_string),
         }
     }
 

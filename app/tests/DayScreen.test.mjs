@@ -31,7 +31,7 @@ const pdf = (group, extra = {}) => ({
   file: `1-${group}.pdf`,
   orders: 3,
   contents: 2,
-  runs: [{ items: [{ name: "Blue cup", variant: "Large", quantity: 1 }], orders: 2 }],
+  runs: [{ items: [{ name: "Blue cup", variant: "Large", quantity: 1, sku: "CUP-BLUE-L" }], orders: 2 }],
   sent: null,
   printed: false,
   problem: null,
@@ -211,9 +211,9 @@ test("a group PDF's ▸ lists its order contents in printing order", async () =>
   assert.equal(screen.queryByText("Blue cup"), null);
   await fireEvent.click(button(texts.plan.expand));
   assert.deepEqual(
-    [...document.querySelectorAll(".contents .line span, .contents td.orders")].map((cell) => cell.textContent),
-    ["×1", "Blue cup", "Large", "2"],
-    "its quantity, name, variation and orders apart",
+    [...document.querySelectorAll(".contents tbody :is(.number, .item-line > *, .num)")].map((cell) => cell.textContent),
+    ["SN-1", "×1", "Blue cup", "Large", "CUP-BLUE-L", "2"],
+    "its number, then its quantity, name, variation, SKU and orders apart",
   );
 });
 

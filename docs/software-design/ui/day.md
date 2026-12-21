@@ -9,15 +9,15 @@ The start screen: what has been saved on the open date, for every account, and t
 │ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Day summary] [+ New batch] │
 │                                                                                        │
 │  ┌ Batch 2  saved 09:12 · 2 files · 129 orders · 2 accounts ───────── [Amend] [Revert] │
-│  │  2-A  Sepatu             3 contents   88 orders               [✓] [Print] [Open]  │ │
+│  │  2-A  Sepatu              88 orders    3 contents              [✓] [Print] [Open]  │ │
 │  │    🔔 580000000000000001  p. 12   Buyer wants black, not pink.                    │ │
-│  │  2-Z  Lainnya           12 contents   41 orders  Sent 09:14 ✕ [ ] [Print] [Open]  │ │
+│  │  2-Z  Lainnya             41 orders   12 contents Sent 09:14 ✕ [ ] [Print] [Open]  │ │
 │  │  [Summary]  2 errors, saved anyway ▸  1 warning ▸                  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
 │  ┌ Batch 1  saved 07:40 · 3 files · 600 orders · 1 account ──────────────────────────┐ │
-│  │  1-A  Sepatu             4 contents  172 orders               [ ] [Print] [Open]  │ │
-│  │  1-B  Spion & Knalpot    4 contents   35 orders    [ ]  ⚠ missing                 │ │
-│  │  1-Z  Lainnya           38 contents  393 orders               [ ] [Print] [Open]  │ │
+│  │  1-A  Sepatu             172 orders    4 contents              [ ] [Print] [Open]  │ │
+│  │  1-B  Spion & Knalpot     35 orders    4 contents   [ ]  ⚠ missing                 │ │
+│  │  1-Z  Lainnya            393 orders   38 contents              [ ] [Print] [Open]  │ │
 │  │  [Summary]  1 copy left out ▸  No warnings  1 input PDF missing ▸  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
 │  Saved on the 7 dates before: not checked [Check]                                      │
@@ -27,8 +27,8 @@ The start screen: what has been saved on the open date, for every account, and t
 - **The open date** is the title, *Wed, 7 Oct 2026*, with a *today* pill when it is today; the title bar
   does not repeat it (R-UI-37). Its counts stand beside it as pills.
 - Newest batch on top, each a card whose shaded head is *Batch 2* in bold and its save time, files and
-  orders, then how many accounts its orders are of (*2 accounts*). Each group PDF: `<batch>-<code>`, the group's name, its order
-  contents and its orders in bold (*3 contents*, *88 orders*); the code is a chip in the logo's blue. Each
+  orders, then how many accounts its orders are of (*2 accounts*). Each group PDF: `<batch>-<code>`, the group's name, its orders
+  in bold and its order contents (*88 orders*, *3 contents*); the code is a chip in the logo's blue. Each
   count is a column of its own, its number right-aligned in a fixed width and its word after it in the muted
   colour, so the numbers of a card stand under each other.
 - **Print** opens the print preview of a group PDF over the app's window,
@@ -55,9 +55,8 @@ The start screen: what has been saved on the open date, for every account, and t
   again*. **Open folder** opens the date folder in Explorer.
 - **Summary** opens the batch's [Summary](summary.md) in the app, read from the date's files; its **Save to
   PDF** saves it where the owner chooses.
-- **▸** on a group PDF's row opens its order contents under it in printing order, the same list as
-  [on the Sort screen](sort.md), the names under the group's name and each content's orders under the row's
-  own number, read from the date's files. The row's own tick, **Print** and **Open** stay where they are.
+- **▸** on a group PDF's row opens its order contents under it in printing order, the same table as
+  [on the Sort screen](sort.md), set in a little from the group's code, read from the date's files. The row's own tick, **Print** and **Open** stay where they are.
 - **A reminder** whose order a group PDF holds stands right under its row, never behind **▸**: a bell, the
   Order ID, the page or pages of its label in the PDF (*page 5*, *pages 5–6*), and the notes, when the
   reminder is for this date ([Reminders](reminders.md)). The page

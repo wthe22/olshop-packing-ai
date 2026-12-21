@@ -44,6 +44,31 @@ with the code:
 - `app.toml` 1 since 0.11.0-alpha.10
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.13 — 2026-12-21
+
+### Day screen
+- [Changed] A group PDF's order contents open as the Summary's table
+  In a frame of its own a small step under the group, with each content's number, variant and SKU. The row says
+  its orders first again, then its contents.
+
+### Sort screen
+- [Changed] A group's order contents open as the Summary's table
+  In a frame of its own a small step under the group, with each content's number, variant and SKU. The columns
+  are back in their old order: orders, contents, file name.
+
+### Batch and day summary
+- [New] Each item's SKU, in the order contents and in the pick summary
+- [Improved] An order content with no items says No packing list
+
+### Stats page
+- [New] Each item's SKU, in the items and in the order contents
+
+### Summary PDFs
+- [New] Each item's SKU, in the order contents and in the pick summary
+  In the PDFs of a batch, a day and the Stats page.
+- [Fixed] An order content with no items no longer runs into the one under it
+  It says No packing list.
+
 ## 0.11.0-alpha.12 — 2026-12-21
 
 ### Day screen

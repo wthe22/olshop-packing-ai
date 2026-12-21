@@ -10,6 +10,7 @@ fn pick(units: i64, name: &str, variant: &str) -> Pick {
         units,
         name: name.into(),
         variant: variant.into(),
+        sku: None,
     }
 }
 

@@ -78,7 +78,8 @@ for every screen, never copied into one.
 | Months of dates folded and unfolded | `folds.svelte.ts` |
 | A fold: its count, then what it counts, then ▸, ▾ while open | `FoldButton`, as a batch card's foot, Inputs, Check data's dates |
 | A list of found items folded into one line that opens it, or a table, under it | `FoldedList`, as the dates before and the copies left out |
-| The items of an order content: quantity, name, variation | `ItemLines`; a group's contents opened under its row, `ContentRuns` |
+| The items of an order content: quantity, name, variation, SKU | `ItemLines` on the `item-line` columns in `app.css`; a table of order contents, `SummaryContents`; a group's contents opened under its row, `ContentRuns`, which is that table |
+| A Seller SKU | the `sku` chip in `app.css` |
 | A file name on one line, cut in the middle when it has no room | `CutName`; with its number in the file list, on a line about it, `FileTag` |
 | A choice of a few fixed values (Light / Dark / System), or the tabs of a page | the `segmented` radio group, as in `SettingsScreen` and `ParseRulesScreen` |
 | A thing switched on or off | `Switch`, on top of its form, apart from what it does: *Enabled* or *Disabled* |
@@ -152,11 +153,11 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
 - **Colour marks one thing.** Amber goes on the mark or the number, not on whole lines of text.
 - **One thing scrolls.** No scrolling box inside a page that scrolls.
 - **Left edges line up** down the whole card, and a head stands over its column's own edge.
-- **A list opened under a row stands on that row's columns:** its names under the row's name, its numbers under
-  the row's numbers. It never brings columns or an indent of its own, so a part is read under its total. The
-  row's own columns are ordered so that the list has the card's width: the number it adds up to stands last, or
-  last before the buttons, and the lines run to the card's edge. It stands on the card's own ground, the row
-  above it in bold: the head's grey is for heads only, and a shaded list reads as one more head.
+- **A list of other things opened under a row is a table of its own.** A group's row and an order content's
+  items have different columns, so the list is not forced onto the row's: it has its own heads and its own
+  frame, the same table the thing has on its own page (Summary's), set in a small step (`--contents-indent`)
+  from the row's code so it reads as a part of that row. The row's columns keep their own order. The row above
+  stands in bold, and nothing but a head has the head's grey. (Sort and Day, looks 3 to 5.)
 - Things of one kind have one size. Nothing is bigger or bolder than its neighbours unless it is what to see
   first.
 - **Product names and order contents** are in the app's own type, never mono: mono is for codes only (a

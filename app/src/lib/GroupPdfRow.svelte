@@ -1,7 +1,7 @@
 <script lang="ts">
-  // One group PDF of a batch card: its code, name and counts, the *Sent* mark, the **Printed** tick and
-  // its buttons; **▸** lists its order contents in printing order under the row, as the Sort screen does,
-  // on the row's own columns. The orders stand after the contents, so the list under them has more room.
+  // One group PDF of a batch card: its code, name and counts, the *Sent* mark, the **Printed** tick
+  // and its buttons; **▸** lists its order contents in printing order under the row, a table of its own
+  // across the card, as on the Sort screen.
   // Right under the row, a line for each reminder of its orders: the Order ID, its page, which opens the
   // PDF there, and the notes.
   import { texts } from "../texts";
@@ -38,12 +38,14 @@
 </script>
 
 <div class="pdf">
-  <div class="block">
-    <div class="row">
+  <div class="row">
+    <div class="lead">
       <span class="code">{batch.batch}-{pdf.group}</span>
       <span class="name">{pdf.name}</span>
-      <Count n={pdf.contents} word={texts.day.contentWord(pdf.contents)} />
       <Count n={pdf.orders} word={texts.day.orderWord(pdf.orders)} strong />
+    </div>
+    <div class="rest">
+      <Count n={pdf.contents} word={texts.day.contentWord(pdf.contents)} />
       <span class="sent">
         {#if pdf.sent && !pdf.printed}
           {texts.day.sent(pdf.sent)}
@@ -57,53 +59,51 @@
           >
         {/if}
       </span>
-      <div class="rest">
-        <label class="printed">
-          <input
-            type="checkbox"
-            checked={pdf.printed}
-            disabled={access.dateLocked}
-            aria-label={texts.day.printedLabel(pdf.file)}
-            title={texts.day.printedLabel(pdf.file)}
-            onchange={(event) => onSetPrinted(batch, pdf, event.currentTarget.checked)}
-          />
-        </label>
-        <OutputButtons
-          file={pdf.file}
-          problem={pdf.problem}
-          mark={{ batch: batch.batch, group: pdf.group }}
-          printable={true}
-          {onPrint}
-          {onOpenOutput}
+      <label class="printed">
+        <input
+          type="checkbox"
+          checked={pdf.printed}
+          disabled={access.dateLocked}
+          aria-label={texts.day.printedLabel(pdf.file)}
+          title={texts.day.printedLabel(pdf.file)}
+          onchange={(event) => onSetPrinted(batch, pdf, event.currentTarget.checked)}
         />
-        <button
-          class="icon expand"
-          class:open
-          title={texts.plan.expand}
-          aria-label={texts.plan.expand}
-          aria-expanded={open}
-          onclick={() => (open = !open)}><Icon name="chevron" size={16} /></button
-        >
-      </div>
+      </label>
+      <OutputButtons
+        file={pdf.file}
+        problem={pdf.problem}
+        mark={{ batch: batch.batch, group: pdf.group }}
+        printable={true}
+        {onPrint}
+        {onOpenOutput}
+      />
+      <button
+        class="icon expand"
+        class:open
+        title={texts.plan.expand}
+        aria-label={texts.plan.expand}
+        aria-expanded={open}
+        onclick={() => (open = !open)}><Icon name="chevron" size={16} /></button
+      >
     </div>
-    {#each pdf.reminders as one (one.order_id)}
-      <div class="reminder">
-        <span class="bell"><Icon name="bell" size={15} /></span>
-        <span class="id">{one.order_id}</span>
-        {#if opens}
-          <button class="link" title={texts.search.openFile(pdf.file)} onclick={() => onOpenOutput(pdf.file, one.first_page)}
-            >{texts.search.pages(one.first_page, one.last_page)}</button
-          >
-        {:else}
-          <span>{texts.search.pages(one.first_page, one.last_page)}</span>
-        {/if}
-        <span class="notes">{one.notes}</span>
-      </div>
-    {/each}
-    {#if open}
-      <div class="opened"><div class="contents"><ContentRuns runs={pdf.runs} /></div></div>
-    {/if}
   </div>
+  {#each pdf.reminders as one (one.order_id)}
+    <div class="reminder">
+      <span class="bell"><Icon name="bell" size={15} /></span>
+      <span class="id">{one.order_id}</span>
+      {#if opens}
+        <button class="link" title={texts.search.openFile(pdf.file)} onclick={() => onOpenOutput(pdf.file, one.first_page)}
+          >{texts.search.pages(one.first_page, one.last_page)}</button
+        >
+      {:else}
+        <span>{texts.search.pages(one.first_page, one.last_page)}</span>
+      {/if}
+      <span class="notes">{one.notes}</span>
+    </div>
+  {/each}
+  {#if open}
+    <div class="opened"><ContentRuns code={pdf.group} runs={pdf.runs} /></div>
+  {/if}
 </div>
 
 <style>
@@ -111,29 +111,25 @@
     container-type: inline-size;
   }
 
-  /* The row and the contents under it share the columns, so the contents end where the row's orders do. */
-  .block {
-    --code-width: 4.7rem;
-
+  .row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 0.75rem;
-  }
-
-  .row,
-  .opened {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: center;
     padding: 0.35rem 0.75rem;
     border-bottom: 1px solid var(--border-soft);
   }
 
+  .lead,
   .rest {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .row,
+  .reminder {
+    --code-width: 4.7rem;
   }
 
   .row {
@@ -146,7 +142,6 @@
   /* A reminder: its bell at the end of the code's column, its Order ID from the names' edge. */
   .reminder {
     display: grid;
-    grid-column: 1 / -1;
     grid-template-columns: var(--code-width) 11.5rem 7rem minmax(0, 1fr);
     gap: 0.75rem;
     align-items: baseline;
@@ -204,6 +199,7 @@
   }
 
   .name {
+    flex: 1;
     font-weight: 600;
   }
 
@@ -242,45 +238,15 @@
     transform: rotate(-90deg);
   }
 
-  /* The order contents: the quantities under the code, the items' names under the group's, up to where the
-     row's number of orders ends, its word left out. */
   .opened {
-    padding-block: 0 0.35rem;
-  }
-
-  /* A content's own line, so the reminder does not read as the first of them. */
-  .reminder + .opened::before {
-    grid-column: 1 / -1;
-    border-top: 1px solid var(--border-soft);
-    content: "";
-  }
-
-  .contents {
-    --item-quantity: var(--code-width);
-    --item-name: minmax(0, 1fr);
-    --item-variation: min(12rem, 28%);
-
-    /* The lines go on under the row's buttons. */
-    --rule-width: calc(100cqi - 1.5rem);
-
-    grid-column: 1 / 5;
-    padding-right: 9ch;
+    padding: 0.1rem 0.75rem 0 calc(0.75rem + var(--contents-indent));
+    border-bottom: 1px solid var(--border-soft);
   }
 
   @container (max-width: 60rem) {
-    .block {
+    .row,
+    .reminder {
       --code-width: 4.15rem;
-    }
-
-    /* *Sent* stands before the counts here, so the contents have its room. */
-    .code,
-    .name,
-    .sent {
-      order: -1;
-    }
-
-    .contents {
-      grid-column: 1 / 6;
     }
   }
 

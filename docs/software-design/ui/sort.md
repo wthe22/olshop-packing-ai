@@ -14,15 +14,17 @@ another rule or untick a group; every other change is made to the rule itself, o
 │  ┌ Reminders ─────────────────────────────────────────────────────────────────────┐    │
 │  │ 580000000000000001   3-A   Buyer wants black, not pink. Check before packing.   │    │
 │  └────────────────────────────────────────────────────────────────────────────────┘    │
-│  Use  Group                             File name                  Contents   Orders   │
-│  [✓]  A  Sepatu                         3-A Sepatu x130.pdf             4 ▾      130   │
-│      ×1  Sepatu Standar Samping         Hitam                                     90   │
-│      ×2  Sepatu Standar Samping         Hitam                                     30   │
-│      ×1  Sepatu Standar Samping         Pink                                       6   │
-│      ×1  Sepatu Standar Samping         Pink                                       4   │
-│      ×1  Kaca Spion                     Kiri                                           │
-│  [✓]  B  Spion & Knalpot                3-B Spion Knalpot x20.pdf       4 ▸       20   │
-│  [✓]  Z  Lainnya (the rest)             3-Z Lainnya x106.pdf           31 ▸      106   │
+│  Use  Group                                Orders   Contents   File name                │
+│  [✓]  A  Sepatu                               130        4 ▾   3-A Sepatu x130.pdf      │
+│         ┌ No.       Item                      Variant   SKU               Orders ┐      │
+│         │ A-1   ×1  Sepatu Standar Samping    Hitam     SELL-SEP-H            90 │      │
+│         │ A-2   ×2  Sepatu Standar Samping    Hitam     SELL-SEP-H            30 │      │
+│         │ A-3   ×1  Sepatu Standar Samping    Pink      SELL-SEP-P             6 │      │
+│         │ A-4   ×1  Sepatu Standar Samping    Pink      SELL-SEP-P             4 │      │
+│         │       ×1  Kaca Spion                Kiri      SELL-SPI-L               │      │
+│         └────────────────────────────────────────────────────────────────────────┘      │
+│  [✓]  B  Spion & Knalpot                       20        4 ▸   3-B Spion Knalpot x20.pdf│
+│  [✓]  Z  Lainnya (the rest)                   106       31 ▸   3-Z Lainnya x106.pdf     │
 │  ┌ Problems ignored ──────────────────────────────────────────────────────────────┐    │
 │  │   1  order with no tracking ID ▸                                                │    │
 │  ├ Warnings ──────────────────────────────────────────────────────────────────────┤    │
@@ -63,13 +65,11 @@ another rule or untick a group; every other change is made to the rule itself, o
 - **File name** is the group PDF's, `{batch}-{code} {name} x{count}` ([groups](../labels/groups.md#file-names)),
   as text. Two groups of the rule whose names are equal (upper and lower case count as the same) say so
   beside the second, and **Save batch** waits.
-- **The contents count** (*12 ▸*) opens a group's order contents under its row, a ruled row each, in
-  printing order: each item on a line, its quantity, name and variation in columns of their own as on
-  [Stats](range-summary.md) and [Search](search.md), and the content's orders. The list stands on the
-  card's own ground under the group's bold row, and on the table's own columns: the quantities under the
-  group's code, the names under its name, the variations under *File name*, the orders under *Orders*, so it
-  has the card's whole width in a window of any size. A content with no item reads *No packing list*. A
-  group's filter is not shown: it is the rule's, read on Sort rules.
+- **The contents count** (*12 ▸*) opens a group's order contents under its row, in printing order: the
+  [Summary](summary.md)'s own table of them in its own frame, set in a little from the group's code so it
+  reads as a part of the group. Each content has its number (*A-1*), each item on a line with its quantity,
+  name, variation and Seller SKU, and its orders. A content with no item reads *No packing list*. A group's
+  filter is not shown: it is the rule's, read on Sort rules.
 - When the sort rule is one group with no filter, a line above the rows reads **No groups yet: all orders go
   into one PDF** ([D-UI-4](../decisions/ui.md)).
 - A tick, another rule or a saved sort rule recounts all rows at once.

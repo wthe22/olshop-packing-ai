@@ -24,7 +24,7 @@ a review. **Why a look was needed:**
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
-| [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 3 | looks | Look 3: a group's contents on the table's own columns and without the header's grey, on Day too, and over the card's width, built in alpha.12, 2026-12-21; waits for the owner's look |
+| [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 5 | looks | **Failure (5 looks).** Look 4: a group's contents a table of its own, chosen of three; look 5: its indent, the second of five sizes chosen on pictures; built in alpha.13, 2026-12-21; waits for the owner's look |
 | [New batch, the PDF preview](#new-batch-the-pdf-preview) | 0.11 | 1 | wish | Look 1: **Open** on each file and the findings' pages open the file in the app's viewer, built in alpha.8, 2026-12-21; waits for the owner's look |
 | [Stats, the shares](#stats-the-shares) | 0.11 | 1 | wish | Look 1: each item's and order content's share, built in alpha.7, 2026-12-21; waits for the owner's look |
 | [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 6 | job, lost, hard data | **Failure (6 looks).** Looks 2 to 5 on mock-ups; built in alpha.6; look 6: one warning line a kind, × takes the file out of the batch, solved marks plainer, in alpha.7, 2026-12-21; waits for the owner's look |
@@ -313,7 +313,38 @@ printed yet and a closed row with a reminder looked at too. A last pass of both 
 had *Orders* before *Contents* where Day had them the other way round, so *Orders* is last on Sort too; a line
 between a reminder and the contents. Not taken: *Sent* before the counts at every size, for 110 px more (the
 two passes disagree; printing and ticking is the daily job, the list is opened now and then); lighter lines in
-the dark, as every table's lines have that colour. The owner's verdict: waits.
+the dark, as every table's lines have that colour. The owner's verdict: look 4.
+
+**Look 4** (2026-12-21, on alpha.12): *"for day & sort page. i dont like the new design either. the old one looks
+better. why do you have to force align the contents with the batch's alignment? its totally ugly. do not build
+exe until the design is proper. see summary page. it looks okay"*, and *"dont even check coverage before the
+design if proper. i want dev efficiency"*. Cause: looks, and under it what was grouped with what. The list was
+drawn as more columns of the group's row, but the row's columns are a group's (name, file, counts) and the
+list's are an item's (quantity, name, variant, SKU, orders); no order of the row's columns fits both.
+
+Sent as pictures, Sort and Day together, before any build: A, Summary's own table of a group's contents in the
+group, the row's columns back as in alpha.11 (the agent's pick, and the reviewer's); B, every group a card as on
+Summary; C, the list of alpha.11 with the SKU. The reviewer's pass, taken in A: the group's name and its orders in
+bold; heads over the variant and the SKU, on Summary too; the longest name on one line; the line between two
+contents of the last group. Of Summary, not taken, since the owner called it okay: the label order's line on every
+group; the picks and groups above Inputs and Sort rule.
+
+In the same message: *"i think summary page used to have SKU shown, but now it doesnt. i want to see sku too"*. No
+earlier Summary in the repository's history shows it; Search does. Drawn: the Seller SKU in the order contents and
+the picks, so on Stats, Sort and Day too.
+
+The owner chose A: *"A. but maybe slightly reduce the table width to make it look like a subitem of the group"*.
+The table was set in from the left, first partway under the group's code.
+
+**Look 5** (2026-12-21, on the pictures): *"the indentation looks off. how about trying another indent size"*, then
+*"just show me different levels of indentation later. ill see which one looks good"*. Cause: looks. The table's
+left edge stood in line with nothing in the row above it. Sent: five sizes of the same groups in one picture a
+page: in line with the code, a small step in, halfway under the code, under the group's name (the agent's pick,
+the one edge the row has there), a step past the name.
+
+The owner's pick: *"2"*, the small step in. Built in alpha.13 with the SKU in the saved PDFs too. Found while
+drawing the five: a count of two digits broke over two lines in a narrower table; it now keeps its line and its
+column's width, so the tables of several open groups stand in line.
 
 ## The read's problems and warnings
 

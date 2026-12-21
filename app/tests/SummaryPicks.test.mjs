@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // A summary's items: one row a variation, each with its item's name, or one row an item whose
 // variations open under its name; and the order contents' items in the same columns, the quantity, the
-// name and the variation, under a batch group's label order; on the Stats page, each row's share of all.
+// name, the variation and the Seller SKU, under a batch group's label order; on the Stats page, each
+// row's share of all.
 //
 // Run in `app/`: `npm test`.
 
@@ -15,13 +16,13 @@ const { pickGroups } = await import("../src/lib/summaryPicks.ts");
 const { texts } = await import("../src/texts.ts");
 
 const words = texts.summary;
-const pick = (units, name, variant = "") => ({ units, name, variant });
+const pick = (units, name, variant = "", sku = null) => ({ units, name, variant, sku });
 const picks = [
-  pick(3, "Jok Kulit", "Hitam"),
+  pick(3, "Jok Kulit", "Hitam", "JOK-KULIT-H"),
   pick(5, "Jok Kulit", "Merah"),
   pick(4, "Spion Beat"),
   pick(1, "Spion Beat", "honda"),
-  pick(9, "Tas Motor"),
+  pick(9, "Tas Motor", "", "TAS-01"),
 ];
 const byItem = { key: "item", direction: "ascending" };
 const cells = () =>
@@ -49,13 +50,13 @@ test("one row a variation: each row names its item, the variation in a column of
   const sorted = [];
   render(SummaryPicks, { heading: "Items (units packed)", rows: picks, sort: byItem, onSort: (key) => sorted.push(key) });
   const heads = screen.getAllByRole("columnheader").map((head) => head.textContent.trim());
-  assert.deepEqual(heads, [words.columns.units, words.columns.item, words.columns.variant]);
+  assert.deepEqual(heads, [words.columns.units, words.columns.item, words.columns.variant, words.columns.sku]);
   assert.deepEqual(cells().slice(1), [
-    ["3", "Jok Kulit", "Hitam"],
-    ["5", "Jok Kulit", "Merah"],
-    ["4", "Spion Beat", words.noVariant],
-    ["1", "Spion Beat", "honda"],
-    ["9", "Tas Motor", ""],
+    ["3", "Jok Kulit", "Hitam", "JOK-KULIT-H"],
+    ["5", "Jok Kulit", "Merah", ""],
+    ["4", "Spion Beat", words.noVariant, ""],
+    ["1", "Spion Beat", "honda", ""],
+    ["9", "Tas Motor", "", "TAS-01"],
   ]);
   await fireEvent.click(screen.getByRole("button", { name: words.columns.units }));
   assert.deepEqual(sorted, ["units"]);
@@ -64,9 +65,9 @@ test("one row a variation: each row names its item, the variation in a column of
   // its column; the choice stays.
   await fireEvent.click(screen.getByRole("radio", { name: words.pickViews.items }));
   assert.deepEqual(cells().slice(1), [
-    ["8", "Jok Kulit", words.variants(2)],
-    ["5", "Spion Beat", words.variants(2)],
-    ["9", "Tas Motor", ""],
+    ["8", "Jok Kulit", words.variants(2), ""],
+    ["5", "Spion Beat", words.variants(2), ""],
+    ["9", "Tas Motor", "", "TAS-01"],
   ]);
   const jok = screen.getByRole("button", { name: "Jok Kulit" });
   assert.equal(jok.getAttribute("aria-expanded"), "false");
@@ -75,21 +76,21 @@ test("one row a variation: each row names its item, the variation in a column of
   assert.equal(jok.getAttribute("aria-expanded"), "true");
   assert.equal(jok.title, words.hideVariants);
   assert.deepEqual(cells().slice(1, 4), [
-    ["8", "Jok Kulit", words.variants(2)],
-    ["3", "Hitam", ""],
-    ["5", "Merah", ""],
+    ["8", "Jok Kulit", words.variants(2), ""],
+    ["3", "Hitam", "", "JOK-KULIT-H"],
+    ["5", "Merah", "", ""],
   ]);
   await fireEvent.click(jok);
   assert.equal(cells().length, 4, "closed again");
   await fireEvent.click(screen.getByRole("button", { name: "Spion Beat" }));
   assert.deepEqual(cells().slice(2, 5), [
-    ["5", "Spion Beat", words.variants(2)],
-    ["4", words.noVariant, ""],
-    ["1", "honda", ""],
+    ["5", "Spion Beat", words.variants(2), ""],
+    ["4", words.noVariant, "", ""],
+    ["1", "honda", "", ""],
   ]);
 });
 
-test("an order content's items: the quantity, the name and the variation apart", () => {
+test("an order content's items: the quantity, the name, the variation and the SKU apart", () => {
   render(SummaryContents, {
     heading: "Order contents",
     right: "1 content · 2 orders",
@@ -97,8 +98,8 @@ test("an order content's items: the quantity, the name and the variation apart",
       {
         number: "1",
         items: [
-          { name: "Spion Beat", variant: "honda", quantity: 2 },
-          { name: "Tas Motor", variant: "", quantity: 1 },
+          { name: "Spion Beat", variant: "honda", quantity: 2, sku: "SPION-BEAT-H" },
+          { name: "Tas Motor", variant: "", quantity: 1, sku: null },
         ],
         orders: 2,
       },
@@ -106,11 +107,12 @@ test("an order content's items: the quantity, the name and the variation apart",
     sort: { key: "number", direction: "ascending" },
     onSort: () => {},
   });
-  const lines = [...document.querySelectorAll(".line")].map((line) =>
-    [...line.children].map((part) => part.textContent),
+  const lines = [...document.querySelectorAll(".item-line")].map((line) =>
+    [...line.children].map((part) => part.textContent.trim()),
   );
   assert.deepEqual(lines, [
-    ["×2", "Spion Beat", "honda"],
+    ["", words.columns.item, words.columns.variant, words.columns.sku],
+    ["×2", "Spion Beat", "honda", "SPION-BEAT-H"],
     ["×1", "Tas Motor", ""],
   ]);
 });

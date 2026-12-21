@@ -203,19 +203,6 @@
     color: var(--text-muted);
   }
 
-  /* The Seller SKU as a code: a quiet chip at the column's start. */
-  .sku {
-    justify-self: start;
-    max-width: 100%;
-    padding: 0 0.4rem;
-    border-radius: var(--radius);
-    background: var(--surface-2);
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    overflow-wrap: anywhere;
-  }
-
   .total .head {
     align-self: center;
   }

@@ -7,7 +7,7 @@
 
 <script lang="ts">
   // The units per item, sorted by the head clicked, in columns as Search's items: the units, the
-  // item's name, its variation. One row a variation, each row with its item's name, so a row reads on
+  // item's name, its variation, its Seller SKU. One row a variation, each row with its item's name, so a row reads on
   // its own in any sort. One row an item: its units over every variation, which open under its name,
   // each variation indented in the name's column. With `shares`, each row's units say their share of
   // all units beside them. A long list is drawn in steps.
@@ -59,6 +59,10 @@
   <td class="variant" class:none={!text}>{text || (others ? words.noVariant : "")}</td>
 {/snippet}
 
+{#snippet sku(code: string | null)}
+  <td class="code">{#if code}<span class="sku">{code}</span>{/if}</td>
+{/snippet}
+
 <SummaryCard {heading}>
   {#snippet tools()}
     <div class="segmented small" role="radiogroup" aria-label={words.pickView}>
@@ -83,6 +87,7 @@
           <SortHead label={words.columns.item} key="item" {sort} title={words.sortBy(words.columns.item)} {onSort} />
         </th>
         <th>{words.columns.variant}</th>
+        <th class="code">{words.columns.sku}</th>
       </tr>
     </thead>
     {#if shown.view === "variants"}
@@ -92,6 +97,7 @@
             {@render units(pick.units)}
             <td class="name">{pick.name}</td>
             {@render variant(pick.variant, several.has(pick.name))}
+            {@render sku(pick.sku)}
           </tr>
         {/each}
       </tbody>
@@ -117,8 +123,10 @@
             </td>
             {#if many}
               <td class="variant count">{words.variants(group.variants.length)}</td>
+              <td></td>
             {:else}
               {@render variant(group.variants[0].variant, false)}
+              {@render sku(group.variants[0].sku)}
             {/if}
           </tr>
           {#if opened}
@@ -127,6 +135,7 @@
                 {@render units(pick.units)}
                 <td class="variant branch" class:none={!pick.variant}>{pick.variant || words.noVariant}</td>
                 <td></td>
+                {@render sku(pick.sku)}
               </tr>
             {/each}
           {/if}
@@ -157,11 +166,23 @@
   /* The name's column as wide as a long name, so the variation follows it on a wide window; the
      variation muted, as on Search. */
   .name {
-    width: 26rem;
+    width: 32rem;
   }
 
   .variant {
     color: var(--text-muted);
+  }
+
+  /* As wide as the order contents' SKUs. */
+  .code {
+    width: 13rem;
+  }
+
+  /* A narrow card shares its width out, so a variation keeps its words whole. */
+  @container parts (max-width: 60rem) {
+    .name {
+      width: 38%;
+    }
   }
 
   .variant.none {

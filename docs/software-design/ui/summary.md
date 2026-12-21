@@ -24,12 +24,12 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 │    Total                                       129    139         2                    │
 │  ▓ 2-A  Sepatu                                                 88 orders · 96 units  ▓ │
 │    Labels: Read order                                                                  │
-│    NO. ▲   ITEMS                                                         ORDERS        │
-│    A-1       ×1  Sepatu Standar Samping Motor        honda                   80        │
+│    NO. ▲         ITEM                                VARIANT  SKU            ORDERS    │
+│    A-1       ×1  Sepatu Standar Samping Motor        honda    SELL-SEP-01        80    │
 │  ▓ Pick summary (units to take from stock)                         [Variants│Items]  ▓ │
-│    UNITS   ITEM ▲                                    VARIANT                           │
-│       88   Sepatu Standar Samping Motor              honda                             │
-│        8   Sepatu Standar Samping Motor              yamaha                            │
+│    UNITS   ITEM ▲                                    VARIANT  SKU                      │
+│       88   Sepatu Standar Samping Motor              honda    SELL-SEP-01              │
+│        8   Sepatu Standar Samping Motor              yamaha   SELL-SEP-02              │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -79,23 +79,24 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 - **Warnings** of a batch lists the errors and then the warnings that name no input, then how many stand
   under Inputs, a line for each, errors first (*1 error under Inputs*, *3 warnings under Inputs*); *none*
   when there is neither.
-- **Order contents** (a group's, or the day's) are a table under the heads *No.*, *Items*, *Orders*: each
-  item a line as on [Search](search.md), its quantity (*×2*), its name and its variation apart. A batch's
+- **Order contents** (a group's, or the day's) are a table under the heads *No.*, *Item*, *Variant*, *SKU*,
+  *Orders*: each item a line as on [Search](search.md), its quantity (*×2*), its name, its variation and its
+  Seller SKU apart, no SKU left empty. A content with no item reads *No packing list*. A batch's
   group has, between its head and the table, one muted line of how its labels are ordered, as its PDF says
   it: *Labels: Read order*, or the group's own order or the rule's in words
   ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar));
   the day's order contents have none.
-- **The picks** are a table under *Units*, *Item*, *Variant*: the item's name up to its first `|`, and its
-  variation in a column of its own, muted as on Search, empty for none; beside the item's other variations
-  it reads *No variant* ([D-UI-28](../decisions/ui-screens.md)). The name's column is as wide as a long
+- **The picks** are a table under *Units*, *Item*, *Variant*, *SKU*: the item's name up to its first `|`, its
+  variation in a column of its own, muted as on Search, empty for none, and its Seller SKU as Search's chip;
+  beside the item's other variations no variation reads *No variant* ([D-UI-28](../decisions/ui-screens.md)). The name's column is as wide as a long
   name, so the variation follows it on a wide window; the order contents' lines do the same. **Variants|Items**
   at the card's head shows them one row a variation, the first view, or one row an item. One row a
   variation: every row shows its item's name, so a row reads on its own in any sort
   ([D-UI-31](../decisions/ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row)).
   One row an item: its units over every variation and *3 variants* beside it; a click on its name (a
-  chevron before it) opens its variations under it, each with its units, its variation in the *Item*
+  chevron before it) opens its variations under it, each with its units and its SKU, its variation in the *Item*
   column indented under the name as a sub item, with no lines; a second click closes them.
-  An item of one variation shows that variation in its row and opens nothing. The view chosen stays while
+  An item of one variation shows that variation and its SKU in its row and opens nothing. The view chosen stays while
   the app runs, on every summary.
 - A click on a head sorts its table by that column; a second click
   on it turns the order around; the arrow shows on the head in use. The first click on a count starts with

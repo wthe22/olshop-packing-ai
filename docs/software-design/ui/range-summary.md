@@ -65,7 +65,7 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
   couriers' orders unnamed by any clue are *Unknown*, last.
 - **Items (units packed)**: the units per item, the most packed first, in the columns and the two views of
   the [Summary](summary.md) screen's picks; **Order contents**: each content with its number (1 is the most
-  ordered), its items as Search's and its orders. Their heads sort them as on the Summary screen.
+  ordered), its items as Search's, with their SKUs, and its orders. Their heads sort them as on the Summary screen.
 - **Each share** stands right by its number, on the side of the name and muted, as the Accounts'
   percentages: a row's units as a share of all units in Items (a variation, an item, and the variations
   opened under an item, each of all units), a content's orders as a share of all orders in Order contents.
