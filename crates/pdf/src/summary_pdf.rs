@@ -18,8 +18,9 @@ use pdfium_render::prelude::Pdfium;
 
 use crate::PdfError;
 use crate::facts::{
-    Columns, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, Row, SHARE_W, TEXT_RIGHT, TEXT_X, count,
-    draw_bar, draw_rows, draw_rule, draw_section, keep_together, kept_lines, new_page, share,
+    COUNT_W, Columns, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, Row, SHARE_W, TEXT_RIGHT, TEXT_X,
+    count, draw_bar, draw_rows, draw_rule, draw_section, keep_together, kept_lines, new_page,
+    share,
 };
 use crate::page::emit::{emit, header_ops};
 use crate::page::fonts::{FONT_DIR, Font};
@@ -32,8 +33,6 @@ use crate::summary_view::{BatchInputs, PICKS_HEADING, Part, SummaryView, Totals}
 
 use self::content::ContentRow;
 
-/// The width of an order content's count of orders, at the right edge.
-const COUNT_W: f32 = 20.0;
 /// The items of an order content whose orders have no packing list.
 const NO_CONTENTS: &str = "No packing list";
 /// A line under a group's bar, its label order: a little smaller than a row.

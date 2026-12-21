@@ -50,13 +50,13 @@ test("one row a variation: each row names its item, the variation in a column of
   const sorted = [];
   render(SummaryPicks, { heading: "Items (units packed)", rows: picks, sort: byItem, onSort: (key) => sorted.push(key) });
   const heads = screen.getAllByRole("columnheader").map((head) => head.textContent.trim());
-  assert.deepEqual(heads, [words.columns.units, words.columns.item, words.columns.variant, words.columns.sku]);
+  assert.deepEqual(heads, [words.columns.item, words.columns.variant, words.columns.sku, words.columns.units]);
   assert.deepEqual(cells().slice(1), [
-    ["3", "Jok Kulit", "Hitam", "JOK-KULIT-H"],
-    ["5", "Jok Kulit", "Merah", ""],
-    ["4", "Spion Beat", words.noVariant, ""],
-    ["1", "Spion Beat", "honda", ""],
-    ["9", "Tas Motor", "", "TAS-01"],
+    ["Jok Kulit", "Hitam", "JOK-KULIT-H", "3"],
+    ["Jok Kulit", "Merah", "", "5"],
+    ["Spion Beat", words.noVariant, "", "4"],
+    ["Spion Beat", "honda", "", "1"],
+    ["Tas Motor", "", "TAS-01", "9"],
   ]);
   await fireEvent.click(screen.getByRole("button", { name: words.columns.units }));
   assert.deepEqual(sorted, ["units"]);
@@ -65,9 +65,9 @@ test("one row a variation: each row names its item, the variation in a column of
   // its column; the choice stays.
   await fireEvent.click(screen.getByRole("radio", { name: words.pickViews.items }));
   assert.deepEqual(cells().slice(1), [
-    ["8", "Jok Kulit", words.variants(2), ""],
-    ["5", "Spion Beat", words.variants(2), ""],
-    ["9", "Tas Motor", "", "TAS-01"],
+    ["Jok Kulit", words.variants(2), "", "8"],
+    ["Spion Beat", words.variants(2), "", "5"],
+    ["Tas Motor", "", "TAS-01", "9"],
   ]);
   const jok = screen.getByRole("button", { name: "Jok Kulit" });
   assert.equal(jok.getAttribute("aria-expanded"), "false");
@@ -76,17 +76,17 @@ test("one row a variation: each row names its item, the variation in a column of
   assert.equal(jok.getAttribute("aria-expanded"), "true");
   assert.equal(jok.title, words.hideVariants);
   assert.deepEqual(cells().slice(1, 4), [
-    ["8", "Jok Kulit", words.variants(2), ""],
-    ["3", "Hitam", "", "JOK-KULIT-H"],
-    ["5", "Merah", "", ""],
+    ["Jok Kulit", words.variants(2), "", "8"],
+    ["Hitam", "", "JOK-KULIT-H", "3"],
+    ["Merah", "", "", "5"],
   ]);
   await fireEvent.click(jok);
   assert.equal(cells().length, 4, "closed again");
   await fireEvent.click(screen.getByRole("button", { name: "Spion Beat" }));
   assert.deepEqual(cells().slice(2, 5), [
-    ["5", "Spion Beat", words.variants(2), ""],
-    ["4", words.noVariant, "", ""],
-    ["1", "honda", "", ""],
+    ["Spion Beat", words.variants(2), "", "5"],
+    [words.noVariant, "", "", "4"],
+    ["honda", "", "", "1"],
   ]);
 });
 
@@ -139,12 +139,12 @@ test("a batch's group says the order of its labels under its head; a date's cont
 test("on the Stats page each row says its share of all: a variation's, an item's and its variations' units, a content's orders", async () => {
   const { unmount } = render(SummaryPicks, { heading: "Items", rows: picks, sort: byItem, onSort: () => {}, shares: true });
   await fireEvent.click(screen.getByRole("radio", { name: words.pickViews.variants }));
-  const shares = () => cells().slice(1).map((row) => row.slice(0, 2));
+  const shares = () => cells().slice(1).map((row) => row.slice(-2));
   // 22 units in all.
-  assert.deepEqual(shares(), [["3", "13.6%"], ["5", "22.7%"], ["4", "18.2%"], ["1", "4.5%"], ["9", "40.9%"]]);
+  assert.deepEqual(shares(), [["13.6%", "3"], ["22.7%", "5"], ["18.2%", "4"], ["4.5%", "1"], ["40.9%", "9"]]);
   await fireEvent.click(screen.getByRole("radio", { name: words.pickViews.items }));
   await fireEvent.click(screen.getByRole("button", { name: "Jok Kulit" }));
-  assert.deepEqual(shares(), [["8", "36.4%"], ["3", "13.6%"], ["5", "22.7%"], ["5", "22.7%"], ["9", "40.9%"]]);
+  assert.deepEqual(shares(), [["36.4%", "8"], ["13.6%", "3"], ["22.7%", "5"], ["22.7%", "5"], ["40.9%", "9"]]);
   unmount();
 
   const content = (number, orders) => ({ number, items: [{ name: "Spion Beat", variant: "", quantity: 1 }], orders });
@@ -156,7 +156,7 @@ test("on the Stats page each row says its share of all: a variation's, an item's
     onSort: () => {},
     shares: true,
   });
-  assert.deepEqual(cells().slice(1).map((row) => row.slice(2)), [["75.0%", "3"], ["25.0%", "1"]]);
+  assert.deepEqual(cells().slice(1).map((row) => row.slice(-2)), [["75.0%", "3"], ["25.0%", "1"]]);
   for (const [n, total, said] of [[1, 16, "6.3%"], [1, 2000, "0.1%"], [1, 2001, "<0.1%"], [0, 0, "0.0%"], [5, 5, "100.0%"]]) {
     assert.equal(words.shareOf(n, total), said, `${n} of ${total}, as the Stats PDF says it`);
   }

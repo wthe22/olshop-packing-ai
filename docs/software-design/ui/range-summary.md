@@ -27,13 +27,13 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
 │   Toko Alfa  ███████░░░  67%  860 orders  1,390 units   J&T Express  ███████░░░  71%  912 orders       │
 │   Toko Beta  ███░░░░░░░  33%  424 orders    681 units   SPX          ███░░░░░░░  29%  372 orders       │
 │ ▓ Items (units packed)                                                              [Variants│Items] ▓ │
-│   UNITS ▼          ITEM                                              VARIANT                           │
-│     820   39.6%    Sepatu Standar Samping Motor                      honda                             │
-│     410   19.8%    Sepatu Standar Samping Motor                      yamaha                            │
-│       3    0.1%    Spion Beat                                                                          │
+│   ITEM                                      VARIANT              SKU                    UNITS ▼        │
+│   Sepatu Standar Samping Motor              honda                SELL-SEP-01     39.6%      820        │
+│   Sepatu Standar Samping Motor              yamaha               SELL-SEP-02     19.8%      410        │
+│   Spion Beat                                                                      0.1%        3        │
 │ ▓ Order contents (orders per content)                                 212 contents · 1,284 orders    ▓ │
-│   NO. ▲   ITEMS                                                                  ORDERS                │
-│   1       ×1 Sepatu Standar Samping Motor  honda                         47.7%      612                │
+│   NO. ▲   ITEM                              VARIANT              SKU                     ORDERS        │
+│   1       ×1 Sepatu Standar Samping Motor   honda                SELL-SEP-01     47.7%      612        │
 └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -65,7 +65,8 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
   couriers' orders unnamed by any clue are *Unknown*, last.
 - **Items (units packed)**: the units per item, the most packed first, in the columns and the two views of
   the [Summary](summary.md) screen's picks; **Order contents**: each content with its number (1 is the most
-  ordered), its items as Search's, with their SKUs, and its orders. Their heads sort them as on the Summary screen.
+  ordered), its items as Search's, with their SKUs, and its orders. The units and the orders both end their
+  rows, one under the other, and the two tables' SKUs stand in line. Their heads sort them as on the Summary screen.
 - **Each share** stands right by its number, on the side of the name and muted, as the Accounts'
   percentages: a row's units as a share of all units in Items (a variation, an item, and the variations
   opened under an item, each of all units), a content's orders as a share of all orders in Order contents.

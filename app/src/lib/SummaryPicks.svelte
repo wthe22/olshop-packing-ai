@@ -6,11 +6,11 @@
 </script>
 
 <script lang="ts">
-  // The units per item, sorted by the head clicked, in columns as Search's items: the units, the
-  // item's name, its variation, its Seller SKU. One row a variation, each row with its item's name, so a row reads on
-  // its own in any sort. One row an item: its units over every variation, which open under its name,
-  // each variation indented in the name's column. With `shares`, each row's units say their share of
-  // all units beside them. A long list is drawn in steps.
+  // The units per item, sorted by the head clicked: the item's name, its variation, its Seller SKU, then
+  // its units at the right end, as the order contents' orders under them. One row a variation, each row
+  // with its item's name, so a row reads on its own in any sort. One row an item: its units over every
+  // variation, which open under its name, each variation indented in the name's column. With `shares`,
+  // each row's units have their share of all units just before them. A long list is drawn in steps.
   import { SvelteSet } from "svelte/reactivity";
   import { texts } from "../texts";
   import type { Pick, PickKey, Sort } from "./api/summary";
@@ -48,10 +48,10 @@
   const toggle = (name: string) => (open.has(name) ? open.delete(name) : open.add(name));
 </script>
 
-<!-- A row's units, then their share of all when shown. -->
+<!-- A row's units at its end, their share of all before them when shown. -->
 {#snippet units(n: number)}
-  <td class="num units">{grouped(n)}</td>
   {#if shares}<td class="share">{words.shareOf(n, total)}</td>{/if}
+  <td class="num units">{grouped(n)}</td>
 {/snippet}
 
 <!-- A pick's variation; an item's pick of no variation beside its others says so. -->
@@ -79,25 +79,25 @@
   <table>
     <thead>
       <tr>
-        <th class="num units">
-          <SortHead label={words.columns.units} key="units" {sort} title={words.sortBy(words.columns.units)} {onSort} />
-        </th>
-        {#if shares}<th class="share"></th>{/if}
         <th class="name">
           <SortHead label={words.columns.item} key="item" {sort} title={words.sortBy(words.columns.item)} {onSort} />
         </th>
         <th>{words.columns.variant}</th>
         <th class="code">{words.columns.sku}</th>
+        {#if shares}<th class="share"></th>{/if}
+        <th class="num units">
+          <SortHead label={words.columns.units} key="units" {sort} title={words.sortBy(words.columns.units)} {onSort} />
+        </th>
       </tr>
     </thead>
     {#if shown.view === "variants"}
       <tbody>
         {#each rows.slice(0, steps.shown) as pick, i (i)}
           <tr>
-            {@render units(pick.units)}
             <td class="name">{pick.name}</td>
             {@render variant(pick.variant, several.has(pick.name))}
             {@render sku(pick.sku)}
+            {@render units(pick.units)}
           </tr>
         {/each}
       </tbody>
@@ -107,7 +107,6 @@
         {@const opened = many && open.has(group.name)}
         <tbody class:opened>
           <tr>
-            {@render units(group.units)}
             <td class="name">
               {#if many}
                 <button
@@ -128,14 +127,15 @@
               {@render variant(group.variants[0].variant, false)}
               {@render sku(group.variants[0].sku)}
             {/if}
+            {@render units(group.units)}
           </tr>
           {#if opened}
             {#each group.variants as pick, i (i)}
               <tr class="sub">
-                {@render units(pick.units)}
                 <td class="variant branch" class:none={!pick.variant}>{pick.variant || words.noVariant}</td>
                 <td></td>
                 {@render sku(pick.sku)}
+                {@render units(pick.units)}
               </tr>
             {/each}
           {/if}
@@ -149,8 +149,9 @@
 </SummaryCard>
 
 <style>
+  /* As wide as the order contents' orders, so the two stand under each other. */
   .units {
-    width: 5rem;
+    width: 5.5rem;
   }
 
   td.units {
@@ -160,13 +161,13 @@
   /* The share right by its units. */
   .share {
     width: 4.2rem;
-    padding-left: 0;
+    padding-right: 0;
   }
 
-  /* The name's column as wide as a long name, so the variation follows it on a wide window; the
-     variation muted, as on Search. */
+  /* The name's share of the card: most long names and variations each stay on one line. The variation
+     is muted, as on Search. */
   .name {
-    width: 32rem;
+    width: 45%;
   }
 
   .variant {
@@ -211,7 +212,9 @@
 
   .disclose :global(svg) {
     flex: none;
-    align-self: center;
+    /* On the middle of the name's first line, however many it takes. */
+    align-self: flex-start;
+    margin-top: calc((1lh - 14px) / 2);
     color: var(--text-faint);
     transition: transform 0.1s;
   }
@@ -241,6 +244,11 @@
 
   tr.sub td {
     background: var(--surface-2);
+  }
+
+  /* A SKU's chip stands out from that shade. */
+  tr.sub .sku {
+    background: var(--surface);
   }
 
   tr.sub td.units {

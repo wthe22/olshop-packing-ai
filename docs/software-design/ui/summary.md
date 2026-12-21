@@ -86,10 +86,11 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   it: *Labels: Read order*, or the group's own order or the rule's in words
   ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar));
   the day's order contents have none.
-- **The picks** are a table under *Units*, *Item*, *Variant*, *SKU*: the item's short name ([item names](../rules-file/config.md#item-names)), its
+- **The picks** are a table under *Item*, *Variant*, *SKU*, *Units*, the units at the right end as the order
+  contents' orders are: the item's short name ([item names](../rules-file/config.md#item-names)), its
   variation in a column of its own, muted as on Search, empty for none, and its Seller SKU as Search's chip;
-  beside the item's other variations no variation reads *No variant* ([D-UI-28](../decisions/ui-screens.md)). The name's column is as wide as a long
-  name, so the variation follows it on a wide window; the order contents' lines do the same. **Variants|Items**
+  beside the item's other variations no variation reads *No variant* ([D-UI-28](../decisions/ui-screens.md)). The name has nearly half
+  the card, so most long names stay on one line. **Variants|Items**
   at the card's head shows them one row a variation, the first view, or one row an item. One row a
   variation: every row shows its item's name, so a row reads on its own in any sort
   ([D-UI-31](../decisions/ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row)).

@@ -71,8 +71,8 @@ fn left_of(page: &[Drawn], text: &str) -> f32 {
         .left
 }
 
-/// One table: the heads over their columns, every row naming its item, every variation in one
-/// column, an item's pick of no variation beside its others saying so, and none said for an item
+/// One table: the heads over their columns, the units after the variations, every row naming its item,
+/// every variation in one column, an item's pick of no variation beside its others saying so, and none said for an item
 /// of one pick.
 #[test]
 fn every_row_names_its_item_its_variation_in_a_column() {
@@ -103,6 +103,8 @@ fn every_row_names_its_item_its_variation_in_a_column() {
         1,
         "only beside the item's others"
     );
+    assert!(left_of(page, "Units") > left_of(page, "SKU"));
+    assert!(left_of(page, "1,234") > left_of(page, "SKU"));
     for column in [
         [
             "Item",

@@ -128,6 +128,9 @@ pub(crate) fn count(n: usize, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
 }
 
+/// The width of a count's column at the page's right edge: a content's orders, a pick's units.
+pub(crate) const COUNT_W: f32 = 20.0;
+
 /// The width of a share's column beside its number: `100.0%` and the room before it.
 pub(crate) const SHARE_W: f32 = 16.0;
 

@@ -27,7 +27,7 @@ a review. **Why a look was needed:**
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 5 | looks | **Failure (5 looks).** Look 4: a group's contents a table of its own, chosen of three; look 5: its indent, the second of five sizes chosen on pictures; built in alpha.13, 2026-12-21; waits for the owner's look |
 | [New batch, the PDF preview](#new-batch-the-pdf-preview) | 0.11 | 1 | wish | Look 1: **Open** on each file and the findings' pages open the file in the app's viewer, built in alpha.8, 2026-12-21; waits for the owner's look |
-| [Stats, the shares](#stats-the-shares) | 0.11 | 1 | wish | Look 1: each item's and order content's share, built in alpha.7, 2026-12-21; waits for the owner's look |
+| [Stats, the shares](#stats-the-shares) | 0.11 | 2 | wish, looks | Look 2: the units at the right end as the orders, 2026-12-21, accepted on pictures; in beta.1 |
 | [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 6 | job, lost, hard data | **Failure (6 looks).** Looks 2 to 5 on mock-ups; built in alpha.6; look 6: one warning line a kind, × takes the file out of the batch, solved marks plainer, in alpha.7, 2026-12-21; waits for the owner's look |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
@@ -607,6 +607,25 @@ before it, as on every other card). Left for the owner's look: Accounts and Cour
 (*<1%*) beside one decimal in Items and Order contents; the Items head names no total of units; the heads'
 counts have no thousands comma (*3732 orders*, also in the PDFs, from before); two items whose names shorten
 to the same words show as two rows that read alike (from before).
+
+Look 2 (2026-12-21, on alpha.14): *"i find it strange that picking list's unit number and order contents'
+order numbers are displayed in different places. one is on the left, the other on the right. make both of them
+on the right. show me first"*. Cause: looks. The units stood first since the table's first form, when Search's
+items (quantity, name, variation) were its model; the two tables stand under each other here, so the same kind
+of number at two ends had no reason.
+
+Changed: *Item, Variant, SKU, share, Units*, so the units, the shares and the SKUs of the two tables stand in line
+to the pixel, on Stats and on Summary (the same table), and in their PDFs. The room at the left went to the
+name (45 % of the card): on the real 31 dates 39 of 290 rows break over two lines in a wide window, 52 before;
+in the small window 64, 129 before. An opened item's SKU chips had the shade of their row; they stand out from it now.
+
+The reviewer's pass, SHOW. Fixed: the arrow of an item whose name takes two lines stands on the first. Not taken:
+the variations of the two tables in line (tried: 13 variations break over two lines in a wide window, most in the
+small one); a head *Share* (its `%` says it); the couriers' orders at the PDF's right edge (they stand under the
+accounts' orders, whose units are to their right). Told to the owner, not changed: variations that differ only in
+capitals (*Biru, Honda* and *Biru, honda*) are rows of their own; the heads scroll away in a long list.
+
+The owner's verdict on the pictures: *"Build the beta"*.
 
 ## Flow diagrams
 
