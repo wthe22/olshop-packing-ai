@@ -9,7 +9,17 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-21)
 
-- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.11: the Reminders page on Search's parts, *Created*, 7
+- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.12: a group's contents on the table's columns.** At the
+  owner's *"the order contents are not properly aligned in sort page. looks like the list itself is glitching to
+  the right"* and, of the grey under it, *"is the color the same as the header? it looks ugly"*: the item names
+  stand under the group names, the quantities under the codes, the orders under *Orders*, on the Sort screen
+  at every window size and on the Day cards; no grey, the group's row in bold; at *"at sort view, it looks like
+  the full width isnt utilized"* and *"how about at day view?"*: *Orders* last on Sort, *contents* before
+  *orders* on Day, so the lists have the cards' width
+  ([Sort](../../software-design/ui/sort.md)). What to try: `Packing-v0.11.0-alpha.12.7z` (or
+  `var/Packing.exe`); read a few files and open a group's contents, then the same on a Day card. Waits for the
+  owner's look ([UI log](../ui-log.md#the-sort-screen-simplified), look 3).
+- **Handoff of 2026-12-21 — v0.11.0-alpha.11: the Reminders page on Search's parts, *Created*, 7
   days.** At the owner's look at alpha.10 ([UI log](../ui-log.md#reminders), look 2): a card for each reminder
   as Search's, *Created* (`create_time`), the place under *Label* without *Found* and with its page when the PDF
   was deleted, **Open**, and the three heads sort. At *"add 7 day limit from creation date"*: a reminder is for

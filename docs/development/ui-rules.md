@@ -152,6 +152,11 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
 - **Colour marks one thing.** Amber goes on the mark or the number, not on whole lines of text.
 - **One thing scrolls.** No scrolling box inside a page that scrolls.
 - **Left edges line up** down the whole card, and a head stands over its column's own edge.
+- **A list opened under a row stands on that row's columns:** its names under the row's name, its numbers under
+  the row's numbers. It never brings columns or an indent of its own, so a part is read under its total. The
+  row's own columns are ordered so that the list has the card's width: the number it adds up to stands last, or
+  last before the buttons, and the lines run to the card's edge. It stands on the card's own ground, the row
+  above it in bold: the head's grey is for heads only, and a shaded list reads as one more head.
 - Things of one kind have one size. Nothing is bigger or bolder than its neighbours unless it is what to see
   first.
 - **Product names and order contents** are in the app's own type, never mono: mono is for codes only (a

@@ -164,27 +164,29 @@
 
   <PlanReminders reminders={view.reminders} />
 
-  <table>
-    <thead>
-      <tr>
-        <th class="c-use">{texts.plan.use}</th>
-        <th class="c-group">{texts.plan.group}</th>
-        <th class="c-orders">{texts.plan.orders}</th>
-        <th class="c-runs">{texts.plan.runs}</th>
-        <th class="c-file">{texts.plan.fileName}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each view.rows as row (rowKey(row))}
-        <PlanRow
-          {row}
-          open={expanded.includes(rowKey(row))}
-          onToggleUse={(checked) => toggleUse(row, checked)}
-          onToggleOpen={() => toggleExpanded(rowKey(row))}
-        />
-      {/each}
-    </tbody>
-  </table>
+  <div class="groups">
+    <table>
+      <thead>
+        <tr>
+          <th class="c-use">{texts.plan.use}</th>
+          <th class="c-group">{texts.plan.group}</th>
+          <th class="c-file">{texts.plan.fileName}</th>
+          <th class="c-runs">{texts.plan.runs}</th>
+          <th class="c-orders">{texts.plan.orders}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each view.rows as row (rowKey(row))}
+          <PlanRow
+            {row}
+            open={expanded.includes(rowKey(row))}
+            onToggleUse={(checked) => toggleUse(row, checked)}
+            onToggleOpen={() => toggleExpanded(rowKey(row))}
+          />
+        {/each}
+      </tbody>
+    </table>
+  </div>
 
   <!-- The problems ignored, the warnings and what *Check* on the file list found on the dates before,
        last, so their tables never push a daily button down. -->
@@ -253,15 +255,22 @@
     font-weight: 600;
   }
 
-  /* The groups as one card: a head row, then a ruled row per group. A row's opened contents end where
-     its orders do, before the last two columns. */
+  .groups {
+    container-type: inline-size;
+    margin: var(--gap) 0 var(--gap-group);
+  }
+
+  /* The groups as one card: a head row, then a ruled row per group. A row's opened contents stand on the
+     same columns, the variations under the file names, so *File name* has a third of the card. */
   table {
+    --use-width: 2.5rem;
+    --code-width: 3rem;
+    --file-width: 34cqi;
     --runs-width: 6rem;
-    --file-width: 17rem;
+    --orders-column: 5rem;
 
     width: 100%;
     table-layout: fixed;
-    margin: var(--gap) 0 var(--gap-group);
     border: 1px solid var(--border);
     border-collapse: separate;
     border-spacing: 0;
@@ -291,20 +300,28 @@
     padding-left: 0.75rem;
   }
 
-  /* The column widths sit on the header cells; a row's cells line up under them. */
-  th.c-use {
-    width: 2.5rem;
+  th:last-child {
+    padding-right: 0.75rem;
   }
 
-  th.c-orders,
-  th.c-runs {
-    width: var(--runs-width);
-    text-align: right;
-    font-variant-numeric: tabular-nums;
+  /* The column widths sit on the header cells; a row's cells line up under them. */
+  th.c-use {
+    width: var(--use-width);
   }
 
   th.c-file {
     width: var(--file-width);
+  }
+
+  th.c-orders,
+  th.c-runs {
+    width: var(--orders-column);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th.c-runs {
+    width: var(--runs-width);
   }
 
   .sub {

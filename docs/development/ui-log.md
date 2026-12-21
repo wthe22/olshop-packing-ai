@@ -24,7 +24,7 @@ a review. **Why a look was needed:**
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
-| [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 2 | looks | Look 2: a group's contents a table as on Stats, on Day too, built in alpha.9, 2026-12-21; waits for the owner's look |
+| [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 3 | looks | Look 3: a group's contents on the table's own columns and without the header's grey, on Day too, and over the card's width, built in alpha.12, 2026-12-21; waits for the owner's look |
 | [New batch, the PDF preview](#new-batch-the-pdf-preview) | 0.11 | 1 | wish | Look 1: **Open** on each file and the findings' pages open the file in the app's viewer, built in alpha.8, 2026-12-21; waits for the owner's look |
 | [Stats, the shares](#stats-the-shares) | 0.11 | 1 | wish | Look 1: each item's and order content's share, built in alpha.7, 2026-12-21; waits for the owner's look |
 | [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 6 | job, lost, hard data | **Failure (6 looks).** Looks 2 to 5 on mock-ups; built in alpha.6; look 6: one warning line a kind, × takes the file out of the batch, solved marks plainer, in alpha.7, 2026-12-21; waits for the owner's look |
@@ -272,8 +272,48 @@ group's count no lighter than its parts. Second pass, SHOW. Not taken: the conte
 nothing was changed: a shop's count reads as part of its name; 911 pages beside 906 orders with no word why;
 the file name repeats the row and could be greyer; loose dots in the head line.
 
-**What to learn.** The same thing on a new screen starts from the part the other screens show it with. The
-owner's verdict: waits.
+**What to learn.** The same thing on a new screen starts from the part the other screens show it with.
+
+**Look 3** (2026-12-21, on alpha.11): *"the order contents are not properly aligned in sort page. looks like the
+list itself is glitching to the right"*. Cause: looks, the list's second time back, so the ground under it was
+looked at first. The list was a table of its own with its own columns, laid under the group's row: the names
+began 44 px right of the group names, the quantities under nothing, and in a window under about 1190 px the
+orders left the *Orders* column for the card's right end.
+
+What changed in alpha.12: the list has no columns of its own any more. It takes the row's: quantities under the
+code, names under the name, orders under *Orders*, at every width. The Day card's list had the same fault and
+has the same fix. Measured: both edges fall on the group's own to a tenth of a pixel.
+
+The reviewer's pass: fixed, long names wrapping beside a half-empty variation (the name has two thirds of the
+room now), the quantity 5 px short of the code's edge (the gap after the code is the Day card's).
+
+Before it was built, of the grey under the list (2026-12-21, still on alpha.11): *"is the color the same as the
+header? it looks ugly"*. It was: the same token, so each open list looked like one more head. Changed in the
+same build: no shade, and no line between a group and its contents; the group's name is bold as on the Day
+card, and the contents' orders are plain, which takes over telling the two apart (it was the shade's job). The
+reviewer's second pass, taken: the Day card's number of orders in bold as on Sort.
+
+Of the Sort page, still before the build (2026-12-21): *"at sort view, it looks like the full width isnt
+utilized"*. Cause: looks, and the ground under the list again: *Contents* and *File name* stood after *Orders*,
+so a list ending under *Orders* left 350 px of the card empty while its long names wrapped. Changed: the
+columns are *Group · File name · Contents · Orders*, *File name* a third of the card, so the variations stand
+under the file names and the list has the card's width. At 1920 the longest name stands on one line, in a
+small window on two. Drawn beside it as pictures: the old columns with the variations after the orders, and
+the list over the whole card with its orders at the card's end. The reviewer's third pass, SHOW: every name
+wraps at the variations' edge, with a variation or without.
+
+Of the Day view (2026-12-21): *"how about at day view? did you even ask ui reviewer agent to review first?"*.
+Cause: mine. The last pass was of the Sort page only, and the same empty right part was left on the Day card,
+said here and not to the owner. Changed: the row's order is *contents, orders, Sent*, the tick, so the list
+under the orders is 110 px wider and only the longest names wrap; the lines between contents run on under the
+buttons to the card's edge. In a small window *Sent* stands before the counts, so the list ends
+under the row's orders there too, and the numbers' own word *orders* is gone. The reviewer's pass on that,
+FIX FIRST, taken: *Sent* had been moved away from its tick at every size, and is beside it again; the rows not
+printed yet and a closed row with a reminder looked at too. A last pass of both pages, FIX FIRST, taken: Sort
+had *Orders* before *Contents* where Day had them the other way round, so *Orders* is last on Sort too; a line
+between a reminder and the contents. Not taken: *Sent* before the counts at every size, for 110 px more (the
+two passes disagree; printing and ticking is the daily job, the list is opened now and then); lighter lines in
+the dark, as every table's lines have that colour. The owner's verdict: waits.
 
 ## The read's problems and warnings
 

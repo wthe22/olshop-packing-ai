@@ -15,10 +15,13 @@
 {/each}
 
 <style>
-  /* `--item-name`: the names' column where the list is narrower than a summary's. */
+  /* `--item-name` and `--item-variation`: those columns where the list is narrower than a summary's;
+     `--item-quantity`: the quantities' where the names stand under others. */
   .line {
     display: grid;
-    grid-template-columns: 2.2rem var(--item-name, minmax(0, 26rem)) minmax(0, 1fr);
+    grid-template-columns:
+      var(--item-quantity, 2.2rem) var(--item-name, minmax(0, 26rem))
+      var(--item-variation, minmax(0, 1fr));
     gap: 0 0.75rem;
   }
 

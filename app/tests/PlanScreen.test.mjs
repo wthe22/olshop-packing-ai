@@ -164,9 +164,9 @@ test("a group's contents count opens its order contents, the orders with no pack
     row.querySelector(".orders").textContent,
   ]);
   assert.deepEqual(contents, [
-    [["×2", "Blue cup Large"], ["×1", "Red cup"], "3 orders"],
-    [[words.noContents], "1 order"],
-    [["×1", "Blue cup"], "1,200 orders"],
+    [["×2", "Blue cup Large"], ["×1", "Red cup"], "3"],
+    [[words.noContents], "1"],
+    [["×1", "Blue cup"], "1,200"],
   ], "in printing order, an item a line");
 });
 

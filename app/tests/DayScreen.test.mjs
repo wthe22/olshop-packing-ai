@@ -212,7 +212,7 @@ test("a group PDF's ▸ lists its order contents in printing order", async () =>
   await fireEvent.click(button(texts.plan.expand));
   assert.deepEqual(
     [...document.querySelectorAll(".contents .line span, .contents td.orders")].map((cell) => cell.textContent),
-    ["×1", "Blue cup", "Large", "2 orders"],
+    ["×1", "Blue cup", "Large", "2"],
     "its quantity, name, variation and orders apart",
   );
 });

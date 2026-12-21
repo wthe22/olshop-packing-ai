@@ -1,8 +1,9 @@
 <script lang="ts">
   // A group's order contents in printing order, opened under its row on the Sort screen and on a Day
-  // card: a ruled row each, its items as the summaries list them, then its orders in bold. The row it
-  // stands under gives its room, so the orders line up under the group's own; in a small window the list
-  // takes the whole card, and each number says *orders*. A long list is drawn in steps.
+  // card: a ruled row each, its items as the summaries list them, then its orders. The list has no
+  // columns of its own: the row it stands under gives it its room, the widths of its items' columns
+  // (`ItemLines`) and `--orders-width`, so the names stand under the group's and the orders under its
+  // orders. A long list is drawn in steps.
   import type { ContentRun } from "./api/summary";
   import ItemLines from "./ItemLines.svelte";
   import { Steps, nearEnd } from "./steps.svelte";
@@ -21,9 +22,7 @@
           {#if run.items.length === 0}<span class="none">{texts.plan.noContents}</span>{/if}
           <ItemLines items={run.items} />
         </td>
-        <td class="orders"
-          >{run.orders.toLocaleString("en-US")}<span class="word">{` ${texts.day.orderWord(run.orders)}`}</span></td
-        >
+        <td class="orders">{run.orders.toLocaleString("en-US")}</td>
       </tr>
     {/each}
   </tbody>
@@ -34,54 +33,40 @@
 
 <style>
   .contents {
-    --item-name: minmax(0, 1.4fr);
-
     width: 100%;
     border-collapse: collapse;
   }
 
   td {
     padding: 0.25rem 0;
-    border-top: 1px solid var(--border-soft);
     vertical-align: baseline;
     overflow-wrap: anywhere;
   }
 
-  tr:first-child td {
-    border-top: none;
+  /* The line between two contents. `--rule-width`: the card's, where the list ends before it. */
+  .items {
+    position: relative;
+  }
+
+  tr + tr .items::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--rule-width, calc(100% + var(--orders-width, 3rem)));
+    border-top: 1px solid var(--border-soft);
+    content: "";
   }
 
   .orders {
-    width: 3.5rem;
-    font-weight: 600;
+    width: var(--orders-width, 3rem);
     text-align: right;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
-  .word {
-    display: none;
-    color: var(--text-muted);
-    font-weight: normal;
-  }
-
-  @container (max-width: 60rem) {
-    .orders {
-      width: 6rem;
-    }
-
-    /* One width, so the numbers stand under each other. */
-    .word {
-      display: inline-block;
-      width: 2.85rem;
-      margin-left: 0.3rem;
-      text-align: left;
-    }
-  }
-
   /* Under the items' names. */
   .none {
-    padding-left: 2.95rem;
+    padding-left: calc(var(--item-quantity) + 0.75rem);
     color: var(--text-muted);
   }
 

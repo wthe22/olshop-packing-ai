@@ -44,6 +44,26 @@ with the code:
 - `app.toml` 1 since 0.11.0-alpha.10
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.12 — 2026-12-21
+
+### Day screen
+- [Fixed] A group PDF's order contents line up with the row above them
+  The item names stand under the group's name, the quantities under its code and the orders under its orders,
+  in a small window too.
+- [Changed] A row says its contents first, then its orders in bold
+  So the order contents under it have more room, and fewer item names need a second line.
+- [Changed] The order contents no longer have the grey of a header
+
+### Sort screen
+- [Fixed] A group's order contents line up with the group above them
+  The item names stand under the group names, the quantities under the codes, and the orders under Orders,
+  in a small window too.
+- [Changed] The order contents use the whole width of the table
+  The columns are now File name, Contents, Orders, and the variations stand under the file names, so a long
+  item name rarely needs a second line.
+- [Changed] The order contents no longer have the grey of the table's header
+  The group's row is bold instead, so it stands out from its contents.
+
 ## 0.11.0-alpha.11 — 2026-12-21
 
 ### Day screen
