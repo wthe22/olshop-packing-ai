@@ -155,7 +155,7 @@ test("the profiles' table: each courier over its profiles, a tracking ID as its 
 
 test("a courier's profiles are shown A–Z, case ignored, numbers in number order; the file keeps its order", async () => {
   const shuffled = ["Web", "default", "Bulk 10", "Bulk 9"].map((name) => profile(name, "jnt"));
-  useBackend({ item_name_separators: () => [" | "], parse_rules: () => ({ ...rules(), profiles: shuffled }) });
+  useBackend({ parse_rules: () => ({ ...rules(), profiles: shuffled }) });
   render(ParseRulesScreen);
   await screen.findByText("Kurir Kilat");
   const sorted = ["Bulk 9", "Bulk 10", "default", "Web"];

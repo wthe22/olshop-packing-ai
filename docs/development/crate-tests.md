@@ -112,7 +112,7 @@ whose check finds a page missing waits and is discarded.
 ## Rules file
 
 `crates/engine/src/workflows/tests.rs`: the bundled `parser.toml` and `config.toml` load; accounts are read
-and checked like the Accounts screen checks them; every check names its file, line and column (a filter error
+and checked like the Shops page checks them; every check names its file, line and column (a filter error
 on a multi-line filter's second line included); the design's example filters parse in the v0.2 grammar, a
 clock time or a CSV field does not. `crates/engine/tests/config_accounts.rs`: accounts written before the sort
 rules with the rest of `config.toml` kept. `crates/engine/tests/sort_rules_edit.rs`: a rule's groups written

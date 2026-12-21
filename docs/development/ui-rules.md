@@ -63,7 +63,7 @@ for every screen, never copied into one.
 
 | For | Use |
 |---|---|
-| A screen that opens over the current one (Search, Accounts, Settings) | `Overlay` |
+| A screen that opens over the current one (Search, Shops, Settings) | `Overlay` |
 | A dialog with the caller's content | `Dialog` |
 | A question before an action that deletes or redoes | `confirm.svelte.ts` (`ask`, `choose`), drawn by `ConfirmDialog` |
 | A file the owner waits for | `WorkingDialog` |

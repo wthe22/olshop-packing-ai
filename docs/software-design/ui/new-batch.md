@@ -164,7 +164,7 @@ the order they were added in. Each file shows, at one place for the whole list, 
   page, a slip total that differs, repeated orders, orders saved earlier today left out
   ([outcomes](../workflow/outcomes.md#done-reading)).
 - **A fix waits for Read labels.** What a fix gives is saved at once, where its question says (Parse
-  rules, Accounts, or this batch only), but the list does not change: the line says *1 fixed: read again*.
+  rules, Shops, or this batch only), but the list does not change: the line says *1 fixed: read again*.
 - **A change of the list keeps every mark and number.** After **×** or a file added, every finding keeps
   its mark and every file its number until **Read labels**. **Fix** and **Check** work at any time on what
   was read; only going on needs every listed file read.

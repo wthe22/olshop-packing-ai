@@ -1,4 +1,4 @@
-//! *Item names* on Parse rules (ui/parse-rules.md): the texts an item's name is cut at where it is
+//! The *Item names* tab of the Shops page (ui/shops.md): the texts an item's name is cut at where it is
 //! shown, read from `config.toml` and written there under the data folder's lock.
 
 use packing_engine::workflows::write_separators;

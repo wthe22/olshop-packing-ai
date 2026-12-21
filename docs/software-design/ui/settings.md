@@ -43,7 +43,7 @@ name and a line under it) and its control at the right, then the table *Version 
 
 There are no other settings: every other choice has one fixed default, shown where it acts
 ([D-APP-16](../decisions/app-features.md)). There is no log file: a date's files hold what was saved
-([D-UI-2](../decisions/ui.md)). The accounts and their shops are on the [Accounts](accounts.md) screen, and the
+([D-UI-2](../decisions/ui.md)). The accounts and their shops are on the [Shops](shops.md) page, and the
 couriers and every other part of `parser.toml` on [Parse rules](parse-rules.md) ([D-UI-40](../decisions/ui-screens.md)).
 
 **Theme** is shown at once and written into `packing-app.toml`; the OS title bar follows it.

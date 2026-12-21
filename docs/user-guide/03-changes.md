@@ -118,21 +118,26 @@ Four example filters (more in [the rules file](../software-design/rules-file/con
 | everything sent by any J&T courier | `courier contains "J&T"` |
 | spion or knalpot, but not sepatu | `not name contains "sepatu" and (name contains "spion" or name contains "knalpot")` |
 
-## Accounts
+## Shops
 
-![The Accounts screen](images/11-accounts.png)
+![The Shops page](images/11-shops.png)
 
-**Accounts** in the title bar opens one account at a time: its shops and its name. An account's orders
-are on the [Stats](05-search.md#how-much-was-packed-over-several-dates-stats) page, with that account chosen. **×**, a
-click beside it or `Esc` closes it.
+**Shops** in the title bar opens a page with two tabs. **×**, a click beside it or `Esc` closes it; a tab left with
+unsaved changes asks first. An account's orders are on the
+[Stats](05-search.md#how-much-was-packed-over-several-dates-stats) page, with that account chosen.
 
-- **The tabs** are the accounts, in the order they were made; **+ New account** asks for a name in a dialog. A name
-  that is taken is refused under the field. With no account yet, the first read of labels asks
+**Accounts** is a row for each account: its name, and its shops, the names its labels are sent by. Type in the
+boxes, then **Save** writes everything together; **Reset** puts it back.
+
+- **+ New account** adds a row. With no account yet, the first read of labels asks
   ([The shop prompt](02-a-day.md#the-shop-prompt)).
-- **Rename** changes the name, for the orders saved before too: an order's account is always the one that
-  lists its shop now. **Delete** asks first: its saved orders go under **No account**, where Search
-  still finds them; its shops are asked about again at the next read.
-- **Shops** are the names its labels are sent by: one field each, **×** takes one off, **+ Add shop**
-  adds one. A name another account lists, or listed twice, is told under its field and **Save** stays off.
-  **Save** (with **Cancel** and *Unsaved changes* at the foot) writes the shops to `config.toml`;
-  another tab asks first before it drops unsaved changes.
+- **A new name** counts for the orders saved before too: an order's account is always the one that lists its
+  shop now.
+- **+ Add shop** adds a shop and **×** takes one off. A name that is taken, or a shop listed twice, is told
+  under its box and **Save** stays off.
+- **Delete** takes the account off, and **Save** asks first: its saved orders go under **No account**, where
+  Search still finds them; its shops are asked about again at the next read.
+
+**Item names** lists the separators an item's name is cut at, for every shop: with `" | "`, *Spion Beat | Kaca
+Spion* is shown as *Spion Beat*. The spaces count, so `" / "` leaves *1/2* whole. The saved orders keep the whole
+name, so a change can always be taken back.

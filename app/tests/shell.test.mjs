@@ -209,8 +209,8 @@ test("an Accounts overlay opens over the batch, and a date of it opens the Day s
   useBackend(backend());
   answerQuestions(() => true);
   const shell = new Shell();
-  shell.navigate("accounts");
-  assert.equal(shell.overlay, "accounts");
+  shell.navigate("shops");
+  assert.equal(shell.overlay, "shops");
   await shell.openDate("2026-10-05");
   assert.deepEqual([shell.overlay, shell.screen, shell.day], [null, "day", "2026-10-05"]);
 });

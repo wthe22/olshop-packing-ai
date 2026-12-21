@@ -7,7 +7,7 @@ app, then print.
 
 The title bar has the panel button at the left, the program and its version (**Packing v0.9.0-alpha.2**), and at
 the right **Search** ([finding a saved order](05-search.md)), **Reminders**
-([orders to look out for](06-reminders.md)), **Accounts** ([Accounts](03-changes.md#accounts)),
+([orders to look out for](06-reminders.md)), **Shops** ([Shops](03-changes.md#shops)),
 **Sort rules** and **Settings**. `Esc` closes each of them.
 
 The **panel** at the left lists the dates of the data folder, for every account together:

@@ -167,63 +167,64 @@ fn a_shop_goes_to_a_listed_account_or_a_new_one() {
 }
 
 #[test]
-fn an_account_is_made_renamed_given_its_shops_and_deleted() {
-    let mut accounts = vec![account("Toko Alfa", &["Toko Alfa"])];
-    create_account(&mut accounts, "Toko Beta").unwrap();
-    assert_eq!(accounts[1], account("Toko Beta", &[]));
-    assert_eq!(
-        create_account(&mut accounts, "toko beta"),
-        Err(NameError::AccountTaken)
-    );
-
-    rename_account(&mut accounts, "Toko Beta", "TOKO BETA").unwrap();
-    assert_eq!(accounts[1].name, "TOKO BETA", "a change of case only");
-    assert_eq!(
-        rename_account(&mut accounts, "TOKO BETA", "Toko Alfa"),
-        Err(NameError::AccountTaken)
-    );
-    assert_eq!(
-        rename_account(&mut accounts, "Toko Gamma", "Toko Delta"),
-        Err(NameError::NoAccount)
-    );
-
-    let shops = |names: &[&str]| -> Vec<String> { names.iter().map(|n| n.to_string()).collect() };
-    set_shops(
-        &mut accounts,
-        "TOKO BETA",
-        &shops(&[" Toko Beta ", "Beta Official"]),
-    )
-    .unwrap();
-    assert_eq!(accounts[1].shops, ["Toko Beta", "Beta Official"]);
-    let refused = [
-        (shops(&["Toko Beta", "toko  beta"]), 1, "TOKO BETA"),
-        (shops(&["Beta", "TokoAlfa"]), 1, "Toko Alfa"),
+fn one_save_makes_renames_deletes_and_gives_shops() {
+    let before = [
+        account("Toko Alfa", &["Alfa", "Beta"]),
+        account("Toko Beta", &[]),
+        account("Toko Gamma", &["Gamma"]),
+        account("Toko Delta", &["Delta"]),
     ];
-    for (names, at, account) in refused {
-        assert_eq!(
-            set_shops(&mut accounts, "TOKO BETA", &names),
-            Err((
-                at,
-                NameError::ShopListed {
-                    account: account.into()
-                }
-            ))
-        );
+    let edit = |was: Option<&str>, name: &str, shops: &[&str]| AccountEdit {
+        was: was.map(str::to_string),
+        name: name.into(),
+        shops: shops.iter().map(|shop| shop.to_string()).collect(),
+    };
+    let saved = |edits: &[AccountEdit]| edited_accounts(&before, edits, &["Toko Gamma".into()]);
+    // Two names change places, a shop goes from one account to the other, a deleted one's is free.
+    assert_eq!(
+        saved(&[
+            edit(Some("Toko Alfa"), "Toko Beta", &["Alfa"]),
+            edit(Some("Toko Beta"), "Toko Alfa", &[" Beta "]),
+            edit(None, "Toko Gamma", &["Gamma"]),
+        ]),
+        Ok(vec![
+            account("Toko Beta", &["Alfa"]),
+            account("Toko Alfa", &["Beta"]),
+            account("Toko Delta", &["Delta"]),
+            account("Toko Gamma", &["Gamma"]),
+        ])
+    );
+    let listed = |account: &str| NameError::ShopListed {
+        account: account.into(),
+    };
+    let new = |name: &str, shops: &[&str]| edit(None, name, shops);
+    let refused = [
+        (
+            new("toko delta", &[]),
+            "toko delta",
+            NameError::AccountTaken,
+        ),
+        (
+            new("No account", &[]),
+            "No account",
+            NameError::AccountTaken,
+        ),
+        (new("Toko & Co", &[]), "Toko & Co", NameError::NotAName),
+        (new("New", &["del ta"]), "del ta", listed("Toko Delta")),
+        (new("New", &["Two", "TWO"]), "TWO", listed("New")),
+        (new("New", &[" "]), "", NameError::NotAName),
+        (
+            edit(Some("Toko Zeta"), "New", &[]),
+            "Toko Zeta",
+            NameError::NoAccount,
+        ),
+        (
+            edit(Some("Toko Gamma"), "New", &[]),
+            "Toko Gamma",
+            NameError::NoAccount,
+        ),
+    ];
+    for (edit, about, error) in refused {
+        assert_eq!(saved(&[edit]), Err((about.to_string(), error)));
     }
-    assert_eq!(
-        set_shops(&mut accounts, "TOKO BETA", &shops(&[""])),
-        Err((0, NameError::NotAName))
-    );
-    assert_eq!(
-        accounts[1].shops,
-        ["Toko Beta", "Beta Official"],
-        "unchanged"
-    );
-
-    delete_account(&mut accounts, "Toko Alfa").unwrap();
-    assert_eq!(accounts.len(), 1);
-    assert_eq!(
-        delete_account(&mut accounts, "Toko Alfa"),
-        Err(NameError::NoAccount)
-    );
 }

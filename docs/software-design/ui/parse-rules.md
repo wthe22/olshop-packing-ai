@@ -26,7 +26,7 @@ of every courier or profile beside it.
 
 ```
 ┌ Parse rules ───────────────────────────────────────────────────────────────────── [×] ┐
-│ [Couriers] [Label profiles] [Order ID] [Ship by] [Packing list] [Item names]  [View] [Edit]│
+│ [Couriers] [Label profiles] [Order ID] [Ship by] [Packing list]               [View] [Edit]│
 │ The names orders show. A label gets its courier from a label profile.                   │
 │ ┌──────────────────────────────────────────────────────────────────────────────────────┐│
 │ │ COURIER            COURIER ID       LABEL PROFILES                                    ││
@@ -45,7 +45,6 @@ of every courier or profile beside it.
 | Order ID | *Tried from the top. With Read after, the ID right after those words.* | The [rule rows](#rule-rows): **Read after**, **Pattern**, **Description** |
 | Ship by | *Tried from the top: the date right after those words, in its format: %d day, %m month, %Y year.* | The rule rows: **Read after**, **Format**, **Description**; a format that does not read a whole date is refused on **Save** |
 | Packing list | *A page headed by one of these, with no courier logo, is the shop's packing list, not a label.* | A box each heading, **×** and **+ Add** |
-| Item names | *A name is cut at the first separator in it: Spion Beat \| Kaca Spion is shown as Spion Beat. The spaces count, so " / " leaves 1/2 whole.* | *Separators* over a box each, its text between quote marks so its spaces are seen, **×** and **+ Add**; one of only spaces is refused on **Save**; with none, *None: names are shown whole.* Kept in `config.toml` ([D-RULES-11](../decisions/rules.md)); the names on every screen follow at once |
 
 Every list and table of the page shows the couriers A–Z (case ignored, numbers in number order), the
 profile form's **Courier** choice too; the file keeps its own order. The tabs keep their place while their card changes, and stay in view with **View** / **Edit** while the page scrolls, the table's column heads and the list beside a form under them. **Edit** opens the first courier or profile, as the

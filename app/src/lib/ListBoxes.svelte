@@ -75,10 +75,11 @@
     font-family: var(--font-mono);
   }
 
-  /* The box is the frame; the input inside is as wide as its text. */
+  /* The box is the frame; the input inside is as wide as its text, tinted so its spaces are seen. */
   .quoted {
     display: flex;
-    width: 12rem;
+    gap: 0.15rem;
+    min-width: 7rem;
     padding: 0.3rem 0.5rem;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius);
@@ -98,7 +99,8 @@
     padding: 0;
     border: none;
     outline: none;
-    background: none;
+    border-radius: 0;
+    background: var(--accent-soft);
     font-family: inherit;
     field-sizing: content;
   }

@@ -7,7 +7,7 @@ Where a record names a former question (`Q-…`), the owner accepted its default
 **Decision.** `item_name_separators` in `config.toml` lists the texts an item's name is cut at where it is
 shown. Each is matched exactly as written, its spaces included; the one that comes first in the name cuts it.
 A file without the key cuts at `" | "`. An empty list shows whole names. It is set on
-[Parse rules](../ui/parse-rules.md), *Item names*, or in the file. The orders keep the whole name, so a change shows at once on
+[Shops](../ui/shops.md), *Item names*, or in the file. The orders keep the whole name, so a change shows at once on
 old dates too.
 
 **Why.** The owner's words (2026-12-21): "the item name separator, currently is |. i want it at config.toml";
@@ -19,7 +19,7 @@ rule". In the owner's data `" | "` cuts every name where `|` did (75 names, none
 `config.toml` at the owner's word: a sort rule's `display_name` reads the same cut.
 
 **Applies to.** [config](../rules-file/config.md#item-names), [filter language](../rules-file/conditions.md#fields),
-[Parse rules](../ui/parse-rules.md), [Summary](../ui/summary.md), [summary PDF](../labels/summary-pdf.md).
+[Shops](../ui/shops.md), [Summary](../ui/summary.md), [summary PDF](../labels/summary-pdf.md).
 
 ## D-RULES-7 — The sort rule is chosen after reading; a plan changed for one batch is *Custom - Batch n*
 

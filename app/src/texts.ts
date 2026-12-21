@@ -8,7 +8,7 @@ import { summaryTexts } from "./summaryTexts";
 import { rangeTexts } from "./rangeTexts";
 import { remindersTexts } from "./remindersTexts";
 import { settingsTexts } from "./settingsTexts";
-import { accountsTexts } from "./accountsTexts";
+import { shopsPageTexts } from "./shopsPageTexts";
 import { archiveTexts } from "./archiveTexts";
 import { checkTexts } from "./checkTexts";
 import { courierTexts } from "./courierTexts";
@@ -36,7 +36,7 @@ export const texts = {
     search: "Search",
     stats: "Stats",
     reminders: "Reminders",
-    accounts: "Accounts",
+    shops: "Shops",
     sortRules: "Sort rules",
     parseRules: "Parse rules",
     settings: "Settings",
@@ -130,7 +130,7 @@ export const texts = {
   repeats: repeatsTexts,
 
   settings: settingsTexts,
-  accounts: accountsTexts,
+  shopsPage: shopsPageTexts,
   archive: archiveTexts,
   check: checkTexts,
   readProblems: readTexts,

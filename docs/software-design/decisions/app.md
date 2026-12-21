@@ -180,7 +180,7 @@ should freeze after a year of use. Measured on a year of dates (365, 257,230 ord
 CPU slowed 4×: Select all had hung, and the Archive page was blank for seconds and re-read every date.
 
 **Applies to.** [Search](../ui/search.md), [Archive](../ui/archive.md), [archive](../app/archive.md),
-[Accounts](../ui/accounts.md).
+[Shops](../ui/shops.md).
 
 ## D-APP-59 — One page the app cannot read never stops the batch
 

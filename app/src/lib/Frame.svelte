@@ -26,7 +26,7 @@
     { id: "search", label: texts.nav.search, icon: "search" },
     { id: "summary", label: texts.nav.stats, icon: "summary" },
     { id: "reminders", label: texts.nav.reminders, icon: "bell" },
-    { id: "accounts", label: texts.nav.accounts, icon: "accounts" },
+    { id: "shops", label: texts.nav.shops, icon: "shops" },
     { id: "sort-rules", label: texts.nav.sortRules, icon: "rules" },
     { id: "parse-rules", label: texts.nav.parseRules, icon: "parse" },
     { id: "settings", label: texts.nav.settings, icon: "settings" },

@@ -9,7 +9,7 @@ How New batch, the boxes and the summaries look. The window and the other screen
 
 **Why.** The owner's words (2026-11-27): simple and minimal.
 
-**Applies to.** [Accounts](../ui/accounts.md), [New batch › The shop prompt](../ui/new-batch.md#the-shop-prompt),
+**Applies to.** [Shops](../ui/shops.md), [New batch › The shop prompt](../ui/new-batch.md#the-shop-prompt),
 [Sort rules](../ui/sort-rules.md).
 
 ## D-UI-18 — Reading stays on the file list; a stop stands under its file
@@ -185,7 +185,7 @@ The dates are no longer counted by shop when the data folder opens.
 several dates shows them exactly; without the counts the dates are only links to the Day screen, which the
 panel has, and the owner chose to take the whole part off.
 
-**Applies to.** [Accounts](../ui/accounts.md), [search › Reading the dates](../app/search.md#reading-the-dates),
+**Applies to.** [Shops](../ui/shops.md), [search › Reading the dates](../app/search.md#reading-the-dates),
 [D-UI-13](ui.md), [D-APP-15](app-features.md).
 
 ## D-UI-30 — Search's Open stays on the group PDF

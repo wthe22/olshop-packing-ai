@@ -1,4 +1,4 @@
-// *Item names* on Parse rules: the separators item names are shown up to, kept in the data folder's
+// The *Item names* tab of the Shops page: the separators item names are shown up to, kept in the data folder's
 // `config.toml`; none: names are shown whole.
 
 import { invoke } from "@tauri-apps/api/core";

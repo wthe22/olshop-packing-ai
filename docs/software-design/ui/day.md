@@ -4,7 +4,7 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing [Search] [Stats] [Reminders] [Accounts] [Sort rules] [Parse rules] [Settings] │
+│ [☰] Packing [Search] [Stats] [Reminders] [Shops] [Sort rules] [Parse rules] [Settings]    │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Day summary] [+ New batch] │
 │                                                                                        │

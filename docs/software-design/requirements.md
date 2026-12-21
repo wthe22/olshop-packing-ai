@@ -87,4 +87,4 @@ Each requirement has a scoped ID `F-<SCOPE>-n` ([scopes](../README.md#scopes)).
 - **F-UI-7** A side panel lists the dates of every account and opens another date ([Panel](ui/panel.md)).
 - **F-UI-8** Search finds saved orders of every account by any filter field, the account and shop among them,
   shows each one's trace, and opens its group PDF ([Search](ui/search.md)).
-- **F-UI-9** An Accounts screen shows one account at a time: its shops, rename and delete ([Accounts](ui/accounts.md)).
+- **F-UI-9** The Shops page holds the accounts, their names and shops, and the separators of item names ([Shops](ui/shops.md)).

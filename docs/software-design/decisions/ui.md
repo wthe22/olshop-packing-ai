@@ -86,7 +86,7 @@ the data folder and *About*.
 **Why.** The owner's words (2026-11-11): the daily order count and the facts of one account on a page of their
 own, with the account's shops, rename and delete moved from Settings.
 
-**Applies to.** [Accounts](../ui/accounts.md), [Settings](../ui/settings.md), [window frame](../ui/README.md#window-frame).
+**Applies to.** [Shops](../ui/shops.md), [Settings](../ui/settings.md), [window frame](../ui/README.md#window-frame).
 
 ## D-UI-14 — A side panel of the data folder's dates
 

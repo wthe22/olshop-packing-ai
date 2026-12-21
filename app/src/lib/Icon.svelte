@@ -4,7 +4,7 @@
     panel: "M3 5h18v14H3zM9 5v14",
     search: "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5 21 21",
     summary: "M4 20h16M7 16v-5M12 16V5M17 16v-8",
-    accounts: "M12 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM5 20a7 7 0 0 1 14 0",
+    shops: "M5 4h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 12v8h14v-8M10 20v-5h4v5",
     rules: "M4 6h16M4 12h10M4 18h6",
     parse: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 10h8M8 14h5",
     settings:

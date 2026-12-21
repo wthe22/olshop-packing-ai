@@ -131,66 +131,57 @@ pub fn add_shop(
     Ok(())
 }
 
-/// Make an account with no shop, after the names it is checked against.
-pub fn create_account(accounts: &mut Vec<Account>, name: &str) -> Result<(), NameError> {
-    check_account_name(name, accounts, None)?;
-    accounts.push(Account {
-        name: name.to_string(),
-        shops: Vec::new(),
-    });
-    Ok(())
+/// An account as the Shops page leaves it.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct AccountEdit {
+    /// Its name before; none: a new account.
+    pub was: Option<String>,
+    pub name: String,
+    pub shops: Vec<String>,
 }
 
-/// Give the account `from` the name `to`, which its saved orders then show too.
-pub fn rename_account(accounts: &mut [Account], from: &str, to: &str) -> Result<(), NameError> {
-    check_account_name(to, accounts, Some(from))?;
-    find(accounts, from)?.name = to.to_string();
-    Ok(())
-}
-
-/// Replace the shops of the account `name`. Each shop is checked against the other accounts and
-/// the shops before it: nothing changes when one is refused, and the error names its place.
-pub fn set_shops(
-    accounts: &mut [Account],
-    name: &str,
-    shops: &[String],
-) -> Result<(), (usize, NameError)> {
-    find(accounts, name).map_err(|error| (0, error))?;
-    let mut checked: Vec<Account> = accounts
-        .iter()
-        .filter(|account| account.name != name)
-        .cloned()
+/// The accounts after one **Save**: those `deleted` gone, whose shops are asked about again, then each
+/// of `edits` in its account's place, the new ones last. An account neither names stays as it is. The
+/// names are checked as they all end up, so a name or a shop may go from one account to another; the
+/// error names the account or the shop it is about.
+pub fn edited_accounts(
+    accounts: &[Account],
+    edits: &[AccountEdit],
+    deleted: &[String],
+) -> Result<Vec<Account>, (String, NameError)> {
+    let kept: Vec<&Account> = (accounts.iter())
+        .filter(|account| !deleted.contains(&account.name))
         .collect();
-    checked.push(Account {
-        name: name.to_string(),
-        shops: Vec::new(),
-    });
-    for (at, shop) in shops.iter().enumerate() {
-        check_shop_name(shop, &checked).map_err(|error| (at, error))?;
-        checked
-            .last_mut()
-            .expect("the account pushed above")
-            .shops
-            .push(shop.trim().to_string());
+    let mut wanted: Vec<Account> = kept.iter().map(|account| (*account).clone()).collect();
+    for edit in edits {
+        let account = Account {
+            name: edit.name.clone(),
+            shops: edit.shops.iter().map(|s| s.trim().to_string()).collect(),
+        };
+        match &edit.was {
+            Some(was) => {
+                let at = (kept.iter().position(|account| &account.name == was))
+                    .ok_or_else(|| (was.clone(), NameError::NoAccount))?;
+                wanted[at] = account;
+            }
+            None => wanted.push(account),
+        }
     }
-    let shops = checked.pop().expect("the account pushed above").shops;
-    find(accounts, name).map_err(|error| (0, error))?.shops = shops;
-    Ok(())
-}
-
-/// Delete the account `name`: its shops are asked about again, its saved orders are under
-/// [`NO_ACCOUNT`].
-pub fn delete_account(accounts: &mut Vec<Account>, name: &str) -> Result<(), NameError> {
-    find(accounts, name)?;
-    accounts.retain(|account| account.name != name);
-    Ok(())
-}
-
-fn find<'a>(accounts: &'a mut [Account], name: &str) -> Result<&'a mut Account, NameError> {
-    accounts
-        .iter_mut()
-        .find(|account| account.name == name)
-        .ok_or(NameError::NoAccount)
+    let mut checked: Vec<Account> = Vec::new();
+    for account in wanted {
+        check_account_name(&account.name, &checked, None)
+            .map_err(|error| (account.name.clone(), error))?;
+        checked.push(Account {
+            name: account.name,
+            shops: Vec::new(),
+        });
+        for shop in account.shops {
+            check_shop_name(&shop, &checked).map_err(|error| (shop.clone(), error))?;
+            let last = checked.last_mut().expect("the account pushed above");
+            last.shops.push(shop);
+        }
+    }
+    Ok(checked)
 }
 
 /// The account whose listed shop a label shows: the longest name found, then the one listed first.

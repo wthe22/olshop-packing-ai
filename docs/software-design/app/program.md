@@ -31,8 +31,8 @@
 | `account_summary(day, batch, account)` | Write a batch's [summary of one account](../labels/summary-pdf.md#one-account), check it, then the window opens it | Its path, or the verifier's findings |
 | `reminders_list()` / `reminder_add(order_id, notes)` / `reminder_edit(was, order_id, notes)` / `reminder_delete(order_id)` | The [Reminders](../ui/reminders.md) page: `app.toml` read, or read again and written under the lock, on its own thread | The lines, each with where its order is printed |
 | `reminders_look(order_ids)` | These reminders' orders looked for on the dates each is for, newest first, on its own thread, and where each is written into `app.toml` | The lines |
-| `accounts_list()` | The [Accounts](../ui/accounts.md) screen: each account with its shops | The accounts |
-| `account_new(name)` / `account_rename(name, new_name)` / `account_delete(name)` / `account_set_shops(name, shops)` | **+ New account**, **Rename**, **Delete**, **Save** of its shops: `config.toml` read again and written under the lock ([accounts](accounts.md#names)) | The accounts as written, or why it is refused |
+| `accounts_list()` | The [Shops](../ui/shops.md) page: each account with its shops | The accounts |
+| `accounts_save(edits, deleted)` | **Save** of its *Accounts* tab: the accounts changed or new, each with the name it had, and the names of those deleted; `config.toml` read again and written once under the lock ([accounts](accounts.md#names)) | The accounts as written, or the name refused and why |
 | `rules_list()` / `rules_load(rule)` / `rules_check(rule, groups)` / `rules_save(rule, groups)` | The Sort rules screen ([rules file](../rules-file/README.md)); a save rebuilds the open draft's plan | Rules on or off, the file and the couriers; groups; errors with line and column; live counts on the open draft |
 | `rules_check_text(text)` / `rules_save_text(text)` | *Edit file as text* | The first check that fails, with its line and column |
 | `rule_new(name, copy_from)` / `rule_rename(rule, name)` / `rule_enable(rule, enabled)` / `rule_delete(rule)` | **+ New rule**, **Rename**, the rule's switch (the draft's plan stays as it is), **Delete** | — |

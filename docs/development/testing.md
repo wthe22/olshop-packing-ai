@@ -20,7 +20,7 @@ in the rules; a saved order found and a lost output written again; **Open** writ
 summary again; the panel's dates with their orders; *Keep the last copies* and a repeat left out whole saved;
 a sort rule saved with the file's comments kept and the open plan following it; a changed file accepted or
 kept read only, and a deleted `orders.csv` named and read again from the labels through the commands; the
-Accounts screen: an account made, renamed, given shops and deleted in `config.toml`; Archive, and read-only
+Shops page: accounts made, renamed, given shops and deleted in `config.toml` by one save, a refused one writing nothing; Archive, and read-only
 archiving nothing; the Delete output PDFs number written into `app.toml`, and moved there from a `config.toml`
 of 1.x, also after a stop between the two; the Reminders page's commands (`reminders/tests.rs`), and a
 batch's reminders on Sort, then on its Day card
@@ -36,8 +36,9 @@ only where orders differ, then checked again, no check or second fix while it ru
 read-only, the sort rules and a date to fix unfolded); Print, the Sent
 mark's ✕ and the printed tick; the Day card's left-out lines; Search (the boxes as filter text,
 the rows, a click that opens details and a drag or double click that does not, the
-courier list, **Open** on an order, an index still being built asked again); the Accounts screen (a
-rename or a shop refused, a delete asked first, the shop prompt's rows); repeated orders (the copies left out by file, a
+courier list, **Open** on an order, an index still being built asked again); the Shops page (every
+change written by one Save, a wrong name or shop told under its box, a delete asked at Save, the separators; the shop
+prompt's rows); repeated orders (the copies left out by file, a
 changed order waiting for its pick and *Continue* once it has one, files with the same orders
 one warning for the pair, struck once one is taken off, the Sort screen's list of copies left out, the file lines, the route file
 list → Sort → *Change* → file list); the sort rule preselected, the Sort rules screen's

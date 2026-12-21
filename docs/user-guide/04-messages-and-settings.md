@@ -55,7 +55,7 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
 - **Check data** — **View** opens the page that checks every date's orders against their labels and
   fixes the ones that differ, and the label orders saved before v0.10
   ([Checking a date's data](03-changes.md#checking-a-dates-data)).
-- The accounts and their shops are on the **Accounts** screen ([Accounts](03-changes.md#accounts)), not here.
+- The accounts and their shops are on the **Shops** page ([Shops](03-changes.md#shops)), not here.
 - How labels are read is on **Parse rules** in the title bar, a tab each: **Couriers**, A–Z with each
   one's *Courier ID* (rename one, **Delete**, grey while a sort rule picks it; **New courier**, its name and
   its ID only, its label profiles added after); **Label profiles**, each courier with its

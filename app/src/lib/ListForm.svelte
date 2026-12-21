@@ -1,12 +1,12 @@
 <script lang="ts">
   // A list of the Parse rules page (parse-rules.md), edited in place in its tab: its rows, and the foot
   // band with *Unsaved changes*, **Reset** and **Save**. The Order ID and the ship-by date are rules
-  // tried in order (`RuleRows`), the packing list a box each heading, the separators of item names a box each, the images that are not couriers
+  // tried in order (`RuleRows`), the packing list a box each heading, the images that are not couriers
   // their hashes (`LogoRows`, opened from the label profiles' list). Empty rows are left out; sending
   // is the caller's, and an error it gives back is shown over the foot. Read-only, every box and button
   // is off. The caller draws it anew after **Save** and **Reset**, which puts it back as the file has it.
   import { untrack } from "svelte";
-  import type { IdRule, ItemNamesEdit, ListEdit, ListKind, Logo, LogoTarget, ShipByRule } from "./api/parseRules";
+  import type { IdRule, ListEdit, ListKind, Logo, LogoTarget, ShipByRule } from "./api/parseRules";
   import type { LogoAnswer } from "./api/batch";
   import { fits } from "./courierForm";
   import { access } from "./readOnly.svelte";
@@ -29,7 +29,7 @@
     targets = [],
     onMove = null,
   }: {
-    kind: ListKind | "item_names";
+    kind: ListKind;
     // The list as written now: the one of `kind` is used.
     words?: string[];
     orderIds?: IdRule[];
@@ -38,7 +38,7 @@
     // Whether the rows differ from the list as written.
     dirty?: boolean;
     // The error to show, or null when it was written.
-    onSubmit: (edit: ListEdit | ItemNamesEdit) => Promise<string | null>;
+    onSubmit: (edit: ListEdit) => Promise<string | null>;
     onReset: () => void;
     // Esc: the form left, where it opens beside a list.
     onLeave?: () => void;
@@ -54,11 +54,10 @@
   let error = $state<string | null>(null);
   let busy = $state(false);
 
-  function edit(): ListEdit | ItemNamesEdit {
+  function edit(): ListEdit {
     if (kind === "order_id") return { kind, entries: idRules(rows) };
     if (kind === "ship_by") return { kind, entries: shipByRules(rows) };
     if (kind === "not_courier") return { kind, entries: logoEntries(logos) };
-    if (kind === "item_names") return { kind, entries: words.filter((word) => word !== "") };
     return { kind, entries: [...words] };
   }
   const opened = JSON.stringify(untrack(edit));
@@ -100,12 +99,8 @@
   }}
 >
   <fieldset class="fields" disabled={access.readOnly}>
-    {#if kind === "item_names"}
-      <span class="strong">{t.separators}</span>
-      {#if words.length === 0}<span class="note">{t.noSeparators}</span>{/if}
-    {/if}
-    {#if kind === "packing_list" || kind === "item_names"}
-      <ListBoxes bind:entries={words} label={t.lists[kind].title} quoted={kind === "item_names"} />
+    {#if kind === "packing_list"}
+      <ListBoxes bind:entries={words} label={t.lists[kind].title} />
     {:else if kind === "not_courier"}
       <span class="note">{t.lists[kind].hint}</span>
       <LogoRows bind:rows={logos} {targets} {onMove} />
@@ -138,10 +133,6 @@
     min-width: 0;
     margin: 0;
     border: none;
-  }
-
-  .strong {
-    font-weight: 600;
   }
 
   .note {

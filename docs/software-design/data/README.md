@@ -113,7 +113,7 @@ Reminder {
 | `{batch} Input {pdf} {short hash}.pdf` | Inputs | Copied into the working folder at save, moved in after the switch; taken out by an undo | Reading, amend, Check data's **Check** and **Fix**, the migration, a missing output, the verifier |
 | The group PDFs | Outputs | Made in the working folder, verified, moved in after the switch | Printing |
 | `parser.toml` | The owner's parser rules | The owner, the logo prompt | Reading labels; a saved batch keeps what it used |
-| `config.toml` | The accounts and the sort rules | The owner, the Sort rules screen, the Accounts screen, the shop prompt | Planning, and an order's account when it is shown ([accounts](../app/accounts.md#the-account-of-an-order)); a saved batch keeps its own copy of the rule it used |
+| `config.toml` | The accounts and the sort rules | The owner, the Sort rules screen, the Shops page, the shop prompt | Planning, and an order's account when it is shown ([accounts](../app/accounts.md#the-account-of-an-order)); a saved batch keeps its own copy of the rule it used |
 | `app.toml` | A setting and the reminders | Settings, the Reminders page, and each change that prints an order a reminder names ([04 Save](../workflow/04-save.md#15-move-the-rest-in)) | The cleanup at start; the Reminders, Sort and Day screens |
 | `packing-app.toml` (beside the program) | Preferences | First start, Settings | Finding the data folder; the theme |
 

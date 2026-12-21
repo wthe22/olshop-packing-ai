@@ -16,7 +16,7 @@ How to write an entry (the tests check the form):
   - `No longer opens <version> and older` when this version stops reading the data of an older one.
 - Under it, a `### <area>` heading for each page or output the build changed, in this order: Start, Day
   screen, Reading labels, Sort screen, Group PDFs, Batch and day summary, Stats page, Summary PDFs,
-  Search, Reminders, Accounts, Sort rules, Parse rules, Settings, PDF viewer, Changelog, Data files, Whole app.
+  Search, Reminders, Shops, Sort rules, Parse rules, Settings, PDF viewer, Changelog, Data files, Whole app.
 - Under an area, one `- [Kind] Headline` line per change: what the owner sees, in plain words, short,
   without a full stop. The kind is one of New (added), Improved (works better), Fixed (a fault put right),
   Changed (works differently than before) or Removed (taken out). Add `To do` (`[New, To do]`) when the

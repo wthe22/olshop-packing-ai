@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The screens that open over the current one: Search, Stats, Reminders, Accounts, Sort rules, Parse rules, Settings, Archive, and
+  // The screens that open over the current one: Search, Stats, Reminders, Shops, Sort rules, Parse rules, Settings, Archive, and
   // Check data and the changelog (whose Close returns to Settings), in the shared
   // frame with their titles, each as wide as its content needs and centred on a big window. An open
   // draft is kept; whether it shows is the shell's own state.
@@ -11,7 +11,7 @@
   import SortRulesScreen from "./SortRulesScreen.svelte";
   import ParseRulesScreen from "./ParseRulesScreen.svelte";
   import SettingsScreen from "./SettingsScreen.svelte";
-  import AccountsScreen from "./AccountsScreen.svelte";
+  import ShopsScreen from "./ShopsScreen.svelte";
   import ArchiveScreen from "./ArchiveScreen.svelte";
   import ChangelogScreen from "./ChangelogScreen.svelte";
   import CheckDataScreen from "./CheckDataScreen.svelte";
@@ -41,9 +41,9 @@
   <Overlay title={texts.reminders.title} width="var(--panel-wide)" onClose={shell.closeOverlay}>
     <RemindersScreen {shell} />
   </Overlay>
-{:else if shell.overlay === "accounts"}
-  <Overlay title={texts.accounts.title} width="var(--panel-narrow)" onClose={shell.closeOverlay}>
-    <AccountsScreen />
+{:else if shell.overlay === "shops"}
+  <Overlay title={texts.shopsPage.title} width="52rem" onClose={shell.closeOverlay}>
+    <ShopsScreen onSaved={() => void Promise.all([shell.refreshPlan(), shell.refreshOverview()])} />
   </Overlay>
 {:else if shell.overlay === "sort-rules"}
   <!-- As wide as a group's widest boxes, so on a wide screen its buttons stay by them. -->
@@ -57,7 +57,7 @@
 {:else if shell.overlay === "parse-rules"}
   <!-- As wide as the list beside a form at its widest, so on a wide screen a form's buttons stay by it. -->
   <Overlay title={texts.parseRules.title} width="88rem" onClose={shell.closeOverlay}>
-    <ParseRulesScreen onItemNames={() => void Promise.all([shell.refreshPlan(), shell.refreshOverview()])} />
+    <ParseRulesScreen />
   </Overlay>
 {:else if shell.overlay === "settings"}
   <Overlay title={texts.settings.title} width="var(--panel-narrow)" onClose={shell.closeOverlay}>

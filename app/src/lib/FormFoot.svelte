@@ -1,0 +1,42 @@
+<script lang="ts">
+  // The foot band of a form of the Shops page: *Unsaved changes*, **Reset** and **Save**, as on Parse rules,
+  // over it why the form was not written, and beside **Save** why it is off while a box is wrong.
+  import { texts } from "../texts";
+  import { access } from "./readOnly.svelte";
+
+  let {
+    dirty,
+    wrong = null,
+    error,
+    onReset,
+  }: {
+    dirty: boolean;
+    // What is wrong with the first box that is; null when every box is right.
+    wrong?: string | null;
+    error: string | null;
+    onReset: () => void;
+  } = $props();
+
+  const words = texts.parseRules;
+</script>
+
+{#if error}<p class="refused">{error}</p>{/if}
+<div class="foot">
+  <span class="grow"></span>
+  {#if dirty && wrong}<span class="wrong">{wrong}</span>{:else if dirty}<span class="unsaved">{words.unsaved}</span>{/if}
+  <button type="button" disabled={!dirty || access.readOnly} onclick={onReset}>{words.reset}</button>
+  <button
+    class="primary"
+    type="submit"
+    disabled={!dirty || wrong !== null || access.readOnly}
+    title={!dirty ? words.nothingChanged : wrong !== null ? words.notReady : undefined}>{texts.couriers.save}</button
+  >
+</div>
+
+<style>
+  .wrong {
+    margin-right: 0.5rem;
+    color: var(--danger);
+    font-size: 0.9rem;
+  }
+</style>

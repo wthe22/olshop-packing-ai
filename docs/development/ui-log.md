@@ -21,7 +21,7 @@ a review. **Why a look was needed:**
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
-| [Item name separators](#item-name-separators) | 0.11 | 2 | job | To move from Parse rules to the Accounts page, renamed Shops: drawn 2026-12-21, waits for the owner's yes |
+| [Item name separators](#item-name-separators) | 0.11 | 3 | job | On the page **Shops** (was Accounts), a tab each for *Accounts* and *Item names*: built 2026-12-21, waits for the owner's look |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
@@ -82,6 +82,20 @@ accounts ui can also be reworked/simplified for this"*.
 - The reviewer's pass: fixed, a rename without its line about the saved orders, both lines of explanation, two
   shops side by side in one width and stacked in the other, **Delete** far from its account. Not taken: the quote
   marks at the box's edges, which hide the space at the end.
+
+Look 3 (2026-12-21), on the drawing: *"for shops, i want tabs for each scope instead of stacking everything below.
+so like parse rules gets its own tabs inside it. one for accounts, one for items, for now"*.
+
+- Cause: job. The agent put both parts under each other because both are short; the owner reads one scope at a
+  time, as on Parse rules.
+- Built: **Shops** with the tabs *Accounts* and *Item names*, each its own form with **Reset** and **Save**;
+  *Item names* off Parse rules. The accounts are the drawing's table. The agent's: **Delete** waits for **Save**
+  as every other change does, and the question comes there.
+- The reviewer's pass: fixed, why **Save** is off could be out of sight (now in the foot), a wrong box had no red
+  edge, a new row opened behind the foot, the rename's line broke in two, the separator's spaces were not told
+  from its quote marks (now tinted), the line on *Item names* said four things. Not taken: **+ Add shop** at the
+  account's first line, as it adds under the last shop; the panel's height and the gap at its right, which every
+  page has.
 
 ## Reminders
 

@@ -62,9 +62,6 @@ export type ListEdit =
 
 export type ListKind = ListEdit["kind"];
 
-// The separators of item names, a list of the page that is kept in `config.toml` (`api/itemNames`).
-export type ItemNamesEdit = { kind: "item_names"; entries: string[] };
-
 export const parseRules = (): Promise<ParseRules> => invoke("parse_rules");
 
 export const writeList = (edit: ListEdit): Promise<ParseRules> => invoke("parse_list_write", { edit });

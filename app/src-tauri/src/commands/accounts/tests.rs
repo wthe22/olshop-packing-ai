@@ -1,4 +1,3 @@
-use packing_engine::accounts::{create_account, delete_account, rename_account, set_shops};
 use testkit::TempDir;
 
 use super::*;
@@ -14,36 +13,31 @@ fn started(tag: &str) -> (TempDir, AppState) {
 }
 
 #[test]
-fn accounts_are_made_renamed_given_shops_and_deleted_in_the_settings_file() {
+fn one_save_writes_every_change_and_a_refused_one_nothing() {
     let _guard = testkit::pdfium_lock();
     let (_program, state) = started("app-accounts");
-    change(&state, |accounts| {
-        create_account(accounts, "Toko Alfa").map_err(told)
-    })
-    .unwrap();
-    change(&state, |accounts| {
-        create_account(accounts, "Toko Beta").map_err(told)
-    })
-    .unwrap();
-    let refused = change(&state, |accounts| {
-        create_account(accounts, "toko alfa").map_err(told)
-    });
-    assert_eq!(refused, Err("Another account has that name.".to_string()));
+    let edit = |was: Option<&str>, name: &str, shops: &[&str]| AccountEdit {
+        was: was.map(str::to_string),
+        name: name.into(),
+        shops: shops.iter().map(|shop| shop.to_string()).collect(),
+    };
+    let alfa = edit(None, "Toko Alfa", &["Toko Alfa", "Alfa Official"]);
+    save(&state, &[alfa, edit(None, "Toko Beta", &[])], &[]).unwrap();
+    let refused = save(
+        &state,
+        &[edit(None, "toko alfa", &[])],
+        &["Toko Beta".into()],
+    );
+    assert_eq!(
+        refused,
+        Err("toko alfa: another account has that name.".to_string())
+    );
+    assert_eq!(settings::accounts(state.program()).unwrap().len(), 2);
 
-    let shops = vec!["Toko Alfa".to_string(), "Alfa Official".to_string()];
-    change(&state, |accounts| {
-        set_shops(accounts, "Toko Alfa", &shops).map_err(|(_, error)| told(error))
-    })
-    .unwrap();
-    change(&state, |accounts| {
-        rename_account(accounts, "Toko Beta", "Toko Gamma").map_err(told)
-    })
-    .unwrap();
-    let written = change(&state, |accounts| {
-        delete_account(accounts, "Toko Gamma").map_err(told)
-    })
-    .unwrap();
+    let renamed = edit(Some("Toko Alfa"), "Toko Gamma", &["Alfa Official"]);
+    let written = save(&state, &[renamed], &["Toko Beta".into()]).unwrap();
     assert_eq!(written, settings::accounts(state.program()).unwrap());
     assert_eq!(written.len(), 1);
-    assert_eq!(written[0].shops, shops);
+    assert_eq!(written[0].name, "Toko Gamma");
+    assert_eq!(written[0].shops, ["Alfa Official"]);
 }

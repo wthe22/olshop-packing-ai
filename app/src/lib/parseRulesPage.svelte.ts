@@ -18,20 +18,18 @@ import {
   moveLogo,
   parseRules,
   writeList,
-  type ItemNamesEdit,
   type ListEdit,
   type ListKind,
   type LogoTarget,
   type ParseRules,
   type Profile,
 } from "./api/parseRules";
-import { itemNameSeparators, setItemNameSeparators } from "./api/itemNames";
 import { confirmBox } from "./confirm.svelte";
 import type { PickGroup } from "./PickList.svelte";
 import type { LogoAnswer } from "./api/batch";
 import { texts } from "../texts";
 
-export type Tab = "couriers" | "profiles" | Exclude<ListKind, "not_courier"> | "item_names";
+export type Tab = "couriers" | "profiles" | Exclude<ListKind, "not_courier">;
 
 export type Mode = "view" | "edit";
 
@@ -44,7 +42,7 @@ const NOT_COURIERS = "\nnot-couriers";
 // The rules as the page shows them: the couriers A–Z, wherever the file has them.
 const shown = (rules: ParseRules): ParseRules => ({ ...rules, couriers: [...rules.couriers].sort(byName) });
 
-export const tabs: Tab[] = ["couriers", "profiles", "order_id", "ship_by", "packing_list", "item_names"];
+export const tabs: Tab[] = ["couriers", "profiles", "order_id", "ship_by", "packing_list"];
 
 // What a new profile's form starts from.
 export const newProfile = (courier: string): Profile => ({
@@ -57,12 +55,7 @@ export const newProfile = (courier: string): Profile => ({
 });
 
 export class ParseRulesPage {
-  // `onItemNames`: the separators were written, and the names on the screen under the page follow.
-  constructor(private onItemNames: () => void = () => {}) {}
-
   rules = $state<ParseRules | null>(null);
-  // The separators of item names, of `config.toml`.
-  separators = $state<string[]>([]);
   // Why the rules could not be read or written; null when they were.
   error = $state<string | null>(null);
   tab = $state<Tab>("couriers");
@@ -269,9 +262,7 @@ export class ParseRulesPage {
 
   load = async () => {
     try {
-      const [rules, separators] = await Promise.all([parseRules(), itemNameSeparators()]);
-      this.separators = separators;
-      this.rules = shown(rules);
+      this.rules = shown(await parseRules());
       this.error = null;
     } catch (e) {
       this.error = String(e);
@@ -308,17 +299,7 @@ export class ParseRulesPage {
     );
   };
 
-  saveList = async (edit: ListEdit | ItemNamesEdit): Promise<string | null> => {
-    if (edit.kind !== "item_names") return this.staying(() => writeList(edit), () => {});
-    try {
-      this.separators = await setItemNameSeparators(edit.entries);
-    } catch (e) {
-      return String(e);
-    }
-    this.resetList();
-    this.onItemNames();
-    return null;
-  };
+  saveList = async (edit: ListEdit): Promise<string | null> => this.staying(() => writeList(edit), () => {});
 
   // A list's **Reset**: drawn again as the file has it.
   resetList = () => {

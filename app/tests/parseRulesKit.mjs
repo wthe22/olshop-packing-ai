@@ -65,15 +65,9 @@ export function rules() {
 // and name.
 export function backend(start = rules()) {
   let now = start;
-  let separators = [" | "];
   const same = (p, courier, name) => p.courier_code === courier && p.name === name;
   const calls = useBackend({
     parse_rules: () => now,
-    item_name_separators: () => separators,
-    set_item_name_separators: ({ separators: list }) => {
-      if (list.some((text) => text.trim() === "")) throw "Not saved: a separator cannot be empty or only spaces.";
-      return (separators = list);
-    },
     courier_rename: ({ code, name }) =>
       (now = { ...now, couriers: now.couriers.map((c) => (c.code === code ? { ...c, name } : c)) }),
     courier_add: ({ edit }) =>

@@ -34,7 +34,7 @@ export type OverlayId =
   | "search"
   | "summary"
   | "reminders"
-  | "accounts"
+  | "shops"
   | "sort-rules"
   | "parse-rules"
   | "settings"
@@ -370,7 +370,7 @@ export class Shell {
     this.panelShown = !this.panelShown;
   };
 
-  // *Search*, *Summary*, *Reminders*, *Accounts*, *Sort rules*, *Settings*, the Archive page and the changelog
+  // *Search*, *Summary*, *Reminders*, *Shops*, *Sort rules*, *Settings*, the Archive page and the changelog
   // open over the current screen.
   navigate = (id: OverlayId) => {
     this.overlay = id;

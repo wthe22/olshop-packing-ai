@@ -1,4 +1,4 @@
-//! The Accounts screen's and the shop prompt's changes written into `config.toml`
+//! The Shops page's and the shop prompt's changes written into `config.toml`
 //! (rules-file/config.md): the file's accounts replaced, everything else in it kept as it is. An
 //! account keeps its table, so a key this version does not know and the owner's comments stay.
 

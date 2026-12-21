@@ -1,124 +1,18 @@
-// The Accounts screen against a faked back end: the shop checks, the screen's commands (new,
-// rename, delete, save, the discard question), and the pure choices that follow from accounts
-// elsewhere (the shop prompt's answer, the Day summary menu, the Account box's value). No window
-// opens and nothing is written.
+// The pure choices that follow from the accounts: the shop prompt's answer, the Day summary menu, the
+// Account box's value. No window opens and nothing is written.
 //
 // Run in `app/`: `npm test`.
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend } from "./backend.mjs";
-import { answerQuestions } from "./answers.mjs";
 import { texts } from "../src/texts.ts";
 
-const { AccountsState } = await import("../src/lib/accountsState.svelte.ts");
-const { listedElsewhere, shopProblems, shopsChanged } = await import("../src/lib/shops.ts");
 const { accountRows, canContinue, choiceOf, listOf, shopAnswer, valueOf } = await import(
   "../src/lib/shopPrompt.ts"
 );
 const { accountsOf } = await import("../src/lib/dayAccounts.ts");
 const { accountValue } = await import("../src/lib/conditions.ts");
-
-const alfa = { name: "Toko Alfa", shops: ["Toko Alfa", "Toko Alfa Official"] };
-const beta = { name: "Toko Beta", shops: ["Toko Beta"] };
-
-test("a shop is checked against the list and the other accounts, spaces and case ignored", () => {
-  const others = listedElsewhere([alfa, beta], "Toko Alfa");
-  assert.deepEqual(others, [{ shop: "Toko Beta", account: "Toko Beta" }]);
-  assert.deepEqual(
-    shopProblems(["Toko Alfa", " ", "toko  ALFA", "tokobeta", "Toko Gamma"], others),
-    [null, { kind: "empty" }, { kind: "twice" }, { kind: "other", account: "Toko Beta" }, null],
-  );
-  assert.equal(listedElsewhere([alfa], null).length, 2, "no account shown: every shop is elsewhere");
-  assert.equal(shopsChanged(alfa.shops, [" Toko Alfa ", "Toko Alfa Official"]), false);
-  assert.equal(shopsChanged(alfa.shops, ["Toko Alfa"]), true);
-  assert.equal(shopsChanged([], [""]), true, "an added empty field is a change");
-  assert.equal(texts.accounts.problem({ kind: "other", account: "Toko Beta" }), "Toko Beta already lists this shop.");
-  assert.equal(texts.accounts.problem({ kind: "twice" }), "This shop is listed twice.");
-  assert.equal(texts.accounts.problem({ kind: "empty" }), "A shop needs a name.");
-});
-
-test("the screen opens on the first account and keeps edits until the owner discards them", async () => {
-  let yes = false;
-  const asked = answerQuestions(() => yes);
-  useBackend({
-    accounts_list: () => [alfa, beta],
-  });
-  const screen = new AccountsState();
-  await screen.load();
-  assert.equal(screen.current, "Toko Alfa");
-  assert.deepEqual(screen.names, alfa.shops);
-  assert.equal(screen.dirty, false);
-
-  screen.addShop();
-  screen.names[2] = "Toko Beta";
-  assert.equal(screen.dirty, true);
-  assert.equal(screen.blocked, texts.accounts.problem({ kind: "other", account: "Toko Beta" }), "Save is off with the reason");
-
-  await screen.select("Toko Beta");
-  assert.deepEqual(asked, [texts.accounts.askDiscard("Toko Alfa")]);
-  assert.equal(screen.current, "Toko Alfa", "a refused discard stays");
-  assert.equal(await screen.startNew(), false);
-
-  yes = true;
-  await screen.select("Toko Beta");
-  assert.deepEqual([screen.current, screen.names, screen.dirty], ["Toko Beta", beta.shops, false]);
-  assert.equal(await screen.startNew(), true, "nothing unsaved: no question");
-});
-
-test("new, rename, save and delete use the accounts as written, and a refusal is told", async () => {
-  let accounts = [alfa];
-  const calls = useBackend({
-    accounts_list: () => accounts,
-    account_new: ({ name }) => {
-      if (name === "Toko Alfa") throw "An account with this name is already there.";
-      accounts = [...accounts, { name, shops: [] }];
-      return accounts;
-    },
-    account_rename: ({ from, to }) => {
-      accounts = accounts.map((account) => (account.name === from ? { ...account, name: to } : account));
-      return accounts;
-    },
-    account_set_shops: ({ account, shops }) => {
-      if (shops.includes("Toko Rusak")) throw "Toko Rusak: not a shop name.";
-      accounts = accounts.map((one) => (one.name === account ? { ...one, shops } : one));
-      return accounts;
-    },
-    account_delete: ({ name }) => {
-      accounts = accounts.filter((account) => account.name !== name);
-      return accounts;
-    },
-  });
-  answerQuestions(() => true);
-  const screen = new AccountsState();
-  await screen.load();
-
-  assert.equal(await screen.create("Toko Alfa"), "An account with this name is already there.");
-  assert.equal(await screen.create("Toko Beta"), null);
-  assert.deepEqual([screen.current, screen.names], ["Toko Beta", []], "the new account is shown, with no shop");
-
-  screen.addShop();
-  screen.names[0] = " Toko Beta ";
-  await screen.saveShops();
-  assert.deepEqual(calls.find((call) => call.command === "account_set_shops").args, { account: "Toko Beta", shops: ["Toko Beta"] });
-  assert.equal(screen.dirty, false);
-
-  screen.addShop();
-  screen.names[1] = "Toko Rusak";
-  await screen.saveShops();
-  assert.equal(screen.refused, "Toko Rusak: not a shop name.");
-  screen.cancelShops();
-  assert.deepEqual([screen.names, screen.refused], [["Toko Beta"], null]);
-
-  assert.equal(await screen.rename("Toko Gamma"), null);
-  assert.deepEqual([screen.current, screen.names], ["Toko Gamma", ["Toko Beta"]]);
-
-  await screen.remove();
-  assert.deepEqual([screen.current, screen.accounts.map((account) => account.name)], ["Toko Alfa", ["Toko Alfa"]]);
-  await screen.remove();
-  assert.deepEqual([screen.current, screen.account], [null, null], "no account left");
-});
 
 test("the account question needs an account on every row and answers by row", () => {
   const view = {

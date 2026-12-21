@@ -34,8 +34,8 @@ The first time, the app asks **Where should Packing keep its data?**
 
 Nothing more is asked: the Day screen of today opens. An **account** is one shop owner's shops: a name and
 the shop names its labels are sent by. The app learns them when labels are first read
-([The shop prompt](02-a-day.md#the-shop-prompt)); they can also be made ahead on the **Accounts** screen
-([Accounts](03-changes.md#accounts)). The data folder holds one folder per date, for every account.
+([The shop prompt](02-a-day.md#the-shop-prompt)); they can also be made ahead on the **Shops** page
+([Shops](03-changes.md#shops)). The data folder holds one folder per date, for every account.
 
 ## Several PCs on one data folder
 

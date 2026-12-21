@@ -1,6 +1,5 @@
 <script lang="ts">
-  // Parse rules (parse-rules.md): every part of the data folder's `parser.toml`, and the separators of
-  // item names, a tab each. The
+  // Parse rules (parse-rules.md): every part of the data folder's `parser.toml`, a tab each. The
   // couriers and the label profiles are viewed as tables, their text free to select and copy, or
   // edited (**View** / **Edit** over them): a form in the table's place, never over the page, with
   // the list of them beside it to open another in one press. A viewed table has no button: adding is
@@ -23,9 +22,7 @@
   const t = texts.parseRules;
   const courierWords = texts.couriers;
   const profileWords = texts.profiles;
-  // The separators of item names were written.
-  let { onItemNames = () => {} }: { onItemNames?: () => void } = $props();
-  const page = new ParseRulesPage(() => onItemNames());
+  const page = new ParseRulesPage();
   // The height of the bar of tabs, under which the list beside a form and the table's heads stay.
   let bar = $state(0);
 
@@ -39,7 +36,6 @@
     order_id: t.orderId,
     ship_by: t.shipBy,
     packing_list: t.packingList,
-    item_names: t.itemNames,
   };
   // The tabs viewed or edited; the lists are always their forms.
   const tables: Tab[] = ["couriers", "profiles"];
@@ -50,7 +46,6 @@
     order_id: t.lists.order_id.hint,
     ship_by: t.lists.ship_by.hint,
     packing_list: t.lists.packing_list.hint,
-    item_names: t.lists.item_names.hint,
   };
 </script>
 
@@ -222,11 +217,11 @@
         </div>
       {/if}
     {:else}
-      {@const kind = page.tab as ListKind | "item_names"}
+      {@const kind = page.tab as ListKind}
       {#key `${kind} ${page.drawn}`}
         <ListForm
           {kind}
-          words={kind === "item_names" ? page.separators : rules.packing_list}
+          words={rules.packing_list}
           orderIds={rules.order_ids}
           shipBy={rules.ship_by}
           bind:dirty={page.dirty}

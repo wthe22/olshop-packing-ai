@@ -34,9 +34,9 @@ name = "Toko Beta"
 shops = ["Toko Beta"]
 ```
 
-- Written by the Accounts screen ([Accounts](../ui/accounts.md)) and by the shop prompt, under the data
+- Written by the [Shops](../ui/shops.md) page and by the shop prompt, under the data
   folder's lock, each write reading the file again first so another copy's change is kept. Read when labels
-  are read and by the Accounts screen; never to decide what a saved date holds.
+  are read and by the Shops page; never to decide what a saved date holds.
 - It travels with the data folder: every copy that uses the folder shares the list ([D-APP-30](../decisions/app-features.md)),
   and a data folder given to another PC brings its accounts.
 
@@ -71,7 +71,7 @@ shops = ["Toko Beta"]
 
 ## Creating, renaming and deleting
 
-- **+ New account** on the Accounts screen, or **New account** in the shop prompt, adds an account with that
+- **+ New account** on the Shops page, or **New account** in the shop prompt, adds an account with that
   name (and the shop, from the prompt).
 - **Rename** changes the name of the account of every order of its shops, saved ones too.
 - **Delete** (asked first) removes the account and its shop names from the accounts file. Its saved orders

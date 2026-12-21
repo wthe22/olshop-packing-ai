@@ -166,10 +166,10 @@ try {
   await wait(400);
   await picture("06-search.png");
 
-  await click("Accounts");
+  await click("Shops");
   await until(shows("+ Add shop"));
   await wait(800);
-  await picture("11-accounts.png");
+  await picture("11-shops.png");
 
   await click("Sort rules");
   await until(shows("Order matters"));
