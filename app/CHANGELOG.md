@@ -43,6 +43,16 @@ with the code:
 - `config.toml` 2 since 0.11.0-alpha.4
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.8 — 2026-12-21
+
+### Reading labels
+- [New] Open shows an input PDF in the app's viewer
+  Open on a file's row shows it at its first page, at any time, even while the labels are read. In a
+  finding's table the pages open the file at that page. Open with default app opens it in the PC's viewer.
+
+### PDF viewer
+- [Improved] A label page opens at its own width, also from a downloaded label file
+
 ## 0.11.0-alpha.7 — 2026-12-21
 
 ### Reading labels

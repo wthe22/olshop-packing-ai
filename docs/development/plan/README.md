@@ -9,7 +9,17 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-21)
 
-- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.7: a warning on one line for all its files; × takes the
+- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.8: an input PDF in the app's viewer on New batch.**
+  At the owner's *"can you also add the ability to view pdf at the read labels page for easier preview
+  without leaving the app"*: **Open** before × on each file shows it in the app's viewer at page 1, and
+  in a finding's table the pages open the file at that page
+  ([New batch](../../software-design/ui/new-batch.md)). At *"the 3 pdf case just move it to
+  experiments"*: the `in-three-files` and `three-way` sets are in `samples/experiments`;
+  `samples/cases` holds the 35 cases. What to try: `Packing-v0.11.0-alpha.8.7z` (or `var/Packing.exe`);
+  a read of the `samples/cases` files, **Open** on a few rows (also while the labels are read), a
+  finding's pages, then **Open with default app**. Waits for the owner's look
+  ([UI log](../ui-log.md#new-batch-the-pdf-preview)).
+- **Handoff of 2026-12-21 — v0.11.0-alpha.7: a warning on one line for all its files; × takes the
   file out of the batch; shares on Stats; a smaller summary file.** At the owner's *"i think its better if
   they are grouped (for compatible ones only, like no ship-by date, no packing list, etc.)"*: a warning is
   one line per kind naming every file that has it
@@ -23,7 +33,8 @@ The status block holds the handoffs since the last release, newest first. A rele
   order contents for now for cheap fix"*: `summary.toml` no longer copies each content's items; Stats reads
   them from `order-contents.csv`, still schema 1.0. What to try: `Packing-v0.11.0-alpha.7.7z` (or
   `var/Packing.exe`); a read of the `samples/cases` files, × on a file with a warning, a file added, and
-  **Fix** on a problem left; the three `in-three-files` files with × on each in turn; **Stats** over All
+  **Fix** on a problem left; the three `in-three-files` files of `samples/experiments` with × on each in
+  turn; **Stats** over All
   days, Items in both views and Order contents, then **Save to PDF**. Waits for the owner's look
   ([UI log](../ui-log.md#the-reads-problems-and-warnings), [Stats, the shares](../ui-log.md#stats-the-shares)).
 - **Handoff of 2026-12-20 — v0.11.0-alpha.6: each finding marked beside its files.** At the

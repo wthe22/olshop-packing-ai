@@ -199,6 +199,7 @@ test("the problems left are ignored, with no Fix; the warnings are counted, mark
   assert.ok(document.querySelector(".line .tag").textContent.endsWith("labels_1.pdf"), "its file");
   await fireEvent.click(button(texts.findings.finding({ kind: "no_tracking_id", count: 1, batches: [], left: [] })));
   assert.ok(screen.getByText("580000000000000001"));
+  assert.equal(screen.queryByRole("button", { name: "p. 2" }), null, "its pages plain text: the Sort screen opens no file");
 });
 
 test("the dates before, last under the groups: not checked, none when nothing was found, else a table that opens", async () => {

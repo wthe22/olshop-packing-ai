@@ -3,7 +3,8 @@
   // more is known of it under the kind's own head (the clues, the totals). A column every line leaves
   // empty is not drawn, but for the last, which takes the room left, so the pages stand in one place in
   // every table. A long file name is cut in the middle, so its end stays in view, and shown whole on
-  // hover, as in the copies' table. A line of a file taken off since the read is struck through.
+  // hover, as in the copies' table. A line of a file taken off since the read is struck through. On New
+  // batch (`onOpen`) the pages open the line's file in the app's viewer at the first of them.
   import type { FindingKind, FindingLine } from "./findings";
   import { texts } from "../texts";
 
@@ -11,11 +12,13 @@
     kind,
     lines,
     gone = [],
+    onOpen = null,
   }: {
     kind: FindingKind;
     lines: FindingLine[];
     // The files taken off since the read, by their place in it.
     gone?: number[];
+    onOpen?: ((line: FindingLine) => void) | null;
   } = $props();
 
   const words = texts.findings;
@@ -56,7 +59,13 @@
             >{#if start}<span class="start">{start}</span>{/if}<span class="end">{end}</span></span
           >
         </td>
-        {#if pages}<td class="page">{line.pages}</td>{/if}
+        {#if pages}
+          <td class="page">
+            {#if onOpen && line.pages}
+              <button class="link" title={words.openAt(line.firstPage)} onclick={() => onOpen(line)}>{line.pages}</button>
+            {:else}{line.pages}{/if}
+          </td>
+        {/if}
         <td>{line.detail ?? ""}</td>
       </tr>
     {/each}
@@ -104,8 +113,23 @@
     white-space: pre;
   }
 
+  /* The pages, a link to the file at the first of them. */
+  .link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .link:hover {
+    text-decoration: underline;
+  }
+
   /* A line of a file taken off: grey and struck, never colour alone. */
-  tr.gone td {
+  tr.gone td,
+  tr.gone .link {
     color: var(--text-faint);
     text-decoration: line-through;
   }

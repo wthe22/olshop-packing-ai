@@ -517,6 +517,8 @@ pub fn run() {
             commands::batch::give_courier,
             commands::batch::read_draft_again,
             commands::batch::take_off_file,
+            commands::batch::input_pdf,
+            commands::batch::open_input,
             commands::batch::try_disabled,
             commands::batch::use_disabled,
             commands::batch::enable_disabled,

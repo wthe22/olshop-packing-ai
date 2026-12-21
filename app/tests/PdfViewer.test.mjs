@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The app's PDF viewer drawn and pressed: its title, its frame at the page asked, its width from the
-// page's with a least one, **Open with default app** and its close; over another overlay (Search), Escape closes only
-// the viewer. No back end is called: the viewer's button is handed to a stand-in for the outputs.
+// page's with a least one, **Open with default app** and its close; over another overlay (Search),
+// Escape closes only the viewer. No back end is called: the PDF shown brings its own stand-in Open.
 //
 // Run in `app/`: `npm test`.
 
@@ -15,32 +15,31 @@ const { default: Overlay } = await import("../src/lib/Overlay.svelte");
 const { PdfView } = await import("../src/lib/pdfView.svelte.ts");
 const { texts } = await import("../src/texts.ts");
 
-function outputs() {
+// A label page, A6: 298 points wide, titled as the Day screen titles an output.
+function showing() {
   const opened = [];
   const viewer = new PdfView();
-  return { viewer, opened, openShown: () => opened.push(viewer.shown.file) };
+  const title = texts.day.viewerTitle("2026-10-07", "1-A Sepatu x2.pdf");
+  viewer.shown = { title, src: "blob:app/1#page=5", pageWidth: 298, openOutside: () => opened.push(title) };
+  return { viewer, opened, title };
 }
 
-// A label page, A6: 298 points wide.
-const shown = { day: "2026-10-07", file: "1-A Sepatu x2.pdf", src: "blob:app/1#page=5", pageWidth: 298 };
-
 test("nothing is drawn until an output is shown", () => {
-  const { container } = render(PdfViewer, { outputs: outputs() });
+  const { container } = render(PdfViewer, { viewer: new PdfView() });
   assert.equal(container.querySelector("iframe"), null);
 });
 
-test("the viewer shows its date and file, the frame at the page, Open with default app and the close", async () => {
-  const fake = outputs();
-  fake.viewer.shown = shown;
-  const { container } = render(PdfViewer, { outputs: fake });
-  const dialog = screen.getByRole("dialog", { name: texts.day.viewerTitle(shown.day, shown.file) });
+test("the viewer shows its title, the frame at the page, Open with default app and the close", async () => {
+  const fake = showing();
+  const { container } = render(PdfViewer, { viewer: fake.viewer });
+  const dialog = screen.getByRole("dialog", { name: fake.title });
   assert.equal(container.querySelector("iframe").getAttribute("src"), "blob:app/1#page=5");
   assert.equal(dialog.style.getPropertyValue("--width"), "max(44rem, calc(397px + 9rem))", "the page at 100 %, and room for Print");
 
   const open = screen.getByRole("button", { name: texts.day.openOutside });
   assert.equal(texts.day.openOutside, "Open with default app");
   await fireEvent.click(open);
-  assert.deepEqual(fake.opened, [shown.file], "the PC's viewer is asked; the app's stays");
+  assert.deepEqual(fake.opened, [fake.title], "the PC's viewer is asked; the app's stays");
   assert.notEqual(container.querySelector("iframe"), null);
 
   await fireEvent.click(screen.getByRole("button", { name: texts.nav.close }));
@@ -55,12 +54,11 @@ test("over Search, Escape closes the viewer only, and the viewer is drawn above 
     onClose: () => searchClosed++,
     children: createRawSnippet(() => ({ render: () => "<p>cards</p>" })),
   });
-  const fake = outputs();
-  fake.viewer.shown = shown;
-  render(PdfViewer, { outputs: fake });
+  const fake = showing();
+  render(PdfViewer, { viewer: fake.viewer });
 
   const [search, viewer] = screen.getAllByRole("dialog");
-  assert.equal(viewer.getAttribute("aria-label"), texts.day.viewerTitle(shown.day, shown.file));
+  assert.equal(viewer.getAttribute("aria-label"), fake.title);
   assert.equal(search.style.getPropertyValue("--layer"), "0");
   assert.equal(viewer.style.getPropertyValue("--layer"), "1");
 

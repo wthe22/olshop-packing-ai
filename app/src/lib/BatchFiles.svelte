@@ -47,6 +47,7 @@
     go,
     checkBefore = $bindable(),
     onAdd,
+    onOpen,
     onRemove,
     onRead,
   }: {
@@ -74,6 +75,8 @@
     // The tick beside *Read labels*: the read checks the 7 dates before too.
     checkBefore: boolean;
     onAdd: () => void;
+    // The file in the app's viewer, at any time.
+    onOpen: (file: FileCheck) => void;
     onRemove: (path: string) => void;
     onRead: () => void;
   } = $props();
@@ -153,12 +156,15 @@
           </span>
           <span class="pages">{file.pages === null ? "" : texts.newBatch.pages(file.pages)}</span>
           <span class="time">{texts.newBatch.downloaded(file.time)}</span>
-          <button
-            class="remove"
-            title={texts.newBatch.removeTitle}
-            disabled={reading !== null}
-            onclick={() => onRemove(file.path)}>{texts.newBatch.remove}</button
-          >
+          <span class="tools">
+            <button class="open" title={texts.newBatch.openTitle} onclick={() => onOpen(file)}>{texts.newBatch.open}</button>
+            <button
+              class="remove"
+              title={texts.newBatch.removeTitle}
+              disabled={reading !== null}
+              onclick={() => onRemove(file.path)}>{texts.newBatch.remove}</button
+            >
+          </span>
         </div>
         {#if helps.length > 0 && open}
           <dl class="problems">
@@ -354,6 +360,13 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* **Open**, then ×, one small button each. */
+  .tools {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .open,
   .remove {
     padding: 0.1rem 0.5rem;
   }

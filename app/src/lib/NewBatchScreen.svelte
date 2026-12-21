@@ -31,6 +31,7 @@
   import { stillListed } from "./readProblems";
   import ReadFindings from "./ReadFindings.svelte";
   import ReadSaved from "./ReadSaved.svelte";
+  import type { InputFile } from "./inputView";
   import DayTitle from "./DayTitle.svelte";
   import { texts } from "../texts";
 
@@ -48,6 +49,7 @@
     onResult,
     onContinue,
     onCancel,
+    onView,
   }: {
     // The open date, which the batch is saved into, shown over the bar; and today.
     day: string;
@@ -73,6 +75,8 @@
     onResult: (result: batch.ReadResult) => void;
     onContinue: () => void;
     onCancel: () => void;
+    // **Open** on a file's row, or a finding's pages: the file in the app's viewer, at the page.
+    onView: (file: InputFile, page: number) => void;
   } = $props();
 
   const words = texts.findings;
@@ -394,6 +398,7 @@
         lit={litMarks}
         {flash}
         onHover={(mark) => (hover = mark === null ? null : { mark })}
+        onOpen={onView}
       />
       {#if !reading}
         <ReadSaved
@@ -436,6 +441,7 @@
         }
       : null}
     onAdd={pickFiles}
+    onOpen={(file) => onView(file, 1)}
     onRemove={remove}
     onRead={read}
   />

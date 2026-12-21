@@ -3,18 +3,18 @@
 Choose the label files of this batch, then read them. The sort rule is chosen on the [Sort](sort.md#the-sort-rule) screen.
 
 ```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  Wed, 7 Oct 2026 (today)                                                               │
-│  New batch 3                                                            [Cancel]       │
-│  ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐       │
-│     Drop input PDFs here, or  [Add files]                                              │
-│  └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘       │
-│  1  10-07_11-02-10_Shipping label+Packing slip_1.pdf 200 pages downloaded 11:02    [×] │
-│  2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  57 pages downloaded 11:02    [×] │
-│  3  labels (1).pdf  Same file as file 2 ▸          57 pages downloaded 11:02       [×] │
-│  1 file cannot be read. Take it off to read the labels.                                │
-│  Selected: 3 files · 314 pages            [ ] Check the 7 dates before  [ Read labels ] │
-└────────────────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────────────┐
+│  Wed, 7 Oct 2026 (today)                                                                   │
+│  New batch 3                                                            [Cancel]           │
+│  ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐           │
+│     Drop input PDFs here, or  [Add files]                                                  │
+│  └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘           │
+│  1  10-07_11-02-10_Shipping label+Packing slip_1.pdf 200 pages downloaded 11:02 [Open] [×] │
+│  2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  57 pages downloaded 11:02 [Open] [×] │
+│  3  labels (1).pdf  Same file as file 2 ▸          57 pages downloaded 11:02    [Open] [×] │
+│  1 file cannot be read. Take it off to read the labels.                                    │
+│  Selected: 3 files · 314 pages            [ ] Check the 7 dates before  [ Read labels ]    │
+└────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **The open date** stands over the bar as on the Day screen, with *today*, or *not today* in amber: the batch
@@ -31,6 +31,13 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
   file cannot be read. Take it off to read the labels.*, and **Read labels** is grey, its tooltip saying
   why. **×** takes a file off the list, and with it only what was about that file
   ([D-UI-33](../decisions/ui-screens.md)).
+- **Open** on a file's row shows the file in the app's own viewer at its first page
+  ([D-UI-26](../decisions/ui-screens.md#d-ui-26--open-shows-a-pdf-in-the-app-with-open-to-the-pcs-viewer)),
+  titled with its name; the viewer's **Open with default app** opens it in the PC's PDF viewer. Closing
+  the viewer leaves the screen as it was: the list, the read, its findings, any line opened. **Open**
+  works at any time: while the labels are read, on a file added and not read, on a file marked, on a
+  file whose line is struck. A file gone from disk since it was added: the error line names it, and
+  nothing else changes.
 - Files are listed and read in the order they were added; the files of one drop or one choice go in by
   file name (= download time and part number). **Read labels** needs at least one file.
 - **Check the 7 dates before**, a tick beside **Read labels**, off for each new batch and each amend:
@@ -62,10 +69,10 @@ The screen stays as it is while the labels are read ([D-UI-18](../decisions/ui-s
 area and the file list stay in place, and the progress bar stands under the list.
 
 ```
-│  1  10-07_11-02-10_Shipping label+Packing slip_1.pdf 200 pages downloaded 11:02    [×] │
-│  2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  57 pages downloaded 11:02    [×] │
-│  Reading labels: page 143 of 257 (file 1 of 2)                                         │
-│  ███████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░         [Cancel]    │
+│  1  10-07_11-02-10_Shipping label+Packing slip_1.pdf 200 pages downloaded 11:02 [Open] [×] │
+│  2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  57 pages downloaded 11:02 [Open] [×] │
+│  Reading labels: page 143 of 257 (file 1 of 2)                                             │
+│  ███████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░         [Cancel]         │
 ```
 
 **Cancel** stops reading; nothing is written, and a read that stood before stays as it was. A page the app
@@ -104,18 +111,18 @@ the order they were added in. Each file shows, at one place for the whole list, 
 **Problems** card, the **Warnings** card and **Check** of the 7 dates before:
 
 ```
-│   1  10-07_11-02-10_Shipping label+Packing slip_1.pdf  W1 W2        200 pages  downloaded 11:02  [×] │
-│   2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  P1 W1 W2 W3   57 pages  …                 [×] │
-│   3  10-07_11-05-40_Shipping label+Packing slip_3.pdf  OK            57 pages  …                 [×] │
-│  ┌ Problems ──────────────────────────────────────────────────────────────────────────────────┐  │
-│  │ P1  2 pages with no Order ID ▸            [Fix]                  2 10-07_…slip_2.pdf       │  │
-│  └────────────────────────────────────────────────────────────────────────────────────────────┘  │
-│  ┌ Warnings ──────────────────────────────────────────────────────────────────────────────────┐  │
-│  │ W1  3 orders with no packing list ▸                              1 …_1.pdf  2 …_2.pdf      │  │
-│  │ W2  1 order repeated: the copy in file 2 left out ▸              1 …_1.pdf  2 …_2.pdf      │  │
-│  │ W3  1 page left out ▸                                            2 10-07_…slip_2.pdf       │  │
-│  └────────────────────────────────────────────────────────────────────────────────────────────┘  │
-│  Selected: 3 files · 314 pages   [ ] Check the 7 dates before  [Ignore and continue] [Read labels] │
+│   1  10-07_11-02-10_Shipping label+Packing slip_1.pdf  W1 W2        200 pages  downloaded 11:02 [Open] [×] │
+│   2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  P1 W1 W2 W3   57 pages  …                [Open] [×] │
+│   3  10-07_11-05-40_Shipping label+Packing slip_3.pdf  OK            57 pages  …                [Open] [×] │
+│  ┌ Problems ────────────────────────────────────────────────────────────────────────────────────────────┐  │
+│  │ P1  2 pages with no Order ID ▸            [Fix]                  2 10-07_…slip_2.pdf                 │  │
+│  └──────────────────────────────────────────────────────────────────────────────────────────────────────┘  │
+│  ┌ Warnings ────────────────────────────────────────────────────────────────────────────────────────────┐  │
+│  │ W1  3 orders with no packing list ▸                              1 …_1.pdf  2 …_2.pdf                │  │
+│  │ W2  1 order repeated: the copy in file 2 left out ▸              1 …_1.pdf  2 …_2.pdf                │  │
+│  │ W3  1 page left out ▸                                            2 10-07_…slip_2.pdf                 │  │
+│  └──────────────────────────────────────────────────────────────────────────────────────────────────────┘  │
+│  Selected: 3 files · 314 pages   [ ] Check the 7 dates before  [Ignore and continue] [Read labels]         │
 ```
 
 - **A finding is one kind for one set of files.** A problem about one file is a finding per file, as its
@@ -128,7 +135,8 @@ the order they were added in. Each file shows, at one place for the whole list, 
   file tags: the file's number and whole name, cut in the middle only where there is no room. ▸ (closed
   at first) opens the table of its pages and orders: the file, the pages, the Order ID, and what more is
   known, such as the clues or the totals; repeated orders open the copies' table of
-  [Repeated orders](duplicates.md#after-the-read).
+  [Repeated orders](duplicates.md#after-the-read). The pages of a line (*p. 3–5*) open its file in the
+  app's viewer at their first page, as **Open** does, a struck line's too.
 - **Repeated orders' words** name the files whose copies are left out: *1 order repeated: the copy in
   file 2 left out*, *2 orders repeated: the copies in file 6 left out*, *1 order repeated: the copies in
   files 6 and 7 left out*. Files that hold only orders all of them hold say *All 6 orders repeated: the
@@ -191,7 +199,8 @@ the order they were added in. Each file shows, at one place for the whole list, 
   courier or no tracking ID, under **No account**, or the first copy kept), and the Sort screen lists it as
   ignored. With none left, **Continue** stands in its place.
 - The Sort screen, which has no file list, shows the same lines with their marks and file tags, without
-  **Fix**: the problems as *Problems ignored*, then the **Warnings** card ([Sort](sort.md)).
+  **Fix** and with the pages as plain text: the problems as *Problems ignored*, then the **Warnings**
+  card ([Sort](sort.md)).
 
 ## The logo prompt
 

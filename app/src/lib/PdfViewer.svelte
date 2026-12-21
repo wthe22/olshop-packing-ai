@@ -1,13 +1,14 @@
 <script lang="ts">
-  // The app's own viewer of an output, over the current screen (Search too): the web view's PDF
-  // viewer in a frame, with its zoom, pages and search, as wide as the page at its own size and a
-  // little more, and wide enough for the web view's toolbar. **Open with default app** sends the file to the PC's PDF viewer. The state is
-  // `pdfView.svelte.ts`, the commands `dayOutputs.svelte.ts`.
-  import type { DayOutputs } from "./dayOutputs.svelte";
+  // The app's own viewer of a PDF, over the current screen (Search too): an output of the Day and
+  // Search screens, an input PDF of New batch. The web view's PDF viewer in a frame, with its zoom,
+  // pages and search, as wide as the page at its own size and a little more, and wide enough for the
+  // web view's toolbar. **Open with default app** sends the file to the PC's PDF viewer. The state is
+  // `pdfView.svelte.ts`.
+  import type { PdfView } from "./pdfView.svelte";
   import Overlay from "./Overlay.svelte";
   import { texts } from "../texts";
 
-  let { outputs }: { outputs: DayOutputs } = $props();
+  let { viewer }: { viewer: PdfView } = $props();
 
   // CSS pixels per PDF point: the web view's PDF viewer shows a page at 100 % when it fits.
   const PX_PER_POINT = 4 / 3;
@@ -21,19 +22,19 @@
   const width = (points: number) => `max(${NARROWEST}, calc(${Math.round(points * PX_PER_POINT)}px + ${BESIDE_PAGE}))`;
 </script>
 
-{#if outputs.viewer.shown}
-  {@const shown = outputs.viewer.shown}
+{#if viewer.shown}
+  {@const shown = viewer.shown}
   <Overlay
-    title={texts.day.viewerTitle(shown.day, shown.file)}
-    onClose={outputs.viewer.close}
+    title={shown.title}
+    onClose={viewer.close}
     width={width(shown.pageWidth)}
     flush
   >
     {#snippet actions()}
-      <button onclick={outputs.openShown}>{texts.day.openOutside}</button>
+      <button onclick={shown.openOutside}>{texts.day.openOutside}</button>
     {/snippet}
     {#key shown.src}
-      <iframe src={shown.src} title={shown.file}></iframe>
+      <iframe src={shown.src} title={shown.title}></iframe>
     {/key}
   </Overlay>
 {/if}

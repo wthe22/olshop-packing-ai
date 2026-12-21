@@ -12,6 +12,7 @@ use packing_engine::rules::parse_filter;
 use packing_pdf::worker::Progress;
 use packing_store::newest_batch_rule;
 use serde::Serialize;
+use tauri::ipc::Response;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::commands::day::{check_newest, date_of};
@@ -20,6 +21,7 @@ use crate::{AppState, settings, today};
 mod again;
 mod disabled;
 pub(crate) mod earlier;
+mod input_pdf;
 mod inputs;
 pub(crate) mod logo;
 mod plan_view;
@@ -319,6 +321,20 @@ pub fn read_draft_again(state: State<'_, AppState>) -> Result<ReadResult, String
 #[tauri::command]
 pub fn take_off_file(state: State<'_, AppState>, path: String) -> Result<ReadResult, String> {
     take_off::take_off(&state, &PathBuf::from(path))
+}
+
+/// New batch's **Open**: a listed input PDF's bytes for the app's viewer, read on its own thread.
+#[tauri::command]
+pub async fn input_pdf(path: String) -> Result<Response, String> {
+    tauri::async_runtime::spawn_blocking(move || input_pdf::input_bytes(&path).map(Response::new))
+        .await
+        .map_err(|error| format!("the open task stopped: {error}"))?
+}
+
+/// The viewer's **Open with default app** on an input PDF: the file in the PC's PDF viewer.
+#[tauri::command]
+pub fn open_input(path: String) -> Result<(), String> {
+    input_pdf::open_input(&path)
 }
 
 /// A question's label page, drawn whole; none when it cannot be drawn.

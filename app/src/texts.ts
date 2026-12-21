@@ -76,6 +76,8 @@ export const texts = {
     pages: (n: number) => `${count(n, "page", "pages")}`,
     // A file's modify time, which is when it was downloaded: "downloaded 11:02".
     downloaded: (time: string) => `downloaded ${time}`,
+    open: "Open",
+    openTitle: "Show this file in the app's viewer",
     remove: "×",
     removeTitle: "Remove this file",
     selected: (files: number, pages: number) =>

@@ -24,6 +24,7 @@ a review. **Why a look was needed:**
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
 | [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
+| [New batch, the PDF preview](#new-batch-the-pdf-preview) | 0.11 | 1 | wish | Look 1: **Open** on each file and the findings' pages open the file in the app's viewer, built in alpha.8, 2026-12-21; waits for the owner's look |
 | [Stats, the shares](#stats-the-shares) | 0.11 | 1 | wish | Look 1: each item's and order content's share, built in alpha.7, 2026-12-21; waits for the owner's look |
 | [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 6 | job, lost, hard data | **Failure (6 looks).** Looks 2 to 5 on mock-ups; built in alpha.6; look 6: one warning line a kind, × takes the file out of the batch, solved marks plainer, in alpha.7, 2026-12-21; waits for the owner's look |
 | [Flow diagrams](#flow-diagrams) | 0.10 | 0 | | New 2026-12-18, a page beside the docs; waits for the owner's look |
@@ -313,6 +314,24 @@ letters plain, which look 5's strikethrough does not ask; **Read labels** stays 
 problem is left; **Fix** stands in its own column, apart from the words; at 1093 wide the foot sits on
 the last card with no gap; the main button changes place between a read with problems and one with
 warnings only (from before).
+
+## New batch, the PDF preview
+
+Look 1 (2026-12-21), on alpha.7: *"can you also add the ability to view pdf at the read labels page for
+easier preview without leaving the app"*. Cause: wish. Built in alpha.8 (2026-12-21): **Open** before ×
+on each file's row shows the file in the app's one viewer
+([D-UI-26](../software-design/decisions/ui-screens.md)) at page 1, titled with its name, at any time;
+in a finding's table the pages open the line's file at their first page (the Sort screen's stay plain
+text). An input PDF that keeps its page sizes packed (21 of the 66 sample PDFs) now gives the viewer
+its label width too, not A4's. The 201-page sample opens in about 0.1 s with the CPU slowed 4 times.
+
+The reviewer's pass: left for the owner's look, all needing more than this change: the viewer is the
+Day screen's, so a label shows at 100 % in a 44 rem panel and the web view's toolbar (with **Print**)
+stays; the title names the file only (no file number, no page); going from page to page of a line's
+table means closing the viewer each time; an error line about a file gone from disk stands at the top
+of the window and stays until the program restarts, as every error line of that place does (from
+before); a *copies differ* table lists one file's copies (from before); at 1093 wide the file tags of a
+line with many files cut to look-alike names (from before).
 
 ## Stats, the shares
 

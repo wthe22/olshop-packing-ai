@@ -117,9 +117,9 @@ test("a warning kind in several files is one finding naming them all; a problem 
 test("a finding's table: its orders or pages, and what more is known under the kind's head", () => {
   const findings = findingsOf(read);
   const lines = (kind) => findings.find((finding) => finding.kind === kind).lines;
-  assert.deepEqual(lines("no_order_id"), [{ order: "", input: 1, file: "b.pdf", pages: "p. 1–3", detail: null }]);
+  assert.deepEqual(lines("no_order_id"), [{ order: "", input: 1, file: "b.pdf", pages: "p. 1–3", firstPage: 1, detail: null }]);
   assert.deepEqual(lines("courier_unknown"), [
-    { order: "580000000000000002", input: 2, file: "c.pdf", pages: "p. 2", detail: "Logo J&T Express, tracking ID fits SiCepat" },
+    { order: "580000000000000002", input: 2, file: "c.pdf", pages: "p. 2", firstPage: 2, detail: "Logo J&T Express, tracking ID fits SiCepat" },
   ]);
   assert.equal(lines("typed")[0].detail, "Courier");
   assert.equal(lines("saved_earlier")[0].detail, null, "one batch: the words say it");

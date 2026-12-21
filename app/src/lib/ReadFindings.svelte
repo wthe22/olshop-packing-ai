@@ -7,9 +7,11 @@
   // start at one x in both cards. On New batch a finding stays where it is until the next read; after
   // × its words say what is left of it, a file it names that was taken off crossed out in its tag and
   // its table; solved (nothing left, or put right by Fix) it is grey, its mark and words struck, with
-  // no Fix. Hovering a line lights it and its files (`onHover`). On the Sort screen the problems left
-  // are *Problems ignored*, with no Fix. Nothing is written here.
+  // no Fix. Hovering a line lights it and its files (`onHover`); a table's pages open the line's file in
+  // the app's viewer (`onOpen`). On the Sort screen the problems left are *Problems ignored*, with no
+  // Fix and no link. Nothing is written here.
   import type { Finding } from "./findings";
+  import type { InputFile } from "./inputView";
   import type { FindingState } from "./findingStates";
   import { leftOutRows } from "./repeats";
   import FindingMark from "./FindingMark.svelte";
@@ -27,10 +29,11 @@
     lit = [],
     flash = null,
     onHover = null,
+    onOpen = null,
   }: {
     // The read's findings, numbered, and its input PDFs in reading order.
     findings: Finding[];
-    inputs: { path: string; name: string }[];
+    inputs: InputFile[];
     // What became of each finding since the read, by its mark; none on the Sort screen.
     states?: Map<string, FindingState> | null;
     // *Fix* on a problem's line, and whether it has anything left to ask; none on the Sort screen.
@@ -39,6 +42,8 @@
     lit?: string[];
     flash?: string | null;
     onHover?: ((mark: string | null) => void) | null;
+    // A table's pages: the line's file in the app's viewer, at the page; none on the Sort screen.
+    onOpen?: ((file: InputFile, page: number) => void) | null;
   } = $props();
 
   const words = texts.findings;
@@ -109,7 +114,12 @@
           {@const names = inputs.map((input) => input.name)}
           <LeftOutTable copies={leftOutRows(state.copies, names, state.gone)} bare />
         {:else}
-          <FindingTable kind={finding.kind} lines={finding.lines} gone={state.gone} />
+          <FindingTable
+            kind={finding.kind}
+            lines={finding.lines}
+            gone={state.gone}
+            onOpen={onOpen && ((line) => onOpen(inputs[line.input], line.firstPage))}
+          />
         {/if}
       </div>
       {#if finding.kind !== "same_orders" && words.hint[finding.kind]}

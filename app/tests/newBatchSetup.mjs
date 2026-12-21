@@ -44,6 +44,7 @@ export function renderScreen(overrides) {
     onResult: () => assert.fail("nothing is checked"),
     onContinue: () => assert.fail("nothing goes on to the Sort screen"),
     onCancel: () => {},
+    onView: () => assert.fail("no file is opened"),
     ...overrides,
   };
   const view = render(NewBatchScreen, props);

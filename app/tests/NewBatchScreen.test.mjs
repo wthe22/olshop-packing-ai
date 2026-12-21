@@ -401,3 +401,40 @@ test("ticked, a check that fails keeps the read on the list with why", async () 
   await screen.findByText("A date cannot be read.");
   assert.ok(screen.getByRole("button", { name: texts.repeats.check }), "to check again");
 });
+
+test("Open shows a file in the app's viewer at any time; a finding's pages open its file at the first of them", async () => {
+  let finish;
+  const withoutB = readOf(["a.pdf", "c.pdf"], { report: { summary: [], files: [fileReport("a.pdf"), fileReport("c.pdf")] } });
+  const calls = useBackend({ take_off_file: () => withoutB, read_labels: () => new Promise((resolve) => (finish = resolve)) });
+  inWindow();
+  const viewed = [];
+  let continued = 0;
+  renderScreen({
+    lastRead: troubled,
+    draftOpen: true,
+    onView: (file, page) => viewed.push([file.path, page]),
+    onPlan: () => {},
+    onContinue: () => (continued += 1),
+  });
+  const open = (name) => fireEvent.click(rowOf(name).querySelector("button.open"));
+  await open("a.pdf");
+  await press(said("no_order_id", 2));
+  await fireEvent.click(screen.getByRole("button", { name: "p. 5" }));
+  assert.equal(screen.getByRole("button", { name: "p. 5" }).title, found.openAt(5));
+  assert.deepEqual(viewed, [
+    ["C:/labels/a.pdf", 1],
+    ["C:/labels/b.pdf", 5],
+  ]);
+
+  await removeFile("b.pdf");
+  await fireEvent.click(screen.getByRole("button", { name: "p. 2" }));
+  assert.deepEqual(viewed.at(-1), ["C:/labels/b.pdf", 2], "a struck line still opens its file");
+
+  await press(texts.newBatch.read);
+  await waitFor(() => assert.ok(calls.some((call) => call.command === "read_labels")));
+  assert.equal(rowOf("c.pdf").querySelector("button.remove").disabled, true);
+  await open("c.pdf");
+  assert.deepEqual(viewed.at(-1), ["C:/labels/c.pdf", 1], "while the labels are read too");
+  finish(withoutB);
+  await waitFor(() => assert.equal(continued, 1));
+});

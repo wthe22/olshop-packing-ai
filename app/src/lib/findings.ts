@@ -65,12 +65,14 @@ export function kindOf(what: What): SummaryKind {
 }
 
 // One line of a finding's table: the order (empty for pages left out), its file (by its place in the
-// read, and its name) and pages, and what more is known (the clues, the totals), `null` when nothing.
+// read, and its name) and pages, the first of them (from 1), and what more is known (the clues, the
+// totals), `null` when nothing.
 export interface FindingLine {
   order: string;
   input: number;
   file: string;
   pages: string;
+  firstPage: number;
   detail: string | null;
 }
 
@@ -129,6 +131,7 @@ function linesOf(files: { input: number; file: FileReport }[], kind: SummaryKind
         input,
         file: file.name,
         pages: words.pages(row.pages),
+        firstPage: row.pages[0],
         detail: details.length === 0 ? null : details.join(" · "),
       });
     }

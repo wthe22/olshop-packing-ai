@@ -129,7 +129,8 @@ preview over the whole window ([D-APP-26](app-features.md)): the web view gives 
 chose it over a print window of its own or the Windows dialog (2026-12-02). The web view's viewer gives zoom, pages and search for little
 code, as its print preview does ([D-APP-26](app-features.md)); the PC's viewer cannot be told a page.
 
-**Applies to.** [Day](../ui/day.md), [Search](../ui/search.md), [program](../app/program.md).
+**Applies to.** [Day](../ui/day.md), [Search](../ui/search.md), [New batch](../ui/new-batch.md),
+[program](../app/program.md).
 
 ## D-UI-27 — A summary of several dates, and figures on every summary
 

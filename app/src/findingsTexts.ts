@@ -96,6 +96,8 @@ export const findingsTexts = {
   } as Partial<Record<SummaryKind, string>>,
   // "p. 3", "p. 3–5".
   pages: ([first, last]: [number, number]) => (first === last ? `p. ${first}` : `p. ${first}–${last}`),
+  // On New batch the pages open the file in the app's viewer at the first: "Open at page 3".
+  openAt: (page: number) => `Open at page ${page}`,
   why: {
     packing_list: "Packing list",
     not_a_label: "Not a label",

@@ -20,6 +20,7 @@
   import PlanScreen from "../lib/PlanScreen.svelte";
   import Overlays from "../lib/Overlays.svelte";
   import PdfViewer from "../lib/PdfViewer.svelte";
+  import { viewInput } from "../lib/inputView";
   import ConfirmDialog from "../lib/ConfirmDialog.svelte";
   import WorkingDialog from "../lib/WorkingDialog.svelte";
   import { applyTheme } from "../lib/theme";
@@ -166,6 +167,7 @@
             onResult={shell.onPicked}
             onContinue={shell.continueToPlan}
             onCancel={shell.cancelBatch}
+            onView={(file, page) => viewInput(shell, file, page)}
           />
         {:else if shell.screen === "plan" && shell.readResult}
           {#key shell.planVersion}
@@ -186,7 +188,7 @@
   </div>
 
   <Overlays {shell} />
-  <PdfViewer outputs={shell.outputs} />
+  <PdfViewer viewer={shell.viewer} />
   <WorkingDialog text={shell.working} />
 {/if}
 

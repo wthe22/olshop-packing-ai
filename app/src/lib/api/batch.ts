@@ -358,6 +358,13 @@ export const discardDraft = (): Promise<void> => invoke("discard_draft");
 // now is. No file is read again.
 export const takeOffFile = (path: string): Promise<ReadResult> => invoke("take_off_file", { path });
 
+// New batch's **Open**: the bytes of a listed input PDF, for the app's viewer; one gone from disk since
+// it was listed is an error that names it.
+export const inputPdf = (path: string): Promise<ArrayBuffer> => invoke("input_pdf", { path });
+
+// The viewer's **Open with default app** on an input PDF: the file in the PC's PDF viewer.
+export const openInput = (path: string): Promise<void> => invoke("open_input", { path });
+
 // *Amend* `batch`, the newest (one that no longer is, because another copy of the app saved since,
 // is refused): read the batch's own inputs (`input\`) again and return
 // its file list with the read, so the Plan screen opens at once with the draft open. Nothing is

@@ -16,6 +16,7 @@ import * as batch from "./api/batch";
 import * as summaryData from "./api/summary";
 import type { SummaryOrder } from "./api/summary";
 import { DayOutputs } from "./dayOutputs.svelte";
+import { PdfView } from "./pdfView.svelte";
 import { DayFiles } from "./dayFiles.svelte";
 import { Archiving } from "./archiving.svelte";
 import { UnfinishedChanges } from "./unfinished.svelte";
@@ -105,6 +106,8 @@ export class Shell {
   working = $state<string | null>(null);
   // Such a write is running: a second click starts nothing.
   writing = $state(false);
+  // The app's one PDF viewer: an output of the Day and Search screens, an input PDF of New batch.
+  readonly viewer = new PdfView();
   // **Print**, *Sent*, the **Printed** tick, *Open* and **Restore** on the Day screen's outputs.
   readonly outputs = new DayOutputs(this);
   // A file of the date changed outside the program or missing, and its **Read only** answer.
