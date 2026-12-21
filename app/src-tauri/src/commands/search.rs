@@ -62,9 +62,47 @@ pub(crate) struct Asked<'a> {
     pub(crate) newest_first: bool,
 }
 
+/// Where a saved order is printed, and what its page's link and **Open** show.
+#[derive(Debug, Serialize)]
+pub struct PrintedAt {
+    day: String,
+    /// `<batch>-<code>`.
+    group: String,
+    /// The group PDF's file name, for *Open*.
+    file: String,
+    /// The pages the order fills in that group PDF, counted from 1.
+    first_page: u16,
+    last_page: u16,
+    /// Its date is archived: its group PDF is not opened.
+    archived: bool,
+    /// Its group PDF is not in the date folder (Archive's *Output PDFs only*): **Open** shows its
+    /// label PDF, `stored_input`, at its first page there.
+    opens_input: bool,
+    stored_input: String,
+    input_first_page: u16,
+}
+
+impl PrintedAt {
+    /// `dir` is the date's folder, where the group PDF is looked for.
+    pub(crate) fn of(order: &FoundOrder, archived: bool, dir: &Path) -> Self {
+        PrintedAt {
+            day: order.date.to_string(),
+            group: format!("{}-{}", order.batch, order.order.group),
+            file: order.file.clone(),
+            first_page: *order.file_pages.start(),
+            last_page: *order.file_pages.end(),
+            archived,
+            opens_input: !archived && !dir.join(&order.file).is_file(),
+            stored_input: order.stored_input.clone(),
+            input_first_page: order.order.page_start,
+        }
+    }
+}
+
 #[derive(Serialize)]
 pub struct OrderRow {
-    day: String,
+    #[serde(flatten)]
+    at: PrintedAt,
     order_id: String,
     account: String,
     /// The listed shop its label shows; none when the label printed no sender.
@@ -80,31 +118,17 @@ pub struct OrderRow {
     area: AreaView,
     weight: Weight,
     batch: BatchId,
-    /// `<batch>-<code>`.
-    group: String,
     /// The group's name in the batch's sort rule, `Sepatu`.
     group_name: String,
-    /// The group PDF's file name, for *Open*.
-    file: String,
-    /// The pages the order fills in that group PDF, counted from 1.
-    first_page: u16,
-    last_page: u16,
     /// The batch's last save, `09:12`.
     batch_time: String,
-    /// The input PDF it was read from, by the name it had when it was chosen, its short hash, and its
-    /// pages there.
+    /// The input PDF it was read from, by the name it had when it was chosen, its short hash, and the
+    /// last of its pages there.
     input: String,
     input_hash: String,
-    input_first_page: u16,
     input_last_page: u16,
-    /// Its date is archived: its group PDF is not opened.
-    archived: bool,
     /// A newer batch of its date saved the order again, its shipping changed.
     saved_again: Option<BatchId>,
-    /// Its group PDF is not in the date folder (Archive's *Output PDFs only*): **Open** shows its
-    /// label PDF, `stored_input`, at its first page there.
-    opens_input: bool,
-    stored_input: String,
 }
 
 #[derive(Serialize)]
@@ -124,7 +148,7 @@ pub struct AreaView {
     district: Option<String>,
 }
 
-fn data_dir(state: &AppState) -> Result<std::path::PathBuf, String> {
+pub(crate) fn data_dir(state: &AppState) -> Result<std::path::PathBuf, String> {
     state.with_data(|data| Ok(data.dir.clone()))
 }
 
@@ -142,10 +166,8 @@ pub(crate) fn row(
     date: &OnDate,
 ) -> OrderRow {
     let saved = &order.order;
-    let archived = date.archived;
-    let opens_input = !archived && !date.dir.join(&order.file).is_file();
     OrderRow {
-        day: order.date.to_string(),
+        at: PrintedAt::of(order, date.archived, date.dir),
         order_id: saved.order_id.to_string(),
         account: order.account(accounts).to_string(),
         shop: saved.shop.clone(),
@@ -173,20 +195,12 @@ pub(crate) fn row(
         },
         weight: saved.weight,
         batch: order.batch,
-        group: format!("{}-{}", order.batch, saved.group),
         group_name: order.group_name.clone(),
-        file: order.file.clone(),
-        first_page: *order.file_pages.start(),
-        last_page: *order.file_pages.end(),
         batch_time: order.batch_time.zoned().strftime("%H:%M").to_string(),
         input: order.input.clone(),
         input_hash: order.input_hash.clone(),
-        input_first_page: saved.page_start,
         input_last_page: saved.page_end,
-        archived,
         saved_again: order.saved_again,
-        opens_input,
-        stored_input: order.stored_input.clone(),
     }
 }
 

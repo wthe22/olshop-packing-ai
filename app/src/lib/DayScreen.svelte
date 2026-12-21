@@ -47,8 +47,8 @@
     // the Plan screen opens; `null` when nothing reads.
     reading: { page: number; pages: number } | null;
     // *Open* a group PDF of the date in the app's viewer, by its file name: one that is not there
-    // any more is written again first.
-    onOpenOutput: (file: string) => void;
+    // any more is written again first; at the page of a reminder's order, or its first.
+    onOpenOutput: (file: string, page?: number) => void;
     // **Print** a group PDF of the date, by its file name, and the group it marks *Sent*.
     onPrint: (file: string, mark: SentMark) => void;
     onOpenFolder: (path: string) => void;

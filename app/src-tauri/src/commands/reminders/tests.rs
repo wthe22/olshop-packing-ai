@@ -1,0 +1,212 @@
+//! The Reminders page's commands on dates saved through the store: where each order is and what its
+//! page opens, an order looked for, a revert, what is refused, the Day screen's rows, a file that
+//! does not read, and read-only.
+
+use std::fs;
+
+use jiff::civil::{Date, date};
+use packing_engine::ids::{BatchId, PdfId};
+use packing_engine::record::OutputFile;
+use packing_engine::workflows::APP_TOML;
+use packing_store::input_path;
+use serde_json::{Value, json};
+use testkit::{TempDir, input_sha};
+
+use super::*;
+use crate::commands::day::{overview, revert};
+use crate::commands::start::{start_information, use_folder};
+use crate::{READ_ONLY, settings, testing};
+
+const ONE: &str = "580000000000000001";
+const NONE: &str = "580000000000000099";
+const SIXTH: Date = date(2026, 10, 6);
+const SEVENTH: Date = date(2026, 10, 7);
+
+/// A data folder in use, order 1 printed on each of `dates`.
+fn saved_on(tag: &str, dates: &[Date]) -> (TempDir, AppState) {
+    let program = TempDir::new(tag);
+    let state = AppState::new(program.path().to_path_buf());
+    start_information(&state).unwrap();
+    use_folder(&state, &program.path().join("data")).unwrap();
+    for on in dates {
+        let folder = folder(&program, *on);
+        fs::create_dir_all(folder.dir()).unwrap();
+        let input = input_path(&folder, BatchId::FIRST, PdfId::new(1), &input_sha(1));
+        fs::write(input, b"%PDF made up").unwrap();
+        let output = |file: &str, group: &str| OutputFile {
+            file: file.into(),
+            group: Some(group.into()),
+        };
+        let outputs = vec![
+            output("1-A Sepatu x2.pdf", "A"),
+            output("1-Z Lainnya x1.pdf", "Z"),
+        ];
+        testing::save(&folder, testkit::batch(1, outputs));
+    }
+    (program, state)
+}
+
+fn folder(program: &TempDir, on: Date) -> DateFolder {
+    DateFolder::new(&program.path().join("data"), on)
+}
+
+/// The lines as the window gets them.
+fn lines(rows: Result<Vec<ReminderView>, String>) -> Vec<Value> {
+    let rows = serde_json::to_value(rows.unwrap()).unwrap();
+    rows.as_array().unwrap().clone()
+}
+
+fn found_on(line: &Value) -> &Value {
+    assert_eq!(line["place"]["kind"], "found", "{line}");
+    &line["place"]["day"]
+}
+
+#[test]
+fn an_order_added_is_looked_for_and_named_with_its_group_and_page() {
+    let (program, state) = saved_on("reminders-add", &[SIXTH, SEVENTH]);
+    let not_found = json!({ "kind": "not_found" });
+    let added = lines(add(&state, ONE, "Black,\nnot pink."));
+    assert_eq!(
+        added[0],
+        json!({ "order_id": ONE, "notes": "Black, not pink.", "place": not_found }),
+        "written before it is looked for"
+    );
+    add(&state, NONE, "").unwrap();
+    let shown = lines(look(&state, &[ONE.into(), NONE.into()]));
+    assert_eq!(shown[0]["order_id"], NONE, "not found first");
+    assert_eq!(shown[0]["place"], not_found);
+    let at = json!({
+        "day": "2026-10-07", "group": "1-A", "file": "1-A Sepatu x2.pdf",
+        "first_page": 1, "last_page": 1, "archived": false, "opens_input": false,
+        "stored_input": shown[1]["place"]["at"]["stored_input"], "input_first_page": 1,
+    });
+    assert_eq!(
+        shown[1]["place"],
+        json!({ "kind": "found", "day": "2026-10-07", "at": at }),
+        "the newest date"
+    );
+    assert_eq!(lines(listed(&state)), shown);
+
+    // Its group PDF deleted: its page opens the input PDF; then every PDF: nothing opens.
+    let dir = folder(&program, SEVENTH).dir().to_path_buf();
+    fs::remove_file(dir.join("1-A Sepatu x2.pdf")).unwrap();
+    let line = &lines(listed(&state))[1]["place"]["at"];
+    assert_eq!(
+        (&line["opens_input"], &line["archived"]),
+        (&json!(true), &json!(false))
+    );
+    fs::remove_file(dir.join(line["stored_input"].as_str().unwrap())).unwrap();
+    let line = &lines(listed(&state))[1]["place"]["at"];
+    assert_eq!(
+        (&line["opens_input"], &line["archived"]),
+        (&json!(false), &json!(true))
+    );
+}
+
+#[test]
+fn a_reverted_order_is_named_to_look_for_and_found_on_the_date_before() {
+    let (_program, state) = saved_on("reminders-revert", &[SIXTH, SEVENTH]);
+    add(&state, ONE, "Check it.").unwrap();
+    look(&state, &[ONE.into()]).unwrap();
+    revert(&state, "2026-10-07", BatchId::FIRST, None).unwrap();
+    let shown = lines(listed(&state));
+    assert_eq!(shown[0]["place"], json!({ "kind": "not_there" }));
+    let looked = lines(look(&state, &[ONE.into()]));
+    assert_eq!(found_on(&looked[0]), "2026-10-06");
+    revert(&state, "2026-10-06", BatchId::FIRST, None).unwrap();
+    let looked = lines(look(&state, &[ONE.into()]));
+    assert_eq!(looked[0]["place"], json!({ "kind": "not_found" }));
+    assert_eq!(looked[0]["notes"], "Check it.");
+}
+
+#[test]
+fn an_edit_and_a_delete_change_the_line_and_a_listed_order_id_is_refused() {
+    let (_program, state) = saved_on("reminders-edit", &[SEVENTH]);
+    add(&state, ONE, "").unwrap();
+    add(&state, NONE, "").unwrap();
+    look(&state, &[ONE.into()]).unwrap();
+    let listed_twice = "580000000000000001 is already in the list.";
+    assert_eq!(add(&state, ONE, "").unwrap_err(), listed_twice);
+    assert_eq!(edit(&state, NONE, ONE, "").unwrap_err(), listed_twice);
+    assert!(add(&state, "  ", "Whose?").is_err(), "an Order ID it needs");
+    let gone = edit(&state, "580000000000000098", NONE, "").unwrap_err();
+    assert_eq!(gone, "580000000000000098 is no longer in the list.");
+
+    let edited = lines(edit(&state, ONE, ONE, "Black."));
+    assert_eq!(edited[1]["notes"], "Black.");
+    assert_eq!(found_on(&edited[1]), "2026-10-07", "the same order");
+    let edited = lines(edit(&state, ONE, "580000000000000097", "Black."));
+    assert!(
+        edited
+            .iter()
+            .all(|line| line["place"]["kind"] == "not_found")
+    );
+    let left = lines(delete(&state, NONE));
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0]["order_id"], "580000000000000097");
+}
+
+#[test]
+fn the_day_shows_the_reminders_of_its_orders_under_their_group_pdf() {
+    let (program, state) = saved_on("reminders-day", &[SEVENTH]);
+    add(&state, NONE, "").unwrap();
+    add(&state, ONE, "Black.").unwrap();
+    let pdfs = || {
+        let shown = overview(&state, "2026-10-07").unwrap();
+        serde_json::to_value(shown).unwrap()["batches"][0]["pdfs"].clone()
+    };
+    let row = json!([{ "order_id": ONE, "first_page": 1, "last_page": 1, "notes": "Black." }]);
+    let shown = pdfs();
+    assert_eq!(
+        (&shown[0]["reminders"], &shown[1]["reminders"]),
+        (&row, &json!([])),
+        "the date's own orders, whether they were looked for or not"
+    );
+    let file = program.path().join("data").join(APP_TOML);
+    fs::write(&file, "schema = \"2.0\"\n").unwrap();
+    assert_eq!(pdfs()[0]["reminders"], json!([]), "none to show");
+    let newer = listed(&state).unwrap_err();
+    assert!(newer.starts_with("app.toml, line 1"), "{newer}");
+    assert_eq!(add(&state, NONE, "").unwrap_err(), newer);
+    assert_eq!(
+        fs::read_to_string(&file).unwrap(),
+        "schema = \"2.0\"\n",
+        "never written over"
+    );
+}
+
+#[test]
+fn a_key_of_app_toml_this_version_does_not_know_is_named() {
+    let (program, state) = saved_on("reminders-unknown", &[]);
+    let file = program.path().join("data").join(APP_TOML);
+    fs::write(&file, "schema = \"1.0\"\ncolour = \"red\"\n").unwrap();
+    add(&state, ONE, "").unwrap();
+    assert_eq!(
+        settings::unknown_keys(program.path()).unwrap(),
+        ["app.toml, line 2: colour is not a key this version knows. It is kept and not used."]
+    );
+}
+
+#[test]
+fn read_only_shows_where_an_order_is_and_writes_nothing() {
+    let (program, state) = saved_on("reminders-read-only", &[SEVENTH]);
+    add(&state, ONE, "").unwrap();
+    let file = program.path().join("data").join(APP_TOML);
+    let before = fs::read_to_string(&file).unwrap();
+    state
+        .with_data(|data| {
+            data.read_only = true;
+            Ok(())
+        })
+        .unwrap();
+    let looked = lines(look(&state, &[ONE.into()]));
+    assert_eq!(found_on(&looked[0]), "2026-10-07");
+    for refused in [
+        add(&state, NONE, ""),
+        edit(&state, ONE, ONE, "Black."),
+        delete(&state, ONE),
+    ] {
+        assert_eq!(refused.unwrap_err(), READ_ONLY);
+    }
+    assert_eq!(fs::read_to_string(&file).unwrap(), before);
+}

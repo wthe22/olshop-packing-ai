@@ -33,6 +33,7 @@ export const AREAS = [
   "Stats page",
   "Summary PDFs",
   "Search",
+  "Reminders",
   "Accounts",
   "Sort rules",
   "Parse rules",

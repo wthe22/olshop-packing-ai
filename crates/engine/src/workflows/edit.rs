@@ -294,6 +294,26 @@ pub(super) fn set_text(table: &mut Table, key: &str, value: &str) {
     }
 }
 
+/// Each entry's table as the file had it, for a list of entries named by `key`: found by its name
+/// among `names`, or, for the one entry renamed, the old table no name is of any more, in order.
+/// Every change but a rename keeps the names, adds entries at the end or removes some; none is a new
+/// entry.
+pub(super) fn kept_tables(old: &[Table], key: &str, names: &[&str]) -> Vec<Option<Table>> {
+    let named = |table: &Table| table.get(key).and_then(Item::as_str).map(str::to_string);
+    let mut unnamed = old
+        .iter()
+        .filter(|table| named(table).is_none_or(|name| !names.contains(&name.as_str())));
+    names
+        .iter()
+        .map(|name| {
+            let by_name = old
+                .iter()
+                .find(|table| named(table).as_deref() == Some(*name));
+            by_name.or_else(|| unnamed.next()).cloned()
+        })
+        .collect()
+}
+
 /// Set `key` to `value`; a key already there keeps its place, its comments and the comment after
 /// its value.
 pub(super) fn set_value(table: &mut Table, key: &str, mut value: Value) {

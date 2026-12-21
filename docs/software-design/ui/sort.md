@@ -11,6 +11,9 @@ another rule or untick a group; every other change is made to the rule itself, o
 │  Batch 3 · Sort rule: [default ▾] [Edit] · 2 files · 257 pages · 256 orders      [Back] │
 │  3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50   2 input PDFs ▸                │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
+│  ┌ Reminders ─────────────────────────────────────────────────────────────────────┐    │
+│  │ 580000000000000001   3-A   Buyer wants black, not pink. Check before packing.   │    │
+│  └────────────────────────────────────────────────────────────────────────────────┘    │
 │  Use  Group                                   Orders   Contents   File name            │
 │  [✓]  A  Sepatu                                  130        3 ▾   3-A Sepatu x130.pdf  │
 │            ×1  Sepatu Standar Samping   Hitam     96                                   │
@@ -38,6 +41,10 @@ another rule or untick a group; every other change is made to the rule itself, o
   here), *none*, or *2 orders saved on the 7 dates before ▸* with the files that hold them, opening their table
   ([Check](duplicates.md#check-the-dates-before)). A fold's **▸** turns to **▾** while it is open. The foot
   with **Save batch** stays in view at the window's bottom while a long plan scrolls.
+- **Reminders**, on top of the groups, only when the batch holds the order of one
+  ([Reminders](reminders.md)): each with its Order ID, the batch and group its label goes to and its notes, in
+  printing order. A copy left out is not there. A tick or another rule changes the group as it does the rows.
+  They ask nothing and do not hold the read.
 - **Shops** under the header: the batch's shops, each with the orders it saves, the most first, and *No
   shop name* last for the labels that name none, so a download left out shows as a shop missing.
   **`<n>` input PDFs ▸** opens each input PDF in reading order with its shops, its pages and the orders it

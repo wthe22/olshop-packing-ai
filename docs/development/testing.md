@@ -21,7 +21,9 @@ summary again; the panel's dates with their orders; *Keep the last copies* and a
 a sort rule saved with the file's comments kept and the open plan following it; a changed file accepted or
 kept read only, and a deleted `orders.csv` named and read again from the labels through the commands; the
 Accounts screen: an account made, renamed, given shops and deleted in `config.toml`; Archive, and read-only
-archiving nothing
+archiving nothing; the Delete output PDFs number written into `app.toml`, and moved there from a `config.toml`
+of 1.x, also after a stop between the two; the Reminders page's commands (`reminders/tests.rs`), and a
+batch's reminders on Sort, then on its Day card
 
 ## Front-end flow tests
 
@@ -44,7 +46,8 @@ screen's counts singular and plural; the logo prompt's flow (a courier name, *No
 *Skip all*, Esc) and the counts it shows; a read's problems under their files; the check before saving's
 window side (the findings dialog for errors and for warnings alone, the four stage texts of `save-progress`);
 Archive; and the look for other copies' writes (the Day screen and the panel read again only where something
-changed). No window opens and nothing is written
+changed); the Reminders page (`reminders.test.mjs`: an order added, listed already, edited, refused, deleted,
+looked for again, answers that overlap, read-only). No window opens and nothing is written
 
 ## Screen tests
 

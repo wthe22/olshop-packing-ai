@@ -38,8 +38,8 @@ A date with some input PDFs missing is not cleaned up: it shows the missing inpu
   ([01 Start](../workflow/01-start-and-open.md#1-start)), without a question and with the same progress
   dialog ([D-APP-57](../decisions/date-files.md)). Its input PDFs stay, so it is a date with output PDFs
   deleted (below); an output PDF that **Open** or **Print** made again goes at the next start. The number is
-  `delete_output_pdfs_after_days` of the data folder's `config.toml`
-  ([config](../rules-file/config.md#deleting-old-output-pdfs)); missing: off. A date folder that holds no
+  `delete_output_pdfs_after_days` of the data folder's `app.toml`
+  ([data](../data/README.md#apptoml)); missing: off. A date folder that holds no
   PDF but its stored input PDFs is passed over without reading its files ([D-APP-48](../decisions/app.md)).
 - **How**: under the data folder's lock ([One writer](../data/README.md#one-writer)), date by date, oldest
   first: the outputs first, the inputs last, so a date that stops half way can be cleaned again. A file

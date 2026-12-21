@@ -20,6 +20,16 @@ export interface GroupPdfView {
   sent: string | null;
   printed: boolean;
   problem: FileProblem | null;
+  // The reminders of its orders, in printing order.
+  reminders: PdfReminder[];
+}
+
+// A reminder whose order the group PDF holds, and the order's pages in it, counted from 1.
+export interface PdfReminder {
+  order_id: string;
+  first_page: number;
+  last_page: number;
+  notes: string;
 }
 
 // What the open-time check found of an output: *Open* writes a missing one again.

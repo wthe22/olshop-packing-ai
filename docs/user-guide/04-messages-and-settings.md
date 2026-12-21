@@ -20,7 +20,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Cannot read all info of `<n>` orders** | No tracking ID or courier: they are sorted normally; only a filter on those cannot see them. |
 | **Slip total differs** | Check that order's packing slip when you pack it. |
 | **`<file>` is open in another program.** | Close the PDF viewer, then press the button again. |
-| **The data folder cannot be opened** | It cannot be written, or `parser.toml` or `config.toml` has an error (its line and column are named). **Open read-only** to look at the data; fix the cause, then start Packing again ([When the data folder cannot be opened](01-setup.md#when-the-data-folder-cannot-be-opened)). |
+| **The data folder cannot be opened** | It cannot be written, or `parser.toml`, `config.toml` or `app.toml` has an error (its line and column are named). **Open read-only** to look at the data; fix the cause, then start Packing again ([When the data folder cannot be opened](01-setup.md#when-the-data-folder-cannot-be-opened)). |
 | **Saving batch `<n>` of `<date>` did not finish** (or another change) | Packing stopped in the middle: **Resume** finishes it, **Discard** puts the date back ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |
 | **Some dates are in an older format** | Dates saved by an older Packing: **Migrate** brings them up to date, or **Open read-only** to look at them as they are ([When some dates are in an older format](01-setup.md#when-some-dates-are-in-an-older-format)). *The parse rules are in an older format* and *Some files are in an older format* ask the same about `parser.toml`, the old file kept as `parser 1.0.toml`. |
 | **Sort rule `<name>` has an error** | Fix the rule in **Sort rules**. |
@@ -44,13 +44,13 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
 - **Data folder** — where the dates of every account are kept (the default is `packing-data` beside
   the program). **Change** asks "Use `<folder>` for the data from now on? The data in `<old>` stays where
   it is." and opens that folder; nothing is moved. **Open** shows it in Explorer.
-- **Kept, not read** — shown only when `packing-app.toml`, `parser.toml` or `config.toml` holds a key this
-  version does not know (a typing slip such as `enabeld`, say): the file, the line and the key. The key stays
+- **Kept, not read** — shown only when `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` holds a key
+  this version does not know (a typing slip such as `enabeld`, say): the file, the line and the key. The key stays
   in the file and does nothing; fix or delete it in the file if it was a slip.
-- **Delete output PDFs of dates older than** a number of days (30 to begin with) and **Off** / **On**. When
+- **Delete output PDFs of dates older than** a number of days (31 to begin with) and **Off** / **On**. When
   on, each start deletes the output PDFs of those dates; their input PDFs and orders stay, so **Open** and
   **Print** make an output PDF again. Turning it on, or a lower number, asks first when it would delete any
-  at once ([Cleaning up old dates](#cleaning-up-old-dates)). It is kept in the data folder's `config.toml`,
+  at once ([Cleaning up old dates](#cleaning-up-old-dates)). It is kept in the data folder's `app.toml`,
   so every PC on that folder does the same.
 - **Check data** — **View** opens the page that checks every date's orders against their labels and
   fixes the ones that differ, and the label orders saved before v0.10
@@ -70,7 +70,7 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
   channels' strips the same way.
 - **About** — what the program does, its version (**v0.9.0-alpha.2**), the time it was built, the PDFium version
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,
-  `parser.toml`, `config.toml` and `packing-app.toml`. **View Changelog** opens what changed in each
+  `parser.toml`, `config.toml`, `app.toml` and `packing-app.toml`. **View Changelog** opens what changed in each
   build of this version, newest first: each change under the page it touches, tagged New, Improved, Fixed,
   Changed or Removed, and To do when it asks you for a step once. A version marked Migration saves dates
   the version before cannot open: copy the data folder before you update, and update every PC together.

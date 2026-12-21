@@ -53,10 +53,13 @@ inputs and the outputs there: V2–V5 of [verification](../app/verification.md).
 ## 15. Move the rest in
 
 1. Move every other file of the working folder (the inputs, the outputs, the date files that differ from
-   the date's) into the date folder, replacing a file of the same name; delete the working folder with
-   `replaced\`. A move Windows refuses leaves the batch saved: the message names the file, and
-   the next start asks to finish it.
-2. Take the date's summary from the files written. The Day screen shows the batch on top.
+   the date's) into the date folder, replacing a file of the same name. A move Windows refuses leaves the
+   batch saved: the message names the file, and the next start asks to finish it.
+2. **Reminders.** Set `found_date` in [`app.toml`](../data/README.md#apptoml) to this date for each
+   [reminder](../ui/reminders.md#found) whose order the date prints now. When it cannot be written the batch
+   stays saved and the message says why.
+3. Delete the working folder with `replaced\`.
+4. Take the date's summary from the files written. The Day screen shows the batch on top.
 
 **Keeps:** I10.
 

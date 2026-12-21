@@ -1,17 +1,16 @@
 //! The Cleanup page (ui/archive.md): every date with its orders, its size by part and what each
 //! cleanup would delete; a date's known PDFs deleted and its data kept, for the ticked dates (all
 //! its PDFs or its output PDFs) or the output PDFs of the dates older than
-//! `delete_output_pdfs_after_days` of `config.toml` (Settings, and at start); what that would
+//! `delete_output_pdfs_after_days` of `app.toml` (Settings, and at start); what that would
 //! delete, asked first.
 
 use std::path::Path;
 
 use jiff::ToSpan;
 use jiff::civil::Date;
-use packing_engine::workflows::write_delete_output_pdfs_after_days;
 use packing_store::{
-    ArchivePlan, ArchiveWhat, DateFolder, NotArchivable, StoreError, archive, dates, folder_size,
-    holds_pdf, look_at_date, plan_archive,
+    ArchivePlan, ArchiveWhat, DateFolder, NotArchivable, StoreError, archive, change_app_toml,
+    dates, folder_size, holds_pdf, look_at_date, plan_archive, read_app_toml,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -318,24 +317,30 @@ pub async fn archive_page(app: AppHandle) -> Result<ArchivePage, String> {
     .map_err(|error| format!("the Archive page stopped: {error}"))?
 }
 
-/// Write Settings' number into the data folder's `config.toml`, or remove it with `None`, under
-/// the data folder's lock so another copy's change to the file is kept. Read-only, nothing.
+/// Write Settings' number into the data folder's `app.toml`, or remove it with `None`. Read-only,
+/// nothing.
 pub(crate) fn set_days(state: &AppState, days: Option<u16>) -> Result<(), String> {
-    state.write_data(|_, _| {
-        settings::change_config(state.program(), |parser, config| {
-            write_delete_output_pdfs_after_days(parser, config, days)
-                .map_err(|error| error.to_string())
-        })
-    })?;
-    Ok(())
+    state.write_data(|data, _| {
+        change_app_toml(&data.dir, |app| app.delete_output_pdfs_after_days = days)
+            .map_err(|error| error.to_string())
+    })
+}
+
+/// Settings' number: `app.toml`'s, or the one a `config.toml` of format 1.x, opened read-only,
+/// still holds.
+pub(crate) fn days(state: &AppState) -> Result<Option<u16>, String> {
+    let dir = state.with_data(|data| Ok(data.dir.clone()))?;
+    let app = read_app_toml(&dir).map_err(|error| error.to_string())?;
+    match app.delete_output_pdfs_after_days {
+        None => settings::older_delete_days(state.program()),
+        days => Ok(days),
+    }
 }
 
 /// Settings' *Delete output PDFs of dates older than*: its number of days; none: off.
 #[tauri::command]
 pub fn delete_output_pdfs_after_days(state: State<'_, AppState>) -> Result<Option<u16>, String> {
-    Ok(settings::workflows(state.program())?
-        .1
-        .delete_output_pdfs_after_days)
+    days(&state)
 }
 
 #[tauri::command]

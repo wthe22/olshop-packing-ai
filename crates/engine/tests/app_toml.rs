@@ -1,0 +1,152 @@
+//! `app.toml`: the days of old output PDFs and the reminders read, written with the rest of the file
+//! kept, and each fault named at its place.
+
+use jiff::civil::date;
+use packing_engine::ids::OrderId;
+use packing_engine::reminders::Reminder;
+use packing_engine::workflows::{AppToml, newer_app_toml, unknown_app_toml_keys};
+
+const FILE: &str = r#"# kept by hand
+schema = "1.0"
+delete_output_pdfs_after_days = 31
+
+[[reminders]]
+order_id = "580000000000000001"
+notes = "Buyer wants black, not pink."
+found_date = "2026-10-07"
+
+# the second one
+[[reminders]]
+order_id = "580000000000000014"
+notes = "Add bubble wrap."
+colour = "red"
+"#;
+
+fn reminder(id: &str, notes: &str) -> Reminder {
+    Reminder {
+        order_id: OrderId::new(id),
+        notes: notes.to_string(),
+        found_date: None,
+    }
+}
+
+#[test]
+fn the_days_and_the_reminders_are_read_and_a_missing_file_holds_none() {
+    let read = AppToml::read(FILE).unwrap();
+    assert_eq!(read.delete_output_pdfs_after_days, Some(31));
+    let first = Reminder {
+        found_date: Some(date(2026, 10, 7)),
+        ..reminder("580000000000000001", "Buyer wants black, not pink.")
+    };
+    let second = reminder("580000000000000014", "Add bubble wrap.");
+    assert_eq!(read.reminders, [first, second]);
+    assert_eq!(read.written(FILE).unwrap(), FILE, "nothing changed");
+    assert_eq!(AppToml::read("").unwrap(), AppToml::default());
+    let unknown: Vec<String> = (unknown_app_toml_keys(FILE).iter())
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(unknown, ["line 14: reminders[1].colour"]);
+}
+
+#[test]
+fn a_first_file_is_written_with_its_schema() {
+    let app = AppToml {
+        delete_output_pdfs_after_days: Some(30),
+        reminders: vec![
+            Reminder {
+                found_date: Some(date(2026, 10, 7)),
+                ..reminder("580000000000000001", "Say \"thanks\".")
+            },
+            reminder("JY0000001234", ""),
+        ],
+    };
+    let written = app.written("").unwrap();
+    assert_eq!(
+        written,
+        r#"schema = "1.0"
+delete_output_pdfs_after_days = 30
+
+[[reminders]]
+order_id = "580000000000000001"
+notes = 'Say "thanks".'
+found_date = "2026-10-07"
+
+[[reminders]]
+order_id = "JY0000001234"
+notes = ""
+"#
+    );
+    assert_eq!(AppToml::read(&written).unwrap(), app);
+}
+
+#[test]
+fn a_change_keeps_the_comments_and_the_keys_this_version_does_not_know() {
+    let mut app = AppToml::read(FILE).unwrap();
+    app.delete_output_pdfs_after_days = None;
+    app.reminders.remove(0);
+    app.reminders[0].order_id = OrderId::new("580000000000000015");
+    app.reminders[0].found_date = Some(date(2026, 10, 8));
+    let kept = app.written(FILE).unwrap();
+    assert!(!kept.contains("delete_output") && !kept.contains("black"));
+
+    let mut app = AppToml::read(FILE).unwrap();
+    app.reminders[1].order_id = OrderId::new("580000000000000015");
+    app.reminders.push(reminder("580000000000000016", "New."));
+    let written = app.written(FILE).unwrap();
+    assert!(written.starts_with("# kept by hand\n"), "{written}");
+    assert!(
+        written.contains(
+            "# the second one\n[[reminders]]\norder_id = \"580000000000000015\"\n\
+             notes = \"Add bubble wrap.\"\ncolour = \"red\"\n"
+        ),
+        "{written}"
+    );
+    let newer = FILE.replace("\"1.0\"", "\"1.4\"");
+    let written = app.written(&newer).unwrap();
+    assert!(written.contains("schema = \"1.4\""), "a newer Y stays");
+    assert!(unknown_app_toml_keys(&newer).is_empty());
+}
+
+#[test]
+fn each_fault_names_its_place_and_nothing_is_written_over_it() {
+    let faults = [
+        (
+            "\"1.0\"",
+            "\"2.0\"",
+            "line 2, col 10: schema 2.0 is of a newer format: this copy reads 1.x. Update this copy",
+        ),
+        (
+            "= 31",
+            "= 0",
+            "line 3, col 33: delete_output_pdfs_after_days: at least 1 day",
+        ),
+        (
+            "\"580000000000000014\"",
+            "\" 580000000000000001\"",
+            "line 12, col 12: reminder 580000000000000001: listed twice",
+        ),
+        (
+            "\"580000000000000014\"",
+            "\" \"",
+            "line 12, col 12: a reminder without an order_id",
+        ),
+        (
+            "\"2026-10-07\"",
+            "\"7 Oct\"",
+            "line 8, col 14: found_date \"7 Oct\" is not a date (YYYY-MM-DD)",
+        ),
+        (
+            "order_id = \"580000000000000014\"\n",
+            "",
+            "line 11, col 1: missing field `order_id`",
+        ),
+    ];
+    for (from, to, says) in faults {
+        let text = FILE.replacen(from, to, 1);
+        let error = AppToml::read(&text).unwrap_err();
+        assert_eq!(error.to_string(), format!("app.toml, {says}"));
+        assert!(AppToml::default().written(&text).is_err(), "{says}");
+        assert_eq!(newer_app_toml(&text), says.contains("newer"), "{says}");
+    }
+    assert!(AppToml::read("schema =").is_err());
+}

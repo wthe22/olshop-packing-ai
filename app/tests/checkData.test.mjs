@@ -94,7 +94,7 @@ function checking(onCheck = () => {}) {
     },
     fix_date: ({ day }) => {
       read.add(day);
-      return { written: true, errors: [] };
+      return { written: true, errors: ["What failed after the Fix."] };
     },
     migrate_day: ({ day }) => {
       migrated.add(day);
@@ -254,6 +254,7 @@ test("fix asks first, fixes where orders differ, migrates an older format; read-
   assert.equal(yes[0].title, "Fix 2 dates?");
   assert.deepEqual(commands("fix_date"), ["2026-11-23"], "the date of an older format is not fixed");
   assert.deepEqual(commands("migrate_day"), ["2026-10-26"], "it is migrated");
+  assert.equal(shell.error, "What failed after the Fix.", "the date is fixed all the same");
   assert.equal(resultLine(page.results["2026-11-23"]), "Matches its labels");
   assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 value to look at", "only listed");
   assert.deepEqual(page.toFix(), []);

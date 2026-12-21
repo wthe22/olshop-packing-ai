@@ -62,6 +62,16 @@ export interface PlanView {
   from_rule: string | null;
   // The sort rules that are on, to choose from.
   rules: string[];
+  // The reminders of the batch's orders, in printing order.
+  reminders: PlanReminder[];
+}
+
+// A reminder whose order is in the batch, and the group its label goes to.
+export interface PlanReminder {
+  order_id: string;
+  // `<batch>-<code>`.
+  group: string;
+  notes: string;
 }
 
 // A read that stopped: the chosen files it cannot read, or a rules file that does not load.

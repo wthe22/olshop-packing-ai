@@ -85,19 +85,6 @@
   }
 
   /* The pages, a link to the file at the first of them. */
-  .link {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--link);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .link:hover {
-    text-decoration: underline;
-  }
-
   /* A line of a file taken off: grey and struck, never colour alone. */
   tr.gone td,
   tr.gone .link {

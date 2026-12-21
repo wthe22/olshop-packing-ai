@@ -28,7 +28,7 @@ pub struct ResumeRequest<'a> {
 #[derive(Debug)]
 pub enum Resumed {
     Done {
-        /// What failed after the switch: the change is saved, and asked about again.
+        /// What failed after the switch: the change is saved.
         after_commit: Vec<StoreError>,
         /// PDFs the change made that could not be proven whole: the date shows them missing.
         left_out: Vec<String>,
@@ -48,7 +48,7 @@ pub fn resume(request: &ResumeRequest<'_>) -> Result<Resumed, BatchError> {
     if left.switched {
         let finished = finish_unfinished(request.data_dir, request.name)?;
         return Ok(Resumed::Done {
-            after_commit: Vec::new(),
+            after_commit: finished.after_commit,
             left_out: finished.left_out,
         });
     }

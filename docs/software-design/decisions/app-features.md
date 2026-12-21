@@ -22,7 +22,8 @@ at most with a spare copy.
 
 ## D-APP-30 — Preferences beside the program; the parser and the config in the data folder
 
-**Decision.** *(`config.toml` also holds deleting old output PDFs, [D-APP-57](date-files.md).)* Three files
+**Decision.** *(Deleting old output PDFs is in a fourth file, `app.toml` in the data folder, with the reminders,
+[D-APP-74](reminders.md).)* Three files
 (Q-APP-11). `packing-app.toml` beside the program holds the app's preferences, the data folder and the theme. `parser.toml` in the data folder holds how labels are read: the couriers, their
 clues and `not_courier`. `config.toml` in the data folder holds the accounts and the sort rules. They replace
 `couriers.toml`, `categories.toml`, `categories/`, and the earlier `packing-workflows.toml` and

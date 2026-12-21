@@ -9,7 +9,20 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-21)
 
-- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.9: the dates before name their file and hold the read;
+- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.10: reminders, and `app.toml`.** At the owner's *"build it
+  after a9 is done"*, from the drawn proposal
+  ([D-APP-73, D-APP-74](../../software-design/decisions/reminders.md)): **Reminders** in the title bar keeps an
+  Order ID with its notes and says *Not found*, or *Found* with the date, group and page; after a read they
+  stand on top of the Sort screen, after the save under their group PDF on the Day screen; only the owner
+  deletes one ([Reminders](../../software-design/ui/reminders.md)). They are in the data folder's new
+  `app.toml` ([data](../../software-design/data/README.md#apptoml)), and the Delete output PDFs number moved
+  there. **To do once**: a data folder an earlier 0.11 alpha opened, with Delete output PDFs on, has it off
+  now; turn it on again in Settings. What to try: `Packing-v0.11.0-alpha.10.7z` (or `var/Packing.exe`); add an
+  order that is saved already, one that is not, and one twice; read a batch that holds one, save it, open its
+  page from the Day screen; **Revert** and look at the list. Waits for the owner's look
+  ([UI log](../ui-log.md#reminders)). The owner's word is also needed for v0.11's first beta: from it on no
+  stored file changes its shape ([D-APP-67](../../software-design/decisions/versions.md)).
+- **Handoff of 2026-12-21 — v0.11.0-alpha.9: the dates before name their file and hold the read;
   a group's contents a table; 31 days.** At the owner's *"it shows the list, but doesnt tell which file its
   from. i need this info."*: each order found on the 7 dates before has its file and pages, on New batch,
   Sort and Day ([Check](../../software-design/ui/duplicates.md#check-the-dates-before)). At *"if there is any
@@ -109,10 +122,6 @@ The status block holds the handoffs since the last release, newest first. A rele
 - **v0.11 is built on branch `v0.11`, in this checkout** (the owner's words of 2026-12-18: "do it here";
   "v0.10 is done, now it will be on v0.11"). The owner's words of 2026-12-17: "start a new branch for v0.11
   dev", "schema change and major breaking stuffs should be v0.11".
-- **Next: v0.11.0-alpha.10, reminders and `app.toml`** ([v0.11-reminders.md](v0.11-reminders.md)), at the
-  owner's "build it after a9 is done" (2026-12-21), to the drawn proposal
-  ([D-APP-73, D-APP-74](../../software-design/decisions/reminders.md)). It comes before v0.11's first beta,
-  which waits for the owner's yes.
 - **v0.11 also: Search reads only what its filter needs** (the owner's words of 2026-12-18: "let it be at
   v0.11a"): no date's file read that cannot change what it finds; the date files' draft names what each
   filter reads ([day-toml-draft.md](../../reviews/day-toml-draft.md), *Who reads what*).

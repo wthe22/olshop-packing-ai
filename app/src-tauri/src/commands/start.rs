@@ -5,12 +5,15 @@ use std::process::Command;
 
 use packing_engine::record::SCHEMA;
 use packing_engine::schema::Schema;
-use packing_engine::workflows::{CONFIG_FILE, CONFIG_SCHEMA, PARSER_FILE, PARSER_SCHEMA};
+use packing_engine::workflows::{
+    APP_TOML, APP_TOML_SCHEMA, AppToml, CONFIG_FILE, CONFIG_SCHEMA, PARSER_FILE, PARSER_SCHEMA,
+    newer_app_toml,
+};
 use packing_pdf::PDFIUM_VERSION;
 use packing_store::{
     CHECKSUM_TOML, CHECKSUM_TOML_SCHEMA, DAY_TOML, DAY_TOML_SCHEMA, ORDER_CONTENTS_CSV,
     ORDER_CONTENTS_CSV_SCHEMA, PAGES_CSV, PAGES_CSV_SCHEMA, PROBLEMS_TOML, PROBLEMS_TOML_SCHEMA,
-    SUMMARY_TOML, SUMMARY_TOML_SCHEMA, migrated_schemas,
+    SUMMARY_TOML, SUMMARY_TOML_SCHEMA, app_toml_text, migrated_schemas,
 };
 
 use serde::Serialize;
@@ -95,11 +98,16 @@ pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
 }
 
 /// Open `dir`; a folder that cannot be written stops here, and so does a file in it that does not
-/// load (`parser.toml` and `config.toml` are written from the bundled copies when missing).
+/// load (`parser.toml` and `config.toml` are written from the bundled copies when missing). An
+/// `app.toml` of a newer format does not: the Reminders page and Settings say so.
 pub(crate) fn open_data(state: &AppState, dir: PathBuf) -> Result<(), String> {
     let data = Data::new(dir).map_err(|error| error.to_string())?;
     settings::ensure_files(state.program())?;
     settings::workflows(state.program())?;
+    let app = app_toml_text(&data.dir).map_err(|error| error.to_string())?;
+    if !newer_app_toml(&app) {
+        AppToml::read(&app).map_err(|error| error.to_string())?;
+    }
     state.summaries().reset(data.dir.clone());
     state.set_data(data);
     Ok(())
@@ -193,8 +201,8 @@ pub struct About {
     version: String,
     built: String,
     pdfium: String,
-    /// The schema this copy writes, of each stored file: a date's three, then the data folder's two
-    /// and `packing-app.toml`.
+    /// The schema this copy writes, of each stored file: a date's six, then the data folder's
+    /// three and `packing-app.toml`.
     schemas: Vec<FileSchema>,
 }
 
@@ -217,6 +225,7 @@ pub fn about() -> About {
         (CHECKSUM_TOML, CHECKSUM_TOML_SCHEMA, Vec::new()),
         (PARSER_FILE, PARSER_SCHEMA, vec![Schema::new(1, 0)]),
         (CONFIG_FILE, CONFIG_SCHEMA, vec![Schema::new(1, 0)]),
+        (APP_TOML, APP_TOML_SCHEMA, Vec::new()),
         (APP_FILE, SCHEMA, Vec::new()),
     ];
     About {

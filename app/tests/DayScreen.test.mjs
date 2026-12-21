@@ -35,6 +35,7 @@ const pdf = (group, extra = {}) => ({
   sent: null,
   printed: false,
   problem: null,
+  reminders: [],
   ...extra,
 });
 
@@ -104,6 +105,16 @@ test("before the overview is read it says Loading, and the day's buttons wait", 
   draw({});
   assert.ok(screen.getByText(words.loading));
   assert.equal(button(words.daySummary).disabled, true);
+});
+
+test("a reminder stands under the group PDF its label is in, its page opening the PDF there", async () => {
+  const reminders = [{ order_id: "580000000000000001", first_page: 5, last_page: 6, notes: "Black, not pink." }];
+  const deleted = pdf("JX", { problem: "deleted", reminders: [{ ...reminders[0], first_page: 12, last_page: 12 }] });
+  const pressed = draw({ overview: overview([batch(1, { pdfs: [pdf("SN", { reminders }), deleted] })]) });
+  assert.equal(screen.getAllByText("Black, not pink.").length, 2);
+  await fireEvent.click(button("p. 5–6"));
+  assert.deepEqual(pressed, [["openOutput", "1-SN.pdf", 5]]);
+  assert.equal(screen.getByText("p. 12").tagName, "SPAN", "nothing to open: its PDF was deleted");
 });
 
 test("a date with nothing saved says so", () => {

@@ -20,7 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Reminders](#reminders) | 0.11 | 1 | wish | Drawn and accepted 2026-12-21; being built in alpha.10 |
+| [Reminders](#reminders) | 0.11 | 1 | wish | Drawn and accepted, then built in alpha.10, 2026-12-21; waits for the owner's look at the built screens |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
@@ -66,6 +66,27 @@ page said only that the date is kept, not how the place is found from it; it now
 `pages.csv`. Then *"sure then. but if batch is reverted, will the reminder says not found again?"* (yes) and
 *"build it after a9 is done"*. The read goes on to Sort without waiting for **Continue**: the agent's
 pick, accepted with the drawing.
+
+Built in alpha.10 from the drawing. The agent's choices in building it:
+
+- Date, group and page stand under one another from line to line, the group's mark as wide on every line, as
+  on Sort and Day. The *Order* column is wider than drawn: *Mon, 14 Dec 14-SH1 p. 289–290* ran into the notes.
+- On the Day screen no rule stands between a group PDF's row and its reminders, so they read as one block.
+- *… is already in the list.* is said when **Add** opens a listed line. The delete question's line is the
+  agent's: *Its notes go with it. Saved labels are not changed.*
+
+The reviewer's two passes on the built screens, at 1920 × 1000 and 1093 × 580, light and dark:
+
+- Fixed: a listed order's line opened without a word; a refusal under *Notes*, though the Order ID was wrong
+  (now under its box); the group's mark of another width on each line; the notes narrower than the room
+  they had; *PDF deleted* close to the notes; a page pair of three digits close to the notes on Day; a
+  delete question that was not true of a reminder not found.
+- Kept, as in the accepted drawing: the column's head *Order*; *1-SH1* on the Sort card over a table that says
+  *SH1*; no bell on that card's head; *PDF deleted* in the page's place; what was typed staying in the boxes
+  when the order is listed already.
+- Not taken, a rule the owner did not ask for: refusing an Order ID of an unusual length. Left: lines found on
+  one date stand in the order they were added, not in the day's; the panel's right margin is wider than its
+  left, on every such panel.
 
 ## Parse rules set in full
 

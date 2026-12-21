@@ -1,11 +1,11 @@
 //! The two files of the data folder (rules-file/README.md): `parser.toml`, the couriers, the label
 //! profiles that name them, the images that are not couriers and the rules that read a label's
-//! fields, and `config.toml`, the accounts, the sort rules and the days after which old output PDFs
-//! are deleted. Both are the owner's; a bundled copy
-//! is written when one is missing.
+//! fields, and `config.toml`, the accounts and the sort rules. Both are the owner's; a bundled copy
+//! is written when one is missing. Beside them `app.toml` ([`AppToml`]) holds what the app itself
+//! keeps about the data.
 
 mod accounts;
-mod cleanup;
+mod app_toml;
 mod config_file;
 mod config_older;
 mod couriers;
@@ -34,8 +34,12 @@ use crate::rules::Condition;
 use crate::schema::Schema;
 
 pub use self::accounts::write_accounts;
-pub use self::cleanup::write_delete_output_pdfs_after_days;
-pub use self::config_older::{convert_config, migrate_config, older_config};
+pub use self::app_toml::{
+    APP_TOML, APP_TOML_SCHEMA, AppToml, newer_app_toml, unknown_app_toml_keys,
+};
+pub use self::config_older::{
+    MigratedConfig, convert_config, migrate_config, older_config, older_delete_days,
+};
 pub use self::couriers::{
     CourierError, DEFAULT_PROFILE, NewCourier, add_courier, delete_courier, rename_courier,
     rule_picking,
@@ -97,9 +101,6 @@ pub struct Workflows {
     pub ship_by: Vec<ShipBy>,
     /// The headings that mark a page as the shop's packing list.
     pub packing_list_text: Vec<String>,
-    /// The output PDFs of the dates older than this many days (at least 1) are deleted at each
-    /// start; none: never.
-    pub delete_output_pdfs_after_days: Option<u16>,
     /// In the order they were made.
     pub accounts: Vec<Account>,
     pub sort_rules: Vec<SortRule>,
@@ -294,7 +295,7 @@ pub struct Filter {
     pub condition: Condition,
 }
 
-/// A check of `parser.toml` or `config.toml` that failed, at its line and column in the file.
+/// A check of `parser.toml`, `config.toml` or `app.toml` that failed, at its line and column in the file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WorkflowsError {
     pub file: &'static str,

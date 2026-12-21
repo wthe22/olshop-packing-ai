@@ -54,6 +54,9 @@ The batch's **sort rule** gives the label group rules in file order ([groups](..
    ([D-UI-50](../decisions/ui-screens.md)); every other change is made to the rule, on Sort rules. Every
    change repeats 1–4 on the whole plan; an untick touches neither `parser.toml` nor `config.toml`.
 
+The [reminders](../ui/reminders.md) of the batch's orders are shown with the group each order goes to; they
+stop nothing.
+
 **Keeps:** I3 — an order is taken once, by the first group that matches it, and `remaining` is what the
 rest takes: no order is in two groups and none is in none.
 

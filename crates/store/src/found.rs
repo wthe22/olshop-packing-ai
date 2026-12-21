@@ -136,11 +136,21 @@ pub fn matching(
         .collect()
 }
 
+/// The orders of a date whose Order ID is `wanted`, each as the newest live batch that holds it
+/// saved it.
+pub fn printed(day: &Day, wanted: impl Fn(&OrderId) -> bool) -> Vec<FoundOrder> {
+    let mut held = day.live.values().flat_map(|live| &live.saved.orders);
+    if !held.any(|order| wanted(&order.order_id)) {
+        return Vec::new();
+    }
+    let mut orders = orders_of(day);
+    orders.retain(|order| order.saved_again.is_none() && wanted(&order.order.order_id));
+    orders
+}
+
 /// The order of a date saved under `order_id`, as the newest live batch that holds it saved it.
 pub fn find(day: &Day, order_id: &OrderId) -> Option<FoundOrder> {
-    orders_of(day)
-        .into_iter()
-        .find(|order| &order.order.order_id == order_id && order.saved_again.is_none())
+    printed(day, |other| other.same_as(order_id)).pop()
 }
 
 /// The orders of a batch; they are in printing order, so each one's pages in its group PDF follow

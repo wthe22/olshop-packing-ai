@@ -2,11 +2,14 @@ use std::cell::RefCell;
 use std::fs;
 
 use jiff::civil::date;
-use packing_engine::workflows::{BUNDLED_CONFIG, CONFIG_FILE, PARSER_FILE, load_workflows};
+use packing_engine::workflows::{
+    APP_TOML, BUNDLED_CONFIG, CONFIG_FILE, PARSER_FILE, load_workflows,
+};
 use packing_store::{DateFolder, ORDERS_CSV, PAGES_CSV};
 use testkit::TempDir;
 
 use super::*;
+use crate::commands::archive::days;
 use crate::commands::read_only::open_read_only;
 use crate::commands::start::{start_information, use_folder};
 use crate::settings;
@@ -327,6 +330,63 @@ fn a_config_of_format_1_0_is_read_in_memory_named_at_start_and_migrated_beside_i
         "the same orders, the legacy one written in"
     );
     assert_eq!(pending(&state).unwrap(), None);
+}
+
+/// `CONFIG_1_0` with *Delete output PDFs* on, in a data folder started.
+fn deleting_folder(tag: &str) -> (TempDir, AppState, PathBuf) {
+    let (program, state, folder) = old_folder(tag);
+    let dir = folder.dir().parent().unwrap().to_path_buf();
+    let on = CONFIG_1_0.replace(
+        "schema = \"1.0\"\n",
+        "schema = \"1.0\"\ndelete_output_pdfs_after_days = 31\n",
+    );
+    fs::write(dir.join(CONFIG_FILE), on).unwrap();
+    start_information(&state).unwrap();
+    (program, state, dir)
+}
+
+#[test]
+fn the_number_of_days_moves_from_a_1_0_config_into_app_toml() {
+    let (_program, state, dir) = deleting_folder("app-migrate-days");
+    assert_eq!(days(&state).unwrap(), Some(31), "read in memory");
+    // A number the file got from a migration that stopped before config.toml was written.
+    fs::write(
+        dir.join(APP_TOML),
+        "schema = \"1.0\"\ndelete_output_pdfs_after_days = 31\n\n[[reminders]]\norder_id = \"580000000000000001\"\nnotes = \"\"\n",
+    )
+    .unwrap();
+    let before = fs::read_to_string(dir.join(APP_TOML)).unwrap();
+    let left = migrate(&state, &|_, _| ()).unwrap();
+    assert_eq!(left.config, None);
+    let config = fs::read_to_string(dir.join(CONFIG_FILE)).unwrap();
+    assert!(!config.contains("delete_output_pdfs"), "{config}");
+    assert_eq!(fs::read_to_string(dir.join(APP_TOML)).unwrap(), before);
+    assert_eq!(days(&state).unwrap(), Some(31));
+}
+
+#[test]
+fn a_config_whose_number_cannot_be_kept_first_is_not_migrated() {
+    let (_program, state, dir) = deleting_folder("app-migrate-days-newer");
+    let newer = "schema = \"2.0\"\n";
+    fs::write(dir.join(APP_TOML), newer).unwrap();
+    let left = migrate(&state, &|_, _| ()).unwrap();
+    let reason = left.config.unwrap().reason.unwrap();
+    assert!(reason.starts_with("app.toml, line 1"), "{reason}");
+    let config = fs::read_to_string(dir.join(CONFIG_FILE)).unwrap();
+    assert!(config.starts_with("schema = \"1.0\""), "{config}");
+    assert!(!dir.join("config 1.0.toml").exists());
+    assert_eq!(fs::read_to_string(dir.join(APP_TOML)).unwrap(), newer);
+}
+
+#[test]
+fn a_config_without_the_number_writes_no_app_toml() {
+    let (_program, state, folder) = old_folder("app-migrate-days-off");
+    let dir = folder.dir().parent().unwrap().to_path_buf();
+    fs::write(dir.join(CONFIG_FILE), CONFIG_1_0).unwrap();
+    start_information(&state).unwrap();
+    assert_eq!(migrate(&state, &|_, _| ()).unwrap().config, None);
+    assert!(!dir.join(APP_TOML).exists());
+    assert_eq!(days(&state).unwrap(), None);
 }
 
 #[test]

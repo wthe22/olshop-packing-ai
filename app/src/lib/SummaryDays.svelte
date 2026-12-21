@@ -90,18 +90,6 @@
     padding: 0.6rem 0.75rem 0.35rem;
   }
 
-  .link {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--link);
-    cursor: pointer;
-  }
-
-  .link:hover {
-    text-decoration: underline;
-  }
-
   td.orders {
     font-weight: 600;
   }

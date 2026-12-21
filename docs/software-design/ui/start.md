@@ -120,6 +120,7 @@ rules and 2 dates were saved …*).
 │  ┌────────────────────────────────────────────────────────────────────────────────┐    │
 │  │ WHAT CHANGES                                                                   │    │
 │  │ The sort rules are written in the new format: what they do stays the same      │    │
+│  │ What Delete output PDFs is set to moves to app.toml                            │    │
 │  │ The old file is kept as config 1.0.toml                                        │    │
 │  │ RULES FILES                                                                    │    │
 │  │ config.toml                                                          1.0 → 2.0 │    │
@@ -138,11 +139,13 @@ rules and 2 dates were saved …*).
   brought, named by what it gives (`3.1`: *Added the shop names of each input PDF*); for the parse rules
   *Each courier's logos, tracking ID and words become a label profile named Default* and *The old file is
   kept as parser 1.0.toml*; for the sort rules *The sort rules are written in the new format: what they do
-  stays the same* and *The old file is kept as config 1.0.toml*. Then *Rules files*, a row each,
+  stays the same*, *What Delete output PDFs is set to moves to app.toml* and *The old file is kept as config
+  1.0.toml*. Then *Rules files*, a row each,
   `parser.toml` or `config.toml` with *1.0 → 2.0*; then *Dates*, each date as the Day screen names it with
   its schema now and the one it becomes (*3.2 → 4.0*). The box scrolls when long.
 - **Migrate** first keeps the old `parser.toml` beside it as `parser 1.0.toml` and writes the 2.0 file;
-  then the same for `config.toml`, kept as `config 1.0.toml` ([config](../rules-file/config.md#versions));
+  then the same for `config.toml`, kept as `config 1.0.toml`, its Delete output PDFs number written into
+  `app.toml` before it ([config](../rules-file/config.md#versions));
   a backup takes another free name when that one is taken and never overwrites. Then it writes the dates
   again one after the other, each as an ordinary commit under the data folder's lock, on its own thread,
   the card showing *Migrating dates: 12 of 300*. Both buttons wait. When everything is done, the Day screen
@@ -174,8 +177,8 @@ The title bar shows a red *Read-only* mark beside the version, and the Day scree
 this copy changes nothing in the data folder.* under its title. Nothing in the data folder is written: no lock file, no change that did not finish asked about,
 no date file, no `parser.toml` or `config.toml` written from the bundled copies. What would write is not offered:
 **+ New batch**, **Amend**, **Revert**, Check data's **Fix**, **Print**, the *Sent* and **Printed** marks, the summaries
-made on request, the Accounts screen's changes, and the Sort
-rules screen's changes (its groups take no input; its switch shows the rule's state). The **Printed** tick shows
+made on request, the Accounts screen's changes, the [Reminders](reminders.md)
+page's changes, and the Sort rules screen's changes (its groups take no input; its switch shows the rule's state). The **Printed** tick shows
 its state and cannot be clicked. **Open**, Search, the panel and the Day screen of any date work as usual; a
 write asked for anyway is refused with the same line. It lasts until the program starts again. The theme and
 Settings › **Change** still work: they write `packing-app.toml` beside the program, not the data folder
@@ -189,6 +192,6 @@ the [Accounts](accounts.md) screen.
 
 ## The rules files
 
-A `parser.toml` or `config.toml` that does not parse is [a data folder that does not open](#a-data-folder-that-does-not-open). A
+A `parser.toml`, `config.toml` or `app.toml` that does not parse is [a data folder that does not open](#a-data-folder-that-does-not-open). A
 sort rule whose filter has an error opens the [Sort rules](sort-rules.md) screen on that rule before the Day
 screen.

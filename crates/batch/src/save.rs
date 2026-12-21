@@ -39,8 +39,8 @@ pub enum SaveOutcome {
 #[derive(Debug)]
 pub struct Saved {
     pub record: BatchSaved,
-    /// What failed after the switch (a move Windows refused): the batch is saved, and the next
-    /// start asks to finish it.
+    /// What failed after the switch: the batch is saved. After a move Windows refused the next start
+    /// asks to finish it.
     pub after_commit: Vec<StoreError>,
 }
 

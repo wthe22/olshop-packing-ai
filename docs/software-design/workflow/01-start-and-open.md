@@ -13,7 +13,8 @@
    app using the folder is no stop; the lock is taken only for a write ([data](../data/README.md#one-writer)).
 4. **Rules.** Read `parser.toml` and `config.toml` of the data folder; a missing one is written from the
    bundled copy, and one of 1.x is read as its 2.0 form in memory until **Migrate** writes it. Run their
-   checks ([rules files](../rules-file/README.md#loading)).
+   checks ([rules files](../rules-file/README.md#loading)). Read [`app.toml`](../data/README.md#apptoml) when
+   it is there.
 5. **A change that did not finish.** Each change left in `working\` is asked about, before any date opens
    and before the older dates' question: **Resume** or **Discard**
    ([start](../ui/start.md#a-change-that-did-not-finish), [save](../data/save.md#a-change-that-did-not-finish)).
@@ -24,7 +25,7 @@
 8. **Each date's summary.** Read the `day.toml` and `summary.toml` of each date of this month and of the open
    date's month, on its own thread; the other dates when needed ([search](../app/search.md#reading-the-dates)).
 
-**Stops:** `parser.toml` or `config.toml` that does not parse (its name, line and column); a data folder that cannot be
+**Stops:** `parser.toml`, `config.toml` or `app.toml` that does not parse (its name, line and column); a data folder that cannot be
 written. Each offers **Open read-only** (step 2).
 
 **Check:** is today the right date to open on?

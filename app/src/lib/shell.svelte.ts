@@ -33,6 +33,7 @@ export type Screen = "day" | "summary" | "new-batch" | "plan";
 export type OverlayId =
   | "search"
   | "summary"
+  | "reminders"
   | "accounts"
   | "sort-rules"
   | "parse-rules"
@@ -369,15 +370,15 @@ export class Shell {
     this.panelShown = !this.panelShown;
   };
 
-  // *Search*, *Summary*, *Accounts*, *Sort rules*, *Settings*, the Archive page and the changelog
+  // *Search*, *Summary*, *Reminders*, *Accounts*, *Sort rules*, *Settings*, the Archive page and the changelog
   // open over the current screen.
   navigate = (id: OverlayId) => {
     this.overlay = id;
   };
 
-  // A sort rule was written: the open batch's plan follows the file, so the Plan screen opens
-  // again on the rebuilt plan.
-  afterRulesSaved = async () => {
+  // A sort rule or a reminder was written: the open batch's plan follows the file, so the Plan screen
+  // opens again on the rebuilt plan.
+  refreshPlan = async () => {
     if (!this.draftOpen || !this.readResult) return;
     try {
       this.readResult = { ...this.readResult, plan: await batch.plan([]) };

@@ -2,7 +2,8 @@
 //! order given the legacy one, and the accounts, the comments and the order of lines kept.
 
 use packing_engine::workflows::{
-    BUNDLED_PARSER, convert_config, load_workflows, migrate_config, older_config,
+    BUNDLED_CONFIG, BUNDLED_PARSER, convert_config, load_workflows, migrate_config, older_config,
+    older_delete_days, unknown_rules_keys,
 };
 
 /// A made-up 1.0 file: an account, a rule with an order of its own and a group with another, and a
@@ -98,9 +99,9 @@ fn a_2_0_file_is_not_converted() {
 
 #[test]
 fn a_migrated_file_that_names_a_courier_the_parser_lacks_is_an_error_naming_config_toml() {
-    let (written, workflows) = migrate_config(OLDER, BUNDLED_PARSER).unwrap();
-    assert_eq!(written, convert_config(OLDER).unwrap());
-    assert_eq!(workflows.sort_rules.len(), 2);
+    let migrated = migrate_config(OLDER, BUNDLED_PARSER).unwrap();
+    assert_eq!(migrated.text, convert_config(OLDER).unwrap());
+    assert_eq!(migrated.delete_output_pdfs_after_days, None);
 
     let bad = OLDER.replace(
         "name contains \"sepatu\"",
@@ -108,4 +109,37 @@ fn a_migrated_file_that_names_a_courier_the_parser_lacks_is_an_error_naming_conf
     );
     let error = migrate_config(&bad, BUNDLED_PARSER).unwrap_err();
     assert!(error.to_string().contains("config.toml"), "{error}");
+}
+
+#[test]
+fn the_days_of_old_output_pdfs_leave_the_file_for_app_toml() {
+    let on = OLDER.replace(
+        "schema = \"1.0\"\n",
+        "schema = \"1.0\"\ndelete_output_pdfs_after_days = 31\n",
+    );
+    assert_eq!(older_delete_days(&on).unwrap(), Some(31));
+    let migrated = migrate_config(&on, BUNDLED_PARSER).unwrap();
+    assert_eq!(migrated.delete_output_pdfs_after_days, Some(31));
+    assert_eq!(migrated.text, convert_config(OLDER).unwrap());
+    assert_eq!(older_delete_days(&migrated.text).unwrap(), None);
+
+    let zero = on.replace("= 31", "= 0");
+    let error = migrate_config(&zero, BUNDLED_PARSER).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "config.toml, line 2, col 33: delete_output_pdfs_after_days: at least 1 day"
+    );
+}
+
+#[test]
+fn a_2_0_file_that_still_holds_the_days_loads_and_names_the_key_as_unknown() {
+    let config = format!("{BUNDLED_CONFIG}\ndelete_output_pdfs_after_days = 31\n");
+    load_workflows(BUNDLED_PARSER, &config).unwrap();
+    assert_eq!(older_delete_days(&config).unwrap(), None);
+    let unknown = unknown_rules_keys(BUNDLED_PARSER, &config);
+    assert_eq!(unknown.len(), 1);
+    assert_eq!(
+        (unknown[0].0, unknown[0].1.path.as_str()),
+        ("config.toml", "delete_output_pdfs_after_days")
+    );
 }

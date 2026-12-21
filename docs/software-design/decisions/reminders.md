@@ -15,7 +15,8 @@
 reminders; then "move delete_output_pdfs_after_days to app.toml too". The rules files are the owner's to
 edit; what the app writes by itself stands apart from them.
 
-**Changes.** [D-APP-57](date-files.md)'s points 3 and 4: the number's file, and where a setting goes.
+**Changes.** [D-APP-57](date-files.md)'s points 3 and 4: the number's file, and where a setting goes;
+[D-APP-30](app-features.md)'s list of files.
 
 **Applies to.** [data](../data/README.md), [config](../rules-file/config.md), [Settings](../ui/settings.md),
 [cleanup](../app/archive.md#cleaning-up).
@@ -46,4 +47,5 @@ printed in two places on one date. The date is stored so the list never reads ev
 
 **Replaces.** D-APP-66 (a reminder marked done with its date and batch), and answers Q-APP-30, the file.
 
-**Applies to.** The Reminders page, the Sort and Day screens, the save, once written into the design.
+**Applies to.** [Reminders](../ui/reminders.md), [Sort](../ui/sort.md), [Day](../ui/day.md),
+[04 Save](../workflow/04-save.md#15-move-the-rest-in).

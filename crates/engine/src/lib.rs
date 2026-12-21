@@ -10,6 +10,7 @@ pub mod label;
 pub mod label_order;
 pub mod orders;
 pub mod record;
+pub mod reminders;
 pub mod repeats;
 pub mod rules;
 pub mod schema;

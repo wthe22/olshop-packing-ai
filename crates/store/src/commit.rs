@@ -1,11 +1,12 @@
 //! A change of a date (save.md, *A change*): begun by writing its `operation.toml` and its six files
 //! into a working folder, then committed: the date's files kept, the files it takes away set aside,
-//! the rename of the working `day.toml` over the date's — the switch — and the rest moved in, each
-//! only when it differs from the date's.
+//! the rename of the working `day.toml` over the date's — the switch — the reminders whose order it
+//! prints marked found, and the rest moved in, each only when it differs from the date's.
 
 use crate::StoreError;
 use crate::date::DateFiles;
 use crate::day::{DAY_TOML, Day, texts};
+use crate::reminders::mark_found;
 use crate::working::{
     Code, Operation, OperationKind, Work, keep_records, move_in, set_aside, start, switch_in,
 };
@@ -37,6 +38,10 @@ impl DateFiles {
         self.wrote(&written, next);
         let after = [
             work.progress(Code::Switched, &[]),
+            match work.prints_orders() {
+                true => mark_found(work.data_dir(), &self.day),
+                false => Ok(()),
+            },
             move_in(work.dir(), &dir).map(drop),
         ];
         Ok(after.into_iter().filter_map(Result::err).collect())

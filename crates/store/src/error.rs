@@ -2,6 +2,7 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 use jiff::civil::Date;
+use packing_engine::workflows::WorkflowsError;
 
 use crate::archive::NotArchivable;
 use crate::day::Damage;
@@ -33,6 +34,10 @@ pub enum StoreError {
     NotArchivable(NotArchivable),
     /// A change of the date did not finish: it is resumed or discarded first.
     Unfinished { date: Date, folder: PathBuf },
+    /// `app.toml` does not read, or is of a newer format: it is not written over.
+    AppToml(WorkflowsError),
+    /// The change is saved, and the reminders it prints were not marked found, for this reason.
+    Reminders(Box<StoreError>),
 }
 
 impl StoreError {
@@ -75,6 +80,13 @@ impl fmt::Display for StoreError {
                 "a change of {date} did not finish ({}); open Packing again to resume or discard it",
                 folder.display()
             ),
+            StoreError::AppToml(error) => error.fmt(f),
+            StoreError::Reminders(error) => {
+                write!(
+                    f,
+                    "the date is saved, but its reminders were not marked found: {error}"
+                )
+            }
         }
     }
 }

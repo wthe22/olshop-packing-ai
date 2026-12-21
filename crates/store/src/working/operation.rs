@@ -52,6 +52,14 @@ impl OperationKind {
             OperationKind::Migrate => "migrate",
         }
     }
+
+    /// Whether it may print orders the date did not print before, or under another Order ID.
+    pub(crate) fn prints_orders(self) -> bool {
+        matches!(
+            self,
+            OperationKind::Save | OperationKind::Amend | OperationKind::Fix
+        )
+    }
 }
 
 /// The date's six files as the change leaves them, whole.

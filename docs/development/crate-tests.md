@@ -118,7 +118,10 @@ clock time or a CSV field does not. `crates/engine/tests/config_accounts.rs`: ac
 rules with the rest of `config.toml` kept. `crates/engine/tests/sort_rules_edit.rs`: a rule's groups written
 in a new order with the owner's comments and an unchanged multi-line filter kept, a changed filter one literal
 line, the same groups written again changing nothing; a rule added empty or as a copy, renamed and deleted,
-the last rule kept; an edit that fails a check named with its line. `crates/engine/tests/filter_tree.rs`: a
+the last rule kept; an edit that fails a check named with its line. `crates/engine/tests/app_toml.rs`:
+`app.toml` read and written with its unknown keys kept, a mistake named at its line, a newer X refused.
+`crates/engine/tests/config_older.rs`: a `config.toml` of 1.x in its 2.0 form, its Delete output PDFs number
+taken out of it, on, off or wrong. `crates/engine/tests/filter_tree.rs`: a
 filter to boxes and back in the printer's form, nested boxes of one kind merged, a clock time, a CSV field and
 an empty box refused
 
@@ -136,5 +139,8 @@ a time; inputs stored once by content and named by batch and short hash; a date 
 folder; the dates, and data of v0.1 and v0.4 named; archive; a date's orders as Search finds them and each
 date's summary (`found.rs`): every live order found by each filter field, its pages and trace, an account's
 orders of a date, the counts from `day.toml`, a damaged `day.toml` named,
-a seal read from the file's end
+a seal read from the file's end; reminders (`reminders.rs`): found by a save, by a change stopped before that
+step and resumed, and on another date after a revert or an amend without the order; an order on two pages; a
+copy left out not found; two copies writing `app.toml` one after the other; one that cannot be written
+leaving the batch saved
 

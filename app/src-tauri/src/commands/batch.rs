@@ -189,7 +189,7 @@ pub fn choose_rule(state: State<'_, AppState>, name: String) -> Result<PlanView,
         plan_view::choose_rule(open, &workflows, &name)?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(plan_view::plan_view(open, day.files.day(), &workflows))
+            Ok(plan_view::plan_view(open, day, &workflows))
         })
     })
 }
@@ -374,7 +374,7 @@ pub(crate) fn picked(state: &AppState, pick: &Pick) -> Result<ReadResult, String
             .map_err(|error| error.to_string())?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(read_result(open, day.files.day(), &workflows))
+            Ok(read_result(open, day, &workflows))
         })
     })
 }
@@ -387,7 +387,7 @@ pub fn plan(state: State<'_, AppState>, edits: Vec<PlanEdit>) -> Result<PlanView
         plan_view::apply_edits(open, &edits)?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(plan_view::plan_view(open, day.files.day(), &workflows))
+            Ok(plan_view::plan_view(open, day, &workflows))
         })
     })
 }

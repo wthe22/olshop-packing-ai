@@ -2,7 +2,8 @@
 //! `parser.toml` or `config.toml` of an older format and the dates whose `day.toml` is of an older
 //! schema than this copy writes are named, and the window asks: **Migrate**, or **Open
 //! read-only**. Nothing is written before the answer; an old rules file is kept beside the new one.
-//! Each date's stored inputs are read to fill what its old files never held.
+//! The number of days *Delete output PDFs* waits, which a `config.toml` 1.x holds, goes into
+//! `app.toml` first. Each date's stored inputs are read to fill what its old files never held.
 
 use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};
@@ -15,7 +16,9 @@ use packing_engine::workflows::{
     CONFIG_FILE, CONFIG_SCHEMA, PARSER_FILE, PARSER_SCHEMA, migrate_config, migrate_parser,
     older_config, older_parser,
 };
-use packing_store::{DAY_TOML_SCHEMA, StaleDate, StoreError, stale_dates};
+use packing_store::{
+    DAY_TOML_SCHEMA, DataLock, StaleDate, StoreError, change_app_toml, stale_dates,
+};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -199,6 +202,12 @@ fn migrate_rules_file(
         .map(|reason| rules_migration(dir, rules, schema, Some(reason))))
 }
 
+/// The number of days a `config.toml` 1.x holds, written into `app.toml`.
+fn keep_days(dir: &Path, days: u16) -> Result<(), StoreError> {
+    let _lock = DataLock::acquire(dir)?;
+    change_app_toml(dir, |app| app.delete_output_pdfs_after_days = Some(days))
+}
+
 /// A store's error as the window is told it.
 fn told(error: StoreError) -> String {
     error.to_string()
@@ -226,8 +235,11 @@ pub(crate) fn migrate(
     })?;
     let config = migrate_rules_file(&dir, CONFIG, |text| {
         let parser = settings::parser_text(state.program())?;
-        let (written, _) = migrate_config(text, &parser).map_err(|error| error.to_string())?;
-        Ok(written)
+        let migrated = migrate_config(text, &parser).map_err(|error| error.to_string())?;
+        if let Some(days) = migrated.delete_output_pdfs_after_days {
+            keep_days(&dir, days).map_err(told)?;
+        }
+        Ok(migrated.text)
     })?;
     let stale = stale_dates(&dir).map_err(told)?;
     let mut left = Vec::new();

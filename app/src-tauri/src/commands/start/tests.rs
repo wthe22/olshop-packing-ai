@@ -21,7 +21,7 @@ fn about_names_the_schema_of_every_stored_file_and_what_it_migrates() {
         .into_iter()
         .map(|row| (row.file, row.schema, row.migrates))
         .collect();
-    let want: [(&str, &str, &[&str]); 9] = [
+    let want: [(&str, &str, &[&str]); 10] = [
         ("day.toml", "4.0", &["3.0", "3.1", "3.2"]),
         ("pages.csv", "1.0", &[]),
         ("order-contents.csv", "1.0", &[]),
@@ -30,6 +30,7 @@ fn about_names_the_schema_of_every_stored_file_and_what_it_migrates() {
         ("checksum.toml", "1.0", &[]),
         ("parser.toml", "2.0", &["1.0"]),
         ("config.toml", "2.0", &["1.0"]),
+        ("app.toml", "1.0", &[]),
         ("packing-app.toml", "1.0", &[]),
     ];
     assert_eq!(
@@ -88,6 +89,23 @@ fn a_first_start_opens_the_data_folder_and_writes_its_two_files() {
     let info = start_information(&second).expect("a second copy shares the folder");
 
     assert_eq!(info.data_folder.as_deref(), Some(dir.as_str()));
+}
+
+#[test]
+fn an_app_toml_that_does_not_read_stops_the_start_and_a_newer_one_does_not() {
+    let _guard = testkit::pdfium_lock();
+    let program = TempDir::new("app-start-app-toml");
+    let dir = settings::set_data_dir(program.path(), &program.path().join("data")).unwrap();
+    fs::create_dir_all(&dir).unwrap();
+    let started = |text: &str| {
+        fs::write(dir.join(APP_TOML), text).unwrap();
+        let state = AppState::new(program.path().to_path_buf());
+        start_information(&state).unwrap().problem
+    };
+    let problem = started("schema = \"1.0\"\n[[reminders]\n").unwrap();
+    assert!(problem.starts_with("app.toml, line 2, "), "{problem}");
+    assert_eq!(started("schema = \"2.0\"\n"), None);
+    assert_eq!(started("schema = \"1.0\"\n"), None);
 }
 
 #[test]

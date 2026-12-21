@@ -124,6 +124,19 @@ An amend leaves its own batch out of *saved earlier today*.
 | An amend whose batch is no longer the newest | Refused |
 | The disk fails partway | Nothing half-saved: the change is resumed or discarded whole ([failure model](04-save.md#failure-model-in-one-table)) |
 
+## Reminders ([Reminders](../ui/reminders.md))
+
+| Case | What happens |
+|---|---|
+| A read holds the order of a reminder | Shown on top of the Sort screen; the read goes on |
+| The order is saved in a batch, whichever way (a save, an amend, a **Fix**, a **Resume**) | The reminder is *Found* on that date |
+| Its copy is left out | Nothing changes: a copy left out is not printed |
+| Its batch is reverted, or amended without it | Looked for on the other dates, the newest first; none: *Not found* |
+| The found date cannot be written | The batch is saved, and the reason is said |
+| An Order ID already in the list is added | Its line opens for editing, nothing is written |
+| A line is given an Order ID another line has | Refused |
+| `app.toml` is of a newer format | Refused on the Reminders page; the Sort and Day screens show none |
+
 ## After the save ([steps 16–21](05-after-save.md))
 
 | Case | What happens |

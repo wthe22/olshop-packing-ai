@@ -4,12 +4,13 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing [Search] [Stats] [Accounts] [Sort rules] [Parse rules] [Settings]          │
+│ [☰] Packing [Search] [Stats] [Reminders] [Accounts] [Sort rules] [Parse rules] [Settings] │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Day summary] [+ New batch] │
 │                                                                                        │
 │  ┌ Batch 2  saved 09:12 · 2 files · 129 orders · 2 accounts ───────── [Amend] [Revert] │
 │  │  2-A  Sepatu            88 orders    3 contents               [✓] [Print] [Open]  │ │
+│  │    🔔 580000000000000001  p. 12   Buyer wants black, not pink.                    │ │
 │  │  2-Z  Lainnya           41 orders   12 contents  Sent 09:14 ✕ [ ] [Print] [Open]  │ │
 │  │  [Summary]  2 errors, saved anyway ▸  1 warning ▸                  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
@@ -55,6 +56,10 @@ The start screen: what has been saved on the open date, for every account, and t
 - **▸** on a group PDF's row opens its order contents under it in printing order, the same list as
   [on the Sort screen](sort.md), each content's orders under the row's own number, read from the date's
   files. The row's own tick, **Print** and **Open** stay where they are.
+- **A reminder** whose order a group PDF holds stands right under its row, never behind **▸**: a bell, the
+  Order ID, the page or pages of its label in the PDF, and the notes ([Reminders](reminders.md)). The page
+  opens the PDF there in the viewer, made again first when it is not in the folder; it is plain text when
+  the row has no **Open**.
 - **Amend** and **Revert** appear only on the newest batch ([05 After the save](../workflow/05-after-save.md)):
   - Revert asks: "Undo batch 2?" — "Its 2 group PDFs are removed. Save asks for a folder
     to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels." [Save] [Discard]

@@ -16,7 +16,7 @@ How to write an entry (the tests check the form):
   - `No longer opens <version> and older` when this version stops reading the data of an older one.
 - Under it, a `### <area>` heading for each page or output the build changed, in this order: Start, Day
   screen, Reading labels, Sort screen, Group PDFs, Batch and day summary, Stats page, Summary PDFs,
-  Search, Accounts, Sort rules, Parse rules, Settings, PDF viewer, Changelog, Data files, Whole app.
+  Search, Reminders, Accounts, Sort rules, Parse rules, Settings, PDF viewer, Changelog, Data files, Whole app.
 - Under an area, one `- [Kind] Headline` line per change: what the owner sees, in plain words, short,
   without a full stop. The kind is one of New (added), Improved (works better), Fixed (a fault put right),
   Changed (works differently than before) or Removed (taken out). Add `To do` (`[New, To do]`) when the
@@ -41,7 +41,34 @@ with the code:
 - `checksum.toml` 1 since 0.11.0-alpha.4
 - `parser.toml` 2 since 0.10.0
 - `config.toml` 2 since 0.11.0-alpha.4
+- `app.toml` 1 since 0.11.0-alpha.10
 - `packing-app.toml` 1 since 0.8.0
+
+## 0.11.0-alpha.10 — 2026-12-21
+
+### Day screen
+- [New] A reminder stands under the group PDF its label is in
+  With its notes; its page opens the PDF there.
+
+### Sort screen
+- [New] After a read, the reminders of the batch's orders stand on top
+  Each with its group and its notes. They do not hold the read.
+
+### Reminders
+- [New] The Reminders page keeps orders to look out for, each with its notes
+  For an order whose label is not printed yet. Each says Not found, or Found with the date, the group and
+  the page, which open it. After a revert or an amend it is looked for again. A reminder stays until you
+  delete it.
+
+### Settings
+- [Changed, To do] Turn Delete output PDFs on again if you use it
+  Only when an earlier 0.11 alpha has opened this data folder. The setting now lives in `app.toml` and is
+  not taken over from there: until it is turned on again nothing is deleted, and Settings names the old
+  line in `config.toml`, which is kept and not used. Migrate takes it over from a data folder of 0.10.
+
+### Data files
+- [New] `app.toml` in the data folder keeps what the app writes by itself
+  The reminders and what Delete output PDFs is set to. Every PC on the data folder shares it.
 
 ## 0.11.0-alpha.9 — 2026-12-21
 

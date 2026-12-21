@@ -71,6 +71,8 @@ for every screen, never copied into one.
 | A count in a card's row, numbers under each other | `Count` |
 | A column head that sorts its table | `SortHead` |
 | A line icon | `Icon` |
+| Words in a line that open something: a date, a page | `button.link` in `app.css` |
+| A group's code with its batch (`2-A`) in a line of text | `.group-code` in `app.css` |
 | A menu that closes on Esc or a press outside | `dismiss.ts` |
 | Months of dates folded and unfolded | `folds.svelte.ts` |
 | A fold: its count, then what it counts, then ▸, ▾ while open | `FoldButton`, as a batch card's foot, Inputs, Check data's dates |

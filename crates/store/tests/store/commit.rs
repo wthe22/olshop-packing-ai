@@ -20,7 +20,7 @@ use crate::common::*;
 
 /// The steps of a change after it began, in order; a change stopped after each one.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
-enum Stop {
+pub enum Stop {
     Begun,
     OutputsMade,
     RecordsKept,
@@ -39,7 +39,7 @@ const STOPS: [Stop; 6] = [
 ];
 
 /// Batch 1 saved with bytes naming "one", its input there.
-fn saved_date(tag: &str) -> (testkit::TempDir, DateFolder) {
+pub fn saved_date(tag: &str) -> (testkit::TempDir, DateFolder) {
     let (data, folder) = date_folder(tag);
     commit_batch(&folder, batch(1, outputs(1)), false, "one");
     input_file(&folder, 1);
@@ -58,7 +58,7 @@ fn amended() -> packing_engine::record::BatchSaved {
 }
 
 /// Each output made into the working folder with bytes naming "two", and checked.
-fn make_outputs(work: &Work) {
+pub fn make_outputs(work: &Work) {
     let amended = amended();
     write_outputs(work.dir(), &amended, "two");
     for output in &amended.outputs {
@@ -70,7 +70,7 @@ fn make_outputs(work: &Work) {
 
 /// Batch 1 amended, carried out by hand up to `stop` as the program carries it out; the day it
 /// leaves.
-fn amend_until(folder: &DateFolder, stop: Stop) -> Day {
+pub fn amend_until(folder: &DateFolder, stop: Stop) -> Day {
     let files = read(folder);
     let operation = save_operation(&files, &amended(), true);
     let next = operation.next_day().unwrap();
@@ -110,7 +110,7 @@ fn amend_until(folder: &DateFolder, stop: Stop) -> Day {
 }
 
 /// The one change left in the data folder.
-fn left(folder: &DateFolder) -> Unfinished {
+pub fn left(folder: &DateFolder) -> Unfinished {
     let mut all = unfinished(folder.data_dir()).unwrap();
     assert_eq!(all.len(), 1);
     all.remove(0)

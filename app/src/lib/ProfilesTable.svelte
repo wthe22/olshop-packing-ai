@@ -82,19 +82,6 @@
 
 <style>
   /* A word of the line that opens a tab. */
-  .link {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--link);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .link:hover {
-    text-decoration: underline;
-  }
-
   /* A table in one box, as Check data and Cleanup. */
   .card {
     border: 1px solid var(--border);

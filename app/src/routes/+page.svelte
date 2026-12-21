@@ -131,7 +131,7 @@
             dataFolder={shell.dataFolder}
             saved={shell.savedMessage}
             reading={shell.amendReading}
-            onOpenOutput={(file) => shell.outputs.view(shell.day, file)}
+            onOpenOutput={(file, page) => shell.outputs.view(shell.day, file, page)}
             onPrint={(file, mark) => shell.outputs.print(shell.day, file, mark)}
             onOpenFolder={shell.openFolder}
             onUnsend={shell.outputs.unsend}

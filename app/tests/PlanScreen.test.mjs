@@ -39,6 +39,7 @@ const planView = (rows, extra = {}) => ({
   sort_rule: "Default",
   from_rule: "Default",
   rules: ["Default", "Evening"],
+  reminders: [],
   ...extra,
 });
 
@@ -130,13 +131,21 @@ test("a change the back end refuses is named above the table", async () => {
   await waitFor(() => assert.ok(screen.getByText(/The plan has no group 1/)));
 });
 
-test("another sort rule builds the plan again from it", async () => {
-  const calls = useBackend({ choose_rule: () => planView([row(0, "EV")], { sort_rule: "Evening" }) });
-  draw();
+test("another sort rule builds the plan again from it, and the reminders' groups follow", async () => {
+  const reminders = (group) => [{ order_id: "580000000000000001", group, notes: "Black, not pink." }];
+  const calls = useBackend({
+    choose_rule: () => planView([row(0, "EV")], { sort_rule: "Evening", reminders: reminders("3-EV") }),
+  });
+  draw({ read: read({ plan: planView([row(0, "SN")], { reminders: reminders("3-SN") }) }) });
+  const card = screen.getByText(texts.reminders.title);
+  assert.ok(card.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING, "on top");
+  const group = () => card.closest("section").querySelector(".group-code").textContent;
+  assert.equal(group(), "3-SN");
   await fireEvent.change(screen.getByRole("combobox", { name: new RegExp(words.sortRule) }), {
     target: { value: "Evening" },
   });
   await waitFor(() => assert.ok(screen.getByText("EV")));
+  assert.equal(group(), "3-EV");
   assert.deepEqual(calls[0], { command: "choose_rule", args: { name: "Evening" } });
 });
 

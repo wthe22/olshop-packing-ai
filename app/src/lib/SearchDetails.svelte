@@ -28,7 +28,7 @@
   </dd>
   <dt class="cramped">{heads.group}</dt>
   <dd class="cramped">
-    <span class="code">{row.group}</span>
+    <span class="group-code">{row.group}</span>
     {row.group_name}
     <span class="strong">{words.pages(row.first_page, row.last_page)}</span>
   </dd>
@@ -92,14 +92,6 @@
     color: var(--text-faint);
     font-family: var(--font-mono);
     font-size: 0.8rem;
-  }
-
-  .code {
-    padding: 0 0.4rem;
-    border-radius: var(--radius);
-    background: var(--chip);
-    color: var(--chip-text);
-    font-weight: 700;
   }
 
   /* The group's line only when the card's head has no room for its name and page (`SearchRow`). */

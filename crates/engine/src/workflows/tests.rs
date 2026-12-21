@@ -633,44 +633,6 @@ fn an_account_keeps_the_keys_this_version_does_not_know_through_a_rename() {
     );
 }
 
-#[test]
-fn the_days_of_old_output_pdfs_are_read_written_and_removed_with_the_rest_kept() {
-    let config = format!(
-        "# the owner's note\n{CONFIG_HEAD}\n[[accounts]]\nname = \"Toko Alfa\"\nshops = [\"Alfa\"]\n"
-    );
-    assert_eq!(
-        loaded(PARSER_HEAD, &config).delete_output_pdfs_after_days,
-        None
-    );
-
-    let (written, rules) =
-        write_delete_output_pdfs_after_days(PARSER_HEAD, &config, Some(30)).unwrap();
-    assert_eq!(rules.delete_output_pdfs_after_days, Some(30));
-    assert_eq!(rules.accounts[0].shops, ["Alfa"]);
-    assert!(
-        written.starts_with(
-            "# the owner's note\nschema = \"2.0\"\ndelete_output_pdfs_after_days = 30\n"
-        ),
-        "{written}"
-    );
-    assert_eq!(
-        unknown_rules_keys(PARSER_HEAD, &written),
-        [],
-        "a key this version knows"
-    );
-
-    let refused = write_delete_output_pdfs_after_days(PARSER_HEAD, &written, Some(0)).unwrap_err();
-    assert_eq!(
-        (refused.line, refused.message.as_str()),
-        (3, "delete_output_pdfs_after_days: at least 1 day")
-    );
-
-    let (removed, rules) =
-        write_delete_output_pdfs_after_days(PARSER_HEAD, &written, None).unwrap();
-    assert_eq!(rules.delete_output_pdfs_after_days, None);
-    assert_eq!(removed, config);
-}
-
 const TWO_COURIERS: &str = "schema = \"2.0\"
 [[couriers]]
 code = \"jnt\"

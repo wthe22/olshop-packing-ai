@@ -307,6 +307,7 @@ export class CheckDataPage {
           this.results[date] = { kind: "error", message: texts.check.fixFailed(fixed.errors) };
           continue;
         }
+        if (fixed.errors.length > 0) this.shell.error = fixed.errors.join(" ");
       }
       this.fixed = [...this.fixed, date];
       await this.checkOne(date);

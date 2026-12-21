@@ -1,8 +1,10 @@
 //! The data folder (data/README.md): the write lock, each date's six files — `day.toml`,
 //! `pages.csv`, `order-contents.csv`, `problems.toml`, `summary.toml` and `checksum.toml` — read and
 //! checked when it opens and written by each change through its working folder, the inputs stored
-//! by content, and the outputs. Every decision is taken from the files as they are on disk.
+//! by content, and the outputs; and `app.toml`, the reminders in it marked by the change that prints
+//! their order. Every decision is taken from the files as they are on disk.
 
+mod app_toml;
 mod archive;
 mod commit;
 mod date;
@@ -16,9 +18,11 @@ mod lock;
 mod migrate;
 mod older;
 mod outputs;
+mod reminders;
 mod summary;
 mod working;
 
+pub use app_toml::{app_toml_text, change_app_toml, read_app_toml};
 pub use archive::{
     ArchivePlan, ArchiveWhat, Archived, DateLook, DateSizes, NotArchivable, PdfFile, archive,
     holds_pdf, is_archived, look_at_date, plan_archive,
@@ -35,7 +39,7 @@ pub use day::{
 };
 pub use error::StoreError;
 pub use files::{folder_size, sha256_of};
-pub use found::{FoundOrder, find, matching, orders_of};
+pub use found::{FoundOrder, find, matching, orders_of, printed};
 pub use inputs::{
     InputProblem, InputState, check_inputs, copy_in, input_name, input_path, is_input_name,
     is_known_input, live_inputs,
@@ -47,6 +51,7 @@ pub use migrate::{
 };
 pub use older::{OlderData, OlderVersion, older_data};
 pub use outputs::{MissingOutput, missing_outputs};
+pub use reminders::{Looked, ReminderPlace, look_for, places, settle};
 pub use summary::{DateRead, Summaries};
 pub use working::{
     CannotDiscard, CannotResume, Check, CheckedAccount, Code, CopyIn, Finished, MakePdf,

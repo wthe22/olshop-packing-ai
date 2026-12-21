@@ -17,10 +17,10 @@ The app is two files, not an installed program.
    *Show more options* → *Send to* → *Desktop (create shortcut)*. Start the program from the shortcut.
 
 Beside the program the app keeps one file of yours, `packing-app.toml` (where the data is kept, and the
-theme). Two more are in the data folder: `parser.toml` (the couriers and how the app tells them apart) and
-`config.toml` (the accounts with their shops, the sort rules, and deleting old output PDFs). Copying the
-whole folder to another PC moves the program and all its data along; pointing a second PC at the same data
-folder shares the accounts, the sort rules and that setting too.
+theme). Three more are in the data folder: `parser.toml` (the couriers and how the app tells them apart),
+`config.toml` (the accounts with their shops, and the sort rules) and `app.toml` (your reminders, and
+deleting old output PDFs). Copying the whole folder to another PC moves the program and all its data along;
+pointing a second PC at the same data folder shares the accounts, the sort rules, the reminders and that setting too.
 
 ## The first start
 

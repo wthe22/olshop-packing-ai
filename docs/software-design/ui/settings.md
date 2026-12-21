@@ -34,9 +34,9 @@ name and a line under it) and its control at the right, then the table *Version 
 |---|---|---|
 | Appearance | Theme | **Light**, **Dark** or **System** (Windows' own, the default), side by side; the chosen one raised ([D-UI-8](../decisions/ui.md)) |
 | Data | Data folder | The folder of `packing-app.toml` + **Open** + **Change** |
-| Data | *Delete output PDFs of dates older than [31] days*, hint *Done each time Packing starts. The input PDFs and the orders stay: Open and Print make an output PDF again.* | *Off* to begin with, the number 31. When on, each start deletes the output PDFs of the older dates ([cleanup](../app/archive.md#cleaning-up)). **On** keeps the number (at least 1), asks first when it would delete the output PDFs of any date now ([Cleanup](archive.md)'s question for output PDFs, [D-APP-57](../decisions/date-files.md)), deletes them, and writes `delete_output_pdfs_after_days` into the data folder's `config.toml`, so every PC on the data folder does the same ([config](../rules-file/config.md#deleting-old-output-pdfs)); **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
+| Data | *Delete output PDFs of dates older than [31] days*, hint *Done each time Packing starts. The input PDFs and the orders stay: Open and Print make an output PDF again.* | *Off* to begin with, the number 31. When on, each start deletes the output PDFs of the older dates ([cleanup](../app/archive.md#cleaning-up)). **On** keeps the number (at least 1), asks first when it would delete the output PDFs of any date now ([Cleanup](archive.md)'s question for output PDFs, [D-APP-57](../decisions/date-files.md)), deletes them, and writes `delete_output_pdfs_after_days` into the data folder's `app.toml`, so every PC on the data folder does the same ([data](../data/README.md#apptoml)); **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Check data*, *Reads each date's labels again and shows where the saved orders differ.* | **View** opens the [Check data](check-data.md) page ([D-APP-52](../decisions/date-files.md)) |
-| Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml` or `config.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
+| Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
 | About | The program's name, version and what it does; then Version (`v0.11.0-alpha.4`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 | Version support | A table under its own heading, as [the version support](#version-support) says | — |
@@ -56,7 +56,7 @@ written relative to it) and opens the folder as at start
 ## Version support
 
 The stored files, a row each in the program's order (`day.toml`, `pages.csv`, `order-contents.csv`,
-`problems.toml`, `summary.toml`, `checksum.toml`, `parser.toml`, `config.toml`, `packing-app.toml`), under the column heads *File*, *Version* and *Migration*
+`problems.toml`, `summary.toml`, `checksum.toml`, `parser.toml`, `config.toml`, `app.toml`, `packing-app.toml`), under the column heads *File*, *Version* and *Migration*
 ([D-UI-32](../decisions/ui-screens.md)):
 
 - **Version**: the schema this copy writes, `4.0`, and after it, muted, *(v0.11.0-alpha.4 or later)*: the version that
@@ -71,7 +71,7 @@ The stored files, a row each in the program's order (`day.toml`, `pages.csv`, `o
   v0.9.0-alpha.6)*. It runs from the version that raised it (the record's line of its Y, of its X for
   `X.0`) to the build or release before the next Y's raise; the record has a line for each Y of
   `day.toml`, which the tests hold to the code. *None*,
-  muted, when this copy can migrate none of the file's older schemas: the date's other five files and
+  muted, when this copy can migrate none of the file's older schemas: the date's other five files, `app.toml` and
   `packing-app.toml` have had no other version, and a file of an older major is not read at all
   ([D-APP-34](../decisions/versions.md)).
 

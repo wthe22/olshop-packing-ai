@@ -225,7 +225,7 @@ test("Amend reads the batch's own files and opens the Plan with that batch", asy
         // The read reports its progress while it runs; the shell shows it on the day screen.
         emitEvent("read-progress", { page: 3, pages: 24 });
         during = shell.amendReading;
-        return { batch: 3, files: [], read: read({ amend: 3, plan: { rows: [], has_duplicate_names: false, add_at: 0, no_groups: false, sort_rule: "ramadhan" } }) };
+        return { batch: 3, files: [], read: read({ amend: 3, plan: { rows: [], has_duplicate_names: false, add_at: 0, no_groups: false, sort_rule: "ramadhan", reminders: [] } }) };
       },
     }),
   );
@@ -321,13 +321,13 @@ test("every read stays on the file list until it goes on to the plan, and comes 
 
 test("a saved sort rule rebuilds the open plan, which the Plan screen opens again on", async () => {
   const calls = useBackend(
-    backend({ plan: () => ({ rows: [], has_duplicate_names: false, add_at: 0, no_groups: true, sort_rule: "harian" }) }),
+    backend({ plan: () => ({ rows: [], has_duplicate_names: false, add_at: 0, no_groups: true, sort_rule: "harian", reminders: [] }) }),
   );
   const shell = new Shell();
-  await shell.afterRulesSaved();
+  await shell.refreshPlan();
   assert.equal(calls.length, 0, "no batch open: nothing to rebuild");
   shell.onPlan(read());
-  await shell.afterRulesSaved();
+  await shell.refreshPlan();
   assert.deepEqual(calls.at(-1), { command: "plan", args: { edits: [] } });
   assert.equal(shell.readResult.plan.sort_rule, "harian");
   assert.equal(shell.planVersion, 1);

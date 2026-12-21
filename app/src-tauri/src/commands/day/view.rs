@@ -8,14 +8,16 @@ use std::path::Path;
 use packing_engine::accounts::Account;
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{BatchSaved, LeftOutReason, OrderContent, PageReason, account_counts};
+use packing_engine::reminders::Reminder;
 use packing_engine::sorting::{REST_CODE, REST_NAME};
-use packing_store::{InputState, LiveBatch, OlderData, OlderVersion};
+use packing_store::{FoundOrder, InputState, LiveBatch, OlderData, OlderVersion, printed};
 use serde::Serialize;
 
 use super::damage::date_problem;
 use super::edited::FilesNote;
 use crate::OpenDay;
 use crate::commands::content_run::ContentRun;
+use crate::commands::reminders;
 
 #[derive(Serialize)]
 pub struct GroupPdfView {
@@ -31,6 +33,17 @@ pub struct GroupPdfView {
     sent: Option<String>,
     printed: bool,
     problem: Option<FileProblem>,
+    /// The reminders of its orders, in printing order.
+    reminders: Vec<PdfReminder>,
+}
+
+/// A reminder whose order a group PDF holds, and the order's pages in it, counted from 1.
+#[derive(Serialize)]
+pub struct PdfReminder {
+    order_id: String,
+    first_page: u16,
+    last_page: u16,
+    notes: String,
 }
 
 /// The runs of order contents in printing order: an order of the same content as the one before it
@@ -161,11 +174,25 @@ pub(super) fn overview(
     accounts: &[Account],
 ) -> DayOverview {
     let date = day.files.day();
+    let kept = reminders::kept(day.folder.data_dir());
+    let reminded = match kept.is_empty() {
+        true => Vec::new(),
+        false => printed(date, |id| kept.iter().any(|one| one.order_id.same_as(id))),
+    };
     let batches: Vec<BatchView> = date
         .live
         .iter()
         .rev()
-        .map(|(batch, live)| batch_view(day, *batch, live, accounts))
+        .map(|(batch, live)| {
+            let mut view = batch_view(day, *batch, live, accounts);
+            for pdf in &mut view.pdfs {
+                pdf.reminders = (reminded.iter())
+                    .filter(|order| order.batch == *batch && order.order.group == pdf.group)
+                    .filter_map(|order| reminder_of(order, &kept))
+                    .collect();
+            }
+            view
+        })
         .collect();
     DayOverview {
         day: date.date.to_string(),
@@ -180,6 +207,17 @@ pub(super) fn overview(
         files,
         older,
     }
+}
+
+fn reminder_of(order: &FoundOrder, kept: &[Reminder]) -> Option<PdfReminder> {
+    let id = &order.order.order_id;
+    let one = kept.iter().find(|one| one.order_id.same_as(id))?;
+    Some(PdfReminder {
+        order_id: one.order_id.to_string(),
+        first_page: *order.file_pages.start(),
+        last_page: *order.file_pages.end(),
+        notes: one.notes.clone(),
+    })
 }
 
 fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, accounts: &[Account]) -> BatchView {
@@ -244,6 +282,7 @@ fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, accounts: &[Accou
                     .map(|time| time.zoned().strftime("%H:%M").to_string()),
                 printed: live.printed.contains(group),
                 problem: problem(&file.file, group),
+                reminders: Vec::new(),
             })
         })
         .collect();

@@ -2,18 +2,19 @@
 //! order contents and file names, and the one change made for this batch only: a group unticked.
 //! Every change sorts the whole batch again.
 
+use packing_engine::ids::BatchId;
 use packing_engine::sorting::{PlanGroup, REST_CODE, SortedGroup, custom_rule_name, plan_of};
 use packing_engine::workflows::Workflows;
-use packing_store::Day;
 
 use crate::commands::content_run::ContentRun;
-use crate::{OpenDraft, PlanEntry};
+use crate::commands::reminders;
+use crate::{OpenDay, OpenDraft, PlanEntry};
 
-use super::views::{PlanEdit, PlanRow, PlanRowKind, PlanView};
+use super::views::{PlanEdit, PlanReminder, PlanRow, PlanRowKind, PlanView};
 
-pub(super) fn plan_view(open: &OpenDraft, day: &Day, workflows: &Workflows) -> PlanView {
+pub(super) fn plan_view(open: &OpenDraft, day: &OpenDay, workflows: &Workflows) -> PlanView {
     let draft = &open.draft;
-    let batch = draft.batch(day);
+    let batch = draft.batch(day.files.day());
     let sorted = draft.sorted(batch);
     let entries = &open.entries;
     let movable = movable(entries);
@@ -46,6 +47,7 @@ pub(super) fn plan_view(open: &OpenDraft, day: &Day, workflows: &Workflows) -> P
     }
     mark_duplicates(&mut rows);
     PlanView {
+        reminders: reminders_of(open, day, batch, &sorted.groups),
         has_duplicate_names: rows.iter().any(|row| row.duplicate_of.is_some()),
         rows,
         no_groups: entries.len() == 1 && entries[0].group.filter.is_none(),
@@ -63,6 +65,32 @@ pub(super) fn plan_view(open: &OpenDraft, day: &Day, workflows: &Workflows) -> P
             .map(|rule| rule.name.clone())
             .collect(),
     }
+}
+
+/// The reminders of the orders the batch prints, in printing order, each with its group.
+fn reminders_of(
+    open: &OpenDraft,
+    day: &OpenDay,
+    batch: BatchId,
+    groups: &[SortedGroup],
+) -> Vec<PlanReminder> {
+    let kept = reminders::kept(day.folder.data_dir());
+    if kept.is_empty() {
+        return Vec::new();
+    }
+    (groups.iter())
+        .flat_map(|group| (group.contents.iter()).map(move |block| (group, block)))
+        .flat_map(|(group, block)| (block.orders.iter()).map(move |&at| (group, at)))
+        .filter_map(|(group, at)| {
+            let order_id = &open.draft.copies[at].order_id;
+            let one = kept.iter().find(|one| one.order_id.same_as(order_id))?;
+            Some(PlanReminder {
+                order_id: one.order_id.to_string(),
+                group: format!("{batch}-{}", group.code),
+                notes: one.notes.clone(),
+            })
+        })
+        .collect()
 }
 
 /// The groups before the rest: all but a last one without a filter, which takes the rest.

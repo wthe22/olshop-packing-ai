@@ -1,7 +1,7 @@
 # The config file: `config.toml`
 
-The accounts, the sort rules and deleting old output PDFs ([D-APP-30](../decisions/app-features.md),
-[D-APP-27](../decisions/accounts.md), [D-APP-57](../decisions/date-files.md)). In the data folder; see [the two files](README.md) for how it is
+The accounts and the sort rules ([D-APP-30](../decisions/app-features.md),
+[D-APP-27](../decisions/accounts.md)). In the data folder; see [the two files](README.md) for how it is
 written, edited and checked. Its courier filters name the couriers of [`parser.toml`](parser.md).
 
 ## Schema
@@ -9,7 +9,6 @@ written, edited and checked. Its courier filters name the couriers of [`parser.t
 ```
 Root {
   schema: String // "2.0"
-  delete_output_pdfs_after_days: Option<u16> // at least 1; missing: off
   accounts: List<Account> // in the order they were made; missing: none
   sort_rules: List<SortRule> // missing: the built-in rule `default`
 }
@@ -37,16 +36,6 @@ LabelOrder = List<String> // "field asc" or "field desc" ("field" alone: asc); e
 ```
 
 The names are those of a batch's snapshot in `day.toml` ([files](../data/files.md#daytoml)).
-
-## Deleting old output PDFs
-
-```toml
-delete_output_pdfs_after_days = 31
-```
-
-Each start deletes the output PDFs of the dates older than this many days; their input PDFs and orders
-stay ([cleanup](../app/archive.md#cleaning-up)). Settings writes and removes it; 0 is an error at its
-place. Missing: nothing is deleted on its own. The bundled copy has none.
 
 ## Accounts
 
@@ -133,6 +122,12 @@ parts `label_sort_rules`, `label_groups` and `label_order`
   kept beside it as `config 1.0.toml` (`config 1.0 (2).toml`, … when that name is taken; never overwritten),
   and the 2.0 file is written with the names above, its accounts, comments and lines as they were. A rule
   with no label order gets the legacy order, `["content_orders desc", "order_content asc"]`
-  ([D-RULES-10](../decisions/rules.md)).
+  ([D-RULES-10](../decisions/rules.md)). Its `delete_output_pdfs_after_days` moves to
+  [`app.toml`](../data/README.md#apptoml), which is written first, so a stop between the two loses nothing;
+  until then a 1.x file's number is the one used. An `app.toml` that cannot take it leaves `config.toml` as
+  it is, with the reason.
 - One that cannot be converted, or whose 2.0 form fails a check, stays as it is; New batch shows it as a
   rules fault, *config.toml 1.0 could not be migrated: …* and the reason.
+- A `delete_output_pdfs_after_days` in a 2.x file (v0.11.0-alpha.4 to alpha.9 wrote it there) is a key this
+  version does not know: kept, not used, and named in Settings
+  ([Kept, not read](../ui/settings.md)). The setting is off until it is turned on again.

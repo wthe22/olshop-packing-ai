@@ -8,7 +8,7 @@
   // their foot when it says more than the one line. A click on the card, or on the chevron, opens and
   // closes the rest (`SearchDetails`). An order of an archived date says *PDF deleted*, as the Day
   // screen does, in **Open**'s place.
-  import type { SearchRow } from "./api/search";
+  import { printedPage, type SearchRow } from "./api/search";
   import { totalLine } from "./search.svelte";
   import { texts } from "../texts";
   import { formatShortDay } from "../dates";
@@ -31,11 +31,6 @@
     // was removed.
     onOpenOutput: (file: string, page: number) => void;
   } = $props();
-
-  const open = () =>
-    row.opens_input
-      ? onOpenOutput(row.stored_input, row.input_first_page)
-      : onOpenOutput(row.file, row.first_page);
 
   const words = texts.search;
   const total = $derived(totalLine(row));
@@ -70,7 +65,7 @@
   </div>
   <div class="cell label">
     <span class="strong">{words.batch(row.batch)}</span>
-    <span class="code">{row.group}</span>
+    <span class="group-code">{row.group}</span>
     <span class="roomy group-name" title={row.group_name}>{row.group_name}</span>
     <span class="roomy strong">{words.pages(row.first_page, row.last_page)}</span>
   </div>
@@ -82,7 +77,7 @@
       <button
         class="small"
         title={row.opens_input ? words.openInput(row.input) : words.openFile(row.file)}
-        onclick={open}>{words.open}</button
+        onclick={() => onOpenOutput(...printedPage(row))}>{words.open}</button
       >
     {/if}
     <button
@@ -221,14 +216,6 @@
 
   .faint {
     color: var(--text-faint);
-  }
-
-  .code {
-    padding: 0 0.4rem;
-    border-radius: var(--radius);
-    background: var(--chip);
-    color: var(--chip-text);
-    font-weight: 700;
   }
 
   .head {

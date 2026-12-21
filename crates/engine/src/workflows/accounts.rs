@@ -6,7 +6,7 @@ use std::str::FromStr;
 
 use toml_edit::{Array, ArrayOfTables, DocumentMut, Item, Table};
 
-use super::edit::{free_positions, set_value};
+use super::edit::{free_positions, kept_tables, set_value};
 use super::{Workflows, WorkflowsError, load_workflows};
 use crate::accounts::Account;
 
@@ -27,8 +27,9 @@ pub fn write_accounts(
         .map(|tables| tables.iter().cloned().collect())
         .unwrap_or_default();
     if !accounts.is_empty() {
+        let names: Vec<&str> = accounts.iter().map(|one| one.name.as_str()).collect();
         let mut written = ArrayOfTables::new();
-        for (account, kept) in accounts.iter().zip(kept_tables(&old, accounts)) {
+        for (account, kept) in accounts.iter().zip(kept_tables(&old, "name", &names)) {
             let mut table = kept.unwrap_or_default();
             set_value(&mut table, "name", account.name.as_str().into());
             let shops: Array = account.shops.iter().map(String::as_str).collect();
@@ -44,27 +45,4 @@ pub fn write_accounts(
     let written = doc.to_string();
     let workflows = load_workflows(parser, &written)?;
     Ok((written, workflows))
-}
-
-/// Each account's table as the file had it: found by its name, or, for the one account renamed,
-/// the old table no account names any more, in order. Every change but a rename keeps the names,
-/// adds accounts at the end or removes some; none is a new account.
-fn kept_tables(old: &[Table], accounts: &[Account]) -> Vec<Option<Table>> {
-    let name = |table: &Table| table.get("name").and_then(Item::as_str).map(str::to_string);
-    let names: Vec<&str> = accounts
-        .iter()
-        .map(|account| account.name.as_str())
-        .collect();
-    let mut unnamed = old
-        .iter()
-        .filter(|table| name(table).is_none_or(|name| !names.contains(&name.as_str())));
-    accounts
-        .iter()
-        .map(|account| {
-            let by_name = old
-                .iter()
-                .find(|table| name(table).as_deref() == Some(account.name.as_str()));
-            by_name.or_else(|| unnamed.next()).cloned()
-        })
-        .collect()
 }

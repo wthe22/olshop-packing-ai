@@ -18,6 +18,7 @@ use crate::dates::date_seal;
 use crate::day::{CHECKSUM_TOML, DAY_TOML, Day, RECORD_FILES, read_day_head, unseal};
 use crate::files::{files_in, move_file, sha256_of, sha256_of_bytes, write_replacing};
 use crate::inputs::{copy_in, live_inputs};
+use crate::reminders::mark_found;
 
 use super::operation::{self, Operation};
 use super::progress::{self, Code, Step};
@@ -166,14 +167,17 @@ pub fn reopen_unfinished(data_dir: &Path, name: &str) -> Result<(Work, Operation
     Ok((Work::of(dir, &date_dir, &operation), operation))
 }
 
-/// What finishing a switched change left out: PDFs it made that could not be proven whole, which
-/// the date then shows as not in the folder.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// What finishing a switched change could not do.
+#[derive(Debug, Default)]
 pub struct Finished {
+    /// PDFs it made that could not be proven whole, which the date then shows as not in the folder.
     pub left_out: Vec<String>,
+    /// What failed beside the date, which is whole.
+    pub after_commit: Vec<StoreError>,
 }
 
-/// Resume a change past its switch: its remaining files checked and moved in.
+/// Resume a change past its switch: its remaining files checked, the reminders whose order it prints
+/// marked found, and the files moved in.
 pub fn finish_unfinished(data_dir: &Path, name: &str) -> Result<Finished, StoreError> {
     let left = find(data_dir, name)?;
     if !left.switched {
@@ -201,6 +205,12 @@ pub fn finish_unfinished(data_dir: &Path, name: &str) -> Result<Finished, StoreE
             fs::remove_file(&path).map_err(|e| StoreError::io(&path, e))?;
             finished.left_out.push(file);
         }
+    }
+    if operation.operation.prints_orders() {
+        let marked = operation
+            .next_day()
+            .and_then(|day| mark_found(data_dir, &day));
+        finished.after_commit.extend(marked.err());
     }
     progress::append(&dir, Code::Finished, &[])?;
     super::switch::move_in(&dir, &date_dir)?;

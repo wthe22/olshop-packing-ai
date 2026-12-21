@@ -32,6 +32,7 @@ use testkit::{PdfiumGuard, TempDir, shop_accounts, testdata, vendor_dir};
 mod fix;
 mod migrate;
 mod range;
+mod reminders;
 mod resume;
 
 const INPUTS: [&str; 2] = ["labels-repeat-1.pdf", "labels-repeat-2.pdf"];

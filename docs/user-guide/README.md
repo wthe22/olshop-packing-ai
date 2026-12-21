@@ -11,6 +11,7 @@ the label downloads, check the plan, save and print. Plain words, not for a deve
 | [03-changes.md](03-changes.md) | Reverting or amending the last batch; checking a date's data and reading its labels again; editing the sort rules; the accounts and their shops | a batch, a sort rule or an account needs changing |
 | [04-messages-and-settings.md](04-messages-and-settings.md) | The messages and what to do; the settings; cleaning up old dates | a message appears, or a setting is changed |
 | [05-search.md](05-search.md) | Finding a saved order and printing its label again; the totals of several dates (Stats) | a label is lost or damaged, an order is to be looked up, or a week or a month is to be counted |
+| [06-reminders.md](06-reminders.md) | Orders to look out for, with notes, shown when their label is read and saved | an order needs attention before its label is printed |
 
 This guide matches the screens of the current app (version 0.11.0-alpha.2). The pictures in [`images/`](images/) are
 the real program on the made-up `testdata/` labels, so no real order data appears; `node

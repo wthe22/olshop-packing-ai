@@ -2,6 +2,8 @@
   // One group PDF of a batch card: its code, name and counts, the *Sent* mark, the **Printed** tick
   // and its buttons; **▸** lists its order contents in printing order under the row, as the Sort screen
   // does: from the names' edge, their orders under the row's own, but over the whole card in a small window.
+  // Right under the row, a line for each reminder of its orders: the Order ID, its page, which opens the
+  // PDF there, and the notes.
   import { texts } from "../texts";
   import type { BatchView, GroupPdfView } from "./api/day";
   import type { SentMark } from "./dayOutputs.svelte";
@@ -22,7 +24,8 @@
     batch: BatchView;
     pdf: GroupPdfView;
     onPrint: (file: string, mark: SentMark) => void;
-    onOpenOutput: (file: string) => void;
+    // At a page: a reminder's.
+    onOpenOutput: (file: string, page?: number) => void;
     // The *Sent* mark's ✕.
     onUnsend: (batch: BatchView, pdf: GroupPdfView) => void;
     // The **Printed** tick: written to `day.toml` the moment it is clicked.
@@ -30,6 +33,8 @@
   } = $props();
 
   let open = $state(false);
+  // The PDF opens, or is made again first, as the row's *Open*.
+  const opens = $derived(pdf.problem === null || pdf.problem === "gone");
 </script>
 
 <div class="pdf">
@@ -82,6 +87,20 @@
       >
     </div>
   </div>
+  {#each pdf.reminders as one (one.order_id)}
+    <div class="reminder">
+      <span class="bell"><Icon name="bell" size={15} /></span>
+      <span class="id">{one.order_id}</span>
+      {#if opens}
+        <button class="link" title={texts.search.openFile(pdf.file)} onclick={() => onOpenOutput(pdf.file, one.first_page)}
+          >{texts.reminders.pages(one.first_page, one.last_page)}</button
+        >
+      {:else}
+        <span>{texts.reminders.pages(one.first_page, one.last_page)}</span>
+      {/if}
+      <span class="notes">{one.notes}</span>
+    </div>
+  {/each}
   {#if open}
     <div class="opened"><div class="contents"><ContentRuns runs={pdf.runs} /></div></div>
   {/if}
@@ -114,6 +133,7 @@
   }
 
   .row,
+  .reminder,
   .opened {
     --code-width: 4.7rem;
   }
@@ -123,6 +143,47 @@
        as the button beside it. The value is the button's own box: its text line,
        its padding and its border. */
     --control-height: calc(1.45rem + 0.7rem + 2px);
+  }
+
+  /* A reminder: its bell at the end of the code's column, its Order ID from the names' edge. */
+  .reminder {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: var(--code-width) 11.5rem 5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.1rem 0.75rem 0.45rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  /* The row and its reminders are one block: the line stands under the last of them. */
+  .row:has(+ .reminder),
+  .reminder:has(+ .reminder) {
+    border-bottom: none;
+  }
+
+  /* As high as the first line of the words beside it. */
+  .bell {
+    display: flex;
+    align-items: center;
+    align-self: start;
+    justify-content: flex-end;
+    height: 1.45rem;
+    color: var(--warn);
+  }
+
+  .id {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .reminder .link {
+    justify-self: start;
+    white-space: nowrap;
+  }
+
+  .notes {
+    overflow-wrap: anywhere;
   }
 
   .row :global(button),
@@ -196,6 +257,7 @@
 
   @container (max-width: 60rem) {
     .row,
+    .reminder,
     .opened {
       --code-width: 4.15rem;
     }

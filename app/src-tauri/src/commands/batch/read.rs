@@ -21,10 +21,9 @@ use packing_engine::repeats::LeftOutBecause;
 
 use packing_engine::workflows::{Workflows, tracking_form_profile};
 use packing_pdf::worker::Progress;
-use packing_store::Day;
 
 use crate::settings;
-use crate::{AppState, OpenDraft, Pictures};
+use crate::{AppState, OpenDay, OpenDraft, Pictures};
 
 use super::again::{choices_for, given_for, pages_of};
 use super::earlier::earlier_views;
@@ -124,7 +123,7 @@ fn read_anew(
             let skipped = stood.map_or_else(Vec::new, |open| open.skipped_logos.clone());
             let early = |draft: &Draft| {
                 let open = opened(reading.date, draft.clone(), HashMap::new(), skipped.clone());
-                on_early(read_result(&open, current, &workflows));
+                on_early(read_result(&open, day, &workflows));
             };
             let (first, earlier, choices) = first_of(&files, &reading.first, stood);
             let mut early = early;
@@ -165,7 +164,7 @@ fn read_anew(
     let open = opened(reading.date, draft, pictures, skipped);
     let result = state.with_data(|data| {
         let day = data.open_day(open.date)?;
-        Ok(read_result(&open, day.files.day(), &workflows))
+        Ok(read_result(&open, day, &workflows))
     })?;
     state.set_draft(open);
     Ok(result)
@@ -234,7 +233,7 @@ fn profiles_on(workflows: &Workflows) -> Vec<ProfileOn> {
 
 /// The read as the screens show it: the counts, what the read could not do, the logos, IDs,
 /// couriers and shops still to ask about and the plan.
-pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) -> ReadResult {
+pub(super) fn read_result(open: &OpenDraft, day: &OpenDay, workflows: &Workflows) -> ReadResult {
     let draft = &open.draft;
     let order_ids: BTreeSet<&OrderId> = draft.copies.iter().map(|c| &c.order_id).collect();
     let saved_earlier: BTreeSet<&OrderId> = draft

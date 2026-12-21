@@ -1,0 +1,198 @@
+//! The Reminders page (ui/reminders.md): the reminders of `app.toml`, each with where its order is
+//! printed now; one added, edited or deleted under the data folder's lock; and orders looked for
+//! through the dates. Everything is read from disk on a thread of its own, the data folder's state
+//! free meanwhile. The Sort and Day screens read the kept reminders with [`kept`].
+
+use std::path::Path;
+
+use packing_engine::ids::OrderId;
+use packing_engine::reminders::{
+    Reminder, ReminderError, add_reminder, delete_reminder, edit_reminder,
+};
+use packing_store::{
+    DataLock, DateFolder, ReminderPlace, change_app_toml, look_for, places, read_app_toml, settle,
+};
+use serde::Serialize;
+use tauri::{AppHandle, Manager};
+
+use crate::AppState;
+use crate::commands::search::{PrintedAt, data_dir};
+
+/// One line of the page.
+#[derive(Debug, Serialize)]
+pub struct ReminderView {
+    order_id: String,
+    notes: String,
+    place: PlaceView,
+}
+
+/// Where a reminder's order is.
+#[derive(Debug, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum PlaceView {
+    NotFound,
+    /// Its date does not print it any more: the page looks for it.
+    NotThere,
+    Found {
+        day: String,
+        /// None: the date's files cannot be read as they are now.
+        at: Option<PrintedAt>,
+    },
+}
+
+/// The reminders of the data folder; none when `app.toml` does not read, which the Reminders page
+/// says.
+pub(crate) fn kept(data_dir: &Path) -> Vec<Reminder> {
+    read_app_toml(data_dir).map_or_else(|_| Vec::new(), |app| app.reminders)
+}
+
+/// The lines, each with where its order is: not found first, then the newest date first.
+fn views(dir: &Path, mut reminders: Vec<Reminder>) -> Result<Vec<ReminderView>, String> {
+    reminders.sort_by_key(|one| (one.found_date.is_some(), std::cmp::Reverse(one.found_date)));
+    let places = places(dir, &reminders).map_err(|error| error.to_string())?;
+    Ok((reminders.into_iter().zip(places))
+        .map(|(one, place)| ReminderView {
+            order_id: one.order_id.to_string(),
+            notes: one.notes,
+            place: match place {
+                ReminderPlace::NotFound => PlaceView::NotFound,
+                ReminderPlace::NotThere => PlaceView::NotThere,
+                ReminderPlace::Found {
+                    date,
+                    order,
+                    archived,
+                } => PlaceView::Found {
+                    day: date.to_string(),
+                    at: order.map(|order| {
+                        PrintedAt::of(&order, archived, DateFolder::new(dir, date).dir())
+                    }),
+                },
+            },
+        })
+        .collect())
+}
+
+pub(crate) fn listed(state: &AppState) -> Result<Vec<ReminderView>, String> {
+    let dir = data_dir(state)?;
+    let app = read_app_toml(&dir).map_err(|error| error.to_string())?;
+    views(&dir, app.reminders)
+}
+
+/// Change the reminders as they are now; one `change` refuses writes nothing. Read-only, nothing.
+fn changed(
+    state: &AppState,
+    change: impl FnOnce(&mut Vec<Reminder>) -> Result<(), ReminderError>,
+) -> Result<Vec<ReminderView>, String> {
+    state.write_data(|data, _| {
+        change_app_toml(&data.dir, |app| change(&mut app.reminders))
+            .map_err(|error| error.to_string())?
+            .map_err(|refused| refused.to_string())
+    })?;
+    listed(state)
+}
+
+/// **Add**: written at once; its order is looked for after.
+pub(crate) fn add(
+    state: &AppState,
+    order_id: &str,
+    notes: &str,
+) -> Result<Vec<ReminderView>, String> {
+    changed(state, |list| add_reminder(list, order_id, notes))
+}
+
+/// **Edit** of the reminder `was`: another Order ID is looked for after.
+pub(crate) fn edit(
+    state: &AppState,
+    was: &str,
+    order_id: &str,
+    notes: &str,
+) -> Result<Vec<ReminderView>, String> {
+    changed(state, |list| {
+        edit_reminder(list, &OrderId::new(was), order_id, notes)
+    })
+}
+
+pub(crate) fn delete(state: &AppState, order_id: &str) -> Result<Vec<ReminderView>, String> {
+    changed(state, |list| {
+        delete_reminder(list, &OrderId::new(order_id));
+        Ok(())
+    })
+}
+
+/// Look for the orders of the reminders `order_ids` through the dates, and write where each is.
+/// Read-only, the lines say it and nothing is written.
+pub(crate) fn look(state: &AppState, order_ids: &[String]) -> Result<Vec<ReminderView>, String> {
+    let (dir, read_only) = state.with_data(|data| Ok((data.dir.clone(), data.read_only)))?;
+    let told = |error: packing_store::StoreError| error.to_string();
+    let mut app = read_app_toml(&dir).map_err(told)?;
+    let asked: Vec<Reminder> = (app.reminders.iter())
+        .filter(|one| (order_ids.iter()).any(|id| one.order_id.same_as(&OrderId::new(id))))
+        .cloned()
+        .collect();
+    let looked = look_for(&dir, &asked).map_err(told)?;
+    if read_only {
+        settle(&mut app, &looked);
+    } else {
+        let _lock = DataLock::acquire(&dir).map_err(told)?;
+        app = change_app_toml(&dir, |app| {
+            settle(app, &looked);
+            app.clone()
+        })
+        .map_err(told)?;
+    }
+    views(&dir, app.reminders)
+}
+
+/// Run `work` on a thread of its own: it reads dates from disk, and a write may wait for another
+/// copy of the app.
+async fn on_thread(
+    app: AppHandle,
+    work: impl FnOnce(&AppState) -> Result<Vec<ReminderView>, String> + Send + 'static,
+) -> Result<Vec<ReminderView>, String> {
+    tauri::async_runtime::spawn_blocking(move || work(&app.state::<AppState>()))
+        .await
+        .map_err(|error| format!("the reminders task stopped: {error}"))?
+}
+
+#[tauri::command]
+pub async fn reminders_list(app: AppHandle) -> Result<Vec<ReminderView>, String> {
+    on_thread(app, listed).await
+}
+
+#[tauri::command]
+pub async fn reminder_add(
+    app: AppHandle,
+    order_id: String,
+    notes: String,
+) -> Result<Vec<ReminderView>, String> {
+    on_thread(app, move |state| add(state, &order_id, &notes)).await
+}
+
+#[tauri::command]
+pub async fn reminder_edit(
+    app: AppHandle,
+    was: String,
+    order_id: String,
+    notes: String,
+) -> Result<Vec<ReminderView>, String> {
+    on_thread(app, move |state| edit(state, &was, &order_id, &notes)).await
+}
+
+#[tauri::command]
+pub async fn reminder_delete(
+    app: AppHandle,
+    order_id: String,
+) -> Result<Vec<ReminderView>, String> {
+    on_thread(app, move |state| delete(state, &order_id)).await
+}
+
+#[tauri::command]
+pub async fn reminders_look(
+    app: AppHandle,
+    order_ids: Vec<String>,
+) -> Result<Vec<ReminderView>, String> {
+    on_thread(app, move |state| look(state, &order_ids)).await
+}
+
+#[cfg(test)]
+mod tests;

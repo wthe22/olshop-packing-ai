@@ -1,7 +1,8 @@
 //! The files the app keeps (data/README.md): `packing-app.toml` beside the program, the app's own
 //! preferences (the data folder and the theme); and, inside the data folder, `parser.toml` (how
-//! labels are read) and `config.toml` (the accounts, the sort rules and deleting old output PDFs),
-//! each written from the bundled copy when it is missing and from then on the owner's.
+//! labels are read) and `config.toml` (the accounts and the sort rules), each written from the
+//! bundled copy when it is missing and from then on the owner's. `app.toml` beside them is
+//! `packing-store`'s to read and write.
 
 use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};
@@ -12,10 +13,11 @@ use packing_engine::record::SCHEMA;
 use packing_engine::schema::{Schema, SchemaFit};
 use packing_engine::unknown::{UnknownKey, unknown_toml_keys};
 use packing_engine::workflows::{
-    BUNDLED_CONFIG, BUNDLED_PARSER, CONFIG_FILE, PARSER_FILE, Workflows, WorkflowsError,
+    APP_TOML, BUNDLED_CONFIG, BUNDLED_PARSER, CONFIG_FILE, PARSER_FILE, Workflows, WorkflowsError,
     convert_config, convert_parser, load_workflows, of_a_newer_version, older_config, older_parser,
-    unknown_rules_keys, write_accounts,
+    unknown_app_toml_keys, unknown_rules_keys, write_accounts,
 };
+use packing_store::app_toml_text;
 use serde::{Deserialize, Serialize};
 
 pub(crate) const APP_FILE: &str = "packing-app.toml";
@@ -145,7 +147,7 @@ pub(crate) fn set_theme(program: &Path, theme: Theme) -> Result<(), String> {
     write_key(program, "theme", Some(theme.as_str().into()))
 }
 
-/// The keys of `packing-app.toml`, `parser.toml` and `config.toml` this version does not know, as
+/// The keys of `packing-app.toml`, `parser.toml`, `config.toml` and `app.toml` this version does not know, as
 /// Settings names them: each is kept and not used. A file of a newer version is expected to hold
 /// some and names none; a rules file that does not load names none (its error does).
 pub(crate) fn unknown_keys(program: &Path) -> Result<Vec<String>, String> {
@@ -163,6 +165,8 @@ pub(crate) fn unknown_keys(program: &Path) -> Result<Vec<String>, String> {
     if data_dir(program)?.is_some() {
         let (parser, config) = texts(program)?;
         found.extend(unknown_rules_keys(&parser, &config));
+        let kept = app_toml_text(&data_folder(program)?).map_err(|error| error.to_string())?;
+        found.extend((unknown_app_toml_keys(&kept).into_iter()).map(|key| (APP_TOML, key)));
     }
     Ok(found
         .into_iter()
@@ -249,6 +253,13 @@ fn older(text: &str, file: &str) -> Option<String> {
         PARSER_FILE => older_parser(text),
         _ => older_config(text),
     }
+}
+
+/// The days *Delete output PDFs* waits as a `config.toml` of format 1.x holds them; none in any
+/// other.
+pub(crate) fn older_delete_days(program: &Path) -> Result<Option<u16>, String> {
+    let (_, config) = raw_texts(program)?;
+    packing_engine::workflows::older_delete_days(&config).map_err(|error| error.to_string())
 }
 
 /// An edit of `file` refused while it is of an older format: the migration at start writes it.

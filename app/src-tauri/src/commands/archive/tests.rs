@@ -315,22 +315,16 @@ fn read_only_archives_nothing() {
 }
 
 #[test]
-fn settings_number_is_kept_in_the_data_folders_config_and_read_only_writes_none() {
+fn settings_number_is_kept_in_the_data_folders_app_toml_and_read_only_writes_none() {
     let (program, state, _) = three_dates("app-archive-setting");
-    let days = || {
-        settings::workflows(program.path())
-            .unwrap()
-            .1
-            .delete_output_pdfs_after_days
-    };
+    let days = || super::days(&state).unwrap();
     assert_eq!(days(), None);
     set_days(&state, Some(30)).unwrap();
     assert_eq!(days(), Some(30));
-    let config = program.path().join(DEFAULT_DATA_DIR).join("config.toml");
-    assert!(
-        fs::read_to_string(&config)
-            .unwrap()
-            .contains("delete_output_pdfs_after_days = 30")
+    let data = program.path().join(DEFAULT_DATA_DIR);
+    assert_eq!(
+        fs::read_to_string(data.join("app.toml")).unwrap(),
+        "schema = \"1.0\"\ndelete_output_pdfs_after_days = 30\n"
     );
     assert!(
         !fs::read_to_string(program.path().join(settings::APP_FILE))

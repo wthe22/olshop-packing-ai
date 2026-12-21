@@ -1,13 +1,13 @@
 # The rules files: `parser.toml` and `config.toml`
 
-Two files in the data folder hold the owner's rules ([D-APP-30](../decisions/app-features.md),
-[D-APP-30](../decisions/app-features.md)); the app's own preferences are a third file beside the program
+Two files in the data folder hold the owner's rules ([D-APP-30](../decisions/app-features.md));
+what the app keeps of itself is in `app.toml` beside them and in `packing-app.toml` beside the program
 ([data](../data/README.md#the-files)).
 
 | File | Holds | Edited by |
 |---|---|---|
 | [`parser.toml`](parser.md) | How labels are read: the couriers, the label profiles that name them, the header images that are not couriers | The logo prompt, the owner |
-| [`config.toml`](config.md) | The accounts, the **sort rules** and deleting old output PDFs | The Accounts screen, the shop prompt, the Sort rules screen, Settings, the owner |
+| [`config.toml`](config.md) | The accounts and the **sort rules** | The Accounts screen, the shop prompt, the Sort rules screen, the owner |
 
 Each is written from the copy bundled in the program when it is missing, and from then on it is the
 owner's. The app edits them keeping comments and order. The filter language is in

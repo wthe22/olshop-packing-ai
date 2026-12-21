@@ -6,6 +6,7 @@ import { count } from "./count";
 import { searchTexts } from "./searchTexts";
 import { summaryTexts } from "./summaryTexts";
 import { rangeTexts } from "./rangeTexts";
+import { remindersTexts } from "./remindersTexts";
 import { settingsTexts } from "./settingsTexts";
 import { accountsTexts } from "./accountsTexts";
 import { archiveTexts } from "./archiveTexts";
@@ -34,6 +35,7 @@ export const texts = {
   nav: {
     search: "Search",
     stats: "Stats",
+    reminders: "Reminders",
     accounts: "Accounts",
     sortRules: "Sort rules",
     parseRules: "Parse rules",
@@ -91,6 +93,7 @@ export const texts = {
   summary: summaryTexts,
   // The Stats page of the title bar: the figures of several dates.
   range: rangeTexts,
+  reminders: remindersTexts,
 
   shops: {
     title: "Which account are these orders for?",

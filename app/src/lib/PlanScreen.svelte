@@ -12,6 +12,7 @@
   import { texts } from "../texts";
   import { planButtons, ruleChoices } from "./planFlow";
   import PlanInputs from "./PlanInputs.svelte";
+  import PlanReminders from "./PlanReminders.svelte";
   import PlanRow from "./PlanRow.svelte";
   import SaveProgress from "./SaveProgress.svelte";
   import { findingsOf, type Findings } from "./saveCheck";
@@ -160,6 +161,8 @@
   {#if view.no_groups}
     <p class="no-groups">{texts.noGroups}</p>
   {/if}
+
+  <PlanReminders reminders={view.reminders} />
 
   <table>
     <thead>

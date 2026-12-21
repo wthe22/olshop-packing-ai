@@ -15,7 +15,8 @@ pdfium.dll
 packing-app.toml          where the data folder is, the theme
 packing-data\             the data folder (its name is the owner's choice)
   parser.toml             how labels are read: couriers, courier clues
-  config.toml             the accounts, the sort rules, deleting old output PDFs on its own
+  config.toml             the accounts, the sort rules
+  app.toml                deleting old output PDFs on its own, the reminders
   2026-10-07\ …           one folder per date, every file of the date directly in it:
     day.toml              what the owner did: inputs, sort rules, batches, group PDFs, marks
     pages.csv             a row for every page of every input
@@ -35,9 +36,8 @@ packing-data\             the data folder (its name is the owner's choice)
 - `packing-app.toml` (beside the program): the program's own preferences, nothing that touches the data.
   Written at the first start ([Start](../ui/start.md)), by Settings › **Change** and **Theme**; each write
   keeps the other values.
-- A setting that touches the data goes into the data folder's `config.toml`, one that only touches the
-  program into `packing-app.toml` ([D-APP-30](../decisions/app-features.md),
-  [D-APP-57](../decisions/date-files.md)).
+- A setting that touches the data goes into the data folder's [`app.toml`](#apptoml), one that only touches
+  the program into `packing-app.toml` ([D-APP-74](../decisions/reminders.md)).
 - `parser.toml` and `config.toml` (in the data folder): the owner's rules
   ([rules files](../rules-file/README.md)). Written from the copies bundled in the program when missing;
   from then on they are the owner's. They travel with the data folder, so a copy on another PC that uses
@@ -55,6 +55,49 @@ run through a date. A date folder has no subfolder ([D-APP-32](../decisions/app.
 six that `day.toml` does not name is the owner's. A change is carried out in `working\` and moved into the date folder when it is done
 ([save](save.md)).
 
+## `app.toml`
+
+What the app keeps in the data folder of itself, apart from the rules the owner edits
+([D-APP-74](../decisions/reminders.md)): a setting on the data, and the [reminders](../ui/reminders.md).
+
+```toml
+schema = "1.0"
+delete_output_pdfs_after_days = 31
+
+[[reminders]]
+order_id = "580000000000000001"
+notes = "Buyer wants black, not pink. Check before packing."
+found_date = "2026-10-07"
+
+[[reminders]]
+order_id = "580000000000000014"
+notes = "Add bubble wrap, the last one arrived broken."
+```
+
+```
+Root {
+  schema: String // "1.0"
+  delete_output_pdfs_after_days: Option<u16> // at least 1; missing: off
+  reminders: List<Reminder> // in the order they were added; missing: none
+}
+
+Reminder {
+  order_id: String // unique, spaces around it and upper or lower case not counted
+  notes: String // one line, may be empty
+  found_date: Option<Date> // the date whose live batch prints the order; missing: not found
+}
+```
+
+- Each start deletes the output PDFs of the dates older than `delete_output_pdfs_after_days`; their input
+  PDFs and orders stay ([cleanup](../app/archive.md#cleaning-up)). Settings writes and removes it; 0 is an
+  error at its place.
+- Missing, the setting is off and there is no reminder. It is written first when there is something to keep.
+- It is written whole, under the data folder's lock, read again under it first: two copies never lose each
+  other's line. Keys this version does not know are kept.
+- One that does not read (edited by hand) stops the start as `config.toml` does
+  ([start](../ui/start.md#the-rules-files)). One of a newer X does not: the setting and the reminders are not
+  used, and Settings and the Reminders page say so. Neither is ever written over.
+
 ## What is truth, and what is derived
 
 | File | Kind | Written | Read for |
@@ -66,6 +109,7 @@ six that `day.toml` does not name is the owner's. A change is carried out in `wo
 | The group PDFs | Outputs | Made in the working folder, verified, moved in after the switch | Printing |
 | `parser.toml` | The owner's parser rules | The owner, the logo prompt | Reading labels; a saved batch keeps what it used |
 | `config.toml` | The accounts and the sort rules | The owner, the Sort rules screen, the Accounts screen, the shop prompt | Planning, and an order's account when it is shown ([accounts](../app/accounts.md#the-account-of-an-order)); a saved batch keeps its own copy of the rule it used |
+| `app.toml` | A setting and the reminders | Settings, the Reminders page, and each change that prints an order a reminder names ([04 Save](../workflow/04-save.md#15-move-the-rest-in)) | The cleanup at start; the Reminders, Sort and Day screens |
 | `packing-app.toml` (beside the program) | Preferences | First start, Settings | Finding the data folder; the theme |
 
 `parser.toml` and `config.toml` are inputs to a read, like the label files: nothing saved is decided by
@@ -80,8 +124,8 @@ inputs and the date's files ([search](../app/search.md)).
 
 Several copies of the app may use the data folder at once ([program › Several copies](../app/program.md#several-copies)).
 The data folder holds `.lock`, locked with `File::try_lock` only while a copy writes: a commit with the files
-it moves, Resume or Discard of a change that did not finish, a summary made on request, a write of `parser.toml` or
-`config.toml`. The copy that holds it writes its computer name, process and the time into `.lock-holder`
+it moves, Resume or Discard of a change that did not finish, a summary made on request, a write of `parser.toml`,
+`config.toml` or `app.toml`. The copy that holds it writes its computer name, process and the time into `.lock-holder`
 (Windows refuses to read a locked file, so the holder is written beside it). Another copy's write waits for
 the lock, a minute at most, then names the holder ([Messages](../ui/messages.md)).
 
@@ -99,8 +143,8 @@ lock is opened for viewing only — a working folder is that copy's — and open
   hex digits in lower case; `Path` a file name in the date folder.
 - Every TOML file and CSV file (its last column's header, `schema:1.0`) carry `schema` as an `X.Y`
   version, starting at `1.0`. The schema version is not the app version: `day.toml` `4.0`; `pages.csv`,
-  `order-contents.csv`, `problems.toml`, `summary.toml`, `checksum.toml` and `packing-app.toml` `1.0`;
-  `parser.toml` and `config.toml` `2.0` ([D-APP-3](../decisions/app.md), [D-APP-62](../decisions/app.md)).
+  `order-contents.csv`, `problems.toml`, `summary.toml`, `checksum.toml`, `app.toml` and `packing-app.toml`
+  `1.0`;  `parser.toml` and `config.toml` `2.0` ([D-APP-3](../decisions/app.md), [D-APP-62](../decisions/app.md)).
 - **A copy reads every version of its own X** and passes over what it does not know: a key, a field, a
   column. A change an older copy of the same X can pass over keeps X; one that needs another way of reading
   or changes what data means raises X. A file of a higher X is not read: the copy says it is of a newer

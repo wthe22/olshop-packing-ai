@@ -283,7 +283,7 @@ pub(super) fn changed(
     open.apply_plan();
     state.with_data(|data| {
         let day = data.open_day(open.date)?;
-        Ok(read_result(open, day.files.day(), workflows))
+        Ok(read_result(open, day, workflows))
     })
 }
 

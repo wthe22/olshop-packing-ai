@@ -33,6 +33,9 @@ PDFs to take away:
 4. The working folder deleted, the set-aside files with it; the date's summary taken from the files
    written.
 
+A [reminder](../ui/reminders.md#found) of one of its orders is looked for again when the Reminders page opens;
+its notes stay.
+
 The batch's orders count as unsaved again, the next batch takes its number, and its input numbers are free
 again. The copies are the owner's: nothing reads them again.
 

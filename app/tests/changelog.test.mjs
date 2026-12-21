@@ -184,6 +184,7 @@ const SCHEMAS = {
   "checksum.toml": ["crates/store/src/day/checksum_toml.rs", "CHECKSUM_TOML_SCHEMA"],
   "parser.toml": ["crates/engine/src/workflows/mod.rs", "PARSER_SCHEMA"],
   "config.toml": ["crates/engine/src/workflows/mod.rs", "CONFIG_SCHEMA"],
+  "app.toml": ["crates/engine/src/workflows/app_toml.rs", "APP_TOML_SCHEMA"],
   "packing-app.toml": ["crates/engine/src/record/mod.rs", "SCHEMA"],
 };
 
@@ -252,13 +253,18 @@ test("the saved files' major schema numbers are the code's, and each raise marks
     const set = new RegExp(`const ${name}: Schema = Schema::new\\((\\d+), \\d+\\)`).exec(code);
     assert.equal(Number(set?.[1]), major, `${file}: the record says ${major}, ${name} in ${path} says otherwise`);
     const at = versions.indexOf(since);
+    // A new file starts at 1, which raises nothing: the version before opens the rest as it did.
+    const raised = major > 1;
     if (at >= 0) {
-      assert.ok(releases[at].migration, `${since} raised the major number of ${file}: it is marked Migration`);
+      assert.ok(releases[at].migration || !raised, `${since} raised the major number of ${file}: it is marked Migration`);
     } else {
       assert.ok(olderMinor(since, oldest), `${file}: ${since} has no entry; a release names itself for its builds`);
     }
   }
-  const raised = record.map((line) => versions.indexOf(line.since)).filter((at) => at >= 0);
+  const raised = record
+    .filter((line) => line.major > 1)
+    .map((line) => versions.indexOf(line.since))
+    .filter((at) => at >= 0);
   const newest = raised.length > 0 ? versions[Math.min(...raised)] : undefined;
   const marked = releases.find((release) => release.migration)?.version;
   assert.equal(marked, newest, "the newest version marked Migration is the newest that raised a major number");

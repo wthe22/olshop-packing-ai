@@ -11,7 +11,7 @@ export const FIRST_DAYS = 31;
 export class ArchiveAuto {
   // The number box.
   days = $state(FIRST_DAYS);
-  // On: `config.toml` holds the number.
+  // On: `app.toml` holds the number.
   auto = $state(false);
   error = $state<string | null>(null);
 

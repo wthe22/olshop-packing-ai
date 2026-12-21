@@ -278,7 +278,13 @@ fn an_order_id_read_wrong_before_is_paired_by_its_page_and_put_right() {
         }]
     );
     assert!(checked.pages.is_empty(), "the page is paired");
+    reminders::remind(&day, &[&right]);
     committed(commit_fix(&mut day.files, checked.next).unwrap());
+    assert_eq!(
+        reminders::found(&day),
+        [Some(day.folder.date())],
+        "a reminder of the order is found under its right ID"
+    );
     assert_eq!(fs::read_to_string(&csv).unwrap(), text);
     assert!(day.check().unwrap().differences.is_empty());
 }

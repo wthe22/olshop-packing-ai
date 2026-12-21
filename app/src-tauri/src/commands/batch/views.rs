@@ -189,6 +189,17 @@ pub struct PlanView {
     pub(super) from_rule: Option<String>,
     /// The sort rules that are on, to choose from.
     pub(super) rules: Vec<String>,
+    /// The reminders of the batch's orders.
+    pub(super) reminders: Vec<PlanReminder>,
+}
+
+/// A reminder whose order is in the batch, and the group its label goes to.
+#[derive(Serialize)]
+pub struct PlanReminder {
+    pub(super) order_id: String,
+    /// `<batch>-<code>`.
+    pub(super) group: String,
+    pub(super) notes: String,
 }
 
 /// One row of the Plan screen: a group of the plan, its last group taking the rest, or the

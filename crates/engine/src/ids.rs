@@ -22,6 +22,12 @@ impl OrderId {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+
+    /// Whether `other` names the same order: one typed by hand may have spaces around it, or its
+    /// letters in the other case.
+    pub fn same_as(&self, other: &OrderId) -> bool {
+        self.0.trim().eq_ignore_ascii_case(other.0.trim())
+    }
 }
 
 impl fmt::Display for OrderId {

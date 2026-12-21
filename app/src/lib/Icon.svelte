@@ -23,6 +23,7 @@
     down: "M12 5v14M6 13l6 6 6-6",
     trash: "M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
     archive: "M3 4h18v4H3zM5 8v12h14V8M10 12h4",
+    bell: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
     warning: "M12 3 2 20h20zM12 10v4M12 17v.5",
   } as const;
 

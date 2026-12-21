@@ -91,7 +91,6 @@ pub fn load_workflows(parser: &str, config: &str) -> Result<Workflows, Workflows
         order_ids: parser.order_ids,
         ship_by: parser.ship_by,
         packing_list_text: parser.packing_list_text,
-        delete_output_pdfs_after_days: config.delete_output_pdfs_after_days,
         accounts: config.accounts,
         sort_rules: config.sort_rules,
     })
@@ -129,7 +128,7 @@ pub fn of_a_newer_version(text: &str) -> bool {
     newer_than(text, SCHEMA)
 }
 
-fn newer_than(text: &str, writes: Schema) -> bool {
+pub(super) fn newer_than(text: &str, writes: Schema) -> bool {
     #[derive(serde::Deserialize)]
     struct Version {
         schema: String,

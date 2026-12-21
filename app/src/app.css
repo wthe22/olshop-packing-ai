@@ -297,6 +297,29 @@ button.ghost:disabled {
   opacity: 0.6;
 }
 
+/* Words in a line that open something: a date, a page. */
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--link);
+}
+
+button.link:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+
+/* A group's code with its batch (`2-A`) in a line of text. */
+.group-code {
+  padding: 0 0.4rem;
+  border-radius: var(--radius);
+  background: var(--chip);
+  color: var(--chip-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* A form edited in place of a table (Parse rules): a card, an optional head, its fields, then the band of
    its buttons, kept in view at the screen's foot while a long form scrolls (the screen's body pads 1rem). */
 .form-card {

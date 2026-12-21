@@ -26,9 +26,31 @@ export interface SearchArea {
 // The parcel's weight as the label prints it: its grams, or none printed.
 export type SearchWeight = { grams: number } | "not_printed";
 
-// One saved order the filter matches.
-export interface SearchRow {
+// Where a saved order is printed, and what its page's link and *Open* show.
+export interface PrintedAt {
   day: string;
+  // `<batch>-<code>`.
+  group: string;
+  // The group PDF's file name, for *Open*.
+  file: string;
+  // The pages the order fills in that group PDF, counted from 1.
+  first_page: number;
+  last_page: number;
+  // Its date is archived: it has no *Open*.
+  archived: boolean;
+  // Its group PDF is not in the date folder (Archive's *Output PDFs only*): *Open* shows its label
+  // PDF, `stored_input`, at its first page there.
+  opens_input: boolean;
+  stored_input: string;
+  input_first_page: number;
+}
+
+// The file and the page *Open* shows.
+export const printedPage = (at: PrintedAt): [string, number] =>
+  at.opens_input ? [at.stored_input, at.input_first_page] : [at.file, at.first_page];
+
+// One saved order the filter matches.
+export interface SearchRow extends PrintedAt {
   order_id: string;
   // `null` when the label printed none.
   tracking_id: string | null;
@@ -46,32 +68,19 @@ export interface SearchRow {
   area: SearchArea;
   weight: SearchWeight;
   batch: number;
-  // `<batch>-<code>`.
-  group: string;
   // The group's name in the batch's sort rule, `Sepatu`.
   group_name: string;
-  // The group PDF's file name, for *Open*.
-  file: string;
-  // The pages the order fills in that group PDF, counted from 1.
-  first_page: number;
-  last_page: number;
   // The batch's last save, `09:12`.
   batch_time: string;
-  // The input PDF it was read from, by the name it had when it was chosen, and its pages there.
+  // The input PDF it was read from, by the name it had when it was chosen, and the last of its
+  // pages there.
   input: string;
   // The input's short hash, the one its stored file's name carries (`2 Input 01 3f1c0a9be2d4.pdf`).
   input_hash: string;
-  input_first_page: number;
   input_last_page: number;
-  // Its date is archived: it has no *Open*.
-  archived: boolean;
   // A newer batch of its date saved the order again, its shipping changed: that batch, marked on
   // this older copy.
   saved_again: number | null;
-  // Its group PDF is not in the date folder (Archive's *Output PDFs only*): *Open* shows its label
-  // PDF, `stored_input`, at its first page there.
-  opens_input: boolean;
-  stored_input: string;
 }
 
 // How far a page has come: the dates read of all, and the orders it adds to the list.

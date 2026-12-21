@@ -377,8 +377,8 @@ pub(crate) fn migrate_one(
     })?
 }
 
-/// What Check data's **Fix** of a date did: the values found written, or why its files written
-/// do not read (nothing kept).
+/// What Check data's **Fix** of a date did: the values found written, and what failed after that;
+/// or why its files written do not read (nothing kept).
 #[derive(Debug, Serialize)]
 pub struct FixView {
     written: bool,
@@ -405,9 +405,9 @@ pub(crate) fn fix(
         let read = read.map_err(|error| error.to_string())?;
         let outcome = commit_fix(&mut open.files, read.next).map_err(|error| error.to_string())?;
         let view = match outcome {
-            FixOutcome::Committed { .. } => FixView {
+            FixOutcome::Committed { after_commit } => FixView {
                 written: true,
-                errors: Vec::new(),
+                errors: after_commit.iter().map(ToString::to_string).collect(),
             },
             FixOutcome::Findings(findings) => FixView {
                 written: false,

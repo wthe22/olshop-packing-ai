@@ -47,6 +47,7 @@ export const startTexts = {
     ],
     configChanges: (backup: string) => [
       "The sort rules are written in the new format: what they do stays the same",
+      "What Delete output PDFs is set to moves to app.toml",
       `The old file is kept as ${backup}`,
     ],
     details: "Details",

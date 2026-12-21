@@ -100,7 +100,7 @@ pub struct Work {
     date_dir: PathBuf,
     remove: Vec<String>,
     copy_out_to: Option<PathBuf>,
-    migrates: bool,
+    operation: OperationKind,
 }
 
 impl Work {
@@ -131,7 +131,12 @@ impl Work {
 
     /// Whether the change is a migration: its date is of an older format.
     pub(crate) fn migrates(&self) -> bool {
-        self.migrates
+        self.operation == OperationKind::Migrate
+    }
+
+    /// Whether the change may have printed orders the date did not print before.
+    pub(crate) fn prints_orders(&self) -> bool {
+        self.operation.prints_orders()
     }
 
     /// The files written into the working folder so far, past `operation.toml` and `progress.txt`.
@@ -152,7 +157,7 @@ impl Work {
             date_dir: date_dir.to_path_buf(),
             remove: operation.remove.clone(),
             copy_out_to: operation.copy_out_to.clone(),
-            migrates: operation.operation == OperationKind::Migrate,
+            operation: operation.operation,
         }
     }
 
