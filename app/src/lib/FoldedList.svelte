@@ -28,11 +28,12 @@
 {/if}
 
 <style>
-  /* The fold line: its button never wraps; what stands beside it wraps on its own, from its first line. */
+  /* The fold line: its button never wraps; what stands beside it goes under it where there is no room. */
   .fold {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.75rem;
+    gap: 0.3rem 0.75rem;
     margin: 0 0 var(--gap);
   }
 </style>

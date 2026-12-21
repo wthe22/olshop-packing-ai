@@ -52,8 +52,9 @@ The start screen: what has been saved on the open date, for every account, and t
   again*. **Open folder** opens the date folder in Explorer.
 - **Summary** opens the batch's [Summary](summary.md) in the app, read from the date's files; its **Save to
   PDF** saves it where the owner chooses.
-- **▸** on a group PDF's row lists its order contents in printing order, as on the Sort screen
-  (`Sepatu Standar Samping Motor ×1 · 80 orders`), read from the date's files.
+- **▸** on a group PDF's row opens its order contents under it in printing order, the same list as
+  [on the Sort screen](sort.md), each content's orders under the row's own number, read from the date's
+  files. The row's own tick, **Print** and **Open** stay where they are.
 - **Amend** and **Revert** appear only on the newest batch ([05 After the save](../workflow/05-after-save.md)):
   - Revert asks: "Undo batch 2?" — "Its 2 group PDFs are removed. Save asks for a folder
     to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels." [Save] [Discard]
@@ -100,7 +101,8 @@ The start screen: what has been saved on the open date, for every account, and t
   order the date saved on the 7 dates before and folds what it finds into that line, as the New batch list
   does: *31 orders saved on the 7 dates before ▸ ⚠ 12 the same on every date · 19 differ on some date*, an
   order counted once, closed at first. It opens a table
-  of them ([Check](duplicates.md#check-the-dates-before)); or the line says *none*. It only warns, stands
+  of them, each with the date's input PDF and pages that hold it
+  ([Check](duplicates.md#check-the-dates-before)); or the line says *none*. It only warns, stands
   under the cards so an open list never moves a batch's **Print** and **Open**, shows while the date has
   orders, and keeps nothing: the result goes when the date or its orders change
   ([D-UI-47](../decisions/ui-screens.md)).

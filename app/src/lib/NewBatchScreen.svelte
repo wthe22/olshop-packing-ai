@@ -2,16 +2,16 @@
   // New batch: choose the label PDFs — the shell keeps the list, so the Sort screen's *Back* shows it
   // again with the files still there — and read them, a progress bar under the list with Cancel; the
   // top *Cancel* discards the draft. A file that cannot be read greys *Read labels* until it is taken
-  // off. The read never stops to ask: with no problem left the Sort screen opens; otherwise the batch
-  // stays here: beside each file the marks of its findings, under the list the Problems and Warnings
-  // cards (`ReadFindings.svelte`). A problem's **Fix** (`FixDialog.svelte`) puts its answers into the
-  // batch at once, but the list keeps showing the read until **Read labels** reads again, the files with
-  // problems first: once they are read, their rows and the cards show what they now hold while the rest
-  // is read. A file taken off or added keeps every finding and every number. A file of the read taken
+  // off. The read never stops to ask: with no problem left the Sort screen opens; otherwise, or when
+  // the check of the 7 dates before found orders, the batch stays here: beside each file the marks of
+  // its findings, under the list the Problems and Warnings cards (`ReadFindings.svelte`). A problem's
+  // **Fix** (`FixDialog.svelte`) puts its answers into the batch at once, but the list keeps showing the
+  // read until **Read labels** reads again, the files with problems first: once they are read, their
+  // rows and the cards show what they now hold while the rest is read. A file taken off or added keeps every finding and every number. A file of the read taken
   // off is taken out of the batch too, worked out again from the pages already read, each line saying
   // what is left of it. A file added is not in the batch: **Fix** and **Check** work on what was read,
-  // and only going on waits for **Read labels**. **Ignore and continue** goes on with the problems left. With *Check the 7 dates before* ticked,
-  // the read checks them too. The sort rule is chosen on the Sort screen.
+  // and only going on waits for **Read labels**. **Ignore and continue** goes on with the
+  // problems left. With *Check the 7 dates before* ticked, the read checks them too. The sort rule is chosen on the Sort screen.
   //
   // The same screen is the amend's selection page, reached from the amend's Sort screen's *Back*:
   // titled *Redo batch `<b>`*, with the current selection listed — the batch's own `download/` files
@@ -307,7 +307,8 @@
   }
 
   // A read ended: the dates before are checked when ticked; with no problem left the Sort screen
-  // opens, warnings or not; otherwise, or when the check failed, the batch stays here.
+  // opens, warnings or not. Otherwise, or when the check failed or found orders saved before, the batch
+  // stays here until **Ignore and continue** or **Continue** is pressed.
   async function done(result: batch.ReadResult) {
     latest = null;
     added = new Map();
@@ -324,7 +325,8 @@
       checking = false;
     }
     onPlan(result);
-    if (!failed && !hasProblems(result.report)) onContinue();
+    const savedBefore = (result.earlier?.length ?? 0) > 0;
+    if (!failed && !savedBefore && !hasProblems(result.report)) onContinue();
   }
 
   // *Ignore and continue*, *Continue*: the batch as it now is, the fixes given in it, to the Sort screen.
@@ -402,10 +404,12 @@
       />
       {#if !reading}
         <ReadSaved
-          earlier={shown.earlier}
+          earlier={current?.earlier ?? null}
           {checking}
           error={checkError}
+          {numbers}
           onCheck={check}
+          onOpen={onView}
         />
       {/if}
       {#if goError}<p class="error">{goError}</p>{/if}

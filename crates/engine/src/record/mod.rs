@@ -110,7 +110,7 @@ pub struct OrderContent {
     pub items: Vec<ItemPick>,
 }
 
-/// As the Plan screen and a Day group row print it: `Sepatu Standar ×1, Kaos (Merah) ×2`.
+/// As Check data shows a content that differs: `Sepatu Standar ×1, Kaos (Merah) ×2`.
 impl fmt::Display for OrderContent {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         for (at, item) in self.items.iter().enumerate() {

@@ -23,7 +23,7 @@ a review. **Why a look was needed:**
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
-| [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 1 | | Reworked 2026-12-18 from the owner's request; look 1: the filter line gone |
+| [The Sort screen, simplified](#the-sort-screen-simplified) | 0.11 | 2 | looks | Look 2: a group's contents a table as on Stats, on Day too, built in alpha.9, 2026-12-21; waits for the owner's look |
 | [New batch, the PDF preview](#new-batch-the-pdf-preview) | 0.11 | 1 | wish | Look 1: **Open** on each file and the findings' pages open the file in the app's viewer, built in alpha.8, 2026-12-21; waits for the owner's look |
 | [Stats, the shares](#stats-the-shares) | 0.11 | 1 | wish | Look 1: each item's and order content's share, built in alpha.7, 2026-12-21; waits for the owner's look |
 | [The read's problems and warnings](#the-reads-problems-and-warnings) | 0.11 | 6 | job, lost, hard data | **Failure (6 looks).** Looks 2 to 5 on mock-ups; built in alpha.6; look 6: one warning line a kind, × takes the file out of the batch, solved marks plainer, in alpha.7, 2026-12-21; waits for the owner's look |
@@ -31,7 +31,7 @@ a review. **Why a look was needed:**
 | [Parse rules](#parse-rules) | 0.10 | 6 | looks, job, words | **Failure (6 looks).** The courier's ID shown and set, New courier alone, in beta.3; waits for the owner's look |
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
-| [The dates before](#the-dates-before) | 0.10 | 2 | job, hard data | The found orders folded behind their count on New batch, Day and Sort for 0.10.0 (look 2), a table under the cards after the reviewer's pass; waits for the owner's look |
+| [The dates before](#the-dates-before) | 0.11 | 3 | job, hard data | Look 3: each found order's file and pages, and the batch waits for **Continue** when any is found, built in alpha.9, 2026-12-21; waits for the owner's look |
 | [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 1 | looks | Centred column and panel widths in alpha.20; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
@@ -181,7 +181,31 @@ and technical, on a screen that only checks counts. Changed: the line under each
 the plan row no longer carries the filter. In the same round: *"and dont use monospace font for product names.
 its ugly and inconsistent with other uis"*: the contents list had already left mono in this rework; no other
 screen sets a product name in mono (the rest of mono is hashes, patterns and SKU chips). Both written into
-[ui-rules.md](ui-rules.md#small-parts). The owner's verdict: waits.
+[ui-rules.md](ui-rules.md#small-parts).
+
+**Look 2** (2026-12-21, on alpha.8): *"the ui of sort page needs improvement. the list of order contents is
+ugly. improve it. see other views for reference"*. Cause: looks. The contents were one string a line,
+*Sepatu Standar Samping Motor — Hitam ×1*, in the table's own cells: the quantity at a ragged end, name and variation
+run together, while Stats and Search already set the same thing in columns. Counted first: half the
+groups have 1 content, 1 in 10 has 10 or more, the most is 72; nearly every content is 1 item, at most 4;
+names of 16 letters at the middle, 60 at 1 in 10, 128 at most.
+
+What changed in alpha.9 (the agent's picks): quantity, name and variation in columns, a ruled row a content
+in printing order, no heads to sort by, on a band under the group from the names' edge, its orders in bold
+under the group's own, so a part stands under its total. The item lines are one part with Stats and Summary
+(`ItemLines`), the list one part with the Day card's (`ContentRuns`), which showed the same strings. The
+group's own count is bold, the code chips are one width so the names start at one edge, and the file name's
+column is narrower, its room given to the item names.
+
+The ui-reviewer's first pass, taken: a name that wrapped on a wide screen beside an empty strip (the file
+column's room); in a small window, where the list takes the whole card, each number says *orders*; the
+group's count no lighter than its parts. Second pass, SHOW. Not taken: the contents' orders in normal weight
+(Stats and Search, the owner's reference, have them bold). For the rest of the screen the reviewer named, and
+nothing was changed: a shop's count reads as part of its name; 911 pages beside 906 orders with no word why;
+the file name repeats the row and could be greyer; loose dots in the head line.
+
+**What to learn.** The same thing on a new screen starts from the part the other screens show it with. The
+owner's verdict: waits.
 
 ## The read's problems and warnings
 
@@ -709,6 +733,28 @@ and each reason as plain as *No Order ID read* (*Packing list, not a label*, *No
 long file name cut in the middle, so its end (where names differ) stays in view; each count on the fold line
 kept in one piece (at 1093 px *12 differ on some / date* broke inside a count); the left-out rows by Order
 ID on every screen.
+
+Look 3 (2026-12-21, on 0.11.0-alpha.8): *"now if i choose check from 7 days before, it shows the list, but
+doesnt tell which file its from. i need this info."*, then *"if there is any orders saved on 7 dates before,
+stay at read page first, then only move to next view after i press continue"*. Cause: job. The list was drawn
+to say how risky each order is, not what the owner does with it: look at the page, or take the file off with
+×; and a clean read went on to the Sort screen, where no file can be taken off. Counted: 21 of 31 dates have
+found orders, usually 1 to 7 in 1 file, the hardest 38 in 1 file.
+
+What changed in alpha.9: *File* and *Pages* in the table, as the findings' tables have them, the pages opening
+the file on New batch; the fold line names the files by the list's numbers, as a finding's line does (not on
+Day, whose files have no numbers); the file is worked out from the batch as it now is, so × and a pick move
+it. Found orders keep a clean read on New batch until **Continue**, as a check that failed did: no question,
+no new state. The rows go file by file and page by page after the true repeats, in place of newest date first
+(that order was for a list without files; the agent's).
+
+The ui-reviewer's first pass, FIX FIRST, taken: a file name cut in the usual case (the column holds a whole
+download name); a cut name's end starts at its last word; the line's files go under it in a small window,
+where they were cut to nothing. Second pass, SHOW. Waits for the owner's word: the file's row says *OK* while
+its orders hold the batch (the reviewer would put an amber *2 saved before* there), and **Continue** stands
+left of **Read labels**. Not taken: the count of orders in the tags in place of the file's number (the
+Warnings lines, accepted, name files by number); the found line's words, from look 2; a scroll to the opened
+table in a small window. The owner's verdict: waits.
 
 ## Sort rules
 

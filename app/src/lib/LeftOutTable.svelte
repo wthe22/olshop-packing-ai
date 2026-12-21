@@ -6,6 +6,7 @@
   // so its end stays in view, and shown whole on hover. A copy whose file was taken off since the read is
   // struck through, its copy kept left empty: it is in the batch no more. The card has no head: the fold line over it is its head; `bare`, inside a card
   // already (a finding's line), it is the table alone.
+  import CutName from "./CutName.svelte";
   import type { LeftOutRow, PagesRow } from "./repeats";
   import SummaryCard from "./SummaryCard.svelte";
   import { texts } from "../texts";
@@ -18,24 +19,11 @@
 
   const words = texts.repeats;
   const columns = words.leftOutColumns;
-  // How much of a name's end stays in view when it is cut.
-  const END = 16;
 
   const rows = $derived(
     [...copies].sort((a, b) => a.order_id.localeCompare(b.order_id, undefined, { numeric: true })),
   );
-  const cut = (name: string) => {
-    const at = Math.max(0, name.length - END);
-    return [name.slice(0, at), name.slice(at)];
-  };
 </script>
-
-{#snippet file(name: string)}
-  {@const [start, end] = cut(name)}
-  <span class="file" title={name}
-    >{#if start}<span class="start">{start}</span>{/if}<span class="end">{end}</span></span
-  >
-{/snippet}
 
 {#snippet tables()}
   {#if rows.length > 0}
@@ -54,7 +42,7 @@
         {#each rows as copy, i (i)}
           <tr class:gone={copy.gone}>
             <td class="id">{copy.order_id}</td>
-            <td>{@render file(copy.file)}</td>
+            <td><CutName name={copy.file} /></td>
             <td class="page">{words.pages(copy.start, copy.end)}</td>
             {#if copy.gone}
               <td></td>
@@ -66,7 +54,7 @@
               <td>{words.keptBatch(copy.kept.batch)}</td>
               <td></td>
             {:else}
-              <td>{@render file(copy.kept.file)}</td>
+              <td><CutName name={copy.kept.file} /></td>
               <td class="page">{words.pages(copy.kept.page, copy.kept.page)}</td>
             {/if}
           </tr>
@@ -87,7 +75,7 @@
       <tbody>
         {#each pages as run, i (i)}
           <tr>
-            <td>{@render file(run.file)}</td>
+            <td><CutName name={run.file} /></td>
             <td class="page">{words.pages(run.start, run.end)}</td>
             <td>{run.why}</td>
           </tr>
@@ -128,24 +116,6 @@
   .page {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-  }
-
-  /* A file name cut in the middle: its start gives way with …, its end always shows. */
-  .file {
-    display: flex;
-    min-width: 0;
-  }
-
-  .start {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: pre;
-  }
-
-  .end {
-    flex: none;
-    white-space: pre;
   }
 
   .muted {

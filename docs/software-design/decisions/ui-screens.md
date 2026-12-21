@@ -525,8 +525,9 @@ making the top bar at parse rule go up. make it still stay".
 ## D-UI-47 — The dates before: a tick before the read, and Check on the Day screen
 
 **Decision.** Beside **Read labels**, a tick *Check the 7 dates before*, off for each new batch and each
-amend: ticked, the read checks the 7 dates before once its questions are answered, then goes on as
-before; the Sort screen lists what it found, or *Saved on the 7 dates before: none*. A check that fails
+amend: ticked, the read checks the 7 dates before after its last page. Orders found keep the batch
+on New batch until **Continue**; none found, it goes on as before. The Sort screen lists what it found, or
+*Saved on the 7 dates before: none*. A check that fails
 keeps the read on the file list with why, and **Check** there. **Check** after a read stays. The Day
 screen has **Check** in its bar, before **Day summary**, off while the date has no order: it looks for
 every order the date saved on the 7 dates before and lists each under the bar as the New batch list does,
@@ -537,7 +538,9 @@ reading orders", "the check option is supposed to be there on adding batch even 
 saving too on day screen, just a simple check button." A read with nothing to warn about went straight to
 the Sort screen, so **Check** under the list was never seen. The owner chose the tick from a tick or a
 button that reads then checks, and then the whole date over each batch card: "checking per day would be
-better", "so no need to guess which batch".
+better", "so no need to guess which batch". The wait for **Continue** is the owner's (2026-12-21): "if there
+is any orders saved on 7 dates before, stay at read page first, then only move to next view after i press
+continue".
 
 **Applies to.** [New batch](../ui/new-batch.md), [Day](../ui/day.md), [Repeated orders](../ui/duplicates.md).
 

@@ -6,7 +6,7 @@ import * as api from "./api/archive";
 import type { Archiving } from "./archiving.svelte";
 
 // The number the box starts with.
-export const FIRST_DAYS = 30;
+export const FIRST_DAYS = 31;
 
 export class ArchiveAuto {
   // The number box.

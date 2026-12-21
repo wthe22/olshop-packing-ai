@@ -8,8 +8,8 @@ use packing_engine::ids::{BatchId, CourierCode, PdfId};
 use packing_engine::label_order::LabelOrder;
 use packing_engine::orders::{short_name, shown_variation};
 use packing_engine::record::{
-    AccountCount, BatchSaved, LeftOutReason, SCHEMA, SavedFinding, SavedOrder, account_counts,
-    order_units,
+    AccountCount, BatchSaved, LeftOutReason, OrderContent, SCHEMA, SavedFinding, SavedOrder,
+    account_counts, order_units,
 };
 use packing_engine::sorting::{REST_CODE, REST_NAME};
 use packing_engine::workflows::{Courier, courier_name};
@@ -115,6 +115,15 @@ pub struct ItemLine {
 }
 
 impl ItemLine {
+    /// The items of an order content, a line each in their order.
+    pub fn all(content: &OrderContent) -> Vec<ItemLine> {
+        content
+            .items
+            .iter()
+            .map(|item| ItemLine::new(&item.name, &item.variant, item.quantity))
+            .collect()
+    }
+
     pub(crate) fn new(name: &str, variation: &str, quantity: u16) -> ItemLine {
         ItemLine {
             name: short_name(name).to_string(),
@@ -146,11 +155,12 @@ pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
                     _ => contents.push((order.content, 1)),
                 }
             }
-            let items = |content: u16| &record.contents[content as usize].items;
+            let content = |at: u16| &record.contents[at as usize];
             let units = contents
                 .iter()
-                .map(|&(content, orders)| {
-                    let each: u32 = items(content).iter().map(|i| u32::from(i.quantity)).sum();
+                .map(|&(at, orders)| {
+                    let items = &content(at).items;
+                    let each: u32 = items.iter().map(|i| u32::from(i.quantity)).sum();
                     each * orders as u32
                 })
                 .sum();
@@ -163,12 +173,9 @@ pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
                 contents: contents
                     .iter()
                     .enumerate()
-                    .map(|(index, &(content, orders))| ContentRow {
+                    .map(|(index, &(at, orders))| ContentRow {
                         number: format!("{code}-{}", index + 1),
-                        items: items(content)
-                            .iter()
-                            .map(|item| ItemLine::new(&item.name, &item.variant, item.quantity))
-                            .collect(),
+                        items: ItemLine::all(content(at)),
                         orders,
                     })
                     .collect(),

@@ -2,6 +2,7 @@
 // copies that print the same and are left out, the orders whose copies differ and wait for a pick, the
 // table of the copies left out, and the orders found on the dates before, one row each.
 
+import type { InputFile } from "./inputView";
 import type { Difference, EarlierView, RepeatView } from "./api/batch";
 import { formatDayList } from "../dates";
 import { texts } from "../texts";
@@ -63,16 +64,19 @@ export function leftOutRows(repeats: RepeatView[], names: string[], gone: number
 
 // An order *Check* found on the dates before, as its row: whether every date saved the same label
 // as this batch's, a true repeat that risks shipping twice; the dates that saved it; its label there:
-// the same, or what differs and on which dates.
+// the same, or what differs and on which dates; the input PDF that holds it now, and its pages there.
 export interface EarlierOrder {
   order_id: string;
   same: boolean;
   saved: string;
   label: string;
+  file: InputFile;
+  firstPage: number;
+  pages: string;
 }
 
 // The orders *Check* found, one row each however many dates saved them: the true repeats first, then
-// by the newest date that saved them, newest first, then by order ID.
+// as they lie in the input PDFs, a file at a time and page by page.
 export function earlierOrders(earlier: EarlierView[]): EarlierOrder[] {
   const byOrder = new Map<string, EarlierView[]>();
   for (const view of earlier) {
@@ -84,19 +88,22 @@ export function earlierOrders(earlier: EarlierView[]): EarlierOrder[] {
     .map(([order_id, views]) => {
       const days = [...new Set(views.map((view) => view.day))].sort();
       const same = views.every((view) => view.difference === null);
-      return { order_id, same, newest: days[days.length - 1], views, days };
+      return { order_id, same, views, days, at: views[0] };
     })
     .sort(
       (a, b) =>
         Number(b.same) - Number(a.same) ||
-        b.newest.localeCompare(a.newest) ||
-        a.order_id.localeCompare(b.order_id, undefined, { numeric: true }),
+        a.at.file.path.localeCompare(b.at.file.path, undefined, { numeric: true }) ||
+        a.at.page_start - b.at.page_start,
     )
-    .map(({ order_id, same, views, days }) => ({
+    .map(({ order_id, same, views, days, at }) => ({
       order_id,
       same,
       saved: formatDayList(days),
       label: same ? texts.repeats.earlierSame : differsOn(views, days),
+      file: at.file,
+      firstPage: at.page_start,
+      pages: texts.repeats.pages(at.page_start, at.page_end),
     }));
 }
 

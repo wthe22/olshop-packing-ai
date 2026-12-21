@@ -14,6 +14,7 @@
   import type { InputFile } from "./inputView";
   import type { FindingState } from "./findingStates";
   import { leftOutRows } from "./repeats";
+  import FileTag from "./FileTag.svelte";
   import FindingMark from "./FindingMark.svelte";
   import FindingTable from "./FindingTable.svelte";
   import FoldButton from "./FoldButton.svelte";
@@ -63,22 +64,7 @@
     ...files.filter((input) => !gone.includes(input)),
     ...files.filter((input) => gone.includes(input)),
   ];
-  // A name cut, when it must be, in the middle: its start gives way with …, its last part stays.
-  const cut = (name: string) => {
-    const at = Math.max(name.lastIndexOf(" "), name.length - 9, 0);
-    return [name.slice(0, at), name.slice(at)];
-  };
 </script>
-
-{#snippet tag(input: number, gone: boolean)}
-  {@const name = inputs[input]?.name ?? ""}
-  {@const [start, end] = cut(name)}
-  <span class="tag" class:gone title={gone ? words.takenOff(name) : name}
-    ><span class="number">{input + 1}</span><span class="name"
-      >{#if start}<span class="start">{start}</span>{/if}<span class="end">{end}</span></span
-    ></span
-  >
-{/snippet}
 
 {#snippet line(finding: Finding)}
   {@const state = stateOf(finding)}
@@ -104,7 +90,14 @@
       </span>
     {/if}
     <span class="tags">
-      {#each tagOrder(finding.files, state.gone) as input (input)}{@render tag(input, state.gone.includes(input))}{/each}
+      {#each tagOrder(finding.files, state.gone) as input (input)}
+        <FileTag
+          number={input + 1}
+          name={inputs[input]?.name ?? ""}
+          gone={state.gone.includes(input)}
+          quiet={state.solved !== null}
+        />
+      {/each}
     </span>
   </div>
   {#if open}
@@ -196,7 +189,6 @@
     white-space: nowrap;
   }
 
-  /* A file a line names: its number, then its name, cut in the middle only when the row has no room. */
   .tags {
     display: flex;
     flex-wrap: wrap;
@@ -205,74 +197,15 @@
     min-width: 0;
   }
 
-  .tag {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.35rem;
-    max-width: 100%;
-    min-width: 0;
-    padding: 0 0.4rem;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--surface-2);
-    font-size: 0.86rem;
-    line-height: 1.35rem;
-    white-space: nowrap;
-  }
-
-  .tag .number {
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .tag .name {
-    display: flex;
-    min-width: 0;
-  }
-
-  .tag .start {
-    min-width: 1.5em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: pre;
-  }
-
-  .tag .end {
-    flex: none;
-    white-space: pre;
-  }
-
-  /* A file taken off since the read: its tag dashed, its name struck through. */
-  .tag.gone {
-    border-style: dashed;
-    border-color: var(--border-strong);
-    background: transparent;
-    color: var(--text-faint);
-  }
-
-  .tag.gone .name {
-    text-decoration: line-through;
-    text-decoration-color: var(--text-muted);
-  }
-
   /* A solved finding: the whole line grey on a faint band, its words struck too. */
   .line.solved {
     background: var(--surface-2);
   }
 
-  .line.solved :global(.fold),
-  .line.solved .tag,
-  .line.solved .tag .number {
-    color: var(--text-faint);
-  }
-
   .line.solved :global(.fold) {
+    color: var(--text-faint);
     text-decoration: line-through;
     text-decoration-color: var(--text-faint);
-  }
-
-  .line.solved .tag:not(.gone) {
-    background: transparent;
   }
 
   /* Lit by a hover on the line or on one of its files. */

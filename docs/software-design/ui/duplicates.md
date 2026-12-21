@@ -87,8 +87,8 @@ the two cards under the list:
 - **An order left out** is not saved. Once it is checked, the file that holds its right copy is read as a
   later batch: the other orders of that file are already saved, so only that order goes in. Until then the
   Day card's **`<n>` copies left out ▸** names it.
-- **A file taken off or added** hides the cards until **Read labels** reads the list again; the picks go
-  with the old read.
+- **A file taken off** takes its copies out of the batch, and each line says what is left of it; **a file
+  added** changes nothing until **Read labels** ([New batch](new-batch.md#after-the-read)).
 - **Back** on the Sort screen returns here with the picks kept.
 
 ## An order saved earlier today
@@ -107,29 +107,37 @@ An order that a live batch of the date saved (of any account; an amend leaves ou
 ## Check: the dates before
 
 *Saved on the 7 dates before: not checked* **Check** stands under the list after every read; with the tick
-*Check the 7 dates before* beside **Read labels**, the read checks them itself once its questions are
-answered ([D-UI-47](../decisions/ui-screens.md)), and the Sort screen says *none* when nothing was found.
+*Check the 7 dates before* beside **Read labels**, the read checks them itself after its last page
+([D-UI-47](../decisions/ui-screens.md)). Orders found keep the batch on New batch until **Continue**, with
+nothing else to answer; none found, a read without a problem opens the Sort screen, which says *none*.
 The Day screen's **Check**, under its cards, does the same for every order the date saved. **Check** looks
 for the batch's orders (each kept order, and each order whose copies differ) on the 7 dates before the batch's date and
 folds what it found into one line, an order counted once however many dates saved it, closed at first, with
-its counts beside it: *3 orders saved on the 7 dates before ▸ ⚠ 1 the same on every date · 2 differ on some
-date*. It opens a table under the line, with no head of its own:
+its counts beside it, then on New batch and Sort the files that hold them, by the file list's numbers, as
+a finding's line names its own. It opens a table under the line, with no head of its own:
 
 ```
-Order                  Saved on                     Label
-⚠ 580000000000000042   Fri 11 to Thu 17 Dec         Same
-  580000000000000057   Sat 12, Tue 15, Wed 16 Dec   Tracking ID differs on Wed 16 Dec
-  580000000000000061   Sun 13 Dec                   Courier differs
+3 orders saved on the 7 dates before ▾  ⚠ 1 the same on every date · 2 differ on some date  [1 labels_1.pdf] [2 labels_2.pdf]
+
+Order                  File           Pages    Saved on                     Label
+⚠ 580000000000000042   labels_2.pdf   p. 4     Fri 11 to Thu 17 Dec         Same
+  580000000000000057   labels_1.pdf   p. 2–3   Sat 12, Tue 15, Wed 16 Dec   Tracking ID differs on Wed 16 Dec
+  580000000000000061   labels_2.pdf   p. 7     Sun 13 Dec                   Courier differs
 ```
 
-One row an order. *Saved on* lists the dates, a run (*Fri 11 to Thu 17 Dec*) only for three or more days
+One row an order. *File* and *Pages* are the input PDF that holds the order in the batch as it now is: the
+copy kept, or the first copy while a pick waits. **×** on a file or a pick moves them, and an order the
+batch no longer holds leaves the table. On New batch the pages open the file there, as a finding's do; on
+the Sort and Day screens they are text, and Day, whose files have no numbers, names none on the line. A long
+name is cut in the middle, its last word kept, and whole on hover. *Saved on* lists the dates, a run (*Fri 11 to Thu 17 Dec*) only for three or more days
 that follow on, and no batch. When every order has the same dates (a busy week: all 30 on *Fri 11 to Thu 17
 Dec*), the fold line says them once, *each on Fri 11 to Thu 17 Dec*, and the column goes. *Label* is *Same*
 when every date saved the same label, or what differs, *Tracking ID differs*, *Courier differs*, *Item
 lines differ*, *Page count differs*, *Pages differ*, and on which dates when more than one saved it (*on
 every date* when on all). The true repeats, *Same*, which risk shipping twice, come first with an amber ⚠ on
-the mark alone, then by their newest date, newest first, then by Order ID. Nothing found says *none*. It only warns: nothing is left out for it. It stands last, under everything
-the owner uses daily: on New batch under the Problems card, on the Sort screen under
+the mark alone; then the rows go file by file and page by page. Nothing found says *none*. It only warns:
+nothing is left out for it. It stands last, under everything
+the owner uses daily: on New batch under the Problems and Warnings cards, on the Sort screen under
 the groups (where it says *not checked* with no **Check** before a check), on the Day screen under the cards.
 The result is not stored: a read again forgets it, and a pick keeps it. A date that cannot be read is passed
 over.

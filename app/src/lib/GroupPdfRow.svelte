@@ -1,10 +1,12 @@
 <script lang="ts">
   // One group PDF of a batch card: its code, name and counts, the *Sent* mark, the **Printed** tick
-  // and its buttons; **▸** lists its order contents in printing order under the row.
+  // and its buttons; **▸** lists its order contents in printing order under the row, as the Sort screen
+  // does: from the names' edge, their orders under the row's own, but over the whole card in a small window.
   import { texts } from "../texts";
   import type { BatchView, GroupPdfView } from "./api/day";
   import type { SentMark } from "./dayOutputs.svelte";
   import Icon from "./Icon.svelte";
+  import ContentRuns from "./ContentRuns.svelte";
   import Count from "./Count.svelte";
   import OutputButtons from "./OutputButtons.svelte";
   import { access } from "./readOnly.svelte";
@@ -30,69 +32,93 @@
   let open = $state(false);
 </script>
 
-<div class="row">
-  <span class="code">{batch.batch}-{pdf.group}</span>
-  <span class="name">{pdf.name}</span>
-  <Count n={pdf.orders} word={texts.day.orderWord(pdf.orders)} />
-  <Count n={pdf.contents} word={texts.day.contentWord(pdf.contents)} />
-  <span class="sent">
-    {#if pdf.sent && !pdf.printed}
-      {texts.day.sent(pdf.sent)}
-    {/if}
-    {#if pdf.sent && !pdf.printed && !access.dateLocked}
+<div class="pdf">
+  <div class="row">
+    <div class="lead">
+      <span class="code">{batch.batch}-{pdf.group}</span>
+      <span class="name">{pdf.name}</span>
+      <Count n={pdf.orders} word={texts.day.orderWord(pdf.orders)} />
+    </div>
+    <div class="rest">
+      <Count n={pdf.contents} word={texts.day.contentWord(pdf.contents)} />
+      <span class="sent">
+        {#if pdf.sent && !pdf.printed}
+          {texts.day.sent(pdf.sent)}
+        {/if}
+        {#if pdf.sent && !pdf.printed && !access.dateLocked}
+          <button
+            class="icon"
+            title={texts.day.unsend(pdf.file)}
+            aria-label={texts.day.unsend(pdf.file)}
+            onclick={() => onUnsend(batch, pdf)}><Icon name="close" size={16} /></button
+          >
+        {/if}
+      </span>
+      <label class="printed">
+        <input
+          type="checkbox"
+          checked={pdf.printed}
+          disabled={access.dateLocked}
+          aria-label={texts.day.printedLabel(pdf.file)}
+          title={texts.day.printedLabel(pdf.file)}
+          onchange={(event) => onSetPrinted(batch, pdf, event.currentTarget.checked)}
+        />
+      </label>
+      <OutputButtons
+        file={pdf.file}
+        problem={pdf.problem}
+        mark={{ batch: batch.batch, group: pdf.group }}
+        printable={true}
+        {onPrint}
+        {onOpenOutput}
+      />
       <button
-        class="icon"
-        title={texts.day.unsend(pdf.file)}
-        aria-label={texts.day.unsend(pdf.file)}
-        onclick={() => onUnsend(batch, pdf)}><Icon name="close" size={16} /></button
+        class="icon expand"
+        class:open
+        title={texts.plan.expand}
+        aria-label={texts.plan.expand}
+        aria-expanded={open}
+        onclick={() => (open = !open)}><Icon name="chevron" size={16} /></button
       >
-    {/if}
-  </span>
-  <label class="printed">
-    <input
-      type="checkbox"
-      checked={pdf.printed}
-      disabled={access.dateLocked}
-      aria-label={texts.day.printedLabel(pdf.file)}
-      title={texts.day.printedLabel(pdf.file)}
-      onchange={(event) => onSetPrinted(batch, pdf, event.currentTarget.checked)}
-    />
-  </label>
-  <OutputButtons
-    file={pdf.file}
-    problem={pdf.problem}
-    mark={{ batch: batch.batch, group: pdf.group }}
-    printable={true}
-    {onPrint}
-    {onOpenOutput}
-  />
-  <button
-    class="icon expand"
-    class:open
-    title={texts.plan.expand}
-    aria-label={texts.plan.expand}
-    aria-expanded={open}
-    onclick={() => (open = !open)}><Icon name="chevron" size={16} /></button
-  >
+    </div>
+  </div>
+  {#if open}
+    <div class="opened"><div class="contents"><ContentRuns runs={pdf.runs} /></div></div>
+  {/if}
 </div>
-{#if open}
-  <ul class="runs">
-    {#each pdf.runs as run, i (i)}
-      <li>
-        <span class="run-contents">{run.contents}</span>
-        <span class="run-orders">{texts.day.runOrders(run.orders)}</span>
-      </li>
-    {/each}
-  </ul>
-{/if}
 
 <style>
-  .row {
+  /* The row and the contents under it share two columns, so the contents end where the row's orders do. */
+  .pdf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    container-type: inline-size;
+  }
+
+  .row,
+  .opened {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding: 0.35rem 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .lead,
+  .rest {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.35rem 0.75rem;
-    border-bottom: 1px solid var(--border-soft);
+    min-width: 0;
+  }
+
+  .row,
+  .opened {
+    --code-width: 4.7rem;
+  }
+
+  .row {
     /* The row's *Open* button and the **Printed** tick share this height, so the tick is as large
        as the button beside it. The value is the button's own box: its text line,
        its padding and its border. */
@@ -104,9 +130,10 @@
     height: var(--control-height);
   }
 
-  /* The batch and group code (`2-SN`) on one line, codes of several letters included. */
+  /* The batch and group code (`2-SN`) on one line, in room for `10-SHN`, so the names start at one x; a
+     small window keeps room for `9-SHN` only, so a name does not break. */
   .code {
-    min-width: 3.5rem;
+    min-width: var(--code-width);
     padding: 0.05rem 0.5rem;
     border-radius: var(--radius);
     background: var(--chip);
@@ -157,31 +184,26 @@
     transform: rotate(-90deg);
   }
 
-  /* The order contents under the row, as on the Plan screen: the items, and the orders at the right. */
-  .runs {
-    margin: 0;
-    padding: 0.3rem 0.75rem 0.5rem 4.75rem;
-    border-bottom: 1px solid var(--border-soft);
+  /* The order contents: from the names' edge to where the row's number of orders ends, its word left out. */
+  .opened {
+    padding-block: 0.2rem 0.35rem;
     background: var(--surface-2);
-    font-size: 0.9rem;
-    list-style: none;
   }
 
-  .runs li {
-    display: flex;
-    gap: 1rem;
-    padding: 0.15rem 0;
+  .contents {
+    padding: 0 9ch 0 calc(var(--code-width) + 0.75rem);
   }
 
-  .run-contents {
-    flex: 1;
-    overflow-wrap: anywhere;
-  }
+  @container (max-width: 60rem) {
+    .row,
+    .opened {
+      --code-width: 4.15rem;
+    }
 
-  .run-orders {
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    .contents {
+      grid-column: 1 / -1;
+      padding-right: 0;
+    }
   }
 
   .printed input:checked {

@@ -108,7 +108,7 @@ journal, the stored input PDFs are the second copy: an Order ID Excel broke is r
 ## D-APP-57 — Old dates lose only their output PDFs on their own, by a number in `config.toml`
 
 **Decision.**
-1. Settings' row reads *Delete output PDFs of dates older than [30] days*, *Off* to begin with. When on,
+1. Settings' row reads *Delete output PDFs of dates older than [31] days*, *Off* to begin with. When on,
    each start deletes the known output PDFs of the dates older than the number; their input PDFs and orders
    stay, so **Open** and **Print** make an output PDF again. Turning it on, or a changed number, asks the
    Cleanup page's output-PDFs question when it would delete any now.
@@ -123,7 +123,9 @@ journal, the stored input PDFs are the second copy: an Order ID Excel broke is r
 a better info below it. by default, 30 days"; "it should be put at config.toml. rename the key too, since
 its not archive anymore"; "data related settings should go to config. app related (not touching data)
 should go to app". *By default, 30 days* is built as the number the box starts with; the setting stays off
-until turned on, so nothing is deleted before the owner chooses it. A cleanup setting changes the data, so it
+until turned on, so nothing is deleted before the owner chooses it. The owner (2026-12-21): "make the
+default delete output pdf to 31 days, still off by default": the box starts with 31, and a
+number saved before stays. A cleanup setting changes the data, so it
 travels with the data folder, as the rules do ([D-APP-30](app-features.md)).
 
 **Changes.** [D-APP-55](#d-app-55--cleanup-known-pdfs-only-two-buttons-no-summary-pdf-at-save)'s Settings

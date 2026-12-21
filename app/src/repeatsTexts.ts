@@ -58,7 +58,7 @@ export const repeatsTexts = {
   earlierAllSame: (orders: number) => `${orders} the same on every date`,
   earlierSomeDiffer: (orders: number) => `${orders} differ on some date`,
   earlierEach: (dates: string) => `each on ${dates}`,
-  earlierColumns: { order: "Order", savedOn: "Saved on", label: "Label" },
+  earlierColumns: { order: "Order", file: "File", pages: "Pages", savedOn: "Saved on", label: "Label" },
   earlierSame: "Same",
   earlierEvery: "every date",
   earlierDiffers: (what: Difference, on: string | null) => (on === null ? CELLS[what] : `${CELLS[what]} on ${on}`),

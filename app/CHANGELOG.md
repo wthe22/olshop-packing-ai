@@ -43,6 +43,28 @@ with the code:
 - `config.toml` 2 since 0.11.0-alpha.4
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-alpha.9 — 2026-12-21
+
+### Day screen
+- [Improved] A group's contents are a table: quantity, name, variation, orders
+
+### Reading labels
+- [New] Orders saved on the 7 dates before show their file and pages
+  The line under the files names the files that hold them, and its table has each order's file and pages,
+  page by page; the pages open the file there. The Sort screen and the Day screen's Check show them too.
+- [Changed] Found orders keep the batch on New batch until Continue
+  With Check the 7 dates before ticked, a read that finds orders saved before waits for Continue. When it
+  finds none, the Sort screen opens as before.
+
+### Sort screen
+- [Improved] A group's contents are a table, as on Stats and Search
+  Each item has its quantity, name and variation in columns of their own, and each content its orders
+  under the group's.
+
+### Settings
+- [Changed] Delete output PDFs starts at 31 days
+  It stays off until it is turned on. A number already saved stays as it is.
+
 ## 0.11.0-alpha.8 — 2026-12-21
 
 ### Reading labels

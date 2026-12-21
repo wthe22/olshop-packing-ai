@@ -75,6 +75,8 @@ for every screen, never copied into one.
 | Months of dates folded and unfolded | `folds.svelte.ts` |
 | A fold: its count, then what it counts, then ▸, ▾ while open | `FoldButton`, as a batch card's foot, Inputs, Check data's dates |
 | A list of found items folded into one line that opens it, or a table, under it | `FoldedList`, as the dates before and the copies left out |
+| The items of an order content: quantity, name, variation | `ItemLines`; a group's contents opened under its row, `ContentRuns` |
+| A file name on one line, cut in the middle when it has no room | `CutName`; with its number in the file list, on a line about it, `FileTag` |
 | A choice of a few fixed values (Light / Dark / System), or the tabs of a page | the `segmented` radio group, as in `SettingsScreen` and `ParseRulesScreen` |
 | A thing switched on or off | `Switch`, on top of its form, apart from what it does: *Enabled* or *Disabled* |
 | A form in place of a table | `form-card` in `app.css`: `.head`, `.fields` and the `.foot` band (**Delete**, *Unsaved changes*, **Reset**, **Save**), as `ProfileForm` |

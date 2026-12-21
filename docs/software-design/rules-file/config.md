@@ -41,7 +41,7 @@ The names are those of a batch's snapshot in `day.toml` ([files](../data/files.m
 ## Deleting old output PDFs
 
 ```toml
-delete_output_pdfs_after_days = 30
+delete_output_pdfs_after_days = 31
 ```
 
 Each start deletes the output PDFs of the dates older than this many days; their input PDFs and orders

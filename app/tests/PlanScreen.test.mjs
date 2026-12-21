@@ -24,7 +24,7 @@ const row = (index, code, extra = {}) => ({
   code,
   name: `Group ${code}`,
   orders: 4,
-  runs: [{ contents: "Blue cup x1", orders: 4 }],
+  runs: [{ items: [{ name: "Blue cup", variant: "", quantity: 1 }], orders: 4 }],
   pages: 4,
   file_name: `3-${code}`,
   skipped: false,
@@ -143,14 +143,22 @@ test("another sort rule builds the plan again from it", async () => {
 test("a group's contents count opens its order contents, the orders with no packing list named", async () => {
   useBackend({});
   const runs = [
-    { contents: "Blue cup x1", orders: 3 },
-    { contents: "", orders: 1 },
+    { items: [{ name: "Blue cup", variant: "Large", quantity: 2 }, { name: "Red cup", variant: "", quantity: 1 }], orders: 3 },
+    { items: [], orders: 1 },
+    { items: [{ name: "Blue cup", variant: "", quantity: 1 }], orders: 1200 },
   ];
   draw({ read: read({ plan: planView([row(0, "SN", { runs }), row(1, "JX")]) }) });
-  assert.equal(screen.queryByText("Blue cup x1"), null);
-  await fireEvent.click(button("2"));
-  assert.ok(screen.getByText("Blue cup x1"));
-  assert.ok(screen.getByText(words.noContents));
+  assert.equal(screen.queryByText("Blue cup"), null);
+  await fireEvent.click(button("3"));
+  const contents = [...document.querySelectorAll(".contents table tr")].map((row) => [
+    ...[...row.querySelectorAll(".items > *")].map((line) => line.textContent.trim().split(/\s{2,}|(?<=×\d) /)),
+    row.querySelector(".orders").textContent,
+  ]);
+  assert.deepEqual(contents, [
+    [["×2", "Blue cup Large"], ["×1", "Red cup"], "3 orders"],
+    [[words.noContents], "1 order"],
+    [["×1", "Blue cup"], "1,200 orders"],
+  ], "in printing order, an item a line");
 });
 
 test("the shops of the batch with their orders, and the input PDFs' fold opening each with no head of its own", async () => {
@@ -219,25 +227,31 @@ test("the dates before, last under the groups: not checked, none when nothing wa
   assert.ok(screen.getByText(head));
   assert.ok(screen.getByText(texts.repeats.earlierNone));
   cleanup();
-  const found = (day) => ({ order_id: "580000000000000104", day, batch: 2, difference: null });
+  const held = { file: { path: "C:/labels/2.pdf", name: "labels_2.pdf" }, page_start: 3, page_end: 3 };
+  const found = (day) => ({ order_id: "580000000000000104", day, batch: 2, difference: null, ...held });
+  const tags = () => [...document.querySelectorAll(".fold .tag")].map((tag) => tag.textContent);
   draw({ read: read({ earlier: [found("2026-10-05"), found("2026-10-02")] }) });
   assert.equal(screen.queryByText("580000000000000104"), null, "folded at first");
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.earlierFound(1) }));
   assert.ok(screen.getByText(texts.repeats.earlierAllSame(1)), "the counts on the fold line");
+  assert.deepEqual(tags(), ["2labels_2.pdf"], "the file that holds it, by its number in the list");
+  assert.equal(screen.queryByRole("button", { name: "p. 3" }), null, "its pages plain text: the Sort screen opens no file");
   const cells = [...screen.getAllByRole("row").at(-1).querySelectorAll("td")].map((cell) => cell.textContent);
   assert.deepEqual(
     cells,
-    ["⚠580000000000000104", "Fri 2, Mon 5 Oct", texts.repeats.earlierSame],
+    ["⚠580000000000000104", "labels_2.pdf", "p. 3", "Fri 2, Mon 5 Oct", texts.repeats.earlierSame],
     "one row for both dates, the same on both: marked",
   );
   cleanup();
-  const other = (day) => ({ ...found(day), order_id: "580000000000000105", difference: "courier" });
+  const inFirst = { file: { path: "C:/labels/1.pdf", name: "labels_1.pdf" }, page_start: 1, page_end: 2 };
+  const other = (day) => ({ ...found(day), order_id: "580000000000000105", difference: "courier", ...inFirst });
   draw({ read: read({ earlier: [found("2026-10-05"), found("2026-10-02"), other("2026-10-02"), other("2026-10-05")] }) });
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.earlierFound(2) }));
   assert.ok(screen.getByText(texts.repeats.earlierEach("Fri 2, Mon 5 Oct"), { exact: false }), "the shared dates said once");
   assert.equal(screen.queryByRole("columnheader", { name: texts.repeats.earlierColumns.savedOn }), null, "no column for them");
   const last = [...screen.getAllByRole("row").at(-1).querySelectorAll("td")].map((cell) => cell.textContent);
-  assert.deepEqual(last, ["580000000000000105", texts.repeats.earlierDiffers("courier", texts.repeats.earlierEvery)]);
+  assert.deepEqual(tags(), ["1labels_1.pdf", "2labels_2.pdf"], "each file once, by number");
+  assert.deepEqual(last, ["580000000000000105", "labels_1.pdf", "p. 1–2", texts.repeats.earlierDiffers("courier", texts.repeats.earlierEvery)]);
 });
 
 test("the copies left out are a warning under the groups whose line opens a table", async () => {

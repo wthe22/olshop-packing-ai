@@ -16,8 +16,6 @@ const pageReasons: Record<PageReason, string> = {
 };
 
 export const dayTexts = {
-  // A group row's **▸**: the orders of one order content.
-  runOrders: (n: number) => count(n, "order", "orders"),
   // The title is the date, "Wed, 7 Oct 2026", marked *today* when it is; its counts stand beside
   // it, "2 batches  729 orders  5 group PDFs".
   today: "today",

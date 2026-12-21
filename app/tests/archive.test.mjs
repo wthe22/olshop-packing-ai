@@ -257,7 +257,7 @@ test("Settings' number asks with the output PDFs question, keeps at least one da
   const { shell, commands } = archiving();
   const page = new ArchiveAuto(shell.archiving);
   await page.load();
-  assert.deepEqual([page.auto, page.days], [false, 30]);
+  assert.deepEqual([page.auto, page.days], [false, 31]);
 
   const asked = answerQuestions(() => false);
   await page.turn(true);
@@ -267,14 +267,14 @@ test("Settings' number asks with the output PDFs question, keeps at least one da
 
   answerQuestions(() => true);
   await page.turn(true);
-  assert.deepEqual(commands("set_delete_output_pdfs_after_days")[0].args, { days: 30 });
-  assert.deepEqual(commands("archive_scope")[0].args.scope, { kind: "older_than", days: 30 });
+  assert.deepEqual(commands("set_delete_output_pdfs_after_days")[0].args, { days: 31 });
+  assert.deepEqual(commands("archive_scope")[0].args.scope, { kind: "older_than", days: 31 });
   assert.equal(page.auto, true);
 
   await page.changeDays(0);
   assert.deepEqual(commands("set_delete_output_pdfs_after_days")[1].args, { days: 1 }, "at least one day");
   await page.changeDays(Number.NaN);
-  assert.equal(page.days, 30);
+  assert.equal(page.days, 31);
 
   await page.turn(false);
   assert.deepEqual(commands("set_delete_output_pdfs_after_days").at(-1).args, { days: null });

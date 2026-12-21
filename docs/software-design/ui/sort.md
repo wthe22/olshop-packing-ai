@@ -11,10 +11,14 @@ another rule or untick a group; every other change is made to the rule itself, o
 │  Batch 3 · Sort rule: [default ▾] [Edit] · 2 files · 257 pages · 256 orders      [Back] │
 │  3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50   2 input PDFs ▸                │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│  Use  Group                    Orders  Order contents  File name                       │
-│  [✓]  3-A  Sepatu                 130             3 ▸  3-A Sepatu x130.pdf            │
-│  [✓]  3-B  Spion & Knalpot         20             4 ▸  3-B Spion Knalpot x20.pdf      │
-│  [✓]  3-Z  Lainnya (the rest)     106            31 ▸  3-Z Lainnya x106.pdf           │
+│  Use  Group                                   Orders   Contents   File name            │
+│  [✓]  A  Sepatu                                  130        3 ▾   3-A Sepatu x130.pdf  │
+│            ×1  Sepatu Standar Samping   Hitam     96                                   │
+│            ×2  Sepatu Standar Samping   Hitam     30                                   │
+│            ×1  Sepatu Standar Samping   Pink       4                                   │
+│            ×1  Kaca Spion               Kiri                                           │
+│  [✓]  B  Spion & Knalpot                          20        4 ▸   3-B Spion …x20.pdf   │
+│  [✓]  Z  Lainnya (the rest)                      106       31 ▸   3-Z Lainnya x106.pdf │
 │  ┌ Problems ignored ──────────────────────────────────────────────────────────────┐    │
 │  │   1  order with no tracking ID ▸                                                │    │
 │  ├ Warnings ──────────────────────────────────────────────────────────────────────┤    │
@@ -31,7 +35,7 @@ another rule or untick a group; every other change is made to the rule itself, o
   orders, and leaves it out at 0. Last, under the groups: the **Problems ignored** and **Warnings** cards of
   the read ([New batch › After the read](new-batch.md#after-the-read)), without **Fix**, the repeated
   copies left out a row of Warnings opening their table; then the dates before, *Saved on the 7 dates before: not checked* (no **Check**
-  here), *none*, or *2 orders saved on the 7 dates before ▸* opening their table
+  here), *none*, or *2 orders saved on the 7 dates before ▸* with the files that hold them, opening their table
   ([Check](duplicates.md#check-the-dates-before)). A fold's **▸** turns to **▾** while it is open. The foot
   with **Save batch** stays in view at the window's bottom while a long plan scrolls.
 - **Shops** under the header: the batch's shops, each with the orders it saves, the most first, and *No
@@ -51,9 +55,11 @@ another rule or untick a group; every other change is made to the rule itself, o
 - **File name** is the group PDF's, `{batch}-{code} {name} x{count}` ([groups](../labels/groups.md#file-names)),
   as text. Two groups of the rule whose names are equal (upper and lower case count as the same) say so
   beside the second, and **Save batch** waits.
-- **The contents count** (*12 ▸*) opens a group's runs of order contents in printing order, a line each:
-  `Sepatu Standar Samping Motor ×1` with its *96* under Orders; a content with no item reads *No packing
-  list*. A group's filter is not shown: it is the rule's, read on Sort rules.
+- **The contents count** (*12 ▸*) opens a group's order contents under its row, a ruled row each, in
+  printing order: each item on a line, its quantity, name and variation in columns of their own as on
+  [Stats](range-summary.md) and [Search](search.md), from the edge of the group names, and the content's
+  orders in bold under the group's own. In a small window the list takes the whole card, and each number
+  says *orders*. A content with no item reads *No packing list*. A group's filter is not shown: it is the rule's, read on Sort rules.
 - When the sort rule is one group with no filter, a line above the rows reads **No groups yet: all orders go
   into one PDF** ([D-UI-4](../decisions/ui.md)).
 - A tick, another rule or a saved sort rule recounts all rows at once.

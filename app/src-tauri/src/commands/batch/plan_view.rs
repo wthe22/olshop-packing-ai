@@ -6,9 +6,10 @@ use packing_engine::sorting::{PlanGroup, REST_CODE, SortedGroup, custom_rule_nam
 use packing_engine::workflows::Workflows;
 use packing_store::Day;
 
+use crate::commands::content_run::ContentRun;
 use crate::{OpenDraft, PlanEntry};
 
-use super::views::{PlanEdit, PlanRow, PlanRowKind, PlanView, RunView};
+use super::views::{PlanEdit, PlanRow, PlanRowKind, PlanView};
 
 pub(super) fn plan_view(open: &OpenDraft, day: &Day, workflows: &Workflows) -> PlanView {
     let draft = &open.draft;
@@ -79,15 +80,12 @@ fn row(
     sorted: Option<&SortedGroup>,
 ) -> PlanRow {
     let copies = &open.draft.copies;
-    let runs: Vec<RunView> = sorted
+    let runs: Vec<ContentRun> = sorted
         .map(|sorted| {
             sorted
                 .contents
                 .iter()
-                .map(|block| RunView {
-                    contents: block.content.to_string(),
-                    orders: block.orders.len(),
-                })
+                .map(|block| ContentRun::new(&block.content, block.orders.len()))
                 .collect()
         })
         .unwrap_or_default();

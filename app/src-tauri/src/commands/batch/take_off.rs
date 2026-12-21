@@ -7,7 +7,6 @@ use std::path::Path;
 use crate::settings;
 use crate::{AppState, OpenDraft};
 
-use super::earlier::keep_batch_orders;
 use super::questions::changed;
 use super::views::ReadResult;
 
@@ -21,7 +20,6 @@ pub(super) fn take_off(state: &AppState, path: &Path) -> Result<ReadResult, Stri
         open.draft
             .take_off(file, &workflows)
             .map_err(|error| error.to_string())?;
-        keep_batch_orders(open);
         changed(state, open, &workflows)
     })
 }

@@ -3,7 +3,9 @@
 // interfaces here match it.
 
 import { invoke } from "@tauri-apps/api/core";
+import type { InputFile } from "../inputView";
 import type { QuestionsView, ReportView } from "./read";
+import type { ContentRun } from "./summary";
 
 // One chosen label file as *New batch* shows it.
 export interface FileCheck {
@@ -25,18 +27,13 @@ export interface FileCheck {
 // starts as a PDF but is damaged or still downloading.
 export type FileProblem = "not_pdf" | "locked" | "damaged";
 
-// One order content of a group, for the expanded row: its items and how many orders have it.
-export interface RunView {
-  contents: string;
-  orders: number;
-}
-
 // The fields every Plan row carries.
 export interface PlanRowFields {
   code: string;
   name: string;
   orders: number;
-  runs: RunView[];
+  // Its order contents in printing order.
+  runs: ContentRun[];
   pages: number;
   file_name: string;
   skipped: boolean;
@@ -179,12 +176,16 @@ export interface ReadResult {
 // What two copies of an order differ in, the first that can be named.
 export type Difference = "tracking_id" | "courier" | "line_count" | "page_count" | "pages";
 
-// An order of the batch that a batch of an earlier date saved; `difference` `null`: the same label.
+// An order of the batch, or of the date checked, that a batch of an earlier date saved; `difference`
+// `null`: the same label. `file` and its pages hold the copy the batch, or the date, has now.
 export interface EarlierView {
   order_id: string;
   day: string;
   batch: number;
   difference: Difference | null;
+  file: InputFile;
+  page_start: number;
+  page_end: number;
 }
 
 // The account question: each shop name no account has.

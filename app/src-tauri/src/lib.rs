@@ -195,7 +195,7 @@ pub(crate) struct OpenDraft {
     /// `Custom - Batch n`, and `draft.rule_name` stays the rule it came from.
     pub custom: bool,
     /// What **Check** found of the batch's orders on the dates before; none until it is pressed.
-    pub earlier: Option<Vec<commands::batch::earlier::EarlierView>>,
+    pub earlier: Option<Vec<commands::batch::earlier::SavedBefore>>,
 }
 
 impl OpenDraft {

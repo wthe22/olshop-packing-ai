@@ -64,7 +64,7 @@ export const archiveTexts = {
   foot: (dates: number, range: string, size: string) =>
     `${count(dates, "date", "dates")} ticked · ${range} · ${size} of PDFs`,
 
-  // Settings › Data: "Delete output PDFs of dates older than [30] days", and under it when that
+  // Settings › Data: "Delete output PDFs of dates older than [31] days", and under it when that
   // happens and what stays.
   olderThan: "Delete output PDFs of dates older than",
   days: "days",

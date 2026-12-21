@@ -5,6 +5,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { PageReason } from "./read";
 import type { EarlierView } from "./batch";
+import type { ContentRun } from "./summary";
 
 export interface GroupPdfView {
   // The label group's code: the **Printed** tick names it.
@@ -14,7 +15,7 @@ export interface GroupPdfView {
   orders: number;
   contents: number;
   // Its order contents in printing order, each with its orders: the row's **▸**.
-  runs: { contents: string; orders: number }[];
+  runs: ContentRun[];
   // When **Print** opened its preview, "09:14"; `null` once the mark is taken back.
   sent: string | null;
   printed: boolean;

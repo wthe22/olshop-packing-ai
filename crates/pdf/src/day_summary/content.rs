@@ -175,11 +175,7 @@ pub(crate) fn content_rows(tally: &ContentTally) -> Vec<ContentRow> {
         .enumerate()
         .map(|(index, (_, content, orders))| ContentRow {
             number: (index + 1).to_string(),
-            items: content
-                .items
-                .iter()
-                .map(|item| ItemLine::new(&item.name, &item.variant, item.quantity))
-                .collect(),
+            items: ItemLine::all(content),
             orders,
         })
         .collect()

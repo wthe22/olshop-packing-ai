@@ -1,8 +1,10 @@
 <script lang="ts">
   // One Sort row: the *Use* tick, the group's code and name, its counts and the name of its
-  // group PDF; its contents count opens the order contents of its group PDF in printing order.
+  // group PDF; its contents count opens its order contents under it, from the names' edge, their orders
+  // under the group's, but over the whole card in a small window.
   import type { PlanRow } from "./api/batch";
   import { texts } from "../texts";
+  import ContentRuns from "./ContentRuns.svelte";
   import FoldButton from "./FoldButton.svelte";
 
   let {
@@ -54,15 +56,9 @@
   </td>
 </tr>
 {#if open}
-  {#each row.runs as run}
-    <tr class="run">
-      <td class="c-use"></td>
-      <td class="c-group">{run.contents === "" ? texts.plan.noContents : run.contents}</td>
-      <td class="c-orders">{run.orders}</td>
-      <td class="c-runs"></td>
-      <td class="c-file"></td>
-    </tr>
-  {/each}
+  <tr class="opened">
+    <td colspan="5"><div class="room"><div class="contents"><ContentRuns runs={row.runs} /></div></div></td>
+  </tr>
 {/if}
 
 <style>
@@ -82,9 +78,14 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .c-orders {
+    font-weight: 600;
+  }
+
   .code {
     display: inline-block;
-    min-width: 1.6rem;
+    min-width: 3rem;
+    margin-right: 0.15rem;
     padding: 0 0.4rem;
     border-radius: var(--radius);
     background: var(--chip);
@@ -118,17 +119,24 @@
     color: var(--text-faint);
   }
 
-  /* An order content a line under its group, set in from the group's name; the rule only under the
-     last. */
-  tr.run td {
-    padding-top: 0.15rem;
-    padding-bottom: 0.15rem;
-    border-bottom: none;
-    color: var(--text-muted);
-    font-size: 0.9rem;
+  /* The order contents on a band across the card, from the names' edge to where the orders end: the
+     *Contents* and *File name* columns stand after them. */
+  tr.opened td {
+    padding: 0.2rem 0 0.35rem;
+    background: var(--surface-2);
   }
 
-  tr.run .c-group {
-    padding-left: 2.4rem;
+  .room {
+    container-type: inline-size;
+  }
+
+  .contents {
+    margin: 0 calc(var(--runs-width) + var(--file-width) + 0.4rem) 0 6.3rem;
+  }
+
+  @container (max-width: 60rem) {
+    .contents {
+      margin-right: 0.75rem;
+    }
   }
 </style>

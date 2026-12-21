@@ -5,6 +5,7 @@
   // every table. A long file name is cut in the middle, so its end stays in view, and shown whole on
   // hover, as in the copies' table. A line of a file taken off since the read is struck through. On New
   // batch (`onOpen`) the pages open the line's file in the app's viewer at the first of them.
+  import CutName from "./CutName.svelte";
   import type { FindingKind, FindingLine } from "./findings";
   import { texts } from "../texts";
 
@@ -22,16 +23,9 @@
   } = $props();
 
   const words = texts.findings;
-  // How much of a name's end stays in view when it is cut.
-  const END = 16;
-
   const orders = $derived(lines.some((line) => line.order !== ""));
   const pages = $derived(lines.some((line) => line.pages !== ""));
   const details = $derived(lines.some((line) => line.detail !== null));
-  const cut = (name: string) => {
-    const at = Math.max(0, name.length - END);
-    return [name.slice(0, at), name.slice(at)];
-  };
 </script>
 
 <table>
@@ -51,14 +45,9 @@
   </thead>
   <tbody>
     {#each lines as line, i (i)}
-      {@const [start, end] = cut(line.file)}
       <tr class:gone={gone.includes(line.input)}>
         {#if orders}<td class="id">{line.order}</td>{/if}
-        <td>
-          <span class="file" title={line.file}
-            >{#if start}<span class="start">{start}</span>{/if}<span class="end">{end}</span></span
-          >
-        </td>
+        <td><CutName name={line.file} /></td>
         {#if pages}
           <td class="page">
             {#if onOpen && line.pages}
@@ -93,24 +82,6 @@
   .page {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-  }
-
-  /* A file name cut in the middle: its start gives way with …, its end always shows. */
-  .file {
-    display: flex;
-    min-width: 0;
-  }
-
-  .start {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: pre;
-  }
-
-  .end {
-    flex: none;
-    white-space: pre;
   }
 
   /* The pages, a link to the file at the first of them. */

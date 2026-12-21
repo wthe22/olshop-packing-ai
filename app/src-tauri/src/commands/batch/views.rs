@@ -12,6 +12,7 @@ use super::questions::QuestionsView;
 use super::repeats::{RepeatView, SavedTodayView};
 use super::report::ReportView;
 use super::shops::ShopPromptView;
+use crate::commands::content_run::ContentRun;
 
 /// A label profile that is on, as the logo prompt's buttons name it: its courier's code and name
 /// and its own name.
@@ -200,7 +201,7 @@ pub struct PlanRow {
     pub(super) name: String,
     pub(super) orders: usize,
     /// The order contents in printing order.
-    pub(super) runs: Vec<RunView>,
+    pub(super) runs: Vec<ContentRun>,
     pub(super) pages: usize,
     /// The group PDF's name; empty when the group takes no order.
     pub(super) file_name: String,
@@ -218,13 +219,6 @@ pub enum PlanRowKind {
     Rest { index: usize },
     /// `? Uncategorised`: not a group of the plan, so it has no edits.
     Generated,
-}
-
-/// One order content of a group: its items and how many orders have it.
-#[derive(Serialize)]
-pub struct RunView {
-    pub(super) contents: String,
-    pub(super) orders: usize,
 }
 
 /// One plan change from the window, applied in order: a group unticked for this batch only, or

@@ -186,7 +186,7 @@
   <!-- The problems ignored, the warnings and what *Check* on the file list found on the dates before,
        last, so their tables never push a daily button down. -->
   <ReadFindings findings={readFindings(read)} inputs={read.inputs} />
-  <ReadSaved earlier={read.earlier} />
+  <ReadSaved earlier={read.earlier} numbers={new Map(read.inputs.map((input, at) => [input.path, at + 1]))} />
 
   <!-- The foot stays in view at the window's bottom while the plan scrolls. -->
   <div class="end">
@@ -250,8 +250,12 @@
     font-weight: 600;
   }
 
-  /* The groups as one card: a head row, then a ruled row per group. */
+  /* The groups as one card: a head row, then a ruled row per group. A row's opened contents end where
+     its orders do, before the last two columns. */
   table {
+    --runs-width: 6rem;
+    --file-width: 17rem;
+
     width: 100%;
     table-layout: fixed;
     margin: var(--gap) 0 var(--gap-group);
@@ -291,13 +295,13 @@
 
   th.c-orders,
   th.c-runs {
-    width: 6rem;
+    width: var(--runs-width);
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
 
   th.c-file {
-    width: 35%;
+    width: var(--file-width);
   }
 
   .sub {

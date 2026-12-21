@@ -3,12 +3,18 @@
   // screen after a read and on the Plan screen, under the Day screen's batches. Found orders are
   // folded into one line, an order counted once, with how many were saved the same on every date
   // (true repeats, which risk shipping twice) and how many differ; it opens a table of them, one row
-  // an order with the dates that saved it and its label there, the true repeats first with a mark.
-  // When every order has the same dates, the line says them once and the table drops the column.
+  // an order with the input PDF that holds it now and its pages there, the dates that saved it and its
+  // label there, the true repeats first with a mark. When every order has the same dates, the line says
+  // them once and the table drops the column. Where the files are numbered (`numbers`), the line names
+  // those that hold the orders too, so the file is known with the table closed; on New batch the pages
+  // open the file in the app's viewer (`onOpen`).
   // *none* when nothing was found; before a check, *not checked*, and **Check** where the screen has
   // one (the Plan screen has none). The result is never saved.
   import type { EarlierView } from "./api/batch";
+  import type { InputFile } from "./inputView";
   import { earlierOrders } from "./repeats";
+  import CutName from "./CutName.svelte";
+  import FileTag from "./FileTag.svelte";
   import FoldedList from "./FoldedList.svelte";
   import SummaryCard from "./SummaryCard.svelte";
   import { texts } from "../texts";
@@ -17,18 +23,33 @@
     earlier: views,
     checking = false,
     error = null,
+    numbers = null,
     onCheck,
+    onOpen = null,
   }: {
     // What *Check* found; `null` before it.
     earlier: EarlierView[] | null;
     checking?: boolean;
     error?: string | null;
+    // The input PDFs' numbers in the file list, by path; `null` on the Day screen, which has none.
+    numbers?: Map<string, number> | null;
     onCheck?: () => void;
+    // An order's pages: its file in the app's viewer, at the first of them.
+    onOpen?: ((file: InputFile, page: number) => void) | null;
   } = $props();
 
   const words = texts.repeats;
   const columns = words.earlierColumns;
   const orders = $derived(views === null ? null : earlierOrders(views));
+  // The files that hold the found orders, by number, each once.
+  const files = $derived(
+    [...new Map((orders ?? []).map((order) => [order.file.path, order.file])).values()]
+      .flatMap((file) => {
+        const number = numbers?.get(file.path);
+        return number === undefined ? [] : [{ ...file, number }];
+      })
+      .sort((a, b) => a.number - b.number),
+  );
   const same = $derived(orders?.filter((order) => order.same).length ?? 0);
   // The dates every order shares, said once on the line; `null` when they differ, or for one order.
   const allOn = $derived(
@@ -56,13 +77,23 @@
             >{#if piece.mark}<span class="mark" aria-hidden="true">⚠</span>{/if}{piece.text}</span
           >{/each}</span
       >
+      {#if files.length > 0}
+        <span class="tags">
+          {#each files as file (file.path)}<FileTag number={file.number} name={file.name} />{/each}
+        </span>
+      {/if}
     {/snippet}
     <SummaryCard>
-      <table>
+      <table class:dated={!allOn}>
+        <colgroup>
+          <col class="order" /><col class="name" /><col class="page" />{#if !allOn}<col class="saved" />{/if}<col />
+        </colgroup>
         <thead>
           <tr>
             <th class="order">{columns.order}</th>
-            {#if !allOn}<th class="saved">{columns.savedOn}</th>{/if}
+            <th>{columns.file}</th>
+            <th>{columns.pages}</th>
+            {#if !allOn}<th>{columns.savedOn}</th>{/if}
             <th>{columns.label}</th>
           </tr>
         </thead>
@@ -72,6 +103,16 @@
               <td class="order"
                 ><span class="mark" aria-hidden="true">{order.same ? "⚠" : ""}</span>{order.order_id}</td
               >
+              <td><CutName name={order.file.name} /></td>
+              <td class="page">
+                {#if onOpen}
+                  <button
+                    class="link"
+                    title={texts.findings.openAt(order.firstPage)}
+                    onclick={() => onOpen(order.file, order.firstPage)}>{order.pages}</button
+                  >
+                {:else}{order.pages}{/if}
+              </td>
               {#if !allOn}<td>{order.saved}</td>{/if}
               <td>{order.label}</td>
             </tr>
@@ -137,9 +178,51 @@
     color: var(--warn);
   }
 
-  th.order,
-  td.order {
+  /* The files that hold the orders, as a finding's line names its; on a line of their own where a name
+     would be cut to nothing. */
+  .tags {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.3rem;
+    min-width: min(100%, 12rem);
+  }
+
+  table {
+    table-layout: fixed;
+  }
+
+  col.order {
+    width: 13rem;
+  }
+
+  /* A download's whole name. */
+  col.name {
+    width: 24.5rem;
+  }
+
+  col.page {
+    width: 5rem;
+  }
+
+  col.saved {
     width: 14rem;
+  }
+
+  /* A small window with the dates' column: the name gives way first. */
+  @media (max-width: 1200px) {
+    .dated col.name {
+      width: 13.5rem;
+    }
+
+    .dated col.saved {
+      width: 9.5rem;
+    }
+  }
+
+  td.order,
+  .page {
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
@@ -147,7 +230,17 @@
     padding-left: 2rem;
   }
 
-  th.saved {
-    width: 17rem;
+  /* The pages, a link to the file at the first of them. */
+  .link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .link:hover {
+    text-decoration: underline;
   }
 </style>

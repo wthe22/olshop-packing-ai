@@ -120,14 +120,14 @@ test("Old output PDFs: On asks first when dates would lose them, then writes the
   });
   const { pressed, archived } = draw();
   await waitFor(() => assert.equal(radio(texts.archive.off).getAttribute("aria-checked"), "true"));
-  assert.equal(screen.getByRole("spinbutton").value, "30", "30 days to begin with");
+  assert.equal(screen.getByRole("spinbutton").value, "31", "31 days to begin with");
   assert.ok(screen.getByText(texts.archive.autoHint), "what it does is told under it");
   await fireEvent.click(radio(texts.archive.on));
   await waitFor(() => assert.equal(radio(texts.archive.on).getAttribute("aria-checked"), "true"));
   assert.deepEqual(pressed, ["ask outputs 2"]);
-  assert.deepEqual(archived, [{ kind: "older_than", days: 30 }]);
+  assert.deepEqual(archived, [{ kind: "older_than", days: 31 }]);
   const written = calls.find((call) => call.command === "set_delete_output_pdfs_after_days");
-  assert.deepEqual(written.args, { days: 30 });
+  assert.deepEqual(written.args, { days: 31 });
 });
 
 test("Old output PDFs: cancelled, it stays off and writes nothing", async () => {

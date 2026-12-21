@@ -31,7 +31,7 @@ const pdf = (group, extra = {}) => ({
   file: `1-${group}.pdf`,
   orders: 3,
   contents: 2,
-  runs: [{ contents: "Blue cup x1", orders: 2 }],
+  runs: [{ items: [{ name: "Blue cup", variant: "Large", quantity: 1 }], orders: 2 }],
   sent: null,
   printed: false,
   problem: null,
@@ -118,11 +118,12 @@ const rows = () =>
   screen.getAllByRole("row").map((row) => [...row.querySelectorAll("th, td")].map((cell) => cell.textContent));
 
 test("Check, under the cards, folds the orders saved on the 7 dates before into a table, an order a row", async () => {
+  const held = (page_start, page_end) => ({ file: { path: "C:/data/1.pdf", name: "labels.pdf" }, page_start, page_end });
   const calls = useBackend({
     check_day_before: () => [
-      { order_id: "580000000000000105", day: "2026-10-06", batch: 1, difference: "courier" },
-      { order_id: "580000000000000104", day: "2026-10-02", batch: 1, difference: "tracking_id" },
-      { order_id: "580000000000000104", day: "2026-10-05", batch: 2, difference: null },
+      { order_id: "580000000000000105", day: "2026-10-06", batch: 1, difference: "courier", ...held(2, 3) },
+      { order_id: "580000000000000104", day: "2026-10-02", batch: 1, difference: "tracking_id", ...held(1, 1) },
+      { order_id: "580000000000000104", day: "2026-10-05", batch: 2, difference: null, ...held(1, 1) },
     ],
   });
   draw({ overview: overview([batch(1)]) });
@@ -144,12 +145,13 @@ test("Check, under the cards, folds the orders saved on the 7 dates before into 
   assert.deepEqual(
     rows().slice(-3),
     [
-      [columns.order, columns.savedOn, columns.label],
-      ["580000000000000105", "Tue 6 Oct", texts.repeats.earlierDiffers("courier", null)],
-      ["580000000000000104", "Fri 2, Mon 5 Oct", texts.repeats.earlierDiffers("tracking_id", "Fri 2 Oct")],
+      [columns.order, columns.file, columns.pages, columns.savedOn, columns.label],
+      ["580000000000000104", "labels.pdf", "p. 1", "Fri 2, Mon 5 Oct", texts.repeats.earlierDiffers("tracking_id", "Fri 2 Oct")],
+      ["580000000000000105", "labels.pdf", "p. 2–3", "Tue 6 Oct", texts.repeats.earlierDiffers("courier", null)],
     ],
-    "one row an order, the newest first; its dates one by one, no batch, and which date differs",
+    "one row an order, page by page; its input PDF and pages, its dates one by one, no batch, and which date differs",
   );
+  assert.equal(document.querySelector(".fold .tag"), null, "no file number on the Day screen");
 });
 
 test("Check that finds nothing says none", async () => {
@@ -195,9 +197,13 @@ test("the Printed tick hands its group PDF and the new state to the shell", asyn
 
 test("a group PDF's ▸ lists its order contents in printing order", async () => {
   draw({ overview: overview([batch(1, { pdfs: [pdf("SN")] })]) });
-  assert.equal(screen.queryByText("Blue cup x1"), null);
+  assert.equal(screen.queryByText("Blue cup"), null);
   await fireEvent.click(button(texts.plan.expand));
-  assert.ok(screen.getByText("Blue cup x1"));
+  assert.deepEqual(
+    [...document.querySelectorAll(".contents .line span, .contents td.orders")].map((cell) => cell.textContent),
+    ["×1", "Blue cup", "Large", "2 orders"],
+    "its quantity, name, variation and orders apart",
+  );
 });
 
 test("warnings, errors and left-out copies and pages open under the card at a press", async () => {

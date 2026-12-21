@@ -61,6 +61,13 @@ export interface ItemLine {
   quantity: number;
 }
 
+// An order content of a group PDF and how many orders in a row carry it; no items: the orders with no
+// packing list.
+export interface ContentRun {
+  items: ItemLine[];
+  orders: number;
+}
+
 // The units of one item to take from stock: its name up to the first `|`, and its variation,
 // empty for none.
 export interface Pick {

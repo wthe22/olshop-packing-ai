@@ -27,6 +27,7 @@ use crate::settings;
 use crate::{AppState, OpenDraft, Pictures};
 
 use super::again::{choices_for, given_for, pages_of};
+use super::earlier::earlier_views;
 use super::inputs::{inputs, shop_orders};
 use super::logo::{logo_views, read_pictures};
 use super::plan_view::{entries_of, plan_view};
@@ -264,7 +265,7 @@ pub(super) fn read_result(open: &OpenDraft, day: &Day, workflows: &Workflows) ->
         shops: shop_prompt(draft),
         repeats: repeats_view(draft, &workflows.couriers),
         saved_today: saved_today(draft),
-        earlier: open.earlier.clone(),
+        earlier: earlier_views(open),
         plan: plan_view(open, day, workflows),
     }
 }

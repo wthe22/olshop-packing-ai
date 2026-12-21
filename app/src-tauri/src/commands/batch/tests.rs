@@ -164,7 +164,8 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
         batch["pdfs"][0]["runs"], planned,
         "the row's ▸ lists the Plan screen's contents"
     );
-    assert!(!planned.as_array().unwrap().is_empty());
+    let items = planned[0]["items"].as_array().unwrap();
+    assert!(items[0]["name"].is_string() && items[0]["quantity"].is_number());
     assert!(
         batch.get("summary").is_none(),
         "no summary PDF: it is made from the records"

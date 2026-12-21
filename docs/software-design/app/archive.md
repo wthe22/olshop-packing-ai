@@ -33,7 +33,7 @@ A date with some input PDFs missing is not cleaned up: it shows the missing inpu
 - **By hand**: ticked dates on the [Cleanup](../ui/archive.md) page, asked first
   ([D-APP-55](../decisions/date-files.md)). A date with any known PDF has a tick; **Delete Output PDFs** acts
   on the ticked dates that hold a known output PDF.
-- **On its own**: when Settings' *Delete output PDFs of dates older than [30] days* is on, every older
+- **On its own**: when Settings' *Delete output PDFs of dates older than [31] days* is on, every older
   date (counted from today) that still holds a known output PDF loses its output PDFs at each start
   ([01 Start](../workflow/01-start-and-open.md#1-start)), without a question and with the same progress
   dialog ([D-APP-57](../decisions/date-files.md)). Its input PDFs stay, so it is a date with output PDFs

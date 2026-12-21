@@ -9,7 +9,21 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-21)
 
-- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.8: an input PDF in the app's viewer on New batch.**
+- **Handoff of 2026-12-21 (latest) — v0.11.0-alpha.9: the dates before name their file and hold the read;
+  a group's contents a table; 31 days.** At the owner's *"it shows the list, but doesnt tell which file its
+  from. i need this info."*: each order found on the 7 dates before has its file and pages, on New batch,
+  Sort and Day ([Check](../../software-design/ui/duplicates.md#check-the-dates-before)). At *"if there is any
+  orders saved on 7 dates before, stay at read page first, then only move to next view after i press
+  continue"*: such a read waits for **Continue**. At *"the list of order contents is ugly. improve it. see
+  other views for reference"*: the Sort screen and the Day cards list a group's contents as Stats does
+  ([Sort](../../software-design/ui/sort.md)). At *"make the default delete output pdf to 31 days, still off by
+  default."*: the number starts at 31; a saved one stays. What to try: `Packing-v0.11.0-alpha.9.7z` (or
+  `var/Packing.exe`); a read with *Check the 7 dates before* ticked, of files that hold an order saved on a
+  date before: the line and its table, a page link, × on that file, **Continue**; then a group's contents on
+  the Sort screen and on a Day card. Waits for the owner's look
+  ([The dates before](../ui-log.md#the-dates-before),
+  [The Sort screen](../ui-log.md#the-sort-screen-simplified)).
+- **Handoff of 2026-12-21 — v0.11.0-alpha.8: an input PDF in the app's viewer on New batch.**
   At the owner's *"can you also add the ability to view pdf at the read labels page for easier preview
   without leaving the app"*: **Open** before × on each file shows it in the app's viewer at page 1, and
   in a finding's table the pages open the file at that page

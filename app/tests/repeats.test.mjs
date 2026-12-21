@@ -78,7 +78,15 @@ test("the table of copies left out names the copy kept, a saved batch's, or none
 });
 
 test("the orders found on the dates before are one row each: the same on every date first, then newest, then by ID", () => {
-  const found = (order, day, batch, difference = null) => ({ order_id: `5800000000000001${order}`, day, batch, difference });
+  const found = (order, day, batch, difference = null) => ({
+    order_id: `5800000000000001${order}`,
+    day,
+    batch,
+    difference,
+    file: order < "10" ? { path: "C:/labels/10.pdf", name: "10.pdf" } : { path: "C:/labels/9.pdf", name: "9.pdf" },
+    page_start: 20 - Number(order),
+    page_end: 20 - Number(order),
+  });
   const earlier = [
     found("10", "2026-12-14", 1, "tracking_id"),
     found("09", "2026-12-14", 1, "courier"),
@@ -92,15 +100,15 @@ test("the orders found on the dates before are one row each: the same on every d
     found("12", "2026-12-12", 1, "tracking_id"),
     found("12", "2026-12-13", 1, "tracking_id"),
   ];
-  const rows = earlierOrders(earlier).map((order) => [order.order_id.slice(-2), order.same, order.saved, order.label]);
+  const rows = earlierOrders(earlier).map((order) => [order.order_id.slice(-2), order.same, order.file.name, order.pages, order.saved, order.label]);
   assert.deepEqual(rows, [
-    ["11", true, "Mon 30 Nov, Tue 1 Dec", "Same"],
-    ["07", false, "Thu 10, Sat 12, Mon 14 Dec", "Page count differs on Mon 14 Dec"],
-    ["09", false, "Mon 14 Dec", "Courier differs"],
-    ["10", false, "Mon 14 Dec", "Tracking ID differs"],
-    ["12", false, "Sat 12, Sun 13 Dec", "Tracking ID differs on every date"],
-    ["08", false, "Wed 9 Dec", "Tracking ID differs"],
-  ], "an order the same on some dates and not on another differs on some date; no batch on any row");
+    ["11", true, "9.pdf", "p. 9", "Mon 30 Nov, Tue 1 Dec", "Same"],
+    ["12", false, "9.pdf", "p. 8", "Sat 12, Sun 13 Dec", "Tracking ID differs on every date"],
+    ["10", false, "9.pdf", "p. 10", "Mon 14 Dec", "Tracking ID differs"],
+    ["09", false, "10.pdf", "p. 11", "Mon 14 Dec", "Courier differs"],
+    ["08", false, "10.pdf", "p. 12", "Wed 9 Dec", "Tracking ID differs"],
+    ["07", false, "10.pdf", "p. 13", "Thu 10, Sat 12, Mon 14 Dec", "Page count differs on Mon 14 Dec"],
+  ], "an order the same on some dates and not on another differs on some date; a file at a time, page by page; no batch on any row");
   assert.deepEqual(
     [
       formatDayList(["2026-12-15", "2026-12-12", "2026-12-16"]),

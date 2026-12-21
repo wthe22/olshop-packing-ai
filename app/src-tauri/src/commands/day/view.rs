@@ -15,6 +15,7 @@ use serde::Serialize;
 use super::damage::date_problem;
 use super::edited::FilesNote;
 use crate::OpenDay;
+use crate::commands::content_run::ContentRun;
 
 #[derive(Serialize)]
 pub struct GroupPdfView {
@@ -32,14 +33,6 @@ pub struct GroupPdfView {
     problem: Option<FileProblem>,
 }
 
-/// One order content of a group PDF and how many orders in a row carry it:
-/// `Sepatu Standar Samping Motor ×1`, 80.
-#[derive(Debug, PartialEq, Serialize)]
-pub struct ContentRun {
-    contents: String,
-    orders: usize,
-}
-
 /// The runs of order contents in printing order: an order of the same content as the one before it
 /// joins its run.
 fn content_runs(contents: &[OrderContent], orders: &[u16]) -> Vec<ContentRun> {
@@ -50,13 +43,11 @@ fn content_runs(contents: &[OrderContent], orders: &[u16]) -> Vec<ContentRun> {
             _ => runs.push((content, 1)),
         }
     }
+    let none = OrderContent { items: Vec::new() };
     runs.into_iter()
-        .map(|(content, orders)| ContentRun {
-            contents: contents
-                .get(usize::from(content))
-                .map(OrderContent::to_string)
-                .unwrap_or_default(),
-            orders,
+        .map(|(content, orders)| {
+            let content = contents.get(usize::from(content)).unwrap_or(&none);
+            ContentRun::new(content, orders)
         })
         .collect()
 }
