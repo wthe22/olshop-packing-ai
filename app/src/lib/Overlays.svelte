@@ -57,7 +57,7 @@
 {:else if shell.overlay === "parse-rules"}
   <!-- As wide as the list beside a form at its widest, so on a wide screen a form's buttons stay by it. -->
   <Overlay title={texts.parseRules.title} width="88rem" onClose={shell.closeOverlay}>
-    <ParseRulesScreen />
+    <ParseRulesScreen onItemNames={() => void Promise.all([shell.refreshPlan(), shell.refreshOverview()])} />
   </Overlay>
 {:else if shell.overlay === "settings"}
   <Overlay title={texts.settings.title} width="var(--panel-narrow)" onClose={shell.closeOverlay}>
@@ -66,7 +66,6 @@
       dataFolder={shell.dataFolder}
       theme={shell.theme}
       onTheme={shell.chooseTheme}
-      onItemNames={() => void Promise.all([shell.refreshPlan(), shell.refreshOverview()])}
       onChangeFolder={shell.changeFolder}
       onOpenFolder={() => shell.dataFolder && shell.openFolder(shell.dataFolder)}
       onChangelog={() => shell.navigate("changelog")}

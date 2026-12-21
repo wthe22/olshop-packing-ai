@@ -1,11 +1,10 @@
 <script lang="ts">
-  // Settings: the theme, the separators of item names, the data folder with deleting old output PDFs and **Check data**, *About*
+  // Settings: the theme, the data folder with deleting old output PDFs and **Check data**, *About*
   // with **View Changelog**, and *Version support*, as full-width groups of rows (the setting at the
   // left, its control at the right). Every other choice has one fixed default, shown where it acts.
   import { untrack } from "svelte";
   import changelogText from "../../CHANGELOG.md?raw";
   import { texts } from "../texts";
-  import { itemNameSeparators, setItemNameSeparators } from "./api/itemNames";
   import { unknownKeys, type About } from "./api/start";
   import { versionSupport } from "./versionSupport";
   import { ArchiveAuto } from "./archiveAuto.svelte";
@@ -20,7 +19,6 @@
     dataFolder,
     theme,
     onTheme,
-    onItemNames,
     onChangeFolder,
     onOpenFolder,
     onChangelog,
@@ -31,8 +29,6 @@
     dataFolder: string | null;
     theme: Theme;
     onTheme: (theme: Theme) => void;
-    // The separators were written: the names on the screen under this one follow.
-    onItemNames: () => void;
     onChangeFolder: () => void;
     onOpenFolder: () => void;
     // **View Changelog**.
@@ -47,24 +43,6 @@
   void auto.load();
 
   const words = texts.settings;
-
-  // The separators as `config.toml` lists them, and why those typed were not written.
-  let separators = $state("");
-  let separatorsError = $state<string | null>(null);
-  // What stands before and after the example in the line under the name.
-  const separatorsLine = $derived((separatorsError ?? words.itemNamesHint).split(words.itemNamesExample));
-  const refused = (error: unknown) => (separatorsError = String(error));
-  itemNameSeparators().then((text) => (separators = text), refused);
-
-  const changeSeparators = async () => {
-    separatorsError = null;
-    try {
-      separators = await setItemNameSeparators(separators);
-      onItemNames();
-    } catch (error) {
-      refused(error);
-    }
-  };
 
   // Read each time Settings opens, so a rules file changed meanwhile is read again.
   let unknown: string[] = $state([]);
@@ -95,25 +73,6 @@
             >
           {/each}
         </div>
-      </div>
-      <div class="row">
-        <div class="what">
-          <label class="name" for="item-name-separators">{words.itemNames}</label>
-          <span class="hint" class:refused={separatorsError}
-            >{separatorsLine[0]}{#if separatorsLine.length > 1}<span class="example">{words.itemNamesExample}</span
-              >{separatorsLine[1]}{/if}</span
-          >
-        </div>
-        <input
-          id="item-name-separators"
-          class="separators"
-          aria-invalid={separatorsError !== null}
-          placeholder={words.itemNamesNone}
-          spellcheck="false"
-          bind:value={separators}
-          disabled={access.readOnly}
-          onchange={changeSeparators}
-        />
       </div>
     </div>
   </section>
@@ -315,25 +274,6 @@
   .hint {
     color: var(--text-muted);
     font-size: 0.9rem;
-  }
-
-  .hint.refused {
-    color: var(--danger);
-  }
-
-  /* One width for each character, so the spaces beside a separator are seen. */
-  input.separators {
-    width: 14rem;
-    font-family: var(--font-mono);
-  }
-
-  input.separators[aria-invalid="true"] {
-    border-color: var(--danger);
-  }
-
-  .example {
-    font-family: var(--font-mono);
-    white-space: pre;
   }
 
   .path {

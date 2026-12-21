@@ -73,6 +73,34 @@ test("a list is edited in its tab, written whole and in order, and a refusal sho
   assert.equal(within(form()).getByRole("button", { name: cw.save }).disabled, true);
 });
 
+test("Item names: the separators with their spaces, written whole, the names behind the page following", async () => {
+  const calls = backend();
+  let followed = 0;
+  render(ParseRulesScreen, { onItemNames: () => (followed += 1) });
+  await screen.findByText("Kurir Kilat");
+  await tab(t.itemNames);
+  assert.ok(screen.getByText(t.lists.item_names.hint));
+  const boxes = () => within(form()).queryAllByRole("textbox", { name: t.lists.item_names.title });
+  const press = (name) => fireEvent.click(within(form()).getAllByRole("button", { name })[0]);
+  assert.deepEqual(boxes().map((box) => box.value), [" | "]);
+  await press(t.addEntry);
+  assert.equal(within(form()).getByRole("button", { name: cw.save }).disabled, true, "an empty box is left out");
+  await fireEvent.input(boxes()[1], { target: { value: "  " } });
+  await press(cw.save);
+  await within(form()).findByText(/only spaces/);
+  assert.equal(followed, 0);
+  await fireEvent.input(boxes()[1], { target: { value: " / " } });
+  await press(cw.save);
+  await waitFor(() => assert.equal(followed, 1));
+  assert.deepEqual(sent(calls, "set_item_name_separators").at(-1), { separators: [" | ", " / "] });
+  assert.equal(within(form()).queryByText(t.unsaved), null, "drawn as written");
+  await press(t.remove);
+  await press(t.remove);
+  await press(cw.save);
+  await waitFor(() => assert.equal(boxes().length, 0));
+  assert.deepEqual(sent(calls, "set_item_name_separators").at(-1), { separators: [] });
+});
+
 test("a tab left with unsaved changes asks first; no changes, no question; Edit stays on across tabs", async () => {
   backend();
   let keep = true;
@@ -101,7 +129,7 @@ test("read-only, the tabs work and every other button and box is off", async () 
   try {
     render(ParseRulesScreen);
     await screen.findByText("Kurir Kilat");
-    for (const name of [t.couriers, t.profiles, t.orderId, t.shipBy, t.packingList]) {
+    for (const name of [t.couriers, t.profiles, t.orderId, t.shipBy, t.packingList, t.itemNames]) {
       await tab(name);
       assert.equal(screen.getByRole("tab", { name }).getAttribute("aria-selected"), "true");
       const edit = screen.queryByRole("radio", { name: t.edit });

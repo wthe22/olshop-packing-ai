@@ -50,7 +50,7 @@ pub use self::edit::{
     EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule, set_rule_enabled,
     write_rule,
 };
-pub use self::item_names::{SeparatorsError, separators_text, write_separators};
+pub use self::item_names::{SeparatorsError, write_separators};
 pub use self::lists::{IdRuleEdit, ListEdit, ListError, ShipByEdit, write_list};
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
 pub use self::logos::{LogoEdit, LogoFault};

@@ -46,6 +46,10 @@ export const parseRulesTexts = {
   orderId: "Order ID",
   shipBy: "Ship by",
   packingList: "Packing list",
+  itemNames: "Item names",
+  // Over the boxes, and in their place when there is none.
+  separators: "Separators",
+  noSeparators: "None: names are shown whole.",
   // The foot band of every form; Reset puts the boxes back as the file has them.
   unsaved: "Unsaved changes",
   reset: "Reset",
@@ -72,6 +76,10 @@ export const parseRulesTexts = {
     packing_list: {
       title: "Packing list",
       hint: "A page headed by one of these, with no courier logo, is the shop's packing list, not a label.",
+    },
+    item_names: {
+      title: "Separator",
+      hint: 'A name is cut at the first separator in it: Spion Beat | Kaca Spion is shown as Spion Beat. The spaces count, so " / " leaves 1/2 whole.',
     },
     not_courier: {
       title: "Not couriers",

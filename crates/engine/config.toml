@@ -5,8 +5,8 @@
 schema = "2.0"
 
 # An item's name is shown up to the first of these found in it, each matched as written, spaces
-# included: "Spion Beat | Kaca Spion Motor" is shown as "Spion Beat". [] shows whole names. The Settings
-# screen edits it.
+# included: "Spion Beat | Kaca Spion Motor" is shown as "Spion Beat". [] shows whole names. Parse
+# rules, Item names edits it.
 item_name_separators = [" | "]
 
 # Sort rules: a batch is sorted by the rule chosen for it. Its label groups apply in order; an

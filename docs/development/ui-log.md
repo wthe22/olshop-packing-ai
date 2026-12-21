@@ -20,8 +20,8 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Reminders](#reminders) | 0.11 | 3 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; three list layouts drawn, waits for the owner's pick |
-| [Item name separators](#item-name-separators) | 0.11 | 0 | | Built 2026-12-21, not in an exe yet; its pictures wait for the owner's look |
+| [Reminders](#reminders) | 0.11 | 4 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list, one row or two, in three date formats, waits for the owner's pick |
+| [Item name separators](#item-name-separators) | 0.11 | 1 | job | Moved from Settings to a section of Parse rules, 2026-12-21, not in an exe yet; its pictures wait for the owner's look |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
@@ -58,6 +58,18 @@ configurable"*, with the spaces, *"so 1/2 isnt mistaken as separator"*.
   seen in the app's type (now in the box's), a refused box looked like any other. *Whole names* stands in the
   empty box.
 - Tried on the dev build over an open day summary: the names follow at once, both ways.
+
+Look 1 (2026-12-21), on the pictures: *"its not proper to put it at appearance. do you even think what
+appearance means? i think maybe just put it at parser. it fits more. but create a new section for that"*, then
+*"do you get reviews from ui-reviewer? why do i still see sloppy mistakes"*.
+
+- Cause: job. The agent put it beside *Theme* without asking where it belongs, and told the reviewer to judge
+  the row only. From now on the reviewer judges the place first, with nothing said to be accepted.
+- Changed: the tab *Item names* on Parse rules, a box each separator with **×**, **+ Add** and **Save**, as
+  *Packing list*; the quote marks are drawn, not typed. The row in Settings is gone. The key stays in
+  `config.toml`, the owner's word; whether it moves to `parser.toml` is asked.
+- The reviewer's pass: fixed, the line said the rule without an example, the boxes had no name, no words for
+  an empty list. Kept: the wide card and foot, as on every tab of the page.
 
 ## Reminders
 
@@ -140,6 +152,18 @@ prototypes"*.
 - The reviewer's pass: fixed, *Created* between the page and its **Open** (now after *Order ID*), the pages
   in no column in B, bare **Edit** and ×, a faint *PDF deleted*, the parts' heads in C like rows, *not found*
   counted twice in C. Kept: at 1040 px wide the long note takes five lines in A.
+
+Look 4 (2026-12-21), on the three drawings: *"maybe A but try with different date/datetime format. also try
+with 2-row layout"*, drawn by the owner: created, Order ID and **Open** over found, label and ×, the notes a
+field two lines tall beside both.
+
+- Cause: looks. Drawn again: **A** and the owner's two rows (**D**), each with *21 Dec 09:12*,
+  *2026-12-21 09:12* and *Today 09:12*, *3 days ago*. The found time is when the batch was saved: nothing new
+  is stored.
+- In D the notes are typed in place and saved on leaving the field, so **Edit** is gone, and a wrong Order ID
+  is deleted and added again.
+- The reviewer's pass: fixed, *Not found* under *Label* with an empty *Found*, × close to **Open**, a long
+  note cut on a small screen, group names cut in A.
 
 ## Parse rules set in full
 

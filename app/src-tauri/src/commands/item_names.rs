@@ -1,46 +1,46 @@
-//! Settings' *Item name separators* (ui/settings.md): the texts an item's name is cut at where it is
+//! *Item names* on Parse rules (ui/parse-rules.md): the texts an item's name is cut at where it is
 //! shown, read from `config.toml` and written there under the data folder's lock.
 
-use packing_engine::workflows::{separators_text, write_separators};
+use packing_engine::workflows::write_separators;
 use tauri::State;
 
 use crate::{AppState, settings};
 
-pub(crate) fn shown(state: &AppState) -> Result<String, String> {
+pub(crate) fn shown(state: &AppState) -> Result<Vec<String>, String> {
     let (_, workflows) = settings::workflows(state.program())?;
-    Ok(separators_text(&workflows.item_name_separators))
+    Ok(workflows.item_name_separators.texts().to_vec())
 }
 
-/// Write `typed` and return it as the box shows it; an open draft's names follow. Nothing is
+/// Write the list and return it as written; an open draft's names follow. Nothing is
 /// written when it is refused.
-pub(crate) fn write(state: &AppState, typed: &str) -> Result<String, String> {
+pub(crate) fn write(state: &AppState, separators: Vec<String>) -> Result<Vec<String>, String> {
     let (_, after) = state.write_data(|_, _| {
         settings::change_config(state.program(), |parser, config| {
-            write_separators(parser, config, typed).map_err(|error| error.to_string())
+            write_separators(parser, config, separators).map_err(|error| error.to_string())
         })
     })?;
     let separators = after.item_name_separators;
-    let text = separators_text(&separators);
+    let texts = separators.texts().to_vec();
     // No open draft is no failure.
     let _ = state.with_draft(|open| {
         open.draft.separators = separators;
         Ok(())
     });
-    Ok(text)
+    Ok(texts)
 }
 
-/// The separators as `config.toml` lists them: `" | ", " / "`.
+/// The separators as `config.toml` lists them.
 #[tauri::command]
-pub fn item_name_separators(state: State<'_, AppState>) -> Result<String, String> {
+pub fn item_name_separators(state: State<'_, AppState>) -> Result<Vec<String>, String> {
     shown(&state)
 }
 
 #[tauri::command]
 pub fn set_item_name_separators(
     state: State<'_, AppState>,
-    typed: String,
-) -> Result<String, String> {
-    write(&state, &typed)
+    separators: Vec<String>,
+) -> Result<Vec<String>, String> {
+    write(&state, separators)
 }
 
 #[cfg(test)]

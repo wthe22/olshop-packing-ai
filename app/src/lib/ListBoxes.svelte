@@ -9,11 +9,14 @@
   let {
     entries = $bindable(),
     regex = false,
+    quoted = false,
     label,
   }: {
     entries: string[];
     // The boxes hold forms.
     regex?: boolean;
+    // Each text between quote marks that hug it, so its spaces at both ends are seen.
+    quoted?: boolean;
     // Each box's name for a screen reader.
     label: string;
   } = $props();
@@ -24,7 +27,15 @@
 <div class="boxes">
   {#each entries as entry, at (at)}
     <div class="entry">
-      <input class:form={regex} bind:value={entries[at]} spellcheck="false" aria-label={label} />
+      {#if quoted}
+        <label class="quoted"
+          ><span aria-hidden="true">"</span><input bind:value={entries[at]} spellcheck="false" aria-label={label} /><span
+            aria-hidden="true">"</span
+          ></label
+        >
+      {:else}
+        <input class:form={regex} bind:value={entries[at]} spellcheck="false" aria-label={label} />
+      {/if}
       <button
         type="button"
         class="icon"
@@ -62,6 +73,38 @@
 
   input.form {
     font-family: var(--font-mono);
+  }
+
+  /* The box is the frame; the input inside is as wide as its text. */
+  .quoted {
+    display: flex;
+    width: 12rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--input-bg);
+    font-family: var(--font-mono);
+    cursor: text;
+  }
+
+  .quoted span {
+    color: var(--text-muted);
+  }
+
+  .quoted input {
+    flex: none;
+    max-width: 10rem;
+    min-width: 1ch;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: none;
+    font-family: inherit;
+    field-sizing: content;
+  }
+
+  .quoted:focus-within {
+    outline: 2px solid var(--accent-border);
   }
 
   .off {

@@ -52,7 +52,7 @@ at its place in the file.
 - It holds for every place that shows short names: the Sort and Day screens, the summaries and their PDFs,
   Check data's list of items, and `display_name` in a [filter](conditions.md#fields) and a label order.
 - The orders keep the whole name, so old dates follow a change too. Search and its CSV show whole names.
-- [Settings](../ui/settings.md) writes the key at the top of the file, after `schema`.
+- [Parse rules](../ui/parse-rules.md), *Item names*, writes the key at the top of the file, after `schema`.
 
 ## Accounts
 

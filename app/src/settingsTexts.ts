@@ -14,13 +14,6 @@ export const settingsTexts = {
     system: "System",
   },
 
-  itemNames: "Item name separators",
-  itemNamesHint: 'Item names are cut at the first one found. Write as " | ", " / ".',
-  // The example in the line and in the refusals, shown in the box's own type.
-  itemNamesExample: '" | ", " / "',
-  // In the empty box.
-  itemNamesNone: "Whole names",
-
   data: "Data",
   dataFolder: "Data folder",
   change: "Change",

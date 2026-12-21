@@ -9,8 +9,6 @@ name and a line under it) and its control at the right, then the table *Version 
 │ ┌───────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │ Theme                                                     [☀ Light][☾ Dark][▭ System] │ │
 │ │ Light, dark, or the same as Windows.                                                  │ │
-│ │ Item name separators                                              [ " | "           ] │ │
-│ │ Item names are cut at the first one found. Write as " | ", " / ".                     │ │
 │ └───────────────────────────────────────────────────────────────────────────────────────┘ │
 │ DATA                                                                                      │
 │ │ Data folder  C:\Packing\packing-data                                  [Open] [Change] │ │
@@ -35,7 +33,6 @@ name and a line under it) and its control at the right, then the table *Version 
 | Group | Row | Control |
 |---|---|---|
 | Appearance | Theme | **Light**, **Dark** or **System** (Windows' own, the default), side by side; the chosen one raised ([D-UI-8](../decisions/ui.md)) |
-| Appearance | *Item name separators*, *Item names are cut at the first one found. Write as `" \| ", " / "`.* | A box with the list as `config.toml` has it, `" \| "` to begin with, empty for whole names (*Whole names* stands in the empty box) ([D-RULES-11](../decisions/rules.md), [config.toml](../rules-file/config.md)). Written when the box loses focus or at Enter; the names on every screen follow. A text that is no list of quoted texts, or a separator of spaces only, is refused with its reason in place of the line, and nothing is written. Read-only: not changeable |
 | Data | Data folder | The folder of `packing-app.toml` + **Open** + **Change** |
 | Data | *Delete output PDFs of dates older than [31] days*, hint *Done each time Packing starts. The input PDFs and the orders stay: Open and Print make an output PDF again.* | *Off* to begin with, the number 31. When on, each start deletes the output PDFs of the older dates ([cleanup](../app/archive.md#cleaning-up)). **On** keeps the number (at least 1), asks first when it would delete the output PDFs of any date now ([Cleanup](archive.md)'s question for output PDFs, [D-APP-57](../decisions/date-files.md)), deletes them, and writes `delete_output_pdfs_after_days` into the data folder's `app.toml`, so every PC on the data folder does the same ([data](../data/README.md#apptoml)); **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Check data*, *Reads each date's labels again and shows where the saved orders differ.* | **View** opens the [Check data](check-data.md) page ([D-APP-52](../decisions/date-files.md)) |
