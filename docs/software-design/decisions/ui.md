@@ -77,6 +77,8 @@ and turned down the same day; the owner named Zed and Claude Code as the look to
 
 ## D-UI-13 — The Accounts screen shows one account at a time
 
+Replaced by [D-UI-55](ui-screens.md) since 0.11.0-alpha.14: the page is **Shops**, its accounts one table.
+
 **Decision.** **Accounts** in the title bar, beside Search, Sort rules and Settings, opens a page in the look of
 Sort rules: a tab per account and **+ New account**; the account's card with **Rename** and **Delete
 account** in its head, its shops and its dates with its orders per date (Q-UI-9); the dates were taken

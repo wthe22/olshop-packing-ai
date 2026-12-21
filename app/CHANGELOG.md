@@ -17,6 +17,7 @@ How to write an entry (the tests check the form):
 - Under it, a `### <area>` heading for each page or output the build changed, in this order: Start, Day
   screen, Reading labels, Sort screen, Group PDFs, Batch and day summary, Stats page, Summary PDFs,
   Search, Reminders, Shops, Sort rules, Parse rules, Settings, PDF viewer, Changelog, Data files, Whole app.
+  (*Shops* was *Accounts* before 0.11.0-alpha.14.)
 - Under an area, one `- [Kind] Headline` line per change: what the owner sees, in plain words, short,
   without a full stop. The kind is one of New (added), Improved (works better), Fixed (a fault put right),
   Changed (works differently than before) or Removed (taken out). Add `To do` (`[New, To do]`) when the
@@ -43,6 +44,24 @@ with the code:
 - `config.toml` 2 since 0.11.0-alpha.4
 - `app.toml` 1 since 0.11.0-alpha.10
 - `packing-app.toml` 1 since 0.8.0
+
+## 0.11.0-alpha.14 — 2026-12-21
+
+### Reminders
+- [Changed] The reminders are a list instead of cards
+  Two rows each: the order with where its label is, then its notes and the time it was found.
+- [Improved] Notes are typed right in the list
+- [Changed] × is now Delete
+
+### Shops
+- [Changed] The Accounts page is now Shops, with two tabs
+  Accounts, and Item names.
+- [Changed] Every account is in one table, its name and shops typed in place
+  One Save writes every change together, and Reset puts them back. A shop can go to another account in one Save.
+- [Changed] A deleted account is gone only at Save, which asks first
+- [New] The separators an item's name is cut at can be set, in Item names
+  Item names were always cut at |. They are now cut at " | " with its spaces, and more can be added, such as
+  " / ". The spaces count, so 1/2 stays whole. One list for every shop, kept in config.toml.
 
 ## 0.11.0-alpha.13 — 2026-12-21
 

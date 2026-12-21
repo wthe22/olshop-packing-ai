@@ -21,7 +21,7 @@ a review. **Why a look was needed:**
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
-| [Item name separators](#item-name-separators) | 0.11 | 3 | job | On the page **Shops** (was Accounts), a tab each for *Accounts* and *Item names*: built 2026-12-21, waits for the owner's look |
+| [Item name separators](#item-name-separators) | 0.11 | 3 | job | On the page **Shops** (was Accounts), a tab each for *Accounts* and *Item names*: accepted 2026-12-21, in alpha.14 |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
@@ -96,6 +96,8 @@ so like parse rules gets its own tabs inside it. one for accounts, one for items
   from its quote marks (now tinted), the line on *Item names* said four things. Not taken: **+ Add shop** at the
   account's first line, as it adds under the last shop; the panel's height and the gap at its right, which every
   page has.
+
+Accepted on the pictures (2026-12-21): *"sure. build it"*. In alpha.14, [D-UI-55](../software-design/decisions/ui-screens.md).
 
 ## Reminders
 

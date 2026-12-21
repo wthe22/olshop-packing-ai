@@ -147,6 +147,17 @@ try {
     `[...document.querySelectorAll('[role="dialog"] button')].some((b) => b.textContent.trim() === "Close" && !b.disabled)`,
   );
   await click("Close", '[role="dialog"] button');
+  // The other shop, of the last file, has a problem line of its own: the last one.
+  await run(`[...document.querySelectorAll("main button")].filter((b) => b.textContent.trim() === "Fix").at(-1).click()`);
+  await until(shows("Which account are these orders for?"));
+  await run(`(() => {
+    const list = document.querySelector('[role="dialog"] select');
+    list.selectedIndex = [...list.options].findIndex((option) => option.textContent.trim() === "New account");
+    list.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await wait(200);
+  await click("Save", '[role="dialog"] button');
+  await until(`!document.querySelector('[role="dialog"]')`);
   await click("Read labels");
   await until(shows("Save batch"));
   await wait(400);

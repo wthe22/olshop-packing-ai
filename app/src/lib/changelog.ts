@@ -34,6 +34,8 @@ export const AREAS = [
   "Summary PDFs",
   "Search",
   "Reminders",
+  "Shops",
+  // Shops, before 0.11.0-alpha.14.
   "Accounts",
   "Sort rules",
   "Parse rules",

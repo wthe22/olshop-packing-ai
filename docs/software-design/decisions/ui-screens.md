@@ -691,3 +691,20 @@ batch](../ui/new-batch.md#after-the-read) holds what is built.
 
 **Applies to.** [New batch](../ui/new-batch.md), [Messages](../ui/messages.md),
 [outcomes](../workflow/outcomes.md), [Repeated orders](../ui/duplicates.md).
+
+## D-UI-55 — The page Shops: a tab for the accounts, a tab for the item names
+
+**Decision.** The Accounts page is **Shops**, with tabs as [Parse rules](../ui/parse-rules.md). *Accounts* is one
+table of every account, its name and its shops typed in place; one **Save** writes every change together,
+**Reset** puts them back, and **Delete** is asked about and done at **Save** as the others. *Item names* holds the
+separators of [D-RULES-11](rules.md), one list for every shop. It replaces [D-UI-13](ui.md), one account at a
+time; [D-UI-29](#d-ui-29--the-accounts-page-shows-no-dates) stands.
+
+**Why.** The owner's words (2026-12-21): the separators are "not really parsing, just shop naming convention";
+"i think accounts ui can also be reworked/simplified for this"; "i want tabs for each scope instead of stacking
+everything below. so like parse rules gets its own tabs inside it. one for accounts, one for items, for now".
+D-UI-13's one account at a time held its dates and order counts, which D-UI-29 took off; what is left, a name and
+one or two shops for each of 4 accounts, fits one table. The name *Shops*, the one **Save** and **Delete** waiting
+for it are the agent's, accepted on the pictures.
+
+**Applies to.** [Shops](../ui/shops.md), [accounts](../app/accounts.md), [config](../rules-file/config.md#item-names).

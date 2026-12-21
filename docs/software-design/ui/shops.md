@@ -1,6 +1,7 @@
 # Shops
 
-How the owner's shops are set up, a tab for each part as [Parse rules](parse-rules.md): the
+How the owner's shops are set up, a tab for each part as [Parse rules](parse-rules.md)
+([D-UI-55](../decisions/ui-screens.md)): the
 [accounts](../app/accounts.md) with their shops, and where item names are cut. **Shops** in the title bar opens
 it over the current screen; **×**, a click beside it or `Esc` returns. An account's orders are on the
 [Stats](range-summary.md) page, its account chosen ([D-UI-29](../decisions/ui-screens.md)).
