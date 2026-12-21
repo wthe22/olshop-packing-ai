@@ -1,8 +1,13 @@
-# The accounts and the sort rules. Written into the data folder when missing; from then on it is
+# The accounts, the sort rules and the separators of item names. Written into the data folder when missing; from then on it is
 # the owner's. The Accounts and Sort rules screens edit it; a sort rule's courier filters name the
 # couriers of parser.toml.
 
 schema = "2.0"
+
+# An item's name is shown up to the first of these found in it, each matched as written, spaces
+# included: "Spion Beat | Kaca Spion Motor" is shown as "Spion Beat". [] shows whole names. The Settings
+# screen edits it.
+item_name_separators = [" | "]
 
 # Sort rules: a batch is sorted by the rule chosen for it. Its label groups apply in order; an
 # order goes to the FIRST group whose filter matches. A group without a filter takes every order

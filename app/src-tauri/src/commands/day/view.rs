@@ -5,11 +5,12 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use packing_engine::accounts::Account;
 use packing_engine::ids::{BatchId, PdfId};
+use packing_engine::names::NameSeparators;
 use packing_engine::record::{BatchSaved, LeftOutReason, OrderContent, PageReason, account_counts};
 use packing_engine::reminders::Reminder;
 use packing_engine::sorting::{REST_CODE, REST_NAME};
+use packing_engine::workflows::Workflows;
 use packing_store::{FoundOrder, InputState, LiveBatch, OlderData, OlderVersion, printed};
 use serde::Serialize;
 
@@ -48,7 +49,11 @@ pub struct PdfReminder {
 
 /// The runs of order contents in printing order: an order of the same content as the one before it
 /// joins its run.
-fn content_runs(contents: &[OrderContent], orders: &[u16]) -> Vec<ContentRun> {
+fn content_runs(
+    contents: &[OrderContent],
+    orders: &[u16],
+    separators: &NameSeparators,
+) -> Vec<ContentRun> {
     let mut runs: Vec<(u16, usize)> = Vec::new();
     for &content in orders {
         match runs.last_mut() {
@@ -60,7 +65,7 @@ fn content_runs(contents: &[OrderContent], orders: &[u16]) -> Vec<ContentRun> {
     runs.into_iter()
         .map(|(content, orders)| {
             let content = contents.get(usize::from(content)).unwrap_or(&none);
-            ContentRun::new(content, orders)
+            ContentRun::new(content, orders, separators)
         })
         .collect()
 }
@@ -171,7 +176,7 @@ pub(super) fn overview(
     day: &OpenDay,
     older: Vec<OlderView>,
     files: FilesNote,
-    accounts: &[Account],
+    workflows: &Workflows,
 ) -> DayOverview {
     let date = day.files.day();
     let kept = reminders::kept(day.folder.data_dir(), date.date);
@@ -184,7 +189,7 @@ pub(super) fn overview(
         .iter()
         .rev()
         .map(|(batch, live)| {
-            let mut view = batch_view(day, *batch, live, accounts);
+            let mut view = batch_view(day, *batch, live, workflows);
             for pdf in &mut view.pdfs {
                 pdf.reminders = (reminded.iter())
                     .filter(|order| order.batch == *batch && order.order.group == pdf.group)
@@ -220,7 +225,7 @@ fn reminder_of(order: &FoundOrder, kept: &[Reminder]) -> Option<PdfReminder> {
     })
 }
 
-fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, accounts: &[Account]) -> BatchView {
+fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, workflows: &Workflows) -> BatchView {
     let output = day.folder.dir();
     let saved = &live.saved;
     let problem = |file: &str, group: &str| {
@@ -275,7 +280,7 @@ fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, accounts: &[Accou
                 file: file.file.clone(),
                 orders: orders.len(),
                 contents: contents.len(),
-                runs: content_runs(&saved.contents, &orders),
+                runs: content_runs(&saved.contents, &orders, &workflows.item_name_separators),
                 sent: live
                     .sent
                     .get(group)
@@ -292,7 +297,7 @@ fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, accounts: &[Accou
         sort_rule: saved.sort_rule.name.clone(),
         files: saved.inputs.len(),
         orders: saved.orders.len(),
-        accounts: account_counts([saved], accounts)
+        accounts: account_counts([saved], &workflows.accounts)
             .into_iter()
             .map(|count| AccountOrders {
                 account: count.account,

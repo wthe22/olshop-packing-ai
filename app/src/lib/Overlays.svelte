@@ -66,6 +66,7 @@
       dataFolder={shell.dataFolder}
       theme={shell.theme}
       onTheme={shell.chooseTheme}
+      onItemNames={() => void Promise.all([shell.refreshPlan(), shell.refreshOverview()])}
       onChangeFolder={shell.changeFolder}
       onOpenFolder={() => shell.dataFolder && shell.openFolder(shell.dataFolder)}
       onChangelog={() => shell.navigate("changelog")}

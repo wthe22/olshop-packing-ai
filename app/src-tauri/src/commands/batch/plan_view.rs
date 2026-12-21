@@ -113,7 +113,9 @@ fn row(
             sorted
                 .contents
                 .iter()
-                .map(|block| ContentRun::new(&block.content, block.orders.len()))
+                .map(|block| {
+                    ContentRun::new(&block.content, block.orders.len(), &open.draft.separators)
+                })
                 .collect()
         })
         .unwrap_or_default();

@@ -2,6 +2,7 @@
 //! saved order that its label, read again, gives otherwise, the Order ID included.
 
 use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::names::NameSeparators;
 use packing_engine::record::{BatchSaved, OrderContent, SavedOrder, Weight};
 
 use crate::pairing::Pairing;
@@ -49,6 +50,7 @@ pub(crate) fn differences(
     batch: BatchId,
     saved: &BatchSaved,
     read: &BatchSaved,
+    separators: &NameSeparators,
 ) -> Vec<Difference> {
     let mut found = Vec::new();
     let pairing = Pairing { saved, read };
@@ -60,17 +62,15 @@ pub(crate) fn differences(
             (order, content(saved, order)),
             (again, content(read, again)),
         );
-        found.extend(
-            order_differences(pair)
-                .into_iter()
-                .map(|(field, saved, label)| Difference {
-                    batch,
-                    order_id: order.order_id.clone(),
-                    field,
-                    saved,
-                    label,
-                }),
-        );
+        found.extend(order_differences(pair, separators).into_iter().map(
+            |(field, saved, label)| Difference {
+                batch,
+                order_id: order.order_id.clone(),
+                field,
+                saved,
+                label,
+            },
+        ));
     }
     found
 }
@@ -84,6 +84,7 @@ type Pair<'a> = (
 /// Each field of one order that differs: (field, as saved, as read again).
 fn order_differences(
     ((order, saved), (again, read)): Pair<'_>,
+    separators: &NameSeparators,
 ) -> Vec<(Field, Option<String>, Option<String>)> {
     let mut found = Vec::new();
     let mut add = |field, saved: Option<String>, label: Option<String>| {
@@ -95,7 +96,7 @@ fn order_differences(
         add(field, of(order), of(again));
     }
     if let (Some(saved), Some(read)) = (saved, read) {
-        item_differences((saved, read), &mut add);
+        item_differences((saved, read), separators, &mut add);
     }
     found
 }
@@ -131,13 +132,14 @@ fn content<'a>(batch: &'a BatchSaved, order: &SavedOrder) -> Option<&'a OrderCon
 /// otherwise the two lists whole.
 fn item_differences(
     (saved, label): (&OrderContent, &OrderContent),
+    separators: &NameSeparators,
     add: &mut impl FnMut(Field, Option<String>, Option<String>),
 ) {
     if saved.items.len() != label.items.len() {
         add(
             Field::Items,
-            Some(saved.to_string()),
-            Some(label.to_string()),
+            Some(saved.text(separators)),
+            Some(label.text(separators)),
         );
         return;
     }
@@ -161,6 +163,7 @@ fn item_differences(
 #[cfg(test)]
 mod tests {
     use packing_engine::ids::{OrderId, PdfId};
+    use packing_engine::names::NameSeparators;
     use packing_engine::record::{Area, ItemPick, OrderContent, SavedOrder, Weight};
 
     use super::{Field, order_differences};
@@ -202,7 +205,10 @@ mod tests {
         let (saved, read) = (order(Weight::NotPrinted), order(Weight::Grams(450)));
         let (one, fixed) = (content(&["Chrome,Yamah a"]), content(&["Chrome,Yamaha"]));
         assert_eq!(
-            order_differences(((&saved, Some(&one)), (&read, Some(&fixed)))),
+            order_differences(
+                ((&saved, Some(&one)), (&read, Some(&fixed))),
+                &NameSeparators::default()
+            ),
             vec![
                 (Field::Weight, None, Some("450".to_string())),
                 (
@@ -212,14 +218,23 @@ mod tests {
                 ),
             ]
         );
-        assert!(order_differences(((&saved, Some(&one)), (&saved, Some(&one)))).is_empty());
+        assert!(
+            order_differences(
+                ((&saved, Some(&one)), (&saved, Some(&one))),
+                &NameSeparators::default()
+            )
+            .is_empty()
+        );
     }
 
     #[test]
     fn another_number_of_items_names_the_lists() {
         let saved = order(Weight::NotPrinted);
         let (one, two) = (content(&["Hitam"]), content(&["Hitam", "Merah"]));
-        let found = order_differences(((&saved, Some(&one)), (&saved, Some(&two))));
+        let found = order_differences(
+            ((&saved, Some(&one)), (&saved, Some(&two))),
+            &NameSeparators::default(),
+        );
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].0, Field::Items);
     }

@@ -50,6 +50,7 @@ export function backend(extra = {}) {
     day_overview: () => overview(),
     about: () => ({ version: "0.2", pdfium: "140.0", schemas: [{ file: "day.toml", schema: "3.0" }] }),
     delete_output_pdfs_after_days: () => null,
+    item_name_separators: () => '" | "',
     "plugin:event|listen": () => 1,
     "plugin:event|unlisten": () => undefined,
     ...extra,

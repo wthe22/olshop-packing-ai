@@ -99,7 +99,7 @@ fn the_repeat_fixture_reads_plans_and_records_as_its_answer() {
         &orders.kept,
         &plan,
         BatchId::new(1),
-        &workflows.couriers,
+        workflows.names(),
     );
     let inputs = [input(1, names[0], 6), input(2, names[1], 2)];
     let saved = batch_saved(BatchFacts {

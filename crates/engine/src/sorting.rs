@@ -9,10 +9,11 @@ use std::fmt;
 use crate::copies::Copy;
 use crate::ids::BatchId;
 use crate::label_order::{LabelOrder, SortValues, Sortable};
+use crate::names::Names;
 use crate::record::{ItemPick, OrderContent};
 use crate::record::{LabelGroupRule, LabelSortRule};
 use crate::rules::evaluate_filter;
-use crate::workflows::{Courier, Filter, SortRule};
+use crate::workflows::{Filter, SortRule};
 
 /// The rest group when the last group has a filter or was skipped: Windows allows no `?` in a
 /// file name, so its file name has no code.
@@ -175,14 +176,14 @@ struct Taken<'p> {
     orders: Vec<usize>,
 }
 
-/// Sort the kept copies of a batch by its plan; `couriers` name the couriers a filter compares and
-/// a label order sorts by.
+/// Sort the kept copies of a batch by its plan; `names` names the couriers and the items a
+/// filter compares and a label order sorts by.
 pub fn sort_batch(
     copies: &[Copy],
     kept: &[usize],
     plan: &Plan,
     batch: BatchId,
-    couriers: &[Courier],
+    names: Names<'_>,
 ) -> SortedBatch {
     let mut remaining: Vec<usize> = kept.to_vec();
     remaining.sort_unstable();
@@ -192,7 +193,7 @@ pub fn sort_batch(
             group
                 .filter
                 .as_ref()
-                .is_none_or(|filter| evaluate_filter(&filter.condition, &copies[copy], couriers))
+                .is_none_or(|filter| evaluate_filter(&filter.condition, &copies[copy], names))
         });
         remaining = rest;
         taken.push(Taken {
@@ -223,7 +224,7 @@ pub fn sort_batch(
                 label_order,
                 orders,
             } = taken;
-            let contents = runs(copies, &orders, label_order, couriers);
+            let contents = runs(copies, &orders, label_order, names);
             let file = match file_name {
                 Some(owner) => format!("{owner}.pdf"),
                 None => suggested_file(batch, code, name, orders.len()),
@@ -245,7 +246,7 @@ fn runs(
     copies: &[Copy],
     orders: &[usize],
     label_order: &LabelOrder,
-    couriers: &[Courier],
+    names: Names<'_>,
 ) -> Vec<ContentBlock> {
     let contents: Vec<OrderContent> = orders
         .iter()
@@ -264,7 +265,7 @@ fn runs(
                 content,
                 content_orders: same[content],
             };
-            label_order.values(&sortable, couriers)
+            label_order.values(&sortable, names)
         })
         .collect();
     let mut printing: Vec<usize> = (0..orders.len()).collect();

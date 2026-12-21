@@ -10,7 +10,8 @@ use std::fs;
 use std::path::PathBuf;
 
 use packing_engine::ids::{OrderId, TrackingId};
-use packing_engine::orders::{Line, Order, display_name, short_name, shown_variation};
+use packing_engine::names::NameSeparators;
+use packing_engine::orders::{Line, Order, shown_variation};
 use packing_engine::rules::{evaluate, fields_used, format_condition, parse_condition};
 use serde_json::Value;
 
@@ -271,7 +272,8 @@ fn app_and_csv_fields_are_rejected() {
 }
 
 #[test]
-fn a_display_name_cuts_at_the_pipe_and_appends_a_variation() {
+fn a_display_name_cuts_at_the_first_separator_and_appends_a_variation() {
+    let separators = NameSeparators::default();
     let cases = [
         ("Spion Beat | Kaca Spion Motor", "", "Spion Beat"),
         (
@@ -280,11 +282,19 @@ fn a_display_name_cuts_at_the_pipe_and_appends_a_variation() {
             "Spion Beat — honda",
         ),
         ("Sepatu", "Default", "Sepatu"),
+        ("Baut 1/2|3/4 / Mur", "", "Baut 1/2|3/4 / Mur"),
     ];
     for (name, variation, expected) in cases {
-        assert_eq!(display_name(name, variation), expected);
+        assert_eq!(separators.display_name(name, variation), expected);
     }
-    assert_eq!(short_name(" Spion Beat | Kaca Spion Motor"), "Spion Beat");
+
+    let two = NameSeparators::new(vec![" | ".into(), " / ".into()]).unwrap();
+    assert_eq!(two.short_name("Baut 1/2 / Mur | Set"), "Baut 1/2");
+    assert_eq!(two.short_name("Baut 1/2 | Mur / Set"), "Baut 1/2");
+    let none = NameSeparators::new(Vec::new()).unwrap();
+    assert_eq!(none.short_name(" Spion Beat | Kaca "), "Spion Beat | Kaca");
+    assert_eq!(NameSeparators::new(vec![" | ".into(), " ".into()]), None);
+
     assert_eq!(shown_variation(" honda "), "honda");
     assert_eq!(shown_variation("Default"), "");
 }

@@ -91,6 +91,7 @@ pub fn load_workflows(parser: &str, config: &str) -> Result<Workflows, Workflows
         order_ids: parser.order_ids,
         ship_by: parser.ship_by,
         packing_list_text: parser.packing_list_text,
+        item_name_separators: config.item_name_separators,
         accounts: config.accounts,
         sort_rules: config.sort_rules,
     })

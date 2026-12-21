@@ -8,6 +8,7 @@ pub mod copies;
 pub mod ids;
 pub mod label;
 pub mod label_order;
+pub mod names;
 pub mod orders;
 pub mod record;
 pub mod reminders;

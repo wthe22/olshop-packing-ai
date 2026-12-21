@@ -75,7 +75,7 @@ fn facts<'a>(
                 time: "07:40".into(),
             },
         ],
-        couriers,
+        names: testkit::names(couriers),
         account: None,
         accounts: &ACCOUNTS,
         input_shops: &NO_SHOPS,

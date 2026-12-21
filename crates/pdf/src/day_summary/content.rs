@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use packing_engine::orders::display_name;
+use packing_engine::names::NameSeparators;
 use packing_engine::record::{BatchSaved, OrderContent};
 
 use super::{DayBatch, DayFacts};
@@ -71,11 +71,14 @@ pub(crate) fn parts(facts: &DayFacts<'_>, whole: &DayFacts<'_>) -> Vec<Part> {
     facts
         .batches
         .iter()
-        .map(|batch| Part::Facts(batch_section(batch)))
+        .map(|batch| Part::Facts(batch_section(batch, facts.names.separators)))
         .chain(accounts)
         .chain([Part::Counts(section(
             "Couriers",
-            courier_rows(records().flat_map(|record| &record.orders), facts.couriers),
+            courier_rows(
+                records().flat_map(|record| &record.orders),
+                facts.names.couriers,
+            ),
         ))])
         .chain([Part::inputs(
             wholes()
@@ -87,7 +90,7 @@ pub(crate) fn parts(facts: &DayFacts<'_>, whole: &DayFacts<'_>) -> Vec<Part> {
 
 /// A batch as its Day card: the batch, when it was saved and from how many files, its orders and
 /// units at the right; then each group with its orders and order contents.
-fn batch_section(batch: &DayBatch<'_>) -> Section {
+fn batch_section(batch: &DayBatch<'_>, separators: &NameSeparators) -> Section {
     let record = batch.record;
     let counts = batch_counts(record);
     Section {
@@ -102,7 +105,7 @@ fn batch_section(batch: &DayBatch<'_>) -> Section {
             count(counts.orders, "order", "orders"),
             count(counts.units as usize, "unit", "units")
         )),
-        rows: group_sections(record)
+        rows: group_sections(record, separators)
             .into_iter()
             .map(|group| {
                 Row::new(group.name)
@@ -116,7 +119,8 @@ fn batch_section(batch: &DayBatch<'_>) -> Section {
 
 /// The units to take from stock per item over every batch of the day.
 pub(crate) fn picks(facts: &DayFacts<'_>) -> Vec<Pick> {
-    batch_picks(facts.batches.iter().map(|batch| batch.record))
+    let records = facts.batches.iter().map(|batch| batch.record);
+    batch_picks(records, facts.names.separators)
 }
 
 /// An order content's lines as (display name, quantity).
@@ -129,7 +133,7 @@ type Lines = Vec<(String, u16)>;
 pub(crate) fn order_contents(facts: &DayFacts<'_>) -> Vec<ContentRow> {
     let mut tally = ContentTally::new();
     tally_contents(&mut tally, facts.batches.iter().map(|batch| batch.record));
-    content_rows(&tally)
+    content_rows(&tally, facts.names.separators)
 }
 
 /// The orders of each order content over some batches.
@@ -153,14 +157,19 @@ pub(crate) fn tally_contents<'r>(
 }
 
 /// The rows of [`order_contents`] from a tally.
-pub(crate) fn content_rows(tally: &ContentTally) -> Vec<ContentRow> {
+pub(crate) fn content_rows(tally: &ContentTally, separators: &NameSeparators) -> Vec<ContentRow> {
     let mut contents: Vec<(Lines, &OrderContent, usize)> = tally
         .iter()
         .map(|(content, &orders)| {
             let lines = content
                 .items
                 .iter()
-                .map(|item| (display_name(&item.name, &item.variant), item.quantity))
+                .map(|item| {
+                    (
+                        separators.display_name(&item.name, &item.variant),
+                        item.quantity,
+                    )
+                })
                 .collect();
             (lines, content, orders)
         })
@@ -175,7 +184,7 @@ pub(crate) fn content_rows(tally: &ContentTally) -> Vec<ContentRow> {
         .enumerate()
         .map(|(index, (_, content, orders))| ContentRow {
             number: (index + 1).to_string(),
-            items: ItemLine::all(content),
+            items: ItemLine::all(content, separators),
             orders,
         })
         .collect()

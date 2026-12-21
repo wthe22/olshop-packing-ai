@@ -88,7 +88,7 @@ What to take from stock for the whole batch, under the bar *Pick summary (units 
 table across the page, as the [Summary](../ui/summary.md) screen shows the picks
 ([D-LABEL-32](../decisions/summaries.md#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)).
 Under the bar the heads *Units*, *Item*, *Variant* and *SKU* (9 pt bold) over their columns; then one row per item
-(product name and variation): its units in bold ending at 24 mm, the name up to its first `|` from 29 mm,
+(product name and variation): its units in bold ending at 24 mm, the short name from 29 mm,
 wrapped at spaces, the variation from 111 mm, empty for none ([D-UI-28](../decisions/ui-screens.md)),
 in the row's 10.5 pt and 5.5 mm a line, and the Seller SKU from 158 mm in 9 pt Consolas. The rows are sorted by name, then variation (on request, in the
 Summary screen's order: [Saved on request](#saved-on-request)). Every row prints its item's name, as the

@@ -100,7 +100,12 @@ pub fn check_date(request: &CheckRequest<'_>, files: &DateFiles) -> Result<Check
             }
             .pages(batch),
         );
-        differences.extend(differences_of(batch, saved, &record));
+        differences.extend(differences_of(
+            batch,
+            saved,
+            &record,
+            &request.workflows.item_name_separators,
+        ));
         unknown.extend(seen);
         next.correct(record)?;
     }

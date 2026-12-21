@@ -5,15 +5,16 @@
 //! `samples/`. They are plain functions; a test with a fixture of its own keeps it.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{LazyLock, Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use packing_engine::accounts::{Account, OrderAccount};
 use packing_engine::copies::{Copy, CourierDoubt, GivenFields};
 use packing_engine::ids::OrderId;
+use packing_engine::names::{NameSeparators, Names};
 use packing_engine::record::{Area, CourierClue, CourierClueKind, Weight};
 use packing_engine::slip::SlipLine;
-use packing_engine::workflows::{Workflows, load_bundled};
+use packing_engine::workflows::{Courier, Workflows, load_bundled};
 
 pub mod pages;
 mod record;
@@ -40,6 +41,15 @@ pub fn vendor_dir() -> Option<PathBuf> {
 /// The rules the program carries: the couriers, their clues and the sort rule `default`.
 pub fn bundled_workflows() -> Workflows {
     load_bundled()
+}
+
+/// What `couriers` and the items are called with the separators of a config that names none.
+pub fn names(couriers: &[Courier]) -> Names<'_> {
+    static SEPARATORS: LazyLock<NameSeparators> = LazyLock::new(NameSeparators::default);
+    Names {
+        couriers,
+        separators: &SEPARATORS,
+    }
 }
 
 /// A file in the shared `testdata/` folder.

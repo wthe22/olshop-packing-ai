@@ -10,8 +10,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use jiff::civil::Date;
 use packing_engine::accounts::{Account, account_of_shop};
+use packing_engine::names::Names;
 use packing_engine::record::OrderContent;
-use packing_engine::workflows::Courier;
 use packing_pdf::range_summary::{RangeFacts, RangeTally, ShopOrders};
 use packing_pdf::summary_pdf::write_view;
 use packing_pdf::summary_view::SummaryView;
@@ -24,12 +24,12 @@ use crate::BatchError;
 use crate::summaries::{flatten, now, partial_of, replace};
 
 /// A summary of several dates to read: of the dates of `dates` (every date when none), of every
-/// account or of `account`, with the couriers and accounts of the settings.
+/// account or of `account`, with the names and accounts of the settings.
 pub struct RangeRequest<'a> {
     pub data_dir: &'a Path,
     pub dates: Option<RangeInclusive<Date>>,
     pub account: Option<&'a str>,
-    pub couriers: &'a [Courier],
+    pub names: Names<'a>,
     pub accounts: &'a [Account],
 }
 
@@ -85,7 +85,7 @@ pub fn range_summary(
         from,
         to,
         account: request.account,
-        couriers: request.couriers,
+        names: request.names,
     });
     Ok(Some(RangeSummary {
         view,

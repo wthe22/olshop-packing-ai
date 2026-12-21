@@ -13,8 +13,8 @@ use std::collections::BTreeMap;
 use jiff::civil::Date;
 use packing_engine::accounts::Account;
 use packing_engine::ids::PdfId;
+use packing_engine::names::Names;
 use packing_engine::record::{BatchSaved, of_account};
-use packing_engine::workflows::Courier;
 
 use crate::summary_view::{PICKS_HEADING, Part, SummaryView};
 
@@ -29,8 +29,8 @@ pub struct DayFacts<'a> {
     pub date: Date,
     /// Newest first, as on the Day screen.
     pub batches: Vec<DayBatch<'a>>,
-    /// The couriers of `packing-workflows.toml`, which name the records' courier codes.
-    pub couriers: &'a [Courier],
+    /// What the couriers and the items are called.
+    pub names: Names<'a>,
     /// The account whose day summary this is; none: all accounts.
     pub account: Option<&'a str>,
     /// The accounts of `config.toml`, which give each order its account by its shop.

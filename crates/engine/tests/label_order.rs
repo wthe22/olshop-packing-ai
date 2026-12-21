@@ -163,7 +163,7 @@ fn rule(rule_order: Option<&str>, group_order: Option<&str>) -> Workflows {
 fn sorted(copies: &[Copy], workflows: &Workflows) -> SortedBatch {
     let kept: Vec<usize> = (0..copies.len()).collect();
     let plan = plan_of(&workflows.sort_rules[0]);
-    sort_batch(copies, &kept, &plan, BatchId::new(1), &workflows.couriers)
+    sort_batch(copies, &kept, &plan, BatchId::new(1), workflows.names())
 }
 
 /// The printing order as the copies' places in `copies`.

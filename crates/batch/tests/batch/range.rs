@@ -30,7 +30,7 @@ fn a_range_counts_its_dates_and_its_pdf_is_saved_where_chosen() {
         data_dir: &data_dir,
         dates,
         account,
-        couriers: &day.workflows.couriers,
+        names: day.workflows.names(),
         accounts: &day.accounts,
     };
     let go = AtomicBool::new(false);
@@ -263,7 +263,7 @@ fn a_range_shows_each_dates_records_with_or_without_its_summary_toml() {
             data_dir: data.path(),
             dates: None,
             account,
-            couriers: &couriers,
+            names: testkit::names(&couriers),
             accounts: &accounts,
         };
         let mut read = Vec::new();

@@ -487,6 +487,8 @@ pub fn run() {
             commands::archive::archive_page,
             commands::archive::delete_output_pdfs_after_days,
             commands::archive::set_delete_output_pdfs_after_days,
+            commands::item_names::item_name_separators,
+            commands::item_names::set_item_name_separators,
             commands::accounts::accounts_list,
             commands::accounts::account_new,
             commands::accounts::account_rename,

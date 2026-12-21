@@ -61,7 +61,7 @@ pub(crate) fn summary_of(
         data_dir: &data_dir,
         dates: choice.range.as_ref().map(DateRange::dates).transpose()?,
         account: choice.account.as_deref(),
-        couriers: &workflows.couriers,
+        names: workflows.names(),
         accounts: &workflows.accounts,
     };
     let summary = range_summary(&request, stop, read).map_err(text)?;

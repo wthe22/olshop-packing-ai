@@ -1,4 +1,4 @@
-//! Reading `config.toml` (rules-file/config.md): the accounts and the sort rules. A sort rule's
+//! Reading `config.toml` (rules-file/config.md): the separators of item names, the accounts and the sort rules. A sort rule's
 //! courier filters are checked against the couriers of `parser.toml`.
 
 use std::ops::Range;
@@ -11,12 +11,14 @@ use super::{CONFIG_SCHEMA, Filter, GroupRule, SortRule, WorkflowsError};
 use crate::accounts::{Account, check_account_name, check_shop_name};
 use crate::ids::CourierCode;
 use crate::label_order::{LabelOrder, SortKey};
+use crate::names::NameSeparators;
 use crate::rules::{Condition, TextOp, parse_filter};
 use crate::unknown::{UnknownKey, unknown_toml_keys};
 
 #[derive(Deserialize)]
 struct RawConfig {
     schema: Spanned<String>,
+    item_name_separators: Option<Vec<Spanned<String>>>,
     #[serde(default)]
     accounts: Vec<RawAccount>,
     #[serde(default)]
@@ -56,6 +58,7 @@ struct RawGroup {
 
 /// What `config.toml` holds, every check passed.
 pub(super) struct Config {
+    pub(super) item_name_separators: NameSeparators,
     pub(super) accounts: Vec<Account>,
     pub(super) sort_rules: Vec<SortRule>,
 }
@@ -69,12 +72,31 @@ pub(super) fn read(file: &File, codes: &[&CourierCode]) -> Result<Config, Workfl
     let raw: RawConfig = file.parse()?;
     file.check_schema(&raw.schema, CONFIG_SCHEMA, None)?;
     Ok(Config {
+        item_name_separators: file.separators(raw.item_name_separators.as_deref())?,
         accounts: file.accounts(&raw.accounts)?,
         sort_rules: file.sort_rules(&raw.sort_rules, codes)?,
     })
 }
 
 impl File<'_> {
+    /// The separators as written, the default for none written.
+    fn separators(
+        &self,
+        raw: Option<&[Spanned<String>]>,
+    ) -> Result<NameSeparators, WorkflowsError> {
+        let Some(raw) = raw else {
+            return Ok(NameSeparators::default());
+        };
+        if let Some(blank) = raw.iter().find(|text| text.get_ref().trim().is_empty()) {
+            return Err(self.error(
+                &blank.span(),
+                "item_name_separators: a separator is empty or only spaces".to_string(),
+            ));
+        }
+        let texts = raw.iter().map(|text| text.get_ref().clone()).collect();
+        Ok(NameSeparators::new(texts).expect("none is blank"))
+    }
+
     fn accounts(&self, raw: &[RawAccount]) -> Result<Vec<Account>, WorkflowsError> {
         let mut accounts: Vec<Account> = Vec::new();
         for entry in raw {

@@ -8,8 +8,8 @@ use std::collections::BTreeMap;
 
 use jiff::civil::Date;
 use packing_engine::ids::CourierCode;
+use packing_engine::names::Names;
 use packing_engine::record::{AccountCount, OrderContent};
-use packing_engine::workflows::Courier;
 
 use crate::day_summary::content::{ContentTally, content_rows, contents_part};
 use crate::facts::{Row, Section, count};
@@ -48,8 +48,8 @@ pub struct RangeFacts<'a> {
     pub to: Date,
     /// The account whose summary this is; none: all accounts.
     pub account: Option<&'a str>,
-    /// The couriers of `packing-workflows.toml`, which name the records' courier codes.
-    pub couriers: &'a [Courier],
+    /// What the couriers and the items are called.
+    pub names: Names<'a>,
 }
 
 /// The counts of the dates taken in so far.
@@ -158,10 +158,16 @@ impl RangeTally {
         .chain(accounts)
         .chain([Part::Counts(section(
             "Couriers",
-            courier_tally_rows(&self.couriers, facts.couriers),
+            courier_tally_rows(&self.couriers, facts.names.couriers),
         ))])
-        .chain(Part::picks("Items (units packed)", pick_lines(self.picks)))
-        .chain(contents_part(content_rows(&self.contents)))
+        .chain(Part::picks(
+            "Items (units packed)",
+            pick_lines(self.picks, facts.names.separators),
+        ))
+        .chain(contents_part(content_rows(
+            &self.contents,
+            facts.names.separators,
+        )))
         .collect()
     }
 }

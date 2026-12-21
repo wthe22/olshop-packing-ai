@@ -1,6 +1,6 @@
 # The config file: `config.toml`
 
-The accounts and the sort rules ([D-APP-30](../decisions/app-features.md),
+The accounts, the sort rules and the separators of item names ([D-APP-30](../decisions/app-features.md),
 [D-APP-27](../decisions/accounts.md)). In the data folder; see [the two files](README.md) for how it is
 written, edited and checked. Its courier filters name the couriers of [`parser.toml`](parser.md).
 
@@ -9,6 +9,7 @@ written, edited and checked. Its courier filters name the couriers of [`parser.t
 ```
 Root {
   schema: String // "2.0"
+  item_name_separators: List<String> // none of only spaces; missing: [" | "]
   accounts: List<Account> // in the order they were made; missing: none
   sort_rules: List<SortRule> // missing: the built-in rule `default`
 }
@@ -36,6 +37,22 @@ LabelOrder = List<String> // "field asc" or "field desc" ("field" alone: asc); e
 ```
 
 The names are those of a batch's snapshot in `day.toml` ([files](../data/files.md#daytoml)).
+
+## Item names
+
+```toml
+item_name_separators = [" | ", " / "]
+```
+
+An item's name is shown up to the first of these found in it, and trimmed: *Spion Beat | Kaca Spion Motor* is
+*Spion Beat* ([D-RULES-11](../decisions/rules.md)). Each is matched as written, spaces included, so `" / "`
+leaves *Baut 1/2* whole. An empty list shows whole names. A separator that is empty or only spaces is an error
+at its place in the file.
+
+- It holds for every place that shows short names: the Sort and Day screens, the summaries and their PDFs,
+  Check data's list of items, and `display_name` in a [filter](conditions.md#fields) and a label order.
+- The orders keep the whole name, so old dates follow a change too. Search and its CSV show whole names.
+- [Settings](../ui/settings.md) writes the key at the top of the file, after `schema`.
 
 ## Accounts
 

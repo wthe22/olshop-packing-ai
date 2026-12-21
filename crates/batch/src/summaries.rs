@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 
 use packing_engine::accounts::{Account, account_of_shop};
 use packing_engine::ids::BatchId;
+use packing_engine::names::Names;
 use packing_engine::record::BatchSaved;
-use packing_engine::workflows::Courier;
 use packing_pdf::PdfError;
 use packing_pdf::day_summary::{DayBatch, DayFacts, day_summary_view};
 use packing_pdf::summary_order::SummaryOrder;
@@ -43,13 +43,13 @@ pub(crate) fn for_verifier(accounts: &[Account]) -> Vec<packing_verify::Account>
 }
 
 /// A summary to read or save: of the live `batch`, or of the date when none; of every account or
-/// of `account`; the couriers and accounts of the settings, the app version it names, and the order
+/// of `account`; the names and accounts of the settings, the app version it names, and the order
 /// of its picks and order contents.
 pub struct SummaryRequest<'a> {
     pub day: &'a Day,
     pub batch: Option<BatchId>,
     pub account: Option<&'a str>,
-    pub couriers: &'a [Courier],
+    pub names: Names<'a>,
     pub accounts: &'a [Account],
     pub app: &'a str,
     pub order: SummaryOrder,
@@ -62,7 +62,7 @@ pub fn summary_parts(request: &SummaryRequest<'_>) -> Result<SummaryView, BatchE
         day,
         batch,
         account,
-        couriers,
+        names,
         accounts,
         app,
         order,
@@ -78,14 +78,14 @@ pub fn summary_parts(request: &SummaryRequest<'_>) -> Result<SummaryView, BatchE
                 record: &live.saved,
                 account,
                 app,
-                couriers,
+                names,
                 accounts,
                 input_shops: &day.input_shops,
             })
         }
         None => {
             has_day_summary(day, accounts, account)?;
-            day_summary_view(&day_facts(day, couriers, accounts, account))
+            day_summary_view(&day_facts(day, names, accounts, account))
         }
     };
     Ok(view.sorted(order))
@@ -112,7 +112,7 @@ fn has_day_summary(
 /// The date's live batches, newest first, as the day summary takes them.
 fn day_facts<'a>(
     day: &'a Day,
-    couriers: &'a [Courier],
+    names: Names<'a>,
     accounts: &'a [Account],
     account: Option<&'a str>,
 ) -> DayFacts<'a> {
@@ -127,7 +127,7 @@ fn day_facts<'a>(
                 time: live.modify_time.zoned().strftime("%H:%M").to_string(),
             })
             .collect(),
-        couriers,
+        names,
         account,
         accounts,
         input_shops: &day.input_shops,

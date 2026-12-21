@@ -57,8 +57,10 @@
   let saved = $state<string | null>(null);
   let asked = 0;
 
-  // The summary read again on every change; a sort keeps the rows shown until the new order is in.
+  // The summary read again on every change, one of the date's overview among them (Settings' separators of
+  // item names); a sort keeps the rows shown until the new order is in.
   $effect(() => {
+    void overview;
     const [date, of, chosen, sorted] = [day, batch, account, order];
     const mine = ++asked;
     error = null;

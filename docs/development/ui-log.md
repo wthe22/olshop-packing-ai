@@ -20,7 +20,8 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Reminders](#reminders) | 0.11 | 2 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; waits for the owner's look |
+| [Reminders](#reminders) | 0.11 | 3 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; three list layouts drawn, waits for the owner's pick |
+| [Item name separators](#item-name-separators) | 0.11 | 0 | | Built 2026-12-21, not in an exe yet; its pictures wait for the owner's look |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
@@ -43,6 +44,20 @@ a review. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## Item name separators
+
+New in 0.11 at the owner's *"i have another thing to add to settings. the item name separator, currently is |. i
+want it at config.toml"* (2026-12-21). The need: *"some shops have / some use | so i want it to be
+configurable"*, with the spaces, *"so 1/2 isnt mistaken as separator"*.
+
+- The owner's: the key in `config.toml`, the spaces counted, `" | "` alone to begin with. The agent's: one box
+  under *Theme* with the list as the file writes it, saved on leaving it; empty for whole names; a wrong text
+  refused, nothing saved.
+- The reviewer's pass: fixed, the line did not say how to write a second one, the example's spaces could not be
+  seen in the app's type (now in the box's), a refused box looked like any other. *Whole names* stands in the
+  empty box.
+- Tried on the dev build over an open day summary: the names follow at once, both ways.
 
 ## Reminders
 
@@ -110,6 +125,21 @@ add note that it search within 7 days, so users dont get confused"*.
   *Order ID* on opening, *Created* close to the label's date, a wide ×, a plain **Save**. Kept: the ones not
   found on top and in bold, as in the accepted drawing; an order listed already opens its card. Not taken, it
   adds a word to remember: a mark on a reminder whose 7 days are over.
+
+Look 3 (2026-12-21), on alpha.11: *"also i want reminders view to be improved. now its not that ugly, but its
+just not really the way i want to see it. i prefer using list view instead of cards"*, then *"design some
+prototypes"*.
+
+- Cause: looks. Cards fit Search, where each hit holds an order's contents; a reminder is a line or two, and
+  the page is read down its columns.
+- Drawn, nothing built until the owner picks: **A** one table, the notes in a column; **B** one list, the
+  notes on a line of their own under each order; **C** one table in two parts, *Not found* and *Found*, where
+  the notes of those not found take the empty Label column too. The same eight made-up reminders in each:
+  no real ones are kept yet, so the notes' lengths are the agent's guess. The group names are as long as the
+  real ones (7 to 16 letters).
+- The reviewer's pass: fixed, *Created* between the page and its **Open** (now after *Order ID*), the pages
+  in no column in B, bare **Edit** and ×, a faint *PDF deleted*, the parts' heads in C like rows, *not found*
+  counted twice in C. Kept: at 1040 px wide the long note takes five lines in A.
 
 ## Parse rules set in full
 

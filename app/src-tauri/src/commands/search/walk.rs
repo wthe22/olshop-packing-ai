@@ -12,6 +12,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use jiff::civil::Date;
 use packing_engine::accounts::Account;
 use packing_engine::ids::BatchId;
+use packing_engine::names::{NameSeparators, Names};
 use packing_engine::rules::Condition;
 use packing_engine::workflows::{Courier, Workflows};
 use packing_store::{DateFiles, DateFolder, FoundOrder, dates, is_archived, live_inputs, matching};
@@ -30,6 +31,7 @@ pub(crate) struct Query {
     dates: Vec<Date>,
     newest_first: bool,
     pub(crate) couriers: Vec<Courier>,
+    separators: NameSeparators,
     pub(crate) accounts: Vec<Account>,
     data_dir: PathBuf,
 }
@@ -66,6 +68,7 @@ impl Query {
             dates,
             newest_first,
             couriers: workflows.couriers.clone(),
+            separators: workflows.item_name_separators.clone(),
             accounts: workflows.accounts.clone(),
             data_dir: data_dir.to_path_buf(),
         })
@@ -87,7 +90,11 @@ impl Query {
             return Ok(found);
         }
         let day = files.day();
-        found.orders = matching(day, &self.filter, &self.couriers, &self.accounts);
+        let names = Names {
+            couriers: &self.couriers,
+            separators: &self.separators,
+        };
+        found.orders = matching(day, &self.filter, names, &self.accounts);
         if self.newest_first {
             found.orders.sort_by_key(|order| Reverse(order.batch));
         }

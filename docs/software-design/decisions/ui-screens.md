@@ -156,7 +156,7 @@ no date again. It was **Summary** until the owner's words (2026-12-14): rename i
 
 ## D-UI-28 — Items in columns, one row a variation or one row an item
 
-**Decision.** A summary's picks show the units, the item's name up to its first `|` and its variation in
+**Decision.** A summary's picks show the units, the item's short name ([D-RULES-11](rules.md)) and its variation in
 columns of their own, as [Search](../ui/search.md)'s items do. **Variants|Items** at the card's head shows
 them one row a variation, the first view, or one row an item: its units over every variation, which open
 under it and close again. The view chosen stays while the app runs, on every summary; it is kept nowhere.

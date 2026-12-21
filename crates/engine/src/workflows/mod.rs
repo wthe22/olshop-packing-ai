@@ -1,6 +1,6 @@
 //! The two files of the data folder (rules-file/README.md): `parser.toml`, the couriers, the label
 //! profiles that name them, the images that are not couriers and the rules that read a label's
-//! fields, and `config.toml`, the accounts and the sort rules. Both are the owner's; a bundled copy
+//! fields, and `config.toml`, the accounts, the sort rules and the separators of item names. Both are the owner's; a bundled copy
 //! is written when one is missing. Beside them `app.toml` ([`AppToml`]) holds what the app itself
 //! keeps about the data.
 
@@ -11,6 +11,7 @@ mod config_older;
 mod couriers;
 mod edit;
 mod inline;
+mod item_names;
 mod lists;
 mod load;
 mod logos;
@@ -29,6 +30,7 @@ use crate::accounts::Account;
 use crate::ids::CourierCode;
 use crate::label::{Caption, Form, OrderIdRule, ShipBy};
 use crate::label_order::LabelOrder;
+use crate::names::{NameSeparators, Names};
 use crate::record::{LabelGroupRule, LabelSortRule};
 use crate::rules::Condition;
 use crate::schema::Schema;
@@ -48,6 +50,7 @@ pub use self::edit::{
     EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule, set_rule_enabled,
     write_rule,
 };
+pub use self::item_names::{SeparatorsError, separators_text, write_separators};
 pub use self::lists::{IdRuleEdit, ListEdit, ListError, ShipByEdit, write_list};
 pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
 pub use self::logos::{LogoEdit, LogoFault};
@@ -101,6 +104,8 @@ pub struct Workflows {
     pub ship_by: Vec<ShipBy>,
     /// The headings that mark a page as the shop's packing list.
     pub packing_list_text: Vec<String>,
+    /// What an item's name is cut at where it is shown.
+    pub item_name_separators: NameSeparators,
     /// In the order they were made.
     pub accounts: Vec<Account>,
     pub sort_rules: Vec<SortRule>,
@@ -129,6 +134,14 @@ impl Workflows {
                 form: rule.form.form(),
             })
             .collect()
+    }
+
+    /// What the couriers and the items are called.
+    pub fn names(&self) -> Names<'_> {
+        Names {
+            couriers: &self.couriers,
+            separators: &self.item_name_separators,
+        }
     }
 
     pub fn sort_rule(&self, name: &str) -> Option<&SortRule> {

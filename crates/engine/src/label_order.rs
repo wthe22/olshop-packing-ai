@@ -9,10 +9,10 @@ use std::str::FromStr;
 use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 
-use crate::orders::display_name;
+use crate::names::Names;
 use crate::record::OrderContent;
 use crate::rules::FilterFields;
-use crate::workflows::{Courier, courier_name};
+use crate::workflows::courier_name;
 
 /// A field the labels of a group can be sorted by: the filter language's fields, the orders of the
 /// group with the same order content, and the order content itself.
@@ -266,11 +266,11 @@ impl LabelOrder {
     }
 
     /// What each key reads of `order`, for [`LabelOrder::compare`].
-    pub fn values(&self, order: &Sortable<'_>, couriers: &[Courier]) -> SortValues {
+    pub fn values(&self, order: &Sortable<'_>, names: Names<'_>) -> SortValues {
         SortValues(
             self.0
                 .iter()
-                .map(|key| value(key.field, order, couriers))
+                .map(|key| value(key.field, order, names))
                 .collect(),
         )
     }
@@ -362,7 +362,7 @@ enum Value {
     Content(OrderContent),
 }
 
-fn value(field: SortField, sortable: &Sortable<'_>, couriers: &[Courier]) -> Option<Value> {
+fn value(field: SortField, sortable: &Sortable<'_>, names: Names<'_>) -> Option<Value> {
     let items = &sortable.content.items;
     let order = sortable.order;
     match field {
@@ -379,7 +379,7 @@ fn value(field: SortField, sortable: &Sortable<'_>, couriers: &[Courier]) -> Opt
         SortField::DisplayName => texts(
             items
                 .iter()
-                .map(|item| display_name(&item.name, &item.variant)),
+                .map(|item| names.separators.display_name(&item.name, &item.variant)),
         ),
         SortField::Variation => texts(items.iter().map(|item| item.variant.clone())),
         SortField::SellerSku => texts(
@@ -389,7 +389,7 @@ fn value(field: SortField, sortable: &Sortable<'_>, couriers: &[Courier]) -> Opt
         ),
         SortField::Courier => match order.courier() {
             "" => None,
-            code => text(courier_name(couriers, code)),
+            code => text(courier_name(names.couriers, code)),
         },
         SortField::ShipBy => order.ship_by().map(Value::Date),
         SortField::Account => text(order.account()),

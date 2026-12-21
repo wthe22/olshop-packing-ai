@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ids::{BatchId, CourierCode, OrderId, PdfId, TrackingId};
 use crate::label_order::LabelOrder;
+use crate::names::NameSeparators;
 use crate::schema::Schema;
 
 pub use self::accounts::{AccountCount, account_counts, of_account, order_units};
@@ -110,17 +111,16 @@ pub struct OrderContent {
     pub items: Vec<ItemPick>,
 }
 
-/// As Check data shows a content that differs: `Sepatu Standar ×1, Kaos (Merah) ×2`.
-impl fmt::Display for OrderContent {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        for (at, item) in self.items.iter().enumerate() {
-            if at > 0 {
-                f.write_str(", ")?;
-            }
-            let name = crate::orders::display_name(&item.name, &item.variant);
-            write!(f, "{name} ×{}", item.quantity)?;
-        }
-        Ok(())
+impl OrderContent {
+    /// As Check data shows a content that differs: `Sepatu Standar ×1, Kaos — Merah ×2`.
+    pub fn text(&self, separators: &NameSeparators) -> String {
+        (self.items.iter())
+            .map(|item| {
+                let name = separators.display_name(&item.name, &item.variant);
+                format!("{name} ×{}", item.quantity)
+            })
+            .collect::<Vec<_>>()
+            .join(", ")
     }
 }
 

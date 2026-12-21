@@ -33,7 +33,7 @@ pub(crate) fn date_of(day: &str) -> Result<Date, String> {
 /// Open `day` (read and checked unless it is open) and describe it.
 pub(crate) fn overview(state: &AppState, day: &str) -> Result<DayOverview, String> {
     let date = date_of(day)?;
-    let accounts = settings::accounts(state.program())?;
+    let (_, workflows) = settings::workflows(state.program())?;
     state.with_data(|data| {
         let older = older_data(&data.dir).map_err(|error| error.to_string())?;
         let older = view::older_views(&data.dir, &older);
@@ -41,7 +41,7 @@ pub(crate) fn overview(state: &AppState, day: &str) -> Result<DayOverview, Strin
         let read_only = data.is_read_only(date);
         let open = data.open_day(date)?;
         let files = edited::note(open, read_only);
-        Ok(view::overview(open, older, files, &accounts))
+        Ok(view::overview(open, older, files, &workflows))
     })
 }
 

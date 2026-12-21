@@ -9,7 +9,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 
-import { useBackend } from "./backend.mjs";
+import { useBackend as fakeBackend } from "./backend.mjs";
 
 const { default: SettingsScreen } = await import("../src/lib/SettingsScreen.svelte");
 const { texts } = await import("../src/texts.ts");
@@ -19,6 +19,9 @@ const { versionSupport } = await import("../src/lib/versionSupport.ts");
 const { default: changelogText } = await import("../CHANGELOG.md?raw");
 
 const words = texts.settings;
+
+const SEPARATORS = '" | "';
+const useBackend = (commands) => fakeBackend({ item_name_separators: () => SEPARATORS, ...commands });
 
 const about = {
   version: "0.9.0-alpha.9",
@@ -46,6 +49,7 @@ function draw({ yes = true, theme = "light" } = {}) {
     dataFolder: "D:\\Packing\\packing-data",
     theme,
     onTheme: (choice) => pressed.push(`theme ${choice}`),
+    onItemNames: () => pressed.push("item names"),
     onChangeFolder: () => pressed.push("change"),
     onOpenFolder: () => pressed.push("open"),
     onChangelog: () => pressed.push("changelog"),
@@ -173,4 +177,44 @@ test("a refused read shows its reason in place of the hint", async () => {
   });
   draw();
   await waitFor(() => assert.ok(screen.getByText(/packing-app.toml cannot be read/)));
+});
+
+const separatorsBox = () => screen.getByLabelText(words.itemNames);
+const separatorsLine = () => separatorsBox().closest(".row").querySelector(".hint").textContent;
+const typeSeparators = async (text) => {
+  await fireEvent.input(separatorsBox(), { target: { value: text } });
+  await fireEvent.change(separatorsBox());
+};
+
+test("Item name separators: shown as the file lists them, a change written when the box is left", async () => {
+  const calls = useBackend({
+    delete_output_pdfs_after_days: () => null,
+    unknown_keys: () => [],
+    set_item_name_separators: () => '" | ", " / "',
+  });
+  const { pressed } = draw();
+  await waitFor(() => assert.equal(separatorsBox().value, SEPARATORS));
+  assert.equal(separatorsLine(), words.itemNamesHint);
+  assert.equal(separatorsBox().placeholder, words.itemNamesNone);
+  await typeSeparators('" | "," / "');
+  await waitFor(() => assert.equal(separatorsBox().value, '" | ", " / "', "as the file now lists them"));
+  assert.deepEqual(calls.find((call) => call.command === "set_item_name_separators").args, { typed: '" | "," / "' });
+  assert.deepEqual(pressed, ["item names"], "the names under Settings are read again");
+});
+
+test("Item name separators: a refused text stays in the box, its reason in place of the hint", async () => {
+  useBackend({
+    delete_output_pdfs_after_days: () => null,
+    unknown_keys: () => [],
+    set_item_name_separators: () => {
+      throw new Error(`write each separator in quotes, as ${words.itemNamesExample}.`);
+    },
+  });
+  const { pressed } = draw();
+  await waitFor(() => assert.equal(separatorsBox().value, SEPARATORS));
+  await typeSeparators("|");
+  await waitFor(() => assert.match(separatorsLine(), /write each separator in quotes, as " \| ", " \/ "\.$/));
+  assert.equal(separatorsBox().value, "|");
+  assert.equal(separatorsBox().getAttribute("aria-invalid"), "true");
+  assert.deepEqual(pressed, []);
 });

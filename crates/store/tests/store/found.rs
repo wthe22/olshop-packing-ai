@@ -25,10 +25,15 @@ fn day(folder: &DateFolder, saved: BatchSaved) -> Day {
 
 /// The IDs of the orders of `day` the filter matches.
 fn ids(day: &Day, filter: &str) -> Vec<String> {
-    matching(day, &parse_filter(filter).unwrap(), &[], &[])
-        .iter()
-        .map(|order| order.order.order_id.to_string())
-        .collect()
+    matching(
+        day,
+        &parse_filter(filter).unwrap(),
+        testkit::names(&[]),
+        &[],
+    )
+    .iter()
+    .map(|order| order.order.order_id.to_string())
+    .collect()
 }
 
 #[test]
@@ -79,7 +84,7 @@ fn a_dates_live_orders_are_found_by_their_fields() {
     let pages: Vec<_> = matching(
         &seventh,
         &parse_filter("distinct_items >= 1").unwrap(),
-        &[],
+        testkit::names(&[]),
         &[],
     )
     .iter()

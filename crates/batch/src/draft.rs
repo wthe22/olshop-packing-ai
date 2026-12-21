@@ -15,6 +15,7 @@ use packing_engine::accounts::Account;
 use packing_engine::batch_record::{read_findings, saved_orders};
 use packing_engine::copies::{Copy, Given, LeftOutPage, PageAt, read_copies};
 use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::names::{NameSeparators, Names};
 use packing_engine::orders::{PageItem, UnseenLogo};
 use packing_engine::record::{Finding, InputPdf};
 use packing_engine::repeats::{Choices, Orders, SavedCopy, sort_out};
@@ -61,8 +62,10 @@ pub struct Draft {
     pub orders: Orders,
     pub rule_name: String,
     pub plan: Plan,
-    /// The couriers of the rules the copies were read with: the summary PDF names them.
+    /// The couriers of the rules the copies were read with.
     pub couriers: Vec<Courier>,
+    /// What the items' names are cut at, as the rules say now.
+    pub separators: NameSeparators,
     /// The batch an amend redoes.
     pub redo: Option<BatchId>,
     /// The accounts the copies are matched with.
@@ -102,8 +105,16 @@ impl Draft {
             &self.orders.kept,
             &self.plan,
             batch,
-            &self.couriers,
+            self.names(),
         )
+    }
+
+    /// What the couriers and the items are called in its groups.
+    pub fn names(&self) -> Names<'_> {
+        Names {
+            couriers: &self.couriers,
+            separators: &self.separators,
+        }
     }
 
     /// The inputs as a save on `day`'s date numbers them: bytes the date knows keep their
@@ -224,6 +235,7 @@ impl Draft {
         self.assign_accounts();
         self.unseen_logos = read.unseen_logos;
         self.couriers = workflows.couriers.clone();
+        self.separators = workflows.item_name_separators.clone();
     }
 
     /// The orders out of the copies, with the owner's choices where they still apply.
@@ -359,6 +371,7 @@ fn draft_of(
         rule_name: request.rule.name.clone(),
         plan: plan_of(request.rule),
         couriers: request.workflows.couriers.clone(),
+        separators: request.workflows.item_name_separators.clone(),
         redo: request.redo,
         accounts: request.accounts.to_vec(),
     };

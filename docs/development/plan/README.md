@@ -17,8 +17,11 @@ The status block holds the handoffs since the last release, newest first. A rele
   ([Sort](../../software-design/ui/sort.md), [summary PDF](../../software-design/labels/summary-pdf.md)). What to
   try: `Packing-v0.11.0-alpha.13.7z` (or `var/Packing.exe`); open a group's contents on Sort and on a Day card,
   then **Summary** and its **Save to PDF**. Waits for the owner's look
-  ([UI log](../ui-log.md#the-sort-screen-simplified), look 5). Next, approved by the owner and in work for
-  alpha.14: `item_name_separators` in `config.toml`, by default `[" | "]`, with a box in Settings.
+  ([UI log](../ui-log.md#the-sort-screen-simplified), look 5). Next, for
+  alpha.14: `item_name_separators` in `config.toml`, by default `[" | "]`, with a box in Settings, is built and
+  its pictures wait for the owner's look ([UI log](../ui-log.md#item-name-separators)); the Reminders page as
+  a list is drawn in three layouts, A, B and C, and nothing of it is built until the owner picks one
+  ([UI log](../ui-log.md#reminders), look 3). Then both go into one exe.
 - **Handoff of 2026-12-21 — v0.11.0-alpha.12: a group's contents on the table's columns.** At the
   owner's *"the order contents are not properly aligned in sort page. looks like the list itself is glitching to
   the right"* and, of the grey under it, *"is the color the same as the header? it looks ugly"*: the item names

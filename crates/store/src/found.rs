@@ -8,9 +8,9 @@ use std::ops::RangeInclusive;
 use jiff::civil::Date;
 use packing_engine::accounts::{Account, account_of_shop};
 use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::names::Names;
 use packing_engine::record::{Datetime, ItemPick, SavedOrder};
 use packing_engine::rules::{Condition, FilterFields, FilterLine, evaluate_filter};
-use packing_engine::workflows::Courier;
 
 use crate::day::{Day, LiveBatch};
 use crate::inputs::input_name;
@@ -119,19 +119,19 @@ pub fn orders_of(day: &Day) -> Vec<FoundOrder> {
     orders
 }
 
-/// The orders of a date that `filter` matches, in printing order. `couriers` name the couriers the
-/// filter compares, `accounts` each order's account.
+/// The orders of a date that `filter` matches, in printing order. `names` names the couriers and the
+/// items the filter compares, `accounts` each order's account.
 pub fn matching(
     day: &Day,
     filter: &Condition,
-    couriers: &[Courier],
+    names: Names<'_>,
     accounts: &[Account],
 ) -> Vec<FoundOrder> {
     orders_of(day)
         .into_iter()
         .filter(|order| {
             let account = order.account(accounts);
-            evaluate_filter(filter, &Filtered { order, account }, couriers)
+            evaluate_filter(filter, &Filtered { order, account }, names)
         })
         .collect()
 }

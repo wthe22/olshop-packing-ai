@@ -6,7 +6,8 @@ use std::collections::BTreeMap;
 
 use packing_engine::ids::{BatchId, CourierCode, PdfId};
 use packing_engine::label_order::LabelOrder;
-use packing_engine::orders::{short_name, shown_variation};
+use packing_engine::names::NameSeparators;
+use packing_engine::orders::shown_variation;
 use packing_engine::record::{
     AccountCount, BatchSaved, ItemPick, LeftOutReason, OrderContent, SCHEMA, SavedFinding,
     SavedOrder, account_counts, order_units,
@@ -43,12 +44,9 @@ pub(crate) fn counts(record: &BatchSaved) -> Counts {
 /// The units per item, so the variations of an item follow each other.
 pub(crate) type PickTally = BTreeMap<PickItem, i64>;
 
-/// An item to take from stock: its name and variation as shown, the two as the slip prints them, and
-/// its Seller SKU. The same name and variation with another SKU is another item.
+/// An item to take from stock: its name and variation as the slip prints them, and its Seller SKU. The same name and variation with another SKU is another item.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct PickItem {
-    shown_name: String,
-    shown_variant: String,
     name: String,
     variant: String,
     sku: Option<String>,
@@ -57,8 +55,6 @@ pub(crate) struct PickItem {
 impl PickItem {
     pub(crate) fn of(item: &ItemPick) -> PickItem {
         PickItem {
-            shown_name: short_name(&item.name).to_string(),
-            shown_variant: shown_variation(&item.variant).to_string(),
             name: item.name.clone(),
             variant: item.variant.clone(),
             sku: item.sku.clone(),
@@ -68,10 +64,13 @@ impl PickItem {
 
 /// The units to take from stock per item (name, variation and Seller SKU) over the batches, sorted by
 /// the name and variation they are shown with.
-pub(crate) fn picks<'r>(records: impl IntoIterator<Item = &'r BatchSaved>) -> Vec<Pick> {
+pub(crate) fn picks<'r>(
+    records: impl IntoIterator<Item = &'r BatchSaved>,
+    separators: &NameSeparators,
+) -> Vec<Pick> {
     let mut tally = PickTally::new();
     tally_picks(&mut tally, records);
-    pick_lines(tally)
+    pick_lines(tally, separators)
 }
 
 /// Add the units of the batches' orders to `tally`.
@@ -88,17 +87,18 @@ pub(crate) fn tally_picks<'r>(
     }
 }
 
-/// The tally as picks, in its order.
-pub(crate) fn pick_lines(tally: PickTally) -> Vec<Pick> {
-    tally
-        .into_iter()
+/// The tally as picks, sorted by the name and variation they are shown with, then by the whole ones.
+pub(crate) fn pick_lines(tally: PickTally, separators: &NameSeparators) -> Vec<Pick> {
+    let mut picks: Vec<Pick> = (tally.into_iter())
         .map(|(item, units)| Pick {
             units,
-            name: item.shown_name,
-            variant: item.shown_variant,
+            name: separators.short_name(&item.name).to_string(),
+            variant: shown_variation(&item.variant).to_string(),
             sku: item.sku,
         })
-        .collect()
+        .collect();
+    picks.sort_by(|a, b| (&a.name, &a.variant).cmp(&(&b.name, &b.variant)));
+    picks
 }
 
 /// One group PDF of the batch: its code and name, its counts, the order of its labels in words, and
@@ -122,7 +122,7 @@ pub struct ContentRow {
     pub orders: usize,
 }
 
-/// One item of an order content: its name up to the first `|`, its variation (empty for none), its
+/// One item of an order content: its short name, its variation (empty for none), its
 /// quantity and its Seller SKU, none when the slip prints none.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct ItemLine {
@@ -134,21 +134,25 @@ pub struct ItemLine {
 
 impl ItemLine {
     /// The items of an order content, a line each in their order.
-    pub fn all(content: &OrderContent) -> Vec<ItemLine> {
+    pub fn all(content: &OrderContent, separators: &NameSeparators) -> Vec<ItemLine> {
         content
             .items
             .iter()
-            .map(|item| {
-                let sku = item.sku.as_deref();
-                ItemLine::new(&item.name, &item.variant, sku, item.quantity)
+            .map(|item| ItemLine {
+                name: separators.short_name(&item.name).to_string(),
+                variant: shown_variation(&item.variant).to_string(),
+                quantity: item.quantity,
+                sku: item.sku.clone(),
             })
             .collect()
     }
 
-    pub(crate) fn new(name: &str, variation: &str, sku: Option<&str>, quantity: u16) -> ItemLine {
+    /// An item with its name and variation as shown.
+    #[cfg(test)]
+    pub(crate) fn new(name: &str, variant: &str, sku: Option<&str>, quantity: u16) -> ItemLine {
         ItemLine {
-            name: short_name(name).to_string(),
-            variant: shown_variation(variation).to_string(),
+            name: name.to_string(),
+            variant: variant.to_string(),
             quantity,
             sku: sku.map(str::to_string),
         }
@@ -164,7 +168,10 @@ impl ItemLine {
 }
 
 /// Each group PDF in group order, with its runs of one order content in printing order.
-pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
+pub(crate) fn group_sections(
+    record: &BatchSaved,
+    separators: &NameSeparators,
+) -> Vec<GroupSection> {
     record
         .outputs
         .iter()
@@ -197,7 +204,7 @@ pub(crate) fn group_sections(record: &BatchSaved) -> Vec<GroupSection> {
                     .enumerate()
                     .map(|(index, &(at, orders))| ContentRow {
                         number: format!("{code}-{}", index + 1),
-                        items: ItemLine::all(content(at)),
+                        items: ItemLine::all(content(at), separators),
                         orders,
                     })
                     .collect(),
@@ -234,7 +241,7 @@ fn group_name<'r>(record: &'r BatchSaved, code: &str) -> &'r str {
 /// summary of all accounts only), the couriers, the warnings, the whole batch's inputs with its
 /// ledger, the sort rule and the versions, from what `of` gives.
 pub(crate) fn facts(record: &BatchSaved, whole: &BatchSaved, of: &SummaryFacts<'_>) -> Vec<Part> {
-    let (app, couriers) = (of.app, of.couriers);
+    let (app, couriers) = (of.app, of.names.couriers);
     let section = |heading: &str, rows: Vec<Row>| Section {
         heading: heading.to_string(),
         right: None,

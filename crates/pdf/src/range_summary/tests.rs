@@ -49,7 +49,7 @@ fn view(account: Option<&str>) -> SummaryView {
         from: date(2026, 10, 1),
         to: date(2026, 10, 9),
         account,
-        couriers: &couriers(),
+        names: testkit::names(&couriers()),
     })
 }
 
@@ -144,7 +144,7 @@ fn an_accounts_summary_has_no_accounts_part_and_no_date_has_none() {
         from: date(2026, 10, 1),
         to: date(2026, 10, 9),
         account: None,
-        couriers: &couriers(),
+        names: testkit::names(&couriers()),
     });
     assert_eq!(none.counts, "0 orders · 0 units · 0 batches");
     assert!(none.parts.is_empty());

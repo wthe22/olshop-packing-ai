@@ -4,6 +4,7 @@ use jiff::civil::date;
 use packing_engine::accounts::Account;
 use packing_engine::ids::{CourierCode, PdfId};
 use packing_engine::label_order::LabelOrder;
+use packing_engine::names::NameSeparators;
 use packing_engine::record::{
     BatchSaved, FindingKind, LeftOutPages, OutputFile, PageReason, SavedFinding, of_account,
 };
@@ -40,7 +41,7 @@ fn facts(record: &BatchSaved, whole: &BatchSaved, app: &str, couriers: &[Courier
         record: whole,
         account: None,
         app,
-        couriers,
+        names: testkit::names(couriers),
         accounts: &accounts,
         input_shops: &NO_SHOPS,
     };
@@ -115,7 +116,7 @@ fn the_counts_and_the_picks_come_from_the_record() {
         }
     );
     assert_eq!(
-        picks([&record]),
+        picks([&record], &NameSeparators::default()),
         vec![
             Pick {
                 units: 2,
@@ -136,7 +137,7 @@ fn the_counts_and_the_picks_come_from_the_record() {
 #[test]
 fn each_group_lists_its_order_contents_in_printing_order() {
     assert_eq!(
-        group_sections(&record()),
+        group_sections(&record(), &NameSeparators::default()),
         vec![
             GroupSection {
                 code: "A".to_string(),
@@ -183,7 +184,7 @@ fn each_group_says_its_own_label_order_or_the_rules() {
     record
         .outputs
         .push(output("1-? Uncategorised x0.pdf", Some("?")));
-    let said: Vec<(String, String)> = group_sections(&record)
+    let said: Vec<(String, String)> = group_sections(&record, &NameSeparators::default())
         .into_iter()
         .map(|group| (group.code, group.label_order))
         .collect();
@@ -207,7 +208,7 @@ fn a_content_the_label_order_split_is_a_row_for_each_run() {
         order.group = "A".to_string();
     }
     record.orders.swap(1, 2);
-    let numbered: Vec<(String, usize)> = group_sections(&record)[0]
+    let numbered: Vec<(String, usize)> = group_sections(&record, &NameSeparators::default())[0]
         .contents
         .iter()
         .map(|row| (row.number.clone(), row.orders))
@@ -297,7 +298,7 @@ fn an_input_names_the_shops_of_its_orders_beside_its_file() {
         record: &record,
         account: None,
         app: "0.3.3",
-        couriers: &couriers,
+        names: testkit::names(&couriers),
         accounts: &accounts,
         input_shops: &shops,
     });
@@ -476,7 +477,7 @@ fn the_sort_rule_says_its_label_order_and_each_groups_own() {
         record: &record,
         account: None,
         app: "0.3.3",
-        couriers: &[],
+        names: testkit::names(&[]),
         accounts: &[],
         input_shops: &NO_SHOPS,
     };
@@ -539,7 +540,7 @@ fn written(tag: &str, record: &BatchSaved, check: impl FnOnce(&Pdfium, &std::pat
             record,
             account: None,
             app: "0.3.3",
-            couriers: &couriers,
+            names: testkit::names(&couriers),
             accounts: &accounts(),
             input_shops: &NO_SHOPS,
         },
@@ -623,7 +624,7 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
         record: &record,
         account: None,
         app: "0.3.3",
-        couriers: &couriers,
+        names: testkit::names(&couriers),
         accounts: &accounts,
         input_shops: &NO_SHOPS,
     });

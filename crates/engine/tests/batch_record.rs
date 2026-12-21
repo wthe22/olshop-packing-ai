@@ -248,7 +248,13 @@ fn an_amend_records_the_copies_saved_earlier_and_its_contents_once() {
         }],
         label_order: LabelOrder::legacy(),
     };
-    let sorted = sort_batch(&copies, &orders.kept, &plan, BatchId::new(2), &[]);
+    let sorted = sort_batch(
+        &copies,
+        &orders.kept,
+        &plan,
+        BatchId::new(2),
+        testkit::names(&[]),
+    );
     let inputs = [input(1)];
     let record = batch_saved(BatchFacts {
         batch: BatchId::new(2),

@@ -58,7 +58,7 @@ fn draft(pdfium: &Pdfium, data: &Path) -> Draft {
         &orders.kept,
         &plan,
         BatchId::new(1),
-        &workflows.couriers,
+        workflows.names(),
     );
     let inputs: Vec<InputPdf> = paths
         .iter()

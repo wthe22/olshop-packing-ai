@@ -489,7 +489,7 @@ fn a_summary_is_saved_where_chosen_and_old_account_summaries_go_with_an_amend_or
             day: day.files.day(),
             batch,
             account,
-            couriers: &day.workflows.couriers,
+            names: day.workflows.names(),
             accounts: &day.accounts,
             app: APP,
             order: SummaryOrder::default(),

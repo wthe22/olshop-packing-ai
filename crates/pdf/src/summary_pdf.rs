@@ -12,8 +12,8 @@ use std::path::Path;
 use jiff::civil::Date;
 use packing_engine::accounts::Account;
 use packing_engine::ids::PdfId;
+use packing_engine::names::Names;
 use packing_engine::record::{BatchSaved, of_account};
-use packing_engine::workflows::Courier;
 use pdfium_render::prelude::Pdfium;
 
 use crate::PdfError;
@@ -50,8 +50,8 @@ pub struct SummaryFacts<'a> {
     pub account: Option<&'a str>,
     /// The app version the PDF prints.
     pub app: &'a str,
-    /// The couriers of `packing-workflows.toml`, which name the record's courier codes.
-    pub couriers: &'a [Courier],
+    /// What the couriers and the items are called.
+    pub names: Names<'a>,
     /// The accounts of `config.toml`, which give each order its account by its shop.
     pub accounts: &'a [Account],
     /// The shops of each input of the date, as `day.toml` keeps them.
@@ -66,7 +66,7 @@ pub fn summary_view(facts: &SummaryFacts<'_>) -> SummaryView {
         .map(|account| of_account(whole, account, facts.accounts));
     let record = mine.as_ref().unwrap_or(whole);
     let counts = content::counts(record);
-    let groups = content::group_sections(record)
+    let groups = content::group_sections(record, facts.names.separators)
         .into_iter()
         .map(|group| Part::Contents {
             heading: format!("{}  {}", group.code, group.name),
@@ -100,7 +100,10 @@ pub fn summary_view(facts: &SummaryFacts<'_>) -> SummaryView {
         parts: content::facts(record, whole, facts)
             .into_iter()
             .chain(groups)
-            .chain(Part::picks(PICKS_HEADING, content::picks([record])))
+            .chain(Part::picks(
+                PICKS_HEADING,
+                content::picks([record], facts.names.separators),
+            ))
             .collect(),
         shares: false,
     }

@@ -8,7 +8,8 @@ use jiff::civil::{Date, DateTime};
 use super::condition::{Condition, NumberOp, TextOp};
 use super::parser::{is_clock_form, is_date_form, is_datetime_form};
 use crate::ids::TrackingId;
-use crate::workflows::{Courier, courier_name};
+use crate::names::Names;
+use crate::workflows::courier_name;
 
 fn text_match(field_value: &str, op: TextOp, literal: &str) -> bool {
     let value = field_value.trim().to_lowercase();
@@ -208,7 +209,12 @@ pub struct FilterLine<'a> {
 
 /// Whether a text field passes `test`: an order-level field, or an item field on one line. The
 /// courier is its code; [`evaluate_filter`] gives `contains` and `starts_with` its name.
-fn filter_text(order: &dyn FilterFields, field: &str, test: impl Fn(&str) -> bool) -> bool {
+fn filter_text(
+    order: &dyn FilterFields,
+    field: &str,
+    names: Names<'_>,
+    test: impl Fn(&str) -> bool,
+) -> bool {
     if field == "address" {
         return test(&order.address());
     }
@@ -226,7 +232,7 @@ fn filter_text(order: &dyn FilterFields, field: &str, test: impl Fn(&str) -> boo
     order.lines().iter().any(|line| {
         let text = match field {
             "name" => line.name.to_string(),
-            "display_name" => crate::orders::display_name(line.name, line.variation),
+            "display_name" => names.separators.display_name(line.name, line.variation),
             "variation" => line.variation.to_string(),
             "seller_sku" => line.seller_sku.to_string(),
             _ => return false,
@@ -237,21 +243,23 @@ fn filter_text(order: &dyn FilterFields, field: &str, test: impl Fn(&str) -> boo
 
 /// Evaluate a filter of `packing-workflows.toml`, a one-off group or a search: an item field is
 /// true when one line matches; a field with no value matches no comparison. `courier equals`
-/// compares the code; `contains` and `starts_with` compare the courier's name in `couriers`, so
+/// compares the code; `contains` and `starts_with` compare the courier's name in `names`, so
 /// "J&T" finds J&T Express and J&T Cargo.
-pub fn evaluate_filter(cond: &Condition, order: &dyn FilterFields, couriers: &[Courier]) -> bool {
+pub fn evaluate_filter(cond: &Condition, order: &dyn FilterFields, names: Names<'_>) -> bool {
     match cond {
-        Condition::Not(operand) => !evaluate_filter(operand, order, couriers),
-        Condition::And(operands) => operands.iter().all(|o| evaluate_filter(o, order, couriers)),
-        Condition::Or(operands) => operands.iter().any(|o| evaluate_filter(o, order, couriers)),
+        Condition::Not(operand) => !evaluate_filter(operand, order, names),
+        Condition::And(operands) => operands.iter().all(|o| evaluate_filter(o, order, names)),
+        Condition::Or(operands) => operands.iter().any(|o| evaluate_filter(o, order, names)),
         Condition::Text { field, op, value } if field == "courier" && *op != TextOp::Equals => {
             let code = order.courier();
-            !code.is_empty() && text_match(courier_name(couriers, code), *op, value)
+            !code.is_empty() && text_match(courier_name(names.couriers, code), *op, value)
         }
-        Condition::Text { field, op, value } => filter_text(order, field, |text| {
+        Condition::Text { field, op, value } => filter_text(order, field, names, |text| {
             field_text_match(field, text, *op, value)
         }),
-        Condition::Empty { field } => filter_text(order, field, |text| text.trim().is_empty()),
+        Condition::Empty { field } => {
+            filter_text(order, field, names, |text| text.trim().is_empty())
+        }
         Condition::Number { field, op, value } => match field.as_str() {
             "line_quantity" => order
                 .lines()
