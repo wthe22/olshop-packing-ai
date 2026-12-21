@@ -20,7 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Reminders](#reminders) | 0.11 | 4 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list, one row or two, in three date formats, waits for the owner's pick |
+| [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, waits for the owner's yes |
 | [Item name separators](#item-name-separators) | 0.11 | 1 | job | Moved from Settings to a section of Parse rules, 2026-12-21, not in an exe yet; its pictures wait for the owner's look |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
@@ -164,6 +164,17 @@ field two lines tall beside both.
   is deleted and added again.
 - The reviewer's pass: fixed, *Not found* under *Label* with an empty *Found*, × close to **Open**, a long
   note cut on a small screen, group names cut in A.
+
+Look 5 (2026-12-21), on those: *"nah i dont like the N days ago. i think showing day (mon tue wed ..) is still
+necessary, but maybe just the font makes it not aligned"*; *"for the label location, dont make the spacing too
+far. its ugly. just make them stick together"*; *"since the button says open, maybe the x button should also
+say delete"*.
+
+- Cause: looks. **D** goes on: the weekday back, with day, date and time each at its own place in the normal
+  font, a monospace one beside it to compare; the label's parts together; **Delete** as wide as **Open**.
+- The reviewer's pass: fixed, the found dates out of line with the created ones, *Label* over a date (now
+  *Found*, with *Label* under *Order ID*), *PDF deleted* wider than the buttons, the widest label close to the
+  notes. Found by the agent: the two rows apart beside a long note.
 
 ## Parse rules set in full
 
