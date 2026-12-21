@@ -108,13 +108,11 @@ The status block holds the handoffs since the last release, newest first. A rele
   are answered (D-APP-70, D-UI-53). `v0.11` goes into `main` once the owner has tried it.
 - **v0.11 is built on branch `v0.11`, in this checkout** (the owner's words of 2026-12-18: "do it here";
   "v0.10 is done, now it will be on v0.11"). The owner's words of 2026-12-17: "start a new branch for v0.11
-  dev", "schema change and major breaking stuffs should be v0.11". **Not started:** the reminders' file name
-  is open ("tbd").
-- **Next, once v0.10.0 is released: v0.11, reminders** ([v0.11-reminders.md](v0.11-reminders.md)). The
-  owner's words of 2026-12-17: "this will only be a plan for the future": nothing of it is built in a
-  v0.10 build. The owner chose a new file for the reminders, its name still open
-  ([Q-APP-30](../../software-design/questions/app.md)), and a reminder marked done when its order is saved
-  ([D-APP-66](../../software-design/decisions/reminders.md)).
+  dev", "schema change and major breaking stuffs should be v0.11".
+- **Next: v0.11.0-alpha.10, reminders and `app.toml`** ([v0.11-reminders.md](v0.11-reminders.md)), at the
+  owner's "build it after a9 is done" (2026-12-21), to the drawn proposal
+  ([D-APP-73, D-APP-74](../../software-design/decisions/reminders.md)). It comes before v0.11's first beta,
+  which waits for the owner's yes.
 - **v0.11 also: Search reads only what its filter needs** (the owner's words of 2026-12-18: "let it be at
   v0.11a"): no date's file read that cannot change what it finds; the date files' draft names what each
   filter reads ([day-toml-draft.md](../../reviews/day-toml-draft.md), *Who reads what*).

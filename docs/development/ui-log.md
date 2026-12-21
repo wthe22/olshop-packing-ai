@@ -20,6 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [Reminders](#reminders) | 0.11 | 1 | wish | Drawn and accepted 2026-12-21; being built in alpha.10 |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
 | [The logo question](#the-logo-question) | 0.11 | 0 | | Reworked 2026-12-18 after a walk from empty parse rules; the logo boxed and both logos' couriers named in alpha.2; waits for the owner's look |
@@ -42,6 +43,29 @@ a review. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## Reminders
+
+Drawn before anything was built, at *"show me the proposal. rework if its ugly"* (2026-12-21), from the
+owner's plan: *"fill in an order ID, then add notes to it. if the order is found, then it shows the reminder
+for that day. but reminders dont get removed automatically after its found. i prefer manual removal for now.
+but just marked that the order is found ... if its found, i need to see where its saved at"*. The agent's
+first drawing, with *Waiting* and a folded list of the saved ones, was dropped at these words, not shown.
+
+- The owner's: Order ID and notes; *Found* or *Not found*, with where; only the owner deletes; shown on the
+  day; `app.toml`; `found_date`; the delete setting moved there.
+- The agent's: a page in the title bar after Stats; one table, Not found first; the place in one column
+  (*Found Tue, 6 Oct 3-A p. 41*); a card on top of Sort; the line under its group PDF on the Day screen.
+
+The reviewer's pass on the drawing: fixed, *Not found* too faint, date, group and page in three columns (now
+one), two lines of the list lost after the save, no line drawn while it is edited.
+
+Look 1 (2026-12-21), on the drawing: *"use found_date. then i think date only isnt enough. how will you know
+which exact location the order is without more data? do you search at pages.csv or what?"*. Cause: words. The
+page said only that the date is kept, not how the place is found from it; it now shows the order's line of
+`pages.csv`. Then *"sure then. but if batch is reverted, will the reminder says not found again?"* (yes) and
+*"build it after a9 is done"*. The read goes on to Sort without waiting for **Continue**: the agent's
+pick, accepted with the drawing.
 
 ## Parse rules set in full
 

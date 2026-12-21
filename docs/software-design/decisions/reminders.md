@@ -1,18 +1,49 @@
-# Decisions: reminders
+# Decisions: reminders and `app.toml`
 
-## D-APP-66 — Reminders in a file of their own, marked done when their order is saved
+## D-APP-74 — `app.toml` in the data folder holds the app's settings on the data, and the reminders
 
-**Decision.** A reminder is an Order ID and its notes, for an order whose label is not printed or not made
-yet. The reminders are kept in a new file of the data folder, beside `config.toml`; its name is open
-([Q-APP-30](../questions/app.md)). A reminder whose order a batch holds is shown after the read, and after
-the save with the group PDF and the page its order is on. The save that writes its order marks it done with
-the date and batch; it stays listed as done until the owner deletes it.
+**Decision.**
+1. A new file `app.toml` in the data folder, beside `config.toml` and `parser.toml`, holds
+   `delete_output_pdfs_after_days` and the reminders ([D-APP-73](#d-app-73--reminders-found-or-not-found-until-the-owner-deletes-them)).
+   `config.toml` keeps the accounts and the sort rules.
+2. A setting that touches the data goes into `app.toml`; one that only touches the program (where its data
+   folder is, the theme) stays in `packing-app.toml` beside the program.
+3. **Migrate** of a `config.toml` of 1.x moves the number. Built in the alphas of v0.11, so `config.toml`
+   keeps 2.0 ([D-APP-67](versions.md)).
+
+**Why.** The owner's words (2026-12-21): "im thinking of putting it under data-dir/app.toml for now", of the
+reminders; then "move delete_output_pdfs_after_days to app.toml too". The rules files are the owner's to
+edit; what the app writes by itself stands apart from them.
+
+**Changes.** [D-APP-57](date-files.md)'s points 3 and 4: the number's file, and where a setting goes.
+
+**Applies to.** [data](../data/README.md), [config](../rules-file/config.md), [Settings](../ui/settings.md),
+[cleanup](../app/archive.md#cleaning-up).
+
+## D-APP-73 — Reminders: Found or Not found, until the owner deletes them
+
+**Decision.**
+1. A reminder is an Order ID and its notes, for an order whose label is not printed or not made yet. The
+   **Reminders** page in the title bar adds, edits and deletes them. Each line says **Not found**, or
+   **Found** with the date, the batch and group (*3-A*) and the page. Not found stands first. A reminder
+   leaves the list only when the owner deletes it.
+2. After a read, the reminders of the batch's orders stand on top of the Sort screen with their group. They
+   do not hold the read.
+3. After the save, each stands on the Day screen under the group PDF its label is in, with its page.
+4. Found means printed in a live batch. A reminder keeps `found_date` only; the batch, the group and the page
+   are read from that date's `pages.csv` when they are shown. An order not on that date any more (a revert,
+   an amend) is looked for again on the other dates, newest first, and is **Not found** when none has it.
 
 **Why.** The owner's words (2026-12-17): "use case: an existing order but with label not printed or not
-created yet. these labels needs attention. so after reading, these reminders should be shown"; "reminder {
-order_id, notes }"; "after save, reminder should be shown there too, order id, output group and page, then
-the notes". Asked where they are kept: "in a new file. name is to be decided". Asked when one is finished:
-marked done at save, the date and batch written into it.
+created yet. these labels needs attention. so after reading, these reminders should be shown"; "after save,
+reminder should be shown there too, order id, output group and page, then the notes". (2026-12-21): "if the
+order is found, then it shows the reminder for that day. but reminders dont get removed automatically after
+its found. i prefer manual removal for now. but just marked that the order is found. i need to know whether
+the order is found or not. if its found, i need to see where its saved at"; "use found_date"; and "sure
+then" to the drawn proposal. Only the date is stored because a batch number is given again after a revert,
+so a stored one could name a batch without the order; on the 31 migrated dates (21,710 orders) no order is
+printed in two places on one date. The date is stored so the list never reads every date.
 
-**Applies to.** The reminders file, the Sort screen, the file list after a read and the Day screen, once
-they are written into the design.
+**Replaces.** D-APP-66 (a reminder marked done with its date and batch), and answers Q-APP-30, the file.
+
+**Applies to.** The Reminders page, the Sort and Day screens, the save, once written into the design.
