@@ -1,6 +1,7 @@
 # Decisions: app — accounts
 
-D-APP-27, D-APP-29, D-APP-37, D-APP-58: accounts, an order's account, the summaries of one account. The other APP records are
+D-APP-27, D-APP-29, D-APP-37, D-APP-58, D-APP-75: accounts, an order's account, a shop typed as its labels
+print it and the phone of a label with no name, the summaries of one account. The other APP records are
 in [app.md](app.md) and [app-features.md](app-features.md). Where a record names a former question (`Q-…`),
 the owner chose that option.
 
@@ -53,6 +54,24 @@ label prints it.
 
 **Applies to.** [accounts](../app/accounts.md#the-account-of-an-order), [New batch](../ui/new-batch.md#the-shop-prompt),
 [02 Read](../workflow/02-read.md), [files](../data/files.md), [conditions](../rules-file/conditions.md).
+
+## D-APP-75 — A shop is typed only as its labels print it; a label with no name is its phone's
+
+**Decision.** The shop prompt's shop is a box that starts on the name read. A name read wrong is typed over;
+**Save** refuses a text its labels do not print and writes nothing. A label that prints no name after
+`Pengirim` is read by the shop's phone printed whole under the caption, and an account lists that phone as a
+shop in `config.toml`, a text like any shop: no file changes its shape. A listed phone finds only labels that
+print no name. A shop typed freely and kept on its orders by hand is not done.
+
+**Why.** The owner's words (2026-12-22), on a label with no shop name read as *"an Kilat"*: *"we need a way to
+manually enter this"* and *"or maybe shop detection from phone number might be possible, since shop's phone
+number is fully exposed"*. Of the two answers asked, A (a box that takes what the labels print, and the
+phone) and B (any typed name, a shop given by hand kept per order: a change of `pages.csv`, not in a beta),
+the owner saw A drawn and said *"sure"*. A phone found on labels that print a name would send one shop's
+labels to another account where two shops print one phone.
+
+**Applies to.** [accounts](../app/accounts.md#the-account-of-an-order), [reading](../labels/reading.md#the-sender),
+[New batch](../ui/new-batch.md#the-shop-prompt), [Shops](../ui/shops.md).
 
 ## D-APP-29 — One account's summary is made on request; a summary is opened, not printed in the app
 

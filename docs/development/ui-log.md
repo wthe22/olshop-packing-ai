@@ -20,7 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 0 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; waits for the owner's look |
+| [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
 | [Item name separators](#item-name-separators) | 0.11 | 3 | job | On the page **Shops** (was Accounts), a tab each for *Accounts* and *Item names*: accepted 2026-12-21, in alpha.14 |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
@@ -74,6 +74,13 @@ The reviewer's pass on the dev build, at 1920 × 1000, 1536 × 800 and 1093 × 5
 - Kept, as the label profile form: *Shops* a heading across the form with its boxes under it, and the typed
   **+ Add shop**; the sticky foot over the last line until it is scrolled to, as on Parse rules. Kept: the
   refusal above the buttons, as the dialog's other refusals, and the account list by account names.
+
+Look 1 (2026-12-22), on the pictures of the dev build: *"sure"*. Built in 0.11.0-beta.2; the stored part, a
+phone listed as a shop and a shop only as its labels print it, is
+[D-APP-75](../software-design/decisions/accounts.md). The reviewer's notes outside the task were passed on as
+they stood (a **Save** that is off looking like one that is on in dark; the Shops and Parse rules panels at
+full height with few rows; two shops of one account a letter apart; **Fix** far from its words on one
+problem line), with no answer yet.
 
 ## Item name separators
 

@@ -129,7 +129,7 @@ try {
   // another courier. With no account yet, each shop starts on a new account of its own.
   await until(shows("orders from a shop with no account"));
   await click("Fix");
-  await until(shows("Which account are"));
+  await until(shows("Which account"));
   await wait(400);
   await picture("10-shop-prompt.png");
   await click("Save", '[role="dialog"] button');
@@ -149,7 +149,7 @@ try {
   await click("Close", '[role="dialog"] button');
   // The other shop, of the last file, has a problem line of its own: the last one.
   await run(`[...document.querySelectorAll("main button")].filter((b) => b.textContent.trim() === "Fix").at(-1).click()`);
-  await until(shows("Which account are"));
+  await until(shows("Which account"));
   await run(`(() => {
     const list = document.querySelector('[role="dialog"] select');
     list.selectedIndex = [...list.options].findIndex((option) => option.textContent.trim() === "New account");

@@ -9,16 +9,17 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-22)
 
-- **Handoff of 2026-12-22 (latest) — a shop typed in the shop prompt, the phone, and Accounts as View /
-  Edit: pictures to look at, not built.** At the owner's label with no shop name (*"the parsed shop name is
-  "an Kilat", which is wrong"*, *"we need a way to manually enter this"*, *"shop detection from phone number"*,
-  *"like parse rules courier page. with view/edit mode"*) and *"let me see how you design a"*. In the code on
-  `v0.11`, unbuilt: the caption found as a word (the reading fault); a label that prints no name read by its
-  phone; the shop prompt's shop in a box, refused when its labels do not print it, the label page beside it;
-  the Accounts tab as Parse rules' couriers ([UI log](../ui-log.md#the-shop-typed-and-accounts-as-view--edit),
-  [new-batch](../../software-design/ui/new-batch.md#the-shop-prompt), [Shops](../../software-design/ui/shops.md)).
-  The owner's answers go in chat: a yes builds `0.11.0-beta.2` with a CHANGELOG entry and the guide's
-  pictures; a change is drawn again.
+- **Handoff of 2026-12-22 (latest) — v0.11.0-beta.2: a shop typed in the shop prompt, the phone, and
+  Accounts as View / Edit.** At the owner's label with no shop name (*"the parsed shop name is "an Kilat",
+  which is wrong"*, *"we need a way to manually enter this"*, *"shop detection from phone number"*, *"like
+  parse rules courier page. with view/edit mode"*), drawn and answered *"sure"*
+  ([UI log](../ui-log.md#the-shop-typed-and-accounts-as-view--edit),
+  [D-APP-75](../../software-design/decisions/accounts.md)). The caption is found as a word, so a receiver's
+  *Pengiriman …* is no longer the shop; a label that prints no name is read by its phone, and a listed phone
+  finds only such labels; the shop prompt shows the label and takes a shop as the label prints it; Shops ›
+  Accounts has **View** and **Edit**. The label is in `samples/` and `samples/cases`. What to try:
+  `Packing-v0.11.0-beta.2.7z` (or `var/Packing.exe`) on a copy of the data folder: read the new label,
+  **Fix**, choose its account; read it again (no question); on Shops › Accounts, **Edit** an account.
 - **Handoff of 2026-12-21 — v0.11.0-beta.1: the first beta.** The owner's words, on the pictures of
   the units at the right of Stats and Summary: *"Build the beta"* ([UI log](../ui-log.md#stats-the-shares),
   look 2). From it on no saved file changes its shape

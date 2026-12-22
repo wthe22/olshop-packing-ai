@@ -45,6 +45,18 @@ with the code:
 - `app.toml` 1 since 0.11.0-alpha.10
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-beta.2 — 2026-12-22
+
+### Reading labels
+- [Fixed] A label with no shop name no longer takes the receiver's words
+  Its shop is the phone printed under Pengirim. A phone listed as a shop counts only for labels that print no shop name.
+- [Improved] The account question shows the label, and its shop can be typed
+  A shop read wrong is typed over as the label prints it. A text the labels do not print is refused, and nothing is saved.
+
+### Shops
+- [Changed] Accounts has View and Edit, as Parse rules' couriers
+  View is one table of the accounts and their shops. Edit opens one account beside the list of all; Save writes that account, and Delete asks first.
+
 ## 0.11.0-beta.1 — 2026-12-21
 
 ### Batch and day summary
