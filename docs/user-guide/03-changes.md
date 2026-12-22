@@ -126,17 +126,19 @@ Four example filters (more in [the rules file](../software-design/rules-file/con
 unsaved changes asks first. An account's orders are on the
 [Stats](05-search.md#how-much-was-packed-over-several-dates-stats) page, with that account chosen.
 
-**Accounts** is a row for each account: its name, and its shops, the names its labels are sent by. Type in the
-boxes, then **Save** writes everything together; **Reset** puts it back.
+**Accounts** shows a row for each account: its name, and its shops, the sender's names (or phones) its labels
+are sent by. **Edit**, at the right, opens the first account's form beside the list of every account; a press
+on another opens it. Type in the boxes, then **Save** writes that account; **Reset** puts it back; **View** (or
+`Esc`) shows the table again.
 
-- **+ New account** adds a row. With no account yet, the first read of labels asks
+- **+ New account**, under the list, opens an empty form. With no account yet, the first read of labels asks
   ([The shop prompt](02-a-day.md#the-shop-prompt)).
 - **A new name** counts for the orders saved before too: an order's account is always the one that lists its
   shop now.
-- **+ Add shop** adds a shop and **×** takes one off. A name that is taken, or a shop listed twice, is told
-  under its box and **Save** stays off.
-- **Delete** takes the account off, and **Save** asks first: its saved orders go under **No account**, where
-  Search still finds them; its shops are asked about again at the next read.
+- **+ Add shop** adds a shop and **×** takes one off. A name that is taken, or a shop listed twice or by
+  another account, is told under its box and **Save** stays off.
+- **Delete** asks first, then takes the account off: its saved orders go under **No account**, where Search
+  still finds them; its shops are asked about again at the next read.
 
 **Item names** lists the separators an item's name is cut at, for every shop: with `" | "`, *Spion Beat | Kaca
 Spion* is shown as *Spion Beat*. The spaces count, so `" / "` leaves *1/2* whole. The saved orders keep the whole

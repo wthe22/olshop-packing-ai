@@ -5,7 +5,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::label::SenderText;
+use crate::label::Sender;
 use crate::sorting::default_file_name;
 
 /// An account name is at most this many characters.
@@ -185,7 +185,7 @@ pub fn edited_accounts(
 }
 
 /// The account whose listed shop a label shows: the longest name found, then the one listed first.
-pub fn account_of(sender: &SenderText, accounts: &[Account]) -> Option<OrderAccount> {
+pub fn account_of(sender: &Sender, accounts: &[Account]) -> Option<OrderAccount> {
     let mut found: Option<(usize, &Account, &String)> = None;
     for account in accounts {
         for shop in &account.shops {

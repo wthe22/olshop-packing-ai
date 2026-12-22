@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 
 use crate::accounts::{Account, NO_ACCOUNT, OrderAccount, account_of, same_shop};
-use crate::copies::Copy;
+use crate::copies::{Copy, PageAt};
 use crate::ids::OrderId;
 
 /// A sender no account lists, one per name read (spaces and upper and lower case ignored).
@@ -15,6 +15,8 @@ pub struct ShopQuestion {
     pub orders: usize,
     /// The inputs that hold them, by their place in the reading order.
     pub inputs: Vec<usize>,
+    /// The first page of its first order, shown beside its row.
+    pub at: PageAt,
 }
 
 /// Give every copy its account: the one that lists the shop on its label; [`NO_ACCOUNT`] for a label
@@ -22,13 +24,25 @@ pub struct ShopQuestion {
 pub fn assign_accounts(copies: &mut [Copy], accounts: &[Account]) {
     for copy in copies {
         copy.account = match &copy.sender {
-            Some(sender) => account_of(&sender.text, accounts),
+            Some(sender) => account_of(sender, accounts),
             None => Some(OrderAccount {
                 account: NO_ACCOUNT.to_string(),
                 shop: None,
             }),
         };
     }
+}
+
+/// Whether every label of the question `read` is found by `shop` ([`crate::label::Sender::shows`]),
+/// so a shop the owner types in place of the name read finds its labels: their name or a part of
+/// it, or the phone of a label that prints no name.
+pub fn labels_print(copies: &[Copy], read: &str, shop: &str) -> bool {
+    copies
+        .iter()
+        .filter(|copy| copy.account.is_none())
+        .filter_map(|copy| copy.sender.as_ref())
+        .filter(|sender| same_shop(&sender.name, read))
+        .all(|sender| sender.shows(shop))
 }
 
 /// The senders of the copies with no account, by the order first read.
@@ -48,6 +62,7 @@ pub fn account_questions(copies: &[Copy]) -> Vec<ShopQuestion> {
                     name: sender.name.clone(),
                     orders: 0,
                     inputs: Vec::new(),
+                    at: copy.first_page(),
                 };
                 shops.push((question, BTreeSet::new()));
                 shops.len() - 1

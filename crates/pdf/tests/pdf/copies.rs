@@ -160,10 +160,12 @@ fn the_repeat_inputs_ask_about_the_shop_no_account_lists() {
         .map(|copy| copy["input"].as_u64().unwrap() as usize)
         .collect();
     inputs.dedup();
+    let first = copies.iter().find(|copy| copy.account.is_none());
     let want = ShopQuestion {
         name: "Toko Lain".into(),
         orders: other.len(),
         inputs,
+        at: first.expect("a Toko Lain order").first_page(),
     };
     let questions = account_questions(&copies);
     assert_eq!(questions, [want]);

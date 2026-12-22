@@ -10,7 +10,9 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::Sender;
 
-use packing_engine::account_questions::{ShopQuestion, account_questions, assign_accounts};
+use packing_engine::account_questions::{
+    ShopQuestion, account_questions, assign_accounts, labels_print,
+};
 use packing_engine::accounts::Account;
 use packing_engine::batch_record::{read_findings, saved_orders};
 use packing_engine::copies::{Copy, Given, LeftOutPage, PageAt, read_copies};
@@ -76,6 +78,11 @@ impl Draft {
     /// The shop prompt's questions: the copies that have no account yet.
     pub fn account_questions(&self) -> Vec<ShopQuestion> {
         account_questions(&self.copies)
+    }
+
+    /// Whether every label of the shop prompt's question `read` prints `shop`.
+    pub fn labels_print(&self, read: &str, shop: &str) -> bool {
+        labels_print(&self.copies, read, shop)
     }
 
     /// Match the copies again with `accounts`, the prompt's shops written into them.

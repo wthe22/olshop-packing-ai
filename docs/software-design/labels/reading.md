@@ -106,33 +106,42 @@ The slip is read by text position, not by reading order: each text run of the pa
 ## The sender
 
 Read for an order's account ([accounts](../app/accounts.md#the-account-of-an-order)); `pages.csv` keeps the
-shop name found, not the text.
-Every style prints it with the caption `Pengirim` (`Pengirim :` or `Pengirim:`), in one of four places:
+shop found, not the text.
+Every style prints it with the caption `Pengirim` (`Pengirim :`, `Pengirim:`, or alone over the name), a word of
+its own: never inside another word, such as a receiver's `Pengiriman Kilat`. The name is in one of four places:
 
 | Style | Where the name is |
 |---|---|
 | J&T Express, SiCepat, IDX, J&T Cargo, JNE | Right of the caption on its baseline, or in the caption's own run |
 | Anteraja | Under the caption, about 11 pt lower |
 | Instant service | After the caption in its line of the page text (its run comes before the caption's) |
-| Shopee-style | Right of the caption on its baseline, a run of its own |
+| Shopee-style | Right of the caption on its baseline, a run of its own; the shop's phone, printed whole on some, on the line under it |
 
 - **The text looked in**: the caption's line of the page text, the caption's own run (JNE prints
-  `Pengirim :` and the name as one run, while its page text holds the caption alone), and the runs right
+  `Pengirim :` and the name as one run, while its page text holds the caption alone), the runs right
   of the caption on its baseline (±3 pt) or under it (to 12 pt lower, about its x).
 - **A match**: a listed name, spaces and upper and lower case taken out of both, is found in that text with
   its spaces taken out. The page text's spaces are not reliable (`Tok o Cont oh`), and a digit of the
   vertical tracking ID can stick to the name's run (`TokoContoh7`), so a name is found inside the text, not
-  compared with it.
+  compared with it. A listed **phone** (`62` or `08` and digits, 10 to 14 in all, spaces and a `+` aside) is
+  never looked for in the text: it is found only where it is the name read, on a label that prints no
+  name. One phone printed by several shops so never sends a named shop's labels to the account that lists
+  the phone.
 - **The name read**, shown by the shop prompt for a sender no account lists and saved as the order's shop
   when the prompt is skipped: the runs right of the caption on
   its baseline up to a run of one word with six digits or more (a phone number, or the tracking number the
   Shopee-style label prints there), else those under it, else the caption's line of the page text after the
   caption; taken up to a phone number (`(+62)`, `+62`, digits with `*`) or the next caption (a word and
-  `:`), a digit stuck to its end taken off, trimmed. Its spaces may be wrong (`Tok o Cont oh`); a match takes spaces out, so it is
-  written as read and still finds those labels, and the Shops page can put it right.
+  `:`), a digit stuck to its end taken off, trimmed. With no name there, **the shop's phone** printed whole on
+  the line under the caption (to 20 pt lower, from the caption's x to 60 pt right of it), as its digits: a
+  run of only a phone, a `+` before it dropped; a masked phone (`(+62)88*******13`) is no phone. Its
+  spaces may be wrong (`Tok o Cont oh`); a match takes spaces out, so it is
+  written as read and still finds those labels. A name read wrong is put right in the
+  [shop prompt](../ui/new-batch.md#the-shop-prompt) or on the Shops page, as its labels print it.
 - The Shopee-style label can print a long name cut short (`Toko Conto`): it is asked about once, and from
   then on the longest listed name found wins.
-- **No caption** on the copy's first page: the copy has **no sender**.
+- **No caption** on the copy's first page, or nothing read after it (no name and no phone): the copy has **no
+  sender**.
 
 ## The receiver's area
 

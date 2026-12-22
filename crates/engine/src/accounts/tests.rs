@@ -9,7 +9,7 @@ fn account(name: &str, shops: &[&str]) -> Account {
     }
 }
 
-fn sender(line: &str) -> SenderText {
+fn sender(line: &str) -> Sender {
     let page = PageText {
         text: line.to_string(),
         runs: vec![Run {
@@ -20,7 +20,7 @@ fn sender(line: &str) -> SenderText {
         }],
         ..PageText::default()
     };
-    find_sender(&page).expect("a caption").text
+    find_sender(&page).expect("a caption")
 }
 
 #[test]

@@ -26,7 +26,12 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
     let shown = serde_json::to_value(read(&state)).unwrap();
     let prompt = json!({
         "accounts": ["Toko Contoh"],
-        "shops": [{"name": "Toko Lain", "orders": 1, "files": [1]}],
+        "shops": [{
+            "name": "Toko Lain",
+            "orders": 1,
+            "files": [1],
+            "at": {"input": 1, "page": 2},
+        }],
     });
     assert_eq!(shown["shops"], prompt);
     assert_eq!(
@@ -35,17 +40,20 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
         "a shop not answered yet is named as read"
     );
 
-    let answer = |account: Value| {
+    let answer_as = |shop: &str, account: Value| {
         let answer = json!({
-            "shops": [{"read": "Toko Lain", "account": account}],
+            "shops": [{"read": "Toko Lain", "shop": shop, "account": account}],
         });
         answer_shop(&state, &serde_json::from_value(answer).unwrap())
     };
+    let answer = |account: Value| answer_as("Toko Lain", account);
     let to_contoh = json!({"listed": "Toko Contoh"});
     let refusals = [
         answer(json!({"new": "toko contoh"})),
         answer(json!({"new": "No Account"})),
         answer(json!({"listed": "Toko Tiada"})),
+        answer_as(" Toko Tiada ", to_contoh.clone()),
+        answer_as("", to_contoh.clone()),
     ];
     let refusals: Vec<String> = refusals.into_iter().map(|r| r.err().unwrap()).collect();
     assert_eq!(
@@ -54,6 +62,8 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
             "Toko Lain: another account has that name.",
             "Toko Lain: another account has that name.",
             "Toko Lain: there is no account by that name.",
+            "Toko Tiada is not on its labels: type the sender as the label prints it.",
+            " is not on its labels: type the sender as the label prints it.",
         ]
     );
     assert_eq!(settings::accounts(program.path()).unwrap(), [contoh()]);
@@ -68,11 +78,12 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
         [contoh(), lain]
     );
 
+    // A part of the name its labels print, typed in place of the name read.
     listed(vec![contoh()]);
     read(&state);
-    let shown = serde_json::to_value(answer(to_contoh).unwrap()).unwrap();
+    let shown = serde_json::to_value(answer_as(" Lain ", to_contoh).unwrap()).unwrap();
     assert_eq!(shown["shops"]["shops"], json!([]));
-    let written = account("Toko Contoh", &["Toko Contoh", "Toko Lain"]);
+    let written = account("Toko Contoh", &["Toko Contoh", "Lain"]);
     assert_eq!(settings::accounts(program.path()).unwrap(), [written]);
     let text = fs::read_to_string(program.path().join("data").join(CONFIG_FILE)).unwrap();
     assert!(text.contains("[[accounts]]"), "{text}");

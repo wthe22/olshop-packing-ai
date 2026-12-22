@@ -7,35 +7,34 @@ export const shopsPageTexts = {
 
   // The tabs, then the line under them.
   accounts: "Accounts",
-  accountsHint: "A shop is the sender's name on the label. Its orders go to its account.",
+  accountsHint: "A shop is the sender's name as the label prints it, or the phone when it prints no name. Its orders go to its account.",
   itemNames: "Item names",
   itemNamesHint: 'Every shop\'s item names are cut at a separator: "Spion Beat | Kaca Spion" is shown as "Spion Beat".',
 
   accountHead: "Account",
   shopsHead: "Shops",
   none: "No accounts yet. The first read of labels asks which account each shop belongs to.",
-  // Each box, read by a screen reader, and what an empty one says.
+  // **+ New account** under the list beside the form, and what the form is titled while it is open.
+  newOne: "New account",
+  // An account's form: its name, then its shops, a box each.
+  name: "Name",
+  shopsHint: "The sender's name as its labels print it, or the phone when they print no name.",
+  // Each box, read by a screen reader.
   accountName: "Account name",
-  shopName: "Shop name",
+  shopName: "Shop",
   removeShop: "Remove",
   addShop: "+ Add shop",
   delete: "Delete",
-  // The same button, read by a screen reader.
-  deleteOne: (name: string) => `Delete ${name}`,
-  newAccount: "+ New account",
   renamed: "Its saved orders move with it.",
   // Under a box, **Save** off meanwhile.
   noName: "An account needs a name.",
   nameTaken: "Another account has this name.",
   twice: "This shop is listed twice.",
-  other: (account: string) => `${account} already lists this shop.`,
-  // At **Save**, before anything is written.
-  askDelete: (names: string[]): Question => ({
-    title: names.length === 1 ? `Delete account ${names[0]}?` : `Delete ${names.length} accounts?`,
-    body:
-      names.length === 1
-        ? "Its shops are asked about again at the next read. Its saved orders go under No account."
-        : `${names.join(", ")}. Their shops are asked about again at the next read. Their saved orders go under No account.`,
+  other: (account: string) => `${account} lists this shop: take it off there first.`,
+  // **Delete**, before anything is written.
+  askDelete: (name: string): Question => ({
+    title: `Delete account ${name}?`,
+    body: "Its shops are asked about again at the next read. Its saved orders go under No account.",
     ok: "Delete",
   }),
 

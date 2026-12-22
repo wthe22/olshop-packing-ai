@@ -96,8 +96,12 @@ export const texts = {
   reminders: remindersTexts,
 
   shops: {
-    title: "Which account are these orders for?",
-    intro: "A shop is remembered with its account.",
+    title: (orders: number) => (orders === 1 ? "Which account is this order for?" : "Which account are these orders for?"),
+    intro: "A shop is the sender's name as its labels print it, or the phone when they print no name. It is remembered with its account.",
+    // The shop's box, its name for a screen reader, and the name read under it once it is changed.
+    shop: "Shop",
+    shopOf: (read: string) => `Shop read as ${read}`,
+    read: (name: string) => `Read as ${name}`,
     orders: (n: number) => count(n, "order", "orders"),
     choose: "Choose an account",
     newAccount: "New account",

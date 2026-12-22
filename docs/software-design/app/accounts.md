@@ -8,7 +8,7 @@ together ([data](../data/README.md#the-files)): a batch may hold the orders of s
 | Word | Meaning |
 |---|---|
 | **Account** | A name and the shop names its labels are sent by, in `config.toml` |
-| **Shop** | A name an account lists, as the label prints it after `Pengirim` ([reading](../labels/reading.md#the-sender)) |
+| **Shop** | A text an account lists, as the label prints it after `Pengirim`: the sender's name, or its phone where a label prints it whole and no name ([reading](../labels/reading.md#the-sender)) |
 | **Date** | A calendar date of the data folder: one folder with its six files, inputs and outputs |
 
 ## What a date holds for all accounts
@@ -49,8 +49,9 @@ shops = ["Toko Beta"]
 
 ## The account of an order
 
-- A copy's **shop** is the listed name found in the sender of its first page, spaces and upper and lower case
-  ignored ([reading](../labels/reading.md#the-sender)). When several listed names are found, the longest
+- A copy's **shop** is the listed shop found in the sender of its first page, spaces and upper and lower case
+  ignored ([reading](../labels/reading.md#the-sender)): a name, or the phone of a label that prints no name
+  (a phone finds no label that prints a name). When several listed names are found, the longest
   wins (`Toko Alfa Official` before `Toko Alfa`), then the one listed first. Its **account** is the account
   that lists that shop in `config.toml` now: not stored, looked up wherever an order is shown, counted,
   filtered or summarised ([files](../data/files.md)).
@@ -61,10 +62,12 @@ shops = ["Toko Beta"]
   renamed or deleted, and no account can take its name; Search, the counts and the summaries show it like
   any account, and only while it has orders.
 - **A sender no account lists** is asked about before the plan, once per name: an account, or **New
-  account**, named after the shop unless the owner types another name. The answer is written into the accounts file at once, so the name is
-  asked about once ever ([New batch](../ui/new-batch.md#the-shop-prompt)).
-- **A label with no sender** (no `Pengirim` caption) is not asked about: its order has no shop and is under
-  **No account**.
+  account**, named after the shop unless the owner types another name. The shop itself may be typed over, to
+  put right a name read wrong, but only as its labels print it: a shop is found only in what its labels print.
+  The answer is written into the accounts file at once, so the name is asked about once ever
+  ([New batch](../ui/new-batch.md#the-shop-prompt)).
+- **A label with no sender** (no `Pengirim` caption, or no name and no phone after it) is not asked about: its
+  order has no shop and is under **No account**.
 - **Skip** on the shop prompt goes on to the plan and writes nothing: those orders are under **No account**,
   their shop kept in `pages.csv` as read. Listing that shop in an account later moves them to it; it is
   asked about again at the next read ([D-APP-58](../decisions/accounts.md)).

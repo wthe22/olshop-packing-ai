@@ -377,28 +377,39 @@ With several, **Back** stands under the last row.
 ## The shop prompt
 
 An order's account is its shop's ([accounts](../app/accounts.md#the-account-of-an-order)). The **Fix** of
-*orders from a shop with no account* asks one question with a row for each shop name no account has, each
-with one list ([D-APP-37](../decisions/accounts.md)):
+*orders from a shop with no account* asks one question with a row for each shop name no account has, its
+shop in a box and one list ([D-APP-37](../decisions/accounts.md)), the label page of a row at its left:
 
 ```
-┌──────────────────────────────────────────────────────────────────────────────┐
-│  Which account are these orders for?                                         │
-│  A shop is remembered with its account.                                      │
-│  ──────────────────────────────────────────────────────────────────────────  │
-│  Toko Gamma                                  12 orders   [New account     ▾] │
-│                                                          [Toko Gamma       ] │
-│                                                              [Close] [Save]  │
-└──────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  Which account are these orders for?                                                 │
+│  ┌────────────┐  A shop is the sender's name as its labels print it, or the phone     │
+│  │ the label  │  when they print no name. It is remembered with its account.         │
+│  │ page of    │  ──────────────────────────────────────────────────────────────────  │
+│  │ the row    │ ▌[Toko Gamma                 ]  12 orders  [New account          ▾]  │
+│  │ marked     │ ▌                                          [Toko Gamma            ]  │
+│  │            │  ──────────────────────────────────────────────────────────────────  │
+│  │            │  [6280000000001              ]   1 order   [Choose an account    ▾]  │
+│  │            │                                                     [Close] [Save]   │
+│  └────────────┘                                                                      │
+└──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+- **The label page** at the left is the first page of a row's first order, so what to type is in sight: the
+  first row's when the question opens, then the row last entered. With more than one row, that row is marked
+  by the bar at its left. The title follows the count: *Which account is this order for?* for one order.
 - **The list** of every row: the accounts, the new accounts other rows of the question name (*New: Toko
   Gamma*), and **New account**, which shows a box for the new account's name under the list.
-- **A shop**: one row per distinct name read ([reading](../labels/reading.md#the-sender)), shown as read
-  (not editable), with its orders. **New account** starts on the shop's name. **Save** writes every shop
-  into `config.toml` with its account, so it is never asked again; a shop another copy of the app listed
-  meanwhile keeps that account.
+- **A shop**: one row per distinct name read ([reading](../labels/reading.md#the-sender)), with its orders.
+  Its box starts on the name read, or on the shop's phone where its labels print no name; a name read wrong is
+  typed over as its labels print it, *Read as an Kilat* under the box while it differs. A phone is the shop
+  only of labels that print no name ([reading](../labels/reading.md#the-sender)). **New account** starts
+  on the shop in the box. **Save** writes every shop into `config.toml` with its account, so it is never asked
+  again; a shop another copy of the app listed meanwhile keeps that account. A shop its labels do not print
+  is refused above the buttons (*Toko Tiada is not on its labels: type the sender as the label prints it.*)
+  and nothing is written: it would find none of them.
 - **Where a row starts**: with no account yet, a shop on **New account** with its name.
-- **Save** is off until every row has an account and every new account a name; a name refused
+- **Save** is off until every row has a shop and an account and every new account a name; a name refused
   ([accounts › Names](../app/accounts.md#names)) is said above the buttons. **Close** (and `Esc`) writes
   nothing: the problem stays, and **Ignore and continue** saves those orders under **No account**, their
   shop saved as read, asked about again at the next batch ([D-APP-58](../decisions/accounts.md)).

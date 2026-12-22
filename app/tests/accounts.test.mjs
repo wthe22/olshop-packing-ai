@@ -40,20 +40,24 @@ test("the account question needs an account on every row and answers by row", ()
   assert.equal(canContinue(rows), true);
   assert.deepEqual(shopAnswer(rows), {
     shops: [
-      { read: "Toko Gamma", account: { new: "Toko Gamma" } },
-      { read: "Toko Delta", account: { listed: "Toko Gamma" } },
+      { read: "Toko Gamma", shop: "Toko Gamma", account: { new: "Toko Gamma" } },
+      { read: "Toko Delta", shop: "Toko Delta", account: { listed: "Toko Gamma" } },
     ],
   });
 
   gamma.choice = { kind: "new", name: "  " };
   assert.equal(canContinue(rows), false, "a new account needs a name");
   gamma.choice = choiceOf(gamma, "listed:Toko Alfa");
+  delta.shop = " Delta ";
   assert.deepEqual(shopAnswer(rows), {
     shops: [
-      { read: "Toko Gamma", account: { listed: "Toko Alfa" } },
-      { read: "Toko Delta", account: { listed: "Toko Alfa" } },
+      { read: "Toko Gamma", shop: "Toko Gamma", account: { listed: "Toko Alfa" } },
+      { read: "Toko Delta", shop: "Delta", account: { listed: "Toko Alfa" } },
     ],
-  });
+  }, "a shop typed in place of the name read is answered as typed, the row still known by the name read");
+  assert.deepEqual(choiceOf(delta, "new"), { kind: "new", name: "Delta" }, "a new account starts on the shop typed");
+  delta.shop = "  ";
+  assert.equal(canContinue(rows), false, "a row needs a shop");
 
   const fresh = accountRows({ ...view, accounts: [] });
   assert.deepEqual(fresh[0].choice, { kind: "new", name: "Toko Gamma" }, "no account yet: a new one");

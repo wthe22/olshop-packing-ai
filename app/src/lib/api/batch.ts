@@ -4,7 +4,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type { InputFile } from "../inputView";
-import type { QuestionsView, ReportView } from "./read";
+import type { PageAt, QuestionsView, ReportView } from "./read";
 import type { ContentRun } from "./summary";
 
 // One chosen label file as *New batch* shows it.
@@ -205,20 +205,22 @@ export interface ShopPromptView {
   shops: ShopRowView[];
 }
 
-// A shop name no account has: the name as first read, its orders, and the input PDFs holding them by
-// their place in the reading order (from 0).
+// A shop name no account has: the name as first read, its orders, the input PDFs holding them by
+// their place in the reading order (from 0), and the first page of its first order.
 export interface ShopRowView {
   name: string;
   orders: number;
   files: number[];
+  at: PageAt;
 }
 
 // Where the owner puts a shop: an account already listed, or a new one by this name.
 export type ShopAccount = { listed: string } | { new: string };
 
-// *Continue*: every row's answer.
+// *Continue*: every row's answer: the name read, the shop as the owner leaves it (the name read, or
+// text its labels print in place of a name read wrong), and its account.
 export interface ShopAnswer {
-  shops: { read: string; account: ShopAccount }[];
+  shops: { read: string; shop: string; account: ShopAccount }[];
 }
 
 // A repeated order, as the file list shows it after a read. Copies that print the same keep the

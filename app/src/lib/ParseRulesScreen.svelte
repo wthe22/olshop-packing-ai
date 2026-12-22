@@ -131,7 +131,7 @@
           {/key}
         </div>
       {:else}
-        <div class="card">
+        <div class="view-table">
           <table>
             <thead>
               <tr><th>{t.courierHead}</th><th>{courierWords.courierId}</th><th>{t.profilesHead}</th></tr>
@@ -147,7 +147,7 @@
                         class="chip"
                         class:off={!profile.enabled}
                         title={profile.enabled ? undefined : t.disabled}>{profile.name}</span
-                      >{:else}<span class="muted">{t.none}</span>{/each}
+                      >{:else}<span class="no-chip">{t.none}</span>{/each}
                   </td>
                 </tr>
               {/each}
@@ -284,7 +284,7 @@
     margin: 0;
   }
 
-  /* A table in one box, as Check data and Cleanup. */
+  /* The not-couriers row in a box of its own, as Check data and Cleanup. */
   .card {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -292,83 +292,9 @@
     box-shadow: var(--shadow);
   }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  /* The column heads of the Plan screen. */
-  th {
-    padding: 0.4rem 1rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-align: left;
-    text-transform: uppercase;
-  }
-
-  th:first-child {
-    border-top-left-radius: var(--radius-lg);
-  }
-
-  th:last-child {
-    border-top-right-radius: var(--radius-lg);
-  }
-
-  td {
-    padding: 0.3rem 1rem;
-    border-top: 1px solid var(--border-soft);
-  }
-
-  tbody tr:first-child td {
-    border-top: none;
-  }
-
-  /* The name is what the eye looks for: kept on one line, its column as wide as the longest. */
-  td.name {
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
   /* The ID, as written in the file and in a sort rule's text: on one line, as wide as the longest. */
   td.id {
     white-space: nowrap;
-  }
-
-  /* The last column takes the free width. */
-  td.wide {
-    width: 100%;
-  }
-
-  .muted {
-    color: var(--text-faint);
-  }
-
-  /* *None* in a chip's place takes a chip's height, so every row stands alike. */
-  .wide .muted {
-    display: inline-block;
-    margin: 0.1rem 0;
-    border: 1px solid transparent;
-  }
-
-  /* A profile's name in a courier's row, a box each, so a comma in a name reads as part of it. */
-  .chip {
-    display: inline-block;
-    margin: 0.1rem 0.35rem 0.1rem 0;
-    padding: 0 0.45rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface-2);
-  }
-
-  /* A profile that is off: greyed, *Disabled* on hover and beside its name on its own tab. */
-  .chip.off {
-    border-style: dashed;
-    background: none;
-    color: var(--text-faint);
   }
 
   /* One setting: its name and line at the left, its button at the right, as Settings' rows. */

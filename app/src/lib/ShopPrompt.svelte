@@ -1,12 +1,16 @@
 <script lang="ts">
   // The account question, the Fix of the orders from a shop with no account: one row per shop name no
-  // account has, each with one list (`shopPrompt.ts`). *New account* shows a box for its name.
-  // **Close** (also Esc, the caller's) writes nothing; **Save** writes the answers.
+  // account has, the shop in a box to put right a name read wrong (the name read under it while it
+  // differs), each with one list (`shopPrompt.ts`). *New account* shows a box for its name. The label
+  // page of the row last entered stands at the left, the first row's at first, so what to type is in
+  // sight; with more than one row, that row is marked.
+  // **Close** (also Esc, the caller's) writes nothing; **Save** writes the answers, or says why not.
   import { untrack } from "svelte";
   import type { ShopAnswer, ShopPromptView } from "./api/batch";
   import { accountRows, canContinue, choiceOf, listOf, shopAnswer, valueOf, type AccountRow } from "./shopPrompt";
   import { texts } from "../texts";
   import Dialog from "./Dialog.svelte";
+  import QuestionPage from "./QuestionPage.svelte";
 
   let {
     prompt,
@@ -25,8 +29,11 @@
   let rows = $state<AccountRow[]>(untrack(() => accountRows(prompt)));
   let refused = $state<string | null>(null);
   let busy = $state(false);
+  // The row whose label page is shown, by its place.
+  let shown = $state(0);
 
   const ready = $derived(canContinue(rows));
+  const orders = $derived(rows.reduce((sum, row) => sum + row.orders, 0));
 
   async function go() {
     busy = true;
@@ -35,42 +42,74 @@
   }
 </script>
 
-<Dialog title={words.title} width="46rem">
-  <p class="intro">{words.intro}</p>
-  <ul>
-    {#each rows as row (row.key)}
-      <li>
-        <span class="who">
-          <strong>{row.name}</strong>
-        </span>
-        <span class="orders">{words.orders(row.orders)}</span>
-        <span class="account">
-          <select
-            value={valueOf(rows, row)}
-            aria-label={words.accountOf(row.name)}
-            onchange={(event) => (row.choice = choiceOf(row, event.currentTarget.value))}
-          >
-            <option value="" disabled>{words.choose}</option>
-            {#each listOf(rows, row, prompt.accounts) as entry (entry.value)}
-              <option value={entry.value}>{entry.text}</option>
-            {/each}
-          </select>
-          {#if row.choice.kind === "new"}
-            <input bind:value={row.choice.name} aria-label={words.newName} placeholder={words.newName} />
-          {/if}
-        </span>
-      </li>
-    {/each}
-  </ul>
-  {#if refused}<p class="refused">{refused}</p>{/if}
-  <div class="answers">
-    <span class="grow"></span>
-    <button disabled={busy} onclick={onClose}>{texts.findings.close}</button>
-    <button class="primary" disabled={!ready || busy} onclick={go}>{words.save}</button>
+<Dialog title={words.title(orders)} width="60rem">
+  <div class="question">
+    <QuestionPage at={prompt.shops[shown]?.at ?? prompt.shops[0].at} />
+    <div class="answers">
+      <p class="intro">{words.intro}</p>
+      <ul>
+        {#each rows as row, at (row.key)}
+          <li class:shown={rows.length > 1 && at === shown} onfocusin={() => (shown = at)}>
+            <span class="who">
+              <input
+                class="shop"
+                bind:value={row.shop}
+                spellcheck="false"
+                aria-label={words.shopOf(row.name)}
+                placeholder={words.shop}
+              />
+              {#if row.shop.trim() !== row.name}<span class="read">{words.read(row.name)}</span>{/if}
+            </span>
+            <span class="orders">{words.orders(row.orders)}</span>
+            <span class="account">
+              <select
+                value={valueOf(rows, row)}
+                aria-label={words.accountOf(row.name)}
+                onchange={(event) => (row.choice = choiceOf(row, event.currentTarget.value))}
+              >
+                <option value="" disabled>{words.choose}</option>
+                {#each listOf(rows, row, prompt.accounts) as entry (entry.value)}
+                  <option value={entry.value}>{entry.text}</option>
+                {/each}
+              </select>
+              {#if row.choice.kind === "new"}
+                <input bind:value={row.choice.name} aria-label={words.newName} placeholder={words.newName} />
+              {/if}
+            </span>
+          </li>
+        {/each}
+      </ul>
+      {#if refused}<p class="refused">{refused}</p>{/if}
+      <div class="buttons">
+        <span class="grow"></span>
+        <button disabled={busy} onclick={onClose}>{texts.findings.close}</button>
+        <button class="primary" disabled={!ready || busy} onclick={go}>{words.save}</button>
+      </div>
+    </div>
   </div>
 </Dialog>
 
 <style>
+  /* The label page at the left, as the courier question's. */
+  .question {
+    display: grid;
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .question {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .answers {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
   .intro {
     margin: 0 0 0.75rem;
     color: var(--text-muted);
@@ -86,7 +125,7 @@
 
   li {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 6rem 16rem;
+    grid-template-columns: minmax(0, 1fr) 5rem 13rem;
     align-items: start;
     gap: 0.75rem;
     padding: 0.5rem 0;
@@ -97,13 +136,31 @@
     border-bottom: 1px solid var(--border);
   }
 
+  /* The row whose label page is shown, marked as the open line of a list. */
+  li.shown {
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
   .who {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.3rem 0.5rem;
+    flex-direction: column;
+    gap: 0.4rem;
     min-width: 0;
-    min-height: 2rem;
+  }
+
+  /* The shop is what the row is about: bold, as the name stood before it was a box. */
+  .shop {
+    width: 100%;
+    box-sizing: border-box;
+    font-weight: 600;
+  }
+
+  .read {
+    color: var(--text-muted);
+    font-size: 0.88rem;
     overflow-wrap: anywhere;
   }
 
@@ -132,7 +189,7 @@
     color: var(--danger);
   }
 
-  .answers {
+  .buttons {
     display: flex;
     gap: 0.5rem;
   }

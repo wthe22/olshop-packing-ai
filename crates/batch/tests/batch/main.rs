@@ -421,10 +421,12 @@ fn a_shop_no_account_lists_waits_for_the_shop_prompt_and_no_sender_is_no_account
     let paths = [testdata(INPUTS[1]), testdata("labels-slip.pdf")];
     let mut draft = day.read(&paths, &rule, None).unwrap();
     let questions = draft.account_questions();
+    let first = draft.copies.iter().find(|copy| copy.account.is_none());
     let shop = ShopQuestion {
         name: "Toko Lain".into(),
         orders: 1,
         inputs: vec![0],
+        at: first.expect("the shop's order").first_page(),
     };
     assert_eq!(
         questions,

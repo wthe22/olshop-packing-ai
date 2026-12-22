@@ -8,45 +8,62 @@ it over the current screen; **×**, a click beside it or `Esc` returns. An accou
 
 ```
 ┌ Shops ─────────────────────────────────────────────────────────────── [×] ┐
-│ [Accounts] [Item names]                                                   │
-│ A shop is the sender's name on the label. Its orders go to its account.   │
+│ [Accounts] [Item names]                                     [View] [Edit] │
+│ A shop is the sender's name as the label prints it, or the phone when it  │
+│ prints no name. Its orders go to its account.                             │
 │ ┌───────────────────────────────────────────────────────────────────────┐ │
-│ │ ACCOUNT              SHOPS                                            │ │
-│ │ [Toko Alfa        ]  [Toko Alfa           ] ×               [Delete]  │ │
-│ │                      [Toko Alfa Official  ] ×  + Add shop             │ │
-│ ├───────────────────────────────────────────────────────────────────────┤ │
-│ │ [Toko Beta        ]  [Toko Beta           ] ×  + Add shop   [Delete]  │ │
-│ ├───────────────────────────────────────────────────────────────────────┤ │
-│ │ + New account                                                         │ │
-│ ├───────────────────────────────────────────────────────────────────────┤ │
-│ │                                   Unsaved changes  [Reset]  [Save]    │ │
+│ │ ACCOUNT      SHOPS                                                    │ │
+│ │ Toko Alfa    [Toko Alfa] [Toko Alfa Official] [6280000000001]         │ │
+│ │ Toko Beta    [Toko Beta]                                              │ │
 │ └───────────────────────────────────────────────────────────────────────┘ │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
 Both tabs write `config.toml` under the data folder's lock at **Save**, and the names on the screen under the
-page follow at once. The foot is Parse rules' ([its forms' foot](parse-rules.md)): *Unsaved changes*, **Reset**
-(the boxes back as the file has them) and **Save**, off while nothing is changed or a box is wrong; the first wrong
-one is then told in place of *Unsaved changes*, as its row may be out of sight. A tab left
-with unsaved changes asks *Discard the changes?* first. A change the file would refuse is said over the foot
-and nothing is written. Read-only: the tabs work; every box and button is off.
+page follow at once. A tab left with unsaved changes asks *Discard the changes?* first. A change the file
+would refuse is said over the foot and nothing is written. Read-only: the tabs and **View** work; **Edit** and
+every box and button of *Item names* are off.
 
 ## Accounts
 
-A row for each account of `config.toml`, in the order they were made: its name, a box each shop, **Delete**.
-Everything is typed in place and waits for **Save**, which writes all of it together.
+What the owner comes to do: see which shops each account has, and now and then add a shop, rename an account or
+make one. It is viewed or edited as Parse rules' couriers are ([D-UI-44](../decisions/ui-screens.md)): **View** /
+**Edit** at the right of the tabs.
+
+- **View**: one table, a row for each account of `config.toml` in the order they were made: its name, and its
+  shops as chips (*None* for an account with none). No button: the text is free to select and copy. With no
+  account: *No accounts yet. The first read of labels asks which account each shop belongs to.*
+- **Edit** opens the first account's form in the table's place (a new one when there is none), its name over it,
+  the list of every account beside it, and **+ New account** under the list. A press on another opens it.
+
+```
+│ Toko Alfa                                                                 │
+│ ┌──────────────┐ ┌──────────────────────────────────────────────────────┐ │
+│ │ Toko Alfa    │ │ Name    [Toko Alfa                    ]              │ │
+│ │ Toko Beta    │ │                                                      │ │
+│ │──────────────│ │ Shops                                                │ │
+│ │+ New account │ │ The sender's name as its labels print it, or the     │ │
+│ └──────────────┘ │ phone when they print no name.                       │ │
+│                  │ [Toko Alfa                      ] ×                  │ │
+│                  │ [Toko Alfa Official             ] ×                  │ │
+│                  │ + Add shop                                           │ │
+│                  │──────────────────────────────────────────────────────│ │
+│                  │ [Delete]                          [Reset]   [Save]   │ │
+│                  └──────────────────────────────────────────────────────┘ │
+```
 
 - **A name** changed says *Its saved orders move with it.* under it. An empty name or another account's says so
   under its box and keeps **Save** off.
 - **Shops**: **×** takes one off, **+ Add shop** adds a box; an empty box is left out. A shop listed twice, or by
-  another account (spaces and case ignored), is told under its box and keeps **Save** off
-  ([accounts › Names](../app/accounts.md#names)). A shop goes to another account by taking it off one row and
-  typing it in the other, in one **Save**.
-- **+ New account** adds a row, the cursor in its name; one with nothing typed is left out.
-- **Delete** takes the row off; **Reset** brings it back. **Save** asks first, once for all of them: "Delete account
-  Toko Beta?" — "Its shops are asked about again at the next read. Its saved orders go under No account." [Delete]
-  [Cancel]; Cancel writes nothing and leaves the page as typed.
-- With no account: *No accounts yet. The first read of labels asks which account each shop belongs to.*
+  another account (spaces and case ignored), is told under its box (*Toko Beta lists this shop: take it off
+  there first.*) and keeps **Save** off ([accounts › Names](../app/accounts.md#names)). A shop goes to another account by taking it off one and typing
+  it in the other, one **Save** each.
+- **The foot**, Parse rules' ([its forms' foot](parse-rules.md)): **Delete** at the left for an account that is
+  written, *Unsaved changes* (or the first wrong box, which may be out of sight), **Reset** (the boxes back as
+  the file has them) and **Save**, which writes this account alone and keeps its form open. **View** or Esc
+  brings the table back.
+- **Delete** asks first: "Delete account Toko Beta?" — "Its shops are asked about again at the next read. Its
+  saved orders go under No account." [Delete] [Cancel]; Cancel writes nothing. Then the first account opens.
 - An account another copy of the app changed meanwhile, and this page did not, keeps that change.
 
 ## Item names
@@ -55,4 +72,5 @@ Everything is typed in place and waits for **Save**, which writes all of it toge
 separator in the name cuts it. Under it a card, *Separators*, *The spaces count: " / " does not cut 1/2.*: a box
 each, its text tinted and between quote marks so its spaces are seen, **×** and **+ Add**. An empty box is left out; one of only spaces is refused on **Save**. With
 none, *None: names are shown whole.* ([D-RULES-11](../decisions/rules.md),
-[config](../rules-file/config.md#item-names)).
+[config](../rules-file/config.md#item-names)). Its foot is the account form's: *Unsaved changes*, **Reset** and
+**Save**, off while nothing is changed or a box is wrong.

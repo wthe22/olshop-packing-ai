@@ -1,6 +1,6 @@
 // The account question's rows and the answer they make: the account each new shop goes to, kept
-// with that account. Every row has one list: the accounts, the new accounts other rows name, and
-// *New account*.
+// with that account. Every row has its shop in a box, starting on the name read, to put right a name
+// read wrong, and one list: the accounts, the new accounts other rows name, and *New account*.
 
 import type { ShopAccount, ShopAnswer, ShopPromptView } from "./api/batch";
 import { texts } from "../texts";
@@ -15,8 +15,10 @@ export type AccountChoice =
 
 export interface AccountRow {
   key: string;
-  // The shop name no account has.
+  // The shop name no account has, as read.
   name: string;
+  // The shop as typed in its box: the name read, or text its labels print in its place.
+  shop: string;
   orders: number;
   choice: AccountChoice;
 }
@@ -39,6 +41,7 @@ export function accountRows(view: ShopPromptView): AccountRow[] {
     (shop): AccountRow => ({
       key: shopKey(shop.name),
       name: shop.name,
+      shop: shop.name,
       orders: shop.orders,
       choice: view.accounts.length === 0 ? { kind: "new", name: shop.name } : { kind: "none" },
     }),
@@ -80,16 +83,17 @@ export function valueOf(rows: AccountRow[], row: AccountRow): string {
   return "";
 }
 
-// The choice a list value makes; *New account* starts on the shop's name.
+// The choice a list value makes; *New account* starts on the shop as typed.
 export function choiceOf(row: AccountRow, value: string): AccountChoice {
-  if (value === "new") return { kind: "new", name: row.name };
+  if (value === "new") return { kind: "new", name: row.shop.trim() };
   if (value.startsWith("listed:")) return { kind: "listed", account: value.slice("listed:".length) };
   if (value.startsWith("as:")) return { kind: "as", key: value.slice("as:".length) };
   return { kind: "none" };
 }
 
-// Whether every row has an account and every new account a name.
-export const canContinue = (rows: AccountRow[]): boolean => rows.every((row) => resolve(rows, row).kind !== "none");
+// Whether every row has a shop and an account, and every new account a name.
+export const canContinue = (rows: AccountRow[]): boolean =>
+  rows.every((row) => row.shop.trim() !== "" && resolve(rows, row).kind !== "none");
 
 // The answer of the rows; `canContinue` is true before it is sent. A new account is `new` on the row
 // that names it and `listed` on the rows that take it, so it is made once.
@@ -103,7 +107,7 @@ export function shopAnswer(rows: AccountRow[]): ShopAnswer {
   const answer: ShopAnswer = { shops: [] };
   for (const row of rows) {
     const account = accountOf(row);
-    if (account !== null) answer.shops.push({ read: row.name, account });
+    if (account !== null) answer.shops.push({ read: row.name, shop: row.shop.trim(), account });
   }
   return answer;
 }

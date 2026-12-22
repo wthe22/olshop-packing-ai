@@ -84,6 +84,7 @@ fn a_listed_shop_names_the_account_and_the_rest_is_asked_about() {
             name: "Tok o Gamma".into(),
             orders: 2,
             inputs: vec![0, 1],
+            at: copies[1].first_page(),
         }],
         "one row per name read, spaces and a stuck digit aside"
     );

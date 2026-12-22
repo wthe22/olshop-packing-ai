@@ -20,6 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 0 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; waits for the owner's look |
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
 | [Item name separators](#item-name-separators) | 0.11 | 3 | job | On the page **Shops** (was Accounts), a tab each for *Accounts* and *Item names*: accepted 2026-12-21, in alpha.14 |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
@@ -44,6 +45,35 @@ a review. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## The shop typed, and Accounts as View / Edit
+
+Drawn on the dev build at the owner's *"let me see how you design a"* (2026-12-22), after a label with no shop
+name: *"the parsed shop name is "an Kilat", which is wrong. the fix button asks for which account, but
+actually the shop name is wrong in the first place. so there is no way to fix this now"*, *"we need a way to
+manually enter this"*, *"or maybe shop detection from phone number might be possible, since shop's phone
+number is fully exposed"* and *"i would like to see it like parse rules courier page. with view/edit mode"*.
+"an Kilat" was a reading fault (`Pengirim` found inside the receiver's `Pengiriman Kilat`), fixed apart.
+
+- The owner's: A of the two answers asked in chat (a shop only as its labels print it, the phone among them),
+  shown to be seen before it is chosen; the Accounts tab as Parse rules' couriers, **View** / **Edit**.
+- The agent's: the shop prompt's shop a box on the row, bold as the name stood, *Read as …* under it only while
+  it differs, the refusal above the buttons; the Accounts table's shops as chips, as the couriers' profiles;
+  one account's form beside the list, **Save** writing that account alone, **Delete** asked at once; the
+  couriers table's look moved into `app.css` (`.view-table`) for both pages.
+
+The reviewer's pass on the dev build, at 1920 × 1000, 1536 × 800 and 1093 × 580, light and dark:
+
+- Fixed: the label not in sight while the shop is typed (its page now stands at the left, as in the
+  courier question); a refusal that said what is wrong but not what to do (now *… is not on its labels: type
+  the sender as the label prints it.*); *Which account are these orders for?* over one order (the title
+  follows the count); the account's name bold in its box, unlike every other form; a shop another account
+  lists said without the step (*Toko Beta lists this shop: take it off there first.*). Under it, one phone
+  printed by several shops: a listed phone now finds only labels that print no name, so it never takes a
+  named shop's labels to its account.
+- Kept, as the label profile form: *Shops* a heading across the form with its boxes under it, and the typed
+  **+ Add shop**; the sticky foot over the last line until it is scrolled to, as on Parse rules. Kept: the
+  refusal above the buttons, as the dialog's other refusals, and the account list by account names.
 
 ## Item name separators
 

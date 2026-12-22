@@ -139,13 +139,18 @@ hand from the input PDF.
 
 ![The shop prompt](images/10-shop-prompt.png)
 
-An order belongs to the account that lists the shop name on its label. A shop name no account lists is a
-problem, *orders from a shop with no account*; its **Fix**, **Which account are these orders for?**, has a
-row for each such shop name, and a row for each file whose labels show no shop name.
+An order belongs to the account that lists its shop: the sender's name on its label, or the sender's phone
+where a label prints it whole and no name. A shop no account lists is a problem, *orders from a shop with no
+account*; its **Fix**, **Which account are these orders for?**, has a row for each such shop, and the label
+page of the row last entered at its left.
 
-- A **shop** row shows the shop name as printed and its orders. Its list holds the accounts, a new account
-  another row names (*New: Toko Gamma*), and **New account**, which opens a box for the name, starting on
-  the shop name. The shop is remembered with its account in `config.toml` and never asked about again.
+- A **shop** row shows the shop in a box, as it was read, and its orders. A shop read wrong is typed over, as
+  the label prints it; *Read as …* stays under the box. A text the labels do not print is refused when saved
+  (*Toko Tiada is not on its labels*), and a phone only counts for labels that print no name. Its list holds the accounts, a new account another row names (*New: Toko Gamma*), and **New
+  account**, which opens a box for the name, starting on the shop. The shop is remembered with its account in
+  `config.toml` and never asked about again.
+- A label that prints no shop at all, neither a name nor a phone, is not asked about: its order is saved
+  under **No account**.
 - With no account yet, every shop starts on **New account** named after the shop: **Save** makes them.
 - **Save** is off until every row has an account. **Close** (or `Esc`) remembers nothing; ignored, those
   orders are saved under **No account**.

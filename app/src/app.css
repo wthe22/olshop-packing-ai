@@ -401,6 +401,92 @@ button.link:hover:not(:disabled) {
   font-size: 0.9rem;
 }
 
+/* A table to read and copy on a page whose **View** / **Edit** edits it (Parse rules' couriers, the
+   Shops page's accounts): one card, the Plan screen's column heads, the name in bold on one line, the
+   last column taking the free width. */
+.view-table {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.view-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.view-table th {
+  padding: 0.4rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.view-table th:first-child {
+  border-top-left-radius: var(--radius-lg);
+}
+
+.view-table th:last-child {
+  border-top-right-radius: var(--radius-lg);
+}
+
+.view-table td {
+  padding: 0.3rem 1rem;
+  border-top: 1px solid var(--border-soft);
+}
+
+.view-table tbody tr:first-child td {
+  border-top: none;
+}
+
+.view-table td.name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.view-table td.wide {
+  width: 100%;
+}
+
+.view-table .none {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  color: var(--text-muted);
+}
+
+/* One of a row's many (a courier's profiles, an account's shops), a box each, so a comma in a name
+   reads as part of it. *None* in its place takes a chip's height, so every row stands alike. */
+.view-table .chip,
+.view-table .no-chip {
+  display: inline-block;
+  margin: 0.1rem 0.35rem 0.1rem 0;
+  border: 1px solid transparent;
+}
+
+.view-table .chip {
+  padding: 0 0.45rem;
+  border-color: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.view-table .no-chip {
+  color: var(--text-faint);
+}
+
+/* One that is off: greyed, *Disabled* on hover. */
+.view-table .chip.off {
+  border-style: dashed;
+  background: none;
+  color: var(--text-faint);
+}
+
 /* Why the form was not written, over its foot. */
 .form-card > .refused {
   margin: 0 1rem 0.75rem;
