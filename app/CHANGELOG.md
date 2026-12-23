@@ -45,6 +45,12 @@ with the code:
 - `app.toml` 1 since 0.11.0-alpha.10
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.11.0-beta.3 — 2026-12-23
+
+### Day screen
+- [New] Each group PDF shows its pages
+  They stand after its orders, under them in a small window: what Print puts out, where a label of two pages counts two.
+
 ## 0.11.0-beta.2 — 2026-12-22
 
 ### Reading labels

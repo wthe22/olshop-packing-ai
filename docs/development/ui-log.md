@@ -20,7 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 0 | | Drawn on the dev build 2026-12-23; waits for the owner's look, then built |
+| [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 1 | | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3 |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
 | [Item name separators](#item-name-separators) | 0.11 | 3 | job | On the page **Shops** (was Accounts), a tab each for *Accounts* and *Item names*: accepted 2026-12-21, in alpha.14 |
@@ -54,6 +54,8 @@ agent's picks): a count of its own after a group PDF's orders, *48 pages*, worke
 pages; in a small window it stands under the orders, since a third column there broke the group names onto
 three lines. Nearly every label is one page (104 of 21,710 in the test data are two), so the two numbers
 mostly match.
+
+Look 1 (2026-12-23), on the pictures of the dev build: *"yes"* to building it. Built in 0.11.0-beta.3.
 
 The reviewer's pass, SHOW. Asked for, and taken: a picture of a group whose pages differ (305 orders, 310
 pages, the PDF's own count). Outside this change, passed to the owner and not changed: the panel's counts do
