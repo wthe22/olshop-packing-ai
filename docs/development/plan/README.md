@@ -7,9 +7,14 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-22)
+## Status (2026-12-23)
 
-- **Handoff of 2026-12-22 (latest) — v0.11.0-beta.2: a shop typed in the shop prompt, the phone, and
+- **Handoff of 2026-12-23 (latest) — the pages of each PDF on the Day screen (drawn, not built).** At the
+  owner's *"at the day page, also show the number of pages for each pdf"*: each group PDF's row shows its
+  pages after its orders, under them in a small window ([Day](../../software-design/ui/day.md)). What to
+  review: the pictures sent in chat ([UI log](../ui-log.md#day-the-pages-of-each-pdf)). Accepted: build
+  `0.11.0-beta.3` with its changelog entry. Otherwise: answer in chat.
+- **Handoff of 2026-12-22 — v0.11.0-beta.2: a shop typed in the shop prompt, the phone, and
   Accounts as View / Edit.** At the owner's label with no shop name (*"the parsed shop name is "an Kilat",
   which is wrong"*, *"we need a way to manually enter this"*, *"shop detection from phone number"*, *"like
   parse rules courier page. with view/edit mode"*), drawn and answered *"sure"*

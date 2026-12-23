@@ -27,6 +27,8 @@ pub struct GroupPdfView {
     name: String,
     file: String,
     orders: usize,
+    /// Its pages: those of its orders' labels.
+    pages: usize,
     contents: usize,
     /// Its order contents in printing order, each with its orders: the row's **▸**.
     runs: Vec<ContentRun>,
@@ -257,12 +259,12 @@ fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, workflows: &Workf
         .iter()
         .filter_map(|file| {
             let group = file.group.as_ref()?;
-            let orders: Vec<u16> = saved
-                .orders
-                .iter()
-                .filter(|order| &order.group == group)
-                .map(|order| order.content)
-                .collect();
+            let of_group = saved.orders.iter().filter(|order| &order.group == group);
+            let pages = of_group
+                .clone()
+                .map(|order| usize::from(order.page_end - order.page_start) + 1)
+                .sum();
+            let orders: Vec<u16> = of_group.map(|order| order.content).collect();
             let contents: BTreeSet<u16> = orders.iter().copied().collect();
             let name = if group == REST_CODE {
                 REST_NAME.to_string()
@@ -279,6 +281,7 @@ fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, workflows: &Workf
                 name,
                 file: file.file.clone(),
                 orders: orders.len(),
+                pages,
                 contents: contents.len(),
                 runs: content_runs(&saved.contents, &orders, &workflows.item_name_separators),
                 sent: live

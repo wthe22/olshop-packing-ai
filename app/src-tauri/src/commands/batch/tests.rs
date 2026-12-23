@@ -161,6 +161,10 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
     let batch = &shown["batches"][0];
     assert_eq!(batch["pdfs"][0]["file"], GROUP_FILE);
     assert_eq!(
+        batch["pdfs"][0]["pages"], 5,
+        "4 orders, one of them a 2-page label"
+    );
+    assert_eq!(
         batch["pdfs"][0]["runs"], planned,
         "the row's ▸ lists the Plan screen's contents"
     );

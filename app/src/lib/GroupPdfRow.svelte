@@ -42,7 +42,10 @@
     <div class="lead">
       <span class="code">{batch.batch}-{pdf.group}</span>
       <span class="name">{pdf.name}</span>
-      <Count n={pdf.orders} word={texts.day.orderWord(pdf.orders)} strong />
+      <span class="size">
+        <Count n={pdf.orders} word={texts.day.orderWord(pdf.orders)} strong />
+        <Count n={pdf.pages} word={texts.day.pageWord(pdf.pages)} />
+      </span>
     </div>
     <div class="rest">
       <Count n={pdf.contents} word={texts.day.contentWord(pdf.contents)} />
@@ -120,7 +123,8 @@
   }
 
   .lead,
-  .rest {
+  .rest,
+  .size {
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -247,6 +251,13 @@
     .row,
     .reminder {
       --code-width: 4.15rem;
+    }
+
+    /* The pages under the orders, so the names keep their room. */
+    .size {
+      flex-direction: column;
+      gap: 0;
+      line-height: 1.25;
     }
   }
 

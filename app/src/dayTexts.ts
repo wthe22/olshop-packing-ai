@@ -60,8 +60,9 @@ export const dayTexts = {
   // A batch's *Summary* and *Day summary* open the Summary screen.
   summary: "Summary",
   // The words of a card's counts, each count in a column of its own after its number: a group
-  // PDF's orders and their order contents ("88 orders  3 contents").
+  // PDF's orders, its pages and their order contents ("88 orders  95 pages  3 contents").
   orderWord: (n: number) => (n === 1 ? "order" : "orders"),
+  pageWord: (n: number) => (n === 1 ? "page" : "pages"),
   contentWord: (n: number) => (n === 1 ? "content" : "contents"),
   // A batch's copies and pages left out are worded as on New batch and the Plan screen
   // (`texts.repeats`); why pages are in no copy.

@@ -20,6 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 0 | | Drawn on the dev build 2026-12-23; waits for the owner's look, then built |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
 | [Item name separators](#item-name-separators) | 0.11 | 3 | job | On the page **Shops** (was Accounts), a tab each for *Accounts* and *Item names*: accepted 2026-12-21, in alpha.14 |
@@ -45,6 +46,19 @@ a review. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## Day, the pages of each PDF
+
+The owner's words (2026-12-23): *"at the day page, also show the number of pages for each pdf"*. Drawn (the
+agent's picks): a count of its own after a group PDF's orders, *48 pages*, worked out from the saved label
+pages; in a small window it stands under the orders, since a third column there broke the group names onto
+three lines. Nearly every label is one page (104 of 21,710 in the test data are two), so the two numbers
+mostly match.
+
+The reviewer's pass, SHOW. Asked for, and taken: a picture of a group whose pages differ (305 orders, 310
+pages, the PDF's own count). Outside this change, passed to the owner and not changed: the panel's counts do
+not line up, today's *0* standing further right; the tick stands before **Print** though it is pressed after;
+**+ New batch** looks off on a date that is not today; *No warnings* reads the same on most batch feet.
 
 ## The shop typed, and Accounts as View / Edit
 

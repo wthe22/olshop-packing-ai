@@ -13,6 +13,8 @@ export interface GroupPdfView {
   name: string;
   file: string;
   orders: number;
+  // Its pages: those of its orders' labels.
+  pages: number;
   contents: number;
   // Its order contents in printing order, each with its orders: the row's **▸**.
   runs: ContentRun[];
