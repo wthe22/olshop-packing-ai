@@ -72,3 +72,20 @@ scripts, e.g. from another `.bat`).
 
 Copy `Packing.exe` and `pdfium.dll` from `var/` to the PC (e.g. `D:\Packing\`) and start `Packing.exe` from a
 shortcut. To update, close the app and replace `Packing.exe` and `pdfium.dll`; the data stays.
+
+### Build for Windows on Linux
+
+A cloud session cannot run `make-portable.sh`, which is for the PC. It builds the same program with the MinGW
+tools:
+
+```bash
+apt-get install -y gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix
+rustup target add x86_64-pc-windows-gnu
+cd app
+export TZ=Asia/Jakarta CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc
+npm run tauri build -- --no-bundle --target x86_64-pc-windows-gnu
+```
+
+The program is `target/x86_64-pc-windows-gnu/release/packing-app.exe`: send it as `Packing.exe`. It needs
+`WebView2Loader.dll`, from the same folder, beside it as well as `pdfium.dll`; a build on the PC does not. The owner
+has both files, so only the exe is sent. `TZ` sets the *Built* time in Settings.
