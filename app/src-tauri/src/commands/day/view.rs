@@ -156,7 +156,6 @@ pub struct BatchView {
 pub struct Totals {
     batches: usize,
     orders: usize,
-    pdfs: usize,
 }
 
 #[derive(Serialize)]
@@ -207,7 +206,6 @@ pub(super) fn overview(
         totals: Totals {
             batches: batches.len(),
             orders: batches.iter().map(|b| b.orders).sum(),
-            pdfs: batches.iter().map(|b| b.pdfs.len()).sum(),
         },
         batches,
         damage: date_problem(day.files.damage()),

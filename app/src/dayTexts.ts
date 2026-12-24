@@ -17,14 +17,13 @@ const pageReasons: Record<PageReason, string> = {
 
 export const dayTexts = {
   // The title is the date, "Wed, 7 Oct 2026", marked *today* when it is; its counts stand beside
-  // it, "2 batches  729 orders  5 group PDFs".
+  // it, "2 batches  729 orders".
   today: "today",
   // The batch flow's title on a date that is not today, which the batch is saved into.
   notToday: "not today",
-  stats: (batches: number, orders: number, pdfs: number) => [
+  stats: (batches: number, orders: number) => [
     { n: batches, word: batches === 1 ? "batch" : "batches" },
     { n: orders, word: orders === 1 ? "order" : "orders" },
-    { n: pdfs, word: pdfs === 1 ? "group PDF" : "group PDFs" },
   ],
   nothing: "Nothing saved on this date yet.",
   newBatch: "+ New batch",

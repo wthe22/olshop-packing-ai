@@ -1,20 +1,13 @@
 //! What a read found, for the owner to check the chosen files on the Plan screen before saving
-//! (plan.md): the batch's orders by shop, and each input PDF with its pages, its orders and their
+//! (plan.md): the batch's shops, and each input PDF with its pages, its orders and their
 //! shops.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use packing_batch::Draft;
 use packing_engine::copies::Copy;
 use packing_engine::ids::OrderId;
 use serde::Serialize;
-
-/// A shop of the batch and its orders; `shop` none for the orders whose label names no shop.
-#[derive(Debug, PartialEq, Eq, Serialize)]
-pub struct ShopOrdersView {
-    shop: Option<String>,
-    orders: usize,
-}
 
 /// One input PDF as read, in reading order: the path it was chosen from (a repeat's file number
 /// counts in this list), its name and pages, the orders it holds a label of, and their shops.
@@ -32,21 +25,15 @@ fn shop(copy: &Copy) -> Option<&str> {
     copy.saved_shop()
 }
 
-/// The batch's orders (those it saves, one copy each) by shop, the most first, then by name; the
-/// orders with no shop last.
-pub(super) fn shop_orders(draft: &Draft) -> Vec<ShopOrdersView> {
-    let mut counts: BTreeMap<Option<&str>, usize> = BTreeMap::new();
-    for &copy in &draft.orders.kept {
-        *counts.entry(shop(&draft.copies[copy])).or_default() += 1;
-    }
-    let mut shops: Vec<ShopOrdersView> = counts
+/// The shops of the batch's orders (those it saves), by name; none, last, when a label names no shop.
+pub(super) fn batch_shops(draft: &Draft) -> Vec<Option<String>> {
+    let kept = draft.orders.kept.iter();
+    let named: BTreeSet<Option<&str>> = kept.map(|&copy| shop(&draft.copies[copy])).collect();
+    let mut shops: Vec<Option<String>> = named
         .into_iter()
-        .map(|(shop, orders)| ShopOrdersView {
-            shop: shop.map(str::to_string),
-            orders,
-        })
+        .map(|one| one.map(str::to_string))
         .collect();
-    shops.sort_by(|a, b| (a.shop.is_none(), b.orders).cmp(&(b.shop.is_none(), a.orders)));
+    shops.sort_by_key(Option::is_none);
     shops
 }
 

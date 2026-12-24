@@ -24,7 +24,7 @@ export function read(overrides = {}) {
       { path: "C:/labels/1.pdf", name: "1.pdf", pages: 12, orders: 12, shops: ["Toko Contoh"] },
       { path: "C:/labels/2.pdf", name: "2.pdf", pages: 12, orders: 11, shops: ["Toko Contoh"] },
     ],
-    shop_orders: [{ shop: "Toko Contoh", orders: 23 }],
+    batch_shops: ["Toko Contoh"],
     pages: 24,
     orders: 23,
     total_orders: 23,

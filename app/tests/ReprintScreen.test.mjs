@@ -7,7 +7,7 @@
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { useBackend } from "./backend.mjs";
 import { answerQuestions } from "./answers.mjs";
 import { Shell, backend } from "./shellKit.mjs";
@@ -32,7 +32,7 @@ const overview = {
     { batch: 2, pdfs: [pdf(2, "A", "Sepatu"), { ...pdf(2, "B", "Spion", "gone"), pages: 402 }] },
     { batch: 1, pdfs: [pdf(1, "A", "Sepatu", "missing"), pdf(1, "B", "Spion", "deleted")] },
   ],
-  totals: { batches: 2, orders: 68, pdfs: 4 },
+  totals: { batches: 2, orders: 68 },
   files: { files: [], read_only: false },
 };
 
@@ -46,7 +46,7 @@ const orders = [
 ];
 
 // The screen open on the date; every command the back end was asked, but the ones that only listen.
-function opened(extra = {}) {
+function opened(extra = {}, today = "2026-10-08") {
   const calls = useBackend({
     ...backend(),
     day_overview: () => overview,
@@ -59,6 +59,7 @@ function opened(extra = {}) {
   });
   const shell = new Shell();
   shell.day = DAY;
+  shell.today = today;
   shell.overview = overview;
   shell.navigate("reprint");
   const previews = [];
@@ -108,6 +109,14 @@ test("the date's PDFs that can be printed are listed by batch, and one is picked
   assert.equal(document.activeElement, finder());
   assert.ok(screen.getByText(words.left(0)));
   assert.ok(button(words.add).disabled && button(words.print).disabled);
+});
+
+test("the date is marked when it is today", () => {
+  opened({}, DAY);
+  assert.ok(screen.getByText(texts.day.today));
+  cleanup();
+  opened();
+  assert.equal(screen.queryByText(texts.day.today), null);
 });
 
 test("each page or range is a chip; Print prints them all, and again after an × what is left", async () => {

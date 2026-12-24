@@ -50,6 +50,8 @@
   const words = texts.findings;
   const problems = $derived(findings.filter((finding) => finding.problem));
   const warnings = $derived(findings.filter((finding) => !finding.problem));
+  // A place for **Fix** on every line, so both cards' files start at one x; with warnings only there is none.
+  const fixes = $derived(fix !== null && problems.length > 0);
   // The lines whose tables are open: a new read's findings, numbered again, open none.
   let opened = $state.raw<Finding[]>([]);
 
@@ -81,9 +83,9 @@
   >
     <FindingMark mark={finding.mark} problem={finding.problem} solved={state.solved} />
     <span class="words"><FoldButton label={wordsOf(finding, state)} {open} onToggle={() => toggle(finding)} /></span>
-    {#if fix}
+    {#if fixes}
       <span class="after">
-        {#if finding.problem && !state.solved}
+        {#if fix && finding.problem && !state.solved}
           <button class="fix" disabled={!fix.can(finding)} onclick={() => fix.onFix(finding)}>{words.fix}</button>
         {/if}
         {#if state.fixed > 0}<span class="fixed">{words.fixed(state.fixed)}</span>{/if}
@@ -124,7 +126,7 @@
 
 {#snippet card(heading: string, list: Finding[])}
   <SummaryCard {heading}>
-    <div class="lines" class:fixing={fix !== null}>
+    <div class="lines" class:fixing={fixes}>
       {#each list as finding (finding.mark)}{@render line(finding)}{/each}
     </div>
   </SummaryCard>
@@ -138,10 +140,11 @@
 {/if}
 
 <style>
-  /* Set shares on every line of both cards: the mark, the words, Fix and its note, the files. */
+  /* Set shares on every line of both cards: the mark, the words, Fix and its note, the files. On a small
+     window the words give way, so a file's name can still be read. */
   .lines {
     --mark: 3.4rem;
-    --words: 27.5rem;
+    --words: minmax(14rem, 27.5rem);
     --after: 9rem;
   }
 
@@ -149,7 +152,7 @@
      words at the top, by its first file. */
   .line {
     display: grid;
-    grid-template-columns: var(--mark) var(--words) minmax(0, 1fr);
+    grid-template-columns: var(--mark) var(--words) minmax(12rem, 1fr);
     column-gap: 0.75rem;
     align-items: baseline;
     align-content: center;
@@ -160,7 +163,7 @@
   }
 
   .fixing .line {
-    grid-template-columns: var(--mark) var(--words) var(--after) minmax(0, 1fr);
+    grid-template-columns: var(--mark) var(--words) var(--after) minmax(12rem, 1fr);
   }
 
   .lines > .line:first-child {

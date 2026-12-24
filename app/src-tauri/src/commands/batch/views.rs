@@ -7,7 +7,7 @@ use packing_engine::record::Sha256;
 use serde::{Deserialize, Serialize};
 
 use super::earlier::EarlierView;
-use super::inputs::{InputView, ShopOrdersView};
+use super::inputs::InputView;
 use super::questions::QuestionsView;
 use super::repeats::{RepeatView, SavedTodayView};
 use super::report::ReportView;
@@ -110,10 +110,10 @@ impl SaveProgressEvent {
 #[derive(Serialize)]
 pub struct ReadResult {
     pub(super) files: usize,
-    /// The input PDFs read, in reading order, and the batch's orders by shop: what the Plan screen
-    /// shows to check the files chosen.
+    /// The input PDFs read, in reading order, and the batch's shops: what the Plan screen shows to
+    /// check the files chosen.
     pub(super) inputs: Vec<InputView>,
-    pub(super) shop_orders: Vec<ShopOrdersView>,
+    pub(super) batch_shops: Vec<Option<String>>,
     pub(super) pages: usize,
     /// The orders of the batch, one copy each.
     pub(super) orders: usize,

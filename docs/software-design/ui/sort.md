@@ -9,7 +9,7 @@ another rule or untick a group; every other change is made to the rule itself, o
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Wed, 7 Oct 2026 (today)                                                               │
 │  Batch 3 · Sort rule: [default ▾] [Edit] · 2 files · 257 pages · 256 orders      [Back] │
-│  3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50   2 input PDFs ▸                │
+│  3 shops: Toko Alfa · Toko Beta · Toko Gamma   2 input PDFs ▸                          │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  ┌ Reminders ─────────────────────────────────────────────────────────────────────┐    │
 │  │ 580000000000000001   3-A   Buyer wants black, not pink. Check before packing.   │    │
@@ -48,8 +48,8 @@ another rule or untick a group; every other change is made to the rule itself, o
   that is for its date ([Reminders](reminders.md)): each with its Order ID, the batch and group its label goes to and its notes, in
   printing order. A copy left out is not there. A tick or another rule changes the group as it does the rows.
   They ask nothing and do not hold the read.
-- **Shops** under the header: the batch's shops, each with the orders it saves, the most first, and *No
-  shop name* last for the labels that name none, so a download left out shows as a shop missing.
+- **Shops** under the header: how many the batch has and their names, A to Z, and *No shop name* last for the
+  labels that name none, so a download left out shows as a shop missing. No count stands beside a name.
   **`<n>` input PDFs ▸** opens each input PDF in reading order with its shops, its pages and the orders it
   holds a label of, in the card of the [Summary](summary.md) screen's inputs with no head of its own, its
   shops column wide enough for two shop names ([D-UI-34](../decisions/ui-screens.md)).

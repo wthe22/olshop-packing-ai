@@ -4,12 +4,12 @@
 </script>
 
 <script lang="ts">
-  // A screen that opens over the current one and closes back to it (the close button, a click
-  // beside it, or Escape). The body is the screen's own content; `actions` are buttons in the head
-  // before the close button; a `flush` body has no margin, for a frame that fills it; a `width` (a CSS
-  // length) centres a narrower panel; a `tall` one takes the window's whole height, the bar's too, for a
-  // picture that needs it. A title too long for the head is cut short with an ellipsis, the
-  // whole of it on hover. One overlay may open over another (the PDF viewer over Search).
+  // A screen that opens over the current one and closes back to it (the close button, a click beside it, or
+  // Escape). The body is the screen's own content; `mark` stands right after the title; `actions` are
+  // buttons in the head before the close button; a `flush` body has no margin, for a frame that fills it; a
+  // `width` (a CSS length) centres a narrower panel; a `tall` one takes the window's whole height, the
+  // bar's too, for a picture that needs it. A title too long for the head is cut short with an ellipsis,
+  // the whole of it on hover. One overlay may open over another (the PDF viewer over Search).
   import { onDestroy, type Snippet } from "svelte";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
@@ -17,6 +17,7 @@
   let {
     title,
     onClose,
+    mark,
     actions,
     flush = false,
     tall = false,
@@ -25,6 +26,7 @@
   }: {
     title: string;
     onClose: () => void;
+    mark?: Snippet;
     actions?: Snippet;
     flush?: boolean;
     tall?: boolean;
@@ -52,6 +54,7 @@
 >
   <header>
     <h2 {title}>{title}</h2>
+    {@render mark?.()}
     <span class="grow"></span>
     {#if actions}
       <span class="actions">{@render actions()}</span>
@@ -91,6 +94,7 @@
   header {
     display: flex;
     align-items: center;
+    gap: 0.6rem;
     padding: 0.45rem 0.75rem 0.45rem 1.25rem;
     border-bottom: 1px solid var(--border);
     background: var(--header-bg);
@@ -125,7 +129,6 @@
     display: flex;
     flex: none;
     gap: 0.5rem;
-    margin-right: 0.5rem;
   }
 
   /* The scroll bar's room kept, so the cards keep their right edge whether the page scrolls or not. */

@@ -97,8 +97,8 @@
     <DayTitle {day} {today} />
     <span class="stats">
       {#if overview}
-        {@const { batches, orders, pdfs } = overview.totals}
-        {#each texts.day.stats(batches, orders, pdfs) as stat (stat.word)}
+        {@const { batches, orders } = overview.totals}
+        {#each texts.day.stats(batches, orders) as stat (stat.word)}
           <span class="stat"><b>{stat.n}</b> {stat.word}</span>
         {/each}
       {/if}
@@ -225,6 +225,19 @@
     color: var(--text-muted);
     font-size: 0.9rem;
     white-space: nowrap;
+  }
+
+  /* A small window has no room for the pills' edges beside the buttons. */
+  @media (max-width: 66rem) {
+    .stats {
+      gap: 0.75rem;
+    }
+
+    .stat {
+      padding: 0;
+      border: none;
+      background: none;
+    }
   }
 
   .stat b {

@@ -9,7 +9,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 
-const { findingKey, findingsOf, hasProblems, kindOf, problemInputs } = await import("../src/lib/findings.ts");
+const { findingKey, findingsOf, kindOf, problemInputs } = await import("../src/lib/findings.ts");
 const { texts } = await import("../src/texts.ts");
 
 const line = (kind, count, batches = []) => ({ kind, count, batches });
@@ -64,8 +64,6 @@ test("a kind about one file is a finding per file; problems and warnings are num
     ["W4", "1 order with no packing list", [4]],
   ]);
   assert.deepEqual(findings.map((finding) => finding.problem), [true, true, true, false, false, false, false]);
-  assert.equal(hasProblems(read.report), true);
-  assert.equal(hasProblems({ summary: [line("no_slip", 2)], files: [] }), false, "warnings only: on to the Sort screen");
   assert.deepEqual(problemInputs(findings), [1, 2], "a read again reads b and c first");
 });
 

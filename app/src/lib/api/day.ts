@@ -88,7 +88,6 @@ export interface BatchView {
 export interface Totals {
   batches: number;
   orders: number;
-  pdfs: number;
 }
 
 export interface DayOverview {

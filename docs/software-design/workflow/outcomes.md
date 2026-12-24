@@ -55,10 +55,10 @@ the list at the next **Read labels**, which reads the files with problems first.
 
 ## Done reading
 
-As [New batch › After the read](../ui/new-batch.md#after-the-read) shows it: with no problem left, the
-Sort screen opens, warnings or not; only orders found by *Check the 7 dates before* hold it until
-**Continue**. Otherwise the file list stays, each file with the marks of its findings or *OK*, and under the
-list the Problems and Warnings cards; a line a kind:
+As [New batch › After the read](../ui/new-batch.md#after-the-read) shows it: with nothing found, the Sort
+screen opens. With a problem, a warning or orders found by *Check the 7 dates before*, the file list stays
+until **Ignore and continue** or **Continue** (warnings since 0.12.0-alpha.4), each file with the marks of its
+findings or *OK*, and under the list the Problems and Warnings cards; a line a kind:
 
 | Kind | The row |
 |---|---|

@@ -20,7 +20,8 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Reprint](#reprint) | 0.12 | 2 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; waits for the owner's try of it |
+| [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
+| [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 1 | job, looks | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
@@ -121,6 +122,27 @@ sections but no title. then the placeholder no need to display "Pages: " anymore
   the list scrolled in the smallest windows; the red reason stayed while the mistake was put right; *30- 7* was read
   as 30-7, backwards; *7, 5-* said page 7 is in a list that is empty; **Print** moved with a third row of chips; a
   very long name broke on a large screen (kept, as the owner wants the list slim).
+
+Look 3 (2026-12-24), on the running program (alpha.3): *"also at title at reprint, add Today chip so we know its
+today's date"*. The Day screen's *today*, right after the date. In 0.12.0-alpha.4.
+
+## Day, New batch and Sort, small changes
+
+Look 1 (2026-12-24), on the running program (0.12.0-alpha.3):
+
+- *"for day page, no need to display N group pdfs beside the date. its useless."* Gone; the batches and orders stay.
+- *"when reading, if there are any warnings, the page will stay there and user will need to press continue to move to
+  the sort page. so i dont need to press back to see which pdf has problems and press continue again"*. Any line of
+  the Warnings card holds the batch, as the owner's *any* says; only a read that found nothing goes on by itself.
+- *"at sort page, at the top, just display N shops: shop names without order or whatever count that is. its confusing.
+  also make the font bigger / normal"*. *3 shops: Toko Alfa · Toko Beta · Toko Gamma*, in the size of the page's other
+  text. The agent's: A to Z in place of the most orders first, which nothing would explain any more, so a missing shop
+  is seen at its place.
+
+Seen on the pictures at the owner's window, 1026 × 700, and fixed: the marks on the read's file list stood over the
+page counts and its file tags were cut off at the right; on the Day screen *Sepatu Hitam x1* broke onto two lines in
+every row and the counts beside the date stood on two. The rows' counts now have room for three digits, not four, and
+stand closer in a small window.
 
 ## Day, the pages of each PDF
 

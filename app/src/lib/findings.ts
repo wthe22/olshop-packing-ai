@@ -44,9 +44,6 @@ const kindOrder: readonly FindingKind[] = [
 export const isProblem = (kind: FindingKind): kind is ProblemKind =>
   (problemKinds as readonly FindingKind[]).includes(kind);
 
-// Whether the read has a problem left.
-export const hasProblems = (report: ReportView): boolean => report.summary.some((line) => isProblem(line.kind));
-
 // The row a thing wrong is counted in, as the back end counts it.
 export function kindOf(what: What): SummaryKind {
   switch (what.kind) {

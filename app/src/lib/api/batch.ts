@@ -129,12 +129,6 @@ export interface InputView {
   shops: string[];
 }
 
-// A shop of the batch and its orders; `null` for the orders whose label names no shop.
-export interface ShopOrders {
-  shop: string | null;
-  orders: number;
-}
-
 // A label profile that is on, as the logo prompt offers it: its courier's code and name, and its own
 // name, unique among that courier's profiles only.
 export interface ProfileOn {
@@ -146,10 +140,10 @@ export interface ProfileOn {
 // What reading ends with.
 export interface ReadResult {
   files: number;
-  // The input PDFs read, in reading order, and the batch's orders by shop: what the Plan screen
-  // shows to check the files chosen.
+  // The input PDFs read, in reading order, and the batch's shops by name, `null` last when a label
+  // names none: what the Plan screen shows to check the files chosen.
   inputs: InputView[];
-  shop_orders: ShopOrders[];
+  batch_shops: (string | null)[];
   pages: number;
   orders: number;
   total_orders: number;

@@ -27,7 +27,7 @@ use crate::{AppState, OpenDay, OpenDraft, Pictures};
 
 use super::again::{choices_for, given_for, pages_of};
 use super::earlier::earlier_views;
-use super::inputs::{inputs, shop_orders};
+use super::inputs::{batch_shops, inputs};
 use super::logo::{logo_views, read_pictures};
 use super::plan_view::{entries_of, plan_view};
 use super::questions::questions;
@@ -246,7 +246,7 @@ pub(super) fn read_result(open: &OpenDraft, day: &OpenDay, workflows: &Workflows
     ReadResult {
         files: draft.files.len(),
         inputs: inputs(draft),
-        shop_orders: shop_orders(draft),
+        batch_shops: batch_shops(draft),
         pages: draft.files.iter().map(|f| usize::from(f.page_count)).sum(),
         orders: draft.orders.kept.len(),
         total_orders: order_ids.len(),

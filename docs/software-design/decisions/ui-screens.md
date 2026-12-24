@@ -270,17 +270,19 @@ correctly reported and dismissed."
 
 ## D-UI-34 — The Sort screen names the shops read, and each input PDF
 
-**Decision.** Under the Sort screen's header one line names the batch's shops, each with the orders it
-saves, the most first (*3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50*), the labels that name no
-shop last as *No shop name*. **Inputs ▸**, closed at first, opens each input PDF in reading order with its
-shops, its pages and the orders it holds a label of (saved earlier or a repeat's copy left out included),
-in the card and columns of the Summary screen's inputs. The shop is the one its account lists.
+**Decision.** Under the Sort screen's header one line names the batch's shops, A to Z (*3 shops: Toko Alfa ·
+Toko Beta · Toko Gamma*), the labels that name no shop last as *No shop name*. *(Until 0.12.0-alpha.4 each
+stood with the orders it saves, the most first.)* **Inputs ▸**, closed at first, opens each input PDF in
+reading order with its shops, its pages and the orders it holds a label of (saved earlier or a repeat's copy
+left out included), in the card and columns of the Summary screen's inputs. The shop is the one its account
+lists.
 
 **Why.** The owner's words (2026-12-14): the sort rule page when adding a batch should show the number of
 shops, maybe also their names, "for easier verification that i have selected the files correctly, no
 missing files"; "show some infos on PDFs read to help me check after reading but before adding batch, but
 dont make it too verbose or too lacking usefulness. just enough". The shops line is the check at a glance;
-the inputs, by file, stay behind a press.
+the inputs, by file, stay behind a press. The counts left it at the owner's word (2026-12-24): "just display N
+shops: shop names without order or whatever count that is. its confusing. also make the font bigger / normal".
 
 **Applies to.** [Sort](../ui/sort.md).
 
@@ -579,7 +581,8 @@ list stand two cards, a row a kind with its count, each opening the table of its
   until **Read labels**, the row saying *13 fixed: read again*.
 - **Warnings**, with nothing to fix: pages left out, packing lists, no area, values given by hand, no
   packing list, a split label, a slip total that differs, repeats left out, orders saved in an earlier batch,
-  files holding the same orders. A read with warnings only opens the Sort screen.
+  files holding the same orders. A read with warnings only waits for **Continue** too *(since
+  0.12.0-alpha.4; before, it opened the Sort screen)*.
 
 **Read labels** is always pressable and reads the files with problems first, showing them as soon as they
 are read, then the rest. With problems left, **Ignore and continue** goes on to the Sort screen, where the
@@ -591,7 +594,10 @@ problem is grouped … [fix] … so they allow user to update parse rules and ot
 read", "the read button is always pressable (recheck)", "read always re-read pdfs with problems first",
 "warning and problem is different … warnings only can proceed to sort page", and the button named
 *Ignore and continue* "so theres an awareness that problems are ignored". After a Fix the list waits for
-**Read labels**, and the files with problems show as soon as they are read: the owner's answers.
+**Read labels**, and the files with problems show as soon as they are read: the owner's answers. The wait on
+warnings (2026-12-24): "when reading, if there are any warnings, the page will stay there and user will need to
+press continue to move to the sort page. so i dont need to press back to see which pdf has problems and press
+continue again".
 
 **Applies to.** [New batch](../ui/new-batch.md), [Sort](../ui/sort.md), [02 Read](../workflow/02-read.md),
 [Messages](../ui/messages.md).

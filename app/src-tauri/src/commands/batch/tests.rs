@@ -112,12 +112,9 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
     assert_eq!((read.orders, read.total_orders, read.files), (4, 4, 2));
     let shown = serde_json::to_value(&read).unwrap();
     assert_eq!(
-        shown["shop_orders"],
-        json!([
-            { "shop": "Toko Contoh", "orders": 3 },
-            { "shop": "Toko Lain", "orders": 1 },
-        ]),
-        "the batch's orders by shop, the most first"
+        shown["batch_shops"],
+        json!(["Toko Contoh", "Toko Lain"]),
+        "the batch's shops by name"
     );
     let inputs: Vec<(&Value, &Value, &Value)> = shown["inputs"]
         .as_array()

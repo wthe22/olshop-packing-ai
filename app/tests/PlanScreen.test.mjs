@@ -49,11 +49,7 @@ const read = (extra = {}) => ({
     { path: "C:/labels/1.pdf", name: "labels_1.pdf", pages: 5, orders: 5, shops: ["Toko Alfa"] },
     { path: "C:/labels/2.pdf", name: "labels_2.pdf", pages: 3, orders: 3, shops: ["Toko Beta", "Toko Gamma"] },
   ],
-  shop_orders: [
-    { shop: "Toko Alfa", orders: 5 },
-    { shop: "Toko Beta", orders: 2 },
-    { shop: "Toko Gamma", orders: 1 },
-  ],
+  batch_shops: ["Toko Alfa", "Toko Beta", "Toko Gamma"],
   pages: 8,
   orders: 8,
   total_orders: 8,
@@ -172,11 +168,11 @@ test("a group's contents count opens its order contents, the orders with no pack
   ], "in printing order, numbered as on Summary, an item a line");
 });
 
-test("the shops of the batch with their orders, and the input PDFs' fold opening each with no head of its own", async () => {
+test("the shops of the batch by name, and the input PDFs' fold opening each with no head of its own", async () => {
   useBackend({});
-  draw({ read: read({ shop_orders: [...read().shop_orders, { shop: null, orders: 1 }] }) });
+  draw({ read: read({ batch_shops: [...read().batch_shops, null] }) });
   assert.ok(screen.getByText(words.shops(3)));
-  assert.ok(screen.getByText("Toko Alfa 5 · Toko Beta 2 · Toko Gamma 1 · No shop name 1"));
+  assert.ok(screen.getByText("Toko Alfa · Toko Beta · Toko Gamma · No shop name"));
   assert.equal(screen.queryByText("labels_1.pdf"), null, "the inputs stay closed at first");
   await fireEvent.click(button(words.inputs(2)));
   assert.equal(document.querySelector(".part .head"), null, "the fold line is the card's head");

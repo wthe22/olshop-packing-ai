@@ -13,6 +13,7 @@
   import PickList from "./PickList.svelte";
   import { ReprintState } from "./reprint.svelte";
   import type { Shell } from "./shell.svelte";
+  import TodayPill from "./TodayPill.svelte";
 
   let { shell }: { shell: Shell } = $props();
 
@@ -31,6 +32,9 @@
 </script>
 
 <Overlay title={words.title(shell.day)} width={WIDTH} flush tall onClose={list.close}>
+  {#snippet mark()}
+    {#if shell.day === shell.today}<TodayPill />{/if}
+  {/snippet}
   <div class="room">
     <div class="split">
       <div class="pdfs">

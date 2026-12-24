@@ -35,8 +35,8 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
     });
     assert_eq!(shown["shops"], prompt);
     assert_eq!(
-        shown["shop_orders"][1],
-        json!({"shop": "Toko Lain", "orders": 1}),
+        shown["batch_shops"][1],
+        json!("Toko Lain"),
         "a shop not answered yet is named as read"
     );
 

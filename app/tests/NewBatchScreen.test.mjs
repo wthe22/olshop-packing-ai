@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // New batch (new-batch.md): a file that cannot be read greys *Read labels* until it is taken off, and
-// taking one file off takes only what was about it. The read never stops to ask: with no problem left
+// taking one file off takes only what was about it. The read never stops to ask: with nothing found
 // the Sort screen opens; otherwise each file shows the marks of its findings and the Problems and
 // Warnings cards stand under the list; a file taken off or added takes nothing away, and one taken off
 // is taken out of the batch, so the rest can still be fixed and gone on with. *Read labels*
 // reads the files with problems first and shows them as soon as they are read; *Ignore and continue*
-// goes on with the problems left.
+// goes on with the problems left, *Continue* with warnings only.
 //
 // Run in `app/`: `npm test`.
 
@@ -293,8 +293,8 @@ test("with no problem left, Continue stands in Ignore's place, and Check finds n
   await screen.findByText(texts.repeats.earlierNone);
 });
 
-test("a read with warnings only opens the Sort screen at once", async () => {
-  const result = readOf(["a.pdf"], { report: { summary: [line("no_slip", 1)], files: [fileReport("a.pdf")] } });
+test("a read that found nothing opens the Sort screen at once", async () => {
+  const result = readOf(["a.pdf"]);
   const calls = useBackend({ read_labels: () => result, discard_draft: () => null });
   inWindow();
   let planned = null;
@@ -308,6 +308,26 @@ test("a read with warnings only opens the Sort screen at once", async () => {
     ["discard_draft", "read_labels"],
     "a draft the screen does not know of is let go first",
   );
+});
+
+test("a read with warnings only stays on the list until Continue", async () => {
+  const warned = readOf(["a.pdf"], {
+    report: { summary: [line("no_slip", 1)], files: [fileReport("a.pdf", [order("580000000000000001", 1, { kind: "no_slip" })])] },
+  });
+  useBackend({ read_labels: () => warned, read_draft_again: () => warned, discard_draft: () => null });
+  inWindow();
+  let continued = 0;
+  const view = renderScreen({
+    files: [file("a.pdf")],
+    onPlan: (read) => view.rerender({ lastRead: read, draftOpen: true }),
+    onContinue: () => (continued += 1),
+  });
+  await press(texts.newBatch.read);
+  await screen.findByText(found.warningsHead);
+  assert.deepEqual([marksOf("a.pdf"), continued], [["W1"], 0]);
+  assert.equal(screen.getByRole("button", { name: found.continue }).classList.contains("primary"), true);
+  await press(found.continue);
+  await waitFor(() => assert.equal(continued, 1));
 });
 
 test("a read with a problem stays on the list and asks nothing", async () => {
@@ -328,7 +348,7 @@ test("a read with a problem stays on the list and asks nothing", async () => {
 
 test("Read labels reads the files with problems first, and shows them as soon as they are read", async () => {
   const fixed = readOf(["a.pdf", "b.pdf", "c.pdf"], {
-    report: { summary: [line("no_slip", 1)], files: troubled.report.files.map((one) => (one.name === "b.pdf" ? fileReport("b.pdf") : one)) },
+    report: { summary: [], files: ["a.pdf", "b.pdf", "c.pdf"].map((name) => fileReport(name)) },
   });
   let finish;
   const calls = useBackend({ read_labels: () => new Promise((resolve) => (finish = resolve)) });

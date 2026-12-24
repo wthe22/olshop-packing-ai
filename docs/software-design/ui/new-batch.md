@@ -45,8 +45,8 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
   ([Check: the dates before](duplicates.md#check-the-dates-before),
   [D-UI-47](../decisions/ui-screens.md)), *Checking the 7 dates before* in the progress' place. Orders
   found keep the batch here until **Continue**; a check that fails keeps it here with why.
-- **The read never stops to ask** ([D-UI-49](../decisions/ui-screens.md)). With no problem left and no
-  order found on the 7 dates before, the Sort screen opens, warnings or not. Otherwise the batch stays
+- **The read never stops to ask** ([D-UI-49](../decisions/ui-screens.md)). With nothing found the
+  Sort screen opens. With a problem, a warning or an order found on the 7 dates before, the batch stays
   here with its findings under the list ([After the read](#after-the-read)).
 - **Read labels** can always be pressed while files are listed and none is marked: it reads again, the
   files with problems first ([Reading](#reading)).
@@ -105,13 +105,13 @@ read the same way, saying that `parser.toml` 1.0 could not be migrated and why.
 
 ## After the read
 
-A read with a problem left stays on the file list ([D-UI-49](../decisions/ui-screens.md)), and so does one
-whose tick found orders saved on the 7 dates before, an amend's too: **Continue** opens the Sort screen,
-or **Ignore and continue** while a problem is left. Once the batch waits it waits for the press, also
-after **×** took off the file that held every found order. The files keep
-the order they were added in. Each file shows, at one place for the whole list, the marks of its findings
-(**P1** a problem, red; **W2** a warning, amber), or *OK* when it has none. Under the list stand the
-**Problems** card, the **Warnings** card and **Check** of the 7 dates before:
+A read with a problem or a warning stays on the file list ([D-UI-49](../decisions/ui-screens.md)), so the
+owner sees which file it is about before going on, and so does one whose tick found orders saved on the 7
+dates before, an amend's too: **Continue** opens the Sort screen, or **Ignore and continue** while a problem
+is left. Once the batch waits it waits for the press, also after **×** took off the file that held every
+finding. The files keep the order they were added in. Each file shows, at one place for the whole list, the
+marks of its findings (**P1** a problem, red; **W2** a warning, amber), or *OK* when it has none. Under the
+list stand the **Problems** card, the **Warnings** card and **Check** of the 7 dates before:
 
 ```
 │   1  10-07_11-02-10_Shipping label+Packing slip_1.pdf  W1 W2        200 pages  downloaded 11:02 [Open] [×] │

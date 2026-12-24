@@ -152,7 +152,7 @@
     <button onclick={back}>{buttons.top}</button>
   </div>
 
-  <PlanInputs shops={read.shop_orders} inputs={read.inputs} />
+  <PlanInputs shops={read.batch_shops} inputs={read.inputs} />
 
   {#if error}
     <p class="error">{error}</p>

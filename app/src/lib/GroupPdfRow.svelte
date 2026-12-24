@@ -263,13 +263,32 @@
       --code-width: 4.15rem;
     }
 
-    /* The counts no wider than *1234 orders* and *1234 contents*, so the names keep their room. */
+    /* The counts no wider than *123 orders* and *123 contents*, and all of it closer, so a name such as
+       *Sepatu Hitam x3+* keeps its one line. */
+    .row {
+      column-gap: 0.5rem;
+    }
+
+    .lead,
+    .rest,
+    .buttons {
+      gap: 0.5rem;
+    }
+
     .lead {
-      --count-width: 5.9rem;
+      --count-width: 5.05rem;
     }
 
     .rest {
-      --count-width: 7rem;
+      --count-width: 6.15rem;
+    }
+
+    .sent {
+      min-width: 6.4rem;
+    }
+
+    .buttons.both {
+      min-width: 8.7rem;
     }
   }
 

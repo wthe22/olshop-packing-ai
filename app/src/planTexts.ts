@@ -10,9 +10,8 @@ export const planTexts = {
   sortRule: "Sort rule",
   counts: (files: number, pages: number, orders: number, alreadySaved: number) =>
     `${count(files, "file", "files")} · ${count(pages, "page", "pages")} · ${count(orders, "order", "orders")}${alreadySaved > 0 ? ` · ${alreadySaved} already saved today` : ""}`,
-  // Under the header, the batch's orders by shop, the most first: "3 shops: Toko Alfa 120 · Toko Beta 80".
+  // Under the header, the batch's shops by name: "3 shops: Toko Alfa · Toko Beta · Toko Gamma".
   shops: (n: number) => `${count(n, "shop", "shops")}:`,
-  shopOrders: (shop: string, orders: number) => `${shop} ${orders}`,
   // The orders whose label names no shop.
   noShop: "No shop name",
   // "4 input PDFs", a fold that opens each input PDF with its shops, pages and orders, in the card the

@@ -30,10 +30,10 @@ test("the Day screen's counts read singular where they should", () => {
   assert.equal(texts.day.saved(2, 1), "Batch 2 saved: 1 group PDF.");
   const stats = (...counts) => texts.day.stats(...counts).map(({ n, word }) => `${n} ${word}`);
   assert.deepEqual(
-    [stats(1, 1, 1), stats(2, 729, 5)],
+    [stats(1, 1), stats(2, 729)],
     [
-      ["1 batch", "1 order", "1 group PDF"],
-      ["2 batches", "729 orders", "5 group PDFs"],
+      ["1 batch", "1 order"],
+      ["2 batches", "729 orders"],
     ],
   );
   assert.equal(texts.day.batchFacts("09:12", 1, 129), "saved 09:12 · 1 file · 129 orders");

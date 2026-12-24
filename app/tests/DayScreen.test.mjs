@@ -62,7 +62,7 @@ const overview = (batches) => ({
   day: "2026-10-07",
   archived: false,
   batches,
-  totals: { batches: batches.length, orders: 12, pdfs: 4 },
+  totals: { batches: batches.length, orders: 12 },
   damage: null,
   older: [],
   files: { files: [], read_only: false },
@@ -119,7 +119,7 @@ test("a reminder stands under the group PDF its label is in, its page opening th
 });
 
 test("a date with nothing saved says so", () => {
-  draw({ overview: { ...overview([]), totals: { batches: 0, orders: 0, pdfs: 0 } } });
+  draw({ overview: { ...overview([]), totals: { batches: 0, orders: 0 } } });
   assert.ok(screen.getByText(words.nothing));
   assert.equal(button(words.daySummary).disabled, true);
   assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "no order to check");

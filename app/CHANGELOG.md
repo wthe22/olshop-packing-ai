@@ -45,6 +45,23 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.12.0-alpha.4 — 2026-12-24
+
+### Day screen
+- [Removed] The number of group PDFs beside the date
+- [Improved] In the window as it opens, group names stay on one line
+
+### Reprint
+- [New] The date in its title is marked when it is today
+
+### Reading labels
+- [Changed] A read with warnings waits for Continue
+  You see which PDF they are about before the Sort screen opens. A read that found nothing goes on by itself.
+- [Fixed] In a small window marks and file names are no longer cut off
+
+### Sort screen
+- [Changed] The shops stand by name, A to Z, without counts and in the normal size
+
 ## 0.12.0-alpha.3 — 2026-12-24
 
 ### Reprint

@@ -263,10 +263,10 @@
   }
 
   /* One grid down the list, so the marks after the names start at one x on every row: the names take
-     the widest one's room, up to half the list. */
+     the widest one's room, up to half the list, and leave the marks room for two. */
   .files {
     display: grid;
-    grid-template-columns: fit-content(50%) minmax(0, 1fr) 6rem 10rem auto;
+    grid-template-columns: fit-content(50%) minmax(7rem, 1fr) max-content max-content auto;
     column-gap: 0.75rem;
     list-style: none;
     margin: 0 0 var(--gap-group);

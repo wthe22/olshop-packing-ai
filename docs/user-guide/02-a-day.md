@@ -75,7 +75,8 @@ The **Day** screen shows what has been saved on the open date and is the way to 
    - **×** takes a file off the list.
 3. Click **Read labels**. "Reading labels: page 143 of 257 (file 1 of 2)" and a progress bar stand under
    the list; **Cancel** stops and writes nothing. The read never stops to ask.
-4. With no problem, the Sort screen opens, warnings or not. Otherwise the batch stays on the file list.
+4. With nothing found, the Sort screen opens. Otherwise the batch stays on the file list until you press
+   **Continue**, or **Ignore and continue** while a problem is left.
    Each file shows *OK*, or the marks of what was found in it: **P1**, **P2** … for problems (red),
    **W1**, **W2** … for warnings (amber). Click a mark to go to its line. Under the list:
    - **Problems**, a line each, such as *P1 16 orders with an unknown courier*, with **Fix** and the files
@@ -198,9 +199,9 @@ check the counts and press **Save batch**.
   **Sort rule** is the rule you used last; another one from the list builds the plan again (a tick made
   here goes). Only the rules that are on are listed. **Edit** beside it opens that rule on **Sort rules**,
   where its groups, filters and label order are changed; saving there rebuilds this plan at once.
-- Under it, the shops and their orders: "3 shops: Toko Alfa 150 · Toko Beta 56 · Toko Gamma 50". A shop
-  missing means its download is not in the batch: **Back**, add it and read again. **4 input PDFs ▸** lists
-  each input PDF with its shops, pages and orders.
+- Under it, the shops of the batch: "3 shops: Toko Alfa · Toko Beta · Toko Gamma". A shop missing means
+  its download is not in the batch: **Back**, add it and read again. **4 input PDFs ▸** lists each input
+  PDF with its shops, pages and orders.
 - **Rows** are the groups of the sort rule, in order; each takes its orders from what the rows above
   left. **Use** unticked skips a group for this batch only: its orders fall to the rows below. **▸** shows a
   group's order contents in printing order: "Sepatu Standar ×1 · 96 orders".

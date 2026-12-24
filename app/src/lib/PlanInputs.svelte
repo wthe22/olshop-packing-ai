@@ -1,25 +1,25 @@
 <script lang="ts">
-  // The Plan screen's check of what was read, before saving: the batch's orders by shop on one
+  // The Plan screen's check of what was read, before saving: the batch's shops by name on one
   // line, so a missing download shows as a missing shop, and *4 input PDFs ▸* opening each input
   // PDF with its shops, pages and orders in the card the Summary screen's inputs use, with no head of
   // its own under the fold line; the shops' column holds two shop names on a big window.
-  import type { InputView, ShopOrders } from "./api/batch";
+  import type { InputView } from "./api/batch";
   import SummaryCard from "./SummaryCard.svelte";
   import FoldButton from "./FoldButton.svelte";
   import { texts } from "../texts";
 
-  let { shops, inputs }: { shops: ShopOrders[]; inputs: InputView[] } = $props();
+  let { shops, inputs }: { shops: (string | null)[]; inputs: InputView[] } = $props();
 
   const words = texts.plan;
   const columns = texts.summary.columns;
-  const named = $derived(shops.filter((shop) => shop.shop !== null).length);
+  const named = $derived(shops.filter((shop) => shop !== null).length);
   let open = $state(false);
 </script>
 
 <div class="shops">
   {#if named > 0}<span>{words.shops(named)}</span>{/if}
   <span class="list">
-    {shops.map((shop) => words.shopOrders(shop.shop ?? words.noShop, shop.orders)).join(" · ")}
+    {shops.map((shop) => shop ?? words.noShop).join(" · ")}
   </span>
   <FoldButton label={words.inputs(inputs.length)} {open} onToggle={() => (open = !open)} />
 </div>
@@ -56,7 +56,6 @@
     align-items: baseline;
     gap: 0.25rem 0.5rem;
     margin-bottom: var(--gap);
-    font-size: 0.95rem;
   }
 
   .list {
