@@ -45,6 +45,14 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.12.0-alpha.2 — 2026-12-24
+
+### Day screen
+- [Removed] The pages of each group PDF
+  Reprint shows them, beside the name of the PDF picked there.
+- [Improved] In a small window the group names have more room
+- [Fixed] The counts of a PDF with a Sent mark line up with the others
+
 ## 0.12.0-alpha.1 — 2026-12-24
 
 ### Day screen

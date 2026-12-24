@@ -29,7 +29,7 @@ nothing is left.
 
 - **The list** holds the date's group PDFs under their batch, the newest on top, as the Day screen, one picked
   at a time. A group PDF that shows *⚠ missing* or *PDF deleted* there is not in it. None is picked at first:
-  *Choose the PDF that did not print properly.*
+  *Choose the PDF that did not print properly.* The card's head names the one picked and how many pages it has.
 - **The page shown**, beside the pages to reprint, so the owner is sure it is the right one:
   - **Order ID or tracking ID**, the box, finds a page by its label, in the PDF picked only. A part of an ID is
     enough, such as its last digits; spaces and upper or lower case do not count. The page is shown while the

@@ -21,7 +21,7 @@ a review. **Why a look was needed:**
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
 | [Reprint](#reprint) | 0.12 | 0 | | Built in alpha.1, 2026-12-24, from the owner's words; waits for the owner's look |
-| [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 1 | | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3 |
+| [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
 | [Item name separators](#item-name-separators) | 0.11 | 3 | job | On the page **Shops** (was Accounts), a tab each for *Accounts* and *Item names*: accepted 2026-12-21, in alpha.14 |
@@ -97,6 +97,13 @@ three lines. Nearly every label is one page (104 of 21,710 in the test data are 
 mostly match.
 
 Look 1 (2026-12-23), on the pictures of the dev build: *"yes"* to building it. Built in 0.11.0-beta.3.
+
+Look 2 (2026-12-24), in chat: *"i think for the page number at day view, just move it to the
+reprint menu. it looks ugly"*. The count is off the group rows; [Reprint](#reprint) shows it beside the name of the
+PDF picked, where the pages are typed. The agent's pick: not beside each PDF of Reprint's list too, as that is the
+same column of numbers again. With it, seen on the pictures: a row with *Sent 10:42* stood 5 px off the others, and
+at 1093 × 580 *Sarung Tangan* broke onto two lines beside empty room in the counts' columns. Both fixed. Built in
+0.12.0-alpha.2.
 
 The reviewer's pass, SHOW. Asked for, and taken: a picture of a group whose pages differ (305 orders, 310
 pages, the PDF's own count). Outside this change, passed to the owner and not changed: the panel's counts do

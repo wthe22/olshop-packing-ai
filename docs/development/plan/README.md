@@ -9,11 +9,12 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-24)
 
-- **Handoff of 2026-12-24 (latest) — Reprint, v0.12.0-alpha.1**, on branch `claude/confident-cray-3cctc0`;
+- **Handoff of 2026-12-24 (latest) — Reprint, v0.12.0-alpha.2**, on branch `claude/confident-cray-3cctc0`;
   `main` stays the release. At the owner's *"i want to build reprint feature, v0.12"*: **Reprint** on the Day
   screen, the pages of a group PDF typed as chips and printed until none is left, and a page found by an ID on
-  its label and looked at ([Reprint](../../software-design/ui/reprint.md)). No stored file changes. On the PC:
-  `git fetch`, `git checkout claude/confident-cray-3cctc0`, `bash tools/check.sh --coverage`, `bash
+  its label and looked at ([Reprint](../../software-design/ui/reprint.md)). The pages of each group PDF are off
+  the Day screen at the owner's *"it looks ugly"*; Reprint shows them. No stored file changes. On the PC: `git
+  fetch`, `git checkout claude/confident-cray-3cctc0`, `bash tools/check.sh --coverage`, `bash
   tools/make-portable.sh`. What to try in `var/`: a group PDF, pages *7, 9, 11-12*, **Print**, and that the
   preview holds those 4 pages; a label's last digits in the box over the picture, **›** and **Add**; the printer
   itself was never tried. The agent's choices are listed in the [UI log](../ui-log.md#reprint). Where to answer:
