@@ -21,7 +21,7 @@ a review. **Why a look was needed:**
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
-| [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 0 | | Seven ideas drawn 2026-12-24 at the owner's word; waits for the owner's choice. The top that stays in view is in alpha.5 |
+| [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 1 | wish | Seven ideas drawn 2026-12-24 at the owner's word, one chosen and drawn again; waits for the owner's yes. The top that stays in view is in alpha.5 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
@@ -144,6 +144,13 @@ just noticed that the top bar didnt stay on top when scrolled to the bottom. thi
   with a strip *This is a past day* and **Go to today**; 5, 2 with today on its own over the *Past days*; 6, 3 with the
   whole window grey; 7, the agent's pick, 3 and 5 together. Grey and not amber: a past day is looked at every day, and
   amber stays for what is wrong, as *not today* while a batch is made.
+
+Look 1 (2026-12-24), on the seven drawings: *"today separated + today chip+ orange/gray selection for sidebar, N days ago
+chip on title. whole window different color is ugly. but make the today's selection same as other dates, no oversized
+today's chip"*, with the sidebar sketched: *Dates* and **Cleanup**, today's row with its chip and count, a small space,
+*Past days* and the months under it; *"show me a preview first"*. So 2 and the sidebar of 5, with today's row as large as
+the others and no grey bar. Drawn again in light and dark, with *yesterday* for one day ago (the agent's); waits for the
+owner's yes.
 
 ## Day, New batch and Sort, small changes
 

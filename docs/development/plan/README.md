@@ -25,9 +25,9 @@ The status block holds the handoffs since the last release, newest first. A rele
   *7, 9, 11-12*, **Print**, and that the preview holds those 4 pages; a page number typed between **‹** and
   **›**; *30-*; the printer itself was never tried. The agent's choices are listed in the [UI
   log](../ui-log.md#reprint). Where to answer: in chat. A *yes* gives the feature its D- number in
-  `decisions/app-features.md`; a change is a next alpha. **Next:** the owner chooses among the seven drawings of
-  a past day told from today ([UI log](../ui-log.md#a-past-day-told-from-today)); the chosen one is built into
-  alpha.5, then the program is built and sent.
+  `decisions/app-features.md`; a change is a next alpha. **Next:** the owner's yes to the preview of a past day
+  told from today ([UI log](../ui-log.md#a-past-day-told-from-today)); it is built into alpha.5, then the
+  program is built and sent.
 - **Handoff of 2026-12-24 — v0.11.0 released.** At the owner's *"release as v0.11, merged to
   main"*: the program is v0.11.0-beta.3's, only the version changed; branch `v0.11` is in `main`. **The tag is
   still to push**, from the PC, as the cloud session may not push tags: `git fetch`, `git tag -a v0.11.0
