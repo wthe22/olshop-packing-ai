@@ -10,8 +10,9 @@ The status block holds the handoffs since the last release, newest first. A rele
 ## Status (2026-12-24)
 
 - **Handoff of 2026-12-24 (latest) — v0.11.0 released.** At the owner's *"release as v0.11, merged to
-  main"*: the program is v0.11.0-beta.3's, only the version changed; branch `v0.11` is in `main`, tagged
-  `v0.11.0`. Its changelog entry sums up the 14 alphas and 3 betas, marked Migration: `day.toml` 4.0 with the
+  main"*: the program is v0.11.0-beta.3's, only the version changed; branch `v0.11` is in `main`. **The tag is
+  still to push**, from the PC, as the cloud session may not push tags: `git fetch`, `git tag -a v0.11.0
+  7a866def -m "v0.11.0"`, `git push origin v0.11.0`. Its changelog entry sums up the 14 alphas and 3 betas, marked Migration: `day.toml` 4.0 with the
   date's other five files, and `config.toml` 2.0, which v0.10 cannot read. The handoffs since v0.10.0 moved to
   the archive. Released from a cloud session, which cannot build the Windows program: on the PC, `git
   checkout main`, `git pull`, then `bash tools/check.sh --coverage` and `bash tools/make-portable.sh`. What to
