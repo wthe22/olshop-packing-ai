@@ -20,6 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [A past date, read only](#a-past-date-read-only) | 0.12 | 0 | wish | Drawn 2026-12-24 over the running program at *"try to design the drawing first"*, not built; three questions open |
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 2 | wish | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; waits for the owner's try of it |
@@ -50,6 +51,27 @@ a review. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## A past date, read only
+
+The owner's words (2026-12-24): *"btw for past dates, why is it named past days? why not past dates? at the top it
+says dates."*, then *"and im thinking of another way to prevent accidentally modifying past dates. how about if past
+dates are read only by default? no edit or re-create pdfs. then there is this read-only toggle on or off. try to
+design the drawing first"*.
+
+Drawn over alpha.5 with made-up data, none built.
+
+- The owner's: a past date read only as it opens, no change and no PDF made again, a switch for it; *Past dates* for
+  *Past days* (asked as why, drawn renamed).
+- The agent's: the switch on a line of its own under the date; **+ New batch**, **Amend**, **Revert**, the **Printed**
+  ticks and the buttons of a PDF that is not in the folder greyed, nothing moving; **Reprint**, **Open**, **Print**,
+  the summaries and **Check** working, **Print** noting no *Sent*; off, *Read only is off* in amber with its icon;
+  nothing stored.
+- The reviewer's pass, FIX, fixed: **+ New batch** looked the same locked and open; the open state was the quiet one;
+  the switch had today's orange; **Print** was greyed while **Reprint** printed; no ticked row, missing PDF or
+  window of 1026 x 700 was drawn.
+- Open: **Print** while read only; whether a date stays open once the switch is off (drawn: read only again at every
+  opening); whether **+ New batch** still asks *not today* with the switch off.
 
 ## Reprint
 
