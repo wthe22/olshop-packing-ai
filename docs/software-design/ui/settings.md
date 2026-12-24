@@ -17,15 +17,15 @@ name and a line under it) and its control at the right, then the table *Version 
 │ │ make an output PDF again.                                                             │ │
 │ │ Check data                                                                     [View] │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.11.0-beta.3 — Sorts the day's input PDFs into group PDFs to print        │ │
-│ │ Version v0.11.0-beta.3 · Built 2026-12-19 10:52 · PDFium chromium/7881, a row each    │ │
+│ │ ◈ Packing v0.11.0 — Sorts the day's input PDFs into group PDFs to print               │ │
+│ │ Version v0.11.0 · Built 2026-12-24 10:52 · PDFium chromium/7881, a row each           │ │
 │ │ Changelog                                                            [View Changelog] │ │
 │ VERSION SUPPORT                                                                           │
 │ │ FILE                      VERSION                         MIGRATION                   │ │
-│ │ day.toml                  4.0 (v0.11.0-alpha.4 or later)  3.0 (v0.8.0)                │ │
+│ │ day.toml                  4.0 (v0.11.0 or later)          3.0 (v0.8.0)                │ │
 │ │                                                           3.1 (v0.9.0)                │ │
-│ │                                                           3.2 (v0.10.0 – v0.11.0-al…  │ │
-│ │ pages.csv                 1.0 (v0.11.0-alpha.4 or later)  None                        │ │
+│ │                                                           3.2 (v0.10.0)               │ │
+│ │ pages.csv                 1.0 (v0.11.0 or later)          None                        │ │
 │ │ …, a row each stored file                                                             │ │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -37,7 +37,7 @@ name and a line under it) and its control at the right, then the table *Version 
 | Data | *Delete output PDFs of dates older than [31] days*, hint *Done each time Packing starts. The input PDFs and the orders stay: Open and Print make an output PDF again.* | *Off* to begin with, the number 31. When on, each start deletes the output PDFs of the older dates ([cleanup](../app/archive.md#cleaning-up)). **On** keeps the number (at least 1), asks first when it would delete the output PDFs of any date now ([Cleanup](archive.md)'s question for output PDFs, [D-APP-57](../decisions/date-files.md)), deletes them, and writes `delete_output_pdfs_after_days` into the data folder's `app.toml`, so every PC on the data folder does the same ([data](../data/README.md#apptoml)); **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Check data*, *Reads each date's labels again and shows where the saved orders differ.* | **View** opens the [Check data](check-data.md) page ([D-APP-52](../decisions/date-files.md)) |
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
-| About | The program's name, version and what it does; then Version (`v0.11.0-beta.3`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
+| About | The program's name, version and what it does; then Version (`v0.11.0`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 | Version support | A table under its own heading, as [the version support](#version-support) says | — |
 
@@ -59,7 +59,7 @@ The stored files, a row each in the program's order (`day.toml`, `pages.csv`, `o
 `problems.toml`, `summary.toml`, `checksum.toml`, `parser.toml`, `config.toml`, `app.toml`, `packing-app.toml`), under the column heads *File*, *Version* and *Migration*
 ([D-UI-32](../decisions/ui-screens.md)):
 
-- **Version**: the schema this copy writes, `4.0`, and after it, muted, *(v0.11.0-alpha.4 or later)*: the version that
+- **Version**: the schema this copy writes, `4.0`, and after it, muted, *(v0.11.0 or later)*: the version that
   raised the file's major number last, so the oldest Packing whose saved file this copy reads. It comes from
   the record in the note of `app/CHANGELOG.md`, which the tests hold to the code
   ([D-APP-49](../decisions/versions.md)); the schema from the program.
