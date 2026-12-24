@@ -110,8 +110,10 @@
       >
       {#if !access.dateLocked}
         {#if !access.archived}
-          <button disabled={!canReprint} title={canReprint ? undefined : texts.reprint.nonePrintable} onclick={onReprint}
-            >{texts.reprint.open}</button
+          <button
+            disabled={!canReprint}
+            title={canReprint ? undefined : texts.reprint.nonePrintable}
+            onclick={onReprint}>{texts.reprint.open}</button
           >
           <!-- On a date that is not today the button is muted, and the shell asks before the batch. -->
           <button

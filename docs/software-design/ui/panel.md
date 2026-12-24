@@ -6,15 +6,17 @@ or hides it.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [▯] ◈ Packing v0.7                            Search  Accounts  Sort rules  Settings    │
+│ [▯] ◈ Packing v0.12                           Search  Shops  Sort rules  Settings       │
 ├──────────────────────────┬─────────────────────────────────────────────────────────────┤
-│ DATES        [Cleanup]   │  Wed, 21 Oct 2026 (today) (2 batches) (729 orders)          │
-│ ▾ October 2026           │                                         [ + New batch ]     │
-│ ▌ Wed, 21 Oct · today 729│  ┌ Batch 2  saved 09:12 · 129 orders ── [Amend] ┐           │
-│   Tue, 20 Oct        530 │  │  2-A  Sepatu         88 orders  [✓] [Open]   │           │
-│   ▣ Mon, 19 Oct      412 │  │  2-Z  Lainnya        41 orders  [ ] [Open]   │           │
-│ ▸ September 2026         │  └──────────────────────────────────────────────┘           │
-│ ⚠ Sat, 3 Oct  damaged    │                                                             │
+│ DATES        [Cleanup]   │  Mon, 19 Oct 2026 (2 days ago)  2 batches  412 orders       │
+│   Wed, 21 Oct (today) 729│                                         [ + New batch ]     │
+│                          │  ┌ Batch 2  saved 09:12 · 129 orders ── [Amend] ┐           │
+│ PAST DAYS                │  │  2-A  Sepatu         88 orders  [✓] [Open]   │           │
+│ ▾ October 2026           │  │  2-Z  Lainnya        41 orders  [ ] [Open]   │           │
+│   Tue, 20 Oct         530│  └──────────────────────────────────────────────┘           │
+│ ▌ Mon, 19 Oct         412│                                                             │
+│   ⚠ Sat, 3 Oct    damaged│                                                             │
+│ ▸ September 2026         │                                                             │
 └──────────────────────────┴─────────────────────────────────────────────────────────────┘
 ```
 
@@ -22,12 +24,15 @@ or hides it.
 
 - **Cleanup** (trash icon) beside the *Dates* head opens the [Cleanup](archive.md) page.
 - **Dates** of the data folder, newest first (*Wed, 21 Oct*), each with its number of orders of every
-  account, from the date's summary ([search](../app/search.md#reading-the-dates)). Today is always listed, with *· today*, even before it has a folder. The
-  open date is marked ▌ and shaded. One account's orders are on the [Stats](range-summary.md) page, its account chosen.
+  account, from the date's summary ([search](../app/search.md#reading-the-dates)). Today is always listed, even before it has a folder. The
+  open date is marked ▌ and shaded: **today in orange, any other date in grey**, so a past day is not taken for
+  today. One account's orders are on the [Stats](range-summary.md) page, its account chosen.
 - A date's row shows only the date and its orders: whether its group PDFs are printed is on the
   [Day](day.md) screen, its size on the [Cleanup](archive.md) page.
 - **A date with all PDFs deleted** ([cleanup](../app/archive.md)) shows the mark ▣ before the date, and its
   row is muted; its tooltip says *All PDFs deleted*.
+- **Today stands on its own** under the *Dates* head, with a *today* chip, a row as large as the others; a small
+  space under it, *Past days* and their months. Folding today's month leaves today's row and its count.
 - **Months fold**: the month of the open date and the current month start open, the others closed. Only
   the dates of an open month are read; a month is read the first time it is unfolded, and kept
   ([search › Reading the dates](../app/search.md#reading-the-dates)).
@@ -41,4 +46,4 @@ or hides it.
   width it hides on its own.
 - The list is read again when the window regains focus, so a folder added in Explorer shows up.
 
-There is no day stepper in the title bar: the panel's *today* row is the way back.
+There is no day stepper in the title bar: the panel's today row is the way back.

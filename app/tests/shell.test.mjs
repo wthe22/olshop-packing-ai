@@ -59,7 +59,7 @@ test("starting the shell loads the folder, today and the day's overview", async 
   await shell.panelList.toggle({ key: "2026-10", startsOpen: true });
   assert.equal(panelAsks().length, 2, "folding asks for nothing");
   await shell.refreshPanel();
-  assert.deepEqual(panelAsks().at(-1), [], "a folded month is not read");
+  assert.deepEqual(panelAsks().at(-1), ["2026-10"], "of the folded months only today's is read");
 
   // No folder yet: the start prompt stays and the day is not loaded.
   const noFolder = useBackend(backend({ start_info: () => ({ today: "2026-10-08", exe_dir: "", data_folder: null, version: "0.1", problem: null, read_only: false }) }));

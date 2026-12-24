@@ -65,7 +65,7 @@ The **Day** screen shows what has been saved on the open date and is the way to 
 ![New batch with two files](images/02-new-batch.png)
 
 1. Click **+ New batch**. The date the batch is saved into stands at the top of every screen of the batch,
-   with *today*, or *not today* in amber.
+   with *today*, or *2 days ago* with a warning icon in amber.
 2. Add the label files: **Add files** and choose the *Shipping label + Packing slip* PDFs of this
    download, or drop them onto the window. Add the files of every shop at once: the account of each order
    is found from the shop name printed on its label.

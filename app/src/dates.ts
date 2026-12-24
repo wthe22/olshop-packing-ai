@@ -56,6 +56,11 @@ export function formatDay(day: string): string {
   return `${formatShortDay(day)} ${dateOf(day).getFullYear()}`;
 }
 
+// How many days `day` is from `today`: 0 for today, -2 for two days ago.
+export function daysFrom(today: string, day: string): number {
+  return Math.round((dateOf(day).getTime() - dateOf(today).getTime()) / 86_400_000);
+}
+
 // The panel's month headings, "October 2026" (from `2026-10`).
 export function formatMonth(key: string): string {
   return monthFormat.format(new Date(`${key}-01T00:00:00`));

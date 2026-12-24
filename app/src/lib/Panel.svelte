@@ -1,9 +1,11 @@
 <script lang="ts">
-  // The side panel: the dates of the data folder by month with their saved orders of every account,
-  // an archived date muted, and the way to another date. What a click does (asking about an open
+  // The side panel: today's row, then the days before by month, each with its saved orders of every account,
+  // an archived date muted, and the way to another date. The open date is shaded, today in the accent's
+  // colour and any other in grey. What a click does (asking about an open
   // draft first) is the shell's.
-  import type { PanelView } from "./api/panel";
-  import { months } from "./panel";
+  import type { DateRow, PanelView } from "./api/panel";
+  import { aroundToday, months } from "./panel";
+  import DayChip from "./DayChip.svelte";
   import type { Folds } from "./folds.svelte";
   import { texts } from "../texts";
   import { formatMonth, formatShortDay } from "../dates";
@@ -31,7 +33,8 @@
     onOpenArchive: () => void;
   } = $props();
 
-  const list = $derived(months(panel.dates, day, today));
+  const dates = $derived(aroundToday(panel.dates, today));
+  const list = $derived(months(dates.past, day, today));
   // The date whose row menu is open.
   let menuFor = $state<string | null>(null);
   // The menu opens upward when its row is too near the window's foot.
@@ -52,11 +55,60 @@
   }
 </script>
 
+{#snippet line(row: DateRow)}
+  <li class="date" class:open={row.date === day} class:now={row.date === today} class:archived={row.archived}>
+    <button
+      class="pick-date"
+      title={row.archived ? texts.archive.archivedRow : undefined}
+      onclick={() => onOpenDate(row.date)}
+    >
+      <span class="label">
+        {#if row.damaged}⚠{/if}
+        {#if row.archived}<Icon name="archive" size={14} />{/if}
+        {formatShortDay(row.date)}
+        {#if row.today}<DayChip day={row.date} {today} small />{/if}
+      </span>
+      <span class="count">
+        {#if row.damaged}{texts.panel.damaged}{:else}{row.orders ?? ""}{/if}
+      </span>
+    </button>
+    {#if row.folder}
+      <span class="row-menu" {@attach menuFor === row.date && dismiss(closeMenu)}>
+        <button
+          class="menu"
+          title={texts.panel.menu}
+          aria-label={texts.panel.menu}
+          aria-haspopup="menu"
+          aria-expanded={menuFor === row.date}
+          onclick={(event) => toggleMenu(event, row.date)}>⋯</button
+        >
+        {#if menuFor === row.date}
+          <span class="items" class:up={menuUp} role="menu">
+            <button
+              role="menuitem"
+              onclick={() => {
+                closeMenu();
+                if (row.folder) onOpenFolder(row.folder);
+              }}><Icon name="folder" size={16} />{texts.panel.openFolder}</button
+            >
+          </span>
+        {/if}
+      </span>
+    {/if}
+  </li>
+{/snippet}
+
 <aside>
   <div class="head">
     <h2>{texts.panel.dates}</h2>
     <button class="ghost archive" onclick={onOpenArchive}><Icon name="trash" size={14} />{texts.archive.title}</button>
   </div>
+  <ul>
+    {#each dates.now as row (row.date)}
+      {@render line(row)}
+    {/each}
+  </ul>
+  {#if list.length > 0}<h2 class="past">{texts.panel.past}</h2>{/if}
   <ul class="months">
     {#each list as month (month.key)}
       {@const open = folds.isOpen(month)}
@@ -68,46 +120,7 @@
         {#if open}
           <ul>
             {#each month.rows as row (row.date)}
-              <li class="date" class:open={row.date === day} class:archived={row.archived}>
-                <button
-                  class="pick-date"
-                  title={row.archived ? texts.archive.archivedRow : undefined}
-                  onclick={() => onOpenDate(row.date)}
-                >
-                  <span class="label">
-                    {#if row.damaged}⚠{/if}
-                    {#if row.archived}<Icon name="archive" size={14} />{/if}
-                    {formatShortDay(row.date)}
-                    {#if row.today}<span class="today">{texts.panel.today}</span>{/if}
-                  </span>
-                  <span class="count">
-                    {#if row.damaged}{texts.panel.damaged}{:else}{row.orders ?? ""}{/if}
-                  </span>
-                </button>
-                {#if row.folder}
-                  <span class="row-menu" {@attach menuFor === row.date && dismiss(closeMenu)}>
-                    <button
-                      class="menu"
-                      title={texts.panel.menu}
-                      aria-label={texts.panel.menu}
-                      aria-haspopup="menu"
-                      aria-expanded={menuFor === row.date}
-                      onclick={(event) => toggleMenu(event, row.date)}>⋯</button
-                    >
-                    {#if menuFor === row.date}
-                      <span class="items" class:up={menuUp} role="menu">
-                        <button
-                          role="menuitem"
-                          onclick={() => {
-                            closeMenu();
-                            if (row.folder) onOpenFolder(row.folder);
-                          }}><Icon name="folder" size={16} />{texts.panel.openFolder}</button
-                        >
-                      </span>
-                    {/if}
-                  </span>
-                {/if}
-              </li>
+              {@render line(row)}
             {/each}
           </ul>
         {/if}
@@ -136,6 +149,11 @@
   button.archive {
     padding: 0.15rem 0.4rem;
     font-size: 0.8rem;
+  }
+
+  /* Today stands apart from the days before. */
+  h2.past {
+    margin-top: 0.9rem;
   }
 
   h2 {
@@ -191,7 +209,12 @@
   }
 
   .date.open {
-    background: var(--accent-soft);
+    background: var(--other-day-bg);
+    box-shadow: inset 3px 0 0 var(--text-faint);
+  }
+
+  .date.open.now {
+    background: var(--today-bg);
     box-shadow: inset 3px 0 0 var(--accent);
   }
 
@@ -214,24 +237,13 @@
     background: none;
   }
 
-  .today {
-    flex: none;
-    margin-left: 0.35rem;
-    padding: 0 0.4rem;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent-text);
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-
   /* One line each: the date gives way, cut short, before anything wraps. */
   .label {
     flex: 1;
     min-width: 0;
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.5rem;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;

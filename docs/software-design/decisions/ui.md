@@ -97,7 +97,9 @@ the open and the current one; each date counts the orders of every account (Q-UI
 **Open folder** only: a date has no name. It replaces D-UI-9, the panel of a workspace's dates.
 
 **Why.** A date holds every account's batches, and the Day screen shows them all; one account's counts are on
-the Accounts screen, so the panel needs no chooser.
+the Accounts screen, so the panel needs no chooser. Since 0.12.0-alpha.5 today stands on its own over the *Past days*,
+and the open date is orange when it is today, grey when not (the owner, 2026-12-24: "its visually not really obvious if
+a day is a past day").
 
 **Applies to.** [Panel](../ui/panel.md).
 
@@ -108,14 +110,15 @@ warning icon, *Are you sure? Wed, 7 Oct 2026 is not today.* — *Today is Mon, 2
 to a **past day**.* [Add] [Cancel], Enter answering **Cancel** (R-UI-48, R-UI-51). *(Until 0.12.0-alpha.4: "Add a
 new batch to Wed, 7 Oct 2026?", with **Add** standing out and answered by Enter.)*
 New batch, Repeated orders and Sort show the open date over their bar, as large as the Day screen's title,
-with *today*, or *⚠ not today* in amber (R-UI-49).
+with *today*, or how long ago it is as a warning, *⚠ 2 days ago* in amber (R-UI-49; until 0.12.0-alpha.4 *not
+today*).
 
 **Why.** A batch is saved into the open date, and a date opened from the panel to look something up stays
 open: the owner wants a batch there to be a choice, never a slip, and the date in view while it is made. The
 wording and the icon are the owner's (2026-12-24): "add warning icons for warnings so we know there is something
 wrong. few days ago i accidentally ignore this warning without realizing it", "check other warnings too", and "dont
 make it too dramatic okay. simple obvious not skimable warning is enough". That Enter answers **Cancel** in every
-warning is the agent's, for the same slip.
+warning is the agent's, for the same slip. The chip's words: "i think just say N days ago with warning".
 
 **Applies to.** [Day](../ui/day.md), [New batch](../ui/new-batch.md), [Sort](../ui/sort.md),
 [Repeated orders](../ui/duplicates.md).

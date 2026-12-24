@@ -48,8 +48,9 @@ export const texts = {
 
   // The side panel: the dates by month.
   panel: {
+    // The head over today's row, then the one over the months of the days before.
     dates: "Dates",
-    today: "today",
+    past: "Past days",
     damaged: "damaged",
     menu: "More",
     openFolder: "Open folder",

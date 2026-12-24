@@ -48,8 +48,11 @@ with the code:
 ## 0.12.0-alpha.5 — 2026-12-24
 
 ### Whole app
+- [Improved] A past day is told from today at a glance
+  In the side panel today stands on its own over the past days, orange when it is open; any other open date is grey.
+  Beside the date in a title stands today, yesterday or 2 days ago, with a warning icon while a batch is made there.
 - [Improved] The date and the buttons at the top stay in view while you scroll
-  On the Day, New batch, Sort and Summary screens, so not today is always in sight while a batch is made.
+  On the Day, New batch, Sort and Summary screens.
 
 ## 0.12.0-alpha.4 — 2026-12-24
 

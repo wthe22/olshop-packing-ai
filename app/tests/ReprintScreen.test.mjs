@@ -111,12 +111,12 @@ test("the date's PDFs that can be printed are listed by batch, and one is picked
   assert.ok(button(words.add).disabled && button(words.print).disabled);
 });
 
-test("the date is marked when it is today", () => {
+test("the title says how far the date is from today", () => {
   opened({}, DAY);
-  assert.ok(screen.getByText(texts.day.today));
+  assert.ok(screen.getByText("today"));
   cleanup();
   opened();
-  assert.equal(screen.queryByText(texts.day.today), null);
+  assert.ok(screen.getByText("yesterday"));
 });
 
 test("each page or range is a chip; Print prints them all, and again after an × what is left", async () => {

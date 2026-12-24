@@ -21,7 +21,7 @@ a review. **Why a look was needed:**
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
-| [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 1 | wish | Seven ideas drawn 2026-12-24 at the owner's word, one chosen and drawn again; waits for the owner's yes. The top that stays in view is in alpha.5 |
+| [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 2 | wish | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; waits for the owner's try of it |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
@@ -149,8 +149,12 @@ Look 1 (2026-12-24), on the seven drawings: *"today separated + today chip+ oran
 chip on title. whole window different color is ugly. but make the today's selection same as other dates, no oversized
 today's chip"*, with the sidebar sketched: *Dates* and **Cleanup**, today's row with its chip and count, a small space,
 *Past days* and the months under it; *"show me a preview first"*. So 2 and the sidebar of 5, with today's row as large as
-the others and no grey bar. Drawn again in light and dark, with *yesterday* for one day ago (the agent's); waits for the
-owner's yes.
+the others and no grey bar. Drawn again in light and dark, with *yesterday* for one day ago (the agent's).
+
+Look 2 (2026-12-24), on that preview: *"where is the not today chip preview? show me first"*, then, on *⚠ not today* and
+*⚠ 2 days ago* drawn on New batch and Sort: *"i think just say N days ago with warning"*. Built in 0.12.0-alpha.5: amber
+with the icon while a batch is made, grey where a date is only looked at. The agent's: Reprint's title has the same chip;
+a date after today, which only a wrong clock makes, stands with today; today's count stays when its month is folded.
 
 ## Day, New batch and Sort, small changes
 

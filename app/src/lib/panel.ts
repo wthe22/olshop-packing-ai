@@ -33,3 +33,8 @@ export function months<T extends { date: string }>(
   }
   return list;
 }
+
+// The panel's dates in two: today, which is always listed, with any date after it, and the days before.
+export function aroundToday<T extends { date: string }>(dates: T[], today: string): { now: T[]; past: T[] } {
+  return { now: dates.filter((row) => row.date >= today), past: dates.filter((row) => row.date < today) };
+}

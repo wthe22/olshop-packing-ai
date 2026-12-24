@@ -25,6 +25,9 @@
   --accent-border: #dfa38d;
   --accent-text: #a64f31;
   --on-accent: #ffffff;
+  /* The open date in the side panel: today's, and any other's, whose chip in a title is the same grey. */
+  --today-bg: #f3c7b3;
+  --other-day-bg: #dddbd1;
   --link: #2c6bb3;
   /* A group's code (`2-A`): the blue of the logo beside the clay accent. */
   --chip: #e6eefa;
@@ -90,6 +93,8 @@
   --accent-border: #a65c44;
   --accent-text: #eea084;
   --on-accent: #ffffff;
+  --today-bg: #6b4030;
+  --other-day-bg: #3a3936;
   --link: #8ab8f0;
   --chip: #2c3a4a;
   --chip-text: #9cc6f5;

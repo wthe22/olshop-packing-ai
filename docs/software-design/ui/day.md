@@ -24,8 +24,9 @@ The start screen: what has been saved on the open date, for every account, and t
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **The open date** is the title, *Wed, 7 Oct 2026*, with a *today* pill when it is today; the title bar
-  does not repeat it (R-UI-37). Its batches and orders stand beside it as pills.
+- **The open date** is the title, *Wed, 7 Oct 2026*, with a chip that says how far from today it is: *today* in orange,
+  *yesterday* or *2 days ago* in grey (*tomorrow*, *in 2 days* for a date after); the title bar does not repeat it
+  (R-UI-37). Its batches and orders stand beside it as pills.
   The title and the bar's buttons stay in view while the batches scroll, as on New batch, Sort and Summary.
 - Newest batch on top, each a card whose shaded head is *Batch 2* in bold and its save time, files and orders,
   then how many accounts its orders are of (*2 accounts*). Each group PDF: `<batch>-<code>`, the group's name,

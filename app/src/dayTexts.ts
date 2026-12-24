@@ -16,11 +16,14 @@ const pageReasons: Record<PageReason, string> = {
 };
 
 export const dayTexts = {
-  // The title is the date, "Wed, 7 Oct 2026", marked *today* when it is; its counts stand beside
-  // it, "2 batches  729 orders".
-  today: "today",
-  // The batch flow's title on a date that is not today, which the batch is saved into.
-  notToday: "not today",
+  // The title is the date, "Wed, 7 Oct 2026", with a chip that says how far from today it is, `days` before
+  // (negative) or after; its counts stand beside it, "2 batches  729 orders".
+  fromToday: (days: number) => {
+    if (days === 0) return "today";
+    if (days === -1) return "yesterday";
+    if (days === 1) return "tomorrow";
+    return days < 0 ? `${-days} days ago` : `in ${days} days`;
+  },
   stats: (batches: number, orders: number) => [
     { n: batches, word: batches === 1 ? "batch" : "batches" },
     { n: orders, word: orders === 1 ? "order" : "orders" },

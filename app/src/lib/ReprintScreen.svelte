@@ -6,6 +6,7 @@
   // `reprint.svelte.ts`. Leaving asks first while a page is left.
   import { untrack } from "svelte";
   import { texts } from "../texts";
+  import DayChip from "./DayChip.svelte";
   import Icon from "./Icon.svelte";
   import Overlay from "./Overlay.svelte";
   import PageFind from "./PageFind.svelte";
@@ -13,7 +14,6 @@
   import PickList from "./PickList.svelte";
   import { ReprintState } from "./reprint.svelte";
   import type { Shell } from "./shell.svelte";
-  import TodayPill from "./TodayPill.svelte";
 
   let { shell }: { shell: Shell } = $props();
 
@@ -33,7 +33,7 @@
 
 <Overlay title={words.title(shell.day)} width={WIDTH} flush tall onClose={list.close}>
   {#snippet mark()}
-    {#if shell.day === shell.today}<TodayPill />{/if}
+    <DayChip day={shell.day} today={shell.today} />
   {/snippet}
   <div class="room">
     <div class="split">

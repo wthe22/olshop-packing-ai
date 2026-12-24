@@ -3,7 +3,7 @@
 The labels a printer skipped or spoiled, printed again until each one is right. The owner has just printed a
 group PDF and holds the paper. A spoiled label shows its Order ID and tracking ID, a skipped one only the labels
 printed before and after it; which page each is, the owner may not know. **Reprint** on the [Day](day.md) screen
-opens the page over it, for the open date, marked *today* when it is.
+opens the page over it, for the open date, with the Day screen's chip: *today*, or *2 days ago*.
 
 ```
 ┌ Reprint · Wed, 7 Oct (today) ─────────────────────────────────────────────── [×] ┐

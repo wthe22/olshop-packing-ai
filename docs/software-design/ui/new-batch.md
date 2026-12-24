@@ -17,8 +17,8 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 └────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **The open date** stands over the bar as on the Day screen, with *today*, or *not today* in amber: the batch
-  is saved into it ([D-UI-15](../decisions/ui.md)). The Sort screen shows it the same way.
+- **The open date** stands over the bar as on the Day screen, with *today*, or how long ago it is as a
+  warning, *⚠ 2 days ago* in amber: the batch is saved into it ([D-UI-15](../decisions/ui.md)). The Sort screen shows it the same way.
 - **Add files** opens the Windows file dialog (several files at once, in the folder used last). Dropping
   files onto the window does the same.
 - Each listed file shows its page count and *downloaded* with its modify time; its SHA-256 is taken at once

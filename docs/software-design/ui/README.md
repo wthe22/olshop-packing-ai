@@ -83,7 +83,7 @@ between its rows. The title bar and the panel are the darkest layer (in the ligh
   no colour over the dialog, no second question. A question that loses nothing (**Amend**, **Fix**,
   **Change folder**) has no icon, so the icon keeps its meaning.
 - **The same icon** stands before *Problems* and *Warnings* of a read, the warnings, errors and missing
-  inputs of a Day card, *not today*, a date's file that was changed or cannot be read, and a start that
+  inputs of a Day card, the *2 days ago* of a batch being made, a date's file that was changed or cannot be read, and a start that
   cannot go on as usual.
 - **A button** is one short word or two for what it does, in the owner's words: *Add*, *Save*, *Discard*,
   *Delete*, *Rename*. It never names its target (not *Add to Wed, 7 Oct*, not *Delete account*, not *Open

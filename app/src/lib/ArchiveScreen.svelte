@@ -12,6 +12,7 @@
   import { texts } from "../texts";
   import { formatMonth, formatShortDay } from "../dates";
   import { formatSize } from "../size";
+  import DayChip from "./DayChip.svelte";
   import ProgressLine from "./ProgressLine.svelte";
 
   let { archiving, today }: { archiving: Archiving; today: string } = $props();
@@ -127,7 +128,8 @@
                       {/if}
                     </td>
                     <td class="date"
-                      >{formatShortDay(row.date)}{#if row.today}<span class="today">{texts.panel.today}</span
+                      >{formatShortDay(row.date)}{#if row.today}<span class="today"
+                          ><DayChip day={row.date} today={row.date} small /></span
                         >{/if}</td
                     >
                     <td class="number">{row.orders}</td>
@@ -292,12 +294,6 @@
 
   .today {
     margin-left: 0.35rem;
-    padding: 0 0.4rem;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent-text);
-    font-size: 0.75rem;
-    font-weight: 600;
   }
 
   td.state,

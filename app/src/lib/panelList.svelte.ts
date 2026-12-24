@@ -11,16 +11,18 @@ export class PanelList {
   // Which months are open: a month the owner folded or unfolded stays so.
   readonly folds = new Folds();
 
-  // `days`: today and the open date, whose months start open; `onError` takes a read that failed.
+  // `days`: today, then the open date, whose months start open; `onError` takes a read that failed.
   constructor(
     private readonly days: () => string[],
     private readonly onError: (error: string) => void,
   ) {}
 
   // The list read again, after each change and when the window regains focus.
+  // Today's month is read folded too: today's row stands over the months.
   refresh = async () => {
     try {
-      this.view = await panelData.panelDates(this.folds.openKeys(this.days().map(monthOf)));
+      const starting = this.days().map(monthOf);
+      this.view = await panelData.panelDates([...new Set([starting[0], ...this.folds.openKeys(starting)])]);
     } catch (e) {
       this.onError(String(e));
     }
