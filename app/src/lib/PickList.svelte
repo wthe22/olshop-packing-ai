@@ -61,8 +61,11 @@
   // with the page at its top) to the box's foot padding; so the whole list is in view as drawn,
   // with no page scroll needed to reach its end.
   let room = $state<number | null>(null);
+  // Whether the list scrolls: a list of counts is then wider by its scroll bar, so no name breaks for it.
+  let scrolls = $state(false);
 
   function measure() {
+    scrolls = box !== undefined && box.scrollHeight > box.clientHeight;
     let page = box?.parentElement ?? null;
     while (page !== null && !["auto", "scroll"].includes(getComputedStyle(page).overflowY)) {
       page = page.parentElement;
@@ -76,6 +79,7 @@
   }
 
   $effect(() => {
+    void groups;
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
@@ -91,7 +95,14 @@
   });
 </script>
 
-<nav class="list" bind:this={box} aria-label={label} style:max-height={room === null ? null : `${room}px`}>
+<nav
+  class="list"
+  class:counting={groups.some(({ counted }) => counted)}
+  class:scrolls
+  bind:this={box}
+  aria-label={label}
+  style:max-height={room === null ? null : `${room}px`}
+>
   {#each groups as group, at (group.key)}
     {#if group.apart && at > 0}<hr />{/if}
     {#if group.head !== null}
@@ -113,9 +124,8 @@
         class:off={item.off}
         aria-current={item.key === open ? "true" : undefined}
         onclick={() => onPick(item.key)}
-        ><span class="label">{item.name}</span>{#if item.off}{" "}<span class="off-tag">{t.disabled}</span>{/if}{#if item.count !== undefined}{" "}<span class="count"
-            >{item.count}</span
-          >{/if}</button
+        ><span class="label">{item.name}</span>{#if item.off}{" "}<span class="off-tag">{t.disabled}</span
+          >{/if}{#if item.count !== undefined}{" "}<span class="count">{item.count}</span>{/if}</button
       >
     {/each}
     {#if group.extra}
@@ -227,6 +237,26 @@
     font-weight: 400;
   }
 
+  /* A list of counts is a narrow side bar: its lines end in the numbers, so nothing else takes room. */
+  .counting .head {
+    padding-inline: 0.75rem;
+  }
+
+  .counting .item {
+    padding-inline: 1.4rem 0.75rem;
+  }
+
+  .counting.scrolls {
+    overflow-y: scroll;
+  }
+
+  /* On a low window its lines stand closer, so all of it is in view. */
+  @media (max-height: 43rem) {
+    .counting .item {
+      padding-block: 0.1rem;
+    }
+  }
+
   .count {
     margin-left: auto;
     padding-left: 0.75rem;
@@ -234,7 +264,6 @@
   }
 
   .counted {
-    padding-right: 0.5rem;
     font-size: 0.85rem;
   }
 

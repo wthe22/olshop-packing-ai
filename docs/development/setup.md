@@ -88,4 +88,4 @@ npm run tauri build -- --no-bundle --target x86_64-pc-windows-gnu
 
 The program is `target/x86_64-pc-windows-gnu/release/packing-app.exe`: send it as `Packing.exe`. It needs
 `WebView2Loader.dll`, from the same folder, beside it as well as `pdfium.dll`; a build on the PC does not. The owner
-has both files, so only the exe is sent. `TZ` sets the *Built* time in Settings.
+has both files and cannot receive an exe, so a zip of the exe alone is sent. `TZ` sets the *Built* time in Settings.

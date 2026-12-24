@@ -1,12 +1,14 @@
 <script lang="ts">
   // Reprint (ui/reprint.md): the pages of a group PDF that did not print properly, printed again until each
-  // one did. The open date's group PDFs at the left; beside them the one picked: a page of it to look at,
-  // found by its label, the box pages are typed in, a chip for each page or range with the × that takes it
-  // off, and **Print**. The state is `reprint.svelte.ts`. Leaving asks first while a chip is left.
+  // one did. The open date's group PDFs at the left; in the middle the page shown, over the whole height; at
+  // the right a page found by its label, the box pages are typed in, a chip for each page or range with the ×
+  // that takes it off, and **Print**. Nothing here scrolls but a list too long for its room. The state is
+  // `reprint.svelte.ts`. Leaving asks first while a page is left.
   import { untrack } from "svelte";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
   import Overlay from "./Overlay.svelte";
+  import PageFind from "./PageFind.svelte";
   import PagePreview from "./PagePreview.svelte";
   import PickList from "./PickList.svelte";
   import { ReprintState } from "./reprint.svelte";
@@ -18,6 +20,9 @@
   const words = texts.reprint;
   let box = $state<HTMLInputElement>();
 
+  // The page as wide as its height lets it be, and a column at each side of it.
+  const WIDTH = "calc(45rem + (100vh - 5.7rem) * 298 / 420)";
+
   const add = (event: SubmitEvent) => {
     event.preventDefault();
     list.add();
@@ -25,35 +30,30 @@
   };
 </script>
 
-<Overlay title={words.title(shell.day)} width="var(--panel-wide)" onClose={list.close}>
-  <div class="split">
-    <PickList label={words.pdfs} groups={list.groups} open={list.file} addLabel={words.add} onPick={list.pick} />
-    {#if list.pdf}
-      <div class="form-card">
-        <div class="head">
-          <span class="group-code">{list.pdf.code}</span>
-          <b class="name">{list.pdf.name}</b>
-        </div>
-        <div class="parts">
-          {#key list.file}
-            <PagePreview
-              finder={list.finder}
-              pages={list.pdf.pages}
-              listed={list.isListed}
-              onAdd={list.addShown}
-              onOpen={list.openShown}
-            />
-          {/key}
-          <div class="pages">
+<Overlay title={words.title(shell.day)} width={WIDTH} flush tall onClose={list.close}>
+  <div class="room">
+    <div class="split">
+      <div class="pdfs">
+        <PickList label={words.pdfs} groups={list.groups} open={list.file} addLabel={words.add} onPick={list.pick} />
+      </div>
+      {#if list.pdf}
+        <PagePreview finder={list.finder} onOpen={list.openShown} />
+        <div class="form-card">
+          <div class="part">
+            {#key list.file}
+              <PageFind finder={list.finder} pages={list.pdf.pages} listed={list.isListed} onAdd={list.addShown} />
+            {/key}
+          </div>
+          <div class="part pages">
             <form onsubmit={add}>
-              <label for="reprint-pages">{words.pages}</label>
               <input
-                id="reprint-pages"
                 autocomplete="off"
+                aria-label={words.pages}
                 placeholder={words.example}
                 aria-invalid={list.why !== null}
                 bind:value={list.typed}
                 bind:this={box}
+                oninput={() => (list.why = null)}
               />
               <button type="submit" disabled={list.typed.trim() === ""}>{words.add}</button>
             </form>
@@ -62,7 +62,7 @@
               <ul>
                 {#each list.ranges as range (range.first)}
                   {@const { first, last } = range}
-                {@const text = words.range(first, last)}
+                  {@const text = words.range(first, last)}
                   <li>
                     <button class="link" title={words.showPage(first)} onclick={() => list.finder.show(first)}
                       >{text}</button
@@ -80,46 +80,69 @@
               <p class="how-to">{words.howTo}</p>
             {/if}
           </div>
+          <div class="foot">
+            <span>{words.left(list.left)}</span>
+            <span class="grow"></span>
+            <button class="primary" disabled={list.off} onclick={list.print}>{words.print}</button>
+          </div>
         </div>
-        <div class="foot">
-          <span>{words.left(list.left)}</span>
-          <span class="grow"></span>
-          <button class="primary" disabled={list.off} onclick={list.print}>{words.print}</button>
-        </div>
-      </div>
-    {:else}
-      <p class="pick">{words.pick}</p>
-    {/if}
+      {:else}
+        <p class="pick">{words.pick}</p>
+      {/if}
+    </div>
   </div>
 </Overlay>
 
 <style>
-  /* The list beside what is picked in it, as the Shops page's accounts. */
+  .room {
+    container-type: size;
+    height: 100%;
+  }
+
+  /* The page takes the height, and the width that goes with it; then the list, as wide as its names but for
+     a very long one; what is typed and pressed takes the rest. On a window too narrow for that the page gives way. */
   .split {
+    --edge: 0.75rem;
+    --page: min((100cqh - 2 * var(--edge)) * 298 / 420, 100cqw - 37.5rem);
     display: grid;
-    grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+    grid-template-columns: fit-content(16rem) var(--page) minmax(16.5rem, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     align-items: start;
-    gap: 1rem;
+    column-gap: 1.5rem;
+    height: 100%;
+    padding: var(--edge) 1.25rem;
   }
 
-  .name {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  /* The page to look at, then the pages to reprint. */
-  .parts {
+  /* No taller than the screen: what is longer scrolls inside. */
+  .pdfs,
+  .form-card {
     display: flex;
-    gap: 1.25rem;
-    padding: 0.9rem 1rem 1rem;
+    flex-direction: column;
+    max-height: 100%;
   }
 
+  .part {
+    padding: 0.8rem;
+  }
+
+  /* Room for three rows of chips, or two and why nothing was added, so **Print** stands still. */
   .pages {
     display: flex;
-    flex: 1;
     flex-direction: column;
     gap: 0.5rem;
-    min-width: 0;
+    min-height: 14.75rem;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .form-card > .foot {
+    padding-inline: 0.8rem;
+  }
+
+  .part:not(.pages),
+  .foot,
+  form,
+  p {
+    flex: none;
   }
 
   form {
@@ -160,8 +183,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    min-height: 0;
     margin: 0.4rem 0;
     padding: 0;
+    overflow-y: auto;
     list-style: none;
   }
 

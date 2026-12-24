@@ -45,6 +45,18 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.12.0-alpha.3 — 2026-12-24
+
+### Reprint
+- [Improved] The page shown is as large as the window allows, maximized or not
+  It stands in the middle over the whole height, a slim list of PDFs before it, the search and the pages to reprint
+  after it. Nothing scrolls but a very long list.
+- [New] Go to a page by its number
+  Type it between ‹ and ›; Add puts the page shown in the list.
+- [New] 7- is page 7 to the end, and -3 is pages 1 to 3
+- [Fixed] The names in its list stay on one line
+  The page counts beside them stand clear of the scroll bar.
+
 ## 0.12.0-alpha.2 — 2026-12-24
 
 ### Day screen

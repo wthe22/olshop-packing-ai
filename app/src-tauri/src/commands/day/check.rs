@@ -126,8 +126,9 @@ impl UnknownView {
                 Some((path, page)) => logo::band_picture(worker, path.clone(), *page, &mark.hash),
                 None => None,
             };
-            let page = (mark.page)
-                .and_then(|(path, page)| logo::page_picture(worker, path, page, Some(&mark.hash)));
+            let page = (mark.page).and_then(|(path, page)| {
+                logo::page_picture(worker, path, page, logo::PAGE_WIDTH, Some(&mark.hash))
+            });
             views.push(Self {
                 key: mark.hash,
                 pages: mark.pages,

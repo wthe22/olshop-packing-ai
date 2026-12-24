@@ -22,7 +22,7 @@ use serde::Serialize;
 use crate::settings;
 use crate::{AppState, OpenDraft};
 
-use super::logo::{draw_new_pictures, page_picture};
+use super::logo::{PAGE_WIDTH, draw_new_pictures, page_picture};
 use super::read::read_result;
 use super::views::ReadResult;
 
@@ -425,5 +425,5 @@ pub(super) fn question_page(state: &AppState, at: PageView) -> Result<Option<Str
         return Ok(None);
     };
     let index = usize::from(at.page.saturating_sub(1));
-    state.with_worker(|worker| page_picture(worker, path, index, None))
+    state.with_worker(|worker| page_picture(worker, path, index, PAGE_WIDTH, None))
 }

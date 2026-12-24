@@ -14,6 +14,10 @@ export class PageFinder {
   // What the owner types: an ID, or a part of one.
   typed = $state("");
   page = $state(1);
+  // What is typed as the number of the page to show; null while the box has the page shown.
+  number = $state<string | null>(null);
+  // It is no page of the PDF: the page shown is not the one meant.
+  astray = $state(false);
   // The page drawn; null until it comes, so a picture never stands under another page's number.
   picture = $state<string | null>(null);
   // It could not be drawn.
@@ -46,6 +50,8 @@ export class PageFinder {
     this.pdf = null;
     this.orders = [];
     this.typed = "";
+    this.number = null;
+    this.astray = false;
     this.page = 1;
     this.picture = null;
     this.failed = false;
@@ -75,8 +81,24 @@ export class PageFinder {
   // Show `page`; an ID that is not in the PDF leaves the box, as it says nothing of another page.
   show = (page: number) => {
     if (this.missed) this.typed = "";
+    this.number = null;
+    this.astray = false;
     this.page = page;
     void this.draw();
+  };
+
+  // A page number typed, in a PDF of `pages` pages: the page is shown at once, as with an ID.
+  goTo = (typed: string, pages: number) => {
+    const number = typed.trim();
+    const known = /^\d+$/.test(number) && Number(number) >= 1 && Number(number) <= pages;
+    if (known) this.show(Number(number));
+    this.number = typed;
+    this.astray = !known && number !== "";
+  };
+
+  // The box is left: the page shown stands there again, unless what was typed is none.
+  settle = () => {
+    if (!this.astray) this.number = null;
   };
 
   // Draw the page shown. Pages asked for while one is drawn are passed over, but for the last.

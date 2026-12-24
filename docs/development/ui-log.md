@@ -20,7 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Reprint](#reprint) | 0.12 | 1 | job | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; waits for the owner's try of the build |
+| [Reprint](#reprint) | 0.12 | 2 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; waits for the owner's try of it |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
@@ -92,6 +92,34 @@ Look 1 (2026-12-24), on the pictures: *"display the page num at the tree view, o
 each PDF stand at the right of the list, muted, one under the other. The agent's: *pages* over them once, by the
 first batch, not a word on each line; the count taken out of the card's head, as it stands in the list beside it.
 In 0.12.0-alpha.2.
+
+Look 2 (2026-12-24), on the running program (alpha.2) in its window, about 1026 × 700: *"the pdf preview is too
+small. make it the biggest it can be within the layout"*, *"so that means order id search and its related stuff
+should be moved"*, *"i also want that 7- means 7 until the end. -3 means 1-3"*, *"then if possible dont make the view
+needs scrolling. so everything should fit by default. only scroll when the list is extra extra long, which will most
+likely never happen on prod, bcs printed pages/range never reaches 10"*, *"now when i use it on windowed mode, its so
+small but luckily important parts are still visible. maximized mode can display the whole thing properly. but i would
+still want to use it in windowed mode. so view needs to be optimized for it"*, *"btw page number is also so cramped on
+the side"*, *"for the workflow itself i think its good, pressing left/right to move pages, add button to add current
+page. but i have no option to jump to page tho, which i most likely will need"*. And on the way: *"i find that ui on the
+middle and preview on the right is kinda weird. how about swapping them"*, as *"if its placed at the middle it looks so cramped. by ui design in general, the
+biggest item should occopy the middle space"*; *"can you also add a little space in between the three components?
+right now it totally looks squeezed"*; *"and the pdf selection bar looks oversized compared to the pdf viewer.
+normally side bar isnt that big"*.
+
+- Why it was needed: the page was one part of a card among others, and the names in the pictures were shorter than the
+  owner's, so the list broke nearly every name onto two lines and scrolled, its counts against the scroll bar.
+- Now: three columns with 22 px between them: a slim list, the page shown over the whole height (at 1026 × 700, 433 ×
+  611 in place of 285 × 401), and what is typed and pressed; the page opens over the bar too; the list as wide as its
+  names, its counts clear of the scroll bar; nothing scrolls but a list too long for its room; the page number a box
+  to go to a page.
+- The agent's: *9 / 35* as PDF viewers write it, the page shown while its number is typed; the card's head with the
+  PDF's name gone, as the list marks it; *Pages* inside its box and not before it; **Print** right under the chips,
+  with room kept for three rows of them so it stands still.
+- The reviewer's pass, FIX, all fixed: *41* typed in a PDF of 35 pages and **Add** pressed added the page still shown;
+  the list scrolled in the smallest windows; the red reason stayed while the mistake was put right; *30- 7* was read
+  as 30-7, backwards; *7, 5-* said page 7 is in a list that is empty; **Print** moved with a third row of chips; a
+  very long name broke on a large screen (kept, as the owner wants the list slim).
 
 ## Day, the pages of each PDF
 

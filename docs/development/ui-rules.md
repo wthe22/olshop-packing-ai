@@ -126,11 +126,14 @@ for every screen, never copied into one.
   first, mostly windowed; then 1920 × 1080 at 125 % (about 1536 × 800) and the small 1366 × 768 at 125 %
   (about 1093 × 580), where layouts break first. Both themes, light and dark.
 - **A big screen spreads nothing apart.** A screen over the current one is a centred panel as wide as its
-  content needs (`Overlay`'s `width`: `--panel-narrow` for rows of a setting and its button, `--panel-wide`
-  for a table of many columns, `--panel-text` for reading), not the whole window; the day's screens stand in
-  a centred column (`--page-width`). A button stays by what it acts on, a column by its neighbours (the
-  owner's words: "the move up, down, delete button becomes so far on the right"). A new screen picks one of
-  these widths.
+  content needs (`Overlay`'s `width`: `--panel-narrow` for rows of a setting and its button, `--panel-wide` for
+  a table of many columns, `--panel-text` for reading), not the whole window, but for a picture that needs the
+  height (`tall`, Reprint's page); the day's screens stand in a centred column (`--page-width`). A button stays
+  by what it acts on, a column by its neighbours (the owner's words: "the move up, down, delete button becomes
+  so far on the right"). A new screen picks one of these widths.
+- **The largest part stands in the middle** of a screen of several columns: what is picked from at its left,
+  what acts on it at its right, as Reprint's page (the owner's words: "the biggest item should occopy the middle
+  space"; the controls there "looks so cramped").
 - Keep actions in view (a sticky foot on a long screen), cap the reading width of a long input, show a
   state plainly (*On* / *Off*, *Unsaved changes*), grey out what cannot be done with the reason as its
   tooltip.

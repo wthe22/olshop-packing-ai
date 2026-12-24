@@ -6,72 +6,80 @@ printed before and after it; which page each is, the owner may not know. **Repri
 opens the page over it, for the open date.
 
 ```
-┌ Reprint · Wed, 7 Oct ─────────────────────────────────────────────────────────────── [×] ┐
-│ ┌───────────────────────┐ ┌────────────────────────────────────────────────────────────┐ │
-│ │ Batch 2         pages │ │ (2-A) Sepatu                                               │ │
-│ │ ▌ 2-A Sepatu       35 │ ├────────────────────────────────────────────────────────────┤ │
-│ │   2-Z Lainnya      41 │ │ [1234               1 of 2] Pages [7, 9, 11-12     ] [Add] │ │
-│ │ Batch 1               │ │ ‹ Page 9 ›            [Add] (7 ×) (11–12 ×) (26–27 ×)      │ │
-│ │   1-A Sepatu      180 │ │ 580000000000000001          Press × on what printed        │ │
-│ │   1-B Spion &      36 │ │ JY0000001234                properly.                      │ │
-│ │   1-Z Lainnya     402 │ │ ┌─────────────────────────┐                                │ │
-│ └───────────────────────┘ │ │ the page, drawn whole   │                                │ │
-│                           │ └─────────────────────────┘                                │ │
-│                           ├────────────────────────────────────────────────────────────┤ │
-│                           │ 5 pages to reprint                                 [Print] │ │
-│                           └────────────────────────────────────────────────────────────┘ │
-└──────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Reprint · Wed, 7 Oct ─────────────────────────────────────────────────────── [×] ┐
+│ ┌──────────────────────────┐ ┌──────────────────────────┐ ┌────────────────────┐ │
+│ │ Batch 2            pages │ │                          │ │ [1234      1 of 2] │ │
+│ │ ▌ 2-A Sepatu          35 │ │                          │ │ ‹ [9] / 35 › [Add] │ │
+│ │   2-Z Lainnya         41 │ │                          │ │ 580000000000000001 │ │
+│ │ Batch 1                  │ │                          │ │ JY0000001234       │ │
+│ │   1-A Sepatu         180 │ │  the page, drawn whole,  │ ├────────────────────┤ │
+│ │   1-B Spion & Knalpot 36 │ │  over the whole height   │ │ [Pages: 7, …][Add] │ │
+│ │   1-Z Lainnya        402 │ │                          │ │ (1–3 ×) (7 ×)      │ │
+│ └──────────────────────────┘ │                          │ │ (11–12 ×)          │ │
+│                              │                          │ │ Press × on what    │ │
+│                              │                          │ │ printed properly.  │ │
+│                              │                          │ ├────────────────────┤ │
+│                              │                          │ │ 6 pages    [Print] │ │
+│                              └──────────────────────────┘ └────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-What the owner does: picks the PDF; types the pages, or finds each by its label, looks at it and adds it; presses
-**Print**, looks at the paper, takes off what came out right, and presses **Print** again for the rest, until
-nothing is left.
+What the owner does: picks the PDF; types the pages, or finds each by its label, its number or its neighbour,
+looks at it and adds it; presses **Print**, looks at the paper, takes off what came out right, and presses
+**Print** again for the rest, until nothing is left.
 
+- **The sizes.** The owner works in the program's window (about 1026 × 700) as often as maximized, so the page
+  opens over the whole height of the window, the bar's too, and nothing in it scrolls. It has three columns with
+  clear room between them: the list, the page shown, and what is typed and pressed. The page shown is the largest
+  and stands in the middle, as tall as the window allows; the list is a slim side bar, just wide enough for its
+  names on one line, so only a very long one breaks. Only a list longer than its room scrolls, in its own place:
+  the PDFs from about 22 lines on, or the chips from about 7 rows on.
 - **The list** holds the date's group PDFs under their batch, the newest on top, as the Day screen, one picked
-  at a time. A group PDF that shows *⚠ missing* or *PDF deleted* there is not in it. None is picked at first:
-  *Choose the PDF that did not print properly.* At the right of
-  each stand its pages, numbers under each other, with *pages* over them once.
-- **The page shown**, beside the pages to reprint, so the owner is sure it is the right one:
-  - **Order ID or tracking ID**, the box, finds a page by its label, in the PDF picked only. A part of an ID is
-    enough, such as its last digits; spaces and upper or lower case do not count. The page is shown while the
-    owner types. *1 of 2* in the box says that more than one label has it; Enter, or a press on it, shows the
-    next one.
+  at a time. A group PDF that shows *⚠ missing* or *PDF deleted* there is not in it. At the right of each stand its
+  pages, numbers under each other and apart from the scroll bar, with *pages* over them once. None is picked at
+  first: *Choose the PDF that did not print properly.*
+- **Order ID or tracking ID**, the box, finds a page by its label, in the PDF picked only, so the owner is sure it
+  is the right one:
+  - A part of an ID is enough, such as its last digits; spaces and upper or lower case do not count. The page is
+    shown while the owner types. *1 of 2* in the box says that more than one label has it; Enter, or a press on it,
+    shows the next one.
   - *Not in this PDF* says that no label has it. The page shown stays, but **Add** is off, as it is not the one
     sought; showing another page empties the box.
   - **‹** and **›** show the page before and the page after, for a label that never came out: the owner finds the
     one printed before it and presses **›**.
-  - **Add** makes the page shown a chip. It is off while the page is in the list. The box is then ready for the
-    next label.
-  - Under them the page's Order ID and tracking ID, as saved. A label that fills more than one page has them after
-    it, *Pages 4–5*, as the page after its first is still the same label.
-  - Then the page drawn whole, as tall as the window has room for. A press on it opens the PDF there in the
-    [app's viewer](day.md), to read it large. *Page 9 cannot be shown.* stands in its place when it cannot be
-    drawn. Beside a long list of chips the page scrolls along, and a press on a chip brings its number and IDs into
-    view.
-  - Picking a PDF shows its page 1; adding typed pages shows the first of them, and a press on a chip's number
-    shows its page.
-- **Pages** takes single pages and ranges, *7, 9, 11-12*, separated by commas or spaces. **Add**, or Enter,
-  makes each a **chip**: its number, or the first and last of its range, with a **×** beside it. The chips
-  stand in page order, and the box is empty for the next ones.
+  - The number between them, *9 / 35*, is a box: a page typed there is shown while the owner types. What is no
+    page of the PDF, *41* of 35, stays there marked red, and **Add** is off, as the page shown is not the one meant;
+    showing another page puts its number there again.
+  - **Add** makes the page shown a chip. It is off while the page is in the list. The box last typed in is then ready
+    for the next one.
+  - Under them the page's Order ID and tracking ID, as saved, a line each. A label that fills more than one page
+    has them after it, *Pages 4–5*, as the page after its first is still the same label.
+- **The page shown** is drawn whole and sharp. A press on it opens the PDF there in the [app's viewer](day.md).
+  *Page 9 cannot be shown.* stands in its place when it cannot be drawn. Picking a PDF shows its page 1; adding
+  typed pages shows the first of them, and a press on a chip's number shows its page.
+- **Pages** takes single pages and ranges, separated by commas or spaces: *7*; *11-12*; *30-*, from page 30 to the
+  end; *-3*, pages 1 to 3. **Add**, or Enter, makes each a **chip**: its number, or the first and last of its
+  range (*30–35*), with a **×** beside it. A space at one side of a dash only, *30- 7*, parts what would run
+  backwards: 30 to the end, and 7. The chips stand in page order, and the box is empty for the next ones.
 - A page is its place in the PDF, counted from 1, as the PDF viewer and the print preview count them.
-- When one thing typed is wrong none of it is added; the text stays, and the reason stands under the box, a
-  page the PDF does not have before one that is listed twice:
+- When one thing typed is wrong none of it is added; the text stays, and the reason stands under the box until the owner
+  types there again, a page the PDF does not have before one that is listed twice:
 
   | Typed | Said |
   |---|---|
-  | *abc*, *0*, *13-* | *13- is not a page or a range of pages.* |
-  | *41*, in a PDF of 35 pages | *There is no page 41: this PDF has 35 pages.* |
+  | *abc*, *0*, *1-2-3* | *abc is not a page or a range of pages.* |
+  | *41* or *41-*, in a PDF of 35 pages | *There is no page 41: this PDF has 35 pages.* |
   | *13-6* | *13-6 runs backwards: type 6-13.* |
+  | *9, 9*, or *7, 5-* | *Page 9 is typed twice.* |
   | *7*, while *7* is a chip | *Page 7 is already in the list.* |
   | *12*, while *11–12* is a chip | *Page 12 is already in 11–12: take that off first.* |
 
 - **Print** makes one PDF of every page in the list, in page order, and opens the print preview over it, as the
   Day screen's **Print** does. What is still in the box is added first; when it is wrong, nothing is printed. A
-  group PDF that is not in the folder is made again first, already when it is picked, to show its pages
-  ([a missing output](../app/search.md#a-missing-output)).
-  Each page is checked against the group PDF's before the preview opens
-  ([verification](../app/verification.md#what-it-checks-at-a-reprint)); one that differs prints nothing, and why
-  stands under the box.
+  group PDF that is not in the folder is made again first, already when it is picked, to show its pages ([a
+  missing output](../app/search.md#a-missing-output)). Each page is checked against the group PDF's before the
+  preview opens ([verification](../app/verification.md#what-it-checks-at-a-reprint)); one that differs prints
+  nothing, and why stands under the box.
 - **×** takes its chip off: those pages printed properly. The preview does not say what came out of the printer,
   so only the owner takes a chip off. The next chip moves under the pointer, so the second press of a double
   click takes nothing off. Of a range that came out in part, the owner takes the range off and types

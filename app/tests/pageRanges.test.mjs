@@ -28,6 +28,17 @@ test("commas, spaces and either dash part the pages, which stand in page order",
   assert.deepEqual(read("  "), []);
 });
 
+test("a range with no first page starts at 1, one with no last page runs to the end", () => {
+  assert.deepEqual(read("7-"), ["7–35"]);
+  assert.deepEqual(read("-3"), ["1–3"]);
+  assert.deepEqual(read("30-, 7, -3, 11-12"), ["1–3", "7", "11–12", "30–35"]);
+  assert.deepEqual(read("–3; 30–"), ["1–3", "30–35"]);
+  assert.deepEqual(read("30- 7"), ["7", "30–35"], "a space parts what would run backwards");
+  assert.deepEqual(read("7 -3"), ["1–3", "7"]);
+  assert.deepEqual([read("7- 9"), read("7 -9")], [["7–9"], ["7–9"]], "and joins what does not");
+  assert.deepEqual([read("35-"), read("-1")], [["35"], ["1"]], "one page");
+});
+
 test("what was in the list stays, the new ones among it", () => {
   assert.deepEqual(read("9, 30-31, 2", listed), ["2", "7", "9", "11–12", "30–31"]);
   assert.deepEqual(listed.length, 2, "the list given is not changed");
@@ -39,14 +50,20 @@ test("one wrong part refuses all of them, and says which", () => {
     ["7, abc", words.notPages("abc")],
     ["0", words.notPages("0")],
     ["0-4", words.notPages("0-4")],
-    ["13-", words.notPages("13-")],
+    ["-", words.notPages("-")],
+    ["0-", words.notPages("0-")],
+    ["-0", words.notPages("-0")],
     ["1-2-3", words.notPages("1-2-3")],
     ["7.5", words.notPages("7.5")],
     ["7, 36", words.pastEnd(36, 35)],
     ["30-41", words.pastEnd(41, 35)],
+    ["41-", words.pastEnd(41, 35)],
+    ["-41", words.pastEnd(41, 35)],
     ["13-6", words.backwards(13, 6)],
-    ["9, 9", words.listed(9)],
-    ["8-10, 3-8", words.listed(8)],
+    ["13 - 6", words.backwards(13, 6)],
+    ["9, 9", words.typedTwice(9)],
+    ["8-10, 3-8", words.typedTwice(8)],
+    ["7, 5-", words.typedTwice(7)],
   ];
   for (const [typed, why] of cases) assert.equal(read(typed), why, typed);
   assert.equal(read("12", listed), words.inRange(12, 11, 12), "the range printed in part is named");

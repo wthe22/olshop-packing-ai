@@ -23,7 +23,10 @@ export const reprintTexts = {
   nth: (at: number, all: number) => `${at} of ${all}`,
   nextFound: "Next one found (Enter)",
   notHere: "Not in this PDF",
-  page: (n: number) => `Page ${n}`,
+  // The number of the page shown, a box to go to another by its number, and after it the PDF's pages: "9 / 35".
+  page: "Page",
+  goTo: "Type a page to go to it",
+  ofPages: (n: number) => `/ ${n}`,
   // After the IDs of a label that fills more than one page.
   labelPages: (first: number, last: number) => `Pages ${range(first, last)}`,
   notDrawn: (n: number) => `Page ${n} cannot be shown.`,
@@ -34,7 +37,7 @@ export const reprintTexts = {
   addPage: (n: number) => `Add page ${n}`,
   // The pages to reprint.
   pages: "Pages",
-  example: "7, 9, 11-12",
+  example: "Pages: 7, 11-12, 30-",
   add: "Add",
   range,
   remove: (range: string) => `Printed properly: take ${range} off the list`,
@@ -47,6 +50,7 @@ export const reprintTexts = {
   notPages: (typed: string) => `${typed} is not a page or a range of pages.`,
   pastEnd: (page: number, pages: number) => `There is no page ${page}: this PDF has ${pageCount(pages)}.`,
   backwards: (first: number, last: number) => `${first}-${last} runs backwards: type ${last}-${first}.`,
+  typedTwice: (page: number) => `Page ${page} is typed twice.`,
   listed: (page: number) => `Page ${page} is already in the list.`,
   inRange: (page: number, first: number, last: number) =>
     `Page ${page} is already in ${range(first, last)}: take that off first.`,

@@ -74,7 +74,7 @@ fn logo_files(open: &OpenDraft, hash: &str) -> Vec<usize> {
 }
 
 /// The width a label page is drawn at for the prompt, in pixels.
-const PAGE_WIDTH: u32 = 640;
+pub(crate) const PAGE_WIDTH: u32 = 640;
 
 /// Each unseen logo read back from the first page carrying it, with that page drawn whole, as PNG
 /// data URLs keyed by the logo's hash; a picture is none when its page cannot be read.
@@ -134,6 +134,7 @@ fn page_of(
         worker,
         draft.files.get(file)?.path.clone(),
         page,
+        PAGE_WIDTH,
         Some(hash),
     )
 }
@@ -153,17 +154,18 @@ pub(crate) fn band_picture(
     Some(data_url(&png))
 }
 
-/// The 0-based `page` of `path` drawn whole, as a PNG data URL, with a box round the header image
+/// The 0-based `page` of `path` drawn whole, `width` pixels wide, as a PNG data URL, with a box round the header image
 /// with byte hash `mark`, the logo a question asks about.
 pub(crate) fn page_picture(
     worker: &PdfWorker,
     path: PathBuf,
     page: usize,
+    width: u32,
     mark: Option<&str>,
 ) -> Option<String> {
     let mark = mark.map(str::to_string);
     let png = worker
-        .run(move |pdfium| read::open(pdfium, &path)?.page_png(page, PAGE_WIDTH, mark.as_deref()))
+        .run(move |pdfium| read::open(pdfium, &path)?.page_png(page, width, mark.as_deref()))
         .ok()?
         .ok()??;
     Some(data_url(&png))

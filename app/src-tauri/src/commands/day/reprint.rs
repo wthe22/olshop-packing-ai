@@ -12,6 +12,9 @@ use super::{date_of, output_path};
 use crate::AppState;
 use crate::commands::batch::logo::page_picture;
 
+/// The width a page is drawn at, in pixels: sharp as tall as a large window shows it.
+const PAGE_WIDTH: u32 = 1200;
+
 /// An order of a group PDF, and the pages it fills there, counted from 1.
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct PagesOf {
@@ -43,7 +46,7 @@ pub(crate) fn picture(
     page: NonZeroUsize,
 ) -> Result<Option<String>, String> {
     let path = output_path(state, day, file)?;
-    state.with_worker(|worker| page_picture(worker, path, page.get() - 1, None))
+    state.with_worker(|worker| page_picture(worker, path, page.get() - 1, PAGE_WIDTH, None))
 }
 
 pub(crate) fn reprint(

@@ -7,7 +7,8 @@
   // A screen that opens over the current one and closes back to it (the close button, a click
   // beside it, or Escape). The body is the screen's own content; `actions` are buttons in the head
   // before the close button; a `flush` body has no margin, for a frame that fills it; a `width` (a CSS
-  // length) centres a narrower panel. A title too long for the head is cut short with an ellipsis, the
+  // length) centres a narrower panel; a `tall` one takes the window's whole height, the bar's too, for a
+  // picture that needs it. A title too long for the head is cut short with an ellipsis, the
   // whole of it on hover. One overlay may open over another (the PDF viewer over Search).
   import { onDestroy, type Snippet } from "svelte";
   import { texts } from "../texts";
@@ -18,6 +19,7 @@
     onClose,
     actions,
     flush = false,
+    tall = false,
     width,
     children,
   }: {
@@ -25,6 +27,7 @@
     onClose: () => void;
     actions?: Snippet;
     flush?: boolean;
+    tall?: boolean;
     width?: string;
     children: Snippet;
   } = $props();
@@ -41,6 +44,7 @@
 <div
   class="panel"
   class:sized={width !== undefined}
+  class:tall
   role="dialog"
   aria-label={title}
   style:--layer={layer}
@@ -71,8 +75,9 @@
 
   /* Closer to the window's edges on a small screen, so the screen keeps its room. */
   .panel {
+    --side: clamp(0.6rem, 2.5vw, 2.5rem);
     position: fixed;
-    inset: 3.6rem clamp(0.6rem, 2.5vw, 2.5rem) clamp(0.6rem, 2.5vw, 2rem);
+    inset: 3.6rem var(--side) clamp(0.6rem, 2.5vw, 2rem);
     display: flex;
     flex-direction: column;
     background: var(--bg);
@@ -93,8 +98,13 @@
 
   /* Its left and right edges stay; the margins centre it, no wider than the window allows. */
   .panel.sized {
-    width: min(var(--width), calc(100vw - 2 * clamp(0.6rem, 2.5vw, 2.5rem)));
+    width: min(var(--width), calc(100vw - 2 * var(--side)));
     margin-inline: auto;
+  }
+
+  .panel.tall {
+    --side: 0.6rem;
+    inset-block: 0.6rem;
   }
 
   h2 {
@@ -129,5 +139,6 @@
   .body.flush {
     overflow: hidden;
     padding: 0;
+    scrollbar-gutter: auto;
   }
 </style>

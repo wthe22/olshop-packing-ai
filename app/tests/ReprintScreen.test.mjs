@@ -73,9 +73,10 @@ const listed = (name) => button(new RegExp(`^${name}`));
 const box = () => screen.getByLabelText(words.pages);
 const finder = () => screen.getByLabelText(words.find);
 const find = (value) => fireEvent.input(finder(), { target: { value } });
-const picture = () => document.querySelector(".preview img")?.getAttribute("src") ?? null;
+const number = () => screen.getByLabelText(words.page);
+const picture = () => document.querySelector(".page img")?.getAttribute("src") ?? null;
 const shows = (page, file = "2-A Sepatu x34.pdf") =>
-  waitFor(() => assert.deepEqual([!!screen.queryByText(words.page(page)), picture()], [true, `data:${file} ${page}`]));
+  waitFor(() => assert.deepEqual([number().value, picture()], [`${page}`, `data:${file} ${page}`]));
 const chips = () => screen.queryAllByRole("listitem").map((chip) => chip.textContent.trim());
 const type = (value) => fireEvent.input(box(), { target: { value } });
 const add = async (value) => {
@@ -144,6 +145,9 @@ test("what is typed wrong adds nothing and prints nothing; what is still in the 
   await add("7, 41");
   assert.equal(screen.getByRole("alert").textContent, words.pastEnd(41, 35));
   assert.deepEqual([chips(), box().value], [[], "7, 41"]);
+  await type("7, 4");
+  assert.equal(screen.queryByRole("alert"), null, "being put right");
+  await type("7, 41");
   await print();
   assert.deepEqual(reprints(calls), []);
 
@@ -251,6 +255,34 @@ test("an ID that is not there adds nothing, and leaves the box with the next pag
   assert.deepEqual([finder().value, button(words.addPage(2)).disabled], ["", false]);
 });
 
+test("a page is gone to by its number, and Add puts it in the list", async () => {
+  opened();
+  await fireEvent.click(listed("2-A Sepatu"));
+  await shows(1);
+  assert.ok(screen.getByText(words.ofPages(35)));
+  number().focus();
+  const goTo = (typed) => fireEvent.input(number(), { target: { value: typed } });
+  await goTo("12");
+  await shows(12);
+  await fireEvent.submit(number().form);
+  await fireEvent.click(button(words.addPage(12)));
+  assert.deepEqual(chips(), ["12"]);
+  assert.equal(document.activeElement, number(), "back to the box last typed in");
+
+  await goTo("7");
+  await shows(7);
+  for (const typed of ["41", "0", "x"]) {
+    await goTo(typed);
+    await fireEvent.blur(number());
+    assert.deepEqual([number().value, button(words.addPage(7)).disabled], [typed, true], "page 7 is not the one meant");
+  }
+  await fireEvent.click(button(words.after));
+  await shows(8);
+  await goTo("");
+  await fireEvent.blur(number());
+  assert.deepEqual([number().value, button(words.addPage(8)).disabled], ["8", false], "nothing typed: the page shown");
+});
+
 test("a page that cannot be drawn says so", async () => {
   opened({
     reprint_page: () => {
@@ -300,7 +332,7 @@ test("pages passed over quickly are not all drawn, and no picture stands under a
   await fireEvent.click(listed("2-A Sepatu"));
   await waitFor(() => assert.equal(waiting.length, 1));
   for (let press = 0; press < 4; press += 1) await fireEvent.click(button(words.after));
-  assert.ok(screen.getByText(words.page(5)));
+  assert.equal(number().value, "5");
   waiting[0]();
   await waitFor(() => assert.equal(waiting.length, 2));
   assert.equal(picture(), null, "page 1 came, and page 5 is shown");

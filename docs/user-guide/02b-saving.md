@@ -48,14 +48,17 @@ Say a group PDF has 35 pages, and pages 7, 9, 11 and 12 did not come out, and 26
 3. Press **Print** and look at the paper. Take each one that came out right off with its **×**.
 4. Press **Print** again for what is left, until the page says *No pages to reprint*, then close it.
 
-The page numbers are those of the PDF, as the print preview shows them. When you do not know them, find the page
-by its label: type its Order ID or tracking ID, or only the last digits, in the box over the page's picture. The
-picture shows the page found. For a label that never came out, find the one printed before it and press **›**.
-Press **Add** beside the page number to put the page shown in the list; press the picture to see it large.
+In **Pages**, `30-` is page 30 to the end and `-3` is pages 1 to 3. The page numbers are those of the PDF, as the
+print preview shows them.
 
-When only part of a range came out, take
-the range off and type the pages that are left. Nothing is recorded: tick **Printed** yourself when the group is
-done. Closing the page, or picking another PDF, while pages are left asks first, and forgets them.
+When you do not know the page, find it by its label: type its Order ID or tracking ID, or only the last digits, in
+the box on top. The picture beside it shows the page found. For a label that never came out, find the one
+printed before it and press **›**. To go to a page, type its number between **‹** and **›**. Press
+**Add** beside it to put the page shown in the list; press the picture to open it in the viewer.
+
+When only part of a range came out, take the range off and type the pages that are left. Nothing is recorded: tick
+**Printed** yourself when the group is done. Closing the page, or picking another PDF, while pages are left asks
+first, and forgets them.
 
 ## Several batches a day
 

@@ -1,6 +1,10 @@
-// The pages the owner types to reprint, "7, 9, 11-12": each page or range apart, separated by commas or
-// spaces. What cannot be meant is refused, so a slip of the finger never prints labels a second time: a
-// page the PDF does not have, a range that runs backwards, a page that is in the list already.
+// The pages the owner types to reprint, "-3, 7, 11-12, 30-": each page or range apart, separated by commas or
+// spaces; a range with no first page starts at 1, one with no last page runs to the end. What cannot be meant
+// is refused, so a slip of the finger never prints labels a second time: a page the PDF does not have, a range
+// that runs backwards, a page that is in the list already.
+//
+// "11 - 12" is a range too. "30- 7", a space at one side of the dash only, is one when it can be: it would run
+// backwards, so it is 30 to the end, and 7.
 
 import { texts } from "../texts";
 
@@ -17,11 +21,16 @@ export const pagesOf = (ranges: PageRange[]): number[] =>
 function typedRanges(typed: string, pages: number): PageRange[] | string {
   const words = texts.reprint;
   const ranges: PageRange[] = [];
-  const parts = typed.replace(/\s*[-–]\s*/g, "-").split(/[\s,;]+/);
+  const joined = typed.replace(/–/g, "-").replace(/(\d+)(\s*)-(\s*)(\d+)/g, (both, from, before, after, to) => {
+    const apart = (before === "") !== (after === "") && Number(to) < Number(from);
+    return apart ? both : `${from}-${to}`;
+  });
+  const parts = joined.split(/[\s,;]+/);
   for (const part of parts.filter((one) => one !== "")) {
-    const found = /^(\d+)(?:-(\d+))?$/.exec(part);
-    const first = Number(found?.[1] ?? 0);
-    const last = Number(found?.[2] ?? first);
+    if (!/^(\d+|\d+-\d*|-\d+)$/.test(part)) return words.notPages(part);
+    const [from, to] = part.split("-");
+    const first = from === "" ? 1 : Number(from);
+    const last = to === undefined ? first : to === "" ? pages : Number(to);
     if (first === 0 || last === 0) return words.notPages(part);
     if (Math.max(first, last) > pages) return words.pastEnd(Math.max(first, last), pages);
     if (last < first) return words.backwards(first, last);
@@ -40,8 +49,10 @@ export function withTyped(typed: string, pages: number, listed: PageRange[]): Pa
     const twice = ranges.find((range) => range.first <= last && first <= range.last);
     if (twice) {
       const page = Math.max(first, twice.first);
-      const inRange = listed.includes(twice) && twice.first !== twice.last;
-      return inRange ? texts.reprint.inRange(page, twice.first, twice.last) : texts.reprint.listed(page);
+      if (!listed.includes(twice)) return texts.reprint.typedTwice(page);
+      return twice.first === twice.last
+        ? texts.reprint.listed(page)
+        : texts.reprint.inRange(page, twice.first, twice.last);
     }
     ranges.push({ first, last });
   }
