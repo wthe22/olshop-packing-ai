@@ -21,8 +21,7 @@ The status block holds the handoffs since the last release, newest first. A rele
   answer Enter with **Cancel** ([UI log](../ui-log.md#day-new-batch-and-sort-small-changes)). In alpha.5 today
   stands on its own in the side panel, the open date is orange or grey, a title says *2 days ago*, and the date
   and buttons stay in view ([UI log](../ui-log.md#a-past-day-told-from-today)). The workflow was checked for
-  traps and seven faults fixed, the worst a new batch that went into the date Search opened last; one choice is
-  asked in chat, a file read by a batch of the 7 dates before ([UI
+  traps and eight faults fixed, the worst a new batch that went into the date Search opened last ([UI
   log](../ui-log.md#the-workflow-checked-for-traps)). No stored file changes. Built in the cloud session and
   sent to the owner in chat as a zip of `Packing.exe`, as an exe does not reach the owner; it goes beside the
   owner's own `pdfium.dll` and `WebView2Loader.dll` ([setup](../setup.md#build-for-windows-on-linux)). What to

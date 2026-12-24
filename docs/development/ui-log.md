@@ -21,7 +21,7 @@ a review. **Why a look was needed:**
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
-| [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Seven faults fixed in alpha.5, 2026-12-24; one choice asked |
+| [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 2 | wish | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; waits for the owner's try of it |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
@@ -179,7 +179,9 @@ past-day question answered by Enter, Reprint's search and page, the error bar, a
 prepared (**Cancel** keeps it, **Discard** closes it) and without. It also showed *Nothing saved on this date yet.* in red
 since alpha.4, a slip of the agent's, put right.
 
-Asked, not built: a file that a batch of the 7 dates before read is accepted without a word.
+Asked, and not wanted: blocking a file that a batch of the 7 dates before read. The owner: *"no need. i'd keep days
+separate. checking for another day is an optional feature (check past 7 days)"*
+([D-UI-47](../software-design/decisions/ui-screens.md)).
 
 ## Day, New batch and Sort, small changes
 

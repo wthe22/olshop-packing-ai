@@ -542,7 +542,9 @@ the Sort screen, so **Check** under the list was never seen. The owner chose the
 button that reads then checks, and then the whole date over each batch card: "checking per day would be
 better", "so no need to guess which batch". The wait for **Continue** is the owner's (2026-12-21): "if there
 is any orders saved on 7 dates before, stay at read page first, then only move to next view after i press
-continue".
+continue". The tick stays the only look at other dates: a file that a batch of an earlier date read is not marked
+when it is added, as the owner keeps it so (2026-12-24): "no need. i'd keep days separate. checking for another day
+is an optional feature (check past 7 days)".
 
 **Applies to.** [New batch](../ui/new-batch.md), [Day](../ui/day.md), [Repeated orders](../ui/duplicates.md).
 
