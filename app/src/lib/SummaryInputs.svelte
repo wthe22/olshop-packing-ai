@@ -214,13 +214,14 @@
     container: inputs / inline-size;
   }
 
-  /* The column heads, and a batch's line over its files, kept at the top while the files scroll; their
-     lines are the cells' own (shadows, not borders), so they move with them. `.inputs` makes this win
-     over the card's rule for heads, whose border the table would draw where the heads were. */
+  /* The column heads, and a batch's line over its files, kept at the top while the files scroll, under the
+     screen's own top (`--bar`, its height) when it has one; their lines are the cells' own (shadows, not
+     borders), so they move with them. `.inputs` makes this win over the card's rule for heads, whose
+     border the table would draw where the heads were. */
   .inputs thead th {
     position: sticky;
     /* A pixel over the top, so at a scale such as 125 % no strip of a row shows above them. */
-    top: -1px;
+    top: calc(var(--bar, 0px) - 1px);
     z-index: 2;
     will-change: transform;
     border-bottom: none;
@@ -235,7 +236,7 @@
      a whole number of pixels leaves, so no strip of the rows shows between. */
   tr.batch > td {
     position: sticky;
-    top: calc(var(--head) - 2px);
+    top: calc(var(--bar, 0px) + var(--head) - 2px);
     z-index: 1;
     /* Each cell on a layer of its own, so its rule at a fraction of a pixel is rounded alike in every
        cell, not a pixel lower from the counts on. */

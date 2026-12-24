@@ -94,32 +94,34 @@
 </script>
 
 <main>
-  <div class="bar">
-    <DayTitle {day} {today} />
-    <span class="stats">
-      {#if overview}
-        {@const { batches, orders } = overview.totals}
-        {#each texts.day.stats(batches, orders) as stat (stat.word)}
-          <span class="stat"><b>{stat.n}</b> {stat.word}</span>
-        {/each}
+  <div class="day-top">
+    <div class="bar">
+      <DayTitle {day} {today} />
+      <span class="stats">
+        {#if overview}
+          {@const { batches, orders } = overview.totals}
+          {#each texts.day.stats(batches, orders) as stat (stat.word)}
+            <span class="stat"><b>{stat.n}</b> {stat.word}</span>
+          {/each}
+        {/if}
+      </span>
+      <button disabled={!overview || overview.batches.length === 0} onclick={() => onSummary(null)}
+        >{texts.day.daySummary}</button
+      >
+      {#if !access.dateLocked}
+        {#if !access.archived}
+          <button disabled={!canReprint} title={canReprint ? undefined : texts.reprint.nonePrintable} onclick={onReprint}
+            >{texts.reprint.open}</button
+          >
+          <!-- On a date that is not today the button is muted, and the shell asks before the batch. -->
+          <button
+            class={day === today ? "primary" : "muted"}
+            title={day === today ? undefined : texts.day.newBatchNotToday(formatShortDay(day))}
+            onclick={onNewBatch}>{texts.day.newBatch}</button
+          >
+        {/if}
       {/if}
-    </span>
-    <button disabled={!overview || overview.batches.length === 0} onclick={() => onSummary(null)}
-      >{texts.day.daySummary}</button
-    >
-    {#if !access.dateLocked}
-      {#if !access.archived}
-        <button disabled={!canReprint} title={canReprint ? undefined : texts.reprint.nonePrintable} onclick={onReprint}
-          >{texts.reprint.open}</button
-        >
-        <!-- On a date that is not today the button is muted, and the shell asks before the batch. -->
-        <button
-          class={day === today ? "primary" : "muted"}
-          title={day === today ? undefined : texts.day.newBatchNotToday(formatShortDay(day))}
-          onclick={onNewBatch}>{texts.day.newBatch}</button
-        >
-      {/if}
-    {/if}
+    </div>
   </div>
 
   {#if access.archived}
@@ -207,7 +209,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: var(--gap-group);
   }
 
   /* The day's counts as pills beside the title, each number in bold. */

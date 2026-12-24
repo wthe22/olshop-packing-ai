@@ -134,7 +134,7 @@ for every screen, never copied into one.
 - **The largest part stands in the middle** of a screen of several columns: what is picked from at its left,
   what acts on it at its right, as Reprint's page (the owner's words: "the biggest item should occopy the middle
   space"; the controls there "looks so cramped").
-- Keep actions in view (a sticky foot on a long screen), cap the reading width of a long input, show a
+- Keep actions in view (a sticky foot on a long screen; `.day-top` for the open date and the buttons over it), cap the reading width of a long input, show a
   state plainly (*On* / *Off*, *Unsaved changes*), grey out what cannot be done with the reason as its
   tooltip.
 - Look at it in the running program before the commit: tests do not see a layout. `node tools/look.mjs <name>`

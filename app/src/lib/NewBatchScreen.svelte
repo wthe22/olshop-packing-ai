@@ -367,11 +367,13 @@
 </script>
 
 <main>
-  <DayTitle {day} {today} inBatch />
-  <div class="bar">
-    <h2>{amend === null ? texts.newBatch.title(batchNumber) : texts.newBatch.amendTitle(amend)}</h2>
-    <span class="grow"></span>
-    <button onclick={cancel}>{texts.newBatch.cancel}</button>
+  <div class="day-top">
+    <DayTitle {day} {today} inBatch />
+    <div class="bar">
+      <h2>{amend === null ? texts.newBatch.title(batchNumber) : texts.newBatch.amendTitle(amend)}</h2>
+      <span class="grow"></span>
+      <button onclick={cancel}>{texts.newBatch.cancel}</button>
+    </div>
   </div>
 
   {#snippet readingProgress()}
@@ -470,7 +472,6 @@
   .bar {
     display: flex;
     align-items: center;
-    margin-bottom: 0.75rem;
   }
 
   h2 {

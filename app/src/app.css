@@ -119,6 +119,17 @@ body {
   background: var(--bg);
 }
 
+/* The top of a day's screen (Day, New batch, Sort, a summary): the open date and the screen's buttons, kept in
+   view while the screen scrolls, over what scrolls under them. Its margins are the screen's padding. */
+.day-top {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  margin: -1rem -1.5rem 0.5rem;
+  padding: 1rem 1.5rem 0.5rem;
+  background: var(--bg);
+}
+
 /* A thing that is off: *Disabled* beside its name, the state said plainly (the profiles' table, the
    list beside a profile's form). */
 .off-tag {

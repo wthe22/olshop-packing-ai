@@ -156,8 +156,13 @@
     padding: 0.5rem 0.75rem;
   }
 
+  /* On a second line **Open folder** still stands at the right. */
   .grow {
     flex: 1;
+  }
+
+  .grow + button {
+    margin-left: auto;
   }
 
   .muted {

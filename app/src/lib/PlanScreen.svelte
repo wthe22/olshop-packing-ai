@@ -134,22 +134,24 @@
 </script>
 
 <main>
-  <DayTitle {day} {today} inBatch />
-  <div class="bar">
-    <h2>{amending ? texts.plan.amendTitle(batchNo) : texts.plan.batch(batchNo)}</h2>
-    <span class="sub">·</span>
-    <label class="rule">
-      {texts.plan.sortRule}:
-      <select value={view.sort_rule} onchange={(event) => chooseRule(event.currentTarget.value)}>
-        {#each ruleChoices(view) as rule (rule)}
-          <option value={rule}>{rule}</option>
-        {/each}
-      </select>
-    </label>
-    <button title={texts.plan.editRuleTitle} onclick={onEditRule}>{texts.plan.editRule}</button>
-    <span class="sub">· {texts.plan.counts(read.files, read.pages, read.orders, read.already_saved)}</span>
-    <span class="grow"></span>
-    <button onclick={back}>{buttons.top}</button>
+  <div class="day-top">
+    <DayTitle {day} {today} inBatch />
+    <div class="bar">
+      <h2>{amending ? texts.plan.amendTitle(batchNo) : texts.plan.batch(batchNo)}</h2>
+      <span class="sub">·</span>
+      <label class="rule">
+        {texts.plan.sortRule}:
+        <select value={view.sort_rule} onchange={(event) => chooseRule(event.currentTarget.value)}>
+          {#each ruleChoices(view) as rule (rule)}
+            <option value={rule}>{rule}</option>
+          {/each}
+        </select>
+      </label>
+      <button title={texts.plan.editRuleTitle} onclick={onEditRule}>{texts.plan.editRule}</button>
+      <span class="sub">· {texts.plan.counts(read.files, read.pages, read.orders, read.already_saved)}</span>
+      <span class="grow"></span>
+      <button onclick={back}>{buttons.top}</button>
+    </div>
   </div>
 
   <PlanInputs shops={read.batch_shops} inputs={read.inputs} />
@@ -227,7 +229,6 @@
   .bar {
     display: flex;
     align-items: center;
-    margin-bottom: 0.25rem;
   }
 
   h2 {

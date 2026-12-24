@@ -75,28 +75,33 @@
   const sortContents = (key: ContentKey) =>
     (order = { ...order, contents: nextSort(order.contents, key, ["orders"]) });
 
+  // The top's height, which the input PDFs' column heads stay under.
+  let bar = $state(0);
+
   const save = async () => {
     const path = await onSave(account, order);
     if (path) saved = words.saved(path.split(/[\\/]/).pop() ?? path);
   };
 </script>
 
-<main>
-  <DayTitle {day} {today} />
-  <div class="bar">
-    <h2>{batch === null ? words.day : words.batch(batch)}</h2>
-    {#if accounts.length > 1}
-      <select aria-label={words.account} bind:value={account}>
-        <option value={null}>{words.allAccounts}</option>
-        {#each accounts as name (name)}
-          <option value={name}>{name}</option>
-        {/each}
-      </select>
-    {/if}
-    <span class="grow"></span>
-    {#if saved}<span class="saved">{saved}</span>{/if}
-    <button title={words.saveTitle} disabled={writing || !view} onclick={save}>{words.save}</button>
-    <button onclick={onBack}>{words.back}</button>
+<main style:--bar={bar > 0 ? `${bar}px` : null}>
+  <div class="day-top" bind:offsetHeight={bar}>
+    <DayTitle {day} {today} />
+    <div class="bar">
+      <h2>{batch === null ? words.day : words.batch(batch)}</h2>
+      {#if accounts.length > 1}
+        <select aria-label={words.account} bind:value={account}>
+          <option value={null}>{words.allAccounts}</option>
+          {#each accounts as name (name)}
+            <option value={name}>{name}</option>
+          {/each}
+        </select>
+      {/if}
+      <span class="grow"></span>
+      {#if saved}<span class="saved">{saved}</span>{/if}
+      <button title={words.saveTitle} disabled={writing || !view} onclick={save}>{words.save}</button>
+      <button onclick={onBack}>{words.back}</button>
+    </div>
   </div>
 
   {#if error}
@@ -119,7 +124,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin: 0.6rem 0 0.4rem;
+    margin: 0.6rem 0 0;
   }
 
   .bar h2 {

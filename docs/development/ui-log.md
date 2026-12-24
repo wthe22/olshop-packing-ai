@@ -21,6 +21,7 @@ a review. **Why a look was needed:**
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
+| [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 0 | | Seven ideas drawn 2026-12-24 at the owner's word; waits for the owner's choice. The top that stays in view is in alpha.5 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
@@ -125,6 +126,24 @@ sections but no title. then the placeholder no need to display "Pages: " anymore
 
 Look 3 (2026-12-24), on the running program (alpha.3): *"also at title at reprint, add Today chip so we know its
 today's date"*. The Day screen's *today*, right after the date. In 0.12.0-alpha.4.
+
+## A past day, told from today
+
+The owner's words (2026-12-24): *"i think overall its visually not really obvious if a day is a past day. suggest several
+design improvements, starting from the least amount of change. my idea is that the sidebar color for today and other day
+is made different. other days maybe a bit gray or dull when selected, then for today, the color saturation is higher.
+then if its not good enough, maybe the header color might need adjustments too."*, then *"not only past day, but also
+today, if there is any adjustments. or maybe a layout change might also be possible. think of several ideas"*. And *"i
+just noticed that the top bar didnt stay on top when scrolled to the bottom. this needs to be adjusted"*.
+
+- Built at once: the open date and the buttons over a day's screen stay in view while it scrolls, on Day, New batch, Sort
+  and Summary, whose table heads now stop under them. With it, **Open folder** stays at the right when a batch's foot
+  takes two lines.
+- Drawn over the running front end, today and a past day each, none built: 1, the sidebar's open date grey, today's in a
+  stronger colour; 2, with a chip beside the date, *today* or *2 days ago*; 3, 2 with a grey bar behind the date; 4, 2
+  with a strip *This is a past day* and **Go to today**; 5, 2 with today on its own over the *Past days*; 6, 3 with the
+  whole window grey; 7, the agent's pick, 3 and 5 together. Grey and not amber: a past day is looked at every day, and
+  amber stays for what is wrong, as *not today* while a batch is made.
 
 ## Day, New batch and Sort, small changes
 

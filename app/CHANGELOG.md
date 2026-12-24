@@ -45,6 +45,12 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.12.0-alpha.5 — 2026-12-24
+
+### Whole app
+- [Improved] The date and the buttons at the top stay in view while you scroll
+  On the Day, New batch, Sort and Summary screens, so not today is always in sight while a batch is made.
+
 ## 0.12.0-alpha.4 — 2026-12-24
 
 ### Day screen
