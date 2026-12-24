@@ -47,7 +47,8 @@ push after each task, the handoff. This file adds the rules of the build itself.
 - **Version numbers** follow semantic versioning: now `0.12.0-alpha.2`; the last release is
   `0.11.0`.
   Before a version is released, every build is a pre-release of it; only the number after `alpha.`,
-  `beta.` or `rc.` goes up, never the patch or minor number (`0.9.10-alpha` is wrong). The version is set
+  `beta.` or `rc.` goes up, never the patch or minor number (`0.9.10-alpha` is wrong). It goes up only
+  for a new build: a change made before the version now set was built goes into that version. The version is set
   in `Cargo.toml` and `app/package.json`, and the docs that show it follow; a release is tagged
   `v<version>`.
 - **Every build adds its entry to `app/CHANGELOG.md`** at the top: `## <version> — <date>`, a `### <area>`

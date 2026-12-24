@@ -33,7 +33,6 @@
         <div class="head">
           <span class="group-code">{list.pdf.code}</span>
           <b class="name">{list.pdf.name}</b>
-          <span class="count">{words.pageCount(list.pdf.pages)}</span>
         </div>
         <div class="parts">
           {#key list.file}
@@ -106,12 +105,6 @@
   .name {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-
-  .count {
-    flex: none;
-    margin-left: auto;
-    color: var(--text-muted);
   }
 
   /* The page to look at, then the pages to reprint. */

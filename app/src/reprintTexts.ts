@@ -16,7 +16,8 @@ export const reprintTexts = {
   // The list of the date's group PDFs, and what stands beside it until one is picked.
   pdfs: "Group PDFs",
   pick: "Choose the PDF that did not print properly.",
-  pageCount,
+  // Over the numbers at the list's right: each PDF's pages.
+  pagesHead: "pages",
   // The page shown, found by its label: the box, and at its right end where the page is among those found.
   find: "Order ID or tracking ID",
   nth: (at: number, all: number) => `${at} of ${all}`,

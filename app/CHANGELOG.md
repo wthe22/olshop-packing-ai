@@ -49,7 +49,7 @@ with the code:
 
 ### Day screen
 - [Removed] The pages of each group PDF
-  Reprint shows them, beside the name of the PDF picked there.
+  Reprint shows them, at the right of each PDF in its list.
 - [Improved] In a small window the group names have more room
 - [Fixed] The counts of a PDF with a Sent mark line up with the others
 

@@ -29,7 +29,7 @@ const pdf = (batch, group, name, problem = null) => ({
 const overview = {
   day: DAY,
   batches: [
-    { batch: 2, pdfs: [pdf(2, "A", "Sepatu"), pdf(2, "B", "Spion", "gone")] },
+    { batch: 2, pdfs: [pdf(2, "A", "Sepatu"), { ...pdf(2, "B", "Spion", "gone"), pages: 402 }] },
     { batch: 1, pdfs: [pdf(1, "A", "Sepatu", "missing"), pdf(1, "B", "Spion", "deleted")] },
   ],
   totals: { batches: 2, orders: 68, pdfs: 4 },
@@ -68,6 +68,8 @@ function opened(extra = {}) {
 }
 
 const button = (name) => screen.getByRole("button", { name });
+// A PDF of the list, by its name; its pages follow it.
+const listed = (name) => button(new RegExp(`^${name}`));
 const box = () => screen.getByLabelText(words.pages);
 const finder = () => screen.getByLabelText(words.find);
 const find = (value) => fireEvent.input(finder(), { target: { value } });
@@ -91,14 +93,15 @@ test("the date's PDFs that can be printed are listed by batch, and one is picked
   opened();
   assert.deepEqual(
     screen.getAllByRole("button", { name: /^\d-/ }).map((item) => item.textContent),
-    ["2-A Sepatu", "2-B Spion"],
+    ["2-A Sepatu 35", "2-B Spion 402"],
+    "each with its pages",
   );
   assert.ok(screen.getByText("Batch 2"));
+  assert.ok(screen.getByText(words.pagesHead));
   assert.equal(screen.queryByText("Batch 1"), null, "none of its PDFs is there");
   assert.ok(screen.getByText(words.pick));
 
-  await fireEvent.click(button("2-A Sepatu"));
-  assert.ok(screen.getByText("35 pages"));
+  await fireEvent.click(listed("2-A Sepatu"));
   assert.equal(document.activeElement, finder());
   assert.ok(screen.getByText(words.left(0)));
   assert.ok(button(words.add).disabled && button(words.print).disabled);
@@ -106,7 +109,7 @@ test("the date's PDFs that can be printed are listed by batch, and one is picked
 
 test("each page or range is a chip; Print prints them all, and again after an × what is left", async () => {
   const { shell, calls, previews } = opened();
-  await fireEvent.click(button("2-A Sepatu"));
+  await fireEvent.click(listed("2-A Sepatu"));
   await add("26-27, 7, 9, 11-12");
   assert.deepEqual(chips(), ["7", "9", "11–12", "26–27"]);
   assert.equal(box().value, "");
@@ -137,7 +140,7 @@ test("each page or range is a chip; Print prints them all, and again after an ×
 
 test("what is typed wrong adds nothing and prints nothing; what is still in the box is printed too", async () => {
   const { calls, previews } = opened();
-  await fireEvent.click(button("2-A Sepatu"));
+  await fireEvent.click(listed("2-A Sepatu"));
   await add("7, 41");
   assert.equal(screen.getByRole("alert").textContent, words.pastEnd(41, 35));
   assert.deepEqual([chips(), box().value], [[], "7, 41"]);
@@ -156,19 +159,19 @@ test("what is typed wrong adds nothing and prints nothing; what is still in the 
 
 test("leaving, or another PDF, asks while a page is left, a typed one too", async () => {
   const { shell } = opened();
-  await fireEvent.click(button("2-A Sepatu"));
+  await fireEvent.click(listed("2-A Sepatu"));
   await add("7, 9");
   await type("10");
   const asked = [];
   answerQuestions((question) => asked.push(question.title) > 2);
   await fireEvent.keyDown(window, { key: "Escape" });
-  await fireEvent.click(button("2-B Spion"));
-  await fireEvent.click(button("2-A Sepatu"));
+  await fireEvent.click(listed("2-B Spion"));
+  await fireEvent.click(listed("2-A Sepatu"));
   assert.equal(asked.length, 2, "the PDF picked already asks nothing");
   assert.deepEqual([shell.overlay, chips(), box().value], ["reprint", ["7", "9"], "10"]);
   assert.equal(asked[0], words.askDiscard(3, "2-A").title);
 
-  await fireEvent.click(button("2-B Spion"));
+  await fireEvent.click(listed("2-B Spion"));
   await waitFor(() => assert.deepEqual(chips(), []));
   await fireEvent.keyDown(window, { key: "Escape" });
   await waitFor(() => assert.equal(shell.overlay, null));
@@ -177,7 +180,7 @@ test("leaving, or another PDF, asks while a page is left, a typed one too", asyn
 
 test("a PDF not in the folder is made again first; what stops a print is said on the screen", async () => {
   const again = opened({ print_output: () => ({ kind: "written_again" }) });
-  await fireEvent.click(button("2-B Spion"));
+  await fireEvent.click(listed("2-B Spion"));
   await add("3");
   await print();
   await waitFor(() => assert.equal(again.previews.length, 1));
@@ -197,7 +200,7 @@ test("a PDF that could not be made again, or not copied, prints nothing", async 
   });
   const said = (why) =>
     waitFor(() => assert.deepEqual([screen.queryByRole("alert")?.textContent, shell.writing], [why, false]));
-  await fireEvent.click(button("2-B Spion"));
+  await fireEvent.click(listed("2-B Spion"));
   await said(texts.day.restoreFailed("2-B Spion x34.pdf", errors));
   assert.equal(calls.some(({ command }) => command === "reprint_page"), false, "no page to show");
   await add("3");
@@ -213,7 +216,7 @@ test("a PDF that could not be made again, or not copied, prints nothing", async 
 
 test("a page is found by a part of either ID, and Enter or a press goes to the next one found", async () => {
   opened();
-  await fireEvent.click(button("2-A Sepatu"));
+  await fireEvent.click(listed("2-A Sepatu"));
   await shows(1);
   assert.ok(screen.getByText("JY0000001234"));
 
@@ -236,7 +239,7 @@ test("a page is found by a part of either ID, and Enter or a press goes to the n
 
 test("an ID that is not there adds nothing, and leaves the box with the next page shown", async () => {
   opened();
-  await fireEvent.click(button("2-A Sepatu"));
+  await fireEvent.click(listed("2-A Sepatu"));
   await shows(1);
   await find("777");
   assert.equal(screen.getByRole("status").textContent.trim(), words.notHere);
@@ -254,13 +257,13 @@ test("a page that cannot be drawn says so", async () => {
       throw "no such page";
     },
   });
-  await fireEvent.click(button("2-A Sepatu"));
+  await fireEvent.click(listed("2-A Sepatu"));
   await waitFor(() => assert.ok(screen.getByText(words.notDrawn(1))));
 });
 
 test("the page before or after is looked at and added; a chip shows its page", async () => {
   const { shell } = opened();
-  await fireEvent.click(button("2-A Sepatu"));
+  await fireEvent.click(listed("2-A Sepatu"));
   await find("5678");
   await shows(2);
   await fireEvent.click(button(words.after));
@@ -294,7 +297,7 @@ test("pages passed over quickly are not all drawn, and no picture stands under a
   const { calls } = opened({
     reprint_page: ({ page }) => new Promise((done) => waiting.push(() => done(`data:${page}`))),
   });
-  await fireEvent.click(button("2-A Sepatu"));
+  await fireEvent.click(listed("2-A Sepatu"));
   await waitFor(() => assert.equal(waiting.length, 1));
   for (let press = 0; press < 4; press += 1) await fireEvent.click(button(words.after));
   assert.ok(screen.getByText(words.page(5)));

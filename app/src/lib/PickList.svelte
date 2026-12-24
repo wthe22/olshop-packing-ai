@@ -4,6 +4,8 @@
     key: string;
     name: string;
     off: boolean;
+    // At the line's right end, the numbers of a list under each other (a PDF's pages).
+    count?: number;
   }
 
   // A group of lines under a bold head (a courier over its profiles), or with no head (the couriers).
@@ -17,6 +19,8 @@
     onAdd: (() => void) | null;
     // Set apart from the groups above by a rule, when there are any: not one of them (*Not couriers*).
     apart?: boolean;
+    // What its lines' counts are of, over them: said once, by the first group.
+    counted?: string;
   }
 </script>
 
@@ -93,6 +97,7 @@
     {#if group.head !== null}
       <div class="head">
         <span class="label">{group.head}</span>
+        {#if group.counted}<span class="counted">{group.counted}</span>{/if}
         {#if group.onAdd}
           <button class="add" title={addLabel} aria-label={t.add} disabled={readOnly} onclick={group.onAdd}
             ><Icon name="plus" size={14} /></button
@@ -108,7 +113,9 @@
         class:off={item.off}
         aria-current={item.key === open ? "true" : undefined}
         onclick={() => onPick(item.key)}
-        ><span class="label">{item.name}</span>{#if item.off}{" "}<span class="off-tag">{t.disabled}</span>{/if}</button
+        ><span class="label">{item.name}</span>{#if item.off}{" "}<span class="off-tag">{t.disabled}</span>{/if}{#if item.count !== undefined}{" "}<span class="count"
+            >{item.count}</span
+          >{/if}</button
       >
     {/each}
     {#if group.extra}
@@ -210,6 +217,25 @@
   /* Whole beside the name; the space before it makes the button read *Old Disabled*. */
   .off-tag {
     flex: none;
+  }
+
+  /* The counts and the word over them end at one edge. */
+  .count,
+  .counted {
+    flex: none;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .count {
+    margin-left: auto;
+    padding-left: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .counted {
+    padding-right: 0.5rem;
+    font-size: 0.85rem;
   }
 
   /* The line open, marked by a bar at its left. */

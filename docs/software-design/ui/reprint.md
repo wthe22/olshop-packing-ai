@@ -8,13 +8,13 @@ opens the page over it, for the open date.
 ```
 ┌ Reprint · Wed, 7 Oct ─────────────────────────────────────────────────────────────── [×] ┐
 │ ┌───────────────────────┐ ┌────────────────────────────────────────────────────────────┐ │
-│ │ Batch 2               │ │ (2-A) Sepatu                                      35 pages │ │
-│ │ ▌ 2-A Sepatu          │ ├────────────────────────────────────────────────────────────┤ │
-│ │   2-Z Lainnya         │ │ [1234               1 of 2] Pages [7, 9, 11-12     ] [Add] │ │
+│ │ Batch 2         pages │ │ (2-A) Sepatu                                               │ │
+│ │ ▌ 2-A Sepatu       35 │ ├────────────────────────────────────────────────────────────┤ │
+│ │   2-Z Lainnya      41 │ │ [1234               1 of 2] Pages [7, 9, 11-12     ] [Add] │ │
 │ │ Batch 1               │ │ ‹ Page 9 ›            [Add] (7 ×) (11–12 ×) (26–27 ×)      │ │
-│ │   1-A Sepatu          │ │ 580000000000000001          Press × on what printed        │ │
-│ │   1-B Spion & Knalpot │ │ JY0000001234                properly.                      │ │
-│ │   1-Z Lainnya         │ │ ┌─────────────────────────┐                                │ │
+│ │   1-A Sepatu      180 │ │ 580000000000000001          Press × on what printed        │ │
+│ │   1-B Spion &      36 │ │ JY0000001234                properly.                      │ │
+│ │   1-Z Lainnya     402 │ │ ┌─────────────────────────┐                                │ │
 │ └───────────────────────┘ │ │ the page, drawn whole   │                                │ │
 │                           │ └─────────────────────────┘                                │ │
 │                           ├────────────────────────────────────────────────────────────┤ │
@@ -29,7 +29,8 @@ nothing is left.
 
 - **The list** holds the date's group PDFs under their batch, the newest on top, as the Day screen, one picked
   at a time. A group PDF that shows *⚠ missing* or *PDF deleted* there is not in it. None is picked at first:
-  *Choose the PDF that did not print properly.* The card's head names the one picked and how many pages it has.
+  *Choose the PDF that did not print properly.* At the right of
+  each stand its pages, numbers under each other, with *pages* over them once.
 - **The page shown**, beside the pages to reprint, so the owner is sure it is the right one:
   - **Order ID or tracking ID**, the box, finds a page by its label, in the PDF picked only. A part of an ID is
     enough, such as its last digits; spaces and upper or lower case do not count. The page is shown while the

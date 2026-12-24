@@ -20,7 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Reprint](#reprint) | 0.12 | 0 | | Built in alpha.1, 2026-12-24, from the owner's words; waits for the owner's look |
+| [Reprint](#reprint) | 0.12 | 1 | job | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; waits for the owner's try of the build |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
@@ -88,6 +88,11 @@ font; the running program is still to be looked at on the PC):
 - Kept: no *Sent 10:42* on the page, which would be a new state the owner did not ask for; a PDF not in the
   folder is listed as the others, as picking it works, and one that cannot be printed is not listed.
 
+Look 1 (2026-12-24), on the pictures: *"display the page num at the tree view, on the right side."* The pages of
+each PDF stand at the right of the list, muted, one under the other. The agent's: *pages* over them once, by the
+first batch, not a word on each line; the count taken out of the card's head, as it stands in the list beside it.
+In 0.12.0-alpha.2.
+
 ## Day, the pages of each PDF
 
 The owner's words (2026-12-23): *"at the day page, also show the number of pages for each pdf"*. Drawn (the
@@ -99,9 +104,8 @@ mostly match.
 Look 1 (2026-12-23), on the pictures of the dev build: *"yes"* to building it. Built in 0.11.0-beta.3.
 
 Look 2 (2026-12-24), in chat: *"i think for the page number at day view, just move it to the
-reprint menu. it looks ugly"*. The count is off the group rows; [Reprint](#reprint) shows it beside the name of the
-PDF picked, where the pages are typed. The agent's pick: not beside each PDF of Reprint's list too, as that is the
-same column of numbers again. With it, seen on the pictures: a row with *Sent 10:42* stood 5 px off the others, and
+reprint menu. it looks ugly"*. The count is off the group rows; [Reprint](#reprint) shows it, first beside the
+name of the PDF picked, then at the owner's word in its list. With it, seen on the pictures: a row with *Sent 10:42* stood 5 px off the others, and
 at 1093 × 580 *Sarung Tangan* broke onto two lines beside empty room in the counts' columns. Both fixed. Built in
 0.12.0-alpha.2.
 

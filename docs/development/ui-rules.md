@@ -84,7 +84,7 @@ for every screen, never copied into one.
 | A choice of a few fixed values (Light / Dark / System), or the tabs of a page | the `segmented` radio group, as in `SettingsScreen` and `ParseRulesScreen` |
 | A thing switched on or off | `Switch`, on top of its form, apart from what it does: *Enabled* or *Disabled* |
 | A form in place of a table | `form-card` in `app.css`: `.head`, `.fields` and the `.foot` band (**Delete**, *Unsaved changes*, **Reset**, **Save**), as `ProfileForm` |
-| The list beside a form, to open another in one press | `PickList`: groups with a head and its **+**, the one open marked and kept in view, as Parse rules' Edit |
+| The list beside a form, to open another in one press | `PickList`: groups with a head and its **+**, the one open marked and kept in view, as Parse rules' Edit; a line may end in a count, as Reprint's pages |
 | View or edit a table | the `segmented` radio group **View** / **Edit** at the right of the tabs, as `ParseRulesScreen` |
 | Many of a kind grouped under another, to compare | one table, the group a bold row kept under the column heads, its members indented under it, as `ProfilesTable` |
 | Content | a card: rounded, a shaded head, a thin rule between rows, as Settings' sections |

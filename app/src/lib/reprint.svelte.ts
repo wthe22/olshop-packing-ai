@@ -42,12 +42,18 @@ export class ReprintState {
   groups = $derived.by((): PickGroup[] =>
     this.batches
       .filter(({ pdfs }) => pdfs.length > 0)
-      .map(({ batch, pdfs }) => ({
+      .map(({ batch, pdfs }, at) => ({
         key: `${batch}`,
         head: texts.day.batch(batch),
-        items: pdfs.map((pdf) => ({ key: pdf.file, name: `${batch}-${pdf.group} ${pdf.name}`, off: false })),
+        items: pdfs.map((pdf) => ({
+          key: pdf.file,
+          name: `${batch}-${pdf.group} ${pdf.name}`,
+          off: false,
+          count: pdf.pages,
+        })),
         extra: null,
         onAdd: null,
+        counted: at === 0 ? words.pagesHead : undefined,
       })),
   );
 
