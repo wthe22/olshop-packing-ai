@@ -143,8 +143,9 @@ The start screen: what has been saved on the open date, for every account, and t
 - **A date with Output PDFs deleted** ([cleanup](../app/archive.md#a-date-with-output-pdfs-deleted)) has no
   line either: its rows follow the table above, and everything else is as on any date.
 - A date with nothing saved shows "Nothing saved on this date yet." and **New batch**.
-- **+ New batch** saves into the open date. On a date that is not today it is muted (its tooltip says
-  why) and asks first: "Add a batch to Wed, 7 Oct 2026?" — "It is not today: today is Mon, 23 Nov 2026."
-  [Add] [Cancel] ([D-UI-15](../decisions/ui.md)).
+- **+ New batch** saves into the open date. On a date that is not today it is muted (its tooltip says why) and
+  asks first, as a [warning](README.md#questions-waits-and-how-things-are-written): "⚠ Are you sure? Wed, 7
+  Oct 2026 is not today." — "Today is Mon, 23 Nov 2026. This adds the new batch to a **past day**." [Add]
+  [Cancel], Enter answering **Cancel** ([D-UI-15](../decisions/ui.md)).
 - After **Save batch**, the new batch is on top with a green line "Batch 3 saved: 3 group PDFs and the
   summary." for a few seconds.

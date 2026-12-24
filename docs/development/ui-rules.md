@@ -65,7 +65,7 @@ for every screen, never copied into one.
 |---|---|
 | A screen that opens over the current one (Search, Shops, Settings) | `Overlay` |
 | A dialog with the caller's content | `Dialog` |
-| A question before an action that deletes or redoes | `confirm.svelte.ts` (`ask`, `choose`), drawn by `ConfirmDialog` |
+| A question before an action that deletes or redoes | `confirm.svelte.ts` (`ask`, `choose`), drawn by `ConfirmDialog`; `warning: true` when something is deleted, thrown away or goes to another day |
 | A file the owner waits for | `WorkingDialog` |
 | A long run's line and bar | `ProgressLine` |
 | A count in a card's row, numbers under each other | `Count` |

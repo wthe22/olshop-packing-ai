@@ -62,6 +62,12 @@ with the code:
 ### Sort screen
 - [Changed] The shops stand by name, A to Z, without counts and in the normal size
 
+### Whole app
+- [Improved] Warnings have a warning icon, and Enter answers them with Cancel
+  Before a batch is added to a day that is not today, and before anything is deleted or thrown away. Problems,
+  Warnings, a missing file and a changed date file have the icon too.
+- [Changed] Adding a batch to another day asks "Are you sure? … is not today."
+
 ## 0.12.0-alpha.3 — 2026-12-24
 
 ### Reprint

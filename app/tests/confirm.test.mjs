@@ -33,6 +33,7 @@ test("a revert asks whether to save its PDFs or discard them", async () => {
   assert.deepEqual(question, {
     title: "Undo batch 2?",
     body: "Its 3 group PDFs are removed. Save asks for a folder to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels.",
+    warning: true,
     ok: "Save",
     other: "Discard",
   });

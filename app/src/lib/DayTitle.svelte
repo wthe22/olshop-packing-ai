@@ -4,6 +4,7 @@
   // marked *not today*: the batch is saved into the open date.
   import { texts } from "../texts";
   import { formatDay } from "../dates";
+  import Icon from "./Icon.svelte";
   import TodayPill from "./TodayPill.svelte";
 
   let { day, today, inBatch = false }: { day: string; today: string; inBatch?: boolean } = $props();
@@ -14,7 +15,7 @@
   {#if day === today}
     <TodayPill />
   {:else if inBatch}
-    <span class="not-today">{texts.day.notToday}</span>
+    <span class="not-today"><Icon name="warning" size={14} />{texts.day.notToday}</span>
   {/if}
 </div>
 
@@ -37,6 +38,9 @@
   }
 
   .not-today {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
     padding: 0.05rem 0.55rem;
     border-radius: 999px;
     font-size: 0.8rem;

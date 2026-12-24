@@ -124,8 +124,8 @@
   {/if}
 {/snippet}
 
-{#snippet card(heading: string, list: Finding[])}
-  <SummaryCard {heading}>
+{#snippet card(heading: string, list: Finding[], mark: "warning" | "problem")}
+  <SummaryCard {heading} {mark}>
     <div class="lines" class:fixing={fixes}>
       {#each list as finding (finding.mark)}{@render line(finding)}{/each}
     </div>
@@ -133,10 +133,10 @@
 {/snippet}
 
 {#if problems.length > 0}
-  {@render card(fix ? words.problemsHead : words.ignoredHead, problems)}
+  {@render card(fix ? words.problemsHead : words.ignoredHead, problems, "problem")}
 {/if}
 {#if warnings.length > 0}
-  {@render card(words.warningsHead, warnings)}
+  {@render card(words.warningsHead, warnings, "warning")}
 {/if}
 
 <style>

@@ -8,6 +8,11 @@ export interface Question {
   facts?: string[];
   // One short line under the title; `null` when the title says it all.
   body: string | null;
+  // The words of `body` that stand in bold.
+  bold?: string;
+  // Something is deleted, thrown away or put where it may not belong: the dialog is marked as a warning, and
+  // *Cancel* has the focus, so an Enter pressed too soon does nothing.
+  warning?: true;
   // A line set apart under the body: what cannot be undone.
   note?: string;
   // The button that does it, named for what it does ("Undo batch 2").

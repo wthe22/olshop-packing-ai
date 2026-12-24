@@ -20,7 +20,7 @@
   } = $props();
 </script>
 
-<StartCard title={words.title} {version}>
+<StartCard title={words.title} {version} warning>
   <p class="problem">{problem}</p>
   <p class="explain">{words.explain}</p>
   {#if error}

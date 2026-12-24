@@ -73,10 +73,18 @@ between its rows. The title bar and the panel are the darkest layer (in the ligh
 
 ## Questions, waits and how things are written
 
-- **A question** before an action that deletes or redoes something is the app's own dialog, never Windows'
-  message box: a title that asks ("Undo batch 2?"), one short line that says plainly what will happen
-  and any side effect, the button that does it, a second one when there are two ways to do it, and **Cancel**. Enter answers
-  with the first button, `Esc` with **Cancel**.
+- **A question** before an action that deletes or redoes something is the app's own dialog, never
+  Windows' message box: a title that asks ("Redo batch 2?"), one short line that says plainly what will
+  happen and any side effect, the button that does it, a second one when there are two ways to do it,
+  and **Cancel**. Enter answers with the first button, `Esc` with **Cancel**.
+- **A warning** is a question before something is deleted, thrown away or put into a day that is not
+  today, and the dialog of a check that failed: the warning icon stands before its title, no button
+  stands out, and Enter answers with **Cancel**, so it is not passed by a press too soon. Nothing more:
+  no colour over the dialog, no second question. A question that loses nothing (**Amend**, **Fix**,
+  **Change folder**) has no icon, so the icon keeps its meaning.
+- **The same icon** stands before *Problems* and *Warnings* of a read, the warnings, errors and missing
+  inputs of a Day card, *not today*, a date's file that was changed or cannot be read, and a start that
+  cannot go on as usual.
 - **A button** is one short word or two for what it does, in the owner's words: *Add*, *Save*, *Discard*,
   *Delete*, *Rename*. It never names its target (not *Add to Wed, 7 Oct*, not *Delete account*, not *Open
   order 3*): the title and the place say what it acts on (R-UI-51). Where a short word could be read two

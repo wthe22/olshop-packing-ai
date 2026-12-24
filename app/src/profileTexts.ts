@@ -1,6 +1,8 @@
 // The label profile form's texts, part of `texts` (`texts.profiles`): the form the Parse rules page's
 // label profiles open in place of their table.
 
+import type { Question } from "./lib/confirm.svelte";
+
 export const profileTexts = {
   name: "Name",
   courier: "Courier",
@@ -18,9 +20,10 @@ export const profileTexts = {
   logosHint:
     "The logos that name it, by their hash. Move to gives one to another courier now; × forgets one, and the next read asks about it again.",
   delete: "Delete",
-  askDelete: (courier: string, name: string) => ({
+  askDelete: (courier: string, name: string): Question => ({
     title: `Delete ${courier} · ${name}?`,
     body: "Its courier stays. The next read asks about its logos again.",
+    warning: true,
     ok: "Delete",
   }),
 } as const;

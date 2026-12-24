@@ -59,6 +59,7 @@ export const reprintTexts = {
   askDiscard: (n: number, code: string): Question => ({
     title: "Discard the pages to reprint?",
     body: `${pageCount(n)} of ${code} ${n === 1 ? "is" : "are"} still to reprint. The list is not kept.`,
+    warning: true,
     ok: "Discard",
   }),
 } as const;

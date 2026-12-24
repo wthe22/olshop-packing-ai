@@ -30,8 +30,10 @@ export const dayTexts = {
   // *New batch* on a date that is not today is muted, and asks before the batch starts.
   newBatchNotToday: (day: string) => `${day} is not today: a new batch is saved into ${day}`,
   askNotToday: (day: string, today: string, past: boolean): Question => ({
-    title: `Add a new batch to ${day}?`,
-    body: `Today is ${today}. This adds the new batch to a ${past ? "past" : "future"} day, not to today.`,
+    title: `Are you sure? ${day} is not today.`,
+    body: `Today is ${today}. This adds the new batch to a ${past ? "past" : "future"} day.`,
+    bold: past ? "past day" : "future day",
+    warning: true,
     ok: "Add",
   }),
   // A batch card's title, "Batch 2", and what follows it, "saved 09:12 · 2 files · 129 orders".
@@ -108,6 +110,7 @@ export const dayTexts = {
   askRevert: (n: number, pdfs: number): Choice => ({
     title: `Undo batch ${n}?`,
     body: `Its ${count(pdfs, "group PDF", "group PDFs")} are removed. Save asks for a folder to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels.`,
+    warning: true,
     ok: "Save",
     other: "Discard",
   }),
@@ -125,6 +128,7 @@ export const dayTexts = {
   askDiscardDraft: {
     title: "Discard the batch being prepared?",
     body: "It is not saved yet and will be lost.",
+    warning: true,
     ok: "Discard",
   },
 } as const;

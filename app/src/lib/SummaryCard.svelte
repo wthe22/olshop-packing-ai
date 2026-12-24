@@ -1,17 +1,21 @@
 <script lang="ts">
   // One part of a summary as a card under its shaded head, as the PDF's grey bars; the tables in it
-  // share the column heads and ruled rows styled here. `tools` are small controls at the head's right.
+  // share the column heads and ruled rows styled here. `tools` are small controls at the head's right;
+  // `mark` puts the warning icon before the heading, amber, or red for what a problem is.
   // With no heading, no right and no tools, the card has no head: a table a fold line above opens.
   import type { Snippet } from "svelte";
+  import Icon from "./Icon.svelte";
 
   let {
     heading = null,
     right = null,
+    mark = null,
     tools,
     children,
   }: {
     heading?: string | null;
     right?: string | null;
+    mark?: "warning" | "problem" | null;
     tools?: Snippet;
     children: Snippet;
   } = $props();
@@ -20,7 +24,10 @@
 <section class="part">
   {#if heading || right || tools}
     <div class="head">
-      <span class="heading">{heading ?? ""}</span>
+      <span class="heading"
+        >{#if mark}<span class="mark" class:problem={mark === "problem"}><Icon name="warning" /></span>{/if}{heading ??
+          ""}</span
+      >
       {#if right}<span class="right">{right}</span>{/if}
       {#if tools}{@render tools()}{/if}
     </div>
@@ -52,6 +59,15 @@
   .heading {
     flex: 1;
     white-space: pre-wrap;
+  }
+
+  .mark {
+    margin-right: 0.5rem;
+    color: var(--warn);
+  }
+
+  .mark.problem {
+    color: var(--danger);
   }
 
   .right {

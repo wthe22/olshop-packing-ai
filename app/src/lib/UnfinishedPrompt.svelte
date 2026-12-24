@@ -50,7 +50,7 @@
   const isSave = $derived(change.operation === "save" || change.operation === "amend");
 </script>
 
-<StartCard {title} {version}>
+<StartCard {title} {version} warning>
   {#if findings}
     <p class="why">{words.findings}</p>
     <div class="box">

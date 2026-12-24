@@ -1,16 +1,24 @@
 <script lang="ts">
-  // The window's question (`confirm.svelte.ts`): its title, the facts in a box, one short line, a
-  // note, the button that does it, the second way to do it when there is one, and *Cancel*. The first button has the focus, so
-  // Enter answers it; Escape cancels and closes nothing behind the dialog.
+  // The window's question (`confirm.svelte.ts`): its title, the facts in a box, one short line, a note, the
+  // button that does it, the second way to do it when there is one, and *Cancel*. The first button has the
+  // focus, so Enter answers it; in a warning *Cancel* has it, and no button stands out. Escape cancels and
+  // closes nothing behind the dialog.
   import { confirmBox } from "./confirm.svelte";
   import { texts } from "../texts";
   import Dialog from "./Dialog.svelte";
 
   let okButton = $state<HTMLButtonElement>();
+  let cancelButton = $state<HTMLButtonElement>();
 
   $effect(() => {
-    if (confirmBox.question) okButton?.focus();
+    if (confirmBox.question) (confirmBox.question.warning ? cancelButton : okButton)?.focus();
   });
+
+  // The line in three: before the bold words, those words, and after them.
+  function parts(body: string, bold = ""): [string, string, string] {
+    const at = bold === "" ? -1 : body.indexOf(bold);
+    return at < 0 ? [body, "", ""] : [body.slice(0, at), bold, body.slice(at + bold.length)];
+  }
 
   function onKey(event: KeyboardEvent) {
     if (!confirmBox.question || event.key !== "Escape") return;
@@ -23,7 +31,8 @@
 <svelte:window onkeydowncapture={onKey} />
 
 {#if confirmBox.question}
-  <Dialog title={confirmBox.question.title}>
+  {@const { warning = false } = confirmBox.question}
+  <Dialog title={confirmBox.question.title} {warning}>
     {#if confirmBox.question.facts}
       <div class="facts">
         {#each confirmBox.question.facts as fact, i (i)}
@@ -32,19 +41,20 @@
       </div>
     {/if}
     {#if confirmBox.question.body}
-      <p>{confirmBox.question.body}</p>
+      {@const [before, bold, after] = parts(confirmBox.question.body, confirmBox.question.bold)}
+      <p>{before}{#if bold}<b>{bold}</b>{/if}{after}</p>
     {/if}
     {#if confirmBox.question.note}
       <p class="note">{confirmBox.question.note}</p>
     {/if}
     <div class="buttons">
-      <button class="primary" bind:this={okButton} onclick={() => confirmBox.answer("ok")}
+      <button class:primary={!warning} bind:this={okButton} onclick={() => confirmBox.answer("ok")}
         >{confirmBox.question.ok}</button
       >
       {#if "other" in confirmBox.question}
         <button onclick={() => confirmBox.answer("other")}>{confirmBox.question.other}</button>
       {/if}
-      <button onclick={() => confirmBox.answer("cancel")}>{texts.confirmCancel}</button>
+      <button bind:this={cancelButton} onclick={() => confirmBox.answer("cancel")}>{texts.confirmCancel}</button>
     </div>
   </Dialog>
 {/if}
@@ -53,6 +63,11 @@
   p {
     margin: 0;
     color: var(--text-muted);
+  }
+
+  b {
+    color: var(--text);
+    white-space: nowrap;
   }
 
   .facts {

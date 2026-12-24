@@ -5,6 +5,7 @@
   // nothing of the date is saved until it is back, and no button is offered.
   import { texts } from "../texts";
   import type { FilesChoice, FilesNote } from "./api/day";
+  import Icon from "./Icon.svelte";
   import { access } from "./readOnly.svelte";
 
   let {
@@ -20,7 +21,7 @@
 {#if note.files.length > 0}
   <section class="changed">
     {#each note.files as file (file.file)}
-      <p class="head">{texts.day.fileChanged(file.file, file.missing)}</p>
+      <p class="head"><Icon name="warning" />{texts.day.fileChanged(file.file, file.missing)}</p>
     {/each}
     {#if !note.writable}
       <p class="foot">{texts.day.filesRefused}</p>
@@ -47,6 +48,9 @@
   }
 
   .head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin: 0 0 0.3rem;
   }
 

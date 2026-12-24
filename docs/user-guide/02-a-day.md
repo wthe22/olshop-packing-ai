@@ -28,10 +28,10 @@ The **panel** at the left lists the dates of the data folder, for every account 
 The **Day** screen shows what has been saved on the open date and is the way to the next batch.
 
 - The title is the open date, "Wed, 7 Oct 2026" (with *today* when it is), and its counts beside it:
-  "2 batches", "729 orders", "5 group PDFs".
+  "2 batches", "729 orders".
 - **+ New batch** starts a new batch, saved into the open date. On another date than today it is grey and
-  asks first: "Add a batch to Wed, 7 Oct 2026? It is not today: today is Mon, 23 Nov 2026." Click
-  **Add** only when the batch belongs to that date.
+  warns first: "Are you sure? Wed, 7 Oct 2026 is not today." Click **Add** only when the batch belongs to that
+  date. In every question with a warning icon, Enter means **Cancel**.
 - **Day summary** shows the summary of the whole date in the app, no PDF written: each batch as its card
   shows it; the orders per courier (the count to hand over at each pickup); each batch's label files with
   the shops of their orders and their pages; the pick list of the whole day; last, every order content of the day with its orders, the

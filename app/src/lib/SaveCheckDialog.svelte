@@ -19,10 +19,12 @@
     onSaveAnyway: () => void;
     onCancel: () => void;
   } = $props();
+
+  let cancelButton = $state<HTMLButtonElement>();
+  $effect(() => cancelButton?.focus());
 </script>
 
-<Dialog title={texts.plan.checkTitle} width="44rem">
-
+<Dialog title={texts.plan.checkTitle} width="44rem" warning>
   {#if findings.errors.length > 0}
     <p class="kind">{texts.plan.checkErrors(findings.errors.length)}</p>
     <ul class="list errors">
@@ -42,8 +44,8 @@
   {/if}
 
   <div class="buttons">
-    <button class="primary" disabled={busy} onclick={onSaveAnyway}>{texts.plan.saveAnyway}</button>
-    <button disabled={busy} onclick={onCancel}>{texts.plan.saveCancel}</button>
+    <button disabled={busy} onclick={onSaveAnyway}>{texts.plan.saveAnyway}</button>
+    <button disabled={busy} bind:this={cancelButton} onclick={onCancel}>{texts.plan.saveCancel}</button>
   </div>
 </Dialog>
 

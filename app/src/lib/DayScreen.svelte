@@ -18,6 +18,7 @@
   import { access } from "./readOnly.svelte";
   import { startTexts } from "../startTexts";
   import DateFilesCard from "./DateFilesCard.svelte";
+  import Icon from "./Icon.svelte";
   import ProgressLine from "./ProgressLine.svelte";
   import { printable } from "./reprint.svelte";
 
@@ -136,7 +137,7 @@
   {#if overview}
     <DateFilesCard note={overview.files} onAnswer={onFiles} />
     {#if overview.damage}
-      <p class="line">{overview.damage}</p>
+      <p class="line"><Icon name="warning" />{overview.damage}</p>
     {/if}
     {#each overview.older as older (older.version)}
       <p class="muted">
@@ -247,8 +248,13 @@
 
   /* The lines over the cards, a group's gap apart. */
   p.muted,
+  /* A file of the date that cannot be read. */
   .line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin: 0 0 var(--gap);
+    color: var(--danger);
   }
 
   .muted {

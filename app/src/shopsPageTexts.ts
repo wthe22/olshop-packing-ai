@@ -35,6 +35,7 @@ export const shopsPageTexts = {
   askDelete: (name: string): Question => ({
     title: `Delete account ${name}?`,
     body: "Its shops are asked about again at the next read. Its saved orders go under No account.",
+    warning: true,
     ok: "Delete",
   }),
 

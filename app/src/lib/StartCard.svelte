@@ -1,12 +1,17 @@
 <script lang="ts">
   // The card the first start asks its questions on: the program's name and version over the
-  // question, centred in the window.
+  // question, centred in the window. A `warning` has the warning icon before the question.
   import type { Snippet } from "svelte";
+  import Icon from "./Icon.svelte";
   import Logo from "./Logo.svelte";
   import { texts } from "../texts";
 
-  let { title, version, children }: { title: string; version: string; children: Snippet } =
-    $props();
+  let {
+    title,
+    version,
+    warning = false,
+    children,
+  }: { title: string; version: string; warning?: boolean; children: Snippet } = $props();
 </script>
 
 <main>
@@ -16,7 +21,7 @@
       <span>{texts.title}</span>
       {#if version}<span class="version">{version}</span>{/if}
     </div>
-    <h1>{title}</h1>
+    <h1>{#if warning}<span class="mark"><Icon name="warning" size={24} /></span>{/if}{title}</h1>
     {@render children()}
   </section>
 </main>
@@ -51,6 +56,11 @@
     font-size: 0.8rem;
     font-weight: 500;
     color: var(--text-faint);
+  }
+
+  .mark {
+    margin-right: 0.6rem;
+    color: var(--warn);
   }
 
   h1 {

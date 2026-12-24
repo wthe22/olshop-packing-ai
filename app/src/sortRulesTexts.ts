@@ -26,6 +26,7 @@ export const sortRulesTexts = {
   askDiscard: (rule: string): Question => ({
     title: `Discard the changes to ${rule}?`,
     body: "They are not saved yet and will be lost.",
+    warning: true,
     ok: "Discard",
   }),
   // The groups card's head: the groups, and the count column while a batch is open.
@@ -45,6 +46,7 @@ export const sortRulesTexts = {
   askDeleteRule: (rule: string): Question => ({
     title: `Delete the sort rule ${rule}?`,
     body: "Saved batches keep the rule they were saved with.",
+    warning: true,
     ok: "Delete",
   }),
   code: "Code",
@@ -63,7 +65,12 @@ export const sortRulesTexts = {
   cancel: "Cancel",
   save: "Save",
   delete: "Delete",
-  askDelete: (code: string): Question => ({ title: `Delete group ${code}?`, body: null, ok: "Delete" }),
+  askDelete: (code: string): Question => ({
+    title: `Delete group ${code}?`,
+    body: null,
+    warning: true,
+    ok: "Delete",
+  }),
   moveUp: "Move up",
   moveDown: "Move down",
   // The boxes: **All of these** / **Any of these**, rows and boxes inside boxes.

@@ -75,6 +75,7 @@
       label={words.savedWithErrors(batch.errors.length)}
       open={open.includes("errors")}
       danger
+      warning
       onToggle={() => toggle("errors")}
     />
   {/if}
@@ -84,6 +85,7 @@
     <FoldButton
       label={words.warnings(batch.warnings.length)}
       open={open.includes("warnings")}
+      warning
       onToggle={() => toggle("warnings")}
     />
   {/if}
@@ -91,6 +93,7 @@
     <FoldButton
       label={words.inputProblems(missing, changed)}
       open={open.includes("inputs")}
+      warning
       onToggle={() => toggle("inputs")}
     />
   {/if}

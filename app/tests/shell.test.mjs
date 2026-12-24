@@ -148,8 +148,10 @@ test("New batch on a date that is not today asks first; a no stays on the Day sc
     texts.day.askNotToday("Wed, 7 Oct 2026", "Thu, 8 Oct 2026", true),
   ]);
   assert.deepEqual(asked[0], {
-    title: "Add a new batch to Wed, 7 Oct 2026?",
-    body: "Today is Thu, 8 Oct 2026. This adds the new batch to a past day, not to today.",
+    title: "Are you sure? Wed, 7 Oct 2026 is not today.",
+    body: "Today is Thu, 8 Oct 2026. This adds the new batch to a past day.",
+    bold: "past day",
+    warning: true,
     ok: "Add",
   });
 

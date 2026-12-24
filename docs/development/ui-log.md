@@ -21,7 +21,7 @@ a review. **Why a look was needed:**
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
-| [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 1 | job, looks | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
+| [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
@@ -138,6 +138,17 @@ Look 1 (2026-12-24), on the running program (0.12.0-alpha.3):
   also make the font bigger / normal"*. *3 shops: Toko Alfa · Toko Beta · Toko Gamma*, in the size of the page's other
   text. The agent's: A to Z in place of the most orders first, which nothing would explain any more, so a missing shop
   is seen at its place.
+
+Look 2 (2026-12-24), before alpha.4 was built: *"on adding new batch to a previous day: improve the warning message. add
+warning icons for warnings so we know there is something wrong. few days ago i accidentally ignore this warning without
+realizing it"*, the title and line written by the owner, *"check other warnings too"*, then *"but dont make it too
+dramatic okay. simple obvious not skimable warning is enough"*. The slip came from **Add** standing out and answering
+Enter. Now a warning icon before the title, no button standing out and Enter answering **Cancel**, in every question that
+deletes, throws away or goes to another day, and in the check before saving; an amber band over the title was drawn and
+dropped at the owner's word. Checked and given the icon: *Problems* and *Warnings* of a read, a Day card's warnings,
+errors and missing inputs, *not today*, a date's file changed or unreadable, a change that did not finish, a data folder
+that does not open. Left without: **Amend**, **Fix** and **Change folder**, which lose nothing, and lines that have a mark
+already (*⚠ missing*, *⚠* in the dates).
 
 Seen on the pictures at the owner's window, 1026 × 700, and fixed: the marks on the read's file list stood over the
 page counts and its file tags were cut off at the right; on the Day screen *Sepatu Hitam x1* broke onto two lines in

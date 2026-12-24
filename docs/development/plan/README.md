@@ -16,15 +16,15 @@ The status block holds the handoffs since the last release, newest first. A rele
   The pages of each group PDF are off the Day screen at the owner's *"it looks ugly"*; Reprint's list shows
   them. After the owner's try of alpha.2 the page shown takes the whole height, in the program's window too, a
   page is gone to by its number, and *7-* and *-3* are ranges ([UI log](../ui-log.md#reprint)). In alpha.4 a
-  read with warnings waits for **Continue**, the Sort screen names the shops without counts, and the Day screen
-  no longer counts group PDFs ([UI log](../ui-log.md#day-new-batch-and-sort-small-changes)). No stored file
-  changes. Built in the cloud session and sent to the owner in chat as a zip of `Packing.exe`, as an exe does
-  not reach the owner; it goes beside the owner's own `pdfium.dll` and `WebView2Loader.dll`
-  ([setup](../setup.md#build-for-windows-on-linux)). What to try: in the window as it opens, a group PDF, pages
-  *7, 9, 11-12*, **Print**, and that the preview holds those 4 pages; a page number typed between **‹** and
-  **›**; *30-*; the printer itself was never tried. The agent's choices are listed in the [UI
-  log](../ui-log.md#reprint). Where to answer: in chat. A *yes* gives the feature its D- number in
-  `decisions/app-features.md`; a change is a next alpha.
+  read with warnings waits for **Continue**, the Sort screen names the shops without counts, the Day screen no
+  longer counts group PDFs, and warnings have an icon and answer Enter with **Cancel** ([UI
+  log](../ui-log.md#day-new-batch-and-sort-small-changes)). No stored file changes. Built in the cloud session
+  and sent to the owner in chat as a zip of `Packing.exe`, as an exe does not reach the owner; it goes beside
+  the owner's own `pdfium.dll` and `WebView2Loader.dll` ([setup](../setup.md#build-for-windows-on-linux)). What
+  to try: in the window as it opens, a group PDF, pages *7, 9, 11-12*, **Print**, and that the preview holds
+  those 4 pages; a page number typed between **‹** and **›**; *30-*; the printer itself was never tried. The
+  agent's choices are listed in the [UI log](../ui-log.md#reprint). Where to answer: in chat. A *yes* gives the
+  feature its D- number in `decisions/app-features.md`; a change is a next alpha.
 - **Handoff of 2026-12-24 — v0.11.0 released.** At the owner's *"release as v0.11, merged to
   main"*: the program is v0.11.0-beta.3's, only the version changed; branch `v0.11` is in `main`. **The tag is
   still to push**, from the PC, as the cloud session may not push tags: `git fetch`, `git tag -a v0.11.0

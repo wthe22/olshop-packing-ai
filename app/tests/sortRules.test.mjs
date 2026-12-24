@@ -52,6 +52,7 @@ test("the Sort rules screen asks in the words its design quotes", () => {
   assert.deepEqual(ask, {
     title: "Discard the changes to harian?",
     body: "They are not saved yet and will be lost.",
+    warning: true,
     ok: "Discard",
   });
   const doc = readFileSync(

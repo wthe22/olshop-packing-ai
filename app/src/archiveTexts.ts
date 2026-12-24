@@ -33,6 +33,7 @@ export const archiveTexts = {
       what === "all"
         ? "Note: their PDFs can never be made again: no Open, Print, Amend, Revert or Check data for these dates."
         : "Note: Open and Print make an output PDF again from its input PDFs.",
+    warning: true,
     ok: "Delete",
   }),
   // PDFs Windows refused to delete.

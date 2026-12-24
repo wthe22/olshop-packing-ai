@@ -1,0 +1,61 @@
+// @vitest-environment jsdom
+// The app's question as drawn: a plain one is answered by Enter, its button standing out; a warning has the
+// icon, its bold words, and the focus on *Cancel*, so an Enter pressed too soon does nothing.
+//
+// Run in `app/`: `npm test`.
+
+import { render, screen } from "@testing-library/svelte";
+import { tick } from "svelte";
+import { test } from "vitest";
+import assert from "node:assert/strict";
+
+const { default: ConfirmDialog } = await import("../src/lib/ConfirmDialog.svelte");
+const { confirmBox } = await import("../src/lib/confirm.svelte.ts");
+const { texts } = await import("../src/texts.ts");
+
+const button = (name) => screen.getByRole("button", { name });
+const icon = () => document.querySelector("h2 svg");
+
+test("a plain question is answered by Enter; a warning by nothing pressed too soon", async () => {
+  render(ConfirmDialog);
+  const plain = confirmBox.ask(texts.day.askAmend(2, "Default"));
+  await tick();
+  assert.equal(document.activeElement, button("Redo"));
+  assert.ok(button("Redo").classList.contains("primary"));
+  assert.equal(icon(), null);
+  confirmBox.answer("ok");
+  assert.equal(await plain, true);
+
+  confirmBox.ask(texts.day.askNotToday("Tue, 6 Oct 2026", "Wed, 7 Oct 2026", true));
+  await tick();
+  assert.ok(screen.getByRole("dialog", { name: "Are you sure? Tue, 6 Oct 2026 is not today." }));
+  assert.ok(icon(), "marked as a warning");
+  assert.equal(document.activeElement, button(texts.confirmCancel));
+  assert.equal(button("Add").classList.contains("primary"), false);
+  assert.equal(document.querySelector("b").textContent, "past day");
+  assert.equal(document.querySelector("p").textContent, "Today is Wed, 7 Oct 2026. This adds the new batch to a past day.");
+  confirmBox.answer("cancel");
+});
+
+test("what deletes, throws away or goes to another day warns; what changes nothing yet does not", () => {
+  const warns = (question) => question.warning === true;
+  const day = texts.day;
+  assert.deepEqual(
+    [
+      day.askNotToday("a", "b", false),
+      day.askRevert(2, 3),
+      day.askDiscardDraft,
+      texts.archive.ask("all", 1, "a", 1, "1 MB"),
+      texts.reminders.askDelete("1"),
+      texts.reprint.askDiscard(1, "2-A"),
+      texts.sortRules.askDiscard("Default"),
+      texts.sortRules.askDeleteRule("Default"),
+      texts.sortRules.askDelete("A"),
+      texts.parseRules.askDiscard,
+      texts.couriers.askDelete("J&T Express", "jnt", 1),
+      texts.profiles.askDelete("J&T Express", "Default"),
+    ].filter((question) => !warns(question)),
+    [],
+  );
+  assert.deepEqual([day.askAmend(2, "Default"), texts.settings.askChange("a", "b"), texts.check.askFix(1, "a")].filter(warns), []);
+});

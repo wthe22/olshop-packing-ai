@@ -1,6 +1,7 @@
 // The courier form's texts, part of `texts` (`texts.couriers`): the form the Parse rules page's
 // couriers and the logo prompt's and the questions' *New courier* open.
 
+import type { Question } from "./lib/confirm.svelte";
 import { count } from "./count";
 
 export const courierTexts = {
@@ -22,12 +23,13 @@ export const courierTexts = {
   delete: "Delete",
   // The tooltip of **Delete** while a sort rule picks the courier.
   picked: (rule: string) => `Sort rule ${rule} picks it`,
-  askDelete: (name: string, code: string, profiles: number) => ({
+  askDelete: (name: string, code: string, profiles: number): Question => ({
     title: `Delete ${name}?`,
     body:
       profiles === 0
         ? `Orders saved with it show ${code} instead of its name.`
         : `Its ${count(profiles, "label profile", "label profiles")} go too. Orders saved with it show ${code} instead of its name.`,
+    warning: true,
     ok: "Delete",
   }),
   add: "Add",

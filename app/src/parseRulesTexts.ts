@@ -56,6 +56,7 @@ export const parseRulesTexts = {
   askDiscard: {
     title: "Discard the changes?",
     body: "They are not saved yet and will be lost.",
+    warning: true,
     ok: "Discard",
   },
 

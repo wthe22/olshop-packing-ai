@@ -31,6 +31,7 @@ export const remindersTexts = {
   askDelete: (orderId: string): Question => ({
     title: `Delete the reminder for ${orderId}?`,
     body: "Its notes go with it. Saved labels are not changed.",
+    warning: true,
     ok: "Delete",
   }),
 } as const;
