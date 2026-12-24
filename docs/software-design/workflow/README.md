@@ -53,7 +53,7 @@ writer ([verification](../app/verification.md)); the store's checks re-read what
 | I2 | Engine: guard and repeats (steps 7–8) | Verifier V4: order IDs unique in a batch, and in the date's live batches unless the labels differ | Every save |
 | I3 | Engine: the plan (step 9) | Verifier V4 and V5: each order in one group, its pages in that group's PDF only | Every save |
 | I4 | Engine and the PDF writer (steps 9, 12) | Verifier V3 and V5: ledger and page digests | Every save |
-| I5 | PDF writer (step 12) | Verifier V5: page digest at every position | Save, a missing output, a Fix |
+| I5 | PDF writer (step 12) | Verifier V5: page digest at every position | Save, a missing output, a Fix, a reprint |
 | I6 | Store: the batch takes the next number (step 14) | Store: the read of the date's files at every open | Open, save |
 | I7 | Store: switch and move (steps 14–15) | Store: a change that did not finish found by its working folder, resumed or discarded on the owner's answer | Every start |
 | I8 | Store: the date's files written whole in one commit (step 14) | Store: `day.toml`'s seal, and the others' SHA-256 against `checksum.toml`, at open | Open |

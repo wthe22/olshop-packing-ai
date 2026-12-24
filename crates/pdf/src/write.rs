@@ -1,4 +1,4 @@
-//! Copy pages into a saved PDF.
+//! Copy pages into a new PDF, saved or in memory.
 
 use std::path::{Path, PathBuf};
 
@@ -10,17 +10,38 @@ use crate::read::OpenedFile;
 /// Copy the given `(file index, page index)` pages from already-opened source documents, in
 /// order, into a new PDF saved at `out`. The pages are copied unchanged (pixel-identical at
 /// 150 DPI).
-///
-/// PDFium shares a page's resources (fonts) only within one import call: copying page by page
-/// put a font copy on every page (564 label pages became 51 MB instead of 5 MB). So the source
-/// files are first joined into one in-memory document and all pages are imported from it in
-/// a single call, in the wanted order.
 pub fn copy_pages(
     pdfium: &Pdfium,
     sources: &[OpenedFile<'_>],
     pages: &[(usize, usize)],
     out: &Path,
 ) -> Result<(), PdfError> {
+    copied(pdfium, sources, pages)?
+        .save_to_file(out)
+        .map_err(|e| PdfError::Io {
+            path: PathBuf::from(out),
+            message: e.to_string(),
+        })
+}
+
+/// The bytes of a new PDF of the given pages, copied as [`copy_pages`] does.
+pub fn copy_pages_to_bytes(
+    pdfium: &Pdfium,
+    sources: &[OpenedFile<'_>],
+    pages: &[(usize, usize)],
+) -> Result<Vec<u8>, PdfError> {
+    Ok(copied(pdfium, sources, pages)?.save_to_bytes()?)
+}
+
+/// PDFium shares a page's resources (fonts) only within one import call: copying page by page
+/// put a font copy on every page (564 label pages became 51 MB instead of 5 MB). So the source
+/// files are first joined into one in-memory document and all pages are imported from it in
+/// a single call, in the wanted order.
+fn copied<'a>(
+    pdfium: &'a Pdfium,
+    sources: &[OpenedFile<'_>],
+    pages: &[(usize, usize)],
+) -> Result<PdfDocument<'a>, PdfError> {
     if pages.is_empty() {
         return Err(PdfError::Message("no pages to copy".to_string()));
     }
@@ -53,9 +74,5 @@ pub fn copy_pages(
     destination
         .pages_mut()
         .copy_pages_from_document(&joined, &range.join(","), 0)?;
-    destination.save_to_file(out).map_err(|e| PdfError::Io {
-        path: PathBuf::from(out),
-        message: e.to_string(),
-    })?;
-    Ok(())
+    Ok(destination)
 }

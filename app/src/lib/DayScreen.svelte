@@ -1,8 +1,10 @@
 <script lang="ts">
   // The Day screen: what has been saved on the date. Batches come from the date's files, each
   // with its warnings and each group PDF with its *Sent* mark and **Printed** tick (notes); *New
-  // batch* starts the batch flow; *Day summary* and a batch's *Summary* open the Summary screen. Under the cards, *Check* looks for the date's orders on the 7 dates before and
-  // lists them there, folded, until the date or its orders change; nothing is kept.
+  // batch* starts the batch flow; *Day summary* and a batch's *Summary* open the Summary screen, and
+  // **Reprint** the pages of a group PDF that did not print properly. Under the cards, *Check* looks for
+  // the date's orders on the 7 dates before and lists them there, folded, until the date or its orders
+  // change; nothing is kept.
   import { texts } from "../texts";
   import { formatShortDay } from "../dates";
   import type { BatchView, DayOverview, FilesChoice, GroupPdfView } from "./api/day";
@@ -17,6 +19,7 @@
   import { startTexts } from "../startTexts";
   import DateFilesCard from "./DateFilesCard.svelte";
   import ProgressLine from "./ProgressLine.svelte";
+  import { printable } from "./reprint.svelte";
 
   let {
     day,
@@ -32,6 +35,7 @@
     onSetPrinted,
     onNewBatch,
     onSummary,
+    onReprint,
     onAmend,
     onRevert,
     onFiles,
@@ -60,6 +64,8 @@
     onNewBatch: () => void;
     // The Summary screen of a batch, or of the date when `null`.
     onSummary: (batch: number | null) => void;
+    // The Reprint screen of the date's group PDFs.
+    onReprint: () => void;
     onAmend: (batch: BatchView) => void;
     onRevert: (batch: BatchView) => void;
     // The owner's answer to a file of the date changed outside the program.
@@ -71,6 +77,8 @@
   let checked = $state<{ key: string | null; found: EarlierView[] | null; error: string | null } | null>(null);
   let checking = $state(false);
   const shownCheck = $derived(checked !== null && checked.key === checkKey ? checked : null);
+
+  const canReprint = $derived(overview?.batches.some((batch) => printable(batch).length > 0) ?? false);
 
   async function check() {
     const key = checkKey;
@@ -99,8 +107,11 @@
       >{texts.day.daySummary}</button
     >
     {#if !access.dateLocked}
-      <!-- On a date that is not today the button is muted, and the shell asks before the batch. -->
       {#if !access.archived}
+        <button disabled={!canReprint} title={canReprint ? undefined : texts.reprint.nonePrintable} onclick={onReprint}
+          >{texts.reprint.open}</button
+        >
+        <!-- On a date that is not today the button is muted, and the shell asks before the batch. -->
         <button
           class={day === today ? "primary" : "muted"}
           title={day === today ? undefined : texts.day.newBatchNotToday(formatShortDay(day))}

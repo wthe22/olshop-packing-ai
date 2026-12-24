@@ -72,3 +72,32 @@ fn keeps_any_page_order_and_shares_resources() {
     );
     let _ = std::fs::remove_file(&out);
 }
+
+#[test]
+fn copies_pages_into_memory() {
+    let Some(pdfium) = common::bind() else {
+        eprintln!("skipped: run tools/get-pdfium.sh");
+        return;
+    };
+    let source = testdata("labels-slip.pdf");
+    let files = read::open_all(&pdfium, &[source]).expect("open source");
+    let bytes = write::copy_pages_to_bytes(&pdfium, &files, &[(0, 6), (0, 8)]).expect("copy");
+    let out = common::temp_path("copy-bytes");
+    std::fs::write(&out, &bytes).expect("keep the copy");
+
+    let copied = read::open(&pdfium, &out).expect("open the copy");
+    let workflows = testkit::bundled_workflows();
+    let text = |file: &read::OpenedFile<'_>, page| file.page_text(page, &workflows).unwrap().text;
+    assert_eq!(copied.pages, 2);
+    assert_eq!(text(&copied, 0), text(&files[0], 6));
+    assert_eq!(text(&copied, 1), text(&files[0], 8));
+
+    for (pages, why) in [
+        (&[][..], "no pages to copy"),
+        (&[(0, 24)][..], "page 25 does not exist (24 pages)"),
+    ] {
+        let error = write::copy_pages_to_bytes(&pdfium, &files, pages).unwrap_err();
+        assert!(error.to_string().contains(why), "{error}");
+    }
+    let _ = std::fs::remove_file(&out);
+}

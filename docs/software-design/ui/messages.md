@@ -51,6 +51,7 @@ can still be saved ([D-APP-59](../decisions/app.md), [D-UI-54](../decisions/ui-s
 | Stop | A file to replace or delete is open in another program | **`<file>` is open in another program.** Close it (e.g. the PDF viewer) and press `<button>` again. Nothing was changed. |
 | Stop | Disk full or folder not writable | **Cannot write to `<folder>`:** `<reason>`. Nothing was saved. |
 | Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel — nothing is saved**. An output written again has no *anyway*: **`<file>` was not restored: the written file did not pass the check.** `<findings>` |
+| Stop | The pages copied for a [reprint](reprint.md) are not the group PDF's | **The pages copied from `<file>` did not pass the check.** Nothing was printed. |
 | Note | Saved, but a file could not be moved into place | **Batch `<b>` is saved, but `<file>` is open in another program.** Close it; the next start asks to finish it. |
 | Note | Saved, but the [reminders](reminders.md) could not be marked found | **The date is saved, but its reminders were not marked found:** `<reason>`. |
 | Stop | An input an amend or a missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |

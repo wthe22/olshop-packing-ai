@@ -1,0 +1,148 @@
+// The Reprint screen's state (ui/reprint.md): the group PDF picked, the page of it shown, the pages to
+// reprint, and **Print**. The list lives only while the screen is open: nothing is kept, and neither *Sent* nor the
+// **Printed** tick changes.
+
+import * as dayData from "./api/day";
+import { confirmBox } from "./confirm.svelte";
+import { PageFinder } from "./pageFinder.svelte";
+import { pagesOf, withTyped, type PageRange } from "./pageRanges";
+import type { PickGroup } from "./PickList.svelte";
+import type { Shell } from "./shell.svelte";
+import { texts } from "../texts";
+
+type Under = Pick<Shell, "day" | "overview" | "outputs" | "writing" | "waitFor" | "refreshOverview" | "closeOverlay">;
+
+// The group PDFs of a batch that can be printed: there, or made again first.
+export const printable = (batch: dayData.BatchView) =>
+  batch.pdfs.filter((pdf) => pdf.problem === null || pdf.problem === "gone");
+
+const words = texts.reprint;
+
+export class ReprintState {
+  // The file name of the PDF picked.
+  file = $state<string | null>(null);
+  typed = $state("");
+  ranges = $state.raw<PageRange[]>([]);
+  // Why nothing was added or printed.
+  why = $state<string | null>(null);
+  // The page of the PDF shown beside the list.
+  readonly finder = new PageFinder();
+
+  private readonly shell: Under;
+
+  constructor(shell: Under) {
+    this.shell = shell;
+  }
+
+  private batches = $derived.by(() =>
+    (this.shell.overview?.batches ?? []).map((batch) => ({ batch: batch.batch, pdfs: printable(batch) })),
+  );
+
+  // The list, a batch over its group PDFs, as on the Day screen.
+  groups = $derived.by((): PickGroup[] =>
+    this.batches
+      .filter(({ pdfs }) => pdfs.length > 0)
+      .map(({ batch, pdfs }) => ({
+        key: `${batch}`,
+        head: texts.day.batch(batch),
+        items: pdfs.map((pdf) => ({ key: pdf.file, name: `${batch}-${pdf.group} ${pdf.name}`, off: false })),
+        extra: null,
+        onAdd: null,
+      })),
+  );
+
+  // The PDF picked, with its code (`2-A`).
+  pdf = $derived.by(() => {
+    for (const { batch, pdfs } of this.batches) {
+      const pdf = pdfs.find(({ file }) => file === this.file);
+      if (pdf) return { file: pdf.file, name: pdf.name, pages: pdf.pages, code: `${batch}-${pdf.group}` };
+    }
+    return null;
+  });
+
+  // The list with what is still in the box, which **Print** adds first; or why that is wrong.
+  private all = $derived.by(() => withTyped(this.typed, this.pdf?.pages ?? 0, this.ranges));
+  // How many pages **Print** prints.
+  left = $derived.by(() => pagesOf(typeof this.all === "string" ? this.ranges : this.all).length);
+  // Nothing to print, or a file being written.
+  off = $derived.by(() => (this.left === 0 && this.typed.trim() === "") || this.shell.writing);
+
+  // Whether the list may go, with what is still in the box: it is empty, or the owner discards it.
+  private leave = async () =>
+    this.left === 0 || (await confirmBox.ask(words.askDiscard(this.left, this.pdf?.code ?? "")));
+
+  close = async () => {
+    if (await this.leave()) this.shell.closeOverlay();
+  };
+
+  // Another PDF of the list, shown at its first page.
+  pick = async (file: string) => {
+    if (file === this.file || this.shell.writing || !(await this.leave())) return;
+    this.file = file;
+    this.typed = "";
+    this.ranges = [];
+    this.why = null;
+    this.finder.clear();
+    await this.wait(texts.day.writingAgain(file), async () => {
+      if (await this.ready(file)) await this.finder.open(this.shell.day, file);
+      else this.finder.show(1);
+    });
+  };
+
+  // **Add**: a chip for each page or range typed, the first of them shown. When one is wrong none is added,
+  // and the text stays.
+  add = (): boolean => {
+    const { all } = this;
+    this.why = typeof all === "string" ? all : null;
+    if (typeof all === "string") return false;
+    const added = all.find((range) => !this.ranges.includes(range));
+    this.ranges = all;
+    this.typed = "";
+    if (added) this.finder.show(added.first);
+    return true;
+  };
+
+  // The page shown is in the list.
+  isListed = $derived.by(() => pagesOf(this.ranges).includes(this.finder.page));
+
+  // The preview's **Add**: the page shown.
+  addShown = () => {
+    const { page } = this.finder;
+    if (!this.isListed) this.ranges = [...this.ranges, { first: page, last: page }].sort((a, b) => a.first - b.first);
+    this.why = null;
+  };
+
+  // The PDF in the app's viewer, at the page shown.
+  openShown = () => {
+    if (this.file !== null) void this.shell.outputs.view(this.shell.day, this.file, this.finder.page);
+  };
+
+  // A chip's ×: it printed properly.
+  remove = (range: PageRange) => {
+    this.ranges = this.ranges.filter((one) => one !== range);
+    this.why = null;
+  };
+
+  // **Print**: what is still in the box is added first, then the print preview shows every page of the
+  // list. The chips stay until the owner has looked at the paper.
+  print = async () => {
+    if (!this.add() || this.file === null || this.ranges.length === 0) return;
+    const { day, outputs } = this.shell;
+    const file = this.file;
+    await this.wait(words.preparing, async () => {
+      if (await this.ready(file)) await outputs.preview(await dayData.reprintPdf(day, file, pagesOf(this.ranges)));
+    });
+  };
+
+  // Run `job` under the shell's dialog; why it failed is said on this screen, which covers the shell's.
+  private wait = (text: string, job: () => Promise<void>) =>
+    this.shell.waitFor(text, () => job().catch((e) => void (this.why = String(e))));
+
+  // Whether the PDF is there; one not in the folder is made again first, as the Day screen's **Open** does.
+  private ready = async (file: string): Promise<boolean> => {
+    const ready = await dayData.printOutput(this.shell.day, file);
+    if (ready.kind === "not_kept") this.why = texts.day.restoreFailed(file, ready.errors);
+    if (ready.kind !== "opened") await this.shell.refreshOverview();
+    return ready.kind !== "not_kept";
+  };
+}

@@ -20,6 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [Reprint](#reprint) | 0.12 | 0 | | Built in alpha.1, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 1 | | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3 |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
 | [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
@@ -46,6 +47,46 @@ a review. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## Reprint
+
+The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
+reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
+prints only page 1-6, 8, 10, 13-35, with defect print on 26 and 27. then i want this feature to be able to
+select pdf, then enter pages/ranges to reprint, 1 pdf at a time. so i input pages to reprint, each will be one
+chip with numbers and X mark beside it. if its printed properly, i remove with the X, then if error occurs again,
+repeat until i remove every page/range, so it means everything is printed properly. then i quit that ui"*. And,
+the same day, while it was built: *"also actually to know the pages, i would need to scroll (the long way) or
+search the affected page or its previous/next page by tracking id or order id. so i would like a small search bar
+and page preview to make sure its the correct page"*.
+
+- The owner's: one PDF at a time, the pages and ranges typed, a chip each with its ×, printing again until none is
+  left; a small search box for an Order ID or a tracking ID, the page before and after it, and the page shown.
+- The agent's, none of them asked: one **Reprint** button in the Day screen's bar, not one a row, as errors are
+  rare; the PDFs offered are the open date's group PDFs; none picked at first, as a wrong one prints other
+  labels twice; everything left printed as one PDF in page order; a page past the end, listed already or a range
+  that runs backwards refused; a question before leaving while a chip is left; nothing recorded, so *Sent* and
+  **Printed** stay. In the search: the PDF picked only, a part of an ID enough, the page shown while typing;
+  **Add** beside the page number; the page's IDs as text over its picture; a press on the picture opens the
+  viewer, and one on a chip's number shows its page.
+
+The reviewer's pass, FIX, on pictures of the front end over a made-up back end in a cloud session (a stand-in
+font; the running program is still to be looked at on the PC):
+
+- Fixed: the second press of a double click on × took the next chip off too; the foot said *No pages to reprint*
+  over pages typed that **Print** would print; *12, 41* was stopped over 12, listed already, and never named 41,
+  which the PDF does not have; the question named neither the PDF nor what happens; *Take off with ×* read
+  awkwardly. On the Day screen, the counts of a row with *⚠ missing* stood 60 px right of the others.
+- Shown to hold: another PDF picked asks as Esc does; 5 batches of 15 PDFs, the last one picked, keep the card in
+  view; the small window's list scrolls with its scroll bar.
+- Fixed, on the pictures with the search and the page shown: a label of two pages looked like one, so **›** from
+  it showed its own second page and not the label after it (*Pages 4–5* now stands after its IDs); nothing said
+  how to reach the second label found (*1 of 2* is now a press too); *Not in this PDF* left **Add** lit for a page
+  not sought; **Add** stood far from its page number, near the chips; *Page 12 is already in the list* did not say
+  that its range is taken off first; many chips scrolled the page out of view; the page did not fit at 1536 × 800;
+  pages typed and not added were lost without the question; a page that cannot be drawn was a white sheet.
+- Kept: no *Sent 10:42* on the page, which would be a new state the owner did not ask for; a PDF not in the
+  folder is listed as the others, as picking it works, and one that cannot be printed is not listed.
 
 ## Day, the pages of each PDF
 

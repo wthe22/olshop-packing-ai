@@ -15,7 +15,7 @@ How to write an entry (the tests check the form):
     only. A release is marked when any of its builds was.
   - `No longer opens <version> and older` when this version stops reading the data of an older one.
 - Under it, a `### <area>` heading for each page or output the build changed, in this order: Start, Day
-  screen, Reading labels, Sort screen, Group PDFs, Batch and day summary, Stats page, Summary PDFs,
+  screen, Reprint, Reading labels, Sort screen, Group PDFs, Batch and day summary, Stats page, Summary PDFs,
   Search, Reminders, Shops, Sort rules, Parse rules, Settings, PDF viewer, Changelog, Data files, Whole app.
   (*Shops* was *Accounts* before 0.11.0-alpha.14.)
 - Under an area, one `- [Kind] Headline` line per change: what the owner sees, in plain words, short,
@@ -44,6 +44,20 @@ with the code:
 - `config.toml` 2 since 0.11.0
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
+
+## 0.12.0-alpha.1 — 2026-12-24
+
+### Day screen
+- [Fixed] The counts of a missing group PDF line up with the others
+
+### Reprint
+- [New] Print again the pages that did not print properly
+  Press Reprint on the Day screen, pick the group PDF and type its pages or ranges, like 7, 9, 11-12. Print
+  prints them all as one; take each off with × once it came out right, and press Print again for the rest.
+  Nothing is recorded: Sent and Printed stay as they are.
+- [New] Find a page there by its Order ID or tracking ID, and look at it first
+  The last digits are enough. The page is shown with its IDs; ‹ and › show the one before and after, and Add
+  puts it in the list.
 
 ## 0.11.0 — 2026-12-24
 

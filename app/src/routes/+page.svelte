@@ -138,6 +138,7 @@
             onSetPrinted={shell.outputs.setPrinted}
             onNewBatch={shell.startBatch}
             onSummary={shell.openSummary}
+            onReprint={() => shell.navigate("reprint")}
             onAmend={shell.amend}
             onRevert={shell.revert}
             onFiles={shell.dateFiles.answer}

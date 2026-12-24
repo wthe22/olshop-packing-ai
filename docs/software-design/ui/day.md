@@ -6,7 +6,7 @@ The start screen: what has been saved on the open date, for every account, and t
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ [☰] Packing [Search] [Stats] [Reminders] [Shops] [Sort rules] [Parse rules] [Settings]    │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│ Wed, 7 Oct (today) (2 batches) (729 orders) (5 group PDFs) [Day summary] [+ New batch] │
+│ Wed, 7 Oct (today) (2 batches) (729 orders) (5 PDFs) [Day summary] [Reprint] [+ New batch] │
 │                                                                                        │
 │  ┌ Batch 2  saved 09:12 · 2 files · 129 orders · 2 accounts ───────── [Amend] [Revert] │
 │  │  2-A  Sepatu             88 orders   95 pages   3 contents    [✓] [Print] [Open]  │ │
@@ -54,6 +54,8 @@ The start screen: what has been saved on the open date, for every account, and t
   marks nothing. Before **Print** or **Open**, an output PDF that is not there any more is written again and
   checked ([search › A missing output](../app/search.md#a-missing-output)), with the dialog *Writing `<file>`
   again*. **Open folder** opens the date folder in Explorer.
+- **Reprint**, in the bar, prints again the pages of a group PDF that the printer skipped or spoiled
+  ([Reprint](reprint.md)).
 - **Summary** opens the batch's [Summary](summary.md) in the app, read from the date's files; its **Save to
   PDF** saves it where the owner chooses.
 - **▸** on a group PDF's row opens its order contents under it in printing order, the same table as

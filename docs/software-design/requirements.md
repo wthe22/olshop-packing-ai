@@ -70,6 +70,9 @@ Each requirement has a scoped ID `F-<SCOPE>-n` ([scopes](../README.md#scopes)).
 - **F-APP-11** Reminders: an Order ID with notes, kept until the owner deletes it; each says whether the order
   is printed in a saved batch, and where. It is for the date it was added on and the 7 after it, and is shown
   when its label is read and on the day it is saved ([Reminders](ui/reminders.md)).
+- **F-APP-12** The pages of a group PDF that the printer skipped or spoiled can be printed again by their page
+  numbers, as often as it takes; a page is found by an Order ID or a tracking ID and looked at first; nothing of
+  it is kept ([Reprint](ui/reprint.md)).
 
 ### Screens (UI)
 

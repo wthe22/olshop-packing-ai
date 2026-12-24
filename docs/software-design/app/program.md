@@ -21,6 +21,9 @@
 | `set_printed(day, batch, group, printed)` | The **Printed** tick: sets the group's `is_printed` | — |
 | `print_output(day, file)` | **Print** a group PDF, and **Open** in the app's viewer: the output made ready, one not there written again first, like `open_output`; the preview and the viewer are the front end's | Opened, written again, or not kept with the verifier's findings |
 | `output_pdf(day, file)` | The bytes of an output that is there, for the preview or the viewer | The PDF's bytes |
+| `reprint_orders(day, file)` | [Reprint](../ui/reprint.md)'s search: the orders whose labels a group PDF holds, from the open date's files | Each order's Order ID, tracking ID, and first and last page there |
+| `reprint_page(day, file, page)` | The page Reprint shows: a page, counted from 1, of a group PDF that is there, drawn whole | The picture, or none |
+| `reprint_pdf(day, file, pages)` | [Reprint](../ui/reprint.md)'s **Print**: a PDF of `pages`, counted from 1, of a group PDF that is there, checked; nothing is written | The PDF's bytes |
 | `set_sent(day, batch, group, sent)` | Sets the group's `press_print_time` to now once its preview is open, clears it from the **Sent** mark's ✕ | — |
 | `open_output(day, file)` | The viewer's **Open with default app**: a group PDF in the PC's PDF viewer; one that is not there is written again first and checked ([search](search.md#a-missing-output)) | Opened, written again, or not kept with the verifier's findings |
 | `files_read_only(day)` | **Read only** on the files card of a changed file ([Day](../ui/day.md)) | — |

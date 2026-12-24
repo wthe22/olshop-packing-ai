@@ -40,7 +40,8 @@ export type OverlayId =
   | "settings"
   | "archive"
   | "changelog"
-  | "check-data";
+  | "check-data"
+  | "reprint";
 
 // A write the owner waits for shows its dialog only when it takes longer than this, so an *Open*
 // of a file that is there does not flash one.

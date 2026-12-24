@@ -13,7 +13,11 @@ with `<n>` errors ▸* where they apply. **Open** shows a file in the app's PDF 
 ([save](../data/save.md#a-change)). Both are notes only: nothing is enforced or blocked
 ([D-APP-26](../decisions/app-features.md)). An amend writes the batch afresh, so both start empty.
 
-**Keeps:** I8.
+**Reprint** prints the pages the printer skipped or spoiled again: the owner names them by their place in a
+group PDF, or finds them there by an Order ID or a tracking ID, the app copies them into one PDF in memory, checks it and opens the print preview, as often as it
+takes ([Reprint](../ui/reprint.md)). It writes nothing: neither mark changes.
+
+**Keeps:** I5, I8.
 
 ## 17. Revert (newest live batch only)
 

@@ -1,10 +1,11 @@
 <script lang="ts">
-  // The screens that open over the current one: Search, Stats, Reminders, Shops, Sort rules, Parse rules, Settings, Archive, and
+  // The screens that open over the current one: Search, Stats, Reminders, Shops, Sort rules, Parse rules, Settings, Archive, Reprint, and
   // Check data and the changelog (whose Close returns to Settings), in the shared
   // frame with their titles, each as wide as its content needs and centred on a big window. An open
   // draft is kept; whether it shows is the shell's own state.
   import type { Shell } from "./shell.svelte";
   import Overlay from "./Overlay.svelte";
+  import ReprintScreen from "./ReprintScreen.svelte";
   import SearchScreen from "./SearchScreen.svelte";
   import RangeSummaryScreen from "./RangeSummaryScreen.svelte";
   import RemindersScreen from "./RemindersScreen.svelte";
@@ -85,4 +86,6 @@
   <Overlay title={texts.check.title} width="var(--panel-narrow)" onClose={() => shell.navigate("settings")}>
     <CheckDataScreen {shell} />
   </Overlay>
+{:else if shell.overlay === "reprint"}
+  <ReprintScreen {shell} />
 {/if}

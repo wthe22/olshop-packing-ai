@@ -6,6 +6,7 @@
 pub mod check;
 mod damage;
 pub mod edited;
+pub mod reprint;
 pub mod summary;
 mod view;
 

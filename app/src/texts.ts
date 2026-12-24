@@ -7,6 +7,7 @@ import { searchTexts } from "./searchTexts";
 import { summaryTexts } from "./summaryTexts";
 import { rangeTexts } from "./rangeTexts";
 import { remindersTexts } from "./remindersTexts";
+import { reprintTexts } from "./reprintTexts";
 import { settingsTexts } from "./settingsTexts";
 import { shopsPageTexts } from "./shopsPageTexts";
 import { archiveTexts } from "./archiveTexts";
@@ -94,6 +95,7 @@ export const texts = {
   // The Stats page of the title bar: the figures of several dates.
   range: rangeTexts,
   reminders: remindersTexts,
+  reprint: reprintTexts,
 
   shops: {
     title: (orders: number) => (orders === 1 ? "Which account is this order for?" : "Which account are these orders for?"),

@@ -9,7 +9,7 @@
 
 import { afterEach, test } from "vitest";
 import assert from "node:assert/strict";
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { useBackend } from "./backend.mjs";
 
 const { default: DayScreen } = await import("../src/lib/DayScreen.svelte");
@@ -90,6 +90,7 @@ function draw(props) {
     onSetPrinted: record("printed"),
     onNewBatch: record("newBatch"),
     onSummary: record("summary"),
+    onReprint: record("reprint"),
     onAmend: record("amend"),
     onRevert: record("revert"),
     onFiles: record("files"),
@@ -122,6 +123,27 @@ test("a date with nothing saved says so", () => {
   assert.ok(screen.getByText(words.nothing));
   assert.equal(button(words.daySummary).disabled, true);
   assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "no order to check");
+});
+
+test("Reprint is on while a group PDF of the date can be printed, and gone where Print is", async () => {
+  const reprint = () => screen.queryByRole("button", { name: texts.reprint.open });
+  const of = (problem) => ({ overview: overview([batch(1, { pdfs: [pdf("SN", { problem }), pdf("JX", { problem: "missing" })] })]) });
+  const pressed = draw(of("gone"));
+  await fireEvent.click(reprint());
+  assert.deepEqual(pressed.map(([name]) => name), ["reprint"]);
+  cleanup();
+
+  draw(of("deleted"));
+  assert.deepEqual([reprint().disabled, reprint().title], [true, texts.reprint.nonePrintable]);
+  cleanup();
+
+  for (const locked of ["readOnly", "date", "archived"]) {
+    access[locked] = true;
+    draw(of(null));
+    assert.equal(reprint(), null, locked);
+    access[locked] = false;
+    cleanup();
+  }
 });
 
 // The rows of the table the dates before open: each cell's text, a row a line.

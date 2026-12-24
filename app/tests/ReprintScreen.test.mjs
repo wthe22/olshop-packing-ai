@@ -1,0 +1,308 @@
+// @vitest-environment jsdom
+// The Reprint screen drawn and pressed: a group PDF picked, its pages typed, a chip each, the print
+// preview of them all, the chips taken off one by one, and what is asked while one is left; a page found by
+// its label and looked at. The back end and the print preview are faked.
+//
+// Run in `app/`: `npm test`.
+
+import { test } from "vitest";
+import assert from "node:assert/strict";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { useBackend } from "./backend.mjs";
+import { answerQuestions } from "./answers.mjs";
+import { Shell, backend } from "./shellKit.mjs";
+
+const { default: ReprintScreen } = await import("../src/lib/ReprintScreen.svelte");
+const { texts } = await import("../src/texts.ts");
+
+const DAY = "2026-10-07";
+const BYTES = new Uint8Array([37, 80, 68, 70]).buffer;
+const words = texts.reprint;
+
+const pdf = (batch, group, name, problem = null) => ({
+  group,
+  name,
+  file: `${batch}-${group} ${name} x34.pdf`,
+  pages: 35,
+  problem,
+});
+const overview = {
+  day: DAY,
+  batches: [
+    { batch: 2, pdfs: [pdf(2, "A", "Sepatu"), pdf(2, "B", "Spion", "gone")] },
+    { batch: 1, pdfs: [pdf(1, "A", "Sepatu", "missing"), pdf(1, "B", "Spion", "deleted")] },
+  ],
+  totals: { batches: 2, orders: 68, pdfs: 4 },
+  files: { files: [], read_only: false },
+};
+
+// Its orders: one a page, but the third, which fills pages 3 and 4 and printed no tracking ID.
+const order = (first_page, last_page, order_id, tracking_id) => ({ order_id, tracking_id, first_page, last_page });
+const orders = [
+  order(1, 1, "580000000000000001", "JY0000001234"),
+  order(2, 2, "580000000000000002", "JY0000005678"),
+  order(3, 4, "580000000000001234", null),
+  order(5, 5, "2610030000EFGH", "JY 0000 0099 99"),
+];
+
+// The screen open on the date; every command the back end was asked, but the ones that only listen.
+function opened(extra = {}) {
+  const calls = useBackend({
+    ...backend(),
+    day_overview: () => overview,
+    print_output: () => ({ kind: "opened" }),
+    reprint_orders: () => orders,
+    reprint_page: ({ file, page }) => `data:${file} ${page}`,
+    reprint_pdf: () => BYTES,
+    output_pdf: () => BYTES,
+    ...extra,
+  });
+  const shell = new Shell();
+  shell.day = DAY;
+  shell.overview = overview;
+  shell.navigate("reprint");
+  const previews = [];
+  shell.outputs.preview = async (bytes) => previews.push(bytes);
+  render(ReprintScreen, { props: { shell } });
+  return { shell, calls, previews };
+}
+
+const button = (name) => screen.getByRole("button", { name });
+const box = () => screen.getByLabelText(words.pages);
+const finder = () => screen.getByLabelText(words.find);
+const find = (value) => fireEvent.input(finder(), { target: { value } });
+const picture = () => document.querySelector(".preview img")?.getAttribute("src") ?? null;
+const shows = (page, file = "2-A Sepatu x34.pdf") =>
+  waitFor(() => assert.deepEqual([!!screen.queryByText(words.page(page)), picture()], [true, `data:${file} ${page}`]));
+const chips = () => screen.queryAllByRole("listitem").map((chip) => chip.textContent.trim());
+const type = (value) => fireEvent.input(box(), { target: { value } });
+const add = async (value) => {
+  await type(value);
+  await fireEvent.click(button(words.add));
+};
+// **Print**, off for as long as the PDF picked or printed is made ready.
+const print = async () => {
+  await waitFor(() => assert.equal(button(words.print).disabled, false));
+  await fireEvent.click(button(words.print));
+};
+const reprints = (calls) => calls.filter(({ command }) => command === "reprint_pdf").map(({ args }) => args);
+
+test("the date's PDFs that can be printed are listed by batch, and one is picked", async () => {
+  opened();
+  assert.deepEqual(
+    screen.getAllByRole("button", { name: /^\d-/ }).map((item) => item.textContent),
+    ["2-A Sepatu", "2-B Spion"],
+  );
+  assert.ok(screen.getByText("Batch 2"));
+  assert.equal(screen.queryByText("Batch 1"), null, "none of its PDFs is there");
+  assert.ok(screen.getByText(words.pick));
+
+  await fireEvent.click(button("2-A Sepatu"));
+  assert.ok(screen.getByText("35 pages"));
+  assert.equal(document.activeElement, finder());
+  assert.ok(screen.getByText(words.left(0)));
+  assert.ok(button(words.add).disabled && button(words.print).disabled);
+});
+
+test("each page or range is a chip; Print prints them all, and again after an × what is left", async () => {
+  const { shell, calls, previews } = opened();
+  await fireEvent.click(button("2-A Sepatu"));
+  await add("26-27, 7, 9, 11-12");
+  assert.deepEqual(chips(), ["7", "9", "11–12", "26–27"]);
+  assert.equal(box().value, "");
+  assert.ok(screen.getByText("6 pages to reprint"));
+
+  await print();
+  await waitFor(() => assert.deepEqual(previews, [BYTES]));
+  const file = "2-A Sepatu x34.pdf";
+  assert.deepEqual(reprints(calls), [{ day: DAY, file, pages: [7, 9, 11, 12, 26, 27] }]);
+  assert.equal(chips().length, 4, "the owner looks at the paper first");
+
+  for (const range of ["7", "11–12", "26–27"]) await fireEvent.click(button(words.remove(range)));
+  assert.deepEqual(chips(), ["9"]);
+  await fireEvent.click(button(words.remove("9")), { detail: 2 });
+  assert.deepEqual(chips(), ["9"], "the second press of a double click takes no other chip off");
+  await print();
+  await waitFor(() => assert.equal(previews.length, 2));
+  assert.deepEqual(reprints(calls)[1].pages, [9]);
+
+  await fireEvent.click(button(words.remove("9")));
+  assert.ok(screen.getByText(words.left(0)));
+  answerQuestions(() => assert.fail("nothing is left to ask about"));
+  await fireEvent.click(button(texts.nav.close));
+  await waitFor(() => assert.equal(shell.overlay, null));
+  const written = calls.filter(({ command }) => command.startsWith("set_"));
+  assert.deepEqual(written, [], "neither Sent nor Printed changes");
+});
+
+test("what is typed wrong adds nothing and prints nothing; what is still in the box is printed too", async () => {
+  const { calls, previews } = opened();
+  await fireEvent.click(button("2-A Sepatu"));
+  await add("7, 41");
+  assert.equal(screen.getByRole("alert").textContent, words.pastEnd(41, 35));
+  assert.deepEqual([chips(), box().value], [[], "7, 41"]);
+  await print();
+  assert.deepEqual(reprints(calls), []);
+
+  await add("7");
+  assert.equal(screen.queryByRole("alert"), null);
+  await type("14");
+  assert.ok(screen.getByText(words.left(2)), "what Print prints: the box too");
+  await print();
+  await waitFor(() => assert.equal(previews.length, 1));
+  assert.deepEqual(chips(), ["7", "14"]);
+  assert.deepEqual(reprints(calls)[0].pages, [7, 14]);
+});
+
+test("leaving, or another PDF, asks while a page is left, a typed one too", async () => {
+  const { shell } = opened();
+  await fireEvent.click(button("2-A Sepatu"));
+  await add("7, 9");
+  await type("10");
+  const asked = [];
+  answerQuestions((question) => asked.push(question.title) > 2);
+  await fireEvent.keyDown(window, { key: "Escape" });
+  await fireEvent.click(button("2-B Spion"));
+  await fireEvent.click(button("2-A Sepatu"));
+  assert.equal(asked.length, 2, "the PDF picked already asks nothing");
+  assert.deepEqual([shell.overlay, chips(), box().value], ["reprint", ["7", "9"], "10"]);
+  assert.equal(asked[0], words.askDiscard(3, "2-A").title);
+
+  await fireEvent.click(button("2-B Spion"));
+  await waitFor(() => assert.deepEqual(chips(), []));
+  await fireEvent.keyDown(window, { key: "Escape" });
+  await waitFor(() => assert.equal(shell.overlay, null));
+  assert.equal(asked.length, 3);
+});
+
+test("a PDF not in the folder is made again first; what stops a print is said on the screen", async () => {
+  const again = opened({ print_output: () => ({ kind: "written_again" }) });
+  await fireEvent.click(button("2-B Spion"));
+  await add("3");
+  await print();
+  await waitFor(() => assert.equal(again.previews.length, 1));
+  const asked = again.calls.map(({ command }) => command).filter((command) => !command.startsWith("plugin"));
+  assert.deepEqual(asked.slice(0, 2), ["print_output", "day_overview"], "made again as it is picked");
+  assert.ok(asked.lastIndexOf("print_output") < asked.indexOf("reprint_pdf"), "and before a print");
+});
+
+test("a PDF that could not be made again, or not copied, prints nothing", async () => {
+  const errors = ["page 3 of labels_1.pdf is in no output."];
+  let kind = "not_kept";
+  const { shell, calls, previews } = opened({
+    print_output: () => ({ kind, errors }),
+    reprint_pdf: () => {
+      throw "the pages did not pass the check";
+    },
+  });
+  const said = (why) =>
+    waitFor(() => assert.deepEqual([screen.queryByRole("alert")?.textContent, shell.writing], [why, false]));
+  await fireEvent.click(button("2-B Spion"));
+  await said(texts.day.restoreFailed("2-B Spion x34.pdf", errors));
+  assert.equal(calls.some(({ command }) => command === "reprint_page"), false, "no page to show");
+  await add("3");
+  await print();
+  await said(texts.day.restoreFailed("2-B Spion x34.pdf", errors));
+  assert.deepEqual(reprints(calls), []);
+
+  kind = "opened";
+  await print();
+  await said("the pages did not pass the check");
+  assert.deepEqual([previews, chips(), shell.error], [[], ["3"], null]);
+});
+
+test("a page is found by a part of either ID, and Enter or a press goes to the next one found", async () => {
+  opened();
+  await fireEvent.click(button("2-A Sepatu"));
+  await shows(1);
+  assert.ok(screen.getByText("JY0000001234"));
+
+  await find("5678");
+  await shows(2);
+  assert.ok(button(words.nth(1, 1)));
+  await find("1234");
+  await shows(1);
+  await fireEvent.click(button(words.nth(1, 2)));
+  await shows(3);
+  assert.ok(screen.getByText("580000000000001234"));
+  assert.ok(screen.getByText(words.labelPages(3, 4)), "the page after is the same label's");
+  await fireEvent.submit(finder().form);
+  await shows(1);
+  assert.equal(screen.queryByText(/^Pages \d/), null);
+
+  await find("jy00000099 99");
+  await shows(5);
+});
+
+test("an ID that is not there adds nothing, and leaves the box with the next page shown", async () => {
+  opened();
+  await fireEvent.click(button("2-A Sepatu"));
+  await shows(1);
+  await find("777");
+  assert.equal(screen.getByRole("status").textContent.trim(), words.notHere);
+  await fireEvent.submit(finder().form);
+  await shows(1);
+  assert.ok(button(words.addPage(1)).disabled, "the page shown is not the one sought");
+  await fireEvent.click(button(words.after));
+  await shows(2);
+  assert.deepEqual([finder().value, button(words.addPage(2)).disabled], ["", false]);
+});
+
+test("a page that cannot be drawn says so", async () => {
+  opened({
+    reprint_page: () => {
+      throw "no such page";
+    },
+  });
+  await fireEvent.click(button("2-A Sepatu"));
+  await waitFor(() => assert.ok(screen.getByText(words.notDrawn(1))));
+});
+
+test("the page before or after is looked at and added; a chip shows its page", async () => {
+  const { shell } = opened();
+  await fireEvent.click(button("2-A Sepatu"));
+  await find("5678");
+  await shows(2);
+  await fireEvent.click(button(words.after));
+  await shows(3);
+  assert.equal(screen.getByRole("status").textContent.trim(), "", "not the page found");
+  await fireEvent.click(button(words.addPage(3)));
+  assert.deepEqual(chips(), ["3"]);
+  assert.deepEqual([button(words.addPage(3)).disabled, button(words.addPage(3)).title], [true, words.listed(3)]);
+  assert.equal(document.activeElement, finder(), "for the next label");
+
+  await fireEvent.click(button(words.before));
+  await fireEvent.click(button(words.before));
+  await shows(1);
+  assert.ok(button(words.before).disabled);
+  await fireEvent.click(button(words.addPage(1)));
+  await add("35, 20-22");
+  await shows(20);
+  assert.deepEqual(chips(), ["1", "3", "20–22", "35"]);
+  await fireEvent.click(button("35"));
+  await shows(35);
+  assert.ok(button(words.after).disabled);
+
+  const viewed = [];
+  shell.viewer.show = async (title, bytes, page) => viewed.push(page);
+  await fireEvent.click(button(words.openPage(35)));
+  await waitFor(() => assert.deepEqual(viewed, [35]));
+});
+
+test("pages passed over quickly are not all drawn, and no picture stands under another page's number", async () => {
+  const waiting = [];
+  const { calls } = opened({
+    reprint_page: ({ page }) => new Promise((done) => waiting.push(() => done(`data:${page}`))),
+  });
+  await fireEvent.click(button("2-A Sepatu"));
+  await waitFor(() => assert.equal(waiting.length, 1));
+  for (let press = 0; press < 4; press += 1) await fireEvent.click(button(words.after));
+  assert.ok(screen.getByText(words.page(5)));
+  waiting[0]();
+  await waitFor(() => assert.equal(waiting.length, 2));
+  assert.equal(picture(), null, "page 1 came, and page 5 is shown");
+  waiting[1]();
+  await waitFor(() => assert.equal(picture(), "data:5"));
+  const drawn = calls.filter(({ command }) => command === "reprint_page").map(({ args }) => args.page);
+  assert.deepEqual(drawn, [1, 5]);
+});

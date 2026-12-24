@@ -6,6 +6,8 @@
 pub mod common;
 
 use std::fs;
+use std::num::NonZeroUsize;
+use std::path::Path;
 
 use common::{
     Files, Folder, GROUP_FILE, accounts, draw_on, group_pdf, has, input_sha, right_summary,
@@ -14,7 +16,7 @@ use common::{
 use lopdf::{Document, Object};
 use packing_verify::{
     Account, BatchCheck, BatchSummaryCheck, DOUBLED, Findings, MISSING, NO_INPUT, ORDER_ID_TWICE,
-    OTHER_ORDER_OF_PAGES, page_digests, verify_batch, verify_batch_summary,
+    OTHER_ORDER_OF_PAGES, is_reprint_of, page_digests, verify_batch, verify_batch_summary,
 };
 
 /// Where a save left the batch's input, and its bytes.
@@ -448,4 +450,29 @@ fn a_page_has_one_digest_however_it_is_stored() {
         original[0],
         "draws more"
     );
+}
+
+#[test]
+fn a_reprint_is_its_pages_and_no_other() {
+    let folder = Folder::new("reprint");
+    let copy = |name: &str, pages: &[u32]| {
+        let path = folder.work().join(name);
+        group_pdf(&path, pages);
+        path
+    };
+    let input = testdata(common::INPUT);
+    let asked = [1, 3].map(|page| NonZeroUsize::new(page).unwrap());
+    let is = |path: &Path| is_reprint_of(&input, &asked, &fs::read(path).unwrap());
+    assert!(is(&copy("right.pdf", &[1, 3])));
+    assert!(!is(&copy("short.pdf", &[1])), "a page short");
+    assert!(!is(&copy("more.pdf", &[1, 3, 6])), "a page more");
+    assert!(!is(&copy("other.pdf", &[1, 6])), "another page");
+    assert!(!is(&copy("turned.pdf", &[3, 1])), "the other way round");
+    let foreign = copy("foreign.pdf", &[1, 3]);
+    draw_on(&foreign, 2);
+    assert!(!is(&foreign), "a page draws more");
+
+    let past = [NonZeroUsize::new(99).unwrap()];
+    assert!(!is_reprint_of(&input, &past, &fs::read(&input).unwrap()));
+    assert!(!is_reprint_of(&input, &asked, b"no PDF"));
 }

@@ -38,6 +38,25 @@ line under each group.
   button says an input PDF it is made from is gone or changed. *PDF deleted* says the date's PDFs were
   deleted on the Cleanup page.
 
+## When the printer skips or spoils pages
+
+Say a group PDF has 35 pages, and pages 7, 9, 11 and 12 did not come out, and 26 and 27 are smeared.
+
+1. Press **Reprint** at the top of the Day screen and pick the group PDF.
+2. Type the pages in **Pages**, `7, 9, 11-12, 26-27`, and press **Add**. Each page or range stands under the box
+   with a **×**.
+3. Press **Print** and look at the paper. Take each one that came out right off with its **×**.
+4. Press **Print** again for what is left, until the page says *No pages to reprint*, then close it.
+
+The page numbers are those of the PDF, as the print preview shows them. When you do not know them, find the page
+by its label: type its Order ID or tracking ID, or only the last digits, in the box over the page's picture. The
+picture shows the page found. For a label that never came out, find the one printed before it and press **›**.
+Press **Add** beside the page number to put the page shown in the list; press the picture to see it large.
+
+When only part of a range came out, take
+the range off and type the pages that are left. Nothing is recorded: tick **Printed** yourself when the group is
+done. Closing the page, or picking another PDF, while pages are left asks first, and forgets them.
+
 ## Several batches a day
 
 Do the same for each download; the batches of a date are numbered 1, 2, 3, one count for every account together. An order saved in a batch of

@@ -158,6 +158,26 @@ export const printOutput = (day: string, file: string): Promise<OpenResult> =>
 export const outputPdf = (day: string, file: string): Promise<ArrayBuffer> =>
   invoke("output_pdf", { day, file });
 
+// An order of a group PDF, and the pages it fills there, counted from 1.
+export interface PagesOf {
+  order_id: string;
+  tracking_id: string | null;
+  first_page: number;
+  last_page: number;
+}
+
+// The orders of a group PDF, in the order of its pages.
+export const reprintOrders = (day: string, file: string): Promise<PagesOf[]> =>
+  invoke("reprint_orders", { day, file });
+
+// A page of a group PDF that is there, drawn whole; null when it cannot be drawn.
+export const reprintPage = (day: string, file: string, page: number): Promise<string | null> =>
+  invoke("reprint_page", { day, file, page });
+
+// The bytes of a PDF of `pages`, counted from 1, of a group PDF that is there: a reprint.
+export const reprintPdf = (day: string, file: string, pages: number[]): Promise<ArrayBuffer> =>
+  invoke("reprint_pdf", { day, file, pages });
+
 // The *Sent* mark of a group PDF: set as its preview opens, taken back by its ✕.
 export const setSent = (day: string, batch: number, group: string, sent: boolean): Promise<void> =>
   invoke("set_sent", { day, batch, group, sent });

@@ -45,7 +45,8 @@ dates, which the app reads and writes.
 
 ## D-APP-69 — No reprints
 
-**Decision.** The app keeps no reprints. Search has no ticks, **Select all**, **Reprint** or *Reprinted*
+**Decision.** *(What stays gone is printing found orders again and recording it. [Reprint](../ui/reprint.md)
+answers another need, the pages a printer spoiled, and keeps nothing.)* The app keeps no reprints. Search has no ticks, **Select all**, **Reprint** or *Reprinted*
 mark; the Day screen has no *Reprints* card; an undo or an amend no longer looks for reprints. A label is
 printed again by **Open** on its order in Search, which shows its group PDF at its page, and **Print** in the
 viewer; nothing records it. The `reprints` list older versions wrote into `day.toml` is read by nothing and

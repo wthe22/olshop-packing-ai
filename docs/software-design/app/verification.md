@@ -62,6 +62,12 @@ Nothing was written.*, with why.
 V4 also checks the accounts: no shop name (spaces and case ignored) stands under two accounts in
 `config.toml`.
 
+## What it checks at a reprint
+
+A [reprint](../ui/reprint.md) is a PDF in memory of some pages of a group PDF. Before its print preview opens,
+its page *k* must have the digest of the group PDF's page the owner asked for at *k*, and it must hold no page
+more or less. Otherwise nothing is printed, and why is said; it is no finding of the batch and is never stored.
+
 ## The findings as stored
 
 Each finding has one of six types, and the input or group PDF it is about when it is about one. A batch

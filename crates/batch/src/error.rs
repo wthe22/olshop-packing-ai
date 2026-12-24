@@ -42,6 +42,10 @@ pub enum BatchError {
     NoOutput {
         file: String,
     },
+    /// The pages copied for a reprint are not the group PDF's.
+    NotReprinted {
+        file: String,
+    },
     /// An input Check data reads has another page count than saved: another file's bytes.
     PageCount {
         file: String,
@@ -82,6 +86,10 @@ impl fmt::Display for BatchError {
             BatchError::NoOutput { file } => {
                 write!(f, "{file} is not a file of a saved batch of this date.")
             }
+            BatchError::NotReprinted { file } => write!(
+                f,
+                "The pages copied from {file} did not pass the check. Nothing was printed."
+            ),
             BatchError::PageCount { file, saved, now } => write!(
                 f,
                 "{file} has {now} pages, and {saved} were saved: its labels cannot be read."

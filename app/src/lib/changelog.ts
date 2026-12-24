@@ -26,6 +26,7 @@ const DROPPED = /^No longer opens (\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?) and older$/
 export const AREAS = [
   "Start",
   "Day screen",
+  "Reprint",
   "Reading labels",
   "Sort screen",
   "Group PDFs",

@@ -9,6 +9,7 @@ column. Sketches show the English texts and made-up names, IDs and counts.
 |---|---|
 | [Panel](panel.md) | The side panel: the dates of every account |
 | [Day](day.md) | The start screen: the batches of the open date, printed ticks, revert, amend, the day summary and the files card |
+| [Reprint](reprint.md) | The pages of a group PDF the printer skipped or spoiled, printed again until each is right |
 | [New batch](new-batch.md) | Choosing the label files, reading them with the stops under their file, the logo and shop prompts |
 | [Repeated orders](duplicates.md) | The orders that appear more than once in a batch, settled on the New batch file list: a file printed again, and the copy that stays |
 | [Sort](sort.md) | The sort rule, the label groups, the per-batch changes (*Custom*) and Save |
@@ -31,7 +32,7 @@ column. Sketches show the English texts and made-up names, IDs and counts.
  Day ──[New batch]──► New batch ──[Read labels]──► (reading…) ──► Sort ──[Save batch]──► (writing, verifying)
   ▲                    choose files                    sort rule, adjust groups                 │
   └──────────────────────────────── back to the Day screen, new batch shown ◄───────────────────┘
- From the Day screen: [Open] a file to print it · the printed tick · [Amend] / [Revert] the newest batch ·
+ From the Day screen: [Open] a file to print it · the printed tick · [Reprint] · [Amend] / [Revert] the newest batch ·
  [Search] · [Stats] · [Reminders] · [Shops] · [Sort rules] · [Parse rules] · [Settings] · the panel: another date
  Between (reading…) and Sort: the logo prompt, the shop prompt for a shop no account lists, and Repeated
  orders when an order appears twice.
@@ -44,7 +45,7 @@ A normal batch: **New batch** → **Add files** → **Read labels** → (the pla
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [▯] ◈ Packing v0.11   Search  Stats  Reminders  Shops  Sort rules  Parse rules  Settings    │
+│ [▯] ◈ Packing v0.12   Search  Stats  Reminders  Shops  Sort rules  Parse rules  Settings    │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │                               (the current screen)                                     │
 └────────────────────────────────────────────────────────────────────────────────────────┘

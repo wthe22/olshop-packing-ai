@@ -72,14 +72,16 @@
           onchange={(event) => onSetPrinted(batch, pdf, event.currentTarget.checked)}
         />
       </label>
-      <OutputButtons
-        file={pdf.file}
-        problem={pdf.problem}
-        mark={{ batch: batch.batch, group: pdf.group }}
-        printable={true}
-        {onPrint}
-        {onOpenOutput}
-      />
+      <span class="buttons" class:both={!access.dateLocked}>
+        <OutputButtons
+          file={pdf.file}
+          problem={pdf.problem}
+          mark={{ batch: batch.batch, group: pdf.group }}
+          printable={true}
+          {onPrint}
+          {onOpenOutput}
+        />
+      </span>
       <button
         class="icon expand"
         class:open
@@ -225,6 +227,18 @@
     color: var(--text-muted);
     font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* *⚠ missing* takes the room of **Print** and **Open**, so the ticks and counts stay under each other. */
+  .buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .buttons.both {
+    min-width: 8.95rem;
   }
 
   .printed input {

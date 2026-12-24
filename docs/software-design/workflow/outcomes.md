@@ -141,6 +141,8 @@ An amend leaves its own batch out of *saved earlier today*.
 
 | Case | What happens |
 |---|---|
+| A page typed to [reprint](../ui/reprint.md) that the PDF does not have, that is in the list already, or that is no page | Refused: nothing is added or printed (0.12.0-alpha.1) |
+| The pages copied for a reprint are not the group PDF's | Refused: nothing is printed (0.12.0-alpha.1) |
 | An order saved in two batches of a date | Search shows both; the older says *Saved again in batch 2* |
 | A date file changed outside the program, or `summary.toml` or `checksum.toml` missing | A warning; the date is used as it is, and the next change writes the file again (0.11.0-alpha.4) |
 | `pages.csv`, `order-contents.csv` or `problems.toml` missing | Refused: every change of the date, until the file is back; the Day screen names it (0.11.0-alpha.4) |
