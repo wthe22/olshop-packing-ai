@@ -105,7 +105,8 @@ page. but i have no option to jump to page tho, which i most likely will need"*.
 middle and preview on the right is kinda weird. how about swapping them"*, as *"if its placed at the middle it looks so cramped. by ui design in general, the
 biggest item should occopy the middle space"*; *"can you also add a little space in between the three components?
 right now it totally looks squeezed"*; *"and the pdf selection bar looks oversized compared to the pdf viewer.
-normally side bar isnt that big"*.
+normally side bar isnt that big"*; *"better add "Search" at top. then "Page" or "Reprint Pages" now these ui have
+sections but no title. then the placeholder no need to display "Pages: " anymore. just the examples"*.
 
 - Why it was needed: the page was one part of a card among others, and the names in the pictures were shorter than the
   owner's, so the list broke nearly every name onto two lines and scrolled, its counts against the scroll bar.
@@ -114,7 +115,7 @@ normally side bar isnt that big"*.
   names, its counts clear of the scroll bar; nothing scrolls but a list too long for its room; the page number a box
   to go to a page.
 - The agent's: *9 / 35* as PDF viewers write it, the page shown while its number is typed; the card's head with the
-  PDF's name gone, as the list marks it; *Pages* inside its box and not before it; **Print** right under the chips,
+  PDF's name gone, as the list marks it; of the two titles offered, *Reprint pages*; **Print** right under the chips,
   with room kept for three rows of them so it stands still.
 - The reviewer's pass, FIX, all fixed: *41* typed in a PDF of 35 pages and **Add** pressed added the page still shown;
   the list scrolled in the smallest windows; the red reason stayed while the mistake was put right; *30- 7* was read

@@ -8,14 +8,16 @@ opens the page over it, for the open date.
 ```
 ┌ Reprint · Wed, 7 Oct ─────────────────────────────────────────────────────── [×] ┐
 │ ┌──────────────────────────┐ ┌──────────────────────────┐ ┌────────────────────┐ │
-│ │ Batch 2            pages │ │                          │ │ [1234      1 of 2] │ │
-│ │ ▌ 2-A Sepatu          35 │ │                          │ │ ‹ [9] / 35 › [Add] │ │
-│ │   2-Z Lainnya         41 │ │                          │ │ 580000000000000001 │ │
-│ │ Batch 1                  │ │                          │ │ JY0000001234       │ │
-│ │   1-A Sepatu         180 │ │  the page, drawn whole,  │ ├────────────────────┤ │
-│ │   1-B Spion & Knalpot 36 │ │  over the whole height   │ │ [Pages: 7, …][Add] │ │
-│ │   1-Z Lainnya        402 │ │                          │ │ (1–3 ×) (7 ×)      │ │
-│ └──────────────────────────┘ │                          │ │ (11–12 ×)          │ │
+│ │ Batch 2            pages │ │                          │ │ Search             │ │
+│ │ ▌ 2-A Sepatu          35 │ │                          │ │ [1234      1 of 2] │ │
+│ │   2-Z Lainnya         41 │ │                          │ │ ‹ [9] / 35 › [Add] │ │
+│ │ Batch 1                  │ │                          │ │ 580000000000000001 │ │
+│ │   1-A Sepatu         180 │ │                          │ │ JY0000001234       │ │
+│ │   1-B Spion & Knalpot 36 │ │  the page, drawn whole,  │ ├────────────────────┤ │
+│ │   1-Z Lainnya        402 │ │  over the whole height   │ │ Reprint pages      │ │
+│ └──────────────────────────┘ │                          │ │ [-3, 7, 11-1][Add] │ │
+│                              │                          │ │ (1–3 ×) (7 ×)      │ │
+│                              │                          │ │ (11–12 ×)          │ │
 │                              │                          │ │ Press × on what    │ │
 │                              │                          │ │ printed properly.  │ │
 │                              │                          │ ├────────────────────┤ │
@@ -38,7 +40,7 @@ looks at it and adds it; presses **Print**, looks at the paper, takes off what c
   at a time. A group PDF that shows *⚠ missing* or *PDF deleted* there is not in it. At the right of each stand its
   pages, numbers under each other and apart from the scroll bar, with *pages* over them once. None is picked at
   first: *Choose the PDF that did not print properly.*
-- **Order ID or tracking ID**, the box, finds a page by its label, in the PDF picked only, so the owner is sure it
+- **Search**: the box *Order ID or tracking ID* finds a page by its label, in the PDF picked only, so the owner is sure it
   is the right one:
   - A part of an ID is enough, such as its last digits; spaces and upper or lower case do not count. The page is
     shown while the owner types. *1 of 2* in the box says that more than one label has it; Enter, or a press on it,
@@ -57,7 +59,7 @@ looks at it and adds it; presses **Print**, looks at the paper, takes off what c
 - **The page shown** is drawn whole and sharp. A press on it opens the PDF there in the [app's viewer](day.md).
   *Page 9 cannot be shown.* stands in its place when it cannot be drawn. Picking a PDF shows its page 1; adding
   typed pages shows the first of them, and a press on a chip's number shows its page.
-- **Pages** takes single pages and ranges, separated by commas or spaces: *7*; *11-12*; *30-*, from page 30 to the
+- **Reprint pages**: its box takes single pages and ranges, separated by commas or spaces: *7*; *11-12*; *30-*, from page 30 to the
   end; *-3*, pages 1 to 3. **Add**, or Enter, makes each a **chip**: its number, or the first and last of its
   range (*30–35*), with a **×** beside it. A space at one side of a dash only, *30- 7*, parts what would run
   backwards: 30 to the end, and 7. The chips stand in page order, and the box is empty for the next ones.

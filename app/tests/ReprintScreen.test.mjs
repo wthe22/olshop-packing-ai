@@ -103,6 +103,8 @@ test("the date's PDFs that can be printed are listed by batch, and one is picked
   assert.ok(screen.getByText(words.pick));
 
   await fireEvent.click(listed("2-A Sepatu"));
+  const titles = screen.getAllByRole("heading", { level: 3 }).map((title) => title.textContent);
+  assert.deepEqual(titles, [words.search, words.reprintPages]);
   assert.equal(document.activeElement, finder());
   assert.ok(screen.getByText(words.left(0)));
   assert.ok(button(words.add).disabled && button(words.print).disabled);

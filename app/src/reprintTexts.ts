@@ -19,6 +19,7 @@ export const reprintTexts = {
   // Over the numbers at the list's right: each PDF's pages.
   pagesHead: "pages",
   // The page shown, found by its label: the box, and at its right end where the page is among those found.
+  search: "Search",
   find: "Order ID or tracking ID",
   nth: (at: number, all: number) => `${at} of ${all}`,
   nextFound: "Next one found (Enter)",
@@ -36,8 +37,9 @@ export const reprintTexts = {
   showPage: (n: number) => `Show page ${n}`,
   addPage: (n: number) => `Add page ${n}`,
   // The pages to reprint.
+  reprintPages: "Reprint pages",
   pages: "Pages",
-  example: "Pages: 7, 11-12, 30-",
+  example: "-3, 7, 11-12, 30-",
   add: "Add",
   range,
   remove: (range: string) => `Printed properly: take ${range} off the list`,

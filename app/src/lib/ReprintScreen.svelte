@@ -40,11 +40,13 @@
         <PagePreview finder={list.finder} onOpen={list.openShown} />
         <div class="form-card">
           <div class="part">
+            <h3>{words.search}</h3>
             {#key list.file}
               <PageFind finder={list.finder} pages={list.pdf.pages} listed={list.isListed} onAdd={list.addShown} />
             {/key}
           </div>
           <div class="part pages">
+            <h3>{words.reprintPages}</h3>
             <form onsubmit={add}>
               <input
                 autocomplete="off"
@@ -122,15 +124,21 @@
   }
 
   .part {
-    padding: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.7rem 0.8rem 0.8rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
   }
 
   /* Room for three rows of chips, or two and why nothing was added, so **Print** stands still. */
   .pages {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    min-height: 14.75rem;
+    min-height: 16.5rem;
     border-top: 1px solid var(--border-soft);
   }
 
@@ -140,6 +148,7 @@
 
   .part:not(.pages),
   .foot,
+  h3,
   form,
   p {
     flex: none;
