@@ -16,7 +16,7 @@ use tauri::ipc::Response;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::commands::day::{check_newest, date_of};
-use crate::{AppState, settings, today};
+use crate::{AppState, settings};
 
 mod again;
 mod disabled;
@@ -48,35 +48,27 @@ use self::views::{
     file_view,
 };
 
-/// The date a new batch is for: the one the Day screen has open.
-fn open_date(state: &AppState) -> Result<Date, String> {
-    state.with_data(|data| {
-        Ok(data
-            .day
-            .as_ref()
-            .map_or_else(today, |day| day.folder.date()))
-    })
-}
-
 /// *Add files* / a drop: each file's page count, size, time, why it does not open and *used in
 /// batch n*; on an amend's selection page (`redo`), never the batch being redone. Two paths of
-/// the same bytes are both listed: the screen marks the second.
+/// the same bytes are both listed: the screen marks the second. `day` is the date on screen, which the
+/// batch is for: another may have been opened since, by Search or Reminders.
 #[tauri::command]
 pub fn check_files(
     state: State<'_, AppState>,
+    day: String,
     paths: Vec<String>,
     redo: Option<BatchId>,
 ) -> Result<Vec<FileCheckView>, String> {
     let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
-    checked(&state, &paths, redo)
+    checked(&state, date_of(&day)?, &paths, redo)
 }
 
 pub(crate) fn checked(
     state: &AppState,
+    date: Date,
     paths: &[PathBuf],
     redo: Option<BatchId>,
 ) -> Result<Vec<FileCheckView>, String> {
-    let date = open_date(state)?;
     state.with_data(|data| {
         let day = data.open_day(date)?;
         let checked = state
@@ -149,10 +141,12 @@ pub(crate) fn sort_rules_of(state: &AppState) -> Result<SortRulesView, String> {
 /// *Read labels*: read on a blocking thread, emitting `read-progress {page, pages}`, and
 /// `read-early` with the read once the files of `first` are read, before the others. A read that
 /// goes through replaces the open draft. A new batch reads with the preselected sort rule (the Sort
-/// screen chooses another); `redo` is the batch an amend redoes, which reads with that batch's rule.
+/// screen chooses another); `redo` is the batch an amend redoes, which reads with that batch's rule. `day`
+/// is the date on screen, which the batch is read for and saved into.
 #[tauri::command]
 pub async fn read_labels(
     app: AppHandle,
+    day: String,
     paths: Vec<String>,
     first: Vec<String>,
     redo: Option<BatchId>,
@@ -170,7 +164,7 @@ pub async fn read_labels(
             first,
             rule: sort_rules_of(&state)?.preselected,
             redo,
-            date: open_date(&state)?,
+            date: date_of(&day)?,
         };
         let early = |result: ReadResult| {
             let _ = app.emit("read-early", &result);

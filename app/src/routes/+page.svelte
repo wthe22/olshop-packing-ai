@@ -22,15 +22,21 @@
   import PdfViewer from "../lib/PdfViewer.svelte";
   import { viewInput } from "../lib/inputView";
   import ConfirmDialog from "../lib/ConfirmDialog.svelte";
+  import ErrorBar from "../lib/ErrorBar.svelte";
   import WorkingDialog from "../lib/WorkingDialog.svelte";
   import { applyTheme } from "../lib/theme";
   import { followChanges } from "../lib/changes";
+  import { askBeforeClosing } from "../lib/closing";
+  import { followToday } from "../lib/today";
 
   // Below the smallest window width the panel hides on its own.
   const SMALLEST_WIDTH = 1024;
 
   const shell = new Shell();
   $effect(() => applyTheme(shell.theme));
+  $effect(() => {
+    if (shell.preparing) return askBeforeClosing();
+  });
   onMount(() => {
     shell.load();
     const onKey = (event: KeyboardEvent) => {
@@ -47,8 +53,10 @@
     window.addEventListener("resize", onResize);
     // Another copy of the app may write to the same data folder; a folder added in Explorer too.
     const stopFollowing = followChanges(shell);
+    const stopToday = followToday(shell);
     return () => {
       stopFollowing();
+      stopToday();
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
     };
@@ -120,9 +128,6 @@
         />
       {/if}
       <div class="screen">
-        {#if shell.error}
-          <p class="error">{shell.error}</p>
-        {/if}
         {#if shell.screen === "day"}
           <DayScreen
             day={shell.day}
@@ -191,6 +196,7 @@
   <Overlays {shell} />
   <PdfViewer viewer={shell.viewer} />
   <WorkingDialog text={shell.working} />
+  <ErrorBar error={shell.error} onClose={() => (shell.error = null)} />
 {/if}
 
 <ConfirmDialog />

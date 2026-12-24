@@ -30,6 +30,10 @@ written. Each offers **Open read-only** (step 2).
 
 **Check:** is today the right date to open on?
 
+**Past midnight** the program follows the PC's date while it stays open: the new day is today, and the date open is
+*yesterday* from then on, so a new batch there asks first. The open date is not changed by itself, as work on it may
+still be going on.
+
 ## 2. Open a date
 
 Today's date (the PC's date) at start; another from the [panel](../ui/panel.md), in this order ([save › When a date opens](../data/save.md#when-a-date-opens)):

@@ -359,6 +359,7 @@ test("Read labels reads the files with problems first, and shows them as soon as
   await press(texts.newBatch.read);
   await waitFor(() => assert.ok(calls.some((call) => call.command === "read_labels")));
   assert.deepEqual(calls.find((call) => call.command === "read_labels").args, {
+    day: "2026-10-07",
     paths: ["C:/labels/a.pdf", "C:/labels/b.pdf", "C:/labels/c.pdf"],
     first: ["C:/labels/b.pdf"],
     redo: null,

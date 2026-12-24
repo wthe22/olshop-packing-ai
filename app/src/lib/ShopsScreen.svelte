@@ -8,6 +8,7 @@
   import { onMount } from "svelte";
   import { accountsList, accountsSave, type Account, type AccountEdit } from "./api/accounts";
   import { itemNameSeparators, setItemNameSeparators } from "./api/itemNames";
+  import { askBefore } from "./leaving";
   import { confirmBox } from "./confirm.svelte";
   import { access } from "./readOnly.svelte";
   import { texts } from "../texts";
@@ -51,6 +52,7 @@
     },
   ]);
 
+  onMount(() => askBefore(leave));
   onMount(async () => {
     try {
       const [accounts, separators] = await Promise.all([accountsList(), itemNameSeparators()]);

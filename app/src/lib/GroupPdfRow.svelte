@@ -29,7 +29,7 @@
     // The *Sent* mark's ✕.
     onUnsend: (batch: BatchView, pdf: GroupPdfView) => void;
     // The **Printed** tick: written to `day.toml` the moment it is clicked.
-    onSetPrinted: (batch: BatchView, pdf: GroupPdfView, printed: boolean) => void;
+    onSetPrinted: (batch: BatchView, pdf: GroupPdfView, printed: boolean) => Promise<void> | void;
   } = $props();
 
   let open = $state(false);
@@ -66,7 +66,11 @@
           disabled={access.dateLocked}
           aria-label={texts.day.printedLabel(pdf.file)}
           title={texts.day.printedLabel(pdf.file)}
-          onchange={(event) => onSetPrinted(batch, pdf, event.currentTarget.checked)}
+          onchange={async ({ currentTarget }) => {
+            await onSetPrinted(batch, pdf, currentTarget.checked);
+            // As it is saved: a tick that could not be written does not stay.
+            currentTarget.checked = pdf.printed;
+          }}
         />
       </label>
       <span class="buttons" class:both={!access.dateLocked}>

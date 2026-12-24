@@ -248,7 +248,7 @@ export class ParseRulesPage {
   }
 
   // Whether the form may be left: nothing unsaved, or the owner discards it.
-  private leave = async (): Promise<boolean> =>
+  leave = async (): Promise<boolean> =>
     !this.dirty || (await confirmBox.ask(texts.parseRules.askDiscard));
 
   // No form open; a list drawn as the file has it.

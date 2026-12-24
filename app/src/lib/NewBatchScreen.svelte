@@ -215,7 +215,7 @@
     busy = true;
     error = null;
     try {
-      const checked = (await batch.checkFiles(fresh, amend)).sort((a, b) => a.name.localeCompare(b.name));
+      const checked = (await batch.checkFiles(day, fresh, amend)).sort((a, b) => a.name.localeCompare(b.name));
       if (checked.length > 0) {
         const read = shownPaths;
         if (read !== null) {
@@ -293,7 +293,7 @@
     });
     let result: batch.ReadResult | null = null;
     try {
-      result = await batch.readLabels(paths, first, amend);
+      result = await batch.readLabels(day, paths, first, amend);
     } catch (e) {
       // *Cancel* returns to the file list; any other stop stands under its file.
       if (!cancelling) stop = batch.readStopOf(e);
@@ -304,6 +304,10 @@
     progress = null;
     early = null;
     first = [];
+    if (gone) {
+      if (result) await batch.discardDraft();
+      return;
+    }
     if (result) await done(result);
   }
 
@@ -324,11 +328,21 @@
         failed = true;
       }
       checking = false;
+      if (gone) return;
     }
     onPlan(result);
     const savedBefore = (result.earlier?.length ?? 0) > 0;
-    if (!failed && !savedBefore && findingsOf(result).length === 0) onContinue();
+    // A PDF dropped while the others were read is not in the batch.
+    const dropped = files.some((file) => !result.inputs.some((input) => input.path === file.path));
+    if (!failed && !savedBefore && !dropped && findingsOf(result).length === 0) onContinue();
   }
+
+  // The screen left while it reads, for another date: the read stops, and one that ends all the same is let go.
+  let gone = false;
+  onDestroy(() => {
+    gone = true;
+    if (reading) void batch.cancelRead();
+  });
 
   // *Ignore and continue*, *Continue*: the batch as it now is, the fixes given in it, to the Sort screen.
   async function go() {

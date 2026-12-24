@@ -3,7 +3,7 @@
 //
 // Run in `app/`: `npm test`.
 
-import { test } from "vitest";
+import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 
 import { useBackend, emitEvent } from "./backend.mjs";
@@ -335,4 +335,45 @@ test("a saved sort rule rebuilds the open plan, which the Plan screen opens agai
   assert.equal(shell.planVersion, 1);
   shell.navigate("sort-rules");
   assert.equal(shell.overlay, "sort-rules");
+});
+
+test("files chosen and not read yet are asked about before another date opens", async () => {
+  useBackend(backend());
+  const answers = [false, true];
+  const asked = answerQuestions(() => answers.shift());
+  const shell = new Shell();
+  shell.today = shell.day = "2026-10-07";
+  await shell.startBatch();
+  await shell.openDate("2026-10-06");
+  assert.deepEqual([asked.length, shell.day], [0, "2026-10-06"], "nothing chosen: nothing to ask");
+
+  shell.day = "2026-10-07";
+  await shell.startBatch();
+  shell.files = [{ path: "C:/labels/a.pdf" }];
+  await shell.openDate("2026-10-06");
+  assert.deepEqual([asked[0], shell.day, shell.screen], [texts.day.askDiscardDraft, "2026-10-07", "new-batch"]);
+  await shell.openDate("2026-10-06");
+  assert.deepEqual([shell.day, shell.screen, shell.files], ["2026-10-06", "day", []]);
+});
+
+test("another date opened while an amend reads lets the amend go", async () => {
+  let finish;
+  const calls = useBackend(
+    backend({
+      start_amend: () => new Promise((resolve) => (finish = resolve)),
+      cancel_read: () => null,
+      discard_draft: () => null,
+    }),
+  );
+  answerQuestions(() => true);
+  const shell = new Shell();
+  shell.today = shell.day = "2026-10-07";
+  const amending = shell.amend({ batch: 2, sort_rule: "Default" });
+  await vi.waitFor(() => assert.ok(finish));
+  await shell.openDate("2026-10-06");
+  finish({ batch: 2, files: [], read: {} });
+  await amending;
+  assert.deepEqual([shell.screen, shell.day, shell.draftOpen, shell.busy], ["day", "2026-10-06", false, false]);
+  const let_go = calls.map(({ command }) => command).filter((name) => /cancel_read|discard_draft/.test(name));
+  assert.deepEqual(let_go, ["cancel_read", "discard_draft"]);
 });

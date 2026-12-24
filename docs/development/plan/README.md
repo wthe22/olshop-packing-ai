@@ -20,14 +20,16 @@ The status block holds the handoffs since the last release, newest first. A rele
   names the shops without counts, the Day screen no longer counts group PDFs, and warnings have an icon and
   answer Enter with **Cancel** ([UI log](../ui-log.md#day-new-batch-and-sort-small-changes)). In alpha.5 today
   stands on its own in the side panel, the open date is orange or grey, a title says *2 days ago*, and the date
-  and buttons stay in view ([UI log](../ui-log.md#a-past-day-told-from-today)). No stored file changes. Built in
-  the cloud session and sent to the owner in chat as a zip of `Packing.exe`, as an exe does not reach the owner;
-  it goes beside the owner's own `pdfium.dll` and `WebView2Loader.dll`
-  ([setup](../setup.md#build-for-windows-on-linux)). What to try: in the window as it opens, a group PDF, pages
-  *7, 9, 11-12*, **Print**, and that the preview holds those 4 pages; a page number typed between **‹** and
-  **›**; *30-*; the printer itself was never tried. The agent's choices are listed in the [UI
-  log](../ui-log.md#reprint). Where to answer: in chat. A *yes* gives the feature its D- number in
-  `decisions/app-features.md`; a change is a next alpha.
+  and buttons stay in view ([UI log](../ui-log.md#a-past-day-told-from-today)). The workflow was checked for
+  traps and seven faults fixed, the worst a new batch that went into the date Search opened last; one choice is
+  asked in chat, a file read by a batch of the 7 dates before ([UI
+  log](../ui-log.md#the-workflow-checked-for-traps)). No stored file changes. Built in the cloud session and
+  sent to the owner in chat as a zip of `Packing.exe`, as an exe does not reach the owner; it goes beside the
+  owner's own `pdfium.dll` and `WebView2Loader.dll` ([setup](../setup.md#build-for-windows-on-linux)). What to
+  try: in the window as it opens, a group PDF, pages *7, 9, 11-12*, **Print**, and that the preview holds those
+  4 pages; a page number typed between **‹** and **›**; *30-*; the printer itself was never tried. The agent's
+  choices are listed in the [UI log](../ui-log.md#reprint). Where to answer: in chat. A *yes* gives the feature
+  its D- number in `decisions/app-features.md`; a change is a next alpha.
 - **Handoff of 2026-12-24 — v0.11.0 released.** At the owner's *"release as v0.11, merged to
   main"*: the program is v0.11.0-beta.3's, only the version changed; branch `v0.11` is in `main`. **The tag is
   still to push**, from the PC, as the cloud session may not push tags: `git fetch`, `git tag -a v0.11.0

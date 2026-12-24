@@ -50,6 +50,10 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
   here with its findings under the list ([After the read](#after-the-read)).
 - **Read labels** can always be pressed while files are listed and none is marked: it reads again, the
   files with problems first ([Reading](#reading)).
+- **The batch is for the date on screen**, whatever date Search or Reminders opened since.
+- **Another date in the panel, or closing the window**, asks first while files are listed: "Discard the batch being
+  prepared?". A read still running stops. A PDF added while labels are read is not in the batch: the list stays, the
+  file saying *Not read*.
 - **Cancel** leaves the batch and returns to the Day screen; **Back** on the Sort screen returns here
   with the files still listed (plan changes are lost by a new read).
 

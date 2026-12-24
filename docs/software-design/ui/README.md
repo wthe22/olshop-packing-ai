@@ -85,6 +85,12 @@ between its rows. The title bar and the panel are the darkest layer (in the ligh
 - **The same icon** stands before *Problems* and *Warnings* of a read, the warnings, errors and missing
   inputs of a Day card, the *2 days ago* of a batch being made, a date's file that was changed or cannot be read, and a start that
   cannot go on as usual.
+- **An error** of an action (a file open in another program, a folder that cannot be written) stands on
+  a red bar over the title bar, in view wherever the screen is scrolled to and over the screens that
+  open over it. It goes with its **×** and with the next action.
+- **Leaving what is not saved** asks first, whichever way it is left: a batch being prepared, by another
+  date or by closing the window; a form of Sort rules, Parse rules or Shops, by its tabs, **×**, `Esc`
+  or a click beside it; the pages of Reprint.
 - **A button** is one short word or two for what it does, in the owner's words: *Add*, *Save*, *Discard*,
   *Delete*, *Rename*. It never names its target (not *Add to Wed, 7 Oct*, not *Delete account*, not *Open
   order 3*): the title and the place say what it acts on (R-UI-51). Where a short word could be read two

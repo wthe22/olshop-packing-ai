@@ -119,7 +119,7 @@ export const dayTexts = {
   }),
   askAmend: (n: number, rule: string): Question => ({
     title: `Redo batch ${n}?`,
-    body: `Its labels are read again with the sort rule ${rule}. After saving, print its PDFs again.`,
+    body: `Its labels are read again with the sort rule ${rule}. After saving, throw away its printed labels and print its PDFs again.`,
     ok: "Redo",
   }),
   // While *Amend* reads the batch's own label files again (the

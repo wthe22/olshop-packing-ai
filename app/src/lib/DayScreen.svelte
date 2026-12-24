@@ -61,7 +61,7 @@
     onUnsend: (batch: BatchView, pdf: GroupPdfView) => void;
     // The **Printed** tick of one group PDF: the owner ticks it to note that the file has been
     // printed; it is written to `day.toml` the moment it is clicked.
-    onSetPrinted: (batch: BatchView, pdf: GroupPdfView, printed: boolean) => void;
+    onSetPrinted: (batch: BatchView, pdf: GroupPdfView, printed: boolean) => Promise<void> | void;
     onNewBatch: () => void;
     // The Summary screen of a batch, or of the date when `null`.
     onSummary: (batch: number | null) => void;
@@ -251,12 +251,15 @@
 
   /* The lines over the cards, a group's gap apart. */
   p.muted,
+  .line {
+    margin: 0 0 var(--gap);
+  }
+
   /* A file of the date that cannot be read. */
   .line {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin: 0 0 var(--gap);
     color: var(--danger);
   }
 

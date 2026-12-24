@@ -47,12 +47,29 @@ with the code:
 
 ## 0.12.0-alpha.5 — 2026-12-24
 
+### Reading labels
+- [Fixed] A new batch always goes into the date on the screen
+  After Open in Search or Reminders on another date, New batch read for that date and saved the batch into it, while
+  the screen said today.
+- [Fixed] A PDF added while labels are read is no longer left out unseen
+  The batch stays on the file list, which says that the file is not read.
+- [Fixed] Opening another date stops the read, and asks first
+  Files chosen and not read yet are asked about too, and so is closing the window while a batch is prepared.
+
 ### Whole app
 - [Improved] A past day is told from today at a glance
   In the side panel today stands on its own over the past days, orange when it is open; any other open date is grey.
   Beside the date in a title stands today, yesterday or 2 days ago, with a warning icon while a batch is made there.
+- [Fixed] Left open past midnight, yesterday is no longer called today
+  A new batch went into yesterday without a question until the program was started again.
 - [Improved] The date and the buttons at the top stay in view while you scroll
   On the Day, New batch, Sort and Summary screens.
+- [Improved] An error stays in view until you close it or do something else
+  It stands over the title bar. It stood at the top of the page, out of sight once scrolled and behind Search. An old one no longer stays.
+- [Fixed] Closing Sort rules, Parse rules or Shops asks about unsaved changes
+- [Fixed] A Printed tick that could not be saved does not stay
+- [Improved] Amend says to throw away the labels already printed
+- [Fixed] "Nothing saved on this date yet" is grey again, not red
 
 ## 0.12.0-alpha.4 — 2026-12-24
 

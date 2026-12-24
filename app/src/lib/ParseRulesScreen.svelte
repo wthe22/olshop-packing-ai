@@ -8,8 +8,10 @@
   // ship-by date and the packing-list words are edited in place. The tabs and **View** / **Edit** stay
   // in view while the page scrolls. Read each time the page opens; read-only, the tabs work and nothing
   // else opens.
+  import { onMount } from "svelte";
   import { texts } from "../texts";
   import type { ListKind } from "./api/parseRules";
+  import { askBefore } from "./leaving";
   import { access } from "./readOnly.svelte";
   import { ParseRulesPage, tabs, type Tab } from "./parseRulesPage.svelte";
   import CourierForm from "./CourierForm.svelte";
@@ -29,6 +31,7 @@
   $effect(() => {
     void page.load();
   });
+  onMount(() => askBefore(page.leave));
 
   const names: Record<Tab, string> = {
     couriers: t.couriers,

@@ -27,6 +27,7 @@ export class DayOutputs {
 
   // **Print** output `file` of `day`. *Sent* is written once the preview is open.
   print = async (day: string, file: string, mark: SentMark) => {
+    this.shell.error = null;
     const ready = await this.shell.waitFor(texts.day.writingAgain(file), () =>
       dayData.printOutput(day, file),
     );
@@ -46,6 +47,7 @@ export class DayOutputs {
 
   // The *Sent* mark's ✕: the print was cancelled or failed.
   unsend = async (row: dayData.BatchView, pdf: dayData.GroupPdfView) => {
+    this.shell.error = null;
     try {
       await dayData.setSent(this.shell.day, row.batch, pdf.group, false);
       pdf.sent = null;
@@ -57,6 +59,7 @@ export class DayOutputs {
   // The **Printed** tick of one group PDF: write it and update the batch's rows in place, without
   // reloading the whole overview. The tick rule is the pure [`togglePrinted`].
   setPrinted = async (row: dayData.BatchView, pdf: dayData.GroupPdfView, printed: boolean) => {
+    this.shell.error = null;
     try {
       await dayData.setPrinted(this.shell.day, row.batch, pdf.group, printed);
       const ticked = row.pdfs.filter((item) => item.printed).map((item) => item.group);
@@ -70,6 +73,7 @@ export class DayOutputs {
   // *Open* an output of `day` in the app's viewer, at `page` (Search opens an order's first page); a
   // summary PDF written again has today's layout.
   view = async (day: string, file: string, page = 1) => {
+    this.shell.error = null;
     const ready = await this.shell.waitFor(texts.day.writingAgain(file), () =>
       dayData.printOutput(day, file),
     );
@@ -90,6 +94,7 @@ export class DayOutputs {
   // An output of `day` in the PC's PDF viewer, the viewer's **Open with default app**; one that is not
   // there any more is written again first.
   open = async (day: string, file: string) => {
+    this.shell.error = null;
     const opened = await this.shell.waitFor(texts.day.writingAgain(file), () =>
       dayData.openOutput(day, file),
     );

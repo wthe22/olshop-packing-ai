@@ -349,7 +349,7 @@ name = \"Harian\"
     read_with(&state, "harian").unwrap();
     save(&state);
     assert_eq!(sort_rules_of(&state).unwrap().preselected, "harian");
-    let files = checked(&state, &inputs(), None).unwrap();
+    let files = checked(&state, date(), &inputs(), None).unwrap();
     assert!(
         files
             .iter()
@@ -679,6 +679,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
 mod again;
 mod custom;
 mod disabled;
+mod other_date;
 mod questions;
 mod range;
 mod reminders;

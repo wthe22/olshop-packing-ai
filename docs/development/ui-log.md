@@ -21,6 +21,7 @@ a review. **Why a look was needed:**
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
+| [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Seven faults fixed in alpha.5, 2026-12-24; one choice asked |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 2 | wish | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; waits for the owner's try of it |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
@@ -155,6 +156,30 @@ Look 2 (2026-12-24), on that preview: *"where is the not today chip preview? sho
 *⚠ 2 days ago* drawn on New batch and Sort: *"i think just say N days ago with warning"*. Built in 0.12.0-alpha.5: amber
 with the icon while a batch is made, grey where a date is only looked at. The agent's: Reprint's title has the same chip;
 a date after today, which only a wrong clock makes, stands with today; today's count stays when its month is folded.
+
+## The workflow checked for traps
+
+The owner's words (2026-12-24): *"recheck for any other possible workflow problems/warnings"*, after a batch had gone into
+a past day unnoticed. Read through the code by the agent and by a second one; each finding checked in the code, the
+first shown by a failing test before it was fixed. Fixed in 0.12.0-alpha.5:
+
+- **A new batch went into the date opened last**, not the one on screen: after **Open** in Search or Reminders on another
+  date, New batch read for it and saved into it under a title that said today. The window now names its date.
+- **Past midnight** the program still called yesterday today, and a new batch there asked nothing.
+- A PDF dropped while labels were read was left out; another date opened during a read or an amend showed its result
+  under the wrong date; files chosen and not read, a read batch at the window's **×**, and unsaved forms closed by `Esc`
+  went without a question.
+- An error stood at the top of the page only, out of sight once scrolled and behind Search, and never left; it is now a
+  red bar over the title bar. A **Printed** tick that failed stayed ticked. Amend did not say that the printed labels are
+  to be thrown away.
+
+Tried in the running program in the cloud session (built for Linux, with the test labels): the file dialog, a read that
+waits, **Save batch**, Search's **Open** on another date and then a new batch, which went into the date on screen, the
+past-day question answered by Enter, Reprint's search and page, the error bar, and the window's × with a batch being
+prepared (**Cancel** keeps it, **Discard** closes it) and without. It also showed *Nothing saved on this date yet.* in red
+since alpha.4, a slip of the agent's, put right.
+
+Asked, not built: a file that a batch of the 7 dates before read is accepted without a word.
 
 ## Day, New batch and Sort, small changes
 

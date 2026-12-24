@@ -8,7 +8,6 @@
 // to the PDF selection page with the files still listed, for a new batch and an amend alike.
 
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { listen } from "@tauri-apps/api/event";
 import * as start from "./api/start";
 import * as dayData from "./api/day";
 import { PanelList } from "./panelList.svelte";
@@ -22,7 +21,7 @@ import { Archiving } from "./archiving.svelte";
 import { UnfinishedChanges } from "./unfinished.svelte";
 import { texts } from "../texts";
 import { startTexts } from "../startTexts";
-import { amendOpens } from "./planFlow";
+import { amendBatch } from "./amending";
 import { confirmBox } from "./confirm.svelte";
 import { access } from "./readOnly.svelte";
 import { formatDay } from "../dates";
@@ -275,14 +274,15 @@ export class Shell {
     return typeof picked === "string" ? picked : null;
   };
 
-  // Ask to discard the open batch before leaving it.
+  // A batch is being prepared: its files are listed, being read or read.
+  preparing = $derived.by(() => (this.screen === "new-batch" || this.screen === "plan") && this.files.length > 0);
+
+  // Ask to discard the batch being prepared before leaving it.
   leaveBatch = async (): Promise<boolean> => {
-    if (this.draftOpen) {
-      if (!(await confirmBox.ask(texts.day.askDiscardDraft))) return false;
-      await batch.discardDraft();
-      this.draftOpen = false;
-      this.readResult = null;
-    }
+    if ((this.preparing || this.draftOpen) && !(await confirmBox.ask(texts.day.askDiscardDraft))) return false;
+    if (this.draftOpen) await batch.discardDraft();
+    this.draftOpen = false;
+    this.readResult = null;
     this.files = [];
     this.amendBatch = null;
     return true;
@@ -294,6 +294,7 @@ export class Shell {
       const [day, today] = [formatDay(this.day), formatDay(this.today)];
       if (!(await confirmBox.ask(texts.day.askNotToday(day, today, this.day < this.today)))) return;
     }
+    this.error = null;
     this.savedMessage = null;
     this.overlay = null;
     this.files = [];
@@ -358,9 +359,12 @@ export class Shell {
     this.screen = "day";
   };
 
-  // A date of the panel opens on the Day screen; a draft being prepared asks first.
+  // A date of the panel opens on the Day screen; a batch being prepared asks first, and an amend still
+  // reading its files is let go.
   openDate = async (date: string) => {
     if (!(await this.leaveBatch())) return;
+    if (this.busy && date !== this.day) await batch.cancelRead();
+    this.error = null;
     this.day = date;
     this.overlay = null;
     this.screen = "day";
@@ -418,6 +422,7 @@ export class Shell {
     if (answer === "cancel") return;
     const saveTo = answer === "ok" ? await this.pickFolder(texts.day.revertFolder(row.batch)) : null;
     if (answer === "ok" && saveTo === null) return;
+    this.error = null;
     try {
       const folder = await dayData.revertLast(this.day, row.batch, saveTo);
       await Promise.all([this.refreshOverview(), this.refreshPanel()]);
@@ -427,33 +432,8 @@ export class Shell {
     }
   };
 
-  // *Amend* the newest batch: confirm, then read the batch's own inputs again and open the *Redo
-  // batch `<b>`* Plan screen at once, the draft open. The batch's file list is kept, so *Back* shows
-  // the selection page; the read's `read-progress` events show on the Day screen until then.
-  amend = async (row: dayData.BatchView) => {
-    if (!(await confirmBox.ask(texts.day.askAmend(row.batch, row.sort_rule)))) return;
-    this.busy = true;
-    this.amendReading = null;
-    const unlisten = await listen<batch.ReadProgress>("read-progress", (event) => {
-      this.amendReading = event.payload;
-    });
-    try {
-      const begin = await batch.startAmend(this.day, row.batch);
-      this.readResult = begin.read;
-      this.files = begin.files;
-      this.checkBefore = false;
-      this.amendBatch = begin.batch;
-      this.draftOpen = true;
-      this.savedMessage = null;
-      this.overlay = null;
-      this.screen = amendOpens();
-    } catch (e) {
-      this.error = String(e);
-    }
-    unlisten();
-    this.amendReading = null;
-    this.busy = false;
-  };
+  // *Amend* the newest batch (`amending.ts`).
+  amend = (row: dayData.BatchView) => amendBatch(this, row);
 
   openFolder = async (path: string) => {
     try {
@@ -474,6 +454,7 @@ export class Shell {
   // The findings of a check that kept nothing are shown.
   saveSummary = async (account: string | null, order: SummaryOrder): Promise<string | null> => {
     const [day, of] = [this.day, this.summaryBatch];
+    this.error = null;
     let path: string | null;
     try {
       path = await save({

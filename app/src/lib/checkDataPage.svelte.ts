@@ -284,6 +284,7 @@ export class CheckDataPage {
     if (access.readOnly || this.busy() || dates.length === 0) return;
     if (!(await confirmBox.ask(texts.check.askFix(dates.length, formatShortDay(dates[0]))))) return;
     this.fixing = true;
+    this.shell.error = null;
     try {
       await this.fixAll(dates);
     } finally {

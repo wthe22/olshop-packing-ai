@@ -175,7 +175,7 @@ fn a_file_that_cannot_be_read_stops_the_read_and_keeps_the_read_that_stood() {
     let again = program.path().join("again.pdf");
     fs::copy(&plain, &again).unwrap();
     let paths = vec![plain.clone(), broken.clone(), again.clone()];
-    let listed = checked(&state, &paths, None).unwrap();
+    let listed = checked(&state, date(), &paths, None).unwrap();
     let shown: Vec<serde_json::Value> = (listed.iter())
         .map(|file| {
             let file = serde_json::to_value(file).unwrap();

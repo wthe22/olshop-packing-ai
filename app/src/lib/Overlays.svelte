@@ -16,9 +16,15 @@
   import ArchiveScreen from "./ArchiveScreen.svelte";
   import ChangelogScreen from "./ChangelogScreen.svelte";
   import CheckDataScreen from "./CheckDataScreen.svelte";
+  import { mayClose } from "./leaving";
   import { texts } from "../texts";
 
   let { shell }: { shell: Shell } = $props();
+
+  // A screen with a form asks first while its changes are not saved.
+  const close = async () => {
+    if (await mayClose()) shell.closeOverlay();
+  };
 </script>
 
 {#if shell.overlay === "search"}
@@ -43,12 +49,12 @@
     <RemindersScreen {shell} />
   </Overlay>
 {:else if shell.overlay === "shops"}
-  <Overlay title={texts.shopsPage.title} width="52rem" onClose={shell.closeOverlay}>
+  <Overlay title={texts.shopsPage.title} width="52rem" onClose={close}>
     <ShopsScreen onSaved={() => void Promise.all([shell.refreshPlan(), shell.refreshOverview()])} />
   </Overlay>
 {:else if shell.overlay === "sort-rules"}
   <!-- As wide as a group's widest boxes, so on a wide screen its buttons stay by them. -->
-  <Overlay title={texts.sortRules.title} width="67rem" onClose={shell.closeOverlay}>
+  <Overlay title={texts.sortRules.title} width="67rem" onClose={close}>
     <SortRulesScreen
       draftBatch={shell.draftOpen ? (shell.readResult?.amend ?? shell.nextBatch) : null}
       onClose={shell.closeOverlay}
@@ -57,7 +63,7 @@
   </Overlay>
 {:else if shell.overlay === "parse-rules"}
   <!-- As wide as the list beside a form at its widest, so on a wide screen a form's buttons stay by it. -->
-  <Overlay title={texts.parseRules.title} width="88rem" onClose={shell.closeOverlay}>
+  <Overlay title={texts.parseRules.title} width="88rem" onClose={close}>
     <ParseRulesScreen />
   </Overlay>
 {:else if shell.overlay === "settings"}

@@ -6,6 +6,7 @@
   // open batch, and a label order of its own or the rule's. *Save* writes the file, keeping its
   // comments and every filter that was not changed; the open batch's plan then follows the file.
   import { onMount } from "svelte";
+  import { askBefore } from "./leaving";
   import { confirmBox } from "./confirm.svelte";
   import * as api from "./api/rules";
   import type { Courier } from "./api/couriers";
@@ -60,6 +61,7 @@
   );
 
   onMount(() => load(null));
+  onMount(() => askBefore(mayLeave));
 
   // The rules of the file with their switches, the rule used last, the file's text and the
   // couriers; the open draft's rule and the preselected one for the first rule to show.
