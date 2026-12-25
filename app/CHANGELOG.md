@@ -45,6 +45,24 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.12.0-alpha.6 — 2026-12-25
+
+### Day screen
+- [New] A past date opens read only
+  + New batch, Amend, Revert and the Printed ticks wait until Read only, at the foot of the page, is switched
+  off. Print still prints, without noting Sent; a PDF that is not in the folder is not made again.
+- [Changed] A new batch on a past date is no longer asked about
+  Switching Read only off is the answer.
+
+### Reprint
+- [Changed] A past date that is read only lists no PDF that is not in the folder
+
+### Settings
+- [Improved] Cleanup keeps its column heads in view while the dates scroll
+
+### Whole app
+- [Changed] The panel says Past dates, not Past days
+
 ## 0.12.0-alpha.5 — 2026-12-24
 
 ### Reading labels

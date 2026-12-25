@@ -1,5 +1,5 @@
-// Today while the program stays open past midnight: the new day is today, the open date stays and is asked
-// about before a new batch.
+// Today while the program stays open past midnight: the new day is today, the open date stays and, now a
+// past one, is read only.
 //
 // Run in `app/`: `npm test`.
 
@@ -7,17 +7,17 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { useBackend } from "./backend.mjs";
-import { answerQuestions } from "./answers.mjs";
 import { Shell, backend } from "./shellKit.mjs";
 
 const { lookAtToday, pcDate } = await import("../src/lib/today.ts");
+const { access } = await import("../src/lib/readOnly.svelte.ts");
 
 test("the PC's date is its own, not the one at Greenwich", () => {
   assert.equal(pcDate(new Date(2026, 0, 5, 0, 1)), "2026-01-05");
   assert.equal(pcDate(new Date(2026, 11, 31, 23, 59)), "2026-12-31");
 });
 
-test("past midnight the open date is no longer today, and a new batch asks", async () => {
+test("past midnight the open date is no longer today, and is read only", async () => {
   const started = "2026-10-07";
   const start_info = () => ({
     today: started,
@@ -41,7 +41,5 @@ test("past midnight the open date is no longer today, and a new batch asks", asy
   assert.equal(shell.day, started, "the open date stays");
   assert.equal(panels(), read + 1, "the panel lists the new day");
 
-  const asked = answerQuestions(() => false);
-  await shell.startBatch();
-  assert.deepEqual([asked.length, asked[0].warning, shell.screen], [1, true, "day"]);
+  assert.equal(access.pastLocked(shell.day, shell.today), true, "New batch is off until the switch is");
 });

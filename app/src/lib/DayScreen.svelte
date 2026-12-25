@@ -4,7 +4,8 @@
   // batch* starts the batch flow; *Day summary* and a batch's *Summary* open the Summary screen, and
   // **Reprint** the pages of a group PDF that did not print properly. Under the cards, *Check* looks for
   // the date's orders on the 7 dates before and lists them there, folded, until the date or its orders
-  // change; nothing is kept.
+  // change; nothing is kept. A past date opens **Read only**: its switch is the last thing of the page,
+  // so a long date is scrolled to reach it.
   import { texts } from "../texts";
   import { formatShortDay } from "../dates";
   import type { BatchView, DayOverview, FilesChoice, GroupPdfView } from "./api/day";
@@ -21,6 +22,7 @@
   import Icon from "./Icon.svelte";
   import ProgressLine from "./ProgressLine.svelte";
   import { printable } from "./reprint.svelte";
+  import Switch from "./Switch.svelte";
 
   let {
     day,
@@ -79,7 +81,11 @@
   let checking = $state(false);
   const shownCheck = $derived(checked !== null && checked.key === checkKey ? checked : null);
 
-  const canReprint = $derived(overview?.batches.some((batch) => printable(batch).length > 0) ?? false);
+  const locked = $derived(access.pastLocked(day, today));
+  // The switch stands where it changes something: not on a date that is read only for another reason.
+  const switchable = $derived(day < today && !access.dateLocked && overview !== null);
+
+  const canReprint = $derived(overview?.batches.some((batch) => printable(batch, locked).length > 0) ?? false);
 
   async function check() {
     const key = checkKey;
@@ -94,6 +100,7 @@
 </script>
 
 <main>
+<div class="page">
   <div class="day-top">
     <div class="bar">
       <DayTitle {day} {today} />
@@ -115,10 +122,15 @@
             title={canReprint ? undefined : texts.reprint.nonePrintable}
             onclick={onReprint}>{texts.reprint.open}</button
           >
-          <!-- On a date that is not today the button is muted, and the shell asks before the batch. -->
+          <!-- On a date ahead of today the button is muted, and the shell asks before the batch. -->
           <button
-            class={day === today ? "primary" : "muted"}
-            title={day === today ? undefined : texts.day.newBatchNotToday(formatShortDay(day))}
+            class={day === today ? "primary" : day > today ? "muted" : ""}
+            disabled={locked}
+            title={locked
+              ? texts.day.lockedTitle
+              : day > today
+                ? texts.day.newBatchNotToday(formatShortDay(day))
+                : undefined}
             onclick={onNewBatch}>{texts.day.newBatch}</button
           >
         {/if}
@@ -177,14 +189,19 @@
           </span>
           {#if i === 0 && !access.dateLocked && !access.archived}
             <span class="grow"></span>
-            <button onclick={() => onAmend(batch)}>{texts.day.amend}</button>
-            <button onclick={() => onRevert(batch)}>{texts.day.revert}</button>
+            <button disabled={locked} title={locked ? texts.day.lockedTitle : undefined} onclick={() => onAmend(batch)}
+              >{texts.day.amend}</button
+            >
+            <button disabled={locked} title={locked ? texts.day.lockedTitle : undefined} onclick={() => onRevert(batch)}
+              >{texts.day.revert}</button
+            >
           {/if}
         </div>
         {#each batch.pdfs as pdf (pdf.group)}
           <GroupPdfRow
             {batch}
             {pdf}
+            {locked}
             {onPrint}
             {onOpenOutput}
             {onUnsend}
@@ -199,11 +216,44 @@
   {#if overview && overview.totals.orders > 0}
     <ReadSaved earlier={shownCheck?.found ?? null} error={shownCheck?.error ?? null} {checking} onCheck={check} />
   {/if}
+</div>
+
+  {#if switchable}
+    <label class="mode" class:off={!locked}>
+      <Switch on={locked} neutral label={texts.day.readOnly} onToggle={() => (access.edited = locked ? day : null)} />
+      {#if !locked}<Icon name="warning" />{/if}
+      <span>{locked ? texts.day.readOnly : texts.day.editMode}</span>
+    </label>
+  {/if}
 </main>
 
 <style>
+  /* The page fills the screen's height, so the switch of a short past date stands at its foot, and that
+     of a long one after everything else. */
   main {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 100%;
     padding: 1rem;
+  }
+
+  .page {
+    flex: 1 0 auto;
+  }
+
+  .mode {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--gap-group);
+    padding-top: var(--gap);
+    border-top: 1px solid var(--border);
+    font-weight: 600;
+  }
+
+  .mode.off {
+    color: var(--warn);
   }
 
   .bar {

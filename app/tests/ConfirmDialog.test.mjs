@@ -26,14 +26,14 @@ test("a plain question is answered by Enter; a warning by nothing pressed too so
   confirmBox.answer("ok");
   assert.equal(await plain, true);
 
-  confirmBox.ask(texts.day.askNotToday("Tue, 6 Oct 2026", "Wed, 7 Oct 2026", true));
+  confirmBox.ask(texts.day.askNotToday("Thu, 8 Oct 2026", "Wed, 7 Oct 2026"));
   await tick();
-  assert.ok(screen.getByRole("dialog", { name: "Are you sure? Tue, 6 Oct 2026 is not today." }));
+  assert.ok(screen.getByRole("dialog", { name: "Are you sure? Thu, 8 Oct 2026 is not today." }));
   assert.ok(icon(), "marked as a warning");
   assert.equal(document.activeElement, button(texts.confirmCancel));
   assert.equal(button("Add").classList.contains("primary"), false);
-  assert.equal(document.querySelector("b").textContent, "past day");
-  assert.equal(document.querySelector("p").textContent, "Today is Wed, 7 Oct 2026. This adds the new batch to a past day.");
+  assert.equal(document.querySelector("b").textContent, "future date");
+  assert.equal(document.querySelector("p").textContent, "Today is Wed, 7 Oct 2026. This adds the new batch to a future date.");
   confirmBox.answer("cancel");
 });
 
@@ -42,7 +42,7 @@ test("what deletes, throws away or goes to another day warns; what changes nothi
   const day = texts.day;
   assert.deepEqual(
     [
-      day.askNotToday("a", "b", false),
+      day.askNotToday("a", "b"),
       day.askRevert(2, 3),
       day.askDiscardDraft,
       texts.archive.ask("all", 1, "a", 1, "1 MB"),

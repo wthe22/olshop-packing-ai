@@ -14,6 +14,7 @@ import { Shell, backend } from "./shellKit.mjs";
 
 const { default: ReprintScreen } = await import("../src/lib/ReprintScreen.svelte");
 const { texts } = await import("../src/texts.ts");
+const { access } = await import("../src/lib/readOnly.svelte.ts");
 
 const DAY = "2026-10-07";
 const BYTES = new Uint8Array([37, 80, 68, 70]).buffer;
@@ -45,8 +46,10 @@ const orders = [
   order(5, 5, "2610030000EFGH", "JY 0000 0099 99"),
 ];
 
-// The screen open on the date; every command the back end was asked, but the ones that only listen.
-function opened(extra = {}, today = "2026-10-08") {
+// The screen open on the date, a past one with **Read only** off unless `locked`; every command the back end
+// was asked, but the ones that only listen.
+function opened(extra = {}, today = "2026-10-08", locked = false) {
+  access.edited = locked ? null : DAY;
   const calls = useBackend({
     ...backend(),
     day_overview: () => overview,
@@ -109,6 +112,14 @@ test("the date's PDFs that can be printed are listed by batch, and one is picked
   assert.equal(document.activeElement, finder());
   assert.ok(screen.getByText(words.left(0)));
   assert.ok(button(words.add).disabled && button(words.print).disabled);
+});
+
+test("a past date that is read only lists no PDF that would have to be made again", () => {
+  opened({}, "2026-10-08", true);
+  assert.deepEqual(
+    screen.getAllByRole("button", { name: /^\d-/ }).map((item) => item.textContent),
+    ["2-A Sepatu 35"],
+  );
 });
 
 test("the title says how far the date is from today", () => {

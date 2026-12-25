@@ -1,6 +1,6 @@
 // Read-only mode (start.md, *Read-only*): chosen at start; the screens
 // offer nothing that writes, and the back end refuses a write. An archived date offers nothing that
-// needs its PDFs.
+// needs its PDFs. A past date opens read only too, until the switch at the foot of its page is off.
 
 class Access {
   readOnly = $state(false);
@@ -8,6 +8,13 @@ class Access {
   date = $state(false);
   // The open date is archived: its PDFs were removed, so nothing that needs one is offered.
   archived = $state(false);
+  // The past date the owner switched **Read only** off for, until a date is opened again. Never stored.
+  edited = $state<string | null>(null);
+
+  // A past date as it opens: what would change it, or make a PDF of it again, is greyed.
+  pastLocked(day: string, today: string): boolean {
+    return day < today && this.edited !== day;
+  }
 
   // Nothing of the open date is written.
   get dateLocked(): boolean {

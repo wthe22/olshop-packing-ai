@@ -20,7 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [A past date, read only](#a-past-date-read-only) | 0.12 | 1 | looks | Drawn 2026-12-24 over the running program at *"try to design the drawing first"*, not built; look 1, 2026-12-25: the switch at the bottom; three questions open |
+| [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 2 | wish | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; waits for the owner's try of it |
@@ -77,6 +77,18 @@ Drawn over alpha.5 with made-up data, none built.
 The switch moves from its line under the date to a bar of its own at the bottom of the screen, which stays there
 when the list scrolls (the bar is the agent's choice). What it gives up: on a tall window it stands far from the
 buttons it greys, which are at the top. One moved control, so no reviewer.
+
+**Look 2** (2026-12-25, words), the owner's words: *"sure. but the text should say edit mode read only is off. and
+should scroll to the bottom to find that button (for long day records)"*. The bar pinned in look 1 was the wrong
+reading of *at the bottom*: the switch is the end of the page, at the window's foot only when the date is short.
+Off, it reads *Edit mode: read only is off* (the owner's words, the colon the agent's). *"sure"* took the three
+open points as drawn: **Print** works and notes no *Sent*; a date is read only again at every opening;
+**+ New batch** asks nothing more with the switch off. Built in alpha.6.
+
+The reviewer's pass on the built screen, FIX FIRST: the grey buttons' tooltip now says where the switch is. Kept
+as approved: the amber triangle of the off line; the **Printed** tick locked while **Print** works. Not taken
+without the owner: a mark by the date's title while read only is off, as the switch at the end is out of view
+from the top. The missing PDF of a row and its muted buttons are as before this change.
 
 ## Reprint
 

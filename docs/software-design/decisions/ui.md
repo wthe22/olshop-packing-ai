@@ -108,7 +108,9 @@ a day is a past day").
 **Decision.** On a date that is not today, the Day screen's **+ New batch** is muted and asks, under a
 warning icon, *Are you sure? Wed, 7 Oct 2026 is not today.* — *Today is Mon, 23 Nov 2026. This adds the new batch
 to a **past day**.* [Add] [Cancel], Enter answering **Cancel** (R-UI-48, R-UI-51). *(Until 0.12.0-alpha.4: "Add a
-new batch to Wed, 7 Oct 2026?", with **Add** standing out and answered by Enter.)*
+new batch to Wed, 7 Oct 2026?", with **Add** standing out and answered by Enter.)* Since 0.12.0-alpha.6 a past
+date opens read only ([Day](../ui/day.md)), so only a date ahead of today is asked about
+([UI log](../../development/ui-log.md#a-past-date-read-only)).
 New batch, Repeated orders and Sort show the open date over their bar, as large as the Day screen's title,
 with *today*, or how long ago it is as a warning, *⚠ 2 days ago* in amber (R-UI-49; until 0.12.0-alpha.4 *not
 today*).

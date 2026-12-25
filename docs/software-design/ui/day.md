@@ -38,7 +38,7 @@ The start screen: what has been saved on the open date, for every account, and t
   the one Chrome shows: printer, pages, copies, paper size, scale, margins, two-sided
   ([D-APP-26](../decisions/app-features.md)).
 - **Sent hh:mm** stands before the tick of a group PDF (in a small window before its counts) from the moment
-  its **Print** opens the preview: the
+  its **Print** opens the preview (not on a past date that is read only): the
   group's `press_print_time` in `day.toml`. The preview does not tell the app whether Print or Cancel was
   pressed, so its ✕ takes the mark back, without a question, when the print was cancelled or failed.
 - **The printed tick** beside each group PDF, as large as **Open**, is the second check: the labels came out
@@ -82,7 +82,7 @@ The start screen: what has been saved on the open date, for every account, and t
   | The output PDF | The row shows |
   |---|---|
   | is in the folder | **Print** and **Open** as usual |
-  | is gone, every input PDF it is made from is there | **Print** and **Open** greyed, like **+ New batch** on a past date; pressing makes it again (tooltip *`<file>` is not in the folder: Open and Print make it again.*) |
+  | is gone, every input PDF it is made from is there | **Print** and **Open** greyed; pressing makes it again (tooltip *`<file>` is not in the folder: Open and Print make it again.*). On a past date that is read only they are off (*… turn Read only off to make it again.*) |
   | is gone, an input PDF it is made from is gone or changed (the date still has other inputs) | *⚠ missing*, no button |
   | is gone, the date holds no input PDF (cleaned up) | *PDF deleted*, no button |
 
@@ -145,9 +145,18 @@ The start screen: what has been saved on the open date, for every account, and t
 - **A date with Output PDFs deleted** ([cleanup](../app/archive.md#a-date-with-output-pdfs-deleted)) has no
   line either: its rows follow the table above, and everything else is as on any date.
 - A date with nothing saved shows "Nothing saved on this date yet." and **New batch**.
-- **+ New batch** saves into the open date. On a date that is not today it is muted (its tooltip says why) and
-  asks first, as a [warning](README.md#questions-waits-and-how-things-are-written): "⚠ Are you sure? Wed, 7
-  Oct 2026 is not today." — "Today is Mon, 23 Nov 2026. This adds the new batch to a **past day**." [Add]
-  [Cancel], Enter answering **Cancel** ([D-UI-15](../decisions/ui.md)).
+- **A past date opens read only.** A switch, **Read only**, is the last thing of the page: at the window's foot
+  when the date is short, after the last card when it is long, so it is not switched off in passing. While it
+  is on, **+ New batch**, **Amend**, **Revert**, the **Printed** ticks and *Sent*'s ✕ are off (tooltip *Read
+  only is on: its switch is at the bottom of the page*), and a PDF that is not in the folder is not made again; its **Print** and **Open** are off, and
+  [Reprint](reprint.md) does not list it. **Open**, **Print** (which then notes no *Sent*), **Reprint**, the
+  summaries and **Check** work. Off, the line reads *⚠ Edit mode: read only is off* in amber. Opening a date
+  again switches it on; nothing is stored. A date left open past midnight is a past date from then on. A date
+  that is read only for another reason (read-only mode, the files card) has no switch.
+- **+ New batch** saves into the open date. On a past date it waits for the switch, and then asks nothing. On
+  a date ahead of today it is muted (its tooltip says why) and asks first, as a
+  [warning](README.md#questions-waits-and-how-things-are-written): "⚠ Are you sure? Wed, 7 Oct 2026 is not
+  today." — "Today is Tue, 6 Oct 2026. This adds the new batch to a **future date**." [Add] [Cancel], Enter
+  answering **Cancel** ([D-UI-15](../decisions/ui.md)).
 - After **Save batch**, the new batch is on top with a green line "Batch 3 saved: 3 group PDFs and the
   summary." for a few seconds.

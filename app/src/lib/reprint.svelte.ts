@@ -4,17 +4,22 @@
 
 import * as dayData from "./api/day";
 import { confirmBox } from "./confirm.svelte";
+import { access } from "./readOnly.svelte";
 import { PageFinder } from "./pageFinder.svelte";
 import { pagesOf, withTyped, type PageRange } from "./pageRanges";
 import type { PickGroup } from "./PickList.svelte";
 import type { Shell } from "./shell.svelte";
 import { texts } from "../texts";
 
-type Under = Pick<Shell, "day" | "overview" | "outputs" | "writing" | "waitFor" | "refreshOverview" | "closeOverlay">;
+type Under = Pick<
+  Shell,
+  "day" | "today" | "overview" | "outputs" | "writing" | "waitFor" | "refreshOverview" | "closeOverlay"
+>;
 
-// The group PDFs of a batch that can be printed: there, or made again first.
-export const printable = (batch: dayData.BatchView) =>
-  batch.pdfs.filter((pdf) => pdf.problem === null || pdf.problem === "gone");
+// The group PDFs of a batch that can be printed: there, or made again first, which a date that is read
+// only (`locked`) does not do.
+export const printable = (batch: dayData.BatchView, locked: boolean) =>
+  batch.pdfs.filter((pdf) => pdf.problem === null || (pdf.problem === "gone" && !locked));
 
 const words = texts.reprint;
 
@@ -35,7 +40,10 @@ export class ReprintState {
   }
 
   private batches = $derived.by(() =>
-    (this.shell.overview?.batches ?? []).map((batch) => ({ batch: batch.batch, pdfs: printable(batch) })),
+    (this.shell.overview?.batches ?? []).map((batch) => ({
+      batch: batch.batch,
+      pdfs: printable(batch, access.pastLocked(this.shell.day, this.shell.today)),
+    })),
   );
 
   // The list, a batch over its group PDFs, as on the Day screen.

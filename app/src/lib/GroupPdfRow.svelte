@@ -16,6 +16,7 @@
   let {
     batch,
     pdf,
+    locked,
     onPrint,
     onOpenOutput,
     onUnsend,
@@ -23,6 +24,8 @@
   }: {
     batch: BatchView;
     pdf: GroupPdfView;
+    // A past date that is read only: nothing of the row is changed.
+    locked: boolean;
     onPrint: (file: string, mark: SentMark) => void;
     // At a page: a reminder's.
     onOpenOutput: (file: string, page?: number) => void;
@@ -34,7 +37,7 @@
 
   let open = $state(false);
   // The PDF opens, or is made again first, as the row's *Open*.
-  const opens = $derived(pdf.problem === null || pdf.problem === "gone");
+  const opens = $derived(pdf.problem === null || (pdf.problem === "gone" && !locked));
 </script>
 
 <div class="pdf">
@@ -53,7 +56,8 @@
         {#if pdf.sent && !pdf.printed && !access.dateLocked}
           <button
             class="icon"
-            title={texts.day.unsend(pdf.file)}
+            disabled={locked}
+            title={locked ? texts.day.lockedTitle : texts.day.unsend(pdf.file)}
             aria-label={texts.day.unsend(pdf.file)}
             onclick={() => onUnsend(batch, pdf)}><Icon name="close" size={16} /></button
           >
@@ -63,9 +67,9 @@
         <input
           type="checkbox"
           checked={pdf.printed}
-          disabled={access.dateLocked}
+          disabled={access.dateLocked || locked}
           aria-label={texts.day.printedLabel(pdf.file)}
-          title={texts.day.printedLabel(pdf.file)}
+          title={locked ? texts.day.lockedTitle : texts.day.printedLabel(pdf.file)}
           onchange={async ({ currentTarget }) => {
             await onSetPrinted(batch, pdf, currentTarget.checked);
             // As it is saved: a tick that could not be written does not stay.
@@ -79,6 +83,7 @@
           problem={pdf.problem}
           mark={{ batch: batch.batch, group: pdf.group }}
           printable={true}
+          {locked}
           {onPrint}
           {onOpenOutput}
         />
@@ -299,5 +304,10 @@
   .printed input:checked {
     border-color: var(--ok-solid);
     background-color: var(--ok-solid);
+  }
+
+  /* A tick that cannot be changed is paler than one that can. */
+  .printed input:checked:disabled {
+    opacity: 0.6;
   }
 </style>

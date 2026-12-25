@@ -50,7 +50,7 @@ export const texts = {
   panel: {
     // The head over today's row, then the one over the months of the days before.
     dates: "Dates",
-    past: "Past days",
+    past: "Past dates",
     damaged: "damaged",
     menu: "More",
     openFolder: "Open folder",

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Day screen drawn and pressed: the date's counts, a batch card with its group PDFs, its
 // warnings, errors, left-out copies and inputs missing or changed folded in its foot, Amend and Revert
-// on the newest batch only, and what read-only and an archived date take away. Every press is handed
+// on the newest batch only, and what read-only, an archived date and a past date take away. Every press is handed
 // to the shell, which the test stands in for, but *Check* under the cards, which asks the back end for
 // the date's orders saved before.
 //
@@ -23,6 +23,7 @@ afterEach(() => {
   access.readOnly = false;
   access.date = false;
   access.archived = false;
+  access.edited = null;
 });
 
 const pdf = (group, extra = {}) => ({
@@ -290,9 +291,56 @@ test("a batch with no warnings says none", () => {
   assert.ok(screen.getByText(words.warningsNone));
 });
 
-test("on a date that is not today New batch is muted and says why", () => {
-  draw({ day: "2026-10-06", overview: overview([batch(1)]) });
+test("on a date ahead of today New batch is muted and says why, with no switch", () => {
+  draw({ day: "2026-10-08", overview: overview([batch(1)]) });
   assert.ok(button(words.newBatch).classList.contains("muted"));
+  assert.equal(screen.queryByRole("switch"), null);
+});
+
+test("a past date opens read only: what would change it is off until the switch at the page's foot is", async () => {
+  const reminders = [{ order_id: "580000000000000001", first_page: 5, last_page: 5, notes: "Black, not pink." }];
+  const gone = pdf("JX", { problem: "gone", reminders });
+  const sent = pdf("SN", { sent: "09:14" });
+  draw({ day: "2026-10-06", overview: overview([batch(1, { pdfs: [sent, gone] })]) });
+  const off = () => [
+    button(words.newBatch),
+    button(words.amend),
+    button(words.revert),
+    button(words.unsend("1-SN.pdf")),
+    screen.getByRole("checkbox", { name: words.printedLabel("1-SN.pdf") }),
+  ];
+  assert.deepEqual(off().map((item) => [item.disabled, item.title]), off().map(() => [true, words.lockedTitle]));
+  const again = () => screen.getAllByTitle(words.goneLocked("1-JX.pdf"));
+  assert.deepEqual(again().map((item) => [item.textContent, item.disabled]), [
+    [words.print, true],
+    [words.open, true],
+  ]);
+  assert.equal(screen.getByText("page 5").tagName, "SPAN", "no link that would make the PDF again");
+  assert.equal(button(texts.reprint.open).disabled, false, "the other PDF can be reprinted");
+  assert.equal(screen.getAllByRole("button", { name: words.print })[0].disabled, false, "Print still prints");
+
+  const turn = screen.getByRole("switch", { name: words.readOnly });
+  assert.equal(turn.getAttribute("aria-checked"), "true");
+  const card = screen.getByText(words.batch(1)).closest("section");
+  assert.ok(card.compareDocumentPosition(turn) & Node.DOCUMENT_POSITION_FOLLOWING, "after the batches");
+  await fireEvent.click(turn);
+  assert.equal(turn.getAttribute("aria-checked"), "false");
+  assert.ok(screen.getByText(words.editMode));
+  assert.deepEqual(off().map((item) => item.disabled), off().map(() => false));
+  assert.equal(button(words.newBatch).classList.contains("muted"), false);
+  assert.equal(button(words.newBatch).title, "");
+  assert.deepEqual(
+    screen.getAllByTitle(words.notInFolder("1-JX.pdf")).map((item) => item.disabled),
+    [false, false],
+  );
+
+  await fireEvent.click(turn);
+  assert.equal(button(words.amend).disabled, true, "on again");
+});
+
+test("a past date with nothing to make again has no PDF to reprint while read only", () => {
+  draw({ day: "2026-10-06", overview: overview([batch(1, { pdfs: [pdf("SN", { problem: "gone" })] })]) });
+  assert.equal(button(texts.reprint.open).disabled, true);
 });
 
 test("read-only: no New batch, no Amend or Revert, the Printed tick is off, and the line says why", () => {
@@ -301,6 +349,9 @@ test("read-only: no New batch, no Amend or Revert, the Printed tick is off, and 
   assert.equal(screen.queryByRole("button", { name: words.newBatch }), null);
   assert.equal(screen.queryByRole("button", { name: words.amend }), null);
   assert.equal(screen.getByRole("checkbox", { name: words.printedLabel("1-SN.pdf") }).disabled, true);
+  cleanup();
+  draw({ day: "2026-10-06", overview: overview([batch(1)]) });
+  assert.equal(screen.queryByRole("switch"), null, "a past date: nothing to switch off");
 });
 
 test("an archived date offers no New batch and says it is archived", () => {

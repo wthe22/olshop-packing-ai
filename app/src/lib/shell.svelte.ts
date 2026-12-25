@@ -232,6 +232,7 @@ export class Shell {
     this.unfinished.set(choice.unfinished);
     this.migration = choice.migration ?? null;
     this.migrationLeft = false;
+    access.edited = null;
     access.readOnly = choice.read_only;
     await this.continueStart();
   };
@@ -288,11 +289,12 @@ export class Shell {
     return true;
   };
 
-  // *New batch*; on a date that is not today, only when the owner says so.
+  // *New batch*; on a date ahead of today, only when the owner says so. A past date offers it only
+  // with **Read only** off, which is the owner's say.
   startBatch = async () => {
-    if (this.day !== this.today) {
+    if (this.day > this.today) {
       const [day, today] = [formatDay(this.day), formatDay(this.today)];
-      if (!(await confirmBox.ask(texts.day.askNotToday(day, today, this.day < this.today)))) return;
+      if (!(await confirmBox.ask(texts.day.askNotToday(day, today)))) return;
     }
     this.error = null;
     this.savedMessage = null;
@@ -365,6 +367,7 @@ export class Shell {
     if (!(await this.leaveBatch())) return;
     if (this.busy && date !== this.day) await batch.cancelRead();
     this.error = null;
+    access.edited = null;
     this.day = date;
     this.overlay = null;
     this.screen = "day";

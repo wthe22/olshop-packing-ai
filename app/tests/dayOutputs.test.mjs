@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { useBackend } from "./backend.mjs";
 import { Shell, backend } from "./shellKit.mjs";
 import { texts } from "../src/texts.ts";
+import { access } from "../src/lib/readOnly.svelte.ts";
 
 const BYTES = new Uint8Array([37, 80, 68, 70]).buffer;
 const NOT_KEPT = ["page 3 of labels_1.pdf is in no output."];
@@ -78,4 +79,16 @@ test("the Sent mark's ✕ takes it back in place; a failed write is shown and ke
   await failing.shell.outputs.unsend({ batch: 1, pdfs: [kept] }, kept);
   assert.equal(kept.sent, "09:14");
   assert.equal(failing.shell.error, "the batch is gone");
+});
+
+test("a print on a past date that is read only marks nothing Sent; with the switch off it does", async () => {
+  const { shell, previews, sent } = printing();
+  shell.today = "2026-10-08";
+  await shell.outputs.print("2026-10-07", "1-A Sepatu x2.pdf", { batch: 1, group: "A" });
+  assert.deepEqual([previews.length, sent()], [1, []]);
+
+  access.edited = "2026-10-07";
+  await shell.outputs.print("2026-10-07", "1-A Sepatu x2.pdf", { batch: 1, group: "A" });
+  assert.deepEqual(sent(), [{ day: "2026-10-07", batch: 1, group: "A", sent: true }]);
+  access.edited = null;
 });

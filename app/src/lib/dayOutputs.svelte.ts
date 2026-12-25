@@ -7,6 +7,7 @@ import * as dayData from "./api/day";
 import type { Shell } from "./shell.svelte";
 import { printPdf } from "./printPdf";
 import { togglePrinted } from "./printed";
+import { access } from "./readOnly.svelte";
 import { texts } from "../texts";
 
 // The label group a **Print** marks *Sent*.
@@ -25,7 +26,8 @@ export class DayOutputs {
     this.shell = shell;
   }
 
-  // **Print** output `file` of `day`. *Sent* is written once the preview is open.
+  // **Print** output `file` of `day`. *Sent* is written once the preview is open, but not on a past date
+  // that is read only: printing changes nothing of it.
   print = async (day: string, file: string, mark: SentMark) => {
     this.shell.error = null;
     const ready = await this.shell.waitFor(texts.day.writingAgain(file), () =>
@@ -37,7 +39,7 @@ export class DayOutputs {
     } else {
       try {
         await this.preview(await dayData.outputPdf(day, file));
-        await dayData.setSent(day, mark.batch, mark.group, true);
+        if (!access.pastLocked(day, this.shell.today)) await dayData.setSent(day, mark.batch, mark.group, true);
       } catch (e) {
         this.shell.error = String(e);
       }

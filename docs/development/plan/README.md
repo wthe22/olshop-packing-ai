@@ -7,9 +7,17 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-24)
+## Status (2026-12-25)
 
-- **Handoff of 2026-12-24 (latest) — Reprint and small changes, v0.12.0-alpha.4; a past day told from today,
+- **Handoff of 2026-12-25 (latest) — a past date opens read only, v0.12.0-alpha.6**, built on the PC
+  (`var/Packing.exe`), and merged into `main` at the owner's *"merge all branch to main"*: a fix for the
+  release starts from the tag `v0.11.0`. At the owner's *"how about if past dates are
+  read only by default?"*: **+ New batch**, **Amend**, **Revert** and the **Printed** ticks of a past date wait until
+  **Read only**, at the end of its page, is switched off; no stored file changes
+  ([UI log](../ui-log.md#a-past-date-read-only)). What to try: a past date, the grey buttons; scroll to the end,
+  switch off; **Print** on a locked date leaves no *Sent*. One thing is not decided: whether the date's title
+  should also show that read only is off, as the switch is out of view from the top. Where to answer: in chat.
+- **Handoff of 2026-12-24 — Reprint and small changes, v0.12.0-alpha.4; a past day told from today,
   v0.12.0-alpha.5**, on branch `claude/confident-cray-3cctc0`; `main` stays the release. At the owner's *"i want
   to build reprint feature, v0.12"*: **Reprint** on the Day screen, the pages of a group PDF typed as chips and
   printed until none is left, and a page found by an ID on its label and looked at

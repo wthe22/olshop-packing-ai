@@ -30,12 +30,17 @@ export const dayTexts = {
   ],
   nothing: "Nothing saved on this date yet.",
   newBatch: "+ New batch",
-  // *New batch* on a date that is not today is muted, and asks before the batch starts.
+  // A past date opens read only (`texts.day.readOnly` beside its switch): with the switch off its line
+  // says so, and what is greyed says why.
+  editMode: "Edit mode: read only is off",
+  lockedTitle: "Read only is on: its switch is at the bottom of the page",
+  goneLocked: (file: string) => `${file} is not in the folder: turn Read only off to make it again.`,
+  // *New batch* on a date ahead of today is muted, and asks before the batch starts.
   newBatchNotToday: (day: string) => `${day} is not today: a new batch is saved into ${day}`,
-  askNotToday: (day: string, today: string, past: boolean): Question => ({
+  askNotToday: (day: string, today: string): Question => ({
     title: `Are you sure? ${day} is not today.`,
-    body: `Today is ${today}. This adds the new batch to a ${past ? "past" : "future"} day.`,
-    bold: past ? "past day" : "future day",
+    body: `Today is ${today}. This adds the new batch to a future date.`,
+    bold: "future date",
     warning: true,
     ok: "Add",
   }),

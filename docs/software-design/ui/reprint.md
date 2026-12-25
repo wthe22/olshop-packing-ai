@@ -96,4 +96,5 @@ looks at it and adds it; presses **Print**, looks at the paper, takes off what c
   done.
 - **The button** stands in the Day screen's bar, as printing errors are rare and a row's room is for daily use.
   It is off while no group PDF of the date can be printed, and is not there where **Print** is not: in
-  read-only mode, on a date made read only, and on a date with all PDFs deleted.
+  read-only mode, on a date made read only, and on a date with all PDFs deleted. On a past date whose
+  [**Read only**](day.md) is on it works, but lists no PDF that would have to be made again.

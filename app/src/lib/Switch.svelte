@@ -1,11 +1,13 @@
 <script lang="ts">
   // A switch: a pill with a knob, the accent when on. A Sort rule's card head (offered on New batch or
-  // not) and a label profile's form (enabled or not) put it on top, its state in words beside it.
+  // not) and a label profile's form (enabled or not) put it on top, its state in words beside it. A past
+  // date's **Read only** is `neutral`: on is how the date is, not something to look at.
   let {
     on,
     label,
     title,
     disabled = false,
+    neutral = false,
     onToggle,
   }: {
     on: boolean;
@@ -14,6 +16,7 @@
     // The tooltip; the label when none.
     title?: string;
     disabled?: boolean;
+    neutral?: boolean;
     onToggle: () => void;
   } = $props();
 </script>
@@ -21,6 +24,7 @@
 <button
   type="button"
   class="switch"
+  class:neutral
   role="switch"
   aria-checked={on}
   aria-label={label}
@@ -46,6 +50,16 @@
   .switch[aria-checked="true"]:hover:not(:disabled) {
     border-color: var(--accent);
     background: var(--accent);
+  }
+
+  .switch.neutral[aria-checked="true"],
+  .switch.neutral[aria-checked="true"]:hover:not(:disabled) {
+    border-color: var(--text-muted);
+    background: var(--text-muted);
+  }
+
+  .switch.neutral .knob {
+    background: var(--surface);
   }
 
   .switch:hover:not(:disabled) {

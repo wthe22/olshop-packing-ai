@@ -10,6 +10,7 @@ import { useBackend, emitEvent } from "./backend.mjs";
 import { Shell, backend, overview, read } from "./shellKit.mjs";
 import { answerQuestions } from "./answers.mjs";
 import { texts } from "../src/texts.ts";
+import { access } from "../src/lib/readOnly.svelte.ts";
 
 test("starting the shell loads the folder, today and the day's overview", async () => {
   const calls = useBackend(
@@ -130,12 +131,12 @@ test("a new batch goes New batch → Plan → Save → the day screen", async ()
   assert.equal(calls.some((call) => call.command === "discard_draft"), false);
 });
 
-test("New batch on a date that is not today asks first; a no stays on the Day screen", async () => {
+test("New batch on a date ahead of today asks first; a no stays on the Day screen", async () => {
   useBackend(backend());
   const answers = [false, true];
   const asked = answerQuestions(() => answers.shift());
   const shell = new Shell();
-  shell.today = "2026-10-08";
+  shell.today = "2026-10-06";
   shell.day = "2026-10-07";
 
   await shell.startBatch();
@@ -144,13 +145,13 @@ test("New batch on a date that is not today asks first; a no stays on the Day sc
   assert.equal(shell.screen, "new-batch", "yes: the batch starts on the open date");
   assert.equal(shell.day, "2026-10-07");
   assert.deepEqual(asked, [
-    texts.day.askNotToday("Wed, 7 Oct 2026", "Thu, 8 Oct 2026", true),
-    texts.day.askNotToday("Wed, 7 Oct 2026", "Thu, 8 Oct 2026", true),
+    texts.day.askNotToday("Wed, 7 Oct 2026", "Tue, 6 Oct 2026"),
+    texts.day.askNotToday("Wed, 7 Oct 2026", "Tue, 6 Oct 2026"),
   ]);
   assert.deepEqual(asked[0], {
     title: "Are you sure? Wed, 7 Oct 2026 is not today.",
-    body: "Today is Thu, 8 Oct 2026. This adds the new batch to a past day.",
-    bold: "past day",
+    body: "Today is Tue, 6 Oct 2026. This adds the new batch to a future date.",
+    bold: "future date",
     warning: true,
     ok: "Add",
   });
@@ -160,6 +161,19 @@ test("New batch on a date that is not today asks first; a no stays on the Day sc
   await shell.startBatch();
   assert.equal(shell.screen, "new-batch");
   assert.equal(asked.length, 2, "today asks nothing");
+
+  // A past date's New batch is offered only with **Read only** off, so it asks nothing; opening a date
+  // locks it again.
+  await shell.cancelBatch();
+  shell.today = "2026-10-08";
+  shell.day = "2026-10-07";
+  access.edited = "2026-10-07";
+  await shell.startBatch();
+  assert.deepEqual([shell.screen, asked.length], ["new-batch", 2]);
+  await shell.cancelBatch();
+  assert.equal(access.pastLocked(shell.day, shell.today), false, "the same opening stays as it was switched");
+  await shell.openDate("2026-10-07");
+  assert.equal(access.pastLocked(shell.day, shell.today), true);
 });
 
 test("leaving an open batch asks before dropping it, and a refused answer stays", async () => {

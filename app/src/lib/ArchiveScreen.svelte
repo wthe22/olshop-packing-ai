@@ -221,10 +221,14 @@
     border-collapse: collapse;
   }
 
-  /* The column heads of the Plan screen. */
+  /* The column heads of the Plan screen. They stay in view while the dates scroll, above the overlay's
+     top padding, so no row shows over them; their line is a shadow, which goes with them. */
   th {
+    position: sticky;
+    top: -1rem;
+    z-index: 1;
     padding: 0.4rem 0.4rem;
-    border-bottom: 1px solid var(--border);
+    box-shadow: inset 0 -1px var(--border);
     background: var(--surface-2);
     color: var(--text-muted);
     font-size: 0.78rem;
