@@ -3,20 +3,25 @@
 // order they were added, or rejects with the message to show.
 
 import { invoke } from "@tauri-apps/api/core";
-import type { PrintedAt } from "./search";
+import type { SearchRow } from "./search";
 
 export interface Reminder {
   order_id: string;
   // `2026-10-07T14:26:00+07:00`; `null` when it was made by a version that kept none.
   create_time: string | null;
+  // The last date its order is looked for on, `2026-10-14`; `null` with no `create_time`.
+  until: string | null;
   notes: string;
   place: ReminderPlace;
 }
 
-// Where the order is: printed on a date (`at` is `null` when that date's files cannot be read now),
-// not found, or not on its date any more, which the page looks for.
+// A found order: what Search shows of it, and whether its group PDF is ticked *Printed*.
+export type ReminderOrder = SearchRow & { printed: boolean };
+
+// Where the order is: printed on a date (`order` is `null` when that date's files cannot be read
+// now), not found, or not on its date any more, which the page looks for.
 export type ReminderPlace =
-  | { kind: "found"; day: string; at: PrintedAt | null }
+  | { kind: "found"; day: string; order: ReminderOrder | null }
   | { kind: "not_found" }
   | { kind: "not_there" };
 
@@ -30,7 +35,8 @@ export const reminderAdd = (orderId: string, notes: string): Promise<Reminder[]>
 export const reminderSetNotes = (orderId: string, notes: string): Promise<Reminder[]> =>
   invoke("reminder_set_notes", { orderId, notes });
 
-export const reminderDelete = (orderId: string): Promise<Reminder[]> => invoke("reminder_delete", { orderId });
+// **Delete**, one reminder or the ticked ones.
+export const reminderDelete = (orderIds: string[]): Promise<Reminder[]> => invoke("reminder_delete", { orderIds });
 
 // Look for the orders of these reminders on the dates each is for, newest first.
 export const remindersLook = (orderIds: string[]): Promise<Reminder[]> => invoke("reminders_look", { orderIds });

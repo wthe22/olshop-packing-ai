@@ -29,6 +29,8 @@ pub struct FoundOrder {
     pub group_name: String,
     /// The group PDF that holds it.
     pub file: String,
+    /// That group PDF is ticked *Printed*.
+    pub ticked: bool,
     /// The pages it fills in that group PDF, counted from 1.
     pub file_pages: RangeInclusive<u16>,
     /// The name its input had when it was chosen.
@@ -188,6 +190,7 @@ fn found(date: Date, batch: BatchId, live: &LiveBatch) -> Vec<FoundOrder> {
                 .find(|output| output.group.as_deref() == Some(order.group.as_str()))
                 .map_or_else(String::new, |output| output.file.clone()),
             file_pages,
+            ticked: live.printed.contains(&order.group),
             input: saved
                 .inputs
                 .iter()

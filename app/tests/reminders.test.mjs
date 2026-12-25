@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Reminders page drawn and pressed: an order added and looked for, one listed already named, notes
-// typed in their line, a line deleted, where each order's label is, what its date and **Open** open, the
-// lines sorted by each head, an order gone from its date looked for as the page opens, answers that overlap, and read-only. The back
+// typed in their line, a line deleted and several at once, whether each order is printed and where, its
+// items folded, what its date and **Open** open, the lines sorted by each head, an order gone from its date looked for as the page opens, answers that overlap, and read-only. The back
 // end is faked; nothing is written.
 //
 // Run in `app/`: `npm test`.
@@ -24,11 +24,17 @@ const TWO = "JY0000001234";
 const NOT_FOUND = { kind: "not_found" };
 
 const MADE = "2026-10-06T14:26:00+07:00";
-const line = (order_id, notes, place = NOT_FOUND, create_time = MADE) => ({ order_id, create_time, notes, place });
+const line = (order_id, notes, place = NOT_FOUND, create_time = MADE, until = "2026-10-13") => ({
+  order_id,
+  create_time,
+  until,
+  notes,
+  place,
+});
 const found = (extra = {}) => ({
   kind: "found",
   day: "2026-10-07",
-  at: {
+  order: {
     day: "2026-10-07",
     batch_time: "10:05",
     group: "3-A",
@@ -40,6 +46,19 @@ const found = (extra = {}) => ({
     opens_input: false,
     stored_input: "3 Input 01 0123456789ab.pdf",
     input_first_page: 12,
+    order_id: ONE,
+    account: "Toko A",
+    shop: "Toko Contoh",
+    courier: "J&T Express",
+    tracking_id: TWO,
+    items: [
+      { name: "Sepatu Anak", variant: "Hitam", quantity: 1, sku: "SEP-01" },
+      { name: "Kaos Kaki", variant: "", quantity: 2, sku: null },
+    ],
+    ship_by: "2026-10-08",
+    total_quantity: 3,
+    input: "labels.pdf",
+    printed: true,
     ...extra,
   },
 });
@@ -54,6 +73,7 @@ function draw(commands) {
       refreshOverview: note("day"),
       refreshPlan: note("plan"),
       openDate: note("date"),
+      today: "2026-10-09",
       outputs: { view: note("view") },
     },
   });
@@ -65,14 +85,14 @@ const enter = (label, at = 0) => fireEvent.keyDown(screen.getAllByLabelText(labe
 const press = (name) => fireEvent.click(screen.getByRole("button", { name }));
 const said = (element) => element?.textContent.replace(/\s+/g, " ").trim() ?? "";
 const list = () => [...document.querySelectorAll(".reminder")];
-// Each line's Order ID, when and where its label is, and its notes.
+// Each line's Order ID, where and when its label is, and its notes.
 const rows = () =>
   list().map((one) => [
     said(one.querySelector(".order")),
-    `${said(one.querySelector(".found"))} ${said(one.querySelector(".label"))}`.trim(),
+    `${said(one.querySelector(".label"))} ${said(one.querySelector(".found"))}`.trim(),
     one.querySelector("textarea")?.value ?? said(one.querySelector(".notes")),
   ]);
-const FOUND_AT = "Wed 7 Oct 10:05 3-A Sepatu pages 5–6";
+const FOUND_AT = "3-A Sepatu pages 5–6 found Wed 7 Oct 10:05";
 
 let asked;
 beforeEach(() => {
@@ -206,17 +226,17 @@ test("Delete asks once, then the line is gone", async () => {
   yes = true;
   await press(words.deleteOne(ONE));
   await screen.findByText(words.none);
-  assert.deepEqual(calls[1], { command: "reminder_delete", args: { orderId: ONE } });
+  assert.deepEqual(calls[1], { command: "reminder_delete", args: { orderIds: [ONE] } });
 });
 
 test("the date opens that date and Open its PDF, the input PDF when the group PDF is gone", async () => {
-  const place = [found(), found({ opens_input: true }), found({ archived: true }), { ...found(), at: null }];
+  const place = [found(), found({ opens_input: true }), found({ archived: true }), { ...found(), order: null }];
   const { pressed } = draw({ reminders_list: () => place.map((one, at) => line(`${ONE}${at}`, "", one)) });
   await screen.findByText(`${ONE}0`);
   await fireEvent.click(screen.getAllByTitle(words.openDate("2026-10-07"))[3]);
   const opens = screen.getAllByRole("button", { name: texts.search.open });
   assert.equal(opens.length, 2, "nothing to open on a date with no PDF, or whose files do not read");
-  assert.equal(opens[1].title, texts.search.openInput("3 Input 01 0123456789ab.pdf"));
+  assert.equal(opens[1].title, texts.search.openInput("labels.pdf"), "named as Search names it");
   await fireEvent.click(opens[0]);
   await fireEvent.click(opens[1]);
   assert.deepEqual(pressed, [
@@ -225,8 +245,8 @@ test("the date opens that date and Open its PDF, the input PDF when the group PD
     ["view", "2026-10-07", "3 Input 01 0123456789ab.pdf", 12],
   ]);
   assert.equal(rows()[2][1], FOUND_AT, "the page is still said once its PDF is deleted");
-  assert.equal(said(list()[2].querySelector(".tool")), texts.day.deleted);
-  assert.equal(rows()[3][1], "Wed 7 Oct", "no time when its files do not read");
+  assert.equal(said(list()[2].querySelector(".tools")), `${texts.day.deleted} ${words.delete}`);
+  assert.equal(rows()[3][1], "found Wed 7 Oct", "no time when its files do not read");
 });
 
 test("each head sorts the lines, and turns them around when it is pressed again", async () => {
@@ -242,7 +262,7 @@ test("each head sorts the lines, and turns them around when it is pressed again"
   });
   await screen.findByText("jy0000001234");
   const order = () => rows().map(([id]) => id.slice(-4));
-  screen.getByText(words.count(5, 2));
+  screen.getByText(words.count(5, 0, 2, 0));
   assert.deepEqual(order(), ["1233", "1234", "0002", "0001", "0003"], "not found first, then the newest date");
   const head = (label) => screen.getByRole("button", { name: label });
   await fireEvent.click(head(words.found));
@@ -253,8 +273,75 @@ test("each head sorts the lines, and turns them around when it is pressed again"
   assert.deepEqual(order(), ["0001", "1233", "0002", "0003", "1234"]);
   await fireEvent.click(head(words.orderId));
   assert.deepEqual(order(), ["0001", "0002", "0003", "1233", "1234"]);
-  assert.equal(said(list()[0].querySelector(".muted")), "Wed 7 Oct 07:00");
-  assert.equal(said(list()[4].querySelector(".muted")), "", "made by a version that kept no time");
+  assert.equal(said(list()[0].querySelector(".made")), `${words.createdAt} Wed 7 Oct 07:00`);
+  assert.equal(list()[4].querySelector(".made"), null, "made by a version that kept no time");
+});
+
+test("found and not printed stands first; one past its last date says it is not looked for", async () => {
+  draw({
+    reminders_list: () => [
+      line("580000000000000001", "", found()),
+      line("580000000000000002", "", NOT_FOUND, "2026-10-01T09:00:00+07:00", "2026-10-08"),
+      line("580000000000000003", "", NOT_FOUND, MADE, "2026-10-09"),
+      line("580000000000000004", "", found({ printed: false })),
+    ],
+  });
+  await screen.findByText("580000000000000004");
+  assert.deepEqual(
+    rows().map(([id]) => id.slice(-1)),
+    ["4", "3", "2", "1"],
+  );
+  screen.getByText(words.count(4, 1, 1, 1));
+  const state = list().map((one) => `${said(one.querySelector(".state"))} ${said(one.querySelector(".until"))}`.trim());
+  assert.deepEqual(state, [
+    words.notPrinted,
+    `${words.notFound} ${words.lookingUntil("Fri 9 Oct")}`,
+    `${words.stopped} ${words.notFoundBy("Thu 8 Oct")}`,
+    words.printed,
+  ]);
+});
+
+test("a found order says what Search says of it, its items folded until opened", async () => {
+  draw({ reminders_list: () => [line(ONE, "", found())] });
+  await screen.findByText(ONE);
+  assert.equal(
+    said(list()[0].querySelector(".about")),
+    `${ONE} Toko Contoh J&T Express ${TWO} ${words.shipBy("Thu 8 Oct")}`,
+  );
+  assert.equal(screen.queryByText("Sepatu Anak"), null);
+  const fold = screen.getByRole("button", { name: words.items(2) });
+  await fireEvent.click(fold);
+  screen.getByText("Sepatu Anak");
+  screen.getByText("SEP-01");
+  screen.getByText(texts.search.total);
+  await fireEvent.click(fold);
+  assert.equal(screen.queryByText("Sepatu Anak"), null);
+});
+
+test("lines ticked are deleted together, asked once; Shift ticks the ones between", async () => {
+  const ids = ["580000000000000001", "580000000000000002", "580000000000000003"];
+  const { calls } = draw({
+    reminders_list: () => ids.map((id) => line(id, "")),
+    reminder_delete: () => [],
+  });
+  await screen.findByText(ids[0]);
+  const tick = (id, shiftKey = false) =>
+    fireEvent.click(screen.getByRole("checkbox", { name: words.tickOne(id) }), { shiftKey });
+  const all = screen.getByRole("checkbox", { name: words.tickAll });
+  await tick(ids[0]);
+  screen.getByText(words.selected(1));
+  assert.ok(all.indeterminate);
+  await tick(ids[2], true);
+  screen.getByText(words.selected(3));
+  assert.ok(all.checked);
+  await fireEvent.click(all);
+  assert.equal(screen.queryByText(words.selected(3)), null);
+  await tick(ids[0]);
+  await tick(ids[1]);
+  await press(words.delete);
+  await screen.findByText(words.none);
+  assert.deepEqual(asked, [words.askDeleteMany(2)]);
+  assert.deepEqual(calls[1], { command: "reminder_delete", args: { orderIds: [ids[0], ids[1]] } });
 });
 
 test("an order gone from its date is looked for as the page opens", async () => {
@@ -294,6 +381,7 @@ test("read-only shows the list and offers no change", async () => {
   await screen.findByText(ONE);
   for (const name of [words.add, words.deleteOne(ONE)]) assert.equal(screen.queryByRole("button", { name }), null);
   screen.getByRole("button", { name: texts.search.open });
+  assert.equal(screen.queryByRole("checkbox"), null);
   screen.getByText(words.looksFor);
   assert.equal(document.querySelector("textarea"), null);
   assert.deepEqual(rows(), [[ONE, FOUND_AT, "Black."]]);

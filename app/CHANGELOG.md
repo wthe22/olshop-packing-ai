@@ -45,6 +45,18 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.12.0-alpha.7 — 2026-12-25
+
+### Reminders
+
+- [New] A found order shows its items, shop, courier and Printed tick
+  Its tracking number and date to ship by too. Press 1 item to open the items, folded at first.
+- [New] Several reminders are deleted at once
+  Tick them, or the tick in the heads for all, then Delete at the right of the heads. Shift ticks the ones between.
+- [Changed] An order found and not printed stands first, then the ones not found
+  A reminder past its 7 days says Stopped looking.
+- [Improved] Each group and page on one line, and the heads stay in view
+
 ## 0.12.0-alpha.6 — 2026-12-25
 
 ### Day screen

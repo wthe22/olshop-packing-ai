@@ -485,7 +485,24 @@ and not providing enough infos i need"*.
 - The reviewer's pass: fixed, the order to act on stood fourth, the group's name gone, stopped looking too
   quiet, items running together, two kinds of notes box, the heads scrolling away. Not taken, a rule not asked
   for: the ship-by date in colour once it has passed.
-- Counts: an order has 1 item line in 94 of 100, at most 6; product names are about 100 characters, at most 178.
+- Counts: an order has 1 item line in 94 of 100, at most 6; product names are about 100 characters, at most
+  178; 1,689 of 1,707 group PDFs are ticked Printed.
+
+The verdict (2026-12-25): *"sure but with items remain collapsed. the batch text is a bit ugly"*, then *"then
+there must be ability to select multiple reminders, for batch actions, which is only delete for now"*. Built in
+alpha.7.
+
+- The owner's: items folded; ticking several to delete them.
+- The agent's: *batch text* read as the group and page, stacked on lines of their own in the drawing, now on one
+  line as under Search's *Label*; a tick a line and one in the heads, Shift as on Cleanup; *2 selected*
+  and **Delete** in the heads, which stay in view.
+
+The reviewer's pass on the built page, FIX FIRST: fixed, the found date with no word and on a line of its own
+(now *found …* beside the printed state, a line less a row), *stopped looking* counted as *not found*, the
+ticked lines' **Delete** right above one line's **Delete** (now beside *Order ID*), two forms of a date, a bare
+*Unknown* (*Unknown courier*), the ticks low. Kept: the two sort heads over the left column, **Total** as
+Search words it, the items reaching under the buttons. Not taken, a mark or a rule not asked for: the ship-by
+date in colour once it has passed, *stopped looking* above the ones still looked for.
 
 ## Parse rules set in full
 

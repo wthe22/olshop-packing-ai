@@ -14,6 +14,7 @@
   import { formatShortDay } from "../dates";
   import Icon from "./Icon.svelte";
   import OpenPrinted from "./OpenPrinted.svelte";
+  import OrderItems from "./OrderItems.svelte";
   import SearchDetails from "./SearchDetails.svelte";
 
   let {
@@ -82,24 +83,7 @@
       onclick={onTrace}><Icon name="chevron" size={16} /></button
     >
   </div>
-  <ul class="items under">
-    {#each row.items as item, i (i)}
-      <li>
-        <span class="qty">×{item.quantity}</span>
-        <span class="name">{item.name}</span>
-        <span class="more">
-          <span class="variant" class:none={!item.variant}>{item.variant}</span>
-          {#if item.sku}<span class="sku">{item.sku}</span>{:else}<span></span>{/if}
-        </span>
-      </li>
-    {/each}
-    {#if total !== null}
-      <li class="total">
-        <span class="qty">{total}</span>
-        <span class="head">{words.total}</span>
-      </li>
-    {/if}
-  </ul>
+  <div class="under"><OrderItems items={row.items} {total} /></div>
   {#if traced}
     <SearchDetails {row} />
   {/if}
@@ -154,14 +138,6 @@
     color: var(--text-faint);
   }
 
-  .head {
-    color: var(--text-faint);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-  }
-
   .mark {
     padding: 0 0.45rem;
     border: 1px solid var(--warn-border);
@@ -171,40 +147,6 @@
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.5;
-  }
-
-  /* The items as a table without heads, in one size: the quantity, the name taking the room left,
-     then the variation and the Seller SKU at fixed widths, so they line up from card to card. */
-  .items {
-    display: grid;
-    grid-template-columns: 2.4rem minmax(0, 1fr) minmax(0, 11rem) minmax(0, 9.5rem);
-    align-items: baseline;
-    gap: 0.15rem 0.9rem;
-    list-style: none;
-  }
-
-  .items li,
-  .more {
-    display: contents;
-  }
-
-  .qty {
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
-
-  .name,
-  .variant {
-    overflow-wrap: anywhere;
-  }
-
-  .variant {
-    color: var(--text-muted);
-  }
-
-  .total .head {
-    align-self: center;
   }
 
   button.expand :global(svg) {

@@ -39,6 +39,9 @@ edit; what the app writes by itself stands apart from them.
    an order saved before or later is **Not found** and is not shown on the Sort and Day screens. The page says
    so under its boxes. One made by 0.11.0-alpha.10, which kept no time, is for every date.
 
+*(Since 0.12.0-alpha.7 the page shows the order's details and its Printed tick, puts the found and not
+printed first, and deletes several at once: [Reminders](../ui/reminders.md). Nothing more is stored.)*
+
 **Why.** The owner's words (2026-12-17): "use case: an existing order but with label not printed or not
 created yet. these labels needs attention. so after reading, these reminders should be shown"; "after save,
 reminder should be shown there too, order id, output group and page, then the notes". (2026-12-21): "if the

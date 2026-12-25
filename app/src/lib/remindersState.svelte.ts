@@ -26,6 +26,12 @@ export class RemindersState {
   error = $state<string | null>(null);
   sort = $state<Sort<ReminderKey>>(FIRST_ORDER);
   shown = $derived(ordered(this.rows ?? [], this.sort));
+  // The ticked lines, by their Order ID.
+  private ticked = $state<string[]>([]);
+  // The last tick clicked, where Shift starts from.
+  private anchor: string | null = null;
+  // The ticked lines still listed, in the list's order.
+  chosen = $derived(this.shown.map((row) => row.order_id).filter((id) => this.ticked.includes(id)));
   // What stands under the boxes: that an order is listed already, while it is still in the box.
   said = $derived(
     this.listed && sameOrder(this.listed.orderId, this.orderId)
@@ -83,6 +89,33 @@ export class RemindersState {
 
   isNotFound = (row: api.Reminder): boolean => row.place.kind === "not_found" && !this.isLooking(row);
 
+  isNotPrinted = (row: api.Reminder): boolean =>
+    row.place.kind === "found" && row.place.order?.printed === false && !this.isLooking(row);
+
+  // Not found, and its last date has passed: no save marks it any more.
+  isStopped = (row: api.Reminder, today: string): boolean =>
+    this.isNotFound(row) && row.until !== null && row.until < today;
+
+  isTicked = (orderId: string): boolean => this.ticked.includes(orderId);
+
+  // A click on a line's tick; with Shift, every line between the last click and this one is ticked.
+  tick = (orderId: string, shift: boolean) => {
+    const ids = this.shown.map((row) => row.order_id);
+    const from = this.anchor === null ? -1 : ids.indexOf(this.anchor);
+    if (shift && from >= 0) {
+      const to = ids.indexOf(orderId);
+      this.ticked = [...new Set([...this.ticked, ...ids.slice(Math.min(from, to), Math.max(from, to) + 1)])];
+      return;
+    }
+    this.ticked = this.isTicked(orderId) ? this.ticked.filter((id) => id !== orderId) : [...this.ticked, orderId];
+    this.anchor = orderId;
+  };
+
+  // The head's tick: every line, or none when all are.
+  tickAll = () => {
+    this.ticked = this.chosen.length === this.shown.length ? [] : this.shown.map((row) => row.order_id);
+  };
+
   // A head clicked: the oldest made first, the ones not found first, or the Order IDs from the lowest.
   sortBy = (key: ReminderKey) => {
     this.sort = nextSort(this.sort, key, ["found"]);
@@ -129,11 +162,15 @@ export class RemindersState {
     this.changed();
   };
 
-  remove = async (orderId: string) => {
-    if (!(await confirmBox.ask(texts.reminders.askDelete(orderId)))) return;
+  // **Delete**, of one line or of the ticked ones: asked once.
+  remove = async (orderIds: string[]) => {
+    const words = texts.reminders;
+    const question = orderIds.length === 1 ? words.askDelete(orderIds[0]) : words.askDeleteMany(orderIds.length);
+    if (!(await confirmBox.ask(question))) return;
     this.error = null;
     try {
-      await this.show(() => api.reminderDelete(orderId));
+      await this.show(() => api.reminderDelete(orderIds));
+      this.ticked = this.ticked.filter((id) => !orderIds.includes(id));
     } catch (e) {
       this.error = String(e);
       return;

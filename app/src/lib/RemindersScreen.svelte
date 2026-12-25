@@ -1,8 +1,8 @@
 <script lang="ts">
   // Reminders (ui/reminders.md): the orders that need the owner's attention once their label is printed,
-  // each with its notes and where its label is now. On top the box that adds one; under it a list, each
-  // reminder on two lines, sorted by the head clicked: the ones not found first until then. The state and the commands
-  // are `remindersState.svelte.ts`.
+  // each with its notes, its order and whether that is printed. On top the box that adds one; under it a
+  // list, sorted by the head clicked: found and not printed first until then, then not found. Lines
+  // ticked are deleted together. The state and the commands are `remindersState.svelte.ts`.
   import { onMount, untrack } from "svelte";
   import { texts } from "../texts";
   import NotesBox from "./NotesBox.svelte";
@@ -62,24 +62,58 @@
 {#if list.rows?.length === 0}
   <p class="none">{words.none}</p>
 {:else if list.rows}
-  <p class="count">{words.count(list.rows.length, list.rows.filter(list.isNotFound).length)}</p>
+  {@const stopped = list.rows.filter((row) => list.isStopped(row, shell.today)).length}
+  <p class="count">
+    {words.count(
+      list.rows.length,
+      list.rows.filter(list.isNotPrinted).length,
+      list.rows.filter(list.isNotFound).length - stopped,
+      stopped,
+    )}
+  </p>
   <div class="list">
     <div class="heads">
-      {@render sort("created", words.created)}
-      {@render sort("order_id", words.orderId)}
-      <span class="notes">{words.notes}</span>
-      {@render sort("found", words.found)}
-      <span>{words.label}</span>
+      <span>
+        {#if !access.readOnly}
+          <input
+            type="checkbox"
+            aria-label={words.tickAll}
+            title={words.tickAll}
+            checked={list.chosen.length === list.shown.length}
+            {@attach (input) => {
+              input.indeterminate = list.chosen.length > 0 && list.chosen.length < list.shown.length;
+            }}
+            onchange={(event) => {
+              list.tickAll();
+              event.currentTarget.checked = list.chosen.length === list.shown.length;
+            }}
+          />
+        {/if}
+      </span>
+      <span class="two">{@render sort("found", words.found)}{@render sort("created", words.created)}</span>
+      <span class="of-order">
+        {@render sort("order_id", words.orderId)}
+        <!-- Away from the lines' own Delete buttons at the right. -->
+        {#if list.chosen.length > 0 && !access.readOnly}
+          <span class="batch">
+            {words.selected(list.chosen.length)}
+            <button class="small" onclick={() => list.remove(list.chosen)}>{words.delete}</button>
+          </span>
+        {/if}
+      </span>
     </div>
     {#each list.shown as row (row.order_id)}
       <ReminderRow
         {row}
         looking={list.isLooking(row)}
         listed={list.listed?.orderId === row.order_id ? list.listed : null}
+        today={shell.today}
+        ticked={list.isTicked(row.order_id)}
+        onTick={(shift) => list.tick(row.order_id, shift)}
         onOpenDate={shell.openDate}
         onOpenOutput={shell.outputs.view}
         onNotes={(notes) => list.setNotes(row.order_id, notes)}
-        onDelete={() => list.remove(row.order_id)}
+        onDelete={() => list.remove([row.order_id])}
       />
     {/each}
   </div>
@@ -126,27 +160,33 @@
     font-weight: 650;
   }
 
+  /* No `overflow: hidden`, so the heads stay in view as the page scrolls. */
   .list {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow);
-    overflow: hidden;
   }
 
-  /* The columns of every line and of the heads: the times, the order and its label, the notes, the
-     buttons. */
+  /* The columns of every line and of the heads: the tick, where its label is, the order with its notes,
+     the buttons. */
   .list > :global(*) {
     display: grid;
-    grid-template-columns: 8.3rem 18.6rem minmax(0, 1fr) 5rem;
-    column-gap: 1.1rem;
-    padding: 0.45rem 0.75rem 0.45rem 0.9rem;
+    grid-template-columns: 1.1rem 17rem minmax(0, 1fr) 9.4rem;
+    column-gap: 0.9rem;
+    padding: 0.6rem 0.75rem;
   }
 
-  /* Two lines, as each reminder. */
   .heads {
+    position: sticky;
+    top: -1rem;
+    z-index: 1;
+    align-items: center;
+    min-height: 2.2rem;
     padding-block: 0.3rem;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--surface-2);
+    box-shadow: inset 0 -1px var(--border);
     color: var(--text-muted);
     font-size: 0.78rem;
     font-weight: 600;
@@ -154,7 +194,29 @@
     text-transform: uppercase;
   }
 
-  .heads .notes {
-    grid-column: 3 / -1;
+  .two {
+    display: flex;
+    gap: 1.4rem;
+  }
+
+  .of-order {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  .batch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  .batch button {
+    padding: 0.05rem 0.7rem;
+    font-size: 0.86rem;
   }
 </style>

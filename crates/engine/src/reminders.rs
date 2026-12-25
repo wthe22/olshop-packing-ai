@@ -26,12 +26,18 @@ pub struct Reminder {
 }
 
 impl Reminder {
+    /// The last date its order is looked for on; none: it does not say when it was made.
+    pub fn last_date(&self) -> Option<Date> {
+        self.create_time
+            .as_ref()
+            .map(|made| made.zoned().date().saturating_add(DAYS_AFTER.days()))
+    }
+
     /// Whether its order is looked for on `date`: from the date it was made on until 7 days after.
     /// One that does not say when it was made is for every date.
     pub fn is_for(&self, date: Date) -> bool {
         self.create_time.as_ref().is_none_or(|made| {
-            let made = made.zoned().date();
-            made <= date && date <= made.saturating_add(DAYS_AFTER.days())
+            made.zoned().date() <= date && self.last_date().is_some_and(|last| date <= last)
         })
     }
 }

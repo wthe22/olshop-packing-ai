@@ -9,7 +9,13 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-25)
 
-- **Handoff of 2026-12-25 (latest) — a past date opens read only, v0.12.0-alpha.6**, built on the PC
+- **Handoff of 2026-12-25 (latest) — Reminders reworked, v0.12.0-alpha.7**, built on the PC
+  (`var/Packing.exe`), on `main`. At the owner's *"its a bit ugly and not providing enough infos i need"*: a
+  found order shows its shop, courier, tracking ID and *Printed* tick, its items folded; found and not
+  printed stands first; several reminders are ticked and deleted at once
+  ([UI log](../ui-log.md#reminders)). What to try: open **Reminders**; open an order's items; tick two and
+  **Delete**. No stored file changes. Where to answer: in chat.
+- **Handoff of 2026-12-25 — a past date opens read only, v0.12.0-alpha.6**, built on the PC
   (`var/Packing.exe`), and merged into `main` at the owner's *"merge all branch to main"*: a fix for the
   release starts from the tag `v0.11.0`. At the owner's *"how about if past dates are
   read only by default?"*: **+ New batch**, **Amend**, **Revert** and the **Printed** ticks of a past date wait until

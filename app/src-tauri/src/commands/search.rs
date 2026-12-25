@@ -105,7 +105,7 @@ impl PrintedAt {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct OrderRow {
     #[serde(flatten)]
     at: PrintedAt,
@@ -133,7 +133,7 @@ pub struct OrderRow {
     saved_again: Option<BatchId>,
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct ItemView {
     name: String,
     /// Empty for none.
@@ -143,7 +143,7 @@ pub struct ItemView {
 }
 
 /// The receiver's province, city and district as the label prints them; none where it prints none.
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct AreaView {
     province: Option<String>,
     city: Option<String>,

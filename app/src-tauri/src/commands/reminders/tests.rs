@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use testkit::{TempDir, input_sha};
 
 use super::*;
-use crate::commands::day::{overview, revert};
+use crate::commands::day::{Mark, mark, overview, revert};
 use crate::commands::start::{start_information, use_folder};
 use crate::{READ_ONLY, settings, testing};
 
@@ -75,7 +75,7 @@ fn an_order_added_is_looked_for_and_named_with_its_group_and_page() {
         added[0],
         json!({
             "order_id": ONE, "create_time": "2026-10-06T06:00:00+07:00",
-            "notes": "Black, not pink.", "place": not_found,
+            "until": "2026-10-13", "notes": "Black, not pink.", "place": not_found,
         }),
         "written before it is looked for"
     );
@@ -83,30 +83,53 @@ fn an_order_added_is_looked_for_and_named_with_its_group_and_page() {
     let shown = lines(look(&state, &[ONE.into(), NONE.into()]));
     assert_eq!(shown[1]["order_id"], NONE, "in the order they were added");
     assert_eq!(shown[1]["place"], not_found);
-    let at = json!({
-        "day": "2026-10-07", "batch_time": shown[0]["place"]["at"]["batch_time"], "group": "1-A", "group_name": "Sepatu", "file": "1-A Sepatu x2.pdf",
-        "first_page": 1, "last_page": 1, "archived": false, "opens_input": false,
-        "stored_input": shown[0]["place"]["at"]["stored_input"], "input_first_page": 1,
-    });
-    let time = at["batch_time"].as_str().unwrap();
-    assert!(time.len() == 5 && time.contains(':'), "its save: {time}");
-    assert_eq!(
-        shown[0]["place"],
-        json!({ "kind": "found", "day": "2026-10-07", "at": at }),
-        "the newest date"
+    assert_eq!(shown[0]["until"], "2026-10-13", "7 days after it was made");
+    let place = &shown[0]["place"];
+    assert_eq!(found_on(&shown[0]), "2026-10-07", "the newest date");
+    let order = &place["order"];
+    let kept = [
+        ("group", json!("1-A")),
+        ("group_name", json!("Sepatu")),
+        ("file", json!("1-A Sepatu x2.pdf")),
+        ("first_page", json!(1)),
+        ("last_page", json!(1)),
+        ("archived", json!(false)),
+        ("opens_input", json!(false)),
+        ("input_first_page", json!(1)),
+        ("order_id", json!(ONE)),
+        ("printed", json!(false)),
+    ];
+    for (key, value) in kept {
+        assert_eq!(order[key], value, "{key}");
+    }
+    assert!(
+        !order["items"].as_array().unwrap().is_empty(),
+        "what is in it"
     );
+    let time = order["batch_time"].as_str().unwrap();
+    assert!(time.len() == 5 && time.contains(':'), "its save: {time}");
     assert_eq!(lines(listed(&state)), shown);
+    mark(
+        &state,
+        "2026-10-07",
+        (BatchId::FIRST, "A"),
+        Mark::Printed,
+        true,
+    )
+    .unwrap();
+    let ticked = &lines(listed(&state))[0]["place"]["order"]["printed"];
+    assert_eq!(ticked, true, "its group PDF ticked");
 
     // Its group PDF deleted: its page opens the input PDF; then every PDF: nothing opens.
     let dir = folder(&program, SEVENTH).dir().to_path_buf();
     fs::remove_file(dir.join("1-A Sepatu x2.pdf")).unwrap();
-    let line = &lines(listed(&state))[0]["place"]["at"];
+    let line = &lines(listed(&state))[0]["place"]["order"];
     assert_eq!(
         (&line["opens_input"], &line["archived"]),
         (&json!(true), &json!(false))
     );
     fs::remove_file(dir.join(line["stored_input"].as_str().unwrap())).unwrap();
-    let line = &lines(listed(&state))[0]["place"]["at"];
+    let line = &lines(listed(&state))[0]["place"]["order"];
     assert_eq!(
         (&line["opens_input"], &line["archived"]),
         (&json!(false), &json!(true))
@@ -144,7 +167,7 @@ fn notes_and_a_delete_change_the_line_and_a_listed_order_id_is_refused() {
     let noted = lines(set_notes(&state, ONE, "Black."));
     assert_eq!(noted[0]["notes"], "Black.");
     assert_eq!(found_on(&noted[0]), "2026-10-07", "still where it was");
-    let left = lines(delete(&state, NONE));
+    let left = lines(delete(&state, &[NONE]));
     assert_eq!(left.len(), 1);
     assert_eq!(left[0]["order_id"], ONE);
     let gone = set_notes(&state, NONE, "Pink.").unwrap_err();
@@ -167,7 +190,7 @@ fn the_day_shows_the_reminders_of_its_orders_under_their_group_pdf() {
         (&row, &json!([])),
         "the date's own orders, whether they were looked for or not"
     );
-    delete(&state, ONE).unwrap();
+    delete(&state, &[ONE]).unwrap();
     let late = Datetime::parse("2026-10-08T00:00:01+07:00").unwrap();
     add(&state, ONE, "Black.", late).unwrap();
     assert_eq!(pdfs()[0]["reminders"], json!([]), "made after its date");
@@ -213,7 +236,7 @@ fn read_only_shows_where_an_order_is_and_writes_nothing() {
     for refused in [
         add(&state, NONE, "", made()),
         set_notes(&state, ONE, "Black."),
-        delete(&state, ONE),
+        delete(&state, &[ONE]),
     ] {
         assert_eq!(refused.unwrap_err(), READ_ONLY);
     }

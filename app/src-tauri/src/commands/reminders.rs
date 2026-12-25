@@ -6,19 +6,21 @@
 use std::path::Path;
 
 use jiff::civil::Date;
+use packing_engine::accounts::Account;
 use packing_engine::ids::OrderId;
 use packing_engine::record::Datetime;
 use packing_engine::reminders::{
     Reminder, ReminderError, add_reminder, delete_reminder, set_reminder_notes,
 };
+use packing_engine::workflows::Courier;
 use packing_store::{
     DataLock, DateFolder, ReminderPlace, change_app_toml, look_for, places, read_app_toml, settle,
 };
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
-use crate::AppState;
-use crate::commands::search::{PrintedAt, data_dir};
+use crate::commands::search::{OnDate, OrderRow, data_dir, row};
+use crate::{AppState, settings};
 
 /// One line of the page.
 #[derive(Debug, Serialize)]
@@ -26,6 +28,8 @@ pub struct ReminderView {
     order_id: String,
     /// `2026-10-07T14:26:00+07:00`; none: made by a version that kept none.
     create_time: Option<String>,
+    /// The last date its order is looked for on, `2026-10-13`; none with no `create_time`.
+    until: Option<String>,
     notes: String,
     place: PlaceView,
 }
@@ -40,8 +44,16 @@ pub enum PlaceView {
     Found {
         day: String,
         /// None: the date's files cannot be read as they are now.
-        at: Option<PrintedAt>,
+        order: Option<Box<ReminderOrder>>,
     },
+}
+
+/// A found order: what Search shows of it, and whether its group PDF is ticked *Printed*.
+#[derive(Debug, Serialize)]
+pub struct ReminderOrder {
+    #[serde(flatten)]
+    row: OrderRow,
+    printed: bool,
 }
 
 /// The reminders that are for `date`; none when `app.toml` does not read, which the Reminders page
@@ -52,11 +64,18 @@ pub(crate) fn kept(data_dir: &Path, date: Date) -> Vec<Reminder> {
     kept
 }
 
+/// The couriers' names and the accounts, as Search reads them: from the rules files.
+struct Named {
+    couriers: Vec<Courier>,
+    accounts: Vec<Account>,
+}
+
 /// The lines in the order they were added, each with where its order is.
-fn views(dir: &Path, reminders: Vec<Reminder>) -> Result<Vec<ReminderView>, String> {
+fn views(dir: &Path, reminders: Vec<Reminder>, named: &Named) -> Result<Vec<ReminderView>, String> {
     let places = places(dir, &reminders).map_err(|error| error.to_string())?;
     Ok((reminders.into_iter().zip(places))
         .map(|(one, place)| ReminderView {
+            until: one.last_date().map(|date| date.to_string()),
             order_id: one.order_id.to_string(),
             create_time: one.create_time.map(|made| made.to_string()),
             notes: one.notes,
@@ -69,8 +88,16 @@ fn views(dir: &Path, reminders: Vec<Reminder>) -> Result<Vec<ReminderView>, Stri
                     archived,
                 } => PlaceView::Found {
                     day: date.to_string(),
-                    at: order.map(|order| {
-                        PrintedAt::of(&order, archived, DateFolder::new(dir, date).dir())
+                    order: order.map(|order| {
+                        let folder = DateFolder::new(dir, date);
+                        let on = OnDate {
+                            archived,
+                            dir: folder.dir(),
+                        };
+                        Box::new(ReminderOrder {
+                            row: row(&order, &named.couriers, &named.accounts, &on),
+                            printed: order.ticked,
+                        })
                     }),
                 },
             },
@@ -81,7 +108,15 @@ fn views(dir: &Path, reminders: Vec<Reminder>) -> Result<Vec<ReminderView>, Stri
 pub(crate) fn listed(state: &AppState) -> Result<Vec<ReminderView>, String> {
     let dir = data_dir(state)?;
     let app = read_app_toml(&dir).map_err(|error| error.to_string())?;
-    views(&dir, app.reminders)
+    views(&dir, app.reminders, &named(state)?)
+}
+
+fn named(state: &AppState) -> Result<Named, String> {
+    let (_, workflows) = settings::workflows(state.program())?;
+    Ok(Named {
+        couriers: workflows.couriers,
+        accounts: workflows.accounts,
+    })
 }
 
 /// Change the reminders as they are now; one `change` refuses writes nothing. Read-only, nothing.
@@ -118,9 +153,12 @@ pub(crate) fn set_notes(
     })
 }
 
-pub(crate) fn delete(state: &AppState, order_id: &str) -> Result<Vec<ReminderView>, String> {
+/// **Delete**, one reminder or the ticked ones, written once.
+pub(crate) fn delete(state: &AppState, order_ids: &[&str]) -> Result<Vec<ReminderView>, String> {
     changed(state, |list| {
-        delete_reminder(list, &OrderId::new(order_id));
+        for order_id in order_ids {
+            delete_reminder(list, &OrderId::new(*order_id));
+        }
         Ok(())
     })
 }
@@ -146,7 +184,7 @@ pub(crate) fn look(state: &AppState, order_ids: &[String]) -> Result<Vec<Reminde
         })
         .map_err(told)?;
     }
-    views(&dir, app.reminders)
+    views(&dir, app.reminders, &named(state)?)
 }
 
 /// Run `work` on a thread of its own: it reads dates from disk, and a write may wait for another
@@ -189,9 +227,13 @@ pub async fn reminder_set_notes(
 #[tauri::command]
 pub async fn reminder_delete(
     app: AppHandle,
-    order_id: String,
+    order_ids: Vec<String>,
 ) -> Result<Vec<ReminderView>, String> {
-    on_thread(app, move |state| delete(state, &order_id)).await
+    on_thread(app, move |state| {
+        let order_ids: Vec<&str> = order_ids.iter().map(String::as_str).collect();
+        delete(state, &order_ids)
+    })
+    .await
 }
 
 #[tauri::command]

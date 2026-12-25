@@ -48,10 +48,10 @@ fn a_batchs_reminders_show_on_sort_then_on_the_day() {
     let row = json!({ "order_id": both, "group": "1-Z", "notes": "Black, not pink." });
     assert_eq!(read_input(&state, 0), json!([row]));
     let earlier = Datetime::parse("2026-01-01T06:00:00+07:00").unwrap();
-    delete(&state, both).unwrap();
+    delete(&state, &[both]).unwrap();
     add(&state, both, "Black, not pink.", earlier).unwrap();
     assert_eq!(read_input(&state, 0), json!([]), "its 7 days are over");
-    delete(&state, both).unwrap();
+    delete(&state, &[both]).unwrap();
     add(&state, both, "Black, not pink.", made()).unwrap();
     read_input(&state, 0);
 
@@ -60,7 +60,7 @@ fn a_batchs_reminders_show_on_sort_then_on_the_day() {
     let shown = &pdf["reminders"][0];
     assert_eq!(shown["order_id"], *both);
     let list = serde_json::to_value(listed(&state).unwrap()).unwrap();
-    let at = &list[1]["place"]["at"];
+    let at = &list[1]["place"]["order"];
     assert_eq!(
         [&at["day"], &at["group"], &at["file"], &at["first_page"]],
         [
