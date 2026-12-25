@@ -472,6 +472,21 @@ drawing. The agent's, in building it: Enter or leaving the notes saves them and 
 an order already listed gets the cursor in its notes; a wrong Order ID is deleted and added again, as there is
 no **Edit**.
 
+Look 6 (2026-12-25), on the built page of v0.12.0-alpha.6: *"then rework reminders view first. its a bit ugly
+and not providing enough infos i need"*.
+
+- Cause: information, and looks. A found order showed its ID and its page, not what is in it or whether it is
+  printed.
+- Drawn, nothing built. All the agent's picks: the note under its Order ID, across the row; under it the order's
+  items as on every list of contents; shop, courier, tracking number and ship-by date beside the Order ID; on
+  the left *Printed* or *Not printed* (the Printed tick of the Day screen), the page, the group's name, when it
+  was saved and *created*; *looking until 1 Jan*, or *Stopped looking*; found and not printed on top, counted
+  in the line. Nothing new is stored.
+- The reviewer's pass: fixed, the order to act on stood fourth, the group's name gone, stopped looking too
+  quiet, items running together, two kinds of notes box, the heads scrolling away. Not taken, a rule not asked
+  for: the ship-by date in colour once it has passed.
+- Counts: an order has 1 item line in 94 of 100, at most 6; product names are about 100 characters, at most 178.
+
 ## Parse rules set in full
 
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app
