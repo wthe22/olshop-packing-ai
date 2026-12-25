@@ -214,12 +214,13 @@
     display: flex;
   }
 
-  /* Room for the scroll bar is kept whether or not it shows, so the column never moves sideways. */
+  /* Room for the scroll bar is kept on both sides whether or not it shows, so the column stands in the
+     middle and never moves sideways. */
   .screen {
     flex: 1;
     min-width: 0;
     overflow-y: auto;
-    scrollbar-gutter: stable;
+    scrollbar-gutter: stable both-edges;
   }
 
   /* On a big window the day's screens stand in a column of their own width, centred, all with the same
@@ -227,7 +228,7 @@
   .screen > :global(main) {
     max-width: var(--page-width);
     margin-inline: auto;
-    padding-inline: 1.5rem;
+    padding-inline: 0.5rem;
   }
 
   .boot {

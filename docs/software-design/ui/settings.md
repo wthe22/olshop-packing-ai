@@ -17,8 +17,8 @@ name and a line under it) and its control at the right, then the table *Version 
 │ │ make an output PDF again.                                                             │ │
 │ │ Check data                                                                     [View] │ │
 │ ABOUT                                                                                     │
-│ │ ◈ Packing v0.12.0-alpha.7 — Sorts the day's input PDFs into group PDFs to print       │ │
-│ │ Version v0.12.0-alpha.7 · Built 2026-12-24 10:52 · PDFium chromium/7881, a row each   │ │
+│ │ ◈ Packing v0.12.0-alpha.8 — Sorts the day's input PDFs into group PDFs to print       │ │
+│ │ Version v0.12.0-alpha.8 · Built 2026-12-24 10:52 · PDFium chromium/7881, a row each   │ │
 │ │ Changelog                                                            [View Changelog] │ │
 │ VERSION SUPPORT                                                                           │
 │ │ FILE                      VERSION                         MIGRATION                   │ │
@@ -37,7 +37,7 @@ name and a line under it) and its control at the right, then the table *Version 
 | Data | *Delete output PDFs of dates older than [31] days*, hint *Done each time Packing starts. The input PDFs and the orders stay: Open and Print make an output PDF again.* | *Off* to begin with, the number 31. When on, each start deletes the output PDFs of the older dates ([cleanup](../app/archive.md#cleaning-up)). **On** keeps the number (at least 1), asks first when it would delete the output PDFs of any date now ([Cleanup](archive.md)'s question for output PDFs, [D-APP-57](../decisions/date-files.md)), deletes them, and writes `delete_output_pdfs_after_days` into the data folder's `app.toml`, so every PC on the data folder does the same ([data](../data/README.md#apptoml)); **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Check data*, *Reads each date's labels again and shows where the saved orders differ.* | **View** opens the [Check data](check-data.md) page ([D-APP-52](../decisions/date-files.md)) |
 | Data | *Kept, not read*, only when there is one: each key of `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
-| About | The program's name, version and what it does; then Version (`v0.12.0-alpha.7`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
+| About | The program's name, version and what it does; then Version (`v0.12.0-alpha.8`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
 | About | *Changelog*, *What changed in each build since the last minor version.* | **View Changelog** opens [the changelog](#the-changelog) |
 | Version support | A table under its own heading, as [the version support](#version-support) says | — |
 
@@ -89,20 +89,17 @@ the title bar of every screen and *About*, all fed from that one place.
 ## The changelog
 
 **View Changelog** opens a page of its own over Settings, *Changelog*; its close returns to Settings
-([D-UI-25](../decisions/ui-screens.md)). It never opens by itself. Under the line *What changed in v0.9,
-newest build first, each change under the page or output it touches.* a legend says what each tag means
-(*Migration* the version before cannot open the dates it saves, *To do* a step you must take once, *New*
-added, *Improved* works better, *Fixed* a fault put right, *Changed* works differently, *Removed* taken
-out). Then each build of the running version's minor version is a card, newest first: its head has the
-version, the date (*Tue, 8 Dec 2026*), *This version* on the running build and a red *Migration* chip on a
-version the one before cannot follow. Under a marked head a red warning line with its icon says *Dates
-saved by this version do not open in v0.9.0-alpha.6 or earlier.* (*in earlier versions* when the changelog
-lists none before it), and under it, muted, *Copy the data folder with the version you have before you
-update, and update every PC together.* A version that stops reading old data has such a line, *Data of
-v0.8.0-beta.4 and older no longer opens.*, and no chip. In the card, each page or output the build changed
-has a small heading (*SEARCH*, *SUMMARY PDFS*), and under it each change as a row: its kind as a coloured
-tag in a column of its own (*New* green, *Improved* blue, *Fixed* the accent, *Changed* amber, *Removed*
-grey), its headline in bold with an amber *To do* after it when it asks for a step, and its detail under it
-in smaller muted words; a file's name is set as code. The builds of earlier minor versions are not shown: after
-a release, only the release entries are. The text is `app/CHANGELOG.md`, built into the program
+([D-UI-25](../decisions/ui-screens.md)). It never opens by itself, and nothing stands above its builds.
+Each build of the running version's minor version is a card, newest first: its head has the version, the
+date (*Tue, 8 Dec 2026*), *This version* on the running build and a red *Migration* chip on a version the one
+before cannot follow. Under a marked head a red warning line with its icon says *Dates saved by this version
+do not open in v0.9.0-alpha.6 or earlier.* (*in earlier versions* when the changelog lists none before it),
+and under it, muted, *Copy the data folder with the version you have before you update, and update every PC
+together.* A version that stops reading old data has such a line, *Data of v0.8.0-beta.4 and older no longer
+opens.*, and no chip. In the card, each page or output the build changed has a small heading at the left (*SEARCH*,
+*SUMMARY PDFS*), and beside it each change as a row of one headline: its kind as a coloured tag in a column of
+its own (*New* green, *Improved* blue, *Fixed* the accent, *Changed* amber, *Removed* grey), the headline,
+with an amber *To do* after it when it asks for a step; a file's name is set as code. Releases up to 0.11.0
+also have a few muted words of detail under a headline. The builds of earlier minor versions are not shown:
+after a release, only the release entries are. The text is `app/CHANGELOG.md`, built into the program
 ([D-APP-49](../decisions/versions.md)).

@@ -136,7 +136,7 @@
         <option value={field.value}>{field.label}</option>
       {/each}
     </select>
-    <select value={row.operator} onchange={(event) => setOperator(row, event.currentTarget.value)}>
+    <select class="operator" value={row.operator} onchange={(event) => setOperator(row, event.currentTarget.value)}>
       {#each operatorsFor(row.field) as op (op.value)}
         <option value={op.value}>{op.label}</option>
       {/each}
@@ -238,6 +238,11 @@
     align-items: center;
     gap: 0.4rem;
     margin: 0.2rem 0;
+  }
+
+  /* One width, so the values of the rows stand under one another. */
+  .row .operator {
+    width: 7.5rem;
   }
 
   .row .value {

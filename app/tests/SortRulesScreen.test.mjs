@@ -16,6 +16,7 @@ import { answerQuestions } from "./answers.mjs";
 const { default: SortRulesScreen } = await import("../src/lib/SortRulesScreen.svelte");
 const { texts } = await import("../src/texts.ts");
 const { access } = await import("../src/lib/readOnly.svelte.ts");
+const { mayClose } = await import("../src/lib/leaving.ts");
 
 const words = texts.sortRules;
 
@@ -87,6 +88,15 @@ test("opens on the open batch's rule, its groups in order with the count each ta
   assert.ok(screen.getByText(words.inBatchHead(3)));
   assert.equal(screen.getByRole("tab", { selected: true }).textContent.includes("Evening"), true);
   assert.equal(button(words.save).disabled, true);
+});
+
+test("before the rules are loaded nothing is unsaved, so closing asks nothing", async () => {
+  backend({ rules_load: () => new Promise(() => {}) });
+  const asked = answerQuestions(() => true);
+  draw();
+  assert.equal(await mayClose(), true);
+  assert.deepEqual(asked, []);
+  assert.equal(screen.queryByText(words.unsaved), null);
 });
 
 test("a changed name is marked unsaved, and Save writes the groups and tells the shell", async () => {

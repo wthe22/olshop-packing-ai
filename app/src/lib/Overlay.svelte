@@ -131,12 +131,13 @@
     gap: 0.5rem;
   }
 
-  /* The scroll bar's room kept, so the cards keep their right edge whether the page scrolls or not. */
+  /* The scroll bar's room kept on both sides, so the cards stand in the middle and keep their edges whether
+     the page scrolls or not; with it, the side margin is the head's. */
   .body {
     flex: 1;
     overflow: auto;
-    padding: 1rem 1.25rem;
-    scrollbar-gutter: stable;
+    padding: 1rem var(--overlay-side);
+    scrollbar-gutter: stable both-edges;
   }
 
   .body.flush {

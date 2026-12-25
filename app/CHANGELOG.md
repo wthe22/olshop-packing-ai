@@ -18,13 +18,13 @@ How to write an entry (the tests check the form):
   screen, Reprint, Reading labels, Sort screen, Group PDFs, Batch and day summary, Stats page, Summary PDFs,
   Search, Reminders, Shops, Sort rules, Parse rules, Settings, PDF viewer, Changelog, Data files, Whole app.
   (*Shops* was *Accounts* before 0.11.0-alpha.14.)
-- Under an area, one `- [Kind] Headline` line per change: what the owner sees, in plain words, short,
-  without a full stop. The kind is one of New (added), Improved (works better), Fixed (a fault put right),
-  Changed (works differently than before) or Removed (taken out). Add `To do` (`[New, To do]`) when the
-  change asks the owner for a step, once, without which something is missing or wrong; its headline names
-  the step. Something that works differently or is gone is only its kind, Changed or Removed.
-- The indented lines under a change are its detail: how it works or why, in a sentence or two, naming the
-  buttons as the screen names them.
+- Under an area, one `- [Kind] Headline` line per change the owner would notice, and nothing under it:
+  no how, no why. The headline says what the owner gets or sees, in plain few words, without a full stop;
+  a small fix nobody would look for is left out. The kind is one of New (added), Improved (works better),
+  Fixed (a fault put right), Changed (works differently than before) or Removed (taken out). Add `To do`
+  (`[New, To do]`) when the change asks the owner for a step, once, without which something is missing or
+  wrong; its headline names the step. Something that works differently or is gone is only its kind,
+  Changed or Removed. Releases up to 0.11.0 keep the detail lines they were written with.
 
 The X of each saved file's schema and the version that raised it last (0.8.0 for an X older than this
 changelog); for `day.toml`, which **Migrate** writes, also each Y raised since and the version that
@@ -45,118 +45,77 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.12.0-alpha.8 — 2026-12-25
+
+### Changelog
+- [Improved] One short line for each change
+
+### Whole app
+- [Fixed] Buttons are as high as the boxes beside them
+- [Fixed] Screens have equal margins left and right
+- [Fixed] Closing Sort rules no longer asks about changes you never made
+
 ## 0.12.0-alpha.7 — 2026-12-25
 
 ### Reminders
-
 - [New] A found order shows its items, shop, courier and Printed tick
-  Its tracking number and date to ship by too. Press 1 item to open the items, folded at first.
-- [New] Several reminders are deleted at once
-  Tick them, or the tick in the heads for all, then Delete at the right of the heads. Shift ticks the ones between.
-- [Changed] An order found and not printed stands first, then the ones not found
-  A reminder past its 7 days says Stopped looking.
-- [Improved] Each group and page on one line, and the heads stay in view
+- [New] Tick several reminders to delete them together
+- [Changed] Orders not yet printed stand first
 
 ## 0.12.0-alpha.6 — 2026-12-25
 
 ### Day screen
-- [New] A past date opens read only
-  + New batch, Amend, Revert and the Printed ticks wait until Read only, at the foot of the page, is switched
-  off. Print still prints, without noting Sent; a PDF that is not in the folder is not made again.
-- [Changed] A new batch on a past date is no longer asked about
-  Switching Read only off is the answer.
-
-### Reprint
-- [Changed] A past date that is read only lists no PDF that is not in the folder
+- [New] Past dates open read only, with the switch at the bottom
 
 ### Settings
-- [Improved] Cleanup keeps its column heads in view while the dates scroll
+- [Improved] Cleanup keeps its column heads in view
 
 ### Whole app
-- [Changed] The panel says Past dates, not Past days
+- [Changed] Past days is now Past dates
 
 ## 0.12.0-alpha.5 — 2026-12-24
 
 ### Reading labels
-- [Fixed] A new batch always goes into the date on the screen
-  After Open in Search or Reminders on another date, New batch read for that date and saved the batch into it, while
-  the screen said today.
-- [Fixed] A PDF added while labels are read is no longer left out unseen
-  The batch stays on the file list, which says that the file is not read.
-- [Fixed] Opening another date stops the read, and asks first
-  Files chosen and not read yet are asked about too, and so is closing the window while a batch is prepared.
+- [Fixed] A new batch goes into the date on the screen, even past midnight
+- [Fixed] Opening another date during a read asks first
+- [Fixed] A PDF added during a read is shown as not read
 
 ### Whole app
-- [Improved] A past day is told from today at a glance
-  In the side panel today stands on its own over the past days, orange when it is open; any other open date is grey.
-  Beside the date in a title stands today, yesterday or 2 days ago, with a warning icon while a batch is made there.
-- [Fixed] Left open past midnight, yesterday is no longer called today
-  A new batch went into yesterday without a question until the program was started again.
-- [Improved] The date and the buttons at the top stay in view while you scroll
-  On the Day, New batch, Sort and Summary screens.
-- [Improved] An error stays in view until you close it or do something else
-  It stands over the title bar. It stood at the top of the page, out of sight once scrolled and behind Search. An old one no longer stays.
-- [Fixed] Closing Sort rules, Parse rules or Shops asks about unsaved changes
-- [Fixed] A Printed tick that could not be saved does not stay
-- [Improved] Amend says to throw away the labels already printed
-- [Fixed] "Nothing saved on this date yet" is grey again, not red
+- [Improved] Today is easy to tell from past dates
+- [Improved] The date, buttons and errors stay in view
+- [Fixed] Closing rules or Shops asks about unsaved changes
 
 ## 0.12.0-alpha.4 — 2026-12-24
 
 ### Day screen
 - [Removed] The number of group PDFs beside the date
-- [Improved] In the window as it opens, group names stay on one line
-
-### Reprint
-- [New] The date in its title is marked when it is today
 
 ### Reading labels
 - [Changed] A read with warnings waits for Continue
-  You see which PDF they are about before the Sort screen opens. A read that found nothing goes on by itself.
-- [Fixed] In a small window marks and file names are no longer cut off
 
 ### Sort screen
-- [Changed] The shops stand by name, A to Z, without counts and in the normal size
+- [Changed] Shops stand A to Z, without counts
 
 ### Whole app
-- [Improved] Warnings have a warning icon, and Enter answers them with Cancel
-  Before a batch is added to a day that is not today, and before anything is deleted or thrown away. Problems,
-  Warnings, a missing file and a changed date file have the icon too.
-- [Changed] Adding a batch to another day asks "Are you sure? … is not today."
+- [Changed] Enter now cancels a warning question
 
 ## 0.12.0-alpha.3 — 2026-12-24
 
 ### Reprint
-- [Improved] The page shown is as large as the window allows, maximized or not
-  It stands in the middle over the whole height, a slim list of PDFs before it, the search and the pages to reprint
-  after it. Nothing scrolls but a very long list.
+- [Improved] The page shown is as large as the window allows
 - [New] Go to a page by its number
-  Type it between ‹ and ›; Add puts the page shown in the list.
-- [New] 7- is page 7 to the end, and -3 is pages 1 to 3
-- [Fixed] The names in its list stay on one line
-  The page counts beside them stand clear of the scroll bar.
+- [New] 7- means page 7 to the end, -3 means pages 1 to 3
 
 ## 0.12.0-alpha.2 — 2026-12-24
 
 ### Day screen
-- [Removed] The pages of each group PDF
-  Reprint shows them, at the right of each PDF in its list.
-- [Improved] In a small window the group names have more room
-- [Fixed] The counts of a PDF with a Sent mark line up with the others
+- [Removed] The pages of each group PDF, now shown on Reprint
 
 ## 0.12.0-alpha.1 — 2026-12-24
 
-### Day screen
-- [Fixed] The counts of a missing group PDF line up with the others
-
 ### Reprint
-- [New] Print again the pages that did not print properly
-  Press Reprint on the Day screen, pick the group PDF and type its pages or ranges, like 7, 9, 11-12. Print
-  prints them all as one; take each off with × once it came out right, and press Print again for the rest.
-  Nothing is recorded: Sent and Printed stay as they are.
-- [New] Find a page there by its Order ID or tracking ID, and look at it first
-  The last digits are enough. The page is shown with its IDs; ‹ and › show the one before and after, and Add
-  puts it in the list.
+- [New] Print again only the pages that came out badly
+- [New] Find a page by its Order ID or tracking ID
 
 ## 0.11.0 — 2026-12-24
 

@@ -245,7 +245,7 @@
   }
 
   /* The tabs at the left, **View** / **Edit** at the right, kept in view at the top of the page's
-     scroll box (whose padding is 1rem 1.25rem), over what scrolls under them; as far from the line
+     scroll box (whose padding is 1rem var(--overlay-side)), over what scrolls under them; as far from the line
      under them as before. */
   .top {
     position: sticky;
@@ -256,8 +256,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    margin: -1rem -1.25rem -0.5rem;
-    padding: 1rem 1.25rem 0.5rem;
+    margin: -1rem calc(-1 * var(--overlay-side)) -0.5rem;
+    padding: 1rem var(--overlay-side) 0.5rem;
     background: var(--bg);
   }
 

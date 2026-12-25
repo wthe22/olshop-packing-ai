@@ -167,6 +167,14 @@ test("every change has a kind and a short headline without a full stop, in plain
   }
 });
 
+test("from 0.12 on a change is its headline alone: nothing to read under it", () => {
+  const detailed = releases
+    .filter((release) => !olderMinor(release.version, "0.12.0"))
+    .flatMap((release) => release.sections.flatMap((section) => section.changes))
+    .filter((change) => change.detail !== "");
+  assert.deepEqual(detailed.map((change) => change.title), []);
+});
+
 test("a release sums up its alpha, beta and rc builds: none of them is left beside it", () => {
   for (const release of releases.filter((entry) => !entry.version.includes("-"))) {
     const pre = releases.filter((entry) => entry.version.startsWith(release.version + "-"));

@@ -9,7 +9,12 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-25)
 
-- **Handoff of 2026-12-25 (latest) — Reminders reworked, v0.12.0-alpha.7**, built on the PC
+- **Handoff of 2026-12-25 (latest) — a short changelog and even margins, v0.12.0-alpha.8**, built on the PC
+  (`var/Packing.exe`), on `main`. At the owner's *"fix those layout problem. i think the changelog is still too
+  verbose"*: a change is its headline alone; buttons as high as their boxes, both side margins equal
+  ([UI log](../ui-log.md#changelog)). What to try: Settings › **View Changelog**; open **Reminders**. No stored
+  file changes. Where to answer: in chat.
+- **Handoff of 2026-12-25 — Reminders reworked, v0.12.0-alpha.7**, built on the PC
   (`var/Packing.exe`), on `main`. At the owner's *"its a bit ugly and not providing enough infos i need"*: a
   found order shows its shop, courier, tracking ID and *Printed* tick, its items folded; found and not
   printed stands first; several reminders are ticked and deleted at once

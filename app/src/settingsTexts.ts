@@ -45,23 +45,9 @@ export const settingsTexts = {
   changelog: "Changelog",
   changelogHint: "What changed in this version, build by build.",
   viewChangelog: "View Changelog",
-  // Above the builds of the changelog: "What changed in v0.9, newest build first, …".
-  changelogNote: (minor: string) =>
-    `What changed in v${minor}, newest build first, each change under the page or output it touches.`,
   noChanges: "No changes are listed for this version.",
   // The badge of the build that is running.
   thisVersion: "This version",
-  // The legend: the Migration mark, the To do flag, and what each kind of change means.
-  legend: "What the tags mean",
-  migrationHint: "the version before cannot open the dates it saves",
-  toDoHint: "a step you must take once",
-  kindHints: {
-    New: "added",
-    Improved: "works better",
-    Fixed: "a fault put right",
-    Changed: "works differently",
-    Removed: "taken out",
-  },
   // Under the head of a Migration version: the version before it, when the changelog lists one.
   migrationLine: (before: string | null) =>
     `Dates saved by this version do not open in ${before === null ? "earlier versions" : `v${before} or earlier`}.`,

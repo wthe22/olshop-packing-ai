@@ -67,8 +67,9 @@ versions](../app/accounts.md#data-of-older-versions), [development](../../develo
 and date, its marks, then a heading for each page or output it changed (*Search*, *Summary PDFs*, *Data
 files*, from a fixed list in a fixed order), and under it each change: its kind (*New*, *Improved*, *Fixed*,
 *Changed* or *Removed*), *To do* when it asks the owner for a step, once, without which something is missing
-or wrong (its headline names the step), a short headline of what the owner sees, and a sentence or two of
-detail. Something that works differently or is gone is only its kind, *Changed* or *Removed*.
+or wrong (its headline names the step), and a short headline of what the owner sees, with nothing under it
+(releases up to 0.11.0 keep their detail). Only a change the owner would notice has a line. Something that
+works differently or is gone is only its kind, *Changed* or *Removed*.
 
 *Migration* marks a **version**, never a change: the version before it cannot open what it saves, the data
 folder's files once this version wrote them, or any copy or backup of them. That is exactly when a build
@@ -103,7 +104,8 @@ migration cause backups to be unreadable by previous version". *Breaking* had he
 owner must act, something relied on works differently, and data the version before cannot use; only the
 last cannot be undone, and the flag did not single it out. It was retired, each meaning given its own
 place: *Migration* on the version, *To do* on the change, and the kind alone for the rest. The owner
-accepted that proposal.
+accepted that proposal. Then (2026-12-25): "i think the changelog is still too verbose. no one will like to
+read it", so a change is its headline alone and no legend stands above the builds.
 
 **Applies to.** [Settings › The changelog](../ui/settings.md#the-changelog),
 [development](../../development/README.md).

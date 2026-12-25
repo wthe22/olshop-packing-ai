@@ -4,16 +4,14 @@
   // version* on the build that runs and *Migration* when the version before cannot open the data it
   // saves, said again in a warning line under the head with what to do; a version that no longer opens
   // older data says so in such a line. In the card each page or output the build changed has its
-  // heading, and under it each change: its kind as a coloured tag in a column of its own, a headline
-  // with *To do* after it when it asks for a step, and its detail in smaller muted words. A legend
-  // above the builds says what each tag means.
+  // heading at the left, and beside it each change: its kind as a coloured tag in a column of its own, a headline
+  // with *To do* after it when it asks for a step, and, on an older build, its detail in smaller muted
+  // words. Nothing stands above the builds.
   import changelogText from "../../CHANGELOG.md?raw";
   import {
-    KINDS,
     MIGRATION,
     TO_DO,
     changesSince,
-    minorOf,
     parseChangelog,
     spans,
     versionBefore,
@@ -46,15 +44,6 @@
 {/snippet}
 
 <div class="changelog">
-  <p class="note">{words.changelogNote(minorOf(version))}</p>
-  <ul class="legend" aria-label={words.legend}>
-    <li><span class="tag danger">{MIGRATION}</span> {words.migrationHint}</li>
-    <li><span class="tag warn">{TO_DO}</span> {words.toDoHint}</li>
-    {#each KINDS as kind (kind)}
-      <li><span class="tag {TONES[kind]}">{kind}</span> {words.kindHints[kind]}</li>
-    {/each}
-  </ul>
-
   {#each releases as release (release.version)}
     <section class="build" aria-label={`v${release.version}`}>
       <header>
@@ -79,21 +68,23 @@
         </div>
       {/if}
       {#each release.sections as section, s (s)}
-        <h4>{section.area}</h4>
-        <ul>
-          {#each section.changes as change, c (c)}
-            <li>
-              <span class="tag {TONES[change.kind]}">{change.kind}</span>
-              <div>
-                <p class="title">
-                  {@render words_of(change.title)}
-                  {#if change.toDo}<span class="tag warn">{TO_DO}</span>{/if}
-                </p>
-                {#if change.detail}<p class="detail">{@render words_of(change.detail)}</p>{/if}
-              </div>
-            </li>
-          {/each}
-        </ul>
+        <div class="area">
+          <h4>{section.area}</h4>
+          <ul>
+            {#each section.changes as change, c (c)}
+              <li>
+                <span class="tag {TONES[change.kind]}">{change.kind}</span>
+                <div>
+                  <p class="title">
+                    {@render words_of(change.title)}
+                    {#if change.toDo}<span class="tag warn">{TO_DO}</span>{/if}
+                  </p>
+                  {#if change.detail}<p class="detail">{@render words_of(change.detail)}</p>{/if}
+                </div>
+              </li>
+            {/each}
+          </ul>
+        </div>
       {/each}
     </section>
   {:else}
@@ -106,30 +97,12 @@
     display: flex;
     flex-direction: column;
     gap: 1.1rem;
-    max-width: 52rem;
     padding-bottom: 0.5rem;
   }
 
   .note {
     margin: 0;
     color: var(--text-muted);
-  }
-
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--text-muted);
-    font-size: 0.82rem;
-  }
-
-  .legend li {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
   }
 
   .build {
@@ -200,10 +173,23 @@
     font-weight: 400;
   }
 
-  /* A page's heading inside the build, small and faint as the tables' column heads. */
+  /* Each page or output the build changed: its name at the left, its changes beside it, a line each, so a
+     build with a change on each of three pages takes three lines. */
+  .area {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 0.6rem;
+    padding: 0.35rem 1rem;
+  }
+
+  .area + .area {
+    border-top: 1px solid var(--border-soft);
+  }
+
+  /* Small and faint as the tables' column heads. */
   h4 {
     margin: 0;
-    padding: 0.7rem 1rem 0.15rem;
     color: var(--text-faint);
     font-size: 0.75rem;
     font-weight: 650;
@@ -223,25 +209,15 @@
     grid-template-columns: 5.6rem minmax(0, 1fr);
     align-items: baseline;
     gap: 0 0.6rem;
-    padding: 0.35rem 1rem 0.45rem;
+    padding: 0.15rem 0;
   }
 
   .build li .tag {
     justify-self: start;
   }
 
-  .build h4:not(:first-of-type) {
-    margin-top: 0.2rem;
-    border-top: 1px solid var(--border-soft);
-  }
-
-  .build > ul:last-child {
-    padding-bottom: 0.4rem;
-  }
-
   .title {
     margin: 0;
-    font-weight: 600;
   }
 
   .title .tag {

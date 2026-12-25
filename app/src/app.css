@@ -60,6 +60,13 @@
   --panel-wide: 80rem;
   --panel-text: 56rem;
 
+  /* Above and below the words of a button and of a box, the same, so the two are as high in a line. */
+  --control-pad: 0.35rem;
+
+  /* The side padding of an overlay's body, beside the scroll bar's room kept on both sides: together they
+     are the head's 1.25rem. A bar that spans the body cancels it. */
+  --overlay-side: 0.25rem;
+
   font-family: "Segoe UI", Inter, Avenir, Helvetica, Arial, sans-serif;
   font-size: 15px;
   line-height: 1.45;
@@ -130,8 +137,8 @@ body {
   position: sticky;
   top: 0;
   z-index: 4;
-  margin: -1rem -1.5rem 0.5rem;
-  padding: 1rem 1.5rem 0.5rem;
+  margin: -1rem -0.5rem 0.5rem;
+  padding: 1rem 0.5rem 0.5rem;
   background: var(--bg);
 }
 
@@ -156,7 +163,7 @@ code {
 
 button {
   font: inherit;
-  padding: 0.35rem 0.8rem;
+  padding: var(--control-pad) 0.8rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--button-bg);
@@ -207,7 +214,7 @@ input:where(:not([type="checkbox"], [type="radio"])),
 select,
 textarea {
   font: inherit;
-  padding: 0.3rem 0.5rem;
+  padding: var(--control-pad) 0.5rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--input-bg);
@@ -220,6 +227,11 @@ textarea:focus,
 button:focus-visible {
   outline: 2px solid var(--accent-border);
   outline-offset: 0;
+}
+
+/* A date box draws its calendar button, which would make it higher than the rest in a line. */
+input[type="date"] {
+  padding-block: calc(var(--control-pad) - 1px);
 }
 
 input::placeholder,

@@ -44,7 +44,7 @@ push after each task, the handoff. This file adds the rules of the build itself.
   procedure, with the exact command or click path. `setup.md` is a procedure, not a log.
 - Commits are small and their message says what works. The remote is `origin main`
   (`https://github.com/wthe22/olshop-packing-ai`).
-- **Version numbers** follow semantic versioning: now `0.12.0-alpha.7`; the last release is
+- **Version numbers** follow semantic versioning: now `0.12.0-alpha.8`; the last release is
   `0.11.0`.
   Before a version is released, every build is a pre-release of it; only the number after `alpha.`,
   `beta.` or `rc.` goes up, never the patch or minor number (`0.9.10-alpha` is wrong). It goes up only
@@ -53,8 +53,8 @@ push after each task, the handoff. This file adds the rules of the build itself.
   `v<version>`.
 - **Every build adds its entry to `app/CHANGELOG.md`** at the top: `## <version> — <date>`, a `### <area>`
   heading for each page or output it changed, and under it one `- [Kind] Headline` line per change the
-  owner sees, its detail on the indented lines after; `[Kind, To do]` when the change asks the owner for a
-  step, once (the areas, the kinds and how to write them are in the file's note). A release replaces its
+  owner would notice, with nothing under it; `[Kind, To do]` when the change asks the owner for a step, once
+  (the areas, the kinds and how to write them are in the file's note). A release replaces its
   alpha, beta and rc entries with one entry that sums them up
   ([D-APP-49](../software-design/decisions/versions.md)); `app/tests/changelog.test.mjs` checks the form.
 - **A build that raises the X of a saved file's schema** (`DAY_TOML_SCHEMA`, `ORDERS_CSV_SCHEMA`,

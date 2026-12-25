@@ -49,7 +49,7 @@
   let saved = $state("");
 
   const noGroups = $derived(unconfigured(entries));
-  const dirty = $derived(JSON.stringify(payload()) !== saved);
+  const dirty = $derived(saved !== "" && JSON.stringify(payload()) !== saved);
 
   // *Edit file as text*.
   let fileMode = $state(false);
@@ -467,8 +467,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin: 0 -1.25rem -1rem;
-    padding: 0.65rem 1.25rem;
+    margin: 0 0 -1rem;
+    padding: 0.65rem 0;
     border-top: 1px solid var(--border);
     background: var(--header-bg);
   }

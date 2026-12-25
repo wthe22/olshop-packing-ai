@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The changelog page drawn from `app/CHANGELOG.md`: the legend, each build of the running minor
+// The changelog page drawn from `app/CHANGELOG.md`: each build of the running minor
 // version as a card with its date, *This version* on the running build only, its pages as headings,
 // each change's kind before its headline, and a file's name as code. No back end is called.
 //
@@ -40,15 +40,9 @@ test("a build other than the running one is not marked", () => {
   assert.equal(card.queryByText(words.thisVersion), null, "only the running build is marked");
 });
 
-test("the legend says what Migration, To do and each kind mean; a file's name in backticks is drawn as code", () => {
+test("nothing stands above the builds; a file's name in backticks is drawn as code", () => {
   render(ChangelogScreen, { version: "v0.9.0-alpha.13" });
-  const legend = within(screen.getByRole("list", { name: words.legend }));
-  const items = legend.getAllByRole("listitem").map((item) => item.textContent.replace(/\s+/g, " ").trim());
-  assert.deepEqual(items, [
-    `Migration ${words.migrationHint}`,
-    `To do ${words.toDoHint}`,
-    ...Object.entries(words.kindHints).map(([kind, hint]) => `${kind} ${hint}`),
-  ]);
+  assert.equal(document.querySelector(".changelog").firstElementChild.tagName, "SECTION");
   const codes = [...document.querySelectorAll("code")].map((code) => code.textContent);
   assert.ok(codes.includes("config.toml"), codes.join(", "));
 });

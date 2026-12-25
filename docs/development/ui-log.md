@@ -20,6 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [Changelog](#changelog) | 0.12 | 1 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, the page at the left of its changes, in alpha.8; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
@@ -42,7 +43,7 @@ a review. **Why a look was needed:**
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
 | [The dates before](#the-dates-before) | 0.11 | 3 | job, hard data | Look 3: each found order's file and pages, and the batch waits for **Continue** when any is found, built in alpha.9, 2026-12-21; waits for the owner's look |
 | [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look |
-| [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 1 | looks | Centred column and panel widths in alpha.20; waits for the owner's look |
+| [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 2 | looks | Look 2, 2026-12-25: equal margins and control heights, in alpha.8; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | Replaced in 0.11 by [the read's problems and warnings](#the-reads-problems-and-warnings) |
 | [Repeated orders](#repeated-orders) | 0.10 | 1 | job | Reworked, nothing said since |
@@ -51,6 +52,19 @@ a review. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## Changelog
+
+Look 1 (2026-12-25), after alpha.7: *"i think the changelog is still too verbose. no one will like to read it"*.
+
+- Cause: words, and looks. Each change had a headline and up to three lines of detail, under an intro line and a
+  key of the seven tags.
+- The owner's: less to read. The agent's: headlines alone, only changes the owner would notice, the entries of
+  0.12 rewritten; no intro and no key; the page or output at the left of its changes, no line of its own.
+  Releases up to 0.11.0 are left as written (a 0.12 build does not show them).
+- The reviewer's pass, FIX FIRST: fixed, three headlines that could not be understood without their detail,
+  the cards set in from the title, a heading a change on small builds. Not taken, not asked for: fewer kinds
+  of tag, another colour for *Fixed*.
 
 ## A past date, read only
 
@@ -1338,6 +1352,16 @@ column cut on the small screen, Cleanup's words.
 
 **What to learn.** A screen is pictured at every size the owner uses, the biggest first; a fault found on one
 screen is looked for on all of them in the same round.
+
+Look 2 (2026-12-25), told after alpha.7 that the **Add** button stood higher than its boxes and a window's
+right margin was wider than its left: *"fix those layout problem"*.
+
+- Cause: looks. The scroll bar's room was kept at the right only, and a button and a box had their own paddings.
+- The agent's: that room kept on both sides, on every panel and the day's column; one padding token for
+  buttons and boxes, the date box trimmed to it. The same kind of fault fixed where the pictures showed it: the
+  search rows' second box of one width, every date's count at one place, the Sort rules' bar as wide as its
+  cards.
+- Found on the way: closing Sort rules before it had loaded asked to discard changes nobody made.
 
 ## Check data
 

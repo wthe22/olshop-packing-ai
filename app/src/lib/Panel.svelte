@@ -72,7 +72,10 @@
         {#if row.damaged}{texts.panel.damaged}{:else}{row.orders ?? ""}{/if}
       </span>
     </button>
-    {#if row.folder}
+    {#if !row.folder}
+      <!-- The menu's room, so every row's count stands at one place. -->
+      <span class="no-menu" aria-hidden="true"></span>
+    {:else}
       <span class="row-menu" {@attach menuFor === row.date && dismiss(closeMenu)}>
         <button
           class="menu"
@@ -259,6 +262,16 @@
   .date.archived .label,
   .date.archived .count {
     color: var(--text-faint);
+  }
+
+  /* As wide as the menu button, holding its sign and none of the row's text. */
+  .no-menu {
+    visibility: hidden;
+    padding: 0 0.4rem;
+  }
+
+  .no-menu::before {
+    content: "⋯";
   }
 
   /* Under today's row. */

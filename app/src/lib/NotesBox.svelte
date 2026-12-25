@@ -39,7 +39,7 @@
 
 <textarea
   bind:this={box}
-  style:min-height="calc({rows} * 1.35em + 0.65rem)"
+  style:min-height="calc({rows} * 1.45em + 2 * var(--control-pad) + 2px)"
   rows="1"
   aria-label={texts.reminders.notes}
   placeholder={texts.reminders.notes}
@@ -54,7 +54,6 @@
     display: block;
     width: 100%;
     resize: none;
-    line-height: 1.35;
     field-sizing: content;
   }
 </style>
