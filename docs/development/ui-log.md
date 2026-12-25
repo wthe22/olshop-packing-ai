@@ -20,7 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [A past date, read only](#a-past-date-read-only) | 0.12 | 0 | wish | Drawn 2026-12-24 over the running program at *"try to design the drawing first"*, not built; three questions open |
+| [A past date, read only](#a-past-date-read-only) | 0.12 | 1 | looks | Drawn 2026-12-24 over the running program at *"try to design the drawing first"*, not built; look 1, 2026-12-25: the switch at the bottom; three questions open |
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 2 | wish | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; waits for the owner's try of it |
@@ -72,6 +72,11 @@ Drawn over alpha.5 with made-up data, none built.
   window of 1026 x 700 was drawn.
 - Open: **Print** while read only; whether a date stays open once the switch is off (drawn: read only again at every
   opening); whether **+ New batch** still asks *not today* with the switch off.
+
+**Look 1** (2026-12-25, looks), the owner's words: *"i think read only button should be below, at the bottom"*.
+The switch moves from its line under the date to a bar of its own at the bottom of the screen, which stays there
+when the list scrolls (the bar is the agent's choice). What it gives up: on a tall window it stands far from the
+buttons it greys, which are at the top. One moved control, so no reviewer.
 
 ## Reprint
 
