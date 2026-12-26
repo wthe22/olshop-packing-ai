@@ -36,6 +36,11 @@ against" it ([AGENTS.md](../../AGENTS.md), Fit, not rules).
   | Counts by kind (warnings, totals) | The numbers under each other (`Count`), then the words |
 - **The owner's list in chat says what to show, not how it looks.** Lines typed with dashes are not a bulleted
   list on the screen (why the read's warnings came back: [UI log](ui-log.md#warnings-after-a-read)).
+- **A layout the owner typed is drawn exactly.** Where the owner names the columns, what stands on each line
+  and in what order, that is the drawing: nothing added, moved, renamed or spread apart. An idea of the
+  agent's about it is a line beside the picture, never in it. It costs a fault of the layout showing in the
+  picture, which is where the owner finds it (the owner's words, after six things were added to a typed
+  layout: "make it exactly like the one i said before. no extra words"; [UI log](ui-log.md#reminders), look 10).
 - **Words that can be drawn in two ways:** draw both and send both pictures, or ask in one line (the owner's
   words: "try to draw the ui first. i want to see"). The arrangement itself is not a question: build the
   best one and show it.
@@ -149,6 +154,14 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
 - **What belongs together stands together.** A number is beside what it counts, a button near what it acts on.
   The eye never crosses an empty card to join the two.
 - **A line that reads the same on every row** is taken out, or says what differs.
+- **No word in front of a value that its head or its place already names:** *Fri 18 Dec 09:12* under *Label*,
+  never *found …* or *saved …*; a date beside the notes, never *created …*. It costs a value read from its
+  column alone (the owner's words: "no need to add Found text in front. its redundant and takes space"; five
+  days later, of *saved* and *created*: "no extra words").
+- **The parts of one thing stick together,** a space apart: a shop and its Order ID, a courier and its
+  tracking number, a label's date, group and page. No columns inside a column. It costs the Order IDs
+  starting at one edge down the rows (the owner's words: "dont make the spacing too far. its ugly. just make
+  them stick together"; then "no extra spacing between shop name and order ID").
 - **A tick, a radio or an icon and its words** stand on one middle line with at least 6 px between them. What
   belongs together is closer than what does not: 6 px in a pair, 8 in a group, 16 between groups. The lines
   stacked over or under a card stand `--gap` (8 px) apart and `--gap-group` (16 px) from the card, the bar
@@ -198,8 +211,10 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
 A screen is right within **two** of the owner's looks; four or more is a failure to learn from. A look is one
 message, or a run of them, that asks for changes to a screen already shown.
 
-1. Read the screen's entry in the [UI log](ui-log.md): what was dropped, and why. It is drawn again only
-   where that reason is gone.
+1. Read the screen's whole entry in the [UI log](ui-log.md), every look, before each round and again after
+   a compaction. What the owner said about this screen holds while its need is there: a word taken out stays
+   out. What was dropped is drawn again only where its reason is gone (why Reminders came back: *found* in
+   front of a date, taken out at look 2, was drawn again at looks 6 to 9, as *found* and then *saved*).
 2. Take the pictures with **data the owner really sees**, sized from counts of the real data: the usual
    case and the hardest on record in production, and in development one case alone and all the cases
    together; the longest names, several alike, and none. Never a pile-up no read has (the owner's words, on
@@ -207,8 +222,11 @@ message, or a run of them, that asks for changes to a screen already shown.
    or prod)"). `testdata/` is the easy case. A copy of real data stays in `tmp/`, and so do its pictures.
 3. **A new or reworked screen or part** goes to the `ui-reviewer` agent before the owner sees it (where it is
    missing, a subagent on Opus, never a dearer model): the pictures, what the owner does there, the owner's own
-   words, the counts of the real data, and this page; never what was intended. Fix, take the pictures again. A changed word or one moved
-   button needs no reviewer.
+   words, the counts of the real data, this page and the screen's whole entry in the UI log; never what was
+   intended. Its fixes that take out or move are made. A fix that adds a word, a mark, a line or a column is
+   never drawn: it goes to the owner as it stands (the owner's words: "reviewer often suggest adding text,
+   verbose and ugly explanations. i dont like it"). Take the pictures again and look at the small parts
+   zoomed in. A changed word or one moved button needs no reviewer.
 4. On the owner's words, fix what was named, then the same fault everywhere else on the screen, and compare
    with the pictures of before: nothing the owner could read or do is lost.
 5. **The same part sent back twice:** stop adjusting it. First ask whether what lies under it is wrong (the
@@ -242,5 +260,7 @@ file (it rewraps whole files to 80 columns). The guards are `npm run check` and 
 - [ ] Every text in a texts module; buttons one short word or two; no trailing dots; no wall of text.
 - [ ] Looked at with hard data at 1536 × 800 and 1093 × 580, light and dark (`tools/look.mjs`), small parts
       zoomed in.
-- [ ] A new or reworked part went to the reviewer before the owner; the look is in the UI log.
+- [ ] The screen's whole UI log entry read first; a layout the owner typed drawn exactly.
+- [ ] A new or reworked part went to the reviewer before the owner, with that entry; nothing it would add is
+      drawn; the look is in the UI log.
 - [ ] Nothing that can take seconds holds the window; long work shows progress and **Cancel**.
