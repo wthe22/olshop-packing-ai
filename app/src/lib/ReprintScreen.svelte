@@ -78,7 +78,7 @@
                       class="icon"
                       title={words.remove(text)}
                       aria-label={words.remove(text)}
-                      onclick={({ detail }) => detail < 2 && list.remove(range)}><Icon name="close" size={16} /></button
+                      onclick={({ detail }) => detail < 2 && list.remove(range)}><Icon name="close" size={14} /></button
                     >
                   </li>
                 {/each}
@@ -208,11 +208,11 @@
     align-items: center;
     /* Room between the number and the ×, so a press on one never hits the other. */
     gap: 0.9rem;
-    padding: 0.15rem 0.25rem 0.15rem 0.7rem;
+    padding: 0.05rem 0.2rem 0.05rem 0.6rem;
     border-radius: var(--radius);
     background: var(--chip);
     color: var(--chip-text);
-    font-size: 1.05rem;
+    font-size: 0.95rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -221,5 +221,9 @@
   li button.link {
     color: inherit;
     font: inherit;
+  }
+
+  li button.icon {
+    padding: 0.25rem;
   }
 </style>

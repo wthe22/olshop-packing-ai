@@ -194,6 +194,13 @@ aligned will look better."* and *"show result first. dont build exe yet"*.
 - The reviewer's pass: the first drawing had a ring before the code, which read as a button to pick and had no word;
   the two batches ran together.
 
+Look 5 (2026-12-26), on the Look 4 pictures: *"maybe make the reprint pages chip a bit smaller. it looks a bit
+big"*.
+
+- Cause: looks.
+- The agent's: smaller type, less room around the number and a smaller ×; the space between number and × stays.
+  Three chips now stand in a line in the small window.
+
 ## A past day, told from today
 
 The owner's words (2026-12-24): *"i think overall its visually not really obvious if a day is a past day. suggest several
@@ -545,6 +552,19 @@ think about the layout. so design several better layouts, then ill review."*
 - The reviewer's pass: B first, then A, then C. Fixed: the found date with no word, four-line rows, *created*
   without a time, the ticked count scrolling away, *Stopped* against *Stopped looking*, no tick for one kind. Not
   taken, not asked for: a ship-by date in colour once passed.
+
+Look 8 (2026-12-26), on the Look 7 drawings: *"i think the row one, but the columns are: Create Time | Order |
+Label | Notes. which status will be merged into label column, if label is not found yet. show me the preview
+again"*.
+
+- Cause: information and order: the status had a column of its own beside the label it belongs to.
+- The owner's: drawing **B**; the four columns in that order; the status inside *Label*.
+- The agent's: in *Label*, the status, then *saved* and the date as the link, then the code, group and pages; a
+  label not found says *looking until* or *not found by* there. The items fold under the order and open across
+  to *Notes*. The count line and the heads stay in view. The list stays sorted by *Label*.
+- The reviewer's pass: the fold stood under *Notes*; the saved place was split and read *found*. Fixed, and
+  drawn: the fold open, 25 rows scrolled. Not taken: a single item shown unfolded (the owner asked for folded).
+  Drawn only; nothing is built.
 
 ## Parse rules set in full
 
