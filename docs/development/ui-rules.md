@@ -97,25 +97,24 @@ for every screen, never copied into one.
 
 ## Words
 
-- **The fewest words that say the most:** correct, exact, read one way only, understood at once by most
-  people (the owner's words: "the art in informative writing is using minimum amount of words to provide
-  the maximum ... amount of information, correctly, accurately, unambiguously, easily, most of the time").
-  This holds for every label, head, button, menu entry, state and message.
-  - **A better word before more words:** the word most programs use, one that stands without its context
-    (*Enabled*, not *Use*).
-  - **Nothing said twice.** A word the head, the place or the line beside it already says goes. An action on
-    selected rows carries no count and no name: **Delete** beside *2 selected*, never *Delete 2* (the owner's
-    words: "no need to say 22 items. just archive is enough").
-  - **Text is added only where a new user would get it wrong without it.** Where most people would
-    understand, it stays as it is. It costs a rare reader a moment of doubt; a line read every day by
-    everyone costs more. A screen that needs a sentence to be understood is arranged wrongly: move the thing
-    first.
+- **The right amount of words, not too few and not too many.** A label, head, button, menu entry, state or
+  message is good when most people, most of the time, read it correctly, exactly, one way only and with ease.
+  How many words that takes differs from case to case, so it is a matter of judgement: no count of words or
+  lines settles it, nor any other mechanical test, and it is not pushed to an extreme either way (the owner's
+  words: "use the right amount of word, not too few, not too much ... every case is different"; "find the
+  right balance. do not aggressively optimize or use flawed methods"). What to weigh:
+  - **Does it say again what the screen already shows?** **Delete** beside *2 selected*, not *Delete 2* (the
+    owner's words: "no need to say 22 items. just archive is enough").
+  - **Would someone new get it wrong?** Then it needs more words, or a better one: *Open with default app*
+    beside the app's own **Open**. If most people would understand it, it is fine.
+  - **Is the word well chosen?** The one people know from other programs: *Enabled*, not *Use*.
+  - **Does the screen need explaining?** Then look first at whether the thing stands in the wrong place.
 - Every text the owner reads is in a texts module of `app/src/` (`texts.ts`, or its area's module such as
   `searchTexts.ts`); no screen text is written in a component. A new area's texts get their own module,
   joined in `texts.ts`.
 - **A button and a question** are worded as [the screens' page](../software-design/ui/README.md#questions-waits-and-how-things-are-written)
-  says: a button is one short word or two for what it does and never names its target; the question's
-  one line says plainly what will happen.
+  says: a button says what it does and never names its target, which the title and the place already say; the
+  question's one line says plainly what will happen.
 - **On and off is *Enabled* and *Disabled*,** the words every program uses; never *Use* (D-UI-42, the
   owner's words: "no one calls that option as use").
 - **Input PDF and output PDF.** The PDFs the owner downloads and the app reads are *input PDFs*; the group
@@ -125,7 +124,7 @@ for every screen, never copied into one.
   progress line (`Read file`, not `Read file…`). Progress reads `Reading labels: page 3 of 10`, `Writing
   file 2 of 3`. Data too long for its place (a file name, a product name) may be cut short with `…`, its
   whole text on hover: the dots say the text goes on.
-- **Plain, in few words.** The main thing first, as simple as it can be without losing what matters or
+- **Plain.** The main thing first, as simple as it can be without losing what matters or
   becoming unclear; nothing that is not needed. A change is named by what it gives the owner (*Added the shop
   names of each input PDF*), not by how it is stored. A warning stays general (*older versions of Packing may
   not be able to open or change them*); exact versions, file names and rules go behind **Details**, closed at
@@ -271,7 +270,7 @@ file (it rewraps whole files to 80 columns). The guards are `npm run check` and 
 - [ ] Drawn from what the owner does there, on the model that fits; used the shared parts; no value written
       outside `app.css`'s tokens.
 - [ ] Every part ranked for its room: the often used has it set aside, the rare takes none until it is there.
-- [ ] Every text in a texts module; buttons one short word or two; no trailing dots; no wall of text.
+- [ ] Every text in a texts module, its words weighed ([Words](#words)); no trailing dots; no wall of text.
 - [ ] Looked at with hard data at 1536 × 800 and 1093 × 580, light and dark (`tools/look.mjs`), small parts
       zoomed in.
 - [ ] The screen's whole UI log entry read first; a layout the owner typed drawn exactly.
