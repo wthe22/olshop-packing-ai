@@ -589,6 +589,23 @@ Look 9 (2026-12-26), on the Look 8 drawing: *"it still looks ugly. how about: Or
   order not found but is not the owner's order.
   Drawn only; nothing is built.
 
+Look 10 (2026-12-27), on the Look 9 drawing: *"as expected, your ui drawing is ugly again. make it exactly like
+the one i said before. no extra words"*; no extra spacing between shop name and Order ID, or courier and tracking
+ID; *"print/not printed should just be a chip at the right side of date. no checkmark"*, gray and green; *"does the
+reminder still says reprint?"*; *"no created <datetime>. only <datetime> on notes"*; *"Looking until"*.
+
+- Cause: the drawing: words of the agent's and of the reviewer's added to the owner's layout (*saved*, *created*,
+  *ship by*, *2 items*), and the shop given its own column, against *"<shop name> <order id>"* as one line.
+- The owner's: all of the look. The words are gone, each pair stands one space apart, the state of a found label
+  is a chip after the date, and each line starts with a capital.
+- The agent's: *PDF deleted* in Open's place is a greyed **Open** with those words on hover; the count line is the
+  app's own, without *printed*; the Order column fits a 20-character shop name, the usual one in the data; *ship
+  by* is shown nowhere, since the layout has no place for it.
+- *Reprint*: Reminders says it nowhere (the app's texts, the drawing, the design).
+- The reviewer's pass: two spaces before the page number; Open and Delete nearly touching; two sizes of date on a
+  line; names shorter than the real shop names. Fixed.
+  Drawn only; nothing is built.
+
 ## Parse rules set in full
 
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app
