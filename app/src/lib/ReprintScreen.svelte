@@ -207,7 +207,7 @@
     display: inline-flex;
     align-items: center;
     /* Room between the number and the ×, so a press on one never hits the other. */
-    gap: 0.9rem;
+    gap: 0.6rem;
     padding: 0.05rem 0.2rem 0.05rem 0.6rem;
     border-radius: var(--radius);
     background: var(--chip);

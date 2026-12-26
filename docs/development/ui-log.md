@@ -201,6 +201,12 @@ big"*.
 - The agent's: smaller type, less room around the number and a smaller ×; the space between number and × stays.
   Three chips now stand in a line in the small window.
 
+Look 6 (2026-12-26), on the Look 5 pictures: *"then for reprint pages, i think its too far apart. make it just a
+little bit closer"*.
+
+- Cause: looks: the gap made in Look 4 was too wide.
+- The agent's: the gap between number and × from 0.9rem to 0.6rem (0.35rem before Look 4).
+
 ## A past day, told from today
 
 The owner's words (2026-12-24): *"i think overall its visually not really obvious if a day is a past day. suggest several
@@ -564,6 +570,23 @@ again"*.
   to *Notes*. The count line and the heads stay in view. The list stays sorted by *Label*.
 - The reviewer's pass: the fold stood under *Notes*; the saved place was split and read *found*. Fixed, and
   drawn: the fold open, 25 rows scrolled. Not taken: a single item shown unfolded (the owner asked for folded).
+  Drawn only; nothing is built.
+
+Look 9 (2026-12-26), on the Look 8 drawing: *"it still looks ugly. how about: Order | Label | Notes / order:
+<shop name> <order id>; <courier> <tracking id> / label: <datetime>; <group code> <group name> page <N> / notes:
+<create date>; <notes> / side: open button; delete button; details toggle"*.
+
+- Cause: the arrangement: rows of three and four uneven lines. The third look at this table, so it was not right
+  in two.
+- The owner's: the three columns, the two lines of each, and the three things at the side. No other arrangements
+  drawn, since the owner gave one.
+- The agent's: the ticks kept; the shop and courier in their own column so every Order ID starts at one edge; the
+  state (*Not printed*, *Printed*, *Not found*, *Stopped looking*) first on the label's first line, then *saved*
+  and the date; *ship by* moved into the details; the item count under the arrow only when there is more than one;
+  *Open* over *Delete* in a small window.
+- The reviewer's pass: the state stood in two places; the date read as when it was printed; ticks and buttons sat
+  in the middle of tall rows. Fixed. Not taken: the Order ID before the shop, which would close the gap on an
+  order not found but is not the owner's order.
   Drawn only; nothing is built.
 
 ## Parse rules set in full
