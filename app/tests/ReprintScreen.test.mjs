@@ -98,8 +98,8 @@ test("the date's PDFs that can be printed are listed by batch, and one is picked
   opened();
   assert.deepEqual(
     screen.getAllByRole("button", { name: /^\d-/ }).map((item) => item.textContent),
-    ["2-A Sepatu 35", "2-B Spion 402"],
-    "each with its pages",
+    ["2-A Sepatu 35 –", "2-B Spion 402 –"],
+    "each with its pages and its mark",
   );
   assert.ok(screen.getByText("Batch 2"));
   assert.ok(screen.getByText(words.pagesHead));
@@ -114,11 +114,27 @@ test("the date's PDFs that can be printed are listed by batch, and one is picked
   assert.ok(button(words.add).disabled && button(words.print).disabled);
 });
 
+test("each PDF of the list says whether it is marked printed", () => {
+  const [first, second] = overview.batches[0].pdfs;
+  const marked = { ...overview, batches: [{ batch: 2, pdfs: [{ ...first, printed: true }, second] }] };
+  useBackend(backend());
+  const shell = new Shell();
+  shell.day = DAY;
+  shell.today = DAY;
+  shell.overview = marked;
+  render(ReprintScreen, { props: { shell } });
+  assert.ok(screen.getByText(words.printedHead));
+  assert.deepEqual(
+    screen.getAllByRole("img").map((mark) => mark.getAttribute("aria-label")),
+    [words.printed, words.notPrinted],
+  );
+});
+
 test("a past date that is read only lists no PDF that would have to be made again", () => {
   opened({}, "2026-10-08", true);
   assert.deepEqual(
     screen.getAllByRole("button", { name: /^\d-/ }).map((item) => item.textContent),
-    ["2-A Sepatu 35"],
+    ["2-A Sepatu 35 –"],
   );
 });
 

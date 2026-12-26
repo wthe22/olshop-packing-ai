@@ -4,6 +4,11 @@
     key: string;
     name: string;
     off: boolean;
+    // Before the name, in a column of its own (a group PDF's `2-A`).
+    code?: string;
+    // At the line's right end, after the count, whether it is done (a group PDF marked printed), its words
+    // on hover.
+    mark?: { done: boolean; title: string };
     // At the line's right end, the numbers of a list under each other (a PDF's pages).
     count?: number;
   }
@@ -21,6 +26,8 @@
     apart?: boolean;
     // What its lines' counts are of, over them: said once, by the first group.
     counted?: string;
+    // What their marks say, over them, likewise.
+    marked?: string;
   }
 </script>
 
@@ -98,6 +105,7 @@
 <nav
   class="list"
   class:counting={groups.some(({ counted }) => counted)}
+  class:coded={groups.some(({ items }) => items.some(({ code }) => code !== undefined))}
   class:scrolls
   bind:this={box}
   aria-label={label}
@@ -109,6 +117,7 @@
       <div class="head">
         <span class="label">{group.head}</span>
         {#if group.counted}<span class="counted">{group.counted}</span>{/if}
+        {#if group.marked}<span class="marked">{group.marked}</span>{/if}
         {#if group.onAdd}
           <button class="add" title={addLabel} aria-label={t.add} disabled={readOnly} onclick={group.onAdd}
             ><Icon name="plus" size={14} /></button
@@ -124,8 +133,17 @@
         class:off={item.off}
         aria-current={item.key === open ? "true" : undefined}
         onclick={() => onPick(item.key)}
-        ><span class="label">{item.name}</span>{#if item.off}{" "}<span class="off-tag">{t.disabled}</span
-          >{/if}{#if item.count !== undefined}{" "}<span class="count">{item.count}</span>{/if}</button
+        >{#if item.code !== undefined}<span class="group-code">{item.code}</span>{" "}{/if}<span class="label"
+          >{item.name}</span
+        >{#if item.off}{" "}<span class="off-tag">{t.disabled}</span>{/if}{#if item.count !== undefined}{" "}<span
+            class="count">{item.count}</span
+          >{/if}{#if item.mark}{" "}<span
+            class="mark"
+            class:done={item.mark.done}
+            role="img"
+            aria-label={item.mark.title}
+            title={item.mark.title}>{#if item.mark.done}<Icon name="check" size={18} />{:else}–{/if}</span
+          >{/if}</button
       >
     {/each}
     {#if group.extra}
@@ -231,7 +249,8 @@
 
   /* The counts and the word over them end at one edge. */
   .count,
-  .counted {
+  .counted,
+  .marked {
     flex: none;
     color: var(--text-muted);
     font-weight: 400;
@@ -263,7 +282,87 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .counted {
+  /* Lines with a code stand in columns, their heads over them: the code, the name, the count, the mark. */
+  .coded {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: 0.4rem;
+    align-content: start;
+  }
+
+  .coded > * {
+    grid-column: 1 / -1;
+  }
+
+  .coded .head,
+  .coded .item {
+    display: grid;
+    grid-template-columns: subgrid;
+    padding-inline: 0.6rem;
+  }
+
+  /* A batch stands apart from the one above it, as both may have the same groups. */
+  .coded .item + .head {
+    margin-top: 0.5rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .coded .head {
+    align-items: baseline;
+  }
+
+  .coded .head .label {
+    grid-column: 1 / 3;
+  }
+
+  .coded .counted {
+    grid-column: 3;
+    justify-self: end;
+    font-size: 0.8rem;
+  }
+
+  .coded .marked {
+    grid-column: 4;
+    font-size: 0.8rem;
+  }
+
+  .coded .item > * {
+    grid-row: 1;
+  }
+
+  .coded .group-code {
+    grid-column: 1;
+    text-align: center;
+  }
+
+  .coded .item .label {
+    grid-column: 2;
+  }
+
+  .coded .count {
+    grid-column: 3;
+    justify-self: end;
+    padding-left: 0.3rem;
+  }
+
+  /* On the middle of the line's first line, under *printed*. */
+  .coded .mark {
+    grid-column: 4;
+    align-self: start;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    height: 1lh;
+    color: var(--text-faint);
+  }
+
+  .coded .mark.done {
+    color: var(--ok);
+  }
+
+  .counted,
+  .marked {
     font-size: 0.85rem;
   }
 

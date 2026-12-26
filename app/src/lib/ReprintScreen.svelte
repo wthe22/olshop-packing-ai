@@ -109,9 +109,9 @@
      a very long one; what is typed and pressed takes the rest. On a window too narrow for that the page gives way. */
   .split {
     --edge: 0.75rem;
-    --page: min((100cqh - 2 * var(--edge)) * 298 / 420, 100cqw - 37.5rem);
+    --page: min((100cqh - 2 * var(--edge)) * 298 / 420, 100cqw - 39.5rem);
     display: grid;
-    grid-template-columns: fit-content(16rem) var(--page) minmax(16.5rem, 1fr);
+    grid-template-columns: fit-content(18rem) var(--page) minmax(16.5rem, 1fr);
     grid-template-rows: minmax(0, 1fr);
     align-items: start;
     column-gap: 1.5rem;
@@ -206,7 +206,8 @@
   li {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    /* Room between the number and the ×, so a press on one never hits the other. */
+    gap: 0.9rem;
     padding: 0.15rem 0.25rem 0.15rem 0.7rem;
     border-radius: var(--radius);
     background: var(--chip);

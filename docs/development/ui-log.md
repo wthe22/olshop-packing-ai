@@ -181,6 +181,19 @@ sections but no title. then the placeholder no need to display "Pages: " anymore
 Look 3 (2026-12-24), on the running program (alpha.3): *"also at title at reprint, add Today chip so we know its
 today's date"*. The Day screen's *today*, right after the date. In 0.12.0-alpha.4.
 
+Look 4 (2026-12-26), on the built page of alpha.8: *"for reprint, make the reprint pages chip's page number and X
+button a bit further, to prevent mispress also at the batch sidebar, show some indicator that its printed yet or
+not. i mean is marked as printed yet or not. also improve the text display. i think making group code and name
+aligned will look better."* and *"show result first. dont build exe yet"*.
+
+- Cause: a press that can miss, and information: the list did not say which group PDFs are ticked **Printed**.
+- The owner's: the chip's × further from its number; the printed mark; code and name aligned.
+- The agent's: at the right of each line, under *printed*, a green ✓ when ticked and a dash when not; the code as
+  the chip Search and Reminders use; a line between batches. Shown from the program as built for tests; no release
+  build.
+- The reviewer's pass: the first drawing had a ring before the code, which read as a button to pick and had no word;
+  the two batches ran together.
+
 ## A past day, told from today
 
 The owner's words (2026-12-24): *"i think overall its visually not really obvious if a day is a past day. suggest several
@@ -517,6 +530,21 @@ ticked lines' **Delete** right above one line's **Delete** (now beside *Order ID
 *Unknown* (*Unknown courier*), the ticks low. Kept: the two sort heads over the left column, **Total** as
 Search words it, the items reaching under the buttons. Not taken, a mark or a rule not asked for: the ship-by
 date in colour once it has passed, *stopped looking* above the ones still looked for.
+
+Look 7 (2026-12-26), on the built page of alpha.8: *"yes the ui indeed is weird, but i have no time to properly
+think about the layout. so design several better layouts, then ill review."*
+
+- Cause: looks. Two heads (*Found*, *Created*) stood over one stacked column, the list was not in the order its
+  arrow said, and the count line left the printed ones out.
+- Drawn over the running program, nothing built; the same seven made-up reminders in each (none are kept in
+  production yet). **A**: a card for each state (*Not printed*, *Not found*, *Stopped looking*, *Printed*), no
+  sort heads. **B**: one table, one thing a column, every head over its own data. **C**: a short list at the left,
+  the one picked open at the right. All three keep the box on top, the items folded in A and B, the ticks.
+- What each gives up: A, the sorting by *Order ID* and *Created* asked in Look 2 (there to find stale ones, which
+  *Stopped looking* now holds together); C, the items and notes of several orders at once.
+- The reviewer's pass: B first, then A, then C. Fixed: the found date with no word, four-line rows, *created*
+  without a time, the ticked count scrolling away, *Stopped* against *Stopped looking*, no tick for one kind. Not
+  taken, not asked for: a ship-by date in colour once passed.
 
 ## Parse rules set in full
 

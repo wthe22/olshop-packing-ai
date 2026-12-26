@@ -55,13 +55,16 @@ export class ReprintState {
         head: texts.day.batch(batch),
         items: pdfs.map((pdf) => ({
           key: pdf.file,
-          name: `${batch}-${pdf.group} ${pdf.name}`,
+          code: `${batch}-${pdf.group}`,
+          name: pdf.name,
           off: false,
           count: pdf.pages,
+          mark: { done: pdf.printed, title: pdf.printed ? words.printed : words.notPrinted },
         })),
         extra: null,
         onAdd: null,
         counted: at === 0 ? words.pagesHead : undefined,
+        marked: at === 0 ? words.printedHead : undefined,
       })),
   );
 

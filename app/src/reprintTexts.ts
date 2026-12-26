@@ -18,6 +18,10 @@ export const reprintTexts = {
   pick: "Choose the PDF that did not print properly.",
   // Over the numbers at the list's right: each PDF's pages.
   pagesHead: "pages",
+  // The last column of the list: each PDF's **Printed** tick on the Day screen.
+  printedHead: "printed",
+  printed: "Marked printed",
+  notPrinted: "Not marked printed",
   // The page shown, found by its label: the box, and at its right end where the page is among those found.
   search: "Search",
   find: "Order ID or tracking ID",

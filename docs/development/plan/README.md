@@ -7,9 +7,17 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-25)
+## Status (2026-12-26)
 
-- **Handoff of 2026-12-25 (latest) — a short changelog and even margins, v0.12.0-alpha.8**, built on the PC
+- **Handoff of 2026-12-26 (latest) — pick a Reminders layout; two Reprint changes, not built**, on `main`. At the
+  owner's *"design several better layouts, then ill review"*: three drawings, **A** a card a state, **B** one
+  table (recommended), **C** list and one open; pictures and the script that draws them in
+  `tmp/reminders-layouts/` on this PC ([UI log](../ui-log.md#reminders)). Nothing of them is built. At the owner's
+  *"show result first. dont build exe yet"*: Reprint's chips keep their × further from the number, and its list
+  has code and name in columns and a *printed* mark ([UI log](../ui-log.md#reprint)); in the source, no exe and
+  no version yet. The next build adds their CHANGELOG lines. Where to answer: in chat: the letter to build, and
+  anything on the Reprint pictures.
+- **Handoff of 2026-12-25 — a short changelog and even margins, v0.12.0-alpha.8**, built on the PC
   (`var/Packing.exe`), on `main`. At the owner's *"fix those layout problem. i think the changelog is still too
   verbose"*: a change is its headline alone; buttons as high as their boxes, both side margins equal
   ([UI log](../ui-log.md#changelog)). What to try: Settings › **View Changelog**; open **Reminders**. No stored
