@@ -97,6 +97,19 @@ for every screen, never copied into one.
 
 ## Words
 
+- **The fewest words that say the most:** correct, exact, read one way only, understood at once by most
+  people (the owner's words: "the art in informative writing is using minimum amount of words to provide
+  the maximum ... amount of information, correctly, accurately, unambiguously, easily, most of the time").
+  This holds for every label, head, button, menu entry, state and message.
+  - **A better word before more words:** the word most programs use, one that stands without its context
+    (*Enabled*, not *Use*).
+  - **Nothing said twice.** A word the head, the place or the line beside it already says goes. An action on
+    selected rows carries no count and no name: **Delete** beside *2 selected*, never *Delete 2* (the owner's
+    words: "no need to say 22 items. just archive is enough").
+  - **Text is added only where a new user would get it wrong without it.** Where most people would
+    understand, it stays as it is. It costs a rare reader a moment of doubt; a line read every day by
+    everyone costs more. A screen that needs a sentence to be understood is arranged wrongly: move the thing
+    first.
 - Every text the owner reads is in a texts module of `app/src/` (`texts.ts`, or its area's module such as
   `searchTexts.ts`); no screen text is written in a component. A new area's texts get their own module,
   joined in `texts.ts`.
@@ -223,9 +236,10 @@ message, or a run of them, that asks for changes to a screen already shown.
 3. **A new or reworked screen or part** goes to the `ui-reviewer` agent before the owner sees it (where it is
    missing, a subagent on Opus, never a dearer model): the pictures, what the owner does there, the owner's own
    words, the counts of the real data, this page and the screen's whole entry in the UI log; never what was
-   intended. Its fixes that take out or move are made. A fix that adds a word, a mark, a line or a column is
-   never drawn: it goes to the owner as it stands (the owner's words: "reviewer often suggest adding text,
-   verbose and ugly explanations. i dont like it"). Take the pictures again and look at the small parts
+   intended. Its fixes that take out, move or reword are made. Text it would add follows [Words](#words): only
+   where a new user would get it wrong (the owner's words: "reviewer often suggest adding text, verbose and
+   ugly explanations. i dont like it"). A mark, a count, a column, a control or a state it would add is never
+   drawn: it goes to the owner as it stands. Take the pictures again and look at the small parts
    zoomed in. A changed word or one moved button needs no reviewer.
 4. On the owner's words, fix what was named, then the same fault everywhere else on the screen, and compare
    with the pictures of before: nothing the owner could read or do is lost.
@@ -261,6 +275,6 @@ file (it rewraps whole files to 80 columns). The guards are `npm run check` and 
 - [ ] Looked at with hard data at 1536 × 800 and 1093 × 580, light and dark (`tools/look.mjs`), small parts
       zoomed in.
 - [ ] The screen's whole UI log entry read first; a layout the owner typed drawn exactly.
-- [ ] A new or reworked part went to the reviewer before the owner, with that entry; nothing it would add is
-      drawn; the look is in the UI log.
+- [ ] A new or reworked part went to the reviewer before the owner, with that entry; no mark, column or
+      state it would add is drawn; the look is in the UI log.
 - [ ] Nothing that can take seconds holds the window; long work shows progress and **Cancel**.
