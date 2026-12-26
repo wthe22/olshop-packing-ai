@@ -99,14 +99,18 @@ for every screen, never copied into one.
 
 - **The right amount of words, not too few and not too many.** A label, head, button, menu entry, state or
   message is good when most people, most of the time, read it correctly, exactly, one way only and with ease.
-  How many words that takes differs from case to case, so it is a matter of judgement: no count of words or
-  lines settles it, nor any other mechanical test, and it is not pushed to an extreme either way (the owner's
-  words: "use the right amount of word, not too few, not too much ... every case is different"; "find the
-  right balance. do not aggressively optimize or use flawed methods"). What to weigh:
+  Understood is not enough: it should be intuitive, the meaning there at a glance (the owner's words, of a
+  button named *Prefer*: "most people will know what it means. but most likely preference will get people to
+  understanding it much faster"). How many words that takes differs from case to case, so it is a matter of
+  judgement: no count of words or lines settles it, nor any other mechanical test, and it is not pushed to an
+  extreme either way (the owner's words: "use the right amount of word, not too few, not too much ... every
+  case is different"; "find the right balance. do not aggressively optimize or use flawed methods"). What to
+  weigh:
   - **Does it say again what the screen already shows?** **Delete** beside *2 selected*, not *Delete 2* (the
     owner's words: "no need to say 22 items. just archive is enough").
-  - **Would someone new get it wrong?** Then it needs more words, or a better one: *Open with default app*
-    beside the app's own **Open**. If most people would understand it, it is fine.
+  - **Would someone new get it wrong, or have to stop and work it out?** Then it needs more words, or a better
+    one: *Open with default app* beside the app's own **Open**. If most people would get it at a glance, it
+    is fine.
   - **Is the word well chosen?** The one people know from other programs: *Enabled*, not *Use*.
   - **Does the screen need explaining?** Then look first at whether the thing stands in the wrong place.
 - Every text the owner reads is in a texts module of `app/src/` (`texts.ts`, or its area's module such as
