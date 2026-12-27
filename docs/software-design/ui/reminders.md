@@ -27,7 +27,10 @@ PC on the data folder has the same list.
 │ │ ☐  Toko Contoh         Mon 5 Oct 09:48       Sun 4 Oct 09:10                       [ Open    ] │ │
 │ │    580000000000000014  2-SH1 Sarung          [Notes                           ]    [ Delete  ] │ │
 │ │    (SPX) SPXID0000014  Page 7 (Printed)                                             Details ▴  │ │
-│ │    ×1  Sarung Tangan Motor Full Finger                                      Hitam   SRG-01     │ │
+│ │      ┌───────────────────────────────────────────────────────────────────────────────────────┐ │ │
+│ │      │       ITEM                                                   VARIANT     SKU          │ │ │
+│ │      │  ×1   Sarung Tangan Motor Full Finger                        Hitam       SRG-01       │ │ │
+│ │      └───────────────────────────────────────────────────────────────────────────────────────┘ │ │
 │ └────────────────────────────────────────────────────────────────────────────────────────────────┘ │
 └────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -62,8 +65,10 @@ in view as the page scrolls. In a small window the columns stand closer.
   alone, on its second line.
 - **Open** is Search's: the group PDF at the label's page, or the input PDF once the group PDF was deleted. On
   a date with all PDFs deleted it is greyed, *PDF deleted* its tooltip.
-- **Details** opens the order's items under the line, in Search's lines with the **Total** Search would show,
-  and closes them.
+- **Details** opens the order's items under the line, and closes them: a framed table of its own, a small step
+  in from the order, not on the list's columns. Its heads are **Item**, **Variant** and **SKU**, the quantity has
+  none, as the contents opened on [Sort](sort.md) and [Day](day.md); a line an item, and the **Total** Search
+  would show.
 - **The order of the list**: a click on *Order*, *Label* or *Notes* sorts by the Order ID, the label or when
   the reminder was added, and another turns it around. *Label* starts with the ones found and not printed,
   then the ones not found, the newest made first, then the newest date; *Notes* with the oldest; *Order* with

@@ -703,6 +703,13 @@ components. following reminder table's column boundary is a disaster. show me th
   columns; B's frame too loud and its row moving; one SKU chip in all three; A's head faint in dark; a ticked
   opened reminder drawn. All made.
 
+The verdict (2026-12-28): *"option A is obviously the choice. B is not good and C is so ugly"*, with *"i often
+find that following parent's column boundary for data significantly different from the parent's data as ugly and
+great waste of space, simply disastrous"*.
+
+Built in alpha.9. The agent's, in building it: the table is `ItemTable`, with the item lines Sort and Day draw;
+Search's list is unchanged.
+
 ## Parse rules set in full
 
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app

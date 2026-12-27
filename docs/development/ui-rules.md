@@ -191,7 +191,12 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   items have different columns, so the list is not forced onto the row's: it has its own heads and its own
   frame, the same table the thing has on its own page (Summary's), set in a small step (`--contents-indent`)
   from the row's code so it reads as a part of that row. The row's columns keep their own order. The row above
-  stands in bold, and nothing but a head has the head's grey. (Sort and Day, looks 3 to 5.)
+  stands in bold, and nothing but a head has the head's grey. (Sort and Day, looks 3 to 5.) A shaded box
+  without an edge, no box at all and data set on the row's columns were each sent back on Reminders, where the
+  frame and columns of its own were taken (the owner's words: "no box is ugly and hard to visually separate it
+  from the other components"; "following parent's column boundary for data significantly different from the
+  parent's data" is "ugly and great waste of space, simply disastrous"). It costs edges that do not line up
+  with the row above, which is the point.
 - Things of one kind have one size. Nothing is bigger or bolder than its neighbours unless it is what to see
   first.
 - **Product names and order contents** are in the app's own type, never mono: mono is for codes only (a

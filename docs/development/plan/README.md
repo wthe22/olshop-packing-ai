@@ -9,12 +9,13 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-26)
 
-- **Handoff of 2026-12-28 (latest) — Reminders in three lines, and Reprint changes, in the source, no exe**, on
-  `main`. At *"i choose 3 lines"*: each reminder is three lines under *Order*, *Label*, *Notes*, with **Details**
-  for its items ([Reminders](../../software-design/ui/reminders.md), [UI log](../ui-log.md#reminders)). Reprint's
-  chips are smaller, the × a little closer, and its list has code and name in columns and a *printed* mark
-  ([UI log](../ui-log.md#reprint)). The next build adds their CHANGELOG lines and runs the coverage check. Where to
-  answer: in chat: make the exe, or what to change.
+- **Handoff of 2026-12-28 (latest) — Reminders in three lines, items as a table, v0.12.0-alpha.9**, built on the
+  PC (`var/Packing.exe`), on `main`. At the owner's *"i choose 3 lines"* and *"option A is obviously the
+  choice"*: each reminder is three lines under *Order*, *Label*, *Notes*, and **Details** opens its items as a
+  framed table ([Reminders](../../software-design/ui/reminders.md), [UI log](../ui-log.md#reminders)). Also in
+  it, Reprint's smaller page chips and its list's *printed* mark ([UI log](../ui-log.md#reprint)). What to try:
+  open **Reminders** and press **Details**; open **Reprint** and type a few pages. No stored file changes. Where
+  to answer: in chat.
 - **Handoff of 2026-12-25 — a short changelog and even margins, v0.12.0-alpha.8**, built on the PC
   (`var/Packing.exe`), on `main`. At the owner's *"fix those layout problem. i think the changelog is still too
   verbose"*: a change is its headline alone; buttons as high as their boxes, both side margins equal

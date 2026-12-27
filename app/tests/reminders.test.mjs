@@ -318,6 +318,8 @@ test("a found order says what Search says of it, its items folded until opened",
   screen.getByText("Sepatu Anak");
   screen.getByText("SEP-01");
   screen.getByText(texts.search.total);
+  const { item, variant, sku } = texts.summary.columns;
+  for (const head of [item, variant, sku]) screen.getByText(head);
   await fireEvent.click(fold);
   assert.equal(screen.queryByText("Sepatu Anak"), null);
 });

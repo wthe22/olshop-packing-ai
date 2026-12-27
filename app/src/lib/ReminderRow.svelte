@@ -11,7 +11,7 @@
   import Icon from "./Icon.svelte";
   import NotesBox from "./NotesBox.svelte";
   import OpenPrinted from "./OpenPrinted.svelte";
-  import OrderItems from "./OrderItems.svelte";
+  import ItemTable from "./ItemTable.svelte";
   import { access } from "./readOnly.svelte";
   import { totalLine } from "./search.svelte";
 
@@ -176,7 +176,7 @@
     {/if}
   </div>
   {#if order && open}
-    <div class="items-line"><OrderItems items={order.items} total={totalLine(order)} /></div>
+    <div class="items-line"><ItemTable items={order.items} total={totalLine(order)} /></div>
   {/if}
 </div>
 
@@ -331,15 +331,10 @@
     transform: rotate(-90deg);
   }
 
-  /* Opened, the items take the room from the order to the buttons. */
+  /* The items' own table, a small step in from the order, to the row's end. */
   .items-line {
-    --variant-width: 8rem;
-    --sku-width: 9rem;
     grid-column: 2 / -1;
-    margin-top: 0.4rem;
-    padding: 0.45rem 0.7rem;
-    border-radius: var(--radius);
-    background: var(--surface-2);
-    font-size: 0.9rem;
+    margin: 0.5rem 0 0.3rem var(--contents-indent);
+    font-size: 0.93rem;
   }
 </style>

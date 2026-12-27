@@ -45,6 +45,17 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.12.0-alpha.9 — 2026-12-28
+
+### Reprint
+- [Improved] The list lines up codes and names, and shows what is printed
+- [Improved] A page's × is harder to press by mistake
+
+### Reminders
+- [Improved] Each reminder shows its order, label and notes in columns
+- [Improved] An order's items open as a table, under Details
+- [Removed] The ship-by date
+
 ## 0.12.0-alpha.8 — 2026-12-25
 
 ### Changelog

@@ -1,7 +1,7 @@
 <script lang="ts">
-  // One order's items as Search's cards and the reminders list them, one line each in one size: the
-  // quantity, the name, the variation and the Seller SKU as a chip, with the Qty Total at their foot
-  // when it says more than the one line.
+  // One order's items as Search's cards list them, one line each in one size: the quantity, the name,
+  // the variation and the Seller SKU as a chip, with the Qty Total at their foot when it says more than
+  // the one line.
   import type { SearchItem } from "./api/search";
   import { texts } from "../texts";
 
@@ -33,8 +33,8 @@
   .items {
     display: grid;
     grid-template-columns:
-      2.4rem minmax(0, 1fr) minmax(0, var(--variant-width, 11rem))
-      minmax(0, var(--sku-width, 9.5rem));
+      2.4rem minmax(0, 1fr) minmax(0, 11rem)
+      minmax(0, 9.5rem);
     align-items: baseline;
     gap: 0.15rem 0.9rem;
     margin: 0;
