@@ -638,6 +638,16 @@ monospace fonts? if no, try it too"*.
   (the app keeps none), *Not printed* standing out from the other grey chips.
   Drawn only; nothing is built.
 
+Look 13 (2026-12-28), on the Look 12 drawings: *"i definitely want chips on the courier and use monospace fonts. but
+for shop name, try without chip. draw on 2 and 3 rows"*.
+
+- Cause: looks. With the shop in a chip, a long shop name made a box heavier than the Order ID beside it (the
+  agent's reading).
+- The owner's: the courier's chip; the Order ID and tracking number in monospace; the shop name without a chip.
+- The agent's: the shop's icon went with its chip; the shop name is in the muted colour, as under Search's heads.
+- No reviewer's pass: two parts changed as named on a drawing it had read.
+  Drawn only; nothing is built.
+
 ## Parse rules set in full
 
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app
