@@ -648,6 +648,19 @@ for shop name, try without chip. draw on 2 and 3 rows"*.
 - No reviewer's pass: two parts changed as named on a drawing it had read.
   Drawn only; nothing is built.
 
+Look 14 (2026-12-28), on the Look 13 drawings: *"without chip is better on 3 lines, with chip is better on 2
+lines. try to draw both with small windowed layout. i want to see the ui if window/space is small"*.
+
+- Cause: information: the drawings had not shown what a small window does to them.
+- The owner's: the shop in a chip on 2 lines and without one on 3; a look at both in a small window.
+- The agent's: drawn at the smallest window the app allows (1024 by 640) and at 1093 by 580. Under 1200 wide the
+  columns stand closer; on 2 lines *Label* holds a 16-letter group name and a three-digit page pair whole, and
+  *Notes* takes what is left.
+- The reviewer's pass: that group name cut on 2 lines; pictures of the two not taken at the same place; made-up
+  orders sharing one page; product names shorter than the real ones. Fixed. Not drawn, the owner's to decide: the
+  printed ones counted, the add box's height in a small window.
+  Drawn only; nothing is built.
+
 ## Parse rules set in full
 
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app

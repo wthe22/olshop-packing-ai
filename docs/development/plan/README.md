@@ -11,8 +11,8 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 - **Handoff of 2026-12-28 (latest) — the Reminders rows drawn 2 lines and 3 lines tall; Reprint changes, not
   built**, on `main`. Courier in a chip and IDs in monospace are the owner's;
-  the shop name drawn without a chip. Nothing built; pictures and the script that draws them in
-  `tmp/reminders-layouts/` (the *I* files) on this PC
+  the shop in a chip on 2 lines, without one on 3. Both drawn in a small window. Nothing built; pictures and the
+  script that draws them in `tmp/reminders-layouts/` (the *J* files) on this PC
   ([UI log](../ui-log.md#reminders)). Reprint's chips
   are smaller, the × a little closer, and its list has code and name in columns and a *printed* mark
   ([UI log](../ui-log.md#reprint)); in the source, no exe and no version yet (*"show result first. dont build exe
