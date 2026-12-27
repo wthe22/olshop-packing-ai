@@ -675,6 +675,20 @@ added, so look 2's sort by create time stays; *ship by*, which the drawings had 
 shown nowhere; the notes box and *Unknown courier* are the app's own. No reviewer's pass: the two changes are the
 owner's words on a drawing it had read.
 
+Look 16 (2026-12-28), on the built rows with **Details** open: *"is this item table layout borrowed from
+search?"*, then *"im considering to add headers. i dont know why it doesnt look as good as it is in search. try to
+show me the design. ill compare"*.
+
+- Cause: the same list as Search's, drawn in a shaded box inside a table row: its SKU chips vanish on the box,
+  and it starts partway across, on no column.
+- Drawn to compare, nothing built, beside Search's: (1) a line in place of the box, no heads, (2) the same with
+  heads *Qty*, *Item*, *Variant*, *SKU* (the Day screen's words but *Qty*), (3) heads inside the box, (4) a line and
+  heads, the items on the table's own columns, where names wrap the most. All the agent's; the agent's pick is (1):
+  an order has one item line in 94 of 100, so heads mostly stand over a single line.
+- Reviewer, before the owner saw them: the line under a reminder fainter than between two, the four heads alike,
+  *Qty* inside the table's edge, the box added without heads to the comparison, a closed reminder between open ones,
+  the longest name drawn.
+
 ## Parse rules set in full
 
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app
