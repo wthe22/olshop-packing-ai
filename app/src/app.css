@@ -32,6 +32,8 @@
   /* A group's code (`2-A`): the blue of the logo beside the clay accent. */
   --chip: #e6eefa;
   --chip-text: #23558f;
+  /* A courier's chip on Reminders: grey that shows on a ticked line too. */
+  --neutral-chip: color-mix(in srgb, var(--text) 13%, transparent);
   --danger: #b42318;
   --danger-bg: #fff1ef;
   --danger-border: #efb3ab;

@@ -9,14 +9,12 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-26)
 
-- **Handoff of 2026-12-28 (latest) — the Reminders rows drawn 2 lines and 3 lines tall; Reprint changes, not
-  built**, on `main`. Courier in a chip and IDs in monospace are the owner's;
-  the shop in a chip on 2 lines, without one on 3. Both drawn in a small window. Nothing built; pictures and the
-  script that draws them in `tmp/reminders-layouts/` (the *J* files) on this PC
-  ([UI log](../ui-log.md#reminders)). Reprint's chips
-  are smaller, the × a little closer, and its list has code and name in columns and a *printed* mark
-  ([UI log](../ui-log.md#reprint)); in the source, no exe and no version yet (*"show result first. dont build exe
-  yet"*). The next build adds their CHANGELOG lines. Where to answer: in chat: 2 lines or 3.
+- **Handoff of 2026-12-28 (latest) — Reminders in three lines, and Reprint changes, in the source, no exe**, on
+  `main`. At *"i choose 3 lines"*: each reminder is three lines under *Order*, *Label*, *Notes*, with **Details**
+  for its items ([Reminders](../../software-design/ui/reminders.md), [UI log](../ui-log.md#reminders)). Reprint's
+  chips are smaller, the × a little closer, and its list has code and name in columns and a *printed* mark
+  ([UI log](../ui-log.md#reprint)). The next build adds their CHANGELOG lines and runs the coverage check. Where to
+  answer: in chat: make the exe, or what to change.
 - **Handoff of 2026-12-25 — a short changelog and even margins, v0.12.0-alpha.8**, built on the PC
   (`var/Packing.exe`), on `main`. At the owner's *"fix those layout problem. i think the changelog is still too
   verbose"*: a change is its headline alone; buttons as high as their boxes, both side margins equal

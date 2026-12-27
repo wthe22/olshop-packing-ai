@@ -13,29 +13,28 @@ PC on the data folder has the same list.
 │ │ [Order ID          ] [Notes                                                        ]   [ Add ] │ │
 │ │ A reminder looks for its order from the day you add it until 7 days after.                     │ │
 │ └────────────────────────────────────────────────────────────────────────────────────────────────┘ │
-│ 3 reminders · 1 not printed · 1 not found                                                          │
+│ 3 reminders · 1 not printed · 1 still looking   │ 1 selected [Delete]                              │
 │ ┌────────────────────────────────────────────────────────────────────────────────────────────────┐ │
-│ │ ☐  FOUND ↓  CREATED          ORDER ID    1 selected [Delete]                                   │ │
+│ │ ☐  ORDER               LABEL ↓               NOTES                                             │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────────────────┤ │
-│ │ ☐  Not printed  found Wed 7 Oct 09:12  580000000000000001  Toko Contoh  J&T  JY…  [Open][Delete]│ │
-│ │    1-B Spion  pages 6–7      [Add 2 spare bolts.                                  ]            │ │
-│ │    created Tue 6 Oct 14:26   2 items ▸                                                         │ │
+│ │ ☐  Toko Contoh         Wed 7 Oct 09:12       Tue 6 Oct 14:26                       [ Open    ] │ │
+│ │    580000000000000001  1-B Spion             [Add 2 spare bolts.              ]    [ Delete  ] │ │
+│ │    (J&T) JY0000001234  Pages 6–7 (Not printed)                                      Details ▾  │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────────────────┤ │
-│ │ ☑  Not found                 580000000000000009                                        [Delete]│ │
-│ │    looking until Tue 13 Oct  [Black, not pink.                                    ]            │ │
-│ │    created Tue 6 Oct 16:40                                                                     │ │
+│ │ ☑  Not found           Looking until         Tue 6 Oct 16:40                                   │ │
+│ │    580000000000000009  Tue 13 Oct            [Black, not pink.                ]    [ Delete  ] │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────────────────┤ │
-│ │ ☐  ✓ Printed  found Mon 5 Oct 09:48  580000000000000014  Toko Contoh  SPX  SPX…  [Open][Delete]│ │
-│ │    2-SH1 Sarung  page 7      [Notes                                               ]            │ │
-│ │    created Sun 4 Oct 09:10   1 item ▾                                                          │ │
-│ │                                ×1  Sarung Tangan Motor Full Finger            Hitam   SRG-01   │ │
+│ │ ☐  Toko Contoh         Mon 5 Oct 09:48       Sun 4 Oct 09:10                       [ Open    ] │ │
+│ │    580000000000000014  2-SH1 Sarung          [Notes                           ]    [ Delete  ] │ │
+│ │    (SPX) SPXID0000014  Page 7 (Printed)                                             Details ▴  │ │
+│ │    ×1  Sarung Tangan Motor Full Finger                                      Hitam   SRG-01     │ │
 │ └────────────────────────────────────────────────────────────────────────────────────────────────┘ │
 └────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-The page has [Search](search.md)'s box on top and the line that counts, then a list. Each reminder has on
-the left where its label is, in the middle its Order ID and notes, and on the right its buttons. The heads stay
-in view as the page scrolls.
+The page has [Search](search.md)'s box on top and the line that counts, then a table: a tick, **Order**,
+**Label**, **Notes** and the line's buttons, three lines a reminder. The line that counts and the heads stay
+in view as the page scrolls. In a small window the columns stand closer.
 
 - **Add**, or Enter in either box, adds the reminder; it is off while the *Order ID* is empty, and notes may
   be empty. The boxes are empty for the next one at once. An Order ID already in the list (spaces around it
@@ -44,39 +43,41 @@ in view as the page scrolls.
   the boxes.
 - **The dates a reminder is for** are the one it was added on and the 7 after it; the line under the boxes
   says so. An order saved before or later is *Not found*, and the Sort and Day screens do not show the
-  reminder with it. After those days a reminder not found stays *Not found*: *Created* tells the owner it can
-  be deleted.
-- **Created**: when it was added, *Thu 8 Oct 14:26*, the year in its tooltip. New notes keep it. A reminder
-  made by 0.11.0-alpha.10 has none: *Created* is empty, and it is for every date.
-- **Found and printed**: a found order says *Not printed* or *✓ Printed*, the **Printed** tick of its group PDF
-  on the [Day](day.md) screen; beside it *found Wed 7 Oct 09:12*, the date and the time its batch was last
-  saved, which opens that date's Day screen; under them its group, the group's name and its page. An order printed on several
-  dates shows the newest. Beside its Order ID: the shop (the account for a label with no sender), the courier,
-  the tracking ID and the date to ship by, as Search says them.
-- **Not found**: no batch prints it on the dates the reminder is for. Under it *looking until Tue 13 Oct*,
-  the last of those dates; once that date has passed it says **Stopped looking**, *not found by Tue 13 Oct*. The line that counts names the
-  two apart.
-  While the order is looked for ([Found](#found)) the left side says neither.
-- **That date's files cannot be read now**: the date alone, with no order beside the Order ID.
-- **Items**: *2 items ▸* under the notes, closed at first, opens the order's items in Search's lines, with the
-  **Total** Search would show.
+  reminder with it.
+- **Order**: the shop (the account, in italics, for a label with no sender), the Order ID, then the courier in
+  a chip and the tracking ID, as Search says them. The Order ID and the tracking ID are in the code font.
+- **Label** of a found order: the date and time its batch was last saved, which opens that date's Day screen;
+  its group and the group's name; its page, and *Not printed* or *Printed* in a chip, the **Printed** tick of
+  its group PDF on the [Day](day.md) screen. An order printed on several dates shows the newest.
+- **Not found**: no batch prints it on the dates the reminder is for. *Not found* stands in the shop's place,
+  and *Label* says *Looking until*, with the last of those dates under it; once that date has passed,
+  **Stopped looking** and the date. The line that counts names the two apart. While the order is looked for
+  ([Found](#found)) neither is said.
+- **That date's files cannot be read now**: the Order ID and the date alone.
+- **Notes**: above the box, when the reminder was added, *Thu 8 Oct 14:26*, the year in its tooltip. New notes
+  keep it. A reminder made by 0.11.0-alpha.10 has none, and is for every date. The box is one line and grows
+  with its text; a pasted line break becomes a space. Enter, or leaving the box, saves them; `Esc` puts the
+  saved ones back. When they cannot be saved, the reason stands under the boxes on top and what was typed stays.
+- **The buttons**, one under another: **Open**, **Delete** and **Details**. A line with no order has **Delete**
+  alone, on its second line.
 - **Open** is Search's: the group PDF at the label's page, or the input PDF once the group PDF was deleted. On
-  a date with all PDFs deleted *PDF deleted* stands in its place.
-- **The order of the list**: a click on *Order ID*, *Created* or *Found* sorts by it, and another turns it
-  around. *Found* starts with the ones found and not printed, then the ones not found, the newest made first,
-  then the newest date; *Created* with the oldest; *Order ID* with the lowest. The page opens sorted by *Found*.
-- **Notes** are typed in the list. Enter, or leaving the box, saves them; `Esc` puts the saved ones back. The box
-  is two lines high and grows with its text, and a pasted line break becomes a space. When they cannot be
-  saved, the reason stands under the boxes on top and what was typed stays.
+  a date with all PDFs deleted it is greyed, *PDF deleted* its tooltip.
+- **Details** opens the order's items under the line, in Search's lines with the **Total** Search would show,
+  and closes them.
+- **The order of the list**: a click on *Order*, *Label* or *Notes* sorts by the Order ID, the label or when
+  the reminder was added, and another turns it around. *Label* starts with the ones found and not printed,
+  then the ones not found, the newest made first, then the newest date; *Notes* with the oldest; *Order* with
+  the lowest. The page opens sorted by *Label*.
 - A wrong **Order ID** is deleted and added again.
 - **Delete** asks "Delete the reminder for `<Order ID>`?" — "Its notes go with it. Saved labels are not
   changed." [Delete] [Cancel]. Only the owner takes a reminder off the list.
 - **Several at once**: each line has a tick, the heads one for all, and **Shift** ticks the lines between. While
-  some are ticked the heads say *2 selected* with a **Delete**, away from the lines' own, which asks once: "Delete 2 reminders?"
+  some are ticked *2 selected* with a **Delete** stands beside the line that counts, away from the lines' own,
+  which asks once: "Delete 2 reminders?"
 - With none: *No reminders yet.*
-- **Read-only** shows the list and **Open**, without the boxes, the ticks and **Delete**, the notes as text. An `app.toml`
-  that does not read, or is of a newer format, is said in the list's place, and is never written over
-  ([Messages](messages.md#opening)); the Sort and Day screens then show no reminder.
+- **Read-only** shows the list, **Open** and **Details**, without the boxes, the ticks and **Delete**, the notes
+  as text. An `app.toml` that does not read, or is of a newer format, is said in the list's place, and is never
+  written over ([Messages](messages.md#opening)); the Sort and Day screens then show no reminder.
 
 ## Found
 

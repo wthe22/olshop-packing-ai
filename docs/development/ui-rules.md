@@ -182,6 +182,8 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
   belongs together is closer than what does not: 6 px in a pair, 8 in a group, 16 between groups. The lines
   stacked over or under a card stand `--gap` (8 px) apart and `--gap-group` (16 px) from the card, the bar
   and the foot.
+- **A button that opens more under its row says so:** *Details* with its arrow, never the arrow alone (the
+  owner's words, on Reminders: "just plain v button is not really clear").
 - **Colour marks one thing.** Amber goes on the mark or the number, not on whole lines of text.
 - **One thing scrolls.** No scrolling box inside a page that scrolls.
 - **Left edges line up** down the whole card, and a head stands over its column's own edge.

@@ -7,16 +7,21 @@
   let {
     at,
     input = at.stored_input,
+    greyed = false,
     onOpen,
   }: {
     at: PrintedAt;
     // The input PDF by the name to say.
     input?: string;
+    // A list of buttons one under another: a greyed **Open** keeps its place, its reason on hover.
+    greyed?: boolean;
     onOpen: (file: string, page: number) => void;
   } = $props();
 </script>
 
-{#if at.archived}
+{#if at.archived && greyed}
+  <button class="small" disabled title={texts.day.deleted}>{texts.search.open}</button>
+{:else if at.archived}
   <span class="deleted" title={texts.archive.archivedRow}>{texts.day.deleted}</span>
 {:else}
   <button

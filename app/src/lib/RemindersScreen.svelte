@@ -1,6 +1,6 @@
 <script lang="ts">
   // Reminders (ui/reminders.md): the orders that need the owner's attention once their label is printed,
-  // each with its notes, its order and whether that is printed. On top the box that adds one; under it a
+  // each with its order, where its label is and its notes. On top the box that adds one; under it a
   // list, sorted by the head clicked: found and not printed first until then, then not found. Lines
   // ticked are deleted together. The state and the commands are `remindersState.svelte.ts`.
   import { onMount, untrack } from "svelte";
@@ -51,8 +51,8 @@
   <p class="hint">{words.looksFor}</p>
 </div>
 
-{#snippet sort(key: ReminderKey, label: string)}
-  <span><SortHead {label} {key} sort={list.sort} title={texts.summary.sortBy(label)} onSort={list.sortBy} /></span>
+{#snippet sort(key: ReminderKey, label: string, by: string)}
+  <span><SortHead {label} {key} sort={list.sort} title={texts.summary.sortBy(by)} onSort={list.sortBy} /></span>
 {/snippet}
 
 {#if list.said}
@@ -63,36 +63,17 @@
   <p class="none">{words.none}</p>
 {:else if list.rows}
   {@const stopped = list.rows.filter((row) => list.isStopped(row, shell.today)).length}
-  <p class="count">
-    {words.count(
-      list.rows.length,
-      list.rows.filter(list.isNotPrinted).length,
-      list.rows.filter(list.isNotFound).length - stopped,
-      stopped,
-    )}
-  </p>
-  <div class="list">
-    <div class="heads">
-      <span>
-        {#if !access.readOnly}
-          <input
-            type="checkbox"
-            aria-label={words.tickAll}
-            title={words.tickAll}
-            checked={list.chosen.length === list.shown.length}
-            {@attach (input) => {
-              input.indeterminate = list.chosen.length > 0 && list.chosen.length < list.shown.length;
-            }}
-            onchange={(event) => {
-              list.tickAll();
-              event.currentTarget.checked = list.chosen.length === list.shown.length;
-            }}
-          />
-        {/if}
-      </span>
-      <span class="two">{@render sort("found", words.found)}{@render sort("created", words.created)}</span>
-      <span class="of-order">
-        {@render sort("order_id", words.orderId)}
+  <div class="all">
+    <div class="top">
+      <div class="count">
+        <span>
+          {words.count(
+            list.rows.length,
+            list.rows.filter(list.isNotPrinted).length,
+            list.rows.filter(list.isNotFound).length - stopped,
+            stopped,
+          )}
+        </span>
         <!-- Away from the lines' own Delete buttons at the right. -->
         {#if list.chosen.length > 0 && !access.readOnly}
           <span class="batch">
@@ -100,22 +81,46 @@
             <button class="small" onclick={() => list.remove(list.chosen)}>{words.delete}</button>
           </span>
         {/if}
-      </span>
+      </div>
+      <div class="heads">
+        <span>
+          {#if !access.readOnly}
+            <input
+              type="checkbox"
+              aria-label={words.tickAll}
+              title={words.tickAll}
+              checked={list.chosen.length === list.shown.length}
+              {@attach (input) => {
+                input.indeterminate = list.chosen.length > 0 && list.chosen.length < list.shown.length;
+              }}
+              onchange={(event) => {
+                list.tickAll();
+                event.currentTarget.checked = list.chosen.length === list.shown.length;
+              }}
+            />
+          {/if}
+        </span>
+        {@render sort("order_id", words.orderHead, words.orderId)}
+        {@render sort("found", words.label, words.label)}
+        {@render sort("created", words.notes, words.created)}
+      </div>
     </div>
-    {#each list.shown as row (row.order_id)}
-      <ReminderRow
-        {row}
-        looking={list.isLooking(row)}
-        listed={list.listed?.orderId === row.order_id ? list.listed : null}
-        today={shell.today}
-        ticked={list.isTicked(row.order_id)}
-        onTick={(shift) => list.tick(row.order_id, shift)}
-        onOpenDate={shell.openDate}
-        onOpenOutput={shell.outputs.view}
-        onNotes={(notes) => list.setNotes(row.order_id, notes)}
-        onDelete={() => list.remove([row.order_id])}
-      />
-    {/each}
+    <div class="list">
+      {#each list.shown as row (row.order_id)}
+        <ReminderRow
+          {row}
+          looking={list.isLooking(row)}
+          listed={list.listed?.orderId === row.order_id ? list.listed : null}
+          today={shell.today}
+          ticked={list.isTicked(row.order_id)}
+          onTick={(shift) => list.tick(row.order_id, shift)}
+          onOpenDate={shell.openDate}
+          onOpenOutput={shell.outputs.view}
+          onNotes={(notes) => list.setNotes(row.order_id, notes)}
+          onDelete={() => list.remove([row.order_id])}
+        />
+      {/each}
+    </div>
   </div>
 {/if}
 
@@ -153,40 +158,46 @@
     text-align: center;
   }
 
+  /* The count and the heads stay in view as the page scrolls. */
+  .top {
+    position: sticky;
+    top: -1rem;
+    z-index: 1;
+    padding-top: 0.45rem;
+    background: var(--bg);
+  }
+
   /* As Search's line over its cards. */
   .count {
-    margin: 0.8rem 0 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    min-height: 2.3rem;
     font-size: 1.05rem;
     font-weight: 650;
   }
 
-  /* No `overflow: hidden`, so the heads stay in view as the page scrolls. */
-  .list {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow);
+  .batch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 1.4rem;
+    border-left: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 400;
+    white-space: nowrap;
   }
 
-  /* The columns of every line and of the heads: the tick, where its label is, the order with its notes,
-     the buttons. */
-  .list > :global(*) {
-    display: grid;
-    grid-template-columns: 1.1rem 17rem minmax(0, 1fr) 9.4rem;
-    column-gap: 0.9rem;
-    padding: 0.6rem 0.75rem;
+  .batch button {
+    padding: 0.05rem 0.7rem;
+    font-size: 0.86rem;
   }
 
   .heads {
-    position: sticky;
-    top: -1rem;
-    z-index: 1;
-    align-items: center;
-    min-height: 2.2rem;
-    padding-block: 0.3rem;
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--surface-2);
-    box-shadow: inset 0 -1px var(--border);
     color: var(--text-muted);
     font-size: 0.78rem;
     font-weight: 600;
@@ -194,29 +205,35 @@
     text-transform: uppercase;
   }
 
-  .two {
-    display: flex;
-    gap: 1.4rem;
+  .list {
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
   }
 
-  .of-order {
-    display: flex;
+  /* The columns of the heads and of every line: the tick, the order, where its label is, its notes and
+     the buttons. */
+  .heads,
+  .list > :global(*) {
+    display: grid;
+    grid-template-columns: 1.1rem 15.2rem 13.2rem minmax(10rem, 1fr) 5rem;
+    column-gap: 1.2rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .heads {
     align-items: center;
-    gap: 2.5rem;
+    min-height: 2.2rem;
   }
 
-  .batch {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--text);
-    letter-spacing: 0;
-    text-transform: none;
-    white-space: nowrap;
-  }
-
-  .batch button {
-    padding: 0.05rem 0.7rem;
-    font-size: 0.86rem;
+  /* A small window: less air between the columns, so the notes keep their room. */
+  @media (max-width: 1200px) {
+    .heads,
+    .list > :global(*) {
+      column-gap: 0.85rem;
+      padding-inline: 0.6rem;
+    }
   }
 </style>

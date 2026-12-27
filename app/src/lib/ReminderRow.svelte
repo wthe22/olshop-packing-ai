@@ -1,13 +1,14 @@
 <script lang="ts">
-  // One reminder. Left: whether its group PDF is printed, its group and page, when its batch was saved,
-  // which opens that date, and when the reminder was made; or *Not found* and until when it is looked
-  // for. Middle: the Order ID with what Search says of the order, the notes, typed in place (Enter or
-  // leaving the box saves them, Escape puts the saved ones back), and its items, folded at first. Right:
-  // **Open** as on Search and **Delete**. Its tick is for deleting several at once.
+  // One reminder, three lines in each column. *Order*: the shop (*Not found* in its place), the Order ID,
+  // the courier's chip with the tracking ID. *Label*: when its batch was saved, which opens that date; its
+  // group; its page and whether that is printed. One not found says until when it is looked for, or that
+  // it stopped. *Notes*: when it was made, then the notes, typed in place (Enter or leaving the box saves
+  // them, Escape puts the saved ones back). At the right, one under another: **Open** as on Search,
+  // **Delete** and **Details**, which opens its items. Its tick is for deleting several at once.
   import type { Reminder } from "./api/reminders";
   import { formatDay, formatWeekdayDay } from "../dates";
   import { texts } from "../texts";
-  import FoldButton from "./FoldButton.svelte";
+  import Icon from "./Icon.svelte";
   import NotesBox from "./NotesBox.svelte";
   import OpenPrinted from "./OpenPrinted.svelte";
   import OrderItems from "./OrderItems.svelte";
@@ -98,47 +99,50 @@
       />
     {/if}
   </div>
-  <div class="place">
+  <div class="lines about">
+    {#if order?.shop}
+      <span class="shop" title={order.shop}>{order.shop}</span>
+    {:else if order}
+      <span class="shop account" title={order.account}>{order.account}</span>
+    {:else if !found && !looking}
+      <span class="state">{words.notFound}</span>
+    {:else}
+      <span></span>
+    {/if}
+    <span class="order code">{row.order_id}</span>
+    {#if order}
+      <span class="carried">
+        <span class="courier" class:faint={!order.courier}>{order.courier ?? words.noCourier}</span>
+        <span class="tracking code" class:faint={!order.tracking_id}>{order.tracking_id ?? texts.search.noTracking}</span>
+      </span>
+    {/if}
+  </div>
+  <div class="lines place">
     {#if found}
-      <span class="first">
-        {#if order}
-          <span class="state" class:todo={!order.printed} class:done={order.printed}
-            >{order.printed ? words.printed : words.notPrinted}</span
-          >
-        {/if}
+      <span>
         <button class="link found" title={words.openDate(found.day)} onclick={() => onOpenDate(found.day)}
-          >{words.foundAt} {when(found.day, order?.batch_time)}</button
+          >{when(found.day, order?.batch_time)}</button
         >
       </span>
       {#if order}
         <span class="label">
           <span class="group-code">{order.group}</span>
           <span class="group-name" title={order.group_name}>{order.group_name}</span>
-          <span class="strong">{texts.search.pages(order.first_page, order.last_page)}</span>
+        </span>
+        <span class="paged">
+          <span class="page">{words.pages(order.first_page, order.last_page)}</span>
+          <span class="state chip" class:done={order.printed}>{order.printed ? words.printed : words.notPrinted}</span>
         </span>
       {/if}
-    {:else if !looking}
-      <span class="state" class:todo={stopped}>{stopped ? words.stopped : words.notFound}</span>
-      {#if row.until}
-        <span class="muted until"
-          >{stopped ? words.notFoundBy(date(row.until)) : words.lookingUntil(date(row.until))}</span
-        >
-      {/if}
-    {/if}
-    {#if made}
-      <span class="made" title={formatDay(made.day)}>{words.createdAt} {when(made.day, made.time)}</span>
+    {:else if !looking && row.until}
+      <span class="looked" class:todo={stopped}>{stopped ? words.stopped : words.lookingUntil}</span>
+      <span class="until">{date(row.until)}</span>
     {/if}
   </div>
-  <div class="what">
-    <div class="about">
-      <span class="order">{row.order_id}</span>
-      {#if order}
-        <span class="muted">{order.shop ?? order.account}</span>
-        <span class="muted">{order.courier ?? words.noCourier}</span>
-        <span class="muted">{order.tracking_id ?? texts.search.noTracking}</span>
-        {#if order.ship_by}<span class="muted">{words.shipBy(date(order.ship_by))}</span>{/if}
-      {/if}
-    </div>
+  <div class="lines what">
+    {#if made}
+      <span class="made" title={formatDay(made.day)}>{when(made.day, made.time)}</span>
+    {/if}
     <div class="notes" {@attach escapes}>
       {#if access.readOnly}
         {row.notes}
@@ -152,16 +156,23 @@
         />
       {/if}
     </div>
-    {#if order && order.items.length > 0}
-      <span class="fold-line">
-        <FoldButton label={words.items(order.items.length)} {open} onToggle={() => (open = !open)} />
-      </span>
-    {/if}
   </div>
-  <div class="tools">
-    {#if order}<OpenPrinted at={order} input={order.input} onOpen={(file, page) => onOpenOutput(order.day, file, page)} />{/if}
+  <div class="lines tools">
+    <!-- Without an order **Open**'s line stays empty, so **Delete** is never where **Open** is. -->
+    {#if order}
+      <OpenPrinted at={order} input={order.input} greyed onOpen={(file, page) => onOpenOutput(order.day, file, page)} />
+    {:else}
+      <span></span>
+    {/if}
     {#if !access.readOnly}
       <button class="small" aria-label={words.deleteOne(row.order_id)} onclick={onDelete}>{words.delete}</button>
+    {:else}
+      <span></span>
+    {/if}
+    {#if order && order.items.length > 0}
+      <button class="small details" class:open aria-expanded={open} onclick={() => (open = !open)}
+        >{words.details}<Icon name="chevron" size={14} /></button
+      >
     {/if}
   </div>
   {#if order && open}
@@ -170,136 +181,165 @@
 </div>
 
 <style>
+  /* The columns are `RemindersScreen`'s. */
   .reminder {
     align-items: start;
     border-top: 1px solid var(--border);
+    font-size: 0.93rem;
+  }
+
+  .reminder:first-child {
+    border-top: none;
   }
 
   .ticked {
     background: var(--surface-hover);
   }
 
+  /* Two ticked lines stay two. */
+  .ticked + :global(.reminder) {
+    border-top-color: var(--border-strong);
+  }
+
   /* On the middle of the row's first line. */
   .tick {
     display: flex;
     align-items: center;
-    height: 1.5rem;
+    height: 1.75rem;
   }
 
-  .place,
-  .what {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
+  /* Every column has the same three lines. */
+  .lines {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(1.75rem, auto);
+    align-content: start;
+    align-items: center;
     min-width: 0;
   }
 
-  .place {
-    align-items: flex-start;
-    gap: 0.25rem;
-  }
-
-  .first {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    white-space: nowrap;
-  }
-
-  .state {
-    font-weight: 650;
-  }
-
-  .todo {
-    color: var(--warn);
-  }
-
-  .done {
-    color: var(--ok);
-    font-size: 0.92rem;
-  }
-
-  /* The group and the page together, as under *Label* on Search. */
-  .label {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    max-width: 100%;
-    font-size: 0.92rem;
-    white-space: nowrap;
-  }
-
+  .shop,
   .group-name {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .strong {
+  .shop,
+  .made,
+  .until,
+  .page,
+  .tracking {
+    color: var(--text-muted);
+  }
+
+  /* The label printed no sender: the account stands in the shop's place, as on Search. */
+  .account {
+    font-style: italic;
+  }
+
+  /* The Order ID and the tracking ID. */
+  .code {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+  }
+
+  .carried,
+  .label,
+  .paged {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .courier,
+  .chip {
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
     font-weight: 600;
+  }
+
+  .courier {
+    background: var(--neutral-chip);
+  }
+
+  .faint {
+    color: var(--text-faint);
+  }
+
+  .chip {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .chip.done {
+    border-color: var(--ok-border);
+    background: var(--ok-bg);
+    color: var(--ok);
   }
 
   .found {
     padding: 0;
-    font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
   }
 
-  .muted {
+  .looked {
     color: var(--text-muted);
-    font-size: 0.88rem;
+  }
+
+  .todo {
+    color: var(--warn);
+    font-weight: 650;
   }
 
   .made {
-    color: var(--text-faint);
-    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  .about {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.15rem 0.9rem;
-  }
-
-  .order {
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-  }
-
   .notes {
-    font-size: 0.93rem;
     overflow-wrap: anywhere;
   }
 
-  .fold-line {
-    font-size: 0.88rem;
-  }
-
-  /* **Open** and **Delete** side by side, at the right. */
-  .tools {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
   .tools :global(button) {
-    padding: 0.05rem 0.7rem;
+    padding: 0.05rem 0;
     font-size: 0.86rem;
+    line-height: 1.5;
   }
 
-  .tools :global(.deleted) {
-    font-size: 0.8rem;
+  /* A fold, not an action: no edge of its own. */
+  .tools button.details {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.15rem;
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-muted);
   }
 
-  /* Opened, the items take the room of the order and the buttons. */
+  .details :global(svg) {
+    transform: rotate(90deg);
+  }
+
+  .details.open :global(svg) {
+    transform: rotate(-90deg);
+  }
+
+  /* Opened, the items take the room from the order to the buttons. */
   .items-line {
     --variant-width: 8rem;
     --sku-width: 9rem;
-    grid-column: 3 / -1;
+    grid-column: 2 / -1;
     margin-top: 0.4rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius);
+    background: var(--surface-2);
     font-size: 0.9rem;
   }
 </style>

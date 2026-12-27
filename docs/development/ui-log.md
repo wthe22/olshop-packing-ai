@@ -661,6 +661,20 @@ lines. try to draw both with small windowed layout. i want to see the ui if wind
   printed ones counted, the add box's height in a small window.
   Drawn only; nothing is built.
 
+Look 15 (2026-12-28), on the Look 14 drawings: *"for the collapse button, add the text "details". just plain v
+button is not really clear"*; *"i choose 3 lines."*; *"and also for looking and stop looking, try to adjust the
+layout. since the text is quite long in both case"*.
+
+- Cause: words (a bare arrow), and two long lines in *Label*.
+- The owner's: 3 lines, so no shop chip; the courier's chip and the monospace IDs as chosen before; *Details*.
+- The agent's: *Looking until* and *Stopped looking* with the date on the line under, the two alike; *Details*
+  with a capital, as **Open** and **Delete**.
+
+Built from the drawings, in the source; no exe yet. The agent's, in building it: *Notes* sorts by when each was
+added, so look 2's sort by create time stays; *ship by*, which the drawings had left out since look 10, is now
+shown nowhere; the notes box and *Unknown courier* are the app's own. No reviewer's pass: the two changes are the
+owner's words on a drawing it had read.
+
 ## Parse rules set in full
 
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app

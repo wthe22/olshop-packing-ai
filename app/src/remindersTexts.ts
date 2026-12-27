@@ -8,37 +8,35 @@ export const remindersTexts = {
   title: "Reminders",
   none: "No reminders yet.",
   orderId: "Order ID",
-  // The heads: when it was made; when its label was saved. And the notes' box.
-  created: "Created",
-  found: "Found",
+  // The heads of the list, and the notes' box. *Notes* sorts by when each was made, which `created` names.
+  orderHead: "Order",
+  label: "Label",
   notes: "Notes",
+  created: "Created",
   // A found order's group PDF, as ticked on the Day screen.
-  printed: "✓ Printed",
+  printed: "Printed",
   notPrinted: "Not printed",
-  // Before the date and time its batch was saved, and for a label that names no courier.
-  foundAt: "found",
+  // For a label that names no courier.
   noCourier: "Unknown courier",
-  // Before the date and time it was made.
-  createdAt: "created",
-  // Under *Not found* and *Stopped looking*: its last date, `Tue 13 Oct`.
-  lookingUntil: (day: string) => `looking until ${day}`,
+  // The pages of its order in the group PDF.
+  pages: (first: number, last: number) => (first === last ? `Page ${first}` : `Pages ${first}–${last}`),
+  // Under *Label* for one not found, its last date on the line under: `Tue 13 Oct`.
+  lookingUntil: "Looking until",
   stopped: "Stopped looking",
-  notFoundBy: (day: string) => `not found by ${day}`,
   // The press that opens an order's items.
-  items: (items: number) => `${items} ${items === 1 ? "item" : "items"}`,
-  shipBy: (day: string) => `ship by ${day}`,
+  details: "Details",
   // The ticks, and what stands over the list while some are on.
   tickAll: "Tick all reminders",
   tickOne: (orderId: string) => `Tick ${orderId}`,
   selected: (lines: number) => `${lines} selected`,
   // Under the boxes: the dates a reminder is for.
   looksFor: "A reminder looks for its order from the day you add it until 7 days after.",
-  // Over the list, by the words the lines use: "11 reminders · 1 not printed · 2 not found · 1 stopped looking".
+  // Over the list, by the words the lines use: "11 reminders · 1 not printed · 2 still looking · 1 stopped looking".
   count: (all: number, notPrinted: number, notFound: number, stopped: number) =>
     [
       `${all} ${all === 1 ? "reminder" : "reminders"}`,
       ...(notPrinted > 0 ? [`${notPrinted} not printed`] : []),
-      ...(notFound > 0 ? [`${notFound} not found`] : []),
+      ...(notFound > 0 ? [`${notFound} still looking`] : []),
       ...(stopped > 0 ? [`${stopped} stopped looking`] : []),
     ].join(" · "),
   add: "Add",
