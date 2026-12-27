@@ -9,11 +9,10 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-26)
 
-- **Handoff of 2026-12-27 (latest) — the Reminders rows redrawn exactly on the owner's layout; Reprint changes, not
-  built**, on `main`. At *"make it exactly like the one i said before. no extra words"*: drawn, nothing built;
-  pictures and the script that draws them in `tmp/reminders-layouts/` (the *F* files) on this PC
-  ([UI log](../ui-log.md#reminders)). The owner's list ended on an empty line: ask whether more was meant. Reprint's
-  chips are smaller, the × a little closer, and its list has code and name in columns and a *printed* mark
+- **Handoff of 2026-12-27 (latest) — the Reminders rows drawn on the owner's three lines; Reprint changes, not
+  built**, on `main`. At *"try 3 row layout for order"*: drawn, nothing built; pictures and the script that draws
+  them in `tmp/reminders-layouts/` (the *G* files) on this PC ([UI log](../ui-log.md#reminders)). Reprint's chips
+  are smaller, the × a little closer, and its list has code and name in columns and a *printed* mark
   ([UI log](../ui-log.md#reprint)); in the source, no exe and no version yet (*"show result first. dont build exe
   yet"*). The next build adds their CHANGELOG lines. Where to answer: in chat: build the rows, or what to change
   in them.

@@ -606,6 +606,23 @@ reminder still says reprint?"*; *"no created <datetime>. only <datetime> on note
   line; names shorter than the real shop names. Fixed.
   Drawn only; nothing is built.
 
+Look 11 (2026-12-27), on the Look 10 drawing: *"i think it's still ugly. try 3 row layout for order. shop name;
+order id, courier+tracking id. if not found, then replace the shop name with not found. no bold order id. it looks
+ugly. label: date; group; page + printed/not then buttons will also stack, not spread sideways"*.
+
+- Cause: the arrangement: two long lines a row spread sideways, with a wide Order column and a bold ID.
+- The owner's: the three lines of *Order* and of *Label*, *Not found* in the shop's place, the Order ID not bold,
+  **Open**, **Delete** and the fold one under another. Sent three times back, but no other arrangements are drawn,
+  since the owner gave one.
+- The agent's: a label not found has *Looking until* or *Stopped looking* and its date in *Label*, and *not found
+  by* is gone, since *Not found* stands at the left; on a row not found **Delete** stands where it does on the
+  others, so it is never where **Open** is.
+- The reviewer's pass: *page* without its capital; *2 not found* over three rows that say *Not found* (now *2
+  still looking*, the app's own line reworded); *Stopped looking* split from its date; two ticked rows running
+  together in the dark. Fixed. Not drawn, the owner's to decide: *Not found* told apart from a shop name, the
+  printed counted, the printed on top.
+  Drawn only; nothing is built.
+
 ## Parse rules set in full
 
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app
