@@ -689,6 +689,20 @@ show me the design. ill compare"*.
   *Qty* inside the table's edge, the box added without heads to the comparison, a closed reminder between open ones,
   the longest name drawn.
 
+Look 17 (2026-12-28), on the Look 16 drawings: *"no box is ugly and hard to visually separate it from the other
+components. following reminder table's column boundary is a disaster. show me the proper options"*.
+
+- Cause: looks. The items need a place of their own; the drawings had taken it away or tied it to the row's
+  columns. The agent had not reached for the rule Sort and Day already gave ([UI rules](ui-rules.md#small-parts):
+  a list opened under a row is a table of its own).
+- The owner's: a box; columns of its own.
+- Drawn, nothing built, each with heads *Item*, *Variant*, *SKU* and no head over the quantity, as Sort and Day:
+  **A** a framed table under the reminder, a step in; **B** the opened reminder and its table in one frame; **C** a
+  darker drawer across the whole table. All the agent's; the agent's pick is A.
+- Reviewer, before the owner saw them: C's drawer too like the rows in dark and its quantity nearly on the row's
+  columns; B's frame too loud and its row moving; one SKU chip in all three; A's head faint in dark; a ticked
+  opened reminder drawn. All made.
+
 ## Parse rules set in full
 
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app
