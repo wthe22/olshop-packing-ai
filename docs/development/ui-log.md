@@ -623,6 +623,21 @@ ugly. label: date; group; page + printed/not then buttons will also stack, not s
   printed counted, the printed on top.
   Drawn only; nothing is built.
 
+Look 12 (2026-12-28), on the Look 11 drawing, with a picture of a shop chip and Order ID over a courier chip and
+tracking number: *"try to make it like this for 2 rows and 3 rows. i want to compare"*; then *"also, are ids using
+monospace fonts? if no, try it too"*.
+
+- Cause: looks, and a choice the owner wants to see side by side.
+- The owner's: the chips of the picture (the sister app's order cards), both heights, and the monospace try.
+- The agent's: 2 lines is the picture's two lines with the Look 10 *Label* (chip after the date) and the fold arrow
+  beside **Open** and **Delete**, since three do not fit under one another in two lines; 3 lines is Look 11's with
+  the chips. The shop chip holds the whole shop name. The IDs are in the app's own font, monospace only as the try.
+- The reviewer's pass: the courier chip fainter than in the picture, no ticked found row drawn, a long list that
+  showed only rows not found, and *Label* tight for a three-digit page pair. Fixed. The real shop names are
+  narrower in the chip than the made-up one. Not drawn, the owner's to decide: the short shop name in the chip
+  (the app keeps none), *Not printed* standing out from the other grey chips.
+  Drawn only; nothing is built.
+
 ## Parse rules set in full
 
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app

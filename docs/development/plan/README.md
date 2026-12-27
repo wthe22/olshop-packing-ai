@@ -9,13 +9,14 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-26)
 
-- **Handoff of 2026-12-27 (latest) — the Reminders rows drawn on the owner's three lines; Reprint changes, not
-  built**, on `main`. At *"try 3 row layout for order"*: drawn, nothing built; pictures and the script that draws
-  them in `tmp/reminders-layouts/` (the *G* files) on this PC ([UI log](../ui-log.md#reminders)). Reprint's chips
+- **Handoff of 2026-12-28 (latest) — the Reminders rows drawn 2 lines and 3 lines tall; Reprint changes, not
+  built**, on `main`. At *"try to make it like this for 2 rows and 3 rows. i want to compare"*: drawn, nothing
+  built; pictures and the script that draws them in `tmp/reminders-layouts/` (the *H* files) on this PC
+  ([UI log](../ui-log.md#reminders)). Reprint's chips
   are smaller, the × a little closer, and its list has code and name in columns and a *printed* mark
   ([UI log](../ui-log.md#reprint)); in the source, no exe and no version yet (*"show result first. dont build exe
-  yet"*). The next build adds their CHANGELOG lines. Where to answer: in chat: build the rows, or what to change
-  in them.
+  yet"*). The next build adds their CHANGELOG lines. Where to answer: in chat: 2 lines or 3, and the font of the
+  IDs.
 - **Handoff of 2026-12-25 — a short changelog and even margins, v0.12.0-alpha.8**, built on the PC
   (`var/Packing.exe`), on `main`. At the owner's *"fix those layout problem. i think the changelog is still too
   verbose"*: a change is its headline alone; buttons as high as their boxes, both side margins equal
