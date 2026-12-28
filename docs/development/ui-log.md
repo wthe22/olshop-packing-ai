@@ -23,7 +23,7 @@ a review. **Why a look was needed:**
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
-| [Reprint](#reprint) | 0.12 | 9 | job, hard data, looks | **Failure (9 looks).** Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place, on the dev build; waits for the owner's look |
+| [Reprint](#reprint) | 0.12 | 10 | job, hard data, looks | **Failure (10 looks).** Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side; waits for the owner's pick |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
@@ -276,6 +276,13 @@ ongoing. print icon looks like an action, not a status"*.
   among four: a half-filled circle was heavy and read as a light and dark switch, an hourglass as the program being
   busy, a pale tick as the green one. The dash stays.
 - The reviewer's pass: SHOW, no fault.
+
+Look 10 (2026-12-28), on the clock: *"how about trying other icons? it still feels off"*.
+
+- Cause: looks. A ring is bulkier than the thin dash and tick it stands among.
+- Sent back twice, so not adjusted again: six signs side by side in the real list, for the owner to pick one: the clock,
+  three dots, a dashed circle, a half-filled circle, a dot, the word *Sent*. The agent's pick: the three dots, as light as
+  the dash and the tick; the word if a sign does not say enough. The clock stays built until then.
 
 ## A past day, told from today
 
