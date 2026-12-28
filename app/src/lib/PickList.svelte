@@ -6,9 +6,9 @@
     off: boolean;
     // Before the name, in a column of its own (a group PDF's `2-A`).
     code?: string;
-    // At the line's right end, after the count, whether it is done (a group PDF marked printed), its words
-    // on hover.
-    mark?: { done: boolean; title: string };
+    // At the line's right end, after the count, how far it is, its words on hover: done (a group PDF marked
+    // printed), begun (printed, not marked yet) or neither.
+    mark?: { at: "done" | "begun" | "open"; title: string };
     // At the line's right end, the numbers of a list under each other (a PDF's pages).
     count?: number;
   }
@@ -139,10 +139,13 @@
             class="count">{item.count}</span
           >{/if}{#if item.mark}{" "}<span
             class="mark"
-            class:done={item.mark.done}
+            class:done={item.mark.at === "done"}
             role="img"
             aria-label={item.mark.title}
-            title={item.mark.title}>{#if item.mark.done}<Icon name="check" size={18} />{:else}–{/if}</span
+            title={item.mark.title}>{#if item.mark.at === "done"}<Icon name="check" size={18} />{:else if item.mark.at === "begun"}<Icon
+                name="printer"
+                size={15}
+              />{:else}—{/if}</span
           >{/if}</button
       >
     {/each}
@@ -369,7 +372,7 @@
     display: flex;
     align-items: center;
     height: 1lh;
-    color: var(--text-faint);
+    color: var(--text);
   }
 
   .coded .mark.done {

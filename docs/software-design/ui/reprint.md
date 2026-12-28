@@ -9,8 +9,8 @@ opens the page over it, for the open date, with the Day screen's chip: *today*, 
 ┌ Reprint · Wed, 7 Oct (today) ─────────────────────────────────────────────── [×] ┐
 │ ┌──────────────────────────┐ ┌──────────────────────────┐ ┌────────────────────┐ │
 │ │ Batch 2    pages printed │ │                          │ │ Search             │ │
-│ │ ▌2-A Sepatu    35    –   │ │                          │ │ [1234      1 of 2] │ │
-│ │  2-Z Lainnya   41    –   │ │                          │ │ ‹ [9] / 35 › [Add] │ │
+│ │ ▌2-A Sepatu    35    ⎙   │ │                          │ │ [1234      1 of 2] │ │
+│ │  2-Z Lainnya   41    —   │ │                          │ │ ‹ [9] / 35 › [Add] │ │
 │ │ Batch 1                  │ │                          │ │ 580000000000000001 │ │
 │ │  1-A Sepatu   180    ✓   │ │                          │ │ JY0000001234       │ │
 │ │  1-B Spion     36    ✓   │ │  the page, drawn whole,  │ ├────────────────────┤ │
@@ -39,9 +39,9 @@ looks at it and adds it; presses **Print**, looks at the paper, takes off what c
 - **The list** holds the date's group PDFs under their batch, the newest on top, as the Day screen, one picked
   at a time. A group PDF that shows *⚠ missing* or *PDF deleted* there is not in it. Each line has its code (`2-A`)
   and its name in columns, so the names start under each other; a line parts one batch from the next. At the right,
-  under *printed*, stands a green ✓ when the group PDF is ticked **Printed** on the Day screen and a dash when it is
-  not. Before that stand its
-  pages, numbers under each other and apart from the scroll bar, with *pages* over them once. None is picked at
+  under *printed*, stands a green ✓ when the group PDF is ticked **Printed** on the Day screen, a printer when it only
+  shows *Sent 10:42* there (**Print** was pressed, the tick is not set; the time is in its tooltip), and a dash when
+  neither. Before that stand its pages, numbers under each other and apart from the scroll bar, with *pages* over them once. None is picked at
   first: *Choose the PDF that did not print properly.*
 - **Search**: the box *Order ID or tracking ID* finds a page by its label, in the PDF picked only, so the owner is sure it
   is the right one:

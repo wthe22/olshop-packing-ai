@@ -23,7 +23,7 @@ a review. **Why a look was needed:**
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
-| [Reprint](#reprint) | 0.12 | 7 | job, hard data, looks | **Failure (7 looks).** Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, on the dev build; waits for the owner's look |
+| [Reprint](#reprint) | 0.12 | 8 | job, hard data, looks | **Failure (8 looks).** Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash, on the dev build; waits for the owner's look |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
@@ -251,6 +251,18 @@ lines didnt fit in 1 line. try to improve it"*.
   lines closer in a window up to 800 px high, so 20 lines fit the owner's without scrolling; more room after the chip
   and under the heads. Passed on, not drawn: the dash of a PDF not printed yet is the faintest mark in the list; the
   heads scroll away with the first batch; two buttons say **Add**.
+
+Look 8 (2026-12-28), on the Look 7 pictures: *"so far it looks good"*; *"if its printed but not marked as done, show a
+symbol or icon instead of dash"*; and, first *no* to a darker dash, then *"for the dash make it more visible, but not
+bold"*.
+
+- Cause: information: a PDF printed and not ticked yet looked the same as one never printed.
+- The owner's: a symbol for that case; the clearer dash. The *Sent 10:42* left out at first, as not asked for, is now
+  asked for, as a mark.
+- The agent's: a small printer, as **Print** was pressed; what it shows is the Day screen's *Sent*, so nothing new is
+  stored; its tooltip has the time. The dash as dark as the names and as wide as the other marks, no thicker.
+- The reviewer's pass, SHOW: the printer was paler than the dash, now as dark. Passed on, not drawn: **Print** on a past
+  date that is read only notes no *Sent*, so its PDF keeps the dash.
 
 ## A past day, told from today
 

@@ -7,7 +7,7 @@ import { confirmBox } from "./confirm.svelte";
 import { access } from "./readOnly.svelte";
 import { PageFinder } from "./pageFinder.svelte";
 import { pagesOf, withTyped, type PageRange } from "./pageRanges";
-import type { PickGroup } from "./PickList.svelte";
+import type { PickGroup, PickItem } from "./PickList.svelte";
 import type { Shell } from "./shell.svelte";
 import { texts } from "../texts";
 
@@ -22,6 +22,12 @@ export const printable = (batch: dayData.BatchView, locked: boolean) =>
   batch.pdfs.filter((pdf) => pdf.problem === null || (pdf.problem === "gone" && !locked));
 
 const words = texts.reprint;
+
+// The mark of a group PDF in the list, as the Day screen: ticked **Printed**, only *Sent*, or neither.
+const markOf = ({ printed, sent }: dayData.GroupPdfView): PickItem["mark"] => {
+  if (printed) return { at: "done", title: words.printed };
+  return sent ? { at: "begun", title: words.sent(sent) } : { at: "open", title: words.notPrinted };
+};
 
 export class ReprintState {
   // The file name of the PDF picked.
@@ -59,7 +65,7 @@ export class ReprintState {
           name: pdf.name,
           off: false,
           count: pdf.pages,
-          mark: { done: pdf.printed, title: pdf.printed ? words.printed : words.notPrinted },
+          mark: markOf(pdf),
         })),
         extra: null,
         onAdd: null,
