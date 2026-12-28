@@ -45,6 +45,12 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.12.0-beta.2 — 2026-12-28
+
+### Reprint
+- [New] The list says Sent for a PDF printed but not ticked yet
+- [Improved] Smaller codes, so each PDF's name stays on one line
+
 ## 0.12.0-beta.1 — 2026-12-28
 
 ### Changelog

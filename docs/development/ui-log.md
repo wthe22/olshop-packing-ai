@@ -23,7 +23,7 @@ a review. **Why a look was needed:**
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
-| [Reprint](#reprint) | 0.12 | 10 | job, hard data, looks | **Failure (10 looks).** Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; on the dev build, waits for the owner's look |
+| [Reprint](#reprint) | 0.12 | 11 | job, hard data, looks | **Failure (11 looks).** Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
@@ -293,6 +293,9 @@ Look 10 (2026-12-28), on the clock: *"how about trying other icons? it still fee
 - The reviewer's pass, FIX FIRST, all fixed: *Pages* had moved off its numbers; the hint *Order ID or tracking ID* was cut
   in the small window since Look 7, now *Order or tracking ID*; the arrow before the page number started right of the box
   above it, and with a page number of three digits **Add** stuck out of the card there.
+
+Look 11 (2026-12-28), on the pictures of *Sent* and the plain heads, asked whether it looks right and is to be built:
+*"okay"*. Built in 0.12.0-beta.2.
 
 ## A past day, told from today
 

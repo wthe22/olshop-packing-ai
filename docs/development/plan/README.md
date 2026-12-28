@@ -9,10 +9,11 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-28)
 
-- **Handoff of 2026-12-28 (latest) — the Reprint list, not built yet**, on `main`, after beta.1. Smaller chips and each
-  name on one line, which *"so far looks good"*; then, at the owner's word, *Sent* for a group PDF sent and not ticked
-  **Printed**, a clearer dash and the heads *Pages* and *Printed* ([UI log](../ui-log.md#reprint), looks 7 to 10). Pictures of the dev build are in
-  chat. To answer, in chat: whether it looks right. A *yes* builds it as v0.12.0-beta.2, with its changelog entry and the full check. No stored file changes.
+- **Handoff of 2026-12-28 (latest) — the Reprint list, v0.12.0-beta.2**, built on the PC (`var/Packing.exe`), on
+  `main`. At the owner's *"okay"* on the pictures: smaller codes and each name on one line, *Sent* for a group PDF
+  printed and not ticked **Printed** yet, a clearer dash, the heads *Pages* and *Printed*
+  ([UI log](../ui-log.md#reprint), looks 7 to 11). What to try: **Print** a group PDF, leave **Printed** unticked, open
+  **Reprint**. No stored file changes. Where to answer: in chat.
 - **Handoff of 2026-12-28 — v0.12.0-beta.1: the first beta**, built on the PC (`var/Packing.exe`), on
   `main`. The owner's words, on the pictures of the new top bar: *"this button layout is already correct"*,
   *"build as beta"*. New since alpha.9: **Shops**, **Sort rules**, **Parse rules** and **Settings** under **More**
