@@ -25,8 +25,6 @@
     archive: "M3 4h18v4H3zM5 8v12h14V8M10 12h4",
     bell: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
     warning: "M12 3 2 20h20zM12 10v4M12 17v.5",
-    // Its lines lie on whole pixels at size 15, so they stay thin.
-    clock: "M12 2.4a9.6 9.6 0 1 1 0 19.2 9.6 9.6 0 0 1 0-19.2zM12 6.4V12h4",
     more: "M5 11.2a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6zM12 11.2a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6zM19 11.2a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z",
   } as const;
 

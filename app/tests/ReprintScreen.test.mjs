@@ -129,9 +129,10 @@ test("each PDF of the list says whether it is marked printed, only sent, or neit
   shell.overview = marked;
   render(ReprintScreen, { props: { shell } });
   assert.ok(screen.getByText(words.printedHead));
+  assert.ok(screen.getByText(words.sent), "in a word, its time on hover");
   assert.deepEqual(
     screen.getAllByRole("img").map((mark) => mark.getAttribute("aria-label")),
-    [words.printed, words.sent("10:42"), words.notPrinted],
+    [words.printed, words.sentAt("10:42"), words.notPrinted],
   );
 });
 

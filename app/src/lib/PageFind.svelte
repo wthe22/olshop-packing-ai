@@ -194,10 +194,15 @@
   }
 
   .number {
-    width: 3.1rem;
+    width: 2.9rem;
     padding-inline: 0.3rem;
     font-variant-numeric: tabular-nums;
     text-align: center;
+  }
+
+  /* Its arrow, not the room around it, starts where the boxes start. */
+  .before {
+    margin-left: -0.65rem;
   }
 
   .before :global(svg) {
@@ -205,6 +210,6 @@
   }
 
   .add {
-    margin-left: 0.5rem;
+    margin-left: 0.25rem;
   }
 </style>

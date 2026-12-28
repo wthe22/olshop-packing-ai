@@ -17,15 +17,16 @@ export const reprintTexts = {
   pdfs: "Group PDFs",
   pick: "Choose the PDF that did not print properly.",
   // Over the numbers at the list's right: each PDF's pages.
-  pagesHead: "pages",
+  pagesHead: "Pages",
   // The last column of the list: each PDF's **Printed** tick on the Day screen, or that it was only *Sent*.
-  printedHead: "printed",
+  printedHead: "Printed",
   printed: "Marked printed",
-  sent: (time: string) => `Sent ${time}, not marked printed`,
+  sent: "Sent",
+  sentAt: (time: string) => `Sent ${time}, not marked printed`,
   notPrinted: "Not marked printed",
   // The page shown, found by its label: the box, and at its right end where the page is among those found.
   search: "Search",
-  find: "Order ID or tracking ID",
+  find: "Order or tracking ID",
   nth: (at: number, all: number) => `${at} of ${all}`,
   nextFound: "Next one found (Enter)",
   notHere: "Not in this PDF",

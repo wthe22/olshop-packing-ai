@@ -6,9 +6,9 @@
     off: boolean;
     // Before the name, in a column of its own (a group PDF's `2-A`).
     code?: string;
-    // At the line's right end, after the count, how far it is, its words on hover: done (a group PDF marked
-    // printed), begun (printed, not marked yet) or neither.
-    mark?: { at: "done" | "begun" | "open"; title: string };
+    // At the line's right end, after the count, whether it is done (a group PDF marked printed), or in a word
+    // how far it is (*Sent*); its words on hover.
+    mark?: { done: boolean; word?: string; title: string };
     // At the line's right end, the numbers of a list under each other (a PDF's pages).
     count?: number;
   }
@@ -139,14 +139,11 @@
             class="count">{item.count}</span
           >{/if}{#if item.mark}{" "}<span
             class="mark"
-            class:done={item.mark.at === "done"}
-            class:begun={item.mark.at === "begun"}
+            class:done={item.mark.done}
+            class:word={item.mark.word !== undefined}
             role="img"
             aria-label={item.mark.title}
-            title={item.mark.title}>{#if item.mark.at === "done"}<Icon name="check" size={18} />{:else if item.mark.at === "begun"}<Icon
-                name="clock"
-                size={15}
-              />{:else}—{/if}</span
+            title={item.mark.title}>{#if item.mark.done}<Icon name="check" size={18} />{:else}{item.mark.word ?? "—"}{/if}</span
           >{/if}</button
       >
     {/each}
@@ -322,13 +319,11 @@
     grid-column: 1 / 3;
   }
 
-  /* The two heads apart, or they read as one: *pages printed*. */
+  /* It ends where its numbers end, and reaches over the names' column at its left. */
   .coded .counted {
     grid-column: 3;
     justify-self: end;
-    margin-left: -1rem;
-    padding-right: 0.45rem;
-    font-size: 0.75rem;
+    margin: 0 0.05rem 0 -1.5rem;
   }
 
   /* The heads clear of the first line's shade. */
@@ -338,7 +333,17 @@
 
   .coded .marked {
     grid-column: 4;
-    font-size: 0.75rem;
+  }
+
+  /* The two heads apart, or they read as one: *Pages Printed*. */
+  .coded .marked,
+  .coded .mark {
+    margin-left: 0.1rem;
+  }
+
+  .coded .counted,
+  .coded .marked {
+    font-size: inherit;
   }
 
   .coded .item > * {
@@ -361,7 +366,7 @@
   .coded .count {
     grid-column: 3;
     justify-self: end;
-    margin-right: 0.15rem;
+    margin-right: 0.05rem;
     padding-left: 0;
   }
 
@@ -380,13 +385,13 @@
     color: var(--ok);
   }
 
-  /* As quiet as the counts beside it: their grey, its lines one pixel wide. */
-  .coded .mark.begun {
+  /* As quiet as the count beside it, and on one line with it. */
+  .coded .mark.word {
+    display: block;
+    align-self: baseline;
+    height: auto;
     color: var(--text-muted);
-  }
-
-  .mark.begun :global(svg) {
-    stroke-width: 1.6;
+    font-size: 0.8rem;
   }
 
   .counted,
