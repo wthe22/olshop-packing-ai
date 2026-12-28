@@ -3,10 +3,10 @@
   // version's minor version, newest first, as a card. Its head has the version, the date, *This
   // version* on the build that runs and *Migration* when the version before cannot open the data it
   // saves, said again in a warning line under the head with what to do; a version that no longer opens
-  // older data says so in such a line. In the card each page or output the build changed has its
-  // heading at the left, and beside it each change: its kind as a coloured tag in a column of its own, a headline
-  // with *To do* after it when it asks for a step, and, on an older build, its detail in smaller muted
-  // words. Nothing stands above the builds.
+  // older data says so in such a line. In the card each page or output the build changed is a heading, and
+  // under it stands each change on a line: its kind as a coloured tag, then its headline, with *To do* after it
+  // when it asks for a step, and, on an older build, its detail in smaller muted words. Nothing stands
+  // above the builds.
   import changelogText from "../../CHANGELOG.md?raw";
   import {
     MIGRATION,
@@ -67,25 +67,27 @@
           <p>{words.droppedLine(release.dropped)}</p>
         </div>
       {/if}
-      {#each release.sections as section, s (s)}
-        <div class="area">
-          <h4>{section.area}</h4>
-          <ul>
-            {#each section.changes as change, c (c)}
-              <li>
-                <span class="tag {TONES[change.kind]}">{change.kind}</span>
-                <div>
-                  <p class="title">
-                    {@render words_of(change.title)}
-                    {#if change.toDo}<span class="tag warn">{TO_DO}</span>{/if}
-                  </p>
-                  {#if change.detail}<p class="detail">{@render words_of(change.detail)}</p>{/if}
-                </div>
-              </li>
-            {/each}
-          </ul>
-        </div>
-      {/each}
+      <div class="areas">
+        {#each release.sections as section, s (s)}
+          <div>
+            <h4>{section.area}</h4>
+            <ul>
+              {#each section.changes as change, c (c)}
+                <li>
+                  <span class="tag {TONES[change.kind]}">{change.kind}</span>
+                  <div>
+                    <p class="title">
+                      {@render words_of(change.title)}
+                      {#if change.toDo}<span class="tag warn">{TO_DO}</span>{/if}
+                    </p>
+                    {#if change.detail}<p class="detail">{@render words_of(change.detail)}</p>{/if}
+                  </div>
+                </li>
+              {/each}
+            </ul>
+          </div>
+        {/each}
+      </div>
     </section>
   {:else}
     <p class="note">{words.noChanges}</p>
@@ -173,28 +175,18 @@
     font-weight: 400;
   }
 
-  /* Each page or output the build changed: its name at the left, its changes beside it, a line each, so a
-     build with a change on each of three pages takes three lines. */
-  .area {
-    display: grid;
-    grid-template-columns: 9.5rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: 0 0.6rem;
-    padding: 0.35rem 1rem;
+  /* Each page or output the build changed, over its changes, a line each; an empty line before the next. */
+  .areas {
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+    padding: 0.7rem 1rem 0.8rem;
   }
 
-  .area + .area {
-    border-top: 1px solid var(--border-soft);
-  }
-
-  /* Small and faint as the tables' column heads. */
   h4 {
-    margin: 0;
-    color: var(--text-faint);
-    font-size: 0.75rem;
-    font-weight: 650;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    margin: 0 0 0.15rem;
+    font-size: 0.95rem;
+    font-weight: 600;
   }
 
   ul {
@@ -203,17 +195,19 @@
     list-style: none;
   }
 
-  /* The kinds in a column of their own, so the headlines line up. */
+  /* The tag has the longest kind's room, so the headlines line up. */
   .build li {
     display: grid;
-    grid-template-columns: 5.6rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: 0 0.6rem;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0 0.5rem;
     padding: 0.15rem 0;
   }
 
-  .build li .tag {
+  /* In the middle of the headline's first line. */
+  .build li > .tag {
     justify-self: start;
+    margin-top: 0.12rem;
   }
 
   .title {

@@ -45,10 +45,19 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.12.0-beta.1 — 2026-12-28
+
+### Changelog
+- [Changed] Changes are listed under the page they belong to
+
+### Whole app
+- [Changed] Shops, Sort rules, Parse rules and Settings are now under More
+- [Fixed] The today mark in the list of dates is no longer cut off
+
 ## 0.12.0-alpha.9 — 2026-12-28
 
 ### Reprint
-- [Improved] The list lines up codes and names, and shows what is printed
+- [Improved] The list of PDFs shows which are printed, with codes and names lined up
 - [Improved] A page's × is harder to press by mistake
 
 ### Reminders
@@ -70,8 +79,8 @@ with the code:
 
 ### Reminders
 - [New] A found order shows its items, shop, courier and Printed tick
-- [New] Tick several reminders to delete them together
-- [Changed] Orders not yet printed stand first
+- [New] Select several reminders to delete them together
+- [Changed] Orders not yet printed come first
 
 ## 0.12.0-alpha.6 — 2026-12-25
 
@@ -105,7 +114,7 @@ with the code:
 - [Changed] A read with warnings waits for Continue
 
 ### Sort screen
-- [Changed] Shops stand A to Z, without counts
+- [Changed] Shops are listed A to Z, without counts
 
 ### Whole app
 - [Changed] Enter now cancels a warning question
@@ -115,7 +124,7 @@ with the code:
 ### Reprint
 - [Improved] The page shown is as large as the window allows
 - [New] Go to a page by its number
-- [New] 7- means page 7 to the end, -3 means pages 1 to 3
+- [New] Type 7- for page 7 to the end, -3 for pages 1 to 3
 
 ## 0.12.0-alpha.2 — 2026-12-24
 

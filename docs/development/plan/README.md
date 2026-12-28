@@ -9,13 +9,15 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-28)
 
-- **Handoff of 2026-12-28 (latest) — four screens under More, not built yet**, on `main`, after alpha.9. At the
-  owner's *"the top bar is too crowded"*: **Shops**, **Sort rules**, **Parse rules** and **Settings** are in a menu
-  under **More** at the top right ([UI log](../ui-log.md#title-bar)). Pictures of the dev build are in chat. To
-  answer, in chat: whether it looks right, and whether **Stats** goes under **More** too. A *yes* builds it as
-  v0.12.0-alpha.10, with its changelog entry and the full check. No stored file changes. The same build has the
-  sidebar's *today* chip, no longer cut off beside the number of orders
-  ([UI log](../ui-log.md#a-past-day-told-from-today), look 3).
+- **Handoff of 2026-12-28 (latest) — v0.12.0-beta.1: the first beta**, built on the PC (`var/Packing.exe`), on
+  `main`. The owner's words, on the pictures of the new top bar: *"this button layout is already correct"*,
+  *"build as beta"*. New since alpha.9: **Shops**, **Sort rules**, **Parse rules** and **Settings** under **More**
+  ([UI log](../ui-log.md#title-bar)); the sidebar's *today* no longer cut off
+  ([UI log](../ui-log.md#a-past-day-told-from-today), look 3); the changelog with each page over its changes, as the
+  owner typed it ([UI log](../ui-log.md#changelog), look 2). No stored file changed its shape since v0.11.0, so
+  nothing migrates, and from this beta on none does
+  ([D-APP-67](../../software-design/decisions/versions.md)); the next builds are `0.12.0-beta.N`. What to try: a
+  day's work on it, and the parts of the alphas below that still wait for a look. Where to answer: in chat.
 - **Handoff of 2026-12-28 — Reminders in three lines, items as a table, v0.12.0-alpha.9**, built on the
   PC (`var/Packing.exe`), on `main`. At the owner's *"i choose 3 lines"* and *"option A is obviously the
   choice"*: each reminder is three lines under *Order*, *Label*, *Notes*, and **Details** opens its items as a

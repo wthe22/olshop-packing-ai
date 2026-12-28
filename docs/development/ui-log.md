@@ -20,12 +20,12 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [Title bar](#title-bar) | 0.12 | 1 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**, on the dev build; waits for the owner's look |
-| [Changelog](#changelog) | 0.12 | 1 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, the page at the left of its changes, in alpha.8; waits for the owner's look |
+| [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
+| [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
-| [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed on the dev build; waits for the owner's look |
+| [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
@@ -70,6 +70,9 @@ into a button for more options on the top right"*.
   open in light. Passed on, not drawn: Stats under **More** too, and the version beside the name in grey or gone, as
   Settings says it.
 
+Look 2 (2026-12-28), on the pictures of the dev build, asked whether **Stats** goes under **More** too: *"this button
+layout is already correct"*, *"build as beta"*. **Stats** stays on the bar. Built in 0.12.0-beta.1.
+
 ## Changelog
 
 Look 1 (2026-12-25), after alpha.7: *"i think the changelog is still too verbose. no one will like to read it"*.
@@ -82,6 +85,16 @@ Look 1 (2026-12-25), after alpha.7: *"i think the changelog is still too verbose
 - The reviewer's pass, FIX FIRST: fixed, three headlines that could not be understood without their detail,
   the cards set in from the title, a heading a change on small builds. Not taken, not asked for: fewer kinds
   of tag, another colour for *Fixed*.
+
+Look 2 (2026-12-28), on the running program (alpha.8): *"i want the format to be changed. so its like"*, then the
+layout typed: the scope on a line of its own, under it *[tag]* and the change, a line each, a space, the next scope.
+
+- Cause: looks. The page at the left of its changes, look 1's way to save lines, does not fit here: the owner reads
+  one page's changes under its name.
+- The owner's: the layout, drawn as typed. The agent's: the scope in the text's own case, bold, in place of small
+  faint capitals; no rule between scopes; the headlines in line with each other. Built in 0.12.0-beta.1.
+- The reviewer's pass, FIX FIRST: fixed, the space between scopes smaller than the empty line typed, the tags a hair
+  below their text, six headlines that read twice (*stand*, *Tick several*, *7- means*).
 
 ## A past date, read only
 
