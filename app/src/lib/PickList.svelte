@@ -140,10 +140,11 @@
           >{/if}{#if item.mark}{" "}<span
             class="mark"
             class:done={item.mark.at === "done"}
+            class:begun={item.mark.at === "begun"}
             role="img"
             aria-label={item.mark.title}
             title={item.mark.title}>{#if item.mark.at === "done"}<Icon name="check" size={18} />{:else if item.mark.at === "begun"}<Icon
-                name="printer"
+                name="clock"
                 size={15}
               />{:else}—{/if}</span
           >{/if}</button
@@ -377,6 +378,15 @@
 
   .coded .mark.done {
     color: var(--ok);
+  }
+
+  /* As quiet as the counts beside it: their grey, its lines one pixel wide. */
+  .coded .mark.begun {
+    color: var(--text-muted);
+  }
+
+  .mark.begun :global(svg) {
+    stroke-width: 1.6;
   }
 
   .counted,

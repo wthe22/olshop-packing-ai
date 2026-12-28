@@ -10,8 +10,8 @@ The status block holds the handoffs since the last release, newest first. A rele
 ## Status (2026-12-28)
 
 - **Handoff of 2026-12-28 (latest) — the Reprint list, not built yet**, on `main`, after beta.1. Smaller chips and each
-  name on one line, which *"so far looks good"*; then, at the owner's word, a printer for a group PDF sent and not ticked
-  **Printed**, and a clearer dash ([UI log](../ui-log.md#reprint), looks 7 and 8). Pictures of the dev build are in
+  name on one line, which *"so far looks good"*; then, at the owner's word, a small clock for a group PDF sent and not ticked
+  **Printed**, and a clearer dash ([UI log](../ui-log.md#reprint), looks 7 to 9). Pictures of the dev build are in
   chat. To answer, in chat: whether the marks look right. A *yes* builds it as v0.12.0-beta.2, with its changelog entry and the full check. No stored file changes.
 - **Handoff of 2026-12-28 — v0.12.0-beta.1: the first beta**, built on the PC (`var/Packing.exe`), on
   `main`. The owner's words, on the pictures of the new top bar: *"this button layout is already correct"*,

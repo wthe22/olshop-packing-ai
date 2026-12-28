@@ -23,7 +23,7 @@ a review. **Why a look was needed:**
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
-| [Reprint](#reprint) | 0.12 | 8 | job, hard data, looks | **Failure (8 looks).** Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash, on the dev build; waits for the owner's look |
+| [Reprint](#reprint) | 0.12 | 9 | job, hard data, looks | **Failure (9 looks).** Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place, on the dev build; waits for the owner's look |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
@@ -263,6 +263,19 @@ bold"*.
   stored; its tooltip has the time. The dash as dark as the names and as wide as the other marks, no thicker.
 - The reviewer's pass, SHOW: the printer was paler than the dash, now as dark. Passed on, not drawn: **Print** on a past
   date that is read only notes no *Sent*, so its PDF keeps the dash.
+
+Look 9 (2026-12-28), on the Look 8 pictures: *"the icon looks so thick. maybe the color is different from the rest. make
+it look more subtle"*, and then: *"i think printer icon isnt really good. maybe something like a pending symbol or
+ongoing. print icon looks like an action, not a status"*.
+
+- Cause: a mark that says what to do, not how it stands; and looks: the reviewer's fix of Look 8 made the printer as dark as the names, while the counts beside it are grey;
+  and its lines lay between the pixels, so at 100 % each was two pixels wide. The pictures were taken at 125 %, where it
+  shows less.
+- The owner's: a sign for pending or ongoing.
+- The agent's: a clock in the grey of the counts, its lines on whole pixels, one pixel wide. Picked at 100 % and 125 %
+  among four: a half-filled circle was heavy and read as a light and dark switch, an hourglass as the program being
+  busy, a pale tick as the green one. The dash stays.
+- The reviewer's pass: SHOW, no fault.
 
 ## A past day, told from today
 
