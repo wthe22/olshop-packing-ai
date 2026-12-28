@@ -38,7 +38,7 @@ says why.
 
 ![Settings](images/09-settings.png)
 
-Open **Settings** in the title bar. Each row is a setting at the left and its control at the right.
+Open **More** › **Settings** in the title bar. Each row is a setting at the left and its control at the right.
 
 - **Theme** — **Light**, **Dark** or **System** (follows Windows).
 - **Data folder** — where the dates of every account are kept (the default is `packing-data` beside
@@ -56,7 +56,7 @@ Open **Settings** in the title bar. Each row is a setting at the left and its co
   fixes the ones that differ, and the label orders saved before v0.10
   ([Checking a date's data](03-changes.md#checking-a-dates-data)).
 - The accounts and their shops are on the **Shops** page ([Shops](03-changes.md#shops)), not here.
-- How labels are read is on **Parse rules** in the title bar, a tab each: **Couriers**, A–Z with each
+- How labels are read is on **More** › **Parse rules** in the title bar, a tab each: **Couriers**, A–Z with each
   one's *Courier ID* (rename one, **Delete**, grey while a sort rule picks it; **New courier**, its name and
   its ID only, its label profiles added after); **Label profiles**, each courier with its
   profiles under it, their tracking IDs, keywords and logo counts side by side to compare (in **Edit**, a courier's **+**

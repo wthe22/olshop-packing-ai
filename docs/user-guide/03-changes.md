@@ -62,7 +62,7 @@ stored too, so the app can always read them again.
 
 ![The Sort rules screen](images/07-sort-rules.png)
 
-**Sort rules** in the title bar, or **Edit** beside the rule on the Sort screen, opens the sort rules of
+**More** › **Sort rules** in the title bar, or **Edit** beside the rule on the Sort screen, opens the sort rules of
 `config.toml`, a file in the data folder. A sort rule is a list of label groups in order: an
 order goes to the first group whose filter matches; the last group has no filter and takes the rest.
 
@@ -122,7 +122,7 @@ Four example filters (more in [the rules file](../software-design/rules-file/con
 
 ![The Shops page](images/11-shops.png)
 
-**Shops** in the title bar opens a page with two tabs. **×**, a click beside it or `Esc` closes it; a tab left with
+**More** › **Shops** in the title bar opens a page with two tabs. **×**, a click beside it or `Esc` closes it; a tab left with
 unsaved changes asks first. An account's orders are on the
 [Stats](05-search.md#how-much-was-packed-over-several-dates-stats) page, with that account chosen.
 

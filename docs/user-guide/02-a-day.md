@@ -6,9 +6,10 @@ app, then print.
 ## The window
 
 The title bar has the panel button at the left, the program and its version (**Packing v0.9.0-alpha.2**), and at
-the right **Search** ([finding a saved order](05-search.md)), **Reminders**
-([orders to look out for](06-reminders.md)), **Shops** ([Shops](03-changes.md#shops)),
-**Sort rules** and **Settings**. `Esc` closes each of them.
+the right **Search** ([finding a saved order](05-search.md)), **Stats**
+([how much was packed](05-search.md#how-much-was-packed-over-several-dates-stats)), **Reminders**
+([orders to look out for](06-reminders.md)) and **More**: **Shops** ([Shops](03-changes.md#shops)),
+**Sort rules**, **Parse rules** and **Settings**. `Esc` closes each of them.
 
 The **panel** at the left lists the dates of the data folder, for every account together:
 
@@ -107,7 +108,7 @@ Hemat* when the courier has more than one), **Not a courier**, **I don't know** 
   for J&T Express) and can be typed over: saved orders and sort rules name the courier by it, and it never
   changes once added. The *Tracking ID* box is filled from the label (`TG\d{10}` is TG and ten digits), so
   put it right if the line under it says it does not fit. It comes with a label profile named *Default*. Couriers and profiles can also be added and changed on
-  **Parse rules** in the title bar.
+  **More** › **Parse rules** in the title bar.
 - **Not a courier** is for a buying channel's strip (`TikTok Shop`, `Shopee`, …); it is remembered too.
   The known strips are already in the file. An instant (same-day) label is read by its pickup code
   after `Kode Pengambilan`: Gojek when it prints `GKS`, otherwise the courier Instant. Its strip is never

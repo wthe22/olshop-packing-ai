@@ -33,7 +33,7 @@ column. Sketches show the English texts and made-up names, IDs and counts.
   ▲                    choose files                    sort rule, adjust groups                 │
   └──────────────────────────────── back to the Day screen, new batch shown ◄───────────────────┘
  From the Day screen: [Open] a file to print it · the printed tick · [Reprint] · [Amend] / [Revert] the newest batch ·
- [Search] · [Stats] · [Reminders] · [Shops] · [Sort rules] · [Parse rules] · [Settings] · the panel: another date
+ [Search] · [Stats] · [Reminders] · [More]: [Shops], [Sort rules], [Parse rules], [Settings] · the panel: another date
  Between (reading…) and Sort: the logo prompt, the shop prompt for a shop no account lists, and Repeated
  orders when an order appears twice.
 ```
@@ -45,9 +45,13 @@ A normal batch: **New batch** → **Add files** → **Read labels** → (the pla
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [▯] ◈ Packing v0.12   Search  Stats  Reminders  Shops  Sort rules  Parse rules  Settings    │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│                               (the current screen)                                     │
+│ [▯] ◈ Packing v0.12                             Search   Stats   Reminders   ⋯ More    │
+├───────────────────────────────────────────────────────────────────────┬──────────────┬─┤
+│                               (the current screen)                    │ Shops        │ │
+│                                                                       │ Sort rules   │ │
+│                                                                       │ Parse rules  │ │
+│                                                                       │ Settings     │ │
+│                                                                       └──────────────┘ │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -56,9 +60,12 @@ A normal batch: **New batch** → **Add files** → **Read labels** → (the pla
   from the one place ([Settings › The version](settings.md#the-version)).
 - **The open date** is the [Day](day.md) screen's title: it says where everything is saved. Changing the
   date while a draft is open asks first ("Discard the batch being prepared?").
-- **Search**, **Stats**, **Reminders**, **Shops**, **Sort rules**, **Parse rules** and **Settings** open
-  over the current screen; the **×**, a click beside it or `Esc` returns to it (an open draft is kept and recounted). In a
-  window under 56 rem (a window well under full width) the seven show their icons only, their names as tooltips.
+- **Search**, **Stats** and **Reminders** stand in the title bar; **More**, at its end, opens a menu with the
+  screens not used every day: **Shops**, **Sort rules**, **Parse rules** and **Settings**. The menu closes as
+  [every menu](panel.md#the-panel) does. While one of the four is open, **More** has the open screen's colour.
+- Each opens over the current screen; the **×**, a click beside it or `Esc` returns to it (an open draft is kept and
+  recounted). In a window under 56 rem (a window well under full width) the bar's buttons show their icons only,
+  their names as tooltips.
 - The theme (**Light**, **Dark** or **System**) is chosen in [Settings](settings.md) ([D-UI-8](../decisions/ui.md)).
 
 ## The look

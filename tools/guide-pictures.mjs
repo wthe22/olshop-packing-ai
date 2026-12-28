@@ -177,15 +177,18 @@ try {
   await wait(400);
   await picture("06-search.png");
 
+  await click("More");
   await click("Shops");
   await until(shows("Its orders go to its account."));
   await wait(800);
   await picture("11-shops.png");
 
+  await click("More");
   await click("Sort rules");
   await until(shows("Order matters"));
   await picture("07-sort-rules.png");
 
+  await click("More");
   await click("Settings");
   await until(shows("Light, dark, or the same as Windows."));
   await picture("09-settings.png");

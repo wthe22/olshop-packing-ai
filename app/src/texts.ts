@@ -41,6 +41,8 @@ export const texts = {
     sortRules: "Sort rules",
     parseRules: "Parse rules",
     settings: "Settings",
+    // Opens the menu of the screens not used every day.
+    more: "More",
     // Closes a screen opened over the current one.
     close: "Close",
     togglePanel: "Show or hide the panel (Ctrl+B)",

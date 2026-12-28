@@ -20,6 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [Title bar](#title-bar) | 0.12 | 1 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**, on the dev build; waits for the owner's look |
 | [Changelog](#changelog) | 0.12 | 1 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, the page at the left of its changes, in alpha.8; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
@@ -52,6 +53,22 @@ a review. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## Title bar
+
+Look 1 (2026-12-28), on alpha.9's bar of seven buttons: *"the top bar is too crowded. move menus that are not used daily
+into a button for more options on the top right"*.
+
+- Cause: looks. Each new page was given a button of its own on the bar, one at a time, until it held seven.
+- The owner's: a button at the top right for what is not used daily. The agent's: which those are, **Shops**, **Sort
+  rules**, **Parse rules** and **Settings**, as they set the program up; the name **More** and its three dots; the
+  order kept. **Stats** stays on the bar until the owner says it is not used daily: hidden wrongly, it costs a press
+  each day.
+- Found on the way: the Settings icon looked like the sun of the *Light* theme, now a gear; an open screen's button was
+  bold, which moved the others by 1 px, now its colour alone.
+- The reviewer's pass, SHOW after three small fixes, all made: the gear, the bold, **More** too pale while its menu is
+  open in light. Passed on, not drawn: Stats under **More** too, and the version beside the name in grey or gone, as
+  Settings says it.
 
 ## Changelog
 

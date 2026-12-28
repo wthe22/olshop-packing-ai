@@ -4,8 +4,8 @@ How labels are read, from the data folder's `parser.toml` ([parser](../rules-fil
 without typing the file: the couriers, their label profiles, the Order ID, the ship-by date and the
 packing list ([D-UI-40](../decisions/ui-screens.md), [D-UI-42](../decisions/ui-screens.md),
 [D-UI-43](../decisions/ui-screens.md), [D-UI-44](../decisions/ui-screens.md), [D-UI-48](../decisions/ui-screens.md), [D-APP-62](../decisions/app.md),
-[D-APP-64](../decisions/app.md)). **Parse rules** in the title bar opens it over the current screen, beside
-**Sort rules**: on a big screen a centred panel as wide as the list beside a full form
+[D-APP-64](../decisions/app.md)). **Parse rules** under **More** in the title bar opens it over the current screen,
+beside **Sort rules**: on a big screen a centred panel as wide as the list beside a full form
 ([D-UI-45](../decisions/ui.md)).
 
 **What the owner does here.** Comes after a read named a label wrongly or not at all, or after a platform

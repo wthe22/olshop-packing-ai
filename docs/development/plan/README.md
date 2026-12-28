@@ -7,9 +7,14 @@ task: a task report states *size gate passed, no new lint suppression, coverage 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-26)
+## Status (2026-12-28)
 
-- **Handoff of 2026-12-28 (latest) — Reminders in three lines, items as a table, v0.12.0-alpha.9**, built on the
+- **Handoff of 2026-12-28 (latest) — four screens under More, not built yet**, on `main`, after alpha.9. At the
+  owner's *"the top bar is too crowded"*: **Shops**, **Sort rules**, **Parse rules** and **Settings** are in a menu
+  under **More** at the top right ([UI log](../ui-log.md#title-bar)). Pictures of the dev build are in chat. To
+  answer, in chat: whether it looks right, and whether **Stats** goes under **More** too. A *yes* builds it as
+  v0.12.0-alpha.10, with its changelog entry and the full check. No stored file changes.
+- **Handoff of 2026-12-28 — Reminders in three lines, items as a table, v0.12.0-alpha.9**, built on the
   PC (`var/Packing.exe`), on `main`. At the owner's *"i choose 3 lines"* and *"option A is obviously the
   choice"*: each reminder is three lines under *Order*, *Label*, *Notes*, and **Details** opens its items as a
   framed table ([Reminders](../../software-design/ui/reminders.md), [UI log](../ui-log.md#reminders)). Also in

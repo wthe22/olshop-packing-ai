@@ -6,7 +6,7 @@ or hides it.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [▯] ◈ Packing v0.12                           Search  Shops  Sort rules  Settings       │
+│ [▯] ◈ Packing v0.12                             Search   Stats   Reminders   ⋯ More    │
 ├──────────────────────────┬─────────────────────────────────────────────────────────────┤
 │ DATES        [Cleanup]   │  Mon, 19 Oct 2026 (2 days ago)  2 batches  412 orders       │
 │   Wed, 21 Oct (today) 729│                                         [ + New batch ]     │
