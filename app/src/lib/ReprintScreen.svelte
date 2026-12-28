@@ -111,7 +111,7 @@
     --edge: 0.75rem;
     --page: min((100cqh - 2 * var(--edge)) * 298 / 420, 100cqw - 39.5rem);
     display: grid;
-    grid-template-columns: fit-content(18rem) var(--page) minmax(16.5rem, 1fr);
+    grid-template-columns: fit-content(20rem) var(--page) minmax(16rem, 1fr);
     grid-template-rows: minmax(0, 1fr);
     align-items: start;
     column-gap: 1.5rem;

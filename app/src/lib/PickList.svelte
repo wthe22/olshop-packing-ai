@@ -270,7 +270,7 @@
   }
 
   /* On a low window its lines stand closer, so all of it is in view. */
-  @media (max-height: 43rem) {
+  @media (max-height: 50rem) {
     .counting .item {
       padding-block: 0.1rem;
     }
@@ -282,12 +282,14 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Lines with a code stand in columns, their heads over them: the code, the name, the count, the mark. */
+  /* Lines with a code stand in columns, their heads over them: the code, the name, the count, the mark. The
+     name has the room, so each stands on one line: small codes, and no head widens the column under it. */
   .coded {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
-    column-gap: 0.4rem;
+    column-gap: 0.35rem;
     align-content: start;
+    font-size: 0.93rem;
   }
 
   .coded > * {
@@ -298,7 +300,7 @@
   .coded .item {
     display: grid;
     grid-template-columns: subgrid;
-    padding-inline: 0.6rem;
+    padding-inline: 0.5rem 0.4rem;
   }
 
   /* A batch stands apart from the one above it, as both may have the same groups. */
@@ -316,15 +318,23 @@
     grid-column: 1 / 3;
   }
 
+  /* The two heads apart, or they read as one: *pages printed*. */
   .coded .counted {
     grid-column: 3;
     justify-self: end;
-    font-size: 0.8rem;
+    margin-left: -1rem;
+    padding-right: 0.45rem;
+    font-size: 0.75rem;
+  }
+
+  /* The heads clear of the first line's shade. */
+  .coded .head:first-child {
+    padding-bottom: 0.2rem;
   }
 
   .coded .marked {
     grid-column: 4;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
   }
 
   .coded .item > * {
@@ -333,6 +343,10 @@
 
   .coded .group-code {
     grid-column: 1;
+    margin-right: 0.1rem;
+    padding-inline: 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 600;
     text-align: center;
   }
 
@@ -343,7 +357,8 @@
   .coded .count {
     grid-column: 3;
     justify-self: end;
-    padding-left: 0.3rem;
+    margin-right: 0.15rem;
+    padding-left: 0;
   }
 
   /* On the middle of the line's first line, under *printed*. */
@@ -372,6 +387,11 @@
     background: var(--accent-soft);
     box-shadow: inset 3px 0 0 var(--accent);
     font-weight: 600;
+  }
+
+  /* As wide as its names, so picking a line must not widen its name. */
+  .coded .chosen {
+    font-weight: 400;
   }
 
   /* Open, a disabled one reads as plainly as the rest; its tag still says it is off. */

@@ -23,7 +23,7 @@ a review. **Why a look was needed:**
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
-| [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
+| [Reprint](#reprint) | 0.12 | 7 | job, hard data, looks | **Failure (7 looks).** Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, on the dev build; waits for the owner's look |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
@@ -236,6 +236,21 @@ little bit closer"*.
 
 - Cause: looks: the gap made in Look 4 was too wide.
 - The agent's: the gap between number and × from 0.9rem to 0.6rem (0.35rem before Look 4).
+
+Look 7 (2026-12-28), on the running program (beta.1), with a picture: *"for reprint, the group code chip is so big. most
+lines didnt fit in 1 line. try to improve it"*.
+
+- Cause: hard data. Look 4 gave the list a chip for the code and a column for the printed mark and kept its width, so
+  the names had 78 px and need up to 119: 49 of the 54 lines of the fullest date broke. Of 31 dates the usual one has
+  33 lines, so the scroll bar is there by the end of a day, and 8 have a batch 10 or more.
+- The agent's: a smaller chip in lighter type, the list's text a little smaller, *pages* and *printed* smaller; the
+  picked line keeps its weight, as bold made the list wider and moved the page. The list may take spare room of the
+  column at the right, never of the page shown. Every name stands on one line from 1026 × 665 up, and the page is as large
+  as before.
+- The reviewer's pass, SHOW after four small fixes, all made: *pages* and *printed* read as one phrase, now apart; the
+  lines closer in a window up to 800 px high, so 20 lines fit the owner's without scrolling; more room after the chip
+  and under the heads. Passed on, not drawn: the dash of a PDF not printed yet is the faintest mark in the list; the
+  heads scroll away with the first batch; two buttons say **Add**.
 
 ## A past day, told from today
 

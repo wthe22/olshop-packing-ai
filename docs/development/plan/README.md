@@ -9,7 +9,11 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-28)
 
-- **Handoff of 2026-12-28 (latest) — v0.12.0-beta.1: the first beta**, built on the PC (`var/Packing.exe`), on
+- **Handoff of 2026-12-28 (latest) — the Reprint list on one line each, not built yet**, on `main`, after beta.1. At
+  the owner's *"the group code chip is so big. most lines didnt fit in 1 line"*: smaller chips, each name on one line
+  ([UI log](../ui-log.md#reprint), look 7). Pictures of the dev build are in chat. To answer, in chat: whether it looks
+  right. A *yes* builds it as v0.12.0-beta.2, with its changelog entry and the full check. No stored file changes.
+- **Handoff of 2026-12-28 — v0.12.0-beta.1: the first beta**, built on the PC (`var/Packing.exe`), on
   `main`. The owner's words, on the pictures of the new top bar: *"this button layout is already correct"*,
   *"build as beta"*. New since alpha.9: **Shops**, **Sort rules**, **Parse rules** and **Settings** under **More**
   ([UI log](../ui-log.md#title-bar)); the sidebar's *today* no longer cut off

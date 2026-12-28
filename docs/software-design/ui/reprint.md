@@ -34,8 +34,8 @@ looks at it and adds it; presses **Print**, looks at the paper, takes off what c
   opens over the whole height of the window, the bar's too, and nothing in it scrolls. It has three columns with
   clear room between them: the list, the page shown, and what is typed and pressed. The page shown is the largest
   and stands in the middle, as tall as the window allows; the list is a slim side bar, just wide enough for its
-  names on one line, so only a very long one breaks. Only a list longer than its room scrolls, in its own place:
-  the PDFs from about 22 lines on, or the chips from about 7 rows on.
+  names on one line beside the scroll bar, so only a very long one breaks; its codes are small chips. Only a list longer
+  than its room scrolls, in its own place: the PDFs from about 20 lines on, or the chips from about 7 rows on.
 - **The list** holds the date's group PDFs under their batch, the newest on top, as the Day screen, one picked
   at a time. A group PDF that shows *⚠ missing* or *PDF deleted* there is not in it. Each line has its code (`2-A`)
   and its name in columns, so the names start under each other; a line parts one batch from the next. At the right,
