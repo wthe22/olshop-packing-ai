@@ -133,13 +133,15 @@
 </aside>
 
 <style>
+  /* Its margins and gaps leave today's row room at its longest, beside the scroll bar: *Mon, 24 Sept*, its
+     chip, 1612 orders. Wider, it breaks the counts beside the Day screen's date onto two lines. */
   aside {
     width: 16rem;
     flex: none;
     border-right: 1px solid var(--border);
     background: var(--panel-bg);
     overflow-y: auto;
-    padding: 0.9rem 0.6rem;
+    padding: 0.9rem 0.3rem;
   }
 
   .head {
@@ -229,7 +231,7 @@
     flex: 1;
     min-width: 0;
     display: flex;
-    gap: 0.5rem;
+    gap: 0.25rem;
     border: none;
     background: none;
     padding: 0.3rem 0.5rem 0.3rem 0.65rem;
@@ -246,7 +248,7 @@
     min-width: 0;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.35rem;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;

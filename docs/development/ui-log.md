@@ -25,7 +25,7 @@ a review. **Why a look was needed:**
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 3 | job, hard data | Built in alpha.1, 2026-12-24, from the owner's words; look 1: the pages of each PDF in its list, in alpha.2; look 2, on the running program: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; waits for the owner's try of it |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
-| [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 2 | wish | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; waits for the owner's try of it |
+| [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed on the dev build; waits for the owner's look |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
@@ -252,6 +252,18 @@ Look 2 (2026-12-24), on that preview: *"where is the not today chip preview? sho
 *⚠ 2 days ago* drawn on New batch and Sort: *"i think just say N days ago with warning"*. Built in 0.12.0-alpha.5: amber
 with the icon while a batch is made, grey where a date is only looked at. The agent's: Reprint's title has the same chip;
 a date after today, which only a wrong clock makes, stands with today; today's count stays when its month is folded.
+
+Look 3 (2026-12-28), on the running program (alpha.8): *"the today text is slightly cut. adjust the spacing. the number
+is also a bit far from the side"*, with a picture; then, of the number, *"i see. if its for the hover menu then its
+fine"*.
+
+- Cause: hard data. A count of three digits beside the scroll bar left the date and its chip 5 px too few; the
+  drawings had no scroll bar.
+- The owner's: the chip whole, and the number where it was, as the room at its right is the **⋯** menu's. The agent's:
+  the room comes from the panel's side margins, the row's gaps and the chip's own, enough for *Mon, 24 Sept* with 1612
+  orders, the longest date and the highest count of the test data.
+- Tried and dropped: a panel 15 px wider, which broke the counts beside the Day screen's date onto two lines at the
+  owner's 1026 px window.
 
 ## The workflow checked for traps
 

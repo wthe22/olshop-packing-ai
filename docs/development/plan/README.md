@@ -13,7 +13,9 @@ The status block holds the handoffs since the last release, newest first. A rele
   owner's *"the top bar is too crowded"*: **Shops**, **Sort rules**, **Parse rules** and **Settings** are in a menu
   under **More** at the top right ([UI log](../ui-log.md#title-bar)). Pictures of the dev build are in chat. To
   answer, in chat: whether it looks right, and whether **Stats** goes under **More** too. A *yes* builds it as
-  v0.12.0-alpha.10, with its changelog entry and the full check. No stored file changes.
+  v0.12.0-alpha.10, with its changelog entry and the full check. No stored file changes. The same build has the
+  sidebar's *today* chip, no longer cut off beside the number of orders
+  ([UI log](../ui-log.md#a-past-day-told-from-today), look 3).
 - **Handoff of 2026-12-28 — Reminders in three lines, items as a table, v0.12.0-alpha.9**, built on the
   PC (`var/Packing.exe`), on `main`. At the owner's *"i choose 3 lines"* and *"option A is obviously the
   choice"*: each reminder is three lines under *Order*, *Label*, *Notes*, and **Details** opens its items as a

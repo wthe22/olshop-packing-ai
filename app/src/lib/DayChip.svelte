@@ -48,7 +48,7 @@
   }
 
   .small {
-    padding: 0 0.4rem;
+    padding: 0 0.3rem;
     font-size: 0.75rem;
   }
 </style>
