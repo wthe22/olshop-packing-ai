@@ -6,6 +6,7 @@
   import type { DayRow } from "./api/summary";
   import { columns, stepFor } from "./daysChart";
   import DaysChart from "./DaysChart.svelte";
+  import Segmented from "./Segmented.svelte";
   import SummaryCard from "./SummaryCard.svelte";
   import { Steps, nearEnd } from "./steps.svelte";
   import { grouped } from "./summaryFigures";
@@ -38,13 +39,13 @@
 
 <SummaryCard {heading} right={per}>
   {#snippet tools()}
-    <div class="segmented small" role="radiogroup" aria-label={words.view}>
-      {#each views as choice (choice)}
-        <button role="radio" aria-checked={view === choice} class:chosen={view === choice} onclick={() => (view = choice)}
-          >{words.views[choice]}</button
-        >
-      {/each}
-    </div>
+    <Segmented
+      small
+      label={words.view}
+      choices={views.map((value) => ({ value, name: words.views[value] }))}
+      value={view}
+      onChoose={(chosen) => (view = chosen)}
+    />
   {/snippet}
   {#if view === "chart"}
     <div class="plot">

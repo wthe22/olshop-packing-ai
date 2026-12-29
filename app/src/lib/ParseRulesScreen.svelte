@@ -20,6 +20,8 @@
   import ProfileForm from "./ProfileForm.svelte";
   import PickList from "./PickList.svelte";
   import ProfilesTable from "./ProfilesTable.svelte";
+  import Segmented from "./Segmented.svelte";
+  import ViewEdit from "./ViewEdit.svelte";
 
   const t = texts.parseRules;
   const courierWords = texts.couriers;
@@ -54,26 +56,15 @@
 
 <div class="rules" style:--bar={bar > 0 ? `${bar}px` : null}>
   <div class="top" bind:offsetHeight={bar}>
-    <div class="segmented" role="tablist" aria-label={t.title}>
-      {#each tabs as tab (tab)}
-        <button role="tab" aria-selected={page.tab === tab} class:chosen={page.tab === tab} onclick={() => page.go(tab)}
-          >{names[tab]}</button
-        >
-      {/each}
-    </div>
+    <Segmented
+      tabs
+      label={t.title}
+      choices={tabs.map((value) => ({ value, name: names[value] }))}
+      value={page.tab}
+      onChoose={page.go}
+    />
     {#if tables.includes(page.tab)}
-      <div class="segmented" role="radiogroup" aria-label={t.mode}>
-        <button role="radio" aria-checked={page.mode === "view"} class:chosen={page.mode === "view"} onclick={() => page.setMode("view")}
-          >{t.view}</button
-        >
-        <button
-          role="radio"
-          aria-checked={page.mode === "edit"}
-          class:chosen={page.mode === "edit"}
-          disabled={access.readOnly}
-          onclick={() => page.setMode("edit")}>{t.edit}</button
-        >
-      </div>
+      <ViewEdit mode={page.mode} onChoose={page.setMode} />
     {/if}
   </div>
   {#if page.error}<p class="error">{page.error}</p>{/if}
@@ -136,7 +127,7 @@
       {:else}
         <div class="view-table">
           <table>
-            <thead>
+            <thead class="column-heads">
               <tr><th>{t.courierHead}</th><th>{courierWords.courierId}</th><th>{t.profilesHead}</th></tr>
             </thead>
             <tbody>

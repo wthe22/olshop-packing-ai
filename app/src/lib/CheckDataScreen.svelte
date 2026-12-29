@@ -23,7 +23,8 @@
   import { months } from "./panel";
   import { access } from "./readOnly.svelte";
   import { texts } from "../texts";
-  import { formatMonth, formatShortDay } from "../dates";
+  import { formatShortDay } from "../dates";
+  import MonthFold from "./MonthFold.svelte";
   import ProgressLine from "./ProgressLine.svelte";
   import FoldButton from "./FoldButton.svelte";
 
@@ -107,7 +108,7 @@
       {/if}
       <div class="group">
         <table>
-          <thead>
+          <thead class="column-heads">
             <tr>
               <th>{words.dateHead}</th>
               <th>{words.resultHead}</th>
@@ -119,10 +120,7 @@
             <tbody>
               <tr class="month">
                 <td colspan="3">
-                  <button class="month" onclick={() => folds.toggle(month)}>
-                    <span class="chevron" class:open>▸</span>
-                    {formatMonth(month.key)}
-                  </button>
+                  <MonthFold month={month.key} {open} onToggle={() => folds.toggle(month)} />
                 </td>
               </tr>
               {#if open}
@@ -292,19 +290,6 @@
     border-collapse: collapse;
   }
 
-  /* The column heads of the Plan screen. */
-  th {
-    padding: 0.4rem 1rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-align: left;
-    text-transform: uppercase;
-  }
-
   th:first-child {
     border-top-left-radius: var(--radius-lg);
   }
@@ -346,27 +331,6 @@
     color: var(--text-muted);
     font-size: 0.9rem;
     white-space: normal;
-  }
-
-  button.month {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.1rem 0.2rem;
-    border: none;
-    background: none;
-    color: var(--text-muted);
-    font-weight: 600;
-  }
-
-  .chevron {
-    display: inline-block;
-    font-size: 0.7rem;
-    transition: transform 0.1s;
-  }
-
-  .chevron.open {
-    transform: rotate(90deg);
   }
 
   /* Stays in view at the page's foot while the dates scroll. */

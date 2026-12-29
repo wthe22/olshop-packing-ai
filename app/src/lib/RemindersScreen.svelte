@@ -82,7 +82,7 @@
           </span>
         {/if}
       </div>
-      <div class="heads">
+      <div class="heads column-heads">
         <span>
           {#if !access.readOnly}
             <input
@@ -198,11 +198,6 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--surface-2);
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
   }
 
   .list {

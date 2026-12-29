@@ -5,6 +5,7 @@
   // closes nothing behind the dialog.
   import { confirmBox } from "./confirm.svelte";
   import { texts } from "../texts";
+  import { takeEscape } from "./escape";
   import Dialog from "./Dialog.svelte";
 
   let okButton = $state<HTMLButtonElement>();
@@ -19,16 +20,9 @@
     const at = bold === "" ? -1 : body.indexOf(bold);
     return at < 0 ? [body, "", ""] : [body.slice(0, at), bold, body.slice(at + bold.length)];
   }
-
-  function onKey(event: KeyboardEvent) {
-    if (!confirmBox.question || event.key !== "Escape") return;
-    event.preventDefault();
-    event.stopPropagation();
-    confirmBox.answer("cancel");
-  }
 </script>
 
-<svelte:window onkeydowncapture={onKey} />
+<svelte:window onkeydowncapture={(event) => takeEscape(event, confirmBox.question ? () => confirmBox.answer("cancel") : null)} />
 
 {#if confirmBox.question}
   {@const { warning = false } = confirmBox.question}

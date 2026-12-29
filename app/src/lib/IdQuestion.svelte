@@ -10,6 +10,7 @@
   import type { Question } from "./fixSteps";
   import { draftForm, fits } from "./courierForm";
   import { DisabledTry, type TryDisabled } from "./disabledTry.svelte";
+  import { takeEscape } from "./escape";
   import CourierForm from "./CourierForm.svelte";
   import Dialog from "./Dialog.svelte";
   import DisabledFits from "./DisabledFits.svelte";
@@ -101,17 +102,9 @@
     saving = false;
     if (formError === null) mode = "type";
   }
-
-  // Esc leaves the form only, before the question sees the key.
-  function onKey(event: KeyboardEvent) {
-    if (event.key !== "Escape" || mode !== "form") return;
-    event.preventDefault();
-    event.stopPropagation();
-    mode = "type";
-  }
 </script>
 
-<svelte:window onkeydowncapture={onKey} />
+<svelte:window onkeydowncapture={(event) => takeEscape(event, mode === "form" ? () => (mode = "type") : null)} />
 
 <Dialog
   title={question.kind === "order_id" ? words.orderId.title : words.trackingId.title(question.asked.order_id)}

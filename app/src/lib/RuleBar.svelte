@@ -7,6 +7,7 @@
   import type { RuleSummary } from "./api/rules";
   import { ruleNameProblem } from "./sortRules";
   import { texts } from "../texts";
+  import { takeEscape } from "./escape";
   import Icon from "./Icon.svelte";
   import { access } from "./readOnly.svelte";
 
@@ -89,10 +90,7 @@
       placeholder={texts.sortRules.ruleName}
       onkeydown={(event) => {
         if (event.key === "Enter") submit();
-        if (event.key === "Escape") {
-          event.stopPropagation();
-          creating = false;
-        }
+        takeEscape(event, () => (creating = false));
       }}
     />
     <label>

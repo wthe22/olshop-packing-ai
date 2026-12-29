@@ -15,6 +15,7 @@
   import { texts } from "../texts";
   import type { Pick, PickKey, Sort } from "./api/summary";
   import Icon from "./Icon.svelte";
+  import Segmented from "./Segmented.svelte";
   import SortHead from "./SortHead.svelte";
   import SummaryCard from "./SummaryCard.svelte";
   import { grouped } from "./summaryFigures";
@@ -65,16 +66,13 @@
 
 <SummaryCard {heading}>
   {#snippet tools()}
-    <div class="segmented small" role="radiogroup" aria-label={words.pickView}>
-      {#each views as view (view)}
-        <button
-          role="radio"
-          aria-checked={shown.view === view}
-          class:chosen={shown.view === view}
-          onclick={() => (shown.view = view)}>{words.pickViews[view]}</button
-        >
-      {/each}
-    </div>
+    <Segmented
+      small
+      label={words.pickView}
+      choices={views.map((value) => ({ value, name: words.pickViews[value] }))}
+      value={shown.view}
+      onChoose={(view) => (shown.view = view)}
+    />
   {/snippet}
   <table>
     <thead>

@@ -43,9 +43,9 @@
 
 <div class="rows">
   {#if rows.length > 0}
-    <span class="head">{caption}</span>
-    <span class="head">{value}</span>
-    <span class="head">{t.description}</span>
+    <span class="column-heads">{caption}</span>
+    <span class="column-heads">{value}</span>
+    <span class="column-heads">{t.description}</span>
     <span></span>
   {/if}
   {#each rows as row, at (at)}
@@ -109,15 +109,6 @@
     grid-template-columns: minmax(7rem, 0.8fr) minmax(9rem, 1fr) minmax(9rem, 1.5fr) auto;
     align-items: center;
     gap: 0.35rem 0.5rem;
-  }
-
-  /* As the tables' column heads. */
-  .head {
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
   }
 
   /* A value longer than its box ends in …, shown whole on hover. */

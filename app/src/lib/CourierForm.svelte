@@ -12,6 +12,8 @@
   import type { NewCourier } from "./api/couriers";
   import { codeFault, draftCode, draftForm, fits } from "./courierForm";
   import { texts } from "../texts";
+  import { takeEscape } from "./escape";
+  import FormFoot from "./FormFoot.svelte";
 
   let {
     name = "",
@@ -73,8 +75,7 @@
     typedName.trim() !== "" &&
       (code !== null || (newCode !== "" && fault === null)) &&
       (asks !== "required" || typedForm.trim() !== "") &&
-      fit !== null &&
-      !busy,
+      fit !== null,
   );
 
   $effect(() => {
@@ -92,16 +93,8 @@
     error = null;
   }
 
-  // Esc leaves the form only, before the question or page it was opened from sees the key.
-  function onKey(event: KeyboardEvent) {
-    if (event.key !== "Escape") return;
-    event.preventDefault();
-    event.stopPropagation();
-    onCancel();
-  }
-
   async function send() {
-    if (!ready) return;
+    if (busy || !ready) return;
     busy = true;
     const formText = typedForm.trim();
     error = await onSubmit({
@@ -113,7 +106,7 @@
   }
 </script>
 
-<svelte:window onkeydowncapture={onKey} />
+<svelte:window onkeydowncapture={(event) => takeEscape(event, onCancel)} />
 
 <form
   class:form-card={page}
@@ -158,25 +151,13 @@
       <span class="hint" class:off={fit === null || (token !== null && fit === false)}>{hint}</span>
     {/if}
   </div>
-  {#if error}<p class="refused">{error}</p>{/if}
   {#if page}
-    <div class="foot">
-      {#if left}{@render left()}{/if}
-      <span class="grow"></span>
-      {#if dirty}<span class="unsaved">{texts.parseRules.unsaved}</span>{/if}
-      <button type="button" disabled={!dirty || busy} onclick={reset}>{texts.parseRules.reset}</button>
-      <button
-        class="primary"
-        type="submit"
-        disabled={!ready || !dirty}
-        title={!dirty ? texts.parseRules.nothingChanged : !ready && !busy ? texts.parseRules.notReady : undefined}
-        >{submit}</button
-      >
-    </div>
+    <FormFoot {dirty} {ready} {error} {busy} save={submit} {left} onReset={reset} />
   {:else}
+    {#if error}<p class="refused">{error}</p>{/if}
     <div class="buttons">
       {#if left}{@render left()}<span class="grow"></span>{/if}
-      <button class="primary" type="submit" disabled={!ready}>{submit}</button>
+      <button class="primary" type="submit" disabled={!ready || busy}>{submit}</button>
       <button type="button" onclick={onCancel}>{cancel}</button>
     </div>
   {/if}

@@ -8,6 +8,7 @@
   import type { Account, AccountEdit } from "./api/accounts";
   import { ACCOUNT_LIMIT, draftOf, editOf, firstProblem, problemsOf } from "./accountForm";
   import { texts } from "../texts";
+  import { takeEscape } from "./escape";
   import FormFoot from "./FormFoot.svelte";
   import Icon from "./Icon.svelte";
 
@@ -66,14 +67,6 @@
     error = null;
   };
 
-  // Esc leaves the form only, before the page it is on sees the key.
-  function onKey(event: KeyboardEvent) {
-    if (event.key !== "Escape") return;
-    event.preventDefault();
-    event.stopPropagation();
-    onLeave();
-  }
-
   async function save(event: SubmitEvent) {
     event.preventDefault();
     if (edit === null || firstProblem(problems) !== null || busy) return;
@@ -83,7 +76,7 @@
   }
 </script>
 
-<svelte:window onkeydowncapture={onKey} />
+<svelte:window onkeydowncapture={(event) => takeEscape(event, onLeave)} />
 
 <form class="form-card" onsubmit={save}>
   <div class="fields" bind:this={fields}>

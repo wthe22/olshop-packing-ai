@@ -13,6 +13,7 @@
   import { formatMonth, formatShortDay } from "../dates";
   import { formatSize } from "../size";
   import DayChip from "./DayChip.svelte";
+  import MonthFold from "./MonthFold.svelte";
   import ProgressLine from "./ProgressLine.svelte";
 
   let { archiving, today }: { archiving: Archiving; today: string } = $props();
@@ -55,7 +56,7 @@
       {/if}
       <div class="group">
         <table>
-          <thead>
+          <thead class="column-heads">
             <tr>
               <th class="tick"></th>
               <th>{words.dateHead}</th>
@@ -91,10 +92,7 @@
                   {/if}
                 </td>
                 <td colspan={open ? 8 : 1}>
-                  <button class="month" onclick={() => folds.toggle(month)}>
-                    <span class="chevron" class:open>▸</span>
-                    {formatMonth(month.key)}
-                  </button>
+                  <MonthFold month={month.key} {open} onToggle={() => folds.toggle(month)} />
                 </td>
                 {#if !open}
                   {@const sums = shown.sums(month.rows)}
@@ -221,21 +219,15 @@
     border-collapse: collapse;
   }
 
-  /* The column heads of the Plan screen. They stay in view while the dates scroll, above the overlay's
+  /* The heads stay in view while the dates scroll, above the overlay's
      top padding, so no row shows over them; their line is a shadow, which goes with them. */
   th {
     position: sticky;
     top: -1rem;
     z-index: 1;
     padding: 0.4rem 0.4rem;
+    border-bottom: none;
     box-shadow: inset 0 -1px var(--border);
-    background: var(--surface-2);
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-align: left;
-    text-transform: uppercase;
   }
 
   th:first-child {
@@ -273,27 +265,6 @@
   .tick {
     width: 2rem;
     padding-left: 1rem;
-  }
-
-  button.month {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.1rem 0.2rem;
-    border: none;
-    background: none;
-    color: var(--text-muted);
-    font-weight: 600;
-  }
-
-  .chevron {
-    display: inline-block;
-    font-size: 0.7rem;
-    transition: transform 0.1s;
-  }
-
-  .chevron.open {
-    transform: rotate(90deg);
   }
 
   .today {

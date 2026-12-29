@@ -15,7 +15,9 @@
   import AccountForm from "./AccountForm.svelte";
   import Icon from "./Icon.svelte";
   import PickList, { type PickGroup } from "./PickList.svelte";
+  import Segmented from "./Segmented.svelte";
   import SeparatorsForm from "./SeparatorsForm.svelte";
+  import ViewEdit from "./ViewEdit.svelte";
 
   // Something was written: the names on the screen under the page follow.
   let { onSaved }: { onSaved: () => void } = $props();
@@ -125,24 +127,15 @@
 
 <div class="page" style:--bar={bar > 0 ? `${bar}px` : null}>
   <div class="top" bind:offsetHeight={bar}>
-    <div class="segmented" role="tablist" aria-label={words.title}>
-      {#each tabs as { tab, name } (tab)}
-        <button role="tab" aria-selected={open === tab} class:chosen={open === tab} onclick={() => go(tab)}>{name}</button>
-      {/each}
-    </div>
+    <Segmented
+      tabs
+      label={words.title}
+      choices={tabs.map(({ tab, name }) => ({ value: tab, name }))}
+      value={open}
+      onChoose={go}
+    />
     {#if open === "accounts"}
-      <div class="segmented" role="radiogroup" aria-label={rulesWords.mode}>
-        <button role="radio" aria-checked={mode === "view"} class:chosen={mode === "view"} onclick={() => setMode("view")}
-          >{rulesWords.view}</button
-        >
-        <button
-          role="radio"
-          aria-checked={mode === "edit"}
-          class:chosen={mode === "edit"}
-          disabled={access.readOnly}
-          onclick={() => setMode("edit")}>{rulesWords.edit}</button
-        >
-      </div>
+      <ViewEdit {mode} onChoose={setMode} />
     {/if}
   </div>
   {#if error}<p class="error">{error}</p>{/if}
@@ -179,7 +172,7 @@
           <p class="none">{words.none}</p>
         {:else}
           <table>
-            <thead>
+            <thead class="column-heads">
               <tr><th>{words.accountHead}</th><th>{words.shopsHead}</th></tr>
             </thead>
             <tbody>

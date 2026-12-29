@@ -29,7 +29,7 @@
       <col />
       <col class="num-col" />
     </colgroup>
-    <thead>
+    <thead class="column-heads">
       <tr>
         <th>{t.profileHead}</th>
         <th>{t.trackingHead}</th>
@@ -122,15 +122,6 @@
     z-index: 2;
     box-sizing: border-box;
     height: var(--head);
-    padding: 0.4rem 1rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-align: left;
-    text-transform: uppercase;
     white-space: nowrap;
   }
 

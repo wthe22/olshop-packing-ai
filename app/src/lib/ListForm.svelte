@@ -12,6 +12,8 @@
   import { access } from "./readOnly.svelte";
   import { idRows, idRules, isHash, logoEntries, shipByRows, shipByRules } from "./ruleRows";
   import { texts } from "../texts";
+  import { takeEscape } from "./escape";
+  import FormFoot from "./FormFoot.svelte";
   import ListBoxes from "./ListBoxes.svelte";
   import LogoRows from "./LogoRows.svelte";
   import RuleRows from "./RuleRows.svelte";
@@ -71,25 +73,16 @@
     if (kind === "not_courier") return logos.every((logo) => logo.hash.trim() === "" || isHash(logo.hash));
     return true;
   };
-  const ready = $derived(!busy && dirty && fine());
-
-  // Esc leaves the form only, before the page it was opened from sees the key.
-  function onKey(event: KeyboardEvent) {
-    if (event.key !== "Escape" || !onLeave) return;
-    event.preventDefault();
-    event.stopPropagation();
-    onLeave();
-  }
 
   async function send() {
-    if (!ready) return;
+    if (busy || !dirty || !fine()) return;
     busy = true;
     error = await onSubmit(edit());
     busy = false;
   }
 </script>
 
-<svelte:window onkeydowncapture={onKey} />
+<svelte:window onkeydowncapture={(event) => takeEscape(event, onLeave)} />
 
 <form
   class="form-card"
@@ -113,18 +106,7 @@
       />
     {/if}
   </fieldset>
-  {#if error}<p class="refused">{error}</p>{/if}
-  <div class="foot">
-    <span class="grow"></span>
-    {#if dirty}<span class="unsaved">{t.unsaved}</span>{/if}
-    <button type="button" disabled={!dirty || access.readOnly} onclick={onReset}>{texts.parseRules.reset}</button>
-    <button
-      class="primary"
-      type="submit"
-      disabled={!ready || access.readOnly}
-      title={!dirty ? t.nothingChanged : !ready && !busy ? t.notReady : undefined}>{texts.couriers.save}</button
-    >
-  </div>
+  <FormFoot {dirty} ready={fine()} {error} {busy} {onReset} />
 </form>
 
 <style>

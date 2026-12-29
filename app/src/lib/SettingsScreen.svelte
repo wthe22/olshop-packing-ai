@@ -13,6 +13,7 @@
   import { themes, type Theme } from "./theme";
   import Icon from "./Icon.svelte";
   import Logo from "./Logo.svelte";
+  import Segmented from "./Segmented.svelte";
 
   let {
     about,
@@ -62,17 +63,12 @@
           <span class="name">{words.theme}</span>
           <span class="hint">{words.themeHint}</span>
         </div>
-        <div class="segmented" role="radiogroup" aria-label={words.theme}>
-          {#each themes as choice (choice)}
-            <button
-              role="radio"
-              aria-checked={choice === theme}
-              class:chosen={choice === theme}
-              onclick={() => onTheme(choice)}
-              ><Icon name={choice} size={16} />{words.themes[choice]}</button
-            >
-          {/each}
-        </div>
+        <Segmented
+          label={words.theme}
+          choices={themes.map((value) => ({ value, name: words.themes[value], icon: value }))}
+          value={theme}
+          onChoose={onTheme}
+        />
       </div>
     </div>
   </section>
@@ -106,17 +102,16 @@
           >
           <span class="hint">{auto.error || texts.archive.autoHint}</span>
         </div>
-        <div class="segmented" role="radiogroup" aria-label={texts.archive.olderThan}>
-          {#each [false, true] as on (on)}
-            <button
-              role="radio"
-              aria-checked={auto.auto === on}
-              class:chosen={auto.auto === on}
-              disabled={access.readOnly}
-              onclick={() => auto.turn(on)}>{on ? texts.archive.on : texts.archive.off}</button
-            >
-          {/each}
-        </div>
+        <Segmented
+          label={texts.archive.olderThan}
+          choices={[false, true].map((value) => ({
+            value,
+            name: value ? texts.archive.on : texts.archive.off,
+            disabled: access.readOnly,
+          }))}
+          value={auto.auto}
+          onChoose={auto.turn}
+        />
       </div>
       <div class="row">
         <div class="what">
@@ -172,7 +167,7 @@
       <h3>{words.support}</h3>
       <div class="group">
         <table class="support">
-          <thead>
+          <thead class="column-heads">
             <tr>
               <th>{words.supportColumns.file}</th>
               <th>{words.supportColumns.version}</th>
@@ -292,19 +287,6 @@
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
-  }
-
-  /* The column heads of the Plan screen. */
-  .support thead th {
-    padding: 0.4rem 1rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-align: left;
-    text-transform: uppercase;
   }
 
   .support thead th:first-child {

@@ -162,7 +162,7 @@
   <PlanReminders reminders={view.reminders} />
 
   <table>
-    <thead>
+    <thead class="column-heads">
       <tr>
         <th class="c-use">{texts.plan.use}</th>
         <th class="c-group">{texts.plan.group}</th>
@@ -270,14 +270,6 @@
 
   th {
     padding: 0.4rem 0.4rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-align: left;
-    text-transform: uppercase;
   }
 
   th:first-child {

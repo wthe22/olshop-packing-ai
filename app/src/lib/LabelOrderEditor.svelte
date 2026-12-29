@@ -7,6 +7,7 @@
   import { sortFields } from "../fields";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
+  import Segmented from "./Segmented.svelte";
   import { directionLabel, directionsOf, withChange, withKey, withMove, withoutKey } from "./labelOrder";
 
   let { keys, onChange }: { keys: SortKey[]; onChange: (keys: SortKey[]) => void } = $props();
@@ -40,16 +41,12 @@
             <option value={field.value}>{field.label}</option>
           {/each}
         </select>
-        <div class="segmented" role="radiogroup" aria-label={t.direction}>
-          {#each directionsOf(key.field) as direction (direction)}
-            <button
-              role="radio"
-              aria-checked={key.direction === direction}
-              class:chosen={key.direction === direction}
-              onclick={() => setDirection(at, direction)}>{directionLabel(key.field, direction)}</button
-            >
-          {/each}
-        </div>
+        <Segmented
+          label={t.direction}
+          choices={directionsOf(key.field).map((value) => ({ value, name: directionLabel(key.field, value) }))}
+          value={key.direction}
+          onChoose={(direction) => setDirection(at, direction)}
+        />
         <span class="tools">
           <button
             class="icon"
@@ -128,11 +125,11 @@
     width: 100%;
   }
 
-  .segmented {
+  .keys :global(.segmented) {
     justify-self: start;
   }
 
-  .segmented button {
+  .keys :global(.segmented button) {
     padding: 0.2rem 0.7rem;
     white-space: nowrap;
   }

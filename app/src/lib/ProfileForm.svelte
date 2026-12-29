@@ -1,9 +1,10 @@
 <script lang="ts">
   // A label profile's form on the Parse rules page (parse-rules.md), in place of the profiles' table:
   // on top, apart from the rest, whether it is read (Enabled or Disabled); then its name, its courier,
-  // its tracking IDs (`RuleRows`), its keywords and its logos by their hash (`LogoRows`). The foot band: **Delete** at the left for a profile that is written, *Unsaved changes*,
-  // **Reset** (the boxes back as written) and **Save**; the form stays after either, and Esc leaves it
-  // (**View** on the page). Sending is the caller's; an error it gives back is shown.
+  // its tracking IDs (`RuleRows`), its keywords and its logos by their hash (`LogoRows`). In the foot band
+  // **Delete** stands at the left for a profile that is written. The form stays after **Save** and
+  // **Reset**, and Esc leaves it (**View** on the page). Sending is the caller's; an error it gives back
+  // is shown.
   import { onMount, untrack, type Snippet } from "svelte";
   import type { Courier } from "./api/couriers";
   import type { LogoTarget, Profile } from "./api/parseRules";
@@ -11,6 +12,8 @@
   import { fits } from "./courierForm";
   import { idRows, idRules, isHash, logoEntries } from "./ruleRows";
   import { texts } from "../texts";
+  import { takeEscape } from "./escape";
+  import FormFoot from "./FormFoot.svelte";
   import ListBoxes from "./ListBoxes.svelte";
   import LogoRows from "./LogoRows.svelte";
   import RuleRows from "./RuleRows.svelte";
@@ -83,23 +86,13 @@
 
   const notRegex = (entry: string) => entry.trim() !== "" && fits(entry.trim(), "") === null;
   const ready = $derived(
-    !busy &&
-      (dirty || fresh) &&
-      name.trim() !== "" &&
+    name.trim() !== "" &&
       courier !== "" &&
       rows.every((row) => !notRegex(row.value)) &&
       logos.every((logo) => logo.hash.trim() === "" || isHash(logo.hash)),
   );
 
   onMount(() => nameInput?.focus());
-
-  // Esc leaves the form only, before the page it was opened from sees the key.
-  function onKey(event: KeyboardEvent) {
-    if (event.key !== "Escape") return;
-    event.preventDefault();
-    event.stopPropagation();
-    onLeave();
-  }
 
   // **Reset**: every box back as the profile is written.
   function reset() {
@@ -109,14 +102,14 @@
   }
 
   async function send() {
-    if (!ready) return;
+    if (busy || !ready || !(dirty || fresh)) return;
     busy = true;
     error = await onSubmit(edit());
     busy = false;
   }
 </script>
 
-<svelte:window onkeydowncapture={onKey} />
+<svelte:window onkeydowncapture={(event) => takeEscape(event, onLeave)} />
 
 <form
   class="form-card"
@@ -158,20 +151,7 @@
     <LogoRows bind:rows={logos} {targets} {onMove} />
   </div>
 
-  {#if error}<p class="refused">{error}</p>{/if}
-  <div class="foot">
-    {#if left}{@render left()}{/if}
-    <span class="grow"></span>
-    {#if dirty}<span class="unsaved">{t.unsaved}</span>{/if}
-    <button type="button" disabled={!dirty || busy} onclick={reset}>{t.reset}</button>
-    <button
-      class="primary"
-      type="submit"
-      disabled={!ready}
-      title={!dirty && !fresh ? t.nothingChanged : !ready && !busy ? t.notReady : undefined}
-      >{texts.couriers.save}</button
-    >
-  </div>
+  <FormFoot {dirty} {fresh} {ready} {error} {busy} {left} onReset={reset} />
 </form>
 
 <style>

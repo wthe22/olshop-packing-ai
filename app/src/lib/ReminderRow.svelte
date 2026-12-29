@@ -8,6 +8,7 @@
   import type { Reminder } from "./api/reminders";
   import { formatDay, formatWeekdayDay } from "../dates";
   import { texts } from "../texts";
+  import { takeEscape } from "./escape";
   import Icon from "./Icon.svelte";
   import NotesBox from "./NotesBox.svelte";
   import OpenPrinted from "./OpenPrinted.svelte";
@@ -77,12 +78,11 @@
 
   // Escape is the box's own, and does not close the page.
   const escapes = (cell: HTMLElement) => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      notes = saved;
-      box?.leave();
-    };
+    const onKey = (event: KeyboardEvent) =>
+      takeEscape(event, () => {
+        notes = saved;
+        box?.leave();
+      });
     cell.addEventListener("keydown", onKey);
     return () => cell.removeEventListener("keydown", onKey);
   };

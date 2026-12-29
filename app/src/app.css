@@ -431,6 +431,24 @@ button.link:hover:not(:disabled) {
   font-size: 0.9rem;
 }
 
+/* The heads over the columns of a table (its `thead`) or of rows of boxes; a table's stand on a band.
+   A screen gives them their padding where its columns need another. */
+.column-heads,
+.column-heads th {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+:where(thead.column-heads) th {
+  padding: 0.4rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
 /* A table to read and copy on a page whose **View** / **Edit** edits it (Parse rules' couriers, the
    Shops page's accounts): one card, the Plan screen's column heads, the name in bold on one line, the
    last column taking the free width. */
@@ -444,18 +462,6 @@ button.link:hover:not(:disabled) {
 .view-table table {
   width: 100%;
   border-collapse: collapse;
-}
-
-.view-table th {
-  padding: 0.4rem 1rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-align: left;
-  text-transform: uppercase;
 }
 
 .view-table th:first-child {

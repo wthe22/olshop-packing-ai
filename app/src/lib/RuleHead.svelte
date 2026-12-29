@@ -8,6 +8,7 @@
   import { deleteProblem, ruleNameProblem, switchOffProblem, type RuleKept } from "./sortRules";
   import { texts } from "../texts";
   import { access } from "./readOnly.svelte";
+  import { takeEscape } from "./escape";
   import Switch from "./Switch.svelte";
 
   let {
@@ -78,10 +79,7 @@
       bind:value={name}
       onkeydown={(event) => {
         if (event.key === "Enter") rename();
-        if (event.key === "Escape") {
-          event.stopPropagation();
-          renaming = false;
-        }
+        takeEscape(event, () => (renaming = false));
       }}
     />
     <button class="primary" disabled={busy} onclick={rename}>{texts.sortRules.renameTo}</button>

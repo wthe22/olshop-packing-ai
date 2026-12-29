@@ -23,13 +23,9 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 |---|---|---|---|---|
 | 3.9 | A **Printed** tick runs the whole save protocol for one small file (**yes needed**: [save](../../software-design/data/save.md), D-APP-56) | `crates/batch/src/after.rs:18` | The same checks, then `day.toml` replaced once | M |
 
-## 4. Copies, tests, names
+## 4. Tests, names
 
-- **Copies:** the form foot, the segmented choice, the Esc handler, the column heads, the month fold (front end); "open the
-  draft's day and build the read" six times, `spawn_blocking` thirty times (commands); the directory lister, the file in use
-  (store); operator names, the spaces taken out (engine).
-- **Tests:** those that pin wording or CSS classes, against [code-rules.md](../code-rules.md); 21 test programs of the
-  engine made one; fixtures of the front end typed and in one file (two fields in them exist nowhere); three fixed temp
+- **Tests:** those that pin wording or CSS classes, against [code-rules.md](../code-rules.md); fixtures of the front end typed and in one file (two fields in them exist nowhere); three fixed temp
   folder names (`working/progress.rs`); PDF tests that pass unrun when `pdfium.dll` is missing.
 - **Wrong names:** `facts.rs`; an error position parsed back out of its text (`config_file.rs:317`); comments that name
   things that are gone.

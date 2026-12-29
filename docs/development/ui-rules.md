@@ -80,17 +80,19 @@ for every screen, never copied into one.
 | Words in a line that open something: a date, a page | `button.link` in `app.css` |
 | A group's code with its batch (`2-A`) in a line of text | `.group-code` in `app.css` |
 | A menu that closes on Esc or a press outside | `dismiss.ts` |
-| Months of dates folded and unfolded | `folds.svelte.ts` |
+| Esc in a form or a box, which leaves the page under it open | `escape.ts` |
+| Months of dates folded and unfolded | `MonthFold`, with which are open in `folds.svelte.ts` |
+| Column heads of a table, or over rows of boxes | `.column-heads` in `app.css`, on the `thead` or the head |
 | A fold: its count, then what it counts, then ▸, ▾ while open | `FoldButton`, as a batch card's foot, Inputs, Check data's dates |
 | A list of found items folded into one line that opens it, or a table, under it | `FoldedList`, as the dates before and the copies left out |
 | The items of an order content: quantity, name, variation, SKU | `ItemLines` on the `item-line` columns in `app.css`; a table of order contents, `SummaryContents`; a group's contents opened under its row, `ContentRuns`, which is that table |
 | A Seller SKU | the `sku` chip in `app.css` |
 | A file name on one line, cut in the middle when it has no room | `CutName`; with its number in the file list, on a line about it, `FileTag` |
-| A choice of a few fixed values (Light / Dark / System), or the tabs of a page | the `segmented` radio group, as in `SettingsScreen` and `ParseRulesScreen` |
+| A choice of a few fixed values (Light / Dark / System), or the tabs of a page | `Segmented`, as in `SettingsScreen`; `tabs` for a page's tabs, `small` in a card's head |
 | A thing switched on or off | `Switch`, on top of its form, apart from what it does: *Enabled* or *Disabled* |
-| A form in place of a table | `form-card` in `app.css`: `.head`, `.fields` and the `.foot` band (**Delete**, *Unsaved changes*, **Reset**, **Save**), as `ProfileForm` |
+| A form in place of a table | `form-card` in `app.css`: `.head` and `.fields`, then `FormFoot` (**Delete**, *Unsaved changes*, **Reset**, **Save**), as `ProfileForm` |
 | The list beside a form, to open another in one press | `PickList`: groups with a head and its **+**, the one open marked and kept in view, as Parse rules' Edit; a line may end in a count, as Reprint's pages |
-| View or edit a table | the `segmented` radio group **View** / **Edit** at the right of the tabs, as `ParseRulesScreen` |
+| View or edit a table | `ViewEdit` at the right of the tabs, as `ParseRulesScreen` |
 | Many of a kind grouped under another, to compare | one table, the group a bold row kept under the column heads, its members indented under it, as `ProfilesTable` |
 | Content | a card: rounded, a shaded head, a thin rule between rows, as Settings' sections |
 | Colours, sizes, radii | the tokens of `app.css`, never a value written in a component |

@@ -8,6 +8,7 @@
   import { texts } from "../texts";
   import ProgressLine from "./ProgressLine.svelte";
   import { RangeSummary } from "./rangeSummary.svelte";
+  import Segmented from "./Segmented.svelte";
   import SummaryFigures from "./SummaryFigures.svelte";
   import SummaryParts from "./SummaryParts.svelte";
   import { rangeFigures } from "./summaryFigures";
@@ -68,16 +69,12 @@
 
 <div class="page">
   <div class="bar">
-    <div class="segmented" role="radiogroup" aria-label={words.dates}>
-      {#each SUMMARY_PRESETS as preset (preset)}
-        <button
-          role="radio"
-          aria-checked={summary.preset === preset}
-          class:chosen={summary.preset === preset}
-          onclick={() => summary.choose(preset)}>{words.presets[preset]}</button
-        >
-      {/each}
-    </div>
+    <Segmented
+      label={words.dates}
+      choices={SUMMARY_PRESETS.map((value) => ({ value, name: words.presets[value] }))}
+      value={summary.preset}
+      onChoose={summary.choose}
+    />
     {#if summary.preset === "custom"}
       <div class="range">
         {@render dateBox("from", words.rangeFrom)}
