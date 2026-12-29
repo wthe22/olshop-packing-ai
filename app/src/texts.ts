@@ -83,8 +83,8 @@ export const texts = {
   newBatch: {
     title: (n: number) => `New batch ${n}`,
     // The amendment's PDF selection page is
-    // the same screen, titled *Redo batch `<b>`*.
-    amendTitle: (n: number) => `Redo batch ${n}`,
+    // the same screen, titled *Amend batch `<b>`*.
+    amendTitle: (n: number) => `Amend batch ${n}`,
     cancel: "Cancel",
     dropHint: "Drop input PDFs here, or",
     addFiles: "Add files",

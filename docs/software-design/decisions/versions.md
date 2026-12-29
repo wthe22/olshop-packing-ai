@@ -23,7 +23,7 @@ type or meaning, a field it needs removed), raises X.
   `packing-app.toml` are edited key by key, and an edited table (an account, a label group) keeps its other
   keys and the owner's comments.
 - What a copy does not know in data of **its own version or older** is not expected, so it is named, quietly:
-  a key of the three TOML files in Settings › *Data* (*Kept, not read*: the file, the line, the key); a key or
+  a key of the three TOML files in Settings › *Data* (*Unknown settings*: the file, the line, the key); a key or
   column of a date's files as a muted note on the Day screen (*day.toml line 12: label_batches[].colour is not
   known to this version; this date opens for viewing only.*). Data of a newer version is expected to hold such keys and is not named.
 

@@ -222,7 +222,7 @@ fn a_file_that_does_not_read_is_told_after_the_save_and_never_written_over() {
         assert_eq!(told.len(), 1, "{told:?}");
         assert!(
             told[0].starts_with(
-                "the date is saved, but its reminders were not marked found: app.toml, line "
+                "The date is saved, but its reminders were not marked found: app.toml, line "
             ),
             "{told:?}"
         );

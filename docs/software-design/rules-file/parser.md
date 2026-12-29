@@ -188,7 +188,7 @@ to `not_courier.logos` ([D-UI-53](../decisions/ui-screens.md)). **Enable**
 after **Try disabled** on a read's question sets a profile's `enabled = true`
 ([D-APP-65](../decisions/app.md)).
 
-**Add form** on the question *Which order is this page?* ([New batch](../ui/new-batch.md#the-read-questions))
+**Add pattern** on the question *Which order is this page?* ([New batch](../ui/new-batch.md#the-read-questions))
 adds an `[[order_id]]` rule with the *Read after* typed as its `caption`: with none, after the last rule
 without a caption, else last; a rule with the same caption and pattern is not added twice
 ([D-APP-59](../decisions/app.md), [D-UI-53](../decisions/ui-screens.md)).

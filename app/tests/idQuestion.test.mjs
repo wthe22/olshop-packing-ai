@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// The tracking-ID and Order ID questions' form (new-batch.md › The read questions): **Add form** and
-// **Change form** draft from the ID in the box, which starts on the page's guess but is what the owner
+// The tracking-ID and Order ID questions' form (new-batch.md › The read questions): **Add pattern** and
+// **Change pattern** draft from the ID in the box, which starts on the page's guess but is what the owner
 // typed, and the line under the form says whether that ID fits. A courier's form the ID does not fit
 // is kept, the draft added beside it, so its other IDs still fit. **Read after** sends the words the ID
 // is printed after, empty for anywhere.
@@ -52,7 +52,7 @@ afterEach(cleanup);
 // one plain space.
 const plain = (text) => text.replace(/\s+/g, " ");
 
-test("Change form keeps the courier's form and adds a draft of the ID typed when it does not fit", async () => {
+test("Change pattern keeps the courier's form and adds a draft of the ID typed when it does not fit", async () => {
   draw(tracking({ code: "instant", name: "Instant", form: "[A-Z]{2}\\d{4}", profile: "Default", new_profile: false }, "6280000000000"));
   await fireEvent.input(box(), { target: { value: "00TA" } });
   await fireEvent.click(screen.getByRole("button", { name: words.changeForm }));
@@ -61,21 +61,21 @@ test("Change form keeps the courier's form and adds a draft of the ID typed when
   assert.ok(screen.getByText(plain(words.trackingId.courierForm("Instant", "Default", false))), "the profile it changes named");
 });
 
-test("Change form for a courier with no profile on names the profile it makes", async () => {
+test("Change pattern for a courier with no profile on names the profile it makes", async () => {
   draw(tracking({ code: "kilat", name: "Kurir Kilat", form: null, profile: "Default 2", new_profile: true }, "KK00001234"));
   await fireEvent.click(screen.getByRole("button", { name: words.changeForm }));
   assert.ok(screen.getByText(plain(words.trackingId.courierForm("Kurir Kilat", "Default 2", true))));
   assert.match(words.trackingId.courierForm("Kurir Kilat", "Default 2", true), /^Save writes it into Parse rules, in a new label profile: Kurir\u00a0Kilat\u00a0·\u00a0Default\u00a02\.$/);
 });
 
-test("Change form opens the courier's form as it is when the ID typed fits it", async () => {
+test("Change pattern opens the courier's form as it is when the ID typed fits it", async () => {
   draw(tracking({ code: "jnt", name: "J&T Express", form: "JY\\d{10}", profile: "Default", new_profile: false }, "JY0000001234"));
   await fireEvent.click(screen.getByRole("button", { name: words.changeForm }));
   assert.equal(formBox().value, "JY\\d{10}");
   assert.ok(screen.getByText(words.form.fits("JY0000001234")));
 });
 
-test("Add form drafts from the Order ID typed, not from the page's guess", async () => {
+test("Add pattern drafts from the Order ID typed, not from the page's guess", async () => {
   draw({ kind: "order_id", key: "o", asked: { at, file: "a.pdf", last: 1, guess: "SPXID00000000001A" } });
   await fireEvent.input(box(), { target: { value: "260000ABCD1EFG" } });
   await fireEvent.click(screen.getByRole("button", { name: words.addForm }));

@@ -81,7 +81,7 @@ between its rows. The title bar and the panel are the darkest layer (in the ligh
 ## Questions, waits and how things are written
 
 - **A question** before an action that deletes or redoes something is the app's own dialog, never
-  Windows' message box: a title that asks ("Redo batch 2?"), one short line that says plainly what will
+  Windows' message box: a title that asks ("Amend batch 2?"), one short line that says plainly what will
   happen and any side effect, the button that does it, a second one when there are two ways to do it,
   and **Cancel**. Enter answers with the first button, `Esc` with **Cancel**.
 - **A warning** is a question before something is deleted, thrown away or put into a day that is not

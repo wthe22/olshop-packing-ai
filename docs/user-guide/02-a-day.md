@@ -123,7 +123,7 @@ beside it and "2 of 5" saying where you are:
 
 - **Which order is this page?** No Order ID was read. Type it and **Use** (this batch only), or **Add
   form** to teach the app this kind of Order ID for every read.
-- **What is the tracking ID of order …?** Type it and **Use**, or **Change form** of its courier, or
+- **What is the tracking ID of order …?** Type it and **Use**, or **Change pattern** of its courier, or
   **New courier** when it has none.
 - **Which courier are these orders?** The logo and the tracking ID disagree, or say nothing: pick the
   courier (this batch only), or **New courier**.

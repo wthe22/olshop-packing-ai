@@ -374,7 +374,7 @@ impl fmt::Display for ListError {
                     "{format} does not read a whole date: write it as %d/%m/%Y."
                 )
             }
-            ListError::NoCaption(format) => write!(f, "Type the caption before {format}."),
+            ListError::NoCaption(format) => write!(f, "Fill in Read after for {format}."),
             ListError::NoForm(caption) => write!(f, "Type what follows {caption}."),
             ListError::Logo(fault) => fault.fmt(f),
         }

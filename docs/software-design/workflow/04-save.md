@@ -33,7 +33,7 @@ inputs and the outputs there: V2–V5 of [verification](../app/verification.md).
 
 - **No finding**: go on.
 - **A finding** (an error, or a warning alone) stops: the dialog lists errors and warnings apart.
-  **Cancel — nothing is saved** deletes the working folder and keeps the draft. **Save anyway** adds the
+  **Cancel** deletes the working folder and keeps the draft. **Save anyway** adds the
   findings to the batch in the working `problems.toml`, each by its type and the input or group PDF it is
   about ([files](../data/files.md#problemstoml)), and goes on. The Summary screen and the Day card list them.
 

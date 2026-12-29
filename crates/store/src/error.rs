@@ -65,39 +65,38 @@ impl StoreError {
 impl fmt::Display for StoreError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            StoreError::Io { path, error } => write!(f, "{}: {error}", path.display()),
-            StoreError::Damaged(damage) => write!(f, "the date's files are damaged: {damage}"),
-            StoreError::Rejected(reason) => write!(f, "nothing was saved: {reason}"),
+            StoreError::Io { path, error } => write!(f, "Cannot use {}: {error}.", path.display()),
+            StoreError::Damaged(damage) => write!(f, "The date's files are damaged: {damage}"),
+            StoreError::Rejected(reason) => write!(f, "Nothing was saved: {reason}."),
             StoreError::FilesChanged => f.write_str(
-                "a file of the date is missing: nothing of this date can be saved until it is back",
+                "A file of this date is missing: nothing can be saved to it until the file is back.",
             ),
             StoreError::LockHeld { holder } => write!(
                 f,
-                "another copy of the app is still writing to the data folder ({holder}); try again in a moment"
+                "Another copy of Packing is still saving to the data folder ({holder}). Try again in a moment."
             ),
             StoreError::DateChanged { path } => write!(
                 f,
-                "another copy of the app wrote to {} meanwhile; nothing was saved, try again",
+                "Another copy of Packing changed {} at the same time. Nothing was saved: try again.",
                 path.display()
             ),
             StoreError::InputChanged { path } => {
-                write!(f, "{} changed while it was copied", path.display())
+                write!(f, "{} changed while it was copied. Try again.", path.display())
             }
 
             StoreError::FileInUse { path } => {
-                write!(f, "{} is open in another program", path.display())
+                write!(f, "{} is open in another program. Close it and try again.", path.display())
             }
-            StoreError::NotArchivable(reason) => write!(f, "the date is not archived: {reason}"),
-            StoreError::Unfinished { date, folder } => write!(
+            StoreError::NotArchivable(reason) => write!(f, "Nothing was deleted: {reason}."),
+            StoreError::Unfinished { date, .. } => write!(
                 f,
-                "a change of {date} did not finish ({}); open Packing again to resume or discard it",
-                folder.display()
+                "A change of {date} did not finish. Open Packing again to resume or discard it."
             ),
             StoreError::AppToml(error) => error.fmt(f),
             StoreError::Reminders(error) => {
                 write!(
                     f,
-                    "the date is saved, but its reminders were not marked found: {error}"
+                    "The date is saved, but its reminders were not marked found: {error}"
                 )
             }
         }

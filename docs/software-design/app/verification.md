@@ -57,8 +57,8 @@ time ([D-APP-55](../decisions/date-files.md)). The verifier runs V2 to V4 on eve
 files from the working folder, and V5 on each group PDF still in the date folder; a group PDF that is not
 there is not looked for. A finding does not stop the Fix: each batch's findings are noted in
 `problems.toml`, in place of that batch's earlier verifier findings, but for those about a group PDF not in
-the folder, which stay. Files written that do not read stop it: *Not fixed: the files written do not read.
-Nothing was written.*, with why.
+the folder, which stay. Files written that do not read stop it: *Not fixed, and nothing
+was changed: the new files did not pass the check.*, with why.
 
 V4 also checks the accounts: no shop name (spaces and case ignored) stands under two accounts in
 `config.toml`.
@@ -92,7 +92,7 @@ An **error** is a check that failed. A **warning** is V5's other order alone: ev
 once. Either stops the save ([D-APP-18](../decisions/app-features.md)):
 
 - The dialog names the findings in plain words, errors and warnings in two lists, and offers
-  **Save anyway** and **Cancel — nothing is saved** ([Sort › Saving](../ui/sort.md#saving)).
+  **Save anyway** and **Cancel** ([Sort › Saving](../ui/sort.md#saving)).
 - **Cancel** deletes the working folder and keeps the draft.
 - **Save anyway** commits the batch with the findings in `problems.toml`; the Day card shows them until
   the batch is reverted or amended.
@@ -107,7 +107,7 @@ is written 2 times: 2-B page 4, 2-Z page 9.* — *page 13 of `labels_1.pdf` (ord
 ## Cost
 
 The digests are the work, and decoding most of it (a logo of 20 KB decodes to 12 MB), so nothing is decoded
-twice: half a second for 1,343 pages in 15 group PDFs. *Save batch* shows its stage and a progress bar (`save-progress`: *Copying inputs*, *Writing*, *Verifying*,
+twice: half a second for 1,343 pages in 15 group PDFs. *Save batch* shows its stage and a progress bar (`save-progress`: *Copying the input PDFs*, *Writing file 2 of 3*, *Checking the output PDFs*,
 *Saving*), so the window never looks frozen.
 
 ## What it cannot find

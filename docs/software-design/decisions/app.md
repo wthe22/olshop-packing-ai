@@ -195,7 +195,7 @@ CPU slowed 4×: Select all had hung, and the Archive page was blank for seconds 
   `left_out_pages`, one migration) to show on the Day card. A label of a courier no clue names starts its
   own order. A label without a packing slip, or with it on the next page, is saved with a warning.
 - **Problems**, never asked during the read ([D-UI-49](ui-screens.md)): a logo no rule knows, a label page
-  with no Order ID (type it, or **Add form** to `[order_id] forms` in `parser.toml`), an order with no
+  with no Order ID (type it, or **Add pattern** to `[order_id] forms` in `parser.toml`), an order with no
   tracking ID (type it, change its courier's form, or **New courier**), orders whose clues name no courier
   or two (pick one, or **New courier**), a shop with no account, copies that differ. Each kind's **Fix**
   asks them one at a time with **Skip** and **Close**. A value typed or picked is for this batch only:

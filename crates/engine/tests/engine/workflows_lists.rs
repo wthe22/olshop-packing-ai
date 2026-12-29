@@ -276,7 +276,7 @@ fn a_refused_list_says_why() {
         (ListError::Empty, "Keep at least one."),
         (
             ListError::NoCaption("F".into()),
-            "Type the caption before F.",
+            "Fill in Read after for F.",
         ),
         (ListError::NoForm("C".into()), "Type what follows C."),
         (

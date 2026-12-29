@@ -6,13 +6,13 @@ Continues [A day's batches](02-a-day.md#a-normal-batch-step-by-step).
 
 **Save batch** copies the label files into the date's folder, writes the group PDFs, and then a separate checker reads every written page back and compares it with the
 source pages and the plan: a doubled, missing, swapped or foreign page is caught before you print.
-The stage and a progress bar show while it runs (*Copying inputs*, *Writing*, *Verifying*, *Saving*).
+The stage and a progress bar show while it runs (*Copying the input PDFs*, *Writing file 2 of 3*, *Checking the output PDFs*, *Saving*).
 
 When the checker finds something, a dialog lists the errors and the warnings apart:
 
 - **Save anyway** saves the batch; its card then shows "Saved with 2 errors ▸" until it is amended or
   reverted.
-- **Cancel — nothing is saved** keeps the batch on the Sort screen.
+- **Cancel** keeps the batch on the Sort screen.
 
 ## After saving
 

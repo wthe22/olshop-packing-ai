@@ -20,7 +20,7 @@ Settings. Nothing about it shows on the daily screens.
 │ │                   Courier logo not known · 3 orders keep their courier             │ │
 │ │                   580000000000000003 · City: "Kota Bandung " has stray spaces      │ │
 │ │ Fri, 20 Nov       Matches its labels                                       [Check] │ │
-│ │ Thu, 19 Nov       Older format (3.2): Fix writes it as this version does     [Fix] │ │
+│ │ Thu, 19 Nov       Older format (3.2): Fix updates it                         [Fix] │ │
 │ │ ▸ October 2026                                                                     │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ 3 dates to fix                                                          [Fix all]  │ │
@@ -69,7 +69,7 @@ Settings. Nothing about it shows on the daily screens.
     not in the rules, a shop in no account, no items, an item of quantity 0, pages not in the input PDF,
     weight 0 g. Those the labels give are among the orders that differ, which **Fix** writes; the rest
     are only listed.
-  - *Older format (3.2): Fix writes it as this version does*: its `day.toml` is of 3.x and is not read;
+  - *Older format (3.2): Fix updates it*: its `day.toml` is of 3.x and is not read;
     **Fix** migrates it as **Migrate** at the start does, its stored inputs read for what 3.x never held
     ([start](start.md#older-dates)).
   - *No batch*, *All PDFs deleted*: nothing to read.
@@ -78,13 +78,13 @@ Settings. Nothing about it shows on the daily screens.
   - *Input PDF missing: `<file>`*, or another reason the labels could not be read, in red: *labels_1.pdf
     has 18 pages, and 20 were saved: its labels cannot be read.*
 - **Fix** on a date, and **Fix all** in the foot (all of them), ask first: *Fix Mon, 23 Nov?* (or *Fix 3
-  dates?*) — *Values that differ are written as the labels give them; an older format is written as this
-  version does. Group PDFs, Sent marks and Printed ticks stay.* [Fix] [Cancel]. It writes each value found
+  dates?*) — *The saved values that differ are changed to what the labels say, and an older format is
+  updated. Group PDFs, Sent marks and Printed ticks stay.* [Fix] [Cancel]. It writes each value found
   into the page's row, and every row keeps its batch, group, output page and part
   ([21](../workflow/05-after-save.md#21-check-and-fix)); the dialog says *Fixing: Mon, 23 Nov, 1 of 3*; then
   the date is checked again. What stops it is named on its row, with nothing written: an input missing or
-  of another page count, or a missing date file; files written that do not read say *Not fixed: the files
-  written do not read. Nothing was written.* and why. **Check all**, **Check**, **Name** and every **Fix**
+  of another page count, or a missing date file; files written that do not read say *Not fixed, and nothing
+  was changed: the new files did not pass the check.* and why. **Check all**, **Check**, **Name** and every **Fix**
   are off while a check, a fix or a naming runs. No date is read that the owner did not press **Check**,
   **Check all** or **Fix** for.
 - **The foot** stays in view while there is something to fix: *3 dates to fix* and **Fix all**.

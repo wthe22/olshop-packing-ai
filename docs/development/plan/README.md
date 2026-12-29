@@ -8,6 +8,9 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-29)
 
+- **Handoff of 2026-12-29 — v0.13.0-alpha.3: the words of the dialogs and messages.** The owner's words: *"dialogs or
+  messages, check the wordings again"*. What to try: **Revert** and **Amend** on the newest batch (each can be
+  cancelled), and a day's work ([UI log](../ui-log.md#the-words-of-dialogs-and-messages)). Where to answer: in chat.
 - **Handoff of 2026-12-29 — v0.13.0-alpha.2: unsaved rules and shops asked about when the window closes.** The
   owner's answer: *"yes add save/discard/cancel"*. What to try: change a sort rule, a shop or a parse rule, then
   close the window, and press another tab: both ask *Save the changes?*

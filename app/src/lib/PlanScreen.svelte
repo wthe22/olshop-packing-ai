@@ -1,7 +1,7 @@
 <script lang="ts">
   // Sort: the label groups in order with their counts and order contents, the sort rule to pick and
   // *Edit* to change it, and *Use* to untick a group for this batch only; *Save batch* writes the batch.
-  // An amend uses the same screen, titled *Redo batch `<b>`*, with *Save batch `<b>` again* and a
+  // An amend uses the same screen, titled *Amend batch `<b>`*, with *Save batch `<b>` again* and a
   // bottom *Cancel amend*. The top button is *Back* on both and it never asks or discards: it
   // returns to the PDF selection page the batch came from — a new batch's file list, or the
   // amend's selection page — with the files still listed (only that page's *Cancel* and

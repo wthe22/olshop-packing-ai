@@ -12,7 +12,7 @@ const pageReasons: Record<PageReason, string> = {
   packing_list: "Packing list, not a label",
   not_a_label: "Not a label or part of one",
   no_order_id: "No Order ID read",
-  other_order: "Names another order than its label",
+  other_order: "Another order's page",
 };
 
 export const dayTexts = {
@@ -89,7 +89,7 @@ export const dayTexts = {
   deleted: "PDF deleted",
   ...dayFilesTexts,
   restoreFailed: (file: string, errors: string[]) =>
-    `${file} was not restored: the written file did not pass the check. ${errors.join(" ")}`,
+    `${file} was not made again: the new file did not pass the check. ${errors.join(" ")}`,
   daySummary: "Day summary",
   // The dialog while an output that *Open* found missing is written again.
   writingAgain: (file: string) => `Writing ${file} again`,
@@ -105,7 +105,7 @@ export const dayTexts = {
   saved: (n: number, pdfs: number) =>
     `Batch ${n} saved: ${count(pdfs, "group PDF", "group PDFs")}.`,
   // The same line after a revert that saved the batch's PDFs: the folder, in the date folder.
-  revertSaved: (n: number, folder: string) => `Batch ${n} undone. Its input PDFs are in ${folder}.`,
+  revertSaved: (n: number, folder: string) => `Batch ${n} reverted. Its input PDFs are in ${folder}.`,
   // The title of the folder picker after *Save*.
   revertFolder: (n: number) => `Choose where to keep the input PDFs of batch ${n}`,
   loading: "Loading",
@@ -116,16 +116,16 @@ export const dayTexts = {
   // folder the owner picks, or none. An amend redoes the batch with its sort rule, so the
   // question names it.
   askRevert: (n: number, pdfs: number): Choice => ({
-    title: `Undo batch ${n}?`,
-    body: `Its ${count(pdfs, "group PDF", "group PDFs")} are removed. Save asks for a folder to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels.`,
+    title: `Revert batch ${n}?`,
+    body: `Its ${count(pdfs, "group PDF", "group PDFs")} are removed: throw away its printed labels. Save keeps a copy of its input PDFs in a folder you choose, Discard keeps none.`,
     warning: true,
     ok: "Save",
     other: "Discard",
   }),
   askAmend: (n: number, rule: string): Question => ({
-    title: `Redo batch ${n}?`,
+    title: `Amend batch ${n}?`,
     body: `Its labels are read again with the sort rule ${rule}. After saving, throw away its printed labels and print its PDFs again.`,
-    ok: "Redo",
+    ok: "Amend",
   }),
   // While *Amend* reads the batch's own label files again (the
   // `read-progress` event), shown with a progress bar before the Plan screen opens.

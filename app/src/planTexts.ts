@@ -37,18 +37,19 @@ export const planTexts = {
   save: "Save batch",
   // While *Save batch* runs — the stage and a progress bar. `saving` shows before the first `save-progress`.
   saving: "Saving",
-  saveCopying: "Copying inputs",
+  saveCopying: "Copying the input PDFs",
   saveWriting: (done: number, all: number) => `Writing file ${done + 1} of ${all}`,
-  saveVerifying: "Verifying the outputs",
+  saveVerifying: "Checking the output PDFs",
   saveCommitting: "Saving",
   // The check before saving found something — the two lists, kept apart, with
-  // *Save anyway* and *Cancel — nothing is saved*.
-  checkTitle: "The verifier found the outputs differ from the record.",
+  // *Save anyway* and *Cancel*.
+  checkTitle: "The output PDFs did not pass the check",
+  checkLine: "Nothing is saved yet.",
   checkErrors: (n: number) => `Errors: ${n}`,
   checkWarnings: (n: number) => `Warnings: ${n}`,
   saveAnyway: "Save anyway",
-  saveCancel: "Cancel — nothing is saved",
-  amendTitle: (n: number) => `Redo batch ${n}`,
+  saveCancel: "Cancel",
+  amendTitle: (n: number) => `Amend batch ${n}`,
   // The second of two PDFs with the same name.
   duplicate: (code: string) => `Same name as group ${code}`,
   // The top button, on a new batch and on an amend alike (the same string, so

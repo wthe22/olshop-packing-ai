@@ -29,7 +29,7 @@ out ▸**; **refused** changes nothing.
 | A page printing a `[packing_list] text` (*Packing List*) | Left out, a warning (alpha.12) |
 | A page with no label part and no label before it | Left out as *Not a label*, a warning (alpha.12) |
 | A label page with no Order ID | A problem; ignored, left out as *No Order ID* (alpha.12) |
-| A page after a label that names another order | Left out as *Names another order*, a warning (alpha.12) |
+| A page after a label that names another order | Left out as *Another order's page*, a warning (alpha.12) |
 | A label of a courier no clue names (a new courier) | A new order when it has an Order ID and a label part (tracking ID, header image, area or sender); its courier a problem (alpha.12) |
 | A label without a packing slip | Saved with no items, so it goes to the rest group; a warning (alpha.12) |
 | A label whose packing slip is on the next page | Read as one order; a warning (alpha.12) |
@@ -44,8 +44,8 @@ card, in this order, and its **Fix** asks one question at a time, with **Skip** 
 |---|---|
 | A header image never seen | *Which courier is this logo?*: a courier, **New courier**, *Not a courier*, *I don't know*. The answer goes into `parser.toml` |
 | A real courier logo on an instant label that names another courier | *Which courier is this logo?*, answered the same way ([D-APP-60](../decisions/app.md)) |
-| A label page with no Order ID (alpha.12) | *Which order is this page?*: type it (this batch only), or **Add form**: a regex every Order ID fits, saved in `parser.toml` for every read |
-| An order with no tracking ID read (alpha.12) | *What is the tracking ID of order …?*: type it (this batch only), or **Add form** to the order's courier, or **New courier** when it has none |
+| A label page with no Order ID (alpha.12) | *Which order is this page?*: type it (this batch only), or **Add pattern**: a regex every Order ID fits, saved in `parser.toml` for every read |
+| An order with no tracking ID read (alpha.12) | *What is the tracking ID of order …?*: type it (this batch only), or **Add pattern** to the order's courier, or **New courier** when it has none |
 | Orders whose logo and tracking ID name different couriers, or none (alpha.12) | *Which courier are these orders?*, with what the clues say: a courier (this batch only), or **New courier** |
 | A shop name no account lists | *Which account are these orders for?*: an account or a new account; ignored, saved under **No account**, the shop as read (alpha.10) |
 | An order whose copies differ | The pick of the copy to save, or *Leave out, save it later*; ignored, the first copy is kept |
@@ -69,7 +69,7 @@ findings or *OK*, and under the list the Problems and Warnings cards; a line a k
 | Values typed or chosen | *3 orders with values given by hand* |
 | No packing list | *1 order with no packing list* |
 | The packing list on the next page | *1 label with the packing list on the next page* |
-| `Qty Total` differs from the item lines | *1 order whose slip total differs* |
+| `Qty Total` differs from the item lines | *1 order whose packing list total differs* |
 | Repeated copies | *2 orders repeated: the copies in file 6 left out*, one line per set of files |
 | Saved earlier today, the same label | *12 orders saved in batch 1, left out* |
 | Two files with the same orders | *All 6 orders repeated: the copies in file 5 left out* |

@@ -54,7 +54,7 @@ pub(crate) fn check_newest(day: &Day, batch: BatchId) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "Batch {batch} is no longer the newest batch of this date: another copy of the app changed the date. It now shows as it is."
+        "Batch {batch} is no longer the newest batch of this date: another copy of Packing changed the date. It now shows as it is."
     ))
 }
 
@@ -92,7 +92,14 @@ pub(crate) fn mark(
 
 /// What failed after a change was saved, in the window's words.
 pub(crate) fn after_save(after_commit: &[StoreError]) -> Vec<String> {
-    after_commit.iter().map(ToString::to_string).collect()
+    let told = |error: &StoreError| match error {
+        StoreError::FileInUse { path } => format!(
+            "Saved, but {} is open in another program. Close it: Packing asks to finish this when it starts again.",
+            path.display()
+        ),
+        error => error.to_string(),
+    };
+    after_commit.iter().map(told).collect()
 }
 
 /// A batch reverted.

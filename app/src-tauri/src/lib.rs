@@ -37,13 +37,14 @@ pub(crate) use summaries::DateSummaries;
 pub(crate) const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// What a write in read-only mode says.
-pub(crate) const READ_ONLY: &str = "Read-only: this copy changes nothing in the data folder.";
+pub(crate) const READ_ONLY: &str = "Read-only: nothing in the data folder is changed.";
 
 /// What a write to a date the owner made read only says.
-pub(crate) const DATE_READ_ONLY: &str = "This date is read only until the program starts again: a file of it was changed outside the program.";
+pub(crate) const DATE_READ_ONLY: &str =
+    "This date is read only until Packing starts again: a file of it was changed outside Packing.";
 
 /// What a change that needs a date's PDFs says on an archived date.
-pub(crate) const ARCHIVED: &str = "This date is archived: its PDFs were removed, so it can no longer be printed, amended, reverted or read again.";
+pub(crate) const ARCHIVED: &str = "All PDFs of this date were deleted: it can no longer be printed, amended, reverted or read again.";
 
 /// The data folder in use and its open date.
 pub(crate) struct Data {

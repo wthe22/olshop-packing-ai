@@ -146,7 +146,7 @@ fn a_tracking_id_question_names_the_courier_its_logo_says_when_the_id_fits_none(
             "profile": "Default",
             "new_profile": false,
         }),
-        "the logo's courier and the profile Change form changes, so its form can be put right"
+        "the logo's courier and the profile Change pattern changes, so its form can be put right"
     );
     assert_eq!(question["guess"], "JY0000000801");
     let unnamed = (asked["tracking_ids"].as_array().unwrap().iter())
@@ -179,7 +179,7 @@ fn a_form_read_after_words_is_saved_only_when_it_reads_the_label_it_was_made_on(
     let not_on = r#""No. Pesanan" is not printed on this label."#;
     assert_eq!(refused.err().as_deref(), Some(not_on), "not on it");
     let refused = add_order_form(&state, at, "Pengirim :", r"\d{18}");
-    let no_id = r#"No ID of this form comes right after "Pengirim :" on this label."#;
+    let no_id = r#"No ID that fits this pattern comes right after "Pengirim :" on this label."#;
     assert_eq!(refused.err().as_deref(), Some(no_id), "on it, no ID after");
     let jnt = CourierCode::new("jnt-express");
     let refused = set_form(&state, &jnt, "No. Resi", r"ZZ\d{10}", "580000000000000804");

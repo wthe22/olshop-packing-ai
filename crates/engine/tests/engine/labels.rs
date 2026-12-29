@@ -254,7 +254,7 @@ caption = \"Order ID\"";
     // Compiled as written first: wrapped whole, a stray `)` would make another regex of it.
     assert_eq!(
         refused(r"ORD)|(X").to_string(),
-        "The form is not a regex: unopened group."
+        "The pattern is not a regex: unopened group."
     );
 }
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   // The check before saving's findings dialog: what
   // the check caught, the errors and the warnings in plain words and kept apart, with *Save
-  // anyway* and *Cancel — nothing is saved*. Only the view lives here; the flow is in the Plan
+  // anyway* and *Cancel*. Only the view lives here; the flow is in the Plan
   // screen and nothing is written by this component.
   import type { Findings } from "./saveCheck";
   import { texts } from "../texts";
@@ -25,6 +25,7 @@
 </script>
 
 <Dialog title={texts.plan.checkTitle} width="44rem" warning>
+  <p>{texts.plan.checkLine}</p>
   {#if findings.errors.length > 0}
     <p class="kind">{texts.plan.checkErrors(findings.errors.length)}</p>
     <ul class="list errors">

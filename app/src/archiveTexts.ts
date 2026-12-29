@@ -31,7 +31,7 @@ export const archiveTexts = {
         : "The input PDFs and the orders stay: Search, Summary, Amend and Check data still work.",
     note:
       what === "all"
-        ? "Note: their PDFs can never be made again: no Open, Print, Amend, Revert or Check data for these dates."
+        ? "This cannot be undone: Open, Print, Amend, Revert and Check data no longer work for these dates."
         : "Note: Open and Print make an output PDF again from its input PDFs.",
     warning: true,
     ok: "Delete",

@@ -75,7 +75,7 @@ another rule or untick a group; every other change is made to the rule itself, o
 - A tick, another rule or a saved sort rule recounts all rows at once.
 - **Back** returns to the file list ([New batch](new-batch.md)) without asking and writes nothing; only
   **Cancel** there discards the draft.
-- An amend uses the same screen, titled *Redo batch 2*, with the same **Save batch** and a bottom **Cancel
+- An amend uses the same screen, titled *Amend batch 2*, with the same **Save batch** and a bottom **Cancel
   amend**; **Back** opens the amend's file list. Neither asks: an amend writes nothing before it is saved.
 
 ## The sort rule
@@ -99,24 +99,25 @@ and a progress bar stand in a dialog, which takes every other press until the ba
 
 ```
 ┌──────────────────────────────────────────────┐
-│  Verifying the outputs: page 143 of 257      │
+│  Writing file 2 of 3                         │
 │  ████████████████████████░░░░░░░░░░░░░░░░░░  │
 └──────────────────────────────────────────────┘
 ```
 
-The stages are *Copying inputs*, *Writing*, *Verifying*, *Saving*. A finding of the verifier stops the save
-and asks, the errors and the warnings in two lists, never one ([verification](../app/verification.md#two-severities-never-one-list)):
+The stages are *Copying the input PDFs*, *Writing file 2 of 3*, *Checking the output PDFs*, *Saving*. A
+finding of the verifier stops the save and asks, the errors and the warnings in two lists, never one ([verification](../app/verification.md#two-severities-never-one-list)):
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  The verifier found the outputs differ from the record.                                │
+│  The output PDFs did not pass the check                                                │
+│  Nothing is saved yet.                                                                 │
 │  Errors: 1                                                                             │
 │  · page 13 of labels_1.pdf (order 580000000000000001) is in no output.                 │
 │  Warnings: 1                                                                           │
 │  · 3-A Sepatu x130.pdf: every page is there, but not in the printing order.            │
-│  [ Save anyway ]   [ Cancel — nothing is saved ]                                       │
+│  [ Save anyway ]   [ Cancel ]                                                          │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Save anyway** saves the batch with the findings on its Day card; **Cancel — nothing is saved** keeps the
+**Save anyway** saves the batch with the findings on its Day card; **Cancel** keeps the
 draft on this screen.

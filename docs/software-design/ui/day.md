@@ -68,15 +68,14 @@ The start screen: what has been saved on the open date, for every account, and t
   opens the PDF there in the viewer, made again first when it is not in the folder; it is plain text when
   the row has no **Open**.
 - **Amend** and **Revert** appear only on the newest batch ([05 After the save](../workflow/05-after-save.md)):
-  - Revert asks: "Undo batch 2?" — "Its 2 group PDFs are removed. Save asks for a folder
-    to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels." [Save] [Discard]
-    [Cancel]. **Save** opens the Windows folder picker, titled *Choose where to keep the input PDFs of batch
-    2*; closing it reverts nothing. Saved, the green line reads *Batch 2 undone. Its input PDFs are in
+  - Revert asks: "Revert batch 2?" — "Its 2 group PDFs are removed: throw away its printed labels. Save keeps a
+    copy of its input PDFs in a folder you choose, Discard keeps none." [Save] [Discard] [Cancel]. **Save** opens the Windows folder picker, titled *Choose where to keep the input PDFs of batch
+    2*; closing it reverts nothing. Saved, the green line reads *Batch 2 reverted. Its input PDFs are in
     D:\Kept\2026-10-07 batch 2 reverted 14.05.* (R-APP-11)
-  - Amend asks: "Redo batch 2?" — "Its labels are read again with the sort rule default. After saving,
-    throw away its printed labels and print its PDFs again." [Redo] [Cancel], then reads the batch's inputs again,
+  - Amend asks: "Amend batch 2?" — "Its labels are read again with the sort rule default. After saving,
+    throw away its printed labels and print its PDFs again." [Amend] [Cancel], then reads the batch's inputs again,
     with a progress bar, and opens the Sort screen titled
-    *Redo batch 2* ([Sort](sort.md)).
+    *Amend batch 2* ([Sort](sort.md)).
 - **One row per output PDF**, by what the folder holds ([D-APP-55](../decisions/date-files.md)); a button
   appears only if there is something to do:
 
@@ -100,7 +99,7 @@ The start screen: what has been saved on the open date, for every account, and t
   *Order* · *Left out* · *Copy kept* (*labels_1.pdf p. 4*, *batch 1's copy*, or *none*), a long file name cut
   in the middle and whole on hover, the pages in a narrow column of their own, the rows by Order ID; then the
   pages in no copy, *Pages* · *Why* (*No Order ID read*, *Packing list, not a label*, *Not a label or part of
-  one*, *Names another order than its label*), to print by hand from the input PDF
+  one*, *Another order's page*), to print by hand from the input PDF
   ([D-APP-59](../decisions/app.md)). Open lists stand one group's gap apart.
 - **`<n>` errors, saved anyway ▸**, in red, appears on a batch saved anyway and lists the verifier's
   errors; its warnings are under **`<n>` warnings ▸**. They stay until the batch is reverted or amended.
@@ -122,13 +121,13 @@ The start screen: what has been saved on the open date, for every account, and t
 - Checking saved orders against their labels has a page of its own, [Check data](check-data.md).
 - **The files card**: a file of the date changed outside the program or missing (`day.toml` whose seal does
   not hold, a file whose SHA-256 is not the one `checksum.toml` holds, or one of the five beside `day.toml`
-  not there) is a yellow card above the batches, a line a file: *pages.csv was changed outside the program:
+  not there) is a yellow card above the batches, a line a file: *pages.csv was changed outside Packing:
   it is used as it is*, or *pages.csv is missing* ([files](../data/files.md)).
   - A changed file, or `summary.toml` or `checksum.toml` missing, is only a warning
     ([D-APP-68](../decisions/date-files.md)): it is read as it is, every write goes ahead, and the next
     change writes it again, so the card goes. **Read only** shows what is there, hides every write of the
-    date and refuses it until the program starts again; its tooltip says so. Once Read only, the card's foot
-    is the line *Read only until the program starts again: nothing of this date is saved.* Read-only mode
+    date and refuses it until Packing starts again; its tooltip says so. Once Read only, the card's foot
+    is the line *Read only until Packing starts again: nothing of this date is saved.* Read-only mode
     does not offer it.
   - `pages.csv`, `order-contents.csv` or `problems.toml` missing: the card's foot is *Nothing of this date
     can be saved until the missing file is back.*, with no button, and every change of the date is refused

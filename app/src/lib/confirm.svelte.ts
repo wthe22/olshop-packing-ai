@@ -15,7 +15,7 @@ export interface Question {
   warning?: true;
   // A line set apart under the body: what cannot be undone.
   note?: string;
-  // The button that does it, named for what it does ("Undo batch 2").
+  // The button that does it, named for what it does ("Revert").
   ok: string;
   // It cannot be done now, as `body` says: the button is off and *Cancel* has the focus.
   okOff?: boolean;

@@ -126,7 +126,11 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
         ],
         "an instant label's pickup code is its tracking ID: not warned for"
     );
-    assert!(findings[0].text.contains("printed 2, lines add up to 1"));
+    assert!(
+        findings[0]
+            .text
+            .contains("printed 2, its lines add up to 1")
+    );
     assert!(
         findings[1].text.contains("JY0000000001"),
         "named by its tracking ID"
@@ -135,7 +139,7 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
     assert!(
         findings[5]
             .text
-            .starts_with("Page 6 shows no label and no items")
+            .starts_with("Page 6 is no label and is kept with")
     );
 }
 

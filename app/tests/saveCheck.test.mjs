@@ -56,6 +56,6 @@ test("each stage of a save has its line; writing counts the files", () => {
       saveStageText("Verifying", 0, 1),
       saveStageText("Saving", 0, 1),
     ],
-    ["Copying inputs", "Writing file 2 of 3", "Verifying the outputs", "Saving"],
+    ["Copying the input PDFs", "Writing file 2 of 3", "Checking the output PDFs", "Saving"],
   );
 });

@@ -168,7 +168,7 @@ fn prepare_revert_amend_round_trip() {
         said.contains("saved batch 2"),
         "labels with no slip are saved: {said}"
     );
-    assert!(said.contains("No packing slip for"), "and warned: {said}");
+    assert!(said.contains("No packing list for"), "and warned: {said}");
 }
 
 #[test]

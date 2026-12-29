@@ -70,7 +70,7 @@ export const findingsTexts = {
     typed: (n: number) => `${orders(n)} with values given by hand`,
     no_slip: (n: number) => `${orders(n)} with no packing list`,
     split: (n: number) => `${n === 1 ? "label" : "labels"} with the packing list on the next page`,
-    total_differs: (n: number) => `${orders(n)} whose slip total differs`,
+    total_differs: (n: number) => `${orders(n)} whose packing list total differs`,
     repeats: (n: number) => `${orders(n)} repeated`,
     saved_earlier: (n: number, batches: number[]) => `${orders(n)} saved in batch ${listed(batches)}, left out`,
   } satisfies Record<SummaryKind, (n: number, batches: number[]) => string>,
@@ -84,7 +84,7 @@ export const findingsTexts = {
     courier_unknown: "Clues",
     typed: "Given",
     unknown_page: "Not a label",
-    total_differs: "Slip total",
+    total_differs: "Total",
     saved_earlier: "Saved in",
   } as Partial<Record<SummaryKind, string>>,
   // A page kept with an order that shows no label.
@@ -120,7 +120,7 @@ export const findingsTexts = {
   close: "Close",
   // *Ignore and continue*, while a problem is left; *Continue* once none is.
   ignore: "Ignore and continue",
-  ignoreTitle: "Open the Sort screen; what is left stays as read",
+  ignoreTitle: "Go on to Sort: the problems left stay as they are",
   continue: "Continue",
   // The pick of the orders whose copies differ, opened by its Fix.
   picksTitle: (n: number) => (n === 1 ? "Which copy of this order is saved?" : `Which copies of these ${count(n, "order", "orders")} are saved?`),

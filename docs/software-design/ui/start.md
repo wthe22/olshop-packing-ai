@@ -174,13 +174,13 @@ rules and 2 dates were saved …*).
 ## Read-only
 
 The title bar shows a red *Read-only* mark beside the version, and the Day screen shows the line *Read-only:
-this copy changes nothing in the data folder.* under its title. Nothing in the data folder is written: no lock file, no change that did not finish asked about,
+nothing in the data folder is changed.* under its title. Nothing in the data folder is written: no lock file, no change that did not finish asked about,
 no date file, no `parser.toml` or `config.toml` written from the bundled copies. What would write is not offered:
 **+ New batch**, **Amend**, **Revert**, Check data's **Fix**, **Print**, the *Sent* and **Printed** marks, the summaries
 made on request, the Shops page's changes, the [Reminders](reminders.md)
 page's changes, and the Sort rules screen's changes (its groups take no input; its switch shows the rule's state). The **Printed** tick shows
 its state and cannot be clicked. **Open**, Search, the panel and the Day screen of any date work as usual; a
-write asked for anyway is refused with the same line. It lasts until the program starts again. The theme and
+write asked for anyway is refused with the same line. It lasts until Packing starts again. The theme and
 Settings › **Change** still work: they write `packing-app.toml` beside the program, not the data folder
 ([D-APP-33](../decisions/app.md)); a folder chosen there opens as at start.
 

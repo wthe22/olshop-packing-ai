@@ -10,11 +10,11 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Kind | When | Message |
 |---|---|---|
 | Not added | A dropped file that is no PDF | Under the list: *Not a PDF, not added: `<names>`* |
-| Block | A file that does not start as a PDF | **Not a PDF** · The file is no PDF. Take it off. |
+| Block | A file that does not start as a PDF | **Not a PDF** · This file is not a PDF. Take it off. |
 | Block | A file locked by a password | **Password protected** · Open it in a PDF reader, save a copy without the password, and add that copy. |
 | Block | A file that does not open | **Damaged PDF** · It may be damaged or still downloading. Download it again. |
 | Block | The same bytes as a file above it | **Same file as file `<n>`** · The same file is listed twice. Take one off. |
-| Block | An input of a live batch of this date | **Used in batch `<b>`** · A saved batch of this date read this file. Take it off. |
+| Block | An input of a live batch of this date | **Used in batch `<b>`** · This file is already in a saved batch of this date. Take it off. |
 | Block | Any of the above, under the list | *`<n>` files cannot be read. Take them off to read the labels.*; **Read labels**' tooltip *Take off the files marked in red first* |
 | Stop | `parser.toml` or `config.toml` has a mistake | A card: **`<file>` has a mistake**, *Line `<n>`* and the line as written, the reason, *Fix this line, then read again.*, **Show** |
 | Stop | `parser.toml` still holds `instant_tags` or lacks `[order_id] captioned`, `[ship_by] captions` or `[packing_list] text` | A card: **parser.toml needs new lines**, the line to take out, a short reason, the lines to add in a block, *Save the file, then read again.* ([D-APP-60](../decisions/app.md)) |
@@ -25,7 +25,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Problem | A sender no account lists | *`<n>` orders from a shop with no account* **Fix** ([the shop prompt](new-batch.md#the-shop-prompt)) |
 | Problem | Copies of one order that differ | *`<n>` orders whose copies differ* **Fix** ([the pick](new-batch.md#the-pick)) |
 | Problem | A fix given, not yet read | Beside its row: *`<n>` fixed: read again* |
-| Warning | Pages left out | *`<n>` pages left out*; its table's *Why*: *Not a label*, *Names another order* |
+| Warning | Pages left out | *`<n>` pages left out*; its table's *Why*: *Not a label*, *Another order's page* |
 | Warning | Packing list pages | *`<n>` packing list pages left out* |
 | Warning | Values typed or picked | *`<n>` orders with values given by hand*; its table's *Given*: *Order ID*, *Tracking ID*, *Courier* |
 | Warning | A label without a packing slip | *`<n>` orders with no packing list* |
@@ -33,7 +33,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Warning | A page kept with an order that is no label | *`<n>` orders with a page that is no label*; its table's *Not a label*: *p. `<p>`*; under the table: *Add the shop's packing-list heading in Parse rules, Packing list.* |
 | Warning | No area read | *`<n>` orders with no area read* |
 | Warning | No ship-by date read | *`<n>` orders with no ship-by date read*; under the table: *Add the words printed before the date, and its format, in Parse rules, Ship by.* |
-| Warning | `Qty Total` differs from the lines | *`<n>` orders whose slip total differs*; its table's *Slip total*: *`<a>`, its lines add up to `<b>`* |
+| Warning | `Qty Total` differs from the lines | *`<n>` orders whose packing list total differs*; its table's *Total*: *`<a>`, its lines add up to `<b>`* |
 | Warning | Repeated copies | *`<n>` orders repeated: the copies in file `<f>` left out*, one line per set of files, opening the copies' table |
 | Warning | Orders already saved on this date, the same label | *`<n>` orders saved in batch `<b>`, left out* |
 | Warning | Two files with the same orders | *All `<n>` orders repeated: the copies in file `<f>` left out* |
@@ -42,23 +42,23 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Refused | The open batch changed while **Check** ran | **The batch changed while it was checked. Check again.** |
 | Refused | A shop name another account lists, or an account name taken | Under the field: **`<name>` is already a shop of `<account>`.** / **There is already an account `<name>`.** |
 | Refused | A value typed that is empty or holds other than letters, digits and `-` | Under the box, and nothing is used |
-| Refused | **Save** of a form with Read after that reads no ID on the label asked about | Under the form, in place of *Fits*: *"`<words>`" is not printed on this label.* or *No ID of this form comes right after "`<words>`" on this label.*; nothing is written, and it goes when either box is changed |
+| Refused | **Save** of a form with Read after that reads no ID on the label asked about | Under the form, in place of *Fits*: *"`<words>`" is not printed on this label.* or *No ID that fits this pattern comes right after "`<words>`" on this label.*; nothing is written, and it goes when either box is changed |
 
 ## Saving and reverting
 
 | Kind | When | Message |
 |---|---|---|
-| Stop | A file to replace or delete is open in another program | **`<file>` is open in another program.** Close it (e.g. the PDF viewer) and press `<button>` again. Nothing was changed. |
-| Stop | Disk full or folder not writable | **Cannot write to `<folder>`:** `<reason>`. Nothing was saved. |
-| Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel — nothing is saved**. An output written again has no *anyway*: **`<file>` was not restored: the written file did not pass the check.** `<findings>` |
+| Stop | A file to replace or delete is open in another program | **`<file>` is open in another program.** Close it and try again. Nothing was changed. |
+| Stop | Disk full or folder not writable | **Cannot use `<file>`:** `<reason>`. Nothing was saved. |
+| Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel**. An output written again has no *anyway*: **`<file>` was not made again: the new file did not pass the check.** `<findings>` |
 | Stop | The pages copied for a [reprint](reprint.md) are not the group PDF's | **The pages copied from `<file>` did not pass the check.** Nothing was printed. |
-| Note | Saved, but a file could not be moved into place | **Batch `<b>` is saved, but `<file>` is open in another program.** Close it; the next start asks to finish it. |
+| Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it: Packing asks to finish this when it starts again. |
 | Note | Saved, but the [reminders](reminders.md) could not be marked found | **The date is saved, but its reminders were not marked found:** `<reason>`. |
 | Stop | An input an amend or a missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |
-| Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of the app is still writing to the data folder** (`<computer>`, process `<pid>`, since `<time>`); try again in a moment. |
-| Stop | A change of the date did not finish and waits for an answer at start | **A change of `<date>` did not finish (`<folder>`); open Packing again to resume or discard it.** |
-| Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Another copy of the app saved or reverted a batch of this date after these labels were read.** Nothing was saved: read the labels again. |
-| Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Batch `<b>` is no longer the newest batch of this date:** another copy of the app changed the date. It now shows as it is. |
+| Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of Packing is still saving to the data folder** (`<computer>`, process `<pid>`, since `<time>`). Try again in a moment. |
+| Stop | A change of the date did not finish and waits for an answer at start | **A change of `<date>` did not finish.** Open Packing again to resume or discard it. |
+| Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Another copy of Packing saved or reverted a batch of this date after these labels were read.** Nothing was saved: read the labels again. |
+| Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Batch `<b>` is no longer the newest batch of this date:** another copy of Packing changed the date. It now shows as it is. |
 
 
 ## Opening
@@ -72,7 +72,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Newer | A file of a date is of a newer major schema | **This date was saved by a newer Packing (v`<app>`, schema `<x.y>`); this copy reads `<4.x>`. Update this copy to work on it.** Nothing of it is shown or written. |
 | Note | A date's files hold a key or column a newer copy wrote, or a file of a newer Y | Muted on the Day screen: *This date holds data of a newer Packing (v`<app>`) that this copy does not know. Update this copy to work on it.* The date opens for viewing only. |
 | Note | A date's files hold a key or column this version does not know, written by this version or an older one | Muted on the Day screen, once per key or column: *`<file>` line `<12>`: `<print_batches[].colour>` is not known to this version; this date opens for viewing only.* |
-| Note | `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` of this version or older holds a key this version does not know | In Settings › *Data*, row *Kept, not read*: *`<file>`, line `<n>`: `<key>` is not a key this version knows. It is kept and not used.* |
+| Note | `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` of this version or older holds a key this version does not know | In Settings › *Data*, row *Unknown settings*: *`<file>`, line `<n>`: `<key>` is not a key this version knows. It is kept and not used.* |
 | Stop | `packing-app.toml`, `parser.toml` or `config.toml` is of a newer major | **`<file>`: schema `<x.y>` is of a newer format: this copy reads `<2.x>`. Update this copy.** |
 | Refused | The [Reminders](reminders.md) page, *Delete output PDFs* in Settings and the cleanup at start, when `app.toml` is of a newer major | **`app.toml`: schema `<x.y>` is of a newer format: this copy reads `<1.x>`. Update this copy.** Everything else works; the Sort and Day screens show no reminder. |
 | Refused | An edit of `config.toml` of 1.x, before the start's **Migrate** | **config.toml is of format 1.0: Packing migrates it when it starts.** |
@@ -87,8 +87,8 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 |---|---|---|
 | Note | **Check** on the [Check data](check-data.md) page found orders that differ from their labels | *2 orders differ ▸*, each field `<Order ID> · <field>: <saved> → <label>`, and **Fix**; the foot *3 dates to fix* and **Fix all**. None: *Matches its labels* |
 | Note | **Stop** on the Check data page | *Stopped: not checked* on the date being read |
-| Note | **Check** found a logo the rules do not know, values that look wrong, pages that read otherwise, or an older format | *1 courier logo to name*, each *Courier logo not known · 3 orders keep their courier* and **Name**; *2 values to look at*, each `<Order ID> · City: "Kota Bandung " has stray spaces` (or *Courier zzz is not in the rules*, *Shop … is in no account*, *No items*, *`<product>`: quantity 0*, *Pages 3-9 are not in its input PDF*, *Weight 0 g*); *2 pages read differently now*; *Older format (3.2): Fix writes it as this version does* |
+| Note | **Check** found a logo the rules do not know, values that look wrong, pages that read otherwise, or an older format | *1 courier logo to name*, each *Courier logo not known · 3 orders keep their courier* and **Name**; *2 values to look at*, each `<Order ID> · City: "Kota Bandung " has stray spaces` (or *Courier zzz is not in the rules*, *Shop … is in no account*, *No items*, *`<product>`: quantity 0*, *Pages 3-9 are not in its input PDF*, *Weight 0 g*); *2 pages read differently now*; *Older format (3.2): Fix updates it* |
 | Note | **Check** on a date it cannot read | *No batch*, *All PDFs deleted*, *Changed outside Packing: open the date*, *Input PDF missing: `<file>`*, or why |
 | Stop | **Fix** of a date one of whose inputs is missing | **`<file>`, an input of `<date>`, is missing: its labels cannot be read.** Nothing was written. |
 | Stop | **Fix** of a date an input of which has another page count than was saved | **`<file>` has `<now>` pages, and `<saved>` were saved: its labels cannot be read.** Nothing was written. |
-| Stop | **Fix** whose files written do not read | **Not fixed: the files written do not read. Nothing was written.** `<why>` |
+| Stop | **Fix** whose files written do not read | **Not fixed, and nothing was changed: the new files did not pass the check.** `<why>` |

@@ -123,7 +123,7 @@ pub struct ReadResult {
     pub(super) report: ReportView,
     /// The Order IDs, tracking IDs and couriers to ask about, after the logos.
     pub(super) questions: QuestionsView,
-    /// The batch an amend redoes: the Plan screen is titled *Redo batch `<b>`*.
+    /// The batch an amend redoes: the Plan screen is titled *Amend batch `<b>`*.
     pub(super) amend: Option<BatchId>,
     /// The courier names the courier questions offer, in file order.
     pub(super) couriers: Vec<String>,

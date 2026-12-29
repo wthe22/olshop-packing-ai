@@ -45,6 +45,18 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.3 — 2026-12-29
+
+### Day screen
+- [Changed] Amend and Revert are called that everywhere, no longer Redo and Undo
+
+### Reading labels
+- [Changed] An ID's form is called a pattern, as on Parse rules
+- [Improved] The question on copies that differ is shorter
+
+### Whole app
+- [Improved] Questions and errors say more plainly what happened and what to do
+
 ## 0.13.0-alpha.2 — 2026-12-29
 
 ### Whole app

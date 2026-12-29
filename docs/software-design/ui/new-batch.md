@@ -59,7 +59,7 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 
 ## The amend's file list
 
-**Back** on an amend's Sort screen opens this page, titled *Redo batch 2*, so the batch's files can change:
+**Back** on an amend's Sort screen opens this page, titled *Amend batch 2*, so the batch's files can change:
 
 - The batch's own inputs are listed first, from the date folder, in `day.toml`'s order, then what the owner added.
 - **Add files** and a drop add any PDF on the PC; **×** takes a file off, and its orders stay unsaved for a
@@ -165,7 +165,7 @@ list stand the **Problems** card, the **Warnings** card and **Check** of the 7 d
   The warnings: pages left out (not a label, another order's page), packing list pages left out, orders
   with a page that is no label (a packing list whose heading no rule names), orders with no area read,
   orders with no ship-by date read, values given by hand, no packing list, the packing list on the next
-  page, a slip total that differs, repeated orders, orders saved earlier today left out
+  page, a packing list total that differs, repeated orders, orders saved earlier today left out
   ([outcomes](../workflow/outcomes.md#done-reading)).
 - **A fix waits for Read labels.** What a fix gives is saved at once, where its question says (Parse
   rules, Shops, or this batch only), but the list does not change: the line says *1 fixed: read again*.
@@ -298,7 +298,7 @@ stands on the left, the answers on the right:
 │  │   label    │   Order ID  [ZZ0000000803                      ]                       │
 │  │   page)    │   For this batch only. To remember it for every batch, change Parse    │
 │  │            │   rules.                                                               │
-│  │            │   [Use] [Add form]                                                     │
+│  │            │   [Use] [Add pattern]                                                  │
 │  │            │   Read after  [Anywhere                     ]                          │
 │  │            │               The words printed just before the ID. Leave it empty to  │
 │  │            │               find the ID anywhere.                                    │
@@ -314,9 +314,9 @@ stands on the left, the answers on the right:
 - **The box** starts on the token of the page most like the ID, as **New courier** drafts it. **Use** gives
   the value typed to this batch only; it is kept with the batch, so **Read labels** reads it again, and a
   new batch or an amend asks again: the line under the box says so, and that Parse rules keep it for every
-  batch ([D-UI-52](../decisions/ui-screens.md)), as **Add form** and **Change form** do. A value refused (empty, or other than letters, digits and `-`) is said
+  batch ([D-UI-52](../decisions/ui-screens.md)), as **Add pattern** and **Change pattern** do. A value refused (empty, or other than letters, digits and `-`) is said
   under the box.
-- **Add form** (Order ID) opens a box for a regex every Order ID of this style fits, drafted from the ID in
+- **Add pattern** (Order ID) opens a box for a regex every Order ID of this style fits, drafted from the ID in
   the box (the page's token, or what the owner typed over it) and with the same *Fits …* line, for that ID,
   as the courier form, under a *Read after* box: the words printed just before the ID, empty (*Anywhere*)
   for an ID found anywhere on the label ([D-UI-53](../decisions/ui-screens.md)). **Save** adds the rule to
@@ -326,7 +326,7 @@ stands on the left, the answers on the right:
   says where: *Save writes it into Parse rules: Order ID.* With a Read after, **Save** first reads the page
   with the new rule; reading no Order ID there, it writes nothing and says which, in place of the *Fits*
   line, until either box is changed: *"No. Pesanan" is not printed on this label.* or *No ID of this form
-  comes right after "No. Pesanan" on this label.* **Change form** (tracking ID, of an order
+  comes right after "No. Pesanan" on this label.* **Change pattern** (tracking ID, of an order
   whose courier is known, or whose logo names one while the ID fits no form) opens that courier's form the
   same way, the draft of the ID in the box added after a `|` when the form does not fit it, so its other
   IDs still do. It changes the first of that courier's profiles that is on, named under the box, on one
@@ -334,7 +334,7 @@ stands on the left, the answers on the right:
   writes it into Parse rules, in a new label profile: JNE · Default.* Its rule with the same Read after
   (letters only, any case)
   has its form changed; with none, the rule is added, with no Read after on top, else last. With a Read
-  after, **Save** reads the order's label with it first, and refuses as **Add form** does. **New courier** (tracking ID, no courier) opens the courier form. **Back** and Esc return to
+  after, **Save** reads the order's label with it first, and refuses as **Add pattern** does. **New courier** (tracking ID, no courier) opens the courier form. **Back** and Esc return to
   the box.
 - *Which courier are these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
   fits SiCepat.*; two logos naming two couriers, *The logos say Anteraja and IDX, …*,

@@ -4,19 +4,19 @@
 
 Only the newest batch of a date can be changed — a later batch depends on the ones before it.
 
-- **Revert** — undo the last batch. It asks: "Undo batch 2? Its 2 group PDFs are removed.
-  Save asks for a folder to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels."
+- **Revert** — undo the last batch. It asks: "Revert batch 2? Its 2 group PDFs are removed:
+  throw away its printed labels. Save keeps a copy of its input PDFs in a folder you choose, Discard keeps none."
   [Save] [Discard] [Cancel]. **Save** asks where to keep them; close that window to leave the batch as it
   is. The batch's input PDFs (the files it was read from, not its group PDFs or summaries) go into a new
   folder there, such as `2026-10-07 batch 2 reverted 14.05`, which the green line names; the app never reads
   them again, so keep or delete them as you like. The input PDFs leave the date's folder either way. Its
   orders count as not saved again, and the next batch takes its number and its input numbers. If a file is
   open in a PDF viewer, the app names the file to close and changes nothing.
-- **Amend** — "I fixed a sort rule, do the last batch again". It asks: "Redo batch 2? Its labels
-  are read again with the sort rule default. After saving, throw away its printed labels and print its PDFs again." [Redo] [Cancel]. The batch's own label files are
+- **Amend** — "I fixed a sort rule, do the last batch again". It asks: "Amend batch 2? Its labels
+  are read again with the sort rule default. After saving, throw away its printed labels and print its PDFs again." [Amend] [Cancel]. The batch's own label files are
   read again from the date's folder, with the sort rule of that name as it is now (or as it was
   saved, when no rule has that name any more), the same copies of repeated orders kept, and the **Sort**
-  screen opens titled *Redo batch 2*; **Save batch** writes it again. Print it again after saving.
+  screen opens titled *Amend batch 2*; **Save batch** writes it again. Print it again after saving.
   - A *Custom - Batch 2* batch is read again with the groups it was saved with.
   - **Back** (top) shows the batch's files; add files
     with **Add files**, take one off with **×** (its orders stay unsaved for a later batch), then
@@ -45,7 +45,7 @@ stored too, so the app can always read them again.
   - "2 pages read differently now": a page that reads as an order now but was left out (print it by
     hand), or a saved order whose page now reads as no order. **Fix** leaves these as they are.
   - An Order ID an older version read wrong shows as `Order ID: … → …`, and **Fix** puts it right.
-  - "older format": **Fix** writes the date as this version does.
+  - "older format": **Fix** updates the date.
 - **A yellow card** says when `orders.csv` (or `order-contents.toml`) was changed outside the program, for
   example saved by Excel, or is missing. A changed file is used as it is, and the next save to the date
   writes it again. **Read labels again** writes it again from the labels; **Read only** shows the date as

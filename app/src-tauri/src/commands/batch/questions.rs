@@ -311,7 +311,9 @@ pub(crate) fn not_after(caption: &str, pages: &[PageItem]) -> String {
     let words = caption.trim();
     let caption = Caption::new(words);
     match pages.iter().any(|(_, _, page)| caption.on(page)) {
-        true => format!("No ID of this form comes right after \"{words}\" on this label."),
+        true => {
+            format!("No ID that fits this pattern comes right after \"{words}\" on this label.")
+        }
         false => format!("\"{words}\" is not printed on this label."),
     }
 }

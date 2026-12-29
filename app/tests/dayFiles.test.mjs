@@ -30,7 +30,7 @@ test("the words of a changed or missing file and of read-only mode", () => {
   const day = texts.day;
   for (const [said, want] of [
     [day.fileChanged("pages.csv", true), "pages.csv is missing"],
-    [day.fileChanged("pages.csv", false), "pages.csv was changed outside the program: it is used as it is"],
+    [day.fileChanged("pages.csv", false), "pages.csv was changed outside Packing: it is used as it is"],
     [day.filesRefused, "Nothing of this date can be saved until the missing file is back."],
   ]) {
     assert.equal(said, want);

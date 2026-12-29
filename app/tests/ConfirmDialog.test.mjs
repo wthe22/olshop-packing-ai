@@ -20,8 +20,8 @@ test("a plain question is answered by Enter; a warning by nothing pressed too so
   render(ConfirmDialog);
   const plain = confirmBox.ask(texts.day.askAmend(2, "Default"));
   await tick();
-  assert.equal(document.activeElement, button("Redo"));
-  assert.ok(button("Redo").classList.contains("primary"));
+  assert.equal(document.activeElement, button("Amend"));
+  assert.ok(button("Amend").classList.contains("primary"));
   assert.equal(icon(), null);
   confirmBox.answer("ok");
   assert.equal(await plain, true);

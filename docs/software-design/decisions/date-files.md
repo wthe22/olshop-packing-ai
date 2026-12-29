@@ -68,7 +68,7 @@ hashes in `checksum.toml`) and D-RULES-10 (the migrations write the legacy order
 **Decision.** A date's hashes warn and never block:
 
 1. `orders.csv` or `order-contents.toml` whose SHA-256 `day.toml` does not hold is read as it is, named
-   on the Day screen (*was changed outside the program: it is used as it is*), and every write goes ahead;
+   on the Day screen (*was changed outside Packing: it is used as it is*), and every write goes ahead;
    the next save writes its hash. **Accept** is gone. One that is not UTF-8 text or does not agree with
    `day.toml` is damage, as any file that does not read; a missing one still takes no write.
 2. An input whose bytes are not its `hash_sha256` is used as it is by an amend, a reprint, Read labels
@@ -76,7 +76,7 @@ hashes in `checksum.toml`) and D-RULES-10 (the migrations write the legacy order
 3. A `hash_sha256` that is not a SHA-256, any text but an empty one, is read; its input is warned about as
    changed.
 4. A `day.toml` whose seal does not hold, or that has none, is read as it is and named on the same card
-   (*day.toml was changed outside the program: it is used as it is*); the next save seals it again. One
+   (*day.toml was changed outside Packing: it is used as it is*); the next save seals it again. One
    that does not read is still damage.
 
 **Why.** The owner's words (2026-12-17): "dont enforce hash match, just warn. i cannot create dummy data

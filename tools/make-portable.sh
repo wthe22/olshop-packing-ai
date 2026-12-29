@@ -57,7 +57,8 @@ echo "==> Assembling the program at $out"
 mkdir -p "$out"
 cp "$exe" "$out/Packing.exe"
 cp "$exe" "$out/packing-$version.exe"
-cp "$vendor/pdfium.dll" "$out/pdfium.dll"
+# A Packing running from there holds it open; the same file need not be copied again.
+cmp -s "$vendor/pdfium.dll" "$out/pdfium.dll" || cp "$vendor/pdfium.dll" "$out/pdfium.dll"
 bash "$here/delete-old-builds.sh" "$out" "$version"
 
 echo "==> Done"

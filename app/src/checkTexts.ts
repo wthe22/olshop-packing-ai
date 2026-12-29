@@ -99,8 +99,8 @@ export const checkTexts = {
     )}`,
   // Asks about each of the date's logos, as reading labels does.
   name: "Name",
-  // An older format, which Fix writes as this version does.
-  oldFormat: (schema: string) => `Older format (${schema}): Fix writes it as this version does`,
+  // An older format, which Fix updates.
+  oldFormat: (schema: string) => `Older format (${schema}): Fix updates it`,
   problems: (problems: number) => count(problems, "value to look at", "values to look at"),
   // A saved value that does not make sense, under its date: "580000000000000001 · City: "Kota
   // Bandung " has stray spaces".
@@ -124,11 +124,11 @@ export const checkTexts = {
   // **Fix** and **Fix all** ask first; `day` is the date when there is one.
   askFix: (dates: number, day: string): Question => ({
     title: `Fix ${dates === 1 ? day : count(dates, "date", "dates")}?`,
-    body: "Values that differ are written as the labels give them; an older format is written as this version does. Group PDFs, Sent marks and Printed ticks stay.",
+    body: "The saved values that differ are changed to what the labels say, and an older format is updated. Group PDFs, Sent marks and Printed ticks stay.",
     ok: "Fix",
   }),
   // The dialog while dates are fixed.
   fixing: (day: string, number: number, of: number) => `Fixing: ${day}, ${number} of ${of}`,
   // The files a **Fix** wrote do not read: nothing was kept.
-  fixFailed: (errors: string[]) => `Not fixed: the files written do not read. Nothing was written. ${errors.join(" ")}`,
+  fixFailed: (errors: string[]) => `Not fixed, and nothing was changed: the new files did not pass the check. ${errors.join(" ")}`,
 };

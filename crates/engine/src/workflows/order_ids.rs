@@ -83,9 +83,9 @@ impl fmt::Display for FormError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             FormError::Check(error) => error.fmt(f),
-            FormError::Empty => f.write_str("Type the form."),
-            FormError::BadForm(why) => write!(f, "The form {why}."),
-            FormError::Known => f.write_str("parser.toml already has this form."),
+            FormError::Empty => f.write_str("Type the pattern."),
+            FormError::BadForm(why) => write!(f, "The pattern {why}."),
+            FormError::Known => f.write_str("Parse rules already have this pattern."),
         }
     }
 }

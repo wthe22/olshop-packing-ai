@@ -31,8 +31,8 @@ test("a question is shown until it is answered", async () => {
 test("a revert asks whether to save its PDFs or discard them", async () => {
   const question = texts.day.askRevert(2, 3);
   assert.deepEqual(question, {
-    title: "Undo batch 2?",
-    body: "Its 3 group PDFs are removed. Save asks for a folder to copy its input PDFs into; Discard keeps no copy. Throw away its printed labels.",
+    title: "Revert batch 2?",
+    body: "Its 3 group PDFs are removed: throw away its printed labels. Save keeps a copy of its input PDFs in a folder you choose, Discard keeps none.",
     warning: true,
     ok: "Save",
     other: "Discard",

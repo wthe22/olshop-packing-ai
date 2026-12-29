@@ -22,6 +22,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 1 | words | Every text weighed again at the owner's word, in alpha.3, 2026-12-29; waits for the owner's look |
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
@@ -57,6 +58,26 @@ a review. **Why a look was needed:**
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
 
+## The words of dialogs and messages
+
+**Look 1** (2026-12-29, words), the owner's words: *"dialogs or messages, check the wordings again. are they easy to
+understand? is it necessary? does it provide not too few, not too much info, just right?"*. Every text of the app and
+every refusal of the back end was read. All changes are the agent's; no new outcome, state or choice.
+
+- **One name per thing.** *Undo batch 2?* and *Redo batch 2?* are *Revert* and *Amend*, as their buttons; an ID's *Form*
+  is a *Pattern*, as on Parse rules; the *slip* is the *packing list*; *the app* and *the program* are *Packing*.
+- **Easier.** The check before saving: *The output PDFs did not pass the check*, *Nothing is saved yet.*, **Save
+  anyway**, **Cancel** (was *The verifier found the outputs differ from the record.* and **Cancel — nothing is
+  saved**). Settings: *Unknown settings* (was *Kept, not read*).
+- **Not too much.** The question on copies that differ lost what its choices already say. **Revert** says what is
+  removed first, then what **Save** and **Discard** do; the two buttons are the owner's choice and stay.
+- **What to do.** A refusal is a whole sentence and ends with the next step, *… is open in another program. Close it and
+  try again.*; when the change was saved all the same, it says so.
+- **Wrong.** A refused **Fix** said *the files written do not read. Nothing was written.*; now *Not fixed, and nothing was
+  changed: the new files did not pass the check.*
+- Left as they are: the findings of the check before saving, which name pages and files in the checker's own words, as
+  it practically never finds anything; the lines about a newer format (*this copy reads 2.x*).
+
 ## The save, and changes not saved
 
 Not looked at yet. All are the agent's, from the review of the whole repository the owner asked for (2026-12-29,
@@ -81,7 +102,6 @@ in: a save step that cannot be measured has a moving bar, never an empty one; on
 no longer runs into its word (*1332orders*). Its other remarks are on parts this work did not change, and wait here for
 the owner, none drawn:
 
-- **Amend** opens *Redo batch 1* and is left with **Cancel amend**: one job, two names.
 - The line of an amend's read does not say which batch, pushes the cards down, and has no **Cancel**.
 - Sort rules: *No groups yet* stands over the group that takes the rest; the lines on the order of labels say one thing
   twice; the text of the file stands under one rule's tab, though it is the whole file.

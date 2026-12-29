@@ -15,7 +15,7 @@
   // them too. The sort rule is chosen on the Sort screen.
   //
   // The same screen is the amend's selection page, reached from the amend's Sort screen's *Back*:
-  // titled *Redo batch `<b>`*, with the current selection listed — the batch's own `download/` files
+  // titled *Amend batch `<b>`*, with the current selection listed — the batch's own `download/` files
   // in their `state.json` order at first, then what the owner chose — and *Read labels* reading that
   // selection as an amend (`amend`).
   import { onDestroy, onMount, tick } from "svelte";

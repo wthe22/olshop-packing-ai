@@ -147,4 +147,4 @@ parts `label_sort_rules`, `label_groups` and `label_order`
   rules fault, *config.toml 1.0 could not be migrated: …* and the reason.
 - A `delete_output_pdfs_after_days` in a 2.x file (v0.11.0-alpha.4 to alpha.9 wrote it there) is a key this
   version does not know: kept, not used, and named in Settings
-  ([Kept, not read](../ui/settings.md)). The setting is off until it is turned on again.
+  ([Unknown settings](../ui/settings.md)). The setting is off until it is turned on again.

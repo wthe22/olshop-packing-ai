@@ -45,7 +45,7 @@ The worker thread opens the files in reading order and reads every page, with a 
 | **Fingerprint** | Text runs with positions and header-image hashes ([reading](../labels/reading.md#page-fingerprint)) |
 
 **Check:** the three searches find the Order ID of every style the shop receives (TikTok, Tokopedia,
-Shopee-style); a new style with another caption is asked about (step 6), and **Add form** saves a form
+Shopee-style); a new style with another caption is asked about (step 6), and **Add pattern** saves a form
 for it.
 
 ## 5. Copies and orders
@@ -85,7 +85,7 @@ consecutive.
   a label page with no Order ID, an order with no tracking ID, a group of orders whose logo and tracking ID
   name different couriers or none ([New batch](../ui/new-batch.md#the-read-questions)), a sender no
   account lists, an order whose copies differ. A value typed or picked is for this batch only and kept with
-  it; **Add form** and **New courier** write `parser.toml`. A fix changes the open draft at once; the list
+  it; **Add pattern** and **New courier** write `parser.toml`. A fix changes the open draft at once; the list
   shows it at the next **Read labels**, which reads the files with problems first.
 - **Ignore and continue** goes on with the problems left as read: the page left out, the order with no
   tracking ID or courier (sorted normally; only a filter on `courier` or `tracking_id` cannot see it),

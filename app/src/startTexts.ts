@@ -81,7 +81,7 @@ export const startTexts = {
         case "amend":
           return `Amending batch ${batch} of ${day}`;
         case "undo":
-          return `Undoing batch ${batch} of ${day}`;
+          return `Reverting batch ${batch} of ${day}`;
         case "make_again":
           return `Making ${file ?? "a PDF"} of ${day} again`;
         case "mark":
@@ -100,7 +100,7 @@ export const startTexts = {
     cannotDiscard: (why: string) => `It cannot be discarded: ${why}.`,
     // Neither is possible: the date waits, and the card can only be passed.
     neither: "The date cannot be changed until this is fixed.",
-    findings: "The check found problems. Nothing is saved yet.",
+    findings: "The output PDFs did not pass the check. Nothing is saved yet.",
     errors: "Errors",
     warnings: "Warnings",
     // After a resume that made PDFs it could not prove whole: the date shows them missing.
@@ -123,5 +123,5 @@ export const startTexts = {
   readOnly: "Open read-only",
   // The title bar's mark and the Day screen's line in read-only mode.
   pill: "Read-only",
-  dayLine: "Read-only: this copy changes nothing in the data folder.",
+  dayLine: "Read-only: nothing in the data folder is changed.",
 };

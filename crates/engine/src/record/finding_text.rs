@@ -20,8 +20,8 @@ pub fn finding_text(kind: &str, named: &Named<'_>) -> String {
         "qty_total_differs" => {
             let (printed, sum) = named.totals.unwrap_or_default();
             format!(
-                "Slip total differs for {label}: printed {printed}, lines add up to {sum}. \
-                 Check that order's slip when packing."
+                "Packing list total differs for {label}: printed {printed}, its lines add up to \
+                 {sum}. Check that order when packing."
             )
         }
         "unknown_logo" => format!("Unknown logo on the label of {label}."),
@@ -36,15 +36,15 @@ pub fn finding_text(kind: &str, named: &Named<'_>) -> String {
              tracking_id cannot see it.",
             named.order_id
         ),
-        "no_packing_slip" => format!("No packing slip for {label}: its items are not known."),
-        "slip_next_page" => format!("The slip of {label} is on the page after its label."),
+        "no_packing_slip" => format!("No packing list for {label}: its items are not known."),
+        "slip_next_page" => format!("The packing list of {label} is on the page after its label."),
         "no_area" => format!("No area read for {label}."),
         "no_ship_by" => {
             format!("No ship-by date read for {label}: see Parse rules, Ship by.")
         }
         "unknown_page" => format!(
-            "Page {} shows no label and no items; it is kept with {label}. A shop's packing list \
-             is left out once its heading is in Parse rules, Packing list.",
+            "Page {} is no label and is kept with {label}. If it is the shop's packing list, add its \
+             heading in Parse rules, Packing list, to leave it out.",
             named.page.unwrap_or_default()
         ),
         "packing_list" => format!("{label}: the page reads as a packing list now."),

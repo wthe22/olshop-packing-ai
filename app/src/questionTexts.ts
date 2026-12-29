@@ -55,7 +55,7 @@ export const questionTexts = {
   thisBatch: "For this batch only. To remember it for every batch, change Parse rules.",
   // The form editor.
   form: {
-    field: "Form",
+    field: "Pattern",
     hint: "A regex the whole ID fits, saved in the parse rules for every read.",
     // Under the Read after box.
     readAfter: "The words printed just before the ID. Leave it empty to find the ID anywhere.",
@@ -64,9 +64,9 @@ export const questionTexts = {
     notRegex: "Not a regex",
   },
   use: "Use",
-  addForm: "Add form",
+  addForm: "Add pattern",
   // A courier's tracking ID has one form: the button opens it to change.
-  changeForm: "Change form",
+  changeForm: "Change pattern",
   save: "Save",
   back: "Back",
   newCourier: "New courier",
