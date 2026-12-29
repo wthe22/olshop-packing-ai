@@ -183,7 +183,7 @@ export class Shell {
       await start.openReadOnly();
       access.readOnly = true;
       this.openProblem = null;
-      this.unfinished.set([]);
+      this.unfinished.leaveAll();
       this.migration = null;
       await this.afterFolder();
     } catch (e) {

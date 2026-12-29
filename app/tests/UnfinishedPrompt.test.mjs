@@ -56,7 +56,7 @@ test("it names what was doing and where it stopped, the details closed", () => {
   const day = formatDay("2026-11-23");
   assert.ok(screen.getByText("Unsaved changes due to an error"));
   assert.ok(screen.getByText(`Unexpected error occurred while saving batch 5 of ${day}.`));
-  assert.equal(screen.queryByText(words.after), null);
+  assert.ok(screen.getByText(words.partly));
   const details = button(words.details);
   assert.equal(details.getAttribute("aria-expanded"), "false");
   assert.equal(screen.queryByText("working\\2026-11-23_5"), null);
@@ -78,11 +78,6 @@ test("Resume and Discard are handed to the shell, and wait while it works", asyn
   draw({ busy: true, progress: "Checking" });
   assert.ok(screen.getAllByRole("button", { name: words.resume }).at(-1).disabled);
   assert.ok(screen.getByText("Checking"));
-});
-
-test("after the switch it says Discard puts the date back", () => {
-  draw({ change: change({ switched: true }) });
-  assert.ok(screen.getByText(words.after));
 });
 
 test("a change it cannot resume says why and offers Discard only", () => {

@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 
 import { useBackend, emitEvent } from "./backend.mjs";
 import { Shell, backend } from "./shellKit.mjs";
+import { access } from "../src/lib/readOnly.svelte.ts";
 
 const change = (name, operation = "save") => ({
   name,
@@ -158,6 +159,7 @@ test("Open in Read-only leaves the change as it is and opens the dates, older on
   await shell.openReadOnly();
   assert.equal(shell.unfinished.current, null);
   assert.equal(shell.migration, null);
+  assert.deepEqual(access.unfinished, ["2026-11-23"], "its date is warned about on every screen");
   assert.ok(commands(calls).includes("panel_dates"), "the day opens");
   assert.ok(!commands(calls).some((name) => /_unfinished$/.test(name)), "neither resumed nor discarded");
 });

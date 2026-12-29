@@ -1,6 +1,6 @@
 <script lang="ts">
   // The start when a change did not finish (start.md, *A change that did not finish*): a line on what it
-  // was doing, one more once files were being moved, then *Details*, closed at first: its folder and
+  // was doing and one that the data of its date may be wrong, then *Details*, closed at first: its folder and
   // the steps it got through. The owner chooses **Resume Operation**, **Open in Read-only** or
   // **Discard**; nothing is written, and no
   // date opens, before the answer. A resume whose check found something lists it, with *Save
@@ -77,7 +77,7 @@
       {/if}
     </div>
   {:else}
-    {#if change.switched}<p class="why">{words.after}</p>{/if}
+    <p class="why partly">{words.partly}</p>
     {#if change.cannot_resume}<p class="note">{words.cannotResume(change.cannot_resume)}</p>{/if}
     {#if change.cannot_discard}<p class="note">{words.cannotDiscard(change.cannot_discard)}</p>{/if}
     {#if !canResume && !canDiscard}<p class="note">{words.neither}</p>{/if}
@@ -123,6 +123,10 @@
 <style>
   .why {
     margin: 0;
+  }
+
+  .why.partly {
+    margin-top: 0.4rem;
   }
 
   .note {

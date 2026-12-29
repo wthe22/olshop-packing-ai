@@ -114,7 +114,9 @@ the data folder's lock, never in read-only mode.
 The change **has switched** exactly when the working `day.toml` is gone and `replaced\day.toml` is there:
 the first leaves only by the switch, the second is written just before it.
 
-**Before the switch**, the date is as it was.
+**Before the switch**, the date's own files are as they were, but PDFs the change takes away may be set aside already, so
+the date may miss them; **after it**, files may still wait to be moved in. So the window says of both that the date may be
+incomplete ([start](../ui/start.md#a-change-that-did-not-finish)).
 
 - **Resume Operation** needs a whole `operation.toml`, and the date's `day.toml` and `checksum.toml` still the ones
   it began from. The files set aside go back, `replaced\` is deleted, the six files are written again from

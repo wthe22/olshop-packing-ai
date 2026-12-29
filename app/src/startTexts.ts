@@ -95,8 +95,11 @@ export const startTexts = {
           return `changing ${day}`;
       }
     },
-    // Once the files were being moved.
-    after: "Changes are only partly saved. Discard will restore the date to its previous state.",
+    // Files may have been moved whatever step it stopped at, so this is always said.
+    partly: "Data of this date may be incomplete or inconsistent.",
+    // On every screen while the change waits: "Data of Mon, 23 Nov 2026 may be incomplete or …".
+    waiting: (days: string[]) =>
+      `Data of ${days.join(" and ")} may be incomplete or inconsistent due to an error. Restart Packing to resume or discard the operation.`,
     cannotResume: (why: string) => `It cannot be resumed: ${why}.`,
     cannotDiscard: (why: string) => `It cannot be discarded: ${why}.`,
     // Neither is possible: the date waits, and the card can only be passed.

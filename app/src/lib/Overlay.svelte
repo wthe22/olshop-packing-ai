@@ -13,6 +13,7 @@
   import { onDestroy, type Snippet } from "svelte";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
+  import UnfinishedNote from "./UnfinishedNote.svelte";
 
   let {
     title,
@@ -63,6 +64,7 @@
       ><Icon name="close" /></button
     >
   </header>
+  <UnfinishedNote />
   <div class="body" class:flush>
     {@render children()}
   </div>

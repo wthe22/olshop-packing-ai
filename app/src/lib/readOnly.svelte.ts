@@ -10,6 +10,8 @@ class Access {
   archived = $state(false);
   // The past date the owner switched **Read only** off for, until a date is opened again. Never stored.
   edited = $state<string | null>(null);
+  // The dates of the changes that did not finish and were left for the next start: their data may be wrong.
+  unfinished = $state<string[]>([]);
 
   // A past date as it opens: what would change it, or make a PDF of it again, is greyed.
   pastLocked(day: string, today: string): boolean {

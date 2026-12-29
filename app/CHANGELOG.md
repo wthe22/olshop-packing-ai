@@ -45,6 +45,14 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.8 — 2026-12-30
+
+### Start
+- [Improved] An interrupted save says the date's data may be incomplete
+
+### Whole app
+- [New] In Read-only, every screen names a date with an interrupted save
+
 ## 0.13.0-alpha.7 — 2026-12-30
 
 ### Start

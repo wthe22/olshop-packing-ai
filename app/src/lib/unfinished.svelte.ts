@@ -3,6 +3,7 @@
 // in. A resume whose check found something shows it, for *Save anyway* (a save) or **Discard**.
 // When none is left, the start goes on.
 import * as start from "./api/start";
+import { access } from "./readOnly.svelte";
 import { saveStageText } from "../texts";
 import { startTexts } from "../startTexts";
 
@@ -24,7 +25,7 @@ export class UnfinishedChanges {
   progress = $state<string | null>(null);
   // The check's findings of the first change's resume: it waits for the answer.
   findings = $state<ResumeFindings | null>(null);
-  // Passed for this run: neither Resume nor Discard is possible.
+  // Left for the next start: by **Open in Read-only**, or neither Resume nor Discard is possible.
   private skipped = $state<string[]>([]);
 
   constructor(private host: UnfinishedHost) {}
@@ -42,7 +43,17 @@ export class UnfinishedChanges {
   set = (list: start.UnfinishedChange[] | undefined) => {
     this.list = list ?? [];
     this.findings = null;
+    this.leave([]);
   };
+
+  // The changes left for the next start, their dates warned about on every screen.
+  private leave(changes: start.UnfinishedChange[]) {
+    this.skipped = changes.map((change) => change.name);
+    access.unfinished = [...new Set(changes.map((change) => change.date))];
+  }
+
+  // **Open in Read-only**: every change is left.
+  leaveAll = () => this.leave(this.list);
 
   // **Resume Operation**, or *Save anyway* on its findings.
   resume = (saveAnyway = false) =>
@@ -70,7 +81,7 @@ export class UnfinishedChanges {
   // Neither is possible: the card is passed for this run, and asked again at the next start.
   skip = async () => {
     const change = this.current;
-    if (change) this.skipped = [...this.skipped, change.name];
+    if (change) this.leave(this.list.filter(({ name }) => name === change.name || this.skipped.includes(name)));
     await this.goOn();
   };
 

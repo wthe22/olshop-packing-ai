@@ -59,6 +59,7 @@ answer. It is asked only while this copy can take the data folder's lock, never 
 │  ◈ Packing v0.13                                                                       │
 │  Unsaved changes due to an error                                                       │
 │  Unexpected error occurred while saving batch 5 of Mon, 23 Nov 2026.                   │
+│  Data of this date may be incomplete or inconsistent.                                  │
 │  Details ⌄                                                                             │
 │                                                                                        │
 │  Details opened:                                                                       │
@@ -76,17 +77,22 @@ answer. It is asked only while this copy can take the data folder's lock, never 
 - **The line** under the title says what the change was doing, from its `operation.toml`, after *Unexpected error occurred
   while*: *saving batch 5 of …*, *amending batch 5 of …*, *reverting batch 5 of …*, *creating 1-A Sepatu x2.pdf
   of … again*, *marking a PDF of …*, *fixing …*, *migrating …*; *changing …* when `operation.toml` cannot be used.
-- **After the switch**, when files were being moved, a second line: *Changes are only partly saved. Discard will restore the date to its previous state.* A change waiting after this one adds *1 more change did not finish.*
+- **The second line** is always the same, *Data of this date may be incomplete or inconsistent.*: files may have
+  been moved whatever step it stopped at ([save](../data/save.md#a-change-that-did-not-finish)). A change waiting after this one adds *1 more change did not finish.*
 - **Details**, closed each time the card opens: the working folder and the steps `progress.txt` holds,
   each with its date and time, its code and the file of a PDF step; a SHA-256 is not shown.
 - **Resume Operation** carries the change out, the card showing its step. When every change is done, the older
   dates' card or the Day screen opens as at any start. A PDF it could not prove whole is left out, and the
   Day screen says so: *1 PDF could not be checked and was left out. Make it again from the date.*
-- **A finding** of the check on resume replaces the line: *The check found problems. Nothing is saved
-  yet.*, the errors and warnings in two lists; **Save anyway** (a save or an amend) and **Discard**.
+- **A finding** of the check on resume replaces the second line: *The output PDFs did not pass the check.
+  Nothing is saved yet.*, the errors and warnings in two lists; **Save anyway** (a save or an amend) and **Discard**.
 - **Discard** gives the change up and puts the date back as it was.
 - **Open in Read-only** opens the data folder [read-only](#read-only) and leaves the change as it is: it is asked
   about again at the next start. It is offered in every state of the card.
+- **While a change waits**, left by **Open in Read-only** or **Skip**, an amber line stands under the title bar and
+  under the head of every screen that opens over the day, as Search, Stats and the summaries count that date too:
+  *Data of Mon, 23 Nov 2026 may be incomplete or inconsistent due to an error. Restart Packing to resume or discard
+  the operation.*
 - **One that cannot be resumed** says why in a muted line (*It cannot be resumed: the date was changed after it began.*)
   and has no **Resume Operation**; one that cannot be discarded has no **Discard**. One that can be neither
   says *The date cannot be changed until this is fixed.* and offers **Skip**, which passes it for this run.

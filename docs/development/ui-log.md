@@ -22,7 +22,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 5 | words | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; waits for the owner's look |
+| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 6 | words, job | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; look 6: the date's data may be incomplete, in alpha.8; waits for the owner's look |
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
@@ -113,7 +113,13 @@ is new there, the owner's; it does what it does on the two other cards of the st
 the same name. The agent's: *Changes are not saved yet* is out, as the title says it; the line on changes partly saved
 stays for a stop while files were being moved. In alpha.7.
 
-On the same pictures, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
+**Look 6** (2026-12-30, job): *"i didnt think of the case of partial edit or inconsistent state. this should be mentioned
+too, especially if read only is selected"*. Found: PDFs may be moved away before the switch too, so *not saved yet* was not
+the whole truth in either case. The agent's: one line on the card for every case, in place of a line for one case only; an
+amber line on every screen while the change waits, not on that date alone, as Search, Stats and the summaries count it.
+In alpha.8.
+
+On the pictures of look 5, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
 nearly white (`#f5f4ef`, 12:1 on a card). Now `--text` is `#d6d4cb` (9:1) and `--text-muted` `#aeaca2`, a step under it so
 the two stay apart, on every screen; the light theme is as it was. The rule: dark theme text is a soft grey, never
 near white; what it costs is some sharpness on a dim screen.

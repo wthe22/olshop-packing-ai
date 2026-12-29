@@ -10,6 +10,7 @@
   import StartPrompt from "../lib/StartPrompt.svelte";
   import ReadOnlyPrompt from "../lib/ReadOnlyPrompt.svelte";
   import MigrationPrompt from "../lib/MigrationPrompt.svelte";
+  import UnfinishedNote from "../lib/UnfinishedNote.svelte";
   import UnfinishedPrompt from "../lib/UnfinishedPrompt.svelte";
   import DayScreen from "../lib/DayScreen.svelte";
   import SummaryScreen from "../lib/SummaryScreen.svelte";
@@ -115,6 +116,7 @@
       onTogglePanel={shell.togglePanel}
       onNavigate={shell.navigate}
     />
+    <UnfinishedNote />
     <div class="body">
       {#if shell.panelShown && shell.panel}
         <Panel
