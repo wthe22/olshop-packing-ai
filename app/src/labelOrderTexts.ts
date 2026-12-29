@@ -7,7 +7,7 @@ import type { FieldType } from "./fields";
 export const labelOrderTexts = {
   // The rule's own line, over its groups.
   head: "Label order",
-  hint: "The order inside each group PDF, unless the group has its own.",
+  hint: "The label order in each group PDF, unless the group has its own order.",
   // The first key's words and each next one's: "Sort by Total quantity", "Then by Product name".
   sortBy: "Sort by",
   thenBy: "Then by",

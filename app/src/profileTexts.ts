@@ -10,19 +10,19 @@ export const profileTexts = {
   enabled: "Enabled",
   disabled: "Disabled",
   enabledHint: "Labels are read with it.",
-  disabledHint: "Labels are read without it. Its logos are asked about again.",
+  disabledHint: "This profile is not used to read labels. Packing will ask about its logos again.",
   trackingIds: "Tracking IDs",
   trackingIdsHint: "Tried from the top. With Read after, the ID right after those words.",
   keywords: "Keywords",
   keywordsHint:
-    "Words that name the courier when the label has no image at its top. Type them exactly as printed.",
+    "Words that identify the courier when a label has no image at the top. Type them exactly as printed.",
   logos: "Logos",
   logosHint:
-    "The logos that name it. × forgets one: the next read asks about it again.",
+    "Logos that identify this courier. If you remove one, Packing will ask about it again.",
   delete: "Delete",
   askDelete: (courier: string, name: string): Question => ({
     title: `Delete ${courier} · ${name}?`,
-    body: "Its courier stays. The next read asks about its logos again.",
+    body: "The courier will not be deleted. Packing will ask about its logos again at the next read.",
     warning: true,
     ok: "Delete",
   }),

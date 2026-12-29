@@ -4,16 +4,14 @@
 
 Only the newest batch of a date can be changed — a later batch depends on the ones before it.
 
-- **Revert** — undo the last batch. It asks: "Revert batch 2? Throw away its printed labels.
-  Save a copy of its input PDFs?"
+- **Revert** — undo the last batch. It asks: "Revert batch 2? Input PDFs will be deleted from the data folder. Save a copy?"
   [Save] [Discard] [Cancel]. **Save** asks where to keep them; close that window to leave the batch as it
   is. The batch's input PDFs (the files it was read from, not its group PDFs or summaries) go into a new
   folder there, such as `2026-10-07 batch 2 reverted 14.05`, which the green line names; the app never reads
   them again, so keep or delete them as you like. The input PDFs leave the date's folder either way. Its
   orders count as not saved again, and the next batch takes its number and its input numbers. If a file is
   open in a PDF viewer, the app names the file to close and changes nothing.
-- **Amend** — "I fixed a sort rule, do the last batch again". It asks: "Amend batch 2? After saving,
-  print it again and throw away the old labels." [Amend] [Cancel]. The batch's own label files are
+- **Amend** — "I fixed a sort rule, do the last batch again". It asks: "Amend batch 2? Editing the current batch will create new labels. The current labels will be lost. Continue?" [Amend] [Cancel]. The batch's own label files are
   read again from the date's folder, with the sort rule of that name as it is now (or as it was
   saved, when no rule has that name any more), the same copies of repeated orders kept, and the **Sort**
   screen opens titled *Amend batch 2*; **Save batch** writes it again. Print it again after saving.

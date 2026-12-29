@@ -13,7 +13,7 @@
   }: {
     mark: string;
     problem: boolean;
-    // Why the finding is solved: a Fix put it right, or its file was taken off; `null` while it holds.
+    // Why the finding is solved: a Fix put it right, or its file was removed; `null` while it holds.
     solved?: "fixed" | "taken_off" | null;
     onGo?: (() => void) | null;
   } = $props();

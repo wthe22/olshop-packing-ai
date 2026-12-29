@@ -63,7 +63,7 @@ impl fmt::Display for BatchError {
             BatchError::NoOrders => f.write_str("No order is left to save."),
             BatchError::Unreadable { files } => write!(
                 f,
-                "{} cannot be read as a PDF. Take it off to read the labels.",
+                "{} cannot be read as a PDF. Remove it to read the labels.",
                 files.join(", ")
             ),
             BatchError::FileChanged { file } => write!(

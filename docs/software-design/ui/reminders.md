@@ -74,8 +74,7 @@ in view as the page scrolls. In a small window the columns stand closer.
   then the ones not found, the newest made first, then the newest date; *Notes* with the oldest; *Order* with
   the lowest. The page opens sorted by *Label*.
 - A wrong **Order ID** is deleted and added again.
-- **Delete** asks "Delete the reminder for `<Order ID>`?" — "Its notes go with it. Saved labels are not
-  changed." [Delete] [Cancel]. Only the owner takes a reminder off the list.
+- **Delete** asks "Delete the reminder for `<Order ID>`?" — "Notes will be deleted." [Delete] [Cancel]. Only the owner takes a reminder off the list.
 - **Several at once**: each line has a tick, the heads one for all, and **Shift** ticks the lines between. While
   some are ticked *2 selected* with a **Delete** stands beside the line that counts, away from the lines' own,
   which asks once: "Delete 2 reminders?"

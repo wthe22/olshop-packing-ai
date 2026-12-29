@@ -22,7 +22,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 2 | words | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut to what to do, in alpha.4, 2026-12-29; waits for the owner's look |
+| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 4 | words | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; waits for the owner's look |
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
@@ -92,6 +92,17 @@ how the program works, and what the owner has to do came last. All words are the
   ([D-APP-51](../software-design/decisions/versions.md)); a file that cannot be read says only what to do, as its mark
   says what is wrong.
 - **The rule** is in [Words](ui-rules.md#words): *Would someone tired read it?*
+
+**Look 3** (2026-12-29, words): *"use proper english. your wordings are still bad"*, with the owner's own words for
+**Revert**, **Amend**, **Fix** and **Delete All PDFs**. The fault: look 2 cut the texts to fragments (*Take it off.*, *Open
+or Print makes a deleted PDF again.*). The four are the owner's, with articles added and *infos* as *info*. The agent's:
+the other texts of look 2 as whole sentences; *remove* for *take off*; **Delete Output PDFs** worded like its twin.
+
+**Look 4** (2026-12-30, words): the owner's words for copies that differ (*"to prevent doubles/duplicate/???"*: *duplicate
+orders*), an account deleted, a reminder deleted, and a change that did not finish (*"i think i have never seen it"*);
+*Used in batch 2* as proposed. Asked *"is it really only summary tho?"*: no, Search and Stats too, so all three are named.
+The agent's: *Changes are only partly saved* once files were being moved, as *not saved yet* is wrong there; the
+same pattern for the pages to reprint and the data folder. In alpha.5.
 
 ## The save, and changes not saved
 

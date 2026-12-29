@@ -67,7 +67,8 @@ the two cards under the list:
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ Which copies of these 2 orders are saved?                                              │
-│ Check the order in the seller centre, then pick the right copy.                        │
+│ Order data differ. Check them and choose which one to save to prevent duplicate        │
+│ orders.                                                                                │
 │ 580000000000000042   Differs: the tracking ID                                          │
 │   ( ) File 1 p. 5     J&T Express   JY0000001234                                       │
 │   ( ) File 2 p. 3     SPX           SPXID000000000042                                  │

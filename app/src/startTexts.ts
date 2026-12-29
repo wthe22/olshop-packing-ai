@@ -71,31 +71,31 @@ export const startTexts = {
     progress: (done: number, all: number) => `Migrating dates: ${done} of ${all}`,
   },
   unfinished: {
-    // The card's title: "Saving batch 5 of Mon, 23 Nov 2026 did not finish".
-    title: (what: string) => `${what} did not finish`,
+    // The card's title: "Unexpected error occurred while saving batch 5 of Mon, 23 Nov 2026".
+    title: (what: string) => `Unexpected error occurred while ${what}`,
     // What the change was doing, by the operation `operation.toml` names.
     what: (operation: string | null, day: string, batch: number | null, file: string | null) => {
       switch (operation) {
         case "save":
-          return `Saving batch ${batch} of ${day}`;
+          return `saving batch ${batch} of ${day}`;
         case "amend":
-          return `Amending batch ${batch} of ${day}`;
+          return `amending batch ${batch} of ${day}`;
         case "undo":
-          return `Reverting batch ${batch} of ${day}`;
+          return `reverting batch ${batch} of ${day}`;
         case "make_again":
-          return `Making ${file ?? "a PDF"} of ${day} again`;
+          return `creating ${file ?? "a PDF"} of ${day} again`;
         case "mark":
-          return `A mark on ${day}`;
+          return `marking a PDF of ${day}`;
         case "fix":
-          return `Fixing ${day}`;
+          return `fixing ${day}`;
         case "migrate":
-          return `Migrating ${day}`;
+          return `migrating ${day}`;
         default:
-          return `A change of ${day}`;
+          return `changing ${day}`;
       }
     },
-    before: "The date is as it was before.",
-    after: "Discard puts the date back as it was before.",
+    before: "Changes are not saved yet.",
+    after: "Changes are only partly saved. Discard will restore the date to its previous state.",
     cannotResume: (why: string) => `It cannot be resumed: ${why}.`,
     cannotDiscard: (why: string) => `It cannot be discarded: ${why}.`,
     // Neither is possible: the date waits, and the card can only be passed.
@@ -119,7 +119,7 @@ export const startTexts = {
     more: (count: number) => (count === 1 ? "1 more change did not finish." : `${count} more changes did not finish.`),
   },
   title: "The data folder cannot be opened",
-  explain: "Open read-only to look at everything and change nothing.",
+  explain: "Open it as read-only to view the data without changing it.",
   readOnly: "Open read-only",
   // The title bar's mark and the Day screen's line in read-only mode.
   pill: "Read-only",

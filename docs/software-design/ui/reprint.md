@@ -77,7 +77,7 @@ looks at it and adds it; presses **Print**, looks at the paper, takes off what c
   | *13-6* | *13-6 runs backwards: type 6-13.* |
   | *9, 9*, or *7, 5-* | *Page 9 is typed twice.* |
   | *7*, while *7* is a chip | *Page 7 is already in the list.* |
-  | *12*, while *11–12* is a chip | *Page 12 is already in 11–12: take that off first.* |
+  | *12*, while *11–12* is a chip | *Page 12 is already in 11–12: remove that first.* |
 
 - **Print** makes one PDF of every page in the list, in page order, and opens the print preview over it, as the
   Day screen's **Print** does. What is still in the box is added first; when it is wrong, nothing is printed. A
@@ -92,8 +92,8 @@ looks at it and adds it; presses **Print**, looks at the paper, takes off what c
 - The foot counts what **Print** prints, the box's pages too, *6 pages to reprint*, and at the end *No pages to
   reprint*.
 - **Leaving**, by the page's **×**, `Esc`, a click beside it or another PDF of the list, asks while a page is
-  left, the box's pages too: "Discard the pages to reprint?" — "6 pages of 2-A are still to reprint. The list is
-  not kept." [Discard] [Cancel].
+  left, the box's pages too: "Discard the pages to reprint?" — "6 pages of 2-A have not been reprinted yet. The list
+  will be lost." [Discard] [Cancel].
 - **Nothing is kept.** The list is gone when the page closes, no file of the date is written, and neither the
   *Sent* mark nor the **Printed** tick changes: the owner ticks **Printed** on the Day screen once the group is
   done.

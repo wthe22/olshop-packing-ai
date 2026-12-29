@@ -51,13 +51,13 @@ export const remindersTexts = {
   deleteOne: (orderId: string) => `Delete ${orderId}`,
   askDelete: (orderId: string): Question => ({
     title: `Delete the reminder for ${orderId}?`,
-    body: "Its notes go with it. Saved labels are not changed.",
+    body: "Notes will be deleted.",
     warning: true,
     ok: "Delete",
   }),
   askDeleteMany: (lines: number): Question => ({
     title: `Delete ${lines} reminders?`,
-    body: "Their notes go with them. Saved labels are not changed.",
+    body: "Notes will be deleted.",
     warning: true,
     ok: "Delete",
   }),

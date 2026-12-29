@@ -61,10 +61,10 @@ export const reprintTexts = {
   typedTwice: (page: number) => `Page ${page} is typed twice.`,
   listed: (page: number) => `Page ${page} is already in the list.`,
   inRange: (page: number, first: number, last: number) =>
-    `Page ${page} is already in ${range(first, last)}: take that off first.`,
+    `Page ${page} is already in ${range(first, last)}: remove that first.`,
   askDiscard: (n: number, code: string): Question => ({
     title: "Discard the pages to reprint?",
-    body: `${pageCount(n)} of ${code} ${n === 1 ? "is" : "are"} still to reprint. The list is not kept.`,
+    body: `${pageCount(n)} of ${code} ${n === 1 ? "has" : "have"} not been reprinted yet. The list will be lost.`,
     warning: true,
     ok: "Discard",
   }),

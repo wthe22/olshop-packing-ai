@@ -53,7 +53,7 @@ const button = (name) => screen.queryByRole("button", { name });
 test("it names what was doing and where it stopped, the details closed", () => {
   draw();
   const day = formatDay("2026-11-23");
-  assert.ok(screen.getByText(`Saving batch 5 of ${day} did not finish`));
+  assert.ok(screen.getByText(`Unexpected error occurred while saving batch 5 of ${day}`));
   assert.ok(screen.getByText(words.before));
   const details = button(words.details);
   assert.equal(details.getAttribute("aria-expanded"), "false");

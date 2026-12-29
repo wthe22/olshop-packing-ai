@@ -55,15 +55,13 @@ make one. It is viewed or edited as Parse rules' couriers are ([D-UI-44](../deci
 - **A name** changed says *Its saved orders move with it.* under it. An empty name or another account's says so
   under its box and keeps **Save** off.
 - **Shops**: **×** takes one off, **+ Add shop** adds a box; an empty box is left out. A shop listed twice, or by
-  another account (spaces and case ignored), is told under its box (*Toko Beta lists this shop: take it off
-  there first.*) and keeps **Save** off ([accounts › Names](../app/accounts.md#names)). A shop goes to another account by taking it off one and typing
+  another account (spaces and case ignored), is told under its box (*Toko Beta lists this shop: remove it there first.*) and keeps **Save** off ([accounts › Names](../app/accounts.md#names)). A shop goes to another account by taking it off one and typing
   it in the other, one **Save** each.
 - **The foot**, Parse rules' ([its forms' foot](parse-rules.md)): **Delete** at the left for an account that is
   written, *Unsaved changes* (or the first wrong box, which may be out of sight), **Reset** (the boxes back as
   the file has them) and **Save**, which writes this account alone and keeps its form open. **View** or Esc
   brings the table back.
-- **Delete** asks first: "Delete account Toko Beta?" — "Its shops are asked about again at the next read. Its
-  saved orders go under No account." [Delete] [Cancel]; Cancel writes nothing. Then the first account opens.
+- **Delete** asks first: "Delete account Toko Beta?" — "All shops in this account will be marked as No account in Search, Stats and summaries. Order data is not affected." [Delete] [Cancel]; Cancel writes nothing. Then the first account opens.
 - An account another copy of the app changed meanwhile, and this page did not, keeps that change.
 
 ## Item names

@@ -116,8 +116,23 @@ for every screen, never copied into one.
     **Amend**: "too long. people need to think what this is. if they are sleepy or tired they will just skip";
     "many ai text are like this. do user need to read that much? maybe yes, but users dont want to"). Before:
     *Its labels are read again with the sort rule main. After saving, throw away its printed labels and print
-    its PDFs again.* After: *After saving, print it again and throw away the old labels.* What it costs is the
-    detail; what cannot be undone, or would be lost, always stays.
+    its PDFs again.* After, the owner's own: *Editing the current batch will create new labels. The current labels
+    will be lost. Continue?* What it costs is the detail; what would be lost always stays.
+  - **Is it written like the owner's own texts?** An agent's first wording is usually bad (the owner's words: "use
+    proper english. your wordings are still bad"; "learn from these words"). Start from these, for a question
+    before something that changes or deletes data:
+
+    | Before | The owner's text |
+    |---|---|
+    | **Revert** | *Input PDFs will be deleted from the data folder. Save a copy?* |
+    | **Amend** | *Editing the current batch will create new labels. The current labels will be lost. Continue?* |
+    | **Fix** | *PDF info will be updated. Output PDFs will stay the same. Note: This may also break existing info.* |
+    | **Delete All PDFs** | *All PDFs will be deleted. Order data and summary will stay. If the data contains errors, it can no longer be fixed automatically. Continue?* |
+
+    What they share: know the scenario first, and ask when it is not clear. Each sentence names a thing and what
+    will happen to it (*Input PDFs will be deleted*), never *its*, *it* or *these* for a thing not named yet. The
+    order is what changes, what stays, what is lost or at risk, then a short question. Whole sentences, common
+    words, no fragments, no chores for the owner's hands (*throw away*).
   - **Does the screen need explaining?** Then look first at whether the thing stands in the wrong place.
 - Every text the owner reads is in a texts module of `app/src/` (`texts.ts`, or its area's module such as
   `searchTexts.ts`); no screen text is written in a component. A new area's texts get their own module,

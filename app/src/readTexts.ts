@@ -16,16 +16,16 @@ export const readTexts = {
   },
   // What to do, under the mark when it is opened.
   help: {
-    not_pdf: "Take it off.",
+    not_pdf: "Remove this file.",
     locked: "Open it in a PDF reader, save a copy without the password, and add that copy.",
     damaged: "It may be damaged or still downloading. Download it again.",
-    same_file: "Take one off.",
-    used_in: "Already saved. Take it off.",
+    same_file: "Remove one of them.",
+    used_in: (batch: number) => `This file was already saved in batch ${batch}. Remove it to continue.`,
   },
   // The line under the list while a file cannot be read; *Read labels* is grey.
   blocked: (files: number) =>
-    `${count(files, "file", "files")} cannot be read. Take ${files === 1 ? "it" : "them"} off to read the labels.`,
-  readBlocked: "Take off the files marked in red first",
+    `${count(files, "file", "files")} cannot be read. Remove ${files === 1 ? "it" : "them"} to read the labels.`,
+  readBlocked: "Remove the files marked in red first",
   // Dropped files that are no PDF: they are not listed.
   notAdded: (names: string[]) => `Not a PDF, not added: ${names.join(", ")}`,
   // A read that stopped for something about no one file.

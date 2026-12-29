@@ -25,7 +25,7 @@ const CELLS: Record<Difference, string> = {
 export const repeatsTexts = {
   // The pick of the orders whose copies differ.
   changedHelp:
-    "Check the order in the seller centre, then pick the right copy.",
+    "Order data differ. Check them and choose which one to save to prevent duplicate orders.",
   difference: (what: Difference) => `Differs: ${DIFFERS[what]}`,
   // A changed order that a batch of the date saved: its legend, and the choice that leaves it so.
   savedIn: (batch: number) => `Saved in batch ${batch}`,

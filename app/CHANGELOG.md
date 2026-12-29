@@ -45,6 +45,11 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.5 — 2026-12-30
+
+### Whole app
+- [Improved] Questions say what will change, what stays and what is lost
+
 ## 0.13.0-alpha.4 — 2026-12-29
 
 ### Day screen

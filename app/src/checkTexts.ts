@@ -124,7 +124,7 @@ export const checkTexts = {
   // **Fix** and **Fix all** ask first; `day` is the date when there is one.
   askFix: (dates: number, day: string): Question => ({
     title: `Fix ${dates === 1 ? day : count(dates, "date", "dates")}?`,
-    body: "The saved orders are corrected to match their labels. The PDFs stay as they are.",
+    body: "PDF info will be updated. Output PDFs will stay the same. Note: This may also break existing info.",
     ok: "Fix",
   }),
   // The dialog while dates are fixed.

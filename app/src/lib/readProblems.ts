@@ -24,7 +24,7 @@ function fileMarks(file: FileCheck, at: number, listed: FileCheck[], number: (pa
   if (first >= 0 && first < at) {
     marks.push({ name: words.mark.same_file(number(listed[first].path)), help: words.help.same_file, blocks: true });
   } else if (file.used_in_batch !== null) {
-    marks.push({ name: words.mark.used_in(file.used_in_batch), help: words.help.used_in, blocks: true });
+    marks.push({ name: words.mark.used_in(file.used_in_batch), help: words.help.used_in(file.used_in_batch), blocks: true });
   }
   return marks;
 }
@@ -50,7 +50,7 @@ export function marksByFile(
       if (!listed.some((file) => file.path === problem.other)) continue;
       add(problem.path, { name: words.mark.same_file(number(problem.other)), help: words.help.same_file, blocks: true });
     } else if (problem.kind === "used_in") {
-      add(problem.path, { name: words.mark.used_in(problem.batch), help: words.help.used_in, blocks: true });
+      add(problem.path, { name: words.mark.used_in(problem.batch), help: words.help.used_in(problem.batch), blocks: true });
     } else {
       add(problem.path, { name: words.mark[problem.kind], help: words.help[problem.kind], blocks: true });
     }

@@ -12,7 +12,7 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 │  1  10-07_11-02-10_Shipping label+Packing slip_1.pdf 200 pages downloaded 11:02 [Open] [×] │
 │  2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  57 pages downloaded 11:02 [Open] [×] │
 │  3  labels (1).pdf  Same file as file 2 ▸          57 pages downloaded 11:02    [Open] [×] │
-│  1 file cannot be read. Take it off to read the labels.                                    │
+│  1 file cannot be read. Remove it to read the labels.                                      │
 │  Selected: 3 files · 314 pages            [ ] Check the 7 dates before  [ Read labels ]    │
 └────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -28,7 +28,7 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
   ([D-APP-59](../decisions/app.md)): *Not a PDF*, *Password protected*, *Damaged PDF*, *Same file as file 2*
   (the same bytes under another path) or *Used in batch 2* (an input of a live batch of this date; on an
   amend's selection page the batch being redone is never named so). A line under the list counts them, *1
-  file cannot be read. Take it off to read the labels.*, and **Read labels** is grey, its tooltip saying
+  file cannot be read. Remove it to read the labels.*, and **Read labels** is grey, its tooltip saying
   why. **×** takes a file off the list, and with it only what was about that file
   ([D-UI-33](../decisions/ui-screens.md)).
 - **Open** on a file's row shows the file in the app's own viewer at its first page
@@ -387,7 +387,7 @@ shop in a box and one list ([D-APP-37](../decisions/accounts.md)), the label pag
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
 │  Which account are these orders for?                                                 │
-│  ┌────────────┐  Each shop is asked about once: its account is remembered.            │
+│  ┌────────────┐  Packing will remember the account of each shop.                      │
 │  │ the label  │                                                                      │
 │  │ page of    │  ──────────────────────────────────────────────────────────────────  │
 │  │ the row    │ ▌[Toko Gamma                 ]  12 orders  [New account          ▾]  │

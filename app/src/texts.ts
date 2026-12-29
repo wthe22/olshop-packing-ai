@@ -111,7 +111,7 @@ export const texts = {
 
   shops: {
     title: (orders: number) => (orders === 1 ? "Which account is this order for?" : "Which account are these orders for?"),
-    intro: "Each shop is asked about once: its account is remembered.",
+    intro: "Packing will remember the account of each shop.",
     // The shop's box, its name for a screen reader, and the name read under it once it is changed.
     shop: "Shop",
     shopOf: (read: string) => `Shop read as ${read}`,

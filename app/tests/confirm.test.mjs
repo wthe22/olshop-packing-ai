@@ -32,7 +32,7 @@ test("a revert asks whether to save its PDFs or discard them", async () => {
   const question = texts.day.askRevert(2);
   assert.deepEqual(question, {
     title: "Revert batch 2?",
-    body: "Throw away its printed labels. Save a copy of its input PDFs?",
+    body: "Input PDFs will be deleted from the data folder. Save a copy?",
     warning: true,
     ok: "Save",
     other: "Discard",

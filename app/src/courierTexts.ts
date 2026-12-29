@@ -28,7 +28,7 @@ export const courierTexts = {
     body:
       profiles === 0
         ? `Orders saved with it show ${code} instead of its name.`
-        : `Its ${count(profiles, "label profile", "label profiles")} go too. Orders saved with it show ${code} instead of its name.`,
+        : `Its ${count(profiles, "label profile", "label profiles")} will also be deleted. Orders saved with it show ${code} instead of its name.`,
     warning: true,
     ok: "Delete",
   }),

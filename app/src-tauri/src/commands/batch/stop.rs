@@ -116,7 +116,7 @@ impl ReadStop {
         }
         (!problems.is_empty()).then(|| Self {
             message: format!(
-                "{} chosen files cannot be read: take them off.",
+                "{} chosen files cannot be read. Remove them.",
                 problems.len()
             ),
             problems,

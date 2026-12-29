@@ -30,11 +30,11 @@ export const shopsPageTexts = {
   noName: "An account needs a name.",
   nameTaken: "Another account has this name.",
   twice: "This shop is listed twice.",
-  other: (account: string) => `${account} lists this shop: take it off there first.`,
+  other: (account: string) => `${account} lists this shop: remove it there first.`,
   // **Delete**, before anything is written.
   askDelete: (name: string): Question => ({
     title: `Delete account ${name}?`,
-    body: "Its shops are asked about again at the next read. Its saved orders go under No account.",
+    body: "All shops in this account will be marked as No account in Search, Stats and summaries. Order data is not affected.",
     warning: true,
     ok: "Delete",
   }),

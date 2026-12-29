@@ -27,12 +27,8 @@ export const archiveTexts = {
     facts: [range, `${count(pdfs, "PDF", "PDFs")}, ${size}`],
     body:
       what === "all"
-        ? "The orders stay in Search and the summaries."
-        : "The orders and the input PDFs stay.",
-    note:
-      what === "all"
-        ? "This cannot be undone. These dates can no longer be printed or changed."
-        : "Open or Print makes a deleted PDF again.",
+        ? "All PDFs will be deleted. Order data and summary will stay. If the data contains errors, it can no longer be fixed automatically. Continue?"
+        : "Output PDFs will be deleted. They will be created again when you open or print them. Continue?",
     warning: true,
     ok: "Delete",
   }),
@@ -69,7 +65,7 @@ export const archiveTexts = {
   // happens and what stays.
   olderThan: "Delete output PDFs of dates older than",
   days: "days",
-  autoHint: "Done each time Packing starts. Open or Print makes a deleted PDF again.",
+  autoHint: "Runs each time Packing starts. Deleted PDFs will be created again when you open or print them.",
   off: "Off",
   on: "On",
 } as const;

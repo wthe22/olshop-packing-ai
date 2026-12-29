@@ -145,7 +145,7 @@ under the list.
   ([D-UI-48](../decisions/ui-screens.md)). The courier goes after the others in the file; its profiles are
   added on Label profiles, a courier's **+**.
 - **Delete**, only for a courier that is written, asks *Delete Grab?* — *Orders saved with it show grab
-  instead of its name.* (with *Its 2 label profiles go too.* first when it has any) [Delete] [Cancel], then
+  instead of its name.* (with *Its 2 label profiles will also be deleted.* first when it has any) [Delete] [Cancel], then
   takes the courier and its profiles out of the file. It is grey while a sort rule picks the courier
   (`courier equals`), with *Sort rule harian picks it* as its tooltip.
 - **Save** writes the name; its code stays, so saved orders and sort rules keep it. A new courier stays
@@ -184,7 +184,7 @@ Whether the profile is read stands on top, apart from what it reads, as a Sort r
 - **Tracking IDs**: the [rule rows](#rule-rows), **Read after** empty: anywhere on the label.
 - **Keywords**: words that name the courier on a label with no image at its top at all (no logo and no
   shop strip: a strip counts as an image), each matched whole and as written, a box each, **×** and
-  **+ Add**. The hint says so: *Words that name the courier when the label has no image at its top. Type
+  **+ Add**. The hint says so: *Words that identify the courier when a label has no image at the top. Type
   them exactly as printed.*
 - **Logos**: a row each, under heads **Hash** (monospaced) and **Description**, **×** to forget one (the
   next read asks about it again) and **+ Add** for another, typed or pasted by its hash; shown even with
@@ -197,14 +197,12 @@ Whether the profile is read stands on top, apart from what it reads, as a Sort r
   changes are asked about first; a row whose hash is not one has it grey. Two couriers' profiles that are on
   cannot hold one hash: it is refused over the foot until the other lets it go; one that is off holds it
   freely. The hash is shown only here, never in the viewed table.
-- **Delete**, only for a profile that is written, asks *Delete Gojek · Default?* — *Its courier stays. The
-  next read asks about its logos again.* [Delete] [Cancel].
+- **Delete**, only for a profile that is written, asks *Delete Gojek · Default?* — *The courier will not be deleted. Packing will ask about its logos again at the next read.* [Delete] [Cancel].
 
 ## Not couriers
 
 The images answered *Not a courier* (a buying channel's strip), opened from the end of the list beside the
-profile form, titled *Not couriers*: *Images on labels that are no courier's logo. × forgets one: the next
-read asks about it again.*, then the same logo rows as a profile's (**Hash**, **Description**,
+profile form, titled *Not couriers*: *Images on labels that are not courier logos. If you remove one, Packing will ask about it again.*, then the same logo rows as a profile's (**Hash**, **Description**,
 **×**, **+ Add**, **Move to** listing the profiles that are on) and the foot band with **Reset** and
 **Save**. Saved empty, every one is forgotten. A hash a courier's profile that is on holds is refused over
 the foot.

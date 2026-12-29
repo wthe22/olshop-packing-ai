@@ -57,15 +57,15 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
 │ │ 24–26 Nov, 1 Dec 2026                                         │ │
 │ │ 78 PDFs, 42 MB                                                │ │
 │ └───────────────────────────────────────────────────────────────┘ │
-│ The orders and the input PDFs stay.                               │
-│ Open or Print makes a deleted PDF again.                          │
+│ Output PDFs will be deleted. They will be created again when you  │
+│ open or print them. Continue?                                     │
 │                                             [Delete]  [Cancel]    │
 └───────────────────────────────────────────────────────────────────┘
 ```
 
-  The lines above are for **Delete Output PDFs** (title *Permanently delete output PDFs of 3 dates?*). For
-  **Delete All PDFs** they read *The orders stay in Search and the summaries.* and *This cannot be undone. These
-  dates can no longer be printed or changed.* The output-PDFs question is asked when Settings' number is turned on or changed and
-  would delete output PDFs now. While it runs, a progress dialog (*2 of 3*); a file that could not be deleted is
+  The line above is for **Delete Output PDFs** (title *Permanently delete output PDFs of 3 dates?*). For
+  **Delete All PDFs** it reads *All PDFs will be deleted. Order data and summary will stay. If the data
+  contains errors, it can no longer be fixed automatically. Continue?* The output-PDFs question is asked when
+  Settings' number is turned on or changed and would delete output PDFs now. While it runs, a progress dialog (*2 of 3*); a file that could not be deleted is
   named after it.
 - In read-only mode the page shows the dates and sizes only: no ticks, no foot.

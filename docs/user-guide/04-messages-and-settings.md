@@ -8,8 +8,8 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | Message | What to do |
 |---|---|
 | **Not a PDF**, **Password protected**, **Damaged PDF** on a file | Click the mark: it says what to do. Take the file off to read the others. |
-| **Same file as file `<f>`** | Take one off. |
-| **Used in batch `<b>`** | Already saved. Take it off. |
+| **Same file as file `<f>`** | Remove one of them. |
+| **Used in batch `<b>`** | This file was already saved in batch `<b>`. Remove it to continue. |
 | **parser.toml has a mistake** | Fix the line it names (**Show** opens the folder), then read again. |
 | **parser.toml 1.0 could not be migrated** | The file is from an older version (v0.10.0-alpha.15 or before) and its new form fails the check named after it. Rename `parser.toml` (**Show** opens its folder), for example to `parser-old.toml`, and start Packing again: it writes a new one, and logos you named before are asked about again. |
 | **`<n>` orders have no packing list** | You downloaded plain labels: those orders go to the rest group with no items. Download again with **Shipping label + Packing slip** if you need them sorted. |
@@ -21,7 +21,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Packing list total differs** | Check that order when you pack it. |
 | **`<file>` is open in another program.** | Close the PDF viewer, then press the button again. |
 | **The data folder cannot be opened** | It cannot be written, or `parser.toml`, `config.toml` or `app.toml` has an error (its line and column are named). **Open read-only** to look at the data; fix the cause, then start Packing again ([When the data folder cannot be opened](01-setup.md#when-the-data-folder-cannot-be-opened)). |
-| **Saving batch `<n>` of `<date>` did not finish** (or another change) | Packing stopped in the middle: **Resume** finishes it, **Discard** puts the date back ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |
+| **Unexpected error occurred while saving batch `<n>` of `<date>`** (or another change) | Packing stopped in the middle: **Resume** finishes it, **Discard** puts the date back ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |
 | **Some dates are in an older format** | Dates saved by an older Packing: **Migrate** brings them up to date, or **Open read-only** to look at them as they are ([When some dates are in an older format](01-setup.md#when-some-dates-are-in-an-older-format)). *The parse rules are in an older format* and *Some files are in an older format* ask the same about `parser.toml`, the old file kept as `parser 1.0.toml`. |
 | **Sort rule `<name>` has an error** | Fix the rule in **Sort rules**. |
 | **Another copy of Packing is still saving to the data folder** | Another PC is saving a big batch: try again in a moment. |

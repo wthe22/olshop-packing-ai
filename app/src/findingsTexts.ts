@@ -15,7 +15,7 @@ interface FindingWords {
 }
 
 // Why a finding is solved, on its mark's hover.
-const SOLVED = { fixed: ": fixed, read again", taken_off: ": its file was taken off" };
+const SOLVED = { fixed: ": fixed, read again", taken_off: ": its file was removed" };
 
 const orders = (n: number) => (n === 1 ? "order" : "orders");
 const pages = (n: number) => (n === 1 ? "page" : "pages");
@@ -36,11 +36,11 @@ export const findingsTexts = {
   // Under the list while files added since the read are listed, and on the buttons that wait.
   unread: (n: number) => `${count(n, "file", "files")} not read. Read labels to go on.`,
   unreadTitle: (n: number) => `${count(n, "file", "files")} not read. Read labels first.`,
-  // A finding's mark on hover: "Problem P1", "Warning W2: its file was taken off".
+  // A finding's mark on hover: "Problem P1", "Warning W2: its file was removed".
   markTitle: (mark: string, problem: boolean, solved: "fixed" | "taken_off" | null) =>
     `${problem ? "Problem" : "Warning"} ${mark}${solved === null ? "" : SOLVED[solved]}`,
   // A file a finding names, taken off since the read, on hover.
-  takenOff: (name: string) => `${name} (taken off)`,
+  takenOff: (name: string) => `${name} (removed)`,
   // A finding's words: "2 pages with no Order ID", "1 order repeated: the copy in file 2 left out".
   finding: ({ kind, count: n, batches, left }: FindingWords) => {
     if (kind !== "repeats" && kind !== "same_orders") return `${n} ${findingsTexts.row[kind](n, batches)}`;

@@ -85,7 +85,7 @@ export const dayTexts = {
   notInFolder: (file: string) => `${file} is not in the folder: Open and Print make it again.`,
   missing: "⚠ missing",
   missingTitle: (file: string) =>
-    `${file} cannot be made again: an input PDF it needs is missing.`,
+    `${file} cannot be created again because one of its input PDFs is missing.`,
   deleted: "PDF deleted",
   ...dayFilesTexts,
   restoreFailed: (file: string, errors: string[]) =>
@@ -112,18 +112,18 @@ export const dayTexts = {
   // *Amend* and *Revert*, on the newest batch only.
   amend: "Amend",
   revert: "Revert",
-  // The questions before *Revert* and *Amend*: what to do with the printed labels, and nothing on how
-  // it works. A revert keeps a copy of the batch's input PDFs in a folder the owner picks, or none.
+  // The questions before *Revert* and *Amend*, in the owner's words: what is lost, then the question.
+  // A revert keeps a copy of the batch's input PDFs in a folder the owner picks, or none.
   askRevert: (n: number): Choice => ({
     title: `Revert batch ${n}?`,
-    body: "Throw away its printed labels. Save a copy of its input PDFs?",
+    body: "Input PDFs will be deleted from the data folder. Save a copy?",
     warning: true,
     ok: "Save",
     other: "Discard",
   }),
   askAmend: (n: number): Question => ({
     title: `Amend batch ${n}?`,
-    body: "After saving, print it again and throw away the old labels.",
+    body: "Editing the current batch will create new labels. The current labels will be lost. Continue?",
     ok: "Amend",
   }),
   // While *Amend* reads the batch's own label files again (the
