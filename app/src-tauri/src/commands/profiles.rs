@@ -99,7 +99,7 @@ fn written(
 }
 
 /// A profile added after the others.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn profile_add(
     state: State<'_, AppState>,
     edit: ProfileView,
@@ -111,7 +111,7 @@ pub fn profile_add(
 }
 
 /// The profile `name` of the courier with the code `courier`, as its form leaves it.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn profile_change(
     state: State<'_, AppState>,
     courier: String,
@@ -127,7 +127,7 @@ pub fn profile_change(
 
 /// The logo `hash` moved, with its note, to the profile or the images that are not couriers `to`
 /// names (the logo question's answers).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn logo_move(
     state: State<'_, AppState>,
     hash: String,
@@ -148,7 +148,7 @@ pub fn logo_move(
 
 /// The profile `name` of the courier with the code `courier` taken out of the file; its courier
 /// stays.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn profile_delete(
     state: State<'_, AppState>,
     courier: String,

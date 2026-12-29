@@ -7,7 +7,7 @@
   // `onResult`, while the file list keeps showing the read until *Read labels*. **Skip** and *I don't
   // know* show the next step, the last one ending the fix; **Close** and Esc end it. While a label
   // profile is off, a logo, a courier and a tracking ID question offer to try those.
-  import { onMount, untrack } from "svelte";
+  import { onDestroy, onMount, untrack } from "svelte";
   import * as batch from "./api/batch";
   import { addCourier, setCourierForm, type NewCourier } from "./api/couriers";
   import { newCourierProfile, profilesOn } from "./api/parseRules";
@@ -60,8 +60,15 @@
     step = steps.current;
     place = steps.place;
     latest = steps.latest;
-    if (step === null) onClose();
+    if (step === null) close();
   }
+
+  // An answer that comes after the fix was closed closes no other.
+  let gone = false;
+  onDestroy(() => (gone = true));
+  const close = () => {
+    if (!gone) onClose();
+  };
 
   function take(next: batch.ReadResult) {
     couriers = next.couriers;
@@ -173,7 +180,7 @@
   async function saveShops(answer: batch.ShopAnswer): Promise<string | null> {
     try {
       onResult(await batch.answerShop(answer));
-      onClose();
+      close();
       return null;
     } catch (e) {
       return String(e);

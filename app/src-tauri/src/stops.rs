@@ -24,23 +24,26 @@ impl Stops {
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
-    use std::sync::Arc;
-    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::atomic::Ordering;
 
     use crate::AppState;
 
     #[test]
-    fn a_summary_read_stops_the_one_before_and_cancel_stops_a_read_of_labels() {
+    fn a_run_stops_the_one_before_and_each_job_has_a_stop_of_its_own() {
         let state = AppState::new(PathBuf::new());
         let first = state.range_stop().start();
         let second = state.range_stop().start();
         assert!(first.load(Ordering::Relaxed));
         assert!(!second.load(Ordering::Relaxed));
 
-        state.request_cancel();
-        let reading = Arc::new(AtomicBool::new(false));
-        state.set_cancel(reading.clone());
-        state.request_cancel();
+        let (reading, checking) = (state.read_stop().start(), state.check_stop().start());
+        state.check_stop().stop();
+        assert!(checking.load(Ordering::Relaxed));
+        assert!(
+            !reading.load(Ordering::Relaxed),
+            "Check data's Stop is its own"
+        );
+        state.clear_draft();
         assert!(reading.load(Ordering::Relaxed));
     }
 }

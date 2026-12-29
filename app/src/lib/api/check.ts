@@ -69,6 +69,9 @@ export type DateCheck = Found & { problems: Problem[]; old_format: string | null
 // come as the `check-step` event (`onCheckStep`).
 export const checkDate = (day: string): Promise<DateCheck> => invoke("check_date", { day });
 
+// **Stop**, or the page closed: the date being read ends at the next page.
+export const cancelCheck = (): Promise<void> => invoke("cancel_check");
+
 // What **Fix** of a date did: the values its labels give written, or why the files written do not
 // read (nothing kept).
 export interface FixResult {

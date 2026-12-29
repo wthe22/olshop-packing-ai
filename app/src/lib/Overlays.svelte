@@ -50,15 +50,15 @@
   </Overlay>
 {:else if shell.overlay === "shops"}
   <Overlay title={texts.shopsPage.title} width="52rem" onClose={close}>
-    <ShopsScreen onSaved={() => void Promise.all([shell.refreshPlan(), shell.refreshOverview()])} />
+    <ShopsScreen onSaved={() => void Promise.all([shell.batch.refreshPlan(), shell.refreshOverview()])} />
   </Overlay>
 {:else if shell.overlay === "sort-rules"}
   <!-- As wide as a group's widest boxes, so on a wide screen its buttons stay by them. -->
   <Overlay title={texts.sortRules.title} width="67rem" onClose={close}>
     <SortRulesScreen
-      draftBatch={shell.draftOpen ? (shell.readResult?.amend ?? shell.nextBatch) : null}
+      draftBatch={shell.batch.open ? (shell.batch.read?.amend ?? shell.nextBatch) : null}
       onClose={shell.closeOverlay}
-      onSaved={shell.refreshPlan}
+      onSaved={shell.batch.refreshPlan}
     />
   </Overlay>
 {:else if shell.overlay === "parse-rules"}

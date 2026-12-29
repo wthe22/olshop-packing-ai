@@ -28,6 +28,7 @@ const DAYS_BEFORE: i64 = 7;
 
 /// A copy of an order that a live batch of an earlier date saved, as a check found it. Which file
 /// of the batch holds the order is never kept here: a file taken off or a fix changes it.
+#[derive(Clone)]
 pub struct SavedBefore {
     order_id: OrderId,
     day: Date,
@@ -95,7 +96,11 @@ pub(crate) fn checked(state: &AppState) -> Result<ReadResult, String> {
         open.earlier = Some(found);
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(read_result(open, day, &workflows))
+            Ok(read_result(
+                open,
+                (&day.folder, day.files.day()),
+                &workflows,
+            ))
         })
     })
 }

@@ -17,7 +17,7 @@ use packing_batch::Draft;
 use packing_engine::sorting::PlanGroup;
 use packing_pdf::worker::PdfWorker;
 use packing_store::{
-    DataLock, DateFiles, DateFolder, InputProblem, MissingOutput, StoreError, open_date,
+    DataLock, DateFiles, DateFolder, Day, InputProblem, MissingOutput, StoreError, open_date,
 };
 use tauri::Manager;
 
@@ -162,6 +162,11 @@ impl OpenDay {
             false => Ok(()),
         }
     }
+
+    /// The date as it now is, for work that goes on without holding the data folder's state.
+    pub(crate) fn copied(&self) -> (DateFolder, Day) {
+        (self.folder.clone(), self.files.day().clone())
+    }
 }
 
 /// One group of the open draft's plan as the owner left it.
@@ -182,6 +187,7 @@ pub(crate) struct Pictures {
 }
 
 /// A batch read but not saved, on the date it was read for.
+#[derive(Clone)]
 pub(crate) struct OpenDraft {
     pub date: Date,
     pub draft: Draft,
@@ -216,7 +222,9 @@ pub struct AppState {
     data: Mutex<Option<Data>>,
     worker: Mutex<Option<PdfWorker>>,
     draft: Mutex<Option<OpenDraft>>,
-    cancel: Mutex<Option<Arc<AtomicBool>>>,
+    /// The stop flags of the read of a batch's labels and of Check data's read of a date.
+    read_stop: Stops,
+    check_stop: Stops,
     /// The search shown, while Search is open.
     search: Mutex<Option<Arc<Mutex<Walk>>>>,
     /// The summary of several dates shown, while the Summary page is open.
@@ -234,7 +242,8 @@ impl AppState {
             data: Mutex::new(None),
             worker: Mutex::new(None),
             draft: Mutex::new(None),
-            cancel: Mutex::new(None),
+            read_stop: Stops::default(),
+            check_stop: Stops::default(),
             search: Mutex::default(),
             range: Mutex::default(),
             search_stop: Stops::default(),
@@ -326,12 +335,13 @@ impl AppState {
         }
     }
 
-    /// Run `f` with the PDFium worker while holding its lock.
     /// Run `f` with the PDFium worker when there is one.
     pub(crate) fn with_any_worker<R>(&self, f: impl FnOnce(Option<&PdfWorker>) -> R) -> R {
         f(self.worker.lock().unwrap().as_ref())
     }
 
+    /// Run `f` with the PDFium worker while holding its lock, or say that there is none. A long run
+    /// holds neither the draft nor the data folder meanwhile, so the window's other commands go on.
     pub(crate) fn with_worker<R>(&self, f: impl FnOnce(&PdfWorker) -> R) -> Result<R, String> {
         let guard = self.worker.lock().unwrap();
         let worker = guard
@@ -340,9 +350,15 @@ impl AppState {
         Ok(f(worker))
     }
 
-    /// Keep a freshly read draft, replacing any earlier one.
-    pub(crate) fn set_draft(&self, open: OpenDraft) {
-        *self.draft.lock().unwrap() = Some(open);
+    /// Keep a freshly read draft, replacing any earlier one, unless its read was stopped by `stop`:
+    /// whether it was kept.
+    pub(crate) fn set_draft(&self, open: OpenDraft, stop: &AtomicBool) -> bool {
+        let mut draft = self.draft.lock().unwrap();
+        let keep = !stop.load(Ordering::Relaxed);
+        if keep {
+            *draft = Some(open);
+        }
+        keep
     }
 
     /// Run `f` with the open draft, or return the "no batch is open" message.
@@ -357,22 +373,20 @@ impl AppState {
         f(open)
     }
 
+    /// Let the batch being prepared go: the open draft, and a read that would open one.
     pub(crate) fn clear_draft(&self) {
+        self.read_stop.stop();
         *self.draft.lock().unwrap() = None;
     }
 
-    /// The open draft, taken out: none is open after.
-    pub(crate) fn take_draft(&self) -> Option<OpenDraft> {
-        self.draft.lock().unwrap().take()
+    /// The stop flag of the read of a batch's labels.
+    pub(crate) fn read_stop(&self) -> &Stops {
+        &self.read_stop
     }
 
-    /// Remember the cancel flag of the running read.
-    pub(crate) fn set_cancel(&self, flag: Arc<AtomicBool>) {
-        *self.cancel.lock().unwrap() = Some(flag);
-    }
-
-    pub(crate) fn clear_cancel(&self) {
-        *self.cancel.lock().unwrap() = None;
+    /// The stop flag of Check data's read of a date.
+    pub(crate) fn check_stop(&self) -> &Stops {
+        &self.check_stop
     }
 
     /// Each date's summary.
@@ -398,13 +412,6 @@ impl AppState {
     /// The stop flag of the dates of a summary being read.
     pub(crate) fn range_stop(&self) -> &Stops {
         &self.range_stop
-    }
-
-    /// Stop the running read; nothing is written.
-    pub(crate) fn request_cancel(&self) {
-        if let Some(flag) = self.cancel.lock().unwrap().as_ref() {
-            flag.store(true, Ordering::Relaxed);
-        }
     }
 }
 
@@ -516,6 +523,7 @@ pub fn run() {
             commands::batch::cancel_read,
             commands::batch::answer_logo,
             commands::batch::answer_check_logo,
+            commands::day::check::cancel_check,
             commands::day::check::migrate_day,
             commands::batch::answer_shop,
             commands::batch::give_order_id,

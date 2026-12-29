@@ -77,7 +77,7 @@ function checking(onCheck = () => {}) {
       if (found.unknown) found.unknown = found.unknown.filter((unknown) => !named.has(unknown.key));
       return found;
     },
-    cancel_read: () => {
+    cancel_check: () => {
       cancelled = true;
       return null;
     },
@@ -225,7 +225,7 @@ test("stop ends the date being read, which says so, and starts no other", async 
   await page.load();
   await page.check();
   assert.deepEqual(commands("check_date"), ["2026-11-23"]);
-  assert.equal(commands("cancel_read").length, 1, "the read ends at its next page");
+  assert.equal(commands("cancel_check").length, 1, "the read ends at its next page");
   assert.equal(resultLine(page.results["2026-11-23"]), "Stopped: not checked");
   assert.equal(page.results["2026-10-26"], undefined);
 });

@@ -71,7 +71,7 @@ function draw(commands) {
   render(RemindersScreen, {
     shell: {
       refreshOverview: note("day"),
-      refreshPlan: note("plan"),
+      batch: { refreshPlan: note("plan") },
       openDate: note("date"),
       today: "2026-10-09",
       outputs: { view: note("view") },

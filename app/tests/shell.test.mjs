@@ -78,44 +78,44 @@ test("a new batch goes New batch → Plan → Save → the day screen", async ()
   shell.savedMessage = "an older save";
 
   // *New batch* from the day screen.
-  shell.startBatch();
+  shell.batch.start();
   assert.equal(shell.screen, "new-batch");
   assert.equal(shell.overlay, null);
-  assert.deepEqual(shell.files, []);
-  assert.equal(shell.amendBatch, null, "a new batch, not an amend");
+  assert.deepEqual(shell.batch.files, []);
+  assert.equal(shell.batch.redo, null, "a new batch, not an amend");
   assert.equal(shell.savedMessage, null, "the older line is gone");
 
   // *Read labels* stays on the file list with the draft open; *Continue to the plan* goes on.
   const plan = read();
-  shell.onPlan(plan);
+  shell.batch.onPlan(plan);
   assert.equal(shell.screen, "new-batch");
-  shell.continueToPlan();
+  shell.batch.toPlan();
   assert.equal(shell.screen, "plan");
-  assert.equal(shell.readResult, plan);
-  assert.equal(shell.draftOpen, true);
+  assert.equal(shell.batch.read, plan);
+  assert.equal(shell.batch.open, true);
   assert.equal(shell.overlay, null);
 
   // *Back* shows the file list again with the draft kept.
-  shell.backToFiles();
+  shell.batch.back();
   assert.equal(shell.screen, "new-batch");
-  assert.equal(shell.draftOpen, true, "the draft is kept, so a read is not repeated");
+  assert.equal(shell.batch.open, true, "the draft is kept, so a read is not repeated");
 
   // *Save batch* returns to the day screen and reports the batch.
-  shell.onPlan(plan);
-  await shell.onSaved({ batch: 1, pdfs: 2, saved: true, errors: [], warnings: [], after_save: [] });
+  shell.batch.onPlan(plan);
+  await shell.batch.onSaved({ batch: 1, pdfs: 2, saved: true, errors: [], warnings: [], after_save: [] });
   assert.equal(shell.screen, "day");
-  assert.equal(shell.draftOpen, false, "the draft is gone");
-  assert.equal(shell.readResult, null);
-  assert.deepEqual(shell.files, []);
+  assert.equal(shell.batch.open, false, "the draft is gone");
+  assert.equal(shell.batch.read, null);
+  assert.deepEqual(shell.batch.files, []);
   assert.equal(shell.overlay, null);
   assert.equal(shell.savedMessage, texts.day.saved(1, 2), "the green line names the batch");
   assert.equal(calls.filter((call) => call.command === "day_overview").length, 1, "the day was recounted");
   clearTimeout(shell.savedTimer);
 
   // A second save replaces the line and its earlier timer.
-  shell.startBatch();
-  shell.onPlan(plan);
-  await shell.onSaved({ batch: 2, pdfs: 1, saved: true, errors: [], warnings: [], after_save: ["output\\1 summary.pdf is open in another program"] });
+  shell.batch.start();
+  shell.batch.onPlan(plan);
+  await shell.batch.onSaved({ batch: 2, pdfs: 1, saved: true, errors: [], warnings: [], after_save: ["output\\1 summary.pdf is open in another program"] });
   assert.equal(shell.savedMessage, texts.day.saved(2, 1));
   assert.equal(shell.error, "output\\1 summary.pdf is open in another program", "a move after the commit is reported");
   shell.error = "";
@@ -124,10 +124,10 @@ test("a new batch goes New batch → Plan → Save → the day screen", async ()
   assert.equal(shell.overlay, null, "an overlay that is not open stays closed");
 
   // *Cancel* on the file list leaves the batch without asking: nothing is open.
-  shell.startBatch();
-  await shell.cancelBatch();
+  shell.batch.start();
+  await shell.batch.cancel();
   assert.equal(shell.screen, "day");
-  assert.equal(shell.draftOpen, false);
+  assert.equal(shell.batch.open, false);
   assert.equal(calls.some((call) => call.command === "discard_draft"), false);
 });
 
@@ -139,9 +139,9 @@ test("New batch on a date ahead of today asks first; a no stays on the Day scree
   shell.today = "2026-10-06";
   shell.day = "2026-10-07";
 
-  await shell.startBatch();
+  await shell.batch.start();
   assert.equal(shell.screen, "day", "no: nothing starts");
-  await shell.startBatch();
+  await shell.batch.start();
   assert.equal(shell.screen, "new-batch", "yes: the batch starts on the open date");
   assert.equal(shell.day, "2026-10-07");
   assert.deepEqual(asked, [
@@ -156,21 +156,21 @@ test("New batch on a date ahead of today asks first; a no stays on the Day scree
     ok: "Add",
   });
 
-  await shell.cancelBatch();
+  await shell.batch.cancel();
   shell.day = shell.today;
-  await shell.startBatch();
+  await shell.batch.start();
   assert.equal(shell.screen, "new-batch");
   assert.equal(asked.length, 2, "today asks nothing");
 
   // A past date's New batch is offered only with **Read only** off, so it asks nothing; opening a date
   // locks it again.
-  await shell.cancelBatch();
+  await shell.batch.cancel();
   shell.today = "2026-10-08";
   shell.day = "2026-10-07";
   access.edited = "2026-10-07";
-  await shell.startBatch();
+  await shell.batch.start();
   assert.deepEqual([shell.screen, asked.length], ["new-batch", 2]);
-  await shell.cancelBatch();
+  await shell.batch.cancel();
   assert.equal(access.pastLocked(shell.day, shell.today), false, "the same opening stays as it was switched");
   await shell.openDate("2026-10-07");
   assert.equal(access.pastLocked(shell.day, shell.today), true);
@@ -190,7 +190,7 @@ test("leaving an open batch asks before dropping it, and a refused answer stays"
 
   // The owner says no: the batch and its screen stay.
   const open = new Shell();
-  open.onPlan(read());
+  open.batch.onPlan(read());
   open.screen = "plan";
   await open.navigate("settings");
   assert.equal(open.overlay, "settings", "an overlay opens over the batch without asking");
@@ -199,13 +199,13 @@ test("leaving an open batch asks before dropping it, and a refused answer stays"
   await open.openDate("2026-10-06");
   assert.equal(confirmations[0], texts.day.askDiscardDraft);
   assert.equal(open.screen, "plan", "the refused answer changes nothing");
-  assert.equal(open.draftOpen, true);
+  assert.equal(open.batch.open, true);
   assert.equal(discard, 0, "the draft is kept");
 
   // The owner says yes: the draft is discarded and the chosen date's Day screen shows.
   await open.openDate("2026-10-06");
   assert.equal(discard, 1, "the open draft is discarded once");
-  assert.equal(open.draftOpen, false);
+  assert.equal(open.batch.open, false);
   assert.equal(open.screen, "day");
   assert.equal(open.day, "2026-10-06");
   assert.equal(open.overlay, null);
@@ -240,14 +240,14 @@ test("Amend reads the batch's own files and opens the Plan with that batch", asy
         assert.deepEqual(args, { day: "2026-10-07", batch: 3 });
         // The read reports its progress while it runs; the shell shows it on the day screen.
         emitEvent("read-progress", { page: 3, pages: 24 });
-        during = shell.amendReading;
+        during = shell.batch.amendReading;
         return { batch: 3, files: [], read: read({ amend: 3, plan: { rows: [], has_duplicate_names: false, add_at: 0, no_groups: false, sort_rule: "ramadhan", reminders: [] } }) };
       },
     }),
   );
   shell.day = "2026-10-07";
   shell.savedMessage = "Batch 2 saved";
-  await shell.amend({
+  await shell.batch.amend({
     batch: 3,
     time: "09:12",
     amended: false,
@@ -268,14 +268,14 @@ test("Amend reads the batch's own files and opens the Plan with that batch", asy
   });
 
   assert.equal(shell.screen, "plan", "the Plan screen opens at once");
-  assert.equal(shell.amendBatch, 3, "the batch being redone");
-  assert.equal(shell.readResult.amend, 3);
-  assert.equal(shell.draftOpen, true);
+  assert.equal(shell.batch.redo, 3, "the batch being redone");
+  assert.equal(shell.batch.read.amend, 3);
+  assert.equal(shell.batch.open, true);
   assert.equal(shell.savedMessage, null, "the older green line is gone");
-  assert.equal(shell.busy, false, "the read is finished");
-  assert.equal(shell.amendReading, null, "the progress line is cleared when the Plan opens");
+  assert.equal(shell.batch.amending, false, "the read is finished");
+  assert.equal(shell.batch.amendReading, null, "the progress line is cleared when the Plan opens");
   assert.deepEqual(during, { page: 3, pages: 24 }, "and it was shown while the read ran");
-  assert.deepEqual(shell.files, []);
+  assert.deepEqual(shell.batch.files, []);
   assert.equal(shell.overlay, null);
   assert.equal(calls.filter((call) => call.command === "start_amend").length, 1);
   assert.equal(calls.filter((call) => call.command === "plugin:event|listen").length, 1, "the read's progress is listened to");
@@ -292,7 +292,7 @@ test("Amend reads the batch's own files and opens the Plan with that batch", asy
   );
   const failing = new Shell();
   failing.day = "2026-10-07";
-  await failing.amend({
+  await failing.batch.amend({
     batch: 3,
     time: "09:12",
     amended: false,
@@ -313,7 +313,7 @@ test("Amend reads the batch's own files and opens the Plan with that batch", asy
   });
   assert.equal(failing.error, "no batch to redo");
   assert.equal(failing.screen, "day", "the screen stays on the day");
-  assert.equal(failing.busy, false, "and the busy flag is cleared");
+  assert.equal(failing.batch.amending, false, "and nothing is read any more");
 });
 
 test("every read stays on the file list until it goes on to the plan, and comes back to it", () => {
@@ -321,17 +321,17 @@ test("every read stays on the file list until it goes on to the plan, and comes 
   const shell = new Shell();
   shell.screen = "new-batch";
   const repeats = [{ order_id: "580000000000000001", difference: null, copies: [], kept: 1, picked: false }];
-  shell.onPlan(read({ repeats }));
+  shell.batch.onPlan(read({ repeats }));
   assert.equal(shell.screen, "new-batch", "the repeats are settled under the file list");
-  assert.equal(shell.draftOpen, true);
-  shell.onPicked(read({ repeats, orders: 22 }));
-  assert.equal(shell.readResult.orders, 22, "a pick recounts the read");
-  shell.continueToPlan();
+  assert.equal(shell.batch.open, true);
+  shell.batch.onPicked(read({ repeats, orders: 22 }));
+  assert.equal(shell.batch.read.orders, 22, "a pick recounts the read");
+  shell.batch.toPlan();
   assert.equal(shell.screen, "plan");
-  shell.backToFiles();
+  shell.batch.back();
   assert.equal(shell.screen, "new-batch", "Back and Change on the Plan screen");
-  assert.equal(shell.draftOpen, true, "Back keeps the draft");
-  shell.onPlan(read({ repeats: [] }));
+  assert.equal(shell.batch.open, true, "Back keeps the draft");
+  shell.batch.onPlan(read({ repeats: [] }));
   assert.equal(shell.screen, "new-batch", "no repeat: still the file list, for Check");
 });
 
@@ -340,34 +340,34 @@ test("a saved sort rule rebuilds the open plan, which the Plan screen opens agai
     backend({ plan: () => ({ rows: [], has_duplicate_names: false, add_at: 0, no_groups: true, sort_rule: "harian", reminders: [] }) }),
   );
   const shell = new Shell();
-  await shell.refreshPlan();
+  await shell.batch.refreshPlan();
   assert.equal(calls.length, 0, "no batch open: nothing to rebuild");
-  shell.onPlan(read());
-  await shell.refreshPlan();
+  shell.batch.onPlan(read());
+  await shell.batch.refreshPlan();
   assert.deepEqual(calls.at(-1), { command: "plan", args: { edits: [] } });
-  assert.equal(shell.readResult.plan.sort_rule, "harian");
-  assert.equal(shell.planVersion, 1);
+  assert.equal(shell.batch.read.plan.sort_rule, "harian");
+  assert.equal(shell.batch.planVersion, 1);
   shell.navigate("sort-rules");
   assert.equal(shell.overlay, "sort-rules");
 });
 
 test("files chosen and not read yet are asked about before another date opens", async () => {
-  useBackend(backend());
+  useBackend(backend({ discard_draft: () => null }));
   const answers = [false, true];
   const asked = answerQuestions(() => answers.shift());
   const shell = new Shell();
   shell.today = shell.day = "2026-10-07";
-  await shell.startBatch();
+  await shell.batch.start();
   await shell.openDate("2026-10-06");
   assert.deepEqual([asked.length, shell.day], [0, "2026-10-06"], "nothing chosen: nothing to ask");
 
   shell.day = "2026-10-07";
-  await shell.startBatch();
-  shell.files = [{ path: "C:/labels/a.pdf" }];
+  await shell.batch.start();
+  shell.batch.files = [{ path: "C:/labels/a.pdf" }];
   await shell.openDate("2026-10-06");
   assert.deepEqual([asked[0], shell.day, shell.screen], [texts.day.askDiscardDraft, "2026-10-07", "new-batch"]);
   await shell.openDate("2026-10-06");
-  assert.deepEqual([shell.day, shell.screen, shell.files], ["2026-10-06", "day", []]);
+  assert.deepEqual([shell.day, shell.screen, shell.batch.files], ["2026-10-06", "day", []]);
 });
 
 test("another date opened while an amend reads lets the amend go", async () => {
@@ -375,19 +375,39 @@ test("another date opened while an amend reads lets the amend go", async () => {
   const calls = useBackend(
     backend({
       start_amend: () => new Promise((resolve) => (finish = resolve)),
-      cancel_read: () => null,
       discard_draft: () => null,
     }),
   );
   answerQuestions(() => true);
   const shell = new Shell();
   shell.today = shell.day = "2026-10-07";
-  const amending = shell.amend({ batch: 2, sort_rule: "Default" });
+  const amending = shell.batch.amend({ batch: 2, sort_rule: "Default" });
   await vi.waitFor(() => assert.ok(finish));
   await shell.openDate("2026-10-06");
   finish({ batch: 2, files: [], read: {} });
   await amending;
-  assert.deepEqual([shell.screen, shell.day, shell.draftOpen, shell.busy], ["day", "2026-10-06", false, false]);
-  const let_go = calls.map(({ command }) => command).filter((name) => /cancel_read|discard_draft/.test(name));
-  assert.deepEqual(let_go, ["cancel_read", "discard_draft"]);
+  assert.deepEqual([shell.screen, shell.day, shell.batch.open, shell.batch.amending], ["day", "2026-10-06", false, false]);
+  assert.equal(calls.filter(({ command }) => command === "discard_draft").length, 1, "the back end ends the read");
+});
+
+test("the open date pressed again keeps its amend reading; New batch's read is let go with the batch", async () => {
+  let finish;
+  const calls = useBackend(
+    backend({ start_amend: () => new Promise((resolve) => (finish = resolve)), discard_draft: () => null }),
+  );
+  const shell = new Shell();
+  shell.today = shell.day = "2026-10-07";
+  const amending = shell.batch.amend({ batch: 2, sort_rule: "Default" });
+  await vi.waitFor(() => assert.ok(finish));
+  await shell.openDate("2026-10-07");
+  finish({ batch: 2, files: [], read: read() });
+  await amending;
+  assert.equal(shell.screen, "plan", "the amend goes on");
+
+  await shell.batch.cancel();
+  await shell.batch.start();
+  shell.batch.files = [{ path: "C:/labels/a.pdf" }];
+  const before = calls.filter(({ command }) => command === "discard_draft").length;
+  await shell.openDate("2026-10-06");
+  assert.equal(calls.filter(({ command }) => command === "discard_draft").length, before + 1, "its read ends with it");
 });

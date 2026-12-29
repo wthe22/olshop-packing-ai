@@ -30,12 +30,12 @@ pub(crate) fn write(state: &AppState, separators: Vec<String>) -> Result<Vec<Str
 }
 
 /// The separators as `config.toml` lists them.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn item_name_separators(state: State<'_, AppState>) -> Result<Vec<String>, String> {
     shown(&state)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_item_name_separators(
     state: State<'_, AppState>,
     separators: Vec<String>,

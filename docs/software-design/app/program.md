@@ -11,7 +11,7 @@
 | `check_files(day, paths, redo)` | SHA-256 and page count of each chosen file; *used in batch n*; one file chosen twice is listed once | The file list |
 | `read_labels(day, paths, first, redo)` | Read for `day`, the date on screen whatever date was opened since, on the worker thread with the chosen sort rule; `redo` is the batch an amend redoes. Emits `read-progress {page, pages}` | Orders, warnings, unseen logos, the senders and files to ask an account for, repeats, the plan; or the stop |
 | `sort_rules()` | The Sort screen's **Sort rule**: the rules that are on, and the one to preselect ([Sort](../ui/sort.md#the-sort-rule)) | The names, the preselected one, the rule used last |
-| `cancel_read()` | Stop reading | — |
+| `cancel_read()` | Stop reading a batch's labels | — |
 | `name_logo(hash, answer)` | The logo prompt's answer: a courier, *Not a courier*, *I don't know* ([New batch](../ui/new-batch.md#the-logo-prompt)) | The recount |
 | `answer_shop(answer)` | The shop prompt's answer: a sender's account or a new account, written into `config.toml`; or the account of a file's labels with no sender, for this read ([New batch](../ui/new-batch.md#the-shop-prompt)) | What is still to ask, or the recount |
 | `resolve_repeats(choices)` | Apply the choice per group or per order ([duplicates](duplicates.md)) | One copy per order, the copies left out, the recount |
@@ -28,6 +28,7 @@
 | `open_output(day, file)` | The viewer's **Open with default app**: a group PDF in the PC's PDF viewer; one that is not there is written again first and checked ([search](search.md#a-missing-output)) | Opened, written again, or not kept with the verifier's findings |
 | `files_read_only(day)` | **Read only** on the files card of a changed file ([Day](../ui/day.md)) | — |
 | `check_date(day)` | **Check** on the [Check data](../ui/check-data.md) page: the date as its files are on disk, its labels read again without writing, on its own thread; the date open on the Day screen stays open ([D-APP-52](../decisions/date-files.md)). Emits `check-step` (the PDF, the page) | Each field of a saved order its label gives otherwise, with both values, and each page that reads otherwise; or no batch, archived, changed outside the program, an older format, or an input PDF missing |
+| `cancel_check()` | **Stop** on that page, or the page closed: the date being read ends at its next page | — |
 | `fix_date(day)` | **Fix** on the Check data page ([21](../workflow/05-after-save.md#21-check-and-fix)) on its own thread. Emits `check-step` | Whether the files were written, or why nothing was written |
 | `migrate_day(day)` | **Fix** of a date of an older format on the Check data page: the date migrated as at the start ([start](../ui/start.md#older-dates)). Emits `check-step` | — , or why nothing was written |
 | `day_summary(day, account)` | Write the date's [day summary](../labels/day-summary.md), of all accounts (`account` none) or of one, on its own thread, then the window opens it | Its path |

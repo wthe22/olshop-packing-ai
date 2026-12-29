@@ -37,11 +37,10 @@ test("a PDF added while the others are read keeps the batch on the list: it is n
   assert.equal(statusOf("late.pdf"), found.notRead);
 });
 
-test("the screen left while it reads stops the read, and a read that ends all the same is let go", async () => {
+test("the screen left while it reads takes nothing of a read that still ends", async () => {
   let finish;
-  const calls = useBackend({
+  useBackend({
     read_labels: () => new Promise((resolve) => (finish = resolve)),
-    cancel_read: () => null,
     discard_draft: () => null,
   });
   inWindow();
@@ -49,7 +48,34 @@ test("the screen left while it reads stops the read, and a read that ends all th
   await press(texts.newBatch.read);
   await waitFor(() => assert.ok(finish));
   view.unmount();
+  // `renderScreen` fails the test when a read goes through.
   finish(readOf(["a.pdf"]));
-  const after = () => calls.map(({ command }) => command).filter((name) => /cancel_read|discard_draft/.test(name));
-  await waitFor(() => assert.deepEqual(after(), ["discard_draft", "cancel_read", "discard_draft"]));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+});
+
+test("a PDF dropped twice while its first drop is looked at is listed once", async () => {
+  const waiting = [];
+  useBackend({
+    "plugin:dialog|open": () => ["C:/labels/late.pdf"],
+    check_files: () => new Promise((resolve) => waiting.push(() => resolve([file("late.pdf")]))),
+  });
+  inWindow();
+  let listed = [file("a.pdf")];
+  const view = renderScreen({
+    files: listed,
+    onFiles: (files) => {
+      listed = files;
+      view.rerender({ files });
+    },
+  });
+  const add = screen.getByRole("button", { name: texts.newBatch.addFiles });
+  add.click();
+  add.click();
+  await waitFor(() => assert.ok(waiting.length > 0));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  for (const answer of waiting) {
+    answer();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  assert.deepEqual(listed.map((one) => one.name), ["a.pdf", "late.pdf"]);
 });

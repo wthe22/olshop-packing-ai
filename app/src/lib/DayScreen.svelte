@@ -31,6 +31,7 @@
     failed,
     dataFolder,
     saved,
+    amending,
     reading,
     onOpenOutput,
     onPrint,
@@ -53,7 +54,9 @@
     // The data folder, for the note about data of an older version.
     dataFolder: string | null;
     saved: string | null;
-    // *Amend*'s read of the batch's own files (`read-progress`): its page progress is shown until
+    // *Amend* reads the batch's own files: no other batch starts and none is reverted meanwhile.
+    amending: boolean;
+    // That read's progress (`read-progress`): its page progress is shown until
     // the Plan screen opens; `null` when nothing reads.
     reading: { page: number; pages: number } | null;
     // *Open* a group PDF of the date in the app's viewer, by its file name: one that is not there
@@ -128,7 +131,7 @@
           <!-- On a date ahead of today the button is muted, and the shell asks before the batch. -->
           <button
             class={day === today ? "primary" : day > today ? "muted" : ""}
-            disabled={locked || !overview}
+            disabled={locked || amending || !overview}
             title={locked
               ? texts.day.lockedTitle
               : day > today
@@ -192,10 +195,10 @@
           </span>
           {#if i === 0 && !access.dateLocked && !access.archived}
             <span class="grow"></span>
-            <button disabled={locked} title={locked ? texts.day.lockedTitle : undefined} onclick={() => onAmend(batch)}
+            <button disabled={locked || amending} title={locked ? texts.day.lockedTitle : undefined} onclick={() => onAmend(batch)}
               >{texts.day.amend}</button
             >
-            <button disabled={locked} title={locked ? texts.day.lockedTitle : undefined} onclick={() => onRevert(batch)}
+            <button disabled={locked || amending} title={locked ? texts.day.lockedTitle : undefined} onclick={() => onRevert(batch)}
               >{texts.day.revert}</button
             >
           {/if}

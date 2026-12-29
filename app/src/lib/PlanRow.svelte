@@ -15,7 +15,7 @@
     row: PlanRow;
     // The row's order contents are shown.
     open: boolean;
-    onToggleUse: (checked: boolean) => void;
+    onToggleUse: (checked: boolean) => Promise<void> | void;
     onToggleOpen: () => void;
   } = $props();
 </script>
@@ -27,7 +27,11 @@
         type="checkbox"
         aria-label={texts.plan.use}
         checked={!row.skipped}
-        onchange={(e) => onToggleUse(e.currentTarget.checked)}
+        onchange={async ({ currentTarget }) => {
+          await onToggleUse(currentTarget.checked);
+          // A tick the back end refused goes back.
+          currentTarget.checked = !row.skipped;
+        }}
       />
     {/if}
   </td>

@@ -19,7 +19,7 @@ use packing_pdf::PdfError;
 use packing_pdf::worker::PdfWorker;
 use packing_store::{DateFiles, DateFolder, InputState, open_date, stale_schema};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use super::date_of;
 use crate::commands::batch::logo;
@@ -291,6 +291,8 @@ pub(crate) fn check_with_labels(
     day: &str,
     steps: Sender<CheckStep>,
 ) -> Result<DateCheck, String> {
+    // **Stop** sets the flag: the read ends at the next page.
+    let cancel = state.check_stop().start();
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
     let accounts = settings::accounts(state.program())?;
@@ -330,9 +332,6 @@ pub(crate) fn check_with_labels(
         let file = problem.filename.clone();
         return Ok(with(Found::InputMissing { file }, Some(&opened.files)));
     }
-    // **Stop** sets the flag: the read ends at the next page.
-    let cancel = Arc::new(AtomicBool::new(false));
-    state.set_cancel(cancel.clone());
     let read = state.with_worker(|worker| {
         let request = request(worker, (&workflows, &accounts), steps, cancel);
         check_labels(&request, &opened.files).map(|read| {
@@ -340,7 +339,6 @@ pub(crate) fn check_with_labels(
             (read.differences, unknown, read.pages)
         })
     });
-    state.clear_cancel();
     let found = match read? {
         Ok((differences, unknown, pages)) => Found::Read {
             differences: differences
@@ -445,6 +443,12 @@ async fn with_steps<R: Send + 'static>(
     })
     .await
     .map_err(|error| format!("the read stopped: {error}"))?
+}
+
+/// **Stop**, or the page closed: the date being read ends at the next page.
+#[tauri::command]
+pub fn cancel_check(state: State<'_, AppState>) {
+    state.check_stop().stop();
 }
 
 #[tauri::command]

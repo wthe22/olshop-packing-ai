@@ -82,6 +82,7 @@ function draw(props) {
     overview: null,
     dataFolder: "D:\\Packing\\packing-data",
     saved: null,
+    amending: false,
     reading: null,
     onOpen: record("open"),
     onOpenOutput: record("openOutput"),
@@ -391,8 +392,12 @@ test("a saved note, Amend's read progress and the damage are shown", () => {
   draw({
     overview: { ...overview([batch(1)]), damage: "orders.csv cannot be read" },
     saved: "Batch 1 saved",
+    amending: true,
     reading: { page: 3, pages: 10 },
   });
+  for (const name of [words.newBatch, words.amend, words.revert]) {
+    assert.equal(button(name).disabled, true, `${name} waits for the amend's read`);
+  }
   assert.ok(screen.getByText("Batch 1 saved"));
   assert.ok(screen.getByText(words.amendReading(3, 10)));
   assert.ok(screen.getByText("orders.csv cannot be read"));

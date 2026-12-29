@@ -202,7 +202,7 @@ pub(crate) fn ready_to_open(
     Ok((path, view))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn day_overview(state: State<'_, AppState>, day: String) -> Result<DayOverview, String> {
     overview(&state, &day)
 }

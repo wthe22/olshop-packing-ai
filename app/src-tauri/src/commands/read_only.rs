@@ -20,7 +20,7 @@ pub(crate) fn open_read_only(state: &AppState) -> Result<(), String> {
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn read_only(state: State<'_, AppState>) -> Result<(), String> {
     open_read_only(&state)
 }

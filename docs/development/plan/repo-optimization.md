@@ -13,21 +13,10 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 
 ## 2. The window freezes, or a press does what it should not
 
-One cause: a command without `async` runs on the window's thread and waits for a lock a read or a save holds to its
-end. Built together, with one state for the batch being prepared (its files, read, draft, amend, save), which
-now lies in the shell, `NewBatchScreen`, `PlanScreen` and `amending.ts`.
-
 | | What happens | Where | Fix | |
 |---|---|---|---|---|
-| 2.1 ✓ | During a read: another date, Settings, Sort rules or a dropped PDF freezes the window, **Cancel** with it | `cmd/batch/read.rs:96` | What the read needs is copied, the lock let go before the pages are read; the read cancelled before the batch is left | M |
-| 2.2 ✓ | During a save every press but **Save** still works: it freezes the window, or the batch is saved after a *Discard* | `cmd/batch/save.rs:16`, `lib/PlanScreen.svelte:106` | The save shown in `WorkingDialog`, which takes no press under it | S |
-| 2.3 | About 45 commands do disk, hash or PDF work on the window's thread; opening a date hashes all its input PDFs | `cmd/day.rs:186`, `cmd/batch.rs:56`, `cmd/start.rs` | One `spawn_blocking` helper for all; answers that come late dropped, as `SummaryScreen` does | M |
-| 2.4 ✓ | Closing **Check data** cancels a read under it; one cancel flag serves three jobs and is set late | `lib/CheckDataScreen.svelte:39`, `app/src-tauri/src/lib.rs:370` | A `Stops` for each job, as Search has | S |
-| 2.5 ✓ | **New batch**, **Amend** and **Revert** stay on while an amend reads | `lib/DayScreen.svelte:128, 192, 195` | Off while it reads | S |
 | 2.6 ✓ | **Edit file as text** in Sort rules loses typed text without a question | `lib/SortRulesScreen.svelte:52, 157, 358` | The text counted as unsaved; the Discard question there is | S |
 | 2.7 ✓ | Settings: a number typed, then **Off**, can end as **On** | `lib/archiveAuto.svelte.ts:46` | An earlier answer dropped | S |
-| 2.8 | A discarded draft comes back when the read after it is cancelled | `cmd/batch/read.rs:56` | Put back only when nothing was discarded | S |
-| 2.9 | Small: a refused tick stays ticked; *Batch n saved* follows to another date; a PDF added twice; a draft kept after leaving during the check of the 7 dates; a late answer closing another Fix | `lib/PlanRow.svelte`, `lib/shell.svelte.ts:346`, `lib/NewBatchScreen.svelte`, `lib/FixDialog.svelte:199` | Each at its place | S |
 | 2.10 | Stats: a date typed digit by digit reads at once and can swap the two dates; after **Cancel** the controls differ from the summary | `lib/RangeSummaryScreen.svelte:61`, `lib/rangeSummary.svelte.ts:97` | Taken on Enter or on leaving the box; restored from what was read | S |
 | 2.11 | After an output of another date is opened, the Day screen misses another copy's changes | `cmd/changes.rs:42` | The window sends its date | S |
 | 2.12 ✓ | The window's × loses unsaved rules and shops without a question (**yes needed**) | `app/src/routes/+page.svelte:38` | `mayClose()` asked there too, its question as it is | S |

@@ -23,12 +23,12 @@ pub(crate) fn save(
 }
 
 /// The accounts, in the order they were made.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn accounts_list(state: State<'_, AppState>) -> Result<Vec<Account>, String> {
     settings::accounts(state.program())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn accounts_save(
     state: State<'_, AppState>,
     edits: Vec<AccountEdit>,

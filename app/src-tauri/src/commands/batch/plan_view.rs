@@ -5,16 +5,21 @@
 use packing_engine::ids::BatchId;
 use packing_engine::sorting::{PlanGroup, REST_CODE, SortedGroup, custom_rule_name, plan_of};
 use packing_engine::workflows::Workflows;
+use packing_store::{DateFolder, Day};
 
 use crate::commands::content_run::ContentRun;
 use crate::commands::reminders;
-use crate::{OpenDay, OpenDraft, PlanEntry};
+use crate::{OpenDraft, PlanEntry};
 
 use super::views::{PlanEdit, PlanReminder, PlanRow, PlanRowKind, PlanView};
 
-pub(super) fn plan_view(open: &OpenDraft, day: &OpenDay, workflows: &Workflows) -> PlanView {
+pub(super) fn plan_view(
+    open: &OpenDraft,
+    (folder, day): (&DateFolder, &Day),
+    workflows: &Workflows,
+) -> PlanView {
     let draft = &open.draft;
-    let batch = draft.batch(day.files.day());
+    let batch = draft.batch(day);
     let sorted = draft.sorted(batch);
     let entries = &open.entries;
     let movable = movable(entries);
@@ -47,7 +52,7 @@ pub(super) fn plan_view(open: &OpenDraft, day: &OpenDay, workflows: &Workflows) 
     }
     mark_duplicates(&mut rows);
     PlanView {
-        reminders: reminders_of(open, day, batch, &sorted.groups),
+        reminders: reminders_of(open, folder, batch, &sorted.groups),
         has_duplicate_names: rows.iter().any(|row| row.duplicate_of.is_some()),
         rows,
         no_groups: entries.len() == 1 && entries[0].group.filter.is_none(),
@@ -70,11 +75,11 @@ pub(super) fn plan_view(open: &OpenDraft, day: &OpenDay, workflows: &Workflows) 
 /// The reminders for the batch's date whose orders it prints, in printing order, each with its group.
 fn reminders_of(
     open: &OpenDraft,
-    day: &OpenDay,
+    folder: &DateFolder,
     batch: BatchId,
     groups: &[SortedGroup],
 ) -> Vec<PlanReminder> {
-    let kept = reminders::kept(day.folder.data_dir(), day.folder.date());
+    let kept = reminders::kept(folder.data_dir(), folder.date());
     if kept.is_empty() {
         return Vec::new();
     }

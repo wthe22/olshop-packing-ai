@@ -338,12 +338,12 @@ pub(crate) fn days(state: &AppState) -> Result<Option<u16>, String> {
 }
 
 /// Settings' *Delete output PDFs of dates older than*: its number of days; none: off.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn delete_output_pdfs_after_days(state: State<'_, AppState>) -> Result<Option<u16>, String> {
     days(&state)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_delete_output_pdfs_after_days(
     state: State<'_, AppState>,
     days: Option<u16>,

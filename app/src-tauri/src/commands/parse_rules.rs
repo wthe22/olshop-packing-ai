@@ -144,14 +144,14 @@ pub(crate) fn write_one_list(state: &AppState, edit: &ListEdit) -> Result<ParseR
 }
 
 /// Every part of `parser.toml`, read each time the page opens.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn parse_rules(state: State<'_, AppState>) -> Result<ParseRulesView, String> {
     let (_, workflows) = settings::workflows(state.program())?;
     Ok(ParseRulesView::of(&workflows))
 }
 
 /// One list written whole.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn parse_list_write(
     state: State<'_, AppState>,
     edit: ListEditView,

@@ -48,7 +48,7 @@ pub(crate) fn read_only(state: &AppState, day: &str) -> Result<(), String> {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn files_read_only(state: State<'_, AppState>, day: String) -> Result<(), String> {
     read_only(&state, &day)
 }

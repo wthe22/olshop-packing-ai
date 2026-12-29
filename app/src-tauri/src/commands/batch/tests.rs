@@ -263,7 +263,7 @@ fn edit(state: &AppState, edits: &[PlanEdit]) -> Result<PlanView, String> {
             let day = data.open_day(open.date)?;
             Ok(plan_view::plan_view(
                 open,
-                day,
+                (&day.folder, day.files.day()),
                 &crate::settings::workflows(state.program())?.1,
             ))
         })
@@ -650,7 +650,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
                 let day = data.open_day(open.date)?;
                 Ok(plan_view::plan_view(
                     open,
-                    day,
+                    (&day.folder, day.files.day()),
                     &crate::settings::workflows(state.program())?.1,
                 ))
             })

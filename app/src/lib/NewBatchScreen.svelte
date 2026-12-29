@@ -201,6 +201,7 @@
   });
 
   const isPdf = (path: string) => path.toLowerCase().endsWith(".pdf");
+  const isListed = (path: string) => files.some((file) => file.path.toLowerCase() === path.toLowerCase());
 
   // A path listed already is listed once, and nothing is said; a file of the same bytes from another
   // path is listed and marked, and greys *Read labels* until one is taken off. A dropped file that
@@ -208,22 +209,22 @@
   // name (= download time and part number); after a read, each gets the next number.
   async function addPaths(chosen: string[]) {
     notAdded = chosen.filter((path) => !isPdf(path)).map((path) => path.split(/[\\/]/).pop() ?? path);
-    const fresh = chosen.filter(isPdf).filter(
-      (path) => !files.some((file) => file.path.toLowerCase() === path.toLowerCase()),
-    );
-    if (fresh.length === 0) return;
+    const wanted = chosen.filter(isPdf).filter((path) => !isListed(path));
+    if (wanted.length === 0) return;
     busy = true;
     error = null;
     try {
-      const checked = (await batch.checkFiles(day, fresh, amend)).sort((a, b) => a.name.localeCompare(b.name));
-      if (checked.length > 0) {
+      const checked = (await batch.checkFiles(day, wanted, amend)).sort((a, b) => a.name.localeCompare(b.name));
+      // Another drop may have listed one of them meanwhile.
+      const fresh = checked.filter((file) => !isListed(file.path));
+      if (fresh.length > 0 && !gone) {
         const read = shownPaths;
         if (read !== null) {
-          const since = checked.map((file) => file.path).filter((path) => !read.includes(path));
+          const since = fresh.map((file) => file.path).filter((path) => !read.includes(path));
           added = numberAdded(read.length, added, since);
         }
-        stop = stillListed(stop, [...files, ...checked]);
-        onFiles([...files, ...checked]);
+        stop = stillListed(stop, [...files, ...fresh]);
+        onFiles([...files, ...fresh]);
       }
     } catch (e) {
       error = String(e);
@@ -261,7 +262,7 @@
     try {
       const found = await batch.checkEarlier();
       if (latest) latest = found;
-      if (opened) onResult({ ...opened, earlier: found.earlier });
+      if (opened && !gone) onResult({ ...opened, earlier: found.earlier });
     } catch (e) {
       checkError = String(e);
     }
@@ -304,11 +305,7 @@
     progress = null;
     early = null;
     first = [];
-    if (gone) {
-      if (result) await batch.discardDraft();
-      return;
-    }
-    if (result) await done(result);
+    if (result && !gone) await done(result);
   }
 
   // A read ended: the dates before are checked when ticked; with nothing found the Sort screen opens. With a
@@ -337,19 +334,19 @@
     if (!failed && !savedBefore && !dropped && findingsOf(result).length === 0) onContinue();
   }
 
-  // The screen left while it reads, for another date: the read stops, and one that ends all the same is let go.
+  // The screen left, for another date: the shell let the batch go with its read, and an answer that still
+  // comes changes nothing.
   let gone = false;
-  onDestroy(() => {
-    gone = true;
-    if (reading) void batch.cancelRead();
-  });
+  onDestroy(() => (gone = true));
 
   // *Ignore and continue*, *Continue*: the batch as it now is, the fixes given in it, to the Sort screen.
   async function go() {
     going = true;
     goError = null;
     try {
-      onPlan(await readDraftAgain());
+      const read = await readDraftAgain();
+      if (gone) return;
+      onPlan(read);
       onContinue();
     } catch (e) {
       goError = String(e);

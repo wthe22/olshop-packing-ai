@@ -125,6 +125,21 @@ test("a change the back end refuses is named above the table", async () => {
   draw();
   await fireEvent.click(screen.getAllByRole("checkbox", { name: words.use })[0]);
   await waitFor(() => assert.ok(screen.getByText(/The plan has no group 1/)));
+  await waitFor(() => assert.equal(screen.getAllByRole("checkbox", { name: words.use })[0].checked, true, "the tick goes back"));
+});
+
+test("two changes pressed at once are made one after the other", async () => {
+  const waiting = [];
+  useBackend({ plan: ({ edits }) => new Promise((resolve) => waiting.push({ edits, resolve })) });
+  draw();
+  const ticks = screen.getAllByRole("checkbox", { name: words.use });
+  ticks[0].click();
+  ticks[1].click();
+  await waitFor(() => assert.equal(waiting.length, 1));
+  waiting[0].resolve(planView([row(0, "SN", { skipped: true }), row(1, "JX")]));
+  await waitFor(() => assert.equal(waiting.length, 2, "the second waits for the first"));
+  waiting[1].resolve(planView([row(0, "SN", { skipped: true }), row(1, "JX", { skipped: true })]));
+  await waitFor(() => assert.equal(screen.getAllByText(words.skipped).length, 2));
 });
 
 test("another sort rule builds the plan again from it, and the reminders' groups follow", async () => {
@@ -331,6 +346,18 @@ test("Save batch saves and hands the result to the shell", async () => {
   await fireEvent.click(button(words.save));
   await waitFor(() => assert.deepEqual(pressed, [["saved", 3]]));
   assert.deepEqual(calls.find((call) => call.command === "save_batch").args, { saveAnyway: false });
+});
+
+test("while the batch is saved a dialog takes every other press", async () => {
+  let finish;
+  useBackend({ save_batch: () => new Promise((resolve) => (finish = resolve)) });
+  const pressed = draw();
+  await fireEvent.click(button(words.save));
+  await waitFor(() => assert.ok(finish));
+  assert.ok(screen.getByRole("dialog", { name: words.saving }));
+  finish({ batch: 3, pdfs: 2, saved: true, errors: [], warnings: [], after_save: [] });
+  await waitFor(() => assert.deepEqual(pressed, [["saved", 3]]));
+  await waitFor(() => assert.equal(screen.queryByRole("dialog"), null));
 });
 
 test("the check before saving stops the save and shows its findings; Save anyway saves", async () => {

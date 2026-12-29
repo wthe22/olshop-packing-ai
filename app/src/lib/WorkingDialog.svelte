@@ -1,14 +1,15 @@
 <script lang="ts">
-  // A file being written that the owner waits for (the day summary, an output written again): its
-  // line and a moving bar, over a backdrop that takes the clicks until it is done.
+  // A write the owner waits for (a batch saved, the day summary, an output written again): its line and its
+  // bar, `done` of `all` or moving while `all` is not known, over a backdrop that takes the clicks until it
+  // is done.
   import Dialog from "./Dialog.svelte";
 
-  let { text }: { text: string | null } = $props();
+  let { text, done = 0, all }: { text: string | null; done?: number; all?: number } = $props();
 </script>
 
 {#if text}
   <Dialog title={text}>
-    <progress></progress>
+    {#if all}<progress max={all} value={done}></progress>{:else}<progress></progress>{/if}
   </Dialog>
 {/if}
 

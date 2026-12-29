@@ -12,7 +12,7 @@ import { texts } from "../texts";
 // Whether two Order IDs name one order, as the back end compares them.
 const sameOrder = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-type Under = Pick<Shell, "refreshOverview" | "refreshPlan">;
+type Under = Pick<Shell, "refreshOverview"> & { batch: Pick<Shell["batch"], "refreshPlan"> };
 
 export class RemindersState {
   // `null` until they are read.
@@ -124,7 +124,7 @@ export class RemindersState {
   // The reminders changed: the screens under the page follow.
   private changed = () => {
     void this.shell.refreshOverview();
-    void this.shell.refreshPlan();
+    void this.shell.batch.refreshPlan();
   };
 
   // **Add**. The boxes are empty for the next one at once; a refusal puts the words back. An order

@@ -330,16 +330,16 @@ test("Change folder asks about the batch being prepared, and leaves it before th
   const shell = new Shell();
   shell.today = shell.day = "2026-10-07";
   shell.dataFolder = "C:/Data";
-  await shell.startBatch();
-  shell.files = [{ path: "C:/labels/a.pdf" }];
-  shell.onPlan(read());
+  await shell.batch.start();
+  shell.batch.files = [{ path: "C:/labels/a.pdf" }];
+  shell.batch.onPlan(read());
 
   await shell.changeFolder();
   assert.equal(asked[1], texts.day.askDiscardDraft);
-  assert.deepEqual([shell.dataFolder, shell.screen, shell.draftOpen], ["C:/Data", "new-batch", true], "a no changes nothing");
+  assert.deepEqual([shell.dataFolder, shell.screen, shell.batch.open], ["C:/Data", "new-batch", true], "a no changes nothing");
 
   await shell.changeFolder();
-  assert.deepEqual([shell.dataFolder, shell.screen, shell.draftOpen, shell.files], ["C:/Other", "day", false, []]);
+  assert.deepEqual([shell.dataFolder, shell.screen, shell.batch.open, shell.batch.files], ["C:/Other", "day", false, []]);
   const order = calls.map(({ command }) => command).filter((name) => /discard_draft|choose_data_folder/.test(name));
   assert.deepEqual(order, ["discard_draft", "choose_data_folder"]);
 });

@@ -35,7 +35,7 @@
   const shell = new Shell();
   $effect(() => applyTheme(shell.theme));
   $effect(() => {
-    if (shell.preparing) return askBeforeClosing();
+    if (shell.batch.preparing) return askBeforeClosing();
   });
   onMount(() => {
     shell.load();
@@ -136,16 +136,17 @@
             failed={shell.error !== null}
             dataFolder={shell.dataFolder}
             saved={shell.savedMessage}
-            reading={shell.amendReading}
+            amending={shell.batch.amending}
+            reading={shell.batch.amendReading}
             onOpenOutput={(file, page) => shell.outputs.view(shell.day, file, page)}
             onPrint={(file, mark) => shell.outputs.print(shell.day, file, mark)}
             onOpenFolder={shell.openFolder}
             onUnsend={shell.outputs.unsend}
             onSetPrinted={shell.outputs.setPrinted}
-            onNewBatch={shell.startBatch}
+            onNewBatch={shell.batch.start}
             onSummary={shell.openSummary}
             onReprint={() => shell.navigate("reprint")}
-            onAmend={shell.amend}
+            onAmend={shell.batch.amend}
             onRevert={shell.outputs.revert}
             onFiles={shell.dateFiles.answer}
           />
@@ -164,29 +165,29 @@
             day={shell.day}
             today={shell.today}
             batchNumber={shell.nextBatch}
-            amend={shell.amendBatch}
-            files={shell.files}
-            onFiles={(next) => (shell.files = next)}
-            bind:checkBefore={shell.checkBefore}
-            lastRead={shell.readResult}
-            draftOpen={shell.draftOpen}
-            onPlan={shell.onPlan}
-            onResult={shell.onPicked}
-            onContinue={shell.continueToPlan}
-            onCancel={shell.cancelBatch}
+            amend={shell.batch.redo}
+            files={shell.batch.files}
+            onFiles={(next) => (shell.batch.files = next)}
+            bind:checkBefore={shell.batch.checkBefore}
+            lastRead={shell.batch.read}
+            draftOpen={shell.batch.open}
+            onPlan={shell.batch.onPlan}
+            onResult={shell.batch.onPicked}
+            onContinue={shell.batch.toPlan}
+            onCancel={shell.batch.cancel}
             onView={(file, page) => viewInput(shell, file, page)}
           />
-        {:else if shell.screen === "plan" && shell.readResult}
-          {#key shell.planVersion}
+        {:else if shell.screen === "plan" && shell.batch.read}
+          {#key shell.batch.planVersion}
             <PlanScreen
               day={shell.day}
               today={shell.today}
               batchNumber={shell.nextBatch}
-              read={shell.readResult}
-              onSaved={shell.onSaved}
-              onBack={shell.backToFiles}
+              read={shell.batch.read}
+              onSaved={shell.batch.onSaved}
+              onBack={shell.batch.back}
               onEditRule={() => shell.navigate("sort-rules")}
-              onCancel={shell.cancelBatch}
+              onCancel={shell.batch.cancel}
             />
           {/key}
         {/if}

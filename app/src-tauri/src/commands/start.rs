@@ -134,7 +134,6 @@ pub(crate) fn use_folder(state: &AppState, dir: &Path) -> Result<FolderChoice, S
     let mut problem = None;
     if !in_use {
         // What was prepared in the folder before is not saved into this one.
-        state.request_cancel();
         state.clear_draft();
         problem = open_data(state, dir.clone()).err();
         if problem.is_some() {
@@ -154,20 +153,20 @@ pub(crate) fn use_folder(state: &AppState, dir: &Path) -> Result<FolderChoice, S
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn start_info(state: State<'_, AppState>) -> Result<StartInfo, String> {
     start_information(&state)
 }
 
 /// *Use this folder*: the `data` folder inside the program's folder.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn use_program_folder(state: State<'_, AppState>) -> Result<FolderChoice, String> {
     let dir = state.program().join(DEFAULT_DATA_DIR);
     use_folder(&state, &dir)
 }
 
 /// *Choose a folder* / Settings *Change*.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn choose_data_folder(
     state: State<'_, AppState>,
     path: String,
@@ -247,7 +246,7 @@ pub fn about() -> About {
 }
 
 /// Settings › *Data*: the keys of the program's files this version does not know, kept and not used.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn unknown_keys(state: State<'_, AppState>) -> Result<Vec<String>, String> {
     settings::unknown_keys(state.program())
 }
@@ -273,7 +272,7 @@ pub(crate) fn open_with_explorer(path: &str) -> Result<(), String> {
         .map_err(|error| format!("Cannot open {path}: {error}."))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn show_in_folder(path: String) -> Result<(), String> {
     open_with_explorer(&path)
 }

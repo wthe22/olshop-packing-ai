@@ -5,25 +5,26 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
-use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
 use std::sync::mpsc;
 use std::thread;
 
 use jiff::civil::Date;
 use packing_batch::{
-    ChosenFile, Draft, FirstRead, ReadRequest, amend, look_at_files, read_draft_first,
+    BatchError, ChosenFile, Draft, FirstRead, ReadRequest, amend, look_at_files, read_draft_first,
 };
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::orders::PageItem;
+use packing_engine::record::BatchSaved;
 use packing_engine::repeats::Choices;
 use packing_engine::repeats::LeftOutBecause;
 
-use packing_engine::workflows::{Workflows, tracking_form_profile};
+use packing_engine::workflows::{SortRule, Workflows, tracking_form_profile};
+use packing_pdf::PdfError;
 use packing_pdf::worker::Progress;
+use packing_store::{DateFolder, Day};
 
 use crate::settings;
-use crate::{AppState, OpenDay, OpenDraft, Pictures};
+use crate::{AppState, OpenDraft, Pictures};
 
 use super::again::{choices_for, given_for, pages_of};
 use super::earlier::earlier_views;
@@ -48,34 +49,18 @@ pub(super) struct Reading {
 }
 
 /// Read into a new open draft, with what the draft that stood leaves to it; a read that stops or is
-/// cancelled leaves that draft as it was. A page never stops it: one that cannot be placed is left
-/// out, and the read result says so. What stops it is a rules file that does not load, and a chosen
-/// file it cannot read: one that does not open, the second of the same bytes, or one a saved batch
-/// of the date read; every such file is named. `on_early` gets the read once the files read first
-/// are read.
+/// cancelled leaves that draft as it was, and one let go meanwhile opens none. A page never stops
+/// it: one that cannot be placed is left out, and the read result says so. What stops it is a rules
+/// file that does not load, and a chosen file it cannot read: one that does not open, the second of
+/// the same bytes, or one a saved batch of the date read; every such file is named. `on_early` gets
+/// the read once the files read first are read.
 pub(super) fn read_into_draft(
     state: &AppState,
     reading: Reading,
     on_progress: impl Fn(Progress) + Send + 'static,
     on_early: &dyn Fn(ReadResult),
 ) -> Result<ReadResult, ReadStop> {
-    let stood = state.take_draft();
-    let read = read_anew(state, &reading, stood.as_ref(), on_progress, on_early);
-    if read.is_err()
-        && let Some(open) = stood
-    {
-        state.set_draft(open);
-    }
-    read
-}
-
-fn read_anew(
-    state: &AppState,
-    reading: &Reading,
-    stood: Option<&OpenDraft>,
-    on_progress: impl Fn(Progress) + Send + 'static,
-    on_early: &dyn Fn(ReadResult),
-) -> Result<ReadResult, ReadStop> {
+    let cancel = state.read_stop().start();
     if reading.paths.is_empty() {
         return Err("Choose at least one label file first.".to_string().into());
     }
@@ -84,90 +69,95 @@ fn read_anew(
     }
     let (_, workflows) = settings::workflows(state.program())?;
     let accounts = settings::accounts(state.program())?;
+    let stood = state.with_draft(|open| Ok(open.clone())).ok();
+    let (folder, day) = state.with_data(|data| {
+        let day = data.open_day(reading.date)?;
+        day.not_archived()?;
+        Ok(day.copied())
+    })?;
+    let (rule, record) = rule_of(&reading, (&folder, &day), &workflows)?;
+    let skipped = (stood.as_ref()).map_or_else(Vec::new, |open| open.skipped_logos.clone());
 
-    let cancel = Arc::new(AtomicBool::new(false));
-    state.set_cancel(cancel.clone());
     let (progress, received) = mpsc::channel::<Progress>();
     let forwarder = thread::spawn(move || {
         while let Ok(progress) = received.recv() {
             on_progress(progress);
         }
     });
-    let read = state.with_data(|data| {
-        let day = data.open_day(reading.date)?;
-        day.not_archived()?;
-        let current = day.files.day();
-        let (rule, record) = match reading.redo {
-            Some(batch) => {
-                let redo = amend(&day.folder, current, &workflows).map_err(|e| e.to_string())?;
-                if redo.batch != batch {
-                    return Err("The batch to redo is no longer the newest.".to_string());
-                }
-                (redo.rule, Some(current.live[&batch].saved.clone()))
-            }
-            None => (
-                workflows
-                    .sort_rule(&reading.rule)
-                    .cloned()
-                    .ok_or_else(|| format!("There is no sort rule \"{}\".", reading.rule))?,
-                None,
-            ),
+    let read = state.with_worker(|worker| -> Result<_, ReadStop> {
+        let checked = look_at_files(worker, &reading.paths, &folder, &day, reading.redo)?;
+        if let Some(stop) = ReadStop::files(&checked.readable, &checked.unreadable) {
+            return Err(stop);
+        }
+        let files = checked.readable;
+        let mut early = |draft: &Draft| {
+            let open = opened(reading.date, draft.clone(), HashMap::new(), skipped.clone());
+            on_early(read_result(&open, (&folder, &day), &workflows));
         };
-        state.with_worker(|worker| -> Result<_, ReadStop> {
-            let checked =
-                look_at_files(worker, &reading.paths, &day.folder, current, reading.redo)?;
-            if let Some(stop) = ReadStop::files(&checked.readable, &checked.unreadable) {
-                return Err(stop);
-            }
-            let files = checked.readable;
-            let skipped = stood.map_or_else(Vec::new, |open| open.skipped_logos.clone());
-            let early = |draft: &Draft| {
-                let open = opened(reading.date, draft.clone(), HashMap::new(), skipped.clone());
-                on_early(read_result(&open, day, &workflows));
-            };
-            let (first, earlier, choices) = first_of(&files, &reading.first, stood);
-            let mut early = early;
-            let mut draft = read_draft_first(
-                ReadRequest {
-                    worker,
-                    given: stood
-                        .map(|open| given_for(open, &files))
-                        .unwrap_or_default(),
-                    files,
-                    workflows: &workflows,
-                    rule: &rule,
-                    day: current,
-                    accounts: &accounts,
-                    redo: reading.redo,
-                    cancel,
-                    progress,
-                },
-                FirstRead {
-                    first,
-                    earlier,
-                    choices,
-                    early: &mut early,
-                },
-            )?;
-            if let Some(record) = &record {
-                draft.keep_as_recorded(record)?;
-            }
-            let pictures = read_pictures(worker, &draft);
-            Ok((draft, pictures))
-        })
+        let (first, earlier, choices) = first_of(&files, &reading.first, stood.as_ref());
+        let mut draft = read_draft_first(
+            ReadRequest {
+                worker,
+                given: (stood.as_ref())
+                    .map(|open| given_for(open, &files))
+                    .unwrap_or_default(),
+                files,
+                workflows: &workflows,
+                rule: &rule,
+                day: &day,
+                accounts: &accounts,
+                redo: reading.redo,
+                cancel: cancel.clone(),
+                progress,
+            },
+            FirstRead {
+                first,
+                earlier,
+                choices,
+                early: &mut early,
+            },
+        )?;
+        if let Some(record) = &record {
+            draft.keep_as_recorded(record)?;
+        }
+        let pictures = read_pictures(worker, &draft);
+        Ok((draft, pictures))
     });
-    state.clear_cancel();
     let _ = forwarder.join();
     let (draft, pictures) = read??;
 
-    let skipped = stood.map_or_else(Vec::new, |open| open.skipped_logos.clone());
     let open = opened(reading.date, draft, pictures, skipped);
     let result = state.with_data(|data| {
         let day = data.open_day(open.date)?;
-        Ok(read_result(&open, day, &workflows))
+        Ok(read_result(
+            &open,
+            (&day.folder, day.files.day()),
+            &workflows,
+        ))
     })?;
-    state.set_draft(open);
-    Ok(result)
+    match state.set_draft(open, &cancel) {
+        true => Ok(result),
+        false => Err(BatchError::Pdf(PdfError::Cancelled).into()),
+    }
+}
+
+/// The sort rule a read uses, and the batch as it was saved when an amend redoes it.
+fn rule_of(
+    reading: &Reading,
+    (folder, day): (&DateFolder, &Day),
+    workflows: &Workflows,
+) -> Result<(SortRule, Option<BatchSaved>), String> {
+    let Some(batch) = reading.redo else {
+        let rule = workflows.sort_rule(&reading.rule).cloned();
+        return rule
+            .map(|rule| (rule, None))
+            .ok_or_else(|| format!("There is no sort rule \"{}\".", reading.rule));
+    };
+    let redo = amend(folder, day, workflows).map_err(|error| error.to_string())?;
+    if redo.batch != batch {
+        return Err("The batch to redo is no longer the newest.".to_string());
+    }
+    Ok((redo.rule, Some(day.live[&batch].saved.clone())))
 }
 
 /// A draft read, opened with its plan: the pictures the prompts show and the logos passed over.
@@ -233,7 +223,11 @@ fn profiles_on(workflows: &Workflows) -> Vec<ProfileOn> {
 
 /// The read as the screens show it: the counts, what the read could not do, the logos, IDs,
 /// couriers and shops still to ask about and the plan.
-pub(super) fn read_result(open: &OpenDraft, day: &OpenDay, workflows: &Workflows) -> ReadResult {
+pub(super) fn read_result(
+    open: &OpenDraft,
+    day: (&DateFolder, &Day),
+    workflows: &Workflows,
+) -> ReadResult {
     let draft = &open.draft;
     let order_ids: BTreeSet<&OrderId> = draft.copies.iter().map(|c| &c.order_id).collect();
     let saved_earlier: BTreeSet<&OrderId> = draft

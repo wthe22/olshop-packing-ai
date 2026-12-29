@@ -98,7 +98,11 @@ pub(super) fn answer_shop(state: &AppState, answer: &ShopAnswer) -> Result<ReadR
         open.draft.answer_accounts(accounts);
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(read_result(open, day, &workflows))
+            Ok(read_result(
+                open,
+                (&day.folder, day.files.day()),
+                &workflows,
+            ))
         })
     })
 }

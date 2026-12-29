@@ -6,7 +6,7 @@
   import { saveStageText, texts } from "../texts";
   import type { Findings } from "./saveCheck";
   import SaveCheckDialog from "./SaveCheckDialog.svelte";
-  import ProgressLine from "./ProgressLine.svelte";
+  import WorkingDialog from "./WorkingDialog.svelte";
 
   let {
     saving,
@@ -32,18 +32,9 @@
 </script>
 
 {#if saving}
-  <div class="saving">
-    <ProgressLine text={savingText} done={progress?.page ?? 0} all={progress?.pages ?? 0} />
-  </div>
+  <WorkingDialog text={savingText} done={progress?.page} all={progress?.pages} />
 {/if}
 
 {#if findings}
   <SaveCheckDialog {findings} busy={saving} {onSaveAnyway} {onCancel} />
 {/if}
-
-<style>
-  /* The check before saving's stage and progress bar. */
-  .saving {
-    padding: 0.75rem 0 0.25rem;
-  }
-</style>

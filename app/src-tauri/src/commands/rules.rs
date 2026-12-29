@@ -294,22 +294,22 @@ fn follow(open: &mut OpenDraft, was: Option<&SortRule>, after: &Workflows) {
     open.apply_plan();
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn rules_list(state: State<'_, AppState>) -> Result<RulesView, String> {
     rules_view(&state)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn rules_load(state: State<'_, AppState>, rule: String) -> Result<RuleCardView, String> {
     rule_card(&state, &rule)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn rules_check(state: State<'_, AppState>, rule: String, card: RuleCardInput) -> CheckView {
     check(&state, &rule, &card)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn rules_save(
     state: State<'_, AppState>,
     rule: String,
@@ -326,7 +326,7 @@ pub(crate) fn save_card(state: &AppState, rule: &str, card: &RuleCardInput) -> R
 }
 
 /// **+ New rule**: one group `Z Lainnya`, or a copy of `copy_from`.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn rule_new(
     state: State<'_, AppState>,
     name: String,
@@ -347,7 +347,7 @@ pub(crate) fn new_rule(
 }
 
 /// **Rename**: saved batches keep the name they recorded.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn rule_rename(state: State<'_, AppState>, rule: String, name: String) -> Result<(), String> {
     renamed(&state, &rule, &name)
 }
@@ -360,7 +360,7 @@ pub(crate) fn renamed(state: &AppState, rule: &str, name: &str) -> Result<(), St
 
 /// The rule's switch: offered on New batch or not; the only rule that is on stays on. Nothing a
 /// batch is sorted by changes, so the open draft's plan is left as the owner arranged it.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn rule_enable(state: State<'_, AppState>, rule: String, enabled: bool) -> Result<(), String> {
     switched(&state, &rule, enabled)
 }
@@ -373,7 +373,7 @@ pub(crate) fn switched(state: &AppState, rule: &str, enabled: bool) -> Result<()
 }
 
 /// **Delete rule**; the last rule, and the only one that is on, cannot be deleted.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn rule_delete(state: State<'_, AppState>, rule: String) -> Result<(), String> {
     write(&state, None, |parser, text| {
         delete_rule(parser, text, &rule).map_err(|e| e.to_string())
@@ -381,7 +381,7 @@ pub fn rule_delete(state: State<'_, AppState>, rule: String) -> Result<(), Strin
 }
 
 /// *Edit file as text*: the whole file, checked as at start.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn rules_check_text(state: State<'_, AppState>, text: String) -> Result<(), String> {
     let parser = settings::parser_text(state.program())?;
     load_workflows(&parser, &text)
@@ -389,7 +389,7 @@ pub fn rules_check_text(state: State<'_, AppState>, text: String) -> Result<(), 
         .map_err(|error| error.to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn rules_save_text(state: State<'_, AppState>, text: String) -> Result<(), String> {
     write(&state, None, |parser, _| {
         let workflows = load_workflows(parser, &text).map_err(|error| error.to_string())?;

@@ -52,7 +52,7 @@ use self::views::{
 /// batch n*; on an amend's selection page (`redo`), never the batch being redone. Two paths of
 /// the same bytes are both listed: the screen marks the second. `day` is the date on screen, which the
 /// batch is for: another may have been opened since, by Search or Reminders.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn check_files(
     state: State<'_, AppState>,
     day: String,
@@ -69,28 +69,25 @@ pub(crate) fn checked(
     paths: &[PathBuf],
     redo: Option<BatchId>,
 ) -> Result<Vec<FileCheckView>, String> {
-    state.with_data(|data| {
-        let day = data.open_day(date)?;
-        let checked = state
-            .with_worker(|worker| look_at_files(worker, paths, &day.folder, day.files.day(), redo))?
-            .map_err(|error| error.to_string())?;
-        // In the order chosen, so the list shows a file that does not open where it was put.
-        let files: Vec<FileCheckView> = paths
-            .iter()
-            .filter_map(|path| {
-                let found =
-                    |list: &[ChosenFile]| list.iter().find(|file| &file.path == path).cloned();
-                found(&checked.readable)
-                    .map(|file| file_view(&file, None))
-                    .or_else(|| {
-                        (checked.unreadable.iter())
-                            .find(|unreadable| &unreadable.file.path == path)
-                            .map(|unreadable| file_view(&unreadable.file, Some(unreadable.problem)))
-                    })
-            })
-            .collect();
-        Ok(files)
-    })
+    let (folder, day) = state.with_data(|data| Ok(data.open_day(date)?.copied()))?;
+    let checked = state
+        .with_worker(|worker| look_at_files(worker, paths, &folder, &day, redo))?
+        .map_err(|error| error.to_string())?;
+    // In the order chosen, so the list shows a file that does not open where it was put.
+    let files: Vec<FileCheckView> = paths
+        .iter()
+        .filter_map(|path| {
+            let found = |list: &[ChosenFile]| list.iter().find(|file| &file.path == path).cloned();
+            found(&checked.readable)
+                .map(|file| file_view(&file, None))
+                .or_else(|| {
+                    (checked.unreadable.iter())
+                        .find(|unreadable| &unreadable.file.path == path)
+                        .map(|unreadable| file_view(&unreadable.file, Some(unreadable.problem)))
+                })
+        })
+        .collect();
+    Ok(files)
 }
 
 /// The sort rules New batch offers — those that are on, in file order — and the one to preselect:
@@ -104,7 +101,7 @@ pub struct SortRulesView {
     last_used: Option<String>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn sort_rules(state: State<'_, AppState>) -> Result<SortRulesView, String> {
     sort_rules_of(&state)
 }
@@ -176,14 +173,18 @@ pub async fn read_labels(
 }
 
 /// The Plan screen's **Sort rule**: the plan built again from another rule.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn choose_rule(state: State<'_, AppState>, name: String) -> Result<PlanView, String> {
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
         plan_view::choose_rule(open, &workflows, &name)?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(plan_view::plan_view(open, day, &workflows))
+            Ok(plan_view::plan_view(
+                open,
+                (&day.folder, day.files.day()),
+                &workflows,
+            ))
         })
     })
 }
@@ -203,11 +204,11 @@ fn progress_to(app: AppHandle) -> impl Fn(Progress) + Send + 'static {
 /// *Cancel* while reading: nothing is written.
 #[tauri::command]
 pub fn cancel_read(state: State<'_, AppState>) {
-    state.request_cancel();
+    state.read_stop().stop();
 }
 
 /// The logo prompt's answer about one unseen logo; the read as it now is.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn answer_logo(
     state: State<'_, AppState>,
     hash: String,
@@ -218,7 +219,7 @@ pub fn answer_logo(
 
 /// Check data's answer about a courier logo met reading a date again: written into
 /// `parser.toml`; the page checks the dates that carry it again.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn answer_check_logo(
     state: State<'_, AppState>,
     hash: String,
@@ -229,7 +230,7 @@ pub fn answer_check_logo(
 
 /// The Order ID question's *Use*: the ID typed for the page `at`, for this batch only; the read as
 /// it now is.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn give_order_id(
     state: State<'_, AppState>,
     at: PageView,
@@ -240,7 +241,7 @@ pub fn give_order_id(
 
 /// The Order ID question's form, read after `caption` (anywhere when it is empty), written into
 /// `parser.toml`; the read as it now is.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn add_order_id_form(
     state: State<'_, AppState>,
     at: questions::PageView,
@@ -251,7 +252,7 @@ pub fn add_order_id_form(
 }
 
 /// The tracking-ID question's *Use*: the ID typed for the order, for this batch only.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn give_tracking_id(
     state: State<'_, AppState>,
     order_id: String,
@@ -261,7 +262,7 @@ pub fn give_tracking_id(
 }
 
 /// The courier question's answer: the courier named for these orders, for this batch only.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn give_courier(
     state: State<'_, AppState>,
     order_ids: Vec<String>,
@@ -272,7 +273,7 @@ pub fn give_courier(
 
 /// *Try disabled* on a question: the label profiles that are off which, each switched on alone,
 /// fit the orders asked about.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn try_disabled(
     state: State<'_, AppState>,
     asked: Asked,
@@ -282,7 +283,7 @@ pub fn try_disabled(
 
 /// *Use* on a disabled profile that fits: what it gives the orders asked about, for this batch
 /// only; the read as it now is.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn use_disabled(
     state: State<'_, AppState>,
     asked: Asked,
@@ -293,7 +294,7 @@ pub fn use_disabled(
 }
 
 /// *Enable* on a disabled profile that fits: switched on in `parser.toml`; the read as it now is.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn enable_disabled(
     state: State<'_, AppState>,
     courier: String,
@@ -304,7 +305,7 @@ pub fn enable_disabled(
 
 /// The draft read again with the rules as they now are: after a courier's form was set from a
 /// question.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn read_draft_again(state: State<'_, AppState>) -> Result<ReadResult, String> {
     questions::read_with_rules(&state)
 }
@@ -312,7 +313,7 @@ pub fn read_draft_again(state: State<'_, AppState>) -> Result<ReadResult, String
 /// × on a file of the read: the file taken out of the batch, what was given on its pages and the
 /// copies picked in it with it, and the batch worked out again from the pages already read; the
 /// read as it now is.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn take_off_file(state: State<'_, AppState>, path: String) -> Result<ReadResult, String> {
     take_off::take_off(&state, &PathBuf::from(path))
 }
@@ -326,20 +327,20 @@ pub async fn input_pdf(path: String) -> Result<Response, String> {
 }
 
 /// The viewer's **Open with default app** on an input PDF: the file in the PC's PDF viewer.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn open_input(path: String) -> Result<(), String> {
     input_pdf::open_input(&path)
 }
 
 /// A question's label page, drawn whole; none when it cannot be drawn.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn question_page(state: State<'_, AppState>, at: PageView) -> Result<Option<String>, String> {
     questions::question_page(&state, at)
 }
 
 /// The shop prompt's *Continue*: the shops written into `config.toml` and every order
 /// given its account; the read as it now is.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn answer_shop(state: State<'_, AppState>, answer: ShopAnswer) -> Result<ReadResult, String> {
     shops::answer_shop(&state, &answer)
 }
@@ -354,7 +355,7 @@ pub fn check_condition(condition: String) -> Result<(), String> {
 
 /// A repeated order's copy picked on the file list, or none: the read as it now is. A pick that
 /// cannot apply changes nothing.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn pick_copy(state: State<'_, AppState>, pick: Pick) -> Result<ReadResult, String> {
     picked(&state, &pick)
 }
@@ -368,20 +369,28 @@ pub(crate) fn picked(state: &AppState, pick: &Pick) -> Result<ReadResult, String
             .map_err(|error| error.to_string())?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(read_result(open, day, &workflows))
+            Ok(read_result(
+                open,
+                (&day.folder, day.files.day()),
+                &workflows,
+            ))
         })
     })
 }
 
 /// Apply the plan edits and sort again.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn plan(state: State<'_, AppState>, edits: Vec<PlanEdit>) -> Result<PlanView, String> {
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
         plan_view::apply_edits(open, &edits)?;
         state.with_data(|data| {
             let day = data.open_day(open.date)?;
-            Ok(plan_view::plan_view(open, day, &workflows))
+            Ok(plan_view::plan_view(
+                open,
+                (&day.folder, day.files.day()),
+                &workflows,
+            ))
         })
     })
 }
@@ -405,7 +414,7 @@ pub async fn save_batch(
 }
 
 /// *Cancel* on the file list, or *Cancel amend*: the draft is forgotten; nothing was saved.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn discard_draft(state: State<'_, AppState>) {
     state.clear_draft();
 }

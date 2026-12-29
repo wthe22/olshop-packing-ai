@@ -6,6 +6,7 @@ import {
   answerCheckLogo,
   checkDate,
   fixDate,
+  cancelCheck,
   migrateDay,
   onCheckStep,
   type CheckStep,
@@ -15,7 +16,7 @@ import {
   type Problem,
   type Unknown,
 } from "./api/check";
-import { cancelRead, type LogoAnswer, type ProfileOn } from "./api/batch";
+import { type LogoAnswer, type ProfileOn } from "./api/batch";
 import { addCourier, type NewCourier } from "./api/couriers";
 import { newCourierProfile, parseRules, profilesOn } from "./api/parseRules";
 import type { LogoView } from "./api/batch";
@@ -206,7 +207,7 @@ export class CheckDataPage {
   // **Stop**: the date being read ends at its next page, and no other starts.
   stop = () => {
     this.stopping = true;
-    cancelRead().catch((e) => (this.error = String(e)));
+    cancelCheck().catch((e) => (this.error = String(e)));
   };
 
   // While a check or a fix runs, neither starts again.

@@ -91,7 +91,7 @@ pub(crate) fn set_form(
 
 /// A courier added after the others under the ID it is given, with a label profile named Default
 /// when a tracking ID's pattern comes with it.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn courier_add(
     state: State<'_, AppState>,
     edit: NewCourierView,
@@ -100,7 +100,7 @@ pub fn courier_add(
 }
 
 /// The courier `code` given another name; its code stays, so saved orders and sort rules keep it.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn courier_rename(
     state: State<'_, AppState>,
     code: String,
@@ -115,7 +115,7 @@ pub fn courier_rename(
 
 /// A read's tracking-ID question: the courier `code` given a pattern, read after `caption` (anywhere
 /// when it is empty).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn courier_form(
     state: State<'_, AppState>,
     code: String,
@@ -128,7 +128,7 @@ pub fn courier_form(
 }
 
 /// The courier `code` taken out of the file with its label profiles.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn courier_delete(state: State<'_, AppState>, code: String) -> Result<ParseRulesView, String> {
     let code = CourierCode::new(&code);
     let workflows = write(&state, |parser, config| {

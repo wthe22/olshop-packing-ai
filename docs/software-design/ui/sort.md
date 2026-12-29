@@ -94,12 +94,14 @@ saved, under that name. An amend preselects the rule of the batch's name, or its
 
 ## Saving
 
-**Save batch** writes, verifies and commits on its own thread ([04 Save](../workflow/04-save.md)); the stage
-and a progress bar stand above the button:
+**Save batch** writes, verifies and commits on its own thread ([04 Save](../workflow/04-save.md)); its stage
+and a progress bar stand in a dialog, which takes every other press until the batch is saved:
 
 ```
-│  Verifying the outputs …  page 143 of 257                                              │
-│  ██████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░            │
+┌──────────────────────────────────────────────┐
+│  Verifying the outputs: page 143 of 257      │
+│  ████████████████████████░░░░░░░░░░░░░░░░░░  │
+└──────────────────────────────────────────────┘
 ```
 
 The stages are *Copying inputs*, *Writing*, *Verifying*, *Saving*. A finding of the verifier stops the save

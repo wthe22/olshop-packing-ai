@@ -3,7 +3,7 @@
 //! batch follows its file, whatever the list's order. × on a file of the read takes it out of the
 //! batch with what was given on its pages and the copies picked in it, reading nothing again.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 
 use serde_json::{Value, json};
@@ -204,5 +204,36 @@ fn a_copy_picked_stays_until_its_file_is_taken_off_and_the_copy_kept_moves_on() 
         state.with_draft(picks).unwrap(),
         0,
         "the pick went with its file"
+    );
+}
+
+#[test]
+fn another_date_opens_while_a_read_runs_and_a_batch_let_go_meanwhile_stays_gone() {
+    let Some((_program, state, _guard)) = started("app-read-let-go") else {
+        return skipped();
+    };
+    let paths = ["labels-plain.pdf", "labels-problems.pdf"]
+        .map(testdata)
+        .to_vec();
+    read_files(&state, paths.clone(), Vec::new());
+    let reading = Reading {
+        first: vec![paths[1].clone()],
+        paths,
+        rule: "default".into(),
+        redo: None,
+        date: date(),
+    };
+    let opened = Cell::new(false);
+    let read = read_into_draft(&state, reading, |_| {}, &|_| {
+        let other = date().tomorrow().unwrap();
+        let day = state.try_with_data(|data| data.open_day(other).map(|_| ()));
+        opened.set(day.unwrap().is_some());
+        state.clear_draft();
+    });
+    assert!(opened.get(), "the read holds the data folder");
+    assert!(read.is_err());
+    assert!(
+        state.with_draft(|_| Ok(())).is_err(),
+        "the discarded batch came back"
     );
 }

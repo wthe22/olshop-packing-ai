@@ -69,28 +69,25 @@
   let saveProgress = $state<batch.SaveProgress | null>(null);
   let findings = $state<Findings | null>(null);
 
-  async function apply(edits: batch.PlanEdit[]) {
-    error = null;
-    try {
-      view = await batch.plan(edits);
-    } catch (e) {
-      error = String(e);
-    }
-  }
+  // The changes are made one after another as they were pressed: each answer is the plan with all of them.
+  let changes: Promise<void> = Promise.resolve();
+  const change = (make: () => Promise<batch.PlanView>): Promise<void> =>
+    (changes = changes.then(async () => {
+      error = null;
+      try {
+        view = await make();
+      } catch (e) {
+        error = String(e);
+      }
+    }));
 
   // **Sort rule**: the plan built again from another rule; a tick made here goes.
-  async function chooseRule(name: string) {
-    error = null;
-    try {
-      view = await batch.chooseRule(name);
-    } catch (e) {
-      error = String(e);
-    }
-  }
+  const chooseRule = (name: string) => change(() => batch.chooseRule(name));
 
-  function toggleUse(row: batch.PlanRow, checked: boolean) {
+  async function toggleUse(row: batch.PlanRow, checked: boolean) {
     if (row.kind === "generated") return;
-    apply([{ kind: "set_skipped", index: row.index, skipped: !checked }]);
+    const { index } = row;
+    await change(() => batch.plan([{ kind: "set_skipped", index, skipped: !checked }]));
   }
 
   function toggleExpanded(key: string) {
@@ -99,8 +96,8 @@
       : [...expanded, key];
   }
 
-  // *Save batch*: write the batch and go to the Day screen. While it runs the
-  // stage and a progress bar are shown (the `save-progress` event). When the check before saving
+  // *Save batch*: write the batch and go to the Day screen. While it runs its stage and a progress bar
+  // are shown (the `save-progress` event) in a dialog that takes every other press. When the check before saving
   // finds something and this is not the dialog's *Save anyway*, the findings dialog opens and the
   // draft is kept.
   async function save(saveAnyway = false) {
@@ -112,6 +109,7 @@
       saveProgress = event.payload;
     });
     try {
+      await changes;
       const result = await batch.saveBatch(saveAnyway);
       findings = findingsOf(result);
       if (result.saved) onSaved(result);

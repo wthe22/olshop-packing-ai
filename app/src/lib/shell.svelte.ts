@@ -2,16 +2,11 @@
 // day and screen, routes the Tauri commands, and decides which overlay opens over the current
 // screen (an open draft is kept). The markup is `+page.svelte` and the overlay dialogs are
 // `Overlays.svelte`; nothing is decided there.
-//
-// The batch flow is Day → New batch → Plan → Day; an amend is Day → Plan (the batch's own files
-// read again) → *Back* → the amend's selection page → Plan → Day. The Plan screen's *Back* returns
-// to the PDF selection page with the files still listed, for a new batch and an amend alike.
 
 import { open, save } from "@tauri-apps/plugin-dialog";
 import * as start from "./api/start";
 import * as dayData from "./api/day";
 import { PanelList } from "./panelList.svelte";
-import * as batch from "./api/batch";
 import * as summaryData from "./api/summary";
 import type { SummaryOrder } from "./api/summary";
 import { DayOutputs } from "./dayOutputs.svelte";
@@ -21,10 +16,9 @@ import { Archiving } from "./archiving.svelte";
 import { UnfinishedChanges } from "./unfinished.svelte";
 import { texts } from "../texts";
 import { startTexts } from "../startTexts";
-import { amendBatch } from "./amending";
+import { PreparedBatch } from "./preparedBatch.svelte";
 import { confirmBox } from "./confirm.svelte";
 import { access } from "./readOnly.svelte";
-import { formatDay } from "../dates";
 import type { Theme } from "./theme";
 
 // The screens the shell routes between; the batch flow's screens are not in the nav.
@@ -82,23 +76,6 @@ export class Shell {
   // Settings opens over the current screen and closes back to it.
   overlay = $state<OverlayId | null>(null);
 
-  // The batch being prepared: the chosen label files (kept here, so *Back* on the Plan screen
-  // shows the file list again with the files still there), the read result and whether the
-  // backend has an open draft. `amendBatch` is the batch being
-  // redone, from **Amend** until the flow ends; `null` for a
-  // new batch.
-  files = $state<batch.FileCheck[]>([]);
-  // The tick *Check the 7 dates before* of the open batch's file list; off for each new batch.
-  checkBefore = $state(false);
-  amendBatch = $state<number | null>(null);
-  readResult = $state<batch.ReadResult | null>(null);
-  draftOpen = $state(false);
-  // Counts the plans the back end rebuilt under an open Plan screen, which then opens again.
-  planVersion = $state(0);
-  // The progress of *Amend*'s read of the batch's own files (the `read-progress` event), shown on
-  // the Day screen until the Plan screen opens; `null` when nothing
-  // reads.
-  amendReading = $state<batch.ReadProgress | null>(null);
   // The green *Batch n saved* line on the Day screen, shown for a few seconds.
   savedMessage = $state<string | null>(null);
   private savedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -109,6 +86,8 @@ export class Shell {
   writing = $state(false);
   // The app's one PDF viewer: an output of the Day and Search screens, an input PDF of New batch.
   readonly viewer = new PdfView();
+  // The batch being prepared, from **New batch** or **Amend** until it is saved or let go.
+  readonly batch = new PreparedBatch(this);
   // **Print**, *Sent*, the **Printed** tick, *Open* and **Restore** on the Day screen's outputs.
   readonly outputs = new DayOutputs(this);
   // A file of the date changed outside the program or missing, and its **Read only** answer.
@@ -272,8 +251,7 @@ export class Shell {
     const picked = await this.pickFolder(texts.settings.change);
     if (!picked) return;
     if (!(await confirmBox.ask(texts.settings.askChange(picked, this.dataFolder ?? "")))) return;
-    if (!(await this.leaveBatch())) return;
-    if (this.busy) await batch.cancelRead();
+    if (!(await this.batch.leave())) return;
     this.screen = "day";
     try {
       await this.chosen(await start.chooseDataFolder(picked));
@@ -285,73 +263,6 @@ export class Shell {
   pickFolder = async (title: string): Promise<string | null> => {
     const picked = await open({ directory: true, multiple: false, title });
     return typeof picked === "string" ? picked : null;
-  };
-
-  // A batch is being prepared: its files are listed, being read or read.
-  preparing = $derived.by(() => (this.screen === "new-batch" || this.screen === "plan") && this.files.length > 0);
-
-  // Ask to discard the batch being prepared before leaving it.
-  leaveBatch = async (): Promise<boolean> => {
-    if ((this.preparing || this.draftOpen) && !(await confirmBox.ask(texts.day.askDiscardDraft))) return false;
-    if (this.draftOpen) await batch.discardDraft();
-    this.draftOpen = false;
-    this.readResult = null;
-    this.files = [];
-    this.amendBatch = null;
-    return true;
-  };
-
-  // *New batch*; on a date ahead of today, only when the owner says so. A past date offers it only
-  // with **Read only** off, which is the owner's say.
-  startBatch = async () => {
-    if (this.day > this.today) {
-      const [day, today] = [formatDay(this.day), formatDay(this.today)];
-      if (!(await confirmBox.ask(texts.day.askNotToday(day, today)))) return;
-    }
-    this.error = null;
-    this.savedMessage = null;
-    this.overlay = null;
-    this.files = [];
-    this.checkBefore = false;
-    this.amendBatch = null;
-    this.screen = "new-batch";
-  };
-
-  // *Back* on a Plan screen: show the PDF selection page again — the batch's own file list, or the
-  // amend's selection page — with the files still listed and the draft kept; a new *Read labels*
-  // replaces it, so the plan changes are lost. Nothing is written and nothing is asked.
-  backToFiles = () => {
-    this.screen = "new-batch";
-  };
-
-  // A read ended, or the batch goes on as it now is: the read the file list and the Sort screen
-  // show, the draft open.
-  onPlan = (result: batch.ReadResult) => {
-    this.readResult = result;
-    this.draftOpen = true;
-    this.overlay = null;
-    this.screen = "new-batch";
-  };
-
-  // *Check* pressed on the file list: the read shown with what it found.
-  onPicked = (result: batch.ReadResult) => {
-    this.readResult = result;
-  };
-
-  continueToPlan = () => {
-    this.screen = "plan";
-  };
-
-  onSaved = async (result: batch.SaveResult) => {
-    this.draftOpen = false;
-    this.readResult = null;
-    this.files = [];
-    this.amendBatch = null;
-    this.overlay = null;
-    this.showAfterSave(result.after_save);
-    this.screen = "day";
-    await Promise.all([this.refreshOverview(), this.refreshPanel()]);
-    this.showSaved(texts.day.saved(result.batch, result.pdfs));
   };
 
   // What failed after a change was saved: the change stays.
@@ -366,23 +277,11 @@ export class Shell {
     this.savedTimer = setTimeout(() => (this.savedMessage = null), 6000);
   }
 
-  // Leave the batch for the Day screen: *Cancel* on the PDF selection page (a new batch's file
-  // list and the amend's selection page) and *Cancel amend*. Only here is the open draft
-  // discarded (nothing is written, and an amend asks nothing).
-  cancelBatch = async () => {
-    if (this.draftOpen) await batch.discardDraft();
-    this.draftOpen = false;
-    this.readResult = null;
-    this.files = [];
-    this.amendBatch = null;
-    this.screen = "day";
-  };
-
-  // A date of the panel opens on the Day screen; a batch being prepared asks first, and an amend still
-  // reading its files is let go.
+  // A date of the panel opens on the Day screen; a batch being prepared asks first, and an amend of
+  // another date still reading its files is let go.
   openDate = async (date: string) => {
-    if (!(await this.leaveBatch())) return;
-    if (this.busy && date !== this.day) await batch.cancelRead();
+    const stays = this.batch.amending && date === this.day;
+    if (!stays && !(await this.batch.leave())) return;
     this.error = null;
     this.savedMessage = null;
     access.edited = null;
@@ -401,18 +300,6 @@ export class Shell {
   // open over the current screen.
   navigate = (id: OverlayId) => {
     this.overlay = id;
-  };
-
-  // A sort rule or a reminder was written: the open batch's plan follows the file, so the Plan screen
-  // opens again on the rebuilt plan.
-  refreshPlan = async () => {
-    if (!this.draftOpen || !this.readResult) return;
-    try {
-      this.readResult = { ...this.readResult, plan: await batch.plan([]) };
-      this.planVersion += 1;
-    } catch (e) {
-      this.error = String(e);
-    }
   };
 
   closeOverlay = () => {
@@ -436,9 +323,6 @@ export class Shell {
       this.writing = false;
     }
   };
-
-  // *Amend* the newest batch (`amending.ts`).
-  amend = (row: dayData.BatchView) => amendBatch(this, row);
 
   openFolder = async (path: string) => {
     try {
