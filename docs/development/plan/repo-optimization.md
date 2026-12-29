@@ -27,12 +27,3 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 
 - **Leave alone:** the save protocol and its stop-at-each-step tests, the independent verifier, the one PDFium thread, dates
   walked from disk, texts in their own modules.
-
-## 6. Rules that slow the work
-
-| | The rule | What it costs | Change |
-|---|---|---|---|
-| 6.3 | One rule in up to seven places: the owner's global file, `AGENTS.md`, the guides, the agent's notes | About 11,000 words read before any code, 15,000 before a screen; a changed rule is changed in one of them | Each rule in one place of the repository, the others a link |
-| 6.5 | A screen's whole UI log entry is read before each round (Reminders: 4,300 words) | Read again after each compaction, mostly drawings that were dropped | On top of each entry what holds now, in a few lines; the looks under it |
-
-The 500- and 800-line ceilings stay: they bend one file, `shell.svelte.ts`, which part 2 takes apart.

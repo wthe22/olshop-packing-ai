@@ -52,19 +52,17 @@ first unfinished task, its file in `docs/development/plan/`, is the work), then 
   one fixed, dull behaviour instead of a choice. A choice that only matters with another one is a sign
   the two are one thing, or that neither is needed.
 - **One migration per change of stored data.** A change to the shape of stored data ships with every other
-  requested change to that data, in one build with its migration. The app never migrates on its own, and
-  read-only writes nothing ([D-APP-33](docs/software-design/decisions/app.md)). A schema changes only in an
-  alpha build: from a version's first beta on, a needed change goes to the next version's alpha
-  ([D-APP-67](docs/software-design/decisions/versions.md)). Within the alphas a file's schema number is
-  raised once; a later alpha's change keeps it and has no migration of its own.
+  requested change to that data, in one alpha build with its migration, and never from a version's first beta on
+  ([D-APP-67](docs/software-design/decisions/versions.md)). The app never migrates on its own, and read-only writes
+  nothing ([D-APP-33](docs/software-design/decisions/app.md)).
 - **Confidential:** `samples/`, `work/` and `tmp/` are real data. Never commit them; never copy a real ID,
   name, phone number or address into code, tests, docs or commit messages. Use made-up values
   (`JY0000001234`, `580000000000000001`).
-- **Checks:** `bash tools/check.sh` before every commit, and before an alpha nothing more; before a beta, an
-  rc and a release `bash tools/check.sh --coverage`. After work on the app, `bash tools/make-portable.sh` so
-  the owner can test `var/`; a failed check or build is said, and the work is not called ready. Never weaken a check or add to a baseline. A task report states:
-  size gate passed, no new lint suppression, coverage not lower, and no new outcome, state or choice (or
-  which one, with the owner's yes).
+- **Checks:** `bash tools/check.sh` before every commit; the full check only before a beta, an rc and a release
+  ([the checks](docs/development/code-rules.md#the-checks)). After work on the app, `bash tools/make-portable.sh` so
+  the owner can test `var/`; a failed check or build is said, and the work is not called ready. Never weaken a
+  check or add to a baseline. A task report states: size gate passed, no new lint suppression, coverage not lower,
+  and no new outcome, state or choice (or which one, with the owner's yes).
 - **Another session may be editing:** run `git status` and `git log --oneline -5` before editing a file, never
   touch a file another session owns, and commit by path (`git commit -m "…" -- <your files>`).
 - **Commit and push** to `origin main` after each finished task, deleting the task from the plan.

@@ -47,26 +47,39 @@ still cite old IDs (`D2`, `D24`, …); `archive/id-map.md` maps them to the new 
 
 ## Writing rules
 
-- The owner is "the owner", never he, she, they, it or you (the user guide, which instructs the owner, is
-  the one place that addresses the reader).
+- The owner's and the supplier's names, and the confidential folders, are as [AGENTS.md](../AGENTS.md) says; the user
+  guide, which instructs the owner, is the one place that addresses the reader.
 - Live documents state the present only: no history, no changelog wording. Git keeps the past. The one
   exception is `development/ui-log.md`, which counts the owner's looks at each screen.
 - `software-design/` holds the target only: no plans, phases, build tasks or build status. A design change
   found while coding is written there in the same commit.
 - A big topic is split into a folder with a `README.md` index. No line count measures a file.
-- A document the owner is asked to review is written for the owner, and the owner reads all of it: what
-  it asks of the owner comes first, and it has no part that only proves a check was done or that only the
-  builder needs. What the owner need not read to decide is left out, never moved to a second file. Each
-  thing is shown in the form that shows it at a glance (a filled-in example, before and after, a table, a
-  small drawing), and told in words only where no form does. Each case, change and question stands at its
-  place in the workflow: what the owner does to get there, then today and the proposal side by side, and
-  the whole screen or file once as a preview. The questions are listed on top by their numbers; no block of
-  text stands before the first drawing. A schema draft has its own five parts
-  ([schema rules](development/schema-rules.md)).
+- A document the owner is asked to review follows [its own rules](#a-document-for-the-owners-review).
 - Each fact has one home; link instead of repeating.
-- The dropship supplier's real name never appears: write "the supplier".
-- `samples/`, `work/` and `tmp/` hold real data. They are confidential and never committed. Documents
-  and committed test data use made-up IDs only (`JY0000001234`, `580000000000000001`).
+
+## A document for the owner's review
+
+The owner reads all of it, from top to bottom, so it is written for the owner: never the proof that a check was
+done, never the builder's notes (the owner, 2026-12-18: "i cant review the docs bcs its too long. only ai can review
+it"). What the owner need not read to decide is left out, never moved to a second file.
+
+- **What it asks comes first:** the questions on top by their numbers, each marked again at its place.
+- **Each thing at its place in the workflow:** what the owner does to get there, then today and the proposal side by
+  side, never a scroll apart; the whole screen or file once as a preview; no block of text before the first drawing
+  (2026-12-19: "its easier to know where it come from, the flow is clear").
+- **The form that shows it at a glance,** words only where no form does. No line count measures it: one pressed
+  together to look short is worse. Each part is understood in one read.
+
+| To show | Form |
+|---|---|
+| What a file holds | the file, filled in |
+| A change | before and after, side by side |
+| Many things of one kind: cases, fields, files | a table, a few words a cell |
+| Steps in order, or what feeds what | a small drawing in text, or a numbered list |
+| What the owner will see | the screen's own words, as the screen has them |
+
+- **One thing is said once,** in the owner's words. The present state only: no earlier drawing, no list of answers, no
+  reviewer's finding. An answered question is drawn in and its line deleted.
 
 ## Words used everywhere
 
@@ -81,5 +94,5 @@ still cite old IDs (`D2`, `D24`, …); `archive/id-map.md` maps them to the new 
 | **Label group** | One entry of a sort rule: a code, a name and a filter (`name contains "sepatu"`); the orders it takes are written as one **group PDF**, `2-A Sepatu x88.pdf` |
 | **Summary PDF** | The one A4 sheet set of a batch: the units to take from stock and the batch's facts |
 | **Batch** | One round of arrange shipment → download → prepare, numbered 1, 2, 3, … within a date, across accounts: one label download prepared and saved together |
-| **Date files** | `day.toml`, `orders.csv` and `order-contents.toml`: the truth of a date, for every account ([data](software-design/data/files.md)) |
+| **Date files** | `day.toml` and the files beside it: the truth of a date, for every account ([data](software-design/data/files.md)) |
 | **Copy** | One appearance of an order's label in the files. An order with two or more copies in a batch is a repeat |

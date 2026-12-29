@@ -35,10 +35,8 @@ One short message in chat, the best guess filled in; the owner only corrects.
 
 ### The draft is for the owner to read, whole
 
-The owner (2026-12-18): "i cant review the docs bcs its too long. only ai can review it. humans won't. i
-want to review it but its way too long". A draft is written for the owner, who reads all of it, in about
-20 minutes. It is never the proof that a check was done, and never the builder's notes. It has five parts
-and no other:
+A draft follows [a document for the owner's review](../README.md#a-document-for-the-owners-review), and the owner
+reads it in about 20 minutes. It has five parts and no other:
 
 1. **In short:** what changes for the owner, in a few lines. The last one names the really different
    schema that was not picked.
@@ -58,35 +56,6 @@ and no other:
 5. **To remember:** each thing the draft adds that the owner must remember (a file, an outcome, a state, a
    choice) with the owner's words that ask for it, and each decision in force it changes, told in words:
    what was decided and what for, and why that no longer fits here. One line each, or "none".
-
-**The form that shows it at a glance.** No line count measures a draft. The owner (2026-12-19): "line
-limits are not good in general ... there are many other ways to represent information in a more readable /
-easily understandable way". A short draft can still be hard to read, and a draft pressed together to look
-short is worse. The measure is that the owner understands each part in one read. So each thing gets the
-form that shows it, and words only where no form does:
-
-| To show | Form |
-|---|---|
-| What a file holds | the file, filled in |
-| A change | before and after, side by side |
-| Many things of one kind: cases, fields, files | a table, a few words a cell |
-| Steps in order, or what feeds what | a small drawing in text, or a numbered list |
-| What the owner will see | the screen's own words, as the screen has them |
-| A case, a change, a question | at its place in the workflow: what the owner does to get there, then today and the draft side by side |
-| The whole of a screen or a file | once, whole, as a preview |
-
-**Each thing at its place.** The owner picked this form out of seven and out of five, on the same content
-(2026-12-19, 2026-12-20): "its easier to know where it come from, the flow is clear, unlike others which
-require extra context to understand where it comes from, how to re-produce it". So nothing is told
-without its place: what the owner does to get there comes first, in the workflow's order, and a part that
-moves to another place in the workflow says so. Today and the draft stand next to each other, never a
-scroll apart. No block of text stands before the first drawing. The questions are listed on top by their
-numbers, where the owner cannot miss them, and marked again at their places.
-
-One thing is said once. A sentence says one thing, in the owner's words. The present state only: no earlier
-drawing, no list of answers given, no finding of a walk. An answered question is drawn in and its line
-deleted. What the owner need not read to decide is left out, never moved: no second file, no appendix, no
-part "for the reviewer and the builder".
 
 **Read back.** Before the owner sees a draft, a fresh `schema-reviewer` reads it once, without the
 builder's notes, and writes back in a few lines what changes for the owner and what the owner must answer.

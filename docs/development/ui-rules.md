@@ -8,9 +8,8 @@ how a question or a button is worded is the design: [software-design/ui/](../sof
 reading, presses and waiting. The owner is not a developer.
 
 **How to read these rules:** each one came from a need at one screen; its D- number and the owner's words
-say which. Before applying one, check that the need is there. Where it is not, build what fits the job
-and say so in the [UI log](ui-log.md): the rule "no longer fits here, because", never "the design goes
-against" it ([AGENTS.md](../../AGENTS.md), Fit, not rules).
+say which. Where that need is not, build what fits the job and say so in the
+[UI log](ui-log.md) ([AGENTS.md](../../AGENTS.md), Fit, not rules).
 
 ## Before building
 
@@ -44,9 +43,7 @@ against" it ([AGENTS.md](../../AGENTS.md), Fit, not rules).
 - **Words that can be drawn in two ways:** draw both and send both pictures, or ask in one line (the owner's
   words: "try to draw the ui first. i want to see"). The arrangement itself is not a question: build the
   best one and show it.
-- **Few choices:** the hard rule in [AGENTS.md](../../AGENTS.md). Every option, setting and question on a
-  screen is a cost to the owner (the owner's words: "too many options, each affects one another ... i
-  rather not use the program").
+- **Few choices:** the hard rule in [AGENTS.md](../../AGENTS.md).
 - **Nothing runs that the owner did not press.** A press does what its word says and stops: an answer, a
   name or a save starts no check, read or fix of anything else. What it put out of date says so on its row
   (*check again*) and waits for the owner's press (D-APP-63, the owner's words: "never happen again").
@@ -236,8 +233,8 @@ What the owner sends back is mostly a small part, not a whole screen. Check thes
 A screen is right within **two** of the owner's looks; four or more is a failure to learn from. A look is one
 message, or a run of them, that asks for changes to a screen already shown.
 
-1. Read the screen's whole entry in the [UI log](ui-log.md), every look, before each round and again after
-   a compaction. What the owner said about this screen holds while its need is there: a word taken out stays
+1. Read what holds now, on top of the screen's entry in the [UI log](ui-log.md), before each round and again
+   after a compaction, and the looks at the part being changed. What the owner said about this screen holds while its need is there: a word taken out stays
    out. What was dropped is drawn again only where its reason is gone (why Reminders came back: *found* in
    front of a date, taken out at look 2, was drawn again at looks 6 to 9, as *found* and then *saved*).
 2. Take the pictures with **data the owner really sees**, sized from counts of the real data: the usual
@@ -258,7 +255,8 @@ message, or a run of them, that asks for changes to a screen already shown.
 5. **The same part sent back twice:** stop adjusting it. First ask whether what lies under it is wrong (the
    data, the flow, what is grouped with what): looks that keep failing are often that. Then send pictures of
    three different arrangements in one message, the best first, before any release build.
-6. Write each look and each choice into the [UI log](ui-log.md), in the commit that answers it.
+6. Write each look and each choice into the [UI log](ui-log.md), in the commit that answers it, and put right what
+   holds now on top of the entry.
 
 ## A slow PC, for years
 
@@ -286,7 +284,7 @@ file (it rewraps whole files to 80 columns). The guards are `npm run check` and 
 - [ ] Every text in a texts module, its words weighed ([Words](#words)); no trailing dots; no wall of text.
 - [ ] Looked at with hard data at 1536 × 800 and 1093 × 580, light and dark (`tools/look.mjs`), small parts
       zoomed in.
-- [ ] The screen's whole UI log entry read first; a layout the owner typed drawn exactly.
+- [ ] What holds now read first in the screen's UI log entry; a layout the owner typed drawn exactly.
 - [ ] A new or reworked part went to the reviewer before the owner, with that entry; no mark, column or
       state it would add is drawn; the look is in the UI log.
 - [ ] Nothing that can take seconds holds the window; long work shows progress and **Cancel**.

@@ -1,7 +1,7 @@
 # Packing Checker — PC app
 
 A Windows program (Rust + Tauri) for the shop's daily packing work (TikTok Shop / Tokopedia orders):
-shipping-label PDFs with packing slip → one label PDF per pick (pages unchanged) and A4 packing lists.
+input PDFs with shipping labels and packing slips → one output PDF per label group (pages unchanged) and an A4 summary.
 
 - **PC app** (repository root): `crates/` (engine, PDF, developer CLI), `app/` (Tauri window with Svelte
   screens), `tools/` (PDFium download, portable build, the gates).

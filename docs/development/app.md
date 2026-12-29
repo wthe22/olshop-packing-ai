@@ -17,8 +17,7 @@ From the repository root, Git Bash:
 
 | Gate | Command |
 |---|---|
-| The checks of what changed, before a commit | `bash tools/check.sh` (`--full` for everything) |
-| All the checks and the coverage compare, before a beta, an rc and a release | `bash tools/check.sh --coverage` |
+| The checks of what changed | `bash tools/check.sh` (`--full` for everything, `--coverage` with the coverage compare) |
 | Rust format | `cargo fmt --all --check` |
 | Rust lints | `cargo clippy --workspace --all-targets -- -D warnings -D clippy::too_many_arguments -A clippy::cognitive_complexity` |
 | Rust tests | `cargo test --workspace` |
@@ -29,10 +28,7 @@ From the repository root, Git Bash:
 | Comment gate | `node tools/check-comments.mjs` |
 | Coverage compare | `node tools/check-coverage.mjs` |
 
-Every change also meets the [code rules](code-rules.md): its checks, run together by `bash tools/check.sh`,
-are listed there. The two ratchets read the counts in `tools/baselines/` and fail for a file that grew or
-is new — the lint ratchet counts the cognitive-complexity warning and every suppression, while the parameter
-limit (at most five) is denied by the clippy gate itself.
+When each is run, and what the two ratchets count, is in the [code rules](code-rules.md#the-checks).
 
 How to run one crate's or one screen's tests, and the coverage, is in [testing.md](testing.md).
 

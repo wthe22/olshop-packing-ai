@@ -89,8 +89,7 @@ uses a v0.1 word takes the new one when it is rewritten.
 an ordering that matters). A pointer to a design file is by file name, never by number or ID. No banner
 comments (`// ------ section`): a section that needs one is a module.
 
-**Duplication.** The third copy is extracted. Test fixtures (a line, an order, a temp folder) live once in a
-shared test module, not once per file.
+**Test fixtures** (a line, an order, a temp folder) live once in a shared test module, not once per file.
 
 ## Tests
 
@@ -106,9 +105,8 @@ the code inside is rearranged.*
   foreign page; each test fails when its check is removed.
 - **An end-to-end test** (the window, the whole app) only where it proves what nothing smaller can.
 - Not tested: a private function, a single field's pass-through, wording or layout.
-- **Coverage is the measure**, used to find gaps and dead code, never to chase a number. `cargo llvm-cov` for
-  Rust, `vitest run --coverage` for the front end; the baseline per language is in
-  `tools/baselines/coverage.json` ([testing.md](testing.md#coverage)). A step leaves no more untested
+- **Coverage is the measure**, used to find gaps and dead code, never to chase a number
+  ([testing.md](testing.md#coverage)). A step leaves no more untested
   than before it; dead code goes, tested or not.
 - A later bug gets one high-level scenario that fails before the fix.
 - **Mind the run time.** A test that takes seconds stays only if it catches what nothing faster can, and
@@ -130,7 +128,8 @@ the code inside is rearranged.*
   every crate (the slow and `samples/` tests included) and the front end, with the coverage compare; only
   when it is green, `bash tools/make-portable.sh`. A break in a crate a commit did not touch is found here
   and fixed before the build. `--full` runs everything without the coverage compare.
-- **An alpha** is built on the commit's check alone, and faster (`[profile.alpha]`).
+- **An alpha** is built on the commit's check alone, and faster (`[profile.alpha]`): the owner's words, "alphas
+  should not be slow" (2026-12-29).
 
 ## Changing code
 
@@ -153,11 +152,6 @@ the code inside is rearranged.*
 - The screens are tested drawn: vitest with `@testing-library/svelte` in jsdom presses a screen's buttons and
   reads what it shows, with the back end faked (the owner's choice of 2026-12-02). A module's test runs in
   Node; a screen's test asks for jsdom in its first line.
-- Each commit is checked for what it changed, and the whole workspace with coverage before a beta, an rc and
-  a release (the owner's words of 2026-12-29: "alphas should not be slow"). It costs a break in a part no
-  commit touched showing only at the beta.
 - A Tauri command, and the app-state helpers it calls, return `Result<_, String>`: the bridge to the window
   is the one place an error becomes text, and nothing in `app/src-tauri` branches on a kind of error, so a
   typed error there would have no user. The first branch on a kind of error brings its typed error.
-- The coverage compare fails on a percentage more than 0.1 point lower with more left uncovered than before
-  ([testing.md](testing.md#coverage)): deleting tested dead code passes.

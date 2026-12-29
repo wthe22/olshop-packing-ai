@@ -1,8 +1,7 @@
 # Plan
 
 Only the unfinished work. A finished task is deleted from this folder in the commit that finishes it; a
-finished phase moves to `archive/`. Phase and task numbers live only here. The code rules apply to every
-task: a task report states *size gate passed, no new lint suppression, coverage not lower*.
+finished phase moves to `archive/`. Phase and task numbers live only here.
 
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
@@ -43,20 +42,3 @@ commits. A cloud session cannot run commands on the PC; it can only read and wri
 
 Outside Windows the summary PDF tests fail, because the summary writer loads its fonts from
 `C:\Windows\Fonts` (16 tests of `packing-pdf`, `packing-batch` and `packing-app`); that is not a regression.
-
-## Reading for a new session
-
-In this order.
-
-1. [../../../AGENTS.md](../../../AGENTS.md) and [../README.md](../README.md): rules, commit and push, layout.
-2. The task's own file in this folder, when it has one.
-3. [../../software-design/workflow/README.md](../../software-design/workflow/README.md) (the steps, the
-   invariants I1–I12 and the verification matrix), then [data/](../../software-design/data/README.md) and the
-   design files the task names.
-4. [../code-rules.md](../code-rules.md) and [../testing.md](../testing.md); [../ui-rules.md](../ui-rules.md)
-   before a change the owner sees.
-5. [../../business-process/02-data-sources.md](../../business-process/02-data-sources.md) before touching
-   any PDF code.
-6. Code, after the documents: `crates/` and `app/`; then `git status` and `git log --oneline -5`.
-
-`samples/` and `work/` are confidential: never commit them or copy real data from them.
