@@ -58,8 +58,15 @@ impl<'a> Measure<'a> {
             .unwrap_or_else(|| self.width_mm(text, font, size_pt))
     }
 
+    /// The page texts are measured on. Its content is never written: each text is taken off again.
+    fn page(&self) -> Option<PdfPage<'_>> {
+        let mut page = self.doc.pages().get(0).ok()?;
+        page.set_content_regeneration_strategy(PdfPageContentRegenerationStrategy::Manual);
+        Some(page)
+    }
+
     pub(super) fn chunk_width_mm(&self, text: &str, font: Font, size_pt: f32, cid: bool) -> f32 {
-        let Ok(mut page) = self.doc.pages().get(0) else {
+        let Some(mut page) = self.page() else {
             return 0.0;
         };
         let objects = page.objects_mut();
@@ -129,7 +136,7 @@ impl<'a> Measure<'a> {
     /// with an identical one at the same place, so a second measure of the same text would read
     /// the origins of a merged run and draw its pieces too far left.
     pub(super) fn origins(&self, text: &str, font: Font, size_pt: f32) -> Option<Vec<f32>> {
-        let mut page = self.doc.pages().get(0).ok()?;
+        let mut page = self.page()?;
         let object = page
             .objects_mut()
             .create_text_object(

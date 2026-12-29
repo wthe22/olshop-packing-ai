@@ -246,9 +246,7 @@ pub(crate) fn migrate(
     let mut left = Vec::new();
     let rules = match stale.is_empty() {
         true => None,
-        false => settings::workflows(state.program())
-            .ok()
-            .zip(settings::accounts(state.program()).ok()),
+        false => settings::workflows(state.program()).ok(),
     };
     if rules.is_some() {
         state.ensure_worker();
@@ -257,10 +255,10 @@ pub(crate) fn migrate(
         let (steps, _) = mpsc::channel();
         let request = worker
             .zip(rules.as_ref())
-            .map(|(worker, ((_, workflows), accounts))| CheckRequest {
+            .map(|(worker, (_, workflows))| CheckRequest {
                 worker,
                 workflows,
-                accounts,
+                accounts: &workflows.accounts,
                 progress: steps,
                 cancel: Default::default(),
             });

@@ -68,7 +68,6 @@ pub(super) fn read_into_draft(
         return Err(fault.into());
     }
     let (_, workflows) = settings::workflows(state.program())?;
-    let accounts = settings::accounts(state.program())?;
     let stood = state.with_draft(|open| Ok(open.clone())).ok();
     let (folder, day) = state.with_data(|data| {
         let day = data.open_day(reading.date)?;
@@ -105,7 +104,7 @@ pub(super) fn read_into_draft(
                 workflows: &workflows,
                 rule: &rule,
                 day: &day,
-                accounts: &accounts,
+                accounts: &workflows.accounts,
                 redo: reading.redo,
                 cancel: cancel.clone(),
                 progress,

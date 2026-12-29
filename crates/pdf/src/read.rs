@@ -6,6 +6,7 @@
 //! text object, one run each.
 
 use std::cmp::Ordering;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering as AtomicOrdering};
 
@@ -23,6 +24,11 @@ pub const BAND_POINTS: f64 = 40.0;
 /// A rounding tolerance for the band test: coordinates that meet the band to under half a point
 /// still count as inside.
 const BAND_TOLERANCE: f64 = 0.5;
+
+/// The appearance of each band image the rules do not know, by its byte hash: drawn once a read, as a batch's
+/// pages print the same few logos and one may unpack to 12 MB.
+#[derive(Default)]
+struct Appearances(HashMap<String, Option<String>>);
 
 /// An opened label PDF. The document borrows the `Pdfium` it was opened with; it never leaves
 /// the worker thread that owns that library.
@@ -44,11 +50,21 @@ impl<'a> OpenedFile<'a> {
     /// The text (whole-page string and rebuilt runs) of one 0-based page, with the logos of the
     /// page's header band. `workflows` are the rules the appearance decision uses.
     pub fn page_text(&self, index: usize, workflows: &Workflows) -> Result<PageText, PdfError> {
+        self.page_of_read(index, workflows, &mut Appearances::default())
+    }
+
+    /// [`Self::page_text`] of one page of a read, which keeps `drawn` from page to page.
+    fn page_of_read(
+        &self,
+        index: usize,
+        workflows: &Workflows,
+        drawn: &mut Appearances,
+    ) -> Result<PageText, PdfError> {
         let page = page_at(&self.doc, &self.path, index)?;
         let text = page.text()?;
         let all = text.all();
         let runs = build_runs(&page, &text)?;
-        let logos = self.logos_of(&page, index, workflows)?;
+        let logos = self.logos_of(&page, index, workflows, drawn)?;
         Ok(PageText {
             text: all,
             runs,
@@ -120,14 +136,24 @@ impl<'a> OpenedFile<'a> {
         page: &PdfPage<'_>,
         index: usize,
         workflows: &Workflows,
+        Appearances(drawn): &mut Appearances,
     ) -> Result<Vec<LogoImage>, PdfError> {
-        let logos = page_logos(page, &self.doc, &|_| true)?;
-        if logos.iter().all(|logo| workflows.knows_logo(&logo.hash)) {
-            return Ok(logos);
+        let mut logos = page_logos(page, &self.doc, &|_| true)?;
+        let named = |hash: &str| workflows.knows_logo(hash);
+        if !(logos.iter()).all(|logo| named(&logo.hash) || drawn.contains_key(&logo.hash)) {
+            let scratch = self.scratch()?;
+            let scratch_page = page_at(&scratch, &self.path, index)?;
+            let seen = page_logos(&scratch_page, &scratch, &|hash| {
+                named(hash) || drawn.contains_key(hash)
+            })?;
+            for logo in seen.into_iter().filter(|logo| !named(&logo.hash)) {
+                drawn.entry(logo.hash).or_insert(logo.appearance);
+            }
         }
-        let scratch = self.scratch()?;
-        let scratch_page = page_at(&scratch, &self.path, index)?;
-        page_logos(&scratch_page, &scratch, &|hash| workflows.knows_logo(hash))
+        for logo in logos.iter_mut().filter(|logo| !named(&logo.hash)) {
+            logo.appearance = drawn.get(&logo.hash).cloned().flatten();
+        }
+        Ok(logos)
     }
 }
 
@@ -297,12 +323,13 @@ where
 {
     let total: usize = files.iter().map(|file| file.pages).sum();
     let mut done = 0usize;
+    let mut drawn = Appearances::default();
     for (file_index, file) in files.iter().enumerate() {
         for page_index in 0..file.pages {
             if cancel.load(AtomicOrdering::Relaxed) {
                 return Err(PdfError::Cancelled);
             }
-            let page = file.page_text(page_index, workflows)?;
+            let page = file.page_of_read(page_index, workflows, &mut drawn)?;
             on_page(file_index, page_index, &page)?;
             done += 1;
             progress(done, total);

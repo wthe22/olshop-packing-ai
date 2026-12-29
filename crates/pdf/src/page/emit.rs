@@ -88,7 +88,8 @@ fn load_cid_fonts(
     Ok(())
 }
 
-/// Draw one page's operations into a new A4 page.
+/// Draw one page's operations into a new A4 page, whose content is written once, after the last of them:
+/// written after each, a page of a thousand takes seconds.
 fn draw_page(
     doc: &mut PdfDocument<'_>,
     page_ops: &[Op],
@@ -96,6 +97,7 @@ fn draw_page(
     measure: &Measure<'_>,
 ) -> Result<(), PdfError> {
     let mut page = doc.pages_mut().create_page_at_end(PdfPagePaperSize::a4())?;
+    page.set_content_regeneration_strategy(PdfPageContentRegenerationStrategy::Manual);
     let objects = page.objects_mut();
     for op in page_ops {
         match op {
@@ -142,5 +144,6 @@ fn draw_page(
             }
         }
     }
+    page.regenerate_content()?;
     Ok(())
 }

@@ -1,6 +1,8 @@
 //! The page logos: which images are candidates, their byte hash and the appearance
 //! hash of a masked logo (courier.md items 1 and 3). The pictures are built in the test.
 
+use std::sync::atomic::AtomicBool;
+
 use crate::common;
 
 use image::{DynamicImage, Rgba, RgbaImage};
@@ -366,6 +368,17 @@ fn reading_a_page_twice_gives_the_same_logos_and_keeps_the_document() {
         .page_text(0, &testkit::bundled_workflows())
         .expect("third read")
         .logos;
+    // In a whole read each logo is drawn once, on the first page that prints it.
+    let read = read::read_all(
+        &pdfium,
+        &[path.clone(), path.clone()],
+        &AtomicBool::new(false),
+        &testkit::bundled_workflows(),
+        &mut |_, _| {},
+    )
+    .expect("the file read twice in one read");
+    assert_eq!(read.len(), 2);
+    assert!(read.iter().all(|(_, _, page)| page.logos == first));
     let _ = std::fs::remove_file(&path);
 
     assert_eq!(first.len(), 2, "both band images are candidates");

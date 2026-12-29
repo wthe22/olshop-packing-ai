@@ -268,17 +268,17 @@ impl From<CheckStep> for StepEvent {
     }
 }
 
-/// The request of a read of `day`'s labels, with the rules and accounts in use.
+/// The request of a read of `day`'s labels, with the rules in use.
 fn request<'a>(
     worker: &'a PdfWorker,
-    (workflows, accounts): (&'a Workflows, &'a [packing_engine::accounts::Account]),
+    workflows: &'a Workflows,
     steps: Sender<CheckStep>,
     cancel: Arc<AtomicBool>,
 ) -> CheckRequest<'a> {
     CheckRequest {
         worker,
         workflows,
-        accounts,
+        accounts: &workflows.accounts,
         progress: steps,
         cancel,
     }
@@ -295,7 +295,6 @@ pub(crate) fn check_with_labels(
     let cancel = state.check_stop().start();
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
-    let accounts = settings::accounts(state.program())?;
     let dir = state.with_data(|data| Ok(data.dir.clone()))?;
     let folder = DateFolder::new(&dir, date);
     let old_format = stale_schema(&folder).map_err(|e| e.to_string())?;
@@ -314,7 +313,7 @@ pub(crate) fn check_with_labels(
     let with = |found: Found, files: Option<&DateFiles>| DateCheck {
         found,
         problems: files.map_or_else(Vec::new, |files| {
-            let problems = value_problems(files.day(), &workflows.couriers, &accounts);
+            let problems = value_problems(files.day(), &workflows.couriers, &workflows.accounts);
             problems.into_iter().map(ProblemView::from).collect()
         }),
         old_format: None,
@@ -333,7 +332,7 @@ pub(crate) fn check_with_labels(
         return Ok(with(Found::InputMissing { file }, Some(&opened.files)));
     }
     let read = state.with_worker(|worker| {
-        let request = request(worker, (&workflows, &accounts), steps, cancel);
+        let request = request(worker, &workflows, steps, cancel);
         check_labels(&request, &opened.files).map(|read| {
             let unknown = UnknownView::of(read.unseen, worker);
             (read.differences, unknown, read.pages)
@@ -366,13 +365,12 @@ pub(crate) fn migrate_one(
 ) -> Result<Vec<String>, String> {
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
-    let accounts = settings::accounts(state.program())?;
     let dir = state.with_data(|data| match data.read_only {
         true => Err(READ_ONLY.to_string()),
         false => Ok(data.dir.clone()),
     })?;
     state.with_worker(|worker| {
-        let request = request(worker, (&workflows, &accounts), steps, Arc::default());
+        let request = request(worker, &workflows, steps, Arc::default());
         migrate_date(&request, &dir, date)
             .map(|after| after_save(&after))
             .map_err(|error| error.to_string())
@@ -396,12 +394,11 @@ pub(crate) fn fix(
 ) -> Result<FixView, String> {
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
-    let accounts = settings::accounts(state.program())?;
     state.write_data(|data, lock| {
         let open = data.day_to_write(date, lock)?;
         open.not_archived()?;
         let read = state.with_worker(|worker| {
-            let request = request(worker, (&workflows, &accounts), steps, Arc::default());
+            let request = request(worker, &workflows, steps, Arc::default());
             check_labels(&request, &open.files)
         })?;
         let read = read.map_err(|error| error.to_string())?;
