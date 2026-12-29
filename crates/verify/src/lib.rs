@@ -248,17 +248,19 @@ fn read_staged(work_dir: &Path, findings: &mut Findings) -> Option<DateFiles> {
 /// The page digests of a PDF, in page order: what a page draws, however it is stored.
 pub fn page_digests(path: &Path) -> Option<Vec<u64>> {
     let doc = lopdf::Document::load(path).ok()?;
-    Some(digest::Digester::new(&doc).pages())
+    Some(digest::Digester::new(&doc, &digest::Unpacked::default()).pages())
 }
 
 /// The check of a reprint: whether page *k* of `copy` draws what page `pages[k]`, counted from 1, of
 /// the PDF at `source` does, with no page more or less.
 pub fn is_reprint_of(source: &Path, pages: &[NonZeroUsize], copy: &[u8]) -> bool {
-    let (Some(source), Ok(copy)) = (page_digests(source), lopdf::Document::load_mem(copy)) else {
+    let (Ok(source), Ok(copy)) = (
+        lopdf::Document::load(source),
+        lopdf::Document::load_mem(copy),
+    ) else {
         return false;
     };
-    let wanted: Option<Vec<u64>> = (pages.iter())
-        .map(|page| source.get(page.get() - 1).copied())
-        .collect();
-    wanted == Some(digest::Digester::new(&copy).pages())
+    let unpacked = digest::Unpacked::default();
+    let wanted = digest::Digester::new(&source, &unpacked).pages_at(pages);
+    wanted == Some(digest::Digester::new(&copy, &unpacked).pages())
 }

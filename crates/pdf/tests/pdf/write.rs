@@ -18,7 +18,9 @@ fn copies_pages_unchanged() {
     // First, second and last page (the last carries the slip table).
     let pages = vec![(0usize, 0usize), (0, 1), (0, 23)];
     let out = common::temp_path("copy");
-    write::copy_pages(&pdfium, &files, &pages, &out).expect("copy pages");
+    write::Joined::of(&pdfium, &files)
+        .and_then(|joined| joined.copy_pages(&pages, &out))
+        .expect("copy pages");
 
     let copied = read::open(&pdfium, &out).expect("open the copy");
     assert_eq!(copied.pages, pages.len());
@@ -49,7 +51,9 @@ fn keeps_any_page_order_and_shares_resources() {
     // Every page of both files, interleaved and backwards.
     let pages: Vec<(usize, usize)> = (0..24).rev().flat_map(|p| [(1, p), (0, p)]).collect();
     let out = common::temp_path("copy-order");
-    write::copy_pages(&pdfium, &files, &pages, &out).expect("copy pages");
+    write::Joined::of(&pdfium, &files)
+        .and_then(|joined| joined.copy_pages(&pages, &out))
+        .expect("copy pages");
 
     let copied = read::open(&pdfium, &out).expect("open the copy");
     assert_eq!(copied.pages, pages.len());
@@ -81,7 +85,7 @@ fn copies_pages_into_memory() {
     };
     let source = testdata("labels-slip.pdf");
     let files = read::open_all(&pdfium, &[source]).expect("open source");
-    let bytes = write::copy_pages_to_bytes(&pdfium, &files, &[(0, 6), (0, 8)]).expect("copy");
+    let bytes = write::copy_pages_to_bytes(&pdfium, &files[0], &[6, 8]).expect("copy");
     let out = common::temp_path("copy-bytes");
     std::fs::write(&out, &bytes).expect("keep the copy");
 
@@ -94,9 +98,9 @@ fn copies_pages_into_memory() {
 
     for (pages, why) in [
         (&[][..], "no pages to copy"),
-        (&[(0, 24)][..], "page 25 does not exist (24 pages)"),
+        (&[24][..], "page 25 does not exist (24 pages)"),
     ] {
-        let error = write::copy_pages_to_bytes(&pdfium, &files, pages).unwrap_err();
+        let error = write::copy_pages_to_bytes(&pdfium, &files[0], pages).unwrap_err();
         assert!(error.to_string().contains(why), "{error}");
     }
     let _ = std::fs::remove_file(&out);

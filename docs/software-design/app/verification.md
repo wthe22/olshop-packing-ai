@@ -26,7 +26,8 @@ A page's **digest** is XXH3-64 of the page as drawn, in a fixed form:
    a back-mark, so a loop ends. A stream `lopdf` cannot decode (an image's DCT) is taken as stored, with
    its filter.
 
-A shared object (a font, an image) is digested once per file and the result reused. The form ignores how
+A shared object (a font, an image) is digested once per file, a stream of the same stored bytes is decoded once
+per check, and the result reused. The form ignores how
 a writer stores a page — compression, object numbers, the order of objects — and keeps what it draws: on
 the sample downloads every page PDFium copies has the digest of its source page, and every page of a file
 has a digest of its own.
@@ -105,8 +106,8 @@ is written 2 times: 2-B page 4, 2-Z page 9.* — *page 13 of `labels_1.pdf` (ord
 
 ## Cost
 
-The digests are the work: about 7 s for 600 pages without the per-object reuse, much less with it. *Save
-batch* shows its stage and a progress bar (`save-progress`: *Copying inputs*, *Writing*, *Verifying*,
+The digests are the work, and decoding most of it (a logo of 20 KB decodes to 12 MB), so nothing is decoded
+twice: half a second for 1,343 pages in 15 group PDFs. *Save batch* shows its stage and a progress bar (`save-progress`: *Copying inputs*, *Writing*, *Verifying*,
 *Saving*), so the window never looks frozen.
 
 ## What it cannot find

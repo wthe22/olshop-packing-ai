@@ -141,10 +141,11 @@ fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>))
         .collect();
     sources.push(testdata("labels-slip.pdf"));
     let opened = read::open_all(pdfium, &sources).unwrap();
+    let joined = write::Joined::of(pdfium, &opened).unwrap();
     for (file, mut group_pages) in pages {
         change(&mut group_pages);
         let out = work.dir().join(named(&file));
-        write::copy_pages(pdfium, &opened, &group_pages, &out).unwrap();
+        joined.copy_pages(&group_pages, &out).unwrap();
     }
     verify_batch(&BatchCheck {
         date_dir: folder.dir(),

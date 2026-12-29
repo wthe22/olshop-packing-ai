@@ -3,24 +3,45 @@
 //! how a writer stores the page and keeps what it draws. An object shared by pages is digested once
 //! per file.
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::num::NonZeroUsize;
 
-use lopdf::{Dictionary, Document, Object, ObjectId};
-use xxhash_rust::xxh3::xxh3_64;
+use lopdf::{Dictionary, Document, Object, ObjectId, Stream};
+use xxhash_rust::xxh3::{Xxh3, xxh3_64};
 
 /// Keys that say how an object is stored, not what it draws.
 const STORAGE_KEYS: [&[u8]; 4] = [b"Length", b"Filter", b"DecodeParms", b"Parent"];
 
+/// The digests of the streams unpacked so far, by their bytes as stored: a logo of a few KB unpacks to
+/// 12 MB, and the files of a batch hold it many times over.
+#[derive(Default)]
+pub(crate) struct Unpacked(RefCell<HashMap<u128, u64>>);
+
+impl Unpacked {
+    /// The digest kept for the bytes `stored` names, else the one `unpack` gives, kept from now on.
+    fn digest(&self, stored: u128, unpack: impl FnOnce() -> u64) -> u64 {
+        if let Some(digest) = self.0.borrow().get(&stored) {
+            return *digest;
+        }
+        let digest = unpack();
+        self.0.borrow_mut().insert(stored, digest);
+        digest
+    }
+}
+
 pub(crate) struct Digester<'a> {
     doc: &'a Document,
+    unpacked: &'a Unpacked,
     done: HashMap<ObjectId, u64>,
     open: HashSet<ObjectId>,
 }
 
 impl<'a> Digester<'a> {
-    pub fn new(doc: &'a Document) -> Self {
+    pub fn new(doc: &'a Document, unpacked: &'a Unpacked) -> Self {
         Self {
             doc,
+            unpacked,
             done: HashMap::new(),
             open: HashSet::new(),
         }
@@ -30,6 +51,14 @@ impl<'a> Digester<'a> {
     pub fn pages(&mut self) -> Vec<u64> {
         let pages: Vec<ObjectId> = self.doc.get_pages().into_values().collect();
         pages.into_iter().map(|page| self.page(page)).collect()
+    }
+
+    /// The digests of the pages `numbers`, counted from 1, in that order; `None` when one is not there.
+    pub fn pages_at(&mut self, numbers: &[NonZeroUsize]) -> Option<Vec<u64>> {
+        let pages: Vec<ObjectId> = self.doc.get_pages().into_values().collect();
+        (numbers.iter())
+            .map(|number| pages.get(number.get() - 1).map(|page| self.page(*page)))
+            .collect()
     }
 
     fn page(&mut self, page: ObjectId) -> u64 {
@@ -95,17 +124,7 @@ impl<'a> Digester<'a> {
             Object::Dictionary(dict) => self.write_dictionary(dict, form),
             Object::Stream(stream) => {
                 self.write_dictionary(&stream.dict, form);
-                match stream.decompressed_content() {
-                    Ok(content) => write_bytes(&content, form),
-                    Err(_) => {
-                        // A filter lopdf cannot decode (an image's DCT): the stored bytes and their
-                        // filter are what is drawn.
-                        if let Ok(filter) = stream.dict.get(b"Filter") {
-                            self.write(filter, form);
-                        }
-                        write_bytes(&stream.content, form);
-                    }
-                }
+                form.extend_from_slice(&self.content(stream).to_le_bytes());
             }
             Object::Reference(id) => {
                 form.push(b'R');
@@ -115,6 +134,26 @@ impl<'a> Digester<'a> {
                 }
             }
         }
+    }
+
+    /// The digest of a stream's unpacked bytes.
+    fn content(&mut self, stream: &Stream) -> u64 {
+        let mut packing = Vec::new();
+        for key in [&b"Filter"[..], b"DecodeParms"] {
+            match stream.dict.get(key) {
+                Ok(value) => self.write(value, &mut packing),
+                Err(_) => packing.push(b'n'),
+            }
+        }
+        let mut stored = Xxh3::new();
+        stored.update(&packing);
+        stored.update(&stream.content);
+        let stored = stored.digest128();
+        // A filter lopdf cannot decode (an image's DCT): the stored bytes and their filter are what is
+        // drawn.
+        self.unpacked.digest(stored, || {
+            (stream.decompressed_content()).map_or(stored as u64, |content| xxh3_64(&content))
+        })
     }
 
     fn write_dictionary(&mut self, dict: &Dictionary, form: &mut Vec<u8>) {
@@ -162,4 +201,34 @@ fn write_bytes(bytes: &[u8], form: &mut Vec<u8>) {
 /// A number to four decimals, so an integer and a real of one value write the same.
 fn write_number(value: f64, form: &mut Vec<u8>) {
     form.extend_from_slice(format!("n{value:.4};").as_bytes());
+}
+
+#[cfg(test)]
+mod tests {
+    use lopdf::dictionary;
+
+    use super::*;
+
+    #[test]
+    fn a_stream_decoded_once_keeps_its_digest_and_another_packing_has_its_own() {
+        let plain = Stream::new(Dictionary::new(), b"q 0 0 10 10 re f Q ".repeat(40));
+        let mut packed = plain.clone();
+        packed.compress().unwrap();
+        let mut unnamed = packed.clone();
+        unnamed.dict.remove(b"Filter");
+        let unknown = Stream::new(
+            dictionary! { "Filter" => "DCTDecode" },
+            packed.content.clone(),
+        );
+        let doc = Document::new();
+        let unpacked = Unpacked::default();
+        let mut digester = Digester::new(&doc, &unpacked);
+        let digests = [&plain, &packed, &packed, &unnamed, &unknown].map(|s| digester.content(s));
+        assert_eq!(digests[0], digests[1], "packed or not, it draws the same");
+        assert_eq!(digests[1], digests[2]);
+        assert_ne!(digests[1], digests[3], "the same bytes, not packed");
+        assert_ne!(digests[1], digests[4], "the same bytes, packed otherwise");
+        assert_ne!(digests[3], digests[4]);
+        assert_eq!(unpacked.0.borrow().len(), 4);
+    }
 }

@@ -21,17 +21,14 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 
 | | Slow | Where | Fix | |
 |---|---|---|---|---|
-| 3.1 | Save: every group PDF opens and joins all input PDFs (15 groups of 600 pages: 9,000 page imports for 600) | `carry.rs:243`, `crates/batch/src/save.rs:176`, `crates/pdf/src/write.rs:48` | Only the group's sources; then one join for the whole save | S, M |
 | 3.2 | Read: a page whose logo is not known by its bytes opens its file again | `crates/pdf/src/read.rs:106, 118` | One scratch document a file; no page of it visited twice | S |
 | 3.3 | Read: the label part is built six times a page, all pages are cloned, the rules files loaded five times | `crates/engine/src/label/part.rs`, `crates/batch/src/draft.rs:239, 359`, `cmd/batch/read.rs:82` | Built once and passed on; loaded once a command | M |
 | 3.4 | Summary PDFs write the page again after each object and each measured word | `crates/pdf/src/page/emit.rs:98`, `measure.rs:61`, `sku.rs:17` | `Manual`, one `regenerate_content()` a page; the SKU width measured once | S |
-| 3.5 | Reprint: the whole group PDF digested and joined for one page; each page picture checks the whole date | `crates/verify/src/lib.rs:249`, `cmd/day.rs:149` | The asked pages only; the path built from the date | S |
 | 3.6 ✓ | Search shows no card until the first page of results is whole, against `ui/search.md`; it can stop loading more | `lib/SearchScreen.svelte:140, 178` | Cards as they come; the watcher made again after a run | S |
 | 3.7 | Sort rules checks the whole batch at each letter | `lib/SortRulesScreen.svelte:139`, `cmd/rules.rs:308` | After a pause in typing, the newest answer only | M |
 | 3.8 | Cleanup reads and sizes everything twice or more; each window focus then opens every date's `day.toml` | `cmd/archive.rs:224`, `app/src-tauri/src/summaries.rs:86` | One pass; the lock let go while reading | S-M |
 | 3.9 | A **Printed** tick runs the whole save protocol for one small file (**yes needed**: [save](../../software-design/data/save.md), D-APP-56) | `crates/batch/src/after.rs:18` | The same checks, then `day.toml` replaced once | M |
 | 3.10 | Long folded tables drawn whole; large answers held as deep state | `lib/LeftOutTable.svelte`, `lib/FindingTable.svelte`, `lib/rangeSummary.svelte.ts:41` | `Steps`; `$state.raw` where the value is only replaced | S |
-| 3.11 | The verifier digests one file after another | `crates/verify/src/files.rs:79` | Two threads, only if 3.1 leaves it the slowest part | M |
 
 ## 4. Dead code, copies, tests
 

@@ -69,6 +69,26 @@ impl PdfWorker {
             .map_err(|_| stopped())?;
         rx.recv().map_err(|_| stopped())
     }
+
+    /// Run `task` as [`Self::run`] does; what it sends on the way is given to `told` on this thread,
+    /// as it comes.
+    pub fn run_telling<R, T, F>(&self, task: F, told: &mut dyn FnMut(T)) -> Result<R, PdfError>
+    where
+        R: Send + 'static,
+        T: Send + 'static,
+        F: FnOnce(&Pdfium, &Sender<T>) -> R + Send + 'static,
+    {
+        let (tell, heard) = mpsc::channel();
+        let (reply, rx) = mpsc::channel();
+        self.tx
+            .send(Job::Run(Box::new(move |pdfium| {
+                let _ = reply.send(task(pdfium, &tell));
+            })))
+            .map_err(|_| stopped())?;
+        // Ends when the task does, its sender dropped with it.
+        heard.iter().for_each(told);
+        rx.recv().map_err(|_| stopped())
+    }
 }
 
 impl Drop for PdfWorker {

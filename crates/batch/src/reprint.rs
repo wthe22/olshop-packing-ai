@@ -17,10 +17,10 @@ pub fn reprint(
     pages: &[NonZeroUsize],
 ) -> Result<Vec<u8>, BatchError> {
     let path = source.to_path_buf();
-    let wanted: Vec<_> = pages.iter().map(|page| (0, page.get() - 1)).collect();
+    let wanted: Vec<_> = pages.iter().map(|page| page.get() - 1).collect();
     let copy = worker.run(move |pdfium| {
         let opened = read::open(pdfium, &path)?;
-        write::copy_pages_to_bytes(pdfium, &[opened], &wanted)
+        write::copy_pages_to_bytes(pdfium, &opened, &wanted)
     })??;
     if is_reprint_of(source, pages, &copy) {
         return Ok(copy);

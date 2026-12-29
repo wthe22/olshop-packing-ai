@@ -15,7 +15,7 @@ use std::path::PathBuf;
 use jiff::civil::Date;
 use packing_batch::{RestoreOutcome, RestoreRequest, RevertedPdfs, restore};
 use packing_engine::ids::BatchId;
-use packing_store::{Day, StoreError, older_data};
+use packing_store::{DateFolder, Day, StoreError, older_data};
 use serde::Serialize;
 use tauri::ipc::Response;
 use tauri::{AppHandle, Manager, State};
@@ -169,7 +169,7 @@ fn output_path(state: &AppState, day: &str, file: &str) -> Result<PathBuf, Strin
         return Err(format!("{file} is not a file name."));
     }
     let date = date_of(day)?;
-    state.with_data(|data| Ok(data.open_day(date)?.folder.dir().join(file)))
+    state.with_data(|data| Ok(DateFolder::new(&data.dir, date).dir().join(file)))
 }
 
 pub(crate) fn output_bytes(state: &AppState, day: &str, file: &str) -> Result<Vec<u8>, String> {

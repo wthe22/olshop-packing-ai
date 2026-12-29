@@ -3,30 +3,14 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use lopdf::Document;
 use sha2::{Digest, Sha256};
 
-use crate::digest::Digester;
+use crate::digest::{Digester, Unpacked};
 use crate::record::{Batch, Group, Order};
 use crate::{About, DOUBLED, Findings, MISSING, NO_INPUT, OTHER_ORDER_OF_PAGES, SPLIT_OVER_FILES};
-
-/// A file's SHA-256 in lower-case hex.
-fn sha256(path: &Path) -> Option<String> {
-    let mut file = fs::File::open(path).ok()?;
-    let mut hasher = Sha256::new();
-    let mut buffer = vec![0u8; 1 << 16];
-    loop {
-        let read = file.read(&mut buffer).ok()?;
-        if read == 0 {
-            break;
-        }
-        hasher.update(&buffer[..read]);
-    }
-    Some(format!("{:x}", hasher.finalize()))
-}
 
 /// The input of `date_dir` whose name holds ` Input ` and ends in a space and the first 12 characters
 /// of `sha256`: how the store names an input past its batch and number. The bytes are what V2
@@ -48,39 +32,44 @@ fn input_file(dirs: &[&Path], sha256: &str) -> Option<PathBuf> {
     })
 }
 
-/// Why an input's pages cannot be taken.
-pub(crate) enum InputProblem {
+/// Why a PDF's pages cannot be taken.
+enum PdfProblem {
     Missing,
     NotPdf,
 }
 
 /// The page digests of an input, and whether its bytes are no longer the ones its SHA-256 names: a
 /// changed input is only warned about, and its pages are compared as they are.
-pub(crate) struct InputPages {
-    pub digests: Vec<u64>,
-    pub changed: bool,
+struct InputPages {
+    digests: Vec<u64>,
+    changed: bool,
 }
 
 /// The page digests of the input stored for `sha256`, the first of `dirs` that has one (V2).
-pub(crate) fn input_pages(dirs: &[&Path], sha256: &str) -> Result<InputPages, InputProblem> {
-    let path = input_file(dirs, sha256).ok_or(InputProblem::Missing)?;
-    let changed = match self::sha256(&path) {
-        None => return Err(InputProblem::Missing),
-        Some(sha) => sha != sha256,
-    };
-    let doc = Document::load(&path).map_err(|_| InputProblem::NotPdf)?;
+fn input_pages(
+    dirs: &[&Path],
+    sha256: &str,
+    unpacked: &Unpacked,
+) -> Result<InputPages, PdfProblem> {
+    let path = input_file(dirs, sha256).ok_or(PdfProblem::Missing)?;
+    let bytes = fs::read(&path).map_err(|_| PdfProblem::Missing)?;
+    let changed = format!("{:x}", Sha256::digest(&bytes)) != sha256;
+    let doc = Document::load_mem(&bytes).map_err(|_| PdfProblem::NotPdf)?;
     Ok(InputPages {
-        digests: Digester::new(&doc).pages(),
+        digests: Digester::new(&doc, unpacked).pages(),
         changed,
     })
 }
 
-/// The page digests of each input of the batch, by `PdfID`, after V2.
-pub(crate) fn check_inputs(
-    batch: &Batch,
-    dirs: &[&Path],
-    findings: &mut Findings,
-) -> BTreeMap<u8, Vec<u64>> {
+/// The page digests of each input of a batch, by `PdfID`, and the streams unpacked for them, which its group
+/// PDFs hold again.
+pub(crate) struct Inputs {
+    pages: BTreeMap<u8, Vec<u64>>,
+    unpacked: Unpacked,
+}
+
+/// The inputs of the batch, after V2.
+pub(crate) fn check_inputs(batch: &Batch, dirs: &[&Path], findings: &mut Findings) -> Inputs {
     for pdf in &batch.inputs_unknown {
         let text = format!(
             "day.toml puts batch {} on input {pdf}, which it does not describe",
@@ -88,6 +77,7 @@ pub(crate) fn check_inputs(
         );
         findings.error(MISSING, About::Batch, text);
     }
+    let unpacked = Unpacked::default();
     let mut digests = BTreeMap::new();
     for input in &batch.inputs {
         let about = About::Input(input.pdf);
@@ -95,7 +85,7 @@ pub(crate) fn check_inputs(
             let text = format!("{}, an input of the batch, {why}", input.filename);
             findings.error(NO_INPUT, about, text);
         };
-        let pages = match input_pages(dirs, &input.sha256) {
+        let pages = match input_pages(dirs, &input.sha256, &unpacked) {
             Ok(InputPages { digests, changed }) => {
                 if changed {
                     let text = format!(
@@ -106,11 +96,11 @@ pub(crate) fn check_inputs(
                 }
                 digests
             }
-            Err(InputProblem::Missing) => {
+            Err(PdfProblem::Missing) => {
                 changed(findings, "is not in the date's inputs");
                 continue;
             }
-            Err(InputProblem::NotPdf) => {
+            Err(PdfProblem::NotPdf) => {
                 changed(findings, "cannot be read as a PDF");
                 continue;
             }
@@ -127,7 +117,10 @@ pub(crate) fn check_inputs(
         }
         digests.insert(input.pdf, pages);
     }
-    digests
+    Inputs {
+        pages: digests,
+        unpacked,
+    }
 }
 
 /// A source page `pages.csv` puts in a group PDF.
@@ -150,7 +143,7 @@ pub(crate) enum GroupPdfs {
 
 pub(crate) fn check_group_pdfs(
     batch: &Batch,
-    inputs: &BTreeMap<u8, Vec<u64>>,
+    inputs: &Inputs,
     output_dir: &Path,
     which: GroupPdfs,
     findings: &mut Findings,
@@ -168,7 +161,8 @@ pub(crate) fn check_group_pdfs(
     let mut due: BTreeMap<u64, Vec<Due>> = BTreeMap::new();
     let mut found: BTreeMap<u64, Vec<(usize, usize)>> = BTreeMap::new();
     for (index, group) in groups.iter().enumerate() {
-        if which == GroupPdfs::Present && !output_dir.join(&group.file).is_file() {
+        let path = output_dir.join(&group.file);
+        if which == GroupPdfs::Present && !path.is_file() {
             continue;
         }
         let mut position = 0;
@@ -176,6 +170,7 @@ pub(crate) fn check_group_pdfs(
             check_place(order, position + 1, findings);
             for page in order.page_start..=order.page_end {
                 let digest = inputs
+                    .pages
                     .get(&order.pdf)
                     .and_then(|pages| pages.get((page as usize).checked_sub(1)?));
                 if let Some(digest) = digest {
@@ -190,14 +185,20 @@ pub(crate) fn check_group_pdfs(
                 position += 1;
             }
         }
-        for (position, digest) in output_pages(group, position, output_dir, findings)
-            .into_iter()
-            .enumerate()
+        for (position, digest) in check_output(
+            group,
+            position,
+            output_pages(&path, &inputs.unpacked),
+            findings,
+        )
+        .into_iter()
+        .enumerate()
         {
             found.entry(digest).or_default().push((index, position));
         }
     }
     let source_of: BTreeMap<u64, (u8, u16)> = inputs
+        .pages
         .iter()
         .flat_map(|(pdf, pages)| {
             pages
@@ -299,25 +300,34 @@ fn check_place(order: &Order, place: usize, findings: &mut Findings) {
     }
 }
 
-/// The digests of an output's pages, after its page count is checked against `due`, the pages its
-/// orders give.
-pub(crate) fn output_pages(
+fn output_pages(path: &Path, unpacked: &Unpacked) -> Result<Vec<u64>, PdfProblem> {
+    if !path.is_file() {
+        return Err(PdfProblem::Missing);
+    }
+    let doc = Document::load(path).map_err(|_| PdfProblem::NotPdf)?;
+    Ok(Digester::new(&doc, unpacked).pages())
+}
+
+/// The digests of a group PDF's pages, after their count is checked against `due`, the pages its orders
+/// give.
+fn check_output(
     group: &Group,
     due: usize,
-    output_dir: &Path,
+    pages: Result<Vec<u64>, PdfProblem>,
     findings: &mut Findings,
 ) -> Vec<u64> {
     let (file, about) = (&group.file, About::Group(&group.code));
-    let path = output_dir.join(file);
-    if !path.is_file() {
-        findings.error(MISSING, about, format!("{file} was not written"));
-        return Vec::new();
-    }
-    let Ok(doc) = Document::load(&path) else {
-        findings.error(MISSING, about, format!("{file} cannot be read as a PDF"));
-        return Vec::new();
+    let pages = match pages {
+        Ok(pages) => pages,
+        Err(problem) => {
+            let why = match problem {
+                PdfProblem::Missing => "was not written",
+                PdfProblem::NotPdf => "cannot be read as a PDF",
+            };
+            findings.error(MISSING, about, format!("{file} {why}"));
+            return Vec::new();
+        }
     };
-    let pages = Digester::new(&doc).pages();
     if pages.len() != due {
         let text = format!("{file} has {} pages, its orders give {due}", pages.len());
         let kind = if pages.len() > due { DOUBLED } else { MISSING };

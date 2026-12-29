@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{BatchSaved, FindingKind, SavedFinding};
 use packing_pdf::worker::PdfWorker;
-use packing_pdf::{read, write};
+use packing_pdf::{PdfError, read, write};
 use packing_store::{
     Check, Code, CopyIn, DateFiles, Day, Operation, PdfSource, StoreError, VERIFIER_TYPES, Work,
     copy_in, is_input_name, sha256_of,
@@ -240,41 +240,65 @@ fn carry_out(job: &Job<'_>, work: &Work) -> Result<Checked, BatchError> {
     if copies > 0 {
         work.progress(Code::InputsCopied, &[])?;
     }
-    let made = operation.make.len();
-    for (done, make) in operation.make.iter().enumerate() {
-        job.progress(SaveStage::Writing, done, made);
-        let sources = make
-            .sources
-            .iter()
-            .map(|source| source_path(work, operation, source))
-            .collect();
-        let pages = make
-            .pages
-            .iter()
-            .map(|&[source, page]| (source as usize, page as usize))
-            .collect();
-        let worker = job
-            .worker
-            .ok_or_else(|| StoreError::Rejected("PDFs are made with no PDF worker".into()))?;
-        copy_pages(worker, sources, pages, work.dir().join(&make.file))?;
-        work.progress(Code::PdfMade, &[&make.file])?;
-    }
+    make_pdfs(job, work)?;
     job.progress(SaveStage::Verifying, 0, 1);
     Ok(check(work, &operation.check))
 }
 
-/// Copy `pages` — `(source, page index from 0)` — in their order from `sources` into `target`.
-fn copy_pages(
-    worker: &PdfWorker,
-    sources: Vec<PathBuf>,
-    pages: Vec<(usize, usize)>,
-    target: PathBuf,
-) -> Result<(), BatchError> {
-    worker.run(move |pdfium| {
-        let opened = read::open_all(pdfium, &sources)?;
-        write::copy_pages(pdfium, &opened, &pages, &target)
-    })??;
-    Ok(())
+/// Make each PDF of the operation from its sources, opened and joined once for all of them.
+fn make_pdfs(job: &Job<'_>, work: &Work) -> Result<(), BatchError> {
+    let operation = job.operation;
+    if operation.make.is_empty() {
+        return Ok(());
+    }
+    let worker = job
+        .worker
+        .ok_or_else(|| StoreError::Rejected("PDFs are made with no PDF worker".into()))?;
+    let mut sources: Vec<PathBuf> = Vec::new();
+    let mut wanted = Vec::with_capacity(operation.make.len());
+    for make in &operation.make {
+        let mut opened = vec![None; make.sources.len()];
+        let mut pages = Vec::with_capacity(make.pages.len());
+        for &[source, page] in &make.pages {
+            let source = source as usize;
+            let known = opened.get_mut(source).ok_or_else(|| {
+                StoreError::Rejected(format!("{} names a source it does not list", make.file))
+            })?;
+            let at = *known.get_or_insert_with(|| {
+                let path = source_path(work, operation, &make.sources[source]);
+                let at = sources.iter().position(|other| *other == path);
+                at.unwrap_or_else(|| {
+                    sources.push(path);
+                    sources.len() - 1
+                })
+            });
+            pages.push((at, page as usize));
+        }
+        wanted.push((pages, work.dir().join(&make.file)));
+    }
+    let made = wanted.len();
+    job.progress(SaveStage::Writing, 0, made);
+    let mut noted = Ok(());
+    worker.run_telling(
+        move |pdfium, tell| -> Result<(), PdfError> {
+            let joined = write::Joined::of(pdfium, &read::open_all(pdfium, &sources)?)?;
+            for (at, (pages, target)) in wanted.iter().enumerate() {
+                joined.copy_pages(pages, target)?;
+                // Nobody listens any more only when the save is over.
+                let _ = tell.send(at);
+            }
+            Ok(())
+        },
+        &mut |at: usize| {
+            if noted.is_ok() {
+                noted = work.progress(Code::PdfMade, &[&operation.make[at].file]);
+            }
+            if at + 1 < made {
+                job.progress(SaveStage::Writing, at + 1, made);
+            }
+        },
+    )??;
+    Ok(noted?)
 }
 
 /// A source of a PDF to make: in the working folder when the change copies it in, else in its
