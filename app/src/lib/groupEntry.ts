@@ -24,13 +24,18 @@ export interface GroupEntry {
 }
 
 // The group's boxes as filter text: an empty box is an error until a row is added. Says whether
-// it parsed, so the caller can recount.
+// it parsed, so the caller can recount; an answer about boxes changed since is dropped.
 export async function boxesToFilter(entry: GroupEntry): Promise<boolean> {
+  const boxes = JSON.stringify(toRustTree(entry.tree));
+  const old = () => JSON.stringify(toRustTree(entry.tree)) !== boxes;
   try {
-    entry.filter = await api.treeToFilter(toRustTree(entry.tree));
+    const filter = await api.treeToFilter(JSON.parse(boxes));
+    if (old()) return false;
+    entry.filter = filter;
     entry.boxesError = "";
     return true;
   } catch (err) {
+    if (old()) return false;
     entry.boxesError = String(err);
     entry.error = entry.boxesError;
     return false;

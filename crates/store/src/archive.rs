@@ -14,9 +14,10 @@ use jiff::civil::Date;
 
 use crate::StoreError;
 use crate::date::{DateFiles, DateFolder};
-use crate::day::{Day, LiveBatch, RECORD_FILES};
+use crate::day::{DAY_TOML, Day, LiveBatch, RECORD_FILES};
 use crate::files::files_in;
 use crate::inputs::{is_input_name, is_known_input, live_inputs};
+use crate::summary::order_count;
 use crate::working::working_of;
 
 /// Whether a date folder holding `live_inputs` (its live batches' input file names) is archived.
@@ -145,10 +146,12 @@ pub fn holds_pdf(dir: &Path, what: ArchiveWhat) -> Result<bool, StoreError> {
     }))
 }
 
-/// A date folder looked at once: the sizes the Cleanup page shows, and what each cleanup would
+/// A date folder looked at once: its orders and the sizes the Cleanup page shows, and what each cleanup would
 /// delete, or why it would not.
 #[derive(Debug)]
 pub struct DateLook {
+    /// The orders saved on the date; none counted where its `day.toml` is damaged.
+    pub orders: usize,
     pub sizes: DateSizes,
     pub all: Result<ArchivePlan, NotArchivable>,
     pub outputs: Result<ArchivePlan, NotArchivable>,
@@ -167,6 +170,10 @@ pub fn look_at_date(folder: &DateFolder, today: Date) -> Result<DateLook, StoreE
         output_bytes: outputs.iter().map(|pdf| pdf.bytes).sum(),
         data_bytes,
     };
+    let orders = match files.damage() {
+        Some(damage) if damage.file == DAY_TOML => 0,
+        _ => order_count(folder)?,
+    };
     let live_inputs = live_inputs(day);
     let refusal = if folder.date() == today {
         Some(NotArchivable::Today)
@@ -183,6 +190,7 @@ pub fn look_at_date(folder: &DateFolder, today: Date) -> Result<DateLook, StoreE
     };
     if let Some(reason) = refusal {
         return Ok(DateLook {
+            orders,
             sizes,
             all: Err(reason),
             outputs: Err(reason),
@@ -196,6 +204,7 @@ pub fn look_at_date(folder: &DateFolder, today: Date) -> Result<DateLook, StoreE
     let mut every: Vec<PdfFile> = outputs.iter().chain(&inputs).cloned().collect();
     every.sort_by_key(|pdf| live_inputs.contains(&pdf.name));
     Ok(DateLook {
+        orders,
         sizes,
         all: Ok(plan(every)),
         outputs: match outputs.is_empty() {

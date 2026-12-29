@@ -58,7 +58,7 @@
 
   // The read result is fixed for the life of the screen; the view is then updated by `plan`.
   // (`untrack`: the screen starts from it once; it is not a value the read keeps in step.)
-  let view = $state<batch.PlanView>(untrack(() => read.plan));
+  let view = $state.raw<batch.PlanView>(untrack(() => read.plan));
   let expanded = $state<string[]>([]);
   let error = $state<string | null>(null);
 

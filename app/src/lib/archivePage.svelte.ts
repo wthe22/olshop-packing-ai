@@ -10,7 +10,7 @@ import { access } from "./readOnly.svelte";
 import { formatDateRuns } from "../dates";
 
 export class ArchivePage {
-  view = $state<api.ArchivePage | null>(null);
+  view = $state.raw<api.ArchivePage | null>(null);
   // The dates read before the page first shows; `null` until the first is told.
   progress = $state<Progress | null>(null);
   ticked = $state<string[]>([]);

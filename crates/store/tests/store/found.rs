@@ -118,7 +118,7 @@ fn each_dates_summary_counts_its_orders_from_day_toml() {
     summaries.take(DateRead::of(data.path(), date(2026, 10, 7)).unwrap());
     assert_eq!(counts(&summaries), [Some(3), None, None]);
     for day in [8, 9] {
-        summaries.take_in(data.path(), date(2026, 10, day)).unwrap();
+        summaries.take(DateRead::of(data.path(), date(2026, 10, day)).unwrap());
     }
     assert_eq!(
         counts(&summaries),
@@ -131,7 +131,7 @@ fn each_dates_summary_counts_its_orders_from_day_toml() {
     summaries.refresh(eighth.day());
     assert_eq!(counts(&summaries)[1], Some(3), "batch 2 reverted");
     commit_revert(&october(&data, 7), 1);
-    summaries.take_in(data.path(), date(2026, 10, 7)).unwrap();
+    summaries.take(DateRead::of(data.path(), date(2026, 10, 7)).unwrap());
     assert_eq!(counts(&summaries)[0], Some(0), "read again");
 }
 
@@ -144,18 +144,18 @@ fn a_damaged_day_toml_is_named() {
     let text = fs::read_to_string(&day_toml).unwrap();
     fs::write(&day_toml, format!("not toml [\n{text}")).unwrap();
     let mut summaries = Summaries::default();
-    summaries.take_in(data.path(), date(2026, 10, 7)).unwrap();
+    summaries.take(DateRead::of(data.path(), date(2026, 10, 7)).unwrap());
     assert_eq!(summaries.orders(date(2026, 10, 7)), Some(0));
     assert_eq!(summaries.damaged[&date(2026, 10, 7)].file, DAY_TOML);
 
     fs::remove_file(&day_toml).unwrap();
-    summaries.take_in(data.path(), date(2026, 10, 7)).unwrap();
+    summaries.take(DateRead::of(data.path(), date(2026, 10, 7)).unwrap());
     assert_eq!(
         summaries.damaged[&date(2026, 10, 7)].reason,
         "it is missing beside the date's other files"
     );
     fs::remove_dir_all(folder.dir()).unwrap();
-    summaries.take_in(data.path(), date(2026, 10, 7)).unwrap();
+    summaries.take(DateRead::of(data.path(), date(2026, 10, 7)).unwrap());
     assert!(summaries.damaged.is_empty(), "a date gone is not named");
 }
 

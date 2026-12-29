@@ -285,3 +285,22 @@ test("a file that does not load names why", async () => {
   draw();
   await waitFor(() => assert.ok(screen.getByText(/config.toml cannot be read/)));
 });
+
+test("typing checks the groups once, when it rests; the file's text too", async () => {
+  const calls = backend({ rules_check_text: () => undefined });
+  const checks = (command) => calls.filter((call) => call.command === command);
+  draw();
+  await waitFor(() => assert.equal(checks("rules_check").length, 1));
+  const name = screen.getAllByRole("textbox", { name: words.name })[0];
+  for (const value of ["S", "Sa", "Sam"]) await fireEvent.input(name, { target: { value } });
+  assert.equal(checks("rules_check").length, 1, "none at a letter");
+  await waitFor(() => assert.equal(checks("rules_check").length, 2));
+  assert.equal(checks("rules_check")[1].args.card.groups[0].name, "Sam");
+
+  answerQuestions(() => true);
+  await fireEvent.click(button(words.editFile));
+  const text = await screen.findByRole("textbox", { name: words.fileText });
+  for (const value of ["#", "# m", "# mine"]) await fireEvent.input(text, { target: { value } });
+  await waitFor(() => assert.equal(checks("rules_check_text").length, 1));
+  assert.equal(checks("rules_check_text")[0].args.text, "# mine");
+});

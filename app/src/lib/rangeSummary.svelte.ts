@@ -39,7 +39,8 @@ export class RangeSummary {
   range = $state<DateRange>({ from: "", to: "" });
   account = $state<string | null>(null);
   order = $state<SummaryOrder>(RANGE_ORDER);
-  shown = $state<RangeView | null>(null);
+  // Raw, as every large answer that is only replaced.
+  shown = $state.raw<RangeView | null>(null);
   // A reading runs; `progress` is how far it has come once its first date is read.
   reading = $state(false);
   progress = $state<Progress | null>(null);

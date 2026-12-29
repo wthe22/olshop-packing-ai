@@ -8,6 +8,7 @@
   // already (a finding's line), it is the table alone.
   import CutName from "./CutName.svelte";
   import type { LeftOutRow, PagesRow } from "./repeats";
+  import { Steps, nearEnd } from "./steps.svelte";
   import SummaryCard from "./SummaryCard.svelte";
   import { texts } from "../texts";
 
@@ -19,6 +20,9 @@
 
   const words = texts.repeats;
   const columns = words.leftOutColumns;
+
+  const copySteps = new Steps();
+  const pageSteps = new Steps();
 
   const rows = $derived(
     [...copies].sort((a, b) => a.order_id.localeCompare(b.order_id, undefined, { numeric: true })),
@@ -39,7 +43,7 @@
         </tr>
       </thead>
       <tbody>
-        {#each rows as copy, i (i)}
+        {#each rows.slice(0, copySteps.shown) as copy, i (i)}
           <tr class:gone={copy.gone}>
             <td class="id">{copy.order_id}</td>
             <td><CutName name={copy.file} /></td>
@@ -61,6 +65,9 @@
         {/each}
       </tbody>
     </table>
+    {#if rows.length > copySteps.shown}
+      {#key copySteps.shown}<div class="more" use:nearEnd={copySteps.more}></div>{/key}
+    {/if}
   {/if}
   {#if pages.length > 0}
     <table>
@@ -73,7 +80,7 @@
         </tr>
       </thead>
       <tbody>
-        {#each pages as run, i (i)}
+        {#each pages.slice(0, pageSteps.shown) as run, i (i)}
           <tr>
             <td><CutName name={run.file} /></td>
             <td class="page">{words.pages(run.start, run.end)}</td>
@@ -82,6 +89,9 @@
         {/each}
       </tbody>
     </table>
+    {#if pages.length > pageSteps.shown}
+      {#key pageSteps.shown}<div class="more" use:nearEnd={pageSteps.more}></div>{/key}
+    {/if}
   {/if}
 {/snippet}
 
@@ -96,8 +106,12 @@
     table-layout: fixed;
   }
 
-  table + table {
+  table ~ table {
     border-top: 1px solid var(--border);
+  }
+
+  .more {
+    height: 1px;
   }
 
   col.order {

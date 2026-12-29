@@ -114,6 +114,10 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
         Some(&Progress { done: 3, all: 3 }),
         "each date read is told"
     );
+    assert!(
+        !state.summaries().with(|kept| kept.has_read(recent)),
+        "the page keeps no date to look at again at each focus"
+    );
     let listed: Vec<&str> = shown["dates"]
         .as_array()
         .unwrap()

@@ -175,7 +175,8 @@
           {/each}
         </OrderCards>
         {#if search.page.more}
-          {#key search.rows.length}
+          <!-- Made again after each run, so an end still in view asks for the next page. -->
+          {#key search.busy}
             <p class="more" use:nearEnd={search.showMore}>
               {search.progress && search.running === "more"
                 ? words.progress("more", search.progress.done, search.progress.all)

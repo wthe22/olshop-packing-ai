@@ -40,7 +40,7 @@ export class Search {
   error = $state<string | null>(null);
   // The rows handed over so far, in the order shown. Raw: never changed in place.
   rows = $state.raw<api.SearchRow[]>([]);
-  // Where the search shown stands; `null` before the first and after any change, so the rows on
+  // Where the search shown stands; `null` before its first row and after any change, so the rows on
   // screen always match the boxes and the scope shown.
   page = $state.raw<api.SearchPage | null>(null);
   // **Cancel** stopped the search shown: no more rows come.
@@ -144,10 +144,13 @@ export class Search {
     }
   };
 
-  // A date read: its rows join the list.
+  // A date read: its rows join the list, and are shown while the first page is still read.
   private take = (run: number, news: api.SearchNews) => {
     if (run !== this.runs) return;
     if (news.rows.length > 0) this.rows = [...this.rows, ...news.rows];
+    if (this.running === "search" && this.rows.length > 0) {
+      this.page = { found: this.rows.length, batches: 0, finished: false, more: false };
+    }
     this.progress = { stage: this.running === "more" ? "more" : "search", done: news.done, all: news.all };
   };
 
@@ -159,6 +162,8 @@ export class Search {
 
   private failed = (e: unknown) => {
     if (String(e) !== STOPPED) this.error = String(e);
+    // The end of the list asks for no page again: the next one would fail the same way.
+    if (this.page) this.page = { ...this.page, more: false };
     this.running = null;
     this.progress = null;
   };
@@ -183,9 +188,6 @@ export class Search {
     this.runs += 1;
     this.running = null;
     this.progress = null;
-    if (job === "search" && this.rows.length > 0) {
-      this.page = { found: this.rows.length, batches: 0, finished: false, more: false };
-    }
     if (job === "more" && this.page) this.page = { ...this.page, more: false };
     if (job === "search" || job === "more") this.cancelled = true;
     try {

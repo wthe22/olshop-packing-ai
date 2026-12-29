@@ -22,6 +22,7 @@
   import { fromRustTree, newTree } from "./conditions";
   import { unconfigured } from "./unconfigured";
   import { access } from "./readOnly.svelte";
+  import { rested } from "./rested";
 
   let {
     draftBatch,
@@ -143,7 +144,9 @@
 
   // Recount and re-check every group; only the newest check's answer is shown.
   let checks = 0;
+  const typed = rested(refresh);
   async function refresh() {
+    typed.stop();
     const mine = ++checks;
     if (entries.length === 0) {
       generalError = null;
@@ -222,6 +225,12 @@
     if (await boxesToFilter(entry)) await refresh();
   }
 
+  // A row changed, most often by a letter typed: the check under way is out of date at once.
+  function onRow() {
+    checks += 1;
+    typed.soon();
+  }
+
   async function removeGroup(index: number) {
     if (!(await confirmBox.ask(texts.sortRules.askDelete(entries[index].code)))) return;
     entries.splice(index, 1);
@@ -275,6 +284,7 @@
   }
 
   // The text as typed, checked; the answer about an older text is dropped.
+  const typedFile = rested(checkFile);
   async function checkFile() {
     const text = fileText;
     let problem: string | null = null;
@@ -312,7 +322,7 @@
       error={fileError}
       onText={(value) => {
         fileText = value;
-        checkFile();
+        typedFile.soon();
       }}
     />
   {:else}
@@ -360,7 +370,7 @@
             canUp={canMoveUp(index)}
             canDown={canMoveDown(index)}
             last={index === entries.length - 1}
-            onChange={refresh}
+            onChange={onRow}
             onMove={(delta) => move(index, delta)}
             onRemove={() => removeGroup(index)}
           />

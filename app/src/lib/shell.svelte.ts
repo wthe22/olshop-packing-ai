@@ -65,7 +65,7 @@ export class Shell {
   // The program's shown version, for the title bar's brand text; the OS
   // window title is set from the same one-place text on the Rust side at start.
   version = $state("");
-  overview = $state<dayData.DayOverview | null>(null);
+  overview = $state.raw<dayData.DayOverview | null>(null);
   about = $state<start.About | null>(null);
   // The side panel: the dates of the data folder, its open months read. It is shown at every start.
   readonly panelList = new PanelList(() => [this.today, this.day], (error) => (this.error = error));

@@ -96,7 +96,7 @@
   let early = $state<{ result: batch.ReadResult; pending: string[] } | null>(null);
   // The batch as the fixes and the files taken off since the read shown have made it; `null` while
   // nothing was done since.
-  let latest = $state<batch.ReadResult | null>(null);
+  let latest = $state.raw<batch.ReadResult | null>(null);
   // The finding whose Fix is open.
   let fixing = $state<FixScope | null>(null);
   let going = $state(false);

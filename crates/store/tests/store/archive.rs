@@ -8,9 +8,9 @@ use std::path::Path;
 use jiff::civil::{Date, date};
 use packing_engine::ids::{BatchId, PdfId};
 use packing_store::{
-    ArchiveWhat, DAY_TOML, DateFolder, DateSizes, NotArchivable, StoreError, Summaries, archive,
-    folder_size, holds_pdf, input_path, is_archived, is_known_input, look_at_date, open_date,
-    plan_archive, working_dir,
+    ArchiveWhat, DAY_TOML, DateFolder, DateRead, DateSizes, NotArchivable, StoreError, Summaries,
+    archive, folder_size, holds_pdf, input_path, is_archived, is_known_input, look_at_date,
+    open_date, plan_archive, working_dir,
 };
 
 use crate::common::*;
@@ -262,7 +262,7 @@ fn the_summaries_tell_the_archived_dates_from_their_folders() {
         !summaries.archived(data.path(), folder.date()),
         "not before it is read"
     );
-    summaries.take_in(data.path(), folder.date()).unwrap();
+    summaries.take(DateRead::of(data.path(), folder.date()).unwrap());
     assert!(summaries.archived(data.path(), folder.date()));
 }
 

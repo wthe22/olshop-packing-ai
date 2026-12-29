@@ -31,7 +31,7 @@ impl DateSummary {
 }
 
 /// The orders printed on a date: from `summary.toml`, else counted from its files.
-fn order_count(folder: &DateFolder) -> Result<usize, StoreError> {
+pub(crate) fn order_count(folder: &DateFolder) -> Result<usize, StoreError> {
     let summary = read_text(&folder.dir().join(SUMMARY_TOML))?;
     if let Some(summary) = summary.as_deref().and_then(read_summary) {
         return Ok(summary.order_count());
@@ -118,12 +118,6 @@ impl Summaries {
             }
             Found::Nothing => {}
         }
-    }
-
-    /// Read a date's `day.toml` again: it came, went or changed on disk.
-    pub fn take_in(&mut self, data_dir: &Path, date: Date) -> Result<(), StoreError> {
-        self.take(DateRead::of(data_dir, date)?);
-        Ok(())
     }
 
     /// A date as a commit left it.

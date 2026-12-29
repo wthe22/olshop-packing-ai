@@ -220,7 +220,7 @@ pub struct ArchivePage {
     dates: Vec<ArchiveRow>,
 }
 
-/// The page, reading each date's files and its summary, which is kept; `read` is told after each date.
+/// The page, reading each date's files; `read` is told after each date.
 pub(crate) fn page(
     state: &AppState,
     mut read: impl FnMut(Progress),
@@ -231,10 +231,6 @@ pub(crate) fn page(
     let mut rows = Vec::new();
     for (done, date) in all.iter().copied().rev().enumerate() {
         let folder = DateFolder::new(&dir, date);
-        state
-            .summaries()
-            .read(&[date])
-            .map_err(|error| error.to_string())?;
         let look = look_at_date(&folder, today).map_err(|error| error.to_string())?;
         let view = |plan: &Result<ArchivePlan, NotArchivable>| {
             plan.as_ref().ok().map(|plan| PdfsView {
@@ -253,10 +249,7 @@ pub(crate) fn page(
         rows.push(ArchiveRow {
             date: date.to_string(),
             today: date == today,
-            orders: state
-                .summaries()
-                .with(|summaries| summaries.orders(date))
-                .unwrap_or(0),
+            orders: look.orders,
             size_bytes,
             archived,
             outputs_removed: removed,

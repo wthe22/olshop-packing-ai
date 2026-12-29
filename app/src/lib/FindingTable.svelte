@@ -7,6 +7,7 @@
   // batch (`onOpen`) the pages open the line's file in the app's viewer at the first of them.
   import CutName from "./CutName.svelte";
   import type { FindingKind, FindingLine } from "./findings";
+  import { Steps, nearEnd } from "./steps.svelte";
   import { texts } from "../texts";
 
   let {
@@ -23,6 +24,7 @@
   } = $props();
 
   const words = texts.findings;
+  const steps = new Steps();
   const orders = $derived(lines.some((line) => line.order !== ""));
   const pages = $derived(lines.some((line) => line.pages !== ""));
   const details = $derived(lines.some((line) => line.detail !== null));
@@ -44,7 +46,7 @@
     </tr>
   </thead>
   <tbody>
-    {#each lines as line, i (i)}
+    {#each lines.slice(0, steps.shown) as line, i (i)}
       <tr class:gone={gone.includes(line.input)}>
         {#if orders}<td class="id">{line.order}</td>{/if}
         <td><CutName name={line.file} /></td>
@@ -60,10 +62,17 @@
     {/each}
   </tbody>
 </table>
+{#if lines.length > steps.shown}
+  {#key steps.shown}<div class="more" use:nearEnd={steps.more}></div>{/key}
+{/if}
 
 <style>
   table {
     table-layout: fixed;
+  }
+
+  .more {
+    height: 1px;
   }
 
   col.order {

@@ -23,7 +23,7 @@ export class PreparedBatch {
   // The batch being redone, from **Amend** until the flow ends; `null` for a new batch.
   redo = $state<number | null>(null);
   // The last read that went through; `open`: the back end holds its draft.
-  read = $state<api.ReadResult | null>(null);
+  read = $state.raw<api.ReadResult | null>(null);
   open = $state(false);
   // Counts the plans the back end rebuilt under an open Sort screen, which then opens again.
   planVersion = $state(0);

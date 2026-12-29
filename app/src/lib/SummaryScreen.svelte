@@ -51,7 +51,7 @@
   );
   let account = $state<string | null>(null);
   let order = $state<SummaryOrder>(PDF_ORDER);
-  let view = $state<SummaryView | null>(null);
+  let view = $state.raw<SummaryView | null>(null);
   let error = $state<string | null>(null);
   // The file just saved, until the summary shown changes.
   let saved = $state<string | null>(null);

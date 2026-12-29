@@ -15,8 +15,8 @@ reads its files when asked.
   its live inputs (which tell a date whose PDFs were deleted) are kept. A date is
   read the first time it is needed, on a thread of its own, and kept: when the data folder opens, the dates
   of the months the panel shows open (this month and the open date's); a month's dates when the panel
-  unfolds it; each date the Cleanup page lists, as it reads it. No date is read twice while its `day.toml`
-  is unchanged. The panel's and the Cleanup page's counts come from them. After each commit its date's summary is taken from the files written; a date read before
+  unfolds it. No date is read twice while its `day.toml` is unchanged. The panel's counts come from them; the
+  Cleanup page counts from the files it reads itself. After each commit its date's summary is taken from the files written; a date read before
   that another copy of the app changed is read again when the window regains focus. A date whose `day.toml`
   is damaged is named in the panel.
 - **Search** reads the dates of its range one at a time, oldest or newest first, each from its

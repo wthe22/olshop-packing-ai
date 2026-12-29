@@ -227,3 +227,18 @@ test("each field's own value type travels both ways, nested groups included", as
     row(true, "ship_by", "equals", "2026-10-07T10:00:00+07:00"),
   ]);
 });
+
+test("a late answer about boxes changed since is dropped", async () => {
+  const answers = [];
+  useBackend({ tree_to_filter: () => new Promise((resolve) => answers.push(resolve)) });
+  const typed = entry();
+  typed.tree.root.children = [row(false, "name", "contains", "se")];
+  const older = boxesToFilter(typed);
+  typed.tree.root.children = [row(false, "name", "contains", "sepatu")];
+  const newer = boxesToFilter(typed);
+  answers[1]('name contains "sepatu"');
+  assert.equal(await newer, true);
+  answers[0]('name contains "se"');
+  assert.equal(await older, false);
+  assert.equal(typed.filter, 'name contains "sepatu"');
+});

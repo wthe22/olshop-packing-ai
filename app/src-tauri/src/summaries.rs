@@ -1,8 +1,7 @@
 //! Each date's summary (accounts.md, *Listing and opening dates*): nothing is read when the data
-//! folder opens; a date's `day.toml` is read the first time the panel, Search or the Archive page asks
-//! for it, and kept, so it is never read twice; each commit's date is taken in again. A kept date
-//! another copy of the app committed to is found by the seal on the last line of its `day.toml` and
-//! read again.
+//! folder opens; a date's `day.toml` is read the first time the panel asks for it, and kept, so it is
+//! never read twice; each commit's date is taken in again. A kept date another copy of the app
+//! committed to is found by the seal on the last line of its `day.toml` and read again.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -82,17 +81,31 @@ impl DateSummaries {
     }
 
     /// Read again each kept date whose `day.toml` changed since it was read, this copy's commits
-    /// included; whether one came, went or changed.
+    /// included; whether one came, went or changed. As [`Self::read`] it holds the summaries for no
+    /// file.
     pub(crate) fn take_in_changes(&self, data_dir: &Path) -> Result<bool, StoreError> {
-        let mut holder = self.holder();
-        if holder.data_dir.as_deref() != Some(data_dir) {
-            return Ok(false);
-        }
+        let kept: Vec<_> = {
+            let holder = self.holder();
+            if holder.data_dir.as_deref() != Some(data_dir) {
+                return Ok(false);
+            }
+            (holder.summaries.read_dates().into_iter())
+                .map(|date| (date, holder.seals.get(&date).cloned()))
+                .collect()
+        };
         let mut changed = false;
-        for date in holder.summaries.read_dates() {
+        for (date, old) in kept {
             let seal = date_seal(data_dir, date)?;
-            if holder.seals.get(&date) != Some(&seal) {
-                holder.summaries.take_in(data_dir, date)?;
+            if old.as_ref() == Some(&seal) {
+                continue;
+            }
+            let read = DateRead::of(data_dir, date)?;
+            let mut holder = self.holder();
+            // Taken in meanwhile by a commit of this copy: its summary is the newer.
+            if holder.data_dir.as_deref() == Some(data_dir)
+                && holder.seals.get(&date) == old.as_ref()
+            {
+                holder.summaries.take(read);
                 holder.seals.insert(date, seal);
                 changed = true;
             }

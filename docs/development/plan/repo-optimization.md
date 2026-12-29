@@ -21,11 +21,7 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 
 | | Slow | Where | Fix | |
 |---|---|---|---|---|
-| 3.6 ✓ | Search shows no card until the first page of results is whole, against `ui/search.md`; it can stop loading more | `lib/SearchScreen.svelte:140, 178` | Cards as they come; the watcher made again after a run | S |
-| 3.7 | Sort rules checks the whole batch at each letter | `lib/SortRulesScreen.svelte:139`, `cmd/rules.rs:308` | After a pause in typing, the newest answer only | M |
-| 3.8 | Cleanup reads and sizes everything twice or more; each window focus then opens every date's `day.toml` | `cmd/archive.rs:224`, `app/src-tauri/src/summaries.rs:86` | One pass; the lock let go while reading | S-M |
 | 3.9 | A **Printed** tick runs the whole save protocol for one small file (**yes needed**: [save](../../software-design/data/save.md), D-APP-56) | `crates/batch/src/after.rs:18` | The same checks, then `day.toml` replaced once | M |
-| 3.10 | Long folded tables drawn whole; large answers held as deep state | `lib/LeftOutTable.svelte`, `lib/FindingTable.svelte`, `lib/rangeSummary.svelte.ts:41` | `Steps`; `$state.raw` where the value is only replaced | S |
 
 ## 4. Dead code, copies, tests
 
