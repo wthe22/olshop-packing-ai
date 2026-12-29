@@ -171,7 +171,6 @@ test("the problems left are ignored, with no Fix; the warnings are counted, mark
       {
         path: "C:/labels/labels_1.pdf",
         name: "labels_1.pdf",
-        used_in: [],
         rows: [
           { pages: [2, 2], order_id: "580000000000000001", what: [{ kind: "no_tracking_id" }] },
           { pages: [3, 3], order_id: "580000000000000002", what: [{ kind: "no_slip" }] },

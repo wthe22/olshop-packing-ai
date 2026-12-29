@@ -22,26 +22,27 @@ same bytes under two paths are a block instead: *Same file as file 1* ([New batc
 
 ## After the read
 
-Each file says beside its name *OK*, its problems or its warnings, as after any read. The repeats are rows of
+Each file has beside its name *OK* or the marks of its findings, as after any read. The repeats are lines of
 the two cards under the list:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  New batch 3                                                            [Cancel]       │
-│  1  10-07_09-02-10_Shipping label+Packing slip_1.pdf  1 problem                        │
-│                                                        200 pages  downloaded 09:02 [×] │
-│  2  10-07_14-30-05_Shipping label+Packing slip_1.pdf  2 problems                       │
-│                                                         60 pages  downloaded 14:30 [×] │
+│  1  10-07_09-02-10_Shipping label+Packing slip_1.pdf  P1 W1                            │
+│                                                 200 pages  downloaded 09:02 [Open] [×] │
+│  2  10-07_14-30-05_Shipping label+Packing slip_1.pdf  P1 W1 W2                         │
+│                                                  60 pages  downloaded 14:30 [Open] [×] │
 │  ┌ Problems ────────────────────────────────────────────────────────────────────────┐  │
-│  │  2  orders whose copies differ ▸   [Fix]                                         │  │
+│  │ P1  2 orders whose copies differ ▸   [Fix]    1 10-07_09…_1.pdf 2 10-07_14…_1.pdf│  │
 │  └──────────────────────────────────────────────────────────────────────────────────┘  │
 │  ┌ Warnings ────────────────────────────────────────────────────────────────────────┐  │
-│  │ 12  repeated copies left out ▾                                                   │  │
+│  │ W1  12 orders repeated: the copies in file 2  1 10-07_09…_1.pdf 2 10-07_14…_1.pdf│  │
+│  │     left out ▾                                                                   │  │
 │  │     Order                Left out                    Copy kept                   │  │
 │  │     580000000000000017   10-07_14-3…slip_1.pdf p. 2  10-07_09-0…slip_1.pdf p. 8  │  │
 │  │     580000000000000042   10-07_14-3…slip_1.pdf p. 3  10-07_09-0…slip_1.pdf p. 5  │  │
 │  │     …                                                                            │  │
-│  │  1  order saved in batch 1, left out ▸                                           │  │
+│  │ W2  1 order saved in batch 1, left out ▸      2 10-07_14…_1.pdf                  │  │
 │  └──────────────────────────────────────────────────────────────────────────────────┘  │
 │  Saved on the 7 dates before: not checked [Check]                                      │
 │  Selected: 2 files · 260 pages   [ ] Check the 7 dates before                          │
@@ -50,12 +51,11 @@ the two cards under the list:
 ```
 
 - **Copies that print the same** are kept once, the first in reading order, without asking. The Warnings
-  card counts every copy left out, *12 repeated copies left out ▸*, closed at first, as on the Sort screen
-  and the Day card; it opens a table, *Order* · *Left out* (the file and its pages) · *Copy kept* (the file
-  and its first page, or *batch 1's copy*, or *none*), by Order ID, the pages in a narrow column of their
-  own, a long file name cut with … in the middle, so its end shows, and whole on hover. The table lists what
-  the count counts: an order whose copies differ is among them too, its first copy kept until its pick, as
-  it is saved if ignored.
+  card counts their orders, a line for each set of files, *12 orders repeated: the copies in file 2 left out ▸*,
+  closed at first, as on the Sort screen; it opens a table, *Order* · *Left out* (the file and its pages) ·
+  *Copy kept* (the file and its first page, or *batch 1's copy*, or *none*), by Order ID, the pages in a narrow column of their
+  own, a long file name cut with … in the middle, so its end shows, and whole on hover. An order
+  whose copies differ is not in it before its pick is read: the problem's own table lists it.
 - **Copies that differ** (the tracking ID, the item lines, the pages) are a problem, *2 orders whose copies
   differ*. Its **Fix** lists each order with each copy's file and page, courier and tracking ID. Nothing is
   picked for the owner: the owner checks the order in the seller centre and picks the copy to save, or
@@ -96,9 +96,9 @@ the two cards under the list:
 An order that a live batch of the date saved (of any account; an amend leaves out its own batch):
 
 - **Its copies print the same** as the saved one (tracking ID, courier, page count): every copy is left out
-  with the reason `saved_earlier` and that batch. A line under their file counts them, *12 orders saved
-  in batch 1, left out ▸*, which names each with its pages; a file whose every order was saved is
-  marked *Used in batch 1*. **Save batch** of nothing else is refused: *No order is left to save.*
+  with the reason `saved_earlier` and that batch. A line of the Warnings card counts them, *12 orders
+  saved in batch 1, left out ▸*, and opens a table of each with its file and pages.
+  **Save batch** of nothing else is refused: *No order is left to save.*
 - **A copy prints otherwise** (as after a change of shipping): the order is among *orders whose copies
   differ*, its **Fix** marking it *Saved in batch 1* and what differs. **Keep batch 1's**, with that batch's courier and tracking ID, leaves
   every copy out; a copy picked is saved in this batch too, and the date then holds the order twice, once
@@ -144,7 +144,8 @@ over.
 
 ## After the choice
 
-- The Sort screen's Warnings card, under its groups, counts the copies left out: *14 repeated copies left
-  out ▸* opens the same table as New batch and the Day card; **Back** returns to the file list.
+- The Sort screen's Warnings card, under its groups, has the same lines, *14 orders repeated: the copies
+  in file 2 left out ▸*, which open the same table as on New batch and the Day card;
+  **Back** returns to the file list.
 - `pages.csv` keeps every copy the saved batch left out, its reason in `problems.toml`; its Day card shows **14 copies left out ▸**, and
   an amend opens with each repeat's kept copy picked.

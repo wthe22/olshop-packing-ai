@@ -109,7 +109,7 @@ and asks, the errors and the warnings in two lists, never one ([verification](..
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  The saved files do not match the plan.                                                │
+│  The verifier found the outputs differ from the record.                                │
 │  Errors: 1                                                                             │
 │  · page 13 of labels_1.pdf (order 580000000000000001) is in no output.                 │
 │  Warnings: 1                                                                           │

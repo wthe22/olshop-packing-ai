@@ -3,6 +3,8 @@
 How many of the owner's looks each screen took, why, and what was tried. It is read so that the next screen
 takes fewer ([UI rules](ui-rules.md#few-looks)), so it keeps history, unlike the other docs. What a screen is
 now is in [software-design/ui/](../software-design/ui/README.md).
+Each long entry starts with what holds now: read that part before a round, and the looks under it only for the part
+being changed again.
 
 **A look** is one message of the owner's, or a run of them, that asks for changes to a screen already shown. Two
 or fewer is the goal; four or more is a failure. A look at a mock-up, a draft or a proposal counts and is
@@ -30,7 +32,7 @@ a review. **Why a look was needed:**
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
 | [Day, the pages of each PDF](#day-the-pages-of-each-pdf) | 0.11 | 2 | looks | Drawn on the dev build 2026-12-23; *"yes"*, built in beta.3; taken off the Day screen 2026-12-24, the pages stand on Reprint |
 | [The shop typed, and Accounts as View / Edit](#the-shop-typed-and-accounts-as-view--edit) | 0.11 | 1 | | Drawn on the dev build 2026-12-22 at *"let me see how you design a"*; *"sure"*, built in beta.2 |
-| [Reminders](#reminders) | 0.11 | 5 | wish, looks | Built in alpha.10, reworked in alpha.11 on Search's parts, 2026-12-21; as a list in two rows, accepted from its drawing and built; ships in alpha.14 |
+| [Reminders](#reminders) | 0.12 | 17 | looks, job, wish | **Failure (17 looks).** Built in 0.11 as a list in two rows; reworked on drawings from look 6: one table of three lines a row, the owner's layout, an opened order's items in a framed table of their own; built in alpha.9, 2026-12-28; waits for the owner's look |
 | [Item name separators](#item-name-separators) | 0.11 | 3 | job | On the page **Shops** (was Accounts), a tab each for *Accounts* and *Item names*: accepted 2026-12-21, in alpha.14 |
 | [Parse rules set in full](#parse-rules-set-in-full) | 0.11 | 0 | | Built 2026-12-18 in alpha.3 from the owner's "q4 yes"; the logo pictures drawn twice and chosen, their schema in review; waits for the owner's look |
 | [Search and Day without reprints](#search-and-day-without-reprints) | 0.11 | 0 | | Reprints taken out 2026-12-18 at the owner's word; waits for the owner's look |
@@ -57,7 +59,7 @@ messages themselves are gone, so a look may be missing.
 
 ## The save, and changes not saved
 
-Not looked at yet. All four are the agent's, from the review of the whole repository the owner asked for (2026-12-29,
+Not looked at yet. All are the agent's, from the review of the whole repository the owner asked for (2026-12-29,
 *"all goes to v0.13"*); no new outcome, state or choice.
 
 - **Save batch** shows its line and bar in the dialog every other file the owner waits for has (`WorkingDialog`), in
@@ -67,6 +69,18 @@ Not looked at yet. All four are the agent's, from the review of the whole reposi
   groups have, *Discard the changes to the file?*
 - Stats, *Custom*: a typed date is read on Enter or on leaving its box, a picked one at once. Read at each digit
   before, it could swap the two dates half typed.
+- **Search** shows a date's orders while the others are still read; an order with no items has no empty line under it.
+
+Before the owner's look, the reviewer agent saw them on the largest batch on record (1,332 orders in one group). Taken
+in: a save step that cannot be measured has a moving bar, never an empty one; on the Day screen a count of four digits
+no longer runs into its word (*1332orders*). Its other remarks are on parts this work did not change, and wait here for
+the owner, none drawn:
+
+- **Amend** opens *Redo batch 1* and is left with **Cancel amend**: one job, two names.
+- The line of an amend's read does not say which batch, pushes the cards down, and has no **Cancel**.
+- Sort rules: *No groups yet* stands over the group that takes the rest; the lines on the order of labels say one thing
+  twice; the text of the file stands under one rule's tab, though it is the whole file.
+- Search: how far a long search is (*date 3 of 30*), and its heads kept in view.
 
 ## Title bar
 
@@ -112,6 +126,19 @@ layout typed: the scope on a line of its own, under it *[tag]* and the change, a
 
 ## A past date, read only
 
+**What holds now.**
+
+- A past date opens read only, so that it is not changed by accident. The words are *past dates*, not *past days*.
+- The **Read only** switch is the end of the page and scrolls with it: on a long date the owner scrolls down to find
+  it.
+- Off, its line reads *Edit mode: read only is off*, the owner's words.
+- Accepted as drawn: **Print** works and notes no *Sent*; the date is read only again at every opening; **+ New
+  batch** asks nothing more once the switch is off.
+- Dropped: the switch on a line under the date, and in a bar pinned to the window's bottom (*at the bottom* read
+  wrongly).
+- Waits: the owner's try of it, and whether the date's title also says that read only is off, as the switch is out of
+  view from the top.
+
 The owner's words (2026-12-24): *"btw for past dates, why is it named past days? why not past dates? at the top it
 says dates."*, then *"and im thinking of another way to prevent accidentally modifying past dates. how about if past
 dates are read only by default? no edit or re-create pdfs. then there is this read-only toggle on or off. try to
@@ -149,6 +176,23 @@ without the owner: a mark by the date's title while read only is off, as the swi
 from the top. The missing PDF of a row and its muted buttons are as before this change.
 
 ## Reprint
+
+**What holds now.**
+
+- The page shown is the biggest thing and stands in the middle, a slim list at its left, what is typed and pressed at
+  its right, clear space between the three. The owner works in a window of about 1026 × 700, so everything fits there
+  without scrolling; only a very long list scrolls.
+- In the list each name stands on one line, codes and names aligned, the pages at the right.
+- Its last column says whether a PDF is marked printed: a green ✓, a dash (easy to see, not bold), or the word *Sent*
+  for one printed and not ticked. The heads are *Pages* and *Printed*, plain and in normal size: capitals take too
+  much space.
+- The parts have titles, *Search* and *Reprint pages*, so the box for the pages holds examples alone.
+- The page number is a box, to jump to a page. *7-* means 7 to the end, *-3* means 1 to 3.
+- A chip is small, its **×** apart from the number so it is not pressed by mistake; the first, wider gap was too far
+  apart.
+- Dropped: a printer for *Sent* (it looks like an action, not a status), then a clock and four other signs; a ring
+  before the code (it read as a button); the pages in the card's head.
+- Accepted at look 11; nothing waits.
 
 The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
 reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
@@ -313,6 +357,19 @@ Look 11 (2026-12-28), on the pictures of *Sent* and the plain heads, asked wheth
 
 ## A past day, told from today
 
+**What holds now.**
+
+- In the sidebar today stands on its own over the past dates, with its *today* chip and a row as large as the others.
+  The open date is orange when it is today and grey when it is not, so a past date is not taken for today.
+- The title's chip says how long ago the date is: grey where the date is only looked at, amber with the warning icon
+  where a batch is made.
+- The open date and the buttons over the screen stay in view while it scrolls.
+- A sidebar row holds the longest date, its chip and a count of four digits beside the scroll bar. The room at the
+  right of the count is the **⋯** menu's, and the owner is fine with it.
+- Dropped: a grey bar behind the date; a strip *This is a past day* with **Go to today**; the whole window grey
+  (*"ugly"*); *⚠ not today* as the chip's words; a wider sidebar, which broke the counts beside the date in the
+  owner's window.
+
 The owner's words (2026-12-24): *"i think overall its visually not really obvious if a day is a past day. suggest several
 design improvements, starting from the least amount of change. my idea is that the sidebar color for today and other day
 is made different. other days maybe a bit gray or dull when selected, then for today, the color saturation is higher.
@@ -430,6 +487,20 @@ not line up, today's *0* standing further right; the tick stands before **Print*
 
 ## The shop typed, and Accounts as View / Edit
 
+**What holds now.**
+
+- In the shop question the shop is a box, so a name read wrong is put right there; before, there was no way to fix
+  it. The label page stands beside it, so what to type is in sight.
+- A shop is typed only as its labels print it. A phone finds only the labels that print no name, so it never takes a
+  named shop's labels ([D-APP-75](../software-design/decisions/accounts.md)).
+- Accounts are viewed and edited as Parse rules' couriers are, the owner's wish: a table under **View**; under
+  **Edit** one account's form beside the list, **Save** writing that account alone and **Delete** asked at once.
+- Dropped: every account typed in place in one table with one **Save** ([Item name
+  separators](#item-name-separators)).
+- Accepted on the pictures. With no answer yet, from the reviewer: in dark a **Save** that is off looks like one that
+  is on; the panels are at full height with few rows; two shops of one account a letter apart; **Fix** far from its
+  words.
+
 Drawn on the dev build at the owner's *"let me see how you design a"* (2026-12-22), after a label with no shop
 name: *"the parsed shop name is "an Kilat", which is wrong. the fix button asks for which account, but
 actually the shop name is wrong in the first place. so there is no way to fix this now"*, *"we need a way to
@@ -465,6 +536,17 @@ full height with few rows; two shops of one account a letter apart; **Fix** far 
 problem line), with no answer yet.
 
 ## Item name separators
+
+**What holds now.**
+
+- The separators stand on the page **Shops**, tab *Item names*: they are how shops write names, neither the program's
+  appearance nor parsing. The place was wrong twice, so it is what to judge first.
+- **Shops** has a tab for each scope, as Parse rules: the owner reads one at a time.
+- The spaces of a separator count, so that *1/2* is not cut. They are tinted between drawn quote marks, to be seen.
+- The *Accounts* tab of looks 2 and 3 (one table typed in place, **Delete** waiting for **Save**) is replaced: [The
+  shop typed](#the-shop-typed-and-accounts-as-view--edit) holds.
+- Dropped: a box under *Theme* in Settings; a tab on Parse rules; accounts and separators under each other on one
+  page.
 
 New in 0.11 at the owner's *"i have another thing to add to settings. the item name separator, currently is |. i
 want it at config.toml"* (2026-12-21). The need: *"some shops have / some use | so i want it to be
@@ -519,6 +601,26 @@ so like parse rules gets its own tabs inside it. one for accounts, one for items
 Accepted on the pictures (2026-12-21): *"sure. build it"*. In alpha.14, [D-UI-55](../software-design/decisions/ui-screens.md).
 
 ## Reminders
+
+**What holds now.**
+
+- One table, *Order | Label | Notes*, three lines a row, the owner's own layout. Over it stand Search's box and the
+  line that counts, so the page reads as the others do. **No word is added to it**: *Found*, *saved*, *created*,
+  *ship by* and *2 items* were taken out.
+- *Order*: the shop with no chip, the Order ID not bold, then the courier's chip and the tracking ID close together;
+  both IDs in monospace. *Not found* stands in the shop's place.
+- *Label*: the date with its weekday; the group's code and name close together; the page, also when the PDF is
+  deleted, with a grey *Not printed* or green *Printed* chip and no check mark. *Looking until* and *Stopped looking*
+  have their date on the line under.
+- **Open**, **Delete** and **Details** stand one under another, each a word: a bare **×** or arrow was not clear.
+- An order's items are folded. Opened, they are a framed table of their own, a step in, never on the row's columns
+  (*"ugly and great waste of space"*).
+- When a reminder was made is shown and sorts, to find stale ones; the line about the 7 days stays, so nobody is
+  confused; several can be ticked and deleted at once.
+- Dropped: a card for each reminder or each state; a list with the picked one at its right; rows of two lines; *3
+  days ago* for a date; items with no box, in one frame with their reminder, or in a drawer across the table.
+- Waits: the owner's look at what alpha.9 built. Left to the owner, not drawn: *Not found* told apart from a shop
+  name, *Not printed* standing out from the other grey chips.
 
 Drawn before anything was built, at *"show me the proposal. rework if its ugly"* (2026-12-21), from the
 owner's plan: *"fill in an order ID, then add notes to it. if the order is found, then it shows the reminder
@@ -828,6 +930,21 @@ Search's list is unchanged.
 
 ## Parse rules set in full
 
+**What holds now.**
+
+- Everything the parse rules hold can be filled in within the app, in a way that needs no guessing: the owner's need.
+- **Move to** on a logo's row acts at once, after asking about unsaved changes: it changes two profiles, a form saves
+  one.
+- **Save** of a form in the read's questions reads the label with the new rule first, and refuses a rule that reads
+  nothing, saying which part is wrong.
+- The line before that **Save** says where it will write, *Save writes it into Parse rules: …*. *Saved in …* read as
+  done.
+- A warning that a parse rule puts right says so in one line under its opened table. As a column it was wide and
+  pushed the file name into two lines.
+- Dropped: a **Change** in the courier question. The owner chose the logos' pictures on Parse rules, not built until
+  their schema is agreed; until then a logo shows by its hash.
+- Waits: the owner's look.
+
 Built 2026-12-18 at the owner's word, "everything settings must be possible to fill in within the app
 itself, with a sensible way, dont make it unintuitive", and the answer "q4 yes" to the nine gaps
 ([D-UI-53](../software-design/decisions/ui-screens.md)). Where each part went, all the agent's:
@@ -899,6 +1016,19 @@ what the count counts, as the Sort screen and the Day card do (the agent's: a co
 
 ## The logo question
 
+**What holds now.**
+
+- It is laid out as the read's other questions: the label page at the left, the couriers on lines of their own, **New
+  courier** and **Not a courier** a group apart. With three couriers or more the answers were one heap.
+- Every logo is scaled into one box size, so the buttons stand still while the owner presses through many.
+- A box is drawn round the logo on the page, and the courier question names both couriers when two logos disagree:
+  the owner's *"q1 both"*.
+- An answer for this batch only says that Parse rules remember it for good, the owner's wish.
+- Not built, as not asked for: a courier suggested from the tracking ID, *Fits 329 of 329 pages*, a way back to the
+  logo before, a zoomed strip of the label.
+- Waits: the owner's look. Q3 below is answered in [D-APP-70](../software-design/decisions/app.md): the courier
+  question gets a box round each logo on the page, not built yet.
+
 Reworked 2026-12-18 from a walk the owner asked for: *"test if parser is blank, how pleasant/unpleasant the
 experience is to slowly populate"*. Nine batches were read from empty parse rules, a few new couriers in the
 first ones and one at a time later. What the walk found in this dialog, and what changed (the agent's):
@@ -935,13 +1065,26 @@ The reviewer's pass on both, at 1093 × 580 and 1920 × 1080, light and dark:
 
 - Fixed: the box was thin where the page is shown at about half its size; it is drawn thicker and a little
   further from the logo.
-- Waits for the owner's Q3: the courier question names the couriers of two logos but shows neither picture,
-  so which one was answered wrongly, and where to undo it, is left to the owner.
+- Q3, the courier question names the couriers of two logos but shows neither picture, is answered in
+  [D-APP-70](../software-design/decisions/app.md): a box round each logo on the page, not built yet.
 - Kept: the couriers a clue names in bold (the design's), the couriers in the order they were added (the
   code's), *I don't know* and *Skip* (the design's words). Not built, as features not asked for: **Back**
   in the logo question, its file and page line, a zoomed strip of the label's top.
 
 ## The Sort screen, simplified
+
+**What holds now.**
+
+- For daily use the screen only picks a rule and unticks groups; every other change is made on Sort rules, through
+  **Edit**.
+- A group's filter is not shown: the owner's are long and ugly there. Product names are never in monospace.
+- A group's contents are the Summary's own table, SKU too, in a frame set in one small step from the group's code, so
+  it reads as a part of the group. The Day card has the same.
+- The contents never take the row's columns, nor the row theirs: the row is about a group, the list about items
+  (*"why do you have to force align the contents"*). The row keeps *Group, Orders, Contents, File name*.
+- Dropped: a content as one string; the list on a grey band in the heads' colour; the list on the row's columns; the
+  row's columns moved to make room for it; every group a card; the four other indents.
+- Waits: the owner's look at what alpha.13 built.
 
 Reworked 2026-12-18 ([D-UI-50](../software-design/decisions/ui-screens.md)) from the owner's words, not a look
 at something shown: *"its useless and ugly for daily use"*; the owner chose *Rule pick + untick only*. Moving,
@@ -1062,6 +1205,21 @@ drawing the five: a count of two digits broke over two lines in a narrower table
 column's width, so the tables of several open groups stand in line.
 
 ## The read's problems and warnings
+
+**What holds now.**
+
+- The files stand in the order they were added, each with its marks (*P1*, *W1*). The findings stand under the list,
+  each naming its files, so a finding about two files is said once, for both.
+- A warning is one line a kind for all its files, since many files give the same few kinds. A problem is one line a
+  file, as its **Fix** asks about that file. Repeated orders are one line for each set of files.
+- **×** on a file takes away only what was about that file. **Fix** and **Check** work after **×** and after a file
+  is added; only a file added and not read holds going on. Losing or greying the rest was *"a disaster"*, *"fragile
+  ui"*.
+- A solved finding is grey with its mark and words struck through, no tick: the owner's pick.
+- Examples are what the owner really sees, the usual 2 files and the hardest 5, never a pile-up.
+- Dropped: the warnings under each file; the files that share an order grouped in the list; a count beside the file
+  in place of marks (*"hard to check"*); the findings beside the files (*"weird"*).
+- Waits: the owner's look at what alpha.7 built, with the reviewer's points at the end of look 6.
 
 Reworked 2026-12-18 ([D-UI-49](../software-design/decisions/ui-screens.md)) from the owner's request, not a look
 at something shown: *"now its unclear where these fixes go"*. The read no longer stops to ask; each file says
@@ -1264,6 +1422,24 @@ in the docs, so not drawn); a hint that a diagram scrolls sideways in a narrow w
 
 ## Parse rules
 
+**What holds now.**
+
+- A tab for each part, so not every detail shows at once. No dialog over the page: a form takes the table's place.
+- **View** and **Edit** are apart. In **View** a row opens nothing, so its text can be selected and copied, and there
+  is no **+**: adding is in **Edit** only. **Save** stays in the form, **View** leaves it, and there is no
+  **Cancel**.
+- The label profiles' table is for comparing: each courier in bold over its profiles, a tracking ID as *caption:
+  pattern*, the pattern as code. In **Edit** the tree beside the form opens any profile in one press.
+- A profile's switch stands on top of its form, *Enabled* or *Disabled*, not *Use* in the middle. A courier's first
+  profile is *Default*.
+- A logo's hash shows in **Edit** only, where it can be added and moved. The bar of tabs stays in view while
+  scrolling.
+- A courier's ID is shown, and set when the courier is made, as saved orders and sort rules name it so. A new courier
+  needs no tracking ID and no label profile.
+- Dropped: the page drawn from the file, a group a part; a card for each courier; the form under its row; a courier
+  and its one profile on one row; a press on a row that opens it.
+- Waits: the owner's look at what beta.3 built.
+
 Built in 0.10.0-alpha.14, its boxes redone in alpha.16. Look 1 (2026-12-16): *"i think the parser page looks ugly,
 some other dialog uis are fine"*.
 
@@ -1415,6 +1591,19 @@ for this batch only, and the owner's: "confirm use"), one compact row a fit.
 
 ## Summary inputs
 
+**What holds now.**
+
+- Each file shows its orders, its pages and how many were left out, and its warnings and errors: what the owner asked
+  for.
+- *Written* and why pages were left out stay off the table: more than the owner asked for. The PDF's line of pages
+  read has them.
+- How many errors and warnings a file has is a line under its name, only where there are any, never a column: they
+  are rare, and a column takes a window's width from every file.
+- That line is closed at first and opens them all, so a long list stays out of the way. The PDF prints every line.
+- Dropped: the columns *Written* and *Warnings*; the reasons beside each count; the first three findings with *27
+  more*.
+- Waits: the owner's look.
+
 Asked 2026-12-17, on beta.1: *"at summary, inputs should also display order count and number of left out
 pages, and warnings/errors per pdf. this needs ui adjustments"*; only UI may change in this release
 (*"since v0.10 is already beta, all schema changes go to next version"*, D-APP-67). Built in beta.2
@@ -1513,6 +1702,21 @@ stands first, under a count that names it); a line kept inside the File column a
 space above the first line (measured: the same 4.5 px as between lines).
 
 ## The dates before
+
+**What holds now.**
+
+- The tick stands beside **Read labels**, before the read, where the owner starts. The Day screen has one **Check**
+  for the whole date, so there is no guessing which batch.
+- What is found is one line, closed at first, as every list that could be long.
+- It stands last on each screen, so an open list never moves **Print**, **Open** or **Save batch**.
+- The table says which file and pages hold each order: the owner looks at the page, or takes the file off.
+- Found orders keep the batch on New batch until **Continue**, as no file can be taken off on the Sort screen.
+- *2 copies left out ▸* of look 2 is on the Day card only now; on New batch and Sort it is a line of [the read's
+  warnings](#the-reads-problems-and-warnings).
+- Dropped: a **Check** shown only after a read with findings; one on each batch card; one in the Day screen's bar; a
+  row for each date an order was saved on.
+- Waits for the owner's word: the file's row says *OK* while its found orders hold the batch, and **Continue** stands
+  left of **Read labels**.
 
 **Check** of the 7 dates before was built in 0.10.0-alpha (D-UI-37) under the New batch list after a read.
 Look 1 (2026-12-17), on beta.1: *"where is the button to check orders from the past 7 days? when reading

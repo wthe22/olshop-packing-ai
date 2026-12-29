@@ -100,6 +100,9 @@ them, a batch on one page when it fits; the batch's number no longer keys each r
 one key column, as wide as its widest key, so the texts of every part stand in line: a batch whose group
 codes are longer no longer moves its names out of line with the other batches'.
 
+Since 0.11.0-beta.1 the heads are *Item*, *Variant*, *SKU* and *Units*, the units at the right end, on the screen too:
+[summary PDF](../labels/summary-pdf.md#the-pick-pages).
+
 **Why.** The owner's words (2026-12-09): the day summary PDF's layout breaks so badly, obviously the pick
 summary; it is way too ugly, improve the layout too. The owner left the layout to the agent. The screen's
 pick table already read well ([D-UI-28](ui-screens.md)), so the paper takes it.

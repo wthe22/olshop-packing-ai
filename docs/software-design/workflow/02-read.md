@@ -79,7 +79,7 @@ consecutive.
 - **`Qty Total`** against the lines of each copy: a difference is a warning with the Order ID, the printed
   total and the sum. The Shopee-style slip prints no total and is never checked.
 - **The read never stops to ask** ([D-UI-49](../decisions/ui-screens.md)). What needs an answer is a
-  **problem**, counted by kind under the file list, each kind with **Fix**: an unseen header image (a
+  **problem**, a line under the file list for each kind and file, with its **Fix**: an unseen header image (a
   candidate whose hash is in no list; *Which courier is this logo?*, a courier or *Not a courier* written
   into `parser.toml` at once, so it is asked once ever, [New batch](../ui/new-batch.md#the-logo-prompt)),
   a label page with no Order ID, an order with no tracking ID, a group of orders whose logo and tracking ID

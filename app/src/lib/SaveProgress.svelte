@@ -29,10 +29,12 @@
   const savingText = $derived(
     progress ? saveStageText(progress.stage, progress.page, progress.pages) : texts.plan.saving,
   );
+  // A stage of one step has no part to show: its bar moves, never stands empty.
+  const measured = $derived(progress !== null && progress.pages > 1);
 </script>
 
 {#if saving}
-  <WorkingDialog text={savingText} done={progress?.page} all={progress?.pages} />
+  <WorkingDialog text={savingText} done={progress?.page} all={measured ? progress?.pages : undefined} />
 {/if}
 
 {#if findings}

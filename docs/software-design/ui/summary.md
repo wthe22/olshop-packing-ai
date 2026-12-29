@@ -27,9 +27,9 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 │    NO. ▲         ITEM                                VARIANT  SKU            ORDERS    │
 │    A-1       ×1  Sepatu Standar Samping Motor        honda    SELL-SEP-01        80    │
 │  ▓ Pick summary (units to take from stock)                         [Variants│Items]  ▓ │
-│    UNITS   ITEM ▲                                    VARIANT  SKU                      │
-│       88   Sepatu Standar Samping Motor              honda    SELL-SEP-01              │
-│        8   Sepatu Standar Samping Motor              yamaha   SELL-SEP-02              │
+│    ITEM ▲                                            VARIANT  SKU             UNITS    │
+│    Sepatu Standar Samping Motor                      honda    SELL-SEP-01        88    │
+│    Sepatu Standar Samping Motor                      yamaha   SELL-SEP-02         8    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 

@@ -6,8 +6,8 @@ brackets marks a rule that changed since alpha.9.
 
 The words: a **block** marks its file and greys **Read labels** until the file is taken off; a **problem**
 is counted on the Problems card with **Fix**, which asks its questions one at a time, and **Ignore and
-continue** goes on without it; a **warning** is counted under its file (on the Sort screen, the Warnings
-card), needs no fix, and the batch is saved; **left out** is not saved and is listed on the Day card under **Left
+continue** goes on without it; a **warning** is counted on the Warnings card, on New batch and on the Sort
+screen, needs no fix, and the batch is saved; **left out** is not saved and is listed on the Day card under **Left
 out ▸**; **refused** changes nothing.
 
 ## Choosing the files ([step 3](02-read.md#3-choose-the-files))
@@ -95,10 +95,10 @@ in every table), and what more is known; a kind a parse rule puts right says whe
 | Case | What happens |
 |---|---|
 | One copy, not saved today | Saved |
-| Several copies, all printing the same | The first in reading order is saved, the rest left out; a line counts them by file |
-| Several copies that differ | *Changed orders*: pick the copy to save, or **Leave out, save it later**. **Continue** waits for each pick |
+| Several copies, all printing the same | The first in reading order is saved, the rest left out; a warning counts the orders, a line for each set of files |
+| Several copies that differ | A problem, *2 orders whose copies differ*: its **Fix** picks the copy to save, or **Leave out, save it later**; ignored, the first copy is saved |
 | Saved earlier today, the same label (tracking ID, courier, page count) | Left out, named with its batch (alpha.9). A batch of nothing else is refused at **Save batch**: *No order is left to save* (alpha.12) |
-| Saved earlier today, another label | *Changed orders*, *Saved in batch 1*: **Keep batch 1's** leaves it out, a copy picked is saved again in this batch (alpha.9) |
+| Saved earlier today, another label | The same problem, *Saved in batch 1*: **Keep batch 1's** leaves it out, a copy picked is saved again in this batch (alpha.9) |
 | Picks that would leave the batch empty | Refused |
 | Saved on the 7 dates before | Saved. **Check** under the file list warns with its file, pages, dates and label; found by the read's own check, the batch waits for **Continue**; the Sort screen lists it too; never stored |
 

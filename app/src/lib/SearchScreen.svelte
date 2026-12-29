@@ -287,6 +287,11 @@
     }
   }
 
+  /* Where the count will stand once the search is done. */
+  .search > :global(.progress-line) {
+    margin-top: 0.8rem;
+  }
+
   .summary-line {
     display: flex;
     align-items: center;

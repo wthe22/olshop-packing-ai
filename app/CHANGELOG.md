@@ -45,6 +45,43 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.1 — 2026-12-29
+
+### Start
+- [Fixed] A date's first save that stopped can be resumed or discarded
+
+### Day screen
+- [Fixed] A date that does not open no longer shows the date before it
+
+### Reading labels
+- [Improved] Labels with an unknown logo are read much faster
+- [Improved] The window answers while labels are read
+- [Fixed] A page without an Order ID stays with the order it belongs to
+- [Fixed] The buyer's message no longer joins the last item
+- [Fixed] A PDF dropped twice is listed once
+
+### Sort screen
+- [Improved] Save batch is about four times faster
+- [Changed] Saving shows its progress in a dialog
+
+### Stats page
+- [Changed] A typed date is read on Enter or on leaving its box
+
+### Summary PDFs
+- [Improved] A summary PDF is saved in a moment
+
+### Search
+- [Improved] Orders show while other dates are still read
+
+### Sort rules
+- [Fixed] Edit file as text asks about unsaved changes
+
+### Data files
+- [Fixed] A file open in Excel stops a save before anything changes
+
+### Whole app
+- [Fixed] What failed after a change was saved is now shown
+
 ## 0.12.0 — 2026-12-29
 
 ### Day screen

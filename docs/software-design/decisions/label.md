@@ -58,7 +58,7 @@ frame, barcodes and QR fall outside, so a per-order code is never asked about.
 
 **Why.** One rules file, and the owner can read or correct what the app remembered.
 
-**Applies to.** [rules file](../rules-file/README.md#couriers).
+**Applies to.** [rules file](../rules-file/parser.md).
 
 ## D-LABEL-11 — A page with no header image is named by a lettered form
 
@@ -171,7 +171,7 @@ rest is unreliable or of no use to the owner.
 
 **Why.** The owner does not feed a packing list into the program: it is not a shipping label, and read as a continuation it would add lines to a label's copy.
 
-**Applies to.** [reading](../labels/reading.md#copies-and-multi-page-orders), [copies](../../crates/engine/src/copies/mod.rs).
+**Applies to.** [reading](../labels/reading.md#copies-and-multi-page-orders), [copies](../../../crates/engine/src/copies/mod.rs).
 
 ## D-LABEL-30 — A name the instant label breaks is joined with nothing; filters ignore its spaces
 

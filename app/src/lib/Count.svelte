@@ -14,7 +14,7 @@
     display: inline-grid;
     grid-template-columns: minmax(calc(var(--digits) * 1ch), auto) 1fr;
     column-gap: 0.3rem;
-    width: var(--count-width, calc((var(--digits) + 9) * 1ch));
+    min-width: var(--count-width, calc((var(--digits) + 9) * 1ch));
     white-space: nowrap;
   }
 

@@ -83,7 +83,9 @@
       onclick={onTrace}><Icon name="chevron" size={16} /></button
     >
   </div>
-  <div class="under"><OrderItems items={row.items} {total} /></div>
+  {#if row.items.length > 0 || total !== null}
+    <div class="under"><OrderItems items={row.items} {total} /></div>
+  {/if}
   {#if traced}
     <SearchDetails {row} />
   {/if}

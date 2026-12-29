@@ -2,8 +2,8 @@
 
 Every message says what happened and what to do. A **block** marks its file on the New batch list, short
 until opened, and greys **Read labels** until the file is taken off; a **stop** ends the step with nothing
-written; a **warning** is counted under its file on New batch and on the Sort screen's Warnings card, and the batch
-can still be saved ([D-APP-59](../decisions/app.md), [D-UI-54](../decisions/ui-screens.md)).
+written; a **warning** is a line of the Warnings card, under the file list on New batch and on the Sort screen, and the
+batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decisions/ui-screens.md)).
 
 ## Reading a batch
 
@@ -35,7 +35,7 @@ can still be saved ([D-APP-59](../decisions/app.md), [D-UI-54](../decisions/ui-s
 | Warning | No ship-by date read | *`<n>` orders with no ship-by date read*; under the table: *Add the words printed before the date, and its format, in Parse rules, Ship by.* |
 | Warning | `Qty Total` differs from the lines | *`<n>` orders whose slip total differs*; its table's *Slip total*: *`<a>`, its lines add up to `<b>`* |
 | Warning | Repeated copies | *`<n>` orders repeated: the copies in file `<f>` left out*, one line per set of files, opening the copies' table |
-| Warning | Orders already saved on this date, the same label | *`<n>` orders saved in batch `<b>`, left out*; a file whose every order was, marked *Used in batch `<b>`* |
+| Warning | Orders already saved on this date, the same label | *`<n>` orders saved in batch `<b>`, left out* |
 | Warning | Two files with the same orders | *All `<n>` orders repeated: the copies in file `<f>` left out* |
 | Refused | **Save batch** of a batch with no order left | **No order is left to save.** |
 | Warning | **Check** found the batch's orders on the 7 dates before | **`<n>` orders saved on the 7 dates before ▸**, an order counted once, closed at first, then *⚠ `<s>` the same on every date · `<d>` differ on some date* (after *each on Fri 11 to Thu 17 Dec* when every order has the same dates), then on New batch and Sort the files that hold them; it opens a table, one row an order: *Order* (⚠ on a true repeat), *File*, *Pages*, *Saved on* (*Sat 12, Tue 15, Wed 16 Dec*, *Fri 11 to Thu 17 Dec*; gone when the line says the dates), *Label* (*Same* / *Tracking ID differs on Thu 17 Dec* / *Courier differs* / …) |

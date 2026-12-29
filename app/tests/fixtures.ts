@@ -60,10 +60,9 @@ export const input = (name: string, orders = 0, more: Partial<InputView> = {}): 
 
 // What a read found wrong: a line of the summary, a file, and in it an order (`id`) or pages in none.
 export const line = (kind: SummaryKind, count: number, batches: number[] = []): SummaryLine => ({ kind, count, batches });
-export const fileReport = (name: string, rows: ReportRow[] = [], used_in: number[] = []): FileReport => ({
+export const fileReport = (name: string, rows: ReportRow[] = []): FileReport => ({
   path: pathOf(name),
   name,
-  used_in,
   rows,
 });
 export const reportRow = (pages: number | [number, number], id: string | null, ...what: What[]): ReportRow => ({

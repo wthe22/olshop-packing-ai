@@ -80,12 +80,12 @@ Each requirement has a scoped ID `F-<SCOPE>-n` ([scopes](../README.md#scopes)).
 - **F-UI-2** A batch is shown as a plan (the label groups of its sort rule, with counts and order contents) that
   can be changed for this batch only — skip, move, add a one-off group, rename a file — before anything is
   written.
-- **F-UI-3** The Day screen lists every batch of the open date with its accounts, its group PDFs and summary
-  PDF; a group PDF has **Print** (the print preview inside the app) and **Open**, a summary **Open**; a group PDF has a *Sent* mark that **Print**
-  sets and a printed tick ([Day](ui/day.md)).
+- **F-UI-3** The Day screen lists every batch of the open date with its accounts, its group PDFs and a
+  **Summary** read in the app; a group PDF has **Print** (the print preview inside the app) and **Open**;
+  a group PDF has a *Sent* mark that **Print** sets and a printed tick ([Day](ui/day.md)).
 - **F-UI-4** The sort rules are edited in the app with live checks and counts.
-- **F-UI-6** The files that hold repeated orders are marked; a file printed again stops the read, a copy that
-  prints the same is kept once, and the owner picks the copy of an order printed again otherwise, or leaves
+- **F-UI-6** The files that hold repeated orders are marked; a copy that prints the same is kept once, a whole file
+  printed again too, and the owner picks the copy of an order printed again otherwise, or leaves
   it out, before the plan ([Repeated orders](ui/duplicates.md)).
 - **F-UI-7** A side panel lists the dates of every account and opens another date ([Panel](ui/panel.md)).
 - **F-UI-8** Search finds saved orders of every account by any filter field, the account and shop among them,

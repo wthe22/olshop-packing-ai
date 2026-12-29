@@ -167,11 +167,11 @@ Whether the profile is read stands on top, apart from what it reads, as a Sort r
 │ Keywords      Words that name the courier on a label with no image at its …   │
 │ [GKS                                                               ] ×        │
 │ + Add                                                                         │
-│ Logos         The logos that name it, by their hash. Move to gives one to …    │
+│ Logos         The logos that name it, by their hash. Move to gives one to …   │
 │ HASH               DESCRIPTION                                                │
 │ [39b9b7b9f61d0e7f] [red J&T, 975x377 px              ] [Move to ▾] ×          │
 │ + Add                                                                         │
-│ [Delete]                        Unsaved changes  [Reset]  [Cancel]  [Save]   │
+│ [Delete]                                   Unsaved changes  [Reset]  [Save]   │
 ```
 
 - **The switch**: *Enabled* — *Labels are read with it.*; *Disabled* — *Labels are read as if it were not

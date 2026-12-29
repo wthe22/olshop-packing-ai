@@ -69,11 +69,10 @@ export interface ReportRow {
   what: What[];
 }
 
-// A file read, with its rows in page order. `used_in`: the saved batches holding every order of it.
+// A file read, with its rows in page order.
 export interface FileReport {
   path: string;
   name: string;
-  used_in: number[];
   rows: ReportRow[];
 }
 

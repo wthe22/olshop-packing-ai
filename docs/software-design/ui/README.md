@@ -39,13 +39,13 @@ column. Sketches show the English texts and made-up names, IDs and counts.
 ```
 
 A normal batch: **New batch** → **Add files** → **Read labels** → (the plan is the sort rule, as every day)
-**Save batch** → **Open** each group PDF and the summary PDF to print.
+**Save batch** → **Open** each group PDF to print.
 
 ## Window frame
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [▯] ◈ Packing v0.12                             Search   Stats   Reminders   ⋯ More    │
+│ [▯] ◈ Packing v0.13                             Search   Stats   Reminders   ⋯ More    │
 ├───────────────────────────────────────────────────────────────────────┬──────────────┬─┤
 │                               (the current screen)                    │ Shops        │ │
 │                                                                       │ Sort rules   │ │
@@ -56,7 +56,7 @@ A normal batch: **New batch** → **Add files** → **Read labels** → (the pla
 ```
 
 - **[▯]** shows or hides the [panel](panel.md) (also `Ctrl+B`).
-- **Packing v0.2** is the window title and the title bar of every screen: the program's name and its version
+- **Packing v0.13** is the window title and the title bar of every screen: the program's name and its version
   from the one place ([Settings › The version](settings.md#the-version)).
 - **The open date** is the [Day](day.md) screen's title: it says where everything is saved. Changing the
   date while a draft is open asks first ("Discard the batch being prepared?").

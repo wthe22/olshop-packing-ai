@@ -49,7 +49,7 @@ recorded name as it is now; when no rule has that name any more, the snapshot in
 rename to rewrite stored batches, and a saved batch is never rewritten. This gives the same outcome: nothing is
 ever missing, and a renamed rule amends with the groups the batch had.
 
-**Applies to.** [rules file](../rules-file/README.md#sort-rules), [Sort rules](../ui/sort-rules.md), [05 After the save](../workflow/05-after-save.md#18-amend-newest-live-batch-only).
+**Applies to.** [rules file](../rules-file/config.md#sort-rules), [Sort rules](../ui/sort-rules.md), [05 After the save](../workflow/05-after-save.md#18-amend-newest-live-batch-only).
 
 ## D-RULES-3 — `is_empty` takes the orders with no courier or no tracking ID
 
@@ -86,7 +86,7 @@ is on: the only one cannot be switched off or deleted, and a file with every rul
 **Why.** The owner asked for it: a rule not in use leaves the list of rules offered without being deleted, so it
 can be switched on again as it was, and an old batch saved with it can still be amended.
 
-**Applies to.** [rules file](../rules-file/README.md#sort-rules), [Sort rules](../ui/sort-rules.md),
+**Applies to.** [rules file](../rules-file/config.md#sort-rules), [Sort rules](../ui/sort-rules.md),
 [Sort › The sort rule](../ui/sort.md#the-sort-rule).
 
 ## D-RULES-6 — Account and shop are fields of the filter language

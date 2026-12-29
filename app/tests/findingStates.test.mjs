@@ -43,7 +43,7 @@ function readOf(files, { tracking = {}, picked = [] } = {}) {
     repeats,
     report: {
       summary: [],
-      files: files.map(([name, , rows = []]) => ({ path: pathOf(name), name: `${name}.pdf`, used_in: [], rows })),
+      files: files.map(([name, , rows = []]) => ({ path: pathOf(name), name: `${name}.pdf`, rows })),
     },
   };
 }

@@ -58,8 +58,6 @@ enum Kind {
 pub struct FileReport {
     path: String,
     name: String,
-    /// The saved batches of the date that hold every order of the file.
-    used_in: Vec<BatchId>,
     rows: Vec<ReportRow>,
 }
 
@@ -325,36 +323,8 @@ fn file_reports(draft: &Draft, rows: Vec<(usize, ReportRow)>) -> Vec<FileReport>
             FileReport {
                 path: file.path.display().to_string(),
                 name: file.filename.clone(),
-                used_in: used_in(draft, input),
                 rows,
             }
         })
         .collect()
-}
-
-/// The saved batches that hold every order of input `input`; none when one of its orders is new.
-fn used_in(draft: &Draft, input: usize) -> Vec<BatchId> {
-    let mut batches = BTreeSet::new();
-    let mut any = false;
-    let held = (draft.copies.iter().enumerate()).filter(|(_, copy)| copy.input == input);
-    for (at, _) in held {
-        any = true;
-        let saved = draft
-            .orders
-            .left_out
-            .iter()
-            .find_map(|left| match left.because {
-                LeftOutBecause::SavedEarlier { batch } if left.copy == at => Some(batch),
-                _ => None,
-            });
-        match saved {
-            Some(batch) => batches.insert(batch),
-            None => return Vec::new(),
-        };
-    }
-    if any {
-        batches.into_iter().collect()
-    } else {
-        Vec::new()
-    }
 }

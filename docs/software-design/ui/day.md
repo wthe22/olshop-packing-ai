@@ -4,20 +4,20 @@ The start screen: what has been saved on the open date, for every account, and t
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [☰] Packing [Search] [Stats] [Reminders] [Shops] [Sort rules] [Parse rules] [Settings]    │
+│ [▯] ◈ Packing v0.13                             Search   Stats   Reminders   ⋯ More    │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Wed, 7 Oct (today) (2 batches) (729 orders)      [Day summary] [Reprint] [+ New batch] │
 │                                                                                        │
-│  ┌ Batch 2  saved 09:12 · 2 files · 129 orders · 2 accounts ───────── [Amend] [Revert] │
-│  │  2-A  Sepatu              88 orders    3 contents              [✓] [Print] [Open]  │ │
-│  │    🔔 580000000000000001  p. 12   Buyer wants black, not pink.                    │ │
-│  │  2-Z  Lainnya             41 orders   12 contents Sent 09:14 ✕ [ ] [Print] [Open]  │ │
+│  ┌ Batch 2  saved 09:12 · 2 files · 129 orders · 2 accounts ─────── [Amend] [Revert] ┐ │
+│  │  2-A  Sepatu              88 orders    3 contents              [✓] [Print] [Open] │ │
+│  │    🔔 580000000000000001  page 12   Buyer wants black, not pink.                  │ │
+│  │  2-Z  Lainnya             41 orders   12 contents Sent 09:14 ✕ [ ] [Print] [Open] │ │
 │  │  [Summary]  2 errors, saved anyway ▸  1 warning ▸                  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
 │  ┌ Batch 1  saved 07:40 · 3 files · 600 orders · 1 account ──────────────────────────┐ │
-│  │  1-A  Sepatu             172 orders    4 contents              [ ] [Print] [Open]  │ │
-│  │  1-B  Spion & Knalpot     35 orders    4 contents              [ ]       ⚠ missing │ │
-│  │  1-Z  Lainnya            393 orders   38 contents              [ ] [Print] [Open]  │ │
+│  │  1-A  Sepatu             172 orders    4 contents              [ ] [Print] [Open] │ │
+│  │  1-B  Spion & Knalpot     35 orders    4 contents              [ ]      ⚠ missing │ │
+│  │  1-Z  Lainnya            393 orders   38 contents              [ ] [Print] [Open] │ │
 │  │  [Summary]  1 copy left out ▸  No warnings  1 input PDF missing ▸  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
 │  Saved on the 7 dates before: not checked [Check]                                      │
@@ -74,7 +74,8 @@ The start screen: what has been saved on the open date, for every account, and t
     2*; closing it reverts nothing. Saved, the green line reads *Batch 2 undone. Its input PDFs are in
     D:\Kept\2026-10-07 batch 2 reverted 14.05.* (R-APP-11)
   - Amend asks: "Redo batch 2?" — "Its labels are read again with the sort rule default. After saving,
-    print its PDFs again." [Redo] [Cancel], then reads the batch's inputs again, with a progress bar, and opens the Sort screen titled
+    throw away its printed labels and print its PDFs again." [Redo] [Cancel], then reads the batch's inputs again,
+    with a progress bar, and opens the Sort screen titled
     *Redo batch 2* ([Sort](sort.md)).
 - **One row per output PDF**, by what the folder holds ([D-APP-55](../decisions/date-files.md)); a button
   appears only if there is something to do:
@@ -158,5 +159,5 @@ The start screen: what has been saved on the open date, for every account, and t
   [warning](README.md#questions-waits-and-how-things-are-written): "⚠ Are you sure? Wed, 7 Oct 2026 is not
   today." — "Today is Tue, 6 Oct 2026. This adds the new batch to a **future date**." [Add] [Cancel], Enter
   answering **Cancel** ([D-UI-15](../decisions/ui.md)).
-- After **Save batch**, the new batch is on top with a green line "Batch 3 saved: 3 group PDFs and the
-  summary." for a few seconds.
+- After **Save batch**, the new batch is on top with a green line "Batch 3 saved: 3 group PDFs."
+  for a few seconds.

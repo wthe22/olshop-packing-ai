@@ -4,7 +4,7 @@ The label is read for two clues and the courier is named **only when the two agr
 [D-LABEL-2](../decisions/label.md)): one clue alone can be wrong, so a wrong name would need two marks of
 the label to be wrong in the same way. The clues are the owner's data: the label profiles
 (`label_profile`, one label layout of a courier each) and `not_courier` of `parser.toml`; a profile that
-is off is read as if it were not written ([D-APP-62](../decisions/app.md)) ([rules file](../rules-file/README.md#couriers)).
+is off is read as if it were not written ([D-APP-62](../decisions/app.md)) ([rules file](../rules-file/parser.md)).
 A label no profile that is on names can be tried with each one that is off, alone, on the owner's
 **Try disabled** ([D-APP-65](../decisions/app.md), [New batch](../ui/new-batch.md#try-disabled)): a profile fits
 when it names the label's courier as it would if it were on.

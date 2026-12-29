@@ -210,6 +210,9 @@ under its name as sub items, each in the *Item* column indented under the name, 
 in their column. The PDF's pick pages take the same rows: every row prints its item's name, a rule
 under each row, a row that does not fit starting the next page.
 
+Since 0.11.0-beta.1 the heads are *Item*, *Variant*, *SKU* and *Units*, the units at the right end:
+[Summary](../ui/summary.md) holds what is built.
+
 **Why.** The owner's words (2026-12-09): the pick summary table in the app looks ugly, improve the layout,
 in the app first and the PDF later. A build that drew each item as a line with its variations in boxes
 side by side under it was harder to see than the table; it also broke the Variants view, where each
@@ -306,6 +309,11 @@ choices are gone.
 It replaces D-APP-22 (the screen opening on *Keep the first copies*) and D-APP-44 (*Leave out every copy*
 on a group card, *none* on an order's row).
 
+**Changed by [D-UI-49](#d-ui-49--the-read-never-stops-to-ask-problems-and-warnings-apart-a-problem-fixed-by-its-fix):**
+copies that differ are a problem with its **Fix**, which **Ignore and continue** passes with the first copy kept. Files
+that hold the same orders are one line of the Warnings card, and so are the copies left out of each set of files:
+[Repeated orders](../ui/duplicates.md#after-the-read) holds what is built.
+
 **Why.** The owner's words (2026-12-15): the screen's choices were unclear, and "this ui doesnt fit well"
 for the two cases the owner knows: "reprint of the same batch through the platform. produces the exact same
 content but with different order", and "an order's shipping method changed. so only that order is
@@ -350,6 +358,10 @@ A date may hold an order once per batch: `orders.csv` `2.2`, and the verifier al
 batches of a date only when its labels differ. Search shows both copies: the older is marked *Saved again in
 batch 2* and takes no tick, and a reprint prints the newer. An older copy of the app sees such a date as
 damaged.
+
+**Changed by [D-UI-49](#d-ui-49--the-read-never-stops-to-ask-problems-and-warnings-apart-a-problem-fixed-by-its-fix):**
+an order printing the same is a line of the Warnings card, one printing otherwise is among the orders whose copies differ,
+a problem with its **Fix**: [Repeated orders](../ui/duplicates.md#an-order-saved-earlier-today) holds what is built.
 
 **Why.** The owner's words (2026-12-15): an order saved in batch A that comes again "with different shipping"
 would be "impossible to input" with no option; "if its within the same day, exact same orders labels will
@@ -410,6 +422,8 @@ ship-by captions and the packing-list words. Settings loses its Couriers group. 
 not-courier images show as a count with **Forget**: no picture is kept, and the next read asks about them
 again. A courier can be deleted unless a sort rule picks it; orders saved with it then show its code. No
 text view of the file: the boxes cover all of it.
+
+Since 0.12.0-beta.1 it opens from **More** in the title bar ([window frame](../ui/README.md#window-frame)).
 
 **Why.** The owner's words (2026-12-16): "i want a view dedicated for parser.toml related things, so the
 settings page is not bloated. anyway it looks like the the ui isnt enough to edit many other parts of
@@ -590,6 +604,9 @@ list stand two cards, a row a kind with its count, each opening the table of its
 are read, then the rest. With problems left, **Ignore and continue** goes on to the Sort screen, where the
 two cards stand as *Problems ignored* and *Warnings*.
 
+Since 0.11.0-alpha.6 a file has the marks of its findings (*P1*, *W1*) beside its name in place of the counts, and each
+line of the cards names its files; [New batch](../ui/new-batch.md#after-the-read) holds what is built.
+
 **Why.** The owner's words (2026-12-18): "read a file. page by page, dont stop to ask", "list down all
 problems below the pdf list. each pdf will just show a ok or N problems or N warnings beside it", "each
 problem is grouped … [fix] … so they allow user to update parse rules and other things then retry the
@@ -707,6 +724,10 @@ table of every account, its name and its shops typed in place; one **Save** writ
 **Reset** puts them back, and **Delete** is asked about and done at **Save** as the others. *Item names* holds the
 separators of [D-RULES-11](rules.md), one list for every shop. It replaces [D-UI-13](ui.md), one account at a
 time; [D-UI-29](#d-ui-29--the-accounts-page-shows-no-dates) stands.
+
+Since 0.11.0-beta.2 the *Accounts* tab is viewed or edited as Parse rules' couriers are: a table under **View**, and under
+**Edit** one account's form beside the list. **Save** writes that account alone, and **Delete** is asked and done at once;
+[Shops](../ui/shops.md#accounts) holds what is built.
 
 **Why.** The owner's words (2026-12-21): the separators are "not really parsing, just shop naming convention";
 "i think accounts ui can also be reworked/simplified for this"; "i want tabs for each scope instead of stacking

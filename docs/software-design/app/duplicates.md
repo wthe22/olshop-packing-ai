@@ -8,7 +8,7 @@ steps 5 and 8 ([02 Read](../workflow/02-read.md#5-copies-and-orders),
 |---|---|
 | **Copy** | One appearance of an order's label in the inputs: its label page and the continuation pages right after it. A copy is `(PdfID, page_start, page_end)` |
 | **Repeat** | An order with two or more copies in the batch |
-| **Group** | A set of inputs that repeat each other ([Groups](#groups)); not a label group |
+| **Group** | A set of inputs that repeat each other ([Repeats](#3-repeats-and-what-they-hold)); not a label group |
 | **Left out** | A copy that is read but written into no group PDF |
 
 ## 1. Copies
