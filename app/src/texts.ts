@@ -92,7 +92,7 @@ export const texts = {
     // A file's modify time, which is when it was downloaded: "downloaded 11:02".
     downloaded: (time: string) => `downloaded ${time}`,
     open: "Open",
-    openTitle: "Show this file in the app's viewer",
+    openTitle: "Show this file",
     remove: "×",
     removeTitle: "Remove this file",
     selected: (files: number, pages: number) =>
@@ -111,7 +111,7 @@ export const texts = {
 
   shops: {
     title: (orders: number) => (orders === 1 ? "Which account is this order for?" : "Which account are these orders for?"),
-    intro: "A shop is the sender's name as its labels print it, or the phone when they print no name. It is remembered with its account.",
+    intro: "Each shop is asked about once: its account is remembered.",
     // The shop's box, its name for a screen reader, and the name read under it once it is changed.
     shop: "Shop",
     shopOf: (read: string) => `Shop read as ${read}`,

@@ -54,7 +54,7 @@ pub(crate) fn check_newest(day: &Day, batch: BatchId) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "Batch {batch} is no longer the newest batch of this date: another copy of Packing changed the date. It now shows as it is."
+        "Another copy of Packing changed this date: batch {batch} is no longer the newest."
     ))
 }
 
@@ -94,7 +94,7 @@ pub(crate) fn mark(
 pub(crate) fn after_save(after_commit: &[StoreError]) -> Vec<String> {
     let told = |error: &StoreError| match error {
         StoreError::FileInUse { path } => format!(
-            "Saved, but {} is open in another program. Close it: Packing asks to finish this when it starts again.",
+            "Saved, but {} is open in another program. Close it, then start Packing again to finish.",
             path.display()
         ),
         error => error.to_string(),

@@ -10,11 +10,11 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Kind | When | Message |
 |---|---|---|
 | Not added | A dropped file that is no PDF | Under the list: *Not a PDF, not added: `<names>`* |
-| Block | A file that does not start as a PDF | **Not a PDF** · This file is not a PDF. Take it off. |
+| Block | A file that does not start as a PDF | **Not a PDF** · Take it off. |
 | Block | A file locked by a password | **Password protected** · Open it in a PDF reader, save a copy without the password, and add that copy. |
 | Block | A file that does not open | **Damaged PDF** · It may be damaged or still downloading. Download it again. |
-| Block | The same bytes as a file above it | **Same file as file `<n>`** · The same file is listed twice. Take one off. |
-| Block | An input of a live batch of this date | **Used in batch `<b>`** · This file is already in a saved batch of this date. Take it off. |
+| Block | The same bytes as a file above it | **Same file as file `<n>`** · Take one off. |
+| Block | An input of a live batch of this date | **Used in batch `<b>`** · Already saved. Take it off. |
 | Block | Any of the above, under the list | *`<n>` files cannot be read. Take them off to read the labels.*; **Read labels**' tooltip *Take off the files marked in red first* |
 | Stop | `parser.toml` or `config.toml` has a mistake | A card: **`<file>` has a mistake**, *Line `<n>`* and the line as written, the reason, *Fix this line, then read again.*, **Show** |
 | Stop | `parser.toml` still holds `instant_tags` or lacks `[order_id] captioned`, `[ship_by] captions` or `[packing_list] text` | A card: **parser.toml needs new lines**, the line to take out, a short reason, the lines to add in a block, *Save the file, then read again.* ([D-APP-60](../decisions/app.md)) |
@@ -52,13 +52,13 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Stop | Disk full or folder not writable | **Cannot use `<file>`:** `<reason>`. Nothing was saved. |
 | Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel**. An output written again has no *anyway*: **`<file>` was not made again: the new file did not pass the check.** `<findings>` |
 | Stop | The pages copied for a [reprint](reprint.md) are not the group PDF's | **The pages copied from `<file>` did not pass the check.** Nothing was printed. |
-| Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it: Packing asks to finish this when it starts again. |
+| Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it, then start Packing again to finish. |
 | Note | Saved, but the [reminders](reminders.md) could not be marked found | **The date is saved, but its reminders were not marked found:** `<reason>`. |
 | Stop | An input an amend or a missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |
 | Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of Packing is still saving to the data folder** (`<computer>`, process `<pid>`, since `<time>`). Try again in a moment. |
 | Stop | A change of the date did not finish and waits for an answer at start | **A change of `<date>` did not finish.** Open Packing again to resume or discard it. |
-| Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Another copy of Packing saved or reverted a batch of this date after these labels were read.** Nothing was saved: read the labels again. |
-| Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Batch `<b>` is no longer the newest batch of this date:** another copy of Packing changed the date. It now shows as it is. |
+| Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Nothing was saved: another copy of Packing changed this date.** Read the labels again. |
+| Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Another copy of Packing changed this date:** batch `<b>` is no longer the newest. |
 
 
 ## Opening

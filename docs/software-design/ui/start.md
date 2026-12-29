@@ -39,7 +39,7 @@ When the data folder cannot be opened as usual: it cannot be written (its `.lock
 │  ◈ Packing v0.9.0-alpha.4                                                               │
 │  The data folder cannot be opened                                                      │
 │  config.toml: line 3, col 1: expected a table name                                     │
-│  It can be opened read-only: everything can be looked at, and nothing is written.      │
+│  Open read-only to look at everything and change nothing.                               │
 │                                                                  [ Open read-only ]    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -58,7 +58,7 @@ answer. It is asked only while this copy can take the data folder's lock, never 
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  ◈ Packing v0.13                                                                       │
 │  Saving batch 5 of Mon, 23 Nov 2026 did not finish                                     │
-│  Packing stopped before it finished. The date is as it was before.                     │
+│  The date is as it was before.                                                         │
 │  Details ⌄                                                                             │
 │                                                                                        │
 │  Details opened:                                                                       │
@@ -77,9 +77,8 @@ answer. It is asked only while this copy can take the data folder's lock, never 
   *Amending batch 5 of …*, *Undoing batch 5 of …*, *Making 1-A Sepatu
   x2.pdf of … again*, *A mark on …*, *Fixing …*, *Migrating …*; *A change
   of …* when `operation.toml` cannot be used.
-- **The line** says where it stopped: before the switch *Packing stopped before it finished. The date is as
-  it was before.*; after it *Packing stopped while moving its files. Discard puts the date back as it was
-  before.* A change waiting after this one adds *1 more change did not finish.*
+- **The line** says how the date stands: before the switch *The date is as it was before.*; after it
+  *Discard puts the date back as it was before.* A change waiting after this one adds *1 more change did not finish.*
 - **Details**, closed each time the card opens: the working folder and the steps `progress.txt` holds,
   each with its date and time, its code and the file of a PDF step; a SHA-256 is not shown.
 - **Resume** carries the change out, the card showing its step. When every change is done, the older
@@ -110,10 +109,9 @@ rules and 2 dates were saved …*).
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  ◈ Packing v0.13                                                                       │
 │  Some files are in an older format                                                     │
-│  The sort rules and 2 dates were saved by an older version. Migrate them to make them  │
-│  compatible with this version.                                                         │
-│  Note: after migrating, older versions of Packing may not be able to open or change    │
-│  them.                                                                                 │
+│  The sort rules and 2 dates were saved by an older version. Migrate them to use them   │
+│  in this version.                                                                      │
+│  Older versions may not be able to use them afterwards.                                │
 │  Details ⌄                                                                             │
 │                                                                                        │
 │  Details opened:                                                                       │

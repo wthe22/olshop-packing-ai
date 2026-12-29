@@ -85,7 +85,7 @@ export const dayTexts = {
   notInFolder: (file: string) => `${file} is not in the folder: Open and Print make it again.`,
   missing: "⚠ missing",
   missingTitle: (file: string) =>
-    `${file} is missing, and an input PDF it is made from is gone too: it cannot be made again.`,
+    `${file} cannot be made again: an input PDF it needs is missing.`,
   deleted: "PDF deleted",
   ...dayFilesTexts,
   restoreFailed: (file: string, errors: string[]) =>
@@ -112,19 +112,18 @@ export const dayTexts = {
   // *Amend* and *Revert*, on the newest batch only.
   amend: "Amend",
   revert: "Revert",
-  // The questions before *Revert* and *Amend*. A revert keeps a copy of the batch's label PDFs in a
-  // folder the owner picks, or none. An amend redoes the batch with its sort rule, so the
-  // question names it.
-  askRevert: (n: number, pdfs: number): Choice => ({
+  // The questions before *Revert* and *Amend*: what to do with the printed labels, and nothing on how
+  // it works. A revert keeps a copy of the batch's input PDFs in a folder the owner picks, or none.
+  askRevert: (n: number): Choice => ({
     title: `Revert batch ${n}?`,
-    body: `Its ${count(pdfs, "group PDF", "group PDFs")} are removed: throw away its printed labels. Save keeps a copy of its input PDFs in a folder you choose, Discard keeps none.`,
+    body: "Throw away its printed labels. Save a copy of its input PDFs?",
     warning: true,
     ok: "Save",
     other: "Discard",
   }),
-  askAmend: (n: number, rule: string): Question => ({
+  askAmend: (n: number): Question => ({
     title: `Amend batch ${n}?`,
-    body: `Its labels are read again with the sort rule ${rule}. After saving, throw away its printed labels and print its PDFs again.`,
+    body: "After saving, print it again and throw away the old labels.",
     ok: "Amend",
   }),
   // While *Amend* reads the batch's own label files again (the

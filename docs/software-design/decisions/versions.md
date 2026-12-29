@@ -143,8 +143,8 @@ copy writing) stays as it was; the window names it with its reason and asks agai
 every date as it is and writes nothing ([D-APP-33](app.md)); the older format reads as before
 ([D-APP-34](#d-app-34--a-copy-reads-its-own-major-version-and-passes-over-what-it-does-not-know)), so a date not
 migrated is still looked at. Read-only mode never asks. The question is plain and short: a line why
-(*Migrate them to make them compatible with this version*) and a general note (*older versions of Packing
-may not be able to open or change them*), with no versions or file names. **Details**, closed at first,
+(*Migrate them to use them in this version*) and a general note (*Older versions may
+not be able to use them afterwards*), with no versions or file names. **Details**, closed at first,
 holds a plain line per change (*Added the shop names of each input PDF*) and each date with its schema now
 and the one it becomes; a migration that left dates opens it, each with its reason.
 

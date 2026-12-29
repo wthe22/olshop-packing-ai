@@ -87,7 +87,7 @@ export class PreparedBatch {
   // once. Its files are kept, so *Back* shows the selection page. Another date opened meanwhile lets the
   // amend go: nothing of it is shown under that date.
   amend = async (row: BatchView) => {
-    if (!(await confirmBox.ask(texts.day.askAmend(row.batch, row.sort_rule)))) return;
+    if (!(await confirmBox.ask(texts.day.askAmend(row.batch)))) return;
     const { shell } = this;
     const { gone } = this;
     this.amending = true;

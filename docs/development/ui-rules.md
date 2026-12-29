@@ -111,6 +111,13 @@ for every screen, never copied into one.
     one: *Open with default app* beside the app's own **Open**. If most people would get it at a glance, it
     is fine.
   - **Is the word well chosen?** The one people know from other programs: *Enabled*, not *Use*.
+  - **Would someone tired read it?** A question, message or hint met in the middle of work says what to do and
+    leaves out how the program works, which the user guide tells (the owner's words, of the question before
+    **Amend**: "too long. people need to think what this is. if they are sleepy or tired they will just skip";
+    "many ai text are like this. do user need to read that much? maybe yes, but users dont want to"). Before:
+    *Its labels are read again with the sort rule main. After saving, throw away its printed labels and print
+    its PDFs again.* After: *After saving, print it again and throw away the old labels.* What it costs is the
+    detail; what cannot be undone, or would be lost, always stays.
   - **Does the screen need explaining?** Then look first at whether the thing stands in the wrong place.
 - Every text the owner reads is in a texts module of `app/src/` (`texts.ts`, or its area's module such as
   `searchTexts.ts`); no screen text is written in a component. A new area's texts get their own module,
@@ -129,8 +136,8 @@ for every screen, never copied into one.
   whole text on hover: the dots say the text goes on.
 - **Plain.** The main thing first, as simple as it can be without losing what matters or
   becoming unclear; nothing that is not needed. A change is named by what it gives the owner (*Added the shop
-  names of each input PDF*), not by how it is stored. A warning stays general (*older versions of Packing may
-  not be able to open or change them*); exact versions, file names and rules go behind **Details**, closed at
+  names of each input PDF*), not by how it is stored. A warning stays general (*Older versions may not be
+  able to use them afterwards*); exact versions, file names and rules go behind **Details**, closed at
   first and short too.
 - **No walls of text.** A question or progress card says what will happen and how much in one or two lines,
   never a table or list of every item it touches. Progress is one line and a bar (the owner's words: "NEVER

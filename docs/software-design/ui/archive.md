@@ -57,17 +57,15 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
 │ │ 24–26 Nov, 1 Dec 2026                                         │ │
 │ │ 78 PDFs, 42 MB                                                │ │
 │ └───────────────────────────────────────────────────────────────┘ │
-│ The input PDFs and the orders stay: Search, Summary,             │
-│ Amend and Check data still work.                                  │
-│ Note: Open and Print make an output PDF again from its input PDFs.│
+│ The orders and the input PDFs stay.                               │
+│ Open or Print makes a deleted PDF again.                          │
 │                                             [Delete]  [Cancel]    │
 └───────────────────────────────────────────────────────────────────┘
 ```
 
   The lines above are for **Delete Output PDFs** (title *Permanently delete output PDFs of 3 dates?*). For
-  **Delete All PDFs** they read *The orders stay: Search finds them, and Summary and Day summary count
-  them.* and *This cannot be undone: Open, Print, Amend, Revert and Check data no longer work for these
-  dates.* The output-PDFs question is asked when Settings' number is turned on or changed and
+  **Delete All PDFs** they read *The orders stay in Search and the summaries.* and *This cannot be undone. These
+  dates can no longer be printed or changed.* The output-PDFs question is asked when Settings' number is turned on or changed and
   would delete output PDFs now. While it runs, a progress dialog (*2 of 3*); a file that could not be deleted is
   named after it.
 - In read-only mode the page shows the dates and sizes only: no ticks, no foot.

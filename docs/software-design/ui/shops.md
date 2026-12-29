@@ -9,8 +9,8 @@ title bar opens it over the current screen; **×**, a click beside it or `Esc` r
 ```
 ┌ Shops ─────────────────────────────────────────────────────────────── [×] ┐
 │ [Accounts] [Item names]                                     [View] [Edit] │
-│ A shop is the sender's name as the label prints it, or the phone when it  │
-│ prints no name. Its orders go to its account.                             │
+│ A shop is the sender's name on the label, or the phone when there is no   │
+│ name.                                                                     │
 │ ┌───────────────────────────────────────────────────────────────────────┐ │
 │ │ ACCOUNT      SHOPS                                                    │ │
 │ │ Toko Alfa    [Toko Alfa] [Toko Alfa Official] [6280000000001]         │ │
@@ -42,8 +42,8 @@ make one. It is viewed or edited as Parse rules' couriers are ([D-UI-44](../deci
 │ │ Toko Alfa    │ │ Name    [Toko Alfa                    ]              │ │
 │ │ Toko Beta    │ │                                                      │ │
 │ │──────────────│ │ Shops                                                │ │
-│ │+ New account │ │ The sender's name as its labels print it, or the     │ │
-│ └──────────────┘ │ phone when they print no name.                       │ │
+│ │+ New account │ │ The sender's name on the label, or the phone when    │ │
+│ └──────────────┘ │ there is no name.                                    │ │
 │                  │ [Toko Alfa                      ] ×                  │ │
 │                  │ [Toko Alfa Official             ] ×                  │ │
 │                  │ + Add shop                                           │ │

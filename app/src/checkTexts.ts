@@ -43,7 +43,7 @@ const reads = (page: PageRead): string => {
 export const checkTexts = {
   title: "Check data",
   // The Settings row that opens the page.
-  rowHint: "Reads each date's labels again: what differs, logos to name, values to look at.",
+  rowHint: "Compares the saved orders with their labels.",
   open: "View",
   dates: "Dates",
   // A date's row checks that date; the head checks every date, carrying on after **Stop**.
@@ -124,7 +124,7 @@ export const checkTexts = {
   // **Fix** and **Fix all** ask first; `day` is the date when there is one.
   askFix: (dates: number, day: string): Question => ({
     title: `Fix ${dates === 1 ? day : count(dates, "date", "dates")}?`,
-    body: "The saved values that differ are changed to what the labels say, and an older format is updated. Group PDFs, Sent marks and Printed ticks stay.",
+    body: "The saved orders are corrected to match their labels. The PDFs stay as they are.",
     ok: "Fix",
   }),
   // The dialog while dates are fixed.

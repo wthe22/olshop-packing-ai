@@ -112,8 +112,7 @@ journal, the stored input PDFs are the second copy: an Order ID Excel broke is r
    each start deletes the known output PDFs of the dates older than the number; their input PDFs and orders
    stay, so **Open** and **Print** make an output PDF again. Turning it on, or a changed number, asks the
    Cleanup page's output-PDFs question when it would delete any now.
-2. Under it: *Done each time Packing starts. The input PDFs and the orders stay: Open and Print make an
-   output PDF again.*
+2. Under it: *Done each time Packing starts. Open or Print makes a deleted PDF again.*
 3. The number is `delete_output_pdfs_after_days` of the data folder's `app.toml`, at least 1; missing:
    off ([D-APP-74](reminders.md)). `archive_after_days` of `packing-app.toml` is gone (it was never set).
 4. A setting that touches the data goes into `app.toml`; one that only touches the program (where its

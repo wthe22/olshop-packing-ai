@@ -12,7 +12,7 @@ them ([D-UI-45](../decisions/ui.md)).
 │ └─────────┴────────────────────┴───────────────────┘                                    │
 │ ┌────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │ (●━) On  The Sort screen offers this rule.                       [Rename]   [Delete]      │ │
-│ │ LABEL ORDER  Inside each group PDF, for the groups without an order of their own. … │ │
+│ │ LABEL ORDER  The order inside each group PDF, unless the group has its own.         │ │
 │ │ 1 Sort by [Total quantity  ▾] (High to low|Low to high)  ↑ ↓ ×                      │ │
 │ │ 2 Then by [Product name    ▾] (A to Z|Z to A)            ↑ ↓ ×                      │ │
 │ │ + Then by                                                                           │ │

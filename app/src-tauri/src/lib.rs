@@ -44,7 +44,8 @@ pub(crate) const DATE_READ_ONLY: &str =
     "This date is read only until Packing starts again: a file of it was changed outside Packing.";
 
 /// What a change that needs a date's PDFs says on an archived date.
-pub(crate) const ARCHIVED: &str = "All PDFs of this date were deleted: it can no longer be printed, amended, reverted or read again.";
+pub(crate) const ARCHIVED: &str =
+    "All PDFs of this date were deleted: it can no longer be printed or changed.";
 
 /// The data folder in use and its open date.
 pub(crate) struct Data {

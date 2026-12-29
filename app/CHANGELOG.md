@@ -45,6 +45,14 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.4 — 2026-12-29
+
+### Day screen
+- [Improved] Amend and Revert ask in one short line
+
+### Whole app
+- [Improved] Long questions, hints and errors are cut short
+
 ## 0.13.0-alpha.3 — 2026-12-29
 
 ### Day screen

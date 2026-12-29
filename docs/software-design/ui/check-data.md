@@ -9,7 +9,7 @@ Settings. Nothing about it shows on the daily screens.
 ```
 ┌ Check data ─────────────────────────────────────────────────────────────────────── [×] ┐
 │ DATES                                                                     [Check all]  │
-│ Reads each date's labels again: what differs, logos to name, values to look at.        │
+│ Compares the saved orders with their labels.                                           │
 │ Checking dates: 12 of 32 ▓▓▓▓▓▓▓░░░░░░░░░                                              │
 │ ┌────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │ DATE              RESULT                                                           │ │
@@ -78,8 +78,8 @@ Settings. Nothing about it shows on the daily screens.
   - *Input PDF missing: `<file>`*, or another reason the labels could not be read, in red: *labels_1.pdf
     has 18 pages, and 20 were saved: its labels cannot be read.*
 - **Fix** on a date, and **Fix all** in the foot (all of them), ask first: *Fix Mon, 23 Nov?* (or *Fix 3
-  dates?*) — *The saved values that differ are changed to what the labels say, and an older format is
-  updated. Group PDFs, Sent marks and Printed ticks stay.* [Fix] [Cancel]. It writes each value found
+  dates?*) — *The saved orders are corrected to match their labels. The PDFs stay as they
+  are.* [Fix] [Cancel]. It writes each value found
   into the page's row, and every row keeps its batch, group, output page and part
   ([21](../workflow/05-after-save.md#21-check-and-fix)); the dialog says *Fixing: Mon, 23 Nov, 1 of 3*; then
   the date is checked again. What stops it is named on its row, with nothing written: an input missing or

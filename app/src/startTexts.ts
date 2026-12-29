@@ -23,10 +23,10 @@ export const startTexts = {
       const what = rules === null ? dates : count === 0 ? rules : `${rules} and ${dates}`;
       const one = rules === null && count === 1;
       const them = one ? "it" : "them";
-      return `${what} ${one ? "was" : "were"} saved by an older version. Migrate ${them} to make ${them} compatible with this version.`;
+      return `${what} ${one ? "was" : "were"} saved by an older version. Migrate ${them} to use ${them} in this version.`;
     },
     note: (count: number, rules: string | null = null) =>
-      `Note: after migrating, older versions of Packing may not be able to open or change ${count === 1 && rules === null ? "it" : "them"}.`,
+      `Older versions may not be able to use ${count === 1 && rules === null ? "it" : "them"} afterwards.`,
     // After a migration that left something: the rules files, the dates or both.
     left: (count: number, rules: string | null = null) => {
       const dates =
@@ -94,8 +94,8 @@ export const startTexts = {
           return `A change of ${day}`;
       }
     },
-    before: "Packing stopped before it finished. The date is as it was before.",
-    after: "Packing stopped while moving its files. Discard puts the date back as it was before.",
+    before: "The date is as it was before.",
+    after: "Discard puts the date back as it was before.",
     cannotResume: (why: string) => `It cannot be resumed: ${why}.`,
     cannotDiscard: (why: string) => `It cannot be discarded: ${why}.`,
     // Neither is possible: the date waits, and the card can only be passed.
@@ -119,7 +119,7 @@ export const startTexts = {
     more: (count: number) => (count === 1 ? "1 more change did not finish." : `${count} more changes did not finish.`),
   },
   title: "The data folder cannot be opened",
-  explain: "It can be opened read-only: everything can be looked at, and nothing is written.",
+  explain: "Open read-only to look at everything and change nothing.",
   readOnly: "Open read-only",
   // The title bar's mark and the Day screen's line in read-only mode.
   pill: "Read-only",

@@ -12,13 +12,13 @@ const { confirmBox } = await import("../src/lib/confirm.svelte.ts");
 
 test("a question is shown until it is answered", async () => {
   assert.equal(confirmBox.question, null);
-  const asked = confirmBox.ask(texts.day.askAmend(2, "default"));
-  assert.deepEqual(confirmBox.question, texts.day.askAmend(2, "default"));
+  const asked = confirmBox.ask(texts.day.askAmend(2));
+  assert.deepEqual(confirmBox.question, texts.day.askAmend(2));
   confirmBox.answer("ok");
   assert.equal(await asked, true);
   assert.equal(confirmBox.question, null);
 
-  const first = confirmBox.ask(texts.day.askAmend(2, "default"));
+  const first = confirmBox.ask(texts.day.askAmend(2));
   const second = confirmBox.ask(texts.day.askDiscardDraft);
   assert.equal(await first, false, "the question asked over it answers the first no");
   assert.equal(confirmBox.question, texts.day.askDiscardDraft);
@@ -29,10 +29,10 @@ test("a question is shown until it is answered", async () => {
 });
 
 test("a revert asks whether to save its PDFs or discard them", async () => {
-  const question = texts.day.askRevert(2, 3);
+  const question = texts.day.askRevert(2);
   assert.deepEqual(question, {
     title: "Revert batch 2?",
-    body: "Its 3 group PDFs are removed: throw away its printed labels. Save keeps a copy of its input PDFs in a folder you choose, Discard keeps none.",
+    body: "Throw away its printed labels. Save a copy of its input PDFs?",
     warning: true,
     ok: "Save",
     other: "Discard",

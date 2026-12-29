@@ -68,12 +68,10 @@ The start screen: what has been saved on the open date, for every account, and t
   opens the PDF there in the viewer, made again first when it is not in the folder; it is plain text when
   the row has no **Open**.
 - **Amend** and **Revert** appear only on the newest batch ([05 After the save](../workflow/05-after-save.md)):
-  - Revert asks: "Revert batch 2?" — "Its 2 group PDFs are removed: throw away its printed labels. Save keeps a
-    copy of its input PDFs in a folder you choose, Discard keeps none." [Save] [Discard] [Cancel]. **Save** opens the Windows folder picker, titled *Choose where to keep the input PDFs of batch
+  - Revert asks: "Revert batch 2?" — "Throw away its printed labels. Save a copy of its input PDFs?" [Save] [Discard] [Cancel]. **Save** opens the Windows folder picker, titled *Choose where to keep the input PDFs of batch
     2*; closing it reverts nothing. Saved, the green line reads *Batch 2 reverted. Its input PDFs are in
     D:\Kept\2026-10-07 batch 2 reverted 14.05.* (R-APP-11)
-  - Amend asks: "Amend batch 2?" — "Its labels are read again with the sort rule default. After saving,
-    throw away its printed labels and print its PDFs again." [Amend] [Cancel], then reads the batch's inputs again,
+  - Amend asks: "Amend batch 2?" — "After saving, print it again and throw away the old labels." [Amend] [Cancel], then reads the batch's inputs again,
     with a progress bar, and opens the Sort screen titled
     *Amend batch 2* ([Sort](sort.md)).
 - **One row per output PDF**, by what the folder holds ([D-APP-55](../decisions/date-files.md)); a button

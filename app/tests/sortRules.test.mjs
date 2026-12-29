@@ -20,8 +20,8 @@ import { texts } from "../src/texts.ts";
 
 const rules = ["default", "harian", "ramadhan"];
 
-test("the Amend question names the batch's sort rule, in the words the guide quotes", () => {
-  const amend = texts.day.askAmend(2, "default");
+test("the Amend question is worded as the guide quotes it", () => {
+  const amend = texts.day.askAmend(2);
   // 03-changes.md quotes the Amend question, so the two must not drift. The quote may be wrapped
   // over two lines in the Markdown, so its whitespace is collapsed first.
   const doc = readFileSync(

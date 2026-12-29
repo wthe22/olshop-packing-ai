@@ -99,7 +99,7 @@ test("parse rules of an older format are asked about alone, their old file kept"
   draw({ migration: { to: "3.1", files: [], parser: PARSER } });
   assert.ok(screen.getByText("The parse rules are in an older format"));
   assert.ok(
-    screen.getByText("The parse rules were saved by an older version. Migrate them to make them compatible with this version."),
+    screen.getByText("The parse rules were saved by an older version. Migrate them to use them in this version."),
   );
   assert.ok(screen.getByText(words.note(0, "The parse rules")));
   await fireEvent.click(details());
@@ -114,7 +114,7 @@ test("parse rules and dates are asked about together; what a migration left of e
   draw({ migration: { to: "3.1", files: files("2026-10-07"), parser: PARSER } });
   assert.ok(screen.getByText("Some files are in an older format"));
   assert.ok(
-    screen.getByText("The parse rules and 1 date were saved by an older version. Migrate them to make them compatible with this version."),
+    screen.getByText("The parse rules and 1 date were saved by an older version. Migrate them to use them in this version."),
   );
   cleanup();
 

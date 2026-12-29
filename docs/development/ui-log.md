@@ -22,7 +22,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 1 | words | Every text weighed again at the owner's word, in alpha.3, 2026-12-29; waits for the owner's look |
+| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 2 | words | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut to what to do, in alpha.4, 2026-12-29; waits for the owner's look |
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
@@ -77,6 +77,21 @@ every refusal of the back end was read. All changes are the agent's; no new outc
   changed: the new files did not pass the check.*
 - Left as they are: the findings of the check before saving, which name pages and files in the checker's own words, as
   it practically never finds anything; the lines about a newer format (*this copy reads 2.x*).
+
+**Look 2** (2026-12-29, words), the owner's words, of the question before **Amend**: *"too long. people need to think
+what this is. if they are sleepy or tired they will just skip"*, then *"check other texts too"* and *"many
+ai text are like this. do user need to read that much? maybe yes, but users dont want to. so re-word carefully"*. The fault: a text told
+how the program works, and what the owner has to do came last. All words are the agent's; no new outcome, state or choice.
+
+- **Amend**: *After saving, print it again and throw away the old labels.* The sort rule's name is out: the Sort
+  screen, which opens next, shows it. **Revert**: *Throw away its printed labels. Save a copy of its input PDFs?*
+- The same cut in the questions of Cleanup, **Fix**, the copies that differ and the shops; the card of a change that did
+  not finish; the hints in Settings, Shops, Sort rules and Parse rules; three refusals about another copy of Packing
+  and a date cleaned up.
+- The question before migrating says the same in half the words
+  ([D-APP-51](../software-design/decisions/versions.md)); a file that cannot be read says only what to do, as its mark
+  says what is wrong.
+- **The rule** is in [Words](ui-rules.md#words): *Would someone tired read it?*
 
 ## The save, and changes not saved
 

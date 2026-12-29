@@ -7,7 +7,7 @@ export const shopsPageTexts = {
 
   // The tabs, then the line under them.
   accounts: "Accounts",
-  accountsHint: "A shop is the sender's name as the label prints it, or the phone when it prints no name. Its orders go to its account.",
+  accountsHint: "A shop is the sender's name on the label, or the phone when there is no name.",
   itemNames: "Item names",
   itemNamesHint: 'Every shop\'s item names are cut at a separator: "Spion Beat | Kaca Spion" is shown as "Spion Beat".',
 
@@ -18,7 +18,7 @@ export const shopsPageTexts = {
   newOne: "New account",
   // An account's form: its name, then its shops, a box each.
   name: "Name",
-  shopsHint: "The sender's name as its labels print it, or the phone when they print no name.",
+  shopsHint: "The sender's name on the label, or the phone when there is no name.",
   // Each box, read by a screen reader.
   accountName: "Account name",
   shopName: "Shop",

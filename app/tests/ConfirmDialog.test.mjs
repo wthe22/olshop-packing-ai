@@ -18,7 +18,7 @@ const icon = () => document.querySelector("h2 svg");
 
 test("a plain question is answered by Enter; a warning by nothing pressed too soon", async () => {
   render(ConfirmDialog);
-  const plain = confirmBox.ask(texts.day.askAmend(2, "Default"));
+  const plain = confirmBox.ask(texts.day.askAmend(2));
   await tick();
   assert.equal(document.activeElement, button("Amend"));
   assert.ok(button("Amend").classList.contains("primary"));
@@ -59,7 +59,7 @@ test("what deletes, throws away or goes to another day warns; what changes nothi
   assert.deepEqual(
     [
       day.askNotToday("a", "b"),
-      day.askRevert(2, 3),
+      day.askRevert(2),
       day.askDiscardDraft,
       texts.archive.ask("all", 1, "a", 1, "1 MB"),
       texts.reminders.askDelete("1"),
@@ -71,5 +71,5 @@ test("what deletes, throws away or goes to another day warns; what changes nothi
     ].filter((question) => !warns(question)),
     [],
   );
-  assert.deepEqual([day.askAmend(2, "Default"), texts.settings.askChange("a", "b"), texts.check.askFix(1, "a")].filter(warns), []);
+  assert.deepEqual([day.askAmend(2), texts.settings.askChange("a", "b"), texts.check.askFix(1, "a")].filter(warns), []);
 });

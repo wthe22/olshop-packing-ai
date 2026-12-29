@@ -10,15 +10,15 @@ export const profileTexts = {
   enabled: "Enabled",
   disabled: "Disabled",
   enabledHint: "Labels are read with it.",
-  disabledHint: "Labels are read as if it were not there, and its logos are asked about again.",
+  disabledHint: "Labels are read without it. Its logos are asked about again.",
   trackingIds: "Tracking IDs",
   trackingIdsHint: "Tried from the top. With Read after, the ID right after those words.",
   keywords: "Keywords",
   keywordsHint:
-    "Words that name the courier on a label with no image at its top (no logo and no shop strip), matched whole and as written.",
+    "Words that name the courier when the label has no image at its top. Type them exactly as printed.",
   logos: "Logos",
   logosHint:
-    "The logos that name it, by their hash. Move to gives one to another courier now; × forgets one, and the next read asks about it again.",
+    "The logos that name it. × forgets one: the next read asks about it again.",
   delete: "Delete",
   askDelete: (courier: string, name: string): Question => ({
     title: `Delete ${courier} · ${name}?`,

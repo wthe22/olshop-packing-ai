@@ -132,7 +132,7 @@ test("the file and printed commands reach the back end", async () => {
   const asked = answerQuestions(() => pressed);
   const before = calls.filter((call) => call.command === "day_overview").length;
   await shell.outputs.revert(row);
-  assert.deepEqual(asked, [texts.day.askRevert(2, 2)]);
+  assert.deepEqual(asked, [texts.day.askRevert(2)]);
   pressed = "ok";
   await shell.outputs.revert(row);
   assert.equal(calls.some((call) => call.command === "revert_last"), false, "cancel or a closed picker reverts nothing");

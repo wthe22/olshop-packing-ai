@@ -69,7 +69,7 @@ export const parseRulesTexts = {
     },
     not_courier: {
       title: "Not couriers",
-      hint: "Images on labels that name no courier, never asked about. Move to gives one to a courier now; × forgets one, and the next read asks about it again.",
+      hint: "Images on labels that are no courier's logo. × forgets one: the next read asks about it again.",
     },
   },
   readAfter: "Read after",

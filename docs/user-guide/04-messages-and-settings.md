@@ -8,8 +8,8 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | Message | What to do |
 |---|---|
 | **Not a PDF**, **Password protected**, **Damaged PDF** on a file | Click the mark: it says what to do. Take the file off to read the others. |
-| **Same file as file `<f>`** | The same file is listed twice. Take one off. |
-| **Used in batch `<b>`** | This file is already in a saved batch of this date. Take it off. |
+| **Same file as file `<f>`** | Take one off. |
+| **Used in batch `<b>`** | Already saved. Take it off. |
 | **parser.toml has a mistake** | Fix the line it names (**Show** opens the folder), then read again. |
 | **parser.toml 1.0 could not be migrated** | The file is from an older version (v0.10.0-alpha.15 or before) and its new form fails the check named after it. Rename `parser.toml` (**Show** opens its folder), for example to `parser-old.toml`, and start Packing again: it writes a new one, and logos you named before are asked about again. |
 | **`<n>` orders have no packing list** | You downloaded plain labels: those orders go to the rest group with no items. Download again with **Shipping label + Packing slip** if you need them sorted. |
@@ -25,7 +25,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Some dates are in an older format** | Dates saved by an older Packing: **Migrate** brings them up to date, or **Open read-only** to look at them as they are ([When some dates are in an older format](01-setup.md#when-some-dates-are-in-an-older-format)). *The parse rules are in an older format* and *Some files are in an older format* ask the same about `parser.toml`, the old file kept as `parser 1.0.toml`. |
 | **Sort rule `<name>` has an error** | Fix the rule in **Sort rules**. |
 | **Another copy of Packing is still saving to the data folder** | Another PC is saving a big batch: try again in a moment. |
-| **Another copy of Packing saved or reverted a batch of this date after these labels were read** | Someone else saved some of the same orders: read the labels again. |
+| **Nothing was saved: another copy of Packing changed this date** | Someone else saved or reverted a batch: read the labels again. |
 | **This folder also holds data of Packing v0.1** | The data of the old version stays where it is and is not read. |
 | **orders.csv was changed outside Packing: it is used as it is** / **is missing** | Nothing, or **Read labels again** or **Read only**; a missing file needs **Read labels again** ([Checking a date's data](03-changes.md#checking-a-dates-data)). |
 

@@ -83,7 +83,7 @@ export class DayOutputs {
   // *Revert* the newest batch: confirm, then revert it, its PDFs saved into a folder the owner picks
   // (closing the picker reverts nothing) or discarded. Saved, the green line names their folder.
   revert = async (row: dayData.BatchView) => {
-    const answer = await confirmBox.choose(texts.day.askRevert(row.batch, row.pdfs.length));
+    const answer = await confirmBox.choose(texts.day.askRevert(row.batch));
     if (answer === "cancel") return;
     const saveTo = answer === "ok" ? await this.shell.pickFolder(texts.day.revertFolder(row.batch)) : null;
     if (answer === "ok" && saveTo === null) return;

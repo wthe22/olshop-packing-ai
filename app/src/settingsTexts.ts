@@ -20,7 +20,7 @@ export const settingsTexts = {
   open: "Open",
   // A row only when a file holds keys this version does not know; each key on its own line.
   unknownKeys: "Unknown settings",
-  unknownKeysHint: "This version does not know them. They stay in their file, not used.",
+  unknownKeysHint: "This version does not use them.",
   askChange: (folder: string, old: string): Question => ({
     title: "Change the data folder?",
     body: `New: ${folder}. The data in ${old} stays where it is.`,
@@ -51,7 +51,7 @@ export const settingsTexts = {
   // Under the head of a Migration version: the version before it, when the changelog lists one.
   migrationLine: (before: string | null) =>
     `Dates saved by this version do not open in ${before === null ? "earlier versions" : `v${before} or earlier`}.`,
-  migrationAdvice: "Copy the data folder with the version you have before you update, and update every PC together.",
+  migrationAdvice: "Copy the data folder before you update, and update every PC together.",
   // Under the head of a version that no longer opens data of an older one.
   droppedLine: (version: string) => `Data of v${version} and older no longer opens.`,
 } as const;

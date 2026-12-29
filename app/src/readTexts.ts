@@ -16,11 +16,11 @@ export const readTexts = {
   },
   // What to do, under the mark when it is opened.
   help: {
-    not_pdf: "This file is not a PDF. Take it off.",
+    not_pdf: "Take it off.",
     locked: "Open it in a PDF reader, save a copy without the password, and add that copy.",
     damaged: "It may be damaged or still downloading. Download it again.",
-    same_file: "The same file is listed twice. Take one off.",
-    used_in: "This file is already in a saved batch of this date. Take it off.",
+    same_file: "Take one off.",
+    used_in: "Already saved. Take it off.",
   },
   // The line under the list while a file cannot be read; *Read labels* is grey.
   blocked: (files: number) =>

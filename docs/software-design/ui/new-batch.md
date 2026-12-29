@@ -387,8 +387,8 @@ shop in a box and one list ([D-APP-37](../decisions/accounts.md)), the label pag
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
 │  Which account are these orders for?                                                 │
-│  ┌────────────┐  A shop is the sender's name as its labels print it, or the phone     │
-│  │ the label  │  when they print no name. It is remembered with its account.         │
+│  ┌────────────┐  Each shop is asked about once: its account is remembered.            │
+│  │ the label  │                                                                      │
 │  │ page of    │  ──────────────────────────────────────────────────────────────────  │
 │  │ the row    │ ▌[Toko Gamma                 ]  12 orders  [New account          ▾]  │
 │  │ marked     │ ▌                                          [Toko Gamma            ]  │

@@ -13,8 +13,7 @@ name and a line under it) and its control at the right, then the table *Version 
 │ DATA                                                                                      │
 │ │ Data folder  C:\Packing\packing-data                                  [Open] [Change] │ │
 │ │ Delete output PDFs of dates older than [ 31 ] days                         [Off] [On] │ │
-│ │ Done each time Packing starts. The input PDFs and the orders stay: Open and Print     │ │
-│ │ make an output PDF again.                                                             │ │
+│ │ Done each time Packing starts. Open or Print makes a deleted PDF again.               │ │
 │ │ Check data                                                                     [View] │ │
 │ ABOUT                                                                                     │
 │ │ ◈ Packing v0.13 — Sorts the day's input PDFs into group PDFs to print                 │ │
@@ -34,7 +33,7 @@ name and a line under it) and its control at the right, then the table *Version 
 |---|---|---|
 | Appearance | Theme | **Light**, **Dark** or **System** (Windows' own, the default), side by side; the chosen one raised ([D-UI-8](../decisions/ui.md)) |
 | Data | Data folder | The folder of `packing-app.toml` + **Open** + **Change** |
-| Data | *Delete output PDFs of dates older than [31] days*, hint *Done each time Packing starts. The input PDFs and the orders stay: Open and Print make an output PDF again.* | *Off* to begin with, the number 31. When on, each start deletes the output PDFs of the older dates ([cleanup](../app/archive.md#cleaning-up)). **On** keeps the number (at least 1), asks first when it would delete the output PDFs of any date now ([Cleanup](archive.md)'s question for output PDFs, [D-APP-57](../decisions/date-files.md)), deletes them, and writes `delete_output_pdfs_after_days` into the data folder's `app.toml`, so every PC on the data folder does the same ([data](../data/README.md#apptoml)); **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
+| Data | *Delete output PDFs of dates older than [31] days*, hint *Done each time Packing starts. Open or Print makes a deleted PDF again.* | *Off* to begin with, the number 31. When on, each start deletes the output PDFs of the older dates ([cleanup](../app/archive.md#cleaning-up)). **On** keeps the number (at least 1), asks first when it would delete the output PDFs of any date now ([Cleanup](archive.md)'s question for output PDFs, [D-APP-57](../decisions/date-files.md)), deletes them, and writes `delete_output_pdfs_after_days` into the data folder's `app.toml`, so every PC on the data folder does the same ([data](../data/README.md#apptoml)); **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
 | Data | *Check data*, *Reads each date's labels again and shows where the saved orders differ.* | **View** opens the [Check data](check-data.md) page ([D-APP-52](../decisions/date-files.md)) |
 | Data | *Unknown settings*, only when there is one: each key of `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
 | About | The program's name, version and what it does; then Version (`v0.13`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |
@@ -94,8 +93,7 @@ Each build of the running version's minor version is a card, newest first: its h
 date (*Tue, 8 Dec 2026*), *This version* on the running build and a red *Migration* chip on a version the one
 before cannot follow. Under a marked head a red warning line with its icon says *Dates saved by this version
 do not open in v0.9.0-alpha.6 or earlier.* (*in earlier versions* when the changelog lists none before it),
-and under it, muted, *Copy the data folder with the version you have before you update, and update every PC
-together.* A version that stops reading old data has such a line, *Data of v0.8.0-beta.4 and older no longer
+and under it, muted, *Copy the data folder before you update, and update every PC together.* A version that stops reading old data has such a line, *Data of v0.8.0-beta.4 and older no longer
 opens.*, and no chip. In the card, each page or output the build changed is a heading (*Search*, *Summary PDFs*),
 and under it stands each change on a line: its kind as a coloured tag (*New* green, *Improved* blue, *Fixed* the
 accent, *Changed* amber, *Removed* grey), then the headline,
