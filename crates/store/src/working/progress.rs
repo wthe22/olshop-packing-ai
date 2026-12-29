@@ -181,7 +181,7 @@ mod tests {
 
     #[test]
     fn a_line_cut_short_or_run_into_the_next_is_not_read() {
-        let dir = std::env::temp_dir().join("packing-progress-cut");
+        let dir = std::env::temp_dir().join(format!("packing-progress-cut-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let text = format!(
             "{TIME}\tstarted\tsave\n{TIME}\tpdf_checked\tab{TIME}\tswitched\n{TIME}\tnoted\n{TIME}\tswitched"
@@ -198,7 +198,8 @@ mod tests {
 
     #[test]
     fn a_line_after_one_cut_short_starts_on_its_own() {
-        let dir = std::env::temp_dir().join("packing-progress-after-cut");
+        let dir =
+            std::env::temp_dir().join(format!("packing-progress-after-cut-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join(PROGRESS_TXT), format!("{TIME}\tpdf_made\t1-A Sep")).unwrap();
@@ -210,7 +211,8 @@ mod tests {
 
     #[test]
     fn a_written_line_reads_back_and_names_its_fields() {
-        let dir = std::env::temp_dir().join("packing-progress-back");
+        let dir =
+            std::env::temp_dir().join(format!("packing-progress-back-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let [cc, aa, bb] = ['c', 'a', 'b'].map(|c| c.to_string().repeat(64));

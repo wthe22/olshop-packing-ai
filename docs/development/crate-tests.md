@@ -28,7 +28,7 @@ Shopee-style label. Expected: `expected-labels.json`, page counts, text found in
 
 ## Copies
 
-`crates/engine/tests/copies.rs` on hand-made pages: a label page starts a copy and a page without a label part
+`crates/engine/tests/engine/copies.rs` on hand-made pages: a label page starts a copy and a page without a label part
 continues it; the same order twice is two copies; the four stops (a first page that continues nothing, a
 continuation of another order, a label part without an Order ID, plain labels); the courier and its clue
 (logo, shape, text, form, caption; disagreeing, conflicting or bare-number clues name nothing); the instant
@@ -38,20 +38,20 @@ with another tracking ID not; the printed total per copy; the page fingerprint. 
 
 ## Repeats
 
-`crates/engine/tests/repeats.rs` on hand-made copies: single copies kept as they are; `A A` a repeat with the
+`crates/engine/tests/engine/repeats.rs` on hand-made copies: single copies kept as they are; `A A` a repeat with the
 first kept; the four choices and the by-hand override across two inputs; a choice that cannot apply refused;
 an order saved earlier losing every copy; the first difference named; groups as connected inputs numbered by
 their lowest
 
 ## Plan
 
-`crates/engine/tests/sorting.rs`: the fixture's orders sorted by `testdata/categories.toml`'s groups written
+`crates/engine/tests/engine/sorting.rs`: the fixture's orders sorted by `testdata/categories.toml`'s groups written
 as a v0.2 sort rule give `expected-picks.json` (groups, order contents in order, the rest); an empty group
 gets no file and an owner's file name is kept; an order content leaves out the Seller SKU and keeps it beside;
 the default file-name rule and the Windows name checks; a typed courier compared with the couriers' names and
 a picked one with its code; every filter field read from an order, and from one without the value
 
-`crates/engine/tests/label_order.rs`: a label order's keys as the files write them, and what each error
+`crates/engine/tests/engine/label_order.rs`: a label order's keys as the files write them, and what each error
 says; the owner's example (total quantity, different items, product name) chained, each key ordering what
 the ones before left tied; each field sorting by its own value, both ways; the legacy order the same as
 its two fields, the order content as text (upper case first, a quantity as a number), a tie keeping its
@@ -67,7 +67,7 @@ in the legacy order
 first) → plan → the batch as saved, against `expected-repeat.json`: the copies, the kept and the left-out with
 the copy kept, the batch's orders, contents and findings, and a second save of the same files finding every
 order saved; order 104, drawn in whole strings with its product name split at a font change, read whole.
-`crates/engine/tests/batch_record.rs`: the findings per order (an instant label not warned for its missing
+`crates/engine/tests/engine/batch_record.rs`: the findings per order (an instant label not warned for its missing
 tracking ID), an amend with a copy saved earlier, two orders differing only in Seller SKU sharing one content
 
 ## Verifier
@@ -114,14 +114,14 @@ whose check finds a page missing waits and is discarded.
 `crates/engine/src/workflows/tests.rs`: the bundled `parser.toml` and `config.toml` load; accounts are read
 and checked like the Shops page checks them; every check names its file, line and column (a filter error
 on a multi-line filter's second line included); the design's example filters parse in the v0.2 grammar, a
-clock time or a CSV field does not. `crates/engine/tests/config_accounts.rs`: accounts written before the sort
-rules with the rest of `config.toml` kept. `crates/engine/tests/sort_rules_edit.rs`: a rule's groups written
+clock time or a CSV field does not. `crates/engine/tests/engine/config_accounts.rs`: accounts written before the sort
+rules with the rest of `config.toml` kept. `crates/engine/tests/engine/sort_rules_edit.rs`: a rule's groups written
 in a new order with the owner's comments and an unchanged multi-line filter kept, a changed filter one literal
 line, the same groups written again changing nothing; a rule added empty or as a copy, renamed and deleted,
-the last rule kept; an edit that fails a check named with its line. `crates/engine/tests/app_toml.rs`:
+the last rule kept; an edit that fails a check named with its line. `crates/engine/tests/engine/app_toml.rs`:
 `app.toml` read and written with its unknown keys kept, a mistake named at its line, a newer X refused.
-`crates/engine/tests/config_older.rs`: a `config.toml` of 1.x in its 2.0 form, its Delete output PDFs number
-taken out of it, on, off or wrong. `crates/engine/tests/filter_tree.rs`: a
+`crates/engine/tests/engine/config_older.rs`: a `config.toml` of 1.x in its 2.0 form, its Delete output PDFs number
+taken out of it, on, off or wrong. `crates/engine/tests/engine/filter_tree.rs`: a
 filter to boxes and back in the printer's form, nested boxes of one kind merged, a clock time, a CSV field and
 an empty box refused
 

@@ -5,7 +5,14 @@ fn main() {
     // *About*'s build time: restamped whenever the app's sources, the crates or the workspace manifest
     // change, so it is the time the program was last compiled.
     println!("cargo:rerun-if-changed=src");
-    println!("cargo:rerun-if-changed=../../crates");
+    for entry in std::fs::read_dir("../../crates")
+        .expect("the crates folder")
+        .flatten()
+    {
+        let crate_dir = entry.path().display().to_string();
+        println!("cargo:rerun-if-changed={crate_dir}/src");
+        println!("cargo:rerun-if-changed={crate_dir}/Cargo.toml");
+    }
     println!("cargo:rerun-if-changed=../../Cargo.toml");
     let built = jiff::Zoned::now().strftime("%Y-%m-%d %H:%M").to_string();
     println!("cargo:rustc-env=PACKING_BUILT={built}");

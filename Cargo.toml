@@ -8,7 +8,7 @@ version = "0.12.0"
 publish = false
 
 [workspace.dependencies]
-image = "0.25"
+image = { version = "0.25", default-features = false, features = ["png"] }
 jiff = { version = "0.2", features = ["serde"] }
 lopdf = { version = "0.46", default-features = false }
 pdfium-render = "=0.9.4"
@@ -28,9 +28,23 @@ packing-store = { path = "crates/store" }
 packing-verify = { path = "crates/verify" }
 
 # Profiles must live at the workspace root (a member's [profile] is ignored).
+# A panic still names its file and line; the full debug data made each test program hundreds of MB.
+[profile.dev]
+debug = "line-tables-only"
+
+# The tests hash, parse and draw PDFs with these: unoptimized they are most of the run.
+[profile.dev.package."*"]
+opt-level = 2
+
 [profile.release]
 codegen-units = 1
 lto = true
 opt-level = 3
 panic = "abort"
 strip = true
+
+# An alpha's program (tools/make-portable.sh): optimized, without the slow last step of a release.
+[profile.alpha]
+inherits = "release"
+codegen-units = 16
+lto = false

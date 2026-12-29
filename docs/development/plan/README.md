@@ -14,12 +14,11 @@ The status block holds the handoffs since the last release, newest first. A rele
   stored file changed its shape since v0.11.0, so nothing migrates. Its changelog entry sums up the 9 alphas
   and 2 betas; the handoffs since v0.11.0 moved to
   [the archive](../../archive/handoffs-to-v0.12.0.md). What to try: a day's work on it; Settings › About says
-  *v0.12.0*. Where to answer: in chat. A fault found is a fix in v0.12.1, with no change to a stored file's
-  shape ([D-APP-67](../../software-design/decisions/versions.md)).
-- **Next: the whole repository made faster and simpler**, the owner's words of 2026-12-29: *"next version will be
-  full repo optimizations"*. The code review is done, its findings in
-  [repo-optimization.md](repo-optimization.md). Nothing is built yet: it waits for the owner's answers, asked in chat,
-  on the version it goes into and on the items marked **yes needed**.
+  *v0.12.0*. Where to answer: in chat. A fault found is fixed in v0.13.
+- **In work: v0.13, the whole repository made faster and simpler**, the owner's words of 2026-12-29: *"next version
+  will be full repo optimizations"*, then *"all goes to v0.13"*. What is left is in
+  [repo-optimization.md](repo-optimization.md), done from its top; its two items marked **yes needed** are asked when
+  reached.
 - **To ask the owner:** whether the title of a past date should also show that **Read only** is off, as the
   switch is out of view from the top ([UI log](../ui-log.md#a-past-date-read-only)).
 - **Reprint has no D- number yet** ([UI log](../ui-log.md#reprint)): the owner's *yes* to the feature in use

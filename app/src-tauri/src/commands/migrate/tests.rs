@@ -136,7 +136,8 @@ fn a_data_folder_that_cannot_be_listed_is_told() {
 }
 
 /// The last 1.0 file the program bundled.
-const PARSER_1_0: &str = include_str!("../../../../../crates/engine/tests/parser_1_0/alpha15.toml");
+const PARSER_1_0: &str =
+    include_str!("../../../../../crates/engine/tests/engine/parser_1_0/alpha15.toml");
 
 /// A data folder with no date and a `parser.toml` of format 1.0, started.
 fn old_parser_folder(tag: &str, text: &str) -> (TempDir, AppState, PathBuf) {

@@ -60,9 +60,9 @@ first unfinished task, its file in `docs/development/plan/`, is the work), then 
 - **Confidential:** `samples/`, `work/` and `tmp/` are real data. Never commit them; never copy a real ID,
   name, phone number or address into code, tests, docs or commit messages. Use made-up values
   (`JY0000001234`, `580000000000000001`).
-- **Checks:** `bash tools/check.sh` before every commit. After work on the app, `bash tools/check.sh
-  --coverage`, then `bash tools/make-portable.sh` so the owner can test `var/`; a failed check or build is
-  said, and the work is not called ready. Never weaken a check or add to a baseline. A task report states:
+- **Checks:** `bash tools/check.sh` before every commit, and before an alpha nothing more; before a beta, an
+  rc and a release `bash tools/check.sh --coverage`. After work on the app, `bash tools/make-portable.sh` so
+  the owner can test `var/`; a failed check or build is said, and the work is not called ready. Never weaken a check or add to a baseline. A task report states:
   size gate passed, no new lint suppression, coverage not lower, and no new outcome, state or choice (or
   which one, with the owner's yes).
 - **Another session may be editing:** run `git status` and `git log --oneline -5` before editing a file, never

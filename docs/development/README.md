@@ -35,8 +35,8 @@ at once, few outcomes and few choices, one migration per change of stored data, 
 push after each task, the handoff. This file adds the rules of the build itself.
 
 - Every change follows [code-rules.md](code-rules.md), and a change the owner sees [ui-rules.md](ui-rules.md);
-  the checks of what changed (`bash tools/check.sh`) are green before a commit, and the full check
-  (`bash tools/check.sh --coverage`) before each build.
+  the checks of what changed (`bash tools/check.sh`) are green before a commit, which is all an alpha needs,
+  and the full check (`bash tools/check.sh --coverage`) before a beta, an rc and a release.
 - This repository is the PC app. The shell is Git Bash on Windows; the app is Rust and Node, and a simple
   tool the app does not need (a one-off conversion, a backup cleanup) is a Python script in `tools/`, the
   owner's preference.

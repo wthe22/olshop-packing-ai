@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Build the portable program: Packing.exe and pdfium.dll in var/, no installer. The owner
+# Build the portable program: Packing.exe and pdfium.dll in var/, no installer, and the same program as
+# packing-<version>.exe. An alpha is built with the faster profile of Cargo.toml. The owner
 # copies the two files to e.g. D:\Packing\ and starts Packing.exe from a shortcut; at the first start
 # the program writes packing-app.toml beside itself, and the data folder (by default packing-data\) with
 # parser.toml and config.toml is there too. A rebuild replaces only the two program files, so those stay.
 #
 # Steps:
 #   1. build the release binary without bundling (npm run tauri build -- --no-bundle)
-#   2. copy the binary (renamed Packing.exe) and pdfium.dll into var/, replacing the two
-#      and nothing else
+#   2. copy the binary (renamed Packing.exe, and packing-<version>.exe) and pdfium.dll into var/,
+#      replacing those and nothing else
 #
 # Run from anywhere:  bash tools/make-portable.sh
 # From Explorer or cmd, without a Git Bash window:  tools\make-portable.bat
@@ -18,7 +19,12 @@ root="$(cd "$here/.." && pwd)"
 app="$root/app"
 vendor="$root/vendor"
 target="$root/target"
-release="$target/release"
+version="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$root/Cargo.toml" | head -n1)"
+case "$version" in
+  *-alpha.*) profile=alpha ;;
+  *) profile=release ;;
+esac
+release="$target/$profile"
 out="$root/var"
 
 # pdfium.dll is git-ignored; fetch it once with get-pdfium.sh (docs/development/setup.md).
@@ -28,8 +34,8 @@ if [ ! -f "$vendor/pdfium.dll" ]; then
   exit 1
 fi
 
-echo "==> Building the release program (npm run tauri build -- --no-bundle)"
-( cd "$app" && npm run tauri build -- --no-bundle )
+echo "==> Building v$version (npm run tauri build -- --no-bundle -- --profile $profile)"
+( cd "$app" && npm run tauri build -- --no-bundle -- --profile "$profile" )
 
 # Tauri names the built binary after the productName in tauri.conf.json ("Packing"); if that
 # rename did not happen it is the Cargo package name (packing-app). Accept either.
@@ -49,8 +55,9 @@ fi
 echo "==> Assembling the program at $out"
 mkdir -p "$out"
 cp "$exe" "$out/Packing.exe"
+cp "$exe" "$out/packing-$version.exe"
 cp "$vendor/pdfium.dll" "$out/pdfium.dll"
 
 echo "==> Done"
-ls -la "$out"/Packing.exe "$out"/pdfium.dll
+ls -la "$out/Packing.exe" "$out/packing-$version.exe" "$out/pdfium.dll"
 echo "Program: $out"

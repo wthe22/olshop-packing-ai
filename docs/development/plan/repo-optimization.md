@@ -5,8 +5,10 @@ also check if there are any rules that cause dev problems."* The review was done
 all code of `crates/` and `app/`. Nothing was run or timed for it but the full check: **a speed claim below is a
 reading, measured before and after its fix**, on the hard data of [UI rules](../ui-rules.md#a-slow-pc-for-years).
 
-No item adds an outcome, a state, a stored field or a choice. The items marked **yes needed** wait for the
-owner's answer. `S/M/L` is the effort. **✓** is a finding a second reader followed through the code. Paths: `cmd/` is
+The owner's answer the same day: *"all goes to v0.13. yes, alphas should not be slow. ofcourse. who keeps trash
+around"*: every part goes into v0.13, with no v0.12.1; dead code, copies and outdated texts go. The build, the check
+and their rules are done. No item adds an outcome, a state, a stored field or a choice. The items marked **yes
+needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a finding a second reader followed through the code. Paths: `cmd/` is
 `app/src-tauri/src/commands/`, `lib/` is `app/src/lib/`. Each fault gets the test that fails before its fix.
 
 ## 1. Faults that can harm a day's work
@@ -83,26 +85,10 @@ now lies in the shell, `NewBatchScreen`, `PlanScreen` and `amending.ts`.
 - **Leave alone:** the save protocol and its stop-at-each-step tests, the independent verifier, the one PDFium thread, dates
   walked from disk, texts in their own modules.
 
-## 5. The build and the check
-
-Measured on 2026-12-29: the full check's Rust part 417 s, of it 121 s one test program (the app's), whose PDF tests wait for
-one lock. `target/debug` is over 40 GB, and D: was at 2 GB free.
-
-| | Now | Change | |
-|---|---|---|---|
-| 5.1 ✓ | The full check runs all 495 Rust tests twice: `cargo test`, then `cargo llvm-cov` | Once, in the coverage run (there are no doc tests) | S |
-| 5.2 ✓ | The app is also built as two libraries for phones, one of 1.8 GB | `crate-type = ["rlib"]` | S |
-| 5.3 | Full debug data in every test program; the PDF and hash libraries unoptimized in tests | `debug = "line-tables-only"`, `opt-level` for dependencies in the dev profile | S |
-| 5.4 | `image` with every format | `png` alone | S |
-| 5.5 | A change in any crate's test builds the app again | `build.rs` watches `src` | S |
-| 5.6 | The parts of the check run one after another | Side by side: Rust, front end, coverage, each with its own temp folder | S |
-
-## 6. Rules that slow the work (**yes needed**)
+## 6. Rules that slow the work
 
 | | The rule | What it costs | Change |
 |---|---|---|---|
-| 6.1 | Every build gets the full check, a version, a changelog entry and a handoff | 28 builds in 11 days, 9 on one day; a version bump compiles every crate again | An alpha: the check of what changed. A beta and a release: the full check |
-| 6.2 | A crate's coverage may not fall by 0.1 point | Deleting tested dead code (4) fails the gate | Also passes when no more lines are untested than before; the floor recorded at each release (now 2026-12-02: front end 61 %, today 87 %) |
 | 6.3 | One rule in up to seven places: the owner's global file, `AGENTS.md`, the guides, the agent's notes | About 11,000 words read before any code, 15,000 before a screen; a changed rule is changed in one of them | Each rule in one place of the repository, the others a link |
 | 6.4 | `testing.md` and `crate-tests.md` describe each test, `coverage.md` repeats the numbers | Out of date: `orders.csv`, the journal, **Read labels again** | How to test and run stays; the lists of tests and the tables go |
 | 6.5 | A screen's whole UI log entry is read before each round (Reminders: 4,300 words) | Read again after each compaction, mostly drawings that were dropped | On top of each entry what holds now, in a few lines; the looks under it |

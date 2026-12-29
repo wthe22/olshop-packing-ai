@@ -1,179 +1,360 @@
 {
-  "note": "The coverage floor. The gate compares the Rust totals, every crate's figures and the front end's totals (vitest, .ts and .svelte): a compared number must not drop by more than 0.1 point, and every crate of the report must be listed. Only tools/check-coverage.mjs --record writes it, after the same compare passed.",
-  "measured_time": "2026-12-02T07:12:50.867Z",
-  "commit": "3caaea8",
+  "note": "The coverage floor. The gate compares the Rust totals, every crate's figures and the front end's totals (vitest, .ts and .svelte): a percentage must not drop by more than 0.1 point while more is uncovered than before, and every crate of the report must be listed. Only tools/check-coverage.mjs --record writes it, after the same compare passed.",
+  "measured_time": "2026-12-29T10:40:01.448Z",
+  "commit": "5698d694",
   "rust": {
     "totals": {
-      "lines": 88.5,
-      "regions": 87.61,
-      "functions": 82.64
+      "lines": {
+        "pct": 90.59,
+        "uncovered": 2329
+      },
+      "regions": {
+        "pct": 89.99,
+        "uncovered": 4097
+      },
+      "functions": {
+        "pct": 85.06,
+        "uncovered": 584
+      }
     },
     "crates": {
       "app/src-tauri": {
-        "lines": 75,
-        "regions": 74.31,
-        "functions": 62.81
+        "lines": {
+          "pct": 77.43,
+          "uncovered": 1405
+        },
+        "regions": {
+          "pct": 77.82,
+          "uncovered": 2161
+        },
+        "functions": {
+          "pct": 65.85,
+          "uncovered": 417
+        }
       },
       "crates/batch": {
-        "lines": 89.35,
-        "regions": 87.73,
-        "functions": 93.04
+        "lines": {
+          "pct": 94.97,
+          "uncovered": 128
+        },
+        "regions": {
+          "pct": 93.29,
+          "uncovered": 276
+        },
+        "functions": {
+          "pct": 96.26,
+          "uncovered": 13
+        }
       },
       "crates/cli": {
-        "lines": 82.51,
-        "regions": 84.86,
-        "functions": 84.51
+        "lines": {
+          "pct": 83.21,
+          "uncovered": 94
+        },
+        "regions": {
+          "pct": 85.54,
+          "uncovered": 145
+        },
+        "functions": {
+          "pct": 87.32,
+          "uncovered": 9
+        }
       },
       "crates/engine": {
-        "lines": 95.66,
-        "regions": 95.25,
-        "functions": 95.67
+        "lines": {
+          "pct": 96.73,
+          "uncovered": 225
+        },
+        "regions": {
+          "pct": 96.16,
+          "uncovered": 443
+        },
+        "functions": {
+          "pct": 96.96,
+          "uncovered": 32
+        }
       },
       "crates/fixtures": {
-        "lines": 97.68,
-        "regions": 97.39,
-        "functions": 96.72
+        "lines": {
+          "pct": 97.91,
+          "uncovered": 15
+        },
+        "regions": {
+          "pct": 97.78,
+          "uncovered": 25
+        },
+        "functions": {
+          "pct": 97.1,
+          "uncovered": 2
+        }
       },
       "crates/pdf": {
-        "lines": 94.62,
-        "regions": 93.17,
-        "functions": 93.33
+        "lines": {
+          "pct": 97.11,
+          "uncovered": 79
+        },
+        "regions": {
+          "pct": 96.01,
+          "uncovered": 173
+        },
+        "functions": {
+          "pct": 96.2,
+          "uncovered": 13
+        }
       },
       "crates/store": {
-        "lines": 90.53,
-        "regions": 87.59,
-        "functions": 83.13
+        "lines": {
+          "pct": 92.29,
+          "uncovered": 303
+        },
+        "regions": {
+          "pct": 89.96,
+          "uncovered": 692
+        },
+        "functions": {
+          "pct": 86.23,
+          "uncovered": 88
+        }
       },
       "crates/verify": {
-        "lines": 92.33,
-        "regions": 89.71,
-        "functions": 92.57
+        "lines": {
+          "pct": 93.18,
+          "uncovered": 80
+        },
+        "regions": {
+          "pct": 91.64,
+          "uncovered": 182
+        },
+        "functions": {
+          "pct": 93.98,
+          "uncovered": 10
+        }
       }
     }
   },
   "front_end": {
     "totals": {
-      "lines": 61.4,
-      "branches": 56.05,
-      "functions": 64.67
+      "lines": {
+        "pct": 87.32,
+        "uncovered": 868
+      },
+      "branches": {
+        "pct": 80.88,
+        "uncovered": 773
+      },
+      "functions": {
+        "pct": 84.64,
+        "uncovered": 578
+      }
     },
     "files": {
-      "app/src/accountsTexts.ts": 57.14,
-      "app/src/archiveTexts.ts": 77.77,
+      "app/src/archiveTexts.ts": 70,
+      "app/src/checkTexts.ts": 100,
       "app/src/count.ts": 100,
+      "app/src/courierTexts.ts": 100,
       "app/src/dates.ts": 100,
       "app/src/dayFilesTexts.ts": 100,
-      "app/src/dayTexts.ts": 83.78,
+      "app/src/dayTexts.ts": 97.05,
       "app/src/fields.ts": 100,
+      "app/src/findingsTexts.ts": 82.97,
+      "app/src/labelOrderTexts.ts": 100,
+      "app/src/parseRulesTexts.ts": 100,
       "app/src/planTexts.ts": 100,
-      "app/src/readTexts.ts": 80,
-      "app/src/repeatsTexts.ts": 78.57,
-      "app/src/searchTexts.ts": 81.81,
-      "app/src/settingsTexts.ts": 60,
+      "app/src/profileTexts.ts": 100,
+      "app/src/questionTexts.ts": 95,
+      "app/src/rangeTexts.ts": 100,
+      "app/src/readTexts.ts": 87.5,
+      "app/src/remindersTexts.ts": 100,
+      "app/src/repeatsTexts.ts": 87.5,
+      "app/src/reprintTexts.ts": 100,
+      "app/src/searchTexts.ts": 92.85,
+      "app/src/settingsTexts.ts": 100,
+      "app/src/shopsPageTexts.ts": 100,
       "app/src/size.ts": 100,
-      "app/src/sortRulesTexts.ts": 83.33,
+      "app/src/sortRulesTexts.ts": 100,
       "app/src/startTexts.ts": 100,
-      "app/src/summaryTexts.ts": 42.85,
-      "app/src/texts.ts": 57.14,
-      "app/src/lib/AccountDates.svelte": 0,
-      "app/src/lib/AccountHead.svelte": 0,
-      "app/src/lib/AccountShops.svelte": 0,
-      "app/src/lib/AccountTabs.svelte": 0,
-      "app/src/lib/AccountsScreen.svelte": 0,
-      "app/src/lib/AddGroupForm.svelte": 0,
+      "app/src/summaryTexts.ts": 92.85,
+      "app/src/texts.ts": 72.72,
+      "app/src/lib/AccountForm.svelte": 92.72,
       "app/src/lib/ArchiveScreen.svelte": 0,
-      "app/src/lib/BatchFiles.svelte": 0,
+      "app/src/lib/BatchFiles.svelte": 85.88,
       "app/src/lib/BoxesEditor.svelte": 54.02,
-      "app/src/lib/ChangelogScreen.svelte": 0,
-      "app/src/lib/CheckDataCard.svelte": 0,
-      "app/src/lib/ConfirmDialog.svelte": 0,
+      "app/src/lib/ChangelogScreen.svelte": 100,
+      "app/src/lib/CheckDataScreen.svelte": 90.9,
+      "app/src/lib/ConfirmDialog.svelte": 68.96,
+      "app/src/lib/ContentRuns.svelte": 100,
       "app/src/lib/Count.svelte": 100,
-      "app/src/lib/DateFilesCard.svelte": 13.33,
-      "app/src/lib/DayScreen.svelte": 90.21,
-      "app/src/lib/DayTitle.svelte": 83.33,
+      "app/src/lib/CourierForm.svelte": 93.24,
+      "app/src/lib/CourierQuestion.svelte": 79.59,
+      "app/src/lib/CutName.svelte": 100,
+      "app/src/lib/DateFilesCard.svelte": 8.33,
+      "app/src/lib/DayBatchFoot.svelte": 100,
+      "app/src/lib/DayChip.svelte": 100,
+      "app/src/lib/DayScreen.svelte": 94.59,
+      "app/src/lib/DayTitle.svelte": 100,
+      "app/src/lib/DaysChart.svelte": 98.27,
       "app/src/lib/Dialog.svelte": 100,
-      "app/src/lib/Frame.svelte": 0,
-      "app/src/lib/GroupPdfRow.svelte": 83.87,
-      "app/src/lib/GroupRow.svelte": 50,
+      "app/src/lib/DisabledFits.svelte": 100,
+      "app/src/lib/ErrorBar.svelte": 100,
+      "app/src/lib/FileTag.svelte": 100,
+      "app/src/lib/FindingMark.svelte": 100,
+      "app/src/lib/FindingTable.svelte": 100,
+      "app/src/lib/FixDialog.svelte": 79.06,
+      "app/src/lib/FoldButton.svelte": 100,
+      "app/src/lib/FoldedList.svelte": 100,
+      "app/src/lib/FormFoot.svelte": 100,
+      "app/src/lib/Frame.svelte": 100,
+      "app/src/lib/GroupPdfRow.svelte": 100,
+      "app/src/lib/GroupRow.svelte": 57.33,
       "app/src/lib/Icon.svelte": 100,
+      "app/src/lib/IdQuestion.svelte": 84.4,
+      "app/src/lib/ItemLines.svelte": 100,
+      "app/src/lib/ItemTable.svelte": 100,
+      "app/src/lib/LabelOrderEditor.svelte": 100,
+      "app/src/lib/LeftOutTable.svelte": 97.43,
+      "app/src/lib/ListBoxes.svelte": 93.33,
+      "app/src/lib/ListForm.svelte": 100,
       "app/src/lib/Logo.svelte": 100,
-      "app/src/lib/LogoPrompt.svelte": 0,
-      "app/src/lib/NewBatchScreen.svelte": 0,
-      "app/src/lib/OutputButtons.svelte": 83.33,
+      "app/src/lib/LogoPrompt.svelte": 94.82,
+      "app/src/lib/LogoRows.svelte": 100,
+      "app/src/lib/MigrationPrompt.svelte": 97.61,
+      "app/src/lib/NewBatchScreen.svelte": 93.19,
+      "app/src/lib/NotesBox.svelte": 100,
+      "app/src/lib/OpenPrinted.svelte": 100,
+      "app/src/lib/OrderCards.svelte": 0,
+      "app/src/lib/OrderItems.svelte": 75,
+      "app/src/lib/OutputButtons.svelte": 100,
       "app/src/lib/Overlay.svelte": 100,
-      "app/src/lib/Overlays.svelte": 0,
-      "app/src/lib/Panel.svelte": 0,
+      "app/src/lib/Overlays.svelte": 26.41,
+      "app/src/lib/PageFind.svelte": 100,
+      "app/src/lib/PagePreview.svelte": 100,
+      "app/src/lib/Panel.svelte": 69.81,
+      "app/src/lib/ParseRulesScreen.svelte": 96.82,
       "app/src/lib/PdfViewer.svelte": 100,
-      "app/src/lib/PlanRow.svelte": 96.96,
-      "app/src/lib/PlanScreen.svelte": 86.55,
-      "app/src/lib/ProgressLine.svelte": 83.33,
+      "app/src/lib/PickList.svelte": 92.3,
+      "app/src/lib/PlanInputs.svelte": 100,
+      "app/src/lib/PlanReminders.svelte": 100,
+      "app/src/lib/PlanRow.svelte": 95.45,
+      "app/src/lib/PlanScreen.svelte": 94.31,
+      "app/src/lib/ProfileForm.svelte": 94.28,
+      "app/src/lib/ProfilesTable.svelte": 100,
+      "app/src/lib/ProgressLine.svelte": 100,
+      "app/src/lib/QuestionPage.svelte": 88.88,
+      "app/src/lib/RangeSummaryScreen.svelte": 70.68,
+      "app/src/lib/ReadFindings.svelte": 95.08,
       "app/src/lib/ReadOnlyPrompt.svelte": 0,
-      "app/src/lib/RepeatsScreen.svelte": 0,
-      "app/src/lib/ReprintsCard.svelte": 0,
+      "app/src/lib/ReadSaved.svelte": 100,
+      "app/src/lib/ReminderRow.svelte": 100,
+      "app/src/lib/RemindersScreen.svelte": 100,
+      "app/src/lib/RepeatPicks.svelte": 73.33,
+      "app/src/lib/ReprintScreen.svelte": 100,
       "app/src/lib/RuleBar.svelte": 39.13,
-      "app/src/lib/RuleHead.svelte": 44,
+      "app/src/lib/RuleHead.svelte": 47.16,
+      "app/src/lib/RuleRows.svelte": 97.14,
       "app/src/lib/RulesFileText.svelte": 100,
-      "app/src/lib/SaveCheckDialog.svelte": 73.33,
+      "app/src/lib/SaveCheckDialog.svelte": 76.47,
       "app/src/lib/SaveProgress.svelte": 100,
-      "app/src/lib/SearchBar.svelte": 0,
       "app/src/lib/SearchDetails.svelte": 0,
-      "app/src/lib/SearchRow.svelte": 0,
+      "app/src/lib/SearchRow.svelte": 90,
       "app/src/lib/SearchScreen.svelte": 0,
-      "app/src/lib/SettingsScreen.svelte": 98.48,
+      "app/src/lib/SeparatorsForm.svelte": 100,
+      "app/src/lib/SettingsScreen.svelte": 98.91,
       "app/src/lib/ShopPrompt.svelte": 0,
-      "app/src/lib/SortHead.svelte": 0,
-      "app/src/lib/SortRulesScreen.svelte": 77.77,
-      "app/src/lib/StartCard.svelte": 0,
+      "app/src/lib/ShopsScreen.svelte": 99,
+      "app/src/lib/SortHead.svelte": 100,
+      "app/src/lib/SortRulesScreen.svelte": 79.06,
+      "app/src/lib/StartCard.svelte": 100,
       "app/src/lib/StartPrompt.svelte": 0,
-      "app/src/lib/SummaryCard.svelte": 0,
-      "app/src/lib/SummaryContents.svelte": 0,
-      "app/src/lib/SummaryInputs.svelte": 0,
-      "app/src/lib/SummaryPicks.svelte": 0,
+      "app/src/lib/SummaryCard.svelte": 100,
+      "app/src/lib/SummaryContents.svelte": 97.05,
+      "app/src/lib/SummaryCounts.svelte": 100,
+      "app/src/lib/SummaryDays.svelte": 94.44,
+      "app/src/lib/SummaryFacts.svelte": 100,
+      "app/src/lib/SummaryFigures.svelte": 100,
+      "app/src/lib/SummaryInputs.svelte": 100,
+      "app/src/lib/SummaryParts.svelte": 77.77,
+      "app/src/lib/SummaryPicks.svelte": 98.43,
+      "app/src/lib/SummaryRule.svelte": 100,
       "app/src/lib/SummaryScreen.svelte": 0,
+      "app/src/lib/Switch.svelte": 100,
+      "app/src/lib/UnfinishedPrompt.svelte": 97.77,
       "app/src/lib/WorkingDialog.svelte": 0,
-      "app/src/lib/accountsState.svelte.ts": 87.05,
+      "app/src/lib/accountForm.ts": 100,
+      "app/src/lib/amending.ts": 100,
       "app/src/lib/archiveAuto.svelte.ts": 100,
-      "app/src/lib/archivePage.svelte.ts": 98.38,
+      "app/src/lib/archivePage.svelte.ts": 98.71,
       "app/src/lib/archiving.svelte.ts": 92.3,
       "app/src/lib/changelog.ts": 100,
       "app/src/lib/changes.ts": 35.71,
+      "app/src/lib/checkDataPage.svelte.ts": 93.71,
+      "app/src/lib/closing.ts": 0,
       "app/src/lib/conditions.ts": 100,
       "app/src/lib/confirm.svelte.ts": 100,
+      "app/src/lib/courierForm.ts": 100,
       "app/src/lib/dayAccounts.ts": 100,
-      "app/src/lib/dayFiles.svelte.ts": 100,
-      "app/src/lib/dayOutputs.svelte.ts": 97.82,
+      "app/src/lib/dayFiles.svelte.ts": 83.33,
+      "app/src/lib/dayOutputs.svelte.ts": 97.87,
+      "app/src/lib/daysChart.ts": 100,
+      "app/src/lib/disabledTry.svelte.ts": 100,
       "app/src/lib/dismiss.ts": 100,
-      "app/src/lib/folds.svelte.ts": 0,
+      "app/src/lib/findingStates.ts": 100,
+      "app/src/lib/findings.ts": 99,
+      "app/src/lib/fixSteps.ts": 100,
+      "app/src/lib/folds.svelte.ts": 100,
       "app/src/lib/groupEntry.ts": 100,
-      "app/src/lib/logoPrompt.ts": 100,
+      "app/src/lib/inputView.ts": 100,
+      "app/src/lib/labelOrder.ts": 100,
+      "app/src/lib/leaving.ts": 100,
+      "app/src/lib/migrationChanges.ts": 100,
+      "app/src/lib/pageFinder.svelte.ts": 100,
+      "app/src/lib/pageRanges.ts": 100,
       "app/src/lib/panel.ts": 100,
+      "app/src/lib/panelList.svelte.ts": 100,
+      "app/src/lib/parseRulesPage.svelte.ts": 98.8,
       "app/src/lib/pdfView.svelte.ts": 100,
       "app/src/lib/planFlow.ts": 100,
       "app/src/lib/printPdf.ts": 100,
       "app/src/lib/printed.ts": 100,
+      "app/src/lib/rangeSummary.svelte.ts": 92.3,
       "app/src/lib/readOnly.svelte.ts": 100,
       "app/src/lib/readProblems.ts": 100,
-      "app/src/lib/repeats.ts": 96.42,
-      "app/src/lib/reprintList.svelte.ts": 100,
+      "app/src/lib/reminderOrder.ts": 100,
+      "app/src/lib/remindersState.svelte.ts": 97.84,
+      "app/src/lib/repeats.ts": 100,
+      "app/src/lib/reprint.svelte.ts": 100,
+      "app/src/lib/ruleRows.ts": 100,
       "app/src/lib/saveCheck.ts": 100,
-      "app/src/lib/search.svelte.ts": 97.88,
+      "app/src/lib/search.svelte.ts": 96.15,
       "app/src/lib/searchRange.ts": 100,
-      "app/src/lib/shell.svelte.ts": 90.94,
+      "app/src/lib/shell.svelte.ts": 94.86,
       "app/src/lib/shopPrompt.ts": 94.28,
-      "app/src/lib/shops.ts": 100,
       "app/src/lib/sortRules.ts": 100,
+      "app/src/lib/steps.svelte.ts": 25,
+      "app/src/lib/summaryFigures.ts": 100,
+      "app/src/lib/summaryPicks.ts": 100,
+      "app/src/lib/summaryRange.ts": 100,
       "app/src/lib/theme.ts": 30.76,
+      "app/src/lib/today.ts": 53.84,
       "app/src/lib/unconfigured.ts": 100,
+      "app/src/lib/unfinished.svelte.ts": 100,
+      "app/src/lib/versionSupport.ts": 100,
       "app/src/lib/api/accounts.ts": 100,
       "app/src/lib/api/archive.ts": 100,
-      "app/src/lib/api/batch.ts": 73.07,
+      "app/src/lib/api/batch.ts": 92.85,
       "app/src/lib/api/changes.ts": 100,
-      "app/src/lib/api/day.ts": 92,
+      "app/src/lib/api/check.ts": 100,
+      "app/src/lib/api/couriers.ts": 83.33,
+      "app/src/lib/api/day.ts": 100,
+      "app/src/lib/api/itemNames.ts": 100,
       "app/src/lib/api/panel.ts": 100,
+      "app/src/lib/api/parseRules.ts": 100,
       "app/src/lib/api/progress.ts": 100,
+      "app/src/lib/api/rangeSummary.ts": 100,
+      "app/src/lib/api/read.ts": 80,
+      "app/src/lib/api/reminders.ts": 100,
       "app/src/lib/api/rules.ts": 83.33,
       "app/src/lib/api/search.ts": 100,
-      "app/src/lib/api/start.ts": 100,
+      "app/src/lib/api/start.ts": 95.23,
       "app/src/lib/api/summary.ts": 100,
       "app/src/routes/+layout.svelte": 0,
       "app/src/routes/+layout.ts": 0,

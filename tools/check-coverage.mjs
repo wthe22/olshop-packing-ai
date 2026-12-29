@@ -8,7 +8,8 @@
 // Front end: `vitest run --coverage` from `app/` (app/vitest.config.ts), lines/branches/functions
 // over every `.ts` and `.svelte` file of `app/src`, a file no test loads counted as uncovered.
 //
-// Compare mode (default) fails when a compared number dropped by more than 0.1 point, or when a crate
+// Compare mode (default) fails when a compared number dropped by more than 0.1 point while more is left
+// uncovered than before (tested code that is deleted lowers the percentage and uncovers nothing), or when a crate
 // of the report, or the front end, is not in the baseline. The compared numbers are the Rust totals,
 // every crate's figures and the front end's totals; the front end's per-file detail is recorded for
 // reading only, since splitting a file changes it without changing the coverage. `--record` runs the
@@ -30,10 +31,10 @@ const IGNORED_CRATES = new Set(["crates/testkit"]);
 
 const RECORD = process.argv.includes("--record");
 
-/** A percentage with two decimals, from a covered/count pair.*/
-function percent(covered, count) {
-  if (count === 0) return 0;
-  return Math.round((covered / count) * 10000) / 100;
+/** A covered/count pair as its percentage, with two decimals, and how many are not covered.*/
+function figure(covered, count) {
+  const pct = count === 0 ? 0 : Math.round((covered / count) * 10000) / 100;
+  return { pct, uncovered: count - covered };
 }
 
 function repoPath(fileName) {
@@ -86,16 +87,16 @@ function rustCoverage() {
         totals[key].n += v[key].n;
       }
       cratesOut[crate] = {
-        lines: percent(v.lines.c, v.lines.n),
-        regions: percent(v.regions.c, v.regions.n),
-        functions: percent(v.functions.c, v.functions.n),
+        lines: figure(v.lines.c, v.lines.n),
+        regions: figure(v.regions.c, v.regions.n),
+        functions: figure(v.functions.c, v.functions.n),
       };
     }
     return {
       totals: {
-        lines: percent(totals.lines.c, totals.lines.n),
-        regions: percent(totals.regions.c, totals.regions.n),
-        functions: percent(totals.functions.c, totals.functions.n),
+        lines: figure(totals.lines.c, totals.lines.n),
+        regions: figure(totals.regions.c, totals.regions.n),
+        functions: figure(totals.functions.c, totals.functions.n),
       },
       crates: cratesOut,
     };
@@ -126,7 +127,8 @@ function frontEndCoverage() {
       if (file !== "total") files[repoPath(file)] = figures.lines.pct;
     }
     const { lines, branches, functions } = summary.total;
-    return { totals: { lines: lines.pct, branches: branches.pct, functions: functions.pct }, files };
+    const of = ({ covered, total }) => figure(covered, total);
+    return { totals: { lines: of(lines), branches: of(branches), functions: of(functions) }, files };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -139,7 +141,7 @@ function readBaseline() {
 function record(rust, frontEnd) {
   const commit = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" });
   const body = {
-    note: "The coverage floor. The gate compares the Rust totals, every crate's figures and the front end's totals (vitest, .ts and .svelte): a compared number must not drop by more than 0.1 point, and every crate of the report must be listed. Only tools/check-coverage.mjs --record writes it, after the same compare passed.",
+    note: "The coverage floor. The gate compares the Rust totals, every crate's figures and the front end's totals (vitest, .ts and .svelte): a percentage must not drop by more than 0.1 point while more is uncovered than before, and every crate of the report must be listed. Only tools/check-coverage.mjs --record writes it, after the same compare passed.",
     measured_time: new Date().toISOString(),
     commit: (commit.stdout ?? "").trim(),
     rust: { totals: rust.totals, crates: rust.crates },
@@ -152,9 +154,10 @@ function record(rust, frontEnd) {
 function compare(baseline, rust, frontEnd) {
   const failures = [];
   const check = (label, before, now) => {
-    const drop = Math.round((before - now) * 100) / 100;
-    console.log(`${label}: ${now.toFixed(2)} % (before ${before.toFixed(2)} %)`);
-    if (drop > TOLERANCE) failures.push(`${label} dropped ${before.toFixed(2)} → ${now.toFixed(2)} %`);
+    const drop = Math.round((before.pct - now.pct) * 100) / 100;
+    const change = `${before.pct.toFixed(2)} → ${now.pct.toFixed(2)} %, uncovered ${before.uncovered} → ${now.uncovered}`;
+    console.log(`${label}: ${change}`);
+    if (drop > TOLERANCE && now.uncovered > before.uncovered) failures.push(`${label} dropped: ${change}`);
   };
 
   console.log("Rust");
@@ -170,7 +173,7 @@ function compare(baseline, rust, frontEnd) {
   for (const crate of Object.keys(rust.crates).sort()) {
     if (crate in baseline.rust.crates) continue;
     const now = rust.crates[crate];
-    console.log(`  ${crate}: ${now.lines.toFixed(2)} / ${now.regions.toFixed(2)} / ${now.functions.toFixed(2)} % (not in the baseline)`);
+    console.log(`  ${crate}: ${now.lines.pct.toFixed(2)} / ${now.regions.pct.toFixed(2)} / ${now.functions.pct.toFixed(2)} % (not in the baseline)`);
     if (!RECORD) failures.push(`${crate} is not in the baseline: record it with --record`);
   }
 
@@ -179,7 +182,7 @@ function compare(baseline, rust, frontEnd) {
   if (baseline.front_end) {
     for (const key of keys) check(`  total ${key}`, baseline.front_end.totals[key], frontEnd.totals[key]);
   } else {
-    console.log(`  ${keys.map((key) => frontEnd.totals[key].toFixed(2)).join(" / ")} % (not in the baseline)`);
+    console.log(`  ${keys.map((key) => frontEnd.totals[key].pct.toFixed(2)).join(" / ")} % (not in the baseline)`);
     if (!RECORD) failures.push("the front end is not in the baseline: record it with --record");
   }
 
