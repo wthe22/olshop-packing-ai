@@ -25,8 +25,8 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 
 ## 4. Tests, names
 
-- **Tests:** those that pin wording or CSS classes, against [code-rules.md](../code-rules.md); fixtures of the front end typed and in one file (two fields in them exist nowhere); three fixed temp
-  folder names (`working/progress.rs`); PDF tests that pass unrun when `pdfium.dll` is missing.
+- **Tests:** those that pin wording or CSS classes, against [code-rules.md](../code-rules.md); fixtures of the front end
+  typed and in one file (two fields in them exist nowhere).
 - **Wrong names:** `facts.rs`; an error position parsed back out of its text (`config_file.rs:317`); comments that name
   things that are gone.
 - **Leave alone:** the save protocol and its stop-at-each-step tests, the independent verifier, the one PDFium thread, dates

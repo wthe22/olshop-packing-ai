@@ -5,15 +5,13 @@ use std::fs;
 use packing_engine::workflows::CONFIG_FILE;
 use serde_json::{Value, json};
 
-use super::{DAY, account, answer_shop, read, save, skipped, started};
+use super::{DAY, account, answer_shop, read, save, started};
 use crate::settings;
 use packing_engine::accounts::Account;
 
 #[test]
 fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account() {
-    let Some((program, state, _guard)) = started("app-shops") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-shops");
     let listed = |accounts: Vec<Account>| {
         settings::change_accounts(program.path(), |now| {
             *now = accounts;
@@ -92,9 +90,7 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
 
 #[test]
 fn a_shop_left_unanswered_saves_its_orders_with_the_name_read() {
-    let Some((program, state, _guard)) = started("app-shops-skip") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-shops-skip");
     settings::change_accounts(program.path(), |now| {
         *now = vec![account("Toko Contoh", &["Toko Contoh"])];
         Ok(())

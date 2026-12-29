@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use packing_pdf::read::open;
 
-use super::{AppState, DAY, GROUP_FILE, read, save, skipped, started};
+use super::{AppState, DAY, GROUP_FILE, read, save, started};
 use crate::commands::day::reprint::{orders_in, picture, reprint};
 
 fn pages(numbers: &[usize]) -> Vec<NonZeroUsize> {
@@ -42,9 +42,7 @@ fn texts_of(state: &AppState, path: PathBuf) -> Vec<String> {
 
 #[test]
 fn a_reprint_is_a_pdf_of_the_pages_asked_and_writes_nothing() {
-    let Some((program, state, _guard)) = started("app-reprint") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-reprint");
     read(&state);
     save(&state);
     let folder = program.path().join("data").join(DAY);
@@ -66,9 +64,7 @@ fn a_reprint_is_a_pdf_of_the_pages_asked_and_writes_nothing() {
 
 #[test]
 fn a_page_is_found_by_its_order_and_drawn() {
-    let Some((_program, state, _guard)) = started("app-reprint-find") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-reprint-find");
     read(&state);
     save(&state);
     let orders = orders_in(&state, DAY, GROUP_FILE).unwrap();

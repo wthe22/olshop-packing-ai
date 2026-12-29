@@ -112,7 +112,8 @@ the code inside is rearranged.*
 - A later bug gets one high-level scenario that fails before the fix.
 - **Mind the run time.** A test that takes seconds stays only if it catches what nothing faster can, and
   says why in a comment. A test that repeats another's check, or tests a removed mechanism, is deleted.
-- Tests that need `samples/` or `vendor/pdfium.dll` skip themselves when absent ([testing.md](testing.md)).
+- A test that needs `samples/` skips itself without it; one that needs `vendor/pdfium.dll` fails without it, with
+  the command that gets it ([testing.md](testing.md)).
 
 ## The checks
 

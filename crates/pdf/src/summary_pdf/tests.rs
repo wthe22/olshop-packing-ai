@@ -523,10 +523,7 @@ fn the_sort_rule_says_its_label_order_and_each_groups_own() {
 }
 
 fn written(tag: &str, record: &BatchSaved, check: impl FnOnce(&Pdfium, &std::path::Path)) {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let vendor = vendor_dir();
     let _guard = testkit::pdfium_lock();
     let pdfium = crate::bind(&vendor).expect("bind pdfium");
     let dir = TempDir::new(tag);
@@ -668,10 +665,7 @@ fn the_parts_are_the_facts_then_each_group_then_the_picks() {
 /// widest, its texts in line right of them, and a group's content numbers likewise.
 #[test]
 fn a_long_group_code_does_not_run_into_its_text() {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let vendor = vendor_dir();
     let _guard = testkit::pdfium_lock();
     let pdfium = crate::bind(&vendor).expect("bind pdfium");
     let dir = TempDir::new("summary-long-code");

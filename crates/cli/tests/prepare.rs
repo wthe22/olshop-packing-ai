@@ -1,8 +1,6 @@
 //! End-to-end test of `packing-cli prepare/revert/amend` on the made-up testdata: the date folder
 //! with its files, inputs and outputs, the duplicate guard, the account rules, revert, amend and
 //! the no-slip stop.
-//!
-//! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
 
 use std::fs;
 use std::path::PathBuf;
@@ -123,10 +121,7 @@ const REPEAT: [&str; 2] = ["labels-repeat-1.pdf", "labels-repeat-2.pdf"];
 
 #[test]
 fn prepare_revert_amend_round_trip() {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let vendor = vendor_dir();
     let _guard = testkit::pdfium_lock();
     let setup = Setup::new("cli-roundtrip", vendor, Some(REPEAT_ACCOUNTS));
 
@@ -178,10 +173,7 @@ fn prepare_revert_amend_round_trip() {
 
 #[test]
 fn an_order_of_an_unlisted_shop_stops_unless_an_account_is_given() {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let vendor = vendor_dir();
     let _guard = testkit::pdfium_lock();
     let setup = Setup::new("cli-accounts", vendor, None);
 
@@ -214,10 +206,7 @@ fn an_order_of_an_unlisted_shop_stops_unless_an_account_is_given() {
 
 #[test]
 fn what_cannot_run_is_said() {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let vendor = vendor_dir();
     let _guard = testkit::pdfium_lock();
     let setup = Setup::new("cli-refusals", vendor, Some(REPEAT_ACCOUNTS));
     let said = failed(&run_labels(&setup, "prepare", &REPEAT, &["--rule", "nope"]));

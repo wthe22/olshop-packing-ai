@@ -14,7 +14,7 @@ use super::super::read::{Reading, read_into_draft};
 use super::super::repeats::Pick;
 use super::super::take_off::take_off;
 use super::search::{ALL, find};
-use super::{date, day, save, skipped, started};
+use super::{date, day, save, started};
 
 fn read_files(state: &crate::AppState, names: &[&str], date: Date) -> Result<Value, String> {
     let reading = Reading {
@@ -39,9 +39,7 @@ fn pick(order: &str, copy: Value) -> Pick {
 
 #[test]
 fn an_order_saved_today_is_left_out_when_it_prints_the_same_and_waits_when_its_label_changed() {
-    let Some((program, state, _guard)) = started("app-saved-today") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-saved-today");
     read_files(&state, &["labels-repeat-1.pdf"], date()).unwrap();
     save(&state);
 
@@ -109,9 +107,7 @@ fn an_order_saved_today_is_left_out_when_it_prints_the_same_and_waits_when_its_l
 
 #[test]
 fn check_finds_the_orders_saved_on_the_seven_dates_before_with_whether_the_label_is_the_same() {
-    let Some((_program, state, _guard)) = started("app-earlier") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-earlier");
     let three_before = date().saturating_sub(3.days());
     let nine_before = date().saturating_sub(9.days());
     for at in [nine_before, three_before] {
@@ -186,9 +182,7 @@ fn check_finds_the_orders_saved_on_the_seven_dates_before_with_whether_the_label
 
 #[test]
 fn what_check_found_names_the_file_that_holds_the_order_now() {
-    let Some((_program, state, _guard)) = started("app-earlier-file") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-earlier-file");
     read_files(
         &state,
         &["labels-repeat-1.pdf"],

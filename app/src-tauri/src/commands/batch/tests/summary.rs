@@ -8,14 +8,12 @@ use packing_pdf::summary_order::{Direction, PickKey, Sort, SummaryOrder};
 use packing_pdf::summary_view::Part;
 use testkit::TempDir;
 
-use super::{DAY, read, save, skipped, started};
+use super::{DAY, read, save, started};
 use crate::commands::day::summary::{save_pdf, summary_of};
 
 #[test]
 fn a_summary_is_read_without_writing_a_file() {
-    let Some((program, state, _guard)) = started("app-summary") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-summary");
     read(&state);
     save(&state);
     let output = program.path().join("data").join(DAY);
@@ -80,9 +78,7 @@ fn a_summary_is_read_without_writing_a_file() {
 
 #[test]
 fn a_summary_is_saved_where_chosen_and_nowhere_else() {
-    let Some((program, state, _guard)) = started("app-summary-save") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-summary-save");
     read(&state);
     save(&state);
     let output = program.path().join("data").join(DAY);

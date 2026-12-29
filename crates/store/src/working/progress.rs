@@ -175,51 +175,48 @@ pub(crate) fn checked_hash<'a>(steps: &'a [Step], file: &str) -> Option<&'a str>
 
 #[cfg(test)]
 mod tests {
+    use testkit::TempDir;
+
     use super::*;
 
     const TIME: &str = "2026-12-11T19:05:00+07:00";
 
     #[test]
     fn a_line_cut_short_or_run_into_the_next_is_not_read() {
-        let dir = std::env::temp_dir().join(format!("packing-progress-cut-{}", std::process::id()));
-        fs::create_dir_all(&dir).unwrap();
+        let dir = TempDir::new("progress-cut");
         let text = format!(
             "{TIME}\tstarted\tsave\n{TIME}\tpdf_checked\tab{TIME}\tswitched\n{TIME}\tnoted\n{TIME}\tswitched"
         );
-        fs::write(dir.join(PROGRESS_TXT), text).unwrap();
-        let steps = read(&dir);
+        fs::write(dir.path().join(PROGRESS_TXT), text).unwrap();
+        let steps = read(dir.path());
         assert_eq!(steps.len(), 1);
         assert_eq!(
             (steps[0].code, steps[0].fields.as_slice()),
             (Code::Started, &["save".to_string()][..])
         );
-        fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
     fn a_line_after_one_cut_short_starts_on_its_own() {
-        let dir =
-            std::env::temp_dir().join(format!("packing-progress-after-cut-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join(PROGRESS_TXT), format!("{TIME}\tpdf_made\t1-A Sep")).unwrap();
-        append(&dir, Code::Resumed, &[]).unwrap();
-        let codes: Vec<Code> = read(&dir).iter().map(|step| step.code).collect();
+        let dir = TempDir::new("progress-after-cut");
+        fs::write(
+            dir.path().join(PROGRESS_TXT),
+            format!("{TIME}\tpdf_made\t1-A Sep"),
+        )
+        .unwrap();
+        append(dir.path(), Code::Resumed, &[]).unwrap();
+        let codes: Vec<Code> = read(dir.path()).iter().map(|step| step.code).collect();
         assert_eq!(codes, [Code::PdfMade, Code::Resumed]);
-        fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
     fn a_written_line_reads_back_and_names_its_fields() {
-        let dir =
-            std::env::temp_dir().join(format!("packing-progress-back-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
+        let dir = TempDir::new("progress-back");
         let [cc, aa, bb] = ['c', 'a', 'b'].map(|c| c.to_string().repeat(64));
-        append(&dir, Code::OperationWritten, &[&cc]).unwrap();
-        append(&dir, Code::PdfChecked, &[&aa, "1-A Sepatu x2.pdf"]).unwrap();
-        append(&dir, Code::PdfChecked, &[&bb, "1-A Sepatu x2.pdf"]).unwrap();
-        let steps = read(&dir);
+        append(dir.path(), Code::OperationWritten, &[&cc]).unwrap();
+        append(dir.path(), Code::PdfChecked, &[&aa, "1-A Sepatu x2.pdf"]).unwrap();
+        append(dir.path(), Code::PdfChecked, &[&bb, "1-A Sepatu x2.pdf"]).unwrap();
+        let steps = read(dir.path());
         assert!(names_operation(&steps, &cc));
         assert!(!names_operation(&steps, &aa));
         assert_eq!(checked_hash(&steps, "1-A Sepatu x2.pdf"), Some(bb.as_str()));
@@ -227,6 +224,5 @@ mod tests {
         for (code, word, _) in CODES {
             assert_eq!(Code::parse(word), Some(code));
         }
-        fs::remove_dir_all(&dir).unwrap();
     }
 }

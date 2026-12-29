@@ -146,10 +146,7 @@ mod tests {
     /// and the wrong printed total warned.
     #[test]
     fn the_fixture_dumps_as_its_answer() {
-        let Some(vendor) = vendor_dir() else {
-            eprintln!("skipped: pdfium.dll not downloaded (tools/get-pdfium.sh)");
-            return;
-        };
+        let vendor = vendor_dir();
         let _guard = testkit::pdfium_lock();
         let worker = PdfWorker::spawn(vendor).expect("spawn worker");
         let text = dump_json(&worker, &[testdata("labels-slip.pdf")]).expect("dump");

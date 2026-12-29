@@ -1,8 +1,6 @@
 //! The batch steps on the repeat fixture (an order printed twice in a row, an order in both
 //! inputs): read → plan → save → verify → reopen, a second read of the same files, revert, the
 //! marks, amend, a finding that stops the save until *Save anyway*, restore and the shop prompt.
-//!
-//! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
 
 use std::fs;
 use std::path::PathBuf;
@@ -51,21 +49,20 @@ struct Day {
     _data: TempDir,
 }
 
-fn day(tag: &str) -> Option<Day> {
-    let vendor = vendor_dir()?;
+fn day(tag: &str) -> Day {
     let guard = testkit::pdfium_lock();
     let data = TempDir::new(tag);
     let folder = DateFolder::new(data.path(), date(2026, 10, 8));
     let files = open_date(&folder).unwrap().files;
-    Some(Day {
+    Day {
         files,
         folder,
         workflows: load_bundled(),
         accounts: shop_accounts(&["Toko Contoh", "Toko Lain"]),
-        worker: PdfWorker::spawn(vendor).unwrap(),
+        worker: PdfWorker::spawn(vendor_dir()).unwrap(),
         _guard: guard,
         _data: data,
-    })
+    }
 }
 
 impl Day {
@@ -126,15 +123,9 @@ fn saved(outcome: SaveOutcome) -> Saved {
     }
 }
 
-fn skipped() {
-    eprintln!("skipped: pdfium.dll not downloaded (tools/get-pdfium.sh)");
-}
-
 #[test]
 fn a_batch_is_saved_into_the_dates_files_and_opens_again() {
-    let Some(mut day) = day("batch-save") else {
-        return skipped();
-    };
+    let mut day = day("batch-save");
     let draft = day.read_inputs().unwrap();
     let saved = saved(day.save(&draft, false));
     assert!(saved.after_commit.is_empty(), "{:?}", saved.after_commit);
@@ -167,9 +158,7 @@ fn a_batch_is_saved_into_the_dates_files_and_opens_again() {
 
 #[test]
 fn saved_orders_are_left_out_until_the_batch_is_reverted() {
-    let Some(mut day) = day("batch-revert") else {
-        return skipped();
-    };
+    let mut day = day("batch-revert");
     let draft = day.read_inputs().unwrap();
     let first = saved(day.save(&draft, false)).record;
     let again = day.read_inputs().unwrap();
@@ -255,9 +244,7 @@ fn saved_orders_are_left_out_until_the_batch_is_reverted() {
 
 #[test]
 fn a_draft_saves_after_another_copys_batch_unless_that_batch_took_its_orders() {
-    let Some(mut day) = day("batch-two-copies") else {
-        return skipped();
-    };
+    let mut day = day("batch-two-copies");
     let mine = day.read_inputs().unwrap();
     let late = day.read_inputs().unwrap();
     let rule = day.workflows.sort_rule("default").unwrap().clone();
@@ -284,9 +271,7 @@ fn a_draft_saves_after_another_copys_batch_unless_that_batch_took_its_orders() {
 
 #[test]
 fn an_amend_saves_the_newest_batch_again_under_its_number() {
-    let Some(mut day) = day("batch-amend") else {
-        return skipped();
-    };
+    let mut day = day("batch-amend");
     let draft = day.read_inputs().unwrap();
     let first = saved(day.save(&draft, false)).record;
     set_printed(&mut day.files, first.batch, "Z", true).unwrap();
@@ -339,9 +324,7 @@ fn an_amend_saves_the_newest_batch_again_under_its_number() {
 
 #[test]
 fn a_finding_stops_the_save_until_save_anyway() {
-    let Some(mut day) = day("batch-finding") else {
-        return skipped();
-    };
+    let mut day = day("batch-finding");
     let mut draft = day.read_inputs().unwrap();
     // A shop listed under two accounts: the check names it.
     let mut twice = draft.accounts[0].clone();
@@ -380,9 +363,7 @@ fn a_finding_stops_the_save_until_save_anyway() {
 
 #[test]
 fn a_missing_output_is_restored() {
-    let Some(mut day) = day("batch-restore") else {
-        return skipped();
-    };
+    let mut day = day("batch-restore");
     let draft = day.read_inputs().unwrap();
     let record = saved(day.save(&draft, false)).record;
     let file = GROUP_FILE;
@@ -411,9 +392,7 @@ fn a_missing_output_is_restored() {
 
 #[test]
 fn a_shop_no_account_lists_waits_for_the_shop_prompt_and_no_sender_is_no_account() {
-    let Some(mut day) = day("batch-accounts") else {
-        return skipped();
-    };
+    let mut day = day("batch-accounts");
     day.accounts.truncate(1);
     let rule = day.workflows.sort_rule("default").unwrap().clone();
     let paths = [testdata(INPUTS[1]), testdata("labels-slip.pdf")];
@@ -477,9 +456,7 @@ fn a_shop_no_account_lists_waits_for_the_shop_prompt_and_no_sender_is_no_account
 
 #[test]
 fn a_summary_is_saved_where_chosen_and_one_in_the_date_folder_is_left_as_it_is() {
-    let Some(mut day) = day("batch-account-summary") else {
-        return skipped();
-    };
+    let mut day = day("batch-account-summary");
     let draft = day.read_inputs().unwrap();
     let first = saved(day.save(&draft, false)).record;
     let account = account_of_shop(first.orders[0].shop.as_deref(), &day.accounts).to_string();

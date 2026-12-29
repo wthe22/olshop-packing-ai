@@ -11,7 +11,7 @@ use testkit::testdata;
 use super::super::plan_view::choose_rule;
 use super::super::read::{Reading, read_into_draft};
 use super::super::views::PlanEdit;
-use super::{date, edit, read, read_with, save, skipped, started};
+use super::{date, edit, read, read_with, save, started};
 use crate::commands::batch::{amend_start, checked, sort_rules_of};
 use crate::settings;
 
@@ -35,9 +35,7 @@ name = \"Harian\"
 
 #[test]
 fn a_changed_plan_is_saved_as_custom_and_is_not_the_rule_used_last() {
-    let Some((program, state, _guard)) = started("app-custom") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-custom");
     let config = program.path().join("data").join(CONFIG_FILE);
     let text = fs::read_to_string(&config).unwrap();
     fs::write(&config, format!("{text}{SECOND_RULE}")).unwrap();
@@ -114,9 +112,7 @@ fn a_changed_plan_is_saved_as_custom_and_is_not_the_rule_used_last() {
 
 #[test]
 fn a_custom_batchs_amend_keeps_its_label_order_as_saved() {
-    let Some((program, state, _guard)) = started("app-label-order") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-label-order");
     let config = program.path().join("data").join(CONFIG_FILE);
     let text = fs::read_to_string(&config).unwrap();
     let by_name = "order_by = [\"name desc\"]";
@@ -164,9 +160,7 @@ fn name_desc() -> SortKey {
 
 #[test]
 fn a_file_that_cannot_be_read_stops_the_read_and_keeps_the_read_that_stood() {
-    let Some((program, state, _guard)) = started("app-stop") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-stop");
     read(&state);
     let broken = program.path().join("broken.pdf");
     fs::write(&broken, b"not a PDF").unwrap();
@@ -217,9 +211,7 @@ fn a_file_that_cannot_be_read_stops_the_read_and_keeps_the_read_that_stood() {
 
 #[test]
 fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
-    let Some((program, state, _guard)) = started("app-rules-fault") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-rules-fault");
     let parser = program.path().join("data").join("parser.toml");
     let text = fs::read_to_string(&parser)
         .unwrap_or_else(|_| packing_engine::workflows::BUNDLED_PARSER.to_string());
@@ -255,9 +247,7 @@ fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
 
 #[test]
 fn a_parser_of_1_x_that_cannot_be_converted_stops_the_read() {
-    let Some((program, state, _guard)) = started("app-rules-older") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-rules-older");
     let parser = program.path().join("data").join("parser.toml");
     fs::write(
         &parser,
@@ -287,9 +277,7 @@ fn a_parser_of_1_x_that_cannot_be_converted_stops_the_read() {
 
 #[test]
 fn a_file_printed_again_holds_only_orders_another_file_holds() {
-    let Some((_program, state, _guard)) = started("app-reprint") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-reprint");
     let first = testdata("labels-repeat-1.pdf");
     let second = testdata("labels-repeat-2.pdf");
     let reprint = testdata("labels-reprint.pdf");

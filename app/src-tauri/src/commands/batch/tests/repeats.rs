@@ -7,7 +7,7 @@ use testkit::testdata;
 use super::super::picked;
 use super::super::read::{Reading, read_into_draft};
 use super::super::repeats::Pick;
-use super::{date, day, inputs, read, save, skipped, started};
+use super::{date, day, inputs, read, save, started};
 
 fn pick(order: &str, copy: Value) -> Pick {
     serde_json::from_value(json!({ "order_id": order, "copy": copy })).unwrap()
@@ -15,9 +15,7 @@ fn pick(order: &str, copy: Value) -> Pick {
 
 #[test]
 fn a_repeat_keeps_its_first_copy_until_another_is_picked_and_the_batch_saves() {
-    let Some((_program, state, _guard)) = started("app-repeats") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-repeats");
     let first = serde_json::to_value(read(&state)).unwrap();
     let repeats: Vec<(&Value, &Value, &Value, &Value)> = first["repeats"]
         .as_array()
@@ -90,9 +88,7 @@ fn a_repeat_keeps_its_first_copy_until_another_is_picked_and_the_batch_saves() {
 
 #[test]
 fn an_order_printed_again_otherwise_is_named_with_each_copys_courier() {
-    let Some((_program, state, _guard)) = started("app-changed") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-changed");
     let mut paths = inputs();
     paths.push(testdata("labels-changed.pdf"));
     let reading = Reading {
@@ -126,9 +122,7 @@ fn an_order_printed_again_otherwise_is_named_with_each_copys_courier() {
 
 #[test]
 fn a_repeat_left_out_saves_with_none_of_its_copies() {
-    let Some((_program, state, _guard)) = started("app-repeats-none") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-repeats-none");
     read(&state);
     let resolved = picked(&state, &pick("580000000000000102", Value::Null)).unwrap();
     let resolved = serde_json::to_value(resolved).unwrap();

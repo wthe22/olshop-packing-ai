@@ -6,10 +6,7 @@ use testkit::{testdata, vendor_dir};
 
 #[test]
 fn worker_runs_tasks_with_the_bound_library() {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let vendor = vendor_dir();
     let _guard = testkit::pdfium_lock();
     let worker = PdfWorker::spawn(vendor).expect("spawn worker");
 

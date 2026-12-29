@@ -2,8 +2,6 @@
 //! chain, its group PDF and summary PDF written by `packing-pdf`, its files staged by `packing-store`. Written
 //! right, the set passes; with a page doubled, a page missing, two pages swapped or a foreign page,
 //! the verifier says so. Each case fails when its check is removed.
-//!
-//! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -155,18 +153,17 @@ fn verify(pdfium: &Pdfium, tag: &str, change: impl Fn(&mut Vec<(usize, usize)>))
     })
 }
 
-fn bind() -> Option<(Pdfium, testkit::PdfiumGuard)> {
-    let vendor = vendor_dir()?;
+fn bind() -> (Pdfium, testkit::PdfiumGuard) {
     let guard = testkit::pdfium_lock();
-    Some((packing_pdf::bind(&vendor).expect("bind pdfium"), guard))
+    (
+        packing_pdf::bind(&vendor_dir()).expect("bind pdfium"),
+        guard,
+    )
 }
 
 #[test]
 fn outputs_pdfium_wrote_are_checked_page_by_page() {
-    let Some((pdfium, _guard)) = bind() else {
-        eprintln!("skipped: pdfium.dll not downloaded (tools/get-pdfium.sh)");
-        return;
-    };
+    let (pdfium, _guard) = bind();
     let right = verify(&pdfium, "verify-right", |_| {});
     assert!(
         right.is_clean(),

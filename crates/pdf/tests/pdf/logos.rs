@@ -83,10 +83,7 @@ fn band_pdf() -> Vec<u8> {
 
 #[test]
 fn only_the_header_band_images_of_a_page_are_collected() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let path = common::temp_path("band-logos");
     std::fs::write(&path, band_pdf()).expect("write the probe pdf");
     let document = pdfium.load_pdf_from_file(&path, None).expect("load");
@@ -115,10 +112,7 @@ fn only_the_header_band_images_of_a_page_are_collected() {
 
 #[test]
 fn a_page_without_images_has_no_logos() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     // The fixtures carry text only.
     let path = testdata("labels-slip.pdf");
     let document = pdfium.load_pdf_from_file(&path, None).expect("load");
@@ -152,10 +146,7 @@ fn masked_image(width: u32, height: u32) -> DynamicImage {
 
 #[test]
 fn a_masked_logo_keeps_one_appearance_hash_across_a_re_raster() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let path = common::temp_path("masked-logos");
     let mut document = pdfium.create_new_pdf().expect("new pdf");
     for (width, height) in [(680u32, 156u32), (683, 157)] {
@@ -212,10 +203,7 @@ fn a_masked_logo_keeps_one_appearance_hash_across_a_re_raster() {
 
 #[test]
 fn the_prompt_picture_is_the_band_image_of_the_page() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let path = common::temp_path("picture");
     std::fs::write(&path, band_pdf()).expect("write the probe pdf");
     let document = pdfium.load_pdf_from_file(&path, None).expect("load");
@@ -248,10 +236,7 @@ fn the_prompt_picture_is_the_band_image_of_the_page() {
 
 #[test]
 fn the_page_the_prompt_shows_boxes_the_logo_it_asks_about() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let path = common::temp_path("marked-page");
     std::fs::write(&path, band_pdf()).expect("write the probe pdf");
     let file = read::open(&pdfium, &path).expect("open");
@@ -280,10 +265,7 @@ fn the_page_the_prompt_shows_boxes_the_logo_it_asks_about() {
 
 #[test]
 fn a_masked_picture_is_the_wordmark_on_white_and_capped() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let path = common::temp_path("masked-picture");
     let mut document = pdfium.create_new_pdf().expect("new pdf");
     let image = masked_image(680, 156);
@@ -331,10 +313,7 @@ fn a_masked_picture_is_the_wordmark_on_white_and_capped() {
 /// the saved PDFs copy these pages. The appearance is therefore rendered on a scratch copy.
 #[test]
 fn reading_a_page_twice_gives_the_same_logos_and_keeps_the_document() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let path = common::temp_path("reread-logos");
     let mut document = pdfium.create_new_pdf().expect("new pdf");
     let mut page = document

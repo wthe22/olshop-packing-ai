@@ -32,10 +32,14 @@ pub fn written_by_3_2(dir: &Path) {
     }
 }
 
-/// The pinned `pdfium.dll` directory, or `None` when it has not been downloaded.
-pub fn vendor_dir() -> Option<PathBuf> {
+/// The folder of the pinned `pdfium.dll`; a test that needs it fails without it, never passes unrun.
+pub fn vendor_dir() -> PathBuf {
     let vendor = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../vendor");
-    vendor.join("pdfium.dll").exists().then_some(vendor)
+    assert!(
+        vendor.join("pdfium.dll").exists(),
+        "PDFium is missing in vendor/: bash tools/get-pdfium.sh"
+    );
+    vendor
 }
 
 /// The rules the program carries: the couriers, their clues and the sort rule `default`.

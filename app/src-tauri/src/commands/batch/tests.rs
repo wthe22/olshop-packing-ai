@@ -2,8 +2,6 @@
 //! screen to a second copy of the app, and writes its day summary; Printed, amend and revert through the commands; the plan's
 //! edits for this batch; the sort rule preselected and *used in batch n*; the logo prompt's answers;
 //! the shop prompt; restore and the panel. Search is [`search`], the summary of several dates [`range`].
-//!
-//! Skipped with a message when `pdfium.dll` has not been downloaded (tools/get-pdfium.sh).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -14,7 +12,7 @@ use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::orders::{LogoAnswer, UnseenLogo};
 use packing_engine::workflows::{CONFIG_FILE, PARSER_FILE};
 use serde_json::{Value, json};
-use testkit::{PdfiumGuard, TempDir, testdata, vendor_dir};
+use testkit::{PdfiumGuard, TempDir, testdata};
 
 use super::logo::{answer_logo, draw_new_pictures, read_pictures};
 use super::read::{Reading, read_into_draft};
@@ -36,8 +34,7 @@ const GROUP_FILE: &str = "1-Z Lainnya x4.pdf";
 
 /// A program folder whose first start chose its `data` folder, with an account for each shop of the
 /// repeat fixture; the guard keeps this test the only one using PDFium.
-fn started(tag: &str) -> Option<(TempDir, AppState, PdfiumGuard)> {
-    vendor_dir()?;
+fn started(tag: &str) -> (TempDir, AppState, PdfiumGuard) {
     let guard = testkit::pdfium_lock();
     let program = TempDir::new(tag);
     let state = AppState::new(program.path().to_path_buf());
@@ -52,7 +49,7 @@ fn started(tag: &str) -> Option<(TempDir, AppState, PdfiumGuard)> {
     })
     .unwrap();
     overview(&state, DAY).unwrap();
-    Some((program, state, guard))
+    (program, state, guard)
 }
 
 fn account(name: &str, shops: &[&str]) -> Account {
@@ -98,15 +95,9 @@ fn day(state: &AppState) -> Value {
     serde_json::to_value(overview(state, DAY).unwrap()).unwrap()
 }
 
-fn skipped() {
-    eprintln!("skipped: pdfium.dll not downloaded (tools/get-pdfium.sh)");
-}
-
 #[test]
 fn a_saved_batch_shows_the_same_day_after_a_restart() {
-    let Some((program, state, guard)) = started("app-save") else {
-        return skipped();
-    };
+    let (program, state, guard) = started("app-save");
     assert_eq!(day(&state)["batches"], Value::Array(Vec::new()));
     let read = read(&state);
     assert_eq!((read.orders, read.already_saved, read.files), (4, 0, 2));
@@ -195,9 +186,7 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
 
 #[test]
 fn sent_printed_amend_and_revert_commit_the_date() {
-    let Some((_program, state, _guard)) = started("app-amend") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-amend");
     read(&state);
     save(&state);
     let z = (BatchId::new(1), "Z");
@@ -272,9 +261,7 @@ fn edit(state: &AppState, edits: &[PlanEdit]) -> Result<PlanView, String> {
 
 #[test]
 fn a_group_unticked_changes_this_batch_only() {
-    let Some((_program, state, _guard)) = started("app-plan") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-plan");
     read(&state);
     let unticked = edit(
         &state,
@@ -312,9 +299,7 @@ fn a_group_unticked_changes_this_batch_only() {
 
 #[test]
 fn the_newest_batchs_rule_is_preselected_and_its_files_are_used_in_it() {
-    let Some((program, state, _guard)) = started("app-rules") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-rules");
     let second = "
 [[sort_rules]]
 name = \"default\"
@@ -401,9 +386,7 @@ name = \"Harian\"
 
 #[test]
 fn a_logo_an_answer_brings_up_gets_its_pictures_and_those_drawn_stay() {
-    let Some((_program, state, _guard)) = started("app-logo-new") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-logo-new");
     read(&state);
     let unseen = |hash: &str| UnseenLogo {
         hash: hash.into(),
@@ -434,9 +417,7 @@ fn a_logo_an_answer_brings_up_gets_its_pictures_and_those_drawn_stay() {
 
 #[test]
 fn a_logo_answer_is_remembered_in_the_rules_and_i_dont_know_writes_nothing() {
-    let Some((program, state, _guard)) = started("app-logo") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-logo");
     read(&state);
     let unseen = |hash: &str| UnseenLogo {
         hash: hash.into(),
@@ -517,9 +498,7 @@ fn a_logo_answer_is_remembered_in_the_rules_and_i_dont_know_writes_nothing() {
 
 #[test]
 fn open_writes_a_deleted_group_pdf_again_from_the_dates_files() {
-    let Some((program, state, _guard)) = started("app-open") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-open");
     read(&state);
     save(&state);
     let output = program.path().join("data").join(DAY);
@@ -555,9 +534,7 @@ fn open_writes_a_deleted_group_pdf_again_from_the_dates_files() {
 
 #[test]
 fn the_panel_lists_the_dates_with_the_orders_of_the_months_shown() {
-    let Some((program, state, _guard)) = started("app-panel") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-panel");
     read(&state);
     save(&state);
     state.summaries().reset(program.path().join("data"));
@@ -604,9 +581,7 @@ fn the_panel_lists_the_dates_with_the_orders_of_the_months_shown() {
 
 #[test]
 fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
-    let Some((program, state, _guard)) = started("app-rules") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-rules");
     read(&state);
     let groups = |groups: Value| -> RuleCardInput {
         let order = serde_json::json!([
@@ -697,9 +672,7 @@ mod summary;
 
 #[test]
 fn a_deleted_pages_csv_stops_every_change_and_fix_writes_what_the_labels_give() {
-    let Some((program, state, _guard)) = started("app-fix") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-fix");
     read(&state);
     save(&state);
     let csv = program.path().join("data").join(DAY).join("pages.csv");
@@ -754,9 +727,7 @@ mod check_data;
 
 #[test]
 fn another_data_folder_takes_no_batch_prepared_in_the_one_before() {
-    let Some((program, state, _guard)) = started("app-batch-other-folder") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-batch-other-folder");
     read(&state);
     use_folder(&state, &program.path().join("data")).unwrap();
     assert!(state.with_draft(|_| Ok(())).is_ok(), "the folder in use");

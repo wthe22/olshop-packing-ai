@@ -7,10 +7,7 @@ use testkit::testdata;
 
 #[test]
 fn copies_pages_unchanged() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let source = testdata("labels-slip.pdf");
     let files = read::open_all(&pdfium, std::slice::from_ref(&source)).expect("open source");
     assert_eq!(files[0].pages, 24);
@@ -41,10 +38,7 @@ fn copies_pages_unchanged() {
 
 #[test]
 fn keeps_any_page_order_and_shares_resources() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let source = testdata("labels-slip.pdf");
     let files =
         read::open_all(&pdfium, &[source.clone(), source.clone()]).expect("open sources twice");
@@ -79,10 +73,7 @@ fn keeps_any_page_order_and_shares_resources() {
 
 #[test]
 fn copies_pages_into_memory() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let source = testdata("labels-slip.pdf");
     let files = read::open_all(&pdfium, &[source]).expect("open source");
     let bytes = write::copy_pages_to_bytes(&pdfium, &files[0], &[6, 8]).expect("copy");

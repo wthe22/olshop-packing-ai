@@ -7,9 +7,7 @@ const OTHER: &str = "2026-10-01";
 
 #[test]
 fn a_file_is_looked_up_in_the_date_on_screen() {
-    let Some((_program, state, _guard)) = started("app-other-date") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-other-date");
     read(&state);
     save(&state);
     overview(&state, OTHER).unwrap();

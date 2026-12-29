@@ -35,9 +35,7 @@ fn orders(state: &AppState) -> Vec<String> {
 
 #[test]
 fn a_batchs_reminders_show_on_sort_then_on_the_day() {
-    let Some((_program, state, _guard)) = started("app-reminders") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-reminders");
     assert_eq!(read_input(&state, 1), json!([]), "no reminder");
     let second = orders(&state);
     read_input(&state, 0);

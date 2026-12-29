@@ -15,7 +15,7 @@ use super::super::read::{Reading, read_into_draft};
 use super::super::repeats::Pick;
 use super::super::take_off::take_off;
 use super::super::views::ReadResult;
-use super::{date, skipped, started};
+use super::{date, started};
 
 fn read_files(
     state: &crate::AppState,
@@ -50,9 +50,7 @@ fn no_tracking_id(read: &ReadResult) -> Value {
 
 #[test]
 fn a_read_again_reads_the_files_with_problems_first_and_keeps_what_was_given() {
-    let Some((_program, state, _guard)) = started("app-again") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-again");
     let plain = testdata("labels-plain.pdf");
     let problems = testdata("labels-problems.pdf");
     let first = read_files(&state, vec![plain.clone(), problems.clone()], Vec::new());
@@ -96,9 +94,7 @@ fn a_read_again_reads_the_files_with_problems_first_and_keeps_what_was_given() {
 
 #[test]
 fn a_file_taken_off_takes_its_pages_and_the_values_given_on_them_out_of_the_batch() {
-    let Some((_program, state, _guard)) = started("app-take-off") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-take-off");
     let plain = testdata("labels-plain.pdf");
     let problems = testdata("labels-problems.pdf");
     read_files(&state, vec![plain.clone(), problems.clone()], Vec::new());
@@ -147,9 +143,7 @@ fn repeats(read: &ReadResult) -> Vec<(String, Vec<Value>, Value, Value)> {
 
 #[test]
 fn a_copy_picked_stays_until_its_file_is_taken_off_and_the_copy_kept_moves_on() {
-    let Some((_program, state, _guard)) = started("app-take-off-copies") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-take-off-copies");
     let one = testdata("labels-repeat-1.pdf");
     let two = testdata("labels-repeat-2.pdf");
     let changed = testdata("labels-changed.pdf");
@@ -209,9 +203,7 @@ fn a_copy_picked_stays_until_its_file_is_taken_off_and_the_copy_kept_moves_on() 
 
 #[test]
 fn another_date_opens_while_a_read_runs_and_a_batch_let_go_meanwhile_stays_gone() {
-    let Some((_program, state, _guard)) = started("app-read-let-go") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-read-let-go");
     let paths = ["labels-plain.pdf", "labels-problems.pdf"]
         .map(testdata)
         .to_vec();

@@ -152,10 +152,7 @@ fn an_accounts_summary_has_no_accounts_part_and_no_date_has_none() {
 
 #[test]
 fn the_pdf_lists_the_dates_then_the_items_then_the_order_contents_from_new_pages() {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let vendor = vendor_dir();
     let _guard = testkit::pdfium_lock();
     let pdfium = crate::bind(&vendor).expect("bind pdfium");
     let dir = TempDir::new("range-summary");

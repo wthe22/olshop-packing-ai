@@ -20,9 +20,7 @@ use super::*;
 
 #[test]
 fn a_range_counts_its_dates_and_its_pdf_is_saved_where_chosen() {
-    let Some(mut day) = day("batch-range") else {
-        return skipped();
-    };
+    let mut day = day("batch-range");
     let draft = day.read_inputs().unwrap();
     let record = saved(day.save(&draft, false)).record;
     let data_dir = day.folder.dir().parent().unwrap().to_path_buf();

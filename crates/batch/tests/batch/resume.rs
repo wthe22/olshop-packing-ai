@@ -76,9 +76,7 @@ fn resume_of(day: &Day, name: &str) -> Resumed {
 
 #[test]
 fn a_change_left_unfinished_is_resumed_from_its_operation() {
-    let Some(mut day) = day("resume-make-again") else {
-        return skipped();
-    };
+    let mut day = day("resume-make-again");
     let name = left_make_again(&mut day, |_| {});
     match resume_of(&day, &name) {
         Resumed::Done {
@@ -95,9 +93,7 @@ fn a_change_left_unfinished_is_resumed_from_its_operation() {
 
 #[test]
 fn a_resume_whose_check_finds_something_waits_and_is_discarded() {
-    let Some(mut day) = day("resume-findings") else {
-        return skipped();
-    };
+    let mut day = day("resume-findings");
     let name = left_make_again(&mut day, |pages| {
         pages.pop();
     });

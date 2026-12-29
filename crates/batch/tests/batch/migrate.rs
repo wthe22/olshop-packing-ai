@@ -40,9 +40,7 @@ impl Day {
 
 #[test]
 fn a_date_whose_inputs_are_gone_is_migrated_from_its_files_alone() {
-    let Some(day) = day("batch-migrate-files") else {
-        return skipped();
-    };
+    let day = day("batch-migrate-files");
     let folder = written_by_3_2(day.folder.data_dir());
     let before = read_older(&folder).unwrap();
     day.migrate(folder.date()).unwrap();
@@ -55,9 +53,7 @@ fn a_date_whose_inputs_are_gone_is_migrated_from_its_files_alone() {
 
 #[test]
 fn a_date_whose_input_is_another_file_is_left_with_its_name_and_nothing_changes() {
-    let Some(day) = day("batch-migrate-other-input") else {
-        return skipped();
-    };
+    let day = day("batch-migrate-other-input");
     let folder = written_by_3_2(day.folder.data_dir());
     let older = read_older(&folder).unwrap();
     let input = &older.live[&BatchId::FIRST].saved.inputs[0];

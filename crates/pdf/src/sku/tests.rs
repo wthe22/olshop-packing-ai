@@ -14,14 +14,10 @@ struct Drawn {
     bottom: f32,
 }
 
-/// The texts of the one page `part` is written on, with or without shares; none without PDFium.
-fn written(tag: &str, part: Part, shares: bool) -> Option<Vec<Drawn>> {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return None;
-    };
+/// The texts of the one page `part` is written on, with or without shares.
+fn written(tag: &str, part: Part, shares: bool) -> Vec<Drawn> {
     let _guard = testkit::pdfium_lock();
-    let pdfium = crate::bind(&vendor).expect("bind pdfium");
+    let pdfium = crate::bind(&vendor_dir()).expect("bind pdfium");
     let dir = TempDir::new(tag);
     let path = dir.path().join("sku.pdf");
     let view = SummaryView {
@@ -35,7 +31,7 @@ fn written(tag: &str, part: Part, shares: bool) -> Option<Vec<Drawn>> {
     let doc = pdfium.load_pdf_from_file(&path, None).expect("open it");
     assert_eq!(doc.pages().len(), 1);
     let page = doc.pages().get(0).expect("its page");
-    Some(texts(&page))
+    texts(&page)
 }
 
 fn texts(page: &PdfPage<'_>) -> Vec<Drawn> {
@@ -106,9 +102,7 @@ fn the_pick_list_has_a_column_of_skus() {
         heading: PICKS_HEADING.into(),
         rows,
     };
-    let Some(page) = written("sku-picks", part, false) else {
-        return;
-    };
+    let page = written("sku-picks", part, false);
     let head = at(&page, "SKU");
     for sku in ["SELL-SPI-0123456789-HH", "SELL-TAS-01"] {
         let drawn = at(&page, sku);
@@ -137,9 +131,7 @@ fn an_order_content_has_its_items_skus_beside_them() {
             ItemLine::new("Spion Beat", "honda", Some(long), 1),
             ItemLine::new("Tas Motor", "", Some("SELL-TAS-01"), 2),
         ];
-        let Some(page) = written("sku-contents", contents(items), shares) else {
-            return;
-        };
+        let page = written("sku-contents", contents(items), shares);
         let (first, second) = (at(&page, &long[..22]), at(&page, &long[22..]));
         assert_eq!(
             (&first.text[..], &second.text[..]),

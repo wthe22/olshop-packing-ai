@@ -20,14 +20,13 @@ impl Deref for Bound {
     }
 }
 
-/// Bind PDFium, or `None` when the DLL is missing (the tests then skip).
-pub fn bind() -> Option<Bound> {
-    let dir = vendor_dir()?;
+/// PDFium bound, for this test alone while it runs.
+pub fn bind() -> Bound {
     let lock = testkit::pdfium_lock();
-    Some(Bound {
-        pdfium: packing_pdf::bind(&dir).expect("bind pdfium"),
+    Bound {
+        pdfium: packing_pdf::bind(&vendor_dir()).expect("bind pdfium"),
         _lock: lock,
-    })
+    }
 }
 
 /// A unique path under the system temp directory, for written test output.

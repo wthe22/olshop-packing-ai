@@ -31,10 +31,7 @@ fn input(pdf: u8, filename: &str, pages: u16) -> InputPdf {
 
 #[test]
 fn the_repeat_fixture_reads_plans_and_records_as_its_answer() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let answer: Value =
         serde_json::from_str(&std::fs::read_to_string(testdata("expected-repeat.json")).unwrap())
             .unwrap();

@@ -17,7 +17,7 @@ use super::super::questions::{
 };
 use super::super::read::{Reading, read_into_draft};
 use super::super::views::ReadResult;
-use super::{date, skipped, started};
+use super::{date, started};
 
 fn problems(state: &crate::AppState) -> ReadResult {
     let reading = Reading {
@@ -49,9 +49,7 @@ fn summary(read: &ReadResult) -> Vec<(String, u64)> {
 
 #[test]
 fn every_page_the_reader_cannot_place_is_reported_and_asked_about() {
-    let Some((_program, state, _guard)) = started("app-questions") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-questions");
     let read = problems(&state);
     assert_eq!(read.orders, 6, "the labels it can place are read");
     let kinds = |pairs: &[(&str, u64)]| -> Vec<(String, u64)> {
@@ -126,9 +124,7 @@ fn every_page_the_reader_cannot_place_is_reported_and_asked_about() {
 
 #[test]
 fn a_tracking_id_question_names_the_courier_its_logo_says_when_the_id_fits_none() {
-    let Some((program, state, _guard)) = started("app-questions-logo") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-questions-logo");
     // J&T's labels still print its mark, but their IDs no longer fit its form.
     let file = program.path().join("data").join(PARSER_FILE);
     let rules = fs::read_to_string(&file).unwrap();
@@ -172,9 +168,7 @@ fn a_tracking_id_question_names_the_courier_its_logo_says_when_the_id_fits_none(
 
 #[test]
 fn a_form_read_after_words_is_saved_only_when_it_reads_the_label_it_was_made_on() {
-    let Some((program, state, _guard)) = started("app-questions-after") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-questions-after");
     let read = problems(&state);
     let asked = json_of(&read.questions);
     let at: PageView = serde_json::from_value(asked["order_ids"][0]["at"].clone()).unwrap();

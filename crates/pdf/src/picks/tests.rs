@@ -20,14 +20,10 @@ struct Drawn {
     left: f32,
 }
 
-/// Each page's texts of `picks` written as a summary's pick pages; none without PDFium.
-fn written(tag: &str, picks: Vec<Pick>) -> Option<Vec<Vec<Drawn>>> {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return None;
-    };
+/// Each page's texts of `picks` written as a summary's pick pages.
+fn written(tag: &str, picks: Vec<Pick>) -> Vec<Vec<Drawn>> {
     let _guard = testkit::pdfium_lock();
-    let pdfium = crate::bind(&vendor).expect("bind pdfium");
+    let pdfium = crate::bind(&vendor_dir()).expect("bind pdfium");
     let dir = TempDir::new(tag);
     let path = dir.path().join("picks.pdf");
     let view = SummaryView {
@@ -42,8 +38,7 @@ fn written(tag: &str, picks: Vec<Pick>) -> Option<Vec<Vec<Drawn>>> {
     };
     write_view(&pdfium, &path, &view, "09:12").expect("write the picks");
     let doc = pdfium.load_pdf_from_file(&path, None).expect("open it");
-    let pages = doc
-        .pages()
+    doc.pages()
         .iter()
         .map(|page| {
             page.objects()
@@ -55,8 +50,7 @@ fn written(tag: &str, picks: Vec<Pick>) -> Option<Vec<Vec<Drawn>>> {
                 })
                 .collect()
         })
-        .collect();
-    Some(pages)
+        .collect()
 }
 
 fn count(page: &[Drawn], text: &str) -> usize {
@@ -76,7 +70,7 @@ fn left_of(page: &[Drawn], text: &str) -> f32 {
 /// of one pick.
 #[test]
 fn every_row_names_its_item_its_variation_in_a_column() {
-    let Some(pages) = written(
+    let pages = written(
         "picks-one-table",
         vec![
             pick(1, "Sepatu Standar Samping Motor", ""),
@@ -85,9 +79,7 @@ fn every_row_names_its_item_its_variation_in_a_column() {
             pick(12, "Spion Beat", ""),
             pick(4, "Tas Motor", "hitam"),
         ],
-    ) else {
-        return;
-    };
+    );
     assert_eq!(pages.len(), 1);
     let page = &pages[0];
     for head in ["Units", "Item", "Variant", "Spion Beat", "1,234"] {
@@ -134,9 +126,7 @@ fn a_row_that_does_not_fit_starts_on_the_next_page() {
             pick(n, &name, &format!("varian {n:02}"))
         })
         .collect();
-    let Some(pages) = written("picks-next-page", picks) else {
-        return;
-    };
+    let pages = written("picks-next-page", picks);
     assert!(pages.len() > 1, "{} pages", pages.len());
     for n in 1..=40 {
         let holding: Vec<usize> = pages

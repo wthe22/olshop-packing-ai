@@ -10,7 +10,7 @@ use packing_pdf::summary_order::SummaryOrder;
 use packing_pdf::summary_view::Part;
 use testkit::TempDir;
 
-use super::{DAY, read, save, skipped, started};
+use super::{DAY, read, save, started};
 use crate::AppState;
 use crate::commands::range::{RangeChoice, cancel, close, read_view, save_pdf, summary_of};
 use crate::commands::search::DateRange;
@@ -27,9 +27,7 @@ fn choice(range: Option<(&str, &str)>, account: Option<&str>) -> RangeChoice {
 
 #[test]
 fn a_summary_of_several_dates_is_read_once_while_the_page_is_open() {
-    let Some((program, state, _guard)) = started("app-range") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-range");
     read(&state);
     save(&state);
     let mut told = Vec::new();
@@ -97,9 +95,7 @@ fn a_new_reading_stops_the_one_before_and_cancel_stops_the_last() {
 
 #[test]
 fn a_summary_of_several_dates_is_saved_where_chosen_and_nowhere_else() {
-    let Some((program, state, _guard)) = started("app-range-save") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-range-save");
     read(&state);
     save(&state);
     let output = program.path().join("data").join(DAY);

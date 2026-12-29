@@ -19,10 +19,7 @@ use testkit::{shop_accounts, testdata};
 
 #[test]
 fn the_fixture_reads_into_one_copy_per_order_as_its_answer() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let workflows = load_bundled();
     let path = testdata("labels-slip.pdf");
     let pages = read::read_all(
@@ -105,10 +102,7 @@ fn the_fixture_reads_into_one_copy_per_order_as_its_answer() {
 
 #[test]
 fn the_plain_fixture_stops_with_no_slip() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let workflows = load_bundled();
     let path = testdata("labels-plain.pdf");
     let pages = read::read_all(
@@ -127,10 +121,7 @@ fn the_plain_fixture_stops_with_no_slip() {
 
 #[test]
 fn the_repeat_inputs_ask_about_the_shop_no_account_lists() {
-    let Some(pdfium) = common::bind() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let pdfium = common::bind();
     let workflows = load_bundled();
     let names = ["labels-repeat-1.pdf", "labels-repeat-2.pdf"];
     let paths: Vec<_> = names.iter().map(|name| testdata(name)).collect();

@@ -216,10 +216,7 @@ fn the_order_contents_are_the_days_most_orders_first_one_line_ones_before_mixed(
 
 #[test]
 fn the_batches_then_the_picks_then_the_order_contents_from_new_pages() {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let vendor = vendor_dir();
     let _guard = testkit::pdfium_lock();
     let pdfium = crate::bind(&vendor).expect("bind pdfium");
     let dir = TempDir::new("day-summary");
@@ -248,10 +245,7 @@ fn the_batches_then_the_picks_then_the_order_contents_from_new_pages() {
 
 #[test]
 fn an_accounts_day_summary_counts_its_orders_in_the_batches_that_hold_one() {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let vendor = vendor_dir();
     let _guard = testkit::pdfium_lock();
     let pdfium = crate::bind(&vendor).expect("bind pdfium");
     let dir = TempDir::new("day-summary-account");
@@ -310,10 +304,7 @@ fn an_accounts_day_summary_has_its_batches_then_the_picks_then_the_contents() {
 /// still say whose they are.
 #[test]
 fn a_batch_going_on_over_a_page_names_itself_in_the_bar_there() {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: run tools/get-pdfium.sh");
-        return;
-    };
+    let vendor = vendor_dir();
     let _guard = testkit::pdfium_lock();
     let pdfium = crate::bind(&vendor).expect("bind pdfium");
     let dir = TempDir::new("day-summary-long");

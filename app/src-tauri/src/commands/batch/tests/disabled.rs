@@ -7,7 +7,7 @@ use packing_engine::workflows::PARSER_FILE;
 use serde_json::Value;
 
 use super::super::disabled::{Asked, enable, try_disabled, use_disabled};
-use super::{read, skipped, started};
+use super::{read, started};
 
 /// The order IDs of the read's courier questions.
 fn unnamed(read: &Value) -> Vec<String> {
@@ -22,9 +22,7 @@ const NAMELESS: &str = "580000000000000103";
 
 #[test]
 fn a_disabled_profile_that_fits_is_used_for_the_batch_or_switched_on() {
-    let Some((program, state, _guard)) = started("app-disabled") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-disabled");
     let file = program.path().join("data").join(PARSER_FILE);
     let on = fs::read_to_string(&file).unwrap();
     let words = "keywords = [\"jet.co.id\"]\n";

@@ -48,9 +48,7 @@ fn committed(outcome: FixOutcome) {
 
 #[test]
 fn a_pages_csv_saved_by_excel_is_checked_as_it_is_and_fixed_back_the_same() {
-    let Some(mut day) = day("batch-fix-excel") else {
-        return skipped();
-    };
+    let mut day = day("batch-fix-excel");
     let draft = day.read_inputs().unwrap();
     saved(day.save(&draft, false));
     let before = day.texts();
@@ -71,9 +69,7 @@ fn a_pages_csv_saved_by_excel_is_checked_as_it_is_and_fixed_back_the_same() {
 
 #[test]
 fn a_record_file_missing_stops_it_and_writes_nothing() {
-    let Some(mut day) = day("batch-fix-missing") else {
-        return skipped();
-    };
+    let mut day = day("batch-fix-missing");
     let draft = day.read_inputs().unwrap();
     saved(day.save(&draft, false));
     fs::remove_file(day.folder.dir().join(PROBLEMS_TOML)).unwrap();
@@ -86,9 +82,7 @@ fn a_record_file_missing_stops_it_and_writes_nothing() {
 
 #[test]
 fn a_group_pdf_that_does_not_match_is_noted_on_its_batch_and_the_fix_goes_on() {
-    let Some(mut day) = day("batch-fix-group") else {
-        return skipped();
-    };
+    let mut day = day("batch-fix-group");
     let draft = day.read_inputs().unwrap();
     saved(day.save(&draft, false));
     fs::copy(testdata(INPUTS[0]), day.output(GROUP_FILE)).unwrap();
@@ -116,9 +110,7 @@ fn a_group_pdf_that_does_not_match_is_noted_on_its_batch_and_the_fix_goes_on() {
 
 #[test]
 fn a_deleted_group_pdf_is_not_looked_for() {
-    let Some(mut day) = day("batch-fix-no-group") else {
-        return skipped();
-    };
+    let mut day = day("batch-fix-no-group");
     let draft = day.read_inputs().unwrap();
     saved(day.save(&draft, false));
     fs::remove_file(day.output(GROUP_FILE)).unwrap();
@@ -131,9 +123,7 @@ fn a_deleted_group_pdf_is_not_looked_for() {
 
 #[test]
 fn check_names_what_differs_from_the_labels_and_fix_puts_it_right() {
-    let Some(mut day) = day("batch-fix-shop") else {
-        return skipped();
-    };
+    let mut day = day("batch-fix-shop");
     let draft = day.read_inputs().unwrap();
     saved(day.save(&draft, false));
     let csv = day.folder.dir().join(PAGES_CSV);
@@ -162,9 +152,7 @@ fn check_names_what_differs_from_the_labels_and_fix_puts_it_right() {
 
 #[test]
 fn a_fix_of_a_date_unchanged_writes_the_courier_problems_its_save_wrote() {
-    let Some(mut day) = day("batch-fix-couriers") else {
-        return skipped();
-    };
+    let mut day = day("batch-fix-couriers");
     let rule = day.workflows.sort_rule("default").unwrap().clone();
     let mut draft = (day.read(&[testdata("labels-problems.pdf")], &rule, None)).unwrap();
     // The owner picks SiCepat for 805, whose J&T site and 12-digit ID name two couriers.
@@ -222,9 +210,7 @@ fn a_fix_of_a_date_unchanged_writes_the_courier_problems_its_save_wrote() {
 
 #[test]
 fn an_input_that_is_gone_stops_it_with_its_name() {
-    let Some(mut day) = day("batch-fix-input") else {
-        return skipped();
-    };
+    let mut day = day("batch-fix-input");
     let draft = day.read_inputs().unwrap();
     let record = saved(day.save(&draft, false)).record;
     let input = &record.inputs[0];
@@ -243,9 +229,7 @@ fn an_input_that_is_gone_stops_it_with_its_name() {
 
 #[test]
 fn an_order_id_read_wrong_before_is_paired_by_its_page_and_put_right() {
-    let Some(mut day) = day("batch-fix-order-id") else {
-        return skipped();
-    };
+    let mut day = day("batch-fix-order-id");
     let draft = day.read_inputs().unwrap();
     saved(day.save(&draft, false));
     let csv = day.folder.dir().join(PAGES_CSV);

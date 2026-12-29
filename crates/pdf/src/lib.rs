@@ -93,19 +93,11 @@ impl From<PdfiumError> for PdfError {
 mod tests {
     use super::*;
     use pdfium_render::prelude::PdfPagePaperSize;
-
-    /// The pinned `pdfium.dll` directory, or `None` when it has not been downloaded.
-    pub(crate) fn vendor_dir() -> Option<PathBuf> {
-        let vendor = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../vendor");
-        vendor.join("pdfium.dll").exists().then_some(vendor)
-    }
+    use testkit::vendor_dir;
 
     #[test]
     fn binds_pdfium_and_adds_a_page() {
-        let Some(vendor) = vendor_dir() else {
-            eprintln!("skipped: run tools/get-pdfium.sh");
-            return;
-        };
+        let vendor = vendor_dir();
         let pdfium = bind(&vendor).expect("bind pdfium");
         let mut doc = pdfium.create_new_pdf().expect("create new pdf");
         doc.pages_mut()

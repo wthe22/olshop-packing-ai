@@ -27,9 +27,7 @@ pub(super) fn found(day: &Day) -> Vec<Option<Date>> {
 
 #[test]
 fn a_save_marks_them_and_an_amend_without_the_order_does_not_keep_it_found() {
-    let Some(mut day) = day("batch-reminders") else {
-        return skipped();
-    };
+    let mut day = day("batch-reminders");
     let draft = day.read_inputs().unwrap();
     let second_only = |record: &BatchSaved| {
         let second = record.inputs[1].pdf;

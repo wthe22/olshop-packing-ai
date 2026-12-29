@@ -4,9 +4,7 @@ use super::*;
 
 #[test]
 fn a_date_whose_shops_no_account_lists_is_still_checked() {
-    let Some((program, state, _guard)) = started("app-check-no-account") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-check-no-account");
     read(&state);
     save(&state);
     // Its shops in no account now: each order keeps its shop.
@@ -28,9 +26,7 @@ fn check_data_lists_an_unknown_logo_with_its_pictures() {
 
     use crate::commands::day::check::UnknownView;
 
-    let Some((_program, state, _guard)) = started("app-check-name") else {
-        return skipped();
-    };
+    let (_program, state, _guard) = started("app-check-name");
     let ids = vec![OrderId::new("580000000000000101")];
     let mark = |hash: &str, page| Unseen {
         tracking_id: (hash == "0123456789abcdef").then(|| "TG0000001234".to_string()),

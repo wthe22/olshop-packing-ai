@@ -4,7 +4,7 @@
 //!
 //! A missing baseline file is written from today's reading. A change meant to alter the reading
 //! deletes the baseline files it alters, runs this test again and states the difference in its
-//! commit message. Skipped without `samples/` or `pdfium.dll`.
+//! commit message. Skipped without `samples/`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -30,10 +30,7 @@ fn dump(file: &Path, vendor: &Path) -> String {
 
 #[test]
 fn the_sample_files_read_as_their_baseline() {
-    let Some(vendor) = vendor_dir() else {
-        eprintln!("skipped: pdfium.dll not downloaded (tools/get-pdfium.sh)");
-        return;
-    };
+    let vendor = vendor_dir();
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let Ok(entries) = fs::read_dir(root.join("samples")) else {
         eprintln!("skipped: no samples/ folder");

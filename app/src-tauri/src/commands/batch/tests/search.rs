@@ -7,7 +7,7 @@ use std::sync::atomic::AtomicBool;
 
 use serde_json::{Value, json};
 
-use super::{DAY, GROUP_FILE, day, read, save, skipped, started};
+use super::{DAY, GROUP_FILE, day, read, save, started};
 use crate::AppState;
 use crate::commands::day::{overview, restore_file};
 use crate::commands::search::{
@@ -97,9 +97,7 @@ fn assert_paged_and_stopped(state: &AppState) {
 
 #[test]
 fn a_saved_order_is_found_exported_and_a_lost_output_restored() {
-    let Some((program, state, _guard)) = started("app-search") else {
-        return skipped();
-    };
+    let (program, state, _guard) = started("app-search");
     read(&state);
     save(&state);
     state.summaries().reset(program.path().join("data"));
