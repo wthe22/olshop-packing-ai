@@ -11,7 +11,6 @@ use crate::BatchError;
 use crate::carry::{Job, OnStop, carry_and_commit};
 use crate::reverted::{RevertedPdfs, free_folder};
 use crate::save::replaced;
-use crate::summaries::delete_account_summaries;
 
 /// A label group's *Sent* mark: set to now when **Print** opened its preview, or taken back.
 /// A note only.
@@ -73,7 +72,6 @@ pub fn revert(files: &mut DateFiles, pdfs: RevertedPdfs) -> Result<Reverted, Bat
         progress: &|_| {},
     };
     carry_and_commit(&job, files, work, next)?;
-    delete_account_summaries(folder.dir(), batch)?;
     Ok(Reverted {
         batch,
         saved_to: operation.copy_out_to,

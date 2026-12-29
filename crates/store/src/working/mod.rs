@@ -28,7 +28,9 @@ pub use unfinished::{
     reopen_unfinished, unfinished,
 };
 
-pub(crate) use switch::{keep_records, move_in, put_back, remove_copies, set_aside, switch_in};
+pub(crate) use switch::{
+    check_free, keep_records, move_in, put_back, remove_copies, set_aside, switch_in,
+};
 
 /// `{data_dir}/working/`.
 pub const WORKING: &str = "working";
@@ -36,6 +38,8 @@ pub const OPERATION_TOML: &str = "operation.toml";
 pub const PROGRESS_TXT: &str = "progress.txt";
 /// The date's three files as they were, and the files the change takes away.
 pub const REPLACED: &str = "replaced";
+/// What a working folder's name ends in while it is being deleted.
+const DONE: &str = ".done";
 
 pub fn working_dir(data_dir: &Path) -> PathBuf {
     data_dir.join(WORKING)
@@ -204,8 +208,32 @@ pub(crate) fn write_records<'a>(
     Ok(())
 }
 
-/// Delete a working folder whole; one already gone is fine.
+/// Delete a working folder whole; one already gone is fine. It is renamed first to a name no change
+/// has, so a stop while its files go leaves no change to ask about.
 pub(crate) fn remove_work(dir: &Path) -> Result<(), StoreError> {
+    let done = dir.with_file_name(format!(
+        "{}{DONE}",
+        dir.file_name().unwrap_or_default().to_string_lossy()
+    ));
+    remove_folder(&done)?;
+    match fs::rename(dir, &done) {
+        Ok(()) => remove_folder(&done),
+        Err(_) => remove_folder(dir),
+    }
+}
+
+/// Delete what a stop left of the working folders of finished changes.
+fn remove_done(data_dir: &Path) -> Result<(), StoreError> {
+    let working = working_dir(data_dir);
+    for name in folders_in(&working)? {
+        if (name.strip_suffix(DONE)).is_some_and(|name| parse_name(name).is_some()) {
+            remove_folder(&working.join(name))?;
+        }
+    }
+    Ok(())
+}
+
+fn remove_folder(dir: &Path) -> Result<(), StoreError> {
     match fs::remove_dir_all(dir) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),

@@ -218,7 +218,7 @@ fn migrate_keeps_the_old_parser_beside_the_new_one() {
     let now = fs::read_to_string(dir.join(PARSER_FILE)).unwrap();
     assert!(now.contains("schema = \"2.0\""));
     assert!(load_workflows(&now, BUNDLED_CONFIG).is_ok());
-    assert!(!dir.join("parser.toml.partial").exists());
+    assert!(!dir.join("parser.toml.tmp").exists());
     assert_eq!(pending(&state).unwrap(), None);
 }
 

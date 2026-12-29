@@ -478,7 +478,7 @@ fn a_shop_no_account_lists_waits_for_the_shop_prompt_and_no_sender_is_no_account
 }
 
 #[test]
-fn a_summary_is_saved_where_chosen_and_old_account_summaries_go_with_an_amend_or_a_revert() {
+fn a_summary_is_saved_where_chosen_and_one_in_the_date_folder_is_left_as_it_is() {
     let Some(mut day) = day("batch-account-summary") else {
         return skipped();
     };
@@ -543,18 +543,13 @@ fn a_summary_is_saved_where_chosen_and_old_account_summaries_go_with_an_amend_or
     let mut draft = day.read(&paths, &redo.rule, Some(redo.batch)).unwrap();
     draft.keep_as_recorded(&first).unwrap();
     saved(day.save(&draft, false));
-    assert!(
-        !path.exists(),
-        "an amend drops the batch's account summaries"
-    );
-
-    fs::copy(chosen.path().join("mine.pdf"), &path).unwrap();
+    assert!(path.exists(), "an amend leaves it");
     let picked = day.folder.dir().join("kept");
     let kept = revert(&mut day.files, RevertedPdfs::Save(picked))
         .unwrap()
         .saved_to
         .unwrap();
-    assert!(!path.exists(), "and so does a revert");
+    assert!(path.exists(), "and so does a revert");
     assert!(
         !kept.join(path.file_name().unwrap()).exists(),
         "which is not among the label PDFs a revert saves"

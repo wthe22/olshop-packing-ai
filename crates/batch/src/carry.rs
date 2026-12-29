@@ -11,8 +11,8 @@ use packing_engine::record::{BatchSaved, FindingKind, SavedFinding};
 use packing_pdf::worker::PdfWorker;
 use packing_pdf::{read, write};
 use packing_store::{
-    Check, Code, DateFiles, Day, Operation, PdfSource, StoreError, VERIFIER_TYPES, Work, copy_in,
-    is_input_name, sha256_of,
+    Check, Code, CopyIn, DateFiles, Day, Operation, PdfSource, StoreError, VERIFIER_TYPES, Work,
+    copy_in, is_input_name, sha256_of,
 };
 use packing_verify::{
     Account, BatchCheck, Findings, FixCheck, Found, RestoreCheck, verify_batch, verify_fix,
@@ -100,13 +100,14 @@ pub(crate) fn carry_and_commit(
             match files.commit(&work, next) {
                 Ok(after_commit) => Ok(Carried::Committed(after_commit)),
                 Err(error) => {
-                    job.stop(files, work)?;
+                    // What stopped the change is said, not what its clean-up met.
+                    let _ = job.stop(files, work);
                     Err(error.into())
                 }
             }
         }
         Err(error) => {
-            job.stop(files, work)?;
+            let _ = job.stop(files, work);
             Err(error)
         }
     }
@@ -289,7 +290,8 @@ fn source_path(work: &Work, operation: &Operation, source: &PdfSource) -> PathBu
     }
 }
 
-/// An undo's input PDFs, the ones among `remove`, copied into its new folder.
+/// An undo's input PDFs, the ones among `remove`, copied into its new folder, each on the disk and
+/// compared with the original before that one goes.
 fn copy_out(date_dir: &Path, folder: &Path, remove: &[String]) -> Result<(), StoreError> {
     fs::create_dir_all(folder).map_err(|error| StoreError::Io {
         path: folder.to_path_buf(),
@@ -297,10 +299,18 @@ fn copy_out(date_dir: &Path, folder: &Path, remove: &[String]) -> Result<(), Sto
     })?;
     for file in remove.iter().filter(|file| is_input_name(file)) {
         let source = date_dir.join(file);
-        fs::copy(&source, folder.join(file)).map_err(|error| StoreError::Io {
-            path: source,
-            error,
-        })?;
+        let copy = CopyIn {
+            file: file.clone(),
+            sha256: sha256_of(&source)?,
+            size: fs::metadata(&source)
+                .map_err(|error| StoreError::Io {
+                    path: source.clone(),
+                    error,
+                })?
+                .len(),
+            source,
+        };
+        copy_in(&copy, folder)?;
     }
     Ok(())
 }

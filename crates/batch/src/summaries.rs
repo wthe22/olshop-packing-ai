@@ -172,31 +172,6 @@ pub fn save_summary(
     Ok(SummaryOutcome::Written)
 }
 
-/// The account summaries of `batch` in the date folder `dir`.
-pub(crate) fn account_summaries(dir: &Path, batch: BatchId) -> Result<Vec<PathBuf>, StoreError> {
-    let prefix = format!("{batch} Summary - ");
-    let entries = fs::read_dir(dir).map_err(|error| StoreError::Io {
-        path: dir.to_path_buf(),
-        error,
-    })?;
-    Ok(entries
-        .flatten()
-        .filter(|entry| {
-            let name = entry.file_name().to_string_lossy().to_string();
-            name.starts_with(&prefix) && name.ends_with(".pdf")
-        })
-        .map(|entry| entry.path())
-        .collect())
-}
-
-/// Delete the account summaries of `batch` in `dir`: a revert or an amend makes them stale.
-pub(crate) fn delete_account_summaries(dir: &Path, batch: BatchId) -> Result<(), StoreError> {
-    for path in account_summaries(dir, batch)? {
-        fs::remove_file(&path).map_err(|error| StoreError::Io { path, error })?;
-    }
-    Ok(())
-}
-
 pub(crate) fn now() -> String {
     jiff::Zoned::now().strftime("%H:%M").to_string()
 }

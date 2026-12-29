@@ -409,3 +409,14 @@ fn a_page_without_the_header_or_without_rows_reads_as_no_slip_or_an_empty_one() 
     page.runs.push(run(86.6, 100.0, "Halo"));
     assert_eq!(read_slip(&page, false).unwrap().customer_message, "Halo");
 }
+
+#[test]
+fn a_number_in_the_qty_column_too_long_or_full_width_is_no_row() {
+    for text in ["580000000000000001580000000000000001", "\u{FF11}\u{FF12}"] {
+        let mut page = make_slip_with(COLS, &[(&["Sepatu"], &["Merah"], &["S-1"], 2)], None, None);
+        page.runs.push(run(268.6, HEADER_Y - 3.0 * STEP, text));
+        let slip = read_slip(&page, false).unwrap();
+        let quantities: Vec<i64> = slip.lines.iter().map(|line| line.quantity).collect();
+        assert_eq!(quantities, [2], "{text}");
+    }
+}

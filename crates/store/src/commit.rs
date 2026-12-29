@@ -8,7 +8,8 @@ use crate::date::DateFiles;
 use crate::day::{DAY_TOML, Day, texts};
 use crate::reminders::mark_found;
 use crate::working::{
-    Code, Operation, OperationKind, Work, keep_records, move_in, set_aside, start, switch_in,
+    Code, Operation, OperationKind, Work, check_free, keep_records, move_in, set_aside, start,
+    switch_in,
 };
 
 impl DateFiles {
@@ -29,6 +30,7 @@ impl DateFiles {
     pub fn commit(&mut self, work: &Work, next: Day) -> Result<Vec<StoreError>, StoreError> {
         let dir = self.folder.dir().to_path_buf();
         self.check_unchanged_but(work)?;
+        check_free(work.dir(), &dir)?;
         keep_records(work.dir(), &dir)?;
         work.progress(Code::RecordsKept, &[])?;
         set_aside(work.dir(), &dir, work.remove())?;

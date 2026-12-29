@@ -176,7 +176,16 @@ fn a_page_that_cannot_be_placed_is_left_out_and_the_read_goes_on() {
                 good(),
                 page(continuation("2", "Sepatu", 1, None), &[]),
             ]],
-            vec![(0, 2, other)],
+            vec![(0, 2, other.clone())],
+        ),
+        (
+            "a page that names no order after one of another order: it is that order's",
+            vec![vec![
+                good(),
+                page(continuation("2", "Sepatu", 1, None), &[]),
+                page(slip("Spion", 1, None), &[]),
+            ]],
+            vec![(0, 2, other.clone()), (0, 3, other)],
         ),
         (
             "a packing list after a label of its own order",
@@ -200,6 +209,11 @@ fn a_page_that_cannot_be_placed_is_left_out_and_the_read_goes_on() {
         let read = read_copies(pages(inputs), &workflows(), &Given::default());
         assert_eq!(left_out(&read.left_out), expected, "{what}");
         assert_eq!(read.copies.len(), 1, "{what}: the label is read");
+        let copy = &read.copies[0];
+        assert_eq!(
+            copy.page_start, copy.page_end,
+            "{what}: with no page of another"
+        );
     }
 }
 

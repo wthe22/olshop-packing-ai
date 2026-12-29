@@ -7,7 +7,7 @@ use std::path::Path;
 
 use jiff::civil::date;
 use packing_engine::ids::{BatchId, PdfId};
-use packing_engine::record::LeftOutReason;
+use packing_engine::record::{LeftOutReason, SavedFinding};
 use packing_store::{
     CHECKSUM_TOML, CannotDiscard, CannotResume, ChangedFile, Code, CopyIn, DAY_TOML, DateFiles,
     DateFolder, Day, OPERATION_TOML, ORDER_CONTENTS_CSV, Operation, OperationKind, PAGES_CSV,
@@ -47,7 +47,7 @@ pub fn saved_date(tag: &str) -> (testkit::TempDir, DateFolder) {
 }
 
 /// Batch 1 amended to two orders.
-fn amended() -> packing_engine::record::BatchSaved {
+pub fn amended() -> packing_engine::record::BatchSaved {
     let mut amended = batch(1, outputs(1));
     amended.orders.truncate(2);
     amended.contents.truncate(1);
@@ -71,14 +71,24 @@ pub fn make_outputs(work: &Work) {
 /// Batch 1 amended, carried out by hand up to `stop` as the program carries it out; the day it
 /// leaves.
 pub fn amend_until(folder: &DateFolder, stop: Stop) -> Day {
+    amend_noting(folder, stop, Vec::new())
+}
+
+/// [`amend_until`], the check's `findings` kept with the batch as *Save anyway* keeps them.
+pub fn amend_noting(folder: &DateFolder, stop: Stop, findings: Vec<SavedFinding>) -> Day {
     let files = read(folder);
     let operation = save_operation(&files, &amended(), true);
-    let next = operation.next_day().unwrap();
+    let mut next = operation.next_day().unwrap();
     let replaced = operation.remove.clone();
     let work = files.begin(operation).unwrap();
     let (dir, kept) = (folder.dir(), work.dir().join(REPLACED));
     if stop >= Stop::OutputsMade {
         make_outputs(&work);
+        if !findings.is_empty() {
+            let batch = next.live.get_mut(&BatchId::FIRST).unwrap();
+            batch.saved.errors.extend(findings);
+            work.stage(&next).unwrap();
+        }
     }
     if stop >= Stop::RecordsKept {
         fs::create_dir_all(&kept).unwrap();

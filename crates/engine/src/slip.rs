@@ -289,8 +289,11 @@ fn rows(
         {
             continue;
         }
-        if is_int(&run.text) {
-            result.push((run.y, run.text.parse::<i64>().unwrap()));
+        // A number too long, or in full-width digits, is no quantity.
+        if is_int(&run.text)
+            && let Ok(quantity) = run.text.parse::<i64>()
+        {
+            result.push((run.y, quantity));
         }
     }
     result.sort_by(|a, b| cmp_asc(b.0, a.0));

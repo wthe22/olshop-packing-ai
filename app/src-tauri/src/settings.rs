@@ -17,7 +17,7 @@ use packing_engine::workflows::{
     convert_config, convert_parser, load_workflows, of_a_newer_version, older_config, older_parser,
     unknown_app_toml_keys, unknown_rules_keys, write_accounts,
 };
-use packing_store::app_toml_text;
+use packing_store::{app_toml_text, write_replacing};
 use serde::{Deserialize, Serialize};
 
 pub(crate) const APP_FILE: &str = "packing-app.toml";
@@ -111,8 +111,7 @@ fn write_key(program: &Path, key: &str, value: Option<toml_edit::Value>) -> Resu
         }
     }
     let path = program.join(APP_FILE);
-    fs::write(&path, doc.to_string())
-        .map_err(|error| format!("Cannot write {}: {error}.", path.display()))
+    replace(&path, &doc.to_string())
 }
 
 /// The data folder `packing-app.toml` names, a relative path taken from the program's folder;
@@ -350,9 +349,7 @@ pub(crate) fn write_parser(program: &Path, text: &str) -> Result<(), String> {
 }
 
 pub(crate) fn replace(path: &Path, text: &str) -> Result<(), String> {
-    let temporary = path.with_extension("toml.partial");
-    fs::write(&temporary, text)
-        .and_then(|()| fs::rename(&temporary, path))
+    write_replacing(path, text.as_bytes())
         .map_err(|error| format!("Cannot write {}: {error}.", path.display()))
 }
 

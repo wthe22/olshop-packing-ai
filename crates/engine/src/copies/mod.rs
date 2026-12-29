@@ -233,10 +233,13 @@ where
             && order_id != copy.order_id
         {
             let after = copy.order_id.clone();
+            let reason = PageLeftOut::OtherOrder { order_id, after };
             read.left_out.push(LeftOutPage {
                 at,
-                reason: PageLeftOut::OtherOrder { order_id, after },
+                reason: reason.clone(),
             });
+            // The pages after it that name no order are that order's, never this copy's.
+            (current, passing) = (None, Some((input, reason)));
             continue;
         }
         copy.split |= split_slip;

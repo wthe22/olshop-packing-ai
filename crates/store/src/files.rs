@@ -36,26 +36,53 @@ fn digest(hasher: Hasher) -> Sha256 {
     Sha256::try_from(hex).expect("a SHA-256 digest is 64 hex characters")
 }
 
-/// Move `from` to `to`, replacing a file there. A move Windows refuses because the file is open
-/// is `FileInUse`, naming the file the owner must close.
+/// What a file being written is named after its own name, until it is whole.
+pub(crate) const TEMPORARY: &str = ".tmp";
+
+/// Move `from` to `to`, replacing a file there. A move Windows refuses because a file is open
+/// is `FileInUse`, naming the one of the two the owner must close.
 pub(crate) fn move_file(from: &Path, to: &Path) -> Result<(), StoreError> {
     fs::rename(from, to).map_err(|error| {
-        if error.kind() == std::io::ErrorKind::PermissionDenied || error.raw_os_error() == Some(32)
-        {
-            StoreError::FileInUse {
-                path: from.to_path_buf(),
-            }
-        } else {
-            StoreError::io(from, error)
+        match to.is_file() {
+            true => check_replaceable(to).err(),
+            false => None,
         }
+        .unwrap_or_else(|| refused(from, error))
     })
+}
+
+/// Whether the file at `path` can be replaced or moved now: `FileInUse` names one another program
+/// holds open. Only Windows holds a file so.
+#[cfg(windows)]
+pub(crate) fn check_replaceable(path: &Path) -> Result<(), StoreError> {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const DELETE: u32 = 0x0001_0000;
+    (fs::OpenOptions::new().access_mode(DELETE).open(path))
+        .map(drop)
+        .map_err(|error| refused(path, error))
+}
+
+#[cfg(not(windows))]
+pub(crate) fn check_replaceable(_path: &Path) -> Result<(), StoreError> {
+    Ok(())
+}
+
+/// The error of a file Windows refuses to move or open: in use, or any other.
+fn refused(path: &Path, error: std::io::Error) -> StoreError {
+    match error.kind() == std::io::ErrorKind::PermissionDenied || error.raw_os_error() == Some(32) {
+        true => StoreError::FileInUse {
+            path: path.to_path_buf(),
+        },
+        false => StoreError::io(path, error),
+    }
 }
 
 /// Write `bytes` to `path` whole: into `{path}.tmp`, `sync_all`ed, then renamed over `path`, so the
 /// file is the old one or the new one, never half of either.
-pub(crate) fn write_replacing(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
+pub fn write_replacing(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
-    name.push(".tmp");
+    name.push(TEMPORARY);
     let temporary = path.with_file_name(name);
     let mut file = fs::File::create(&temporary).map_err(|e| StoreError::io(&temporary, e))?;
     file.write_all(bytes)

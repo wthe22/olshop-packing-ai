@@ -7,7 +7,7 @@ use std::path::Path;
 
 use crate::StoreError;
 use crate::day::{DAY_TOML, RECORD_FILES};
-use crate::files::{files_in, move_file, sha256_of, write_replacing};
+use crate::files::{TEMPORARY, check_replaceable, files_in, move_file, sha256_of, write_replacing};
 use crate::inputs::is_input_name;
 
 use super::{OPERATION_TOML, PROGRESS_TXT, REPLACED, remove_work};
@@ -58,6 +58,18 @@ pub(crate) fn set_aside(
     Ok(())
 }
 
+/// Whether the files of the date the change writes again can be replaced now: one open in Excel is
+/// named before the switch, when the date is still as it was.
+pub(crate) fn check_free(work_dir: &Path, date_dir: &Path) -> Result<(), StoreError> {
+    for name in RECORD_FILES {
+        let (from, to) = (work_dir.join(name), date_dir.join(name));
+        if from.is_file() && to.is_file() && sha256_of(&to)? != sha256_of(&from)? {
+            check_replaceable(&to)?;
+        }
+    }
+    Ok(())
+}
+
 /// The switch: the working `day.toml` renamed over the date's. Before it nothing of the change is
 /// saved, after it the change is.
 pub(crate) fn switch_in(work_dir: &Path, date_dir: &Path) -> Result<(), StoreError> {
@@ -99,17 +111,23 @@ pub(crate) fn remove_copies(folder: &Path, remove: &[String]) -> Result<(), Stor
     Ok(())
 }
 
-/// Before the switch: the files set aside back into the date folder (a kept copy of a file the date
-/// still has is not moved: the date's own is there), then the working folder goes.
-pub(crate) fn put_back(work_dir: &Path, date_dir: &Path) -> Result<usize, StoreError> {
+/// Before the switch: the files set aside back into the date folder. A kept copy of a file the date
+/// still has is not moved, as the date's own is there; nor is the empty `day.toml` that says the date
+/// had none, nor a file a stop cut short.
+pub(crate) fn return_set_aside(work_dir: &Path, date_dir: &Path) -> Result<(), StoreError> {
     let kept = work_dir.join(REPLACED);
-    let files: Vec<String> = files_in(&kept)?
-        .into_iter()
-        .filter(|name| !date_dir.join(name).exists())
-        .collect();
-    for file in &files {
-        move_file(&kept.join(file), &date_dir.join(file))?;
+    for file in files_in(&kept)? {
+        let from = kept.join(&file);
+        let had_none = file == DAY_TOML && fs::metadata(&from).is_ok_and(|meta| meta.len() == 0);
+        if !had_none && !file.ends_with(TEMPORARY) && !date_dir.join(&file).exists() {
+            move_file(&from, &date_dir.join(&file))?;
+        }
     }
-    remove_work(work_dir)?;
-    Ok(files.len())
+    Ok(())
+}
+
+/// Give a change up before its switch: the files it set aside put back, its working folder deleted.
+pub(crate) fn put_back(work_dir: &Path, date_dir: &Path) -> Result<(), StoreError> {
+    return_set_aside(work_dir, date_dir)?;
+    remove_work(work_dir)
 }

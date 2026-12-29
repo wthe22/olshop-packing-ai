@@ -15,15 +15,20 @@ use packing_engine::ids::BatchId;
 
 use crate::StoreError;
 use crate::dates::date_seal;
-use crate::day::{CHECKSUM_TOML, DAY_TOML, Day, RECORD_FILES, read_day_head, unseal};
+use crate::day::{
+    CHECKED_FILES, CHECKSUM_TOML, DAY_TOML, Day, RECORD_FILES, checksum_named, read_day_head,
+    unseal,
+};
 use crate::files::{files_in, move_file, sha256_of, sha256_of_bytes, write_replacing};
 use crate::inputs::{copy_in, live_inputs};
 use crate::reminders::mark_found;
 
 use super::operation::{self, Operation};
 use super::progress::{self, Code, Step};
-use super::switch::{put_back, remove_copies};
-use super::{REPLACED, Work, folders_in, parse_name, remove_work, working_dir};
+use super::switch::{put_back, remove_copies, return_set_aside};
+use super::{
+    REPLACED, Work, folders_in, parse_name, remove_done, remove_folder, remove_work, working_dir,
+};
 
 /// Why a change cannot be resumed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -59,6 +64,8 @@ pub struct Unfinished {
 
 /// Every change left in `data_dir`'s `working/`, oldest name first.
 pub fn unfinished(data_dir: &Path) -> Result<Vec<Unfinished>, StoreError> {
+    // One Windows does not let go of is no change, and goes at a later start.
+    let _ = remove_done(data_dir);
     let mut found = Vec::new();
     for name in folders_in(&working_dir(data_dir))? {
         if let Some(left) = look(data_dir, &name)? {
@@ -155,13 +162,8 @@ pub fn reopen_unfinished(data_dir: &Path, name: &str) -> Result<(Work, Operation
     let operation = left.operation.expect("resumable");
     let dir = working_dir(data_dir).join(name);
     let date_dir = data_dir.join(left.date.to_string());
-    let kept = dir.join(REPLACED);
-    for file in files_in(&kept)? {
-        if !date_dir.join(&file).exists() {
-            move_file(&kept.join(&file), &date_dir.join(&file))?;
-        }
-    }
-    remove_work(&kept)?;
+    return_set_aside(&dir, &date_dir)?;
+    remove_folder(&dir.join(REPLACED))?;
     super::write_records(&dir, operation.records.files())?;
     progress::append(&dir, Code::Resumed, &[])?;
     Ok((Work::of(dir, &date_dir, &operation), operation))
@@ -223,9 +225,29 @@ fn switched_day(date_dir: &Path, date: Date) -> Result<Day, StoreError> {
     read_day_head(date, &text).map_err(StoreError::Damaged)
 }
 
-/// Each file of the change but `day.toml` as `operation.toml` holds it: left in the date folder
-/// when there, else taken from the working folder or written from `operation.toml`.
+/// Whether the files the change wrote last are all there, in the working folder or moved in: each is
+/// as the change's own `checksum.toml` names it. They hold what the check found, which
+/// `operation.toml`, written before it, does not.
+fn written_whole(dir: &Path, date_dir: &Path) -> bool {
+    let hash = |name: &str| hash_of(&dir.join(name)).or_else(|| hash_of(&date_dir.join(name)));
+    let ours = dir.join(CHECKSUM_TOML).is_file()
+        || hash(CHECKSUM_TOML) != hash_of(&dir.join(REPLACED).join(CHECKSUM_TOML));
+    let checksum = fs::read_to_string(dir.join(CHECKSUM_TOML))
+        .or_else(|_| fs::read_to_string(date_dir.join(CHECKSUM_TOML)));
+    let named = checksum.ok().and_then(|text| checksum_named(&text));
+    ours && named.is_some_and(|named| {
+        (CHECKED_FILES.iter())
+            .all(|name| hash(name).is_some() && hash(name) == named.get(*name).cloned())
+    })
+}
+
+/// The files of the change but `day.toml`: as it wrote them last when they are all there, else each
+/// as `operation.toml` holds it: left in the date folder when there, else taken from the working
+/// folder or written from `operation.toml`.
 fn complete_records(dir: &Path, date_dir: &Path, operation: &Operation) -> Result<(), StoreError> {
+    if written_whole(dir, date_dir) {
+        return Ok(());
+    }
     for (name, text) in operation.records.files() {
         if name == DAY_TOML {
             continue;

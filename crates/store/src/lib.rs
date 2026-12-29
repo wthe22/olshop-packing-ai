@@ -38,7 +38,7 @@ pub use day::{
     read_date_contents, read_date_summary, read_day_head, read_summary, unseal,
 };
 pub use error::StoreError;
-pub use files::{folder_size, sha256_of};
+pub use files::{folder_size, sha256_of, write_replacing};
 pub use found::{FoundOrder, find, matching, orders_of, printed};
 pub use inputs::{
     InputProblem, InputState, check_inputs, copy_in, input_name, input_path, is_input_name,

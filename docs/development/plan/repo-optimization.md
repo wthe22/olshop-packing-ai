@@ -15,21 +15,11 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 
 | | What happens | Where | Fix | |
 |---|---|---|---|---|
-| 1.1 ✓ | After a page left out as *Names another order*, a later slip page still joins the order before, so the page of the other order is printed in its group and the check passes | `crates/engine/src/copies/mod.rs:232` | `(current, passing) = (None, Some(..))`, as the other two branches | S |
 | 1.2 ✓ | The data folder is changed while a batch is prepared: the batch is saved into the new folder | `lib/shell.svelte.ts:262`, `cmd/start.rs:131` | `leaveBatch()` first; the draft cleared in `use_folder` | S |
 | 1.3 ✓ | A date that cannot be opened leaves the date before it on the screen, its buttons live and sent for the new date | `lib/shell.svelte.ts:174, 366` | `overview` null on a new date; an answer for another date dropped | S |
-| 1.4 ✓ | A date's first save, stopped just before the switch, can be neither resumed nor discarded | `crates/store/src/working/switch.rs:28, 104`, `unfinished.rs:158` | One put-back helper that passes over an empty `day.toml` and `*.tmp`; a first save in the stop-at-each-step tests | S |
-| 1.5 ✓ | *Save anyway* or a Fix resumed after the switch loses its findings: `operation.toml` holds the texts without them | `unfinished.rs:228`, `crates/batch/src/carry.rs:143, 183` | A file that matches the change's staged `checksum.toml` is kept | S-M |
-| 1.6 ✓ | An undo's copies of the input PDFs are neither synced nor compared before the originals go | `carry.rs:293` | Sync, then compare SHA-256, as `copy_in` | S |
-| 1.7 | The working folder is not deleted in one step: a stop inside it shows a finished save as unfinished | `working/mod.rs:208` | Renamed to a name `parse_name` refuses, then deleted | S |
-| 1.8 | `pages.csv` open in Excel: the date is left half written, and the message names the wrong file | `switch.rs:71`, `crates/store/src/files.rs:41` | Tested before the switch, ending in the message of a file in use; the target named | S-M |
 | 1.9 | Marks, undo, make-again and migration drop what failed after the switch | `commit.rs:59`, `after.rs:75`, `restore.rs:95`, `migrate.rs:124` | Returned and shown as save does | S |
-| 1.10 ✓ | An amend and an undo delete `{batch} Summary - *.pdf`, which `data/files.md` says they leave alone | `crates/batch/src/summaries.rs:175` | Both functions deleted, and their part of the test | S |
-| 1.11 | The cause of a stopped save is replaced by the clean-up's own error | `carry.rs:95, 103, 109` | The first error returned | S |
-| 1.12 ✓ | A long or full-width number in a slip's Qty column ends the program | `crates/engine/src/slip.rs:293` | `.ok()`, the run passed over | S |
 | 1.13 | On a slip page with no end caption, the footer's text may join the last item | `slip.rs:268, 300` | The caption line left out as `free_words` does; the samples baseline before and after | S-M |
 | 1.14 | The verifier does not compare a page's `output_page` with its place, nor name an input `day.toml` lacks | `crates/verify/src/date_files.rs:149, 184` | Compared, with the finding types there are | S |
-| 1.15 | Rules files are renamed without a sync; `packing-app.toml` is written in place | `app/src-tauri/src/settings.rs:100, 352` | The store's `write_replacing` | S |
 
 ## 2. The window freezes, or a press does what it should not
 

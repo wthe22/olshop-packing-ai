@@ -33,7 +33,8 @@ date has one change at a time: while a working folder of it is there, every othe
 4. **Set aside** the files the change takes away or replaces (an amend's and an undo's outputs and
    inputs, a PDF made again, a migrated date's `orders.csv` and `order-contents.toml`): moved into
    `replaced\` (`set_aside`). A file Windows refuses to move stops the change: the files moved go back, and
-   the message names the file to close.
+   the message names the file to close. Just before step 3 each of the date's files the change writes again is
+   tried the same way: one open in Excel stops the change there, named.
 5. **Switch: rename the working `day.toml` over the date's.** Before it nothing is saved, after it the
    change is (`switched`). The date's files must still be the ones the change began from.
 6. **Move in** every other file of the working folder, replacing a file of the same name; a date file the
@@ -41,7 +42,8 @@ date has one change at a time: while a working folder of it is there, every othe
 7. **Reminders**, after a save, an amend and a Fix: `found_date` of [`app.toml`](README.md#apptoml) is set to
    the date for each [reminder](../ui/reminders.md#found) that is for it and whose order it prints now. The change is saved
    whether or not this can be written.
-8. **Delete** the working folder, `replaced\` with it. A stop before this is finished by **Resume**, which
+8. **Delete** the working folder, `replaced\` with it, renamed first to end in `.done`: a stop while it is
+   deleted leaves no change to ask about, and the next start deletes the rest. A stop before this is finished by **Resume**, which
    does step 7 again.
 
 Each file is written to a temporary name, `sync_all`ed and renamed into place. A rename never leaves half

@@ -15,7 +15,6 @@ use packing_store::{
 use packing_verify::Findings;
 
 use crate::carry::{Carried, Job, OnStop, SaveProgress, carry_and_commit};
-use crate::summaries::delete_account_summaries;
 use crate::{BatchError, Draft};
 
 pub struct SaveRequest<'a> {
@@ -70,13 +69,10 @@ pub fn save(request: &SaveRequest<'_>, files: &mut DateFiles) -> Result<SaveOutc
         on_stop: OnStop::GiveUp,
         progress: request.progress,
     };
-    let mut after_commit = match carry_and_commit(&job, files, work, next)? {
+    let after_commit = match carry_and_commit(&job, files, work, next)? {
         Carried::Findings(findings) => return Ok(SaveOutcome::Findings(findings)),
         Carried::Committed(after_commit) => after_commit,
     };
-    if amends && let Err(error) = delete_account_summaries(request.folder.dir(), batch) {
-        after_commit.push(error);
-    }
     let record = files.day().live[&batch].saved.clone();
     Ok(SaveOutcome::Saved(Box::new(Saved {
         record,
