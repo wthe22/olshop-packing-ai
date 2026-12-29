@@ -1,5 +1,5 @@
 // What the Day and Search screens do with a date's outputs: **Print** (the preview over the app's
-// window; the group PDF is marked *Sent* as it opens), the *Sent* mark's ✕, the **Printed** tick, *Open*
+// window; the group PDF is marked *Sent* as it opens), the *Sent* mark's ✕, the **Printed** tick, *Revert*, *Open*
 // in the app's viewer (the shell's), and the viewer's own *Open* in the PC's PDF viewer. An output that is not there
 // any more is written again first and checked, with the shell's dialog.
 
@@ -7,6 +7,7 @@ import * as dayData from "./api/day";
 import type { Shell } from "./shell.svelte";
 import { printPdf } from "./printPdf";
 import { togglePrinted } from "./printed";
+import { confirmBox } from "./confirm.svelte";
 import { access } from "./readOnly.svelte";
 import { texts } from "../texts";
 
@@ -34,12 +35,13 @@ export class DayOutputs {
       dayData.printOutput(day, file),
     );
     if (!ready) return;
-    if (ready.kind === "not_kept") {
-      this.shell.error = texts.day.restoreFailed(file, ready.errors);
-    } else {
+    this.sayWritten(file, ready);
+    if (ready.kind !== "not_kept") {
       try {
         await this.preview(await dayData.outputPdf(day, file));
-        if (!access.pastLocked(day, this.shell.today)) await dayData.setSent(day, mark.batch, mark.group, true);
+        if (!access.pastLocked(day, this.shell.today)) {
+          this.shell.showAfterSave(await dayData.setSent(day, mark.batch, mark.group, true));
+        }
       } catch (e) {
         this.shell.error = String(e);
       }
@@ -47,11 +49,17 @@ export class DayOutputs {
     if (day === this.shell.day) await this.shell.refreshOverview();
   };
 
+  // What writing a missing output again met: why nothing was kept, or what failed after it was.
+  private sayWritten(file: string, result: dayData.OpenResult) {
+    if (result.kind === "not_kept") this.shell.error = texts.day.restoreFailed(file, result.errors);
+    if (result.kind === "written_again") this.shell.showAfterSave(result.after_save);
+  }
+
   // The *Sent* mark's ✕: the print was cancelled or failed.
   unsend = async (row: dayData.BatchView, pdf: dayData.GroupPdfView) => {
     this.shell.error = null;
     try {
-      await dayData.setSent(this.shell.day, row.batch, pdf.group, false);
+      this.shell.showAfterSave(await dayData.setSent(this.shell.day, row.batch, pdf.group, false));
       pdf.sent = null;
     } catch (e) {
       this.shell.error = String(e);
@@ -63,10 +71,28 @@ export class DayOutputs {
   setPrinted = async (row: dayData.BatchView, pdf: dayData.GroupPdfView, printed: boolean) => {
     this.shell.error = null;
     try {
-      await dayData.setPrinted(this.shell.day, row.batch, pdf.group, printed);
+      this.shell.showAfterSave(await dayData.setPrinted(this.shell.day, row.batch, pdf.group, printed));
       const ticked = row.pdfs.filter((item) => item.printed).map((item) => item.group);
       const groups = togglePrinted(ticked, pdf.group, printed);
       for (const item of row.pdfs) item.printed = groups.includes(item.group);
+    } catch (e) {
+      this.shell.error = String(e);
+    }
+  };
+
+  // *Revert* the newest batch: confirm, then revert it, its PDFs saved into a folder the owner picks
+  // (closing the picker reverts nothing) or discarded. Saved, the green line names their folder.
+  revert = async (row: dayData.BatchView) => {
+    const answer = await confirmBox.choose(texts.day.askRevert(row.batch, row.pdfs.length));
+    if (answer === "cancel") return;
+    const saveTo = answer === "ok" ? await this.shell.pickFolder(texts.day.revertFolder(row.batch)) : null;
+    if (answer === "ok" && saveTo === null) return;
+    this.shell.error = null;
+    try {
+      const { folder, after_save } = await dayData.revertLast(this.shell.day, row.batch, saveTo);
+      await Promise.all([this.shell.refreshOverview(), this.shell.refreshPanel()]);
+      if (folder) this.shell.showSaved(texts.day.revertSaved(row.batch, folder));
+      this.shell.showAfterSave(after_save);
     } catch (e) {
       this.shell.error = String(e);
     }
@@ -80,9 +106,8 @@ export class DayOutputs {
       dayData.printOutput(day, file),
     );
     if (!ready) return;
-    if (ready.kind === "not_kept") {
-      this.shell.error = texts.day.restoreFailed(file, ready.errors);
-    } else {
+    this.sayWritten(file, ready);
+    if (ready.kind !== "not_kept") {
       try {
         const bytes = await dayData.outputPdf(day, file);
         await this.shell.viewer.show(texts.day.viewerTitle(day, file), bytes, page, () => this.open(day, file));
@@ -101,7 +126,7 @@ export class DayOutputs {
       dayData.openOutput(day, file),
     );
     if (!opened) return;
-    if (opened.kind === "not_kept") this.shell.error = texts.day.restoreFailed(file, opened.errors);
+    this.sayWritten(file, opened);
     if (opened.kind !== "opened" && day === this.shell.day) await this.shell.refreshOverview();
   };
 }

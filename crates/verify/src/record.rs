@@ -8,6 +8,8 @@ pub(crate) struct Batch {
     pub id: u8,
     /// In reading order.
     pub inputs: Vec<Input>,
+    /// The inputs it names that `day.toml` does not describe.
+    pub inputs_unknown: Vec<u8>,
     /// In printing order.
     pub orders: Vec<Order>,
     pub left_out: Vec<LeftOut>,
@@ -38,6 +40,8 @@ pub(crate) struct Order {
     pub page_start: u16,
     pub page_end: u16,
     pub group: String,
+    /// The page of the group PDF each of its pages is on, as `pages.csv` says; 0 when it says none.
+    pub output_pages: Vec<u16>,
     pub shop: Option<String>,
 }
 

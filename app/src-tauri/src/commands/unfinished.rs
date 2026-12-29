@@ -10,6 +10,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::AppState;
 use crate::commands::batch::SaveProgressEvent;
+use crate::commands::day::after_save;
 
 /// The progress event of a resume, as the save's.
 const PROGRESS: &str = "resume-progress";
@@ -154,7 +155,7 @@ pub(crate) fn resume_change(
             left_out,
         } => {
             result.left_out = left_out;
-            result.after_save = after_commit.iter().map(ToString::to_string).collect();
+            result.after_save = after_save(&after_commit);
         }
         Resumed::Findings(findings) => {
             result.errors = findings.error_texts();

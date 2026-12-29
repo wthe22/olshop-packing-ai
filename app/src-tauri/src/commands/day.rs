@@ -15,7 +15,7 @@ use std::path::PathBuf;
 use jiff::civil::Date;
 use packing_batch::{RestoreOutcome, RestoreRequest, RevertedPdfs, restore};
 use packing_engine::ids::BatchId;
-use packing_store::{Day, older_data};
+use packing_store::{Day, StoreError, older_data};
 use serde::Serialize;
 use tauri::ipc::Response;
 use tauri::{AppHandle, Manager, State};
@@ -70,25 +70,38 @@ pub(crate) fn mark(
     (batch, group): (BatchId, &str),
     mark: Mark,
     on: bool,
-) -> Result<(), String> {
+) -> Result<Vec<String>, String> {
     let date = date_of(day)?;
     state.write_day(date, |open| {
         match mark {
             Mark::Printed => packing_batch::set_printed(&mut open.files, batch, group, on),
             Mark::Sent => packing_batch::set_sent(&mut open.files, batch, group, on),
         }
+        .map(|after| after_save(&after))
         .map_err(|error| error.to_string())
     })
 }
 
-/// Revert `batch`, its PDFs first copied into a new folder of `save_to` when the owner picked one;
-/// that new folder, when there is one.
+/// What failed after a change was saved, in the window's words.
+pub(crate) fn after_save(after_commit: &[StoreError]) -> Vec<String> {
+    after_commit.iter().map(ToString::to_string).collect()
+}
+
+/// A batch reverted.
+#[derive(Debug, Serialize)]
+pub struct RevertView {
+    /// The new folder its PDFs were copied into, when the owner picked one.
+    pub(crate) folder: Option<String>,
+    after_save: Vec<String>,
+}
+
+/// Revert `batch`, its PDFs first copied into a new folder of `save_to` when the owner picked one.
 pub(crate) fn revert(
     state: &AppState,
     day: &str,
     batch: BatchId,
     save_to: Option<PathBuf>,
-) -> Result<Option<String>, String> {
+) -> Result<RevertView, String> {
     let date = date_of(day)?;
     let pdfs = save_to.map_or(RevertedPdfs::Discard, RevertedPdfs::Save);
     state.write_day(date, |open| {
@@ -98,11 +111,14 @@ pub(crate) fn revert(
             packing_batch::revert(&mut open.files, pdfs).map_err(|error| error.to_string())?;
         open.outputs.retain(|missing| missing.batch != batch);
         state.summaries().refresh(open.files.day());
-        Ok(reverted.saved_to.map(|folder| folder.display().to_string()))
+        Ok(RevertView {
+            folder: (reverted.saved_to).map(|folder| folder.display().to_string()),
+            after_save: after_save(&reverted.after_commit),
+        })
     })
 }
 
-/// The verifier's findings of a restore; none when the file was written again.
+/// Whether a restore wrote the file again; the verifier's findings when not, else what failed after.
 #[derive(Serialize)]
 pub struct RestoreView {
     restored: bool,
@@ -117,11 +133,11 @@ pub(crate) fn restore_file(state: &AppState, day: &str, file: &str) -> Result<Re
             .with_worker(|worker| restore(&RestoreRequest { worker, file }, &mut open.files))?
             .map_err(|error| error.to_string())?;
         Ok(match outcome {
-            RestoreOutcome::Restored(_) => {
+            RestoreOutcome::Restored(after) => {
                 open.outputs.retain(|missing| missing.file != file);
                 RestoreView {
                     restored: true,
-                    errors: Vec::new(),
+                    errors: after_save(&after),
                 }
             }
             RestoreOutcome::Findings(findings) => RestoreView {
@@ -138,7 +154,9 @@ pub(crate) fn restore_file(state: &AppState, day: &str, file: &str) -> Result<Re
 pub enum OpenView {
     Opened,
     /// It was not there: written again first, then opened.
-    WrittenAgain,
+    WrittenAgain {
+        after_save: Vec<String>,
+    },
     /// It was not there, and the file written again did not pass the check: nothing was kept.
     NotKept {
         errors: Vec<String>,
@@ -173,7 +191,9 @@ pub(crate) fn ready_to_open(
     }
     let restored = restore_file(state, day, file)?;
     let view = if restored.restored {
-        OpenView::WrittenAgain
+        OpenView::WrittenAgain {
+            after_save: restored.errors,
+        }
     } else {
         OpenView::NotKept {
             errors: restored.errors,
@@ -196,7 +216,7 @@ pub async fn set_printed(
     batch: BatchId,
     group: String,
     printed: bool,
-) -> Result<(), String> {
+) -> Result<Vec<String>, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         mark(&state, &day, (batch, &group), Mark::Printed, printed)
@@ -213,7 +233,7 @@ pub async fn revert_last(
     day: String,
     batch: BatchId,
     save_to: Option<PathBuf>,
-) -> Result<Option<String>, String> {
+) -> Result<RevertView, String> {
     tauri::async_runtime::spawn_blocking(move || {
         revert(&app.state::<AppState>(), &day, batch, save_to)
     })
@@ -267,7 +287,7 @@ pub async fn set_sent(
     batch: BatchId,
     group: String,
     sent: bool,
-) -> Result<(), String> {
+) -> Result<Vec<String>, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         mark(&state, &day, (batch, &group), Mark::Sent, sent)

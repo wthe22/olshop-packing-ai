@@ -420,3 +420,13 @@ fn a_number_in_the_qty_column_too_long_or_full_width_is_no_row() {
         assert_eq!(quantities, [2], "{text}");
     }
 }
+
+#[test]
+fn a_caption_line_under_a_table_with_no_total_is_no_part_of_the_last_item() {
+    let rows: [Row; 1] = [(&["Sepatu"], &["Hitam"], &["SKU-1"], 1)];
+    let page = make_slip(&rows, None, Some("tolong kirim cepat"));
+    assert_eq!(
+        read_slip(&page, false).unwrap().lines,
+        [line("Sepatu", "Hitam", "SKU-1", 1)]
+    );
+}

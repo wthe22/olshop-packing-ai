@@ -392,11 +392,10 @@ fn a_missing_output_is_restored() {
         worker: &day.worker,
         file,
     };
-    let restored = match restore(&request, &mut day.files).unwrap() {
-        RestoreOutcome::Restored(restored) => restored,
+    match restore(&request, &mut day.files).unwrap() {
+        RestoreOutcome::Restored(after_commit) => assert!(after_commit.is_empty()),
         RestoreOutcome::Findings(findings) => panic!("{file}: the verifier found {findings:?}"),
-    };
-    assert_eq!(restored, file);
+    }
     assert!(day.output(file).is_file());
     assert_eq!(day.files.day().live[&record.batch].saved, record);
     let opened = open_date(&day.folder).unwrap();

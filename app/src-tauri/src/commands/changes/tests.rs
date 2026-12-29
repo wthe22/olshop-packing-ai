@@ -54,7 +54,7 @@ fn save_batch(state: &AppState) {
 }
 
 fn printed(state: &AppState) -> Result<(), String> {
-    mark(state, DAY, (BatchId::new(1), "A"), Mark::Printed, true)
+    mark(state, DAY, (BatchId::new(1), "A"), Mark::Printed, true).map(drop)
 }
 
 fn batches(state: &AppState) -> usize {

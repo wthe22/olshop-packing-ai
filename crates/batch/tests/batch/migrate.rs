@@ -34,7 +34,7 @@ impl Day {
             progress,
             cancel: Default::default(),
         };
-        migrate_date(&request, self.folder.data_dir(), date)
+        migrate_date(&request, self.folder.data_dir(), date).map(|after| assert!(after.is_empty()))
     }
 }
 

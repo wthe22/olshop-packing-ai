@@ -146,7 +146,7 @@
             onSummary={shell.openSummary}
             onReprint={() => shell.navigate("reprint")}
             onAmend={shell.amend}
-            onRevert={shell.revert}
+            onRevert={shell.outputs.revert}
             onFiles={shell.dateFiles.answer}
           />
         {:else if shell.screen === "summary" && shell.overview}

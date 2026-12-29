@@ -22,6 +22,7 @@ use packing_store::{
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
+use crate::commands::day::after_save;
 use crate::{AppState, settings};
 
 /// The progress event of a migration: the date being written and how many there are.
@@ -270,9 +271,12 @@ pub(crate) fn migrate(
                     .map_err(|error| error.to_string()),
                 None => packing_store::migrate_date(&dir, one.date).map_err(told),
             };
-            if let Err(reason) = migrated {
-                left.push(file_of(one, Some(reason)));
-            }
+            let reason = match migrated {
+                Ok(after) if after.is_empty() => continue,
+                Ok(after) => after_save(&after).join(" "),
+                Err(reason) => reason,
+            };
+            left.push(file_of(one, Some(reason)));
         }
     });
     Ok(Migration {

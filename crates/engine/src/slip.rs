@@ -225,6 +225,17 @@ fn table_end(runs: &[Run], header_y: f64) -> Option<f64> {
         .reduce(f64::max)
 }
 
+/// The captions of the slip's own lines; what stands on such a line is no part of an item.
+fn own_captions(runs: &[Run]) -> Vec<&Run> {
+    (runs.iter())
+        .filter(|run| EXCLUDED.iter().any(|caption| run.text.starts_with(caption)))
+        .collect()
+}
+
+fn same_line(a: &Run, b: &Run) -> bool {
+    (a.y - b.y).abs() < LINE_TOLERANCE
+}
+
 /// Which of the page's runs are the seller's and the buyer's own words, `None` on a page with no
 /// slip: the rows of the table, between its header row and the caption that ends it (the page's
 /// foot on a page the table runs off), and the buyer's message on its caption's line. The slip's
@@ -234,10 +245,7 @@ pub(crate) fn free_words(page: &PageText) -> Option<Vec<bool>> {
     let runs = &page.runs;
     let (header_y, ..) = find_header(runs, page.width)?;
     let end = table_end(runs, header_y);
-    let same_line = |a: &Run, b: &Run| (a.y - b.y).abs() < LINE_TOLERANCE;
-    let own: Vec<&Run> = (runs.iter())
-        .filter(|run| EXCLUDED.iter().any(|caption| run.text.starts_with(caption)))
-        .collect();
+    let own = own_captions(runs);
     let message: Vec<&Run> = (runs.iter())
         .filter(|run| run.text == "Customer Message" || run.text.starts_with("Pesan:"))
         .collect();
@@ -306,7 +314,7 @@ fn cells(
     rows: &[(f64, i64)],
     (lower_bound, wrap): (f64, Wrap),
 ) -> Vec<(Vec<String>, i64)> {
-    let excluded = |text: &str| EXCLUDED.iter().any(|prefix| text.starts_with(prefix));
+    let own = own_captions(runs);
     let mut out = Vec::new();
     for (index, (row_y, quantity)) in rows.iter().enumerate() {
         let low = if index + 1 < rows.len() {
@@ -323,7 +331,7 @@ fn cells(
                         && r.x < *right
                         && low < r.y
                         && r.y <= row_y + LINE_TOLERANCE
-                        && !excluded(&r.text)
+                        && !own.iter().any(|caption| same_line(caption, r))
                 })
                 .collect();
             result.push(join(&mut pieces, (wrap, *right)));

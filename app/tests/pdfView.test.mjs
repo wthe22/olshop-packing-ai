@@ -24,7 +24,7 @@ function viewing() {
     ...backend(),
     print_output: (args) =>
       args.file === "1 summary.pdf"
-        ? { kind: "written_again" }
+        ? { kind: "written_again", after_save: [] }
         : args.file === "1-B Spion x2.pdf"
           ? { kind: "not_kept", errors: NOT_KEPT }
           : { kind: "opened" },

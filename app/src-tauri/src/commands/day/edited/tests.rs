@@ -38,7 +38,7 @@ fn shown(state: &AppState) -> Value {
 }
 
 fn printed(state: &AppState) -> Result<(), String> {
-    mark(state, DAY, (BatchId::new(1), "A"), Mark::Printed, true)
+    mark(state, DAY, (BatchId::new(1), "A"), Mark::Printed, true).map(drop)
 }
 
 /// `pages.csv` with Toko Alfa renamed in every cell, as a spreadsheet would save it.

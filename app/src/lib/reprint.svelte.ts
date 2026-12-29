@@ -165,6 +165,7 @@ export class ReprintState {
   private ready = async (file: string): Promise<boolean> => {
     const ready = await dayData.printOutput(this.shell.day, file);
     if (ready.kind === "not_kept") this.why = texts.day.restoreFailed(file, ready.errors);
+    if (ready.kind === "written_again" && ready.after_save.length > 0) this.why = ready.after_save.join(" ");
     if (ready.kind !== "opened") await this.shell.refreshOverview();
     return ready.kind !== "not_kept";
   };

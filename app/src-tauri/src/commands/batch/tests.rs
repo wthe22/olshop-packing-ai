@@ -239,7 +239,7 @@ fn sent_printed_amend_and_revert_commit_the_date() {
     assert!(revert(&state, DAY, BatchId::new(2), None).is_err());
     let picked = state.program().join("kept");
     let kept = revert(&state, DAY, BatchId::new(1), Some(picked.clone())).unwrap();
-    let folder = PathBuf::from(kept.unwrap());
+    let folder = PathBuf::from(kept.folder.unwrap());
     assert_eq!(
         folder.parent(),
         Some(picked.as_path()),
@@ -528,7 +528,12 @@ fn open_writes_a_deleted_group_pdf_again_from_the_dates_files() {
     let (path, view) = ready_to_open(&state, DAY, GROUP_FILE).unwrap();
     assert_eq!(
         (path.as_path(), view),
-        (group.as_path(), OpenView::WrittenAgain)
+        (
+            group.as_path(),
+            OpenView::WrittenAgain {
+                after_save: Vec::new()
+            }
+        )
     );
     assert!(group.is_file());
     assert_eq!(

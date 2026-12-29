@@ -177,8 +177,8 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
     );
     assert_eq!(shown["batches"][0]["pdfs"][0]["problem"], "deleted");
     assert_eq!(
-        revert(&state, &old.to_string(), BatchId::new(1), None),
-        Err(ARCHIVED.to_string())
+        revert(&state, &old.to_string(), BatchId::new(1), None).err(),
+        Some(ARCHIVED.to_string())
     );
     assert!(
         preview(&state, &ticked(&[old])).unwrap().dates.is_empty(),

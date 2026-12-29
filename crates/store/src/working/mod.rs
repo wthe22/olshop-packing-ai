@@ -215,7 +215,7 @@ pub(crate) fn remove_work(dir: &Path) -> Result<(), StoreError> {
         "{}{DONE}",
         dir.file_name().unwrap_or_default().to_string_lossy()
     ));
-    remove_folder(&done)?;
+    let _ = remove_folder(&done);
     match fs::rename(dir, &done) {
         Ok(()) => remove_folder(&done),
         Err(_) => remove_folder(dir),

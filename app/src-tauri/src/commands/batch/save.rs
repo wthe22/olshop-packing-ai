@@ -4,6 +4,7 @@
 use packing_batch::{SaveOutcome, SaveProgress, SaveRequest, Saved, save};
 use packing_engine::sorting::custom_rule_name;
 
+use crate::commands::day::after_save;
 use crate::{APP_VERSION, AppState};
 
 use super::views::SaveResultView;
@@ -59,7 +60,7 @@ pub(super) fn save_draft(
                 saved: true,
                 errors: record.errors.iter().map(|f| f.text.clone()).collect(),
                 warnings: Vec::new(),
-                after_save: after_commit.iter().map(ToString::to_string).collect(),
+                after_save: after_save(&after_commit),
             }
         }
         SaveOutcome::Findings(findings) => SaveResultView {

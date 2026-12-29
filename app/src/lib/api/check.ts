@@ -81,7 +81,7 @@ export const fixDate = (day: string): Promise<FixResult> => invoke("fix_date", {
 
 // **Fix** of a date of an older format: its files written as this version writes them, what they
 // never held read from its stored input PDFs.
-export const migrateDay = (day: string): Promise<void> => invoke("migrate_day", { day });
+export const migrateDay = (day: string): Promise<string[]> => invoke("migrate_day", { day });
 
 // How far a check or a **Fix** is (the `check-step` event): the input PDF being read, counted over
 // the whole date, and its page; each from 1.

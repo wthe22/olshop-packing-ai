@@ -6,20 +6,20 @@
 use std::path::Path;
 
 use jiff::civil::Date;
-use packing_store::{DateFolder, read_older, write_migrated};
+use packing_store::{DateFolder, StoreError, read_older, write_migrated};
 
 use crate::BatchError;
 use crate::fix::{CheckRequest, fill_from_inputs};
 
-/// Migrate `date` of the data folder `data_dir`, reading its inputs with `request`.
+/// Migrate `date` of the data folder `data_dir`, reading its inputs with `request`; what failed after
+/// it was written.
 pub fn migrate_date(
     request: &CheckRequest<'_>,
     data_dir: &Path,
     date: Date,
-) -> Result<(), BatchError> {
+) -> Result<Vec<StoreError>, BatchError> {
     let folder = DateFolder::new(data_dir, date);
     let day = read_older(&folder)?;
     let day = fill_from_inputs(request, &folder, day)?;
-    write_migrated(data_dir, day)?;
-    Ok(())
+    Ok(write_migrated(data_dir, day)?)
 }

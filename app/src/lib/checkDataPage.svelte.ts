@@ -294,13 +294,13 @@ export class CheckDataPage {
   };
 
   private fixAll = async (dates: string[]) => {
-    // A command that answers nothing gives null, as a failed wait does: `true` tells them apart.
-    const done = (job: () => Promise<unknown>) => () => job().then(() => true);
     for (const [at, date] of dates.entries()) {
       const line = texts.check.fixing(formatShortDay(date), at + 1, dates.length);
       const result = this.results[date];
       if (oldFormatOf(result) !== null) {
-        if ((await this.shell.waitFor(line, done(() => migrateDay(date)))) === null) break;
+        const failed = await this.shell.waitFor(line, () => migrateDay(date));
+        if (failed === null) break;
+        this.shell.showAfterSave(failed);
       } else if (differencesOf(result).length > 0) {
         const fixed = await this.shell.waitFor(line, () => fixDate(date));
         if (fixed === null) break;
@@ -308,7 +308,7 @@ export class CheckDataPage {
           this.results[date] = { kind: "error", message: texts.check.fixFailed(fixed.errors) };
           continue;
         }
-        if (fixed.errors.length > 0) this.shell.error = fixed.errors.join(" ");
+        this.shell.showAfterSave(fixed.errors);
       }
       this.fixed = [...this.fixed, date];
       await this.checkOne(date);

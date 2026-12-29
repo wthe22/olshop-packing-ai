@@ -7,17 +7,9 @@ reading, measured before and after its fix**, on the hard data of [UI rules](../
 
 The owner's answer the same day: *"all goes to v0.13. yes, alphas should not be slow. ofcourse. who keeps trash
 around"*: every part goes into v0.13, with no v0.12.1; dead code, copies and outdated texts go. The build, the check
-and their rules are done. No item adds an outcome, a state, a stored field or a choice. The items marked **yes
+and their rules are done, and so are the faults that could harm a day's work. No item adds an outcome, a state, a stored field or a choice. The items marked **yes
 needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a finding a second reader followed through the code. Paths: `cmd/` is
 `app/src-tauri/src/commands/`, `lib/` is `app/src/lib/`. Each fault gets the test that fails before its fix.
-
-## 1. Faults that can harm a day's work
-
-| | What happens | Where | Fix | |
-|---|---|---|---|---|
-| 1.9 | Marks, undo, make-again and migration drop what failed after the switch | `commit.rs:59`, `after.rs:75`, `restore.rs:95`, `migrate.rs:124` | Returned and shown as save does | S |
-| 1.13 | On a slip page with no end caption, the footer's text may join the last item | `slip.rs:268, 300` | The caption line left out as `free_words` does; the samples baseline before and after | S-M |
-| 1.14 | The verifier does not compare a page's `output_page` with its place, nor name an input `day.toml` lacks | `crates/verify/src/date_files.rs:149, 184` | Compared, with the finding types there are | S |
 
 ## 2. The window freezes, or a press does what it should not
 

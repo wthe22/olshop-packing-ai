@@ -130,19 +130,19 @@ export interface OlderData {
 export const dayOverview = (day: string): Promise<DayOverview> =>
   invoke("day_overview", { day });
 
-// The **Printed** tick of one group PDF: a note in `day.toml`.
+// The **Printed** tick of one group PDF: a note in `day.toml`; what failed after it was saved.
 export const setPrinted = (
   day: string,
   batch: number,
   group: string,
   printed: boolean,
-): Promise<void> => invoke("set_printed", { day, batch, group, printed });
+): Promise<string[]> => invoke("set_printed", { day, batch, group, printed });
 
 // What *Open* on a group PDF or summary PDF did: opened the file, wrote it again first because it
 // was not there, or kept nothing because the written file did not pass the check.
 export type OpenResult =
   | { kind: "opened" }
-  | { kind: "written_again" }
+  | { kind: "written_again"; after_save: string[] }
   | { kind: "not_kept"; errors: string[] };
 
 export const openOutput = (day: string, file: string): Promise<OpenResult> =>
@@ -178,14 +178,18 @@ export const reprintPdf = (day: string, file: string, pages: number[]): Promise<
   invoke("reprint_pdf", { day, file, pages });
 
 // The *Sent* mark of a group PDF: set as its preview opens, taken back by its ✕.
-export const setSent = (day: string, batch: number, group: string, sent: boolean): Promise<void> =>
+export const setSent = (day: string, batch: number, group: string, sent: boolean): Promise<string[]> =>
   invoke("set_sent", { day, batch, group, sent });
 
 // *Revert* `batch`, the newest; one that is no longer the newest (another copy of the app saved
 // since) is refused. A file open in a PDF viewer stops it with the file named.
 // The batch's PDFs are copied into a new folder of `saveTo`, or discarded when it is `null`; the new
-// folder, when there is one.
-export const revertLast = (day: string, batch: number, saveTo: string | null): Promise<string | null> =>
+// folder, when there is one, and what failed after the revert was saved.
+export const revertLast = (
+  day: string,
+  batch: number,
+  saveTo: string | null,
+): Promise<{ folder: string | null; after_save: string[] }> =>
   invoke("revert_last", { day, batch, saveTo });
 
 // *Check*: the date's orders that a batch of the 7 dates before saved; nothing is kept.

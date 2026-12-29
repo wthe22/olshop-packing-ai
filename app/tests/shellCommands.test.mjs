@@ -83,6 +83,7 @@ test("the data folder: the start prompt, the program folder and a change", async
 
 test("the file and printed commands reach the back end", async () => {
   let fail = "";
+  let late = [];
   let picked = null;
   const calls = useBackend({
     ...backend(),
@@ -93,10 +94,12 @@ test("the file and printed commands reach the back end", async () => {
     },
     set_printed: () => {
       if (fail === "set_printed") throw "the batch is gone";
+      return late;
     },
     revert_last: (args) => {
       if (fail === "revert_last") throw "nothing to revert";
-      return args.saveTo === null ? null : "D:/Kept/2026-10-07 batch 2 reverted 14.05";
+      const folder = args.saveTo === null ? null : "D:/Kept/2026-10-07 batch 2 reverted 14.05";
+      return { folder, after_save: late };
     },
   });
   const shell = new Shell();
@@ -128,20 +131,20 @@ test("the file and printed commands reach the back end", async () => {
   let pressed = "cancel";
   const asked = answerQuestions(() => pressed);
   const before = calls.filter((call) => call.command === "day_overview").length;
-  await shell.revert(row);
+  await shell.outputs.revert(row);
   assert.deepEqual(asked, [texts.day.askRevert(2, 2)]);
   pressed = "ok";
-  await shell.revert(row);
+  await shell.outputs.revert(row);
   assert.equal(calls.some((call) => call.command === "revert_last"), false, "cancel or a closed picker reverts nothing");
   assert.deepEqual(calls.find((call) => call.command === "plugin:dialog|open").args, {
     options: { directory: true, multiple: false, title: texts.day.revertFolder(2) },
   });
   picked = "D:/Kept";
-  await shell.revert(row);
+  await shell.outputs.revert(row);
   assert.equal(shell.savedMessage, texts.day.revertSaved(2, "D:/Kept/2026-10-07 batch 2 reverted 14.05"), "the line names the folder");
   pressed = "other";
   shell.savedMessage = null;
-  await shell.revert(row);
+  await shell.outputs.revert(row);
   assert.equal(shell.savedMessage, null, "discarded, there is no folder to name");
   assert.deepEqual(
     calls.filter((call) => call.command === "revert_last").map((call) => call.args),
@@ -157,11 +160,20 @@ test("the file and printed commands reach the back end", async () => {
     fail = command;
     if (command === "show_in_folder") await shell.openFolder("C:/gone");
     if (command === "set_printed") await shell.outputs.setPrinted(row, pdfs[0], true);
-    if (command === "revert_last") await shell.revert(row);
+    if (command === "revert_last") await shell.outputs.revert(row);
     assert.notEqual(shell.error, null, `${command} reports its failure`);
     assert.equal(shell.screen, "day");
   }
   assert.equal(shell.error, "nothing to revert", "the last failure is the one shown");
+
+  // What failed after a change was saved is shown, the change kept.
+  fail = "";
+  late = ["pages.csv is open in another program"];
+  await shell.outputs.setPrinted(row, pdfs[0], true);
+  assert.deepEqual([pdfs[0].printed, shell.error], [true, late[0]]);
+  shell.error = null;
+  await shell.outputs.revert(row);
+  assert.equal(shell.error, late[0]);
 });
 
 test("a command that fails while loading shows the error and still opens the day", async () => {
@@ -222,7 +234,7 @@ test("*Open* writes a missing output again", async () => {
     ...backend(),
     open_output: (args) =>
       args.file === "1 summary.pdf"
-        ? { kind: "written_again" }
+        ? { kind: "written_again", after_save: [] }
         : args.file === "1-B Spion x2.pdf"
           ? { kind: "not_kept", errors: ["page 3 of labels_1.pdf is in no output."] }
           : { kind: "opened" },

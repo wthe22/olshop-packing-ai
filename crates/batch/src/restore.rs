@@ -3,7 +3,9 @@
 //! date's files unchanged.
 
 use packing_pdf::worker::PdfWorker;
-use packing_store::{Check, DateFiles, MakePdf, Operation, OperationKind, PdfSource, input_name};
+use packing_store::{
+    Check, DateFiles, MakePdf, Operation, OperationKind, PdfSource, StoreError, input_name,
+};
 use packing_verify::Findings;
 
 use crate::BatchError;
@@ -17,8 +19,8 @@ pub struct RestoreRequest<'a> {
 
 #[derive(Debug)]
 pub enum RestoreOutcome {
-    /// The file written again.
-    Restored(String),
+    /// The file written again, and what failed after that.
+    Restored(Vec<StoreError>),
     /// The verifier found something: nothing was kept.
     Findings(Findings),
 }
@@ -92,6 +94,6 @@ pub fn restore(
     };
     match carry_and_commit(&job, files, work, day.clone())? {
         Carried::Findings(findings) => Ok(RestoreOutcome::Findings(findings)),
-        Carried::Committed(_) => Ok(RestoreOutcome::Restored(request.file.to_string())),
+        Carried::Committed(after_commit) => Ok(RestoreOutcome::Restored(after_commit)),
     }
 }

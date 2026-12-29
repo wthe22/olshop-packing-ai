@@ -23,6 +23,7 @@ function printing(fail = "") {
     output_pdf: () => BYTES,
     set_sent: () => {
       if (fail === "set_sent") throw "the batch is gone";
+      return [];
     },
   });
   const shell = new Shell();

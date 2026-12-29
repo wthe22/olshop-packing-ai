@@ -227,7 +227,7 @@ test("leaving, or another PDF, asks while a page is left, a typed one too", asyn
 });
 
 test("a PDF not in the folder is made again first; what stops a print is said on the screen", async () => {
-  const again = opened({ print_output: () => ({ kind: "written_again" }) });
+  const again = opened({ print_output: () => ({ kind: "written_again", after_save: [] }) });
   await fireEvent.click(listed("2-B Spion"));
   await add("3");
   await print();

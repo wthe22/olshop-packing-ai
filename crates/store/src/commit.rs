@@ -54,16 +54,17 @@ impl DateFiles {
         work.give_up()
     }
 
-    /// A change that writes only the date's files (a mark): begun and committed, or given up.
-    pub fn change(&mut self, kind: OperationKind, next: Day) -> Result<(), StoreError> {
+    /// A change that writes only the date's files (a mark): begun and committed, or given up. What
+    /// failed after the switch is returned, as [`DateFiles::commit`] does.
+    pub fn change(
+        &mut self,
+        kind: OperationKind,
+        next: Day,
+    ) -> Result<Vec<StoreError>, StoreError> {
         let work = self.begin(Operation::new(kind, &next))?;
-        match self.commit(&work, next) {
-            Ok(_) => Ok(()),
-            Err(error) => {
-                let _ = work.give_up();
-                Err(error)
-            }
-        }
+        self.commit(&work, next).inspect_err(|_| {
+            let _ = work.give_up();
+        })
     }
 
     /// No damage, no commit of another copy since the read, and none of `pages.csv`,

@@ -23,6 +23,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use super::date_of;
 use crate::commands::batch::logo;
+use crate::commands::day::after_save;
 use crate::{AppState, READ_ONLY, settings};
 
 /// What checking a date found (Check data page).
@@ -364,7 +365,7 @@ pub(crate) fn migrate_one(
     state: &AppState,
     day: &str,
     steps: Sender<CheckStep>,
-) -> Result<(), String> {
+) -> Result<Vec<String>, String> {
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
     let accounts = settings::accounts(state.program())?;
@@ -374,7 +375,9 @@ pub(crate) fn migrate_one(
     })?;
     state.with_worker(|worker| {
         let request = request(worker, (&workflows, &accounts), steps, Arc::default());
-        migrate_date(&request, &dir, date).map_err(|error| error.to_string())
+        migrate_date(&request, &dir, date)
+            .map(|after| after_save(&after))
+            .map_err(|error| error.to_string())
     })?
 }
 
@@ -408,7 +411,7 @@ pub(crate) fn fix(
         let view = match outcome {
             FixOutcome::Committed { after_commit } => FixView {
                 written: true,
-                errors: after_commit.iter().map(ToString::to_string).collect(),
+                errors: after_save(&after_commit),
             },
             FixOutcome::Findings(findings) => FixView {
                 written: false,
@@ -458,7 +461,7 @@ pub async fn fix_date(app: AppHandle, day: String) -> Result<FixView, String> {
 }
 
 #[tauri::command]
-pub async fn migrate_day(app: AppHandle, day: String) -> Result<(), String> {
+pub async fn migrate_day(app: AppHandle, day: String) -> Result<Vec<String>, String> {
     with_steps(app, move |state, steps| migrate_one(state, &day, steps)).await
 }
 

@@ -10,7 +10,7 @@ use lopdf::Document;
 use sha2::{Digest, Sha256};
 
 use crate::digest::Digester;
-use crate::record::{Batch, Group};
+use crate::record::{Batch, Group, Order};
 use crate::{About, DOUBLED, Findings, MISSING, NO_INPUT, OTHER_ORDER_OF_PAGES, SPLIT_OVER_FILES};
 
 /// A file's SHA-256 in lower-case hex.
@@ -81,6 +81,13 @@ pub(crate) fn check_inputs(
     dirs: &[&Path],
     findings: &mut Findings,
 ) -> BTreeMap<u8, Vec<u64>> {
+    for pdf in &batch.inputs_unknown {
+        let text = format!(
+            "day.toml puts batch {} on input {pdf}, which it does not describe",
+            batch.id
+        );
+        findings.error(MISSING, About::Batch, text);
+    }
     let mut digests = BTreeMap::new();
     for input in &batch.inputs {
         let about = About::Input(input.pdf);
@@ -166,6 +173,7 @@ pub(crate) fn check_group_pdfs(
         }
         let mut position = 0;
         for order in batch.orders.iter().filter(|o| o.group == group.code) {
+            check_place(order, position + 1, findings);
             for page in order.page_start..=order.page_end {
                 let digest = inputs
                     .get(&order.pdf)
@@ -274,6 +282,20 @@ pub(crate) fn check_group_pdfs(
             groups[*output].file
         );
         findings.warning(OTHER_ORDER_OF_PAGES, on(*output), text);
+    }
+}
+
+/// Whether `pages.csv` puts `order` on the pages of its group PDF from `place` on, where the orders
+/// before it leave it: a reprint of one order takes them from there.
+fn check_place(order: &Order, place: usize, findings: &mut Findings) {
+    let wrong =
+        (order.output_pages.iter().zip(place..)).find(|(said, at)| usize::from(**said) != *at);
+    if let Some((said, at)) = wrong {
+        let text = format!(
+            "pages.csv puts order {} on page {said}, its place is page {at}",
+            order.order_id
+        );
+        findings.warning(OTHER_ORDER_OF_PAGES, About::Group(&order.group), text);
     }
 }
 

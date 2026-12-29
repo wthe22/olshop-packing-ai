@@ -1,14 +1,15 @@
 //! Steps 16 and 17 (05-after-save.md): the Sent mark, the Printed tick and the revert of the
-//! newest live batch. Each one change of the date.
+//! newest live batch. Each one change of the date, and each gives back what failed after its switch:
+//! the change is saved.
 
 use std::path::PathBuf;
 
 use packing_engine::ids::BatchId;
 use packing_engine::record::Datetime;
-use packing_store::{DateFiles, Operation, OperationKind};
+use packing_store::{DateFiles, Operation, OperationKind, StoreError};
 
 use crate::BatchError;
-use crate::carry::{Job, OnStop, carry_and_commit};
+use crate::carry::{Carried, Job, OnStop, carry_and_commit};
 use crate::reverted::{RevertedPdfs, free_folder};
 use crate::save::replaced;
 
@@ -19,11 +20,10 @@ pub fn set_sent(
     batch: BatchId,
     group: &str,
     sent: bool,
-) -> Result<(), BatchError> {
+) -> Result<Vec<StoreError>, BatchError> {
     let mut next = files.day().clone();
     next.set_sent(batch, group, sent.then(Datetime::now))?;
-    files.change(OperationKind::Mark, next)?;
-    Ok(())
+    Ok(files.change(OperationKind::Mark, next)?)
 }
 
 /// A label group's printed tick. A note only: nothing depends on it.
@@ -32,18 +32,18 @@ pub fn set_printed(
     batch: BatchId,
     group: &str,
     printed: bool,
-) -> Result<(), BatchError> {
+) -> Result<Vec<StoreError>, BatchError> {
     let mut next = files.day().clone();
     next.set_printed(batch, group, printed)?;
-    files.change(OperationKind::Mark, next)?;
-    Ok(())
+    Ok(files.change(OperationKind::Mark, next)?)
 }
 
 /// The batch a revert undid, and the folder its PDFs were saved in.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct Reverted {
     pub batch: BatchId,
     pub saved_to: Option<PathBuf>,
+    pub after_commit: Vec<StoreError>,
 }
 
 /// Revert the newest live batch: its input PDFs copied into a folder of their own when `pdfs`
@@ -71,9 +71,13 @@ pub fn revert(files: &mut DateFiles, pdfs: RevertedPdfs) -> Result<Reverted, Bat
         on_stop: OnStop::GiveUp,
         progress: &|_| {},
     };
-    carry_and_commit(&job, files, work, next)?;
+    let after_commit = match carry_and_commit(&job, files, work, next)? {
+        Carried::Committed(after_commit) => after_commit,
+        Carried::Findings(_) => unreachable!("an undo has no check"),
+    };
     Ok(Reverted {
         batch,
         saved_to: operation.copy_out_to,
+        after_commit,
     })
 }

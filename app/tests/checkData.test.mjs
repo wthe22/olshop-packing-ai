@@ -98,7 +98,7 @@ function checking(onCheck = () => {}) {
     },
     migrate_day: ({ day }) => {
       migrated.add(day);
-      return null;
+      return [];
     },
   });
   const shell = new Shell();

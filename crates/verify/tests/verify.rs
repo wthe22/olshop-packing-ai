@@ -476,3 +476,31 @@ fn a_reprint_is_its_pages_and_no_other() {
     assert!(!is_reprint_of(&input, &past, &fs::read(&input).unwrap()));
     assert!(!is_reprint_of(&input, &asked, b"no PDF"));
 }
+
+#[test]
+fn an_output_page_that_is_not_the_pages_place_is_found() {
+    let mut new = Files::of(1);
+    new.pages = new.pages.replace(",Z,4,", ",Z,5,");
+    let findings = Save {
+        new,
+        ..Save::right()
+    }
+    .verify("output-page");
+    let text = "pages.csv puts order 580000000000000103 on page 5, its place is page 4";
+    assert!(has(&findings, text), "{findings:?}");
+}
+
+#[test]
+fn an_input_of_the_batch_day_toml_does_not_describe_is_found() {
+    let mut new = Files::of(1);
+    new.day = new.day.replace("input_pdfs = [1]", "input_pdfs = [1, 2]");
+    let findings = Save {
+        new,
+        ..Save::right()
+    }
+    .verify("input-not-described");
+    assert!(
+        has(&findings, "input 2, which it does not describe"),
+        "{findings:?}"
+    );
+}

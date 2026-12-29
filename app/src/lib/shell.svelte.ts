@@ -282,7 +282,7 @@ export class Shell {
     }
   };
 
-  private pickFolder = async (title: string): Promise<string | null> => {
+  pickFolder = async (title: string): Promise<string | null> => {
     const picked = await open({ directory: true, multiple: false, title });
     return typeof picked === "string" ? picked : null;
   };
@@ -348,14 +348,19 @@ export class Shell {
     this.files = [];
     this.amendBatch = null;
     this.overlay = null;
-    if (result.after_save.length > 0) this.error = result.after_save.join(" ");
+    this.showAfterSave(result.after_save);
     this.screen = "day";
     await Promise.all([this.refreshOverview(), this.refreshPanel()]);
     this.showSaved(texts.day.saved(result.batch, result.pdfs));
   };
 
+  // What failed after a change was saved: the change stays.
+  showAfterSave = (failed: string[]) => {
+    if (failed.length > 0) this.error = failed.join(" ");
+  };
+
   // The green line on the Day screen, shown for a few seconds.
-  private showSaved(message: string) {
+  showSaved(message: string) {
     this.savedMessage = message;
     if (this.savedTimer) clearTimeout(this.savedTimer);
     this.savedTimer = setTimeout(() => (this.savedMessage = null), 6000);
@@ -429,23 +434,6 @@ export class Shell {
       clearTimeout(shown);
       this.working = null;
       this.writing = false;
-    }
-  };
-
-  // *Revert* the newest batch: confirm, then revert it, its PDFs saved into a folder the owner picks
-  // (closing the picker reverts nothing) or discarded. Saved, the green line names their folder.
-  revert = async (row: dayData.BatchView) => {
-    const answer = await confirmBox.choose(texts.day.askRevert(row.batch, row.pdfs.length));
-    if (answer === "cancel") return;
-    const saveTo = answer === "ok" ? await this.pickFolder(texts.day.revertFolder(row.batch)) : null;
-    if (answer === "ok" && saveTo === null) return;
-    this.error = null;
-    try {
-      const folder = await dayData.revertLast(this.day, row.batch, saveTo);
-      await Promise.all([this.refreshOverview(), this.refreshPanel()]);
-      if (folder) this.showSaved(texts.day.revertSaved(row.batch, folder));
-    } catch (e) {
-      this.error = String(e);
     }
   };
 

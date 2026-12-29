@@ -88,7 +88,7 @@ fn schema_of(path: &Path) -> Result<Option<String>, StoreError> {
 /// Write `date` again as this copy writes it, from its files alone: what they never held stays
 /// empty. A date that is damaged, that another copy is writing, or that has a change left
 /// unfinished, is not migrated and says why.
-pub fn migrate_date(data_dir: &Path, date: Date) -> Result<(), StoreError> {
+pub fn migrate_date(data_dir: &Path, date: Date) -> Result<Vec<StoreError>, StoreError> {
     let folder = DateFolder::new(data_dir, date);
     let day = read_older(&folder)?;
     write_migrated(data_dir, day)
@@ -112,19 +112,16 @@ pub fn read_older(folder: &DateFolder) -> Result<Day, StoreError> {
 }
 
 /// Write `day`, read by [`read_older`], as this copy writes it, under the data folder's lock: a
-/// change writes the six files whole and takes `orders.csv` and `order-contents.toml` away.
-pub fn write_migrated(data_dir: &Path, day: Day) -> Result<(), StoreError> {
+/// change writes the six files whole and takes `orders.csv` and `order-contents.toml` away. What
+/// failed after the switch is returned: the date is migrated.
+pub fn write_migrated(data_dir: &Path, day: Day) -> Result<Vec<StoreError>, StoreError> {
     let _lock = DataLock::acquire(data_dir)?;
     let folder = DateFolder::new(data_dir, day.date);
     let mut files = DateFiles::read(&folder)?;
     let mut operation = Operation::new(OperationKind::Migrate, &day);
     operation.remove = vec![ORDERS_CSV.to_string(), ORDER_CONTENTS_TOML.to_string()];
     let work = files.begin(operation)?;
-    match files.commit(&work, day) {
-        Ok(_) => Ok(()),
-        Err(error) => {
-            let _ = work.give_up();
-            Err(error)
-        }
-    }
+    files.commit(&work, day).inspect_err(|_| {
+        let _ = work.give_up();
+    })
 }

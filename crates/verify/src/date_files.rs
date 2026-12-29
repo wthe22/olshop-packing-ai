@@ -170,6 +170,7 @@ impl DateFiles {
             match printed.last_mut() {
                 Some((_, _, order)) if follows(&order.order_id, order.pdf, order.page_end) => {
                     order.page_end = row.page;
+                    order.output_pages.push(row.output_page.unwrap_or(0));
                 }
                 _ => {
                     let at = (groups.iter().position(|group| group.code == row.group))
@@ -183,6 +184,9 @@ impl DateFiles {
             id,
             inputs: (batch.input_pdfs.iter())
                 .filter_map(|pdf| self.inputs.get(pdf).cloned())
+                .collect(),
+            inputs_unknown: (batch.input_pdfs.iter().copied())
+                .filter(|pdf| !self.inputs.contains_key(pdf))
                 .collect(),
             orders: printed.into_iter().map(|(_, _, order)| order).collect(),
             left_out,
@@ -217,6 +221,7 @@ fn order_of(row: &PageRow) -> Order {
         page_start: row.page,
         page_end: row.page,
         group: row.group.clone(),
+        output_pages: vec![row.output_page.unwrap_or(0)],
         shop: row.shop.clone(),
     }
 }
