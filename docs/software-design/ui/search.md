@@ -53,7 +53,8 @@ Where the results are 72 rem wide or more, the label column also holds the group
   filter language ([fields](../rules-file/conditions.md#fields)). The first boxes are *Order ID contains*
   and *Tracking ID contains*, so part of either ID finds its order; a box left empty holds every order
   ([D-UI-16](../decisions/ui.md), [D-UI-36](../decisions/ui-screens.md)). *Account* and *Shop* narrow it to one
-  account or one shop: *Account equals* picks an account from the list ([D-RULES-6](../decisions/rules.md)). Matching ignores case; an item field
+  account or one shop: *Account equals* picks an account from the list, whose
+  last entry is *No account*, the orders whose shop no account lists ([D-RULES-6](../decisions/rules.md)). Matching ignores case; an item field
   matches when one line matches. The Courier row works as there: *equals* picks a courier from the list,
   *contains* and *starts with* take typed text matched against the couriers' names
   ([D-RULES-4](../decisions/rules.md)). Search opens again with the boxes as the owner left them, for as

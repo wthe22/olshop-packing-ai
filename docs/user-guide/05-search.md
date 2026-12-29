@@ -32,7 +32,7 @@
   name and page. The account shows there only when the card does not show it
   already.
 - **Account** and **Shop**: *Account equals* picks one account from the list and narrows the search to its
-  orders; *Shop* does the same for a shop name. Without them every account is searched.
+  orders; *No account*, the last in the list, finds the orders whose shop is in no account; *Shop* does the same for a shop name. Without them every account is searched.
 - **Address**: the receiver's province, city and district as the label prints them, e.g. *Address contains
   kota contoh*. The street is not read from the labels, so it cannot be searched.
 - **Courier**: *equals* picks one courier from the list; *contains* or *starts with* takes typed text, so

@@ -20,6 +20,22 @@ fn a_date_whose_shops_no_account_lists_is_still_checked() {
 }
 
 #[test]
+fn search_finds_the_orders_whose_shop_no_account_lists() {
+    let (program, state, _guard) = started("app-search-no-account");
+    read(&state);
+    save(&state);
+    let orders = |filter: &str| search::find(&state, filter, None).unwrap()["orders"].clone();
+    let none = "account equals \"No account\"";
+    let before = orders(none);
+    settings::change_accounts(program.path(), |accounts| {
+        *accounts = vec![account("Toko Baru", &["Toko Baru"])];
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!((before, orders(none)), (0.into(), 4.into()));
+}
+
+#[test]
 fn check_data_lists_an_unknown_logo_with_its_pictures() {
     use packing_batch::Unseen;
     use packing_engine::ids::BatchId;

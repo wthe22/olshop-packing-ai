@@ -226,6 +226,16 @@ test("the Courier box lists the couriers of the rules, and a card names its page
   assert.match(search.error, /rules_list/, "a failed load is shown");
 });
 
+test("the Account box lists the accounts, then No account", async () => {
+  useBackend({
+    rules_list: () => ({ rules: [], text: "", couriers: [], draft_rule: null }),
+    accounts_list: () => [{ name: "Toko Beta", shops: [] }, { name: "Toko Alfa", shops: [] }],
+  });
+  const search = new Search(() => "2026-10-07", () => "2026-10-07");
+  await search.loadCouriers();
+  assert.deepEqual(search.accounts, ["Toko Beta", "Toko Alfa", "No account"]);
+});
+
 test("a card shows the Qty Total only when it says more; its details say what the head does not", () => {
   const order = {
     ...row("580000000000000042"),

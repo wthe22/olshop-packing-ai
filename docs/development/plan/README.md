@@ -8,6 +8,9 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-29)
 
+- **Handoff of 2026-12-30 — v0.13.0-alpha.6: Search finds the orders of no account.** The owner's words: *"that search
+  method should be added"*. What to try: Search, *Account · equals*, *No account*, the last of the list. Where to
+  answer: in chat.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.5: the questions in the owner's words.** The owner's words: *"use proper
   english"*, with the texts to use. What to try: **Amend**, **Revert**, **Cleanup**, **Fix** in Check data, **Delete** of
   an account and of a reminder ([UI log](../ui-log.md#the-words-of-dialogs-and-messages)). Where to answer: in chat.

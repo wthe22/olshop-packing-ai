@@ -8,6 +8,9 @@ export interface Account {
   shops: string[];
 }
 
+// The account the Rust side gives an order whose shop no account lists (`NO_ACCOUNT`).
+export const NO_ACCOUNT = "No account";
+
 // The accounts, in the order they were made.
 export const accountsList = (): Promise<Account[]> => invoke("accounts_list");
 

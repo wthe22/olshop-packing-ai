@@ -8,7 +8,7 @@ import { save } from "@tauri-apps/plugin-dialog";
 import * as api from "./api/search";
 import { rulesList, treeToFilter } from "./api/rules";
 import type { Courier } from "./api/couriers";
-import { accountsList } from "./api/accounts";
+import { accountsList, NO_ACCOUNT } from "./api/accounts";
 import { newRow, newTree, toRustTree, type UiTree } from "./conditions";
 import { texts } from "../texts";
 import { formatDay } from "../dates";
@@ -51,7 +51,7 @@ export class Search {
   traced = $state.raw(new Set<string>());
   // The file the last **Export** wrote, until the next search.
   exported = $state<string | null>(null);
-  // For the Courier and Account boxes' lists.
+  // For the Courier and Account boxes' lists; the accounts end with *No account*.
   couriers = $state<Courier[]>([]);
   accounts = $state<string[]>([]);
   // The row a single click just opened or closed, so the double click it starts can undo it.
@@ -85,7 +85,7 @@ export class Search {
   loadCouriers = async () => {
     try {
       this.couriers = (await rulesList()).couriers;
-      this.accounts = (await accountsList()).map((account) => account.name);
+      this.accounts = [...(await accountsList()).map((account) => account.name), NO_ACCOUNT];
     } catch (e) {
       this.error = String(e);
     }

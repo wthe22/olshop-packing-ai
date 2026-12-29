@@ -45,6 +45,11 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.6 — 2026-12-30
+
+### Search
+- [New] Account equals can pick No account
+
 ## 0.13.0-alpha.5 — 2026-12-30
 
 ### Whole app

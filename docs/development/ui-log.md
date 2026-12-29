@@ -104,6 +104,9 @@ orders*), an account deleted, a reminder deleted, and a change that did not fini
 The agent's: *Changes are only partly saved* once files were being moved, as *not saved yet* is wrong there; the
 same pattern for the pages to reprint and the data folder. In alpha.5.
 
+From the same talk, the owner's *"that search method should be added"*: Search's *Account equals* list ends with *No account*,
+which could only be typed under *contains* before. In alpha.6.
+
 ## The save, and changes not saved
 
 Not looked at yet. All are the agent's, from the review of the whole repository the owner asked for (2026-12-29,
