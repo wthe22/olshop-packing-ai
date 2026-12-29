@@ -58,53 +58,13 @@ pub struct Tree {
     pub root: Group,
 }
 
-fn text_op_str(op: TextOp) -> &'static str {
-    match op {
-        TextOp::Contains => "contains",
-        TextOp::Equals => "equals",
-        TextOp::StartsWith => "starts_with",
-    }
-}
-
-fn text_op_parse(text: &str) -> Option<TextOp> {
-    match text {
-        "contains" => Some(TextOp::Contains),
-        "equals" => Some(TextOp::Equals),
-        "starts_with" => Some(TextOp::StartsWith),
-        _ => None,
-    }
-}
-
-fn number_op_str(op: NumberOp) -> &'static str {
-    match op {
-        NumberOp::Eq => "=",
-        NumberOp::Ne => "!=",
-        NumberOp::Lt => "<",
-        NumberOp::Le => "<=",
-        NumberOp::Gt => ">",
-        NumberOp::Ge => ">=",
-    }
-}
-
-fn number_op_parse(text: &str) -> Option<NumberOp> {
-    match text {
-        "=" => Some(NumberOp::Eq),
-        "!=" => Some(NumberOp::Ne),
-        "<" => Some(NumberOp::Lt),
-        "<=" => Some(NumberOp::Le),
-        ">" => Some(NumberOp::Gt),
-        ">=" => Some(NumberOp::Ge),
-        _ => None,
-    }
-}
-
 /// A comparison as a row (the `not` flag stays `false`; the caller folds `not` in).
 fn leaf_row(cond: &Condition) -> Row {
     match cond {
         Condition::Text { field, op, value } => Row {
             not: false,
             field: field.clone(),
-            operator: text_op_str(*op).to_string(),
+            operator: op.as_str().to_string(),
             value: RowValue::Text(value.clone()),
         },
         Condition::Empty { field } => Row {
@@ -116,13 +76,13 @@ fn leaf_row(cond: &Condition) -> Row {
         Condition::Number { field, op, value } => Row {
             not: false,
             field: field.clone(),
-            operator: number_op_str(*op).to_string(),
+            operator: op.as_str().to_string(),
             value: RowValue::Number(*value),
         },
         Condition::Time { field, op, value } => Row {
             not: false,
             field: field.clone(),
-            operator: number_op_str(*op).to_string(),
+            operator: op.as_str().to_string(),
             value: RowValue::Time(value.clone()),
         },
         Condition::Not(_) | Condition::And(_) | Condition::Or(_) => {
@@ -178,7 +138,7 @@ fn to_node(cond: &Condition) -> Node {
     }
 }
 
-/// Parse a filter of `packing-workflows.toml`, a one-off group or a search, and show it as boxes.
+/// Parse a filter and show it as boxes.
 pub fn filter_to_tree(text: &str) -> Result<Tree, RulesError> {
     Ok(tree_of(&parse_filter(text)?))
 }
@@ -241,7 +201,7 @@ fn row_condition(row: &Row) -> Result<Condition, RulesError> {
     let field = row.field.trim().to_lowercase();
     match &row.value {
         RowValue::Text(value) => {
-            let op = text_op_parse(&row.operator.trim().to_lowercase()).ok_or_else(|| {
+            let op = TextOp::parse(&row.operator.trim().to_lowercase()).ok_or_else(|| {
                 RulesError::new(format!(
                     "unknown text operator \"{}\" for \"{field}\"",
                     row.operator
@@ -280,7 +240,7 @@ fn row_condition(row: &Row) -> Result<Condition, RulesError> {
 }
 
 fn number_op(row: &Row, field: &str) -> Result<NumberOp, RulesError> {
-    number_op_parse(row.operator.trim()).ok_or_else(|| {
+    NumberOp::parse(row.operator.trim()).ok_or_else(|| {
         RulesError::new(format!(
             "unknown number operator \"{}\" for \"{field}\"",
             row.operator

@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-/// Invalid rules file or condition; the message names the place (`categories.toml`, line, col).
+/// Invalid rules file or condition; the message names the place (the file, line, col).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RulesError {
     pub message: String,

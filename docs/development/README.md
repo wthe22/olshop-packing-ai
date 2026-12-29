@@ -57,7 +57,7 @@ push after each task, the handoff. This file adds the rules of the build itself.
   alpha, beta and rc entries with one entry that sums them up
   ([D-APP-49](../software-design/decisions/versions.md)); `app/tests/changelog.test.mjs` checks the form.
 - **A build that raises the X of a saved file's schema** (`DAY_TOML_SCHEMA`, `ORDERS_CSV_SCHEMA`,
-  `ORDER_CONTENTS_SCHEMA`, the record `SCHEMA`) writes the line `Migration` right under its changelog
+  the record `SCHEMA`) writes the line `Migration` right under its changelog
   heading and changes that file's line in the note's record (``- `day.toml` 4 since 0.9.0-beta.3``): the
   version before it cannot open what it saves. The test fails while the record and the code differ, or the
   raise is not marked. A raise of Y is no migration.

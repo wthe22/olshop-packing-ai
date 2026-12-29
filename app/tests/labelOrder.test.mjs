@@ -14,7 +14,6 @@ import { readFileSync } from "node:fs";
 import {
   describe,
   directionsOf,
-  legacyOrder,
   withChange,
   withKey,
   withMove,
@@ -24,11 +23,12 @@ import { sortFields } from "../src/fields.ts";
 import { texts } from "../src/texts.ts";
 
 const key = (field, direction = "ascending") => ({ field, direction });
+const sameContentFirst = [key("content_orders", "descending"), key("order_content")];
 
 test("an order is said in one line, each direction in its field's words, the read order by name", () => {
   const cases = [
     [[], "Read order"],
-    [legacyOrder(), "Orders of the same content High to low, then by Order content A to Z"],
+    [sameContentFirst, "Orders of the same content High to low, then by Order content A to Z"],
     [[key("content_orders", "descending")], "Orders of the same content High to low"],
     [
       [key("total_quantity", "descending"), key("distinct_items", "descending"), key("name")],
@@ -40,10 +40,6 @@ test("an order is said in one line, each direction in its field's words, the rea
   for (const [keys, want] of cases) assert.equal(describe(keys), want);
 });
 
-test("the legacy order is the orders of the same content most first, then the order content", () => {
-  assert.deepEqual(legacyOrder(), [key("content_orders", "descending"), key("order_content")]);
-});
-
 test("a number's switch shows high to low first, a text's and a date's A to Z and earliest first", () => {
   assert.deepEqual(directionsOf("total_quantity"), ["descending", "ascending"]);
   assert.deepEqual(directionsOf("order_content"), ["ascending", "descending"]);
@@ -51,7 +47,7 @@ test("a number's switch shows high to low first, a text's and a date's A to Z an
 });
 
 test("a key is added with the first field not used, in its first direction; the last removed is the read order", () => {
-  assert.deepEqual(withKey(legacyOrder()), [...legacyOrder(), key("name")]);
+  assert.deepEqual(withKey(sameContentFirst), [...sameContentFirst, key("name")]);
   assert.deepEqual(withKey([key("name")]).at(-1), key("content_orders", "descending"));
   assert.deepEqual(withKey([key("name"), key("content_orders")]).at(-1), key("order_content"));
   const two = [key("name"), key("ship_by", "descending")];

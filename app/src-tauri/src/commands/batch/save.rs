@@ -4,8 +4,8 @@
 use packing_batch::{SaveOutcome, SaveProgress, SaveRequest, Saved, save};
 use packing_engine::sorting::custom_rule_name;
 
+use crate::AppState;
 use crate::commands::day::after_save;
-use crate::{APP_VERSION, AppState};
 
 use super::views::SaveResultView;
 
@@ -31,7 +31,6 @@ pub(super) fn save_draft(
                         folder: &day.folder,
                         draft: &open.draft,
                         save_anyway,
-                        app: APP_VERSION,
                         progress: on_progress,
                     },
                     &mut day.files,

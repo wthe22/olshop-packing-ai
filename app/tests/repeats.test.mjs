@@ -9,9 +9,7 @@ import assert from "node:assert/strict";
 
 import { texts } from "../src/texts.ts";
 import { formatDayList } from "../src/dates.ts";
-const { changed, earlierOrders, leftAsRepeats, leftOutRows } = await import(
-  "../src/lib/repeats.ts"
-);
+const { changed, earlierOrders, leftOutRows } = await import("../src/lib/repeats.ts");
 
 const order = (order_id, copies, kept, { difference = null, picked = false, saved = null } = {}) => ({
   order_id,
@@ -38,9 +36,9 @@ const repeats = [
   order("580000000000000104", [[5, 1, 7], [6, 2, 2]], 5, { difference: "tracking_id" }),
 ];
 
-test("the table lists every copy the warning counts; a changed order waits for its pick", () => {
+test("the table lists every copy left out; a changed order waits for its pick", () => {
   assert.deepEqual(
-    leftOutRows(leftAsRepeats(repeats), names),
+    leftOutRows(repeats, names),
     [
       { order_id: "580000000000000102", file: "labels-1.pdf", start: 4, end: 5, kept: { file: "labels-1.pdf", page: 2 }, gone: false },
       { order_id: "580000000000000103", file: "labels-2.pdf", start: 1, end: 1, kept: { file: "labels-1.pdf", page: 6 }, gone: false },
@@ -49,19 +47,11 @@ test("the table lists every copy the warning counts; a changed order waits for i
     "the changed order with its first copy kept, as it is saved if ignored",
   );
   assert.deepEqual(
-    leftOutRows(leftAsRepeats(repeats), names, [1]).map((row) => row.gone),
+    leftOutRows(repeats, names, [1]).map((row) => row.gone),
     [false, true, true],
     "file 2 taken off: its copies crossed out",
   );
   assert.deepEqual(changed(repeats).map((item) => item.order_id), ["580000000000000104"]);
-  const saved = { batch: 1, courier: "J&T Express", tracking_id: "JY0000001234" };
-  const keepsSaved = order("580000000000000105", [[0, 1, 3]], null, { difference: "courier", picked: true, saved });
-  const leftOut = order("580000000000000106", [[1, 1, 4], [2, 2, 3]], null, { difference: "courier", picked: true });
-  assert.deepEqual(
-    leftAsRepeats([keepsSaved, leftOut]).map((item) => item.order_id),
-    ["580000000000000106"],
-    "an order keeping its earlier batch's copy counts as saved earlier; one left out is a repeat",
-  );
 });
 
 test("the table of copies left out names the copy kept, a saved batch's, or none", () => {

@@ -38,7 +38,7 @@ fn pick(order: &str, copy: Value) -> Pick {
 }
 
 #[test]
-fn an_order_saved_today_is_named_when_it_prints_the_same_and_waits_when_its_label_changed() {
+fn an_order_saved_today_is_left_out_when_it_prints_the_same_and_waits_when_its_label_changed() {
     let Some((program, state, _guard)) = started("app-saved-today") else {
         return skipped();
     };
@@ -46,16 +46,11 @@ fn an_order_saved_today_is_named_when_it_prints_the_same_and_waits_when_its_labe
     save(&state);
 
     let again = read_files(&state, &["labels-repeat-2.pdf"], date()).unwrap();
-    assert_eq!(
-        again["saved_today"],
-        json!([{ "order_id": "580000000000000103", "batch": 1 }]),
-        "the same label: left out, named with its batch"
-    );
+    assert_eq!(again["already_saved"], 1, "the same label: left out");
     assert_eq!(again["repeats"], json!([]));
 
     let changed = read_files(&state, &["labels-changed.pdf"], date()).unwrap();
     assert_eq!(changed["orders"], 0, "nothing kept until the owner picks");
-    assert_eq!(changed["saved_today"], json!([]));
     let order = &changed["repeats"][0];
     assert_eq!(
         (

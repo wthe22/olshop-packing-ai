@@ -10,7 +10,7 @@
   import * as batch from "../lib/api/batch";
   import { listen } from "@tauri-apps/api/event";
   import { texts } from "../texts";
-  import { planButtons, ruleChoices } from "./planFlow";
+  import { ruleChoices } from "./planFlow";
   import PlanInputs from "./PlanInputs.svelte";
   import PlanReminders from "./PlanReminders.svelte";
   import PlanRow from "./PlanRow.svelte";
@@ -52,9 +52,6 @@
   // else the next batch number.
   const batchNo = $derived(read.amend ?? batchNumber);
   const amending = $derived(read.amend !== null);
-  // The top button (*Back* on both) and the amend's bottom *Cancel amend*, from the pure helper.
-  //
-  const buttons = $derived(planButtons(read.amend));
 
   // The read result is fixed for the life of the screen; the view is then updated by `plan`.
   // (`untrack`: the screen starts from it once; it is not a value the read keeps in step.)
@@ -148,7 +145,7 @@
       <button title={texts.plan.editRuleTitle} onclick={onEditRule}>{texts.plan.editRule}</button>
       <span class="sub">· {texts.plan.counts(read.files, read.pages, read.orders, read.already_saved)}</span>
       <span class="grow"></span>
-      <button onclick={back}>{buttons.top}</button>
+      <button onclick={back}>{texts.plan.back}</button>
     </div>
   </div>
 
@@ -195,8 +192,8 @@
   <div class="end">
     <div class="foot">
       <span class="grow"></span>
-      {#if buttons.discard}
-        <button onclick={onCancel}>{buttons.discard}</button>
+      {#if amending}
+        <button onclick={onCancel}>{texts.plan.cancelAmend}</button>
       {/if}
       <button
         class="primary"

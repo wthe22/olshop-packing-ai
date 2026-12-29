@@ -109,7 +109,7 @@ fn a_saved_batch_shows_the_same_day_after_a_restart() {
     };
     assert_eq!(day(&state)["batches"], Value::Array(Vec::new()));
     let read = read(&state);
-    assert_eq!((read.orders, read.total_orders, read.files), (4, 4, 2));
+    assert_eq!((read.orders, read.already_saved, read.files), (4, 0, 2));
     let shown = serde_json::to_value(&read).unwrap();
     assert_eq!(
         shown["batch_shops"],

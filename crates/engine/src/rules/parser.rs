@@ -1,116 +1,22 @@
-//! The condition parser: the date and clock forms a time value may take, and the recursive
-//! descent that turns tokens into a flattened condition.
+//! The filter parser: the recursive descent that turns tokens into a flattened condition.
 
 use jiff::civil::Date;
 
-use super::condition::{
-    CSV_ONLY_FIELDS, Condition, FieldType, IS_EMPTY, Level, NumberOp, TextOp, field_type,
-};
+use super::condition::{Condition, FieldType, IS_EMPTY, NumberOp, TextOp, field_type};
 use super::error::RulesError;
 use super::tokenizer::{Token, TokenKind, tokenize};
 
-pub(super) fn valid_calendar_date(text: &str) -> bool {
-    text.parse::<Date>().is_ok()
-}
-
-pub(super) fn valid_clock(text: &str) -> bool {
-    // Called only on a `HH:MM` (len 5) shape.
-    let hour: u8 = text[..2].parse().unwrap_or(255);
-    let minute: u8 = text[3..5].parse().unwrap_or(255);
-    hour <= 23 && minute <= 59
-}
-
-pub(super) fn is_date_form(text: &str) -> bool {
-    let b: Vec<char> = text.chars().collect();
-    b.len() == 10
-        && b[0].is_ascii_digit()
-        && b[1].is_ascii_digit()
-        && b[2].is_ascii_digit()
-        && b[3].is_ascii_digit()
-        && b[4] == '-'
-        && b[5].is_ascii_digit()
-        && b[6].is_ascii_digit()
-        && b[7] == '-'
-        && b[8].is_ascii_digit()
-        && b[9].is_ascii_digit()
-}
-
-pub(super) fn is_clock_form(text: &str) -> bool {
-    let b: Vec<char> = text.chars().collect();
-    b.len() == 5
-        && b[0].is_ascii_digit()
-        && b[1].is_ascii_digit()
-        && b[2] == ':'
-        && b[3].is_ascii_digit()
-        && b[4].is_ascii_digit()
-}
-
-pub(super) fn is_datetime_form(text: &str) -> bool {
-    let b: Vec<char> = text.chars().collect();
-    b.len() == 16
-        && is_date_form(&b[..10].iter().collect::<String>())
-        && b[10] == ' '
-        && is_clock_form(&b[11..].iter().collect::<String>())
-}
-
-/// Canonical form of a date/time value, or `None` when malformed. Only the three grammar forms
-/// are accepted and each is already canonical, so the canonical form is the value itself.
-pub(super) fn normalise_time_value(text: &str) -> Option<String> {
-    if is_date_form(text) {
-        return valid_calendar_date(text).then(|| text.to_string());
-    }
-    if is_clock_form(text) {
-        return valid_clock(text).then(|| text.to_string());
-    }
-    if is_datetime_form(text) {
-        let date: String = text.chars().take(10).collect();
-        let clock: String = text.chars().skip(11).collect();
-        if valid_calendar_date(&date) && valid_clock(&clock) {
-            return Some(text.to_string());
-        }
-    }
-    None
-}
-
-const TIME_ERROR: &str =
-    "expected a date \"YYYY-MM-DD\", a time \"HH:MM\" or a date and time \"YYYY-MM-DD HH:MM\"";
-const CSV_ERROR: &str = "needs the orders CSV, which the PC app does not read";
 const DATE_ERROR: &str = "expected a date \"YYYY-MM-DD\"";
 
-/// The fields of a v0.2 filter (conditions.md): `ship_by` compares a date only.
-const FILTER_FIELDS: &[&str] = &[
-    "name",
-    "display_name",
-    "variation",
-    "seller_sku",
-    "line_quantity",
-    "total_quantity",
-    "distinct_items",
-    "courier",
-    "order_id",
-    "tracking_id",
-    "ship_by",
-    "account",
-    "shop",
-    "address",
-];
-
-/// The fields read from the label's sender and receiver, which `categories.toml`'s conditions never
-/// had.
-const LABEL_FIELDS: &[&str] = &["account", "shop", "address"];
-
-/// Which language a text is parsed as: `categories.toml`'s conditions, or the filters of
-/// `packing-workflows.toml`, a one-off group and a search.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Grammar {
-    Categories,
-    Filter,
+/// Whether `text` is a day of the calendar, written `YYYY-MM-DD` and no other way.
+fn is_date(text: &str) -> bool {
+    text.parse::<Date>()
+        .is_ok_and(|date| date.to_string() == text)
 }
 
 struct Parser {
     tokens: Vec<Token>,
     pos: usize,
-    grammar: Grammar,
 }
 
 impl Parser {
@@ -194,41 +100,20 @@ impl Parser {
 
     fn parse_comparison(&mut self) -> Result<Condition, RulesError> {
         let token = self.peek().clone();
-        let lower = token.text.to_lowercase();
-        let known = field_type(&lower).filter(|_| match self.grammar {
-            Grammar::Categories => !LABEL_FIELDS.contains(&lower.as_str()),
-            Grammar::Filter => FILTER_FIELDS.contains(&lower.as_str()),
-        });
-        let Some((ftype, level)) = known else {
+        let field = token.text.to_lowercase();
+        let Some(kind) = field_type(&field) else {
             return Err(RulesError::new(format!(
                 "line {}, col {}: unknown field \"{}\"",
                 token.line, token.col, token.text
             )));
         };
-        let field = token.text.to_lowercase();
-        if level == Level::App {
-            return Err(RulesError::new(format!(
-                "line {}, col {}: field \"{field}\" is allowed in app scan filters only",
-                token.line, token.col
-            )));
-        }
         self.advance();
 
-        let node = match ftype {
-            FieldType::Text => self.parse_text_comparison(&field)?,
-            FieldType::Time => self.parse_time_comparison(&field)?,
-            FieldType::Number => self.parse_number_comparison(&field)?,
-        };
-
-        // CSV-only fields are known but unusable in the PC app: report after the comparison is
-        // structurally valid, so a malformed comparison still gives its own error.
-        if CSV_ONLY_FIELDS.contains(&field.as_str()) {
-            return Err(RulesError::new(format!(
-                "line {}, col {}: field \"{field}\" {CSV_ERROR}",
-                token.line, token.col
-            )));
+        match kind {
+            FieldType::Text => self.parse_text_comparison(&field),
+            FieldType::Date => self.parse_date_comparison(&field),
+            FieldType::Number => self.parse_number_comparison(&field),
         }
-        Ok(node)
     }
 
     fn parse_text_comparison(&mut self, field: &str) -> Result<Condition, RulesError> {
@@ -266,7 +151,7 @@ impl Parser {
         })
     }
 
-    fn parse_time_comparison(&mut self, field: &str) -> Result<Condition, RulesError> {
+    fn parse_date_comparison(&mut self, field: &str) -> Result<Condition, RulesError> {
         let op_token = self.peek().clone();
         let op = (op_token.kind == TokenKind::Op)
             .then(|| NumberOp::parse(&op_token.text))
@@ -279,28 +164,17 @@ impl Parser {
         };
         self.advance();
         let value_token = self.peek().clone();
-        let value = if value_token.kind == TokenKind::Str {
-            normalise_time_value(&value_token.text)
-        } else {
-            None
-        };
-        let value =
-            value.filter(|value| self.grammar == Grammar::Categories || is_date_form(value));
-        let Some(value) = value else {
-            let expected = match self.grammar {
-                Grammar::Categories => TIME_ERROR,
-                Grammar::Filter => DATE_ERROR,
-            };
+        if value_token.kind != TokenKind::Str || !is_date(&value_token.text) {
             return Err(RulesError::new(format!(
-                "line {}, col {}: {expected}",
+                "line {}, col {}: {DATE_ERROR}",
                 value_token.line, value_token.col
             )));
-        };
+        }
         self.advance();
         Ok(Condition::Time {
             field: field.to_string(),
             op,
-            value,
+            value: value_token.text,
         })
     }
 
@@ -345,26 +219,14 @@ impl Parser {
     }
 }
 
-/// Parse a condition of `categories.toml`; on a bad text the error is `line L, col C: expected …`.
-pub fn parse_condition(text: &str) -> Result<Condition, RulesError> {
-    parse(text, Grammar::Categories)
-}
-
-/// Parse a filter of `packing-workflows.toml`, a one-off group or a search (conditions.md).
+/// Parse a filter of a sort rule or of a search (conditions.md); on a bad text the error is
+/// `line L, col C: expected …`.
 pub fn parse_filter(text: &str) -> Result<Condition, RulesError> {
-    parse(text, Grammar::Filter)
-}
-
-fn parse(text: &str, grammar: Grammar) -> Result<Condition, RulesError> {
     let tokens = tokenize(text)?;
     if tokens.first().map(|t| t.kind) == Some(TokenKind::Eof) {
         return Err(RulesError::new("line 1, col 1: expected a condition"));
     }
-    let mut parser = Parser {
-        tokens,
-        pos: 0,
-        grammar,
-    };
+    let mut parser = Parser { tokens, pos: 0 };
     let node = parser.parse_or()?;
     let trailing = parser.peek();
     if trailing.kind != TokenKind::Eof {

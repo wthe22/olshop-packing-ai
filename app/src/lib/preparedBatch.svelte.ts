@@ -10,7 +10,6 @@ import { listen } from "@tauri-apps/api/event";
 import * as api from "./api/batch";
 import type { BatchView } from "./api/day";
 import { confirmBox } from "./confirm.svelte";
-import { amendOpens } from "./planFlow";
 import type { Shell } from "./shell.svelte";
 import { texts } from "../texts";
 import { formatDay } from "../dates";
@@ -106,7 +105,7 @@ export class PreparedBatch {
         this.open = true;
         shell.savedMessage = null;
         shell.overlay = null;
-        shell.screen = amendOpens();
+        shell.screen = "plan";
       }
     } catch (e) {
       if (gone === this.gone) shell.error = String(e);

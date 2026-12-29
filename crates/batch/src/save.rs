@@ -23,8 +23,6 @@ pub struct SaveRequest<'a> {
     pub draft: &'a Draft,
     /// *Save anyway*: the verifier's findings go into the batch's files, and it is saved.
     pub save_anyway: bool,
-    /// The app version the summary PDF prints.
-    pub app: &'a str,
     pub progress: &'a dyn Fn(SaveProgress),
 }
 

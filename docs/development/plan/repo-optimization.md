@@ -23,12 +23,8 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 |---|---|---|---|---|
 | 3.9 | A **Printed** tick runs the whole save protocol for one small file (**yes needed**: [save](../../software-design/data/save.md), D-APP-56) | `crates/batch/src/after.rs:18` | The same checks, then `day.toml` replaced once | M |
 
-## 4. Dead code, copies, tests
+## 4. Copies, tests, names
 
-- **Dead:** the old rules language (`parse_condition`, `evaluate`, `fields_used`, `Order`, `Line`) and its tests, moved to the
-  live filter first (M); `check_condition` and `checkCondition`; `BatchNumber`, `PdfNumber`, `ORDER_CONTENTS_SCHEMA`;
-  `SaveRequest.app`; `write_summary`; `testkit::temp_dir`; `legacyOrder`, `leftAsRepeats`, most of `planFlow.ts`; the view
-  fields `total_orders`, `saved_today`, `from_rule`, `pdfium_ready` (its `ensure_worker()` stays).
 - **Copies:** the form foot, the segmented choice, the Esc handler, the column heads, the month fold (front end); "open the
   draft's day and build the read" six times, `spawn_blocking` thirty times (commands); the directory lister, the file in use
   (store); operator names, the spaces taken out (engine).

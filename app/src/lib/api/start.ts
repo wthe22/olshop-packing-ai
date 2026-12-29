@@ -83,7 +83,6 @@ export interface StartInfo {
   unfinished?: UnfinishedChange[];
   // The dates saved by an older schema: the window asks before it writes them again.
   migration?: Migration | null;
-  pdfium_ready: boolean;
   today: string;
   // The program's shown version (`v` + the version); the title bar's brand text is the program's
   // name and this.

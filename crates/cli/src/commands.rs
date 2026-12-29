@@ -22,8 +22,6 @@ use crate::error::CliError;
 use crate::options::{Options, pdfium_dir};
 use crate::program;
 
-const APP: &str = env!("CARGO_PKG_VERSION");
-
 /// One date of the data folder, opened for writing.
 struct OpenDay {
     folder: DateFolder,
@@ -86,7 +84,6 @@ impl OpenDay {
             folder: &self.folder,
             draft,
             save_anyway: options.save_anyway,
-            app: APP,
             progress: &|_| {},
         };
         match save(&request, &mut self.files)? {

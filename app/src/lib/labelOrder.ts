@@ -1,20 +1,10 @@
 // A label order as the screens edit it: the keys in a line, a key added, changed, moved or removed
-// with each field once (none at all is the read order), the order said in one line, and the legacy
-// order Check data writes in. Pure, so it is tested without a window; the sorting itself is the
-// back end's.
+// with each field once (none at all is the read order), and the order said in one line. Pure, so it
+// is tested without a window; the sorting itself is the back end's.
 
 import type { Direction, SortField, SortKey } from "./api/rules";
 import { sortFields } from "../fields";
 import { texts } from "../texts";
-
-// The order of before v0.10, which a rule or a saved batch with none prints in until Check data
-// writes it in: the orders of the same content, most first, then the order content A to Z.
-export function legacyOrder(): SortKey[] {
-  return [
-    { field: "content_orders", direction: "descending" },
-    { field: "order_content", direction: "ascending" },
-  ];
-}
 
 export function fieldLabel(field: SortField): string {
   return sortFields.find((entry) => entry.value === field)?.label ?? field;

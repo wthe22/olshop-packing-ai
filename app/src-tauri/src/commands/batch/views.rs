@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use super::earlier::EarlierView;
 use super::inputs::InputView;
 use super::questions::QuestionsView;
-use super::repeats::{RepeatView, SavedTodayView};
+use super::repeats::RepeatView;
 use super::report::ReportView;
 use super::shops::ShopPromptView;
 use crate::commands::content_run::ContentRun;
@@ -117,8 +117,7 @@ pub struct ReadResult {
     pub(super) pages: usize,
     /// The orders of the batch, one copy each.
     pub(super) orders: usize,
-    /// The orders read, those saved earlier included.
-    pub(super) total_orders: usize,
+    /// The orders left out as a batch of the date saved them, one waiting for its pick included.
     pub(super) already_saved: usize,
     /// What the read could not do, counted and per file.
     pub(super) report: ReportView,
@@ -138,12 +137,9 @@ pub struct ReadResult {
     pub(super) logos: Vec<LogoView>,
     /// The shop prompt, asked after the logos.
     pub(super) shops: ShopPromptView,
-
     /// The orders that appear more than once, or that a batch of the date saved with another label,
     /// in reading order.
     pub(super) repeats: Vec<RepeatView>,
-    /// The orders a batch of the date saved that the files print the same: left out.
-    pub(super) saved_today: Vec<SavedTodayView>,
     /// What **Check** found on the dates before; none until it is pressed.
     pub(super) earlier: Option<Vec<EarlierView>>,
     pub(super) plan: PlanView,
@@ -184,9 +180,6 @@ pub struct PlanView {
     /// The name the plan is saved under: the sort rule's, or `Custom - Batch n` once changed for
     /// this batch, or an amended batch's own.
     pub(super) sort_rule: String,
-    /// The rule of `config.toml` the plan was built from, for *Edit sort rule*; none for an amend
-    /// whose rule is not there any more.
-    pub(super) from_rule: Option<String>,
     /// The sort rules that are on, to choose from.
     pub(super) rules: Vec<String>,
     /// The reminders of the batch's orders.

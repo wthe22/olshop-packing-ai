@@ -13,7 +13,7 @@ use pdfium_render::prelude::*;
 use testkit::{TempDir, batch, vendor_dir};
 
 use super::content::{ContentRow, Counts, GroupSection, ItemLine, counts, group_sections, picks};
-use super::{SummaryFacts, write_summary};
+use super::{SummaryFacts, summary_view, write_view};
 use crate::facts::{Row, Section};
 use crate::summary_view::{Part, Pick, RuleGroup, SummaryView};
 
@@ -532,21 +532,16 @@ fn written(tag: &str, record: &BatchSaved, check: impl FnOnce(&Pdfium, &std::pat
     let dir = TempDir::new(tag);
     let path = dir.path().join("1 Summary.pdf");
     let couriers = couriers();
-    write_summary(
-        &pdfium,
-        &path,
-        &SummaryFacts {
-            date: date(2026, 10, 7),
-            record,
-            account: None,
-            app: "0.3.3",
-            names: testkit::names(&couriers),
-            accounts: &accounts(),
-            input_shops: &NO_SHOPS,
-        },
-        "09:12",
-    )
-    .expect("write the summary");
+    let view = summary_view(&SummaryFacts {
+        date: date(2026, 10, 7),
+        record,
+        account: None,
+        app: "0.3.3",
+        names: testkit::names(&couriers),
+        accounts: &accounts(),
+        input_shops: &NO_SHOPS,
+    });
+    write_view(&pdfium, &path, &view, "09:12").expect("write the summary");
     check(&pdfium, &path);
 }
 

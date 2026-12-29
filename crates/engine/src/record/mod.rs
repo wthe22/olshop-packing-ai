@@ -41,9 +41,6 @@ pub fn input_shops<'a>(
 /// The schema version of the TOML files beside the program.
 pub const SCHEMA: Schema = Schema::new(1, 0);
 
-/// The schema version of `order-contents.toml`. 1.1: an item has its `sku`.
-pub const ORDER_CONTENTS_SCHEMA: Schema = Schema::new(1, 1);
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct BatchSaved {
     pub batch: BatchId,

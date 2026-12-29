@@ -57,9 +57,6 @@ export interface PlanView {
   // The name the plan is saved under: the chosen sort rule's, `Custom - Batch 3` once changed for
   // this batch, or an amended batch's own.
   sort_rule: string;
-  // The rule of `config.toml` the plan was built from, which *Edit* opens; `null` for an
-  // amend whose rule is not there any more.
-  from_rule: string | null;
   // The sort rules that are on, to choose from.
   rules: string[];
   // The reminders of the batch's orders, in printing order.
@@ -146,7 +143,7 @@ export interface ReadResult {
   batch_shops: (string | null)[];
   pages: number;
   orders: number;
-  total_orders: number;
+  // The orders left out as a batch of the date saved them, one waiting for its pick included.
   already_saved: number;
   // What the read could not do, counted and per file.
   report: ReportView;
@@ -170,8 +167,6 @@ export interface ReadResult {
   // The orders that appear more than once, or that a batch of the date saved with another label,
   // in reading order.
   repeats: RepeatView[];
-  // The orders a batch of the date saved that the files print the same: left out.
-  saved_today: { order_id: string; batch: number }[];
   // What *Check* found on the 7 dates before; `null` until it is pressed.
   earlier: EarlierView[] | null;
   plan: PlanView;
@@ -341,9 +336,6 @@ export const answerLogo = (hash: string, answer: LogoAnswer): Promise<ReadResult
 // get their accounts; the refreshed read result.
 export const answerShop = (answer: ShopAnswer): Promise<ReadResult> =>
   invoke("answer_shop", { answer });
-
-export const checkCondition = (condition: string): Promise<void> =>
-  invoke("check_condition", { condition });
 
 export const plan = (edits: PlanEdit[]): Promise<PlanView> =>
   invoke("plan", { edits });

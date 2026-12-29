@@ -60,9 +60,6 @@ pub(super) fn plan_view(
             true => custom_rule_name(batch),
             false => draft.rule_name.clone(),
         },
-        from_rule: workflows
-            .sort_rule(&draft.rule_name)
-            .map(|rule| rule.name.clone()),
         rules: workflows
             .sort_rules
             .iter()

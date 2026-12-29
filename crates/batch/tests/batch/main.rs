@@ -104,7 +104,6 @@ impl Day {
                 folder: &self.folder,
                 draft,
                 save_anyway,
-                app: APP,
                 progress: &|_| {},
             },
             &mut self.files,

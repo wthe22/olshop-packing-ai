@@ -57,8 +57,6 @@ pub struct StartInfo {
     pub(crate) unfinished: Vec<UnfinishedChange>,
     /// The dates saved by an older schema: the window asks before it writes them again.
     pub(crate) migration: Option<Migration>,
-    /// Whether the PDFium worker started (its dll was found).
-    pdfium_ready: bool,
     /// Today's date on the PC (`YYYY-MM-DD`); the Day screen opens there.
     today: String,
     version: String,
@@ -83,6 +81,7 @@ pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
         None if state.has_data() => (unfinished::pending(state)?, migrate::pending(state)?),
         _ => (Vec::new(), None),
     };
+    state.ensure_worker();
     Ok(StartInfo {
         exe_dir: program.display().to_string(),
         data_folder: data_folder.map(|dir| dir.display().to_string()),
@@ -90,7 +89,6 @@ pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
         unfinished,
         migration,
-        pdfium_ready: state.ensure_worker(),
         today: today().to_string(),
         version: version_text(),
         theme: settings::theme(program)?,

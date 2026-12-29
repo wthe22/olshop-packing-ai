@@ -32,7 +32,7 @@ use super::inputs::{batch_shops, inputs};
 use super::logo::{logo_views, read_pictures};
 use super::plan_view::{entries_of, plan_view};
 use super::questions::questions;
-use super::repeats::{repeats_view, saved_today};
+use super::repeats::repeats_view;
 use super::report::report;
 use super::shops::shop_prompt;
 use super::stop::ReadStop;
@@ -228,7 +228,6 @@ pub(super) fn read_result(
     workflows: &Workflows,
 ) -> ReadResult {
     let draft = &open.draft;
-    let order_ids: BTreeSet<&OrderId> = draft.copies.iter().map(|c| &c.order_id).collect();
     let saved_earlier: BTreeSet<&OrderId> = draft
         .orders
         .left_out
@@ -242,7 +241,6 @@ pub(super) fn read_result(
         batch_shops: batch_shops(draft),
         pages: draft.files.iter().map(|f| usize::from(f.page_count)).sum(),
         orders: draft.orders.kept.len(),
-        total_orders: order_ids.len(),
         already_saved: saved_earlier.len(),
         report: report(draft, workflows, &open.skipped_logos),
         questions: questions(draft, workflows, &open.skipped_logos),
@@ -256,7 +254,6 @@ pub(super) fn read_result(
         logos: logo_views(open),
         shops: shop_prompt(draft),
         repeats: repeats_view(draft, &workflows.couriers),
-        saved_today: saved_today(draft),
         earlier: earlier_views(open),
         plan: plan_view(open, day, workflows),
     }

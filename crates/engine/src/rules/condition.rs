@@ -1,5 +1,5 @@
 //! The condition types: the tree a condition text parses into, the two operator sets and the
-//! field table that says which fields exist and how deep they can be used.
+//! fields a filter may name.
 
 /// A text comparison operator (`contains` | `equals` | `starts_with`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,7 +31,7 @@ impl TextOp {
 /// The operator of a text field with no value: `courier is_empty`.
 pub const IS_EMPTY: &str = "is_empty";
 
-/// A number/date-time comparison operator (`=` | `!=` | `<` | `<=` | `>` | `>=`).
+/// A number or date comparison operator (`=` | `!=` | `<` | `<=` | `>` | `>=`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NumberOp {
     Eq,
@@ -67,7 +67,7 @@ impl NumberOp {
     }
 }
 
-/// Parsed condition (AST root). `field` names are stored lowercased; a text/date-time value
+/// Parsed condition (AST root). `field` names are stored lowercased; a text value
 /// keeps its original characters (only string escapes are resolved).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Condition {
@@ -85,7 +85,7 @@ pub enum Condition {
     Empty {
         field: String,
     },
-    /// `value` is canonical: `YYYY-MM-DD`, `HH:MM` or `YYYY-MM-DD HH:MM`.
+    /// `value` is a date, `YYYY-MM-DD`.
     Time {
         field: String,
         op: NumberOp,
@@ -113,57 +113,29 @@ impl Condition {
 pub(super) enum FieldType {
     Text,
     Number,
-    Time,
+    Date,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Level {
-    Item,
-    Order,
-    App,
-}
-
-/// field -> (type, level). Level `App` (category/batch/group) is never allowed here.
-pub(super) const FIELDS: &[(&str, FieldType, Level)] = &[
-    ("name", FieldType::Text, Level::Item),
-    ("display_name", FieldType::Text, Level::Item),
-    ("variation", FieldType::Text, Level::Item),
-    ("sku_id", FieldType::Text, Level::Item),
-    ("seller_sku", FieldType::Text, Level::Item),
-    ("product_category", FieldType::Text, Level::Item),
-    ("line_quantity", FieldType::Number, Level::Item),
-    ("total_quantity", FieldType::Number, Level::Order),
-    ("distinct_items", FieldType::Number, Level::Order),
-    ("courier", FieldType::Text, Level::Order),
-    ("channel", FieldType::Text, Level::Order),
-    ("order_id", FieldType::Text, Level::Order),
-    ("tracking_id", FieldType::Text, Level::Order),
-    ("account", FieldType::Text, Level::Order),
-    ("shop", FieldType::Text, Level::Order),
-    ("address", FieldType::Text, Level::Order),
-    ("ship_by", FieldType::Time, Level::Order),
-    ("paid_time", FieldType::Time, Level::Order),
-    ("rts_time", FieldType::Time, Level::Order),
-    ("created_time", FieldType::Time, Level::Order),
-    ("category", FieldType::Text, Level::App),
-    ("batch", FieldType::Number, Level::App),
-    ("group", FieldType::Number, Level::App),
+/// The fields a filter may name (conditions.md, *Fields*).
+const FIELDS: [(&str, FieldType); 14] = [
+    ("name", FieldType::Text),
+    ("display_name", FieldType::Text),
+    ("variation", FieldType::Text),
+    ("seller_sku", FieldType::Text),
+    ("line_quantity", FieldType::Number),
+    ("total_quantity", FieldType::Number),
+    ("distinct_items", FieldType::Number),
+    ("courier", FieldType::Text),
+    ("order_id", FieldType::Text),
+    ("tracking_id", FieldType::Text),
+    ("account", FieldType::Text),
+    ("shop", FieldType::Text),
+    ("address", FieldType::Text),
+    ("ship_by", FieldType::Date),
 ];
 
-/// Fields whose value comes only from the orders CSV; the PC app reads no CSV, so a condition
-/// using one is an error (07-pc-app "Fields the conditions can use").
-pub(super) const CSV_ONLY_FIELDS: &[&str] = &[
-    "sku_id",
-    "product_category",
-    "channel",
-    "paid_time",
-    "rts_time",
-    "created_time",
-];
-
-pub(super) fn field_type(field: &str) -> Option<(FieldType, Level)> {
-    FIELDS
-        .iter()
-        .find(|(name, _, _)| *name == field)
-        .map(|(_, t, l)| (*t, *l))
+pub(super) fn field_type(field: &str) -> Option<FieldType> {
+    (FIELDS.iter())
+        .find(|(name, _)| *name == field)
+        .map(|(_, kind)| *kind)
 }

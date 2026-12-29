@@ -85,7 +85,6 @@ export const repeated = (id, copies, extra = {}) => ({
 export const readOf = (names, extra) => ({
   inputs: names.map(file),
   repeats: [],
-  saved_today: [],
   earlier: null,
   logos: [],
   couriers: ["J&T Express", "SiCepat"],

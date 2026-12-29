@@ -59,15 +59,6 @@ pub fn testdata(name: &str) -> PathBuf {
         .join(name)
 }
 
-/// A fresh folder under the system temp directory, empty at the start. Tests of one test binary
-/// share a process, so `label` tells one test's folder from another's.
-pub fn temp_dir(label: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("packing-test-{}-{label}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).expect("temp dir");
-    dir
-}
-
 /// A unique folder under the system temp directory, removed when the test ends; `tag` tells one
 /// test's folder from another's.
 pub struct TempDir(PathBuf);

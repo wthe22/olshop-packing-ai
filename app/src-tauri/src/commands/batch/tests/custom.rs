@@ -85,7 +85,6 @@ fn a_changed_plan_is_saved_as_custom_and_is_not_the_rule_used_last() {
     )
     .unwrap();
     assert_eq!(ticked.sort_rule, "Custom - Batch 1");
-    assert_eq!(ticked.from_rule.as_deref(), Some("harian"));
 
     save(&state);
     assert_eq!(

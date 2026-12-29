@@ -108,16 +108,6 @@ pub fn summary_view(facts: &SummaryFacts<'_>) -> SummaryView {
     }
 }
 
-/// Write the summary PDF, printed at `printed` (`hh:mm`), and return its page count.
-pub fn write_summary(
-    pdfium: &Pdfium,
-    path: &Path,
-    facts: &SummaryFacts<'_>,
-    printed: &str,
-) -> Result<usize, PdfError> {
-    write_view(pdfium, path, &summary_view(facts), printed)
-}
-
 /// The inputs: each batch's files and its ledger; on the day summary under a line that names the
 /// batch, standing in from it as the Summary screen shows them.
 fn draw_inputs(

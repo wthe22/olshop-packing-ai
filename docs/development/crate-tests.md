@@ -10,8 +10,7 @@ Every reading and sorting rule on hand-made text runs
 ## Shared fixtures
 
 `testdata/conditions.json` (parse, print, evaluate, error texts), `testdata/expected-labels.json`,
-`testdata/expected-picks.json`. Expected: the results written there; cases that use CSV fields expect the
-"needs the orders CSV" error
+`testdata/expected-picks.json`. Expected: the results written there
 
 ## Fixture writer
 

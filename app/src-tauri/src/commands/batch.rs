@@ -8,7 +8,6 @@ use jiff::civil::Date;
 use packing_batch::{ChosenFile, look_at_files};
 use packing_engine::ids::BatchId;
 use packing_engine::orders::LogoAnswer;
-use packing_engine::rules::parse_filter;
 use packing_pdf::worker::Progress;
 use packing_store::newest_batch_rule;
 use serde::Serialize;
@@ -343,14 +342,6 @@ pub fn question_page(state: State<'_, AppState>, at: PageView) -> Result<Option<
 #[tauri::command(async)]
 pub fn answer_shop(state: State<'_, AppState>, answer: ShopAnswer) -> Result<ReadResult, String> {
     shops::answer_shop(&state, &answer)
-}
-
-/// The live check of a one-off group's filter.
-#[tauri::command]
-pub fn check_condition(condition: String) -> Result<(), String> {
-    parse_filter(&condition)
-        .map(|_| ())
-        .map_err(|error| error.to_string())
 }
 
 /// A repeated order's copy picked on the file list, or none: the read as it now is. A pick that

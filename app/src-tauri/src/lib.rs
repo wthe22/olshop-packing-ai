@@ -538,7 +538,6 @@ pub fn run() {
             commands::batch::use_disabled,
             commands::batch::enable_disabled,
             commands::batch::question_page,
-            commands::batch::check_condition,
             commands::couriers::courier_form,
             commands::couriers::courier_rename,
             commands::couriers::courier_delete,

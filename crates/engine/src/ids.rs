@@ -57,55 +57,6 @@ impl fmt::Display for TrackingId {
     }
 }
 
-/// A batch's number within its day: `1, 2, 3, …`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct BatchNumber(i64);
-
-impl BatchNumber {
-    pub fn new(number: i64) -> Self {
-        Self(number)
-    }
-
-    /// The number after this one; the day's numbering counts up from 1.
-    pub fn next(self) -> Self {
-        Self(self.0 + 1)
-    }
-
-    /// The number as written in `state.json` and in a batch's folder name.
-    pub fn get(self) -> i64 {
-        self.0
-    }
-}
-
-impl fmt::Display for BatchNumber {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.0)
-    }
-}
-
-/// A saved PDF's number through the day, counted up from 1 across the day's batches.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct PdfNumber(i64);
-
-impl PdfNumber {
-    pub fn new(number: i64) -> Self {
-        Self(number)
-    }
-
-    /// The number after this one.
-    pub fn next(self) -> Self {
-        Self(self.0 + 1)
-    }
-}
-
-impl fmt::Display for PdfNumber {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.0)
-    }
-}
-
 /// A batch's number within its date, for every account: `1, 2, 3, …` (records.md `BatchID`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(transparent)]
@@ -162,7 +113,7 @@ impl fmt::Display for PdfId {
     }
 }
 
-/// A courier's `code` in `packing-workflows.toml` (`jnt`, `sicepat`).
+/// A courier's `code` in `parser.toml` (`jnt`, `sicepat`).
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct CourierCode(String);
