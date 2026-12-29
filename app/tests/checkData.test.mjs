@@ -16,6 +16,7 @@ import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/sv
 import { useBackend, emitEvent } from "./backend.mjs";
 import { Shell, backend } from "./shellKit.mjs";
 import { answerQuestions } from "./answers.mjs";
+import { profile } from "./fixtures.ts";
 import { texts } from "../src/texts.ts";
 
 const { CheckDataPage, resultLine } = await import("../src/lib/checkDataPage.svelte.ts");
@@ -28,7 +29,7 @@ const TRACKING = { batch: 1, order_id: ORDER, field: "tracking_id", saved: "JY00
 // A courier logo the rules do not know, on 2026-09-30.
 const LOGO = { key: "0123456789abcdef", pages: 2, orders: 2, picture: null, page: "data:image/png;base64,page" };
 // A label profile of the rules, as the Parse rules page gets it.
-const profile = (name) => ({ name, courier_code: "jnt", enabled: true, logos: [], tracking_ids: [], keywords: [] });
+const jntProfile = (name) => profile(name, "jnt");
 const JNT = { code: "jnt", name: "J&T Express" };
 // The logo prompt's button of J&T Express's profile.
 const JNT_DEFAULT = { courier: "jnt", courier_name: "J&T Express", name: "Default" };
@@ -83,10 +84,10 @@ function checking(onCheck = () => {}) {
     },
     rules_list: () => ({ rules: [], text: "", couriers: [{ code: "jnt", name: "J&T Express" }], draft_rule: null }),
     // The logo prompt offers the label profiles that are on.
-    parse_rules: () => ({ couriers: [JNT], profiles: [profile("Default"), { ...profile("Old"), enabled: false }] }),
+    parse_rules: () => ({ couriers: [JNT], profiles: [jntProfile("Default"), { ...profile("Old"), enabled: false }] }),
     courier_add: ({ edit }) => ({
       couriers: [JNT, { code: edit.code, name: edit.name }],
-      profiles: [profile("Default"), { ...profile("Default"), courier_code: "jne" }],
+      profiles: [jntProfile("Default"), { ...profile("Default"), courier_code: "jne" }],
     }),
     answer_check_logo: ({ hash, answer }) => {
       if (answer.kind !== "skip") named.add(hash);

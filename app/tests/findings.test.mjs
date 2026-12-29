@@ -8,24 +8,11 @@
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
+import { copy, fileReport, input, line, repeated, reportRow } from "./fixtures.ts";
 
 const { findingKey, findingsOf, kindOf, problemInputs } = await import("../src/lib/findings.ts");
 const { texts } = await import("../src/texts.ts");
 
-const line = (kind, count, batches = []) => ({ kind, count, batches });
-const order = (pages, id, ...what) => ({ pages, order_id: id, what });
-const file = (name, rows = []) => ({ path: `C:/labels/${name}`, name, used_in: [], rows });
-const input = (name, orders) => ({ path: `C:/labels/${name}`, name, pages: 4, orders, shops: [] });
-const copy = (n, number) => ({ copy: n, file: number, page_start: n, page_end: n, courier: null, tracking_id: null });
-const repeated = (id, copies, extra = {}) => ({
-  order_id: id,
-  difference: null,
-  copies,
-  kept: copies[0].copy,
-  picked: false,
-  saved: null,
-  ...extra,
-});
 const words = (finding) => texts.findings.finding({ ...finding, left: finding.left.map((at) => at + 1) });
 const shown = (findings) => findings.map((finding) => [finding.mark, words(finding), finding.files.map((at) => at + 1)]);
 
@@ -36,16 +23,16 @@ const read = {
   report: {
     summary: [line("no_order_id", 3), line("courier_unknown", 1), line("no_tracking_id", 1), line("typed", 1)],
     files: [
-      file("a.pdf"),
-      file("b.pdf", [
-        order([1, 3], null, { kind: "not_read", reason: "no_order_id" }),
-        order([4, 4], "580000000000000009", { kind: "no_tracking_id" }, { kind: "typed", field: "courier" }),
+      fileReport("a.pdf"),
+      fileReport("b.pdf", [
+        reportRow([1, 3], null, { kind: "not_read", reason: "no_order_id" }),
+        reportRow([4, 4], "580000000000000009", { kind: "no_tracking_id" }, { kind: "typed", field: "courier" }),
       ]),
-      file("c.pdf", [
-        order([2, 2], "580000000000000002", { kind: "courier_doubt", logos: ["J&T Express"], forms: ["SiCepat"] }),
-        order([5, 5], "580000000000000001", { kind: "saved_in", batch: 1 }),
+      fileReport("c.pdf", [
+        reportRow([2, 2], "580000000000000002", { kind: "courier_doubt", logos: ["J&T Express"], forms: ["SiCepat"] }),
+        reportRow([5, 5], "580000000000000001", { kind: "saved_in", batch: 1 }),
       ]),
-      file("d.pdf", [order([1, 1], "580000000000000005", { kind: "no_area" }, { kind: "no_slip" })]),
+      fileReport("d.pdf", [reportRow([1, 1], "580000000000000005", { kind: "no_area" }, { kind: "no_slip" })]),
     ],
   },
   repeats: [],
@@ -75,15 +62,15 @@ test("a warning kind in several files is one finding naming them all; a problem 
     report: {
       summary: [],
       files: [
-        file("a.pdf", [order([1, 1], "580000000000000003", { kind: "no_ship_by" }, { kind: "no_slip" })]),
-        file("b.pdf", [
-          order([1, 2], null, { kind: "not_read", reason: "no_order_id" }),
-          order([3, 3], "580000000000000001", { kind: "no_slip" }, { kind: "saved_in", batch: 1 }),
+        fileReport("a.pdf", [reportRow([1, 1], "580000000000000003", { kind: "no_ship_by" }, { kind: "no_slip" })]),
+        fileReport("b.pdf", [
+          reportRow([1, 2], null, { kind: "not_read", reason: "no_order_id" }),
+          reportRow([3, 3], "580000000000000001", { kind: "no_slip" }, { kind: "saved_in", batch: 1 }),
         ]),
-        file("c.pdf", [
-          order([1, 1], null, { kind: "not_read", reason: "no_order_id" }),
-          order([2, 2], "580000000000000002", { kind: "no_ship_by" }, { kind: "no_slip" }),
-          order([3, 3], "580000000000000004", { kind: "no_slip" }, { kind: "saved_in", batch: 2 }),
+        fileReport("c.pdf", [
+          reportRow([1, 1], null, { kind: "not_read", reason: "no_order_id" }),
+          reportRow([2, 2], "580000000000000002", { kind: "no_ship_by" }, { kind: "no_slip" }),
+          reportRow([3, 3], "580000000000000004", { kind: "no_slip" }, { kind: "saved_in", batch: 2 }),
         ]),
       ],
     },
@@ -131,7 +118,7 @@ test("repeated orders: one finding per set of files, three files sharing an orde
   // Order 1 in files 1 and 2; orders 2 and 3 in files 2 and 3; order 4 in files 1, 2 and 3; order 5
   // twice in file 4.
   const repeats = {
-    report: { summary: [line("repeats", 7)], files: [file("a.pdf"), file("b.pdf"), file("c.pdf"), file("d.pdf")] },
+    report: { summary: [line("repeats", 7)], files: [fileReport("a.pdf"), fileReport("b.pdf"), fileReport("c.pdf"), fileReport("d.pdf")] },
     inputs: [input("a.pdf", 2), input("b.pdf", 4), input("c.pdf", 3), input("d.pdf", 1)],
     repeats: [
       repeated("580000000000000001", [copy(1, 1), copy(2, 2)]),
@@ -152,7 +139,7 @@ test("repeated orders: one finding per set of files, three files sharing an orde
 
 test("files holding the same orders: all of them repeated; copies that differ are a problem of their files", () => {
   const reprint = {
-    report: { summary: [line("repeats", 2), line("differs", 1)], files: [file("a.pdf"), file("b.pdf"), file("c.pdf")] },
+    report: { summary: [line("repeats", 2), line("differs", 1)], files: [fileReport("a.pdf"), fileReport("b.pdf"), fileReport("c.pdf")] },
     inputs: [input("a.pdf", 1), input("b.pdf", 3), input("c.pdf", 2)],
     repeats: [
       repeated("580000000000000001", [copy(1, 1), copy(2, 2)], { difference: "tracking_id" }),
@@ -182,14 +169,11 @@ test("a finding is the same in two reads by its kind and its files' paths, of th
 
 test("the clues of an unknown courier, a page that is no label and no ship-by date are said in the table", () => {
   const clues = (what) => {
-    const one = { report: { summary: [], files: [file("f.pdf", [order([1, 1], "580000000000000007", what)])] }, repeats: [], inputs: [] };
+    const one = { report: { summary: [], files: [fileReport("f.pdf", [reportRow([1, 1], "580000000000000007", what)])] }, repeats: [], inputs: [] };
     return findingsOf(one)[0].lines[0].detail;
   };
   assert.equal(clues({ kind: "courier_unknown" }), "No logo, tracking ID fits none");
   assert.equal(clues({ kind: "courier_doubt", logos: ["Anteraja", "IDX"], forms: ["IDX"] }), "Logos Anteraja and IDX, tracking ID fits IDX");
   assert.equal(clues({ kind: "unknown_page", page: 2 }), "p. 2");
   assert.equal(clues({ kind: "no_ship_by" }), null);
-  assert.equal(texts.questions.courier.clues(["Anteraja", "IDX"], ["IDX"]), "The logos say Anteraja and IDX, the tracking ID fits IDX.");
-  assert.match(texts.findings.hint.unknown_page, /Parse rules, Packing list/);
-  assert.match(texts.findings.hint.no_ship_by, /Parse rules, Ship by/);
 });

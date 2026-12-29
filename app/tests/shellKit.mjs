@@ -4,40 +4,16 @@
 // Run in `app/`: `npm test`.
 
 import { answerQuestions } from "./answers.mjs";
+import { dayOverview, input, readOf } from "./fixtures.ts";
 
 export const { Shell } = await import("../src/lib/shell.svelte.ts");
 
 // The day's overview the faked `day_overview` answers with.
-export const overview = (batches = 2) => ({
-  day: "2026-10-07",
-  totals: { batches, orders: 7, files: 3, pdfs: 4, packing_lists: 4, warnings: 0 },
-  batches: [],
-  days: [],
-  files: { files: [], read_only: false },
-});
+export const overview = (batches = 2) => dayOverview([], { totals: { batches, orders: 7 } });
 
 // A read result, clean unless the caller says otherwise.
-export function read(overrides = {}) {
-  return {
-    files: 2,
-    inputs: [
-      { path: "C:/labels/1.pdf", name: "1.pdf", pages: 12, orders: 12, shops: ["Toko Contoh"] },
-      { path: "C:/labels/2.pdf", name: "2.pdf", pages: 12, orders: 11, shops: ["Toko Contoh"] },
-    ],
-    batch_shops: ["Toko Contoh"],
-    pages: 24,
-    orders: 23,
-    already_saved: 0,
-    warnings: [],
-    amend: null,
-    couriers: ["J&T Express"],
-    logos: [],
-    repeats: [],
-    earlier: null,
-    plan: { rows: [], has_duplicate_names: false, add_at: 0, no_groups: false, sort_rule: "default", reminders: [] },
-    ...overrides,
-  };
-}
+export const read = (more = {}) =>
+  readOf([input("1.pdf", 12, { shops: ["Toko Contoh"] }), input("2.pdf", 11, { shops: ["Toko Contoh"] })], more);
 
 // The commands every shell test needs; a test adds its own or asks this one to fail. The app's
 // own yes-or-no dialog answers yes, unless the test answers it itself after this call.

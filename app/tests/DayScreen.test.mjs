@@ -11,11 +11,11 @@ import { afterEach, test } from "vitest";
 import assert from "node:assert/strict";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { useBackend } from "./backend.mjs";
+import { batchView, dayOverview, groupPdf } from "./fixtures.ts";
 
 const { default: DayScreen } = await import("../src/lib/DayScreen.svelte");
 const { texts } = await import("../src/texts.ts");
 const { access } = await import("../src/lib/readOnly.svelte.ts");
-const { formatShortDay } = await import("../src/dates.ts");
 
 const words = texts.day;
 
@@ -26,48 +26,6 @@ afterEach(() => {
   access.edited = null;
 });
 
-const pdf = (group, extra = {}) => ({
-  group,
-  name: `Group ${group}`,
-  file: `1-${group}.pdf`,
-  orders: 3,
-  contents: 2,
-  runs: [{ items: [{ name: "Blue cup", variant: "Large", quantity: 1, sku: "CUP-BLUE-L" }], orders: 2 }],
-  sent: null,
-  printed: false,
-  problem: null,
-  reminders: [],
-  ...extra,
-});
-
-const batch = (n, extra = {}) => ({
-  batch: n,
-  time: "09:14",
-  sort_rule: "Default",
-  files: 1,
-  orders: 6,
-  accounts: [{ account: "Main", orders: 6 }],
-  left_out: [],
-  left_out_pages: [],
-  pdfs: [pdf("SN"), pdf("JX")],
-  summary: `${n}-summary.pdf`,
-  warnings: [],
-  errors: [],
-  inputs_missing: [],
-  inputs_changed: [],
-  folder: "D:\\Packing\\packing-data\\2026-10-07",
-  ...extra,
-});
-
-const overview = (batches) => ({
-  day: "2026-10-07",
-  archived: false,
-  batches,
-  totals: { batches: batches.length, orders: 12 },
-  damage: null,
-  older: [],
-  files: { files: [], read_only: false },
-});
 
 // The screen with every callback recorded as `[name, ...its arguments]`.
 function draw(props) {
@@ -112,8 +70,8 @@ test("before the overview is read it says Loading, and the day's buttons wait", 
 
 test("a reminder stands under the group PDF its label is in, its page opening the PDF there", async () => {
   const reminders = [{ order_id: "580000000000000001", first_page: 5, last_page: 6, notes: "Black, not pink." }];
-  const deleted = pdf("JX", { problem: "deleted", reminders: [{ ...reminders[0], first_page: 12, last_page: 12 }] });
-  const pressed = draw({ overview: overview([batch(1, { pdfs: [pdf("SN", { reminders }), deleted] })]) });
+  const deleted = groupPdf("JX", { problem: "deleted", reminders: [{ ...reminders[0], first_page: 12, last_page: 12 }] });
+  const pressed = draw({ overview: dayOverview([batchView(1, { pdfs: [groupPdf("SN", { reminders }), deleted] })]) });
   assert.equal(screen.getAllByText("Black, not pink.").length, 2);
   await fireEvent.click(button("pages 5–6"));
   assert.deepEqual(pressed, [["openOutput", "1-SN.pdf", 5]]);
@@ -121,7 +79,7 @@ test("a reminder stands under the group PDF its label is in, its page opening th
 });
 
 test("a date with nothing saved says so", () => {
-  draw({ overview: { ...overview([]), totals: { batches: 0, orders: 0 } } });
+  draw({ overview: dayOverview() });
   assert.ok(screen.getByText(words.nothing));
   assert.equal(button(words.daySummary).disabled, true);
   assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null, "no order to check");
@@ -129,7 +87,7 @@ test("a date with nothing saved says so", () => {
 
 test("Reprint is on while a group PDF of the date can be printed, and gone where Print is", async () => {
   const reprint = () => screen.queryByRole("button", { name: texts.reprint.open });
-  const of = (problem) => ({ overview: overview([batch(1, { pdfs: [pdf("SN", { problem }), pdf("JX", { problem: "missing" })] })]) });
+  const of = (problem) => ({ overview: dayOverview([batchView(1, { pdfs: [groupPdf("SN", { problem }), groupPdf("JX", { problem: "missing" })] })]) });
   const pressed = draw(of("gone"));
   await fireEvent.click(reprint());
   assert.deepEqual(pressed.map(([name]) => name), ["reprint"]);
@@ -161,7 +119,7 @@ test("Check, under the cards, folds the orders saved on the 7 dates before into 
       { order_id: "580000000000000104", day: "2026-10-05", batch: 2, difference: null, ...held(1, 1) },
     ],
   });
-  draw({ overview: overview([batch(1)]) });
+  draw({ overview: dayOverview([batchView(1)]) });
   const card = screen.getByText(words.batch(1)).closest("section");
   const head = screen.getByText(texts.repeats.earlierHead + ":");
   assert.ok(card.compareDocumentPosition(head) & Node.DOCUMENT_POSITION_FOLLOWING, "under the batch cards");
@@ -191,15 +149,15 @@ test("Check, under the cards, folds the orders saved on the 7 dates before into 
 
 test("Check that finds nothing says none", async () => {
   useBackend({ check_day_before: () => [] });
-  draw({ overview: overview([batch(1)]) });
+  draw({ overview: dayOverview([batchView(1)]) });
   await fireEvent.click(button(texts.repeats.check));
   await screen.findByText(texts.repeats.earlierNone);
   assert.equal(screen.queryByRole("button", { name: texts.repeats.check }), null);
 });
 
 test("a batch card lists its group PDFs, and its buttons hand the batch to the shell", async () => {
-  const two = batch(2);
-  const pressed = draw({ overview: overview([two, batch(1)]) });
+  const two = batchView(2);
+  const pressed = draw({ overview: dayOverview([two, batchView(1)]) });
   assert.ok(screen.getByText(words.batch(2)));
   assert.ok(screen.getByText("2-SN"));
   assert.equal(screen.getAllByText("Group JX").length, 2);
@@ -224,14 +182,14 @@ test("a batch card lists its group PDFs, and its buttons hand the batch to the s
 });
 
 test("the Printed tick hands its group PDF and the new state to the shell", async () => {
-  const pressed = draw({ overview: overview([batch(1)]) });
+  const pressed = draw({ overview: dayOverview([batchView(1)]) });
   await fireEvent.click(screen.getByRole("checkbox", { name: words.printedLabel("1-SN.pdf") }));
   const [name, card, row, printed] = pressed[0];
   assert.deepEqual([name, card.batch, row.group, printed], ["printed", 1, "SN", true]);
 });
 
 test("a group PDF's ▸ lists its order contents in printing order", async () => {
-  draw({ overview: overview([batch(1, { pdfs: [pdf("SN")] })]) });
+  draw({ overview: dayOverview([batchView(1, { pdfs: [groupPdf("SN")] })]) });
   assert.equal(screen.queryByText("Blue cup"), null);
   await fireEvent.click(button(texts.plan.expand));
   assert.deepEqual(
@@ -242,7 +200,7 @@ test("a group PDF's ▸ lists its order contents in printing order", async () =>
 });
 
 test("warnings, errors and left-out copies and pages open under the card at a press", async () => {
-  const card = batch(1, {
+  const card = batchView(1, {
     warnings: ["A page has no tracking ID"],
     errors: ["1-SN.pdf has one page too few"],
     left_out: [
@@ -257,7 +215,7 @@ test("warnings, errors and left-out copies and pages open under the card at a pr
     ],
     left_out_pages: [{ input: "labels.pdf", page_start: 1, page_end: 2, reason: "not_a_label" }],
   });
-  draw({ overview: overview([card]) });
+  draw({ overview: dayOverview([card]) });
   assert.equal(screen.queryByText("A page has no tracking ID"), null);
   await fireEvent.click(button(words.warnings(1)));
   await fireEvent.click(button(words.savedWithErrors(1)));
@@ -288,21 +246,21 @@ test("warnings, errors and left-out copies and pages open under the card at a pr
 });
 
 test("a batch with no warnings says none", () => {
-  draw({ overview: overview([batch(1)]) });
+  draw({ overview: dayOverview([batchView(1)]) });
   assert.ok(screen.getByText(words.warningsNone));
 });
 
 test("on a date ahead of today New batch is muted and says why, with no switch", () => {
-  draw({ day: "2026-10-08", overview: overview([batch(1)]) });
+  draw({ day: "2026-10-08", overview: dayOverview([batchView(1)]) });
   assert.ok(button(words.newBatch).classList.contains("muted"));
   assert.equal(screen.queryByRole("switch"), null);
 });
 
 test("a past date opens read only: what would change it is off until the switch at the page's foot is", async () => {
   const reminders = [{ order_id: "580000000000000001", first_page: 5, last_page: 5, notes: "Black, not pink." }];
-  const gone = pdf("JX", { problem: "gone", reminders });
-  const sent = pdf("SN", { sent: "09:14" });
-  draw({ day: "2026-10-06", overview: overview([batch(1, { pdfs: [sent, gone] })]) });
+  const gone = groupPdf("JX", { problem: "gone", reminders });
+  const sent = groupPdf("SN", { sent: "09:14" });
+  draw({ day: "2026-10-06", overview: dayOverview([batchView(1, { pdfs: [sent, gone] })]) });
   const off = () => [
     button(words.newBatch),
     button(words.amend),
@@ -340,31 +298,31 @@ test("a past date opens read only: what would change it is off until the switch 
 });
 
 test("a past date with nothing to make again has no PDF to reprint while read only", () => {
-  draw({ day: "2026-10-06", overview: overview([batch(1, { pdfs: [pdf("SN", { problem: "gone" })] })]) });
+  draw({ day: "2026-10-06", overview: dayOverview([batchView(1, { pdfs: [groupPdf("SN", { problem: "gone" })] })]) });
   assert.equal(button(texts.reprint.open).disabled, true);
 });
 
 test("read-only: no New batch, no Amend or Revert, the Printed tick is off, and the line says why", () => {
   access.readOnly = true;
-  draw({ overview: overview([batch(1)]) });
+  draw({ overview: dayOverview([batchView(1)]) });
   assert.equal(screen.queryByRole("button", { name: words.newBatch }), null);
   assert.equal(screen.queryByRole("button", { name: words.amend }), null);
   assert.equal(screen.getByRole("checkbox", { name: words.printedLabel("1-SN.pdf") }).disabled, true);
   cleanup();
-  draw({ day: "2026-10-06", overview: overview([batch(1)]) });
+  draw({ day: "2026-10-06", overview: dayOverview([batchView(1)]) });
   assert.equal(screen.queryByRole("switch"), null, "a past date: nothing to switch off");
 });
 
 test("an archived date offers no New batch and says it is archived", () => {
   access.archived = true;
-  draw({ overview: overview([batch(1)]) });
+  draw({ overview: dayOverview([batchView(1)]) });
   assert.equal(screen.queryByRole("button", { name: words.newBatch }), null);
   assert.ok(screen.getByText(texts.archive.dayLine));
 });
 
 test("an output not in the folder greys its Print and Open, which still make it again", async () => {
-  const gone = pdf("JX", { problem: "gone" });
-  const pressed = draw({ overview: overview([batch(1, { pdfs: [pdf("SN"), gone] })]) });
+  const gone = groupPdf("JX", { problem: "gone" });
+  const pressed = draw({ overview: dayOverview([batchView(1, { pdfs: [groupPdf("SN"), gone] })]) });
   const greyed = screen.getAllByTitle(words.notInFolder("1-JX.pdf"));
   assert.deepEqual(
     greyed.map((button) => [button.textContent, button.classList.contains("muted")]),
@@ -379,9 +337,9 @@ test("an output not in the folder greys its Print and Open, which still make it 
 });
 
 test("an output that cannot be made again says missing, and one of a cleaned-up date deleted, with no button", () => {
-  const missing = pdf("JX", { problem: "missing" });
-  const deleted = pdf("SN", { problem: "deleted" });
-  draw({ overview: overview([batch(1, { pdfs: [deleted, missing] })]) });
+  const missing = groupPdf("JX", { problem: "missing" });
+  const deleted = groupPdf("SN", { problem: "deleted" });
+  draw({ overview: dayOverview([batchView(1, { pdfs: [deleted, missing] })]) });
   assert.ok(screen.getByTitle(words.missingTitle("1-JX.pdf")).textContent.includes(words.missing));
   assert.ok(screen.getByText(words.deleted));
   assert.equal(screen.queryByRole("button", { name: words.open }), null, "nothing to do");
@@ -390,7 +348,7 @@ test("an output that cannot be made again says missing, and one of a cleaned-up 
 
 test("a saved note, Amend's read progress and the damage are shown", () => {
   draw({
-    overview: { ...overview([batch(1)]), damage: "orders.csv cannot be read" },
+    overview: dayOverview([batchView(1)], { damage: "orders.csv cannot be read" }),
     saved: "Batch 1 saved",
     amending: true,
     reading: { page: 3, pages: 10 },
@@ -405,7 +363,7 @@ test("a saved note, Amend's read progress and the damage are shown", () => {
 
 test("a batch's input PDFs missing or changed are a fold of its foot, each kind's files under its words", async () => {
   const inputs = { inputs_missing: ["labels_1.pdf"], inputs_changed: ["labels_2.pdf", "labels_3.pdf"] };
-  draw({ overview: overview([batch(2), batch(1, inputs)]) });
+  draw({ overview: dayOverview([batchView(2), batchView(1, inputs)]) });
   assert.equal(screen.getAllByRole("button", { name: /input PDF/ }).length, 1, "only the batch they belong to");
   assert.equal(screen.queryByText("labels_1.pdf"), null, "folded at first");
   await fireEvent.click(button(words.inputProblems(1, 2)));

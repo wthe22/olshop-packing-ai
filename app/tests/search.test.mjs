@@ -8,7 +8,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { useBackend } from "./backend.mjs";
-import { searchSummary, texts } from "../src/texts.ts";
+import { texts } from "../src/texts.ts";
 
 const { Search, detailLines, totalLine } = await import("../src/lib/search.svelte.ts");
 
@@ -43,20 +43,6 @@ const sends = (rows, answer) => (args) => {
 
 const two = [row("580000000000000042"), row("580000000000000057")];
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
-
-test("the result line and the fixed texts", () => {
-  const words = texts.search;
-  assert.equal(searchSummary(1, 1), "1 order in 1 batch");
-  assert.equal(searchSummary(3, 2), "3 orders in 2 batches");
-  assert.deepEqual([words.foundSoFar(200), words.foundSoFar(1200)], ["200+ orders found", "1,200+ orders found"]);
-  assert.equal(words.cancelledAfter(37), "Search cancelled: 37 orders found");
-  assert.equal(words.noMatch, "No saved order matches.");
-  assert.equal(texts.nav.search, "Search");
-  assert.deepEqual(
-    [words.progress("search", 0, 0), words.progress("search", 2, 31), words.progress("export", 2, 31)],
-    ["Searching", "Searching: date 2 of 31", "Exporting: date 2 of 31"],
-  );
-});
 
 test("a search finds the rows the boxes match on the dates chosen", async () => {
   const calls = useBackend({
@@ -234,11 +220,6 @@ test("the Courier box lists the couriers of the rules, and a card names its page
   const search = new Search(() => "2026-10-07", () => "2026-10-07");
   await search.loadCouriers();
   assert.deepEqual(search.couriers, couriers);
-  assert.deepEqual(
-    [texts.search.pages(14, 14), texts.search.pages(14, 15), texts.search.noCourier],
-    ["page 14", "pages 14–15", "Unknown"],
-  );
-  assert.equal(texts.search.hash("e731bbe96035"), "SHA256: e731bbe96035");
 
   useBackend({});
   await search.loadCouriers();

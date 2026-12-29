@@ -10,36 +10,29 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { useBackend } from "./backend.mjs";
+import { askCourier, askOrderId, askTrackingId, at, logo, questions, readOf } from "./fixtures.ts";
 
 const { default: FixDialog } = await import("../src/lib/FixDialog.svelte");
 const { texts } = await import("../src/texts.ts");
 
 const words = texts.questions.disabled;
-const at = (input, page) => ({ input, page });
-
-const courierQuestion = {
-  key: "|",
-  logos: [],
+const courierQuestion = askCourier("|", {
   forms: [],
   order_ids: ["580000000000000001", "580000000000000002"],
   at: at(0, 1),
-  file: "a.pdf",
   tracking_id: null,
-};
-const trackingQuestion = { order_id: "580000000000000003", at: at(0, 3), file: "a.pdf", courier: null, guess: null };
-const orderIdQuestion = { at: at(0, 5), file: "a.pdf", last: 5, guess: null };
-const logo = { hash: "0123456789abcdef", pages: 1, orders: 1, picture: null, page: null, tracking_id: null, files: [0] };
-
-const readOf = (extra) => ({
-  logos: [],
-  couriers: ["J&T Express", "SPX"],
-  profiles: [{ courier: "jnt", courier_name: "J&T Express", name: "Default" }],
-  any_disabled: true,
-  shops: { accounts: [], shops: [] },
-  questions: { order_ids: [], tracking_ids: [], couriers: [] },
-  ...extra,
 });
-const asking = (questions) => readOf({ questions: { order_ids: [], tracking_ids: [], couriers: [], ...questions } });
+const trackingQuestion = askTrackingId("580000000000000003", { at: at(0, 3) });
+const orderIdQuestion = askOrderId(5);
+
+const reads = (more) =>
+  readOf(["a.pdf"], {
+    couriers: ["J&T Express", "SPX"],
+    profiles: [{ courier: "jnt", courier_name: "J&T Express", name: "Default" }],
+    any_disabled: true,
+    ...more,
+  });
+const asking = (more) => reads({ questions: questions(more) });
 const fit = (orders, asked, tracking_id = null) => ({
   courier: "spx",
   courier_name: "SPX",
@@ -90,7 +83,7 @@ test("a courier question tries the profiles that are off: none, then one that fi
   cleanup();
 
   const found = [fit(2, 2)];
-  const answered = readOf({ any_disabled: true });
+  const answered = reads({ any_disabled: true });
   const calls = useBackend({
     question_page: () => null,
     try_disabled: () => found,
@@ -123,12 +116,12 @@ test("a courier question tries the profiles that are off: none, then one that fi
 });
 
 test("the logo prompt tries them too; Enable switches the profile on and the logo is answered", async () => {
-  const enabled = readOf({ any_disabled: false });
+  const enabled = reads({ any_disabled: false });
   const calls = useBackend({
     try_disabled: () => [fit(1, 1, "SPXID000000001"), { ...fit(1, 1), courier_name: "J&T Express", courier: "jnt" }],
     enable_disabled: () => enabled,
   });
-  const done = draw(readOf({ logos: [logo] }), "unknown_logo");
+  const done = draw(reads({ logos: [logo()] }), "unknown_logo");
   await screen.findByText(texts.logo.title);
   await press(words.button);
   await screen.findByText(words.reads("SPXID000000001"));
@@ -141,6 +134,6 @@ test("the logo prompt tries them too; Enable switches the profile on and the log
     courier: "spx",
     name: "Unsure",
   });
-  assert.deepEqual(calls.find((call) => call.command === "try_disabled").args.asked, { kind: "logo", hash: logo.hash });
+  assert.deepEqual(calls.find((call) => call.command === "try_disabled").args.asked, { kind: "logo", hash: logo().hash });
   cleanup();
 });

@@ -19,7 +19,7 @@ import {
   line,
   marksOf,
   noOrderId,
-  order,
+  reportRow,
   pageQuestion,
   press,
   readOf,
@@ -86,7 +86,7 @@ test("Fix on an unknown logo: New courier writes the courier, then names the log
     logos: [logo],
     couriers: ["J&T Express"],
     courier_codes: ["jnt", "jne"],
-    report: { summary: [line("unknown_logo", 1)], files: [fileReport("a.pdf", [order("580000000000000001", 1, { kind: "unknown_logo" })])] },
+    report: { summary: [line("unknown_logo", 1)], files: [fileReport("a.pdf", [reportRow(1, "580000000000000001", { kind: "unknown_logo" })])] },
   });
   const named = { ...lastRead, logos: [], couriers: ["J&T Express", "JNE"], report: { summary: [], files: [fileReport("a.pdf")] } };
   const calls = useBackend({
@@ -123,7 +123,7 @@ test("Fix on changed orders opens the pick; a pick is sent at once and waits for
     repeats: [changed],
     report: {
       summary: [line("differs", 1)],
-      files: [fileReport("a.pdf", [order("580000000000000004", 1, { kind: "differs" })]), fileReport("b.pdf")],
+      files: [fileReport("a.pdf", [reportRow(1, "580000000000000004", { kind: "differs" })]), fileReport("b.pdf")],
     },
   });
   const picked = { ...lastRead, repeats: [{ ...changed, kept: null, picked: true }], report: { summary: [], files: [] } };
@@ -150,7 +150,7 @@ test("after × the pick names each copy's file by the list's number, which the b
   const changed = (files) => repeated("580000000000000004", [copy(1, files[0]), copy(2, files[1])], { difference: "tracking_id" });
   const report = (names) => ({
     summary: [line("differs", 1)],
-    files: names.map((name) => fileReport(name, name === "a.pdf" ? [] : [order("580000000000000004", 1, { kind: "differs" })])),
+    files: names.map((name) => fileReport(name, name === "a.pdf" ? [] : [reportRow(1, "580000000000000004", { kind: "differs" })])),
   });
   const lastRead = readOf(["a.pdf", "b.pdf", "c.pdf"], { repeats: [changed([2, 3])], report: report(["a.pdf", "b.pdf", "c.pdf"]) });
   const withoutA = readOf(["b.pdf", "c.pdf"], { repeats: [changed([1, 2])], report: report(["b.pdf", "c.pdf"]) });

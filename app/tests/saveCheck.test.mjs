@@ -47,13 +47,7 @@ test("a stopped save opens the dialog with its findings, and a saved one opens n
   assert.equal(findingsOf(result({ saved: false })), null);
 });
 
-test("the dialog's words and the stage lines are the designed words", () => {
-  assert.equal(texts.plan.saveAnyway, "Save anyway");
-  assert.equal(texts.plan.saveCancel, "Cancel — nothing is saved");
-  assert.equal(texts.plan.checkTitle, "The verifier found the outputs differ from the record.");
-  assert.equal(texts.plan.checkErrors(2), "Errors: 2");
-  assert.equal(texts.plan.checkWarnings(1), "Warnings: 1");
-
+test("each stage of a save has its line; writing counts the files", () => {
   // The four stages of the design read in plain words; *Writing* counts the files.
   assert.deepEqual(
     [
@@ -64,10 +58,4 @@ test("the dialog's words and the stage lines are the designed words", () => {
     ],
     ["Copying inputs", "Writing file 2 of 3", "Verifying the outputs", "Saving"],
   );
-  // Before the first event the Plan screen says it is saving.
-  assert.equal(texts.plan.saving, "Saving");
-
-  // The Day card line counts errors, singular where it should be.
-  assert.equal(texts.day.savedWithErrors(1), "1 error, saved anyway");
-  assert.equal(texts.day.savedWithErrors(2), "2 errors, saved anyway");
 });

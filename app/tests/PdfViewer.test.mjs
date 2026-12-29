@@ -34,10 +34,8 @@ test("the viewer shows its title, the frame at the page, Open with default app a
   const { container } = render(PdfViewer, { viewer: fake.viewer });
   const dialog = screen.getByRole("dialog", { name: fake.title });
   assert.equal(container.querySelector("iframe").getAttribute("src"), "blob:app/1#page=5");
-  assert.equal(dialog.style.getPropertyValue("--width"), "max(44rem, calc(397px + 9rem))", "the page at 100 %, and room for Print");
 
   const open = screen.getByRole("button", { name: texts.day.openOutside });
-  assert.equal(texts.day.openOutside, "Open with default app");
   await fireEvent.click(open);
   assert.deepEqual(fake.opened, [fake.title], "the PC's viewer is asked; the app's stays");
   assert.notEqual(container.querySelector("iframe"), null);

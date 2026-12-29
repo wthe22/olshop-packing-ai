@@ -6,22 +6,12 @@
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
+import { file } from "./fixtures.ts";
 
 const { blockedFiles, marker, marksByFile, stillListed, unfiledLines } = await import(
   "../src/lib/readProblems.ts"
 );
 
-const file = (name, extra = {}) => ({
-  path: `C:/labels/${name}`,
-  name,
-  sha256: name,
-  size: 1,
-  time: "09:00",
-  pages: 4,
-  used_in_batch: null,
-  problem: null,
-  ...extra,
-});
 
 const names = (marks, path) => (marks.get(path) ?? []).map((mark) => mark.name);
 test("before a read: a file that cannot be read, the same bytes listed again and a file a batch used", () => {

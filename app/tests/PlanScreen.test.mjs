@@ -12,57 +12,21 @@ import assert from "node:assert/strict";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 
 import { useBackend } from "./backend.mjs";
+import { input, planRow, planView, readOf } from "./fixtures.ts";
 
 const { default: PlanScreen } = await import("../src/lib/PlanScreen.svelte");
 const { texts } = await import("../src/texts.ts");
 
 const words = texts.plan;
 
-const row = (index, code, extra = {}) => ({
-  kind: "entry",
-  index,
-  code,
-  name: `Group ${code}`,
-  orders: 4,
-  runs: [{ items: [{ name: "Blue cup", variant: "", quantity: 1 }], orders: 4 }],
-  pages: 4,
-  file_name: `3-${code}`,
-  skipped: false,
-  duplicate_of: null,
-  ...extra,
-});
-
-const planView = (rows, extra = {}) => ({
-  rows,
-  has_duplicate_names: false,
-  no_groups: false,
-  sort_rule: "Default",
-  rules: ["Default", "Evening"],
-  reminders: [],
-  ...extra,
-});
-
-const read = (extra = {}) => ({
-  files: 2,
-  inputs: [
-    { path: "C:/labels/1.pdf", name: "labels_1.pdf", pages: 5, orders: 5, shops: ["Toko Alfa"] },
-    { path: "C:/labels/2.pdf", name: "labels_2.pdf", pages: 3, orders: 3, shops: ["Toko Beta", "Toko Gamma"] },
-  ],
-  batch_shops: ["Toko Alfa", "Toko Beta", "Toko Gamma"],
-  pages: 8,
-  orders: 8,
-  already_saved: 0,
-  report: { summary: [], files: [] },
-  questions: { order_ids: [], tracking_ids: [], couriers: [] },
-  amend: null,
-  couriers: [],
-  logos: [],
-  shops: { accounts: [], shops: [] },
-  repeats: [],
-  earlier: null,
-  plan: planView([row(0, "SN"), row(1, "JX")]),
-  ...extra,
-});
+const read = (more = {}) =>
+  readOf(
+    [
+      input("labels_1.pdf", 5, { pages: 5, shops: ["Toko Alfa"] }),
+      input("labels_2.pdf", 3, { pages: 3, shops: ["Toko Beta", "Toko Gamma"] }),
+    ],
+    { plan: planView([planRow(0, "SN"), planRow(1, "JX")]), ...more },
+  );
 
 // The screen with every callback recorded by its name.
 function draw(props = {}) {
@@ -103,7 +67,7 @@ test("the header names the batch and its counts, and the groups are listed in or
 });
 
 test("Use off skips the group for this batch", async () => {
-  const calls = useBackend({ plan: () => planView([row(0, "SN", { skipped: true }), row(1, "JX")]) });
+  const calls = useBackend({ plan: () => planView([planRow(0, "SN", { skipped: true }), planRow(1, "JX")]) });
   draw();
   await fireEvent.click(screen.getAllByRole("checkbox", { name: words.use })[0]);
   await waitFor(() => assert.ok(screen.getByText(words.skipped)));
@@ -133,18 +97,18 @@ test("two changes pressed at once are made one after the other", async () => {
   ticks[0].click();
   ticks[1].click();
   await waitFor(() => assert.equal(waiting.length, 1));
-  waiting[0].resolve(planView([row(0, "SN", { skipped: true }), row(1, "JX")]));
+  waiting[0].resolve(planView([planRow(0, "SN", { skipped: true }), planRow(1, "JX")]));
   await waitFor(() => assert.equal(waiting.length, 2, "the second waits for the first"));
-  waiting[1].resolve(planView([row(0, "SN", { skipped: true }), row(1, "JX", { skipped: true })]));
+  waiting[1].resolve(planView([planRow(0, "SN", { skipped: true }), planRow(1, "JX", { skipped: true })]));
   await waitFor(() => assert.equal(screen.getAllByText(words.skipped).length, 2));
 });
 
 test("another sort rule builds the plan again from it, and the reminders' groups follow", async () => {
   const reminders = (group) => [{ order_id: "580000000000000001", group, notes: "Black, not pink." }];
   const calls = useBackend({
-    choose_rule: () => planView([row(0, "EV")], { sort_rule: "Evening", reminders: reminders("3-EV") }),
+    choose_rule: () => planView([planRow(0, "EV")], { sort_rule: "Evening", reminders: reminders("3-EV") }),
   });
-  draw({ read: read({ plan: planView([row(0, "SN")], { reminders: reminders("3-SN") }) }) });
+  draw({ read: read({ plan: planView([planRow(0, "SN")], { reminders: reminders("3-SN") }) }) });
   const card = screen.getByText(texts.reminders.title);
   assert.ok(card.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING, "on top");
   const group = () => card.closest("section").querySelector(".group-code").textContent;
@@ -164,7 +128,7 @@ test("a group's contents count opens its order contents, the orders with no pack
     { items: [], orders: 1 },
     { items: [{ name: "Blue cup", variant: "", quantity: 1, sku: "CUP-BLUE" }], orders: 1200 },
   ];
-  draw({ read: read({ plan: planView([row(0, "SN", { runs }), row(1, "JX")]) }) });
+  draw({ read: read({ plan: planView([planRow(0, "SN", { runs }), planRow(1, "JX")]) }) });
   assert.equal(screen.queryByText("Blue cup"), null);
   await fireEvent.click(button("3"));
   const partsOf = (cell) => [...cell.children].map((part) => part.textContent.trim());
@@ -187,7 +151,6 @@ test("the shops of the batch by name, and the input PDFs' fold opening each with
   assert.ok(screen.getByText("Toko Alfa · Toko Beta · Toko Gamma · No shop name"));
   assert.equal(screen.queryByText("labels_1.pdf"), null, "the inputs stay closed at first");
   await fireEvent.click(button(words.inputs(2)));
-  assert.equal(document.querySelector(".part .head"), null, "the fold line is the card's head");
   const rows = [...document.querySelectorAll(".part tbody tr")].map((row) =>
     [...row.querySelectorAll("td")].map((cell) => cell.textContent),
   );
@@ -206,7 +169,7 @@ test("the problems left are ignored, with no Fix; the warnings are counted, mark
     ],
     files: [
       {
-        path: "C:/labels/1.pdf",
+        path: "C:/labels/labels_1.pdf",
         name: "labels_1.pdf",
         used_in: [],
         rows: [
@@ -246,7 +209,7 @@ test("the dates before, last under the groups: not checked, none when nothing wa
   assert.ok(screen.getByText(head));
   assert.ok(screen.getByText(texts.repeats.earlierNone));
   cleanup();
-  const held = { file: { path: "C:/labels/2.pdf", name: "labels_2.pdf" }, page_start: 3, page_end: 3 };
+  const held = { file: { path: "C:/labels/labels_2.pdf", name: "labels_2.pdf" }, page_start: 3, page_end: 3 };
   const found = (day) => ({ order_id: "580000000000000104", day, batch: 2, difference: null, ...held });
   const tags = () => [...document.querySelectorAll(".fold .tag")].map((tag) => tag.textContent);
   draw({ read: read({ earlier: [found("2026-10-05"), found("2026-10-02")] }) });
@@ -262,7 +225,7 @@ test("the dates before, last under the groups: not checked, none when nothing wa
     "one row for both dates, the same on both: marked",
   );
   cleanup();
-  const inFirst = { file: { path: "C:/labels/1.pdf", name: "labels_1.pdf" }, page_start: 1, page_end: 2 };
+  const inFirst = { file: { path: "C:/labels/labels_1.pdf", name: "labels_1.pdf" }, page_start: 1, page_end: 2 };
   const other = (day) => ({ ...found(day), order_id: "580000000000000105", difference: "courier", ...inFirst });
   draw({ read: read({ earlier: [found("2026-10-05"), found("2026-10-02"), other("2026-10-02"), other("2026-10-05")] }) });
   await fireEvent.click(screen.getByRole("button", { name: texts.repeats.earlierFound(2) }));
@@ -329,7 +292,7 @@ test("two PDFs of the same name keep Save batch off", () => {
   useBackend({});
   draw({
     read: read({
-      plan: planView([row(0, "SN"), row(1, "JX", { duplicate_of: "SN" })], { has_duplicate_names: true }),
+      plan: planView([planRow(0, "SN"), planRow(1, "JX", { duplicate_of: "SN" })], { has_duplicate_names: true }),
     }),
   });
   assert.ok(screen.getByText(words.duplicate("SN")));

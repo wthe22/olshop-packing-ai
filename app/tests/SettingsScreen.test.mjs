@@ -13,7 +13,6 @@ import { useBackend } from "./backend.mjs";
 
 const { default: SettingsScreen } = await import("../src/lib/SettingsScreen.svelte");
 const { texts } = await import("../src/texts.ts");
-const { access } = await import("../src/lib/readOnly.svelte.ts");
 const { schemaRecord } = await import("../src/lib/changelog.ts");
 const { versionSupport } = await import("../src/lib/versionSupport.ts");
 const { default: changelogText } = await import("../CHANGELOG.md?raw");

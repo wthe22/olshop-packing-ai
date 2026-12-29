@@ -6,7 +6,7 @@
 import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend, emitEvent } from "./backend.mjs";
+import { useBackend } from "./backend.mjs";
 import { Shell, backend, overview, read } from "./shellKit.mjs";
 import { answerQuestions } from "./answers.mjs";
 import { texts } from "../src/texts.ts";

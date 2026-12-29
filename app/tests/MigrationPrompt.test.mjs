@@ -40,7 +40,6 @@ const details = () => screen.getByRole("button", { name: words.details });
 test("it asks in a line with a general note, the details closed", () => {
   draw();
   assert.ok(screen.getByText(words.title(2, null)));
-  assert.equal(words.title(2, null), "Some dates are in an older format");
   assert.ok(screen.getByText(words.why(2)));
   assert.ok(screen.getByText(words.note(2)));
   assert.equal(details().getAttribute("aria-expanded"), "false");
@@ -64,8 +63,6 @@ test("Details shows what changes in plain words and each date with its versions"
 test("a single date reads in the singular", () => {
   draw({ migration: { to: "3.1", files: files("2026-10-07") } });
   assert.ok(screen.getByText(words.why(1)));
-  assert.match(words.why(1), /^1 date was saved/);
-  assert.match(words.note(1), /change it\.$/);
 });
 
 test("Migrate and Open read-only are handed to the shell, and wait while it works", async () => {
@@ -94,7 +91,6 @@ test("after a migration that left dates, the details are open and each shows why
   assert.equal(details().getAttribute("aria-expanded"), "true");
   assert.ok(screen.getByText("orders.csv was changed outside the program"));
   assert.equal(screen.queryByText(words.why(1)), null);
-  assert.match(words.left(2), /^2 dates could not be migrated and stay as they are\.$/);
 });
 
 const PARSER = { schema: "1.0", to: "2.0", backup: "parser 1.0.toml", reason: null };
@@ -106,7 +102,6 @@ test("parse rules of an older format are asked about alone, their old file kept"
     screen.getByText("The parse rules were saved by an older version. Migrate them to make them compatible with this version."),
   );
   assert.ok(screen.getByText(words.note(0, "The parse rules")));
-  assert.match(words.note(0, "The parse rules"), /change them\.$/);
   await fireEvent.click(details());
   assert.ok(screen.getByText(words.rules));
   assert.ok(screen.getByText("parser.toml"));

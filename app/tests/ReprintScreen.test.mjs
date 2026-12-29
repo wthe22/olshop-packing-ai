@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { useBackend } from "./backend.mjs";
 import { answerQuestions } from "./answers.mjs";
+import { batchView, dayOverview, groupPdf } from "./fixtures.ts";
 import { Shell, backend } from "./shellKit.mjs";
 
 const { default: ReprintScreen } = await import("../src/lib/ReprintScreen.svelte");
@@ -20,22 +21,15 @@ const DAY = "2026-10-07";
 const BYTES = new Uint8Array([37, 80, 68, 70]).buffer;
 const words = texts.reprint;
 
-const pdf = (batch, group, name, problem = null) => ({
-  group,
-  name,
-  file: `${batch}-${group} ${name} x34.pdf`,
-  pages: 35,
-  problem,
-});
-const overview = {
-  day: DAY,
-  batches: [
-    { batch: 2, pdfs: [pdf(2, "A", "Sepatu"), { ...pdf(2, "B", "Spion", "gone"), pages: 402 }] },
-    { batch: 1, pdfs: [pdf(1, "A", "Sepatu", "missing"), pdf(1, "B", "Spion", "deleted")] },
+const pdf = (batch, group, name, problem = null, pages = 35) =>
+  groupPdf(group, { name, file: `${batch}-${group} ${name} x34.pdf`, pages, problem });
+const overview = dayOverview(
+  [
+    batchView(2, { pdfs: [pdf(2, "A", "Sepatu"), pdf(2, "B", "Spion", "gone", 402)] }),
+    batchView(1, { pdfs: [pdf(1, "A", "Sepatu", "missing"), pdf(1, "B", "Spion", "deleted")] }),
   ],
-  totals: { batches: 2, orders: 68 },
-  files: { files: [], read_only: false },
-};
+  { day: DAY },
+);
 
 // Its orders: one a page, but the third, which fills pages 3 and 4 and printed no tracking ID.
 const order = (first_page, last_page, order_id, tracking_id) => ({ order_id, tracking_id, first_page, last_page });

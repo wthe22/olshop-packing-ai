@@ -23,10 +23,8 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 |---|---|---|---|---|
 | 3.9 | A **Printed** tick runs the whole save protocol for one small file (**yes needed**: [save](../../software-design/data/save.md), D-APP-56) | `crates/batch/src/after.rs:18` | The same checks, then `day.toml` replaced once | M |
 
-## 4. Tests, names
+## 4. Names
 
-- **Tests:** those that pin wording or CSS classes, against [code-rules.md](../code-rules.md); fixtures of the front end
-  typed and in one file (two fields in them exist nowhere).
 - **Wrong names:** `facts.rs`; an error position parsed back out of its text (`config_file.rs:317`); comments that name
   things that are gone.
 - **Leave alone:** the save protocol and its stop-at-each-step tests, the independent verifier, the one PDFium thread, dates

@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { fireEvent, screen } from "@testing-library/svelte";
 
 import { useBackend } from "./backend.mjs";
+import { profile } from "./fixtures.ts";
 
 const { texts } = await import("../src/texts.ts");
 
@@ -19,15 +20,7 @@ globalThis.ResizeObserver ??= class {
 
 export const rule = (origin, caption, pattern, description = "") => ({ origin, caption, pattern, description });
 
-export const profile = (name, courier_code, more = {}) => ({
-  name,
-  courier_code,
-  enabled: true,
-  logos: [],
-  tracking_ids: [],
-  keywords: [],
-  ...more,
-});
+export { profile };
 
 export function rules() {
   return {

@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { useBackend, emitEvent } from "./backend.mjs";
 import { Shell, backend, overview, read } from "./shellKit.mjs";
 import { answerQuestions } from "./answers.mjs";
+import { batchView, copy, planView, repeated } from "./fixtures.ts";
 import { texts } from "../src/texts.ts";
 import { access } from "../src/lib/readOnly.svelte.ts";
 
@@ -241,31 +242,13 @@ test("Amend reads the batch's own files and opens the Plan with that batch", asy
         // The read reports its progress while it runs; the shell shows it on the day screen.
         emitEvent("read-progress", { page: 3, pages: 24 });
         during = shell.batch.amendReading;
-        return { batch: 3, files: [], read: read({ amend: 3, plan: { rows: [], has_duplicate_names: false, add_at: 0, no_groups: false, sort_rule: "ramadhan", reminders: [] } }) };
+        return { batch: 3, files: [], read: read({ amend: 3, plan: planView([], { sort_rule: "ramadhan" }) }) };
       },
     }),
   );
   shell.day = "2026-10-07";
   shell.savedMessage = "Batch 2 saved";
-  await shell.batch.amend({
-    batch: 3,
-    time: "09:12",
-    amended: false,
-    sort_rule: "ramadhan",
-    files: 2,
-    orders: 23,
-    accounts: [{ account: "Toko Alfa", orders: 23 }],
-    left_out: [],
-    left_out_pages: [],
-    inputs_missing: [],
-    inputs_changed: [],
-    pdfs: [],
-    summary: "3 summary.pdf",
-    summary_missing: false,
-    warnings: [],
-    errors: [],
-    folder: "C:/Data/Toko Contoh/2026-10-07/output",
-  });
+  await shell.batch.amend(batchView(3, { sort_rule: "ramadhan" }));
 
   assert.equal(shell.screen, "plan", "the Plan screen opens at once");
   assert.equal(shell.batch.redo, 3, "the batch being redone");
@@ -320,7 +303,7 @@ test("every read stays on the file list until it goes on to the plan, and comes 
   useBackend(backend());
   const shell = new Shell();
   shell.screen = "new-batch";
-  const repeats = [{ order_id: "580000000000000001", difference: null, copies: [], kept: 1, picked: false }];
+  const repeats = [repeated("580000000000000001", [copy(1, 1), copy(2, 2)])];
   shell.batch.onPlan(read({ repeats }));
   assert.equal(shell.screen, "new-batch", "the repeats are settled under the file list");
   assert.equal(shell.batch.open, true);
@@ -337,7 +320,7 @@ test("every read stays on the file list until it goes on to the plan, and comes 
 
 test("a saved sort rule rebuilds the open plan, which the Plan screen opens again on", async () => {
   const calls = useBackend(
-    backend({ plan: () => ({ rows: [], has_duplicate_names: false, add_at: 0, no_groups: true, sort_rule: "harian", reminders: [] }) }),
+    backend({ plan: () => planView([], { no_groups: true, sort_rule: "harian" }) }),
   );
   const shell = new Shell();
   await shell.batch.refreshPlan();

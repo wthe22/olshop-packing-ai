@@ -57,13 +57,9 @@ test("each choice of dates stands for its range, counted from today", () => {
   for (const [preset, want] of cases) assert.deepEqual(summaryRange(preset, "2026-12-07", shown), want, preset);
   assert.deepEqual(SUMMARY_PRESETS, cases.map(([preset]) => preset), "shown in this order, the first the default");
   assert.deepEqual(summaryRange("last-month", "2027-01-15", shown), { from: "2026-12-01", to: "2026-12-31" });
-  assert.deepEqual(
-    SUMMARY_PRESETS.map((preset) => texts.range.presets[preset]),
-    ["Last 7 days", "Last 30 days", "This month", "Last month", "All days", "Custom"],
-  );
 });
 
-test("the page's title, the name the save dialog offers and a column's tooltip", () => {
+test("the span of the dates as told, and the name the save dialog offers", () => {
   const words = texts.range;
   assert.equal(words.span("2026-12-01", "2026-12-07"), "Tue, 1 Dec – Mon, 7 Dec 2026");
   assert.equal(words.span("2025-12-30", "2026-01-02"), "Tue, 30 Dec 2025 – Fri, 2 Jan 2026");
@@ -73,10 +69,4 @@ test("the page's title, the name the save dialog offers and a column's tooltip",
     words.fileName("2026-12-01", "2026-12-07", "Toko Alfa"),
     "2026-12-01 to 2026-12-07 Stats - Toko Alfa.pdf",
   );
-  assert.equal(words.dayTip(0, 0, 0), "No orders");
-  assert.equal(words.dayTip(1, 1, 1), "1 order · 1 unit · 1 batch");
-  assert.equal(words.dayTip(301, 480, 2), "301 orders · 480 units · 2 batches");
-  assert.deepEqual([words.dayLabel("2026-12-07"), words.monthLabel("2026-12-01")], ["7 Dec", "Dec 2026"]);
-  assert.deepEqual([words.reading(0, 0), words.reading(3, 30)], ["Reading the dates", "Reading the dates: date 3 of 30"]);
-  assert.equal(texts.nav.stats, "Stats");
 });

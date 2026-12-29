@@ -122,8 +122,4 @@ test("each change reads in words of its own", () => {
   );
   assert.equal(new Set(said).size, said.length);
   assert.ok(said.every((line) => line.includes(day)));
-  assert.equal(words.what("make_again", day, null, null), `Making a PDF of ${day} again`);
-  assert.match(words.leftOut(1), /^1 PDF could not/);
-  assert.match(words.leftOut(2), /^2 PDFs could not/);
-  assert.match(words.more(2), /^2 more changes/);
 });

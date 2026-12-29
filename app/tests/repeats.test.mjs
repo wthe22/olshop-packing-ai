@@ -108,20 +108,4 @@ test("the orders found on the dates before are one row each: the same on every d
     ["Sat 12, Tue 15, Wed 16 Dec", "Fri 11 to Thu 17 Dec", "Sun 29 Nov to Tue 1 Dec, Thu 3 Dec"],
     "a run only for three or more days that follow on",
   );
-  assert.equal(texts.repeats.earlierEach("Fri 11 to Thu 17 Dec"), "each on Fri 11 to Thu 17 Dec");
-  assert.equal(texts.repeats.earlierFound(5), "5 orders saved on the 7 dates before", "orders, not dates");
-  assert.equal(texts.repeats.earlierAllSame(12), "12 the same on every date");
-  assert.equal(texts.repeats.earlierSomeDiffer(3), "3 differ on some date");
-  assert.equal(texts.repeats.difference("courier"), "Differs: the courier");
-});
-
-test("a changed order's words", () => {
-  assert.deepEqual(
-    [texts.repeats.difference("tracking_id"), texts.repeats.copy(3, 12)],
-    ["Differs: the tracking ID", "File 3 p. 12"],
-  );
-  assert.deepEqual(
-    [texts.repeats.leftOut(14), texts.repeats.leftOut(1, 3), texts.repeats.leftOut(0, 1)],
-    ["14 copies left out", "1 copy and 3 pages left out", "1 page left out"],
-  );
 });

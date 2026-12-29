@@ -79,28 +79,6 @@ function archiving({ preview = THREE, left = [], days = null } = {}) {
   return { shell, calls, commands, shown };
 }
 
-test("the question names the dates, the PDFs and their size, what stays and what goes", () => {
-  assert.deepEqual(texts.archive.ask("all", 3, "24–26 Nov 2026", 78, "42 MB"), {
-    title: "Permanently delete all PDFs of 3 dates?",
-    facts: ["24–26 Nov 2026", "78 PDFs, 42 MB"],
-    body: "The orders stay: Search finds them, and Summary and Day summary count them.",
-    note: "Note: their PDFs can never be made again: no Open, Print, Amend, Revert or Check data for these dates.",
-    warning: true,
-    ok: "Delete",
-  });
-  const outputs = texts.archive.ask("outputs", 1, "26 Nov 2026", 1, "40 MB");
-  assert.deepEqual(
-    [outputs.title, outputs.facts, outputs.note],
-    [
-      "Permanently delete output PDFs of 1 date?",
-      ["26 Nov 2026", "1 PDF, 40 MB"],
-      "Note: Open and Print make an output PDF again from its input PDFs.",
-    ],
-  );
-  assert.equal(texts.archive.foot(1, "26 Nov 2026", "58 MB"), "1 date ticked · 26 Nov 2026 · 58 MB of PDFs");
-  assert.equal(texts.archive.total("3.2 GB"), "3.2 GB in all");
-});
-
 test("the dates are told as spans: a gap only where a date that holds the PDFs is left", () => {
   const among = ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-30", "2026-12-01"];
   assert.deepEqual(
@@ -325,7 +303,6 @@ test("the page tells the dates it has read until it first shows", async () => {
   assert.equal(page.progress, null, "a moving bar until the first date is read");
   emitEvent("archive-page-progress", { done: 120, all: 365 });
   assert.deepEqual(page.progress, { done: 120, all: 365 });
-  assert.equal(texts.archive.readingOf(120, 365), "Reading dates: 120 of 365");
   answer(PAGE);
   await loading;
   assert.equal(page.progress, null);

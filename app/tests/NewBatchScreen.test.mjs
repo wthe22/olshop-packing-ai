@@ -23,7 +23,7 @@ import {
   line,
   marksOf,
   noOrderId,
-  order,
+  reportRow,
   pageQuestion,
   press,
   readOf,
@@ -136,7 +136,7 @@ const withoutA = readOf(["b.pdf", "c.pdf"], {
     summary: [line("no_order_id", 2), line("no_slip", 1)],
     files: [
       fileReport("b.pdf", [noOrderId(2), noOrderId(5)]),
-      fileReport("c.pdf", [order("580000000000000001", 3, { kind: "no_slip" })]),
+      fileReport("c.pdf", [reportRow(3, "580000000000000001", { kind: "no_slip" })]),
     ],
   },
   questions: { order_ids: [2, 5].map((page) => ({ ...pageQuestion(page), at: at(0, page) })), tracking_ids: [], couriers: [] },
@@ -144,7 +144,7 @@ const withoutA = readOf(["b.pdf", "c.pdf"], {
 
 test("× takes the file out of the batch: its findings struck, numbers kept, the rest fixed and gone on with; a file added holds going on only", async () => {
   const withoutB = readOf(["a.pdf", "c.pdf"], {
-    report: { summary: [line("no_slip", 1)], files: [fileReport("a.pdf"), fileReport("c.pdf", [order("580000000000000001", 3, { kind: "no_slip" })])] },
+    report: { summary: [line("no_slip", 1)], files: [fileReport("a.pdf"), fileReport("c.pdf", [reportRow(3, "580000000000000001", { kind: "no_slip" })])] },
   });
   const calls = useBackend({ "plugin:dialog|open": () => ["C:/labels/d.pdf"], check_files: () => [file("d.pdf")], take_off_file: () => withoutB });
   inWindow();
@@ -226,8 +226,8 @@ test("repeated orders are one finding per set of files; a hover lights them, a m
       summary: [line("repeats", 3)],
       files: [
         fileReport("a.pdf"),
-        fileReport("b.pdf", [order("580000000000000001", 1, { kind: "repeat" })]),
-        fileReport("c.pdf", [order("580000000000000002", 1, { kind: "repeat" }), order("580000000000000003", 2, { kind: "repeat" })]),
+        fileReport("b.pdf", [reportRow(1, "580000000000000001", { kind: "repeat" })]),
+        fileReport("c.pdf", [reportRow(1, "580000000000000002", { kind: "repeat" }), reportRow(2, "580000000000000003", { kind: "repeat" })]),
       ],
     },
     repeats: [
@@ -277,7 +277,7 @@ test("Ignore and continue opens the Sort screen with the batch as it now is", as
 });
 
 test("with no problem left, Continue stands in Ignore's place, and Check finds nothing", async () => {
-  const lastRead = readOf(["a.pdf"], { report: { summary: [line("no_slip", 1)], files: [fileReport("a.pdf", [order("580000000000000001", 1, { kind: "no_slip" })])] } });
+  const lastRead = readOf(["a.pdf"], { report: { summary: [line("no_slip", 1)], files: [fileReport("a.pdf", [reportRow(1, "580000000000000001", { kind: "no_slip" })])] } });
   useBackend({ check_earlier: () => ({ ...lastRead, earlier: [] }) });
   inWindow();
   const view = renderScreen({
@@ -312,7 +312,7 @@ test("a read that found nothing opens the Sort screen at once", async () => {
 
 test("a read with warnings only stays on the list until Continue", async () => {
   const warned = readOf(["a.pdf"], {
-    report: { summary: [line("no_slip", 1)], files: [fileReport("a.pdf", [order("580000000000000001", 1, { kind: "no_slip" })])] },
+    report: { summary: [line("no_slip", 1)], files: [fileReport("a.pdf", [reportRow(1, "580000000000000001", { kind: "no_slip" })])] },
   });
   useBackend({ read_labels: () => warned, read_draft_again: () => warned, discard_draft: () => null });
   inWindow();

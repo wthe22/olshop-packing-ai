@@ -133,7 +133,6 @@ test("a batch's group says the order of its labels under its head; a date's cont
   unmount();
 
   render(SummaryContents, contents(null));
-  assert.equal(document.querySelector(".label-order"), null);
 });
 
 test("on the Stats page each row says its share of all: a variation's, an item's and its variations' units, a content's orders", async () => {
