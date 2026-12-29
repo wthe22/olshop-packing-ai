@@ -133,3 +133,34 @@ test("the chart draws a column for each date with orders, the busiest one number
   await fireEvent.click(hit);
   assert.deepEqual(opened, ["2026-12-07"], "a date without orders opens nothing");
 });
+
+test("a date typed is read on Enter or on leaving its box, one picked in the calendar at once", async () => {
+  const calls = useBackend({
+    range_summary_view: ({ choice }) => ({ ...shown, from: choice.range.from, to: choice.range.to }),
+    range_summary_close: () => undefined,
+  });
+  render(RangeSummaryScreen, { today: "2026-12-07", writing: false, waitFor: (_text, job) => job(), onOpenDate: () => {} });
+  await tick();
+  await fireEvent.click(screen.getByRole("radio", { name: words.presets.custom }));
+  const box = screen.getByLabelText(words.rangeUntil);
+  const read = () => calls.filter((call) => call.command === "range_summary_view").map((call) => call.args.choice.range);
+  const digit = async (key, value) => {
+    await fireEvent.keyDown(box, { key });
+    await fireEvent.change(box, { target: { value } });
+  };
+  const first = { from: "2026-12-01", to: "2026-12-07" };
+  await digit("0", "2026-12-01");
+  await digit("5", "2026-12-05");
+  assert.deepEqual(read(), [first], "nothing while it is typed");
+  await fireEvent.keyDown(box, { key: "Enter" });
+  await fireEvent.blur(box);
+  await tick();
+  assert.deepEqual(read(), [first, { ...first, to: "2026-12-05" }], "once");
+  await fireEvent.pointerDown(box);
+  await fireEvent.change(box, { target: { value: "2026-12-06" } });
+  assert.deepEqual(read().at(-1), { ...first, to: "2026-12-06" });
+  await fireEvent.keyDown(box, { key: "Delete" });
+  await fireEvent.change(box, { target: { value: "" } });
+  await fireEvent.blur(box);
+  assert.equal(box.value, "2026-12-06", "an empty box shows the date read again");
+});

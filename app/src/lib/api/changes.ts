@@ -10,4 +10,5 @@ export interface DataChanges {
   panel: boolean;
 }
 
-export const dataChanges = (): Promise<DataChanges> => invoke("data_changes");
+// `day`: the date the Day screen shows.
+export const dataChanges = (day: string): Promise<DataChanges> => invoke("data_changes", { day });

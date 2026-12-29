@@ -7,7 +7,7 @@ import type { Shell } from "./shell.svelte";
 
 // One look, and what the shell reads again.
 export const lookForChanges = async (shell: Shell): Promise<void> => {
-  const found = await dataChanges();
+  const found = await dataChanges(shell.day);
   if (found.day) await shell.refreshOverview();
   if (found.panel) await shell.refreshPanel();
 };

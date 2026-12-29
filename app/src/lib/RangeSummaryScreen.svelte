@@ -36,9 +36,35 @@
   onMount(() => void summary.load());
   onDestroy(summary.close);
 
+  // A date picked in the calendar is read at once; one typed digit by digit on Enter or on leaving its box,
+  // as every digit makes a date.
+  let typing = false;
+  function take(end: "from" | "to", box: HTMLInputElement) {
+    typing = false;
+    if (!box.value) box.value = summary.range[end];
+    if (box.value !== summary.range[end]) summary.setRange({ ...summary.range, [end]: box.value });
+  }
+
   const days = $derived(summary.shown?.view.parts.find((part) => part.kind === "days")?.rows ?? []);
   const empty = $derived(summary.shown !== null && summary.shown.view.parts.length === 0);
 </script>
+
+{#snippet dateBox(end: "from" | "to", label: string)}
+  <input
+    type="date"
+    aria-label={label}
+    value={summary.range[end]}
+    onpointerdown={() => (typing = false)}
+    onkeydown={(event) => {
+      if (event.key === "Enter") take(end, event.currentTarget);
+      else if (event.key !== "Tab") typing = true;
+    }}
+    onchange={(event) => {
+      if (!typing) take(end, event.currentTarget);
+    }}
+    onblur={(event) => take(end, event.currentTarget)}
+  />
+{/snippet}
 
 <div class="page">
   <div class="bar">
@@ -54,19 +80,9 @@
     </div>
     {#if summary.preset === "custom"}
       <div class="range">
-        <input
-          type="date"
-          aria-label={words.rangeFrom}
-          value={summary.range.from}
-          onchange={(event) => summary.setRange({ ...summary.range, from: event.currentTarget.value })}
-        />
+        {@render dateBox("from", words.rangeFrom)}
         <span class="to">{words.rangeTo}</span>
-        <input
-          type="date"
-          aria-label={words.rangeUntil}
-          value={summary.range.to}
-          onchange={(event) => summary.setRange({ ...summary.range, to: event.currentTarget.value })}
-        />
+        {@render dateBox("to", words.rangeUntil)}
       </div>
     {/if}
     {#if summary.accounts().length > 1 || summary.account !== null}

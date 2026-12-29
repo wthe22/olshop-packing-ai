@@ -282,6 +282,28 @@ test("Settings' number asks with the output PDFs question, keeps at least one da
   assert.equal(page.auto, false);
 });
 
+test("Settings: Off pressed while a typed number is still looked at stays off", async () => {
+  let answer;
+  const { shell, commands } = archiving();
+  const calls = useBackend({
+    ...backend(),
+    archive_preview: () => new Promise((resolve) => (answer = resolve)),
+    set_delete_output_pdfs_after_days: () => undefined,
+  });
+  const asked = answerQuestions(() => true);
+  const page = new ArchiveAuto(shell.archiving);
+  page.auto = true;
+  const typed = page.changeDays(5);
+  await page.turn(false);
+  answer({ dates: ["2026-09-01"], pdfs: 3, bytes: MB });
+  await typed;
+  assert.equal(page.auto, false);
+  assert.deepEqual(asked, []);
+  const written = calls.filter((call) => call.command === "set_delete_output_pdfs_after_days");
+  assert.deepEqual(written.map((call) => call.args), [{ days: null }]);
+  assert.equal(commands("archive_scope").length, 0);
+});
+
 test("read-only, nothing is ticked", async () => {
   const { shell } = archiving();
   const page = new ArchivePage(shell.archiving);

@@ -193,14 +193,6 @@
 
   <!-- The foot stays in view at the window's bottom while the plan scrolls. -->
   <div class="end">
-    <SaveProgress
-      {saving}
-      progress={saveProgress}
-      {findings}
-      onSaveAnyway={() => save(true)}
-      onCancel={() => (findings = null)}
-    />
-
     <div class="foot">
       <span class="grow"></span>
       {#if buttons.discard}
@@ -218,6 +210,15 @@
     {/if}
   </div>
 </main>
+
+<!-- Outside the foot, whose layer lies under the head's: the dialog takes the head's presses too. -->
+<SaveProgress
+  {saving}
+  progress={saveProgress}
+  {findings}
+  onSaveAnyway={() => save(true)}
+  onCancel={() => (findings = null)}
+/>
 
 <style>
   main {

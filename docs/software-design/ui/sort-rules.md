@@ -124,7 +124,8 @@ The rule shown is one card: its head is the rule, its rows the groups.
 The foot stays at the bottom of the screen, in view while the groups scroll.
 
 - **Edit file as text** shows the whole of `config.toml` (comments included) for larger edits;
-  the same checks apply, and the foot's **Cancel** returns to the card.
+  the same checks apply, and the foot's **Cancel** returns to the card. Unsaved changes of the card are asked
+  about before the text opens, and a text typed and not saved before it is left.
 - *Unsaved changes* shows once a group or the label order differs from the file. **Save** is possible only then, and only
   when every group is valid. It writes `config.toml`, comments kept, and the open draft's plan
   is rebuilt; per-batch changes on the Sort screen are kept where they still apply (a label order changed

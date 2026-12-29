@@ -31,9 +31,13 @@ fn two_copies(tag: &str) -> (TempDir, AppState, AppState) {
     for state in [&first, &second] {
         panel(state, &[DAY[..7].to_string()]).unwrap();
         overview(state, DAY).unwrap();
-        changes(state).unwrap();
+        look(state).unwrap();
     }
     (program, first, second)
+}
+
+fn look(state: &AppState) -> Result<DataChanges, String> {
+    changes(state, DAY.parse().unwrap())
 }
 
 fn save_batch(state: &AppState) {
@@ -65,23 +69,23 @@ fn batches(state: &AppState) -> usize {
 #[test]
 fn what_one_copy_writes_the_other_finds_and_writes_after() {
     let (_program, first, second) = two_copies("app-changes-batch");
-    assert_eq!(changes(&second).unwrap(), DataChanges::default());
+    assert_eq!(look(&second).unwrap(), DataChanges::default());
 
     save_batch(&first);
     let found = DataChanges {
         day: true,
         panel: true,
     };
-    assert_eq!(changes(&second).unwrap(), found);
+    assert_eq!(look(&second).unwrap(), found);
     assert_eq!(batches(&second), 1);
     assert_eq!(
-        changes(&second).unwrap(),
+        look(&second).unwrap(),
         DataChanges::default(),
         "read again, the date is current"
     );
 
     printed(&second).expect("the second copy's write follows the first's batch");
-    assert!(changes(&first).unwrap().day, "and the first finds it");
+    assert!(look(&first).unwrap().day, "and the first finds it");
 }
 
 #[test]
@@ -90,7 +94,7 @@ fn a_write_waits_for_the_other_copy_and_a_date_viewed_meanwhile_opens_again() {
     save_batch(&first);
     let held = DataLock::acquire(&program.path().join("data")).unwrap();
     assert_eq!(batches(&second), 1, "viewed while the other copy writes");
-    assert!(changes(&second).unwrap().day, "viewed only, so read again");
+    assert!(look(&second).unwrap().day, "viewed only, so read again");
 
     let release = thread::spawn(move || {
         thread::sleep(Duration::from_millis(300));
@@ -100,7 +104,7 @@ fn a_write_waits_for_the_other_copy_and_a_date_viewed_meanwhile_opens_again() {
     release.join().unwrap();
     batches(&second);
     assert!(
-        !changes(&second).unwrap().day,
+        !look(&second).unwrap().day,
         "opened again once the write ended"
     );
 }
@@ -110,11 +114,24 @@ fn a_date_another_copy_made_is_listed() {
     let (program, _first, second) = two_copies("app-changes-dates");
     std::fs::create_dir_all(program.path().join("data").join("2026-10-06")).unwrap();
     assert_eq!(
-        changes(&second).unwrap(),
+        look(&second).unwrap(),
         DataChanges {
             day: false,
             panel: true,
         }
     );
-    assert_eq!(changes(&second).unwrap(), DataChanges::default());
+    assert_eq!(look(&second).unwrap(), DataChanges::default());
+}
+
+#[test]
+fn a_date_shown_while_an_output_of_another_was_opened_is_read_again_once() {
+    let (_program, first, second) = two_copies("app-changes-other-date");
+    overview(&second, "2026-10-06").unwrap();
+    save_batch(&first);
+    assert!(
+        look(&second).unwrap().day,
+        "the date shown may have changed"
+    );
+    assert_eq!(batches(&second), 1);
+    assert!(!look(&second).unwrap().day, "and is followed again");
 }

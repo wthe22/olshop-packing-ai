@@ -72,10 +72,20 @@ test("Cancel brings back the choice shown; cancelled before anything was read, i
   answer = () => null;
   summary.setAccount("Toko Alfa");
   summary.choose("month");
+  summary.sortPicks("item");
   await summary.cancel();
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.deepEqual([summary.preset, summary.account, summary.range], ["week", null, { from: "2026-12-01", to: "2026-12-07" }]);
+  assert.deepEqual(summary.order, RANGE_ORDER, "and the sort of the tables shown");
   assert.equal(summary.cancelled, false);
+  answer = () => {
+    throw new Error("a date cannot be read");
+  };
+  summary.setAccount("Toko Beta");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.match(summary.error, /cannot be read/);
+  assert.equal(summary.account, null, "a reading that failed gives the choice shown back too");
+  answer = () => null;
   assert.ok(calls.some((call) => call.command === "range_summary_cancel"));
 
   const first = page();

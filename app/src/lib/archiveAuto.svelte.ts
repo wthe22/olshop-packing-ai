@@ -16,6 +16,8 @@ export class ArchiveAuto {
   error = $state<string | null>(null);
 
   private readonly archiving: Archiving;
+  // Counts the presses: what an older one still waits for changes nothing any more.
+  private asked = 0;
 
   constructor(archiving: Archiving) {
     this.archiving = archiving;
@@ -35,6 +37,7 @@ export class ArchiveAuto {
       await this.apply(this.days);
       return;
     }
+    this.asked += 1;
     await this.attempt(async () => {
       await api.setDeleteOutputPdfsAfterDays(null);
       this.auto = false;
@@ -51,9 +54,11 @@ export class ArchiveAuto {
   // Write `days`, asking first when it would delete any date's output PDFs now, and delete those at
   // once. Cancelled, the number written before stays.
   private apply = async (days: number) => {
+    const mine = ++this.asked;
     await this.attempt(async () => {
       const scope: api.ArchiveScope = { kind: "older_than", days };
       const preview = await api.archivePreview(scope);
+      if (mine !== this.asked) return;
       const archives = preview.dates.length > 0;
       const { dates, pdfs, bytes } = preview;
       if (archives && !(await this.archiving.ask("outputs", dates, dates, pdfs, bytes))) {
@@ -61,6 +66,7 @@ export class ArchiveAuto {
         return;
       }
       await api.setDeleteOutputPdfsAfterDays(days);
+      if (mine !== this.asked) return;
       this.auto = true;
       if (archives) await this.archiving.run(scope);
     });

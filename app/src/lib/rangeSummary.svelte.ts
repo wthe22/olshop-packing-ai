@@ -30,6 +30,7 @@ interface Chosen {
   preset: SummaryPreset;
   range: DateRange;
   account: string | null;
+  order: SummaryOrder;
 }
 
 export class RangeSummary {
@@ -70,21 +71,24 @@ export class RangeSummary {
     this.cancelled = false;
     this.error = null;
     this.saved = null;
-    const asked = { preset: this.preset, range: this.range, account: this.account };
+    const asked = { preset: this.preset, range: this.range, account: this.account, order: this.order };
     try {
       const view = await rangeSummaryView(this.choice(), this.order, (progress) => {
         if (mine === this.asked) this.progress = progress;
       });
       if (mine !== this.asked) return;
       if (view === null) {
-        this.stopped();
+        this.cancelled = this.read === null;
+        this.restore();
       } else {
         this.shown = view;
         this.range = { from: view.from, to: view.to };
         this.read = { ...asked, range: this.range };
       }
     } catch (e) {
-      if (mine === this.asked) this.error = String(e);
+      if (mine !== this.asked) return;
+      this.error = String(e);
+      this.restore();
     } finally {
       if (mine === this.asked) {
         this.reading = false;
@@ -93,10 +97,10 @@ export class RangeSummary {
     }
   };
 
-  // **Cancel** stopped the reading: the choice of the summary shown comes back.
-  private stopped() {
-    this.cancelled = this.read === null;
-    if (this.read) ({ preset: this.preset, range: this.range, account: this.account } = this.read);
+  // **Cancel** stopped the reading, or it failed: the choice of the summary shown comes back.
+  private restore() {
+    if (!this.read) return;
+    ({ preset: this.preset, range: this.range, account: this.account, order: this.order } = this.read);
   }
 
   // A choice of dates; *Custom* shows the boxes on the dates shown, read again once one is changed.

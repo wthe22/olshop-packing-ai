@@ -39,14 +39,15 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
 
 - **The dates** are a row of choices: *Last 7 days* (the default), *Last 30 days* (both ending today), *This
   month*, *Last month*, *All days* and *Custom*, which shows the first and the last date in two boxes, filled
-  with the dates shown; a changed box reads the summary again. *All days* covers the data folder's first date
+  with the dates shown. A date picked in a box's calendar reads the summary again at once, one typed on Enter or
+  on leaving the box. *All days* covers the data folder's first date
   to its last.
 - **The account list** shows *All accounts*, then each account with an order on those dates; choosing one
   shows that account's orders only, as an account's summary PDF does. It is not shown with one account.
 - **Reading**: the dates are read one at a time on their own, with a line and a bar (*Reading the dates: date
   12 of 31*) and **Cancel**; only their counts are kept, so a year of dates holds no order in memory
   ([D-APP-48](../decisions/app.md)). While a new choice is read the summary shown stays, faded; **Cancel**
-  keeps it and brings back its choice. The summary read last is kept while the page is open, so a sort or a
+  keeps it and brings back its choice and its sort. The summary read last is kept while the page is open, so a sort or a
   save reads no date again; closing the page drops it.
 - **The title** is the span read: *Tue, 1 Dec – Mon, 7 Dec 2026*. A span without a saved order says *No
   saved orders on these dates.*

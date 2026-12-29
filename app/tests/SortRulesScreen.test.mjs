@@ -219,8 +219,49 @@ test("Edit file as text shows the file, and a text the check refuses keeps Save 
   await fireEvent.input(text, { target: { value: "colour = 1" } });
   await waitFor(() => assert.ok(screen.getByText(/unknown key colour/)));
   assert.equal(button(words.save).disabled, true);
+  answerQuestions(() => true);
   await fireEvent.click(button(words.cancel));
   await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+});
+
+test("text typed into the file is asked about before it is left, by Cancel, another rule or closing", async () => {
+  backend({ rules_check_text: () => undefined });
+  let answer = false;
+  const asked = answerQuestions(() => answer);
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  await fireEvent.click(button(words.editFile));
+  await waitFor(() => assert.ok(screen.getByRole("textbox", { name: words.fileText })));
+  assert.equal(button(words.save).disabled, true, "nothing to save yet");
+  await fireEvent.input(screen.getByRole("textbox"), { target: { value: "# mine" } });
+  await fireEvent.click(button(words.cancel));
+  await fireEvent.click(screen.getByRole("tab", { name: /Default/ }));
+  assert.equal(await mayClose(), false);
+  assert.deepEqual(asked, Array(3).fill(words.askDiscard(words.theFile)));
+  assert.equal(screen.getByRole("textbox").value, "# mine", "a no keeps the text");
+  answer = true;
+  await fireEvent.click(button(words.cancel));
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  await fireEvent.click(button(words.editFile));
+  await waitFor(() => assert.match(screen.getByRole("textbox").value, /name = "Default"/));
+});
+
+test("unsaved groups are asked about before the file is edited as text", async () => {
+  backend();
+  let answer = false;
+  const asked = answerQuestions(() => answer);
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  const name = () => screen.getAllByRole("textbox", { name: words.name })[0];
+  await fireEvent.input(name(), { target: { value: "Changed" } });
+  await fireEvent.click(button(words.editFile));
+  await waitFor(() => assert.deepEqual(asked, [words.askDiscard("Evening")]));
+  assert.equal(name().value, "Changed");
+  answer = true;
+  await fireEvent.click(button(words.editFile));
+  await waitFor(() => assert.ok(screen.getByRole("textbox", { name: words.fileText })));
+  await fireEvent.click(button(words.cancel));
+  await waitFor(() => assert.equal(name().value, "Same day", "the groups are the file's again"));
 });
 
 test("read-only: no Save, no Add group and no Edit file as text; Cancel closes", async () => {

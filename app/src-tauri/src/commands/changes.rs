@@ -4,15 +4,18 @@
 
 use std::path::PathBuf;
 
+use jiff::civil::Date;
 use packing_store::dates;
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
+use super::day::date_of;
 use crate::AppState;
 
 #[derive(Debug, Default, PartialEq, Eq, Serialize)]
 pub struct DataChanges {
-    /// The open date changed, or was opened while another copy wrote: the Day screen reads it again.
+    /// The date shown changed, was opened while another copy wrote, or is not the date open here any more
+    /// (an output of another was opened): the Day screen reads it again.
     day: bool,
     /// A date came or went, or its `day.toml` changed: the panel reads its list again.
     panel: bool,
@@ -25,9 +28,9 @@ struct Looked {
     day: bool,
 }
 
-/// Look for other copies' writes. While another command of this window uses the data folder there
+/// Look for other copies' writes; `shown` is the date the window shows. While another command of this window uses the data folder there
 /// is nothing to look at: that command reads the folder as it is.
-pub(crate) fn changes(state: &AppState) -> Result<DataChanges, String> {
+pub(crate) fn changes(state: &AppState, shown: Date) -> Result<DataChanges, String> {
     let Some(looked) = state.try_with_data(|data| {
         let list = dates(&data.dir).map_err(|error| error.to_string())?;
         let listed = list != data.dates;
@@ -35,10 +38,9 @@ pub(crate) fn changes(state: &AppState) -> Result<DataChanges, String> {
         Ok(Looked {
             dir: data.dir.clone(),
             listed,
-            day: data
-                .day
-                .as_ref()
-                .is_some_and(|day| !day.settled || day.files.changed_on_disk()),
+            day: data.day.as_ref().is_some_and(|day| {
+                day.folder.date() != shown || !day.settled || day.files.changed_on_disk()
+            }),
         })
     })?
     else {
@@ -56,8 +58,9 @@ pub(crate) fn changes(state: &AppState) -> Result<DataChanges, String> {
 
 /// The window's look, on its own thread: a slow network folder never holds up the window.
 #[tauri::command]
-pub async fn data_changes(app: AppHandle) -> Result<DataChanges, String> {
-    tauri::async_runtime::spawn_blocking(move || changes(&app.state::<AppState>()))
+pub async fn data_changes(app: AppHandle, day: String) -> Result<DataChanges, String> {
+    let shown = date_of(&day)?;
+    tauri::async_runtime::spawn_blocking(move || changes(&app.state::<AppState>(), shown))
         .await
         .map_err(|error| format!("the look for changes stopped: {error}"))?
 }

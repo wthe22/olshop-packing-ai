@@ -33,6 +33,7 @@ test("a look reads again only what another copy changed", async () => {
 
   await lookForChanges(shell);
   assert.deepEqual([count("day_overview"), count("panel_dates")], before, "nothing changed");
+  assert.deepEqual(calls.find((call) => call.command === "data_changes").args, { day: "2026-10-07" });
 
   found = { ...nothing, day: true };
   await lookForChanges(shell);

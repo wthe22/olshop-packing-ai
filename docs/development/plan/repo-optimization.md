@@ -15,10 +15,6 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 
 | | What happens | Where | Fix | |
 |---|---|---|---|---|
-| 2.6 ✓ | **Edit file as text** in Sort rules loses typed text without a question | `lib/SortRulesScreen.svelte:52, 157, 358` | The text counted as unsaved; the Discard question there is | S |
-| 2.7 ✓ | Settings: a number typed, then **Off**, can end as **On** | `lib/archiveAuto.svelte.ts:46` | An earlier answer dropped | S |
-| 2.10 | Stats: a date typed digit by digit reads at once and can swap the two dates; after **Cancel** the controls differ from the summary | `lib/RangeSummaryScreen.svelte:61`, `lib/rangeSummary.svelte.ts:97` | Taken on Enter or on leaving the box; restored from what was read | S |
-| 2.11 | After an output of another date is opened, the Day screen misses another copy's changes | `cmd/changes.rs:42` | The window sends its date | S |
 | 2.12 ✓ | The window's × loses unsaved rules and shops without a question (**yes needed**) | `app/src/routes/+page.svelte:38` | `mayClose()` asked there too, its question as it is | S |
 
 ## 3. Speed, what is waited for most first

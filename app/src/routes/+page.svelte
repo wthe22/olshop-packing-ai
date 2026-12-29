@@ -1,10 +1,7 @@
 <script lang="ts">
   // The app shell's view: the state and the Tauri commands live in
   // `shell.svelte.ts` and the overlay dialogs in `Overlays.svelte`; here it only picks the screen
-  // and wires the pieces. The batch flow is Day → New batch → Plan → Day; an amend is Day → Plan
-  // (the batch's own files read again) → *Back* → the amend's selection page → Plan → Day. The
-  // Plan screen's *Back* returns to the PDF selection page with the files still listed, for a new
-  // batch and an amend alike.
+  // and wires the pieces. The way from **New batch** or **Amend** to the saved batch is `preparedBatch.svelte.ts`.
   import { onMount } from "svelte";
   import { texts } from "../texts";
   import { Shell } from "../lib/shell.svelte";

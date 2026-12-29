@@ -20,6 +20,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
+| [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
@@ -53,6 +54,19 @@ a review. **Why a look was needed:**
 
 The 0.9 entries are counted from the commits and [the decisions](../software-design/decisions/ui-screens.md): the
 messages themselves are gone, so a look may be missing.
+
+## The save, and changes not saved
+
+Not looked at yet. All four are the agent's, from the review of the whole repository the owner asked for (2026-12-29,
+*"all goes to v0.13"*); no new outcome, state or choice.
+
+- **Save batch** shows its line and bar in the dialog every other file the owner waits for has (`WorkingDialog`), in
+  place of a line over the button: a press on **Back** or another date during a save could go wrong.
+- **New batch**, **Amend** and **Revert** are grey while an amend reads its files.
+- Sort rules, **Edit file as text**: typed text counts as *Unsaved changes* and is asked about with the question the
+  groups have, *Discard the changes to the file?*
+- Stats, *Custom*: a typed date is read on Enter or on leaving its box, a picked one at once. Read at each digit
+  before, it could swap the two dates half typed.
 
 ## Title bar
 

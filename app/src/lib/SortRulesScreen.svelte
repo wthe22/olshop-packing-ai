@@ -49,12 +49,18 @@
   let saved = $state("");
 
   const noGroups = $derived(unconfigured(entries));
-  const dirty = $derived(saved !== "" && JSON.stringify(payload()) !== saved);
 
   // *Edit file as text*.
   let fileMode = $state(false);
   let fileText = $state("");
+  // The text as the file holds it, to tell an unsaved change.
+  let savedText = $state("");
   let fileError = $state<string | null>(null);
+
+  // What is shown, the card or the file's text, differs from the file.
+  const dirty = $derived(
+    fileMode ? fileText !== savedText : saved !== "" && JSON.stringify(payload()) !== saved,
+  );
 
   const canSave = $derived(
     entries.length > 0 && generalError === null && entries.every((entry) => entry.error === ""),
@@ -70,7 +76,7 @@
     rules = view.rules;
     lastUsed = preselect.last_used;
     couriers = view.couriers;
-    fileText = view.text;
+    fileText = savedText = view.text;
     return { view, preselect };
   }
 
@@ -135,27 +141,30 @@
     return { label_order: ruleOrder, groups };
   }
 
-  // Recount and re-check every group.
+  // Recount and re-check every group; only the newest check's answer is shown.
+  let checks = 0;
   async function refresh() {
+    const mine = ++checks;
     if (entries.length === 0) {
       generalError = null;
       return;
     }
     try {
       const check = await api.rulesCheck(current, payload());
+      if (mine !== checks) return;
       generalError = check.general ?? null;
       entries.forEach((entry, index) => {
         entry.error = entry.boxesError || (check.errors[index] ?? "");
         entry.count = check.counts ? (check.counts[index] ?? 0) : null;
       });
     } catch (err) {
-      generalError = String(err);
+      if (mine === checks) generalError = String(err);
     }
   }
 
-  // Leaving the rule shown loses its unsaved changes: asked first.
+  // Leaving the rule or the text shown loses its unsaved changes: asked first.
   async function mayLeave(): Promise<boolean> {
-    return !dirty || (await confirmBox.ask(texts.sortRules.askDiscard(current)));
+    return !dirty || (await confirmBox.ask(texts.sortRules.askDiscard(fileMode ? texts.sortRules.theFile : current)));
   }
 
   async function select(rule: string) {
@@ -251,13 +260,30 @@
     busy = false;
   }
 
+  // The text saved is the whole file, so the card's own changes are saved or let go before.
+  async function editFile() {
+    if (!(await mayLeave())) return;
+    if (dirty) await load(current);
+    fileError = null;
+    fileMode = loadError === null;
+  }
+
+  async function closeFile() {
+    if (!(await mayLeave())) return;
+    fileText = savedText;
+    fileMode = false;
+  }
+
+  // The text as typed, checked; the answer about an older text is dropped.
   async function checkFile() {
+    const text = fileText;
+    let problem: string | null = null;
     try {
-      await api.rulesCheckText(fileText);
-      fileError = null;
+      await api.rulesCheckText(text);
     } catch (err) {
-      fileError = String(err);
+      problem = String(err);
     }
+    if (text === fileText) fileError = problem;
   }
 
   async function saveFile() {
@@ -355,13 +381,16 @@
   <footer class="foot">
     {#if fileMode}
       <span class="grow"></span>
-      <button onclick={() => (fileMode = false)}>{texts.sortRules.cancel}</button>
-      <button class="primary" disabled={!!fileError || busy} onclick={saveFile}
+      {#if dirty}
+        <span class="unsaved">{texts.sortRules.unsaved}</span>
+      {/if}
+      <button onclick={closeFile}>{texts.sortRules.cancel}</button>
+      <button class="primary" disabled={!!fileError || !dirty || busy} onclick={saveFile}
         >{texts.sortRules.save}</button
       >
     {:else}
       {#if !access.readOnly}
-        <button class="ghost" onclick={() => ((fileMode = true), (fileError = null))}
+        <button class="ghost" onclick={editFile}
           >{texts.sortRules.editFile}</button
         >
       {/if}
