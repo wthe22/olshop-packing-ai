@@ -106,7 +106,8 @@ order goes to the first group whose filter matches; the last group has no filter
   included.
 - **Save** writes the file, keeping your comments and every filter you did not change; the batch being
   prepared follows the new rule, and its skips and file names stay where they still apply. *Unsaved
-  changes* beside it says there is something to save; another tab asks first before it drops them.
+  changes* beside it says there is something to save. Leaving them, by another tab, by **×** or by closing
+  Packing, asks *Save the changes?* first: **Save**, **Discard** or **Cancel**.
 
 Four example filters (more in [the rules file](../software-design/rules-file/conditions.md)):
 
@@ -122,8 +123,8 @@ Four example filters (more in [the rules file](../software-design/rules-file/con
 
 ![The Shops page](images/11-shops.png)
 
-**More** › **Shops** in the title bar opens a page with two tabs. **×**, a click beside it or `Esc` closes it; a tab left with
-unsaved changes asks first. An account's orders are on the
+**More** › **Shops** in the title bar opens a page with two tabs. **×**, a click beside it or `Esc` closes it; unsaved
+changes are asked about first, as on Sort rules. An account's orders are on the
 [Stats](05-search.md#how-much-was-packed-over-several-dates-stats) page, with that account chosen.
 
 **Accounts** shows a row for each account: its name, and its shops, the sender's names (or phones) its labels

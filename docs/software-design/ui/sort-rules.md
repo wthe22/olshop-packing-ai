@@ -51,8 +51,8 @@ them ([D-UI-45](../decisions/ui.md)).
   under the line; upper and lower case count as the same. *Custom Parts* is a name like any other.
 - **Opened with a batch** (**Edit** beside the Sort screen's rule) the screen shows the batch's rule and the
   counts are its counts. Opened from **More** in the title bar it shows the rule the next batch preselects.
-- **Another tab**, or **+ New rule**, while the rule shown has unsaved changes asks first: *Discard the
-  changes to harian?* [Discard] [Cancel].
+- **Another tab**, or **+ New rule**, while the rule shown has unsaved changes asks first: *Save the
+  changes to harian?* [Save] [Discard] [Cancel] ([leaving what is not saved](README.md#questions-waits-and-how-things-are-written)).
 
 ## The rule's card
 

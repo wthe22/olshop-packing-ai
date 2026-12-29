@@ -23,11 +23,20 @@ import { planTexts } from "./planTexts";
 import { repeatsTexts } from "./repeatsTexts";
 import { sortRulesTexts } from "./sortRulesTexts";
 import { labelOrderTexts } from "./labelOrderTexts";
+import type { Choice } from "./lib/confirm.svelte";
 
 export const texts = {
   title: "Packing",
   // The *no* of the app's own yes-or-no dialog.
   confirmCancel: "Cancel",
+  // Changes not saved are about to be left: `name`, what was changed, where the page alone does not say it.
+  askUnsaved: (name: string | null, ready: boolean): Choice => ({
+    title: name === null ? "Save the changes?" : `Save the changes to ${name}?`,
+    body: ready ? null : "They cannot be saved yet: something in them is not right.",
+    ok: "Save",
+    okOff: !ready,
+    other: "Discard",
+  }),
 
   // The line the Sort rules screen and the Plan screen show while the rule's only group has no
   // filter, so every order goes into one PDF. The Day screen has no line.

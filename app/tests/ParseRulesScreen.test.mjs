@@ -271,7 +271,7 @@ test("a profile's form stands beside every profile, its switch on top; Reset; Sa
 test("another profile opens from the list in one press; unsaved changes ask first, also on View", async () => {
   backend();
   let discard = false;
-  const asked = answerQuestions(() => discard);
+  const asked = answerQuestions(() => (discard ? "other" : "cancel"));
   render(ParseRulesScreen);
   await screen.findByText("Kurir Kilat");
   await tab(t.profiles);
@@ -283,7 +283,7 @@ test("another profile opens from the list in one press; unsaved changes ask firs
 
   await fireEvent.input(within(form()).getByRole("textbox", { name: pw.name }), { target: { value: "Older" } });
   await fireEvent.click(line("Default"));
-  await waitFor(() => assert.deepEqual(asked[0], t.askDiscard));
+  await waitFor(() => assert.deepEqual(asked[0], texts.askUnsaved(null, true)));
   assert.equal(within(form()).getByRole("textbox", { name: pw.name }).value, "Older", "kept when not discarded");
   await mode(t.view);
   await waitFor(() => assert.equal(asked.length, 2));
@@ -366,7 +366,7 @@ test("a logo is edited by its hash: forgotten with ×, added to another profile;
 
 test("Move to gives a logo to another courier at once, its note with it; unsaved changes ask first", async () => {
   const calls = backend();
-  const asked = answerQuestions(() => true);
+  const asked = answerQuestions(() => "other");
   render(ParseRulesScreen);
   await screen.findByText("Kurir Kilat");
   await tab(t.profiles);
@@ -380,7 +380,7 @@ test("Move to gives a logo to another courier at once, its note with it; unsaved
   move.value = "0";
   await fireEvent.change(move);
   await waitFor(() => assert.equal(sent(calls, "logo_move").length, 1));
-  assert.deepEqual(asked[0], t.askDiscard, "the unsaved name asked about first");
+  assert.deepEqual(asked[0], texts.askUnsaved(null, true), "the unsaved name asked about first");
   assert.deepEqual(sent(calls, "logo_move")[0], {
     hash: "0123456789abcdef",
     to: { kind: "profile", courier: "gojek", name: "Default" },

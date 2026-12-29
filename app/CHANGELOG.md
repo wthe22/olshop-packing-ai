@@ -45,6 +45,12 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.2 — 2026-12-29
+
+### Whole app
+- [New] Unsaved rules and shops can be saved from the question asked on leaving
+- [Fixed] Closing the window asks about unsaved rules and shops
+
 ## 0.13.0-alpha.1 — 2026-12-29
 
 ### Start

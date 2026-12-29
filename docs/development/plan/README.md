@@ -8,9 +8,13 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-29)
 
+- **Handoff of 2026-12-29 — v0.13.0-alpha.2: unsaved rules and shops asked about when the window closes.** The
+  owner's answer: *"yes add save/discard/cancel"*. What to try: change a sort rule, a shop or a parse rule, then
+  close the window, and press another tab: both ask *Save the changes?*
+  ([UI log](../ui-log.md#the-save-and-changes-not-saved)). Where to answer: in chat.
 - **Handoff of 2026-12-29 — v0.13.0-alpha.1: the whole repository made faster and simpler.** The owner's words:
   *"next version will be full repo optimizations"*, *"all goes to v0.13"*, *"alphas should not be slow"*. All that the
-  review found is built but the question below; the changelog says what the owner sees of it. No stored file
+  review found is built; the changelog says what the owner sees of it. No stored file
   changed its shape, so nothing migrates. What to try: a day's work, most of all a read of many labels, another date
   opened during it, **Save batch**, a summary PDF, Search over many dates. Look at the save's dialog, and at *Edit
   file as text* in Sort rules ([UI log](../ui-log.md#the-save-and-changes-not-saved)). Where to answer: in chat. A
@@ -21,9 +25,6 @@ The status block holds the handoffs since the last release, newest first. A rele
   and 2 betas; the handoffs since v0.11.0 moved to
   [the archive](../../archive/handoffs-to-v0.12.0.md). What to try: a day's work on it; Settings › About says
   *v0.12.0*. Where to answer: in chat. A fault found is fixed in v0.13.
-- **To ask the owner:** the window's **×** closes the program with rules or shops typed and not saved, without a
-  question. Recommended: the question there is (*Discard the changes …?*) asked there too, by `mayClose()` in
-  `app/src/routes/+page.svelte`.
 - **To ask the owner:** whether the title of a past date should also show that **Read only** is off, as the
   switch is out of view from the top ([UI log](../ui-log.md#a-past-date-read-only)).
 - **Reprint has no D- number yet** ([UI log](../ui-log.md#reprint)): the owner's *yes* to the feature in use

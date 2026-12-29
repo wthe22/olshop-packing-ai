@@ -31,8 +31,11 @@
 
   const shell = new Shell();
   $effect(() => applyTheme(shell.theme));
+  // The screens whose forms can hold changes not saved.
+  const FORMS = ["shops", "sort-rules", "parse-rules"];
+  const mayLose = $derived(shell.batch.preparing || FORMS.includes(shell.overlay ?? ""));
   $effect(() => {
-    if (shell.batch.preparing) return askBeforeClosing();
+    if (mayLose) return askBeforeClosing(() => shell.batch.preparing);
   });
   onMount(() => {
     shell.load();

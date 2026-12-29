@@ -28,19 +28,28 @@
     dirty = JSON.stringify(typed) !== JSON.stringify(separators);
   });
 
-  async function save(event: SubmitEvent) {
-    event.preventDefault();
-    if (dirty) error = await onSave(typed);
+  // Whether it was written.
+  async function save(): Promise<boolean> {
+    if (!dirty) return false;
+    const why = await onSave(typed);
+    error = why;
+    return why === null;
   }
 </script>
 
-<form class="form-card" onsubmit={save}>
+<form
+  class="form-card"
+  onsubmit={(event) => {
+    event.preventDefault();
+    void save();
+  }}
+>
   <div class="head"><span class="strong">{words.separators}</span><span class="note">{words.spaces}</span></div>
   <fieldset class="fields" disabled={access.readOnly}>
     {#if boxes.length === 0}<span class="note">{words.noSeparators}</span>{/if}
     <ListBoxes bind:entries={boxes} label={words.separator} quoted />
   </fieldset>
-  <FormFoot {dirty} {error} {onReset} />
+  <FormFoot {dirty} {error} onSave={save} {onReset} />
 </form>
 
 <style>

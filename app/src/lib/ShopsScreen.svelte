@@ -8,7 +8,7 @@
   import { onMount } from "svelte";
   import { accountsList, accountsSave, type Account, type AccountEdit } from "./api/accounts";
   import { itemNameSeparators, setItemNameSeparators } from "./api/itemNames";
-  import { askBefore } from "./leaving";
+  import { askBefore, leaveUnsaved } from "./leaving";
   import { confirmBox } from "./confirm.svelte";
   import { access } from "./readOnly.svelte";
   import { texts } from "../texts";
@@ -64,8 +64,8 @@
     }
   });
 
-  // Whether the form may be left: nothing unsaved, or the owner discards it.
-  const leave = async () => !dirty || (await confirmBox.ask(rulesWords.askDiscard));
+  // Whether the form may be left: nothing unsaved, or the owner saved or discarded it.
+  const leave = async () => !dirty || (await leaveUnsaved());
 
   const redraw = () => {
     dirty = false;

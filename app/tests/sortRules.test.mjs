@@ -35,7 +35,7 @@ test("the Amend question names the batch's sort rule, in the words the guide quo
 });
 
 test("the Sort rules screen asks in the words its design quotes", () => {
-  const ask = texts.sortRules.askDiscard("harian");
+  const ask = texts.askUnsaved("harian", true);
   const doc = readFileSync(
     new URL("../../docs/software-design/ui/sort-rules.md", import.meta.url),
     "utf8",

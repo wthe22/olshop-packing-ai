@@ -192,7 +192,7 @@ test("a refused Save says why and keeps what was typed; an account's last box st
 });
 
 test("another account, View, or another tab, left with unsaved changes asks first", async () => {
-  await draw();
+  const seen = await draw();
   await mode(foot.edit);
   await fireEvent.click(within(list()).getByRole("button", { name: "Toko Beta" }));
   assert.equal(asked.length, 0, "nothing typed, nothing asked");
@@ -201,12 +201,24 @@ test("another account, View, or another tab, left with unsaved changes asks firs
   await fireEvent.click(within(list()).getByRole("button", { name: "Toko Alfa" }));
   await mode(foot.view);
   await fireEvent.click(screen.getByRole("tab", { name: t.itemNames }));
-  assert.deepEqual(asked, [foot.askDiscard, foot.askDiscard, foot.askDiscard]);
-  assert.equal(nameBox().value, "Toko Gamma", "kept when not discarded");
-  yes = true;
+  assert.deepEqual(asked, Array(3).fill(texts.askUnsaved(null, true)));
+  assert.equal(nameBox().value, "Toko Gamma", "kept on Cancel");
+  yes = "other";
   await fireEvent.click(within(list()).getByRole("button", { name: "Toko Alfa" }));
   await waitFor(() => assert.equal(title(), "Toko Alfa"));
   assert.equal(nameBox().value, "Toko Alfa");
+  assert.deepEqual(sent(seen.calls, "accounts_save"), [], "discarded");
+
+  await type(nameBox(), "Toko Delta");
+  yes = true;
+  await fireEvent.click(within(list()).getByRole("button", { name: "Toko Beta" }));
+  await waitFor(() => assert.equal(title(), "Toko Beta"));
+  assert.deepEqual(listed(), ["Toko Delta", "Toko Beta", t.newOne], "saved, then left");
+
+  await type(nameBox(), "Toko Delta");
+  yes = false;
+  await mode(foot.view);
+  assert.deepEqual(asked.at(-1), texts.askUnsaved(null, false), "a name taken cannot be saved");
 });
 
 test("Item names: the separators with their spaces, written whole, the names behind the page following", async () => {

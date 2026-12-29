@@ -192,7 +192,7 @@ test("another rule's tab with unsaved changes asks first; a no stays on the rule
   await fireEvent.input(screen.getAllByRole("textbox", { name: words.name })[0], { target: { value: "Changed" } });
   await waitFor(() => assert.ok(screen.getByText(words.unsaved)));
   await fireEvent.click(screen.getByRole("tab", { name: /Default/ }));
-  await waitFor(() => assert.deepEqual(asked, [words.askDiscard("Evening")]));
+  await waitFor(() => assert.deepEqual(asked, [texts.askUnsaved("Evening", true)]));
   assert.equal(calls.filter((call) => call.command === "rules_load").length, 1);
 });
 
@@ -219,15 +219,35 @@ test("Edit file as text shows the file, and a text the check refuses keeps Save 
   await fireEvent.input(text, { target: { value: "colour = 1" } });
   await waitFor(() => assert.ok(screen.getByText(/unknown key colour/)));
   assert.equal(button(words.save).disabled, true);
-  answerQuestions(() => true);
+  answerQuestions(() => "other");
   await fireEvent.click(button(words.cancel));
   await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+});
+
+test("Save in the question writes the changes and lets the page close; refused, the page stays and says why", async () => {
+  let refuse = true;
+  const calls = backend({
+    rules_save: () => {
+      if (refuse) throw new Error("the file is open in Excel");
+    },
+  });
+  answerQuestions(() => true);
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  const name = () => screen.getAllByRole("textbox", { name: words.name })[0];
+  await fireEvent.input(name(), { target: { value: "Changed" } });
+  assert.equal(await mayClose(), false);
+  await waitFor(() => assert.ok(screen.getByText(/open in Excel/)));
+  assert.equal(name().value, "Changed");
+  refuse = false;
+  assert.equal(await mayClose(), true);
+  assert.equal(calls.findLast((call) => call.command === "rules_save").args.card.groups[0].name, "Changed");
 });
 
 test("text typed into the file is asked about before it is left, by Cancel, another rule or closing", async () => {
   backend({ rules_check_text: () => undefined });
   let answer = false;
-  const asked = answerQuestions(() => answer);
+  const asked = answerQuestions(() => (answer ? "other" : "cancel"));
   draw();
   await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
   await fireEvent.click(button(words.editFile));
@@ -237,7 +257,7 @@ test("text typed into the file is asked about before it is left, by Cancel, anot
   await fireEvent.click(button(words.cancel));
   await fireEvent.click(screen.getByRole("tab", { name: /Default/ }));
   assert.equal(await mayClose(), false);
-  assert.deepEqual(asked, Array(3).fill(words.askDiscard(words.theFile)));
+  assert.deepEqual(asked, Array(3).fill(texts.askUnsaved(words.theFile, true)));
   assert.equal(screen.getByRole("textbox").value, "# mine", "a no keeps the text");
   answer = true;
   await fireEvent.click(button(words.cancel));
@@ -249,13 +269,13 @@ test("text typed into the file is asked about before it is left, by Cancel, anot
 test("unsaved groups are asked about before the file is edited as text", async () => {
   backend();
   let answer = false;
-  const asked = answerQuestions(() => answer);
+  const asked = answerQuestions(() => (answer ? "other" : "cancel"));
   draw();
   await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
   const name = () => screen.getAllByRole("textbox", { name: words.name })[0];
   await fireEvent.input(name(), { target: { value: "Changed" } });
   await fireEvent.click(button(words.editFile));
-  await waitFor(() => assert.deepEqual(asked, [words.askDiscard("Evening")]));
+  await waitFor(() => assert.deepEqual(asked, [texts.askUnsaved("Evening", true)]));
   assert.equal(name().value, "Changed");
   answer = true;
   await fireEvent.click(button(words.editFile));
@@ -297,7 +317,7 @@ test("typing checks the groups once, when it rests; the file's text too", async 
   await waitFor(() => assert.equal(checks("rules_check").length, 2));
   assert.equal(checks("rules_check")[1].args.card.groups[0].name, "Sam");
 
-  answerQuestions(() => true);
+  answerQuestions(() => "other");
   await fireEvent.click(button(words.editFile));
   const text = await screen.findByRole("textbox", { name: words.fileText });
   for (const value of ["#", "# m", "# mine"]) await fireEvent.input(text, { target: { value } });

@@ -74,11 +74,14 @@
     return true;
   };
 
-  async function send() {
-    if (busy || !dirty || !fine()) return;
+  // Whether it was written.
+  async function send(): Promise<boolean> {
+    if (busy || !dirty || !fine()) return false;
     busy = true;
-    error = await onSubmit(edit());
+    const why = await onSubmit(edit());
+    error = why;
     busy = false;
+    return why === null;
   }
 </script>
 
@@ -88,7 +91,7 @@
   class="form-card"
   onsubmit={(event) => {
     event.preventDefault();
-    send();
+    void send();
   }}
 >
   <fieldset class="fields" disabled={access.readOnly}>
@@ -106,7 +109,7 @@
       />
     {/if}
   </fieldset>
-  <FormFoot {dirty} ready={fine()} {error} {busy} {onReset} />
+  <FormFoot {dirty} ready={fine()} {error} {busy} onSave={send} {onReset} />
 </form>
 
 <style>

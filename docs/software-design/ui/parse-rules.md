@@ -52,8 +52,8 @@ table lists them; in the list beside the form, **+ New courier** and a courier's
 open for (*Grab*, *New courier*, *SPX · Hemat*, *SPX · New profile*) stands in place of the line under the
 tabs. **Save** keeps the form open, drawn again as written, so the next change follows at once; **View**
 brings the table back, and so does Esc in a form. Editing stays on from tab to tab: the other tab opens its
-first one. A tab left, **View**, or another one opened, with unsaved changes asks first: *Discard the
-changes?* — *They are not saved yet and will be lost.* [Discard] [Cancel]. **View** and **Edit** are only on
+first one. A tab left, **View**, or another one opened, with unsaved changes asks first: *Save the
+changes?* [Save] [Discard] [Cancel]. **View** and **Edit** are only on
 the two tabs with a table; read-only, **Edit** is off, and only then: on empty parse rules **Edit** opens a
 new courier on Couriers, and *Not couriers* on Label profiles ([D-UI-53](../decisions/ui-screens.md)).
 

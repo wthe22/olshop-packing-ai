@@ -6,7 +6,7 @@
   // open batch, and a label order of its own or the rule's. *Save* writes the file, keeping its
   // comments and every filter that was not changed; the open batch's plan then follows the file.
   import { onMount } from "svelte";
-  import { askBefore } from "./leaving";
+  import { askBefore, leaveUnsaved } from "./leaving";
   import { confirmBox } from "./confirm.svelte";
   import * as api from "./api/rules";
   import type { Courier } from "./api/couriers";
@@ -167,7 +167,10 @@
 
   // Leaving the rule or the text shown loses its unsaved changes: asked first.
   async function mayLeave(): Promise<boolean> {
-    return !dirty || (await confirmBox.ask(texts.sortRules.askDiscard(fileMode ? texts.sortRules.theFile : current)));
+    if (!dirty) return true;
+    return fileMode
+      ? leaveUnsaved({ ready: () => !fileError && !busy, save: saveFile }, texts.sortRules.theFile)
+      : leaveUnsaved({ ready: () => canSave && !busy, save }, current);
   }
 
   async function select(rule: string) {
@@ -257,16 +260,20 @@
     return !(index === entries.length - 2 && last.filter === null);
   }
 
-  async function save() {
+  // Whether the groups were written.
+  async function save(): Promise<boolean> {
     busy = true;
+    let written = false;
     try {
       await api.rulesSave(current, payload());
+      written = true;
       onSaved();
       await load(current);
     } catch (err) {
       generalError = String(err);
     }
     busy = false;
+    return written;
   }
 
   // The text saved is the whole file, so the card's own changes are saved or let go before.
@@ -296,16 +303,20 @@
     if (text === fileText) fileError = problem;
   }
 
-  async function saveFile() {
+  // Whether the text was written.
+  async function saveFile(): Promise<boolean> {
     busy = true;
+    let written = false;
     try {
       await api.rulesSaveText(fileText);
+      written = true;
       onSaved();
       await load(current);
     } catch (err) {
       fileError = String(err);
     }
     busy = false;
+    return written;
   }
 </script>
 

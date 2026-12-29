@@ -52,13 +52,6 @@ export const parseRulesTexts = {
   // **Save** while grey: its tooltip, with nothing changed, or with a box not right.
   nothingChanged: "Nothing changed yet",
   notReady: "Some boxes are not right yet",
-  // Leaving a tab with unsaved changes.
-  askDiscard: {
-    title: "Discard the changes?",
-    body: "They are not saved yet and will be lost.",
-    warning: true,
-    ok: "Discard",
-  },
 
   // The list forms: their titles and the line under each.
   lists: {

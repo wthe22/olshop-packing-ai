@@ -25,6 +25,7 @@ import {
   type Profile,
 } from "./api/parseRules";
 import { confirmBox } from "./confirm.svelte";
+import { leaveUnsaved } from "./leaving";
 import type { PickGroup } from "./PickList.svelte";
 import type { LogoAnswer } from "./api/batch";
 import { texts } from "../texts";
@@ -247,9 +248,8 @@ export class ParseRulesPage {
     else this.notCouriers = true;
   }
 
-  // Whether the form may be left: nothing unsaved, or the owner discards it.
-  leave = async (): Promise<boolean> =>
-    !this.dirty || (await confirmBox.ask(texts.parseRules.askDiscard));
+  // Whether the form may be left: nothing unsaved, or the owner saved or discarded it.
+  leave = async (): Promise<boolean> => !this.dirty || (await leaveUnsaved());
 
   // No form open; a list drawn as the file has it.
   close = () => {

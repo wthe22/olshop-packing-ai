@@ -37,6 +37,22 @@ test("a plain question is answered by Enter; a warning by nothing pressed too so
   confirmBox.answer("cancel");
 });
 
+test("changes not saved: Enter saves them; what cannot be saved has Save off and Enter on Cancel", async () => {
+  render(ConfirmDialog);
+  const asked = confirmBox.choose(texts.askUnsaved("Default", true));
+  await tick();
+  assert.equal(document.activeElement, button("Save"));
+  button("Discard").click();
+  assert.equal(await asked, "other");
+
+  await tick();
+  confirmBox.choose(texts.askUnsaved(null, false));
+  await tick();
+  assert.ok(button("Save").disabled);
+  assert.equal(document.activeElement, button(texts.confirmCancel));
+  confirmBox.answer("cancel");
+});
+
 test("what deletes, throws away or goes to another day warns; what changes nothing yet does not", () => {
   const warns = (question) => question.warning === true;
   const day = texts.day;
@@ -48,10 +64,8 @@ test("what deletes, throws away or goes to another day warns; what changes nothi
       texts.archive.ask("all", 1, "a", 1, "1 MB"),
       texts.reminders.askDelete("1"),
       texts.reprint.askDiscard(1, "2-A"),
-      texts.sortRules.askDiscard("Default"),
       texts.sortRules.askDeleteRule("Default"),
       texts.sortRules.askDelete("A"),
-      texts.parseRules.askDiscard,
       texts.couriers.askDelete("J&T Express", "jnt", 1),
       texts.profiles.askDelete("J&T Express", "Default"),
     ].filter((question) => !warns(question)),

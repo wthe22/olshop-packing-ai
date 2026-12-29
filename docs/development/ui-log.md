@@ -66,7 +66,12 @@ Not looked at yet. All are the agent's, from the review of the whole repository 
   place of a line over the button: a press on **Back** or another date during a save could go wrong.
 - **New batch**, **Amend** and **Revert** are grey while an amend reads its files.
 - Sort rules, **Edit file as text**: typed text counts as *Unsaved changes* and is asked about with the question the
-  groups have, *Discard the changes to the file?*
+  groups have.
+- **The question about changes not saved** (alpha.2). Asked whether the window's **×** should ask it too, the owner:
+  *"yes add save/discard/cancel"*. It was *Discard the changes?* [Discard] [Cancel], and **×** asked nothing. The
+  agent's: the same question wherever a form is left (Shops, Sort rules, Parse rules), not one of its own for the
+  window; its title *Save the changes?*; Enter saves, and no warning mark, as nothing is lost unless **Discard** is
+  pressed; **Save** off, with a line that says so, while a box is not right.
 - Stats, *Custom*: a typed date is read on Enter or on leaving its box, a picked one at once. Read at each digit
   before, it could swap the two dates half typed.
 - **Search** shows a date's orders while the others are still read; an order with no items has no empty line under it.

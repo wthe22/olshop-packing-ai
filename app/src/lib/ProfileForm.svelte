@@ -101,11 +101,14 @@
     error = null;
   }
 
-  async function send() {
-    if (busy || !ready || !(dirty || fresh)) return;
+  // Whether it was written.
+  async function send(): Promise<boolean> {
+    if (busy || !ready || !(dirty || fresh)) return false;
     busy = true;
-    error = await onSubmit(edit());
+    const why = await onSubmit(edit());
+    error = why;
     busy = false;
+    return why === null;
   }
 </script>
 
@@ -115,7 +118,7 @@
   class="form-card"
   onsubmit={(event) => {
     event.preventDefault();
-    send();
+    void send();
   }}
 >
   <div class="head">
@@ -151,7 +154,7 @@
     <LogoRows bind:rows={logos} {targets} {onMove} />
   </div>
 
-  <FormFoot {dirty} {fresh} {ready} {error} {busy} {left} onReset={reset} />
+  <FormFoot {dirty} {fresh} {ready} {error} {busy} {left} onSave={send} onReset={reset} />
 </form>
 
 <style>

@@ -76,7 +76,7 @@ test("a list is edited in its tab, written whole and in order, and a refusal sho
 test("a tab left with unsaved changes asks first; no changes, no question; Edit stays on across tabs", async () => {
   backend();
   let keep = true;
-  const asked = answerQuestions(() => !keep);
+  const asked = answerQuestions(() => (keep ? "cancel" : "other"));
   render(ParseRulesScreen);
   await screen.findByText("Kurir Kilat");
   await tab(t.profiles);
@@ -87,7 +87,7 @@ test("a tab left with unsaved changes asks first; no changes, no question; Edit 
   await tab(t.profiles);
   await fireEvent.input(within(form()).getByRole("textbox", { name: pw.name }), { target: { value: "Jnt 2" } });
   await tab(t.orderId);
-  assert.deepEqual(asked[0], t.askDiscard);
+  assert.deepEqual(asked[0], texts.askUnsaved(null, true));
   assert.equal(within(form()).getByRole("textbox", { name: pw.name }).value, "Jnt 2", "kept when not discarded");
   keep = false;
   await tab(t.orderId);

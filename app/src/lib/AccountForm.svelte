@@ -67,18 +67,26 @@
     error = null;
   };
 
-  async function save(event: SubmitEvent) {
-    event.preventDefault();
-    if (edit === null || firstProblem(problems) !== null || busy) return;
+  // Whether it was written.
+  async function save(): Promise<boolean> {
+    if (edit === null || firstProblem(problems) !== null || busy) return false;
     busy = true;
-    error = await onSave(edit);
+    const why = await onSave(edit);
+    error = why;
     busy = false;
+    return why === null;
   }
 </script>
 
 <svelte:window onkeydowncapture={(event) => takeEscape(event, onLeave)} />
 
-<form class="form-card" onsubmit={save}>
+<form
+  class="form-card"
+  onsubmit={(event) => {
+    event.preventDefault();
+    void save();
+  }}
+>
   <div class="fields" bind:this={fields}>
     <label>
       <span>{words.name}</span>
@@ -123,7 +131,7 @@
       <button type="button" class="ghost add" onclick={addShop}>{words.addShop}</button>
     </div>
   </div>
-  <FormFoot dirty={edit !== null} wrong={firstProblem(problems)} {error} {busy} {left} onReset={reset} />
+  <FormFoot dirty={edit !== null} wrong={firstProblem(problems)} {error} {busy} {left} onSave={save} onReset={reset} />
 </form>
 
 <style>

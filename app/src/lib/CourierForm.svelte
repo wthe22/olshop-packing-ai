@@ -93,16 +93,19 @@
     error = null;
   }
 
-  async function send() {
-    if (busy || !ready) return;
+  // Whether it was written.
+  async function send(): Promise<boolean> {
+    if (busy || !ready) return false;
     busy = true;
     const formText = typedForm.trim();
-    error = await onSubmit({
+    const why = await onSubmit({
       code: code ?? newCode,
       name: typedName.trim(),
       tracking_id: asks === "none" || formText === "" ? null : formText,
     });
+    error = why;
     busy = false;
+    return why === null;
   }
 </script>
 
@@ -112,7 +115,7 @@
   class:form-card={page}
   onsubmit={(event) => {
     event.preventDefault();
-    send();
+    void send();
   }}
 >
   <div class="fields">
@@ -152,7 +155,7 @@
     {/if}
   </div>
   {#if page}
-    <FormFoot {dirty} {ready} {error} {busy} save={submit} {left} onReset={reset} />
+    <FormFoot {dirty} {ready} {error} {busy} save={submit} {left} onSave={send} onReset={reset} />
   {:else}
     {#if error}<p class="refused">{error}</p>{/if}
     <div class="buttons">

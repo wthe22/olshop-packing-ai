@@ -1,8 +1,9 @@
 <script lang="ts">
   // The foot band of a form that takes a table's place (Parse rules, Shops): *Unsaved changes*, **Reset** and
   // **Save**; over it why the form was not written, and beside **Save**, or on hover, why it is off.
-  import type { Snippet } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { texts } from "../texts";
+  import { formToSave } from "./leaving";
   import { access } from "./readOnly.svelte";
 
   let {
@@ -14,6 +15,7 @@
     busy = false,
     save = texts.couriers.save,
     left,
+    onSave,
     onReset,
   }: {
     dirty: boolean;
@@ -30,12 +32,16 @@
     save?: string;
     // At the left of the band (**Delete**).
     left?: Snippet;
+    // The form written, as its **Save** does, for the question asked before it is left; whether it was.
+    onSave: () => Promise<boolean>;
     onReset: () => void;
   } = $props();
 
   const words = texts.parseRules;
   const changed = $derived(dirty || fresh);
   const right = $derived(ready && wrong === null);
+
+  onMount(() => formToSave({ ready: () => right && !busy && !access.readOnly, save: () => onSave() }));
 </script>
 
 {#if error}<p class="refused">{error}</p>{/if}

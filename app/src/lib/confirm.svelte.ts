@@ -17,6 +17,8 @@ export interface Question {
   note?: string;
   // The button that does it, named for what it does ("Undo batch 2").
   ok: string;
+  // It cannot be done now, as `body` says: the button is off and *Cancel* has the focus.
+  okOff?: boolean;
 }
 
 // A question with a second way to do it, a button beside `ok`.

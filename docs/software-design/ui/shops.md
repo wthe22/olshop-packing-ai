@@ -20,7 +20,7 @@ title bar opens it over the current screen; **×**, a click beside it or `Esc` r
 ```
 
 Both tabs write `config.toml` under the data folder's lock at **Save**, and the names on the screen under the
-page follow at once. A tab left with unsaved changes asks *Discard the changes?* first. A change the file
+page follow at once. A tab left with unsaved changes asks *Save the changes?* first. A change the file
 would refuse is said over the foot and nothing is written. Read-only: the tabs and **View** work; **Edit** and
 every box and button of *Item names* are off.
 

@@ -1,14 +1,18 @@
-// The window's ×, Alt+F4 and the taskbar's **Close window** while a batch is being prepared: asked first, as
-// another date asks. Listened for only then: a window with nothing to lose closes as any window does.
+// The window's ×, Alt+F4 and the taskbar's **Close window** while something would be lost: a screen with changes
+// not saved asks as its own × does, then a batch being prepared as another date does. Listened for only then: a
+// window with nothing to lose closes as any window does.
 
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { confirmBox } from "./confirm.svelte";
+import { mayClose } from "./leaving";
 import { texts } from "../texts";
 
-// Ask before the window closes, until the returned function is called.
-export function askBeforeClosing(): () => void {
+// Ask before the window closes, until the returned function is called. `preparing`: whether a batch is.
+export function askBeforeClosing(preparing: () => boolean): () => void {
+  const mayEnd = async () =>
+    (await mayClose()) && (!preparing() || (await confirmBox.ask(texts.day.askDiscardDraft)));
   const listening = getCurrentWindow().onCloseRequested(async (event) => {
-    if (!(await confirmBox.ask(texts.day.askDiscardDraft))) event.preventDefault();
+    if (!(await mayEnd())) event.preventDefault();
   });
   return () => void listening.then((stop) => stop());
 }

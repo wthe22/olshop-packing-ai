@@ -1,7 +1,8 @@
 <script lang="ts">
   // The window's question (`confirm.svelte.ts`): its title, the facts in a box, one short line, a note, the
   // button that does it, the second way to do it when there is one, and *Cancel*. The first button has the
-  // focus, so Enter answers it; in a warning *Cancel* has it, and no button stands out. Escape cancels and
+  // focus, so Enter answers it; in a warning *Cancel* has it, and no button stands out. *Cancel* has it too while the
+  // first button is off. Escape cancels and
   // closes nothing behind the dialog.
   import { confirmBox } from "./confirm.svelte";
   import { texts } from "../texts";
@@ -12,7 +13,8 @@
   let cancelButton = $state<HTMLButtonElement>();
 
   $effect(() => {
-    if (confirmBox.question) (confirmBox.question.warning ? cancelButton : okButton)?.focus();
+    const question = confirmBox.question;
+    if (question) (question.warning || question.okOff ? cancelButton : okButton)?.focus();
   });
 
   // The line in three: before the bold words, those words, and after them.
@@ -42,8 +44,11 @@
       <p class="note">{confirmBox.question.note}</p>
     {/if}
     <div class="buttons">
-      <button class:primary={!warning} bind:this={okButton} onclick={() => confirmBox.answer("ok")}
-        >{confirmBox.question.ok}</button
+      <button
+        class:primary={!warning}
+        disabled={confirmBox.question.okOff}
+        bind:this={okButton}
+        onclick={() => confirmBox.answer("ok")}>{confirmBox.question.ok}</button
       >
       {#if "other" in confirmBox.question}
         <button onclick={() => confirmBox.answer("other")}>{confirmBox.question.other}</button>
