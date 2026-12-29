@@ -9,6 +9,7 @@
 #   1. build the release binary without bundling (npm run tauri build -- --no-bundle)
 #   2. copy the binary (renamed Packing.exe, and packing-<version>.exe) and pdfium.dll into var/,
 #      replacing those and nothing else
+#   3. delete the stale dev builds of var/ (delete-old-builds.sh)
 #
 # Run from anywhere:  bash tools/make-portable.sh
 # From Explorer or cmd, without a Git Bash window:  tools\make-portable.bat
@@ -57,6 +58,7 @@ mkdir -p "$out"
 cp "$exe" "$out/Packing.exe"
 cp "$exe" "$out/packing-$version.exe"
 cp "$vendor/pdfium.dll" "$out/pdfium.dll"
+bash "$here/delete-old-builds.sh" "$out" "$version"
 
 echo "==> Done"
 ls -la "$out/Packing.exe" "$out/packing-$version.exe" "$out/pdfium.dll"

@@ -45,6 +45,8 @@ The rules of [AGENTS.md](../../AGENTS.md) hold for every session. This file adds
   for a new build: a change made before the version now set was built goes into that version. The version is set
   in `Cargo.toml` and `app/package.json`, and the docs that show it follow; a release is tagged
   `v<version>`.
+- **Old builds:** `make-portable.sh` keeps in `var/` the build just made and the two dev builds before it (at
+  beta.3: beta.1 and beta.2), and deletes the older alphas, betas and rcs. A release's build is never deleted.
 - **Every build adds its entry to `app/CHANGELOG.md`** at the top: `## <version> — <date>`, a `### <area>`
   heading for each page or output it changed, and under it one `- [Kind] Headline` line per change the
   owner would notice, with nothing under it; `[Kind, To do]` when the change asks the owner for a step, once
@@ -72,6 +74,7 @@ crates/testkit/            fixtures the tests share (never built into the app)
 app/                       Tauri app: Svelte screens (src/), Rust commands (src-tauri/), the changelog (CHANGELOG.md)
 tools/get-pdfium.sh        downloads the pinned pdfium.dll into vendor/ (git-ignored)
 tools/make-portable.sh     builds packing-<version>.exe and pdfium.dll into var/
+tools/delete-old-builds.sh deletes stale dev builds; make-portable.sh runs it on var/
 tools/make-portable.bat    the same, for Explorer or cmd (runs the .sh through Git's bash)
 tools/run-dev.bat          run the app as a debug build with the Vite dev server (no release build)
 tools/guide-pictures.mjs   the user guide's pictures from the built program on testdata/ (WebView2 DevTools)
