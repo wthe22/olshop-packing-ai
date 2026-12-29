@@ -129,7 +129,7 @@ An amend leaves its own batch out of *saved earlier today*.
 | Case | What happens |
 |---|---|
 | A read holds the order of a reminder, and the reminder is for its date | Shown on top of the Sort screen; the read goes on |
-| The order is saved in a batch, whichever way (a save, an amend, a **Fix**, a **Resume**) | The reminder is found on that date |
+| The order is saved in a batch, whichever way (a save, an amend, a **Fix**, a **Resume Operation**) | The reminder is found on that date |
 | The order is saved before the reminder was added, or more than 7 days after | *Not found*; the Sort and Day screens do not show it |
 | Its copy is left out | Nothing changes: a copy left out is not printed |
 | Its batch is reverted, or amended without it | Looked for on the other dates it is for, the newest first; none: *Not found* |

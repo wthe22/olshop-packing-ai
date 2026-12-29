@@ -43,7 +43,7 @@ date has one change at a time: while a working folder of it is there, every othe
    the date for each [reminder](../ui/reminders.md#found) that is for it and whose order it prints now. The change is saved
    whether or not this can be written.
 8. **Delete** the working folder, `replaced\` with it, renamed first to end in `.done`: a stop while it is
-   deleted leaves no change to ask about, and the next start deletes the rest. A stop before this is finished by **Resume**, which
+   deleted leaves no change to ask about, and the next start deletes the rest. A stop before this is finished by **Resume Operation**, which
    does step 7 again.
 
 Each file is written to a temporary name, `sync_all`ed and renamed into place. A rename never leaves half
@@ -107,7 +107,7 @@ show the owner what was done, prove `operation.toml` whole and give each checked
 ## A change that did not finish
 
 A working folder left by a stop is asked about at the start, before the older dates' question and before
-any date opens ([start](../ui/start.md#a-change-that-did-not-finish)): **Resume** or **Discard**, every time,
+any date opens ([start](../ui/start.md#a-change-that-did-not-finish)): **Resume Operation** or **Discard**, every time,
 whatever step it stopped at. Nothing is written before the answer. It is asked only while this copy holds
 the data folder's lock, never in read-only mode.
 
@@ -116,7 +116,7 @@ the first leaves only by the switch, the second is written just before it.
 
 **Before the switch**, the date is as it was.
 
-- **Resume** needs a whole `operation.toml`, and the date's `day.toml` and `checksum.toml` still the ones
+- **Resume Operation** needs a whole `operation.toml`, and the date's `day.toml` and `checksum.toml` still the ones
   it began from. The files set aside go back, `replaced\` is deleted, the six files are written again from
   `operation.toml`
   (`resumed`), and the change is carried out again from step 2: an input copy kept only when its size and
@@ -127,7 +127,7 @@ the first leaves only by the switch, the second is written just before it.
 
 **After the switch**, the change is saved.
 
-- **Resume** finishes it. Each file of the change but `day.toml` is left in the date folder when it is
+- **Resume Operation** finishes it. Each file of the change but `day.toml` is left in the date folder when it is
   already the text `operation.toml` holds, else taken from the working folder or written from
   `operation.toml`. Each input is checked by its SHA-256 and copied in again from its source when it does
   not hold. A made PDF is moved in only when a `pdf_checked` line has its SHA-256; one that does not is

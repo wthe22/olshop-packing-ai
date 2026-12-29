@@ -65,7 +65,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 
 | Kind | When | Message |
 |---|---|---|
-| Stop | `parser.toml`, `config.toml` or `app.toml` does not parse, or the data folder cannot be written | The [Start](start.md#a-data-folder-that-does-not-open) card: **The data folder cannot be opened**, the reason (`<file, line, col: message>`), and **Open read-only**. |
+| Stop | `parser.toml`, `config.toml` or `app.toml` does not parse, or the data folder cannot be written | The [Start](start.md#a-data-folder-that-does-not-open) card: **The data folder cannot be opened**, the reason (`<file, line, col: message>`), and **Open in Read-only**. |
 | Stop | A sort rule's filter has an error | **Sort rule `<name>` has an error:** `<line, col: message>`. The Sort rules screen opens on it. |
 | Damage | A file of a date is damaged, or names another date or an older schema, or the date's files do not agree | **`<date>` cannot be changed:** line `<n>` of `<file>` `<is damaged / names another date / is of schema x.y / names an input the other files lack>`. It can be viewed; nothing is written to it. |
 | Changed | A file of the date changed outside the program or missing | The files card of the [Day screen](day.md): a warning, or, for `pages.csv`, `order-contents.csv` or `problems.toml` missing, *Nothing of this date can be saved until the missing file is back.* |

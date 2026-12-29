@@ -1,5 +1,5 @@
 // The shell with changes that did not finish (start.md, *A change that did not finish*), with a
-// faked back end: nothing opens before the answer, **Resume** and **Discard** are sent for the
+// faked back end: nothing opens before the answer, **Resume Operation** and **Discard** are sent for the
 // first change, a resume's findings wait for *Save anyway* or *Discard*, and the start goes on —
 // to the older dates' question, or the day — once none is left.
 //
@@ -146,4 +146,18 @@ test("a change that can be neither resumed nor discarded is passed for this run"
   await shell.unfinished.skip();
   assert.equal(shell.unfinished.current, null);
   assert.ok(commands(calls).includes("panel_dates"));
+});
+
+test("Open in Read-only leaves the change as it is and opens the dates, older ones too", async () => {
+  const migration = { to: "3.1", files: [{ date: "2026-10-07", schema: "3.0", reason: null }] };
+  const calls = useBackend(
+    backend({ start_info: () => info([change("2026-11-23_5")], migration), read_only: () => undefined }),
+  );
+  const shell = new Shell();
+  await shell.load();
+  await shell.openReadOnly();
+  assert.equal(shell.unfinished.current, null);
+  assert.equal(shell.migration, null);
+  assert.ok(commands(calls).includes("panel_dates"), "the day opens");
+  assert.ok(!commands(calls).some((name) => /_unfinished$/.test(name)), "neither resumed nor discarded");
 });

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The start's question about a change that did not finish, drawn and pressed (start.md, *A change
 // that did not finish*): what it was doing in the title, where it stopped in a line, *Details*
-// closed at first with its folder and steps, **Resume** and **Discard** handed to the shell, and
+// closed at first with its folder and steps, **Resume Operation** and **Discard** handed to the shell, and
 // the check's findings of a resume with *Save anyway* for a save only.
 //
 // Run in `app/`: `npm test`.
@@ -42,6 +42,7 @@ function draw(props = {}) {
     onResume: () => pressed.push("resume"),
     onSaveAnyway: () => pressed.push("saveAnyway"),
     onDiscard: () => pressed.push("discard"),
+    onReadOnly: () => pressed.push("readOnly"),
     onSkip: () => pressed.push("skip"),
     ...props,
   });
@@ -53,8 +54,9 @@ const button = (name) => screen.queryByRole("button", { name });
 test("it names what was doing and where it stopped, the details closed", () => {
   draw();
   const day = formatDay("2026-11-23");
-  assert.ok(screen.getByText(`Unexpected error occurred while saving batch 5 of ${day}`));
-  assert.ok(screen.getByText(words.before));
+  assert.ok(screen.getByText("Unsaved changes due to an error"));
+  assert.ok(screen.getByText(`Unexpected error occurred while saving batch 5 of ${day}.`));
+  assert.equal(screen.queryByText(words.after), null);
   const details = button(words.details);
   assert.equal(details.getAttribute("aria-expanded"), "false");
   assert.equal(screen.queryByText("working\\2026-11-23_5"), null);
@@ -71,7 +73,8 @@ test("Resume and Discard are handed to the shell, and wait while it works", asyn
   const pressed = draw();
   await fireEvent.click(button(words.resume));
   await fireEvent.click(button(words.discard));
-  assert.deepEqual(pressed, ["resume", "discard"]);
+  await fireEvent.click(button(words.readOnly));
+  assert.deepEqual(pressed, ["resume", "discard", "readOnly"]);
   draw({ busy: true, progress: "Checking" });
   assert.ok(screen.getAllByRole("button", { name: words.resume }).at(-1).disabled);
   assert.ok(screen.getByText("Checking"));
@@ -87,7 +90,7 @@ test("a change it cannot resume says why and offers Discard only", () => {
   assert.ok(screen.getByText(words.cannotResume("its record is damaged")));
   assert.equal(button(words.resume), null);
   assert.ok(button(words.discard));
-  assert.ok(screen.getByText(words.title(words.what(null, formatDay("2026-11-23"), 5, null))));
+  assert.ok(screen.getByText(words.why(words.what(null, formatDay("2026-11-23"), 5, null))));
 });
 
 test("a change it can neither resume nor discard is passed with Skip", async () => {

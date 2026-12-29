@@ -298,7 +298,7 @@ test("Migrate writes the dates again and then opens the day; files left are aske
   assert.equal(shell.busy, false);
 });
 
-test("Open read-only on the question opens the dates without writing them", async () => {
+test("Open in Read-only on the question opens the dates without writing them", async () => {
   const info = {
     today: "2026-10-07",
     exe_dir: "",

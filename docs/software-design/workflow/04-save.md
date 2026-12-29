@@ -69,5 +69,5 @@ inputs and the outputs there: V2–V5 of [verification](../app/verification.md).
 |---|---|
 | 3–10 (reading, plan) | As before: nothing was written |
 | 11–13 (begin, inputs, outputs, verify; **Cancel**) | As before: the working folder is deleted, or asked about at the next start |
-| 14, before the rename | As before. The next start asks: **Resume** carries the save out again from `operation.toml`, **Discard** puts back what was set aside |
-| 14 after the rename, before 15's moves | Saved. The next start asks: **Resume** checks the files and moves them in, **Discard** takes the batch back |
+| 14, before the rename | As before. The next start asks: **Resume Operation** carries the save out again from `operation.toml`, **Discard** puts back what was set aside |
+| 14 after the rename, before 15's moves | Saved. The next start asks: **Resume Operation** checks the files and moves them in, **Discard** takes the batch back |

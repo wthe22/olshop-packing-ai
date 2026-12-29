@@ -1,5 +1,5 @@
 // The changes that did not finish, asked about at start before anything else (start.md, *A change
-// that did not finish*): the first one's card, **Resume** or **Discard**, whatever state it stopped
+// that did not finish*): the first one's card, **Resume Operation** or **Discard**, whatever state it stopped
 // in. A resume whose check found something shows it, for *Save anyway* (a save) or **Discard**.
 // When none is left, the start goes on.
 import * as start from "./api/start";
@@ -44,7 +44,7 @@ export class UnfinishedChanges {
     this.findings = null;
   };
 
-  // **Resume**, or *Save anyway* on its findings.
+  // **Resume Operation**, or *Save anyway* on its findings.
   resume = (saveAnyway = false) =>
     this.run(async (change) => {
       const result = await start.resumeUnfinished(change.name, saveAnyway, (step) => {

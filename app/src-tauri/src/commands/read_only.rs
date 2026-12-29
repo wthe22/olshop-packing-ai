@@ -1,4 +1,4 @@
-//! **Open read-only** (start.md, *Read-only*): the window offers it when the data folder cannot be
+//! **Open in Read-only** (start.md, *Read-only*): the window offers it when the data folder cannot be
 //! opened as usual, and then nothing in the folder is written.
 
 use std::path::PathBuf;

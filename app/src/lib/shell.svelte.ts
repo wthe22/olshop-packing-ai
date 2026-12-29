@@ -50,10 +50,10 @@ export class Shell {
   day = $state("");
   exeDir = $state("");
   dataFolder = $state<string | null>(null);
-  // Why the data folder could not be opened as usual: while there is one, **Open read-only** is
+  // Why the data folder could not be opened as usual: while there is one, **Open in Read-only** is
   // offered and no date opens.
   openProblem = $state<string | null>(null);
-  // The dates saved by an older version: while there is one, **Migrate** and **Open read-only** are
+  // The dates saved by an older version: while there is one, **Migrate** and **Open in Read-only** are
   // offered, nothing is written and no date opens.
   migration = $state<start.Migration | null>(null);
   // A migration ran and left files: the card then names why.
@@ -175,13 +175,15 @@ export class Shell {
   // The panel's list, read again after each change and when the window regains focus.
   refreshPanel = () => this.panelList.refresh();
 
-  // **Open read-only**, for a data folder that cannot be opened as usual.
+  // **Open in Read-only**, for a data folder that cannot be opened as usual, and beside each question of
+  // the start: what was asked is asked again at the next one.
   openReadOnly = async () => {
     this.busy = true;
     try {
       await start.openReadOnly();
       access.readOnly = true;
       this.openProblem = null;
+      this.unfinished.set([]);
       this.migration = null;
       await this.afterFolder();
     } catch (e) {
@@ -210,7 +212,7 @@ export class Shell {
     this.busy = false;
   };
 
-  // A folder chosen: it opens, or names why it cannot and offers **Open read-only**, or asks about
+  // A folder chosen: it opens, or names why it cannot and offers **Open in Read-only**, or asks about
   // the dates an older version saved.
   private chosen = async (choice: start.FolderChoice) => {
     this.dataFolder = choice.data_folder;

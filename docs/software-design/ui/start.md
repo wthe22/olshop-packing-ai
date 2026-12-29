@@ -40,11 +40,11 @@ When the data folder cannot be opened as usual: it cannot be written (its `.lock
 │  The data folder cannot be opened                                                      │
 │  config.toml: line 3, col 1: expected a table name                                     │
 │  Open it as read-only to view the data without changing it.                            │
-│                                                                  [ Open read-only ]    │
+│                                                               [ Open in Read-only ]    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Open read-only** opens the Day screen in read-only mode; it is the only way into it. A screen that needs the
+**Open in Read-only** opens the Day screen in read-only mode; the two other questions of the start offer it too. A screen that needs the
 rules (the Day screen, Search) names the file that does not load in its error line.
 
 ## A change that did not finish
@@ -57,8 +57,8 @@ answer. It is asked only while this copy can take the data folder's lock, never 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  ◈ Packing v0.13                                                                       │
-│  Unexpected error occurred while saving batch 5 of Mon, 23 Nov 2026                    │
-│  Changes are not saved yet.                                                            │
+│  Unsaved changes due to an error                                                       │
+│  Unexpected error occurred while saving batch 5 of Mon, 23 Nov 2026.                   │
 │  Details ⌄                                                                             │
 │                                                                                        │
 │  Details opened:                                                                       │
@@ -69,25 +69,26 @@ answer. It is asked only while this copy can take the data folder's lock, never 
 │  │ 2026-11-23 07:23:00 started save                                               │    │
 │  │ 2026-11-23 07:23:01 records_written                                            │    │
 │  └────────────────────────────────────────────────────────────────────────────────┘    │
-│                                                              [ Discard ]  [ Resume ]   │
+│                       [ Discard ]  [ Open in Read-only ]  [ Resume Operation ]         │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **The title** says what the change was doing, from its `operation.toml`, after *Unexpected error occurred
+- **The line** under the title says what the change was doing, from its `operation.toml`, after *Unexpected error occurred
   while*: *saving batch 5 of …*, *amending batch 5 of …*, *reverting batch 5 of …*, *creating 1-A Sepatu x2.pdf
   of … again*, *marking a PDF of …*, *fixing …*, *migrating …*; *changing …* when `operation.toml` cannot be used.
-- **The line** says how the date stands: before the switch *Changes are not saved yet.*; after it
-  *Changes are only partly saved. Discard will restore the date to its previous state.* A change waiting after this one adds *1 more change did not finish.*
+- **After the switch**, when files were being moved, a second line: *Changes are only partly saved. Discard will restore the date to its previous state.* A change waiting after this one adds *1 more change did not finish.*
 - **Details**, closed each time the card opens: the working folder and the steps `progress.txt` holds,
   each with its date and time, its code and the file of a PDF step; a SHA-256 is not shown.
-- **Resume** carries the change out, the card showing its step. When every change is done, the older
+- **Resume Operation** carries the change out, the card showing its step. When every change is done, the older
   dates' card or the Day screen opens as at any start. A PDF it could not prove whole is left out, and the
   Day screen says so: *1 PDF could not be checked and was left out. Make it again from the date.*
 - **A finding** of the check on resume replaces the line: *The check found problems. Nothing is saved
   yet.*, the errors and warnings in two lists; **Save anyway** (a save or an amend) and **Discard**.
 - **Discard** gives the change up and puts the date back as it was.
+- **Open in Read-only** opens the data folder [read-only](#read-only) and leaves the change as it is: it is asked
+  about again at the next start. It is offered in every state of the card.
 - **One that cannot be resumed** says why in a muted line (*It cannot be resumed: the date was changed after it began.*)
-  and offers **Discard** only; one that cannot be discarded offers **Resume** only. One that can be neither
+  and has no **Resume Operation**; one that cannot be discarded has no **Discard**. One that can be neither
   says *The date cannot be changed until this is fixed.* and offers **Skip**, which passes it for this run.
 - A refusal (a file open in another program) shows in red under the buttons; the card stays.
 
@@ -125,7 +126,7 @@ rules and 2 dates were saved …*).
 │  │ Wed, 7 Oct 2026                                                      3.2 → 4.0 │    │
 │  │ Thu, 8 Oct 2026                                                      3.2 → 4.0 │    │
 │  └────────────────────────────────────────────────────────────────────────────────┘    │
-│                                                       [ Open read-only ]  [ Migrate ]  │
+│                                                    [ Open in Read-only ]  [ Migrate ]  │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -162,7 +163,7 @@ rules and 2 dates were saved …*).
   read-only** opens every date as it is. A rules file whose 2.0 form fails a check stays as it is, with
   *The parse rules could not be migrated and stay as they are.* (or *The sort rules …*) and the reason on
   its row.
-- **Open read-only** opens the data folder read-only ([below](#read-only)): a date of a lower Y of 4 is
+- **Open in Read-only** opens the data folder read-only ([below](#read-only)): a date of a lower Y of 4 is
   looked at in its format; a date of 3.x is not read and shows as damage naming its schema; the rules files
   are read as their 2.0 form in memory; nothing is written.
 - The question is asked at every start until no date is of an older schema and `parser.toml` and

@@ -22,7 +22,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 4 | words | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; waits for the owner's look |
+| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 5 | words | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; waits for the owner's look |
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
@@ -106,6 +106,17 @@ same pattern for the pages to reprint and the data folder. In alpha.5.
 
 From the same talk, the owner's *"that search method should be added"*: Search's *Account equals* list ends with *No account*,
 which could only be typed under *contains* before. In alpha.6.
+
+**Look 5** (2026-12-30, words), the owner's own card for an interrupted save, after its picture: *Unsaved changes due to an
+error*, *Unexpected error occurred while …*, **Discard**, **Open in Read-only**, **Resume Operation**. **Open in Read-only**
+is new there, the owner's; it does what it does on the two other cards of the start, whose button *Open read-only* takes
+the same name. The agent's: *Changes are not saved yet* is out, as the title says it; the line on changes partly saved
+stays for a stop while files were being moved. In alpha.7.
+
+On the same pictures, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
+nearly white (`#f5f4ef`, 12:1 on a card). Now `--text` is `#d6d4cb` (9:1) and `--text-muted` `#aeaca2`, a step under it so
+the two stay apart, on every screen; the light theme is as it was. The rule: dark theme text is a soft grey, never
+near white; what it costs is some sharpness on a dim screen.
 
 ## The save, and changes not saved
 

@@ -35,7 +35,7 @@ export interface Migration {
 
 // A change that did not finish (start.md, *A change that did not finish*): its folder in `working/`,
 // the date, what it was doing (none: its `operation.toml` is damaged), whether the date's files are
-// already the change's, why **Resume** or **Discard** is not offered, and its `progress.txt` lines.
+// already the change's, why **Resume Operation** or **Discard** is not offered, and its `progress.txt` lines.
 export interface UnfinishedChange {
   name: string;
   date: string;
@@ -48,7 +48,7 @@ export interface UnfinishedChange {
   steps: string[];
 }
 
-// What a **Resume** came to: the check's findings (the change waits), the PDFs left out, what failed
+// What a **Resume Operation** came to: the check's findings (the change waits), the PDFs left out, what failed
 // after the save, and the changes still unfinished.
 export interface ResumeResult {
   errors: string[];
@@ -59,7 +59,7 @@ export interface ResumeResult {
 }
 
 // The data folder chosen, and why it could not be opened as usual (start.md, *Read-only*): then
-// the window offers **Open read-only**.
+// the window offers **Open in Read-only**.
 export interface FolderChoice {
   data_folder: string;
   problem: string | null;
@@ -108,7 +108,7 @@ export const useProgramFolder = (): Promise<FolderChoice> => invoke("use_program
 export const chooseDataFolder = (path: string): Promise<FolderChoice> =>
   invoke("choose_data_folder", { path });
 
-// **Open read-only**.
+// **Open in Read-only**.
 export const openReadOnly = (): Promise<void> => invoke("read_only");
 
 // **Migrate**: each date is written again; what comes back is the files that could not be, with their
@@ -126,7 +126,7 @@ export async function migrateData(
   }
 }
 
-// **Resume** (or *Save anyway* on its findings) of the change in `name`; `progress` is told each step.
+// **Resume Operation** (or *Save anyway* on its findings) of the change in `name`; `progress` is told each step.
 export async function resumeUnfinished(
   name: string,
   saveAnyway: boolean,

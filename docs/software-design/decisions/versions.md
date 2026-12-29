@@ -134,12 +134,12 @@ one shop unless this app generated it.
 
 **Decision.** At start, and when a data folder is chosen, the app reads the first line of every `day.toml`.
 A date whose schema has this copy's X and a lower Y is saved by an older version. Before any date opens the
-window asks: **Migrate** or **Open read-only**. Nothing is written before the answer,
+window asks: **Migrate** or **Open in Read-only**. Nothing is written before the answer,
 and a migration never runs on its own. **Migrate** writes the dates again as this copy writes them, one after
 the other under the data folder's lock, each as an ordinary commit (`day.toml` changes; `orders.csv` and
 `order-contents.toml` are written whole as at any commit), showing *Migrating dates: 12 of 300* and never
 holding the window. A date that cannot be migrated (damaged, a file changed outside the program, another
-copy writing) stays as it was; the window names it with its reason and asks again. **Open read-only** opens
+copy writing) stays as it was; the window names it with its reason and asks again. **Open in Read-only** opens
 every date as it is and writes nothing ([D-APP-33](app.md)); the older format reads as before
 ([D-APP-34](#d-app-34--a-copy-reads-its-own-major-version-and-passes-over-what-it-does-not-know)), so a date not
 migrated is still looked at. Read-only mode never asks. The question is plain and short: a line why

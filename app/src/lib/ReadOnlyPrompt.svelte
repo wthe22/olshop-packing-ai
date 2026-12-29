@@ -1,6 +1,6 @@
 <script lang="ts">
   // The start when the data folder cannot be opened as usual (start.md, *Read-only*): why, and
-  // **Open read-only**. No date opens before the answer.
+  // **Open in Read-only**. No date opens before the answer.
   import { startTexts as words } from "../startTexts";
   import StartCard from "./StartCard.svelte";
 

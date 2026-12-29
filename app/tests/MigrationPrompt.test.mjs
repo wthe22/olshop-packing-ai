@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The start's question about dates an older version saved, drawn and pressed (start.md, *Older
 // dates*): a line why and a general note, *Details* closed at first and opened with what changes and
-// the dates, **Migrate** and **Open read-only** handed to the shell, the progress line while the
+// the dates, **Migrate** and **Open in Read-only** handed to the shell, the progress line while the
 // dates are written, and the reasons of the dates a migration left, shown at once. Rules files of an
 // older format are asked about in the same card, alone or with dates, their old file kept.
 //
@@ -65,7 +65,7 @@ test("a single date reads in the singular", () => {
   assert.ok(screen.getByText(words.why(1)));
 });
 
-test("Migrate and Open read-only are handed to the shell, and wait while it works", async () => {
+test("Migrate and Open in Read-only are handed to the shell, and wait while it works", async () => {
   const pressed = draw();
   await fireEvent.click(screen.getByRole("button", { name: words.migrate }));
   await fireEvent.click(screen.getByRole("button", { name: words.readOnly }));

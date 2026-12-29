@@ -45,6 +45,15 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.7 — 2026-12-30
+
+### Start
+- [New] An interrupted save can be left for later: Open in Read-only
+- [Improved] The card of an interrupted save says plainly what happened
+
+### Whole app
+- [Improved] Dark theme: softer text, no longer nearly white
+
 ## 0.13.0-alpha.6 — 2026-12-30
 
 ### Search

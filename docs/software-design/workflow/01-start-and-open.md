@@ -6,7 +6,7 @@
    the program's folder. Missing: the [Start](../ui/start.md) screen asks once (**Use `Packing\packing-data`** or
    **Choose a folder**) and writes the file.
 2. **Read-only.** When step 3 or 4 fails, the [Start](../ui/start.md#a-data-folder-that-does-not-open)
-   screen names why and offers **Open read-only** ([D-APP-47](../decisions/app.md)); choosing another data
+   screen names why and offers **Open in Read-only** ([D-APP-47](../decisions/app.md)); choosing another data
    folder does the same. Read-only, the steps below run without writing: no lock is taken, no rules file is
    written, and every date opens for viewing only ([D-APP-33](../decisions/app.md)).
 3. **Writable.** Open `{data_dir}/.lock`: a folder that cannot be written stops here. Another copy of the
@@ -16,7 +16,7 @@
    checks ([rules files](../rules-file/README.md#loading)). Read [`app.toml`](../data/README.md#apptoml) when
    it is there.
 5. **A change that did not finish.** Each change left in `working\` is asked about, before any date opens
-   and before the older dates' question: **Resume** or **Discard**
+   and before the older dates' question: **Resume Operation** or **Discard**
    ([start](../ui/start.md#a-change-that-did-not-finish), [save](../data/save.md#a-change-that-did-not-finish)).
    Only while this copy can take the lock; never in read-only mode.
 6. **Older data.** If the data folder holds data of v0.1 or v0.4, the Day screen will say so; nothing of it is read, changed or deleted ([accounts](../app/accounts.md#data-of-older-versions)).
@@ -26,7 +26,7 @@
    date's month, on its own thread; the other dates when needed ([search](../app/search.md#reading-the-dates)).
 
 **Stops:** `parser.toml`, `config.toml` or `app.toml` that does not parse (its name, line and column); a data folder that cannot be
-written. Each offers **Open read-only** (step 2).
+written. Each offers **Open in Read-only** (step 2).
 
 **Check:** is today the right date to open on?
 

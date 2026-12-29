@@ -157,7 +157,7 @@ owner must be able to look at data without changing it.
 
 **Decision.** When the data folder cannot be opened as usual — it cannot be written, or `parser.toml` or
 `config.toml` does not load — the start (and a data folder chosen later) names why and offers one button,
-**Open read-only**; there is no *Try again*. Read-only is as D-APP-33 says. A screen that needs the rules
+**Open in Read-only**; there is no *Try again*. Read-only is as D-APP-33 says. A screen that needs the rules
 names the file that does not load. A single damaged date stays as it is: viewable, nothing written to it.
 
 **Why.** The owner's words (2026-12-01): read-only mode stays for when some data cannot be read; trying
@@ -305,7 +305,7 @@ profile's name is unique within its courier only, and a 1.x `parser.toml` is mig
 - **1.0 migrated.** A `parser.toml` of schema 1.x is no longer refused. At start the migration question of
   [D-APP-33](#d-app-33--migrations-ask-first-read-only-writes-nothing) names it with the dates: **Migrate** keeps the old file beside
   it as `parser 1.0.toml` (another free name when that one is taken; never overwritten) and writes the 2.0
-  file; **Open read-only** reads it converted in memory and writes nothing. Each courier clue becomes a
+  file; **Open in Read-only** reads it converted in memory and writes nothing. Each courier clue becomes a
   profile *Default* with its logos (logos and shapes alike), tracking ID, caption and words as keywords, a
   logo's description taken from the bundled file when it has the hash; an older file's `instant_tags` are
   replaced as v0.10.0-alpha.13 asked by hand (the Instant courier and the bundled Gojek and Instant

@@ -66,13 +66,14 @@ export const startTexts = {
       ],
     } as Record<string, readonly string[]>,
     migrate: "Migrate",
-    readOnly: "Open read-only",
+    readOnly: "Open in Read-only",
     // Shown while the dates are written: `Migrating dates: 12 of 300`.
     progress: (done: number, all: number) => `Migrating dates: ${done} of ${all}`,
   },
   unfinished: {
-    // The card's title: "Unexpected error occurred while saving batch 5 of Mon, 23 Nov 2026".
-    title: (what: string) => `Unexpected error occurred while ${what}`,
+    title: "Unsaved changes due to an error",
+    // The line under it: "Unexpected error occurred while saving batch 5 of Mon, 23 Nov 2026."
+    why: (what: string) => `Unexpected error occurred while ${what}.`,
     // What the change was doing, by the operation `operation.toml` names.
     what: (operation: string | null, day: string, batch: number | null, file: string | null) => {
       switch (operation) {
@@ -94,7 +95,7 @@ export const startTexts = {
           return `changing ${day}`;
       }
     },
-    before: "Changes are not saved yet.",
+    // Once the files were being moved.
     after: "Changes are only partly saved. Discard will restore the date to its previous state.",
     cannotResume: (why: string) => `It cannot be resumed: ${why}.`,
     cannotDiscard: (why: string) => `It cannot be discarded: ${why}.`,
@@ -111,7 +112,8 @@ export const startTexts = {
     details: "Details",
     folder: "Folder",
     steps: "Steps done",
-    resume: "Resume",
+    readOnly: "Open in Read-only",
+    resume: "Resume Operation",
     discard: "Discard",
     saveAnyway: "Save anyway",
     skip: "Skip",
@@ -120,7 +122,7 @@ export const startTexts = {
   },
   title: "The data folder cannot be opened",
   explain: "Open it as read-only to view the data without changing it.",
-  readOnly: "Open read-only",
+  readOnly: "Open in Read-only",
   // The title bar's mark and the Day screen's line in read-only mode.
   pill: "Read-only",
   dayLine: "Read-only: nothing in the data folder is changed.",

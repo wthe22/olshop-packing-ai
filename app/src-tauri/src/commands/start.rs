@@ -49,7 +49,7 @@ pub struct StartInfo {
     exe_dir: String,
     /// The data folder in use; none until `packing-app.toml` names one.
     data_folder: Option<String>,
-    /// Why the data folder could not be opened as usual: the window offers **Open read-only**.
+    /// Why the data folder could not be opened as usual: the window offers **Open in Read-only**.
     pub(crate) problem: Option<String>,
     /// The owner chose to look at the data folder without changing it.
     pub(crate) read_only: bool,
@@ -115,7 +115,7 @@ pub(crate) fn open_data(state: &AppState, dir: PathBuf) -> Result<(), String> {
 #[derive(Debug, Serialize)]
 pub struct FolderChoice {
     pub(crate) data_folder: String,
-    /// The window offers **Open read-only**, as at start.
+    /// The window offers **Open in Read-only**, as at start.
     pub(crate) problem: Option<String>,
     /// The folder in use was chosen again and stays read-only.
     pub(crate) read_only: bool,

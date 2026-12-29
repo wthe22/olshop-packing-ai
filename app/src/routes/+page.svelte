@@ -78,13 +78,14 @@
     version={shell.version}
     change={shell.unfinished.current}
     more={shell.unfinished.more}
-    busy={shell.unfinished.busy}
+    busy={shell.unfinished.busy || shell.busy}
     progress={shell.unfinished.progress}
     findings={shell.unfinished.findings}
     error={shell.error}
     onResume={() => shell.unfinished.resume()}
     onSaveAnyway={() => shell.unfinished.resume(true)}
     onDiscard={shell.unfinished.discard}
+    onReadOnly={shell.openReadOnly}
     onSkip={shell.unfinished.skip}
   />
 {:else if shell.openProblem === null && shell.migration !== null}

@@ -1,7 +1,7 @@
 <script lang="ts">
   // The start when dates or the rules files were saved by an older version (start.md, *Older dates*):
   // a line why and a general note, then *Details*, closed at first: what migrating changes in plain
-  // words, the rules files and the dates. The owner chooses **Migrate** or **Open read-only**. Nothing is
+  // words, the rules files and the dates. The owner chooses **Migrate** or **Open in Read-only**. Nothing is
   // written, and no date opens, before the answer. A migration that left something opens the details,
   // with each one's reason.
   import { formatDay } from "../dates";

@@ -8,6 +8,10 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-29)
 
+- **Handoff of 2026-12-30 — v0.13.0-alpha.7: the card of an interrupted save.** The owner's title, line and three
+  buttons, **Discard**, **Open in Read-only**, **Resume Operation**. What to try: nothing by hand, as it needs a save
+  cut off; the picture sent in chat. The dark theme's text is softer on every screen: whether it is soft enough.
+  Where to answer: in chat.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.6: Search finds the orders of no account.** The owner's words: *"that search
   method should be added"*. What to try: Search, *Account · equals*, *No account*, the last of the list. Where to
   answer: in chat.

@@ -57,7 +57,7 @@ A data folder used by version 0.1 (with `labels\`, `state.json`, `categories.tom
 
 If the data folder cannot be written (a shared folder that became read-only, say), or `parser.toml` or
 `config.toml` has an error, Packing does not open it as usual: the card *The data folder cannot be opened*
-says why (for a file: its name, line and column) and offers **Open read-only**. Read-only shows the data as
+says why (for a file: its name, line and column) and offers **Open in Read-only**. Read-only shows the data as
 it is and changes nothing in the data folder. The title bar says *Read-only*, and what would change
 something is not shown: **+ New batch**, **Amend**, **Revert**, **Print**, the **Printed** tick, **Read
 labels again**, and the changes on the Accounts and Sort rules screens. A screen that needs the
@@ -67,8 +67,9 @@ Packing again.
 ### When a change did not finish
 
 If Packing stopped in the middle of a change (the PC lost power while saving, say), the next start shows a
-card such as *Unexpected error occurred while saving batch 5 of Mon, 23 Nov 2026*, before any date opens. **Resume** finishes
-the change and checks it again; **Discard** puts the date back as it was before. **Details** shows the
+card *Unsaved changes due to an error*, which names what it was doing, before any date opens. **Resume Operation** finishes
+the change and checks it again; **Discard** puts the date back as it was before; **Open in Read-only** lets you look at the data first, and Packing
+asks again at the next start. **Details** shows the
 steps it got through. If the check finds a problem on resume, the card lists it: **Save anyway** keeps the
 batch with the findings, **Discard** gives it up. Packing asks every time, and never decides on its own.
 
@@ -80,13 +81,13 @@ migrate them. Older versions of Packing may not open or change them afterwards. 
 changes (*Added the shop names of each input PDF*) and the dates. Nothing is written before your answer, and
 no date opens. **Migrate** brings the dates up to date one after another and shows *Migrating dates: 12 of
 300*; their PDFs stay as they are. A date that cannot be migrated (a file of it was changed outside Packing,
-say) stays as it was, and **Details** names its reason; **Migrate** tries again. **Open read-only** opens every
+say) stays as it was, and **Details** names its reason; **Migrate** tries again. **Open in Read-only** opens every
 date as it is and changes nothing. Packing never migrates on its own.
 
 The parse rules (`parser.toml`) of Packing v0.10.0-alpha.15 and older are asked about in the same card:
 *The parse rules are in an older format*, or with dates *Some files are in an older format*. **Migrate** keeps
 the old file beside it as `parser 1.0.toml` and writes the new one, each courier's logos, tracking ID and
-words in a label profile named *Default*. **Open read-only** reads them as the new form without writing.
+words in a label profile named *Default*. **Open in Read-only** reads them as the new form without writing.
 
 Data of version 0.7 and of 0.8.0-beta.4 and older (a date's `input` and `output` folders, `journal.jsonl`) is
 not read by this version.

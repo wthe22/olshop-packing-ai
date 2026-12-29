@@ -4,8 +4,8 @@
 
 | Command | Does | Returns |
 |---|---|---|
-| `start_info()` | The data folder, opened as at [Start](#start) | The folder, why it did not open (then **Open read-only** is offered), whether it is open read-only, the dates of an older schema (then **Migrate** and **Open read-only** are offered) |
-| `read_only()` | **Open read-only**: the folder opens without its lock; every command that writes is refused | — |
+| `start_info()` | The data folder, opened as at [Start](#start) | The folder, why it did not open (then **Open in Read-only** is offered), whether it is open read-only, the dates of an older schema (then **Migrate** and **Open in Read-only** are offered) |
+| `read_only()` | **Open in Read-only**: the folder opens without its lock; every command that writes is refused | — |
 | `dates_list()` | The panel: the dates of the data folder from their summaries ([search](search.md#reading-the-dates)) | Per date its orders, whether it is damaged, its folder; whether today has a group PDF not printed |
 | `day_open(date)` | Open a date: the open-time checks ([save](../data/save.md#when-a-date-opens)) | Its batches, groups, Sent times and printed ticks, findings; or the damage message |
 | `check_files(day, paths, redo)` | SHA-256 and page count of each chosen file; *used in batch n*; one file chosen twice is listed once | The file list |
@@ -80,7 +80,7 @@ Packing\
 
 1. **The data folder.** Read `packing-app.toml` beside the program. Missing, or its `data_dir`
    missing: the [Start](../ui/start.md) screen asks once and writes the file.
-2. **Read-only.** When step 3 or 4 fails, the window names why and offers **Open read-only**
+2. **Read-only.** When step 3 or 4 fails, the window names why and offers **Open in Read-only**
    ([Start](../ui/start.md#a-data-folder-that-does-not-open), [D-APP-47](../decisions/app.md)). Read-only, the
    steps below write nothing: no `.lock`, no rules file.
 3. **The data folder can be written**: its `.lock` file opens ([data](../data/README.md#one-writer)).
@@ -89,12 +89,12 @@ Packing\
    bundled copy, and one of 1.x is read as its 2.0 form in memory. A file that does not parse stops the app
    with its name, line and column; a filter error opens the Sort rules screen on that rule.
 5. **A change that did not finish.** Each change left in `working\` is named and asked about, one at a
-   time: **Resume** or **Discard** ([Start](../ui/start.md#a-change-that-did-not-finish),
+   time: **Resume Operation** or **Discard** ([Start](../ui/start.md#a-change-that-did-not-finish),
    [D-APP-56](../decisions/date-files.md)). Only while this copy can take the lock; nothing is written
    before the answer, and no date opens.
 6. **Older dates.** The first line of every `day.toml` is read. Dates saved by 3.x or by an older schema of
    this copy's X, and a `parser.toml` or `config.toml` of 1.x, are named and asked about: **Migrate**, or
-   **Open read-only** ([Start](../ui/start.md#older-dates), [D-APP-51](../decisions/versions.md)). Nothing is
+   **Open in Read-only** ([Start](../ui/start.md#older-dates), [D-APP-51](../decisions/versions.md)). Nothing is
    written before the answer, and no date opens.
 7. **The accounts** of `config.toml` ([accounts](accounts.md#the-accounts-file)); none yet is no stop.
 8. **Today's date**, opened as in `day_open`; every date's summary is read beside it.

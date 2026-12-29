@@ -1,7 +1,8 @@
 <script lang="ts">
-  // The start when a change did not finish (start.md, *A change that did not finish*): what it was
-  // doing in the title, a line on where it stopped, then *Details*, closed at first: its folder and
-  // the steps it got through. The owner chooses **Resume** or **Discard**; nothing is written, and no
+  // The start when a change did not finish (start.md, *A change that did not finish*): a line on what it
+  // was doing, one more once files were being moved, then *Details*, closed at first: its folder and
+  // the steps it got through. The owner chooses **Resume Operation**, **Open in Read-only** or
+  // **Discard**; nothing is written, and no
   // date opens, before the answer. A resume whose check found something lists it, with *Save
   // anyway* for a save, and **Discard**.
   import { formatDay } from "../dates";
@@ -22,6 +23,7 @@
     onResume,
     onSaveAnyway,
     onDiscard,
+    onReadOnly,
     onSkip,
   }: {
     version: string;
@@ -35,6 +37,8 @@
     onResume: () => void;
     onSaveAnyway: () => void;
     onDiscard: () => void;
+    // The change is left as it is, and asked about again at the next start.
+    onReadOnly: () => void;
     onSkip: () => void;
   } = $props();
 
@@ -42,15 +46,16 @@
 
   let open = $state(false);
 
-  const title = $derived(
-    words.title(words.what(change.operation, formatDay(change.date), change.batch, change.file)),
-  );
+  // The date stays on one line, by no-break spaces.
+  const day = $derived(formatDay(change.date).replaceAll(" ", "\u00a0"));
+  const why = $derived(words.why(words.what(change.operation, day, change.batch, change.file)));
   const canResume = $derived(change.cannot_resume === null);
   const canDiscard = $derived(change.cannot_discard === null);
   const isSave = $derived(change.operation === "save" || change.operation === "amend");
 </script>
 
-<StartCard {title} {version} warning>
+<StartCard title={words.title} {version} warning>
+  <p class="why">{why}</p>
   {#if findings}
     <p class="why">{words.findings}</p>
     <div class="box">
@@ -72,7 +77,7 @@
       {/if}
     </div>
   {:else}
-    <p class="why">{change.switched ? words.after : words.before}</p>
+    {#if change.switched}<p class="why">{words.after}</p>{/if}
     {#if change.cannot_resume}<p class="note">{words.cannotResume(change.cannot_resume)}</p>{/if}
     {#if change.cannot_discard}<p class="note">{words.cannotDiscard(change.cannot_discard)}</p>{/if}
     {#if !canResume && !canDiscard}<p class="note">{words.neither}</p>{/if}
@@ -106,6 +111,7 @@
     {#if canDiscard}
       <button disabled={busy} onclick={onDiscard}>{words.discard}</button>
     {/if}
+    <button disabled={busy} onclick={onReadOnly}>{words.readOnly}</button>
     {#if findings && isSave}
       <button class="primary" disabled={busy} onclick={onSaveAnyway}>{words.saveAnyway}</button>
     {:else if !findings && canResume}

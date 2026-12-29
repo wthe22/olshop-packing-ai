@@ -1,5 +1,5 @@
 //! The changes that did not finish (save.md, *A change that did not finish*): at start, and when the
-//! data folder is changed, each change left in `working/` is named, and the window asks: **Resume**
+//! data folder is changed, each change left in `working/` is named, and the window asks: **Resume Operation**
 //! or **Discard**, whatever state it stopped in. They are looked at only while this copy holds the
 //! data folder's lock, so a change another copy is making is never taken for one; read-only, none.
 
@@ -30,7 +30,7 @@ pub struct UnfinishedChange {
     pub file: Option<String>,
     /// The date's files are already the change's: what is left is moving its files in.
     pub switched: bool,
-    /// Why **Resume** is not offered; none when it is.
+    /// Why **Resume Operation** is not offered; none when it is.
     pub cannot_resume: Option<String>,
     /// Why **Discard** is not offered; none when it is.
     pub cannot_discard: Option<String>,
@@ -107,7 +107,7 @@ pub(crate) fn pending(state: &AppState) -> Result<Vec<UnfinishedChange>, String>
     Ok(left.into_iter().map(UnfinishedChange::from).collect())
 }
 
-/// What became of a **Resume** or a **Discard**, and the changes still unfinished.
+/// What became of a **Resume Operation** or a **Discard**, and the changes still unfinished.
 #[derive(Debug, Serialize)]
 pub struct ResumeResult {
     /// The check of a resumed change found something: it waits, for *Save anyway* or *Discard*.
@@ -121,7 +121,7 @@ pub struct ResumeResult {
     pub unfinished: Vec<UnfinishedChange>,
 }
 
-/// **Resume** (or *Save anyway*) of the change in `name`, under the lock; progress told to
+/// **Resume Operation** (or *Save anyway*) of the change in `name`, under the lock; progress told to
 /// `progress`. The date open is read again after it.
 pub(crate) fn resume_change(
     state: &AppState,
@@ -179,7 +179,7 @@ pub(crate) fn discard_change(
     pending(state)
 }
 
-/// **Resume** and *Save anyway*, on their own thread; progress as `resume-progress` events.
+/// **Resume Operation** and *Save anyway*, on their own thread; progress as `resume-progress` events.
 #[tauri::command]
 pub async fn resume_unfinished(
     app: AppHandle,
