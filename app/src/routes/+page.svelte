@@ -133,6 +133,7 @@
             day={shell.day}
             today={shell.today}
             overview={shell.overview}
+            failed={shell.error !== null}
             dataFolder={shell.dataFolder}
             saved={shell.savedMessage}
             reading={shell.amendReading}

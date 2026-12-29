@@ -171,15 +171,23 @@ export class Shell {
     void this.archiving.atStart();
   };
 
+  // The open date read; an answer that comes after another date was opened is dropped.
   refreshOverview = async () => {
+    const day = this.day;
     try {
-      this.overview = await dayData.dayOverview(this.day);
-      access.date = this.overview.files.read_only;
-      access.archived = this.overview.archived;
+      const overview = await dayData.dayOverview(day);
+      if (day === this.day) this.setOverview(overview);
     } catch (e) {
-      this.error = String(e);
+      if (day === this.day) this.error = String(e);
     }
   };
+
+  // The date on the screen; `null` from the moment another opens until it is read.
+  private setOverview(overview: dayData.DayOverview | null) {
+    this.overview = overview;
+    access.date = overview?.files.read_only ?? false;
+    access.archived = overview?.archived ?? false;
+  }
 
   get panel() {
     return this.panelList.view;
@@ -227,6 +235,7 @@ export class Shell {
   // the dates an older version saved.
   private chosen = async (choice: start.FolderChoice) => {
     this.dataFolder = choice.data_folder;
+    this.setOverview(null);
     this.needsFolder = false;
     this.openProblem = choice.problem;
     this.unfinished.set(choice.unfinished);
@@ -263,6 +272,9 @@ export class Shell {
     const picked = await this.pickFolder(texts.settings.change);
     if (!picked) return;
     if (!(await confirmBox.ask(texts.settings.askChange(picked, this.dataFolder ?? "")))) return;
+    if (!(await this.leaveBatch())) return;
+    if (this.busy) await batch.cancelRead();
+    this.screen = "day";
     try {
       await this.chosen(await start.chooseDataFolder(picked));
     } catch (e) {
@@ -367,7 +379,9 @@ export class Shell {
     if (!(await this.leaveBatch())) return;
     if (this.busy && date !== this.day) await batch.cancelRead();
     this.error = null;
+    this.savedMessage = null;
     access.edited = null;
+    if (date !== this.day) this.setOverview(null);
     this.day = date;
     this.overlay = null;
     this.screen = "day";

@@ -28,6 +28,7 @@
     day,
     today,
     overview,
+    failed,
     dataFolder,
     saved,
     reading,
@@ -46,7 +47,9 @@
     // The open date, the screen's title, and today, which it is marked as.
     day: string;
     today: string;
+    // `null` while the date is read, and when it does not open: the error line then says why.
     overview: DayOverview | null;
+    failed: boolean;
     // The data folder, for the note about data of an older version.
     dataFolder: string | null;
     saved: string | null;
@@ -125,7 +128,7 @@
           <!-- On a date ahead of today the button is muted, and the shell asks before the batch. -->
           <button
             class={day === today ? "primary" : day > today ? "muted" : ""}
-            disabled={locked}
+            disabled={locked || !overview}
             title={locked
               ? texts.day.lockedTitle
               : day > today
@@ -172,7 +175,7 @@
   {/if}
 
   {#if !overview}
-    <p class="muted">{texts.day.loading}</p>
+    {#if !failed}<p class="muted">{texts.day.loading}</p>{/if}
   {:else if overview.batches.length === 0}
     <p class="muted">{texts.day.nothing}</p>
   {:else}

@@ -15,8 +15,6 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 
 | | What happens | Where | Fix | |
 |---|---|---|---|---|
-| 1.2 ✓ | The data folder is changed while a batch is prepared: the batch is saved into the new folder | `lib/shell.svelte.ts:262`, `cmd/start.rs:131` | `leaveBatch()` first; the draft cleared in `use_folder` | S |
-| 1.3 ✓ | A date that cannot be opened leaves the date before it on the screen, its buttons live and sent for the new date | `lib/shell.svelte.ts:174, 366` | `overview` null on a new date; an answer for another date dropped | S |
 | 1.9 | Marks, undo, make-again and migration drop what failed after the switch | `commit.rs:59`, `after.rs:75`, `restore.rs:95`, `migrate.rs:124` | Returned and shown as save does | S |
 | 1.13 | On a slip page with no end caption, the footer's text may join the last item | `slip.rs:268, 300` | The caption line left out as `free_words` does; the samples baseline before and after | S-M |
 | 1.14 | The verifier does not compare a page's `output_page` with its place, nor name an input `day.toml` lacks | `crates/verify/src/date_files.rs:149, 184` | Compared, with the finding types there are | S |

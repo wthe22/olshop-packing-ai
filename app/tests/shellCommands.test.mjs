@@ -3,7 +3,7 @@
 //
 // Run in `app/`: `npm test`.
 
-import { test } from "vitest";
+import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 
 import { useBackend, emitEvent } from "./backend.mjs";
@@ -304,4 +304,60 @@ test("Open read-only on the question opens the dates without writing them", asyn
   assert.ok(calls.some((call) => call.command === "read_only"));
   assert.ok(!calls.some((call) => call.command === "migrate_data"));
   assert.ok(calls.some((call) => call.command === "panel_dates"));
+});
+
+test("Change folder asks about the batch being prepared, and leaves it before the other folder opens", async () => {
+  const calls = useBackend({
+    ...backend(),
+    "plugin:dialog|open": () => "C:/Other",
+    choose_data_folder: (args) => ({ data_folder: args.path, problem: null, read_only: false }),
+    discard_draft: () => null,
+  });
+  const answers = [true, false, true, true];
+  const asked = answerQuestions(() => answers.shift());
+  const shell = new Shell();
+  shell.today = shell.day = "2026-10-07";
+  shell.dataFolder = "C:/Data";
+  await shell.startBatch();
+  shell.files = [{ path: "C:/labels/a.pdf" }];
+  shell.onPlan(read());
+
+  await shell.changeFolder();
+  assert.equal(asked[1], texts.day.askDiscardDraft);
+  assert.deepEqual([shell.dataFolder, shell.screen, shell.draftOpen], ["C:/Data", "new-batch", true], "a no changes nothing");
+
+  await shell.changeFolder();
+  assert.deepEqual([shell.dataFolder, shell.screen, shell.draftOpen, shell.files], ["C:/Other", "day", false, []]);
+  const order = calls.map(({ command }) => command).filter((name) => /discard_draft|choose_data_folder/.test(name));
+  assert.deepEqual(order, ["discard_draft", "choose_data_folder"]);
+});
+
+test("a date that does not open leaves nothing of the date before it on the screen", async () => {
+  useBackend(
+    backend({
+      day_overview: ({ day }) => {
+        if (day === "2026-10-06") throw "2026-10-06 does not open";
+        return overview();
+      },
+    }),
+  );
+  const shell = new Shell();
+  shell.today = shell.day = "2026-10-07";
+  await shell.refreshOverview();
+  shell.savedMessage = "Batch 2 saved";
+  await shell.openDate("2026-10-06");
+  assert.deepEqual([shell.overview, shell.error, shell.savedMessage], [null, "2026-10-06 does not open", null]);
+});
+
+test("a date's answer that comes after another date was opened is dropped", async () => {
+  const answers = {};
+  useBackend(backend({ day_overview: ({ day }) => new Promise((resolve) => (answers[day] = resolve)) }));
+  const shell = new Shell();
+  shell.today = shell.day = "2026-10-07";
+  const [first, second] = [shell.openDate("2026-10-06"), shell.openDate("2026-10-05")];
+  await vi.waitFor(() => assert.ok(answers["2026-10-05"] && answers["2026-10-06"]));
+  answers["2026-10-05"](overview(5));
+  answers["2026-10-06"](overview(6));
+  await Promise.all([first, second]);
+  assert.deepEqual([shell.day, shell.overview.totals.batches], ["2026-10-05", 5]);
 });

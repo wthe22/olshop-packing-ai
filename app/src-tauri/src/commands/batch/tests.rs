@@ -746,3 +746,18 @@ fn a_deleted_pages_csv_stops_every_change_and_fix_writes_what_the_labels_give() 
 }
 
 mod check_data;
+
+#[test]
+fn another_data_folder_takes_no_batch_prepared_in_the_one_before() {
+    let Some((program, state, _guard)) = started("app-batch-other-folder") else {
+        return skipped();
+    };
+    read(&state);
+    use_folder(&state, &program.path().join("data")).unwrap();
+    assert!(state.with_draft(|_| Ok(())).is_ok(), "the folder in use");
+    let other = program.path().join("other");
+    use_folder(&state, &other).unwrap();
+    let error = save_draft(&state, false, &|_| {}).err();
+    assert_eq!(error.as_deref(), Some("No batch is open."));
+    assert!(!other.join(DAY).exists());
+}

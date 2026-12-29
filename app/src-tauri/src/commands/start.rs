@@ -133,6 +133,9 @@ pub(crate) fn use_folder(state: &AppState, dir: &Path) -> Result<FolderChoice, S
     let in_use = state.with_data(|data| Ok(data.dir == dir)).unwrap_or(false);
     let mut problem = None;
     if !in_use {
+        // What was prepared in the folder before is not saved into this one.
+        state.request_cancel();
+        state.clear_draft();
         problem = open_data(state, dir.clone()).err();
         if problem.is_some() {
             state.clear_data();
