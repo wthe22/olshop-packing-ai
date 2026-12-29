@@ -37,8 +37,9 @@ message that makes it.
 
 **Functions.** No line limit: a function is as long as its one job needs. It is too much when it does several
 separately named jobs in sequence, nests deeper than about four levels, or needs banner comments. Split by
-job, not by length. At most **five parameters**; more means a missing type that groups them. A lint
-suppression for "too many arguments" is not allowed.
+job, not by length. At most **five parameters**; more means a missing type that groups them: a small struct
+with named fields, never an unnamed tuple. A lint suppression for "too many arguments" is not
+allowed.
 
 **File size.** A ceiling that starts a split, not a target. Rust: **800 production lines** (the lines before
 the first `#[cfg(test)]`); a Rust test file: **800** lines; a Svelte component (its script and markup; the `<style>` block grows with looks, not
@@ -66,8 +67,8 @@ uses a v0.1 word takes the new one when it is rewritten.
 |---|---|---|
 | One shop owner's named list of shops | `Account` | workspace, namespace, owner |
 | A name an account lists, as a label's sender prints it | `Shop` | sender, store |
-| One date of the data folder, read from the date's three files | `Day` | session, date folder |
-| The date's three files as read, with the seal of `day.toml` | `DateFiles` | journal, state |
+| One date of the data folder, read from the date's files | `Day` | session, date folder |
+| The date's files as read, with the seal of `day.toml` | `DateFiles` | journal, state |
 | A change carried out in its working folder from its `operation.toml`, and saved by the rename of `day.toml` | `begin`, then `commit`; the rename is the switch | transaction, save point, `.partial` |
 | A named list of label groups | `SortRule` | grouping, set |
 | One entry of a sort rule | `LabelGroupRule`; its result in a batch `LabelGroup` | category, pick |
@@ -107,7 +108,7 @@ the code inside is rearranged.*
 - Not tested: a private function, a single field's pass-through, wording or layout.
 - **Coverage is the measure**, used to find gaps and dead code, never to chase a number. `cargo llvm-cov` for
   Rust, `vitest run --coverage` for the front end; the baseline per language is in
-  `tools/baselines/coverage.json` and read in [coverage.md](coverage.md). A step leaves no more untested
+  `tools/baselines/coverage.json` ([testing.md](testing.md#coverage)). A step leaves no more untested
   than before it; dead code goes, tested or not.
 - A later bug gets one high-level scenario that fails before the fix.
 - **Mind the run time.** A test that takes seconds stays only if it catches what nothing faster can, and
@@ -159,4 +160,4 @@ the code inside is rearranged.*
   is the one place an error becomes text, and nothing in `app/src-tauri` branches on a kind of error, so a
   typed error there would have no user. The first branch on a kind of error brings its typed error.
 - The coverage compare fails on a percentage more than 0.1 point lower with more left uncovered than before
-  ([coverage.md](coverage.md)): deleting tested dead code passes.
+  ([testing.md](testing.md#coverage)): deleting tested dead code passes.

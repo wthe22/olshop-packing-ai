@@ -58,32 +58,38 @@ pub(crate) fn differences(
         let Some(again) = pairing.of(order) else {
             continue;
         };
-        let pair = (
-            (order, content(saved, order)),
-            (again, content(read, again)),
-        );
-        found.extend(order_differences(pair, separators).into_iter().map(
-            |(field, saved, label)| Difference {
-                batch,
-                order_id: order.order_id.clone(),
-                field,
-                saved,
-                label,
-            },
-        ));
+        let differ = order_differences(Whole::of(saved, order), Whole::of(read, again), separators);
+        found.extend(differ.into_iter().map(|(field, saved, label)| Difference {
+            batch,
+            order_id: order.order_id.clone(),
+            field,
+            saved,
+            label,
+        }));
     }
     found
 }
 
-/// An order as saved and as read again, each with its content.
-type Pair<'a> = (
-    (&'a SavedOrder, Option<&'a OrderContent>),
-    (&'a SavedOrder, Option<&'a OrderContent>),
-);
+/// An order of a batch, with its content.
+#[derive(Clone, Copy)]
+struct Whole<'a> {
+    order: &'a SavedOrder,
+    content: Option<&'a OrderContent>,
+}
+
+impl<'a> Whole<'a> {
+    fn of(batch: &'a BatchSaved, order: &'a SavedOrder) -> Self {
+        Self {
+            order,
+            content: batch.contents.get(usize::from(order.content)),
+        }
+    }
+}
 
 /// Each field of one order that differs: (field, as saved, as read again).
 fn order_differences(
-    ((order, saved), (again, read)): Pair<'_>,
+    saved: Whole<'_>,
+    read: Whole<'_>,
     separators: &NameSeparators,
 ) -> Vec<(Field, Option<String>, Option<String>)> {
     let mut found = Vec::new();
@@ -93,10 +99,10 @@ fn order_differences(
         }
     };
     for (field, of) in FIELDS {
-        add(field, of(order), of(again));
+        add(field, of(saved.order), of(read.order));
     }
-    if let (Some(saved), Some(read)) = (saved, read) {
-        item_differences((saved, read), separators, &mut add);
+    if let (Some(saved), Some(read)) = (saved.content, read.content) {
+        item_differences(saved, read, separators, &mut add);
     }
     found
 }
@@ -124,14 +130,11 @@ fn text<T: ToString>(value: &Option<T>) -> Option<String> {
     value.as_ref().map(ToString::to_string)
 }
 
-fn content<'a>(batch: &'a BatchSaved, order: &SavedOrder) -> Option<&'a OrderContent> {
-    batch.contents.get(usize::from(order.content))
-}
-
 /// Item by item when both list as many (each list is sorted by name, variant and quantity);
 /// otherwise the two lists whole.
 fn item_differences(
-    (saved, label): (&OrderContent, &OrderContent),
+    saved: &OrderContent,
+    label: &OrderContent,
     separators: &NameSeparators,
     add: &mut impl FnMut(Field, Option<String>, Option<String>),
 ) {
@@ -166,7 +169,7 @@ mod tests {
     use packing_engine::names::NameSeparators;
     use packing_engine::record::{Area, ItemPick, OrderContent, SavedOrder, Weight};
 
-    use super::{Field, order_differences};
+    use super::{Field, Whole, order_differences};
 
     fn order(weight: Weight) -> SavedOrder {
         SavedOrder {
@@ -200,13 +203,19 @@ mod tests {
         }
     }
 
+    fn whole<'a>(order: &'a SavedOrder, content: &'a OrderContent) -> Whole<'a> {
+        let content = Some(content);
+        Whole { order, content }
+    }
+
     #[test]
     fn a_field_and_an_item_that_differ_are_named_with_both_values() {
         let (saved, read) = (order(Weight::NotPrinted), order(Weight::Grams(450)));
         let (one, fixed) = (content(&["Chrome,Yamah a"]), content(&["Chrome,Yamaha"]));
         assert_eq!(
             order_differences(
-                ((&saved, Some(&one)), (&read, Some(&fixed))),
+                whole(&saved, &one),
+                whole(&read, &fixed),
                 &NameSeparators::default()
             ),
             vec![
@@ -220,7 +229,8 @@ mod tests {
         );
         assert!(
             order_differences(
-                ((&saved, Some(&one)), (&saved, Some(&one))),
+                whole(&saved, &one),
+                whole(&saved, &one),
                 &NameSeparators::default()
             )
             .is_empty()
@@ -232,7 +242,8 @@ mod tests {
         let saved = order(Weight::NotPrinted);
         let (one, two) = (content(&["Hitam"]), content(&["Hitam", "Merah"]));
         let found = order_differences(
-            ((&saved, Some(&one)), (&saved, Some(&two))),
+            whole(&saved, &one),
+            whole(&saved, &two),
             &NameSeparators::default(),
         );
         assert_eq!(found.len(), 1);

@@ -7,13 +7,13 @@
 
 use std::collections::BTreeSet;
 
-use crate::facts::{
-    COUNT_W, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, SHARE_W, TEXT_RIGHT, TEXT_X, draw_bar,
-    draw_rule, new_page, share,
-};
 use crate::page::fonts::Font;
 use crate::page::measure::Measure;
 use crate::page::{BOTTOM, Builder, CELL_MARGIN, Cell};
+use crate::section::{
+    COUNT_W, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, SHARE_W, TEXT_RIGHT, TEXT_X, draw_bar,
+    draw_rule, new_page, share,
+};
 use crate::sku::{COLUMN_GAP, SKU_W, draw_sku, sku_lines};
 use crate::summary_view::Pick;
 

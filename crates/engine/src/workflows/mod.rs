@@ -249,8 +249,7 @@ pub struct SortRule {
     pub name: String,
     /// Offered on New batch. A rule that is off is kept, and an amend still reads with it.
     pub enabled: bool,
-    /// The order of the labels of a group without one of its own; the legacy order for a rule the
-    /// file holds none for.
+    /// The order of the labels of a group without one of its own.
     pub label_order: LabelOrder,
     pub groups: Vec<GroupRule>,
 }

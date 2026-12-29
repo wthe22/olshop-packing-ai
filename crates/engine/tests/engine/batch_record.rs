@@ -1,4 +1,4 @@
-//! The `batch_saved` record (records.md) from a plan: the read's findings per order, a label's
+//! The `batch_saved` record (files.md) from a plan: the read's findings per order, a label's
 //! courier problem by its clues, the copies left out as saved earlier, an amend, the distinct
 //! contents in printing order.
 

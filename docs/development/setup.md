@@ -51,8 +51,7 @@ export CARGO_LLVM_COV_TARGET_DIR=C:/Users/wthe22/llvm-cov-target
 
 The instrumented Rust build is about 5 GB, so `CARGO_LLVM_COV_TARGET_DIR` moves it to a drive with
 room (`C:` on this PC, `target/` lives on `D:`). `tools/check-coverage.mjs` uses that folder when the
-variable is set, so it is exported before `bash tools/check.sh --coverage`. The measured numbers and
-what no test reaches are in [coverage.md](coverage.md).
+variable is set, so it is exported before `bash tools/check.sh --coverage`.
 
 ### Build the program folder (portable)
 

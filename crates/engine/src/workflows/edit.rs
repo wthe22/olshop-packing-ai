@@ -3,8 +3,7 @@
 //! edited through `toml_edit`, so the owner's comments stay with their tables and a filter that
 //! was not changed keeps its text exactly; every edit is loaded again before it is returned, so a
 //! file that fails a check is never written. A rule's label order is always written, `[]` for the
-//! read order; a rule the file holds none for prints in the legacy order until Check data writes
-//! it in ([`write_legacy_orders`]).
+//! read order.
 
 use std::fmt;
 use std::str::FromStr;

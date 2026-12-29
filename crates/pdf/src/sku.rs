@@ -1,10 +1,10 @@
 //! An item's Seller SKU in the summary PDFs: a column of its own, in Consolas and smaller than the
 //! row's text, so a code reads apart from the names beside it.
 
-use crate::facts::ROW_H;
 use crate::page::fonts::Font;
 use crate::page::measure::Measure;
 use crate::page::{Builder, CELL_MARGIN, Cell};
+use crate::section::ROW_H;
 
 /// The column's width: 22 characters, the longest SKU seen, stand on one line.
 pub(crate) const SKU_W: f32 = 41.0;

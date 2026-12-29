@@ -21,7 +21,9 @@ use super::shops::answer_shop;
 use super::views::{PlanEdit, PlanView, ReadResult, SaveResultView};
 use super::{amend_start, checked, plan_view, sort_rules_of};
 use crate::commands::day::check::{check_with_labels, fix, migrate_one};
-use crate::commands::day::{Mark, OpenView, mark, output_bytes, overview, ready_to_open, revert};
+use crate::commands::day::{
+    GroupMark, Mark, OpenView, mark, output_bytes, overview, ready_to_open, revert,
+};
 use crate::commands::panel::panel;
 use crate::commands::rules::{
     RuleCardInput, check, new_rule, renamed, rule_card, rules_view, save_card, switched,
@@ -189,10 +191,14 @@ fn sent_printed_amend_and_revert_commit_the_date() {
     let (_program, state, _guard) = started("app-amend");
     read(&state);
     save(&state);
-    let z = (BatchId::new(1), "Z");
-    mark(&state, DAY, z, Mark::Printed, true).unwrap();
+    let z = |mark| GroupMark {
+        batch: BatchId::new(1),
+        group: "Z",
+        mark,
+    };
+    mark(&state, DAY, z(Mark::Printed), true).unwrap();
     assert_eq!(day(&state)["batches"][0]["pdfs"][0]["printed"], true);
-    let sent = |on| mark(&state, DAY, z, Mark::Sent, on);
+    let sent = |on| mark(&state, DAY, z(Mark::Sent), on);
     sent(true).unwrap();
     let time = day(&state)["batches"][0]["pdfs"][0]["sent"].clone();
     assert!(
@@ -252,7 +258,8 @@ fn edit(state: &AppState, edits: &[PlanEdit]) -> Result<PlanView, String> {
             let day = data.open_day(open.date)?;
             Ok(plan_view::plan_view(
                 open,
-                (&day.folder, day.files.day()),
+                &day.folder,
+                day.files.day(),
                 &crate::settings::workflows(state.program())?.1,
             ))
         })
@@ -625,7 +632,8 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
                 let day = data.open_day(open.date)?;
                 Ok(plan_view::plan_view(
                     open,
-                    (&day.folder, day.files.day()),
+                    &day.folder,
+                    day.files.day(),
                     &crate::settings::workflows(state.program())?.1,
                 ))
             })

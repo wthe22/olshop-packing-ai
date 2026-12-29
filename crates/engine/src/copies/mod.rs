@@ -127,8 +127,16 @@ pub struct Copies {
     pub pages: usize,
 }
 
-/// What one page gives before it is placed.
+/// An Order ID, and whether the owner typed it.
+struct Named {
+    order_id: OrderId,
+    given: bool,
+}
+
+/// A page and what it gives before it is placed.
 struct Found<'a> {
+    at: PageAt,
+    page: &'a PageText,
     order_id: Option<OrderId>,
     tracking_id: Option<TrackingId>,
     /// The caption its tracking ID was read after.
@@ -167,6 +175,8 @@ where
             None => (None, None),
         };
         let found = Found {
+            at,
+            page: &page,
             tracking_id,
             caption,
             order_id,
@@ -185,22 +195,23 @@ where
             continue;
         }
         let split_slip = found.slip.is_some()
-            && current.map(|at| &read.copies[at]).is_some_and(|copy| {
-                is_split_slip(
-                    copy,
-                    (input, &page),
-                    (&found.order_id, &found.tracking_id),
-                    &no_slip,
-                )
-            });
+            && current
+                .map(|at| &read.copies[at])
+                .is_some_and(|copy| is_split_slip(copy, &found, &no_slip));
         let label_part = found.tracking_id.is_some()
             || !page.logos.is_empty()
             || !found.area.is_empty()
             || found.sender.is_some();
         if label_part && !split_slip {
-            let order_id = match (&found.order_id, given.order_ids.get(&at)) {
-                (Some(id), _) => (id.clone(), false),
-                (None, Some(id)) => (id.clone(), true),
+            let named = match (&found.order_id, given.order_ids.get(&at)) {
+                (Some(id), _) => Named {
+                    order_id: id.clone(),
+                    given: false,
+                },
+                (None, Some(id)) => Named {
+                    order_id: id.clone(),
+                    given: true,
+                },
                 (None, None) => {
                     read.left_out.push(LeftOutPage {
                         at,
@@ -214,7 +225,7 @@ where
             if found.slip.is_none() {
                 no_slip.push((input, index));
             }
-            let copy = start_copy((workflows, given), (at, &page), order_id, found, &mut read);
+            let copy = start_copy(workflows, given, named, found, &mut read);
             read.copies.push(copy);
             current = Some(read.copies.len() - 1);
             continue;
@@ -268,19 +279,20 @@ where
 
 /// The copy a label page starts, its unseen logo noted for the owner's question.
 fn start_copy(
-    (workflows, given): (&Workflows, &Given),
-    (at, page): (PageAt, &PageText),
-    (order_id, order_id_given): (OrderId, bool),
+    workflows: &Workflows,
+    given: &Given,
+    named: Named,
     found: Found<'_>,
     read: &mut Copies,
 ) -> Copy {
+    let (at, page) = (found.at, found.page);
     // A captioned label's header images are the buying channel's strips: its caption names the
     // courier, and a strip named as a courier would unname every such label.
     let unknown = match found.caption {
         None => unknown_images(workflows, page),
         Some(_) => Vec::new(),
     };
-    note_unseen(&mut read.unseen_logos, &unknown, &order_id);
+    note_unseen(&mut read.unseen_logos, &unknown, &named.order_id);
     let read_id = found.tracking_id;
     let given_id = given.tracking_ids.get(&at).filter(|_| read_id.is_none());
     let read_named = read_id.as_ref().map(|id| (id, found.caption));
@@ -292,7 +304,7 @@ fn start_copy(
         None => doubt_of(workflows, page, tracking_id.as_ref()),
     };
     Copy {
-        order_id,
+        order_id: named.order_id,
         input: at.input,
         page_start: at.page,
         page_end: at.page,
@@ -314,7 +326,7 @@ fn start_copy(
         sender: found.sender,
         account: None,
         given: GivenFields {
-            order_id: order_id_given,
+            order_id: named.given,
             tracking_id: given_id.is_some(),
             courier: given_courier.is_some(),
         },
@@ -336,19 +348,14 @@ fn is_packing_list(page: &PageText, marks: &[String]) -> bool {
 /// The slip half of a split label: a page right after a label page that had no slip, in the same
 /// input, with the same Order ID, no header image and no tracking ID but the label's. It prints the
 /// tracking ID beside the slip, so it would otherwise start a second copy of the order.
-fn is_split_slip(
-    copy: &Copy,
-    (input, page): (usize, &crate::text::PageText),
-    (order_id, tracking_id): (&Option<OrderId>, &Option<TrackingId>),
-    no_slip: &[(usize, usize)],
-) -> bool {
+fn is_split_slip(copy: &Copy, found: &Found<'_>, no_slip: &[(usize, usize)]) -> bool {
     let label_page = (copy.input, usize::from(copy.page_start) - 1);
-    copy.input == input
+    copy.input == found.at.input
         && copy.page_end == copy.page_start
         && no_slip.last() == Some(&label_page)
-        && page.logos.is_empty()
-        && order_id.as_ref() == Some(&copy.order_id)
-        && (tracking_id.is_none() || *tracking_id == copy.tracking_id)
+        && found.page.logos.is_empty()
+        && found.order_id.as_ref() == Some(&copy.order_id)
+        && (found.tracking_id.is_none() || found.tracking_id == copy.tracking_id)
 }
 
 /// What the clues of a page that names no courier point to: with no tracking ID no form is fitted,

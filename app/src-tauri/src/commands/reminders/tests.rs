@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use testkit::{TempDir, input_sha};
 
 use super::*;
-use crate::commands::day::{Mark, mark, overview, revert};
+use crate::commands::day::{GroupMark, Mark, mark, overview, revert};
 use crate::commands::start::{start_information, use_folder};
 use crate::{READ_ONLY, settings, testing};
 
@@ -112,8 +112,11 @@ fn an_order_added_is_looked_for_and_named_with_its_group_and_page() {
     mark(
         &state,
         "2026-10-07",
-        (BatchId::FIRST, "A"),
-        Mark::Printed,
+        GroupMark {
+            batch: BatchId::FIRST,
+            group: "A",
+            mark: Mark::Printed,
+        },
         true,
     )
     .unwrap();

@@ -1,7 +1,7 @@
 //! The tokenizer of a condition text: words, quoted strings, operators and parentheses, each
 //! with its line and column for the error messages.
 
-use super::error::RulesError;
+use super::error::FilterError;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum TokenKind {
@@ -43,7 +43,7 @@ impl Cursor {
 }
 
 /// A `"…"` literal, read from its opening quote.
-fn scan_string(chars: &[char], cursor: &mut Cursor) -> Result<Token, RulesError> {
+fn scan_string(chars: &[char], cursor: &mut Cursor) -> Result<Token, FilterError> {
     let (start_line, start_col) = (cursor.line, cursor.col);
     cursor.advance(chars, 1); // opening quote
     let mut value = String::new();
@@ -65,9 +65,11 @@ fn scan_string(chars: &[char], cursor: &mut Cursor) -> Result<Token, RulesError>
                 } else if e == '\\' {
                     value.push('\\');
                 } else {
-                    return Err(RulesError::new(format!(
-                        "line {esc_line}, col {esc_col}: bad escape sequence \"\\{e}\""
-                    )));
+                    return Err(FilterError::at(
+                        esc_line,
+                        esc_col,
+                        format!("bad escape sequence \"\\{e}\""),
+                    ));
                 }
                 cursor.advance(chars, 1);
             }
@@ -77,9 +79,11 @@ fn scan_string(chars: &[char], cursor: &mut Cursor) -> Result<Token, RulesError>
         cursor.advance(chars, 1);
     }
     if !closed {
-        return Err(RulesError::new(format!(
-            "line {start_line}, col {start_col}: unterminated string"
-        )));
+        return Err(FilterError::at(
+            start_line,
+            start_col,
+            "unterminated string",
+        ));
     }
     Ok(Token {
         kind: TokenKind::Str,
@@ -112,7 +116,7 @@ fn scan_operator(chars: &[char], cursor: &mut Cursor) -> Token {
     token
 }
 
-pub(super) fn tokenize(text: &str) -> Result<Vec<Token>, RulesError> {
+pub(super) fn tokenize(text: &str) -> Result<Vec<Token>, FilterError> {
     let chars: Vec<char> = text.chars().collect();
     let mut cursor = Cursor {
         i: 0,

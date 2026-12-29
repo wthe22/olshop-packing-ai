@@ -12,7 +12,7 @@ use packing_engine::names::Names;
 use packing_engine::record::{AccountCount, OrderContent};
 
 use crate::day_summary::content::{ContentTally, content_rows, contents_part};
-use crate::facts::{Row, Section, count};
+use crate::section::{Row, Section, count};
 use crate::summary_pdf::content::{
     CourierTally, PickItem, PickTally, account_rows, courier_tally_rows, pick_lines,
 };

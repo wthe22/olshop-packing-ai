@@ -104,7 +104,7 @@ fn every_case_parses_prints_and_matches_as_written() {
         match case {
             Case::Refused { text, error } => {
                 let refused = parse_filter(&text).expect_err(&text);
-                assert_eq!(refused.message, error, "{text:?}");
+                assert_eq!(refused.to_string(), error, "{text:?}");
             }
             Case::Read {
                 text,

@@ -76,8 +76,8 @@ pub struct InputPdf {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LabelSortRule {
     pub name: String,
-    /// The order of the labels of a group without one of its own. None: saved before v0.10 with
-    /// none, which prints in the legacy order until Check data writes it in.
+    /// The order of the labels of a group without one of its own. None: saved before v0.10,
+    /// which prints in the legacy order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label_order: Option<LabelOrder>,
     pub label_groups: Vec<LabelGroupRule>,
@@ -331,7 +331,7 @@ pub struct Finding {
     pub text: String,
 }
 
-/// What a finding is about (`slip_total_differs`, `courier_unknown`, `page_doubled`): the reader
+/// What a finding is about (`courier_unknown`): the reader
 /// and the verifier name their own.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]

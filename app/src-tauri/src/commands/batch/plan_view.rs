@@ -21,13 +21,14 @@ pub(super) fn plan_now(
 ) -> Result<PlanView, String> {
     state.with_data(|data| {
         let day = data.open_day(open.date)?;
-        Ok(plan_view(open, (&day.folder, day.files.day()), workflows))
+        Ok(plan_view(open, &day.folder, day.files.day(), workflows))
     })
 }
 
 pub(super) fn plan_view(
     open: &OpenDraft,
-    (folder, day): (&DateFolder, &Day),
+    folder: &DateFolder,
+    day: &Day,
     workflows: &Workflows,
 ) -> PlanView {
     let draft = &open.draft;

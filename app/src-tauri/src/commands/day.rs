@@ -65,18 +65,25 @@ pub(crate) enum Mark {
     Sent,
 }
 
+/// One mark of one group PDF.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct GroupMark<'a> {
+    pub(crate) batch: BatchId,
+    pub(crate) group: &'a str,
+    pub(crate) mark: Mark,
+}
+
 pub(crate) fn mark(
     state: &AppState,
     day: &str,
-    (batch, group): (BatchId, &str),
-    mark: Mark,
+    of: GroupMark<'_>,
     on: bool,
 ) -> Result<Vec<String>, String> {
     let date = date_of(day)?;
     state.write_day(date, |open| {
-        match mark {
-            Mark::Printed => packing_batch::set_printed(&mut open.files, batch, group, on),
-            Mark::Sent => packing_batch::set_sent(&mut open.files, batch, group, on),
+        match of.mark {
+            Mark::Printed => packing_batch::set_printed(&mut open.files, of.batch, of.group, on),
+            Mark::Sent => packing_batch::set_sent(&mut open.files, of.batch, of.group, on),
         }
         .map(|after| after_save(&after))
         .map_err(|error| error.to_string())
@@ -219,7 +226,12 @@ pub async fn set_printed(
     printed: bool,
 ) -> Result<Vec<String>, String> {
     in_background(app, "the Printed task", move |_, state| {
-        mark(state, &day, (batch, &group), Mark::Printed, printed)
+        let of = GroupMark {
+            batch,
+            group: &group,
+            mark: Mark::Printed,
+        };
+        mark(state, &day, of, printed)
     })
     .await
 }
@@ -282,7 +294,12 @@ pub async fn set_sent(
     sent: bool,
 ) -> Result<Vec<String>, String> {
     in_background(app, "the Sent task", move |_, state| {
-        mark(state, &day, (batch, &group), Mark::Sent, sent)
+        let of = GroupMark {
+            batch,
+            group: &group,
+            mark: Mark::Sent,
+        };
+        mark(state, &day, of, sent)
     })
     .await
 }

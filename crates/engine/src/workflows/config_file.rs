@@ -254,7 +254,7 @@ impl File<'_> {
         let text = raw.get_ref();
         let start = content_start(self.text, raw.span());
         let condition = parse_filter(text).map_err(|error| {
-            let (line, col, message) = split_position(&error.message);
+            let (line, col) = error.at.unwrap_or((1, 1));
             let (base_line, base_col) = position(self.text, start);
             let (line, col) = if line == 1 {
                 (base_line, base_col + col - 1)
@@ -265,7 +265,7 @@ impl File<'_> {
                 file: self.name,
                 line,
                 col,
-                message: message.to_string(),
+                message: error.message,
             }
         })?;
         let unknown = courier_equals(&condition).into_iter().find(|value| {
@@ -311,14 +311,4 @@ fn content_start(text: &str, span: Range<usize>) -> usize {
     } else {
         span.start + 1
     }
-}
-
-/// `line L, col C: message` of a filter error, as its three parts.
-fn split_position(message: &str) -> (usize, usize, &str) {
-    let parsed = message.strip_prefix("line ").and_then(|rest| {
-        let (line, rest) = rest.split_once(", col ")?;
-        let (col, text) = rest.split_once(": ")?;
-        Some((line.parse().ok()?, col.parse().ok()?, text))
-    });
-    parsed.unwrap_or((1, 1, message))
 }

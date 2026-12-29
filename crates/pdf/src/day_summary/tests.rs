@@ -10,7 +10,7 @@ use testkit::{TempDir, batch, vendor_dir};
 
 use super::content::{contents_counts, header_counts, order_contents, parts, picks};
 use super::{DayBatch, DayFacts, day_summary_view};
-use crate::facts::{Row, Section};
+use crate::section::{Row, Section};
 use crate::summary_pdf::content::{ContentRow, ItemLine};
 use crate::summary_pdf::tests::printed;
 use crate::summary_pdf::write_view;

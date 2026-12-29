@@ -10,7 +10,7 @@ use packing_engine::record::{BatchSaved, OrderContent};
 use super::{DayBatch, DayFacts};
 use packing_engine::record::account_counts;
 
-use crate::facts::{Row, Section, count};
+use crate::section::{Row, Section, count};
 use crate::summary_pdf::content::{
     ContentRow, ItemLine, account_rows, batch_inputs, counts as batch_counts, courier_rows,
     group_sections, picks as batch_picks,

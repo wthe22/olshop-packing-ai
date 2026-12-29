@@ -2,7 +2,7 @@ use std::fmt;
 
 use jiff::civil::Date;
 use packing_engine::repeats::ChoiceError;
-use packing_engine::rules::RulesError;
+use packing_engine::rules::FilterError;
 use packing_engine::sorting::FileNameError;
 use packing_pdf::PdfError;
 use packing_store::StoreError;
@@ -32,7 +32,7 @@ pub enum BatchError {
     /// and the draft's orders would differ.
     DateChanged,
     /// A filter of the sort rule an amend takes from the batch's record does not parse.
-    Rule(RulesError),
+    Rule(FilterError),
     /// An input Check data or the migration reads is missing.
     InputChanged {
         file: String,

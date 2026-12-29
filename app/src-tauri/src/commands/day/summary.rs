@@ -16,13 +16,11 @@ use super::date_of;
 use crate::commands::in_background;
 use crate::{APP_VERSION, AppState, settings};
 
-/// The summary of `batch`, or of the date when none, of all accounts or of `account`, its picks and
-/// order contents in `order`.
+/// The summary chosen, as the screen shows it.
 pub(crate) fn summary_of(
     state: &AppState,
     day: &str,
-    (batch, account): (Option<BatchId>, Option<&str>),
-    order: SummaryOrder,
+    summary: &SummaryChoice,
 ) -> Result<SummaryView, String> {
     let date = date_of(day)?;
     let (_, workflows) = settings::workflows(state.program())?;
@@ -30,12 +28,12 @@ pub(crate) fn summary_of(
         let day = data.open_day(date)?.files.day();
         summary_parts(&SummaryRequest {
             day,
-            batch,
-            account,
+            batch: summary.batch,
+            account: summary.account.as_deref(),
             names: workflows.names(),
             accounts: &workflows.accounts,
             app: APP_VERSION,
-            order,
+            order: summary.order,
         })
         .map_err(|error| error.to_string())
     })
@@ -46,8 +44,7 @@ pub(crate) fn summary_of(
 pub(crate) fn save_pdf(
     state: &AppState,
     day: &str,
-    (batch, account): (Option<BatchId>, Option<&str>),
-    order: SummaryOrder,
+    summary: &SummaryChoice,
     target: &Path,
 ) -> Result<Vec<String>, String> {
     let date = date_of(day)?;
@@ -56,12 +53,12 @@ pub(crate) fn save_pdf(
         let open = data.open_day(date)?;
         let request = SummaryRequest {
             day: open.files.day(),
-            batch,
-            account,
+            batch: summary.batch,
+            account: summary.account.as_deref(),
             names: workflows.names(),
             accounts: &workflows.accounts,
             app: APP_VERSION,
-            order,
+            order: summary.order,
         };
         let outcome = state
             .with_worker(|worker| save_summary(worker, open.folder.dir(), &request, target))?
@@ -79,9 +76,9 @@ pub(crate) fn save_pdf(
 /// in `order`.
 #[derive(Debug, Deserialize)]
 pub struct SummaryChoice {
-    batch: Option<BatchId>,
-    account: Option<String>,
-    order: SummaryOrder,
+    pub(crate) batch: Option<BatchId>,
+    pub(crate) account: Option<String>,
+    pub(crate) order: SummaryOrder,
 }
 
 /// **Summary** and **Day summary**: the summary to show, read on its own thread.
@@ -92,12 +89,7 @@ pub async fn summary_view(
     summary: SummaryChoice,
 ) -> Result<SummaryView, String> {
     in_background(app, "the summary task", move |_, state| {
-        let SummaryChoice {
-            batch,
-            account,
-            order,
-        } = summary;
-        summary_of(state, &day, (batch, account.as_deref()), order)
+        summary_of(state, &day, &summary)
     })
     .await
 }
@@ -112,12 +104,7 @@ pub async fn save_summary_pdf(
     path: PathBuf,
 ) -> Result<Vec<String>, String> {
     in_background(app, "the summary task", move |_, state| {
-        let SummaryChoice {
-            batch,
-            account,
-            order,
-        } = summary;
-        save_pdf(state, &day, (batch, account.as_deref()), order, &path)
+        save_pdf(state, &day, &summary, &path)
     })
     .await
 }

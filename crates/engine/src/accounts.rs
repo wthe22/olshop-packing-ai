@@ -1,4 +1,4 @@
-//! Accounts (accounts.md): the owner's groups of shops, as `packing-settings.toml` lists them, the
+//! Accounts (accounts.md): the owner's groups of shops, as `config.toml` lists them, the
 //! rules for their names, and the account an order's label belongs to.
 
 use std::fmt;
@@ -17,7 +17,7 @@ pub const SHOP_LIMIT: usize = 80;
 /// The account of an order whose shop no account lists; no account may take its name.
 pub const NO_ACCOUNT: &str = "No account";
 
-/// One account of `packing-settings.toml`: a name and the shop names its labels are sent by.
+/// One account of `config.toml`: a name and the shop names its labels are sent by.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Account {
     pub name: String,

@@ -1,5 +1,5 @@
 //! What a read found, for the owner to check the chosen files on the Plan screen before saving
-//! (plan.md): the batch's shops, and each input PDF with its pages, its orders and their
+//! (03-plan.md): the batch's shops, and each input PDF with its pages, its orders and their
 //! shops.
 
 use std::collections::BTreeSet;

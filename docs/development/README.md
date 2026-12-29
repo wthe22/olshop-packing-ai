@@ -13,9 +13,7 @@ What to build is in [../software-design/](../software-design/README.md); what th
 | [ui-rules.md](ui-rules.md) | How to build a screen, a dialog or a text: the shared parts, the words, the sizes, a slow PC. Binding for every change the owner sees |
 | [schema-rules.md](schema-rules.md) | How to design or change stored data: three reviews, what is asked first, what a draft must hold, the reviewer. Binding for every change to a stored file or field |
 | [ui-log.md](ui-log.md) | How many of the owner's looks each screen took, why, and the designs tried and dropped. Read a screen's entry before changing it |
-| [testing.md](testing.md) | The test levels of the app, the shared test code and the commands that run them |
-| [crate-tests.md](crate-tests.md) | The test levels of the crates: what each covers and expects |
-| [coverage.md](coverage.md) | Test coverage per language and where no test reaches, and the floor the gate holds |
+| [testing.md](testing.md) | How to run the tests, the shared test code, the samples, the coverage floor |
 | [plan/](plan/README.md) | Only the unfinished work: status, next step, the reading list for a new session, one file per task |
 
 ## Start of every session

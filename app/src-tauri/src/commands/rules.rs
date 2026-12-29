@@ -220,16 +220,22 @@ fn edit_config(
     state.write_data(|_, _| settings::change_config(state.program(), edit))
 }
 
-/// Edit the file and let the open draft's plan follow it. `renamed` is a rule's old and new name.
+/// A rule given another name.
+struct Renamed<'a> {
+    old: &'a str,
+    new: &'a str,
+}
+
+/// Edit the file and let the open draft's plan follow it.
 fn write(
     state: &AppState,
-    renamed: Option<(&str, &str)>,
+    renamed: Option<Renamed<'_>>,
     edit: impl FnOnce(&str, &str) -> Edited,
 ) -> Result<(), String> {
     let (before, after) = edit_config(state, edit)?;
     let _ = state.with_draft(|open| {
         let was = before.sort_rule(&open.draft.rule_name).cloned();
-        if let Some((old, new)) = renamed
+        if let Some(Renamed { old, new }) = renamed
             && open.draft.rule_name == old
         {
             open.draft.rule_name = new.to_string();
@@ -353,9 +359,14 @@ pub fn rule_rename(state: State<'_, AppState>, rule: String, name: String) -> Re
 }
 
 pub(crate) fn renamed(state: &AppState, rule: &str, name: &str) -> Result<(), String> {
-    write(state, Some((rule, name)), |parser, text| {
-        rename_rule(parser, text, rule, name).map_err(|e| e.to_string())
-    })
+    write(
+        state,
+        Some(Renamed {
+            old: rule,
+            new: name,
+        }),
+        |parser, text| rename_rule(parser, text, rule, name).map_err(|e| e.to_string()),
+    )
 }
 
 /// The rule's switch: offered on New batch or not; the only rule that is on stays on. Nothing a
@@ -372,7 +383,7 @@ pub(crate) fn switched(state: &AppState, rule: &str, enabled: bool) -> Result<()
     .map(|_| ())
 }
 
-/// **Delete rule**; the last rule, and the only one that is on, cannot be deleted.
+/// Delete a sort rule; the last rule, and the only one that is on, cannot be deleted.
 #[tauri::command(async)]
 pub fn rule_delete(state: State<'_, AppState>, rule: String) -> Result<(), String> {
     write(&state, None, |parser, text| {

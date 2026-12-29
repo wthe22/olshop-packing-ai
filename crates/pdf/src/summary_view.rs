@@ -5,7 +5,7 @@ use jiff::civil::Date;
 use packing_engine::ids::BatchId;
 use serde::Serialize;
 
-pub use crate::facts::{Count, Row, Section};
+pub use crate::section::{Count, Row, Section};
 pub use crate::summary_pdf::content::{ContentRow, ItemLine};
 
 /// The pick part's heading.
@@ -47,7 +47,7 @@ pub enum Part {
     /// order of its own labels. The PDF draws it as facts, the order under its bar.
     Rule {
         heading: String,
-        /// `Labels: Legacy order`: the order of the groups without one of their own.
+        /// `Labels: Ship by A to Z`: the order of the groups without one of their own.
         label_order: String,
         groups: Vec<RuleGroup>,
     },
@@ -65,7 +65,7 @@ pub enum Part {
     Contents {
         heading: String,
         right: String,
-        /// The line under a batch's group bar: the order of its labels, `Labels: Legacy order`;
+        /// The line under a batch's group bar: the order of its labels, `Labels: Ship by A to Z`;
         /// none for the contents of a date or of several.
         label_order: Option<String>,
         rows: Vec<ContentRow>,

@@ -74,7 +74,7 @@ pub(super) fn read_into_draft(
         day.not_archived()?;
         Ok(day.copied())
     })?;
-    let (rule, record) = rule_of(&reading, (&folder, &day), &workflows)?;
+    let (rule, record) = rule_of(&reading, &folder, &day, &workflows)?;
     let skipped = (stood.as_ref()).map_or_else(Vec::new, |open| open.skipped_logos.clone());
 
     let (progress, received) = mpsc::channel::<Progress>();
@@ -91,7 +91,7 @@ pub(super) fn read_into_draft(
         let files = checked.readable;
         let mut early = |draft: &Draft| {
             let open = opened(reading.date, draft.clone(), HashMap::new(), skipped.clone());
-            on_early(read_result(&open, (&folder, &day), &workflows));
+            on_early(read_result(&open, &folder, &day, &workflows));
         };
         let (first, earlier, choices) = first_of(&files, &reading.first, stood.as_ref());
         let mut draft = read_draft_first(
@@ -136,7 +136,8 @@ pub(super) fn read_into_draft(
 /// The sort rule a read uses, and the batch as it was saved when an amend redoes it.
 fn rule_of(
     reading: &Reading,
-    (folder, day): (&DateFolder, &Day),
+    folder: &DateFolder,
+    day: &Day,
     workflows: &Workflows,
 ) -> Result<(SortRule, Option<BatchSaved>), String> {
     let Some(batch) = reading.redo else {
@@ -221,7 +222,7 @@ pub(super) fn read_now(
 ) -> Result<ReadResult, String> {
     state.with_data(|data| {
         let day = data.open_day(open.date)?;
-        Ok(read_result(open, (&day.folder, day.files.day()), workflows))
+        Ok(read_result(open, &day.folder, day.files.day(), workflows))
     })
 }
 
@@ -229,7 +230,8 @@ pub(super) fn read_now(
 /// couriers and shops still to ask about and the plan.
 pub(super) fn read_result(
     open: &OpenDraft,
-    day: (&DateFolder, &Day),
+    folder: &DateFolder,
+    day: &Day,
     workflows: &Workflows,
 ) -> ReadResult {
     let draft = &open.draft;
@@ -260,6 +262,6 @@ pub(super) fn read_result(
         shops: shop_prompt(draft),
         repeats: repeats_view(draft, &workflows.couriers),
         earlier: earlier_views(open),
-        plan: plan_view(open, day, workflows),
+        plan: plan_view(open, folder, day, workflows),
     }
 }

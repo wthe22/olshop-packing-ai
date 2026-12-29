@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Condition, IS_EMPTY, NumberOp, RulesError, TextOp, format_condition, parse_filter};
+use super::{Condition, FilterError, IS_EMPTY, NumberOp, TextOp, format_condition, parse_filter};
 
 /// A group's kind: **All of these** (`and`) or **Any of these** (`or`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -139,7 +139,7 @@ fn to_node(cond: &Condition) -> Node {
 }
 
 /// Parse a filter and show it as boxes.
-pub fn filter_to_tree(text: &str) -> Result<Tree, RulesError> {
+pub fn filter_to_tree(text: &str) -> Result<Tree, FilterError> {
     Ok(tree_of(&parse_filter(text)?))
 }
 
@@ -160,9 +160,9 @@ fn tree_of(condition: &Condition) -> Tree {
 /// with a single child is that child, not a one-element `and`/`or`: the printer would wrap a
 /// one-element `and`/`or` in parentheses under a `not` (`not not a` must stay `not not a`, not
 /// `not (not a)`).
-fn group_condition(group: &Group) -> Result<Condition, RulesError> {
+fn group_condition(group: &Group) -> Result<Condition, FilterError> {
     if group.children.is_empty() {
-        return Err(RulesError::new("this group is empty"));
+        return Err(FilterError::new("this group is empty"));
     }
     let mut operands = Vec::with_capacity(group.children.len());
     for child in &group.children {
@@ -183,7 +183,7 @@ fn group_condition(group: &Group) -> Result<Condition, RulesError> {
     })
 }
 
-fn node_condition(node: &Node) -> Result<Condition, RulesError> {
+fn node_condition(node: &Node) -> Result<Condition, FilterError> {
     match node {
         Node::Group(group) => group_condition(group),
         Node::Row(row) => {
@@ -197,12 +197,12 @@ fn node_condition(node: &Node) -> Result<Condition, RulesError> {
     }
 }
 
-fn row_condition(row: &Row) -> Result<Condition, RulesError> {
+fn row_condition(row: &Row) -> Result<Condition, FilterError> {
     let field = row.field.trim().to_lowercase();
     match &row.value {
         RowValue::Text(value) => {
             let op = TextOp::parse(&row.operator.trim().to_lowercase()).ok_or_else(|| {
-                RulesError::new(format!(
+                FilterError::new(format!(
                     "unknown text operator \"{}\" for \"{field}\"",
                     row.operator
                 ))
@@ -216,7 +216,7 @@ fn row_condition(row: &Row) -> Result<Condition, RulesError> {
         RowValue::NoValue if row.operator.trim().eq_ignore_ascii_case(IS_EMPTY) => {
             Ok(Condition::Empty { field })
         }
-        RowValue::NoValue => Err(RulesError::new(format!(
+        RowValue::NoValue => Err(FilterError::new(format!(
             "the operator \"{}\" of \"{field}\" needs a value",
             row.operator
         ))),
@@ -239,9 +239,9 @@ fn row_condition(row: &Row) -> Result<Condition, RulesError> {
     }
 }
 
-fn number_op(row: &Row, field: &str) -> Result<NumberOp, RulesError> {
+fn number_op(row: &Row, field: &str) -> Result<NumberOp, FilterError> {
     NumberOp::parse(row.operator.trim()).ok_or_else(|| {
-        RulesError::new(format!(
+        FilterError::new(format!(
             "unknown number operator \"{}\" for \"{field}\"",
             row.operator
         ))
@@ -249,7 +249,7 @@ fn number_op(row: &Row, field: &str) -> Result<NumberOp, RulesError> {
 }
 
 /// Show boxes as filter text, checked by the filter grammar.
-pub fn tree_to_filter(tree: &Tree) -> Result<String, RulesError> {
+pub fn tree_to_filter(tree: &Tree) -> Result<String, FilterError> {
     let condition = group_condition(&tree.root)?;
     let text = format_condition(&condition);
     parse_filter(&text)?;

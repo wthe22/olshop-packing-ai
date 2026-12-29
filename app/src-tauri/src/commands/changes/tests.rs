@@ -12,7 +12,7 @@ use packing_store::DataLock;
 use testkit::{TempDir, batch};
 
 use super::*;
-use crate::commands::day::{Mark, mark, overview};
+use crate::commands::day::{GroupMark, Mark, mark, overview};
 use crate::commands::panel::panel;
 use crate::commands::start::{start_information, use_folder};
 use crate::testing;
@@ -58,7 +58,17 @@ fn save_batch(state: &AppState) {
 }
 
 fn printed(state: &AppState) -> Result<(), String> {
-    mark(state, DAY, (BatchId::new(1), "A"), Mark::Printed, true).map(drop)
+    mark(
+        state,
+        DAY,
+        GroupMark {
+            batch: BatchId::new(1),
+            group: "A",
+            mark: Mark::Printed,
+        },
+        true,
+    )
+    .map(drop)
 }
 
 fn batches(state: &AppState) -> usize {

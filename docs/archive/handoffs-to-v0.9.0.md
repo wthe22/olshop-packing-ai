@@ -252,7 +252,7 @@ release (2026-12-10): each build's handoff, what the owner was to try. Supersede
   another session's unfinished PDF viewer, so the alpha.6 build carries it; no migration. What changed: the front-end tests run in vitest, and the
   Day, Plan, Sort rules and Settings screens are tested drawn and pressed (`app/tests/<Screen>.test.mjs`);
   the coverage gate measures the front end with vitest over every `.ts` and `.svelte` file, a new floor
-  ([coverage.md](../development/coverage.md)); `bash tools/check.sh` before a commit checks the crates the changes
+  ([coverage.md](../development/testing.md#coverage)); `bash tools/check.sh` before a commit checks the crates the changes
   touch and those that use them, and the front end when it changed, and `bash tools/check.sh --coverage`
   runs everything before each build ([code-rules.md](../development/code-rules.md), *The checks*); `AGENTS.md` holds
   the hard rules and a table of the guides, the rest moved into them. Nothing to try on the screens.

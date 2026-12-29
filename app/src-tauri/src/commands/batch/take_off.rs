@@ -1,4 +1,4 @@
-//! × on a file of the read (new-batch.md, *A change of the list*): the file taken out of the open
+//! × on a file of the read (new-batch.md, *After the read*): the file taken out of the open
 //! draft, its pages, the values given on them and the copies picked in it with it, and the batch
 //! worked out again from the pages already read. No file is read again.
 

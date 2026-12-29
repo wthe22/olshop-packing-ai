@@ -38,7 +38,7 @@ test("the data folder: the start prompt, the program folder and a change", async
   assert.equal(shell.busy, false, "a dismissed dialog leaves nothing busy");
   assert.equal(calls.some((call) => call.command === "choose_data_folder"), false, "a dismissed dialog chooses nothing");
 
-  // *Use the program's folder*: the folder is taken, the day and About load.
+  // The program's folder used: the folder is taken, the day and About load.
   await shell.useProgramFolder();
   assert.equal(shell.dataFolder, "C:/Packing");
   assert.equal(shell.needsFolder, false);
@@ -212,7 +212,7 @@ test("a command that fails while loading shows the error and still opens the day
   assert.equal(partial.overview, null);
   assert.equal(partial.error, "pdfium is missing", "the last failure is the one shown");
 
-  // *Use the program's folder* failing leaves the start prompt as it was.
+  // A program's folder that cannot be used leaves the start prompt as it was.
   const stuck = new Shell();
   useBackend({
     ...backend(),

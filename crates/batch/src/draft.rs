@@ -36,7 +36,7 @@ pub struct ReadRequest<'a> {
     pub workflows: &'a Workflows,
     pub rule: &'a SortRule,
     pub day: &'a Day,
-    /// The accounts of `packing-settings.toml`, which name each label's account.
+    /// The accounts of `config.toml`, which name each label's account.
     pub accounts: &'a [Account],
     /// The batch an amend redoes: its own orders are not saved earlier.
     pub redo: Option<BatchId>,

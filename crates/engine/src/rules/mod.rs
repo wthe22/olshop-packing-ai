@@ -9,7 +9,7 @@ mod tokenizer;
 mod tree;
 
 pub use condition::{Condition, IS_EMPTY, NumberOp, TextOp};
-pub use error::RulesError;
+pub use error::FilterError;
 pub use evaluate::{FilterFields, FilterLine, evaluate_filter};
 pub use parser::parse_filter;
 pub use printer::format_condition;

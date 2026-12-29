@@ -102,7 +102,6 @@ fn cmp_asc(a: f64, b: f64) -> Ordering {
 
 /// The slip table of one page, or `None` when the page carries no slip header. `captioned`: the
 /// page's tracking ID was read after a caption (an instant-service label).
-/// Mirrors `slip.Slip` / `slip._slip`.
 pub fn read_slip(page: &PageText, captioned: bool) -> Option<Slip> {
     let runs = &page.runs;
     let (header_y, columns, header) = find_header(runs, page.width)?;
@@ -114,7 +113,7 @@ pub fn read_slip(page: &PageText, captioned: bool) -> Option<Slip> {
     let table_end = table_end(runs, header_y);
     let rows = rows(runs, &columns, header_y, table_end);
     let lower_bound = table_end.unwrap_or(f64::NEG_INFINITY);
-    let lines = cells(runs, &columns, &rows, (lower_bound, wrap))
+    let lines = cells(runs, &columns, &rows, lower_bound, wrap)
         .into_iter()
         .map(|(cells, quantity)| slip_line(&columns, &cells, quantity))
         .collect();
@@ -125,9 +124,19 @@ pub fn read_slip(page: &PageText, captioned: bool) -> Option<Slip> {
     })
 }
 
-/// A slip column: its role, its left edge (the header word's x - `COLUMN_TOLERANCE`) and its
-/// right edge (the next column's word x, the page width after the last).
-type Column = (ColumnRole, f64, f64);
+struct Column {
+    role: ColumnRole,
+    /// The header word's x less `COLUMN_TOLERANCE`.
+    left: f64,
+    /// The next column's word x, the page width after the last.
+    right: f64,
+}
+
+/// A row of the table, at the height of its Qty value.
+struct Row {
+    y: f64,
+    quantity: i64,
+}
 
 /// The header line's y, its columns and the header found: the first line that holds one of the
 /// slip headers.
@@ -183,7 +192,11 @@ fn columns_of(
     let mut columns = Vec::with_capacity(xs.len());
     for (index, (_, role)) in header.words.iter().enumerate() {
         let right = xs.get(index + 1).copied().unwrap_or(page_width);
-        columns.push((*role, xs[index] - COLUMN_TOLERANCE, right));
+        columns.push(Column {
+            role: *role,
+            left: xs[index] - COLUMN_TOLERANCE,
+            right,
+        });
     }
     Some(columns)
 }
@@ -272,21 +285,15 @@ fn qty_total(runs: &[Run]) -> Option<i64> {
         .and_then(|other| other.text.parse::<i64>().ok())
 }
 
-/// (y, quantity) per row, top first; a row starts at each Qty value.
-fn rows(
-    runs: &[Run],
-    columns: &[Column],
-    header_y: f64,
-    table_end: Option<f64>,
-) -> Vec<(f64, i64)> {
-    let (left, right) = columns
+/// The table's rows, top first; a row starts at each Qty value.
+fn rows(runs: &[Run], columns: &[Column], header_y: f64, table_end: Option<f64>) -> Vec<Row> {
+    let quantities = columns
         .iter()
-        .find(|(role, _, _)| *role == ColumnRole::Qty)
-        .map(|(_, l, r)| (*l, *r))
+        .find(|column| column.role == ColumnRole::Qty)
         .expect("Qty column");
     let mut result = Vec::new();
     for run in runs {
-        if !(left <= run.x && run.x < right) {
+        if !(quantities.left <= run.x && run.x < quantities.right) {
             continue;
         }
         if run.y >= header_y - LINE_TOLERANCE {
@@ -301,42 +308,44 @@ fn rows(
         if is_int(&run.text)
             && let Ok(quantity) = run.text.parse::<i64>()
         {
-            result.push((run.y, quantity));
+            result.push(Row { y: run.y, quantity });
         }
     }
-    result.sort_by(|a, b| cmp_asc(b.0, a.0));
+    result.sort_by(|a, b| cmp_asc(b.y, a.y));
     result
 }
 
+/// Each row's cells, the last row reaching down to `lower_bound`.
 fn cells(
     runs: &[Run],
     columns: &[Column],
-    rows: &[(f64, i64)],
-    (lower_bound, wrap): (f64, Wrap),
+    rows: &[Row],
+    lower_bound: f64,
+    wrap: Wrap,
 ) -> Vec<(Vec<String>, i64)> {
     let own = own_captions(runs);
     let mut out = Vec::new();
-    for (index, (row_y, quantity)) in rows.iter().enumerate() {
+    for (index, row) in rows.iter().enumerate() {
         let low = if index + 1 < rows.len() {
-            rows[index + 1].0
+            rows[index + 1].y
         } else {
             lower_bound
         };
         let mut result = Vec::new();
-        for (_, left, right) in columns {
+        for column in columns {
             let mut pieces: Vec<&Run> = runs
                 .iter()
                 .filter(|r| {
-                    *left <= r.x
-                        && r.x < *right
+                    column.left <= r.x
+                        && r.x < column.right
                         && low < r.y
-                        && r.y <= row_y + LINE_TOLERANCE
+                        && r.y <= row.y + LINE_TOLERANCE
                         && !own.iter().any(|caption| same_line(caption, r))
                 })
                 .collect();
-            result.push(join(&mut pieces, (wrap, *right)));
+            result.push(join(&mut pieces, wrap, column.right));
         }
-        out.push((result, *quantity));
+        out.push((result, row.quantity));
     }
     out
 }
@@ -350,8 +359,8 @@ fn slip_line(columns: &[Column], cells: &[String], quantity: i64) -> SlipLine {
         seller_sku: String::new(),
         quantity,
     };
-    for ((role, _, _), cell) in columns.iter().zip(cells) {
-        match role {
+    for (column, cell) in columns.iter().zip(cells) {
+        match column.role {
             ColumnRole::Name => line.name = cell.clone(),
             ColumnRole::Variation => {
                 if cell != DEFAULT_VARIATION {
@@ -368,7 +377,7 @@ fn slip_line(columns: &[Column], cells: &[String], quantity: i64) -> SlipLine {
 
 /// Top-to-bottom, left-to-right; between lines as `wrap` says, in a column whose next one starts
 /// at `edge`.
-fn join(pieces: &mut [&Run], (wrap, edge): (Wrap, f64)) -> String {
+fn join(pieces: &mut [&Run], wrap: Wrap, edge: f64) -> String {
     pieces.sort_by(|a, b| cmp_asc(b.y, a.y).then_with(|| cmp_asc(a.x, b.x)));
     let mut out = String::new();
     // Where the line being joined starts in `out`, and its right edge.
@@ -379,7 +388,7 @@ fn join(pieces: &mut [&Run], (wrap, edge): (Wrap, f64)) -> String {
         let glued = match wrap {
             Wrap::Word => {
                 out.ends_with('-')
-                    || (!same_line && cut_in_word(&out[line_start..], line_right, (run, edge)))
+                    || (!same_line && cut_in_word(&out[line_start..], line_right, run, edge))
             }
             Wrap::Character => !same_line,
         };
@@ -399,7 +408,7 @@ fn join(pieces: &mut [&Run], (wrap, edge): (Wrap, f64)) -> String {
 
 /// A word-wrapped `line` ending at `right` was cut inside a word too long for the column: it holds
 /// no space, and the `next` line's first character would not have fit after it before `edge`.
-fn cut_in_word(line: &str, right: f64, (next, edge): (&Run, f64)) -> bool {
+fn cut_in_word(line: &str, right: f64, next: &Run, edge: f64) -> bool {
     let first = (next.right - next.x) / next.text.chars().count().max(1) as f64;
     !line.is_empty() && !line.contains(' ') && right + first > edge - EDGE_POINTS
 }

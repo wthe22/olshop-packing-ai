@@ -86,7 +86,7 @@ test("a new batch goes New batch → Plan → Save → the day screen", async ()
   assert.equal(shell.batch.redo, null, "a new batch, not an amend");
   assert.equal(shell.savedMessage, null, "the older line is gone");
 
-  // *Read labels* stays on the file list with the draft open; *Continue to the plan* goes on.
+  // *Read labels* stays on the file list with the draft open; **Continue** goes on.
   const plan = read();
   shell.batch.onPlan(plan);
   assert.equal(shell.screen, "new-batch");

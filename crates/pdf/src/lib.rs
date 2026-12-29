@@ -15,12 +15,12 @@ use pdfium_render::prelude::{Pdfium, PdfiumError};
 pub const PDFIUM_VERSION: &str = "chromium/7881";
 
 pub mod day_summary;
-mod facts;
 pub mod logo;
 mod page;
 mod picks;
 pub mod range_summary;
 pub mod read;
+mod section;
 mod sku;
 pub mod summary_order;
 pub mod summary_pdf;

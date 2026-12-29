@@ -16,7 +16,7 @@ use packing_engine::sorting::{REST_CODE, REST_NAME};
 use packing_engine::workflows::{Courier, courier_name};
 
 use crate::PDFIUM_VERSION;
-use crate::facts::{Row, Section, count};
+use crate::section::{Row, Section, count};
 use crate::summary_pdf::SummaryFacts;
 use crate::summary_view::{BatchInputs, InputFile, Ledger, Part, Pick, RuleGroup};
 
@@ -109,7 +109,7 @@ pub(crate) struct GroupSection {
     pub name: String,
     pub orders: usize,
     pub units: u32,
-    /// The group's own label order, or the rule's: `Legacy order`.
+    /// The group's own label order, or the rule's: `Ship by A to Z`.
     pub label_order: String,
     pub contents: Vec<ContentRow>,
 }

@@ -1,5 +1,5 @@
 //! A search walks the dates of its range one at a time, reading each date's files from disk
-//! (search.md, *Large results*): it hands the window a page of orders, keeps the next page ready, and
+//! (app/search.md): it hands the window a page of orders, keeps the next page ready, and
 //! waits there until the list is scrolled. Nothing of a date is kept but the orders waiting ahead.
 
 use std::cmp::Reverse;

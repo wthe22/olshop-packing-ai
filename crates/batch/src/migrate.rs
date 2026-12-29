@@ -1,4 +1,4 @@
-//! The migration of a date of 3.x (files.md, *Against today*): every value its files saved kept,
+//! The migration of a date of 3.x (save.md): every value its files saved kept,
 //! what they never held taken from its stored inputs (a value saved empty, the warnings of its
 //! printed pages), then written as the six files. A date whose inputs are not all there is written
 //! from its files alone. It runs when the owner chooses it, on the dev PC: it reads every input.

@@ -466,15 +466,23 @@ fn build_runs_geometry(text: &PdfPageText) -> Result<Vec<Run>, PdfError> {
     let mut items = collect_glyphs(text)?;
     // Top to bottom, then left to right.
     items.sort_by(|a, b| {
-        b.0.partial_cmp(&a.0)
+        b.y.partial_cmp(&a.y)
             .unwrap_or(Ordering::Equal)
-            .then(a.1.partial_cmp(&b.1).unwrap_or(Ordering::Equal))
+            .then(a.left.partial_cmp(&b.left).unwrap_or(Ordering::Equal))
     });
     Ok(glyph_runs(items))
 }
 
-/// One placed character: (baseline y, left, right, origin x, font, size, text).
-type PlacedChar = (f64, f64, f64, f64, String, f32, String);
+/// A character and where it stands: its box's sides, and its origin on the baseline.
+struct PlacedChar {
+    x: f64,
+    y: f64,
+    left: f64,
+    right: f64,
+    font: String,
+    size: f32,
+    text: String,
+}
 
 /// The page's characters with their boxes and origins, whitespace dropped.
 fn collect_glyphs(text: &PdfPageText) -> Result<Vec<PlacedChar>, PdfError> {
@@ -506,15 +514,15 @@ fn collect_glyphs(text: &PdfPageText) -> Result<Vec<PlacedChar>, PdfError> {
         if origin_y.is_finite() {
             last_y = origin_y;
         }
-        items.push((
-            origin_y,
+        items.push(PlacedChar {
+            x: origin_x,
+            y: origin_y,
             left,
             right,
-            origin_x,
-            character.font_name(),
-            character.unscaled_font_size().value,
-            string,
-        ));
+            font: character.font_name(),
+            size: character.unscaled_font_size().value,
+            text: string,
+        });
     }
     Ok(items)
 }
@@ -536,37 +544,37 @@ fn glyph_runs(items: Vec<PlacedChar>) -> Vec<Run> {
     let mut run_size = 0.0f32;
     let mut last_right = 0.0f64;
     let mut have = false;
-    for (origin_y, left, right, origin_x, font, size, string) in items {
-        let gap = left - last_right;
+    for item in items {
+        let gap = item.left - last_right;
         let new_run = !have
-            || (origin_y - run_y).abs() > LINE_TOLERANCE
+            || (item.y - run_y).abs() > LINE_TOLERANCE
             || gap.abs() > SPLIT_POINTS
-            || font != run_font
-            || (size - run_size).abs() > 0.01;
+            || item.font != run_font
+            || (item.size - run_size).abs() > 0.01;
         if new_run {
             if have {
-                push_run(&mut runs, &mut buffer, (run_x, run_y), last_right);
+                push_run(&mut runs, &mut buffer, run_x, run_y, last_right);
                 buffer.clear();
             }
-            run_x = origin_x;
-            run_y = origin_y;
-            run_font = font;
-            run_size = size;
+            run_x = item.x;
+            run_y = item.y;
+            run_font = item.font;
+            run_size = item.size;
         } else if gap > SPACE_POINTS {
             buffer.push(' ');
         }
-        buffer.push_str(&string);
-        last_right = right;
+        buffer.push_str(&item.text);
+        last_right = item.right;
         have = true;
     }
     if have {
-        push_run(&mut runs, &mut buffer, (run_x, run_y), last_right);
+        push_run(&mut runs, &mut buffer, run_x, run_y, last_right);
     }
     runs
 }
 
 /// The run of `buffer` that starts at `(x, y)` and ends at `right`.
-fn push_run(runs: &mut Vec<Run>, buffer: &mut str, (x, y): (f64, f64), right: f64) {
+fn push_run(runs: &mut Vec<Run>, buffer: &mut str, x: f64, y: f64, right: f64) {
     let trimmed = buffer.trim();
     if !trimmed.is_empty() {
         runs.push(Run {
@@ -587,15 +595,15 @@ mod tests {
             .enumerate()
             .map(|(i, ch)| {
                 let left = x + 5.0 * i as f64;
-                (
+                PlacedChar {
+                    x: left,
                     y,
                     left,
-                    left + 4.5,
-                    left,
-                    "F".to_string(),
-                    8.0,
-                    ch.to_string(),
-                )
+                    right: left + 4.5,
+                    font: "F".to_string(),
+                    size: 8.0,
+                    text: ch.to_string(),
+                }
             })
             .collect()
     }

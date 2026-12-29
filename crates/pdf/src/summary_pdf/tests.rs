@@ -14,7 +14,7 @@ use testkit::{TempDir, batch, vendor_dir};
 
 use super::content::{ContentRow, Counts, GroupSection, ItemLine, counts, group_sections, picks};
 use super::{SummaryFacts, summary_view, write_view};
-use crate::facts::{Row, Section};
+use crate::section::{Row, Section};
 use crate::summary_view::{Part, Pick, RuleGroup, SummaryView};
 
 /// The test batch's rule has no label order, as one saved before v0.10: the legacy order, in words.

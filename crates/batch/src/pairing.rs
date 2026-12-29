@@ -48,33 +48,55 @@ pub(crate) struct Pairing<'a> {
     pub read: &'a BatchSaved,
 }
 
-/// Where a run of pages is: its input PDF's bytes and its first and last page.
-type At<'a> = (Option<&'a Sha256>, u16, u16);
+/// A page: its input PDF's bytes, the same whatever number the input has, and its number.
+struct PageOf<'a> {
+    sha: Option<&'a Sha256>,
+    page: u16,
+}
+
+/// A run of pages of one input PDF.
+struct Pages<'a> {
+    sha: Option<&'a Sha256>,
+    start: u16,
+    end: u16,
+}
+
+impl Pages<'_> {
+    fn starts_on(&self, at: &PageOf<'_>) -> bool {
+        self.sha.is_some() && self.sha == at.sha && self.start == at.page
+    }
+
+    fn holds(&self, at: &PageOf<'_>) -> bool {
+        self.sha.is_some() && self.sha == at.sha && (self.start..=self.end).contains(&at.page)
+    }
+}
 
 fn sha(batch: &BatchSaved, pdf: PdfId) -> Option<&Sha256> {
     let input = batch.inputs.iter().find(|input| input.pdf == pdf);
     input.map(|input| &input.sha256)
 }
 
-fn starts((sha, start, _): At<'_>, page: (Option<&Sha256>, u16)) -> bool {
-    sha.is_some() && (sha, start) == page
+fn pages_of<'a>(batch: &'a BatchSaved, order: &SavedOrder) -> Pages<'a> {
+    Pages {
+        sha: sha(batch, order.pdf),
+        start: order.page_start,
+        end: order.page_end,
+    }
 }
 
-fn holds((sha, start, end): At<'_>, (on, page): (Option<&Sha256>, u16)) -> bool {
-    sha.is_some() && sha == on && (start..=end).contains(&page)
+fn first_page<'a>(batch: &'a BatchSaved, order: &SavedOrder) -> PageOf<'a> {
+    PageOf {
+        sha: sha(batch, order.pdf),
+        page: order.page_start,
+    }
 }
 
 impl<'a> Pairing<'a> {
     /// The order read that starts on the page `order` starts on; else the one with its Order ID.
     pub fn of(&self, order: &SavedOrder) -> Option<&'a SavedOrder> {
-        let page = (sha(self.saved, order.pdf), order.page_start);
+        let page = first_page(self.saved, order);
         let read = &self.read.orders;
-        let on_page = read.iter().find(|again| {
-            starts(
-                (sha(self.read, again.pdf), again.page_start, again.page_end),
-                page,
-            )
-        });
+        let on_page = (read.iter()).find(|again| pages_of(self.read, again).starts_on(&page));
         on_page.or_else(|| read.iter().find(|again| again.order_id == order.order_id))
     }
 
@@ -101,13 +123,9 @@ impl<'a> Pairing<'a> {
             if paired.contains(&&again.order_id) {
                 continue;
             }
-            let page = (sha(self.read, again.pdf), again.page_start);
-            let with = (self.saved.orders.iter()).find(|order| {
-                holds(
-                    (sha(self.saved, order.pdf), order.page_start, order.page_end),
-                    page,
-                )
-            });
+            let page = first_page(self.read, again);
+            let with =
+                (self.saved.orders.iter()).find(|order| pages_of(self.saved, order).holds(&page));
             found.push(PageRead {
                 batch,
                 file: file_read(again.pdf),
@@ -126,7 +144,7 @@ impl<'a> Pairing<'a> {
                     page: order.page_start,
                     now: PageNow::NoOrder {
                         order_id: order.order_id.clone(),
-                        reads: self.reads((sha(self.saved, order.pdf), order.page_start)),
+                        reads: self.reads(&first_page(self.saved, order)),
                     },
                 });
             }
@@ -135,21 +153,23 @@ impl<'a> Pairing<'a> {
     }
 
     /// What the read makes of a page that starts no order in it.
-    fn reads(&self, page: (Option<&Sha256>, u16)) -> Reads {
+    fn reads(&self, page: &PageOf<'_>) -> Reads {
         let read = self.read;
-        let at = |pdf, start, end| (sha(read, pdf), start, end);
+        let at = |pdf, start, end| Pages {
+            sha: sha(read, pdf),
+            start,
+            end,
+        };
         if let Some(left) = (read.left_out_pages.iter())
-            .find(|left| holds(at(left.pdf, left.page_start, left.page_end), page))
+            .find(|left| at(left.pdf, left.page_start, left.page_end).holds(page))
         {
             return Reads::LeftOut(left.reason);
         }
-        if let Some(order) = (read.orders.iter())
-            .find(|order| holds(at(order.pdf, order.page_start, order.page_end), page))
-        {
+        if let Some(order) = (read.orders.iter()).find(|order| pages_of(read, order).holds(page)) {
             return Reads::PartOf(order.order_id.clone());
         }
         match (read.left_out.iter())
-            .find(|copy| holds(at(copy.pdf, copy.page_start, copy.page_end), page))
+            .find(|copy| at(copy.pdf, copy.page_start, copy.page_end).holds(page))
         {
             Some(copy) => Reads::CopyOf(copy.order_id.clone()),
             None => Reads::Nothing,

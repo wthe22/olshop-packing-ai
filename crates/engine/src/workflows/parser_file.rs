@@ -269,14 +269,14 @@ impl File<'_> {
         for entry in raw.label_profile.iter().filter(|entry| entry.enabled) {
             let owner = entry.courier_code.get_ref().as_str();
             for logo in &entry.logos {
-                self.once(&mut images, (&logo.hash, owner), "header image")?;
+                self.once(&mut images, &logo.hash, owner, "header image")?;
             }
             for word in &entry.keywords {
-                self.once(&mut words, (word, owner), "keyword")?;
+                self.once(&mut words, word, owner, "keyword")?;
             }
         }
         for logo in &raw.not_courier.logos {
-            self.once(&mut images, (&logo.hash, "[not_courier]"), "header image")?;
+            self.once(&mut images, &logo.hash, "[not_courier]", "header image")?;
         }
         Ok(())
     }
@@ -284,7 +284,8 @@ impl File<'_> {
     fn once<'r>(
         &self,
         seen: &mut Vec<(&'r str, &'r str)>,
-        (value, owner): (&'r Spanned<String>, &'r str),
+        value: &'r Spanned<String>,
+        owner: &'r str,
         what: &str,
     ) -> Result<(), WorkflowsError> {
         let text = value.get_ref().trim();

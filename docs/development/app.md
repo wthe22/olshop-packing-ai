@@ -32,11 +32,9 @@ From the repository root, Git Bash:
 Every change also meets the [code rules](code-rules.md): its checks, run together by `bash tools/check.sh`,
 are listed there. The two ratchets read the counts in `tools/baselines/` and fail for a file that grew or
 is new — the lint ratchet counts the cognitive-complexity warning and every suppression, while the parameter
-limit (at most five) is denied by the clippy gate itself; the coverage numbers and what no test reaches are
-in [coverage.md](coverage.md).
+limit (at most five) is denied by the clippy gate itself.
 
-`cargo test --workspace` runs the engine, PDF and app tests; the test levels and their expected
-sample numbers are in [testing.md](testing.md).
+How to run one crate's or one screen's tests, and the coverage, is in [testing.md](testing.md).
 
 ## Look at a screen
 

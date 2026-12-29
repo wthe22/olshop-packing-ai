@@ -25,8 +25,6 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 
 ## 4. Names
 
-- **Wrong names:** `facts.rs`; an error position parsed back out of its text (`config_file.rs:317`); comments that name
-  things that are gone.
 - **Leave alone:** the save protocol and its stop-at-each-step tests, the independent verifier, the one PDFium thread, dates
   walked from disk, texts in their own modules.
 
@@ -35,9 +33,6 @@ needed** wait for a yes of their own. `S/M/L` is the effort. **✓** is a findin
 | | The rule | What it costs | Change |
 |---|---|---|---|
 | 6.3 | One rule in up to seven places: the owner's global file, `AGENTS.md`, the guides, the agent's notes | About 11,000 words read before any code, 15,000 before a screen; a changed rule is changed in one of them | Each rule in one place of the repository, the others a link |
-| 6.4 | `testing.md` and `crate-tests.md` describe each test, `coverage.md` repeats the numbers | Out of date: `orders.csv`, the journal, **Read labels again** | How to test and run stays; the lists of tests and the tables go |
 | 6.5 | A screen's whole UI log entry is read before each round (Reminders: 4,300 words) | Read again after each compaction, mostly drawings that were dropped | On top of each entry what holds now, in a few lines; the looks under it |
-| 6.6 | At most five parameters | Unnamed tuples in ten places, harder to read than six names | Kept, and a tuple is no way round it: a small struct |
-| 6.7 | Two design pages show the full version in their drawings | Changed at each build | `v0.12` there, as `panel.md` has it |
 
 The 500- and 800-line ceilings stay: they bend one file, `shell.svelte.ts`, which part 2 takes apart.

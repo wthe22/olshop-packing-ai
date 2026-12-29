@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use testkit::TempDir;
 
 use super::*;
-use crate::commands::day::{Mark, mark, overview};
+use crate::commands::day::{GroupMark, Mark, mark, overview};
 use crate::commands::start::use_folder;
 use crate::{DATE_READ_ONLY, settings, testing};
 
@@ -38,7 +38,17 @@ fn shown(state: &AppState) -> Value {
 }
 
 fn printed(state: &AppState) -> Result<(), String> {
-    mark(state, DAY, (BatchId::new(1), "A"), Mark::Printed, true).map(drop)
+    mark(
+        state,
+        DAY,
+        GroupMark {
+            batch: BatchId::new(1),
+            group: "A",
+            mark: Mark::Printed,
+        },
+        true,
+    )
+    .map(drop)
 }
 
 /// `pages.csv` with Toko Alfa renamed in every cell, as a spreadsheet would save it.

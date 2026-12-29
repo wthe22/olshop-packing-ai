@@ -3,7 +3,7 @@
 use jiff::civil::Date;
 
 use super::condition::{Condition, FieldType, IS_EMPTY, NumberOp, TextOp, field_type};
-use super::error::RulesError;
+use super::error::FilterError;
 use super::tokenizer::{Token, TokenKind, tokenize};
 
 const DATE_ERROR: &str = "expected a date \"YYYY-MM-DD\"";
@@ -35,7 +35,7 @@ impl Parser {
         token.kind == TokenKind::Word && token.text.eq_ignore_ascii_case(word)
     }
 
-    fn parse_or(&mut self) -> Result<Condition, RulesError> {
+    fn parse_or(&mut self) -> Result<Condition, FilterError> {
         let mut operands = vec![self.parse_and()?];
         while self.at_word("or") {
             self.advance();
@@ -54,7 +54,7 @@ impl Parser {
         Ok(Condition::Or(flat))
     }
 
-    fn parse_and(&mut self) -> Result<Condition, RulesError> {
+    fn parse_and(&mut self) -> Result<Condition, FilterError> {
         let mut operands = vec![self.parse_not()?];
         while self.at_word("and") {
             self.advance();
@@ -73,7 +73,7 @@ impl Parser {
         Ok(Condition::And(flat))
     }
 
-    fn parse_not(&mut self) -> Result<Condition, RulesError> {
+    fn parse_not(&mut self) -> Result<Condition, FilterError> {
         if self.at_word("not") {
             self.advance();
             return Ok(Condition::Not(Box::new(self.parse_not()?)));
@@ -81,16 +81,13 @@ impl Parser {
         self.parse_primary()
     }
 
-    fn parse_primary(&mut self) -> Result<Condition, RulesError> {
+    fn parse_primary(&mut self) -> Result<Condition, FilterError> {
         if self.peek().kind == TokenKind::LParen {
             self.advance();
             let expr = self.parse_or()?;
             let closing = self.peek();
             if closing.kind != TokenKind::RParen {
-                return Err(RulesError::new(format!(
-                    "line {}, col {}: expected ')'",
-                    closing.line, closing.col
-                )));
+                return Err(FilterError::at(closing.line, closing.col, "expected ')'"));
             }
             self.advance();
             return Ok(expr);
@@ -98,14 +95,15 @@ impl Parser {
         self.parse_comparison()
     }
 
-    fn parse_comparison(&mut self) -> Result<Condition, RulesError> {
+    fn parse_comparison(&mut self) -> Result<Condition, FilterError> {
         let token = self.peek().clone();
         let field = token.text.to_lowercase();
         let Some(kind) = field_type(&field) else {
-            return Err(RulesError::new(format!(
-                "line {}, col {}: unknown field \"{}\"",
-                token.line, token.col, token.text
-            )));
+            return Err(FilterError::at(
+                token.line,
+                token.col,
+                format!("unknown field \"{}\"", token.text),
+            ));
         };
         self.advance();
 
@@ -116,7 +114,7 @@ impl Parser {
         }
     }
 
-    fn parse_text_comparison(&mut self, field: &str) -> Result<Condition, RulesError> {
+    fn parse_text_comparison(&mut self, field: &str) -> Result<Condition, FilterError> {
         let op_token = self.peek().clone();
         if op_token.kind == TokenKind::Word && op_token.text.eq_ignore_ascii_case(IS_EMPTY) {
             self.advance();
@@ -128,20 +126,22 @@ impl Parser {
             .then(|| TextOp::parse(&op_token.text.to_lowercase()))
             .flatten();
         let Some(op) = op else {
-            return Err(RulesError::new(format!(
-                "line {}, col {}: expected a text operator (contains, equals, starts_with, is_empty) after \"{field}\"",
-                op_token.line, op_token.col
-            )));
+            return Err(FilterError::at(
+                op_token.line,
+                op_token.col,
+                format!(
+                    "expected a text operator (contains, equals, starts_with, is_empty) after \"{field}\""
+                ),
+            ));
         };
         self.advance();
         let value_token = self.peek().clone();
         if value_token.kind != TokenKind::Str {
-            return Err(RulesError::new(format!(
-                "line {}, col {}: expected a string after \"{field} {}\"",
+            return Err(FilterError::at(
                 value_token.line,
                 value_token.col,
-                op.as_str()
-            )));
+                format!("expected a string after \"{field} {}\"", op.as_str()),
+            ));
         }
         self.advance();
         Ok(Condition::Text {
@@ -151,24 +151,26 @@ impl Parser {
         })
     }
 
-    fn parse_date_comparison(&mut self, field: &str) -> Result<Condition, RulesError> {
+    fn parse_date_comparison(&mut self, field: &str) -> Result<Condition, FilterError> {
         let op_token = self.peek().clone();
         let op = (op_token.kind == TokenKind::Op)
             .then(|| NumberOp::parse(&op_token.text))
             .flatten();
         let Some(op) = op else {
-            return Err(RulesError::new(format!(
-                "line {}, col {}: expected a number operator (=, !=, <, <=, >, >=) after \"{field}\"",
-                op_token.line, op_token.col
-            )));
+            return Err(FilterError::at(
+                op_token.line,
+                op_token.col,
+                format!("expected a number operator (=, !=, <, <=, >, >=) after \"{field}\""),
+            ));
         };
         self.advance();
         let value_token = self.peek().clone();
         if value_token.kind != TokenKind::Str || !is_date(&value_token.text) {
-            return Err(RulesError::new(format!(
-                "line {}, col {}: {DATE_ERROR}",
-                value_token.line, value_token.col
-            )));
+            return Err(FilterError::at(
+                value_token.line,
+                value_token.col,
+                DATE_ERROR,
+            ));
         }
         self.advance();
         Ok(Condition::Time {
@@ -178,16 +180,17 @@ impl Parser {
         })
     }
 
-    fn parse_number_comparison(&mut self, field: &str) -> Result<Condition, RulesError> {
+    fn parse_number_comparison(&mut self, field: &str) -> Result<Condition, FilterError> {
         let op_token = self.peek().clone();
         let op = (op_token.kind == TokenKind::Op)
             .then(|| NumberOp::parse(&op_token.text))
             .flatten();
         let Some(op) = op else {
-            return Err(RulesError::new(format!(
-                "line {}, col {}: expected a number operator (=, !=, <, <=, >, >=) after \"{field}\"",
-                op_token.line, op_token.col
-            )));
+            return Err(FilterError::at(
+                op_token.line,
+                op_token.col,
+                format!("expected a number operator (=, !=, <, <=, >, >=) after \"{field}\""),
+            ));
         };
         self.advance();
         let value_token = self.peek().clone();
@@ -195,20 +198,18 @@ impl Parser {
             && !value_token.text.is_empty()
             && value_token.text.chars().all(|c| c.is_ascii_digit());
         if !is_integer {
-            return Err(RulesError::new(format!(
-                "line {}, col {}: expected an integer after \"{field} {}\"",
+            return Err(FilterError::at(
                 value_token.line,
                 value_token.col,
-                op.as_str()
-            )));
+                format!("expected an integer after \"{field} {}\"", op.as_str()),
+            ));
         }
         let parsed = value_token.text.parse::<i64>().map_err(|_| {
-            RulesError::new(format!(
-                "line {}, col {}: expected an integer after \"{field} {}\"",
+            FilterError::at(
                 value_token.line,
                 value_token.col,
-                op.as_str()
-            ))
+                format!("expected an integer after \"{field} {}\"", op.as_str()),
+            )
         })?;
         self.advance();
         Ok(Condition::Number {
@@ -219,21 +220,22 @@ impl Parser {
     }
 }
 
-/// Parse a filter of a sort rule or of a search (conditions.md); on a bad text the error is
-/// `line L, col C: expected …`.
-pub fn parse_filter(text: &str) -> Result<Condition, RulesError> {
+/// Parse a filter of a sort rule or of a search (conditions.md); on a bad text the error
+/// says what was expected, and where.
+pub fn parse_filter(text: &str) -> Result<Condition, FilterError> {
     let tokens = tokenize(text)?;
     if tokens.first().map(|t| t.kind) == Some(TokenKind::Eof) {
-        return Err(RulesError::new("line 1, col 1: expected a condition"));
+        return Err(FilterError::at(1, 1, "expected a condition"));
     }
     let mut parser = Parser { tokens, pos: 0 };
     let node = parser.parse_or()?;
     let trailing = parser.peek();
     if trailing.kind != TokenKind::Eof {
-        return Err(RulesError::new(format!(
-            "line {}, col {}: unexpected text after the condition",
-            trailing.line, trailing.col
-        )));
+        return Err(FilterError::at(
+            trailing.line,
+            trailing.col,
+            "unexpected text after the condition",
+        ));
     }
     Ok(node)
 }

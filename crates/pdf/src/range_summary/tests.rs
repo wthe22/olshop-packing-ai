@@ -4,7 +4,7 @@ use packing_engine::workflows::Courier;
 use testkit::{TempDir, batch, vendor_dir};
 
 use super::{RangeFacts, RangeTally, ShopOrders};
-use crate::facts::{Row, share};
+use crate::section::{Row, share};
 use crate::summary_pdf::content::{ContentRow, ItemLine};
 use crate::summary_pdf::tests::printed;
 use crate::summary_pdf::write_view;

@@ -17,17 +17,17 @@ use packing_engine::record::{BatchSaved, of_account};
 use pdfium_render::prelude::Pdfium;
 
 use crate::PdfError;
-use crate::facts::{
-    COUNT_W, Columns, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, Row, SHARE_W, TEXT_RIGHT, TEXT_X,
-    count, draw_bar, draw_rows, draw_rule, draw_section, keep_together, kept_lines, new_page,
-    share,
-};
 use crate::page::emit::{emit, header_ops};
 use crate::page::fonts::{FONT_DIR, Font};
 use crate::page::measure::Measure;
 use crate::page::{BODY_TOP, BOTTOM, Builder, CELL_MARGIN, Cell, Op};
 use crate::picks::draw_picks;
 use crate::range_summary::days_section;
+use crate::section::{
+    COUNT_W, Columns, GAP_BELOW_SECTION, ROW_H, ROW_PT, RULE_GAP, Row, SHARE_W, TEXT_RIGHT, TEXT_X,
+    count, draw_bar, draw_rows, draw_rule, draw_section, keep_together, kept_lines, new_page,
+    share,
+};
 use crate::sku::{COLUMN_GAP, SKU_W, draw_sku, sku_lines};
 use crate::summary_view::{BatchInputs, PICKS_HEADING, Part, SummaryView, Totals};
 

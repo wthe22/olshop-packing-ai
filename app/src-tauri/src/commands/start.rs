@@ -163,7 +163,7 @@ pub fn use_program_folder(state: State<'_, AppState>) -> Result<FolderChoice, St
     use_folder(&state, &dir)
 }
 
-/// *Choose a folder* / Settings *Change*.
+/// The data folder chosen at the start or in Settings.
 #[tauri::command(async)]
 pub fn choose_data_folder(
     state: State<'_, AppState>,

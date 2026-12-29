@@ -9,7 +9,15 @@ use packing_pdf::summary_view::Part;
 use testkit::TempDir;
 
 use super::{DAY, read, save, started};
-use crate::commands::day::summary::{save_pdf, summary_of};
+use crate::commands::day::summary::{SummaryChoice, save_pdf, summary_of};
+
+fn choice(batch: Option<BatchId>, account: Option<&str>) -> SummaryChoice {
+    SummaryChoice {
+        batch,
+        account: account.map(str::to_string),
+        order: SummaryOrder::default(),
+    }
+}
 
 #[test]
 fn a_summary_is_read_without_writing_a_file() {
@@ -18,7 +26,7 @@ fn a_summary_is_read_without_writing_a_file() {
     save(&state);
     let output = program.path().join("data").join(DAY);
 
-    let of = |batch, account| summary_of(&state, DAY, (batch, account), SummaryOrder::default());
+    let of = |batch, account| summary_of(&state, DAY, &choice(batch, account));
     let batch = of(Some(BatchId::new(1)), None).unwrap();
     assert!(batch.counts.starts_with("4 orders"), "{}", batch.counts);
     assert!(matches!(batch.parts.last(), Some(Part::Picks { .. })));
@@ -62,7 +70,9 @@ fn a_summary_is_read_without_writing_a_file() {
         },
         ..SummaryOrder::default()
     };
-    let sorted = summary_of(&state, DAY, (None, None), most_first).unwrap();
+    let mut sorted = choice(None, None);
+    sorted.order = most_first;
+    let sorted = summary_of(&state, DAY, &sorted).unwrap();
     let Some(Part::Picks { rows, .. }) = sorted
         .parts
         .iter()
@@ -90,14 +100,7 @@ fn a_summary_is_saved_where_chosen_and_nowhere_else() {
         (None, None, "day.pdf"),
     ] {
         let target = chosen.path().join(file);
-        let found = save_pdf(
-            &state,
-            DAY,
-            (batch, account),
-            SummaryOrder::default(),
-            &target,
-        )
-        .unwrap();
+        let found = save_pdf(&state, DAY, &choice(batch, account), &target).unwrap();
         assert!(found.is_empty() && target.is_file(), "{file}: {found:?}");
     }
     assert_eq!(
@@ -106,15 +109,6 @@ fn a_summary_is_saved_where_chosen_and_nowhere_else() {
         "the date folder is as it was"
     );
     let none = chosen.path().join("none.pdf");
-    assert!(
-        save_pdf(
-            &state,
-            DAY,
-            (None, Some("No such account")),
-            SummaryOrder::default(),
-            &none
-        )
-        .is_err()
-    );
+    assert!(save_pdf(&state, DAY, &choice(None, Some("No such account")), &none).is_err());
     assert!(!none.exists());
 }

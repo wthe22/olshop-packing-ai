@@ -307,14 +307,13 @@ fn findings(facts: &BatchRows<'_>, copies: &[Copy<'_>], saved: &mut BatchSaved) 
                 || format!("input {}, page {}", row.pdf, row.page),
                 |copy| label_of(copy),
             );
-            let order_id = copy.map(|copy| copy.order_id.clone());
+            let place = Place {
+                pdf: Some(row.pdf),
+                page: Some(row.page),
+                order_id: copy.map(|copy| copy.order_id.clone()),
+            };
             let totals = copy.and_then(|copy| totals(facts, copy));
-            saved.warnings.push(finding(
-                problem,
-                &label,
-                (Some(row.pdf), Some(row.page), order_id),
-                totals,
-            ));
+            saved.warnings.push(finding(problem, &label, place, totals));
         }
     }
     for problem in facts.on_batch {
@@ -325,7 +324,11 @@ fn findings(facts: &BatchRows<'_>, copies: &[Copy<'_>], saved: &mut BatchSaved) 
                 .map_or_else(|| format!("Input {pdf}"), |input| input.filename.clone()),
             (None, None) => format!("Batch {}", facts.batch),
         };
-        let found = finding(problem, &label, (problem.pdf_id, None, None), None);
+        let place = Place {
+            pdf: problem.pdf_id,
+            ..Place::default()
+        };
+        let found = finding(problem, &label, place, None);
         let kind = problem.kind.as_str();
         if VERIFIER_TYPES.contains(&kind) && kind != "other_order_of_pages" {
             saved.errors.push(found);
@@ -335,12 +338,25 @@ fn findings(facts: &BatchRows<'_>, copies: &[Copy<'_>], saved: &mut BatchSaved) 
     }
 }
 
+/// Where a finding is, as far as it is known.
+#[derive(Default)]
+struct Place {
+    pdf: Option<PdfId>,
+    page: Option<u16>,
+    order_id: Option<OrderId>,
+}
+
 fn finding(
     problem: &Problem,
     label: &str,
-    (pdf, page, order_id): (Option<PdfId>, Option<u16>, Option<OrderId>),
+    place: Place,
     totals: Option<(i64, i64)>,
 ) -> SavedFinding {
+    let Place {
+        pdf,
+        page,
+        order_id,
+    } = place;
     let none = OrderId::new("");
     let named = Named {
         label,

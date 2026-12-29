@@ -57,7 +57,7 @@ impl fmt::Display for TrackingId {
     }
 }
 
-/// A batch's number within its date, for every account: `1, 2, 3, …` (records.md `BatchID`).
+/// A batch's number within its date, for every account: `1, 2, 3, …`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct BatchId(u8);
