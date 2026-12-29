@@ -45,103 +45,46 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
-## 0.12.0-beta.2 — 2026-12-28
-
-### Reprint
-- [New] The list says Sent for a PDF printed but not ticked yet
-- [Improved] Smaller codes, so each PDF's name stays on one line
-
-## 0.12.0-beta.1 — 2026-12-28
-
-### Changelog
-- [Changed] Changes are listed under the page they belong to
-
-### Whole app
-- [Changed] Shops, Sort rules, Parse rules and Settings are now under More
-- [Fixed] The today mark in the list of dates is no longer cut off
-
-## 0.12.0-alpha.9 — 2026-12-28
-
-### Reprint
-- [Improved] The list of PDFs shows which are printed, with codes and names lined up
-- [Improved] A page's × is harder to press by mistake
-
-### Reminders
-- [Improved] Each reminder shows its order, label and notes in columns
-- [Improved] An order's items open as a table, under Details
-- [Removed] The ship-by date
-
-## 0.12.0-alpha.8 — 2026-12-25
-
-### Changelog
-- [Improved] One short line for each change
-
-### Whole app
-- [Fixed] Buttons are as high as the boxes beside them
-- [Fixed] Screens have equal margins left and right
-- [Fixed] Closing Sort rules no longer asks about changes you never made
-
-## 0.12.0-alpha.7 — 2026-12-25
-
-### Reminders
-- [New] A found order shows its items, shop, courier and Printed tick
-- [New] Select several reminders to delete them together
-- [Changed] Orders not yet printed come first
-
-## 0.12.0-alpha.6 — 2026-12-25
+## 0.12.0 — 2026-12-29
 
 ### Day screen
 - [New] Past dates open read only, with the switch at the bottom
-
-### Settings
-- [Improved] Cleanup keeps its column heads in view
-
-### Whole app
-- [Changed] Past days is now Past dates
-
-## 0.12.0-alpha.5 — 2026-12-24
-
-### Reading labels
-- [Fixed] A new batch goes into the date on the screen, even past midnight
-- [Fixed] Opening another date during a read asks first
-- [Fixed] A PDF added during a read is shown as not read
-
-### Whole app
-- [Improved] Today is easy to tell from past dates
-- [Improved] The date, buttons and errors stay in view
-- [Fixed] Closing rules or Shops asks about unsaved changes
-
-## 0.12.0-alpha.4 — 2026-12-24
-
-### Day screen
+- [Changed] The pages of each group PDF are now shown on Reprint
 - [Removed] The number of group PDFs beside the date
-
-### Reading labels
-- [Changed] A read with warnings waits for Continue
-
-### Sort screen
-- [Changed] Shops are listed A to Z, without counts
-
-### Whole app
-- [Changed] Enter now cancels a warning question
-
-## 0.12.0-alpha.3 — 2026-12-24
-
-### Reprint
-- [Improved] The page shown is as large as the window allows
-- [New] Go to a page by its number
-- [New] Type 7- for page 7 to the end, -3 for pages 1 to 3
-
-## 0.12.0-alpha.2 — 2026-12-24
-
-### Day screen
-- [Removed] The pages of each group PDF, now shown on Reprint
-
-## 0.12.0-alpha.1 — 2026-12-24
 
 ### Reprint
 - [New] Print again only the pages that came out badly
 - [New] Find a page by its Order ID or tracking ID
+
+### Reading labels
+- [Changed] A read with warnings waits for Continue
+- [Fixed] A new batch goes into the date on the screen, even past midnight
+- [Fixed] Opening another date during a read asks first
+- [Fixed] A PDF added during a read is shown as not read
+
+### Sort screen
+- [Changed] Shops are listed A to Z, without counts
+
+### Reminders
+- [New] A found order shows its items, shop, courier and Printed tick
+- [New] Select several reminders to delete them together
+- [Improved] Each reminder shows its order, label and notes in columns
+- [Changed] Orders not yet printed come first
+
+### Settings
+- [Improved] Cleanup keeps its column heads in view
+
+### Changelog
+- [Changed] One short line for each change, under the page it belongs to
+
+### Whole app
+- [Changed] Shops, Sort rules, Parse rules and Settings are now under More
+- [Changed] Enter now cancels a warning question
+- [Improved] Today is easy to tell from past dates
+- [Improved] The date, buttons and errors stay in view
+- [Fixed] Closing rules or Shops asks about unsaved changes
+- [Fixed] Buttons are as high as the boxes beside them
+- [Fixed] Screens have equal margins left and right
 
 ## 0.11.0 — 2026-12-24
 
