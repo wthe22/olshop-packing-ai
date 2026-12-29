@@ -6,11 +6,12 @@
 use packing_batch::{BatchError, ResumeRequest, Resumed, discard, resume};
 use packing_store::{CannotDiscard, CannotResume, Code, DataLock, Step, Unfinished, unfinished};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter};
 
 use crate::AppState;
 use crate::commands::batch::SaveProgressEvent;
 use crate::commands::day::after_save;
+use crate::commands::in_background;
 
 /// The progress event of a resume, as the save's.
 const PROGRESS: &str = "resume-progress";
@@ -185,14 +186,13 @@ pub async fn resume_unfinished(
     name: String,
     save_anyway: bool,
 ) -> Result<ResumeResult, String> {
-    tauri::async_runtime::spawn_blocking(move || {
+    in_background(app, "the resume", move |app, state| {
         let window = app.clone();
-        resume_change(&app.state::<AppState>(), &name, save_anyway, &|event| {
+        resume_change(state, &name, save_anyway, &|event| {
             let _ = window.emit(PROGRESS, event);
         })
     })
     .await
-    .map_err(|error| format!("the resume stopped: {error}"))?
 }
 
 #[tauri::command]
@@ -200,9 +200,10 @@ pub async fn discard_unfinished(
     app: AppHandle,
     name: String,
 ) -> Result<Vec<UnfinishedChange>, String> {
-    tauri::async_runtime::spawn_blocking(move || discard_change(&app.state::<AppState>(), &name))
-        .await
-        .map_err(|error| format!("the discard stopped: {error}"))?
+    in_background(app, "the discard", move |_, state| {
+        discard_change(state, &name)
+    })
+    .await
 }
 
 #[cfg(test)]

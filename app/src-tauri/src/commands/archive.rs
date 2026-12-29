@@ -13,9 +13,10 @@ use packing_store::{
     dates, folder_size, holds_pdf, look_at_date, plan_archive, read_app_toml,
 };
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, State};
 
 use crate::commands::day::date_of;
+use crate::commands::in_background;
 use crate::summaries::Progress;
 use crate::{AppState, settings, today};
 
@@ -279,35 +280,34 @@ pub async fn archive_preview(
     app: AppHandle,
     scope: ArchiveScope,
 ) -> Result<ArchivePreview, String> {
-    tauri::async_runtime::spawn_blocking(move || preview(&app.state::<AppState>(), &scope))
-        .await
-        .map_err(|error| format!("the archive preview stopped: {error}"))?
+    in_background(app, "the archive preview", move |_, state| {
+        preview(state, &scope)
+    })
+    .await
 }
 
 /// **Archive**, on its own thread; each date is sent as an `archive-step` event as it starts.
 #[tauri::command]
 pub async fn archive_scope(app: AppHandle, scope: ArchiveScope) -> Result<ArchiveOutcome, String> {
-    tauri::async_runtime::spawn_blocking(move || {
+    in_background(app, "the archive task", move |app, state| {
         let window = app.clone();
         let step = move |step: ArchiveStep| {
             let _ = window.emit("archive-step", step);
         };
-        archive_dates(&app.state::<AppState>(), &scope, &step)
+        archive_dates(state, &scope, &step)
     })
     .await
-    .map_err(|error| format!("the archive task stopped: {error}"))?
 }
 
 /// The Archive page, on its own thread; each date read is told as an `archive-page-progress` event.
 #[tauri::command]
 pub async fn archive_page(app: AppHandle) -> Result<ArchivePage, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        page(&app.state::<AppState>(), |progress| {
+    in_background(app, "the Archive page", move |app, state| {
+        page(state, |progress| {
             let _ = app.emit(PAGE_PROGRESS, progress);
         })
     })
     .await
-    .map_err(|error| format!("the Archive page stopped: {error}"))?
 }
 
 /// Write Settings' number into the data folder's `app.toml`, or remove it with `None`. Read-only,

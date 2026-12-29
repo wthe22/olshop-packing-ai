@@ -5,7 +5,6 @@
 //! them. A batch's summary is checked by the verifier (V6) before it is kept.
 
 use std::fs;
-use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use packing_engine::accounts::{Account, account_of_shop};
@@ -200,17 +199,6 @@ pub(crate) fn flatten<T>(
 pub(crate) fn replace(partial: &Path, target: &Path) -> Result<(), BatchError> {
     fs::rename(partial, target).map_err(|error| {
         let _ = fs::remove_file(partial);
-        let in_use =
-            error.kind() == ErrorKind::PermissionDenied || error.raw_os_error() == Some(32);
-        if in_use {
-            BatchError::Store(StoreError::FileInUse {
-                path: target.to_path_buf(),
-            })
-        } else {
-            BatchError::Store(StoreError::Io {
-                path: target.to_path_buf(),
-                error,
-            })
-        }
+        StoreError::refused(target, error).into()
     })
 }

@@ -126,14 +126,7 @@ pub(super) fn read_into_draft(
     let (draft, pictures) = read??;
 
     let open = opened(reading.date, draft, pictures, skipped);
-    let result = state.with_data(|data| {
-        let day = data.open_day(open.date)?;
-        Ok(read_result(
-            &open,
-            (&day.folder, day.files.day()),
-            &workflows,
-        ))
-    })?;
+    let result = read_now(state, &open, &workflows)?;
     match state.set_draft(open, &cancel) {
         true => Ok(result),
         false => Err(BatchError::Pdf(PdfError::Cancelled).into()),
@@ -218,6 +211,18 @@ fn profiles_on(workflows: &Workflows) -> Vec<ProfileOn> {
         })
     });
     on.chain(none_on).collect()
+}
+
+/// The read of the open draft as it now is, on its date.
+pub(super) fn read_now(
+    state: &AppState,
+    open: &OpenDraft,
+    workflows: &Workflows,
+) -> Result<ReadResult, String> {
+    state.with_data(|data| {
+        let day = data.open_day(open.date)?;
+        Ok(read_result(open, (&day.folder, day.files.day()), workflows))
+    })
 }
 
 /// The read as the screens show it: the counts, what the read could not do, the logos, IDs,

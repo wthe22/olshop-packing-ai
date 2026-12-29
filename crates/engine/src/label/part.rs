@@ -4,9 +4,8 @@
 //! List", a SKU `GKS-01`). Every label field is read from this part only. Each reader works the
 //! part out from the page it is given, so no caller can read past it.
 
-use super::fields::whitespace_re;
 use crate::slip::free_words;
-use crate::text::PageText;
+use crate::text::{PageText, spaceless};
 
 pub(crate) struct LabelPart {
     /// The page with only the label part's runs. Its `text` is still the whole page's: the reading
@@ -30,7 +29,7 @@ impl LabelPart {
             .filter(|(_, free)| !free)
             .map(|(run, _)| run.clone())
             .collect();
-        let squashed = runs.iter().map(|run| squash(&run.text)).collect();
+        let squashed = runs.iter().map(|run| spaceless(&run.text)).collect();
         Self {
             page: PageText {
                 runs,
@@ -45,12 +44,8 @@ impl LabelPart {
     pub fn prints(&self, value: &str) -> bool {
         self.squashed
             .as_ref()
-            .is_none_or(|label| label.contains(&*squash(value)))
+            .is_none_or(|label| label.contains(&*spaceless(value)))
     }
-}
-
-fn squash(text: &str) -> String {
-    whitespace_re().replace_all(text, "").into_owned()
 }
 
 #[cfg(test)]

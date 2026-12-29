@@ -18,8 +18,9 @@ use packing_engine::ids::BatchId;
 use packing_store::{DateFolder, Day, StoreError, older_data};
 use serde::Serialize;
 use tauri::ipc::Response;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, State};
 
+use crate::commands::in_background;
 use crate::commands::start::open_with_explorer;
 use crate::{AppState, settings};
 
@@ -217,12 +218,10 @@ pub async fn set_printed(
     group: String,
     printed: bool,
 ) -> Result<Vec<String>, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        mark(&state, &day, (batch, &group), Mark::Printed, printed)
+    in_background(app, "the Printed task", move |_, state| {
+        mark(state, &day, (batch, &group), Mark::Printed, printed)
     })
     .await
-    .map_err(|error| format!("the Printed task stopped: {error}"))?
 }
 
 /// *Revert* `batch`, which must still be the newest, its PDFs saved into a folder the owner picked or
@@ -234,49 +233,43 @@ pub async fn revert_last(
     batch: BatchId,
     save_to: Option<PathBuf>,
 ) -> Result<RevertView, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        revert(&app.state::<AppState>(), &day, batch, save_to)
+    in_background(app, "the revert task", move |_, state| {
+        revert(state, &day, batch, save_to)
     })
     .await
-    .map_err(|error| format!("the revert task stopped: {error}"))?
 }
 
 /// *Open* a group PDF or summary PDF in the PC's default PDF viewer, on its own thread: one that is
 /// not there any more is written again first.
 #[tauri::command]
 pub async fn open_output(app: AppHandle, day: String, file: String) -> Result<OpenView, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        let (path, view) = ready_to_open(&state, &day, &file)?;
+    in_background(app, "the open task", move |_, state| {
+        let (path, view) = ready_to_open(state, &day, &file)?;
         if !matches!(view, OpenView::NotKept { .. }) {
             open_with_explorer(&path.display().to_string())?;
         }
         Ok(view)
     })
     .await
-    .map_err(|error| format!("the open task stopped: {error}"))?
 }
 
 /// **Print** a group PDF or summary PDF, on its own thread: one that is not there any more
 /// is written again first. The print preview is the front end's, over its PDF bytes.
 #[tauri::command]
 pub async fn print_output(app: AppHandle, day: String, file: String) -> Result<OpenView, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        ready_to_open(&state, &day, &file).map(|(_, view)| view)
+    in_background(app, "the print task", move |_, state| {
+        ready_to_open(state, &day, &file).map(|(_, view)| view)
     })
     .await
-    .map_err(|error| format!("the print task stopped: {error}"))?
 }
 
 /// The bytes of an output of `day` that is there, for the print preview.
 #[tauri::command]
 pub async fn output_pdf(app: AppHandle, day: String, file: String) -> Result<Response, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        output_bytes(&app.state::<AppState>(), &day, &file).map(Response::new)
+    in_background(app, "the print task", move |_, state| {
+        output_bytes(state, &day, &file).map(Response::new)
     })
     .await
-    .map_err(|error| format!("the print task stopped: {error}"))?
 }
 
 /// The **Sent** mark of a group PDF: set as its print preview opens, taken back by its ✕.
@@ -288,10 +281,8 @@ pub async fn set_sent(
     group: String,
     sent: bool,
 ) -> Result<Vec<String>, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        mark(&state, &day, (batch, &group), Mark::Sent, sent)
+    in_background(app, "the Sent task", move |_, state| {
+        mark(state, &day, (batch, &group), Mark::Sent, sent)
     })
     .await
-    .map_err(|error| format!("the Sent task stopped: {error}"))?
 }

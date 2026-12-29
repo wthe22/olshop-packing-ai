@@ -15,12 +15,13 @@ use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::repeats::{Difference, SavedCopy};
 use packing_store::{DateFiles, DateFolder, FoundOrder, dates, orders_of};
 use serde::Serialize;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
 use super::super::day::date_of;
-use super::read::read_result;
+use super::read::read_now;
 use super::repeats::{DifferenceView, difference_view};
 use super::views::ReadResult;
+use crate::commands::in_background;
 use crate::{AppState, OpenDraft, settings};
 
 /// How many dates before the batch's the check reads.
@@ -78,9 +79,7 @@ struct Place {
 /// **Check**: the open draft's read, with the orders found saved on the dates before.
 #[tauri::command]
 pub async fn check_earlier(app: AppHandle) -> Result<ReadResult, String> {
-    tauri::async_runtime::spawn_blocking(move || checked(&app.state::<AppState>()))
-        .await
-        .map_err(|error| format!("the check stopped: {error}"))?
+    in_background(app, "the check", move |_, state| checked(state)).await
 }
 
 pub(crate) fn checked(state: &AppState) -> Result<ReadResult, String> {
@@ -94,14 +93,7 @@ pub(crate) fn checked(state: &AppState) -> Result<ReadResult, String> {
             return Err("The batch changed while it was checked. Check again.".to_string());
         }
         open.earlier = Some(found);
-        state.with_data(|data| {
-            let day = data.open_day(open.date)?;
-            Ok(read_result(
-                open,
-                (&day.folder, day.files.day()),
-                &workflows,
-            ))
-        })
+        read_now(state, open, &workflows)
     })
 }
 
@@ -144,9 +136,7 @@ fn batch_orders(draft: &Draft) -> BTreeMap<OrderId, Copy> {
 /// **Check** on the Day screen: the orders of `day` that a live batch of the 7 dates before saved.
 #[tauri::command]
 pub async fn check_day_before(app: AppHandle, day: String) -> Result<Vec<EarlierView>, String> {
-    tauri::async_runtime::spawn_blocking(move || day_checked(&app.state::<AppState>(), &day))
-        .await
-        .map_err(|error| format!("the check stopped: {error}"))?
+    in_background(app, "the check", move |_, state| day_checked(state, &day)).await
 }
 
 pub(crate) fn day_checked(state: &AppState, day: &str) -> Result<Vec<EarlierView>, String> {

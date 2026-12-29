@@ -19,11 +19,12 @@ use packing_pdf::PdfError;
 use packing_pdf::worker::PdfWorker;
 use packing_store::{DateFiles, DateFolder, InputState, open_date, stale_schema};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, State};
 
 use super::date_of;
 use crate::commands::batch::logo;
 use crate::commands::day::after_save;
+use crate::commands::in_background;
 use crate::{AppState, READ_ONLY, settings};
 
 /// What checking a date found (Check data page).
@@ -426,7 +427,7 @@ async fn with_steps<R: Send + 'static>(
     app: AppHandle,
     work: impl FnOnce(&AppState, Sender<CheckStep>) -> Result<R, String> + Send + 'static,
 ) -> Result<R, String> {
-    tauri::async_runtime::spawn_blocking(move || {
+    in_background(app, "the read", move |app, state| {
         let (steps, sent) = mpsc::channel::<CheckStep>();
         let window = app.clone();
         let forwarder = thread::spawn(move || {
@@ -434,12 +435,11 @@ async fn with_steps<R: Send + 'static>(
                 let _ = window.emit("check-step", StepEvent::from(step));
             }
         });
-        let done = work(&app.state::<AppState>(), steps);
+        let done = work(state, steps);
         let _ = forwarder.join();
         done
     })
     .await
-    .map_err(|error| format!("the read stopped: {error}"))?
 }
 
 /// **Stop**, or the page closed: the date being read ends at the next page.

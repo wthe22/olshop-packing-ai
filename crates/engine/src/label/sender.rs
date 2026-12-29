@@ -4,7 +4,7 @@
 //! shop found, not this text.
 
 use super::part::LabelPart;
-use crate::text::{PageText, Run};
+use crate::text::{PageText, Run, squash};
 
 const CAPTION: &str = "Pengirim";
 /// A run this close to the caption's baseline is on its line, in points.
@@ -196,13 +196,6 @@ fn cut(raw: &str) -> String {
         name.pop();
     }
     name
-}
-
-fn squash(text: &str) -> String {
-    text.chars()
-        .filter(|c| !c.is_whitespace())
-        .flat_map(char::to_lowercase)
-        .collect()
 }
 
 #[cfg(test)]

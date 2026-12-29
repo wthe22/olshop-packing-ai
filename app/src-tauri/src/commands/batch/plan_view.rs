@@ -9,9 +9,21 @@ use packing_store::{DateFolder, Day};
 
 use crate::commands::content_run::ContentRun;
 use crate::commands::reminders;
-use crate::{OpenDraft, PlanEntry};
+use crate::{AppState, OpenDraft, PlanEntry};
 
 use super::views::{PlanEdit, PlanReminder, PlanRow, PlanRowKind, PlanView};
+
+/// The plan of the open draft as it now is, on its date.
+pub(super) fn plan_now(
+    state: &AppState,
+    open: &OpenDraft,
+    workflows: &Workflows,
+) -> Result<PlanView, String> {
+    state.with_data(|data| {
+        let day = data.open_day(open.date)?;
+        Ok(plan_view(open, (&day.folder, day.files.day()), workflows))
+    })
+}
 
 pub(super) fn plan_view(
     open: &OpenDraft,

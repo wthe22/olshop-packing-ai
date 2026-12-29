@@ -11,8 +11,9 @@ use packing_pdf::summary_order::SummaryOrder;
 use packing_pdf::summary_view::SummaryView;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, State};
 
+use crate::commands::in_background;
 use crate::commands::search::DateRange;
 use crate::summaries::Progress;
 use crate::{AppState, settings};
@@ -129,11 +130,6 @@ pub(crate) fn close(state: &AppState) {
     *state.range().lock().unwrap() = None;
 }
 
-/// The thread of a summary's work ended without an answer.
-pub(crate) fn stopped(error: impl std::fmt::Display) -> String {
-    format!("the summary task stopped: {error}")
-}
-
 #[tauri::command]
 pub async fn range_summary_view(
     app: AppHandle,
@@ -141,13 +137,12 @@ pub async fn range_summary_view(
     order: SummaryOrder,
     progress: Channel<Progress>,
 ) -> Result<Option<RangeView>, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        read_view(&app.state::<AppState>(), &choice, order, |told| {
+    in_background(app, "the summary task", move |_, state| {
+        read_view(state, &choice, order, |told| {
             let _ = progress.send(told);
         })
     })
     .await
-    .map_err(stopped)?
 }
 
 #[tauri::command]
@@ -169,9 +164,8 @@ pub async fn save_range_summary_pdf(
     order: SummaryOrder,
     path: PathBuf,
 ) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        save_pdf(&app.state::<AppState>(), &choice, order, &path)
+    in_background(app, "the summary task", move |_, state| {
+        save_pdf(state, &choice, order, &path)
     })
     .await
-    .map_err(stopped)?
 }

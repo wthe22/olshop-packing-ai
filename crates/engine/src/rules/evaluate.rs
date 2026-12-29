@@ -5,6 +5,7 @@ use jiff::civil::Date;
 
 use super::condition::{Condition, NumberOp, TextOp};
 use crate::names::Names;
+use crate::text::spaceless;
 use crate::workflows::courier_name;
 
 fn text_match(field_value: &str, op: TextOp, literal: &str) -> bool {
@@ -26,26 +27,10 @@ fn field_text_match(field: &str, field_value: &str, op: TextOp, literal: &str) -
     if !SPACELESS_FIELDS.contains(&field) {
         return text_match(field_value, op, literal);
     }
-    let spaceless = |text: &str| {
-        text.chars()
-            .filter(|c| !c.is_whitespace())
-            .collect::<String>()
-    };
     text_match(&spaceless(field_value), op, &spaceless(literal))
 }
 
-fn number_match(field_value: i64, op: NumberOp, literal: i64) -> bool {
-    match op {
-        NumberOp::Eq => field_value == literal,
-        NumberOp::Ne => field_value != literal,
-        NumberOp::Lt => field_value < literal,
-        NumberOp::Le => field_value <= literal,
-        NumberOp::Gt => field_value > literal,
-        NumberOp::Ge => field_value >= literal,
-    }
-}
-
-fn ord_match<T: Ord>(left: &T, op: NumberOp, right: &T) -> bool {
+fn compares<T: Ord>(left: &T, op: NumberOp, right: &T) -> bool {
     match op {
         NumberOp::Eq => left == right,
         NumberOp::Ne => left != right,
@@ -138,20 +123,20 @@ pub fn evaluate_filter(cond: &Condition, order: &dyn FilterFields, names: Names<
             "line_quantity" => order
                 .lines()
                 .iter()
-                .any(|line| number_match(line.quantity, *op, *value)),
+                .any(|line| compares(&line.quantity, *op, value)),
             // The units of the lines, not the printed `Qty Total`, which the Shopee-style slip
             // does not print.
             "total_quantity" => {
                 let total = order.lines().iter().map(|line| line.quantity).sum();
-                number_match(total, *op, *value)
+                compares(&total, *op, value)
             }
-            "distinct_items" => number_match(order.lines().len() as i64, *op, *value),
+            "distinct_items" => compares(&(order.lines().len() as i64), *op, value),
             _ => false,
         },
         Condition::Time { field, op, value } => match (field.as_str(), order.ship_by()) {
             ("ship_by", Some(date)) => value
                 .parse::<Date>()
-                .is_ok_and(|literal| ord_match(&date, *op, &literal)),
+                .is_ok_and(|literal| compares(&date, *op, &literal)),
             _ => false,
         },
     }

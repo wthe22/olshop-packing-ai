@@ -19,16 +19,14 @@ use crate::day::{
     CHECKED_FILES, CHECKSUM_TOML, DAY_TOML, Day, RECORD_FILES, checksum_named, read_day_head,
     unseal,
 };
-use crate::files::{files_in, move_file, sha256_of, sha256_of_bytes, write_replacing};
+use crate::files::{files_in, folders_in, move_file, sha256_of, sha256_of_bytes, write_replacing};
 use crate::inputs::{copy_in, live_inputs};
 use crate::reminders::mark_found;
 
 use super::operation::{self, Operation};
 use super::progress::{self, Code, Step};
 use super::switch::{put_back, remove_copies, return_set_aside};
-use super::{
-    REPLACED, Work, folders_in, parse_name, remove_done, remove_folder, remove_work, working_dir,
-};
+use super::{REPLACED, Work, parse_name, remove_done, remove_folder, remove_work, working_dir};
 
 /// Why a change cannot be resumed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

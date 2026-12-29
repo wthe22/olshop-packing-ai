@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::label::Sender;
 use crate::sorting::default_file_name;
+use crate::text::squash;
 
 /// An account name is at most this many characters.
 pub const ACCOUNT_LIMIT: usize = 40;
@@ -214,13 +215,6 @@ pub fn account_of_shop<'a>(shop: Option<&str>, accounts: &'a [Account]) -> &'a s
 /// Two shop names are the same with spaces and upper and lower case taken out.
 pub fn same_shop(a: &str, b: &str) -> bool {
     squash(a) == squash(b)
-}
-
-fn squash(text: &str) -> String {
-    text.chars()
-        .filter(|c| !c.is_whitespace())
-        .flat_map(char::to_lowercase)
-        .collect()
 }
 
 #[cfg(test)]

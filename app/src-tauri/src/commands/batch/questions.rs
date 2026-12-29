@@ -23,7 +23,7 @@ use crate::settings;
 use crate::{AppState, OpenDraft};
 
 use super::logo::{PAGE_WIDTH, draw_new_pictures, page_picture};
-use super::read::read_result;
+use super::read::read_now;
 use super::views::ReadResult;
 
 #[derive(Serialize)]
@@ -281,10 +281,7 @@ pub(super) fn changed(
 ) -> Result<ReadResult, String> {
     draw_new_pictures(state, open);
     open.apply_plan();
-    state.with_data(|data| {
-        let day = data.open_day(open.date)?;
-        Ok(read_result(open, (&day.folder, day.files.day()), workflows))
-    })
+    read_now(state, open, workflows)
 }
 
 /// The draft read again with the rules as they now are: after a courier's form was changed.

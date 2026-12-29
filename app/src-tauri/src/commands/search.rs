@@ -19,9 +19,10 @@ use packing_engine::workflows::{Courier, courier_name};
 use packing_store::FoundOrder;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, State};
 
 use crate::commands::day::date_of;
+use crate::commands::in_background;
 use crate::settings;
 use crate::summaries::Progress;
 use crate::{AppState, Stops};
@@ -293,13 +294,11 @@ async fn on_thread<R: Send + 'static>(
     stops: fn(&AppState) -> &Stops,
     work: impl FnOnce(&AppState, &AtomicBool) -> Result<R, String> + Send + 'static,
 ) -> Result<R, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        let stop = stops(&state).start();
-        work(&state, &stop)
+    in_background(app, "the search task", move |_, state| {
+        let stop = stops(state).start();
+        work(state, &stop)
     })
     .await
-    .map_err(|error| format!("the search task stopped: {error}"))?
 }
 
 /// **Search**: the first page, each date's orders sent on `news` as it is read.

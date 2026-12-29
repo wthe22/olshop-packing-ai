@@ -17,7 +17,7 @@ use packing_engine::ids::BatchId;
 
 use crate::StoreError;
 use crate::day::{Day, texts};
-use crate::files::{files_in, write_replacing};
+use crate::files::{files_in, folders_in, write_replacing};
 
 pub use operation::{
     Check, CheckedAccount, CopyIn, MakePdf, Operation, OperationKind, PdfSource, Records,
@@ -73,27 +73,6 @@ pub fn working_of(data_dir: &Path, date: Date) -> Result<Vec<String>, StoreError
         .into_iter()
         .filter(|name| parse_name(name).is_some_and(|(of, _)| of == date))
         .collect())
-}
-
-fn folders_in(dir: &Path) -> Result<Vec<String>, StoreError> {
-    let entries = match fs::read_dir(dir) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(StoreError::io(dir, error)),
-    };
-    let mut names = Vec::new();
-    for entry in entries {
-        let entry = entry.map_err(|e| StoreError::io(dir, e))?;
-        if entry
-            .file_type()
-            .map_err(|e| StoreError::io(dir, e))?
-            .is_dir()
-        {
-            names.push(entry.file_name().to_string_lossy().into_owned());
-        }
-    }
-    names.sort();
-    Ok(names)
 }
 
 /// A change being carried out: its working folder, the date folder it switches into, and the files

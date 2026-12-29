@@ -20,9 +20,10 @@ use packing_store::{
     DAY_TOML_SCHEMA, DataLock, StaleDate, StoreError, change_app_toml, stale_dates,
 };
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter};
 
 use crate::commands::day::after_save;
+use crate::commands::in_background;
 use crate::{AppState, settings};
 
 /// The progress event of a migration: the date being written and how many there are.
@@ -288,14 +289,13 @@ pub(crate) fn migrate(
 /// **Migrate**, on its own thread; each date is told as a `migrate-progress` event as it starts.
 #[tauri::command]
 pub async fn migrate_data(app: AppHandle) -> Result<Migration, String> {
-    tauri::async_runtime::spawn_blocking(move || {
+    in_background(app, "the migration", move |app, state| {
         let window = app.clone();
-        migrate(&app.state::<AppState>(), &|done, all| {
+        migrate(state, &|done, all| {
             let _ = window.emit(PROGRESS, Progress { done, all });
         })
     })
     .await
-    .map_err(|error| format!("the migration stopped: {error}"))?
 }
 
 #[cfg(test)]

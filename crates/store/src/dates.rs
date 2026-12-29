@@ -11,10 +11,11 @@ use packing_engine::sorting::is_custom_rule_name;
 use crate::StoreError;
 use crate::date::{DateFiles, DateFolder};
 use crate::day::{DAY_TOML, unseal};
+use crate::files::folders_in;
 
 /// The dates that have a folder, oldest first.
 pub fn dates(data_dir: &Path) -> Result<Vec<Date>, StoreError> {
-    let mut dates: Vec<Date> = subfolders(data_dir)?
+    let mut dates: Vec<Date> = folders_in(data_dir)?
         .iter()
         .filter_map(|name| date_named(name))
         .collect();
@@ -79,26 +80,4 @@ pub fn newest_batch_rule(data_dir: &Path) -> Result<Option<String>, StoreError> 
         }
     }
     Ok(None)
-}
-
-/// The names of the folders in `dir`; none when it is not there.
-pub(crate) fn subfolders(dir: &Path) -> Result<Vec<String>, StoreError> {
-    let entries = match fs::read_dir(dir) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(StoreError::io(dir, error)),
-    };
-    let mut names = Vec::new();
-    for entry in entries {
-        let entry = entry.map_err(|e| StoreError::io(dir, e))?;
-        if entry
-            .file_type()
-            .map_err(|e| StoreError::io(dir, e))?
-            .is_dir()
-        {
-            names.push(entry.file_name().to_string_lossy().into_owned());
-        }
-    }
-    names.sort_by_key(|name| name.to_lowercase());
-    Ok(names)
 }

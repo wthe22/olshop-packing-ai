@@ -1,21 +1,14 @@
 //! The label fields read from a page's text: the Order ID and the tracking ID.
 
-use std::sync::OnceLock;
-
 use regex::Regex;
 
 use super::caption::{Caption, after_caption};
 use super::part::LabelPart;
 use crate::ids::{OrderId, TrackingId};
-use crate::text::PageText;
+use crate::text::{PageText, spaceless};
 
 /// The characters trimmed from both ends of a tracking token.
 pub(super) const TOKEN_TRIM: &str = " \t.,;:";
-
-pub(crate) fn whitespace_re() -> &'static Regex {
-    static R: OnceLock<Regex> = OnceLock::new();
-    R.get_or_init(|| Regex::new(r"\s+").expect("built-in whitespace regex"))
-}
 
 /// The `(?<!\d)` lookbehind of a form that starts with a digit: a left neighbour that is a digit
 /// rejects the match.
@@ -110,7 +103,7 @@ fn find_form_token(label: &LabelPart, except: Option<&str>, forms: &[Form<'_>]) 
     }
     if counts.is_empty() {
         // Spaced-out IDX/Tokopedia pages: the tracking ID is only whole in the collapsed text.
-        let collapsed = whitespace_re().replace_all(text, "");
+        let collapsed = spaceless(text);
         let inside_except = |start: usize, end: usize| {
             except.is_some_and(|id| {
                 !id.is_empty()

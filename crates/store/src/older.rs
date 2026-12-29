@@ -4,7 +4,8 @@
 use std::path::Path;
 
 use crate::StoreError;
-use crate::dates::{date_named, subfolders};
+use crate::dates::date_named;
+use crate::files::folders_in;
 
 /// What a v0.1 data folder holds at its top.
 const V0_1_NAMES: [&str; 5] = [
@@ -51,7 +52,7 @@ pub fn older_data(data_dir: &Path) -> Result<Vec<OlderData>, StoreError> {
         });
     }
     let mut v0_4 = Vec::new();
-    for name in subfolders(data_dir)? {
+    for name in folders_in(data_dir)? {
         if date_named(&name).is_none()
             && !V0_1_NAMES.contains(&name.as_str())
             && is_workspace(&data_dir.join(&name))?
@@ -73,7 +74,7 @@ fn is_workspace(dir: &Path) -> Result<bool, StoreError> {
     if dir.join(V0_4_SETTINGS).is_file() {
         return Ok(true);
     }
-    Ok(subfolders(dir)?
+    Ok(folders_in(dir)?
         .iter()
         .any(|name| date_named(name).is_some() && dir.join(name).join(V0_4_JOURNAL).is_file()))
 }

@@ -10,7 +10,7 @@ use crate::AppState;
 use crate::settings;
 
 use super::questions::PageView;
-use super::read::read_result;
+use super::read::read_now;
 use super::views::ReadResult;
 
 /// The question's rows and the accounts its lists offer; no rows when every order has an account.
@@ -96,13 +96,6 @@ pub(super) fn answer_shop(state: &AppState, answer: &ShopAnswer) -> Result<ReadR
             })
         })?;
         open.draft.answer_accounts(accounts);
-        state.with_data(|data| {
-            let day = data.open_day(open.date)?;
-            Ok(read_result(
-                open,
-                (&day.folder, day.files.day()),
-                &workflows,
-            ))
-        })
+        read_now(state, open, &workflows)
     })
 }

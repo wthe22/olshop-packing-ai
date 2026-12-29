@@ -12,9 +12,10 @@ use packing_pdf::worker::Progress;
 use packing_store::newest_batch_rule;
 use serde::Serialize;
 use tauri::ipc::Response;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, State};
 
 use crate::commands::day::{check_newest, date_of};
+use crate::commands::in_background;
 use crate::{AppState, settings};
 
 mod again;
@@ -37,7 +38,7 @@ mod views;
 
 use self::disabled::{Asked, DisabledFitView};
 use self::questions::PageView;
-use self::read::{Reading, read_into_draft, read_result};
+use self::read::{Reading, read_into_draft, read_now};
 use self::repeats::Pick;
 use self::shops::ShopAnswer;
 use self::stop::ReadStop;
@@ -149,8 +150,7 @@ pub async fn read_labels(
 ) -> Result<ReadResult, ReadStop> {
     let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
     let first: Vec<PathBuf> = first.into_iter().map(PathBuf::from).collect();
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
+    in_background(app, "the reading task", move |app, state| {
         // The sort rules are read from the rules files: a mistake there is named with its line.
         if let Some(fault) = settings::rules_fault(state.program()) {
             return Err(fault.into());
@@ -158,17 +158,16 @@ pub async fn read_labels(
         let reading = Reading {
             paths,
             first,
-            rule: sort_rules_of(&state)?.preselected,
+            rule: sort_rules_of(state)?.preselected,
             redo,
             date: date_of(&day)?,
         };
         let early = |result: ReadResult| {
             let _ = app.emit("read-early", &result);
         };
-        read_into_draft(&state, reading, progress_to(app.clone()), &early)
+        read_into_draft(state, reading, progress_to(app.clone()), &early)
     })
     .await
-    .map_err(|error| ReadStop::from(format!("the reading task stopped: {error}")))?
 }
 
 /// The Plan screen's **Sort rule**: the plan built again from another rule.
@@ -177,14 +176,7 @@ pub fn choose_rule(state: State<'_, AppState>, name: String) -> Result<PlanView,
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
         plan_view::choose_rule(open, &workflows, &name)?;
-        state.with_data(|data| {
-            let day = data.open_day(open.date)?;
-            Ok(plan_view::plan_view(
-                open,
-                (&day.folder, day.files.day()),
-                &workflows,
-            ))
-        })
+        plan_view::plan_now(&state, open, &workflows)
     })
 }
 
@@ -319,10 +311,11 @@ pub fn take_off_file(state: State<'_, AppState>, path: String) -> Result<ReadRes
 
 /// New batch's **Open**: a listed input PDF's bytes for the app's viewer, read on its own thread.
 #[tauri::command]
-pub async fn input_pdf(path: String) -> Result<Response, String> {
-    tauri::async_runtime::spawn_blocking(move || input_pdf::input_bytes(&path).map(Response::new))
-        .await
-        .map_err(|error| format!("the open task stopped: {error}"))?
+pub async fn input_pdf(app: AppHandle, path: String) -> Result<Response, String> {
+    in_background(app, "the open task", move |_, _| {
+        input_pdf::input_bytes(&path).map(Response::new)
+    })
+    .await
 }
 
 /// The viewer's **Open with default app** on an input PDF: the file in the PC's PDF viewer.
@@ -358,14 +351,7 @@ pub(crate) fn picked(state: &AppState, pick: &Pick) -> Result<ReadResult, String
         open.draft
             .choose(choices)
             .map_err(|error| error.to_string())?;
-        state.with_data(|data| {
-            let day = data.open_day(open.date)?;
-            Ok(read_result(
-                open,
-                (&day.folder, day.files.day()),
-                &workflows,
-            ))
-        })
+        read_now(state, open, &workflows)
     })
 }
 
@@ -375,14 +361,7 @@ pub fn plan(state: State<'_, AppState>, edits: Vec<PlanEdit>) -> Result<PlanView
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
         plan_view::apply_edits(open, &edits)?;
-        state.with_data(|data| {
-            let day = data.open_day(open.date)?;
-            Ok(plan_view::plan_view(
-                open,
-                (&day.folder, day.files.day()),
-                &workflows,
-            ))
-        })
+        plan_view::plan_now(&state, open, &workflows)
     })
 }
 
@@ -393,15 +372,13 @@ pub async fn save_batch(
     app: AppHandle,
     save_anyway: Option<bool>,
 ) -> Result<SaveResultView, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
+    in_background(app, "the save task", move |app, state| {
         let progress = |progress| {
             let _ = app.emit("save-progress", SaveProgressEvent::of(progress));
         };
-        save::save_draft(&state, save_anyway.unwrap_or(false), &progress)
+        save::save_draft(state, save_anyway.unwrap_or(false), &progress)
     })
     .await
-    .map_err(|error| format!("the save task stopped: {error}"))?
 }
 
 /// *Cancel* on the file list, or *Cancel amend*: the draft is forgotten; nothing was saved.
@@ -419,12 +396,10 @@ pub async fn start_amend(
     batch: BatchId,
 ) -> Result<AmendStart, String> {
     let date = date_of(&day)?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        amend_start(&state, date, batch, progress_to(app.clone()))
+    in_background(app, "the amend task", move |app, state| {
+        amend_start(state, date, batch, progress_to(app.clone()))
     })
     .await
-    .map_err(|error| format!("the amend task stopped: {error}"))?
 }
 
 pub(crate) fn amend_start(

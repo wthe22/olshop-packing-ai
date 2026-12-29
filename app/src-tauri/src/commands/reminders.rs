@@ -17,8 +17,9 @@ use packing_store::{
     DataLock, DateFolder, ReminderPlace, change_app_toml, look_for, places, read_app_toml, settle,
 };
 use serde::Serialize;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
+use crate::commands::in_background;
 use crate::commands::search::{OnDate, OrderRow, data_dir, row};
 use crate::{AppState, settings};
 
@@ -187,20 +188,9 @@ pub(crate) fn look(state: &AppState, order_ids: &[String]) -> Result<Vec<Reminde
     views(&dir, app.reminders, &named(state)?)
 }
 
-/// Run `work` on a thread of its own: it reads dates from disk, and a write may wait for another
-/// copy of the app.
-async fn on_thread(
-    app: AppHandle,
-    work: impl FnOnce(&AppState) -> Result<Vec<ReminderView>, String> + Send + 'static,
-) -> Result<Vec<ReminderView>, String> {
-    tauri::async_runtime::spawn_blocking(move || work(&app.state::<AppState>()))
-        .await
-        .map_err(|error| format!("the reminders task stopped: {error}"))?
-}
-
 #[tauri::command]
 pub async fn reminders_list(app: AppHandle) -> Result<Vec<ReminderView>, String> {
-    on_thread(app, listed).await
+    in_background(app, "the reminders task", |_, state| listed(state)).await
 }
 
 #[tauri::command]
@@ -209,7 +199,7 @@ pub async fn reminder_add(
     order_id: String,
     notes: String,
 ) -> Result<Vec<ReminderView>, String> {
-    on_thread(app, move |state| {
+    in_background(app, "the reminders task", move |_, state| {
         add(state, &order_id, &notes, Datetime::now())
     })
     .await
@@ -221,7 +211,10 @@ pub async fn reminder_set_notes(
     order_id: String,
     notes: String,
 ) -> Result<Vec<ReminderView>, String> {
-    on_thread(app, move |state| set_notes(state, &order_id, &notes)).await
+    in_background(app, "the reminders task", move |_, state| {
+        set_notes(state, &order_id, &notes)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -229,7 +222,7 @@ pub async fn reminder_delete(
     app: AppHandle,
     order_ids: Vec<String>,
 ) -> Result<Vec<ReminderView>, String> {
-    on_thread(app, move |state| {
+    in_background(app, "the reminders task", move |_, state| {
         let order_ids: Vec<&str> = order_ids.iter().map(String::as_str).collect();
         delete(state, &order_ids)
     })
@@ -241,7 +234,10 @@ pub async fn reminders_look(
     app: AppHandle,
     order_ids: Vec<String>,
 ) -> Result<Vec<ReminderView>, String> {
-    on_thread(app, move |state| look(state, &order_ids)).await
+    in_background(app, "the reminders task", move |_, state| {
+        look(state, &order_ids)
+    })
+    .await
 }
 
 #[cfg(test)]

@@ -14,6 +14,7 @@ use toml_edit::{ArrayOfTables, DocumentMut, Item, Table, Value};
 use super::{BUILT_IN_RULE, Workflows, WorkflowsError, load_workflows};
 use crate::label_order::LabelOrder;
 use crate::sorting::is_custom_rule_name;
+use crate::text::squash;
 
 /// A rule's card as the screen sends it back: its label order and its groups.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -277,17 +278,12 @@ fn rule_table<'a>(rules: &'a mut ArrayOfTables, rule: &str) -> Result<&'a mut Ta
         .ok_or_else(|| EditError::NoRule(rule.to_string()))
 }
 
-/// Set a text key only when it changes, so an unchanged value keeps its spelling.
 /// Whether two captions are the same words as the label is read: whatever their spacing and case.
 pub(super) fn same_caption(one: &str, other: &str) -> bool {
-    let letters = |text: &str| -> String {
-        (text.chars().filter(|c| !c.is_whitespace()))
-            .flat_map(char::to_lowercase)
-            .collect()
-    };
-    letters(one) == letters(other)
+    squash(one) == squash(other)
 }
 
+/// Set a text key only when it changes, so an unchanged value keeps its spelling.
 pub(super) fn set_text(table: &mut Table, key: &str, value: &str) {
     if table.get(key).and_then(Item::as_str) != Some(value) {
         set_value(table, key, value.into());

@@ -39,3 +39,14 @@ pub struct PageText {
     /// The images whose whole box lies in the page's top band, in page order.
     pub logos: Vec<LogoImage>,
 }
+
+/// `text` with every space taken out.
+pub(crate) fn spaceless(text: &str) -> String {
+    text.chars().filter(|c| !c.is_whitespace()).collect()
+}
+
+/// `text` with every space taken out, in lower case: what two names are compared by when a label may
+/// have broken or spaced one.
+pub(crate) fn squash(text: &str) -> String {
+    spaceless(text).to_lowercase()
+}

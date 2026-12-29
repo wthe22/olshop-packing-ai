@@ -1,6 +1,6 @@
 //! File helpers the store shares: a file's SHA-256, a move that names a file Windows refuses to move, and a folder's size.
 
-use std::fs;
+use std::fs::{self, DirEntry, FileType};
 use std::io::{Read, Write};
 use std::path::Path;
 
@@ -47,7 +47,7 @@ pub(crate) fn move_file(from: &Path, to: &Path) -> Result<(), StoreError> {
             true => check_replaceable(to).err(),
             false => None,
         }
-        .unwrap_or_else(|| refused(from, error))
+        .unwrap_or_else(|| StoreError::refused(from, error))
     })
 }
 
@@ -60,22 +60,12 @@ pub(crate) fn check_replaceable(path: &Path) -> Result<(), StoreError> {
     const DELETE: u32 = 0x0001_0000;
     (fs::OpenOptions::new().access_mode(DELETE).open(path))
         .map(drop)
-        .map_err(|error| refused(path, error))
+        .map_err(|error| StoreError::refused(path, error))
 }
 
 #[cfg(not(windows))]
 pub(crate) fn check_replaceable(_path: &Path) -> Result<(), StoreError> {
     Ok(())
-}
-
-/// The error of a file Windows refuses to move or open: in use, or any other.
-fn refused(path: &Path, error: std::io::Error) -> StoreError {
-    match error.kind() == std::io::ErrorKind::PermissionDenied || error.raw_os_error() == Some(32) {
-        true => StoreError::FileInUse {
-            path: path.to_path_buf(),
-        },
-        false => StoreError::io(path, error),
-    }
 }
 
 /// Write `bytes` to `path` whole: into `{path}.tmp`, `sync_all`ed, then renamed over `path`, so the
@@ -94,19 +84,19 @@ pub fn write_replacing(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
 
 /// The files directly inside `dir`, sorted by name; none when `dir` does not exist.
 pub(crate) fn files_in(dir: &Path) -> Result<Vec<String>, StoreError> {
-    let entries = match fs::read_dir(dir) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(StoreError::io(dir, error)),
-    };
+    names_in(dir, FileType::is_file)
+}
+
+/// The folders directly inside `dir`, sorted by name; none when `dir` does not exist.
+pub(crate) fn folders_in(dir: &Path) -> Result<Vec<String>, StoreError> {
+    names_in(dir, FileType::is_dir)
+}
+
+fn names_in(dir: &Path, wanted: fn(&FileType) -> bool) -> Result<Vec<String>, StoreError> {
     let mut names = Vec::new();
-    for entry in entries {
-        let entry = entry.map_err(|e| StoreError::io(dir, e))?;
-        if entry
-            .file_type()
-            .map_err(|e| StoreError::io(dir, e))?
-            .is_file()
-        {
+    for entry in entries_of(dir)? {
+        let kind = entry.file_type().map_err(|e| StoreError::io(dir, e))?;
+        if wanted(&kind) {
             names.push(entry.file_name().to_string_lossy().into_owned());
         }
     }
@@ -114,16 +104,20 @@ pub(crate) fn files_in(dir: &Path) -> Result<Vec<String>, StoreError> {
     Ok(names)
 }
 
-/// The size of every file in `dir` and its subfolders together; 0 when `dir` does not exist.
-pub fn folder_size(dir: &Path) -> Result<u64, StoreError> {
+/// What is directly inside `dir`; nothing when it does not exist.
+fn entries_of(dir: &Path) -> Result<Vec<DirEntry>, StoreError> {
     let entries = match fs::read_dir(dir) {
         Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(0),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(error) => return Err(StoreError::io(dir, error)),
     };
+    (entries.collect::<Result<_, _>>()).map_err(|e| StoreError::io(dir, e))
+}
+
+/// The size of every file in `dir` and its subfolders together; 0 when `dir` does not exist.
+pub fn folder_size(dir: &Path) -> Result<u64, StoreError> {
     let mut total = 0;
-    for entry in entries {
-        let entry = entry.map_err(|e| StoreError::io(dir, e))?;
+    for entry in entries_of(dir)? {
         let meta = entry.metadata().map_err(|e| StoreError::io(dir, e))?;
         total += if meta.is_dir() {
             folder_size(&entry.path())?

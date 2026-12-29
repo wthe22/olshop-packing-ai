@@ -5,8 +5,9 @@
 use jiff::civil::Date;
 use packing_store::dates;
 use serde::Serialize;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
+use crate::commands::in_background;
 use crate::{AppState, today};
 
 #[derive(Serialize)]
@@ -82,7 +83,5 @@ pub(crate) fn panel(state: &AppState, months: &[String]) -> Result<PanelView, St
 /// The panel's list, on its own thread: the first look at a month reads its dates.
 #[tauri::command]
 pub async fn panel_dates(app: AppHandle, months: Vec<String>) -> Result<PanelView, String> {
-    tauri::async_runtime::spawn_blocking(move || panel(&app.state::<AppState>(), &months))
-        .await
-        .map_err(|error| format!("the panel stopped: {error}"))?
+    in_background(app, "the panel", move |_, state| panel(state, &months)).await
 }

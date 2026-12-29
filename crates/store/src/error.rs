@@ -41,6 +41,19 @@ pub enum StoreError {
 }
 
 impl StoreError {
+    /// The error of the file at `path` when Windows refuses to move, open or replace it: in use, or
+    /// any other.
+    pub fn refused(path: &Path, error: std::io::Error) -> Self {
+        let in_use = error.kind() == std::io::ErrorKind::PermissionDenied
+            || error.raw_os_error() == Some(32);
+        match in_use {
+            true => StoreError::FileInUse {
+                path: path.to_path_buf(),
+            },
+            false => StoreError::io(path, error),
+        }
+    }
+
     pub(crate) fn io(path: &Path, error: std::io::Error) -> Self {
         StoreError::Io {
             path: path.to_path_buf(),

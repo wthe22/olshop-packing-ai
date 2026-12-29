@@ -10,9 +10,10 @@ use packing_engine::ids::BatchId;
 use packing_pdf::summary_order::SummaryOrder;
 use packing_pdf::summary_view::SummaryView;
 use serde::Deserialize;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
 use super::date_of;
+use crate::commands::in_background;
 use crate::{APP_VERSION, AppState, settings};
 
 /// The summary of `batch`, or of the date when none, of all accounts or of `account`, its picks and
@@ -90,17 +91,15 @@ pub async fn summary_view(
     day: String,
     summary: SummaryChoice,
 ) -> Result<SummaryView, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
+    in_background(app, "the summary task", move |_, state| {
         let SummaryChoice {
             batch,
             account,
             order,
         } = summary;
-        summary_of(&state, &day, (batch, account.as_deref()), order)
+        summary_of(state, &day, (batch, account.as_deref()), order)
     })
     .await
-    .map_err(|error| format!("the summary task stopped: {error}"))?
 }
 
 /// **Save to PDF**: the summary saved at the path the owner chose, written and checked on its own
@@ -112,15 +111,13 @@ pub async fn save_summary_pdf(
     summary: SummaryChoice,
     path: PathBuf,
 ) -> Result<Vec<String>, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
+    in_background(app, "the summary task", move |_, state| {
         let SummaryChoice {
             batch,
             account,
             order,
         } = summary;
-        save_pdf(&state, &day, (batch, account.as_deref()), order, &path)
+        save_pdf(state, &day, (batch, account.as_deref()), order, &path)
     })
     .await
-    .map_err(|error| format!("the summary task stopped: {error}"))?
 }

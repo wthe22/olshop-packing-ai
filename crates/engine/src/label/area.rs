@@ -4,7 +4,7 @@
 
 use super::part::LabelPart;
 use crate::record::Area;
-use crate::text::{PageText, Run};
+use crate::text::{PageText, Run, spaceless};
 
 /// The receiver's caption of every layout (`Penerima :`, `Penerima:` or a bare `Penerima`).
 const RECEIVER: &str = "Penerima";
@@ -319,11 +319,7 @@ fn part(text: &str) -> Option<String> {
 /// A province with the spaces of its listed name, its letters as printed: a line break may have
 /// cut it (`JA` / `WA TENGAH`, `DKI` / `JAKARTA`). A name not listed stays as read.
 fn respaced(name: &str) -> String {
-    let squashed: String = name
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .flat_map(char::to_uppercase)
-        .collect();
+    let squashed = spaceless(name).to_uppercase();
     let Some(listed) = PROVINCES
         .iter()
         .find(|listed| listed.replace(' ', "") == squashed)

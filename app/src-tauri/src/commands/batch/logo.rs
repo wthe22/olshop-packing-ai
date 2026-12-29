@@ -19,7 +19,8 @@ use packing_pdf::worker::PdfWorker;
 use crate::settings;
 use crate::{AppState, OpenDraft, Pictures};
 
-use super::read::read_result;
+use super::questions::read_again;
+use super::read::read_now;
 use super::views::{LogoView, ReadResult};
 
 /// The unseen logos the owner has not passed over, in first-seen order.
@@ -178,7 +179,10 @@ pub(super) fn answer_logo(
     answer: &LogoAnswer,
 ) -> Result<ReadResult, String> {
     let (workflows, remembered) = remember_logo_answer(state, hash, answer)?;
-    state.with_draft(|open| read_again(state, open, &workflows, remembered))
+    state.with_draft(|open| match remembered {
+        true => read_again(state, open, &workflows),
+        false => read_now(state, open, &workflows),
+    })
 }
 
 /// The owner's answer about the image `hash` written into `parser.toml` (none for *I don't
@@ -246,25 +250,6 @@ fn made_profile(
         })
     })?;
     Ok((workflows, true))
-}
-
-/// The read after an answer: the copies read again with the rules when they changed.
-fn read_again(
-    state: &AppState,
-    open: &mut OpenDraft,
-    workflows: &Workflows,
-    changed: bool,
-) -> Result<ReadResult, String> {
-    if changed {
-        open.draft
-            .reclassify(workflows)
-            .map_err(|error| error.to_string())?;
-        draw_new_pictures(state, open);
-    }
-    state.with_data(|data| {
-        let day = data.open_day(open.date)?;
-        Ok(read_result(open, (&day.folder, day.files.day()), workflows))
-    })
 }
 
 /// A PNG as a data URL (`data:image/png;base64,…`), for the prompt's `<img>`.

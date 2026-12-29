@@ -5,12 +5,13 @@ use std::num::NonZeroUsize;
 
 use packing_store::orders_of;
 use serde::Serialize;
+use tauri::AppHandle;
 use tauri::ipc::Response;
-use tauri::{AppHandle, Manager};
 
 use super::{date_of, output_path};
 use crate::AppState;
 use crate::commands::batch::logo::page_picture;
+use crate::commands::in_background;
 
 /// The width a page is drawn at, in pixels: sharp as tall as a large window shows it.
 const PAGE_WIDTH: u32 = 1200;
@@ -67,9 +68,10 @@ pub async fn reprint_orders(
     day: String,
     file: String,
 ) -> Result<Vec<PagesOf>, String> {
-    tauri::async_runtime::spawn_blocking(move || orders_in(&app.state::<AppState>(), &day, &file))
-        .await
-        .map_err(|error| format!("the reprint task stopped: {error}"))?
+    in_background(app, "the reprint task", move |_, state| {
+        orders_in(state, &day, &file)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -79,11 +81,10 @@ pub async fn reprint_page(
     file: String,
     page: NonZeroUsize,
 ) -> Result<Option<String>, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        picture(&app.state::<AppState>(), &day, &file, page)
+    in_background(app, "the reprint task", move |_, state| {
+        picture(state, &day, &file, page)
     })
     .await
-    .map_err(|error| format!("the reprint task stopped: {error}"))?
 }
 
 /// `pages`, counted from 1, of group PDF `file`, which `print_output` made ready.
@@ -94,9 +95,8 @@ pub async fn reprint_pdf(
     file: String,
     pages: Vec<NonZeroUsize>,
 ) -> Result<Response, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        reprint(&app.state::<AppState>(), &day, &file, &pages).map(Response::new)
+    in_background(app, "the reprint task", move |_, state| {
+        reprint(state, &day, &file, &pages).map(Response::new)
     })
     .await
-    .map_err(|error| format!("the reprint task stopped: {error}"))?
 }

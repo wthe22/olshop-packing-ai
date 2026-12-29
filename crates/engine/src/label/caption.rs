@@ -7,9 +7,9 @@ use jiff::civil::{Date, date};
 use jiff::fmt::strtime::{self, BrokenDownTime};
 use regex::Regex;
 
-use super::fields::{Form, TOKEN_TRIM, has_digit_right, whitespace_re};
+use super::fields::{Form, TOKEN_TRIM, has_digit_right};
 use super::part::LabelPart;
-use crate::text::PageText;
+use crate::text::{PageText, spaceless, squash};
 
 /// How far from the caption's line an ID printed beside it in large type may sit, in points.
 const BESIDE_REACH: f64 = 30.0;
@@ -58,10 +58,7 @@ impl Caption {
 
     /// Whether a run's text holds the caption.
     fn in_run(&self, text: &str) -> bool {
-        whitespace_re()
-            .replace_all(text, "")
-            .to_lowercase()
-            .contains(&self.letters)
+        squash(text).contains(&self.letters)
     }
 }
 
@@ -87,7 +84,7 @@ fn id_at(rest: &str, forms: &[Form<'_>]) -> Option<String> {
     if forms.iter().any(|form| form.full.is_match(token)) {
         return Some(token.to_string());
     }
-    let collapsed = whitespace_re().replace_all(rest, "");
+    let collapsed = spaceless(rest);
     forms.iter().find_map(|form| {
         let found = form
             .unanchored
@@ -195,7 +192,7 @@ fn date_after(label: &LabelPart, by: &ShipBy) -> Option<Date> {
             Some((date, len)) if !has_digit_right(rest, len) => (date, rest[..len].to_string()),
             _ => {
                 let head: String = rest.chars().take(DATE_REACH).collect();
-                let collapsed = whitespace_re().replace_all(&head, "");
+                let collapsed = spaceless(&head);
                 let (date, len) = by.format.read(&collapsed)?;
                 ends_a_token(rest, len).then_some(())?;
                 (date, collapsed[..len].to_string())

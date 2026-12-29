@@ -12,9 +12,7 @@ use testkit::TempDir;
 
 use super::{DAY, read, save, skipped, started};
 use crate::AppState;
-use crate::commands::range::{
-    RangeChoice, cancel, close, read_view, save_pdf, stopped, summary_of,
-};
+use crate::commands::range::{RangeChoice, cancel, close, read_view, save_pdf, summary_of};
 use crate::commands::search::DateRange;
 
 fn choice(range: Option<(&str, &str)>, account: Option<&str>) -> RangeChoice {
@@ -95,7 +93,6 @@ fn a_new_reading_stops_the_one_before_and_cancel_stops_the_last() {
     assert!(!second.load(Ordering::Relaxed));
     cancel(&state);
     assert!(second.load(Ordering::Relaxed));
-    assert_eq!(stopped("cancelled"), "the summary task stopped: cancelled");
 }
 
 #[test]

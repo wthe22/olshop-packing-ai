@@ -7,10 +7,11 @@ use std::path::PathBuf;
 use jiff::civil::Date;
 use packing_store::dates;
 use serde::Serialize;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
 use super::day::date_of;
 use crate::AppState;
+use crate::commands::in_background;
 
 #[derive(Debug, Default, PartialEq, Eq, Serialize)]
 pub struct DataChanges {
@@ -60,9 +61,10 @@ pub(crate) fn changes(state: &AppState, shown: Date) -> Result<DataChanges, Stri
 #[tauri::command]
 pub async fn data_changes(app: AppHandle, day: String) -> Result<DataChanges, String> {
     let shown = date_of(&day)?;
-    tauri::async_runtime::spawn_blocking(move || changes(&app.state::<AppState>(), shown))
-        .await
-        .map_err(|error| format!("the look for changes stopped: {error}"))?
+    in_background(app, "the look for changes", move |_, state| {
+        changes(state, shown)
+    })
+    .await
 }
 
 #[cfg(test)]
