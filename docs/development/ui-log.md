@@ -22,7 +22,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 8 | words, job, flow | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; look 6: the date's data may be incomplete, in alpha.8; looks 7 and 8: what to do in each state, **Resolve Error**, in alpha.9; waits for the owner's look |
+| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 9 | words, job, flow | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; look 6: the date's data may be incomplete, in alpha.8; looks 7 and 8: what to do in each state, **Resolve Error**, in alpha.9; look 9: **Open in Read-only** beside PDF errors, in alpha.10; waits for the owner's look |
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
@@ -133,6 +133,9 @@ interaction only"*. Now: a guide for each state, the red warning, **Discard and 
 top, the resume over the date. Out: **Skip**, *1 more change did not finish*. The agent's: one button on the line, not
 **Discard** and **Resume Operation** there, as the card says what each does; the date's Day screen for a resumed save, as the
 Sort screen would read the labels again. In alpha.9.
+
+**Look 9** (2026-12-30, flow): asked whether the window of a resumed save's PDF errors should have **Open in Read-only** too, to
+look at the date before choosing: *"sure i think"*. Added as its third button; a normal save's window is as it was. In alpha.10.
 
 On the pictures of look 5, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
 nearly white (`#f5f4ef`, 12:1 on a card). Now `--text` is `#d6d4cb` (9:1) and `--text-muted` `#aeaca2`, a step under it so

@@ -72,7 +72,8 @@ the date and finishes the change; **Discard** puts the date back as it was befor
 the data first. Until you resume or discard, the data of that date may be incomplete: files may be missing, and Search,
 Stats and the summaries count it as it is. A yellow line on top of every screen names the date, and its **Resolve Error**
 opens the card again. **Details** shows the steps it got through. If the check finds a problem on resume, the same window
-opens as after a save: **Save anyway** keeps the batch with the findings, **Discard** gives it up. Packing asks every time,
+opens as after a save: **Save anyway** keeps the batch with the findings, **Discard** gives it up, and
+**Open in Read-only** lets you look at the date first. Packing asks every time,
 and never decides on its own.
 
 *Data tampering or disk corruption was detected* in red means that a file was changed or damaged outside Packing. The card

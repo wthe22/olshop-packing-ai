@@ -45,6 +45,11 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.10 — 2026-12-30
+
+### Start
+- [Improved] PDF errors of a resumed save: Open in Read-only to look first
+
 ## 0.13.0-alpha.9 — 2026-12-30
 
 ### Start

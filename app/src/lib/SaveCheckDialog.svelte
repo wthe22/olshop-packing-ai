@@ -4,6 +4,7 @@
   // anyway* and *Cancel*. Only the view lives here; the flow is in the Plan
   // screen and nothing is written by this component.
   import type { Findings } from "./saveCheck";
+  import { startTexts } from "../startTexts";
   import { texts } from "../texts";
   import Dialog from "./Dialog.svelte";
 
@@ -14,6 +15,7 @@
     cancel = texts.plan.saveCancel,
     onSaveAnyway,
     onCancel,
+    onReadOnly,
   }: {
     findings: Findings;
     // *Save anyway* is on its way; the buttons wait.
@@ -25,6 +27,8 @@
     // Null for an operation that cannot be kept with findings.
     onSaveAnyway: (() => void) | null;
     onCancel: () => void;
+    // **Open in Read-only**, of a resumed operation: the date looked at before the answer.
+    onReadOnly?: () => void;
   } = $props();
 
   let cancelButton = $state<HTMLButtonElement>();
@@ -54,6 +58,7 @@
   <div class="buttons">
     {#if onSaveAnyway}<button disabled={busy} onclick={onSaveAnyway}>{texts.plan.saveAnyway}</button>{/if}
     <button disabled={busy} bind:this={cancelButton} onclick={onCancel}>{cancel}</button>
+    {#if onReadOnly}<button disabled={busy} onclick={onReadOnly}>{startTexts.unfinished.readOnly}</button>{/if}
   </div>
 </Dialog>
 

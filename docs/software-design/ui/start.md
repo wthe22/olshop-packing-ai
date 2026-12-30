@@ -98,7 +98,7 @@ answer. It is asked only while this copy can take the data folder's lock, never 
   dialog; a **Fix** opens Check data after it, and a migration stays on the card. A PDF it could not prove whole is left
   out, and the Day screen says so: *1 PDF could not be checked and was left out. Make it again from the date.*
 - **A finding** of the check on resume opens the dialog of a save ([Sort › Saving](sort.md#saving)) over the date, with
-  **Save anyway** (a save or an amend) and **Discard**, and what each does in its line. A green line on the date says it is
+  **Save anyway** (a save or an amend), **Discard** and **Open in Read-only**, and what the first two do in its line. A green line on the date says it is
   done: *The operation was completed.*, *The operation was discarded.*
 - **Discard** gives the change up, puts the date back as it was and opens it.
 - **Open in Read-only** opens the data folder [read-only](#read-only) and leaves the change as it is; its date opens. Until it is

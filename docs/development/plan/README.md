@@ -8,6 +8,8 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-29)
 
+- **Handoff of 2026-12-30 — v0.13.0-alpha.10: Open in Read-only beside a resumed save's PDF errors.** What to look at: the
+  picture sent in chat. Where to answer: in chat.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.9: the card of an interrupted save guides.** Each state says what can be done;
   **Resolve Error** on top; no restart. What to look at: the pictures sent in chat. Where to answer: in chat.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.8: a date with an interrupted save is named.** The owner's words: *"i didnt

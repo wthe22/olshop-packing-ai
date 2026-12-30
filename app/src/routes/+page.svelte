@@ -216,6 +216,7 @@
   cancel={startTexts.unfinished.discard}
   onSaveAnyway={shell.unfinished.mayKeep ? () => shell.unfinished.resume(true) : null}
   onCancel={shell.unfinished.discard}
+  onReadOnly={shell.openReadOnly}
 />
 
 <ConfirmDialog />

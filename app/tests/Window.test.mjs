@@ -71,6 +71,25 @@ test("left, asked again, resumed and saved anyway, with no restart", async () =>
   assert.equal(count(calls, "resume_unfinished"), 2);
 });
 
+test("a resume's findings can be left to look at the date first", async () => {
+  const calls = useBackend(
+    backend({
+      start_info: () => info([LEFT]),
+      read_only: () => null,
+      resume_unfinished: () => resumed(["a page is missing"], [LEFT]),
+    }),
+  );
+  render(Page);
+  await press("Resume Operation");
+  await screen.findByText("a page is missing");
+  await press("Open in Read-only");
+  await screen.findByRole("button", { name: "Resolve Error" });
+  assert.equal(screen.queryByText("a page is missing"), null, "the date is in view");
+  assert.equal(count(calls, "discard_unfinished"), 0);
+  await press("Resolve Error");
+  await screen.findByRole("button", { name: "Resume Operation" });
+});
+
 test("an error is looked after once", async () => {
   const calls = useBackend(
     backend({

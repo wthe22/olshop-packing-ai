@@ -55,6 +55,7 @@ export class UnfinishedChanges {
 
   // **Open in Read-only**: every change is left, its date named on every screen until **Resolve Error**.
   leaveAll = () => {
+    this.findings = null;
     access.unfinished = [...new Set(this.list.map((change) => change.date))];
   };
 
