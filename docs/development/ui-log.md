@@ -159,9 +159,10 @@ agent's: **View Date** and **Check Data** where no batch is opened.
 be incomplete or inconsistent". what can user do anyway? panic and call dev team? better not. just show proper way to solve this.
 unless its a real emergency that dev team needs to check, then you should make user panic"*. It replaces look 6. The line is gone
 everywhere; the tampering card says *Check data of Mon, 23 Nov 2026 to find the problem*; only the date Packing cannot restore
-is in red. Then: *"tell solution instead of technical stuffs, unless its something users cant do
-anything about or should not handle, and supervisors / dev team really need to look at and decide what to do"*: the red box says to stop
-and contact them, no longer to restore a backup copy. The rule is in [Words](ui-rules.md#words).
+is in red. The rule is in [Words](ui-rules.md#words). Then: *"tell solution
+instead of technical stuffs, unless its something users cant do anything about or should not handle, and supervisors / dev team really
+need to look at and decide what to do"*; a red box telling the user to stop and contact them was answered *"no, dont say that"* and
+taken out. Its sentence waits for the owner.
 
 On the pictures of look 5, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
 nearly white (`#f5f4ef`, 12:1 on a card). Now `--text` is `#d6d4cb` (9:1) and `--text-muted` `#aeaca2`, a step under it so
