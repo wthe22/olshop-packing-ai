@@ -103,7 +103,9 @@ for every screen, never copied into one.
   understanding it much faster"). How many words that takes differs from case to case, so it is a matter of
   judgement: no count of words or lines settles it, nor any other mechanical test, and it is not pushed to an
   extreme either way (the owner's words: "use the right amount of word, not too few, not too much ... every
-  case is different"; "find the right balance. do not aggressively optimize or use flawed methods"). What to
+  case is different"; "find the right balance. do not aggressively optimize or use flawed methods"). So no
+  rule gives a number of words or lines for a text, here or in a rule made later (the owner's words: "i really
+  dont like using numbers to limit words. it could cause agents to write very badly written words"). What to
   weigh:
   - **Does it say again what the screen already shows?** **Delete** beside *2 selected*, not *Delete 2* (the
     owner's words: "no need to say 22 items. just archive is enough").
@@ -148,7 +150,7 @@ for every screen, never copied into one.
   joined in `texts.ts`.
 - **A button and a question** are worded as [the screens' page](../software-design/ui/README.md#questions-waits-and-how-things-are-written)
   says: a button says what it does and never names its target, which the title and the place already say; the
-  question's one line says plainly what will happen.
+  question says plainly what will happen.
 - **On and off is *Enabled* and *Disabled*,** the words every program uses; never *Use* (D-UI-42, the
   owner's words: "no one calls that option as use").
 - **Input PDF and output PDF.** The PDFs the owner downloads and the app reads are *input PDFs*; the group
@@ -166,9 +168,9 @@ for every screen, never copied into one.
   names of each input PDF*), not by how it is stored. A warning stays general (*Older versions may not be
   able to use them afterwards*); exact versions, file names and rules go behind **Details**, closed at
   first and short too.
-- **No walls of text.** A question or progress card says what will happen and how much in one or two lines,
-  never a table or list of every item it touches. Progress is one line and a bar (the owner's words: "NEVER
-  SHOW A WALL OF TEXT OR MESSY TEXT").
+- **No walls of text.** A question or progress card says what will happen and how much, never a table or
+  list of every item it touches. Progress is a line and a bar (the owner's words: "NEVER SHOW A WALL OF TEXT
+  OR MESSY TEXT").
 - Daily screens (Day, the panel) show only what daily work needs. Upkeep (sizes, storage, cleanup) has a
   page of its own.
 - No technical words: no table name, file format, hash or engine text in front of the owner unless the
@@ -284,14 +286,17 @@ message, or a run of them, that asks for changes to a screen already shown.
    ugly explanations. i dont like it"). A mark, a count, a column, a control or a state it would add is never
    drawn: it goes to the owner as it stands. Take the pictures again and look at the small parts
    zoomed in. One moved button needs no reviewer.
-   **New or changed words** need no `ui-reviewer`, but a reader who is not the writer says them back first: the
-   `text-reader` agent (where it is missing, a subagent on the cheapest model) gets only what a user has, for a
-   message the line of what the user just did, then the title, text and buttons as shown, for labels the
-   picture; never the code, the rules or what was meant. What it says back is compared with what the app really
-   does. Where it is wrong or cannot tell, the text is written again and read by a fresh one; where it is right
-   the text stands, and nothing is added for a doubt. The need: in 0.13 the agent found its own texts to read
-   well six times and the owner sent them back ([UI log](ui-log.md#the-words-of-dialogs-and-messages)). The
-   cost: it finds unclear words only, not too many words.
+   **New or changed words** go to the `text-reviewer` agent (where it is missing, a subagent on Sonnet), also in
+   a round that changes only words: the `ui-reviewer` is for the layout. It gets what a user has, for a message
+   the line of what the user just did, then the title, text and buttons as shown, for labels the picture; which
+   texts are under review and which beside them are the owner's or accepted; this page and the screen's entry
+   in the UI log; never the code or what was meant. It first says each text back: where that is wrong against
+   what the app really does, or it cannot tell, or a reason the app knows is "not said", the text is unclear.
+   Its fixes that take out, put a better-known word in or name the thing are made; a text the owner wrote or
+   accepted is never changed on its word, only passed on to the owner. The need: in 0.13 the agent found its
+   own texts to read well six times and the owner sent them back
+   ([UI log](ui-log.md#the-words-of-dialogs-and-messages)); the owner's words: "its better to have a dedicated
+   text reviewer for text slops".
 4. On the owner's words, fix what was named, then the same fault everywhere else on the screen, and compare
    with the pictures of before: nothing the owner could read or do is lost.
 5. **The same part sent back twice:** stop adjusting it. First ask whether what lies under it is wrong (the
@@ -324,7 +329,7 @@ file (it rewraps whole files to 80 columns). The guards are `npm run check` and 
       outside `app.css`'s tokens.
 - [ ] Every part ranked for its room: the often used has it set aside, the rare takes none until it is there.
 - [ ] Every text in a texts module, its words weighed ([Words](#words)); no trailing dots; no wall of text;
-      new or changed words said back right by the `text-reader`.
+      new or changed words reviewed by the `text-reviewer`, its say-back right.
 - [ ] Looked at with hard data at 1536 × 800 and 1093 × 580, light and dark (`tools/look.mjs`), small parts
       zoomed in.
 - [ ] What holds now read first in the screen's UI log entry; a layout the owner typed drawn exactly.
