@@ -78,7 +78,7 @@ test("the button names what it opens", () => {
 test("Check data says why it cannot be tried again", () => {
   const why = (more) => startTexts.unfinished.askDiscard(change(more)).split("interrupted, and ")[1];
   assert.equal(why({ state: "operation_damaged" }), "the operation data is incomplete or corrupted.");
-  assert.equal(why({ state: "date_changed" }), "data was changed outside Packing.");
+  assert.equal(why({ state: "date_changed" }), "data was changed outside the app.");
   assert.equal(why({ state: "operation_damaged", can_discard: false }), "both the operation data and the backup are corrupted.");
 });
 

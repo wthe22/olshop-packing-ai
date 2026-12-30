@@ -26,7 +26,7 @@ pointing a second PC at the same data folder shares the accounts, the sort rules
 
 ![The first start](images/01-start.png)
 
-The first time, the app asks **Where should Packing keep its data?**
+The first time, the app asks **Where should the data be kept?**
 
 - **Use this folder** keeps the data in `packing-data` beside the program (*Next to the program*).
   Choose this for a normal setup.
@@ -61,7 +61,7 @@ says why (for a file: its name, line and column) and offers **Open in Read-only*
 it is and changes nothing in the data folder. The title bar says *Read-only*, and what would change
 something is not shown: **+ New batch**, **Amend**, **Revert**, **Print**, the **Printed** tick, **Read
 labels again**, and the changes on the Accounts and Sort rules screens. A screen that needs the
-sort rules names the file with the error. It lasts until Packing starts again; fix the cause, then start
+sort rules names the file with the error. It lasts until the app starts again; fix the cause, then start
 Packing again.
 
 ### When a change did not finish
@@ -89,7 +89,7 @@ is chosen, and finds such dates, the card *Some dates are in an older format* sa
 migrate them. Older versions of Packing may not open or change them afterwards. **Details** shows what
 changes (*Added the shop names of each input PDF*) and the dates. Nothing is written before your answer, and
 no date opens. **Migrate** brings the dates up to date one after another and shows *Migrating dates: 12 of
-300*; their PDFs stay as they are. A date that cannot be migrated (a file of it was changed outside Packing,
+300*; their PDFs stay as they are. A date that cannot be migrated (a file of it was changed outside the app,
 say) stays as it was, and **Details** names its reason; **Migrate** tries again. **Open in Read-only** opens every
 date as it is and changes nothing. Packing never migrates on its own.
 

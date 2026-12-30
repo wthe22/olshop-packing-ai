@@ -158,6 +158,9 @@ for every screen, never copied into one.
   progress line (`Read file`, not `Read file…`). Progress reads `Reading labels: page 3 of 10`, `Writing
   file 2 of 3`. Data too long for its place (a file name, a product name) may be cut short with `…`, its
   whole text on hover: the dots say the text goes on.
+- **The app's name is in no message.** *Changed outside the app*, never the name: it stands only where it is the
+  name itself (the title, the logo, the summary PDF's foot). The need: the owner will rename the app, and "this
+  message will trip if i ever rename it, which i will".
 - **Plain.** The main thing first, as simple as it can be without losing what matters or
   becoming unclear; nothing that is not needed. A change is named by what it gives the owner (*Added the shop
   names of each input PDF*), not by how it is stored. A warning stays general (*Older versions may not be

@@ -9,7 +9,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  ◈ Packing v0.13                                                                       │
-│  Where should Packing keep its data?                                                   │
+│  Where should the data be kept?                                                   │
 │  The input PDFs and group PDFs are kept there, one folder per date.                    │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
 │  │   D:\Packing\packing-data                                                      │   │
@@ -183,7 +183,7 @@ no date file, no `parser.toml` or `config.toml` written from the bundled copies.
 made on request, the Shops page's changes, the [Reminders](reminders.md)
 page's changes, and the Sort rules screen's changes (its groups take no input; its switch shows the rule's state). The **Printed** tick shows
 its state and cannot be clicked. **Open**, Search, the panel and the Day screen of any date work as usual; a
-write asked for anyway is refused with the same line. It lasts until Packing starts again. The theme and
+write asked for anyway is refused with the same line. It lasts until the app starts again. The theme and
 Settings › **Change** still work: they write `packing-app.toml` beside the program, not the data folder
 ([D-APP-33](../decisions/app.md)); a folder chosen there opens as at start.
 

@@ -387,7 +387,7 @@ shop in a box and one list ([D-APP-37](../decisions/accounts.md)), the label pag
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
 │  Which account are these orders for?                                                 │
-│  ┌────────────┐  Packing will remember the account of each shop.                      │
+│  ┌────────────┐  The account of each shop will be remembered.                      │
 │  │ the label  │                                                                      │
 │  │ page of    │  ──────────────────────────────────────────────────────────────────  │
 │  │ the row    │ ▌[Toko Gamma                 ]  12 orders  [New account          ▾]  │

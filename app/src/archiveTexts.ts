@@ -65,7 +65,7 @@ export const archiveTexts = {
   // happens and what stays.
   olderThan: "Delete output PDFs of dates older than",
   days: "days",
-  autoHint: "Runs each time Packing starts. Deleted PDFs will be created again when you open or print them.",
+  autoHint: "Runs each time the app starts. Deleted PDFs will be created again when you open or print them.",
   off: "Off",
   on: "On",
 } as const;

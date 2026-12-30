@@ -197,12 +197,12 @@ Whether the profile is read stands on top, apart from what it reads, as a Sort r
   changes are asked about first; a row whose hash is not one has it grey. Two couriers' profiles that are on
   cannot hold one hash: it is refused over the foot until the other lets it go; one that is off holds it
   freely. The hash is shown only here, never in the viewed table.
-- **Delete**, only for a profile that is written, asks *Delete Gojek · Default?* — *The courier will not be deleted. Packing will ask about its logos again at the next read.* [Delete] [Cancel].
+- **Delete**, only for a profile that is written, asks *Delete Gojek · Default?* — *The courier will not be deleted. The app will ask about its logos again at the next read.* [Delete] [Cancel].
 
 ## Not couriers
 
 The images answered *Not a courier* (a buying channel's strip), opened from the end of the list beside the
-profile form, titled *Not couriers*: *Images on labels that are not courier logos. If you remove one, Packing will ask about it again.*, then the same logo rows as a profile's (**Hash**, **Description**,
+profile form, titled *Not couriers*: *Images on labels that are not courier logos. If you remove one, The app will ask about it again.*, then the same logo rows as a profile's (**Hash**, **Description**,
 **×**, **+ Add**, **Move to** listing the profiles that are on) and the foot band with **Reset** and
 **Save**. Saved empty, every one is forgotten. A hash a courier's profile that is on holds is refused over
 the foot.

@@ -77,7 +77,7 @@ export const checkTexts = {
   noBatch: "No batch",
   archived: "All PDFs deleted",
   changed: (files: string[]) =>
-    `Changed outside Packing: ${files.join(", ")}.`,
+    `Changed outside the app: ${files.join(", ")}.`,
   // Not while the page itself asks about the date.
   openDate: "Open the date to decide what to do.",
   inputMissing: (file: string) => `Input PDF missing: ${file}`,

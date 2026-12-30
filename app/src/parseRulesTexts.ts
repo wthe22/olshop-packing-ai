@@ -69,7 +69,7 @@ export const parseRulesTexts = {
     },
     not_courier: {
       title: "Not couriers",
-      hint: "Images on labels that are not courier logos. If you remove one, Packing will ask about it again.",
+      hint: "Images on labels that are not courier logos. If you remove one, The app will ask about it again.",
     },
   },
   readAfter: "Read after",

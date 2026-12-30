@@ -55,10 +55,10 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it, then resume the operation. The [card](start.md#a-change-that-did-not-finish) opens at once. |
 | Note | Saved, but the [reminders](reminders.md) could not be marked found | **The date is saved, but its reminders were not marked found:** `<reason>`. |
 | Stop | An input an amend or a missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |
-| Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of Packing is still saving to the data folder** (`<computer>`, process `<pid>`, since `<time>`). Try again in a moment. |
+| Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of the app is still saving to the data folder** (`<computer>`, process `<pid>`, since `<time>`). Try again in a moment. |
 | Stop | A change of the date did not finish and waits for an answer | **The last operation on `<date>` did not finish.** View that operation first. |
-| Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Nothing was saved: another copy of Packing changed this date.** Read the labels again. |
-| Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Another copy of Packing changed this date:** batch `<b>` is no longer the newest. |
+| Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Nothing was saved: another copy of the app changed this date.** Read the labels again. |
+| Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Another copy of the app changed this date:** batch `<b>` is no longer the newest. |
 
 
 ## Opening
@@ -70,16 +70,16 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Damage | A file of a date is damaged, or names another date or an older schema, or the date's files do not agree | **`<date>` cannot be changed:** line `<n>` of `<file>` `<is damaged / names another date / is of schema x.y / names an input the other files lack>`. It can be viewed; nothing is written to it. |
 | Changed | A file of the date changed outside the program or missing | The files card of the [Day screen](day.md): a warning, or, for `pages.csv`, `order-contents.csv` or `problems.toml` missing, *Nothing of this date can be saved until the missing file is back.* |
 | Newer | A file of a date is of a newer major schema | **This date was saved by a newer Packing (v`<app>`, schema `<x.y>`); this copy reads `<4.x>`. Update this copy to work on it.** Nothing of it is shown or written. |
-| Note | A date's files hold a key or column a newer copy wrote, or a file of a newer Y | Muted on the Day screen: *This date holds data of a newer Packing (v`<app>`) that this copy does not know. Update this copy to work on it.* The date opens for viewing only. |
+| Note | A date's files hold a key or column a newer copy wrote, or a file of a newer Y | Muted on the Day screen: *This date holds data of a newer version (v`<app>`) that this copy does not know. Update this copy to work on it.* The date opens for viewing only. |
 | Note | A date's files hold a key or column this version does not know, written by this version or an older one | Muted on the Day screen, once per key or column: *`<file>` line `<12>`: `<print_batches[].colour>` is not known to this version; this date opens for viewing only.* |
 | Note | `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` of this version or older holds a key this version does not know | In Settings › *Data*, row *Unknown settings*: *`<file>`, line `<n>`: `<key>` is not a key this version knows. It is kept and not used.* |
 | Stop | `packing-app.toml`, `parser.toml` or `config.toml` is of a newer major | **`<file>`: schema `<x.y>` is of a newer format: this copy reads `<2.x>`. Update this copy.** |
 | Refused | The [Reminders](reminders.md) page, *Delete output PDFs* in Settings and the cleanup at start, when `app.toml` is of a newer major | **`app.toml`: schema `<x.y>` is of a newer format: this copy reads `<1.x>`. Update this copy.** Everything else works; the Sort and Day screens show no reminder. |
-| Refused | An edit of `config.toml` of 1.x, before the start's **Migrate** | **config.toml is of format 1.0: Packing migrates it when it starts.** |
+| Refused | An edit of `config.toml` of 1.x, before the start's **Migrate** | **config.toml is of format 1.0: the app migrates it when it starts.** |
 | Warning | An input of a live batch is missing, or changed since it was saved | In the batch card's foot on the Day screen, folded: **`<n>` input PDFs missing or changed ▸** (or *missing*, *changed*); it opens *Missing: an amend cannot use them* and the file names, *Changed since saved: used as they are* and the file names ([D-APP-68](../decisions/date-files.md)) |
 | Warning | An output is gone and an input PDF it is made from is gone | On its row: **⚠ missing**, no button. When every input PDF it is made from is there, **Print** and **Open** are greyed and make it again (tooltip *`<file>` is not in the folder: Open and Print make it again.*). |
 | Note | The date holds no input PDF (Cleanup) | On each output PDF row of the Day screen: *PDF deleted*, no button. On the Cleanup page: *All PDFs deleted* or *Output PDFs deleted*. |
-| Note | Data of v0.1 or v0.4 in the data folder | **This folder also holds data of Packing `<v0.1 / v0.4>` (`<labels\ / Toko Contoh\, …>`). It is not read.** [Open folder] |
+| Note | Data of v0.1 or v0.4 in the data folder | **This folder also holds data of an older version, `<v0.1 / v0.4>` (`<labels\ / Toko Contoh\, …>`). It is not read.** [Open folder] |
 
 ## Check data
 
@@ -88,7 +88,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Note | **Check** on the [Check data](check-data.md) page found orders that differ from their labels | *2 orders differ ▸*, each field `<Order ID> · <field>: <saved> → <label>`, and **Fix**; the foot *3 dates to fix* and **Fix all**. None: *Matches its labels* |
 | Note | **Stop** on the Check data page | *Stopped: not checked* on the date being read |
 | Note | **Check** found a logo the rules do not know, values that look wrong, pages that read otherwise, or an older format | *1 courier logo to name*, each *Courier logo not known · 3 orders keep their courier* and **Name**; *2 values to look at*, each `<Order ID> · City: "Kota Bandung " has stray spaces` (or *Courier zzz is not in the rules*, *Shop … is in no account*, *No items*, *`<product>`: quantity 0*, *Pages 3-9 are not in its input PDF*, *Weight 0 g*); *2 pages read differently now*; *Older format (3.2): Fix updates it* |
-| Note | **Check** on a date it cannot read | *No batch*, *All PDFs deleted*, *Changed outside Packing: open the date*, *Input PDF missing: `<file>`*, or why |
+| Note | **Check** on a date it cannot read | *No batch*, *All PDFs deleted*, *Changed outside the app: open the date*, *Input PDF missing: `<file>`*, or why |
 | Stop | **Fix** of a date one of whose inputs is missing | **`<file>`, an input of `<date>`, is missing: its labels cannot be read.** Nothing was written. |
 | Stop | **Fix** of a date an input of which has another page count than was saved | **`<file>` has `<now>` pages, and `<saved>` were saved: its labels cannot be read.** Nothing was written. |
 | Stop | **Fix** whose files written do not read | **Not fixed, and nothing was changed: the new files did not pass the check.** `<why>` |

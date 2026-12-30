@@ -172,7 +172,9 @@ needed.*, and **Discard** what is lost: *Batch 5 will not be saved.*
 message. its unclear whats the problem. state the reason in a simple way. e.g. and operation data is incomplete/corrupted, or
 anything depending on the case"*. The box names the reason of each of its three cases: the operation data, the date changed outside
 Packing, or the operation data and the backup both. Then: *"no need to say date files. just say data"*: *data was changed outside
-Packing*, *The data can no longer be fixed automatically*, as the date is named already.
+Packing*, *The data can no longer be fixed automatically*, as the date is named already. Then: *"dont mention app name,
+this message will trip if i ever rename it, which i will"*: the name is out of every message of the app, not only this one
+([Words](ui-rules.md#words)).
 
 On the pictures of look 5, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
 nearly white (`#f5f4ef`, 12:1 on a card). Now `--text` is `#d6d4cb` (9:1) and `--text-muted` `#aeaca2`, a step under it so

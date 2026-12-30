@@ -22,11 +22,11 @@ mod tests {
         let damage = |file, line| Damage {
             file,
             line,
-            reason: "it was changed outside Packing".to_string(),
+            reason: "it was changed outside the app".to_string(),
         };
         let day = date_problem(Some(&damage("day.toml", None))).unwrap();
         assert!(
-            day.contains("cannot be read as written: day.toml: it was changed outside Packing."),
+            day.contains("cannot be read as written: day.toml: it was changed outside the app."),
             "{day}"
         );
         let csv = date_problem(Some(&damage("pages.csv", Some(3)))).unwrap();

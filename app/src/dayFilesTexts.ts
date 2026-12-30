@@ -7,10 +7,10 @@ export const dayFilesTexts = {
   // A file of the date changed outside the program, read as it is, or missing, and the answers,
   // each with what it does.
   fileChanged: (file: string, missing: boolean) =>
-    missing ? `${file} is missing` : `${file} was changed outside Packing: it is used as it is`,
+    missing ? `${file} is missing` : `${file} was changed outside the app: it is used as it is`,
   readOnly: "Read only",
-  readOnlyTitle: "Show the files as they are and save nothing to this date until Packing starts again",
-  filesReadOnly: "Read only until Packing starts again: nothing of this date is saved.",
+  readOnlyTitle: "Show the files as they are and save nothing to this date until the app starts again",
+  filesReadOnly: "Read only until the app starts again: nothing of this date is saved.",
   // `pages.csv`, `order-contents.csv` or `problems.toml` missing: every change is refused.
   filesRefused: "Nothing of this date can be saved until the missing file is back.",
   // A batch's input PDFs missing from the date's input folder or changed since they were saved, a

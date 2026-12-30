@@ -68,7 +68,7 @@ export const texts = {
   },
 
   start: {
-    ask: "Where should Packing keep its data?",
+    ask: "Where should the data be kept?",
     explain:
       "The input PDFs and group PDFs are kept there, one folder per date.",
     // The suggested folder: `packing-data` beside the program, so the program folder can be copied whole.
@@ -111,7 +111,7 @@ export const texts = {
 
   shops: {
     title: (orders: number) => (orders === 1 ? "Which account is this order for?" : "Which account are these orders for?"),
-    intro: "Packing will remember the account of each shop.",
+    intro: "The account of each shop will be remembered.",
     // The shop's box, its name for a screen reader, and the name read under it once it is changed.
     shop: "Shop",
     shopOf: (read: string) => `Shop read as ${read}`,

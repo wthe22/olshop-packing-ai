@@ -73,11 +73,11 @@ impl fmt::Display for StoreError {
             ),
             StoreError::LockHeld { holder } => write!(
                 f,
-                "Another copy of Packing is still saving to the data folder ({holder}). Try again in a moment."
+                "Another copy of the app is still saving to the data folder ({holder}). Try again in a moment."
             ),
             StoreError::DateChanged { path } => write!(
                 f,
-                "Another copy of Packing changed {} at the same time. Nothing was saved: try again.",
+                "Another copy of the app changed {} at the same time. Nothing was saved: try again.",
                 path.display()
             ),
             StoreError::InputChanged { path } => {

@@ -95,7 +95,7 @@ export const dayTexts = {
   writingAgain: (file: string) => `Writing ${file} again`,
   // The data folder also holds data of an older version, which is not read.
   older: (version: string, names: string[]) =>
-    `This folder also holds data of Packing ${version} (${names.join(", ")}). It is not read.`,
+    `This folder also holds data of an older version, ${version} (${names.join(", ")}). It is not read.`,
   // The batch's stored warnings, expanding to the texts.
   warnings: (n: number) => count(n, "warning", "warnings"),
   warningsNone: "No warnings",

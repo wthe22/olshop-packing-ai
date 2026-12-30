@@ -146,7 +146,7 @@ export const startTexts = {
       const why = !change.can_discard
         ? "both the operation data and the backup are corrupted"
         : change.state === "date_changed"
-          ? "data was changed outside Packing"
+          ? "data was changed outside the app"
           : "the operation data is incomplete or corrupted";
       return `${doing(change)} was interrupted, and ${why}.`;
     },

@@ -183,7 +183,7 @@ export class UnfinishedChanges {
     this.host.error = null;
     try {
       if (access.readOnly) this.list = await this.host.leaveReadOnly();
-      // Another copy of Packing may have finished it meanwhile.
+      // Another copy of the app may have finished it meanwhile.
       const change = this.list.find(({ name }) => name === told.name);
       if (change) await step(change);
       if (this.current === null) await this.host.continueStart();

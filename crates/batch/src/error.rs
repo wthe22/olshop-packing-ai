@@ -76,7 +76,7 @@ impl fmt::Display for BatchError {
                 f.write_str("The batch being amended is no longer the newest one.")
             }
             BatchError::DateChanged => f.write_str(
-                "Nothing was saved: another copy of Packing changed this date. Read the labels again.",
+                "Nothing was saved: another copy of the app changed this date. Read the labels again.",
             ),
             BatchError::Rule(error) => write!(f, "The batch's sort rule has an error: {error}"),
             BatchError::InputChanged { file, date } => write!(

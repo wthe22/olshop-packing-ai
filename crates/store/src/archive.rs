@@ -95,7 +95,7 @@ impl fmt::Display for NotArchivable {
         f.write_str(match self {
             NotArchivable::Today => "today's PDFs are never deleted",
             NotArchivable::Unfinished => {
-                "a change of it did not finish; open Packing again to resume or discard it"
+                "a change of it did not finish; open the app again to finish or cancel it"
             }
             NotArchivable::NoBatch => "it has no saved batch",
             NotArchivable::Archived => "its PDFs were deleted already",

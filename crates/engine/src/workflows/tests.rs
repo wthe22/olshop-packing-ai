@@ -182,7 +182,7 @@ fn a_parser_of_1_x_that_reaches_the_loader_is_refused_with_the_way_out() {
         assert_eq!((error.line, error.col), (1, 10), "{error}");
         assert_eq!(
             error.message,
-            "schema 1.0 is of an older format: this copy reads 2.x. Packing migrates a 1.x file \
+            "schema 1.0 is of an older format: this copy reads 2.x. The app migrates a 1.x file \
              when it starts"
         );
     }
@@ -230,7 +230,7 @@ fn every_check_names_its_line_and_column() {
             In::Parser,
             "schema = \"0.9\"\n".into(),
             (1, 10),
-            "schema 0.9 is of an older format: this copy reads 2.x. Packing migrates a 1.x file",
+            "schema 0.9 is of an older format: this copy reads 2.x. The app migrates a 1.x file",
         ),
         (
             "a config of a newer major",

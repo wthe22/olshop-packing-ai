@@ -54,7 +54,7 @@ pub(crate) fn check_newest(day: &Day, batch: BatchId) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "Another copy of Packing changed this date: batch {batch} is no longer the newest."
+        "Another copy of the app changed this date: batch {batch} is no longer the newest."
     ))
 }
 

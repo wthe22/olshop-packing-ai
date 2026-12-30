@@ -41,7 +41,7 @@ pub(crate) const READ_ONLY: &str = "Read-only: the data can be viewed but not ch
 
 /// What a write to a date the owner made read only says.
 pub(crate) const DATE_READ_ONLY: &str =
-    "This date is read only until Packing starts again: a file of it was changed outside Packing.";
+    "This date is read only until the app starts again: a file of it was changed outside the app.";
 
 /// What a change that needs a date's PDFs says on an archived date.
 pub(crate) const ARCHIVED: &str =

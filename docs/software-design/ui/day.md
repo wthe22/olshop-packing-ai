@@ -119,13 +119,13 @@ The start screen: what has been saved on the open date, for every account, and t
 - Checking saved orders against their labels has a page of its own, [Check data](check-data.md).
 - **The files card**: a file of the date changed outside the program or missing (`day.toml` whose seal does
   not hold, a file whose SHA-256 is not the one `checksum.toml` holds, or one of the five beside `day.toml`
-  not there) is a yellow card above the batches, a line a file: *pages.csv was changed outside Packing:
+  not there) is a yellow card above the batches, a line a file: *pages.csv was changed outside the app:
   it is used as it is*, or *pages.csv is missing* ([files](../data/files.md)).
   - A changed file, or `summary.toml` or `checksum.toml` missing, is only a warning
     ([D-APP-68](../decisions/date-files.md)): it is read as it is, every write goes ahead, and the next
     change writes it again, so the card goes. **Read only** shows what is there, hides every write of the
-    date and refuses it until Packing starts again; its tooltip says so. Once Read only, the card's foot
-    is the line *Read only until Packing starts again: nothing of this date is saved.* Read-only mode
+    date and refuses it until the app starts again; its tooltip says so. Once Read only, the card's foot
+    is the line *Read only until the app starts again: nothing of this date is saved.* Read-only mode
     does not offer it.
   - `pages.csv`, `order-contents.csv` or `problems.toml` missing: the card's foot is *Nothing of this date
     can be saved until the missing file is back.*, with no button, and every change of the date is refused
@@ -135,7 +135,7 @@ The start screen: what has been saved on the open date, for every account, and t
 - A file of the date that cannot be read as written is a line of its own above the batches. The inputs
   that are missing or changed are a fold of their batch's foot (above).
 - A data folder that also holds data of an older version shows one line: *This folder also holds data of
-  Packing v0.4 (`Toko Contoh\`, …). It is not read.* [Open folder]
+  an older version, v0.4 (`Toko Contoh\`, …). It is not read.* [Open folder]
   ([accounts](../app/accounts.md#data-of-older-versions)).
 - **A date with all PDFs deleted** ([cleanup](../app/archive.md#a-date-with-all-pdfs-deleted)) has no line
   of its own: each output PDF row says *PDF deleted*, and its cards keep their groups, counts, marks and

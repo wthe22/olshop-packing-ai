@@ -47,7 +47,7 @@ stored too, so the app can always read them again.
 - **A yellow card** says when `orders.csv` (or `order-contents.toml`) was changed outside the program, for
   example saved by Excel, or is missing. A changed file is used as it is, and the next save to the date
   writes it again. **Read labels again** writes it again from the labels; **Read only** shows the date as
-  it is and changes nothing in it until Packing starts again.
+  it is and changes nothing in it until the app starts again.
 - **Read labels again** asks first: "Read labels again? Every batch of this date is read again from its
   stored input PDFs, and orders.csv and order-contents.toml are written again. The group PDFs, Sent marks
   and Printed ticks stay." [Read]. A window shows how far it is ("Reading labels: PDF 2 of 5, page 3

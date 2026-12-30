@@ -47,7 +47,7 @@ export type Found =
   | { kind: "stopped" }
   | { kind: "no_batch" }
   | { kind: "archived" }
-  // The files changed outside Packing, or gone.
+  // The files changed outside the app, or gone.
   | { kind: "changed"; files: string[] }
   | { kind: "input_missing"; file: string }
   | { kind: "not_read"; why: string };

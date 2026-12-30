@@ -24,10 +24,10 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **An unexpected error occurred** | Packing stopped in the middle: **View Batch** opens the page, which asks to try again ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |
 | **Some dates are in an older format** | Dates saved by an older Packing: **Migrate** brings them up to date, or **Open in Read-only** to look at them as they are ([When some dates are in an older format](01-setup.md#when-some-dates-are-in-an-older-format)). *The parse rules are in an older format* and *Some files are in an older format* ask the same about `parser.toml`, the old file kept as `parser 1.0.toml`. |
 | **Sort rule `<name>` has an error** | Fix the rule in **Sort rules**. |
-| **Another copy of Packing is still saving to the data folder** | Another PC is saving a big batch: try again in a moment. |
-| **Nothing was saved: another copy of Packing changed this date** | Someone else saved or reverted a batch: read the labels again. |
-| **This folder also holds data of Packing v0.1** | The data of the old version stays where it is and is not read. |
-| **orders.csv was changed outside Packing: it is used as it is** / **is missing** | Nothing, or **Read labels again** or **Read only**; a missing file needs **Read labels again** ([Checking a date's data](03-changes.md#checking-a-dates-data)). |
+| **Another copy of the app is still saving to the data folder** | Another PC is saving a big batch: try again in a moment. |
+| **Nothing was saved: another copy of the app changed this date** | Someone else saved or reverted a batch: read the labels again. |
+| **This folder also holds data of an older version, v0.1** | The data of the old version stays where it is and is not read. |
+| **orders.csv was changed outside the app: it is used as it is** / **is missing** | Nothing, or **Read labels again** or **Read only**; a missing file needs **Read labels again** ([Checking a date's data](03-changes.md#checking-a-dates-data)). |
 
 When the checker finds something while saving, a dialog lists the errors and the warnings apart, with
 **Save anyway** and **Cancel** ([Saving and the check](02b-saving.md#saving-and-the-check)).

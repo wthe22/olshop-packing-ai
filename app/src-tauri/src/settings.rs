@@ -265,7 +265,7 @@ pub(crate) fn older_delete_days(program: &Path) -> Result<Option<u16>, String> {
 fn refuse_older(text: &str, file: &str) -> Result<(), String> {
     match older(text, file) {
         Some(schema) => Err(format!(
-            "{file} is of format {schema}: Packing migrates it when it starts."
+            "{file} is of format {schema}: the app migrates it when it starts."
         )),
         None => Ok(()),
     }
