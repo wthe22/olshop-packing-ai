@@ -83,7 +83,7 @@
       <!-- An operation Packing cannot finish: what the check finds shows below, and the answer is given here. -->
       <div class="left" class:danger={!left.can_discard}>
         <p><b>{interrupted.askDiscard(left)}</b></p>
-        <p>{left.can_discard ? interrupted.discardLine : interrupted.noDiscard}</p>
+        <p>{left.can_discard ? interrupted.discardLine(left) : interrupted.noDiscard}</p>
         {#if left.can_discard}
           <button disabled={shown.busy() || shell.unfinished.busy} onclick={shell.unfinished.discardTampered}
             >{interrupted.discard}</button

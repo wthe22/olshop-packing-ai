@@ -136,7 +136,10 @@ for every screen, never copied into one.
   - **Can the reader do something about it?** A message of a problem says what happened and what to press; a state
     of the data nobody can act on is left out (*Data of this date may be incomplete or inconsistent*). The
     owner's words: "what can user do anyway? panic and call dev team? better not. just show proper way to solve
-    this". Red and alarming words are only for what Packing cannot repair. What it costs: the risk itself is not
+    this". How serious it is decides what it says: the user can solve it, what to press; a step to take
+    with care (as if a supervisor had to agree), what will be lost; a technical fix (as if the dev team had to
+    come), in red, that one is needed. The supervisor and the dev team are a way of thinking: no message names
+    them (the owner's words: "you never know if user have supervisor or dev team"). What it costs: the risk itself is not
     told, so the way out must be on the same screen.
   - **Does the screen need explaining?** Then look first at whether the thing stands in the wrong place.
 - Every text the owner reads is in a texts module of `app/src/` (`texts.ts`, or its area's module such as

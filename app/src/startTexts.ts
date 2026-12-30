@@ -143,9 +143,13 @@ export const startTexts = {
     notPassed: (found: string[]) => `The output PDFs did not pass the check. No changes were made. ${found.join(" ")}`,
     // The box on Check data.
     askDiscard: (change: UnfinishedChange) => `${doing(change)} was interrupted and can no longer be finished.`,
-    discardLine: "Discard will cancel this operation.",
-    noDiscard:
-      "Packing can no longer restore this date, so the data can only be viewed. To make changes again, restore the data folder from your own backup copy.",
+    // What **Discard** loses.
+    discardLine: (change: UnfinishedChange) => {
+      if (change.operation === "save") return `Discard will cancel this operation. Batch ${change.batch} will not be saved.`;
+      if (change.operation === "amend") return `Discard will cancel this operation. Changes to batch ${change.batch} will be lost.`;
+      return "Discard will cancel this operation.";
+    },
+    noDiscard: "This date can no longer be fixed automatically. A technical fix is needed.",
     // After a resume that made PDFs it could not prove whole: the date shows them missing.
     leftOut: (count: number) =>
       count === 1

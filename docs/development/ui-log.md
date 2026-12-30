@@ -162,7 +162,11 @@ everywhere; the tampering card says *Check data of Mon, 23 Nov 2026 to find the 
 is in red. The rule is in [Words](ui-rules.md#words). Then: *"tell solution
 instead of technical stuffs, unless its something users cant do anything about or should not handle, and supervisors / dev team really
 need to look at and decide what to do"*; a red box telling the user to stop and contact them was answered *"no, dont say that"* and
-taken out. Its sentence waits for the owner.
+taken out. The owner:
+*"you never know if user have supervisor or dev team. its just meant to be way of thinking for your error message. supervisor =
+careful action. dev team = manual fix"*, then *"i mean dev team = technical fix"* and *"user can also do
+it by hand, if they know the technical stuffs of course"*: so it does not say who fixes it. The red box now says *This date can no longer be fixed automatically. A technical fix is
+needed.*, and **Discard** what is lost: *Batch 5 will not be saved.*
 
 On the pictures of look 5, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
 nearly white (`#f5f4ef`, 12:1 on a card). Now `--text` is `#d6d4cb` (9:1) and `--text-muted` `#aeaca2`, a step under it so
