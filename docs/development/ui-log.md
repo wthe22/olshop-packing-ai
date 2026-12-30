@@ -171,7 +171,8 @@ needed.*, and **Discard** what is lost: *Batch 5 will not be saved.*
 **Look 13** (2026-12-30, words): *"can no longer be finished should be replaced with something better. i as a user wont accept that
 message. its unclear whats the problem. state the reason in a simple way. e.g. and operation data is incomplete/corrupted, or
 anything depending on the case"*. The box names the reason of each of its three cases: the operation data, the date changed outside
-Packing, or the operation data and the backup both.
+Packing, or the operation data and the backup both. Then: *"no need to say date files. just say data"*: *data was changed outside
+Packing*, *The data can no longer be fixed automatically*, as the date is named already.
 
 On the pictures of look 5, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
 nearly white (`#f5f4ef`, 12:1 on a card). Now `--text` is `#d6d4cb` (9:1) and `--text-muted` `#aeaca2`, a step under it so

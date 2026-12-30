@@ -146,7 +146,7 @@ export const startTexts = {
       const why = !change.can_discard
         ? "both the operation data and the backup are corrupted"
         : change.state === "date_changed"
-          ? "data of this date was changed outside Packing"
+          ? "data was changed outside Packing"
           : "the operation data is incomplete or corrupted";
       return `${doing(change)} was interrupted, and ${why}.`;
     },
@@ -156,7 +156,7 @@ export const startTexts = {
       if (change.operation === "amend") return `Discard will cancel this operation. Changes to batch ${change.batch} will be lost.`;
       return "Discard will cancel this operation.";
     },
-    noDiscard: "This date can no longer be fixed automatically. A technical fix is needed.",
+    noDiscard: "The data can no longer be fixed automatically. A technical fix is needed.",
     // After a resume that made PDFs it could not prove whole: the date shows them missing.
     leftOut: (count: number) =>
       count === 1
