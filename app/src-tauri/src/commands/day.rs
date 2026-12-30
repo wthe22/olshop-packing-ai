@@ -94,7 +94,7 @@ pub(crate) fn mark(
 pub(crate) fn after_save(after_commit: &[StoreError]) -> Vec<String> {
     let told = |error: &StoreError| match error {
         StoreError::FileInUse { path } => format!(
-            "Saved, but {} is open in another program. Close it, then restart Packing to finish.",
+            "Saved, but {} is open in another program. Close it, then resume the operation.",
             path.display()
         ),
         error => error.to_string(),

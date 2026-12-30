@@ -5,7 +5,7 @@ use packing_store::{DateFiles, DateFolder, Operation, OperationKind, working_of}
 use testkit::TempDir;
 
 use super::*;
-use crate::commands::read_only::open_read_only;
+use crate::commands::read_only::{leave, open_read_only};
 use crate::commands::start::start_information;
 use crate::{settings, testing};
 
@@ -51,7 +51,7 @@ fn start_names_a_change_that_did_not_finish_and_writes_nothing() {
         ("2026-10-07", "2026-10-07")
     );
     assert_eq!(change.operation.as_deref(), Some("mark"));
-    assert!(!change.switched && change.cannot_resume.is_none() && change.cannot_discard.is_none());
+    assert!(!change.switched && change.cannot_resume.is_none() && change.can_discard);
     assert!(
         change.steps[0].ends_with("started mark"),
         "{:?}",
@@ -101,25 +101,24 @@ fn none_is_asked_about_read_only_or_while_another_copy_writes() {
     assert_eq!(pending(&state).unwrap().len(), 1);
     open_read_only(&state).unwrap();
     assert!(pending(&state).unwrap().is_empty());
+    let choice = leave(&state).unwrap();
+    assert_eq!(choice.unfinished.len(), 1, "asked again, and now written");
+    resume_change(&state, &choice.unfinished[0].name, false, &|_| {}).unwrap();
+    assert!(printed(&folder));
 }
 
 #[test]
-fn why_a_change_cannot_be_resumed_or_discarded_reads_in_plain_words() {
+fn a_damaged_operation_is_told_from_one_that_never_began() {
     let (_program, state, folder) = left_mark("app-unfinished-why");
     let name = &working_of(folder.data_dir(), folder.date()).unwrap()[0];
     let dir = packing_store::working_dir(folder.data_dir()).join(name);
     std::fs::write(dir.join(packing_store::OPERATION_TOML), "damaged").unwrap();
     let info = start_information(&state).unwrap();
-    assert_eq!(
-        info.unfinished[0].cannot_resume.as_deref(),
-        Some("its record of what it was doing is missing or damaged")
-    );
-    assert_eq!(
-        resume_reason(CannotResume::DateChanged),
-        "the date was changed after it began"
-    );
-    assert_eq!(
-        discard_reason(CannotDiscard::KeptRecordsDamaged("day.toml")),
-        "the copy of the date's day.toml from before it is missing or damaged"
-    );
+    let left = &info.unfinished[0];
+    assert_eq!(left.cannot_resume, Some(NoResume::OperationDamaged));
+    assert!(left.can_discard);
+
+    std::fs::write(dir.join("progress.txt"), "").unwrap();
+    let left = &pending(&state).unwrap()[0];
+    assert_eq!(left.cannot_resume, Some(NoResume::NothingChanged));
 }

@@ -2,13 +2,13 @@
 // The start's question about a change that did not finish, drawn and pressed (start.md, *A change
 // that did not finish*): what it was doing in the title, where it stopped in a line, *Details*
 // closed at first with its folder and steps, **Resume Operation** and **Discard** handed to the shell, and
-// the check's findings of a resume with *Save anyway* for a save only.
+// what to do in each state the date can be in.
 //
 // Run in `app/`: `npm test`.
 
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 
 const { default: UnfinishedPrompt } = await import("../src/lib/UnfinishedPrompt.svelte");
 const { startTexts } = await import("../src/startTexts.ts");
@@ -24,7 +24,7 @@ const change = (overrides = {}) => ({
   file: null,
   switched: false,
   cannot_resume: null,
-  cannot_discard: null,
+  can_discard: true,
   steps: ["2026-11-23 07:23:00 started save", "2026-11-23 07:23:01 records_written"],
   ...overrides,
 });
@@ -34,16 +34,11 @@ function draw(props = {}) {
   render(UnfinishedPrompt, {
     version: "v0.10.0-alpha.3",
     change: change(),
-    more: 0,
     busy: false,
-    progress: null,
-    findings: null,
     error: null,
     onResume: () => pressed.push("resume"),
-    onSaveAnyway: () => pressed.push("saveAnyway"),
     onDiscard: () => pressed.push("discard"),
     onReadOnly: () => pressed.push("readOnly"),
-    onSkip: () => pressed.push("skip"),
     ...props,
   });
   return pressed;
@@ -57,6 +52,7 @@ test("it names what was doing and where it stopped, the details closed", () => {
   assert.ok(screen.getByText("Unsaved changes due to an error"));
   assert.ok(screen.getByText(`Unexpected error occurred while saving batch 5 of ${day}.`));
   assert.ok(screen.getByText(words.partly));
+  assert.ok(screen.getByText(words.either));
   const details = button(words.details);
   assert.equal(details.getAttribute("aria-expanded"), "false");
   assert.equal(screen.queryByText("working\\2026-11-23_5"), null);
@@ -75,42 +71,34 @@ test("Resume and Discard are handed to the shell, and wait while it works", asyn
   await fireEvent.click(button(words.discard));
   await fireEvent.click(button(words.readOnly));
   assert.deepEqual(pressed, ["resume", "discard", "readOnly"]);
-  draw({ busy: true, progress: "Checking" });
+  draw({ busy: true });
   assert.ok(screen.getAllByRole("button", { name: words.resume }).at(-1).disabled);
-  assert.ok(screen.getByText("Checking"));
 });
 
-test("a change it cannot resume says why and offers Discard only", () => {
-  draw({ change: change({ operation: null, cannot_resume: "its record is damaged" }) });
-  assert.ok(screen.getByText(words.cannotResume("its record is damaged")));
-  assert.equal(button(words.resume), null);
-  assert.ok(button(words.discard));
-  assert.ok(screen.getByText(words.why(words.what(null, formatDay("2026-11-23"), 5, null))));
+const names = () => screen.getAllByRole("button").map((one) => one.textContent.trim()).slice(1);
+
+test("one that stopped before it changed anything says so, with no warning", () => {
+  draw({ change: change({ operation: null, cannot_resume: "nothing_changed" }) });
+  assert.ok(screen.getByText(words.nothingChanged));
+  assert.equal(screen.queryByText(words.partly), null);
+  assert.equal(screen.queryByText(words.tampered), null);
+  assert.deepEqual(names(), [words.discard, words.readOnly]);
 });
 
-test("a change it can neither resume nor discard is passed with Skip", async () => {
-  const pressed = draw({
-    change: change({ cannot_resume: "a file is gone", cannot_discard: "a copy is damaged" }),
-  });
-  assert.ok(screen.getByText(words.neither));
-  assert.equal(button(words.discard), null);
-  await fireEvent.click(button(words.skip));
-  assert.deepEqual(pressed, ["skip"]);
-});
-
-test("a save's findings offer Save anyway; another change's only Discard", async () => {
-  const findings = { errors: ["a page is missing"], warnings: ["the pages are in another order"] };
-  const pressed = draw({ findings, more: 1 });
-  assert.ok(screen.getByText(words.findings));
-  assert.ok(screen.getByText("a page is missing"));
-  assert.ok(screen.getByText(words.more(1)));
-  assert.equal(button(words.resume), null);
-  await fireEvent.click(button(words.saveAnyway));
-  assert.deepEqual(pressed, ["saveAnyway"]);
-  document.body.innerHTML = "";
-  draw({ findings, change: change({ operation: "make_again", file: "1-A Sepatu x2.pdf", batch: null }) });
-  assert.equal(button(words.saveAnyway), null);
-  assert.ok(button(words.discard));
+test("what Packing cannot cause is warned as tampering, with what can still be done", () => {
+  const cases = [
+    [{ cannot_resume: "operation_damaged" }, words.operationDamaged, [words.discard, words.readOnly]],
+    [{ cannot_resume: "date_changed" }, words.dateChanged, [words.readOnly, words.discardAndCheck]],
+    [{ can_discard: false }, words.onlyResume, [words.readOnly, words.resume]],
+    [{ can_discard: false, cannot_resume: "operation_damaged" }, words.onlyView, [words.readOnly]],
+  ];
+  for (const [state, guide, buttons] of cases) {
+    draw({ change: change(state) });
+    assert.ok(screen.getByText(words.tampered));
+    assert.ok(screen.getByText(guide));
+    assert.deepEqual(names(), buttons);
+    cleanup();
+  }
 });
 
 test("each change reads in words of its own", () => {

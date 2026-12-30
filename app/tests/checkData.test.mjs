@@ -392,3 +392,24 @@ test("a page that reads differently unfolds its date with a line each, and offer
   assert.ok(screen.getByText(texts.check.page(NEW_ORDER)));
   assert.ok(screen.getByText(texts.check.page(NO_ORDER)));
 });
+
+test("opened for a date it checks that date, and leaves it when its own screen names the file", async () => {
+  for (const [found, overlay] of [
+    [{ kind: "no_batch", problems: [], old_format: null }, "check-data"],
+    [{ kind: "changed", problems: [], old_format: null }, null],
+  ]) {
+    const calls = useBackend({
+      ...backend(),
+      panel_dates: () => ({ dates: [{ date: "2026-11-23", folder: "D:/data/2026-11-23" }] }),
+      check_date: () => found,
+      cancel_check: () => undefined,
+    });
+    const shell = new Shell();
+    shell.showCheckData("2026-11-23");
+    render(CheckDataScreen, { shell });
+    await waitFor(() => assert.ok(calls.some((call) => call.command === "check_date")));
+    await waitFor(() => assert.equal(shell.overlay, overlay));
+    assert.equal(shell.toCheck, null, "opened by hand it checks nothing on its own");
+    cleanup();
+  }
+});

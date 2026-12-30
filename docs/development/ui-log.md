@@ -22,7 +22,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 6 | words, job | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; look 6: the date's data may be incomplete, in alpha.8; waits for the owner's look |
+| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 8 | words, job, flow | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; look 6: the date's data may be incomplete, in alpha.8; looks 7 and 8: what to do in each state, **Resolve Error**, in alpha.9; waits for the owner's look |
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
@@ -118,6 +118,21 @@ too, especially if read only is selected"*. Found: PDFs may be moved away before
 the whole truth in either case. The agent's: one line on the card for every case, in place of a line for one case only; an
 amber line on every screen while the change waits, not on that date alone, as Search, Stats and the summaries count it.
 In alpha.8.
+
+**Look 7** (2026-12-30, words): asked whether the card should say what **Discard** does: *"sure, but remember to write
+properly"*. *Discard will restore this date to its previous state.* stands wherever **Discard** is offered. The agent's: the
+card's rarer lines had the fault named before, *it* for a thing not named (*It cannot be resumed*, *its record of what it was
+doing*); each now names the operation or the file.
+
+**Look 8** (2026-12-31, words, flow): the texts sent as a table: *"also tell the current state and what we can do. not only
+errors that doesnt guide users"*; *"its better when resuming, user is brought to the screen of that operation"*; *"offer the
+buttons there too, so we dont need to restart app. the need to restart app is such a terrible ux"*; then *"add a button on top
+to deal with this kind of errors, which only appears when errors occured"*; *"there should be a button to help user to the
+screen they are supposed to see"*; *"use data tampering / disk corruption warning, the case where its not possible with app
+interaction only"*. Now: a guide for each state, the red warning, **Discard and Check Data**, **Resolve Error** on the line on
+top, the resume over the date. Out: **Skip**, *1 more change did not finish*. The agent's: one button on the line, not
+**Discard** and **Resume Operation** there, as the card says what each does; the date's Day screen for a resumed save, as the
+Sort screen would read the labels again. In alpha.9.
 
 On the pictures of look 5, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
 nearly white (`#f5f4ef`, 12:1 on a card). Now `--text` is `#d6d4cb` (9:1) and `--text-muted` `#aeaca2`, a step under it so

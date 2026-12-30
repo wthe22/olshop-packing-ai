@@ -76,6 +76,9 @@ export class Shell {
   // Settings opens over the current screen and closes back to it.
   overlay = $state<OverlayId | null>(null);
 
+  // The date the Check data page checks as it opens; none when the owner opened it.
+  toCheck: string | null = null;
+
   // The green *Batch n saved* line on the Day screen, shown for a few seconds.
   savedMessage = $state<string | null>(null);
   private savedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -184,12 +187,39 @@ export class Shell {
       access.readOnly = true;
       this.openProblem = null;
       this.unfinished.leaveAll();
+      const [left] = access.unfinished;
+      if (left !== undefined) this.showDate(left);
       this.migration = null;
       await this.afterFolder();
     } catch (e) {
       this.error = String(e);
     }
     this.busy = false;
+  };
+
+  // Read-only ended, to resume or discard a change: the folder opened again as at start.
+  leaveReadOnly = async (): Promise<start.UnfinishedChange[]> => {
+    const choice = await start.leaveReadOnly();
+    access.readOnly = false;
+    this.migration = choice.migration ?? null;
+    return choice.unfinished ?? [];
+  };
+
+  // The screen of a date whose change is resumed or was discarded; it is read once that is done.
+  showDate = (date: string) => {
+    this.viewer.close();
+    if (date !== this.day) this.setOverview(null);
+    access.edited = null;
+    this.savedMessage = null;
+    this.day = date;
+    this.overlay = null;
+    this.screen = "day";
+  };
+
+  // The Check data page, which checks `date` as it opens.
+  showCheckData = (date: string) => {
+    this.toCheck = date;
+    this.overlay = "check-data";
   };
 
   // **Migrate**: the rules files and each date saved by an older version are written again; what
@@ -269,7 +299,9 @@ export class Shell {
 
   // What failed after a change was saved: the change stays.
   showAfterSave = (failed: string[]) => {
-    if (failed.length > 0) this.error = failed.join(" ");
+    if (failed.length === 0) return;
+    this.error = failed.join(" ");
+    void this.unfinished.look();
   };
 
   // The green line on the Day screen, shown for a few seconds.

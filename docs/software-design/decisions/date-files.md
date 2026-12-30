@@ -146,7 +146,8 @@ and [D-APP-43](#d-app-43--archive-deletes-a-dates-pdfs-and-keeps-its-data-one-pa
    `operation_written` line, with the SHA-256, proves `operation.toml` whole.
 3. The date's three files are kept in `replaced\` before the switch, so a change can be taken back after it.
 4. A change that did not finish is asked about at every start, whatever step it stopped at: **Resume Operation** or
-   **Discard**; **Open in Read-only** leaves it for the next start (the owner, 2026-12-30). Nothing is resumed on its own. Resume checks everything again: the inputs by SHA-256, the
+   **Discard**; **Open in Read-only** leaves it until **Resolve Error** or the next start; an error that leaves one is asked about at once, so
+   two never wait (the owner, 2026-12-30). Nothing is resumed on its own. Resume checks everything again: the inputs by SHA-256, the
    PDFs made again and checked before the switch; after it, a made PDF moves in only when its checked
    SHA-256 holds.
 5. An undo takes its batch's input PDFs out of the date folder, and out of `day.toml` the inputs no other

@@ -22,6 +22,7 @@ export function backend(extra = {}) {
   return {
     panel_dates: () => ({ dates: [{ date: "2026-10-07" }] }),
     day_overview: () => overview(),
+    unfinished_changes: () => [],
     about: () => ({ version: "0.2", pdfium: "140.0", schemas: [{ file: "day.toml", schema: "3.0" }] }),
     delete_output_pdfs_after_days: () => null,
     "plugin:event|listen": () => 1,

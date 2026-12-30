@@ -5,6 +5,8 @@ use std::path::PathBuf;
 
 use tauri::State;
 
+use crate::commands::start::{FolderChoice, open_data};
+use crate::commands::{migrate, unfinished};
 use crate::{AppState, Data, settings};
 
 fn data_dir(state: &AppState) -> Result<PathBuf, String> {
@@ -23,6 +25,25 @@ pub(crate) fn open_read_only(state: &AppState) -> Result<(), String> {
 #[tauri::command(async)]
 pub fn read_only(state: State<'_, AppState>) -> Result<(), String> {
     open_read_only(&state)
+}
+
+/// **Resolve Error**, then **Resume Operation** or **Discard**, while read-only: the folder opened again
+/// as at start, to be written. One that cannot be stays open read-only.
+pub(crate) fn leave(state: &AppState) -> Result<FolderChoice, String> {
+    let dir = data_dir(state)?;
+    open_data(state, dir.clone())?;
+    Ok(FolderChoice {
+        data_folder: dir.display().to_string(),
+        problem: None,
+        read_only: false,
+        unfinished: unfinished::pending(state)?,
+        migration: migrate::pending(state)?,
+    })
+}
+
+#[tauri::command(async)]
+pub fn leave_read_only(state: State<'_, AppState>) -> Result<FolderChoice, String> {
+    leave(&state)
 }
 
 #[cfg(test)]

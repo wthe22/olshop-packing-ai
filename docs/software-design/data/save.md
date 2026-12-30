@@ -108,8 +108,8 @@ show the owner what was done, prove `operation.toml` whole and give each checked
 
 A working folder left by a stop is asked about at the start, before the older dates' question and before
 any date opens ([start](../ui/start.md#a-change-that-did-not-finish)): **Resume Operation** or **Discard**, every time,
-whatever step it stopped at. Nothing is written before the answer. It is asked only while this copy holds
-the data folder's lock, never in read-only mode.
+whatever step it stopped at, and at once after an error that left it. Nothing is written before the answer. It is asked
+only while this copy holds the data folder's lock, never in read-only mode.
 
 The change **has switched** exactly when the working `day.toml` is gone and `replaced\day.toml` is there:
 the first leaves only by the switch, the second is written just before it.
@@ -140,8 +140,8 @@ incomplete ([start](../ui/start.md#a-change-that-did-not-finish)).
   folder (`taken_out`), then the files it set aside and the date's files go back, `day.toml` last. It
   cannot when the kept `day.toml` is damaged. Run again after a stop, it goes on where it stopped.
 
-A change that can be neither resumed nor discarded is passed with **Skip** and asked about again at the
-next start; its date takes no change meanwhile.
+A change that can be neither resumed nor discarded, which takes two damaged files, leaves the data folder to be viewed
+only, until it is restored from a backup copy.
 
 ## When a date opens
 

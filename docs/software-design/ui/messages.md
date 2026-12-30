@@ -52,11 +52,11 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Stop | Disk full or folder not writable | **Cannot use `<file>`:** `<reason>`. Nothing was saved. |
 | Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel**. An output written again has no *anyway*: **`<file>` was not made again: the new file did not pass the check.** `<findings>` |
 | Stop | The pages copied for a [reprint](reprint.md) are not the group PDF's | **The pages copied from `<file>` did not pass the check.** Nothing was printed. |
-| Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it, then restart Packing to finish. |
+| Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it, then resume the operation. The [card](start.md#a-change-that-did-not-finish) opens at once. |
 | Note | Saved, but the [reminders](reminders.md) could not be marked found | **The date is saved, but its reminders were not marked found:** `<reason>`. |
 | Stop | An input an amend or a missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |
 | Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of Packing is still saving to the data folder** (`<computer>`, process `<pid>`, since `<time>`). Try again in a moment. |
-| Stop | A change of the date did not finish and waits for an answer at start | **A change of `<date>` did not finish.** Open Packing again to resume or discard it. |
+| Stop | A change of the date did not finish and waits for an answer | **The last operation on `<date>` did not finish.** Resume or discard that operation first. |
 | Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Nothing was saved: another copy of Packing changed this date.** Read the labels again. |
 | Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Another copy of Packing changed this date:** batch `<b>` is no longer the newest. |
 

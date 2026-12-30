@@ -27,6 +27,7 @@
     batchNumber,
     read,
     onSaved,
+    onFailed,
     onBack,
     onEditRule,
     onCancel,
@@ -37,6 +38,8 @@
     batchNumber: number;
     read: batch.ReadResult;
     onSaved: (result: batch.SaveResult) => void;
+    // The save stopped on an error, shown here.
+    onFailed: () => void;
     // *Back* (top): return to the PDF selection page — a new batch's file list, or the amend's
     // selection page — with the files still listed and the draft kept (a new *Read labels*
     // replaces it). Never asks and writes nothing.
@@ -112,6 +115,7 @@
       if (result.saved) onSaved(result);
     } catch (e) {
       saveError = String(e);
+      onFailed();
     }
     unlisten();
     saving = false;

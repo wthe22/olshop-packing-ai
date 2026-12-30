@@ -90,7 +90,7 @@ impl fmt::Display for StoreError {
             StoreError::NotArchivable(reason) => write!(f, "Nothing was deleted: {reason}."),
             StoreError::Unfinished { date, .. } => write!(
                 f,
-                "A change of {date} did not finish. Open Packing again to resume or discard it."
+                "The last operation on {date} did not finish. Resume or discard that operation first."
             ),
             StoreError::AppToml(error) => error.fmt(f),
             StoreError::Reminders(error) => {

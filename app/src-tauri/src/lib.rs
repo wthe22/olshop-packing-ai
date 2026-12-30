@@ -37,7 +37,7 @@ pub(crate) use summaries::DateSummaries;
 pub(crate) const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// What a write in read-only mode says.
-pub(crate) const READ_ONLY: &str = "Read-only: nothing in the data folder is changed.";
+pub(crate) const READ_ONLY: &str = "Read-only: the data can be viewed but not changed.";
 
 /// What a write to a date the owner made read only says.
 pub(crate) const DATE_READ_ONLY: &str =
@@ -475,7 +475,9 @@ pub fn run() {
             commands::start::set_theme,
             commands::start::show_in_folder,
             commands::read_only::read_only,
+            commands::read_only::leave_read_only,
             commands::migrate::migrate_data,
+            commands::unfinished::unfinished_changes,
             commands::unfinished::resume_unfinished,
             commands::unfinished::discard_unfinished,
             commands::day::day_overview,

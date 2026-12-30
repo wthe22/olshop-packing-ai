@@ -33,9 +33,13 @@ export interface Migration {
   config?: RulesMigration | null;
 }
 
+// Why a change cannot be resumed: it stopped before anything was touched, or its `operation.toml` or the
+// date's files were changed since, which Packing never does.
+export type NoResume = "nothing_changed" | "operation_damaged" | "date_changed";
+
 // A change that did not finish (start.md, *A change that did not finish*): its folder in `working/`,
 // the date, what it was doing (none: its `operation.toml` is damaged), whether the date's files are
-// already the change's, why **Resume Operation** or **Discard** is not offered, and its `progress.txt` lines.
+// already the change's, why **Resume Operation** is not offered, whether **Discard** is, and its `progress.txt` lines.
 export interface UnfinishedChange {
   name: string;
   date: string;
@@ -43,8 +47,8 @@ export interface UnfinishedChange {
   operation: string | null;
   file: string | null;
   switched: boolean;
-  cannot_resume: string | null;
-  cannot_discard: string | null;
+  cannot_resume: NoResume | null;
+  can_discard: boolean;
   steps: string[];
 }
 
@@ -110,6 +114,12 @@ export const chooseDataFolder = (path: string): Promise<FolderChoice> =>
 
 // **Open in Read-only**.
 export const openReadOnly = (): Promise<void> => invoke("read_only");
+
+// Read-only ended: the folder opened again as at start.
+export const leaveReadOnly = (): Promise<FolderChoice> => invoke("leave_read_only");
+
+// The changes left unfinished now, looked at after an error.
+export const unfinishedChanges = (): Promise<UnfinishedChange[]> => invoke("unfinished_changes");
 
 // **Migrate**: each date is written again; what comes back is the files that could not be, with their
 // reasons (none: all done). `progress` is told the date being written and how many there are.

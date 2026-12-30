@@ -37,6 +37,7 @@ function draw(props = {}) {
     batchNumber: 3,
     read: read(),
     onSaved: (result) => pressed.push(["saved", result.batch]),
+    onFailed: () => pressed.push(["failed"]),
     onBack: () => pressed.push(["back"]),
     onEditRule: () => pressed.push(["editRule"]),
     onCancel: () => pressed.push(["cancel"]),

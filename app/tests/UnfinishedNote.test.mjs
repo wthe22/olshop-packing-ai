@@ -23,6 +23,8 @@ test("a screen over the day names the date whose change waits", () => {
   access.unfinished = ["2026-11-23"];
   open();
   assert.ok(screen.getByText(/^Data of Mon, 23 Nov 2026 may be incomplete or inconsistent/));
+  screen.getByRole("button", { name: "Resolve Error" }).click();
+  assert.deepEqual(access.unfinished, [], "the change is asked about again");
 });
 
 test("nothing is said while no change waits", () => {

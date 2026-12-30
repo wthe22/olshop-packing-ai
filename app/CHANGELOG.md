@@ -45,6 +45,17 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.9 — 2026-12-30
+
+### Start
+- [Improved] The card of an interrupted save says what each button does
+- [Improved] Resume Operation opens the date and finishes the save there
+- [New] A warning when files were changed or damaged outside Packing
+
+### Whole app
+- [New] In Read-only, Resolve Error on top ends an interrupted save
+- [Fixed] A save that cannot finish is asked about at once, with no restart
+
 ## 0.13.0-alpha.8 — 2026-12-30
 
 ### Start

@@ -95,18 +95,30 @@ export const startTexts = {
           return `changing ${day}`;
       }
     },
-    // Files may have been moved whatever step it stopped at, so this is always said.
+    // Files may have been moved whatever step it stopped at.
     partly: "Data of this date may be incomplete or inconsistent.",
-    // On every screen while the change waits: "Data of Mon, 23 Nov 2026 may be incomplete or …".
-    waiting: (days: string[]) =>
-      `Data of ${days.join(" and ")} may be incomplete or inconsistent due to an error. Restart Packing to resume or discard the operation.`,
-    cannotResume: (why: string) => `It cannot be resumed: ${why}.`,
-    cannotDiscard: (why: string) => `It cannot be discarded: ${why}.`,
-    // Neither is possible: the date waits, and the card can only be passed.
-    neither: "The date cannot be changed until this is fixed.",
-    findings: "The output PDFs did not pass the check. Nothing is saved yet.",
-    errors: "Errors",
-    warnings: "Warnings",
+    // On top of every screen while the change waits, before **Resolve Error**.
+    waiting: (days: string[]) => `Data of ${days.join(" and ")} may be incomplete or inconsistent due to an error.`,
+    resolve: "Resolve Error",
+    // What can be done, and what each button does. What Packing cannot cause itself is warned as tampering
+    // or a failing disk.
+    either: "Resume Operation will finish the operation. Discard will restore this date to its previous state.",
+    nothingChanged: "Nothing was changed. After you discard the operation, it can safely be done again.",
+    tampered: "Data tampering or disk corruption was detected.",
+    operationDamaged:
+      "The operation file is damaged, so the operation cannot be resumed. Discard will restore this date to its previous state.",
+    dateChanged: "The files of this date were changed outside Packing, so the operation cannot be resumed.",
+    checkAfter:
+      "Discard and Check Data will discard the operation, keep the outside changes, and check this date for errors.",
+    // The dialog of a resume whose PDFs did not pass the check.
+    findings: (mayKeep: boolean) =>
+      `${mayKeep ? "Save anyway will save the batch with these errors. " : ""}Discard will restore this date to its previous state.`,
+    // The green line on the date, once answered.
+    resumed: "The operation was completed.",
+    discarded: "The operation was discarded.",
+    onlyResume: "The backup of this date is damaged, so the operation cannot be undone. The only safe action is to resume.",
+    onlyView:
+      "The backup and the operation file are both damaged. The data can only be viewed. To make changes again, restore the data folder from a backup copy.",
     // After a resume that made PDFs it could not prove whole: the date shows them missing.
     leftOut: (count: number) =>
       count === 1
@@ -118,15 +130,12 @@ export const startTexts = {
     readOnly: "Open in Read-only",
     resume: "Resume Operation",
     discard: "Discard",
-    saveAnyway: "Save anyway",
-    skip: "Skip",
-    // More changes wait after this one.
-    more: (count: number) => (count === 1 ? "1 more change did not finish." : `${count} more changes did not finish.`),
+    discardAndCheck: "Discard and Check Data",
   },
   title: "The data folder cannot be opened",
   explain: "Open it as read-only to view the data without changing it.",
   readOnly: "Open in Read-only",
   // The title bar's mark and the Day screen's line in read-only mode.
   pill: "Read-only",
-  dayLine: "Read-only: nothing in the data folder is changed.",
+  dayLine: "Read-only: the data can be viewed but not changed.",
 };

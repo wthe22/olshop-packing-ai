@@ -2,7 +2,8 @@
   // The app shell's view: the state and the Tauri commands live in
   // `shell.svelte.ts` and the overlay dialogs in `Overlays.svelte`; here it only picks the screen
   // and wires the pieces. The way from **New batch** or **Amend** to the saved batch is `preparedBatch.svelte.ts`.
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
+  import { startTexts } from "../startTexts";
   import { texts } from "../texts";
   import { Shell } from "../lib/shell.svelte";
   import Frame from "../lib/Frame.svelte";
@@ -16,6 +17,7 @@
   import SummaryScreen from "../lib/SummaryScreen.svelte";
   import NewBatchScreen from "../lib/NewBatchScreen.svelte";
   import PlanScreen from "../lib/PlanScreen.svelte";
+  import SaveProgress from "../lib/SaveProgress.svelte";
   import Overlays from "../lib/Overlays.svelte";
   import PdfViewer from "../lib/PdfViewer.svelte";
   import { viewInput } from "../lib/inputView";
@@ -32,6 +34,11 @@
 
   const shell = new Shell();
   $effect(() => applyTheme(shell.theme));
+  // An error may have left an operation unfinished: it is asked about at once. Only a new error looks
+  // again, not what the look reads and sets.
+  $effect(() => {
+    if (shell.error !== null) untrack(() => void shell.unfinished.look());
+  });
   // The screens whose forms can hold changes not saved.
   const FORMS = ["shops", "sort-rules", "parse-rules"];
   const mayLose = $derived(shell.batch.preparing || FORMS.includes(shell.overlay ?? ""));
@@ -74,20 +81,15 @@
     onUse={shell.useProgramFolder}
     onChoose={shell.chooseFolder}
   />
-{:else if shell.openProblem === null && shell.unfinished.current !== null}
+{:else if shell.openProblem === null && shell.unfinished.current !== null && shell.unfinished.asking}
   <UnfinishedPrompt
     version={shell.version}
     change={shell.unfinished.current}
-    more={shell.unfinished.more}
     busy={shell.unfinished.busy || shell.busy}
-    progress={shell.unfinished.progress}
-    findings={shell.unfinished.findings}
     error={shell.error}
     onResume={() => shell.unfinished.resume()}
-    onSaveAnyway={() => shell.unfinished.resume(true)}
     onDiscard={shell.unfinished.discard}
     onReadOnly={shell.openReadOnly}
-    onSkip={shell.unfinished.skip}
   />
 {:else if shell.openProblem === null && shell.migration !== null}
   <MigrationPrompt
@@ -110,13 +112,13 @@
   />
 {:else}
   <div class="window">
+    <UnfinishedNote />
     <Frame
       overlay={shell.overlay}
       version={shell.version}
       onTogglePanel={shell.togglePanel}
       onNavigate={shell.navigate}
     />
-    <UnfinishedNote />
     <div class="body">
       {#if shell.panelShown && shell.panel}
         <Panel
@@ -188,6 +190,7 @@
               batchNumber={shell.nextBatch}
               read={shell.batch.read}
               onSaved={shell.batch.onSaved}
+              onFailed={shell.unfinished.look}
               onBack={shell.batch.back}
               onEditRule={() => shell.navigate("sort-rules")}
               onCancel={shell.batch.cancel}
@@ -203,6 +206,17 @@
   <WorkingDialog text={shell.working} />
   <ErrorBar error={shell.error} onClose={() => (shell.error = null)} />
 {/if}
+
+<!-- A resumed operation, over the screen of its date. -->
+<SaveProgress
+  saving={shell.unfinished.resuming}
+  progress={shell.unfinished.progress}
+  findings={shell.unfinished.findings}
+  line={startTexts.unfinished.findings(shell.unfinished.mayKeep)}
+  cancel={startTexts.unfinished.discard}
+  onSaveAnyway={shell.unfinished.mayKeep ? () => shell.unfinished.resume(true) : null}
+  onCancel={shell.unfinished.discard}
+/>
 
 <ConfirmDialog />
 

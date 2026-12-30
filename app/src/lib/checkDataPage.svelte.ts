@@ -186,6 +186,13 @@ export class CheckDataPage {
     await this.checkDates([date]);
   };
 
+  // The date the page was opened for, after an operation was undone or resumed. One that cannot be read
+  // closes the page: the date's own screen, under it, names the file.
+  checkSent = async (date: string) => {
+    await this.checkDay(date);
+    if (this.results[date]?.kind === "changed") this.shell.closeOverlay();
+  };
+
   // `dates` checked one at a time, with the progress line and **Stop**; `before` dates of the round
   // were checked already, so the line counts on from them.
   private checkDates = async (dates: string[], before = 0) => {

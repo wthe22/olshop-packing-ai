@@ -36,7 +36,9 @@
   onMount(() => {
     const opened = new CheckDataPage(shell);
     page = opened;
-    opened.load();
+    const date = shell.toCheck;
+    shell.toCheck = null;
+    void opened.load().then(() => (date === null ? undefined : opened.checkSent(date)));
     return opened.stop;
   });
 

@@ -1,12 +1,12 @@
-//! The changes that did not finish (save.md, *A change that did not finish*): at start, and when the
-//! data folder is changed, each change left in `working/` is named, and the window asks: **Resume Operation**
+//! The changes that did not finish (save.md, *A change that did not finish*): at start, when the
+//! data folder is changed and after an error, each change left in `working/` is named, and the window asks: **Resume Operation**
 //! or **Discard**, whatever state it stopped in. They are looked at only while this copy holds the
 //! data folder's lock, so a change another copy is making is never taken for one; read-only, none.
 
 use packing_batch::{BatchError, ResumeRequest, Resumed, discard, resume};
-use packing_store::{CannotDiscard, CannotResume, Code, DataLock, Step, Unfinished, unfinished};
+use packing_store::{CannotResume, Code, DataLock, Step, Unfinished, unfinished};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, State};
 
 use crate::AppState;
 use crate::commands::batch::SaveProgressEvent;
@@ -31,17 +31,29 @@ pub struct UnfinishedChange {
     /// The date's files are already the change's: what is left is moving its files in.
     pub switched: bool,
     /// Why **Resume Operation** is not offered; none when it is.
-    pub cannot_resume: Option<String>,
-    /// Why **Discard** is not offered; none when it is.
-    pub cannot_discard: Option<String>,
+    pub cannot_resume: Option<NoResume>,
+    /// **Discard** is offered: the kept copy of the date's files is whole.
+    pub can_discard: bool,
     /// The lines of its `progress.txt`, for Details.
     pub steps: Vec<String>,
+}
+
+/// Why a change cannot be resumed, which the window says in words with what to do.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NoResume {
+    /// It stopped before `operation.toml` was whole, so before anything of the date was touched.
+    NothingChanged,
+    /// `operation.toml` was whole once and is not now: not by Packing.
+    OperationDamaged,
+    /// The date's files are no longer those it began from: not by Packing.
+    DateChanged,
 }
 
 impl From<Unfinished> for UnfinishedChange {
     fn from(left: Unfinished) -> Self {
         UnfinishedChange {
-            name: left.name,
+            name: left.name.clone(),
             date: left.date.to_string(),
             batch: left.batch.map(|batch| batch.get()),
             operation: left
@@ -50,8 +62,8 @@ impl From<Unfinished> for UnfinishedChange {
                 .map(|op| op.operation.code().to_string()),
             file: left.operation.as_ref().and_then(|op| op.file.clone()),
             switched: left.switched,
-            cannot_resume: left.resume.err().map(resume_reason),
-            cannot_discard: left.discard.err().map(discard_reason),
+            cannot_resume: left.resume.err().map(|why| no_resume(why, &left)),
+            can_discard: left.discard.is_ok(),
             steps: left.steps.iter().map(step_line).collect(),
         }
     }
@@ -78,18 +90,12 @@ fn step_line(step: &Step) -> String {
     line
 }
 
-fn resume_reason(why: CannotResume) -> String {
+fn no_resume(why: CannotResume, left: &Unfinished) -> NoResume {
+    let written = (left.steps.iter()).any(|step| step.code == Code::OperationWritten);
     match why {
-        CannotResume::NoOperation => "its record of what it was doing is missing or damaged".into(),
-        CannotResume::DateChanged => "the date was changed after it began".into(),
-    }
-}
-
-fn discard_reason(why: CannotDiscard) -> String {
-    match why {
-        CannotDiscard::KeptRecordsDamaged(file) => {
-            format!("the copy of the date's {file} from before it is missing or damaged")
-        }
+        CannotResume::DateChanged => NoResume::DateChanged,
+        CannotResume::NoOperation if written || left.switched => NoResume::OperationDamaged,
+        CannotResume::NoOperation => NoResume::NothingChanged,
     }
 }
 
@@ -177,6 +183,12 @@ pub(crate) fn discard_change(
         discard(&data.dir, name).map_err(|error| error.to_string())
     })?;
     pending(state)
+}
+
+/// The changes left unfinished now: looked at after an error, so one is asked about at once.
+#[tauri::command(async)]
+pub fn unfinished_changes(state: State<'_, AppState>) -> Result<Vec<UnfinishedChange>, String> {
+    pending(&state)
 }
 
 /// **Resume Operation** and *Save anyway*, on their own thread; progress as `resume-progress` events.

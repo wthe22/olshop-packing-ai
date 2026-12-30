@@ -12,6 +12,8 @@
     saving,
     progress,
     findings,
+    line,
+    cancel,
     onSaveAnyway,
     onCancel,
   }: {
@@ -20,7 +22,9 @@
     progress: SaveProgress | null;
     // What the check before saving caught; `null` while there is nothing to show.
     findings: Findings | null;
-    onSaveAnyway: () => void;
+    line?: string;
+    cancel?: string;
+    onSaveAnyway: (() => void) | null;
     onCancel: () => void;
   } = $props();
 
@@ -38,5 +42,5 @@
 {/if}
 
 {#if findings}
-  <SaveCheckDialog {findings} busy={saving} {onSaveAnyway} {onCancel} />
+  <SaveCheckDialog {findings} busy={saving} {line} {cancel} {onSaveAnyway} {onCancel} />
 {/if}

@@ -10,13 +10,20 @@
   let {
     findings,
     busy = false,
+    line = texts.plan.checkLine,
+    cancel = texts.plan.saveCancel,
     onSaveAnyway,
     onCancel,
   }: {
     findings: Findings;
     // *Save anyway* is on its way; the buttons wait.
     busy?: boolean;
-    onSaveAnyway: () => void;
+    // The line under the title: what is saved, or what each button does to a resumed operation.
+    line?: string;
+    // The other button: *Cancel*, or *Discard* of a resumed operation.
+    cancel?: string;
+    // Null for an operation that cannot be kept with findings.
+    onSaveAnyway: (() => void) | null;
     onCancel: () => void;
   } = $props();
 
@@ -25,7 +32,7 @@
 </script>
 
 <Dialog title={texts.plan.checkTitle} width="44rem" warning>
-  <p>{texts.plan.checkLine}</p>
+  <p>{line}</p>
   {#if findings.errors.length > 0}
     <p class="kind">{texts.plan.checkErrors(findings.errors.length)}</p>
     <ul class="list errors">
@@ -45,8 +52,8 @@
   {/if}
 
   <div class="buttons">
-    <button disabled={busy} onclick={onSaveAnyway}>{texts.plan.saveAnyway}</button>
-    <button disabled={busy} bind:this={cancelButton} onclick={onCancel}>{texts.plan.saveCancel}</button>
+    {#if onSaveAnyway}<button disabled={busy} onclick={onSaveAnyway}>{texts.plan.saveAnyway}</button>{/if}
+    <button disabled={busy} bind:this={cancelButton} onclick={onCancel}>{cancel}</button>
   </div>
 </Dialog>
 
