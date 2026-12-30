@@ -79,7 +79,8 @@ date as it was before.
 
 *Data tampering or disk corruption was detected* means that a file was changed or damaged outside Packing. **Check
 Data** checks the date as it is now and names what is wrong. The interrupted operation can no longer be finished, and
-that page asks whether to discard it.
+that page asks whether to discard it. When it says in red that Packing cannot repair the date, stop working and contact your
+supervisor or the dev team: they decide what to do, such as restoring the data folder from a backup copy.
 
 ### When some dates are in an older format
 

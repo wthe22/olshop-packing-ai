@@ -144,8 +144,9 @@ export const startTexts = {
     // The box on Check data.
     askDiscard: (change: UnfinishedChange) => `${doing(change)} was interrupted and can no longer be finished.`,
     discardLine: "Discard will cancel this operation.",
+    // Nothing the user should handle: others decide what to do.
     noDiscard:
-      "Packing can no longer restore this date, so the data can only be viewed. To make changes again, restore the data folder from your own backup copy.",
+      "Packing cannot repair this date. Stop working and contact your supervisor or the dev team. Do not change or delete any files.",
     // After a resume that made PDFs it could not prove whole: the date shows them missing.
     leftOut: (count: number) =>
       count === 1
