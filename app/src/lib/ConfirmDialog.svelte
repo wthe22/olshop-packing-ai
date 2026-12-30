@@ -53,7 +53,7 @@
       {#if "other" in confirmBox.question}
         <button onclick={() => confirmBox.answer("other")}>{confirmBox.question.other}</button>
       {/if}
-      <button bind:this={cancelButton} onclick={() => confirmBox.answer("cancel")}>{texts.confirmCancel}</button>
+      <button bind:this={cancelButton} onclick={() => confirmBox.answer("cancel")}>{confirmBox.question.cancel ?? texts.confirmCancel}</button>
     </div>
   </Dialog>
 {/if}

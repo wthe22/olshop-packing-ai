@@ -89,7 +89,12 @@
     <ChangelogScreen version={shell.about.version} />
   </Overlay>
 {:else if shell.overlay === "check-data"}
-  <Overlay title={texts.check.title} width="var(--panel-narrow)" onClose={() => shell.navigate("settings")}>
+  <Overlay
+    title={texts.check.title}
+    width="var(--panel-narrow)"
+    noted={shell.unfinished.tampered === null}
+    onClose={() => shell.navigate("settings")}
+  >
     <CheckDataScreen {shell} />
   </Overlay>
 {:else if shell.overlay === "reprint"}

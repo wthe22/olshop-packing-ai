@@ -90,7 +90,7 @@ function foundLine(result: DateCheck & { named?: number }): string | null {
     case "archived":
       return words.archived;
     case "changed":
-      return words.changed;
+      return `${words.changed(result.files)} ${words.openDate}`;
     case "input_missing":
       return words.inputMissing(result.file);
     case "not_read":
@@ -184,13 +184,6 @@ export class CheckDataPage {
   checkDay = async (date: string) => {
     if (this.busy()) return;
     await this.checkDates([date]);
-  };
-
-  // The date the page was opened for, after an operation was undone or resumed. One that cannot be read
-  // closes the page: the date's own screen, under it, names the file.
-  checkSent = async (date: string) => {
-    await this.checkDay(date);
-    if (this.results[date]?.kind === "changed") this.shell.closeOverlay();
   };
 
   // `dates` checked one at a time, with the progress line and **Stop**; `before` dates of the round

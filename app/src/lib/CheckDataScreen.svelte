@@ -3,7 +3,7 @@
   // whose orders differ from their labels, or of an older format, unfolds them and has **Fix**; the
   // foot sums them with **Fix all**. A month with a date to look at, or a date fixed, opens. The state is
   // `checkDataPage.svelte.ts`.
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import type { Shell } from "./shell.svelte";
   import {
     CheckDataPage,
@@ -22,6 +22,7 @@
   import { Folds } from "./folds.svelte";
   import { months } from "./panel";
   import { access } from "./readOnly.svelte";
+  import { startTexts } from "../startTexts";
   import { texts } from "../texts";
   import { formatShortDay } from "../dates";
   import MonthFold from "./MonthFold.svelte";
@@ -31,16 +32,25 @@
   let { shell }: { shell: Shell } = $props();
 
   const words = texts.check;
+  const interrupted = startTexts.unfinished;
   // Made as the page opens; closing it stops a check, ending the date being read.
   let page = $state<CheckDataPage | null>(null);
   onMount(() => {
     const opened = new CheckDataPage(shell);
     page = opened;
-    const date = shell.toCheck;
-    shell.toCheck = null;
-    void opened.load().then(() => (date === null ? undefined : opened.checkSent(date)));
+    void opened.load();
     return opened.stop;
   });
+  // The date the page was opened for, or is asked to check again: its month opens.
+  let sent = $state<string | null>(null);
+  $effect(() => {
+    const date = shell.toCheck;
+    if (date === null || !page?.dates || page.busy()) return;
+    shell.toCheck = null;
+    sent = date;
+    untrack(() => void page?.checkDay(date));
+  });
+  const left = $derived(shell.unfinished.tampered);
 
   const folds = new Folds();
   // The dates whose differences are unfolded.
@@ -51,8 +61,9 @@
   // A date to look at: something to fix, the check could not read it, it was just fixed, or a logo of
   // it was named since it was checked.
   const notable = (date: string) => {
+    if (date === sent) return true;
     const kind = page?.results[date]?.kind;
-    if (kind === "error" || kind === "input_missing" || kind === "not_read" || page?.fixed.includes(date)) return true;
+    if (kind === "error" || kind === "changed" || kind === "input_missing" || kind === "not_read" || page?.fixed.includes(date)) return true;
     return unfolds(page?.results[date]) || namedOf(page?.results[date]) > 0;
   };
   const list = $derived(
@@ -68,6 +79,18 @@
   {@const shown = page}
   {@const dates = shown.toFix()}
   <div class="check">
+    {#if left}
+      <!-- An operation Packing cannot finish: what the check finds shows below, and the answer is given here. -->
+      <div class="left">
+        <p><b>{interrupted.askDiscard(left)}</b></p>
+        <p>{left.can_discard ? interrupted.discardLine : interrupted.noDiscard}</p>
+        {#if left.can_discard}
+          <button disabled={shown.busy() || shell.unfinished.busy} onclick={shell.unfinished.discardTampered}
+            >{interrupted.discard}</button
+          >
+        {/if}
+      </div>
+    {/if}
     <section>
       <div class="head">
         <h3>{words.dates}</h3>
@@ -145,7 +168,11 @@
                           onToggle={() => toggle(row.date)}
                         />
                       {:else}
-                        <span class:muted={result?.kind !== "read" && !problem}>{resultLine(result)}</span>
+                        <span class:muted={result?.kind !== "read" && !problem}
+                          >{left?.date === row.date && result?.kind === "changed"
+                            ? words.changed(result.files)
+                            : resultLine(result)}</span
+                        >
                       {/if}
                     </td>
                     <td class="action">
@@ -229,6 +256,17 @@
 {/if}
 
 <style>
+  .left {
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius);
+    background: var(--warn-bg);
+  }
+
+  .left p {
+    margin: 0 0 0.35rem;
+  }
+
   .check {
     display: flex;
     flex-direction: column;

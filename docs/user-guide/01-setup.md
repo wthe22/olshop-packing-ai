@@ -67,17 +67,20 @@ Packing again.
 ### When a change did not finish
 
 If Packing stopped in the middle of a change (the PC lost power while saving, say), the next start shows a
-card *Unsaved changes due to an error*, which names what it was doing, before any date opens. **Resume Operation** opens
-the date and finishes the change; **Discard** puts the date back as it was before; **Open in Read-only** lets you look at
-the data first. Until you resume or discard, the data of that date may be incomplete: files may be missing, and Search,
-Stats and the summaries count it as it is. A yellow line on top of every screen names the date, and its **Resolve Error**
-opens the card again. **Details** shows the steps it got through. If the check finds a problem on resume, the same window
-opens as after a save: **Save anyway** keeps the batch with the findings, **Discard** gives it up, and
-**Open in Read-only** lets you look at the date first. Packing asks every time,
-and never decides on its own.
+card *An unexpected error occurred*, which names what was interrupted, before any date opens. **View** opens the
+page it was started from; for a save that is the Sort page, with the labels read again and everything as you left it.
+There Packing asks *Try again?*: **Yes** does the same as pressing the button again, and **No** cancels it and leaves the
+date as it was before.
 
-*Data tampering or disk corruption was detected* in red means that a file was changed or damaged outside Packing. The card
-says what can still be done.
+- *No changes were made*: Packing stopped before it changed anything, or an input PDF is gone. Press **OK** and do it again.
+- A batch that was already saved is finished on its own, and the date opens with *Batch 5 was saved.*
+- **Open in Read-only** lets you look at the data first. The data of that date may be incomplete: files may be missing, and
+  Search, Stats and the summaries count it as it is. A yellow button in the bar on top names the date; press it for the same
+  as the card's **View**.
+
+*Data tampering or disk corruption was detected* means that a file was changed or damaged outside Packing. **Check
+Data** checks the date as it is now and names what is wrong. The interrupted operation can no longer be finished, and
+that page asks whether to discard it.
 
 ### When some dates are in an older format
 

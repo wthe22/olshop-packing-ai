@@ -28,6 +28,8 @@ Settings. Nothing about it shows on the daily screens.
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+- **An operation Packing cannot finish** stands in a box above the dates, with **Discard**
+  ([start](start.md#a-change-that-did-not-finish)); its date is checked as it is when the page opens.
 - **Dates**: every date with saved files, newest first, under month heads that fold as on the
   [Cleanup](archive.md) page. A month opens when a date of it has something to look at (something to fix,
   a date that could not be checked, a date just fixed); the current month starts open.
@@ -73,7 +75,7 @@ Settings. Nothing about it shows on the daily screens.
     **Fix** migrates it as **Migrate** at the start does, its stored inputs read for what 3.x never held
     ([start](start.md#older-dates)).
   - *No batch*, *All PDFs deleted*: nothing to read.
-  - *Changed outside Packing: open the date*: the date is damaged, or `pages.csv`, `order-contents.csv` or
+  - *Changed outside Packing: pages.csv. Open the date to decide what to do.*: the date is damaged, or `pages.csv`, `order-contents.csv` or
     `problems.toml` is missing; its Day screen names the file ([Day](day.md)).
   - *Input PDF missing: `<file>`*, or another reason the labels could not be read, in red: *labels_1.pdf
     has 18 pages, and 20 were saved: its labels cannot be read.*

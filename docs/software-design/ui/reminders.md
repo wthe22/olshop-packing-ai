@@ -90,7 +90,7 @@ the batch, the group and the pages are read from that date's files each time the
 
 | When | The reminder |
 |---|---|
-| A batch is saved or amended, a **Fix** gives an order its Order ID, a **Resume Operation** finishes a change | Each reminder that is for the date and whose order the date prints now is found on it ([04 Save](../workflow/04-save.md#15-move-the-rest-in)) |
+| A batch is saved or amended, a **Fix** gives an order its Order ID, an interrupted change is finished | Each reminder that is for the date and whose order the date prints now is found on it ([04 Save](../workflow/04-save.md#15-move-the-rest-in)) |
 | **Add** | Its order is looked for on the dates the reminder is for, the newest first |
 | The list opens and an order is not on its date any more (a revert, an amend without it) | It is looked for again the same way, and is *Not found* when no date prints it. Its notes stay |
 

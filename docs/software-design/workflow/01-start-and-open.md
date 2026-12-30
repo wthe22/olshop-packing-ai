@@ -15,8 +15,8 @@
    bundled copy, and one of 1.x is read as its 2.0 form in memory until **Migrate** writes it. Run their
    checks ([rules files](../rules-file/README.md#loading)). Read [`app.toml`](../data/README.md#apptoml) when
    it is there.
-5. **A change that did not finish.** Each change left in `working\` is asked about, before any date opens
-   and before the older dates' question: **Resume Operation** or **Discard**
+5. **A change that did not finish.** Each change left in `working\` is told of, before any date opens
+   and before the older dates' question; one saved already is finished
    ([start](../ui/start.md#a-change-that-did-not-finish), [save](../data/save.md#a-change-that-did-not-finish)).
    Only while this copy can take the lock; never in read-only mode.
 6. **Older data.** If the data folder holds data of v0.1 or v0.4, the Day screen will say so; nothing of it is read, changed or deleted ([accounts](../app/accounts.md#data-of-older-versions)).

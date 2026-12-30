@@ -20,8 +20,6 @@ pub struct ResumeRequest<'a> {
     pub data_dir: &'a Path,
     /// The change's folder in `working/`.
     pub name: &'a str,
-    /// *Save anyway*, chosen on the findings of an earlier resume of a save.
-    pub save_anyway: bool,
     pub progress: &'a dyn Fn(SaveProgress),
 }
 
@@ -33,7 +31,7 @@ pub enum Resumed {
         /// PDFs the change made that could not be proven whole: the date shows them missing.
         left_out: Vec<String>,
     },
-    /// The check found something: the change waits, to be saved anyway or discarded.
+    /// The check found something: the change waits, to be discarded.
     Findings(Findings),
 }
 
@@ -59,7 +57,7 @@ pub fn resume(request: &ResumeRequest<'_>) -> Result<Resumed, BatchError> {
     let job = Job {
         worker: request.worker,
         operation: &operation,
-        save_anyway: request.save_anyway,
+        save_anyway: false,
         on_stop: OnStop::Keep,
         progress: request.progress,
     };

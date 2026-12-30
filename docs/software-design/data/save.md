@@ -43,8 +43,8 @@ date has one change at a time: while a working folder of it is there, every othe
    the date for each [reminder](../ui/reminders.md#found) that is for it and whose order it prints now. The change is saved
    whether or not this can be written.
 8. **Delete** the working folder, `replaced\` with it, renamed first to end in `.done`: a stop while it is
-   deleted leaves no change to ask about, and the next start deletes the rest. A stop before this is finished by **Resume Operation**, which
-   does step 7 again.
+   deleted leaves no change to ask about, and the next start deletes the rest. A stop before this is finished at the next
+   start, which does step 7 again.
 
 Each file is written to a temporary name, `sync_all`ed and renamed into place. A rename never leaves half
 a file.
@@ -106,10 +106,10 @@ show the owner what was done, prove `operation.toml` whole and give each checked
 
 ## A change that did not finish
 
-A working folder left by a stop is asked about at the start, before the older dates' question and before
-any date opens ([start](../ui/start.md#a-change-that-did-not-finish)): **Resume Operation** or **Discard**, every time,
-whatever step it stopped at, and at once after an error that left it. Nothing is written before the answer. It is asked
-only while this copy holds the data folder's lock, never in read-only mode.
+A working folder left by a stop is told of at the start, before the older dates' question and before
+any date opens, and at once after an error that left it
+([start](../ui/start.md#a-change-that-did-not-finish)). It is looked at only while this copy holds the data folder's lock,
+never in read-only mode.
 
 The change **has switched** exactly when the working `day.toml` is gone and `replaced\day.toml` is there:
 the first leaves only by the switch, the second is written just before it.
@@ -118,25 +118,27 @@ the first leaves only by the switch, the second is written just before it.
 the date may miss them; **after it**, files may still wait to be moved in. So the window says of both that the date may be
 incomplete ([start](../ui/start.md#a-change-that-did-not-finish)).
 
-- **Resume Operation** needs a whole `operation.toml`, and the date's `day.toml` and `checksum.toml` still the ones
+- **View** of a save or an amend puts the files set aside back and reads the labels again from the PDFs `operation.toml`
+  names, by their SHA-256; the working folder stays until the answer. **Yes** cancels it and saves from the Sort
+  screen.
+- **Yes** on any other needs a whole `operation.toml`, and the date's `day.toml` and `checksum.toml` still the ones
   it began from. The files set aside go back, `replaced\` is deleted, the six files are written again from
   `operation.toml`
   (`resumed`), and the change is carried out again from step 2: an input copy kept only when its size and
-  SHA-256 hold, every PDF made again and checked again. A finding asks again: **Save anyway** (a save only)
-  or **Discard**.
-- **Discard** puts the files set aside back and deletes the working folder; an undo's copies are deleted
+  SHA-256 hold, every PDF made again and checked again. A finding cancels it.
+- **No** (**Discard** on Check data) puts the files set aside back and deletes the working folder; an undo's copies are deleted
   from the owner's folder, by name, never the folder's other files. It is always possible.
 
 **After the switch**, the change is saved.
 
-- **Resume Operation** finishes it. Each file of the change but `day.toml` is left in the date folder when it is
+- The program finishes it on its own. Each file of the change but `day.toml` is left in the date folder when it is
   already the text `operation.toml` holds, else taken from the working folder or written from
   `operation.toml`. Each input is checked by its SHA-256 and copied in again from its source when it does
   not hold. A made PDF is moved in only when a `pdf_checked` line has its SHA-256; one that does not is
   deleted and named, and the date shows it missing, to be made again by **Open** or **Print**
   ([search](../app/search.md#a-missing-output)). Then `finished`, and the rest moves in. It cannot without a
   whole `operation.toml`, or when the date's `day.toml` is damaged.
-- **Discard** takes the change back: the files it brought in that replaced none move out of the date
+- **Discard** on Check data, when it cannot be finished, takes the change back: the files it brought in that replaced none move out of the date
   folder (`taken_out`), then the files it set aside and the date's files go back, `day.toml` last. It
   cannot when the kept `day.toml` is damaged. Run again after a stop, it goes on where it stopped.
 

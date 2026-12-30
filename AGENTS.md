@@ -59,8 +59,10 @@ first unfinished task, its file in `docs/development/plan/`, is the work), then 
   name, phone number or address into code, tests, docs or commit messages. Use made-up values
   (`JY0000001234`, `580000000000000001`).
 - **Checks:** `bash tools/check.sh` before every commit; the full check only before a beta, an rc and a release
-  ([the checks](docs/development/code-rules.md#the-checks)). After work on the app, `bash tools/make-portable.sh` so
-  the owner can test `var/`; a failed check or build is said, and the work is not called ready. Never weaken a
+  ([the checks](docs/development/code-rules.md#the-checks)). A review gets
+  screenshots of the part under review; `bash tools/make-portable.sh` runs only when the owner says to build (alphas nobody
+  ran cost time and disk), and the version goes up with a build, not with a review. A failed check or build is said, and
+  the work is not called ready. Never weaken a
   check or add to a baseline. A task report states: size gate passed, no new lint suppression, coverage not lower,
   and no new outcome, state or choice (or which one, with the owner's yes).
 - **Another session may be editing:** run `git status` and `git log --oneline -5` before editing a file, never

@@ -4,7 +4,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { Theme } from "../theme";
-import type { SaveProgress } from "./batch";
 
 // A date the migration writes again (`2026-10-07`: its `day.toml`), the schema its `day.toml` names
 // now, and, after an attempt that left it, why.
@@ -33,27 +32,25 @@ export interface Migration {
   config?: RulesMigration | null;
 }
 
-// Why a change cannot be resumed: it stopped before anything was touched, or its `operation.toml` or the
-// date's files were changed since, which Packing never does.
-export type NoResume = "nothing_changed" | "operation_damaged" | "date_changed";
+// How a change that did not finish was left: nothing was changed yet; interrupted, to be tried again or
+// cancelled; saved, its files only to be moved in; or not as Packing left it, which is tampering.
+export type LeftState = "nothing_changed" | "interrupted" | "saved" | "tampered";
 
 // A change that did not finish (start.md, *A change that did not finish*): its folder in `working/`,
-// the date, what it was doing (none: its `operation.toml` is damaged), whether the date's files are
-// already the change's, why **Resume Operation** is not offered, whether **Discard** is, and its `progress.txt` lines.
+// the date, what it was doing, the PDF a *make again* writes, how it was left, and whether it can be
+// taken away.
 export interface UnfinishedChange {
   name: string;
   date: string;
   batch: number | null;
   operation: string | null;
   file: string | null;
-  switched: boolean;
-  cannot_resume: NoResume | null;
+  state: LeftState;
   can_discard: boolean;
-  steps: string[];
 }
 
-// What a **Resume Operation** came to: the check's findings (the change waits), the PDFs left out, what failed
-// after the save, and the changes still unfinished.
+// What carrying a change out again came to: the check's findings (the change was cancelled), the PDFs left
+// out, what failed after the save, and the changes still unfinished.
 export interface ResumeResult {
   errors: string[];
   warnings: string[];
@@ -136,21 +133,10 @@ export async function migrateData(
   }
 }
 
-// **Resume Operation** (or *Save anyway* on its findings) of the change in `name`; `progress` is told each step.
-export async function resumeUnfinished(
-  name: string,
-  saveAnyway: boolean,
-  progress: (step: SaveProgress) => void,
-): Promise<ResumeResult> {
-  const unlisten = await listen<SaveProgress>("resume-progress", (event) => progress(event.payload));
-  try {
-    return await invoke("resume_unfinished", { name, saveAnyway });
-  } finally {
-    unlisten();
-  }
-}
+// The change in `name` carried out again, or finished when it is saved already.
+export const resumeUnfinished = (name: string): Promise<ResumeResult> => invoke("resume_unfinished", { name });
 
-// **Discard** of the change in `name`: the changes still unfinished.
+// The change in `name` cancelled: the changes still unfinished.
 export const discardUnfinished = (name: string): Promise<UnfinishedChange[]> =>
   invoke("discard_unfinished", { name });
 

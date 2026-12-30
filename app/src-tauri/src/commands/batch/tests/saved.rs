@@ -23,6 +23,7 @@ fn read_files(state: &crate::AppState, names: &[&str], date: Date) -> Result<Val
         rule: "default".into(),
         redo: None,
         date,
+        left: None,
     };
     let read = read_into_draft(state, reading, |_| {}, &|_| {}).map_err(|stop| stop.message)?;
     Ok(serde_json::to_value(read).unwrap())

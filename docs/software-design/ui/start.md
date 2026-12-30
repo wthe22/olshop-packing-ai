@@ -52,60 +52,47 @@ rules (the Day screen, Search) names the file that does not load in its error li
 When the data folder opens and `working\` holds a change that did not finish
 ([save](../data/save.md#a-change-that-did-not-finish), [D-APP-56](../decisions/date-files.md)): one card a
 change, oldest first, before the older dates' card and before any date opens; and at once after an error that left
-one, so a second one never comes on top of it. Nothing is written before the
-answer. It is asked only while this copy can take the data folder's lock, never in read-only mode.
+one, so a second one never comes on top of it. It is told of only while this copy can take the data folder's lock,
+never in read-only mode. What is asked is asked on the operation's own screen, which then goes on as always.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  ◈ Packing v0.13                                                                       │
-│  Unsaved changes due to an error                                                       │
-│  Unexpected error occurred while saving batch 5 of Mon, 23 Nov 2026.                   │
-│  Data of this date may be incomplete or inconsistent.                                  │
-│  Resume Operation will finish the operation. Discard will restore this date to its     │
-│  previous state.                                                                       │
-│  Details ⌄                                                                             │
-│                                                                                        │
-│  Details opened:                                                                       │
-│  ┌────────────────────────────────────────────────────────────────────────────────┐    │
-│  │ FOLDER                                                                         │    │
-│  │ working\2026-11-23_5                                                           │    │
-│  │ STEPS DONE                                                                     │    │
-│  │ 2026-11-23 07:23:00 started save                                               │    │
-│  │ 2026-11-23 07:23:01 records_written                                            │    │
-│  └────────────────────────────────────────────────────────────────────────────────┘    │
-│                       [ Discard ]  [ Open in Read-only ]  [ Resume Operation ]         │
+│  ⚠ An unexpected error occurred                                                        │
+│  Saving batch 5 of Mon, 23 Nov 2026 was interrupted.                                   │
+│                                                     [ Open in Read-only ]  [ View ]    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **The line** under the title says what the change was doing, from its `operation.toml`, after *Unexpected error occurred
-  while*: *saving batch 5 of …*, *amending batch 5 of …*, *reverting batch 5 of …*, *creating 1-A Sepatu x2.pdf
-  of … again*, *marking a PDF of …*, *fixing …*, *migrating …*; *changing …* when `operation.toml` cannot be used.
-- **Then the state of the date and what to do.** What Packing cannot cause itself is warned in red, *Data tampering or disk
-  corruption was detected.*, in place of *Data of this date may be incomplete or inconsistent.*
+| How it was left | What the window does |
+|---|---|
+| **Interrupted** before it was saved | The card above. **View** opens the operation's screen, and asks there: *Saving batch 5 of Mon, 23 Nov 2026 was interrupted. Try again?* **Yes**, **No** |
+| **Nothing was changed yet**, or an input PDF of the save is gone or changed | *An unexpected error occurred. Batch 5 of Mon, 23 Nov 2026 was not saved. No changes were made. Please save the batch again.* **OK** |
+| **Saved already**, its files only to be moved in | It is finished without a question; the date opens with *Batch 5 was saved.* When a program holds a file of it open, the card shows with why, and **View** tries again |
+| **Not as Packing left it**: its `operation.toml` or the date's files were changed | *Data tampering or disk corruption was detected. Data of Mon, 23 Nov 2026 may be incomplete or inconsistent.* **Open in Read-only**, **Check Data** |
 
-| State | It says | Buttons |
+- **View** opens, and **Yes** does:
+
+| Operation | View opens | Yes |
 |---|---|---|
-| Usual | Resume Operation will finish the operation. Discard will restore this date to its previous state. | **Discard**, **Open in Read-only**, **Resume Operation** |
-| Stopped before `operation.toml` was whole | Nothing was changed. After you discard the operation, it can safely be done again. | **Discard**, **Open in Read-only** |
-| `operation.toml` damaged since (red) | The operation file is damaged, so the operation cannot be resumed. Discard will restore this date to its previous state. | **Discard**, **Open in Read-only** |
-| The date's files changed since (red) | The files of this date were changed outside Packing, so the operation cannot be resumed. Discard and Check Data will discard the operation, keep the outside changes, and check this date for errors. | **Open in Read-only**, **Discard and Check Data**: the date opens with Check data over it; when a file of it cannot be read, the date alone, which names the file |
-| The kept `day.toml` damaged (red) | The backup of this date is damaged, so the operation cannot be undone. The only safe action is to resume. | **Open in Read-only**, **Resume Operation** |
-| Both damaged (red) | The backup and the operation file are both damaged. The data can only be viewed. To make changes again, restore the data folder from a backup copy. | **Open in Read-only** |
+| Save, amend | the [Sort](sort.md) screen, the labels read again, with the plan, the copies and the values typed as they were left. A group unticked for the batch is not listed | the same as **Save batch** |
+| Revert, a PDF made again, a mark | the date | carries it out again |
+| **Fix** | [Check data](check-data.md) | carries it out again, then checks the date |
+| Migration | stays on the card | carries it out again |
 
-- **Details**, closed each time the card opens: the working folder and the steps `progress.txt` holds,
-  each with its date and time, its code and the file of a PDF step; a SHA-256 is not shown.
-- **Resume Operation** opens the date's Day screen and carries the change out over it, with the save's own progress
-  dialog; a **Fix** opens Check data after it, and a migration stays on the card. A PDF it could not prove whole is left
-  out, and the Day screen says so: *1 PDF could not be checked and was left out. Make it again from the date.*
-- **A finding** of the check on resume opens the dialog of a save ([Sort › Saving](sort.md#saving)) over the date, with
-  **Save anyway** (a save or an amend), **Discard** and **Open in Read-only**, and what the first two do in its line. A green line on the date says it is
-  done: *The operation was completed.*, *The operation was discarded.*
-- **Discard** gives the change up, puts the date back as it was and opens it.
-- **Open in Read-only** opens the data folder [read-only](#read-only) and leaves the change as it is; its date opens. Until it is
-  answered an amber line stands on top of the window and under the head of every screen that opens over it, as Search,
-  Stats and the summaries count that date too: *Data of Mon, 23 Nov 2026 may be incomplete or inconsistent due to an
-  error.* **Resolve Error**, which opens the card again. Resuming or discarding ends read-only.
-- A refusal (a file open in another program) shows in red under the buttons; the card stays.
+- **No** cancels the operation: its date is as it was before, and the screen stays.
+- **Check Data** opens the data folder read-only and [Check data](check-data.md) over the date, which is checked as it is. The
+  page asks above its dates: *Saving batch 5 of Mon, 23 Nov 2026 was interrupted and can no longer be finished. Discard
+  will cancel this operation. Files changed outside Packing may still need to be fixed.* **Discard** ends read-only and checks
+  the date again. With the backup of the date damaged too it says to restore the data folder from the owner's own backup copy,
+  with no button.
+- **Open in Read-only** opens the data folder [read-only](#read-only) and leaves the change as it is; its date opens. Until it
+  is answered an amber button stands in the bar beside the version, and in the head of every screen that opens over it, as
+  Search, Stats and the summaries count that date too: **Mon, 23 Nov 2026 may be incomplete**, the whole sentence on hover.
+  It adds no row, so nothing moves. Pressed, it is **View** of the card (of a tampered one, Check data).
+- An operation carried out again whose PDFs do not pass the check is cancelled, and the error line says what was found. A PDF
+  it could not prove whole is left out: *1 PDF could not be checked and was left out. Make it again from the date.*
+- A refusal (a file open in another program) shows in red on the card, which stays.
 
 ## Older dates
 

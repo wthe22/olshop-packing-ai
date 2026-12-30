@@ -373,3 +373,7 @@ export const openInput = (path: string): Promise<void> => invoke("open_input", {
 // *Back* shows on the selection page.
 export const startAmend = (day: string, batch: number): Promise<AmendStart> =>
   invoke("start_amend", { day, batch });
+
+// **View** on a save or an amend that did not finish: its labels read again into the Sort screen as it was
+// left; null when an input PDF is gone or changed, so the screen cannot be built again.
+export const viewInterrupted = (name: string): Promise<AmendStart | null> => invoke("view_interrupted", { name });

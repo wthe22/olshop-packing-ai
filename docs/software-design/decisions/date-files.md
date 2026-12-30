@@ -145,9 +145,10 @@ and [D-APP-43](#d-app-43--archive-deletes-a-dates-pdfs-and-keeps-its-data-one-pa
    alone can carry the change out. `progress.txt` gets a line a step, in codes a program reads; its
    `operation_written` line, with the SHA-256, proves `operation.toml` whole.
 3. The date's three files are kept in `replaced\` before the switch, so a change can be taken back after it.
-4. A change that did not finish is asked about at every start, whatever step it stopped at: **Resume Operation** or
-   **Discard**; **Open in Read-only** leaves it until **Resolve Error** or the next start; an error that leaves one is asked about at once, so
-   two never wait (the owner, 2026-12-30). Nothing is resumed on its own. Resume checks everything again: the inputs by SHA-256, the
+4. A change that did not finish is told of at every start and at once after an error that leaves one, so two never wait.
+   **View** opens the operation's own screen, which asks *Try again?*; one that is saved already is finished without a
+   question; one Packing did not leave so is warned of as tampering and goes to Check data (the owner, 2026-12-30: "better to
+   bring user to the ui itself, replay the ui, then resume from there"). Trying again checks everything again: the inputs by SHA-256, the
    PDFs made again and checked before the switch; after it, a made PDF moves in only when its checked
    SHA-256 holds.
 5. An undo takes its batch's input PDFs out of the date folder, and out of `day.toml` the inputs no other
@@ -160,7 +161,8 @@ It replaces the `.partial/` folder of D-APP-11 and D-APP-32, settled on open.
 
 **Why.** The owner (2026-12-11): a folder for each change right under the data folder; `operation.toml`
 written once as the source of truth, `progress.txt` in codes; a resume that finds anything half done or
-damaged, so that the data is never inconsistent and no single file is a point of failure; and always ask.
+damaged, so that the data is never inconsistent and no single file is a point of failure. Always to ask was changed for a
+change that is saved already: *Try again?* would be wrong of it, and **No** would delete a saved batch.
 An undo leaves no gap in the input numbers. A reprint's orders must stay where its record says.
 
 **Applies to.** [save](../data/save.md#a-change), [04 Save](../workflow/04-save.md),

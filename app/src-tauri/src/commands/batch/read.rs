@@ -10,13 +10,15 @@ use std::thread;
 
 use jiff::civil::Date;
 use packing_batch::{
-    BatchError, ChosenFile, Draft, FirstRead, ReadRequest, amend, look_at_files, read_draft_first,
+    BatchError, ChosenFile, Draft, FirstRead, Interrupted, ReadRequest, amend, look_at_files,
+    read_draft_first,
 };
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::orders::PageItem;
 use packing_engine::record::BatchSaved;
 use packing_engine::repeats::Choices;
 use packing_engine::repeats::LeftOutBecause;
+use packing_engine::sorting::is_custom_rule_name;
 
 use packing_engine::workflows::{SortRule, Workflows, tracking_form_profile};
 use packing_pdf::PdfError;
@@ -46,6 +48,8 @@ pub(super) struct Reading {
     pub rule: String,
     pub redo: Option<BatchId>,
     pub date: Date,
+    /// The save that did not finish, whose Sort screen is built again; none for any other read.
+    pub left: Option<Interrupted>,
 }
 
 /// Read into a new open draft, with what the draft that stood leaves to it; a read that stops or is
@@ -75,6 +79,7 @@ pub(super) fn read_into_draft(
         Ok(day.copied())
     })?;
     let (rule, record) = rule_of(&reading, &folder, &day, &workflows)?;
+    let custom = is_custom_rule_name(&rule.name);
     let skipped = (stood.as_ref()).map_or_else(Vec::new, |open| open.skipped_logos.clone());
 
     let (progress, received) = mpsc::channel::<Progress>();
@@ -97,9 +102,11 @@ pub(super) fn read_into_draft(
         let mut draft = read_draft_first(
             ReadRequest {
                 worker,
-                given: (stood.as_ref())
-                    .map(|open| given_for(open, &files))
-                    .unwrap_or_default(),
+                given: match (&reading.left, &stood) {
+                    (Some(left), _) => left.given.clone(),
+                    (None, Some(open)) => given_for(open, &files),
+                    (None, None) => Default::default(),
+                },
                 files,
                 workflows: &workflows,
                 rule: &rule,
@@ -125,7 +132,8 @@ pub(super) fn read_into_draft(
     let _ = forwarder.join();
     let (draft, pictures) = read??;
 
-    let open = opened(reading.date, draft, pictures, skipped);
+    let mut open = opened(reading.date, draft, pictures, skipped);
+    open.custom = custom && reading.left.is_some();
     let result = read_now(state, &open, &workflows)?;
     match state.set_draft(open, &cancel) {
         true => Ok(result),
@@ -140,6 +148,9 @@ fn rule_of(
     day: &Day,
     workflows: &Workflows,
 ) -> Result<(SortRule, Option<BatchSaved>), String> {
+    if let Some(left) = &reading.left {
+        return Ok((left.rule.clone(), Some(left.record.clone())));
+    }
     let Some(batch) = reading.redo else {
         let rule = workflows.sort_rule(&reading.rule).cloned();
         return rule

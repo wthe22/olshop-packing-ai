@@ -1,6 +1,36 @@
 // The words of the start when the data folder cannot be opened as usual, and of read-only mode
 // (start.md, *Read-only*).
 
+import type { UnfinishedChange } from "./lib/api/start";
+import type { Question } from "./lib/confirm.svelte";
+import { formatDay } from "./dates";
+
+// A change's date on one line, by no-break spaces.
+const dayOf = (change: UnfinishedChange) => formatDay(change.date).replaceAll(" ", "\u00a0");
+
+// What a change that did not finish was doing: "Saving batch 5 of Mon, 23 Nov 2026".
+export function doing(change: UnfinishedChange): string {
+  const day = dayOf(change);
+  switch (change.operation) {
+    case "save":
+      return `Saving batch ${change.batch} of ${day}`;
+    case "amend":
+      return `Amending batch ${change.batch} of ${day}`;
+    case "undo":
+      return `Reverting batch ${change.batch} of ${day}`;
+    case "make_again":
+      return `Creating ${change.file ?? "a PDF"} of ${day} again`;
+    case "mark":
+      return `Marking a PDF of ${day}`;
+    case "fix":
+      return `Fixing ${day}`;
+    case "migrate":
+      return `Migrating ${day}`;
+    default:
+      return `Changing ${day}`;
+  }
+}
+
 export const startTexts = {
   // The dates saved by an older schema of the same major number, and rules files of an older format,
   // asked about before any date opens: a line why and a general note, the plain changes, the rules
@@ -71,66 +101,51 @@ export const startTexts = {
     progress: (done: number, all: number) => `Migrating dates: ${done} of ${all}`,
   },
   unfinished: {
-    title: "Unsaved changes due to an error",
-    // The line under it: "Unexpected error occurred while saving batch 5 of Mon, 23 Nov 2026."
-    why: (what: string) => `Unexpected error occurred while ${what}.`,
-    // What the change was doing, by the operation `operation.toml` names.
-    what: (operation: string | null, day: string, batch: number | null, file: string | null) => {
-      switch (operation) {
-        case "save":
-          return `saving batch ${batch} of ${day}`;
-        case "amend":
-          return `amending batch ${batch} of ${day}`;
-        case "undo":
-          return `reverting batch ${batch} of ${day}`;
-        case "make_again":
-          return `creating ${file ?? "a PDF"} of ${day} again`;
-        case "mark":
-          return `marking a PDF of ${day}`;
-        case "fix":
-          return `fixing ${day}`;
-        case "migrate":
-          return `migrating ${day}`;
-        default:
-          return `changing ${day}`;
-      }
-    },
-    // Files may have been moved whatever step it stopped at.
-    partly: "Data of this date may be incomplete or inconsistent.",
-    // On top of every screen while the change waits, before **Resolve Error**.
-    waiting: (days: string[]) => `Data of ${days.join(" and ")} may be incomplete or inconsistent due to an error.`,
-    resolve: "Resolve Error",
-    // What can be done, and what each button does. What Packing cannot cause itself is warned as tampering
-    // or a failing disk.
-    either: "Resume Operation will finish the operation. Discard will restore this date to its previous state.",
-    nothingChanged: "Nothing was changed. After you discard the operation, it can safely be done again.",
-    tampered: "Data tampering or disk corruption was detected.",
-    operationDamaged:
-      "The operation file is damaged, so the operation cannot be resumed. Discard will restore this date to its previous state.",
-    dateChanged: "The files of this date were changed outside Packing, so the operation cannot be resumed.",
-    checkAfter:
-      "Discard and Check Data will discard the operation, keep the outside changes, and check this date for errors.",
-    // The dialog of a resume whose PDFs did not pass the check.
-    findings: (mayKeep: boolean) =>
-      `${mayKeep ? "Save anyway will save the batch with these errors. " : ""}Discard will restore this date to its previous state.`,
-    // The green line on the date, once answered.
-    resumed: "The operation was completed.",
-    discarded: "The operation was discarded.",
-    onlyResume: "The backup of this date is damaged, so the operation cannot be undone. The only safe action is to resume.",
-    onlyView:
-      "The backup and the operation file are both damaged. The data can only be viewed. To make changes again, restore the data folder from a backup copy.",
+    title: "An unexpected error occurred",
+    // "Saving batch 5 of Mon, 23 Nov 2026 was interrupted."
+    interrupted: (change: UnfinishedChange) => `${doing(change)} was interrupted.`,
+    nothingChanged: (change: UnfinishedChange) =>
+      change.operation === "save"
+        ? `Batch ${change.batch} of ${dayOf(change)} was not saved. No changes were made. Please save the batch again.`
+        : `${doing(change)} was interrupted. No changes were made. Please try again.`,
+    // What Packing cannot cause itself.
+    tampered: "Data tampering or disk corruption was detected",
+    inconsistent: (change: UnfinishedChange) => `Data of ${dayOf(change)} may be incomplete or inconsistent.`,
+    // The button in the bar of every screen while the change waits, and its whole sentence on hover.
+    waitingShort: (days: string[]) =>
+      `${days.length === 1 ? formatDay(days[0]) : `${days.length} dates`} may be incomplete`,
+    waiting: (days: string[]) =>
+      `Data of ${days.map(formatDay).join(" and ")} may be incomplete or inconsistent due to an error. Click to view.`,
+    // Asked on the operation's own screen.
+    askAgain: (change: UnfinishedChange): Question => ({
+      title: `${doing(change)} was interrupted`,
+      body: "Try again?",
+      ok: "Yes",
+      cancel: "No",
+    }),
+    running: "Finishing the operation",
+    // The green line on the date, once it is done.
+    done: (change: UnfinishedChange) =>
+      change.operation === "save" || change.operation === "amend"
+        ? `Batch ${change.batch} was saved.`
+        : "The operation was completed.",
+    // The PDFs made again did not pass the check: the operation was cancelled.
+    notPassed: (found: string[]) => `The output PDFs did not pass the check. No changes were made. ${found.join(" ")}`,
+    // The box on Check data.
+    askDiscard: (change: UnfinishedChange) => `${doing(change)} was interrupted and can no longer be finished.`,
+    discardLine: "Discard will cancel this operation. Files changed outside Packing may still need to be fixed.",
+    noDiscard:
+      "Packing can no longer restore this date, so the data can only be viewed. To make changes again, restore the data folder from your own backup copy.",
     // After a resume that made PDFs it could not prove whole: the date shows them missing.
     leftOut: (count: number) =>
       count === 1
         ? "1 PDF could not be checked and was left out. Make it again from the date."
         : `${count} PDFs could not be checked and were left out. Make them again from the date.`,
-    details: "Details",
-    folder: "Folder",
-    steps: "Steps done",
     readOnly: "Open in Read-only",
-    resume: "Resume Operation",
+    view: "View",
+    ok: "OK",
+    check: "Check Data",
     discard: "Discard",
-    discardAndCheck: "Discard and Check Data",
   },
   title: "The data folder cannot be opened",
   explain: "Open it as read-only to view the data without changing it.",

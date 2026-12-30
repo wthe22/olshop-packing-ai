@@ -1,10 +1,10 @@
 //! The changes that did not finish (save.md, *A change that did not finish*): at start, when the
-//! data folder is changed and after an error, each change left in `working/` is named, and the window asks: **Resume Operation**
-//! or **Discard**, whatever state it stopped in. They are looked at only while this copy holds the
+//! data folder is changed and after an error, each change left in `working/` is named with the state it
+//! was left in, which says what the window does. They are looked at only while this copy holds the
 //! data folder's lock, so a change another copy is making is never taken for one; read-only, none.
 
 use packing_batch::{BatchError, ResumeRequest, Resumed, discard, resume};
-use packing_store::{CannotResume, Code, DataLock, Step, Unfinished, unfinished};
+use packing_store::{CannotResume, Code, DataLock, Unfinished, unfinished};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
 
@@ -24,30 +24,27 @@ pub struct UnfinishedChange {
     /// `2026-11-23`.
     pub date: String,
     pub batch: Option<u8>,
-    /// What it was doing, as `operation.toml` writes it; none when that file is damaged.
+    /// What it was doing, as `progress.txt` names it first; none when that line is gone.
     pub operation: Option<String>,
     /// The PDF a *make again* writes.
     pub file: Option<String>,
-    /// The date's files are already the change's: what is left is moving its files in.
-    pub switched: bool,
-    /// Why **Resume Operation** is not offered; none when it is.
-    pub cannot_resume: Option<NoResume>,
-    /// **Discard** is offered: the kept copy of the date's files is whole.
+    pub state: LeftState,
+    /// The change can be taken away: the kept copy of the date's files is whole.
     pub can_discard: bool,
-    /// The lines of its `progress.txt`, for Details.
-    pub steps: Vec<String>,
 }
 
-/// Why a change cannot be resumed, which the window says in words with what to do.
+/// How a change was left.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
-pub enum NoResume {
+pub enum LeftState {
     /// It stopped before `operation.toml` was whole, so before anything of the date was touched.
     NothingChanged,
-    /// `operation.toml` was whole once and is not now: not by Packing.
-    OperationDamaged,
-    /// The date's files are no longer those it began from: not by Packing.
-    DateChanged,
+    /// It stopped before its switch: it is tried again, or cancelled.
+    Interrupted,
+    /// It is saved: only its files wait to be moved in, which needs no question.
+    Saved,
+    /// `operation.toml` or the date's files are not as Packing left them: not by Packing.
+    Tampered,
 }
 
 impl From<Unfinished> for UnfinishedChange {
@@ -56,46 +53,23 @@ impl From<Unfinished> for UnfinishedChange {
             name: left.name.clone(),
             date: left.date.to_string(),
             batch: left.batch.map(|batch| batch.get()),
-            operation: left
-                .operation
-                .as_ref()
-                .map(|op| op.operation.code().to_string()),
+            operation: (left.steps.iter())
+                .find(|step| step.code == Code::Started)
+                .and_then(|step| step.fields.first().cloned()),
             file: left.operation.as_ref().and_then(|op| op.file.clone()),
-            switched: left.switched,
-            cannot_resume: left.resume.err().map(|why| no_resume(why, &left)),
+            state: state_of(&left),
             can_discard: left.discard.is_ok(),
-            steps: left.steps.iter().map(step_line).collect(),
         }
     }
 }
 
-/// A step for Details: its date and time without the offset, its code, and the file of a PDF
-/// step; a SHA-256 is left out.
-fn step_line(step: &Step) -> String {
-    let time = step
-        .time
-        .get(..19)
-        .unwrap_or(&step.time)
-        .replacen('T', " ", 1);
-    let shown = match step.code {
-        Code::OperationWritten => &[][..],
-        Code::PdfChecked => step.fields.get(1..).unwrap_or_default(),
-        _ => &step.fields[..],
-    };
-    let mut line = format!("{time} {}", step.code.as_str());
-    for field in shown {
-        line.push(' ');
-        line.push_str(field);
-    }
-    line
-}
-
-fn no_resume(why: CannotResume, left: &Unfinished) -> NoResume {
+fn state_of(left: &Unfinished) -> LeftState {
     let written = (left.steps.iter()).any(|step| step.code == Code::OperationWritten);
-    match why {
-        CannotResume::DateChanged => NoResume::DateChanged,
-        CannotResume::NoOperation if written || left.switched => NoResume::OperationDamaged,
-        CannotResume::NoOperation => NoResume::NothingChanged,
+    match left.resume {
+        Ok(()) if left.switched => LeftState::Saved,
+        Ok(()) => LeftState::Interrupted,
+        Err(CannotResume::NoOperation) if !written && !left.switched => LeftState::NothingChanged,
+        Err(_) => LeftState::Tampered,
     }
 }
 
@@ -113,10 +87,10 @@ pub(crate) fn pending(state: &AppState) -> Result<Vec<UnfinishedChange>, String>
     Ok(left.into_iter().map(UnfinishedChange::from).collect())
 }
 
-/// What became of a **Resume Operation** or a **Discard**, and the changes still unfinished.
+/// What became of a change carried out again, and the changes still unfinished.
 #[derive(Debug, Serialize)]
 pub struct ResumeResult {
-    /// The check of a resumed change found something: it waits, for *Save anyway* or *Discard*.
+    /// The check found something: the change was cancelled.
     pub errors: Vec<String>,
     pub warnings: Vec<String>,
     /// PDFs the change made that could not be proven whole: the date shows them missing, to make
@@ -127,12 +101,12 @@ pub struct ResumeResult {
     pub unfinished: Vec<UnfinishedChange>,
 }
 
-/// **Resume Operation** (or *Save anyway*) of the change in `name`, under the lock; progress told to
-/// `progress`. The date open is read again after it.
+/// The change in `name` carried out again, or finished when it is saved already, under the lock;
+/// progress told to `progress`. One whose check finds something is cancelled, as when it first ran. The
+/// date open is read again after it.
 pub(crate) fn resume_change(
     state: &AppState,
     name: &str,
-    save_anyway: bool,
     progress: &dyn Fn(SaveProgressEvent),
 ) -> Result<ResumeResult, String> {
     let resumed = state.write_data(|data, _lock| {
@@ -143,7 +117,6 @@ pub(crate) fn resume_change(
                 worker,
                 data_dir: &dir,
                 name,
-                save_anyway,
                 progress: &|step| progress(SaveProgressEvent::of(step)),
             })
         });
@@ -167,13 +140,15 @@ pub(crate) fn resume_change(
         Resumed::Findings(findings) => {
             result.errors = findings.error_texts();
             result.warnings = findings.warning_texts();
+            discard_change(state, name)?;
         }
     }
     result.unfinished = pending(state)?;
     Ok(result)
 }
 
-/// **Discard** of the change in `name`, under the lock: the changes still unfinished.
+/// The change in `name` cancelled, under the lock: its date as it was before; the changes still
+/// unfinished.
 pub(crate) fn discard_change(
     state: &AppState,
     name: &str,
@@ -191,16 +166,12 @@ pub fn unfinished_changes(state: State<'_, AppState>) -> Result<Vec<UnfinishedCh
     pending(&state)
 }
 
-/// **Resume Operation** and *Save anyway*, on their own thread; progress as `resume-progress` events.
+/// **Yes** on an interrupted operation, on its own thread; progress as `resume-progress` events.
 #[tauri::command]
-pub async fn resume_unfinished(
-    app: AppHandle,
-    name: String,
-    save_anyway: bool,
-) -> Result<ResumeResult, String> {
+pub async fn resume_unfinished(app: AppHandle, name: String) -> Result<ResumeResult, String> {
     in_background(app, "the resume", move |app, state| {
         let window = app.clone();
-        resume_change(state, &name, save_anyway, &|event| {
+        resume_change(state, &name, &|event| {
             let _ = window.emit(PROGRESS, event);
         })
     })

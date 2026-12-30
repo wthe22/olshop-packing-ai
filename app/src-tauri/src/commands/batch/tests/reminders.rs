@@ -19,6 +19,7 @@ fn read_input(state: &AppState, at: usize) -> Value {
         rule: "default".into(),
         redo: None,
         date: date(),
+        left: None,
     };
     let read = read_into_draft(state, reading, |_| {}, &|_| {}).map_err(|stop| stop.message);
     serde_json::to_value(read.unwrap()).unwrap()["plan"]["reminders"].clone()

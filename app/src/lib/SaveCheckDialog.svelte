@@ -4,31 +4,20 @@
   // anyway* and *Cancel*. Only the view lives here; the flow is in the Plan
   // screen and nothing is written by this component.
   import type { Findings } from "./saveCheck";
-  import { startTexts } from "../startTexts";
   import { texts } from "../texts";
   import Dialog from "./Dialog.svelte";
 
   let {
     findings,
     busy = false,
-    line = texts.plan.checkLine,
-    cancel = texts.plan.saveCancel,
     onSaveAnyway,
     onCancel,
-    onReadOnly,
   }: {
     findings: Findings;
     // *Save anyway* is on its way; the buttons wait.
     busy?: boolean;
-    // The line under the title: what is saved, or what each button does to a resumed operation.
-    line?: string;
-    // The other button: *Cancel*, or *Discard* of a resumed operation.
-    cancel?: string;
-    // Null for an operation that cannot be kept with findings.
-    onSaveAnyway: (() => void) | null;
+    onSaveAnyway: () => void;
     onCancel: () => void;
-    // **Open in Read-only**, of a resumed operation: the date looked at before the answer.
-    onReadOnly?: () => void;
   } = $props();
 
   let cancelButton = $state<HTMLButtonElement>();
@@ -36,7 +25,7 @@
 </script>
 
 <Dialog title={texts.plan.checkTitle} width="44rem" warning>
-  <p>{line}</p>
+  <p>{texts.plan.checkLine}</p>
   {#if findings.errors.length > 0}
     <p class="kind">{texts.plan.checkErrors(findings.errors.length)}</p>
     <ul class="list errors">
@@ -56,9 +45,8 @@
   {/if}
 
   <div class="buttons">
-    {#if onSaveAnyway}<button disabled={busy} onclick={onSaveAnyway}>{texts.plan.saveAnyway}</button>{/if}
-    <button disabled={busy} bind:this={cancelButton} onclick={onCancel}>{cancel}</button>
-    {#if onReadOnly}<button disabled={busy} onclick={onReadOnly}>{startTexts.unfinished.readOnly}</button>{/if}
+    <button disabled={busy} onclick={onSaveAnyway}>{texts.plan.saveAnyway}</button>
+    <button disabled={busy} bind:this={cancelButton} onclick={onCancel}>{texts.plan.saveCancel}</button>
   </div>
 </Dialog>
 

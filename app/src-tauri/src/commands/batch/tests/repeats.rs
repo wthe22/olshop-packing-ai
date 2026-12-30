@@ -97,6 +97,7 @@ fn an_order_printed_again_otherwise_is_named_with_each_copys_courier() {
         rule: "default".into(),
         redo: None,
         date: date(),
+        left: None,
     };
     let read = read_into_draft(&state, reading, |_| {}, &|_| {}).map_err(|stop| stop.message);
     let shown = serde_json::to_value(read.unwrap()).unwrap();

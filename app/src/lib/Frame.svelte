@@ -6,6 +6,7 @@
   import type { OverlayId } from "./shell.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
   import Logo from "./Logo.svelte";
+  import UnfinishedNote from "./UnfinishedNote.svelte";
   import { dismiss } from "./dismiss";
   import { access } from "./readOnly.svelte";
   import { startTexts } from "../startTexts";
@@ -52,6 +53,7 @@
     ><Logo size={22} />{texts.title}<span class="version">{version}</span
     >{#if access.readOnly}<span class="read-only">{startTexts.pill}</span>{/if}</span
   >
+  <UnfinishedNote />
   <span class="grow"></span>
 
   <nav>

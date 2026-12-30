@@ -1,15 +1,15 @@
-// The shell with changes that did not finish (start.md, *A change that did not finish*), with a
-// faked back end: nothing opens before the answer, **Resume Operation** and **Discard** are sent for the
-// first change, a resume's findings wait for *Save anyway* or *Discard*, and the start goes on —
-// to the older dates' question, or the day — once none is left.
+// The shell with changes that did not finish (start.md, *A change that did not finish*), with a faked
+// back end: nothing opens before the answer; **View** opens the operation's screen and asks there; a saved
+// one is finished without a question; one that Packing did not leave so is checked, then discarded.
 //
 // Run in `app/`: `npm test`.
 
 import { afterEach, test, vi } from "vitest";
 import assert from "node:assert/strict";
 
-import { useBackend, emitEvent } from "./backend.mjs";
-import { Shell, backend } from "./shellKit.mjs";
+import { answerQuestions } from "./answers.mjs";
+import { useBackend } from "./backend.mjs";
+import { Shell, backend, read } from "./shellKit.mjs";
 import { access } from "../src/lib/readOnly.svelte.ts";
 
 afterEach(() => {
@@ -17,20 +17,18 @@ afterEach(() => {
   access.unfinished = [];
 });
 
-const change = (name, operation = "save") => ({
-  name,
+const change = (operation = "save", more = {}) => ({
+  name: "2026-11-23_5",
   date: "2026-11-23",
   batch: 5,
   operation,
   file: null,
-  switched: false,
-  cannot_resume: null,
+  state: "interrupted",
   can_discard: true,
-  steps: [],
+  ...more,
 });
-
 const info = (unfinished, migration = null) => ({
-  today: "2026-11-23",
+  today: "2026-11-24",
   exe_dir: "",
   data_folder: "C:/Data",
   version: "0.1",
@@ -39,178 +37,156 @@ const info = (unfinished, migration = null) => ({
   unfinished,
   migration,
 });
-
-const result = (overrides = {}) => ({
-  errors: [],
-  warnings: [],
-  left_out: [],
-  left_out_pages: [],
-  inputs_missing: [],
-  inputs_changed: [],
-  after_save: [],
-  unfinished: [],
-  ...overrides,
-});
-
+const result = (more = {}) => ({ errors: [], warnings: [], left_out: [], after_save: [], unfinished: [], ...more });
+const migration = { to: "3.1", files: [{ date: "2026-10-07", schema: "3.0", reason: null }] };
 const commands = (calls) => calls.map((call) => call.command);
 
-test("a change that did not finish is asked about before anything opens", async () => {
-  const calls = useBackend(backend({ start_info: () => info([change("2026-11-23_5")]) }));
+// A shell started on `unfinished`, its question answered with `yes`.
+async function started(unfinished, extra = {}, yes = true, older = null) {
+  const calls = useBackend(backend({ start_info: () => info(unfinished, older), discard_unfinished: () => [], ...extra }));
+  const asked = [];
+  answerQuestions((question) => {
+    asked.push(question.title);
+    return yes;
+  });
   const shell = new Shell();
   await shell.load();
-  assert.equal(shell.unfinished.current.name, "2026-11-23_5");
+  return { shell, calls, asked };
+}
+
+test("a change that did not finish is told of before anything opens", async () => {
+  const { shell, calls } = await started([change()]);
+  assert.equal(shell.unfinished.asking, true);
   assert.deepEqual(commands(calls), ["start_info"], "nothing is read or written before the answer");
 });
 
-test("Resume sends the change and opens the day once none is left", async () => {
-  let steps = null;
-  let asking = null;
-  const calls = useBackend(
-    backend({
-      start_info: () => info([change("2026-11-23_5")]),
-      resume_unfinished: (args) => {
-        emitEvent("resume-progress", { stage: "Verifying", page: 0, pages: 1 });
-        steps = shell.unfinished.progress;
-        asking = shell.unfinished.asking;
-        return result({ left_out: ["5-A Sepatu x2.pdf"] });
-      },
-    }),
-  );
-  const shell = new Shell();
-  await shell.load();
-  await shell.unfinished.resume();
-  const sent = calls.find((call) => call.command === "resume_unfinished");
-  assert.deepEqual(sent.args, { name: "2026-11-23_5", saveAnyway: false });
-  assert.equal(steps.stage, "Verifying", "the step shows while it runs");
-  assert.equal(asking, false, "over the screen of its date, not the card");
-  assert.equal(shell.day, "2026-11-23");
+test("View opens a save's Sort screen; Yes cancels what was left and saves again", async () => {
+  const begin = { batch: 5, files: [], read: read() };
+  const { shell, calls, asked } = await started([change()], { view_interrupted: () => begin });
+  await shell.unfinished.view();
+  assert.deepEqual(asked, ["Saving batch 5 of Mon,\u00a023\u00a0Nov\u00a02026 was interrupted"]);
+  assert.deepEqual([shell.screen, shell.day, shell.batch.open], ["plan", "2026-11-23", true]);
+  assert.ok(commands(calls).includes("discard_unfinished"));
+  assert.ok(!commands(calls).includes("resume_unfinished"));
+  assert.equal(shell.batch.takeSaveAtOnce(), true);
+  assert.equal(shell.batch.takeSaveAtOnce(), false, "once");
   assert.equal(shell.unfinished.current, null);
-  assert.ok(commands(calls).includes("panel_dates"), "the day opens");
-  assert.match(shell.error, /^1 PDF could not be checked/);
-  assert.equal(shell.unfinished.busy, false);
-  assert.equal(shell.savedMessage, "The operation was completed.");
 });
 
-test("a resume's findings wait; Save anyway sends it again, and Discard takes it away", async () => {
-  let answers = [result({ errors: ["a page is missing"] }), result()];
-  const calls = useBackend(
-    backend({
-      start_info: () => info([change("2026-11-23_5"), change("2026-11-23_6", "undo")]),
-      resume_unfinished: () => answers.shift(),
-      discard_unfinished: () => [],
-    }),
-  );
-  const shell = new Shell();
-  await shell.load();
-  await shell.unfinished.resume();
-  assert.deepEqual(shell.unfinished.findings.errors, ["a page is missing"]);
-  assert.equal(shell.unfinished.asking, false, "shown over the date, as after a save");
-  assert.equal(shell.unfinished.mayKeep, true);
-  assert.ok(!commands(calls).includes("panel_dates"));
-  await shell.unfinished.resume(true);
-  const resumes = calls.filter((call) => call.command === "resume_unfinished");
-  assert.equal(resumes.at(-1).args.saveAnyway, true);
-  assert.equal(shell.unfinished.current, null, "the back end named none left");
+test("No cancels the save and stays on the Sort screen", async () => {
+  const begin = { batch: 5, files: [], read: read() };
+  const { shell, calls } = await started([change()], { view_interrupted: () => begin }, false);
+  await shell.unfinished.view();
+  assert.equal(shell.screen, "plan");
+  assert.equal(shell.batch.takeSaveAtOnce(), false);
+  assert.ok(commands(calls).includes("discard_unfinished"));
+});
 
-  answers = [];
-  useBackend(
-    backend({
-      start_info: () => info([change("2026-11-23_6", "undo")]),
-      discard_unfinished: (args) => {
-        assert.deepEqual(args, { name: "2026-11-23_6" });
+test("a save whose input PDF is gone says that nothing was changed, and OK clears it", async () => {
+  const { shell, calls, asked } = await started([change()], { view_interrupted: () => null });
+  await shell.unfinished.view();
+  assert.deepEqual(asked, []);
+  assert.equal(shell.unfinished.current.state, "nothing_changed");
+  assert.ok(!commands(calls).includes("discard_unfinished"));
+  await shell.unfinished.dismiss();
+  assert.equal(shell.unfinished.current, null);
+});
+
+test("another operation is asked about on its own screen and carried out again", async () => {
+  const { shell, calls } = await started([change("undo")], { resume_unfinished: () => result() });
+  await shell.unfinished.view();
+  assert.deepEqual(calls.find((call) => call.command === "resume_unfinished").args, { name: "2026-11-23_5" });
+  assert.deepEqual([shell.screen, shell.day, shell.savedMessage], ["day", "2026-11-23", "The operation was completed."]);
+
+  const fixed = await started([change("fix")], { resume_unfinished: () => result() });
+  await fixed.shell.unfinished.view();
+  assert.deepEqual([fixed.shell.overlay, fixed.shell.toCheck], ["check-data", "2026-11-23"]);
+
+  const wrong = await started([change("make_again")], { resume_unfinished: () => result({ errors: ["a page is missing"] }) });
+  await wrong.shell.unfinished.view();
+  assert.match(wrong.shell.error, /No changes were made\. a page is missing$/);
+  assert.equal(wrong.shell.unfinished.current, null);
+});
+
+test("a batch that was saved is finished without a question", async () => {
+  const { shell, asked } = await started([change("save", { state: "saved" })], { resume_unfinished: () => result() });
+  assert.deepEqual(asked, []);
+  assert.deepEqual([shell.unfinished.current, shell.day], [null, "2026-11-23"]);
+  assert.equal(shell.savedMessage, "Batch 5 was saved.");
+  assert.ok(shell.overview, "the date opens");
+});
+
+test("one that a program holds a file of is told of, and View tries again", async () => {
+  let held = true;
+  const { shell } = await started([change("save", { state: "saved" })], {
+    resume_unfinished: () => {
+      if (held) throw "5-A Sepatu x2.pdf is open in another program";
+      return result();
+    },
+  });
+  assert.equal(shell.unfinished.asking, true);
+  assert.match(shell.error, /open in another program/);
+  held = false;
+  await shell.unfinished.view();
+  assert.deepEqual([shell.unfinished.current, shell.error], [null, null]);
+});
+
+test("a refusal is shown on the card, and the older dates are asked about after it", async () => {
+  let held = true;
+  const { shell } = await started(
+    [change("undo")],
+    {
+      discard_unfinished: () => {
+        if (held) throw "1-A Sepatu x2.pdf is open in another program";
         return [];
       },
-    }),
+    },
+    false,
+    migration,
   );
-  const again = new Shell();
-  await again.load();
-  await again.unfinished.discard();
-  assert.equal(again.unfinished.current, null);
-});
-
-test("the older dates are asked about after the changes, and a refusal is shown", async () => {
-  const migration = { to: "3.1", files: [{ date: "2026-10-07", schema: "3.0", reason: null }] };
-  const calls = useBackend(
-    backend({
-      start_info: () => info([change("2026-11-23_5")], migration),
-      discard_unfinished: () => {
-        throw "1-A Sepatu x2.pdf is open in another program";
-      },
-    }),
-  );
-  const shell = new Shell();
-  await shell.load();
-  await shell.unfinished.discard();
+  await shell.unfinished.view();
   assert.equal(shell.error, "1-A Sepatu x2.pdf is open in another program");
-  assert.ok(shell.unfinished.current, "still asked");
-  useBackend(backend({ start_info: () => info([change("2026-11-23_5")], migration), discard_unfinished: () => [] }));
-  await shell.unfinished.discard();
+  assert.equal(shell.unfinished.asking, true);
+  held = false;
+  await shell.unfinished.view();
   assert.equal(shell.unfinished.current, null);
-  assert.ok(shell.migration, "then the older dates");
-  assert.ok(!commands(calls).includes("panel_dates"));
+  assert.ok(shell.migration);
 });
 
-test("a date changed outside Packing opens Check data once discarded; so does a resumed Fix", async () => {
-  const outside = { ...change("2026-11-23_5"), cannot_resume: "date_changed" };
-  useBackend(backend({ start_info: () => info([outside]), discard_unfinished: () => [] }));
-  const shell = new Shell();
-  await shell.load();
-  await shell.unfinished.discard();
-  assert.deepEqual([shell.overlay, shell.toCheck], ["check-data", "2026-11-23"]);
-
-  useBackend(backend({ start_info: () => info([change("2026-11-23", "fix")]), resume_unfinished: () => result() }));
-  const again = new Shell();
-  await again.load();
-  await again.unfinished.resume();
-  assert.deepEqual([again.overlay, again.toCheck], ["check-data", "2026-11-23"]);
-});
-
-test("a save that could not finish is asked about at once, with no restart", async () => {
-  const left = change("2026-11-23_5");
-  useBackend(backend({ start_info: () => info([]), unfinished_changes: () => [left] }));
-  const shell = new Shell();
-  await shell.load();
+test("an operation that an error left is told of at once, with no restart", async () => {
+  const { shell } = await started([], { unfinished_changes: () => [change()] });
   shell.showAfterSave(["Saved, but summary.toml is open in another program."]);
-  await vi.waitFor(() => assert.equal(shell.unfinished.current?.name, left.name));
-  assert.equal(shell.unfinished.asking, true);
+  await vi.waitFor(() => assert.equal(shell.unfinished.asking, true));
 });
 
-test("Resolve Error asks again, and the answer ends Read-only", async () => {
-  const migration = { to: "3.1", files: [{ date: "2026-10-07", schema: "3.0", reason: null }] };
-  const left = change("2026-11-23_5");
-  const calls = useBackend(
-    backend({
-      start_info: () => info([left]),
-      read_only: () => undefined,
-      leave_read_only: () => ({ data_folder: "C:/Data", problem: null, read_only: false, unfinished: [left], migration }),
-      resume_unfinished: () => result(),
-    }),
-  );
-  const shell = new Shell();
-  await shell.load();
+test("Open in Read-only leaves it, and View on the line ends Read-only", async () => {
+  const left = change("undo");
+  const { shell, calls } = await started([left], {
+    read_only: () => undefined,
+    leave_read_only: () => ({ data_folder: "C:/Data", problem: null, read_only: false, unfinished: [left], migration: null }),
+    resume_unfinished: () => result(),
+  });
   await shell.openReadOnly();
-  await shell.unfinished.resume();
-  assert.ok(!commands(calls).includes("leave_read_only"), "nothing while it is left");
-  access.unfinished = [];
-  assert.equal(shell.unfinished.asking, true);
-  await shell.unfinished.resume();
+  assert.equal(shell.unfinished.current, null);
+  assert.deepEqual([access.unfinished, shell.day], [["2026-11-23"], "2026-11-23"]);
+  access.onView();
+  await vi.waitFor(() => assert.equal(shell.savedMessage, "The operation was completed."));
   assert.equal(access.readOnly, false);
   assert.ok(commands(calls).indexOf("leave_read_only") < commands(calls).indexOf("resume_unfinished"));
-  assert.ok(shell.migration, "the older dates are asked about after it, as at start");
 });
 
-test("Open in Read-only leaves the change as it is and opens the dates, older ones too", async () => {
-  const migration = { to: "3.1", files: [{ date: "2026-10-07", schema: "3.0", reason: null }] };
-  const calls = useBackend(
-    backend({ start_info: () => info([change("2026-11-23_5")], migration), read_only: () => undefined }),
-  );
-  const shell = new Shell();
-  await shell.load();
-  await shell.openReadOnly();
-  assert.equal(shell.unfinished.current, null);
-  assert.equal(shell.migration, null);
-  assert.deepEqual(access.unfinished, ["2026-11-23"], "its date is warned about on every screen");
-  assert.equal(shell.day, "2026-11-23", "and opens");
-  assert.ok(commands(calls).includes("panel_dates"), "the day opens");
-  assert.ok(!commands(calls).some((name) => /_unfinished$/.test(name)), "neither resumed nor discarded");
+test("tampering opens Check data as the date is, and Discard there checks it again", async () => {
+  const left = change("save", { state: "tampered" });
+  const { shell, calls } = await started([left], {
+    read_only: () => undefined,
+    leave_read_only: () => ({ data_folder: "C:/Data", problem: null, read_only: false, unfinished: [left], migration: null }),
+  });
+  await shell.unfinished.check();
+  assert.deepEqual([access.readOnly, shell.overlay, shell.toCheck], [true, "check-data", "2026-11-23"]);
+  assert.ok(!commands(calls).includes("discard_unfinished"), "nothing is discarded before the check");
+  shell.toCheck = null;
+  await shell.unfinished.discardTampered();
+  assert.ok(commands(calls).includes("discard_unfinished"));
+  assert.deepEqual([access.readOnly, access.unfinished, shell.unfinished.tampered], [false, [], null]);
+  assert.deepEqual([shell.overlay, shell.toCheck], ["check-data", "2026-11-23"]);
 });

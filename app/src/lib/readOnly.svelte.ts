@@ -8,9 +8,11 @@ class Access {
   date = $state(false);
   // The open date is archived: its PDFs were removed, so nothing that needs one is offered.
   archived = $state(false);
+  // **View** on the line that names them.
+  onView: () => void = () => {};
   // The past date the owner switched **Read only** off for, until a date is opened again. Never stored.
   edited = $state<string | null>(null);
-  // The dates of the changes that did not finish and were left for the next start: their data may be wrong.
+  // The dates of the changes that did not finish and were left by **Open in Read-only**: their data may be wrong.
   unfinished = $state<string[]>([]);
 
   // A past date as it opens: what would change it, or make a PDF of it again, is greyed.

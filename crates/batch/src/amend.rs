@@ -2,11 +2,12 @@
 //! in the recorded order, with the sort rule of the batch's name as it is now, else the batch's own
 //! snapshot — and, once read, each repeat's copy kept as the record has it.
 
+use packing_engine::copies::{Given, PageAt};
 use packing_engine::ids::BatchId;
 use packing_engine::record::{BatchSaved, LabelSortRule, LeftOutReason};
 use packing_engine::rules::parse_filter;
 use packing_engine::workflows::{Filter, GroupRule, SortRule, Workflows};
-use packing_store::{DateFolder, Day, input_path};
+use packing_store::{DateFolder, Day, Operation, input_path};
 
 use crate::files::{size_and_times, used_in};
 use crate::{BatchError, ChosenFile, Draft};
@@ -27,6 +28,51 @@ pub fn amend(folder: &DateFolder, day: &Day, workflows: &Workflows) -> Result<Am
         None => snapshot_rule(&saved.sort_rule)?,
     };
     Ok(Amend { batch, files, rule })
+}
+
+/// A save or an amend that did not finish, as its Sort screen is built again: the sort rule as it was
+/// used, the batch as it would have been saved, and the values typed or picked for it.
+pub struct Interrupted {
+    pub rule: SortRule,
+    pub record: BatchSaved,
+    pub given: Given,
+}
+
+/// What `operation` was saving; none when it is no save or amend.
+pub fn interrupted(operation: &Operation) -> Result<Option<Interrupted>, BatchError> {
+    let next = operation.next_day()?;
+    let Some(live) = operation.batch.and_then(|batch| next.live.get(&batch)) else {
+        return Ok(None);
+    };
+    let record = live.saved.clone();
+    Ok(Some(Interrupted {
+        rule: snapshot_rule(&record.sort_rule)?,
+        given: given_of(&record),
+        record,
+    }))
+}
+
+/// Each printed order's saved values at its first page: a read uses one only where the label gives none,
+/// which is where it was typed or picked.
+fn given_of(record: &BatchSaved) -> Given {
+    let mut given = Given::default();
+    for order in &record.orders {
+        let Some(input) = (record.inputs.iter()).position(|input| input.pdf == order.pdf) else {
+            continue;
+        };
+        let at = PageAt {
+            input,
+            page: order.page_start,
+        };
+        given.order_ids.insert(at, order.order_id.clone());
+        if let Some(id) = &order.tracking_id {
+            given.tracking_ids.insert(at, id.clone());
+        }
+        if let Some(courier) = &order.courier {
+            given.couriers.insert(at, courier.clone());
+        }
+    }
+    given
 }
 
 /// A live batch's stored inputs in the date folder, in reading order.

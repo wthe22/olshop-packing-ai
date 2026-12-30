@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The whole window with an operation that did not finish (start.md, *A change that did not finish*),
-// pressed through: left by **Open in Read-only**, asked again by **Resolve Error**, resumed over its date,
-// its findings kept with **Save anyway**; and an error looked after once, never again and again.
+// pressed through: left by **Open in Read-only**, viewed on its Sort screen, saved again with a finding kept
+// by **Save anyway**; a tampered one discarded on Check data; and an error looked after once.
 //
 // Run in `app/`: `npm test`.
 
@@ -10,10 +10,19 @@ import assert from "node:assert/strict";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 
 import { useBackend } from "./backend.mjs";
-import { backend } from "./shellKit.mjs";
+import { backend, read } from "./shellKit.mjs";
+import { confirmBox } from "../src/lib/confirm.svelte.ts";
 import { access } from "../src/lib/readOnly.svelte.ts";
 
 const { default: Page } = await import("../src/routes/+page.svelte");
+
+// The window asks its questions itself here: the shell tests' answer is taken off again.
+const { ask, choose } = confirmBox;
+const asking = (extra) => {
+  const commands = backend(extra);
+  Object.assign(confirmBox, { ask, choose });
+  return commands;
+};
 
 window.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
 
@@ -28,10 +37,8 @@ const LEFT = {
   batch: 5,
   operation: "save",
   file: null,
-  switched: false,
-  cannot_resume: null,
+  state: "interrupted",
   can_discard: true,
-  steps: [],
 };
 const info = (unfinished) => ({
   today: "2026-11-24",
@@ -44,55 +51,65 @@ const info = (unfinished) => ({
   unfinished,
   migration: null,
 });
-const resumed = (errors, unfinished) => ({ errors, warnings: [], left_out: [], after_save: [], unfinished });
 const press = async (name) => fireEvent.click(await screen.findByRole("button", { name }));
 const count = (calls, command) => calls.filter((call) => call.command === command).length;
 // Long enough for a look that starts another to run many times.
 const settle = () => new Promise((done) => setTimeout(done, 100));
 
-test("left, asked again, resumed and saved anyway, with no restart", async () => {
-  const answers = [resumed(["a page is missing"], [LEFT]), resumed([], [])];
+test("left, viewed, tried again and saved anyway, with no restart", async () => {
+  const saved = (more) => ({ batch: 5, pdfs: 1, saved: true, errors: [], warnings: [], after_save: [], ...more });
+  const answers = [saved({ saved: false, errors: ["a page is missing"] }), saved()];
   const calls = useBackend(
-    backend({
+    asking({
       start_info: () => info([LEFT]),
       read_only: () => null,
       leave_read_only: () => info([LEFT]),
-      resume_unfinished: () => answers.shift(),
+      view_interrupted: () => ({ batch: 5, files: [], read: read() }),
+      discard_unfinished: () => [],
+      save_batch: () => answers.shift(),
     }),
   );
   render(Page);
   await press("Open in Read-only");
-  await press("Resolve Error");
-  await press("Resume Operation");
+  await press("Mon, 23 Nov 2026 may be incomplete");
+  await screen.findByText("Try again?");
+  assert.equal(count(calls, "discard_unfinished"), 0, "nothing goes before the answer");
+  await press("Yes");
   await screen.findByText("a page is missing");
   await press("Save anyway");
-  await screen.findByText("The operation was completed.");
-  assert.equal(screen.queryByRole("button", { name: "Resolve Error" }), null);
-  assert.equal(count(calls, "resume_unfinished"), 2);
+  await vi.waitFor(() => assert.equal(count(calls, "save_batch"), 2));
+  await screen.findByText(/^Batch 5 saved|Batch 5 was saved/);
+  assert.equal(count(calls, "discard_unfinished"), 1);
 });
 
-test("a resume's findings can be left to look at the date first", async () => {
+test("a tampered date is checked first, and its page asks to discard", async () => {
+  const left = { ...LEFT, state: "tampered" };
   const calls = useBackend(
-    backend({
-      start_info: () => info([LEFT]),
+    asking({
+      start_info: () => info([left]),
       read_only: () => null,
-      resume_unfinished: () => resumed(["a page is missing"], [LEFT]),
+      leave_read_only: () => info([left]),
+      panel_dates: () => ({ dates: [{ date: "2026-11-23", folder: "C:/Data/2026-11-23" }] }),
+      check_date: () => ({ kind: "changed", files: ["pages.csv"], problems: [], old_format: null }),
+      cancel_check: () => null,
+      discard_unfinished: () => [],
     }),
   );
   render(Page);
-  await press("Resume Operation");
-  await screen.findByText("a page is missing");
-  await press("Open in Read-only");
-  await screen.findByRole("button", { name: "Resolve Error" });
-  assert.equal(screen.queryByText("a page is missing"), null, "the date is in view");
+  await press("Check Data");
+  await screen.findByText(/^Changed outside Packing: pages\.csv\./);
   assert.equal(count(calls, "discard_unfinished"), 0);
-  await press("Resolve Error");
-  await screen.findByRole("button", { name: "Resume Operation" });
+  assert.equal(screen.queryByText(/Open the date/), null, "the page asks itself");
+  await press("Discard");
+  await vi.waitFor(() => assert.equal(count(calls, "check_date"), 2, "checked again"));
+  assert.equal(screen.queryByRole("button", { name: "Discard" }), null);
+  await screen.findByText(/Open the date/);
+  assert.equal(count(calls, "discard_unfinished"), 1);
 });
 
 test("an error is looked after once", async () => {
   const calls = useBackend(
-    backend({
+    asking({
       start_info: () => info([]),
       day_overview: () => {
         throw "The date cannot be read";

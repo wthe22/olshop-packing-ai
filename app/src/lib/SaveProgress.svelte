@@ -12,22 +12,16 @@
     saving,
     progress,
     findings,
-    line,
-    cancel,
     onSaveAnyway,
     onCancel,
-    onReadOnly,
   }: {
     saving: boolean;
     // The last `save-progress` event; `null` before the first one arrives.
     progress: SaveProgress | null;
     // What the check before saving caught; `null` while there is nothing to show.
     findings: Findings | null;
-    line?: string;
-    cancel?: string;
-    onSaveAnyway: (() => void) | null;
+    onSaveAnyway: () => void;
     onCancel: () => void;
-    onReadOnly?: () => void;
   } = $props();
 
   // The save's stage and progress line: the event's stage in plain words, or *Saving* before
@@ -44,5 +38,5 @@
 {/if}
 
 {#if findings}
-  <SaveCheckDialog {findings} busy={saving} {line} {cancel} {onSaveAnyway} {onCancel} {onReadOnly} />
+  <SaveCheckDialog {findings} busy={saving} {onSaveAnyway} {onCancel} />
 {/if}

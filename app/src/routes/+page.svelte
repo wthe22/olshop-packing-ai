@@ -3,7 +3,6 @@
   // `shell.svelte.ts` and the overlay dialogs in `Overlays.svelte`; here it only picks the screen
   // and wires the pieces. The way from **New batch** or **Amend** to the saved batch is `preparedBatch.svelte.ts`.
   import { onMount, untrack } from "svelte";
-  import { startTexts } from "../startTexts";
   import { texts } from "../texts";
   import { Shell } from "../lib/shell.svelte";
   import Frame from "../lib/Frame.svelte";
@@ -11,13 +10,11 @@
   import StartPrompt from "../lib/StartPrompt.svelte";
   import ReadOnlyPrompt from "../lib/ReadOnlyPrompt.svelte";
   import MigrationPrompt from "../lib/MigrationPrompt.svelte";
-  import UnfinishedNote from "../lib/UnfinishedNote.svelte";
   import UnfinishedPrompt from "../lib/UnfinishedPrompt.svelte";
   import DayScreen from "../lib/DayScreen.svelte";
   import SummaryScreen from "../lib/SummaryScreen.svelte";
   import NewBatchScreen from "../lib/NewBatchScreen.svelte";
   import PlanScreen from "../lib/PlanScreen.svelte";
-  import SaveProgress from "../lib/SaveProgress.svelte";
   import Overlays from "../lib/Overlays.svelte";
   import PdfViewer from "../lib/PdfViewer.svelte";
   import { viewInput } from "../lib/inputView";
@@ -87,11 +84,12 @@
     change={shell.unfinished.current}
     busy={shell.unfinished.busy || shell.busy}
     error={shell.error}
-    onResume={() => shell.unfinished.resume()}
-    onDiscard={shell.unfinished.discard}
+    onView={shell.unfinished.view}
+    onDismiss={shell.unfinished.dismiss}
+    onCheck={shell.unfinished.check}
     onReadOnly={shell.openReadOnly}
   />
-{:else if shell.openProblem === null && shell.migration !== null}
+{:else if shell.openProblem === null && shell.migration !== null && !shell.unfinished.viewing}
   <MigrationPrompt
     version={shell.version}
     migration={shell.migration}
@@ -112,7 +110,6 @@
   />
 {:else}
   <div class="window">
-    <UnfinishedNote />
     <Frame
       overlay={shell.overlay}
       version={shell.version}
@@ -194,6 +191,7 @@
               onBack={shell.batch.back}
               onEditRule={() => shell.navigate("sort-rules")}
               onCancel={shell.batch.cancel}
+              saveAtOnce={shell.batch.takeSaveAtOnce}
             />
           {/key}
         {/if}
@@ -207,17 +205,11 @@
   <ErrorBar error={shell.error} onClose={() => (shell.error = null)} />
 {/if}
 
-<!-- A resumed operation, over the screen of its date. -->
-<SaveProgress
-  saving={shell.unfinished.resuming}
-  progress={shell.unfinished.progress}
-  findings={shell.unfinished.findings}
-  line={startTexts.unfinished.findings(shell.unfinished.mayKeep)}
-  cancel={startTexts.unfinished.discard}
-  onSaveAnyway={shell.unfinished.mayKeep ? () => shell.unfinished.resume(true) : null}
-  onCancel={shell.unfinished.discard}
-  onReadOnly={shell.openReadOnly}
-/>
+<!-- The labels of an interrupted save, read again for its Sort screen. -->
+{#if shell.batch.reopening}
+  {@const { page, pages } = shell.batch.reopening}
+  <WorkingDialog text={texts.day.amendReading(page, pages)} done={page} all={pages > 0 ? pages : undefined} />
+{/if}
 
 <ConfirmDialog />
 

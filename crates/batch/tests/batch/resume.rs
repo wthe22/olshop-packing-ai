@@ -68,7 +68,6 @@ fn resume_of(day: &Day, name: &str) -> Resumed {
         worker: Some(&day.worker),
         data_dir: day.folder.data_dir(),
         name,
-        save_anyway: false,
         progress: &|_| {},
     })
     .unwrap()

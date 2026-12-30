@@ -22,9 +22,12 @@ const open = () => {
 test("a screen over the day names the date whose change waits", () => {
   access.unfinished = ["2026-11-23"];
   open();
-  assert.ok(screen.getByText(/^Data of Mon, 23 Nov 2026 may be incomplete or inconsistent/));
-  screen.getByRole("button", { name: "Resolve Error" }).click();
-  assert.deepEqual(access.unfinished, [], "the change is asked about again");
+  const button = screen.getByRole("button", { name: "Mon, 23 Nov 2026 may be incomplete" });
+  assert.match(button.title, /^Data of Mon, 23 Nov 2026 may be incomplete or inconsistent/);
+  let viewed = 0;
+  access.onView = () => (viewed += 1);
+  button.click();
+  assert.equal(viewed, 1);
 });
 
 test("nothing is said while no change waits", () => {

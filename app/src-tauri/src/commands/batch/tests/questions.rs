@@ -26,6 +26,7 @@ fn problems(state: &crate::AppState) -> ReadResult {
         rule: "default".into(),
         redo: None,
         date: date(),
+        left: None,
     };
     read_into_draft(state, reading, |_| {}, &|_| {}).expect("no page stops a read")
 }

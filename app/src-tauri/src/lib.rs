@@ -483,6 +483,7 @@ pub fn run() {
             commands::day::day_overview,
             commands::day::edited::files_read_only,
             commands::day::check::check_date,
+            commands::batch::view_interrupted,
             commands::day::check::fix_date,
             commands::day::set_printed,
             commands::day::set_sent,

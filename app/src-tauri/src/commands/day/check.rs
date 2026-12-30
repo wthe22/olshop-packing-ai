@@ -90,8 +90,8 @@ pub enum Found {
     NoBatch,
     /// Its PDFs were archived.
     Archived,
-    /// A file of it was changed outside the program: its Day screen asks what to do.
-    Changed,
+    /// These files of it were changed outside the program or are gone: its Day screen asks what to do.
+    Changed { files: Vec<String> },
     /// A stored label PDF is missing.
     InputMissing { file: String },
     /// Its labels could not be read again, and why.
@@ -320,7 +320,15 @@ pub(crate) fn check_with_labels(
         old_format: None,
     };
     if opened.files.damage().is_some() || !opened.files.writable() {
-        return Ok(with(Found::Changed, None));
+        let damaged = opened.files.damage().map(|damage| damage.file);
+        let changed = opened.files.changed().iter().map(|changed| changed.file);
+        let mut files: Vec<String> = damaged
+            .into_iter()
+            .chain(changed)
+            .map(String::from)
+            .collect();
+        files.dedup();
+        return Ok(with(Found::Changed { files }, None));
     }
     if opened.archived {
         return Ok(with(Found::Archived, Some(&opened.files)));

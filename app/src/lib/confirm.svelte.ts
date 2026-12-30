@@ -19,6 +19,8 @@ export interface Question {
   ok: string;
   // It cannot be done now, as `body` says: the button is off and *Cancel* has the focus.
   okOff?: boolean;
+  // The other button, when it is not *Cancel*: "No".
+  cancel?: string;
 }
 
 // A question with a second way to do it, a button beside `ok`.

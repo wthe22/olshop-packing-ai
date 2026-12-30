@@ -25,7 +25,7 @@ mod summaries;
 mod values;
 
 pub use after::{Reverted, revert, set_printed, set_sent};
-pub use amend::{Amend, amend};
+pub use amend::{Amend, Interrupted, amend, interrupted};
 pub use carry::{SaveProgress, SaveStage};
 pub use correct::Unseen;
 pub use differences::{Difference, Field};

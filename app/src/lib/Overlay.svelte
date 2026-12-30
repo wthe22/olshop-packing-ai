@@ -9,7 +9,7 @@
   // buttons in the head before the close button; a `flush` body has no margin, for a frame that fills it; a
   // `width` (a CSS length) centres a narrower panel; a `tall` one takes the window's whole height, the
   // bar's too, for a picture that needs it. A title too long for the head is cut short with an ellipsis,
-  // the whole of it on hover. One overlay may open over another (the PDF viewer over Search).
+  // the whole of it on hover. One that is not `noted` tells of an unfinished change in its own body. One overlay may open over another (the PDF viewer over Search).
   import { onDestroy, type Snippet } from "svelte";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
@@ -22,6 +22,7 @@
     actions,
     flush = false,
     tall = false,
+    noted = true,
     width,
     children,
   }: {
@@ -31,6 +32,7 @@
     actions?: Snippet;
     flush?: boolean;
     tall?: boolean;
+    noted?: boolean;
     width?: string;
     children: Snippet;
   } = $props();
@@ -56,6 +58,7 @@
   <header>
     <h2 {title}>{title}</h2>
     {@render mark?.()}
+    {#if noted}<UnfinishedNote />{/if}
     <span class="grow"></span>
     {#if actions}
       <span class="actions">{@render actions()}</span>
@@ -64,7 +67,6 @@
       ><Icon name="close" /></button
     >
   </header>
-  <UnfinishedNote />
   <div class="body" class:flush>
     {@render children()}
   </div>

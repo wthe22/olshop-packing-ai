@@ -6,7 +6,7 @@
   // returns to the PDF selection page the batch came from — a new batch's file list, or the
   // amend's selection page — with the files still listed (only that page's *Cancel* and
   // *Cancel amend* discard).
-  import { untrack } from "svelte";
+  import { onMount, untrack } from "svelte";
   import * as batch from "../lib/api/batch";
   import { listen } from "@tauri-apps/api/event";
   import { texts } from "../texts";
@@ -31,6 +31,7 @@
     onBack,
     onEditRule,
     onCancel,
+    saveAtOnce = () => false,
   }: {
     // The open date, which the batch is saved into, shown over the bar; and today.
     day: string;
@@ -49,6 +50,8 @@
     // *Cancel amend* (bottom): leave the batch for the Day screen and discard its draft. Never
     // asks, because an amend writes nothing before *Save batch `<b>` again*.
     onCancel: () => void;
+    // Whether to save as the screen opens: an interrupted save is tried again.
+    saveAtOnce?: () => boolean;
   } = $props();
 
   // The batch number for the header and the amend's title: the amended batch for an amend,
@@ -121,6 +124,10 @@
     saving = false;
     saveProgress = null;
   }
+
+  onMount(() => {
+    if (saveAtOnce()) void save();
+  });
 
   // *Back*: return to the PDF selection page with the files still listed —
   // the draft is kept and a new *Read labels* replaces it, so a tick made here is lost.

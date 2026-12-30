@@ -51,16 +51,9 @@ fn start_names_a_change_that_did_not_finish_and_writes_nothing() {
         ("2026-10-07", "2026-10-07")
     );
     assert_eq!(change.operation.as_deref(), Some("mark"));
-    assert!(!change.switched && change.cannot_resume.is_none() && change.can_discard);
-    assert!(
-        change.steps[0].ends_with("started mark"),
-        "{:?}",
-        change.steps
-    );
-    assert!(
-        change.steps[1].starts_with("20") && change.steps[1].ends_with(" operation_written"),
-        "no offset and no SHA-256: {:?}",
-        change.steps
+    assert_eq!(
+        (change.state, change.can_discard),
+        (LeftState::Interrupted, true)
     );
     assert!(!printed(&folder), "nothing is written before the answer");
     assert_eq!(
@@ -73,7 +66,7 @@ fn start_names_a_change_that_did_not_finish_and_writes_nothing() {
 fn resume_carries_the_change_out_and_discard_takes_it_away() {
     let (_program, state, folder) = left_mark("app-unfinished-resume");
     start_information(&state).unwrap();
-    let result = resume_change(&state, "2026-10-07", false, &|_| {}).unwrap();
+    let result = resume_change(&state, "2026-10-07", &|_| {}).unwrap();
     assert!(result.errors.is_empty() && result.left_out.is_empty() && result.unfinished.is_empty());
     assert!(printed(&folder));
 
@@ -103,7 +96,7 @@ fn none_is_asked_about_read_only_or_while_another_copy_writes() {
     assert!(pending(&state).unwrap().is_empty());
     let choice = leave(&state).unwrap();
     assert_eq!(choice.unfinished.len(), 1, "asked again, and now written");
-    resume_change(&state, &choice.unfinished[0].name, false, &|_| {}).unwrap();
+    resume_change(&state, &choice.unfinished[0].name, &|_| {}).unwrap();
     assert!(printed(&folder));
 }
 
@@ -115,10 +108,10 @@ fn a_damaged_operation_is_told_from_one_that_never_began() {
     std::fs::write(dir.join(packing_store::OPERATION_TOML), "damaged").unwrap();
     let info = start_information(&state).unwrap();
     let left = &info.unfinished[0];
-    assert_eq!(left.cannot_resume, Some(NoResume::OperationDamaged));
+    assert_eq!(left.state, LeftState::Tampered);
     assert!(left.can_discard);
 
     std::fs::write(dir.join("progress.txt"), "").unwrap();
     let left = &pending(&state).unwrap()[0];
-    assert_eq!(left.cannot_resume, Some(NoResume::NothingChanged));
+    assert_eq!(left.state, LeftState::NothingChanged);
 }

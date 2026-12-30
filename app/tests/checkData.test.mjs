@@ -291,7 +291,7 @@ test("the words of a date's result, a difference, an older format and the foot",
     [resultLine(found("read", { differences: [] })), "Matches its labels"],
     [resultLine(found("read", { differences: [], old_format: "3.2" })), "Older format"],
     [resultLine(found("no_batch")), "No batch"],
-    [resultLine(found("changed")), "Changed outside Packing: open the date"],
+    [resultLine(found("changed", { files: ["pages.csv"] })), "Changed outside Packing: pages.csv. Open the date to decide what to do."],
     [resultLine(found("input_missing", { file: "1 Input 01 2365f9d158e9.pdf" })), "Input PDF missing: 1 Input 01 2365f9d158e9.pdf"],
     [resultLine({ kind: "error", message: "the shop of order 1 is in no account" }), "the shop of order 1 is in no account"],
     [resultLine(found("not_read", { why: "batch 1 cannot be read again: a logo is not known" })), "Batch 1 cannot be read again: a logo is not known"],
@@ -393,10 +393,10 @@ test("a page that reads differently unfolds its date with a line each, and offer
   assert.ok(screen.getByText(texts.check.page(NO_ORDER)));
 });
 
-test("opened for a date it checks that date, and leaves it when its own screen names the file", async () => {
-  for (const [found, overlay] of [
-    [{ kind: "no_batch", problems: [], old_format: null }, "check-data"],
-    [{ kind: "changed", problems: [], old_format: null }, null],
+test("opened for a date it checks that date and stays, a changed file named", async () => {
+  for (const [found, line] of [
+    [{ kind: "no_batch", problems: [], old_format: null }, /^No batch$/],
+    [{ kind: "changed", files: ["pages.csv"], problems: [], old_format: null }, /^Changed outside Packing: pages\.csv\./],
   ]) {
     const calls = useBackend({
       ...backend(),
@@ -408,7 +408,8 @@ test("opened for a date it checks that date, and leaves it when its own screen n
     shell.showCheckData("2026-11-23");
     render(CheckDataScreen, { shell });
     await waitFor(() => assert.ok(calls.some((call) => call.command === "check_date")));
-    await waitFor(() => assert.equal(shell.overlay, overlay));
+    await screen.findByText(line);
+    assert.equal(shell.overlay, "check-data");
     assert.equal(shell.toCheck, null, "opened by hand it checks nothing on its own");
     cleanup();
   }

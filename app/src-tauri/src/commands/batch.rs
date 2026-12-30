@@ -5,11 +5,11 @@
 use std::path::PathBuf;
 
 use jiff::civil::Date;
-use packing_batch::{ChosenFile, look_at_files};
+use packing_batch::{ChosenFile, interrupted, look_at_files};
 use packing_engine::ids::BatchId;
 use packing_engine::orders::LogoAnswer;
 use packing_pdf::worker::Progress;
-use packing_store::newest_batch_rule;
+use packing_store::{CopyIn, OperationKind, newest_batch_rule, reopen_unfinished, sha256_of};
 use serde::Serialize;
 use tauri::ipc::Response;
 use tauri::{AppHandle, Emitter, State};
@@ -161,6 +161,7 @@ pub async fn read_labels(
             rule: sort_rules_of(state)?.preselected,
             redo,
             date: date_of(&day)?,
+            left: None,
         };
         let early = |result: ReadResult| {
             let _ = app.emit("read-early", &result);
@@ -423,6 +424,7 @@ pub(crate) fn amend_start(
         rule: String::new(),
         redo: Some(batch),
         date,
+        left: None,
     };
     let read =
         read_into_draft(state, reading, on_progress, &|_| {}).map_err(|stop| stop.message)?;
@@ -431,6 +433,59 @@ pub(crate) fn amend_start(
         files: files.iter().map(|file| file_view(file, None)).collect(),
         read,
     })
+}
+
+/// **View** on a save or an amend that did not finish: its date put back as it was, and its labels read
+/// again into the Sort screen as it was left. The change stays in `working/` until the owner answers.
+/// None when an input PDF is gone or was changed: the page cannot be built again.
+#[tauri::command]
+pub async fn view_interrupted(app: AppHandle, name: String) -> Result<Option<AmendStart>, String> {
+    in_background(app, "the interrupted save", move |app, state| {
+        interrupted_start(state, &name, progress_to(app.clone()))
+    })
+    .await
+}
+
+pub(crate) fn interrupted_start(
+    state: &AppState,
+    name: &str,
+    on_progress: impl Fn(Progress) + Send + 'static,
+) -> Result<Option<AmendStart>, String> {
+    let operation = state.write_data(|data, _lock| {
+        data.day = None;
+        let (_, operation) =
+            reopen_unfinished(&data.dir, name).map_err(|error| error.to_string())?;
+        Ok(operation)
+    })?;
+    let left = interrupted(&operation).map_err(|error| error.to_string())?;
+    let (Some(batch), Some(left)) = (operation.batch, left) else {
+        return Err(format!("{name} is not a save."));
+    };
+    let whole = |copy: &CopyIn| sha256_of(&copy.source).is_ok_and(|sha| sha == copy.sha256);
+    if !operation.copy.iter().all(whole) {
+        return Ok(None);
+    }
+    let paths: Vec<PathBuf> = operation
+        .copy
+        .iter()
+        .map(|copy| copy.source.clone())
+        .collect();
+    let redo = (operation.operation == OperationKind::Amend).then_some(batch);
+    let reading = Reading {
+        paths: paths.clone(),
+        first: Vec::new(),
+        rule: String::new(),
+        redo,
+        date: operation.date,
+        left: Some(left),
+    };
+    let read =
+        read_into_draft(state, reading, on_progress, &|_| {}).map_err(|stop| stop.message)?;
+    Ok(Some(AmendStart {
+        batch,
+        files: checked(state, operation.date, &paths, redo)?,
+        read,
+    }))
 }
 
 #[cfg(test)]

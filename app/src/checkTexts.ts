@@ -76,7 +76,10 @@ export const checkTexts = {
   pagesRead: (pages: number) => count(pages, "page reads differently now", "pages read differently now"),
   noBatch: "No batch",
   archived: "All PDFs deleted",
-  changed: "Changed outside Packing: open the date",
+  changed: (files: string[]) =>
+    `Changed outside Packing: ${files.join(", ")}.`,
+  // Not while the page itself asks about the date.
+  openDate: "Open the date to decide what to do.",
   inputMissing: (file: string) => `Input PDF missing: ${file}`,
   // One field that differs, under its date: "580000000000000001 · Variant: Chrome,Yamah a → Chrome,Yamaha".
   difference: (order: string, field: string, saved: string | null, label: string | null) =>

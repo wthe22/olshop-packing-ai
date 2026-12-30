@@ -30,6 +30,11 @@ export class PreparedBatch {
   amending = $state(false);
   amendReading = $state<api.ReadProgress | null>(null);
 
+  // The labels of an interrupted save being read again, under a dialog.
+  reopening = $state<api.ReadProgress | null>(null);
+  // The Sort screen saves as it opens.
+  saveAtOnce = false;
+
   private readonly shell: Shell;
   // Counts the batches let go: an amend's answer for one of them is dropped.
   private gone = 0;
@@ -114,6 +119,40 @@ export class PreparedBatch {
     if (gone !== this.gone) return;
     this.amending = false;
     this.amendReading = null;
+  };
+
+  // **View** on a save or an amend that was interrupted: its labels read again into the Sort screen as it was
+  // left. False when an input PDF is gone.
+  reopen = async (name: string): Promise<boolean> => {
+    this.reopening = { page: 0, pages: 0 };
+    const unlisten = await listen<api.ReadProgress>("read-progress", (event) => (this.reopening = event.payload));
+    try {
+      const begin = await api.viewInterrupted(name);
+      if (begin === null) return false;
+      this.read = begin.read;
+      this.files = begin.files;
+      this.checkBefore = false;
+      this.redo = begin.read.amend;
+      this.open = true;
+      this.shell.screen = "plan";
+      return true;
+    } finally {
+      unlisten();
+      this.reopening = null;
+    }
+  };
+
+  // **Yes** on its question: the Sort screen opens again and saves, as if **Save batch** was pressed.
+  saveAgain = () => {
+    this.saveAtOnce = true;
+    this.planVersion += 1;
+  };
+
+  // Asked once by the Sort screen as it opens.
+  takeSaveAtOnce = (): boolean => {
+    const at = this.saveAtOnce;
+    this.saveAtOnce = false;
+    return at;
   };
 
   // *Back* on the Sort screen: the PDF selection page again, the files still listed and the draft kept; a new

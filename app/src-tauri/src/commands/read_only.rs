@@ -27,8 +27,8 @@ pub fn read_only(state: State<'_, AppState>) -> Result<(), String> {
     open_read_only(&state)
 }
 
-/// **Resolve Error**, then **Resume Operation** or **Discard**, while read-only: the folder opened again
-/// as at start, to be written. One that cannot be stays open read-only.
+/// **View** of an interrupted change, or its **Discard** on Check data, while read-only: the folder
+/// opened again as at start, to be written. One that cannot be stays open read-only.
 pub(crate) fn leave(state: &AppState) -> Result<FolderChoice, String> {
     let dir = data_dir(state)?;
     open_data(state, dir.clone())?;

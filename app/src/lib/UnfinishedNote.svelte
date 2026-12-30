@@ -1,8 +1,7 @@
 <script lang="ts">
-  // The warning while a change that did not finish waits (start.md, *A change that did not finish*): the
-  // data of its date may be wrong, wherever that date is shown or counted. On top of the window and in
-  // every screen that opens over it, with **Resolve Error**, which opens the change's card again.
-  import { formatDay } from "../dates";
+  // The button while a change that did not finish waits (start.md, *A change that did not finish*): the
+  // data of its date may be wrong, wherever that date is shown or counted. In the bar of the window and in
+  // the head of every screen that opens over it, so nothing moves; pressed, it is **View** of its card.
   import { startTexts } from "../startTexts";
   import Icon from "./Icon.svelte";
   import { access } from "./readOnly.svelte";
@@ -11,32 +10,22 @@
 </script>
 
 {#if access.unfinished.length > 0}
-  <div class="note" role="alert">
-    <Icon name="warning" size={18} />
-    <span>{words.waiting(access.unfinished.map(formatDay))}</span>
-    <button class="primary" onclick={() => (access.unfinished = [])}>{words.resolve}</button>
-  </div>
+  <button title={words.waiting(access.unfinished)} onclick={access.onView}>
+    <Icon name="warning" size={16} />{words.waitingShort(access.unfinished)}
+  </button>
 {/if}
 
 <style>
-  .note {
-    display: flex;
+  button {
+    display: inline-flex;
     flex: none;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.35rem 1.25rem;
-    border-bottom: 1px solid var(--warn-border);
+    gap: 0.4rem;
+    padding: 0.15rem 0.7rem;
+    border-color: var(--warn-border);
     background: var(--warn-bg);
     color: var(--warn);
-  }
-
-  .note :global(svg) {
-    flex: none;
-  }
-
-  button {
-    flex: none;
-    margin-left: 0.5rem;
-    padding: 0.1rem 0.6rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
   }
 </style>

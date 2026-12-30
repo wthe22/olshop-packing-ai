@@ -90,7 +90,7 @@ impl fmt::Display for StoreError {
             StoreError::NotArchivable(reason) => write!(f, "Nothing was deleted: {reason}."),
             StoreError::Unfinished { date, .. } => write!(
                 f,
-                "The last operation on {date} did not finish. Resume or discard that operation first."
+                "The last operation on {date} did not finish. View that operation first."
             ),
             StoreError::AppToml(error) => error.fmt(f),
             StoreError::Reminders(error) => {

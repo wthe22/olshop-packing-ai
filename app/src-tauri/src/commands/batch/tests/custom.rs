@@ -191,6 +191,7 @@ fn a_file_that_cannot_be_read_stops_the_read_and_keeps_the_read_that_stood() {
         rule: "default".into(),
         redo: None,
         date: date(),
+        left: None,
     };
     let Err(stop) = read_into_draft(&state, reading, |_| {}, &|_| {}) else {
         panic!("a file that does not open reads");
@@ -229,6 +230,7 @@ fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
         rule: "default".into(),
         redo: None,
         date: date(),
+        left: None,
     };
     let Err(stop) = read_into_draft(&state, reading, |_| {}, &|_| {}) else {
         panic!("a form that is no regex reads");
@@ -261,6 +263,7 @@ fn a_parser_of_1_x_that_cannot_be_converted_stops_the_read() {
         rule: "default".into(),
         redo: None,
         date: date(),
+        left: None,
     };
     let Err(stop) = read_into_draft(&state, reading, |_| {}, &|_| {}) else {
         panic!("a parser of 1.0 reads");
@@ -287,6 +290,7 @@ fn a_file_printed_again_holds_only_orders_another_file_holds() {
         rule: "default".into(),
         redo: None,
         date: date(),
+        left: None,
     };
     let read =
         read_into_draft(&state, reading, |_| {}, &|_| {}).expect("a file printed again reads");

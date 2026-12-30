@@ -79,6 +79,7 @@ fn read_with(state: &AppState, rule: &str) -> Result<ReadResult, String> {
         rule: rule.into(),
         redo: None,
         date: date(),
+        left: None,
     };
     read_into_draft(state, reading, |_| {}, &|_| {}).map_err(|stop| stop.message)
 }
@@ -382,6 +383,7 @@ name = \"Harian\"
         rule: "default".into(),
         redo: None,
         date: "2026-10-09".parse().unwrap(),
+        left: None,
     };
     read_into_draft(&state, reading, |_| {}, &|_| {}).unwrap();
     assert_eq!(
@@ -667,6 +669,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
 mod again;
 mod custom;
 mod disabled;
+mod interrupted;
 mod other_date;
 mod questions;
 mod range;
@@ -696,8 +699,8 @@ fn a_deleted_pages_csv_stops_every_change_and_fix_writes_what_the_labels_give() 
     };
     assert_eq!(
         checked(&state),
-        json!({ "kind": "changed", "problems": [], "old_format": null }),
-        "its Day screen names it"
+        json!({ "kind": "changed", "files": ["pages.csv"], "problems": [], "old_format": null }),
+        "it is named"
     );
     assert!(fix(&state, DAY, steps.clone()).is_err(), "refused");
     assert!(!csv.exists(), "nothing written");

@@ -13,7 +13,7 @@ import { DayOutputs } from "./dayOutputs.svelte";
 import { PdfView } from "./pdfView.svelte";
 import { DayFiles } from "./dayFiles.svelte";
 import { Archiving } from "./archiving.svelte";
-import { UnfinishedChanges } from "./unfinished.svelte";
+import { UnfinishedChanges, isSave } from "./unfinished.svelte";
 import { texts } from "../texts";
 import { startTexts } from "../startTexts";
 import { PreparedBatch } from "./preparedBatch.svelte";
@@ -77,7 +77,7 @@ export class Shell {
   overlay = $state<OverlayId | null>(null);
 
   // The date the Check data page checks as it opens; none when the owner opened it.
-  toCheck: string | null = null;
+  toCheck = $state<string | null>(null);
 
   // The green *Batch n saved* line on the Day screen, shown for a few seconds.
   savedMessage = $state<string | null>(null);
@@ -115,9 +115,9 @@ export class Shell {
       this.theme = info.theme;
       this.needsFolder = info.data_folder === null;
       this.openProblem = info.problem;
-      this.unfinished.set(info.unfinished);
       this.migration = info.migration ?? null;
       access.readOnly = info.read_only;
+      await this.unfinished.set(info.unfinished);
       if (!this.needsFolder) await this.continueStart();
     } catch (e) {
       this.error = String(e);
@@ -205,7 +205,19 @@ export class Shell {
     return choice.unfinished ?? [];
   };
 
-  // The screen of a date whose change is resumed or was discarded; it is read once that is done.
+  // **View** on an operation that was interrupted: the screen it was started from.
+  openInterrupted = async (change: start.UnfinishedChange): Promise<boolean> => {
+    if (change.operation === "migrate") return true;
+    this.showDate(change.date);
+    await Promise.all([this.refreshPanel(), this.refreshOverview()]);
+    if (isSave(change)) return this.batch.reopen(change.name);
+    if (change.operation === "fix") this.overlay = "check-data";
+    return true;
+  };
+
+  saveAgain = () => this.batch.saveAgain();
+
+  // The screen of a date whose change is viewed, finished or taken away.
   showDate = (date: string) => {
     this.viewer.close();
     if (date !== this.day) this.setOverview(null);
@@ -249,11 +261,11 @@ export class Shell {
     this.setOverview(null);
     this.needsFolder = false;
     this.openProblem = choice.problem;
-    this.unfinished.set(choice.unfinished);
     this.migration = choice.migration ?? null;
     this.migrationLeft = false;
     access.edited = null;
     access.readOnly = choice.read_only;
+    await this.unfinished.set(choice.unfinished);
     await this.continueStart();
   };
 

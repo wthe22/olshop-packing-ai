@@ -45,6 +45,13 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.11 — 2026-12-30
+
+### Start
+- [Improved] An interrupted save opens its Sort page and asks to try again
+- [Improved] A batch saved before the error is finished without a question
+- [Improved] Check Data opens at once when data tampering is detected
+
 ## 0.13.0-alpha.10 — 2026-12-30
 
 ### Start

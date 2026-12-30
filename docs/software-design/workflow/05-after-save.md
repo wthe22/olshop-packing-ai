@@ -124,5 +124,5 @@ An amend is not a Fix: it asks again, as a new batch does, and makes its batch's
 ## Failure model
 
 Each of 16–21 is one change: before the switch the date is as before; after it the change is saved. One
-that did not finish is asked about at the next start: **Resume Operation** or **Discard**
+that did not finish is told of at the next start, and **View** asks to try again
 ([save](../data/save.md#a-change-that-did-not-finish)).

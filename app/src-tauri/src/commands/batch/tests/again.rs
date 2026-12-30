@@ -29,6 +29,7 @@ fn read_files(
         rule: "default".into(),
         redo: None,
         date: date(),
+        left: None,
     };
     let read = read_into_draft(state, reading, |_| {}, &|result| {
         early.borrow_mut().push(result)
@@ -214,6 +215,7 @@ fn another_date_opens_while_a_read_runs_and_a_batch_let_go_meanwhile_stays_gone(
         rule: "default".into(),
         redo: None,
         date: date(),
+        left: None,
     };
     let opened = Cell::new(false);
     let read = read_into_draft(&state, reading, |_| {}, &|_| {
