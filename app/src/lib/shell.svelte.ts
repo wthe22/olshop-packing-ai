@@ -187,7 +187,7 @@ export class Shell {
       access.readOnly = true;
       this.openProblem = null;
       this.unfinished.leaveAll();
-      const [left] = access.unfinished;
+      const left = access.unfinished?.date;
       if (left !== undefined) this.showDate(left);
       this.migration = null;
       await this.afterFolder();

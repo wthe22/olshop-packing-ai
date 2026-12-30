@@ -28,7 +28,7 @@ window.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEvent
 
 afterEach(() => {
   access.readOnly = false;
-  access.unfinished = [];
+  access.unfinished = null;
 });
 
 const LEFT = {
@@ -71,7 +71,7 @@ test("left, viewed, tried again and saved anyway, with no restart", async () => 
   );
   render(Page);
   await press("Open in Read-only");
-  await press("Mon, 23 Nov 2026 may be incomplete");
+  await press("View Batch");
   await screen.findByText("Try again?");
   assert.equal(count(calls, "discard_unfinished"), 0, "nothing goes before the answer");
   await press("Yes");

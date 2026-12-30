@@ -14,7 +14,7 @@ import { access } from "../src/lib/readOnly.svelte.ts";
 
 afterEach(() => {
   access.readOnly = false;
-  access.unfinished = [];
+  access.unfinished = null;
 });
 
 const change = (operation = "save", more = {}) => ({
@@ -168,7 +168,7 @@ test("Open in Read-only leaves it, and View on the line ends Read-only", async (
   });
   await shell.openReadOnly();
   assert.equal(shell.unfinished.current, null);
-  assert.deepEqual([access.unfinished, shell.day], [["2026-11-23"], "2026-11-23"]);
+  assert.deepEqual([access.unfinished.date, shell.day], ["2026-11-23", "2026-11-23"]);
   access.onView();
   await vi.waitFor(() => assert.equal(shell.savedMessage, "The operation was completed."));
   assert.equal(access.readOnly, false);
@@ -187,6 +187,6 @@ test("tampering opens Check data as the date is, and Discard there checks it aga
   shell.toCheck = null;
   await shell.unfinished.discardTampered();
   assert.ok(commands(calls).includes("discard_unfinished"));
-  assert.deepEqual([access.readOnly, access.unfinished, shell.unfinished.tampered], [false, [], null]);
+  assert.deepEqual([access.readOnly, access.unfinished, shell.unfinished.tampered], [false, null, null]);
   assert.deepEqual([shell.overlay, shell.toCheck], ["check-data", "2026-11-23"]);
 });

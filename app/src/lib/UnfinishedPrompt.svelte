@@ -30,7 +30,7 @@
   const words = startTexts.unfinished;
   const tampered = $derived(change.state === "tampered");
   const line = $derived.by(() => {
-    if (tampered) return words.inconsistent(change);
+    if (tampered) return words.toCheck(change);
     return change.state === "nothing_changed" ? words.nothingChanged(change) : words.interrupted(change);
   });
 </script>
@@ -48,7 +48,7 @@
       {#if tampered}
         <button class="primary" disabled={busy} onclick={onCheck}>{words.check}</button>
       {:else}
-        <button class="primary" disabled={busy} onclick={onView}>{words.view}</button>
+        <button class="primary" disabled={busy} onclick={onView}>{words.view(change)}</button>
       {/if}
     {/if}
   </div>

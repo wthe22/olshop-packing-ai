@@ -81,7 +81,7 @@
   <div class="check">
     {#if left}
       <!-- An operation Packing cannot finish: what the check finds shows below, and the answer is given here. -->
-      <div class="left">
+      <div class="left" class:danger={!left.can_discard}>
         <p><b>{interrupted.askDiscard(left)}</b></p>
         <p>{left.can_discard ? interrupted.discardLine : interrupted.noDiscard}</p>
         {#if left.can_discard}
@@ -261,6 +261,13 @@
     border: 1px solid var(--warn-border);
     border-radius: var(--radius);
     background: var(--warn-bg);
+  }
+
+  /* Packing cannot repair it: the one case to be alarmed at. */
+  .left.danger {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
   }
 
   .left p {

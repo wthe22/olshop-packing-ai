@@ -22,7 +22,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 10 | words, job, flow | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; look 6: the date's data may be incomplete, in alpha.8; looks 7 and 8: what to do in each state, **Resolve Error**, in alpha.9; look 9: **Open in Read-only** beside PDF errors, in alpha.10; look 10: **View** and *Try again?*, in alpha.11; waits for the owner's look |
+| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 12 | words, job, flow | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; look 6: the date's data may be incomplete, in alpha.8; looks 7 and 8: what to do in each state, **Resolve Error**, in alpha.9; look 9: **Open in Read-only** beside PDF errors, in alpha.10; look 10: **View** and *Try again?*, look 11: **View Batch**, look 12: no line about the state of the data, all for alpha.11; waits for the owner's look |
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
@@ -146,7 +146,20 @@ asks there. A batch saved already is finished without a question (*"q1 sure"*). 
 The `ui-reviewer`'s, taken in: the row on Check data does not send the owner away while the box asks; what **Discard** does and does
 not do; the red mark of tampering back; no second amber line on Check data. The owner, while it was
 built: *"by being on the top, i didnt literally mean even above navbar. i mean in navbar, as a text or button. putting it at top
-breaks the layout"*. The line is now one button in the bar, and in the head of a screen that opens over it. Pictures only, no build. Not taken, for the owner: *may be incomplete* on the first card; *Please create the batch again.*
+breaks the layout"*. The line is now one button in the bar, and in the head of a screen that opens over it. Pictures only, no build. Left for the
+owner at look 10: *may be incomplete* on the first card; *Please create the batch again.*
+
+**Look 11** (2026-12-30, words), on the pictures: *"no, just leave at okay"* (*Please save the batch again* stays); *"i mean not
+literally "view" only. but View Batch. what do you mean by "date may be incomplete"?"*; *"i think save ... was interrupted. View
+batch to check and complete the operation."* The card says that sentence, the button is **View Batch**, and the bar says *Saving
+batch 5 was interrupted* in place of *may be incomplete*: a state of the data means nothing without what happened to it. The
+agent's: **View Date** and **Check Data** where no batch is opened.
+
+**Look 12** (2026-12-30, words), before the pictures of look 11: *"no need to tell users complicated stuffs like "Data of this date may
+be incomplete or inconsistent". what can user do anyway? panic and call dev team? better not. just show proper way to solve this.
+unless its a real emergency that dev team needs to check, then you should make user panic"*. It replaces look 6. The line is gone
+everywhere; the tampering card says *Check data of Mon, 23 Nov 2026 to find the problem*; only the date Packing cannot restore
+is in red. The rule is in [Words](ui-rules.md#words).
 
 On the pictures of look 5, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
 nearly white (`#f5f4ef`, 12:1 on a card). Now `--text` is `#d6d4cb` (9:1) and `--text-muted` `#aeaca2`, a step under it so

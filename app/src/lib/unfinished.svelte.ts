@@ -40,7 +40,7 @@ export class UnfinishedChanges {
 
   // The change told of; none when all are answered, or left by **Open in Read-only**.
   get current(): start.UnfinishedChange | null {
-    return access.unfinished.length > 0 ? null : (this.list[0] ?? null);
+    return access.unfinished ? null : (this.list[0] ?? null);
   }
 
   // Whether the card shows.
@@ -55,14 +55,14 @@ export class UnfinishedChanges {
 
   // The changes found as the data folder opened; those saved already are finished at once.
   set = async (list: start.UnfinishedChange[] | undefined) => {
-    access.unfinished = [];
+    access.unfinished = null;
     this.list = list ?? [];
     await this.finishSaved();
   };
 
-  // **Open in Read-only**: every change is left, its date named on every screen until **View**.
+  // **Open in Read-only**: every change is left, the first named on every screen until **View Batch**.
   leaveAll = () => {
-    access.unfinished = [...new Set(this.list.map((change) => change.date))];
+    access.unfinished = this.list[0] ?? null;
   };
 
   // After an error: an operation it left unfinished is told of at once.
@@ -110,7 +110,7 @@ export class UnfinishedChanges {
   private viewLeft = async () => {
     const [change] = this.list;
     if (change?.state === "tampered") return this.host.showCheckData(change.date);
-    access.unfinished = [];
+    access.unfinished = null;
     // Nothing to view of one that changed nothing: its card says so.
     if (change?.state !== "nothing_changed") await this.view();
   };
@@ -166,7 +166,7 @@ export class UnfinishedChanges {
     try {
       if (access.readOnly) this.list = await this.host.leaveReadOnly();
       if (this.list.some(({ name }) => name === change.name)) await this.cancel(change);
-      access.unfinished = [];
+      access.unfinished = null;
       if (this.current === null) await this.host.continueStart();
       this.host.showDate(change.date);
       this.host.showCheckData(change.date);

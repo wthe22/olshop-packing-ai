@@ -39,10 +39,10 @@ function draw(props = {}) {
 }
 
 const said = [
-  [{}, "An unexpected error occurred", /^Saving batch 5 of Mon, 23 Nov 2026 was interrupted\.$/, ["readOnly", "view"]],
+  [{}, "An unexpected error occurred", /^Saving batch 5 of Mon, 23 Nov 2026 was interrupted\. View batch to check and complete the operation\.$/, ["readOnly", "view"]],
   [{ state: "nothing_changed" }, "An unexpected error occurred", /was not saved\. No changes were made\. Please save the batch again\.$/, ["ok"]],
   [{ state: "nothing_changed", operation: "undo" }, "An unexpected error occurred", /^Reverting batch 5 .* Please try again\.$/, ["ok"]],
-  [{ state: "tampered" }, "Data tampering or disk corruption was detected", /^Data of Mon, 23 Nov 2026 may be incomplete/, ["readOnly", "check"]],
+  [{ state: "tampered" }, "Data tampering or disk corruption was detected", /^Check data of Mon, 23 Nov 2026 to find the problem\.$/, ["readOnly", "check"]],
 ];
 
 test("each state says what happened and has its buttons", async () => {
@@ -60,6 +60,19 @@ test("the buttons wait while it works, and a refusal is shown", () => {
   draw({ busy: true, error: "a file is open in another program" });
   assert.ok(screen.getAllByRole("button").every((button) => button.disabled));
   assert.ok(screen.getByText("a file is open in another program"));
+});
+
+test("the button names what it opens", () => {
+  for (const [more, name] of [
+    [{}, "View Batch"],
+    [{ operation: "mark", batch: null }, "View Date"],
+    [{ operation: "fix", batch: null }, "Check Data"],
+    [{ operation: "migrate", batch: null }, "View"],
+  ]) {
+    draw({ change: change(more) });
+    assert.ok(screen.getByRole("button", { name }));
+    cleanup();
+  }
 });
 
 test("each operation reads in words of its own", () => {

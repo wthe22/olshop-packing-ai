@@ -1,7 +1,7 @@
 <script lang="ts">
-  // The button while a change that did not finish waits (start.md, *A change that did not finish*): the
-  // data of its date may be wrong, wherever that date is shown or counted. In the bar of the window and in
-  // the head of every screen that opens over it, so nothing moves; pressed, it is **View** of its card.
+  // What stands in the bar while a change that did not finish waits (start.md, *A change that did not
+  // finish*): its name and the button of its card, **View Batch**. In the bar of the window and in the head
+  // of every screen that opens over it, so nothing moves.
   import { startTexts } from "../startTexts";
   import Icon from "./Icon.svelte";
   import { access } from "./readOnly.svelte";
@@ -9,23 +9,43 @@
   const words = startTexts.unfinished;
 </script>
 
-{#if access.unfinished.length > 0}
-  <button title={words.waiting(access.unfinished)} onclick={access.onView}>
-    <Icon name="warning" size={16} />{words.waitingShort(access.unfinished)}
-  </button>
+{#if access.unfinished}
+  {@const left = access.unfinished}
+  <span class="note" title={left.state === "tampered" ? words.toCheck(left) : words.interrupted(left)}>
+    <Icon name="warning" size={16} />
+    <span class="name">{words.waitingShort(left)}</span>
+    <button onclick={access.onView}>{words.view(left)}</button>
+  </span>
 {/if}
 
 <style>
-  button {
+  .note {
     display: inline-flex;
-    flex: none;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.15rem 0.7rem;
-    border-color: var(--warn-border);
-    background: var(--warn-bg);
+    min-width: 0;
     color: var(--warn);
     font-size: 0.9rem;
     white-space: nowrap;
+  }
+
+  .note :global(svg) {
+    flex: none;
+  }
+
+  /* A long file name is cut short; the whole is on hover. */
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  button {
+    flex: none;
+    margin-left: 0.2rem;
+    padding: 0.1rem 0.6rem;
+    border-color: var(--warn-border);
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-size: inherit;
   }
 </style>

@@ -115,8 +115,8 @@ The change **has switched** exactly when the working `day.toml` is gone and `rep
 the first leaves only by the switch, the second is written just before it.
 
 **Before the switch**, the date's own files are as they were, but PDFs the change takes away may be set aside already, so
-the date may miss them; **after it**, files may still wait to be moved in. So the window says of both that the date may be
-incomplete ([start](../ui/start.md#a-change-that-did-not-finish)).
+the date may miss them; **after it**, files may still wait to be moved in. So the window names the change on every screen until it is
+answered ([start](../ui/start.md#a-change-that-did-not-finish)).
 
 - **View** of a save or an amend puts the files set aside back and reads the labels again from the PDFs `operation.toml`
   names, by their SHA-256; the working folder stays until the answer. **Yes** cancels it and saves from the Sort

@@ -31,6 +31,15 @@ export function doing(change: UnfinishedChange): string {
   }
 }
 
+// What **View** opens: the batch, Check data, or the date. A migration has no screen of its own.
+function viewed(change: UnfinishedChange): { button: string; guide: string } {
+  if (change.state === "tampered" || change.operation === "fix") return { button: "Check Data", guide: "Check data" };
+  if (change.operation === "migrate") return { button: "View", guide: "View the date" };
+  return change.batch === null
+    ? { button: "View Date", guide: "View the date" }
+    : { button: "View Batch", guide: "View batch" };
+}
+
 export const startTexts = {
   // The dates saved by an older schema of the same major number, and rules files of an older format,
   // asked about before any date opens: a line why and a general note, the plain changes, the rules
@@ -102,20 +111,21 @@ export const startTexts = {
   },
   unfinished: {
     title: "An unexpected error occurred",
-    // "Saving batch 5 of Mon, 23 Nov 2026 was interrupted."
-    interrupted: (change: UnfinishedChange) => `${doing(change)} was interrupted.`,
+    // "Saving batch 5 of Mon, 23 Nov 2026 was interrupted. View batch to check and complete the operation."
+    interrupted: (change: UnfinishedChange) =>
+      `${doing(change)} was interrupted. ${viewed(change).guide} to check and complete the operation.`,
     nothingChanged: (change: UnfinishedChange) =>
       change.operation === "save"
         ? `Batch ${change.batch} of ${dayOf(change)} was not saved. No changes were made. Please save the batch again.`
         : `${doing(change)} was interrupted. No changes were made. Please try again.`,
     // What Packing cannot cause itself.
     tampered: "Data tampering or disk corruption was detected",
-    inconsistent: (change: UnfinishedChange) => `Data of ${dayOf(change)} may be incomplete or inconsistent.`,
-    // The button in the bar of every screen while the change waits, and its whole sentence on hover.
-    waitingShort: (days: string[]) =>
-      `${days.length === 1 ? formatDay(days[0]) : `${days.length} dates`} may be incomplete`,
-    waiting: (days: string[]) =>
-      `Data of ${days.map(formatDay).join(" and ")} may be incomplete or inconsistent due to an error. Click to view.`,
+    toCheck: (change: UnfinishedChange) => `Check data of ${dayOf(change)} to find the problem.`,
+    // In the bar of every screen while the change waits; the card's sentence is on hover.
+    waitingShort: (change: UnfinishedChange) =>
+      change.state === "tampered"
+        ? "Data tampering or disk corruption"
+        : `${doing(change).replace(` of ${dayOf(change)}`, "")} was interrupted`,
     // Asked on the operation's own screen.
     askAgain: (change: UnfinishedChange): Question => ({
       title: `${doing(change)} was interrupted`,
@@ -133,7 +143,7 @@ export const startTexts = {
     notPassed: (found: string[]) => `The output PDFs did not pass the check. No changes were made. ${found.join(" ")}`,
     // The box on Check data.
     askDiscard: (change: UnfinishedChange) => `${doing(change)} was interrupted and can no longer be finished.`,
-    discardLine: "Discard will cancel this operation. Files changed outside Packing may still need to be fixed.",
+    discardLine: "Discard will cancel this operation.",
     noDiscard:
       "Packing can no longer restore this date, so the data can only be viewed. To make changes again, restore the data folder from your own backup copy.",
     // After a resume that made PDFs it could not prove whole: the date shows them missing.
@@ -142,7 +152,7 @@ export const startTexts = {
         ? "1 PDF could not be checked and was left out. Make it again from the date."
         : `${count} PDFs could not be checked and were left out. Make them again from the date.`,
     readOnly: "Open in Read-only",
-    view: "View",
+    view: (change: UnfinishedChange) => viewed(change).button,
     ok: "OK",
     check: "Check Data",
     discard: "Discard",

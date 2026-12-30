@@ -59,8 +59,9 @@ never in read-only mode. What is asked is asked on the operation's own screen, w
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  ◈ Packing v0.13                                                                       │
 │  ⚠ An unexpected error occurred                                                        │
-│  Saving batch 5 of Mon, 23 Nov 2026 was interrupted.                                   │
-│                                                     [ Open in Read-only ]  [ View ]    │
+│  Saving batch 5 of Mon, 23 Nov 2026 was interrupted. View batch to check and           │
+│  complete the operation.                                                               │
+│                                               [ Open in Read-only ]  [ View Batch ]    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -69,27 +70,28 @@ never in read-only mode. What is asked is asked on the operation's own screen, w
 | **Interrupted** before it was saved | The card above. **View** opens the operation's screen, and asks there: *Saving batch 5 of Mon, 23 Nov 2026 was interrupted. Try again?* **Yes**, **No** |
 | **Nothing was changed yet**, or an input PDF of the save is gone or changed | *An unexpected error occurred. Batch 5 of Mon, 23 Nov 2026 was not saved. No changes were made. Please save the batch again.* **OK** |
 | **Saved already**, its files only to be moved in | It is finished without a question; the date opens with *Batch 5 was saved.* When a program holds a file of it open, the card shows with why, and **View** tries again |
-| **Not as Packing left it**: its `operation.toml` or the date's files were changed | *Data tampering or disk corruption was detected. Data of Mon, 23 Nov 2026 may be incomplete or inconsistent.* **Open in Read-only**, **Check Data** |
+| **Not as Packing left it**: its `operation.toml` or the date's files were changed | *Data tampering or disk corruption was detected. Check data of Mon, 23 Nov 2026 to find the problem.* **Open in Read-only**, **Check Data** |
 
-- **View** opens, and **Yes** does:
+- **View Batch** (named after what it opens; **View** below for all of them) opens, and **Yes** does:
 
 | Operation | View opens | Yes |
 |---|---|---|
 | Save, amend | the [Sort](sort.md) screen, the labels read again, with the plan, the copies and the values typed as they were left. A group unticked for the batch is not listed | the same as **Save batch** |
-| Revert, a PDF made again, a mark | the date | carries it out again |
-| **Fix** | [Check data](check-data.md) | carries it out again, then checks the date |
+| Revert, a PDF made again, a mark | the date (**View Date** where no batch is named) | carries it out again |
+| **Fix** | [Check data](check-data.md), by **Check Data** | carries it out again, then checks the date |
 | Migration | stays on the card | carries it out again |
 
 - **No** cancels the operation: its date is as it was before, and the screen stays.
 - **Check Data** opens the data folder read-only and [Check data](check-data.md) over the date, which is checked as it is. The
   page asks above its dates: *Saving batch 5 of Mon, 23 Nov 2026 was interrupted and can no longer be finished. Discard
-  will cancel this operation. Files changed outside Packing may still need to be fixed.* **Discard** ends read-only and checks
+  will cancel this operation.* **Discard** ends read-only and checks
   the date again. With the backup of the date damaged too it says to restore the data folder from the owner's own backup copy,
-  with no button.
+  with no button, in red: the only one of these that is an emergency.
 - **Open in Read-only** opens the data folder [read-only](#read-only) and leaves the change as it is; its date opens. Until it
-  is answered an amber button stands in the bar beside the version, and in the head of every screen that opens over it, as
-  Search, Stats and the summaries count that date too: **Mon, 23 Nov 2026 may be incomplete**, the whole sentence on hover.
-  It adds no row, so nothing moves. Pressed, it is **View** of the card (of a tampered one, Check data).
+  is answered the bar says beside the version *Saving batch 5 was interrupted* with **View Batch** of the card, and so does the
+  head of every screen that opens over it, as Search, Stats and the summaries count that date too. The card's
+  sentence is on hover. A tampered one says *Data tampering or disk corruption* with **Check Data**. It adds no
+  row, so nothing moves.
 - An operation carried out again whose PDFs do not pass the check is cancelled, and the error line says what was found. A PDF
   it could not prove whole is left out: *1 PDF could not be checked and was left out. Make it again from the date.*
 - A refusal (a file open in another program) shows in red on the card, which stays.

@@ -21,7 +21,7 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **Packing list total differs** | Check that order when you pack it. |
 | **`<file>` is open in another program.** | Close the PDF viewer, then press the button again. |
 | **The data folder cannot be opened** | It cannot be written, or `parser.toml`, `config.toml` or `app.toml` has an error (its line and column are named). **Open in Read-only** to look at the data; fix the cause, then start Packing again ([When the data folder cannot be opened](01-setup.md#when-the-data-folder-cannot-be-opened)). |
-| **An unexpected error occurred** | Packing stopped in the middle: **View** opens the page, which asks to try again ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |
+| **An unexpected error occurred** | Packing stopped in the middle: **View Batch** opens the page, which asks to try again ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |
 | **Some dates are in an older format** | Dates saved by an older Packing: **Migrate** brings them up to date, or **Open in Read-only** to look at them as they are ([When some dates are in an older format](01-setup.md#when-some-dates-are-in-an-older-format)). *The parse rules are in an older format* and *Some files are in an older format* ask the same about `parser.toml`, the old file kept as `parser 1.0.toml`. |
 | **Sort rule `<name>` has an error** | Fix the rule in **Sort rules**. |
 | **Another copy of Packing is still saving to the data folder** | Another PC is saving a big batch: try again in a moment. |

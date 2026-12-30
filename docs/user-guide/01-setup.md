@@ -67,16 +67,15 @@ Packing again.
 ### When a change did not finish
 
 If Packing stopped in the middle of a change (the PC lost power while saving, say), the next start shows a
-card *An unexpected error occurred*, which names what was interrupted, before any date opens. **View** opens the
+card *An unexpected error occurred*, which names what was interrupted, before any date opens. **View Batch** opens the
 page it was started from; for a save that is the Sort page, with the labels read again and everything as you left it.
 There Packing asks *Try again?*: **Yes** does the same as pressing the button again, and **No** cancels it and leaves the
 date as it was before.
 
 - *No changes were made*: Packing stopped before it changed anything, or an input PDF is gone. Press **OK** and do it again.
 - A batch that was already saved is finished on its own, and the date opens with *Batch 5 was saved.*
-- **Open in Read-only** lets you look at the data first. The data of that date may be incomplete: files may be missing, and
-  Search, Stats and the summaries count it as it is. A yellow button in the bar on top names the date; press it for the same
-  as the card's **View**.
+- **Open in Read-only** lets you look at the data first. The bar on top keeps saying what was interrupted, with the same
+  **View Batch**.
 
 *Data tampering or disk corruption was detected* means that a file was changed or damaged outside Packing. **Check
 Data** checks the date as it is now and names what is wrong. The interrupted operation can no longer be finished, and
