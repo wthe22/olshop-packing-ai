@@ -1056,6 +1056,23 @@ great waste of space, simply disastrous"*.
 Built in alpha.9. The agent's, in building it: the table is `ItemTable`, with the item lines Sort and Day draw;
 Search's list is unchanged.
 
+Looking back (2026-12-30), the owner's words on this rework: *"given 3 ui options, only 1 is not a slop. so
+basically its not really a choice, just selecting which one is not a slop"*; *"so far the most ui slop is at
+reminder after ui-reviewer is here"*; *"ui samples are real samples not partially slop"*, or *"users wouldnt like
+it and sack the app instead"*.
+
+- Cause: options drawn to fill the number three, at Look 7 and at Look 17, each time beside the one the agent would
+  pick; and a reviewer that fixed small parts of every option and every drawing, and never said that an option was
+  not worth showing or that a whole drawing was at fault (looks 8 to 11 came back for the whole of it).
+- Changed, with the owner's yes: every option shown is a real sample, and three is never a number to fill
+  ([UI rules](ui-rules.md#few-looks)); the `ui-reviewer` weighs the whole before the parts, and says of each
+  option whether the owner could pick it.
+- Checked on the drawings of this entry still on disk. Of Look 7's three it kept **B** alone, the one the owner
+  picked, where the reviewer before ranked all three and fixed small parts of each. The Look 8 drawing it sent
+  back for its uneven rows, with two even lines a row in their place, close to what the owner typed at Look 9. The
+  2 and 3 lines of looks 13 and 14 it let stand. Not caught, by its own rule: a layout the owner typed and found
+  ugly once drawn (the Look 10 drawing), which is drawn as typed.
+
 ## Parse rules set in full
 
 **What holds now.**

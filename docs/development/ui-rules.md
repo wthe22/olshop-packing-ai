@@ -281,7 +281,10 @@ message, or a run of them, that asks for changes to a screen already shown.
 3. **A new or reworked screen or part** goes to the `ui-reviewer` agent before the owner sees it (where it is
    missing, a subagent on Opus, never a dearer model): the pictures, what the owner does there, the owner's own
    words, the counts of the real data, this page and the screen's whole entry in the UI log; never what was
-   intended. Its fixes that take out, move or reword are made. Text it would add follows [Words](#words): only
+   intended. Its fixes that take out, move or reword are made. Where it finds the whole arrangement at fault, the
+   arrangement is drawn again, never patched, and an option it calls not a contender is left out or drawn again
+   as another idea, never polished (the need: [Reminders](ui-log.md#reminders) came back about ten times for the
+   whole of it, while each pass fixed small parts of every drawing). Text it would add follows [Words](#words): only
    where a new user would get it wrong (the owner's words: "reviewer often suggest adding text, verbose and
    ugly explanations. i dont like it"). A mark, a count, a column, a control or a state it would add is never
    drawn: it goes to the owner as it stands. Take the pictures again and look at the small parts
@@ -301,7 +304,14 @@ message, or a run of them, that asks for changes to a screen already shown.
    with the pictures of before: nothing the owner could read or do is lost.
 5. **The same part sent back twice:** stop adjusting it. First ask whether what lies under it is wrong (the
    data, the flow, what is grouped with what): looks that keep failing are often that. Then send pictures of
-   three different arrangements in one message, the best first, before any release build.
+   different arrangements in one message, the best first, before any release build.
+   **Every option shown to the owner is a real sample**, by this rule or because the owner asked for some: one
+   the agent would put its name on and ship as it is if the owner picked it, as a designer in a company would.
+   Three is hoped for, never a number to fill: an option that is ugly, or gives up what the owner asked for, is
+   left out or drawn again as another idea, and two good ones, or one with a line on why no other holds, beat
+   one good one and two fillers. The need: of three options drawn for [Reminders](ui-log.md#reminders) one was
+   not slop (the owner's words: "so basically its not really a choice, just selecting which one is not a slop";
+   "users wouldnt like it and sack the app instead"). The cost: fewer options at times.
 6. Write each look and each choice into the [UI log](ui-log.md), in the commit that answers it, and put right what
    holds now on top of the entry.
 
