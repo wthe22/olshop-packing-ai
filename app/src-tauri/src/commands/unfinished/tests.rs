@@ -108,10 +108,23 @@ fn a_damaged_operation_is_told_from_one_that_never_began() {
     std::fs::write(dir.join(packing_store::OPERATION_TOML), "damaged").unwrap();
     let info = start_information(&state).unwrap();
     let left = &info.unfinished[0];
-    assert_eq!(left.state, LeftState::Tampered);
+    assert_eq!(left.state, LeftState::OperationDamaged);
     assert!(left.can_discard);
 
     std::fs::write(dir.join("progress.txt"), "").unwrap();
     let left = &pending(&state).unwrap()[0];
     assert_eq!(left.state, LeftState::NothingChanged);
+}
+
+#[test]
+fn a_date_changed_after_the_stop_is_told_as_such() {
+    let (_program, state, folder) = left_mark("app-unfinished-date-changed");
+    let checksum = (folder.data_dir())
+        .join(folder.date().to_string())
+        .join(packing_store::CHECKSUM_TOML);
+    std::fs::write(checksum, "changed").unwrap();
+    let info = start_information(&state).unwrap();
+    let left = &info.unfinished[0];
+    assert_eq!(left.state, LeftState::DateChanged);
+    assert!(left.can_discard);
 }

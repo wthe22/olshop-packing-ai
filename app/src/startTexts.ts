@@ -1,7 +1,7 @@
 // The words of the start when the data folder cannot be opened as usual, and of read-only mode
 // (start.md, *Read-only*).
 
-import type { UnfinishedChange } from "./lib/api/start";
+import { isTampered, type UnfinishedChange } from "./lib/api/start";
 import type { Question } from "./lib/confirm.svelte";
 import { formatDay } from "./dates";
 
@@ -33,7 +33,7 @@ export function doing(change: UnfinishedChange): string {
 
 // What **View** opens: the batch, Check data, or the date. A migration has no screen of its own.
 function viewed(change: UnfinishedChange): { button: string; guide: string } {
-  if (change.state === "tampered" || change.operation === "fix") return { button: "Check Data", guide: "Check data" };
+  if (isTampered(change) || change.operation === "fix") return { button: "Check Data", guide: "Check data" };
   if (change.operation === "migrate") return { button: "View", guide: "View the date" };
   return change.batch === null
     ? { button: "View Date", guide: "View the date" }
@@ -123,7 +123,7 @@ export const startTexts = {
     toCheck: (change: UnfinishedChange) => `Check data of ${dayOf(change)} to find the problem.`,
     // In the bar of every screen while the change waits; the card's sentence is on hover.
     waitingShort: (change: UnfinishedChange) =>
-      change.state === "tampered"
+      isTampered(change)
         ? "Data tampering or disk corruption"
         : `${doing(change).replace(` of ${dayOf(change)}`, "")} was interrupted`,
     // Asked on the operation's own screen.
@@ -141,8 +141,15 @@ export const startTexts = {
         : "The operation was completed.",
     // The PDFs made again did not pass the check: the operation was cancelled.
     notPassed: (found: string[]) => `The output PDFs did not pass the check. No changes were made. ${found.join(" ")}`,
-    // The box on Check data.
-    askDiscard: (change: UnfinishedChange) => `${doing(change)} was interrupted and can no longer be finished.`,
+    // The box on Check data: what happened, and why it cannot be tried again.
+    askDiscard: (change: UnfinishedChange) => {
+      const why = !change.can_discard
+        ? "both the operation data and the backup are corrupted"
+        : change.state === "date_changed"
+          ? "data of this date was changed outside Packing"
+          : "the operation data is incomplete or corrupted";
+      return `${doing(change)} was interrupted, and ${why}.`;
+    },
     // What **Discard** loses.
     discardLine: (change: UnfinishedChange) => {
       if (change.operation === "save") return `Discard will cancel this operation. Batch ${change.batch} will not be saved.`;

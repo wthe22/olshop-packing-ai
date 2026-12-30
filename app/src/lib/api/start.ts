@@ -33,8 +33,12 @@ export interface Migration {
 }
 
 // How a change that did not finish was left: nothing was changed yet; interrupted, to be tried again or
-// cancelled; saved, its files only to be moved in; or not as Packing left it, which is tampering.
-export type LeftState = "nothing_changed" | "interrupted" | "saved" | "tampered";
+// cancelled; saved, its files only to be moved in; or not as Packing left it, which is tampering: its own
+// data damaged, or the date's files changed after it stopped.
+export type LeftState = "nothing_changed" | "interrupted" | "saved" | "operation_damaged" | "date_changed";
+
+export const isTampered = (change: UnfinishedChange) =>
+  change.state === "operation_damaged" || change.state === "date_changed";
 
 // A change that did not finish (start.md, *A change that did not finish*): its folder in `working/`,
 // the date, what it was doing, the PDF a *make again* writes, how it was left, and whether it can be

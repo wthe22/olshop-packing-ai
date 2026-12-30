@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 
 const { default: UnfinishedPrompt } = await import("../src/lib/UnfinishedPrompt.svelte");
-const { doing } = await import("../src/startTexts.ts");
+const { doing, startTexts } = await import("../src/startTexts.ts");
 
 const change = (more = {}) => ({
   name: "2026-11-23_5",
@@ -42,7 +42,7 @@ const said = [
   [{}, "An unexpected error occurred", /^Saving batch 5 of Mon, 23 Nov 2026 was interrupted\. View batch to check and complete the operation\.$/, ["readOnly", "view"]],
   [{ state: "nothing_changed" }, "An unexpected error occurred", /was not saved\. No changes were made\. Please save the batch again\.$/, ["ok"]],
   [{ state: "nothing_changed", operation: "undo" }, "An unexpected error occurred", /^Reverting batch 5 .* Please try again\.$/, ["ok"]],
-  [{ state: "tampered" }, "Data tampering or disk corruption was detected", /^Check data of Mon, 23 Nov 2026 to find the problem\.$/, ["readOnly", "check"]],
+  [{ state: "operation_damaged" }, "Data tampering or disk corruption was detected", /^Check data of Mon, 23 Nov 2026 to find the problem\.$/, ["readOnly", "check"]],
 ];
 
 test("each state says what happened and has its buttons", async () => {
@@ -73,6 +73,13 @@ test("the button names what it opens", () => {
     assert.ok(screen.getByRole("button", { name }));
     cleanup();
   }
+});
+
+test("Check data says why it cannot be tried again", () => {
+  const why = (more) => startTexts.unfinished.askDiscard(change(more)).split("interrupted, and ")[1];
+  assert.equal(why({ state: "operation_damaged" }), "the operation data is incomplete or corrupted.");
+  assert.equal(why({ state: "date_changed" }), "data of this date was changed outside Packing.");
+  assert.equal(why({ state: "operation_damaged", can_discard: false }), "both the operation data and the backup are corrupted.");
 });
 
 test("each operation reads in words of its own", () => {

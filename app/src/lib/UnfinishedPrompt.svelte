@@ -3,7 +3,7 @@
   // interrupted, with **View**; one that changed nothing, with **OK**; one that Packing cannot have left so,
   // with **Check Data**. Nothing is written, and no date opens, before the answer.
   import { startTexts } from "../startTexts";
-  import type { UnfinishedChange } from "./api/start";
+  import { isTampered, type UnfinishedChange } from "./api/start";
   import StartCard from "./StartCard.svelte";
 
   let {
@@ -28,7 +28,7 @@
   } = $props();
 
   const words = startTexts.unfinished;
-  const tampered = $derived(change.state === "tampered");
+  const tampered = $derived(isTampered(change));
   const line = $derived.by(() => {
     if (tampered) return words.toCheck(change);
     return change.state === "nothing_changed" ? words.nothingChanged(change) : words.interrupted(change);

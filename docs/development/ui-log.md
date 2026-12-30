@@ -22,7 +22,7 @@ a review. **Why a look was needed:**
 
 | Screen | Version | Looks | Main cause | State |
 |---|---|---|---|---|
-| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 12 | words, job, flow | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; look 6: the date's data may be incomplete, in alpha.8; looks 7 and 8: what to do in each state, **Resolve Error**, in alpha.9; look 9: **Open in Read-only** beside PDF errors, in alpha.10; look 10: **View** and *Try again?*, look 11: **View Batch**, look 12: no line about the state of the data, all for alpha.11; waits for the owner's look |
+| [The words of dialogs and messages](#the-words-of-dialogs-and-messages) | 0.13 | 13 | words, job, flow | Look 1: every text weighed again, in alpha.3; look 2: the long ones cut short, in alpha.4; look 3, 2026-12-29: whole sentences, four in the owner's words; look 4, 2026-12-30: the rest in the owner's words, in alpha.5; look 5: the card of an interrupted save, in alpha.7; look 6: the date's data may be incomplete, in alpha.8; looks 7 and 8: what to do in each state, **Resolve Error**, in alpha.9; look 9: **Open in Read-only** beside PDF errors, in alpha.10; look 10: **View** and *Try again?*, look 11: **View Batch**, look 12: no line about the state of the data, look 13: the reason in the box on Check data, all for alpha.11; waits for the owner's look |
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
@@ -167,6 +167,11 @@ taken out. The owner:
 careful action. dev team = manual fix"*, then *"i mean dev team = technical fix"* and *"user can also do
 it by hand, if they know the technical stuffs of course"*: so it does not say who fixes it. The red box now says *This date can no longer be fixed automatically. A technical fix is
 needed.*, and **Discard** what is lost: *Batch 5 will not be saved.*
+
+**Look 13** (2026-12-30, words): *"can no longer be finished should be replaced with something better. i as a user wont accept that
+message. its unclear whats the problem. state the reason in a simple way. e.g. and operation data is incomplete/corrupted, or
+anything depending on the case"*. The box names the reason of each of its three cases: the operation data, the date changed outside
+Packing, or the operation data and the backup both.
 
 On the pictures of look 5, looks: *"i think the text might still be too bright"*. The owner's PC is dark, where the main text was
 nearly white (`#f5f4ef`, 12:1 on a card). Now `--text` is `#d6d4cb` (9:1) and `--text-muted` `#aeaca2`, a step under it so

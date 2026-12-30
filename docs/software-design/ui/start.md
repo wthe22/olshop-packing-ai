@@ -83,9 +83,10 @@ never in read-only mode. What is asked is asked on the operation's own screen, w
 
 - **No** cancels the operation: its date is as it was before, and the screen stays.
 - **Check Data** opens the data folder read-only and [Check data](check-data.md) over the date, which is checked as it is. The
-  page asks above its dates: *Saving batch 5 of Mon, 23 Nov 2026 was interrupted and can no longer be finished. Discard
-  will cancel this operation. Batch 5 will not be saved.* **Discard** ends read-only and checks
-  the date again. With the backup of the date damaged too it says in red *This date can no longer be fixed automatically. A technical
+  page asks above its dates: *Saving batch 5 of Mon, 23 Nov 2026 was interrupted, and the operation data is
+  incomplete or corrupted. Discard will cancel this operation. Batch 5 will not be saved.*; or *… and data of this date was changed
+  outside Packing.* **Discard** ends read-only and checks the date again. With the backup of the date damaged too it says in red
+  *… and both the operation data and the backup are corrupted. This date can no longer be fixed automatically. A technical
   fix is needed.*, with no button: the only emergency of these.
 - **Open in Read-only** opens the data folder [read-only](#read-only) and leaves the change as it is; its date opens. Until it
   is answered the bar says beside the version *Saving batch 5 was interrupted* with **View Batch** of the card, and so does the

@@ -78,8 +78,8 @@ date as it was before.
   **View Batch**.
 
 *Data tampering or disk corruption was detected* means that a file was changed or damaged outside Packing. **Check
-Data** checks the date as it is now and names what is wrong. The interrupted operation can no longer be finished, and
-that page asks whether to discard it. When it says in red that a technical fix is needed, Packing cannot repair the date:
+Data** checks the date as it is now and names what is wrong. The interrupted operation cannot be tried again; that
+page says why, and asks whether to discard it. When it says in red that a technical fix is needed, Packing cannot repair the date:
 fix the files by hand if you know the technical side, or restore the data folder from a backup copy.
 
 ### When some dates are in an older format

@@ -43,8 +43,10 @@ pub enum LeftState {
     Interrupted,
     /// It is saved: only its files wait to be moved in, which needs no question.
     Saved,
-    /// `operation.toml` or the date's files are not as Packing left them: not by Packing.
-    Tampered,
+    /// `operation.toml` is damaged or gone after it was whole: not by Packing.
+    OperationDamaged,
+    /// The date's files are no longer the ones it began from: not by Packing.
+    DateChanged,
 }
 
 impl From<Unfinished> for UnfinishedChange {
@@ -69,7 +71,8 @@ fn state_of(left: &Unfinished) -> LeftState {
         Ok(()) if left.switched => LeftState::Saved,
         Ok(()) => LeftState::Interrupted,
         Err(CannotResume::NoOperation) if !written && !left.switched => LeftState::NothingChanged,
-        Err(_) => LeftState::Tampered,
+        Err(CannotResume::NoOperation) => LeftState::OperationDamaged,
+        Err(CannotResume::DateChanged) => LeftState::DateChanged,
     }
 }
 

@@ -133,7 +133,8 @@ for every screen, never copied into one.
     will happen to it (*Input PDFs will be deleted*), never *its*, *it* or *these* for a thing not named yet. The
     order is what changes, what stays, what is lost or at risk, then a short question. Whole sentences, common
     words, no fragments, no chores for the owner's hands (*throw away*).
-  - **Can the reader do something about it?** A message of a problem says what happened and what to press; a state
+  - **Can the reader do something about it?** A message of a problem says what happened, the reason
+    in simple words (never only that it "can no longer be finished") and what to press; a state
     of the data nobody can act on is left out (*Data of this date may be incomplete or inconsistent*). The
     owner's words: "what can user do anyway? panic and call dev team? better not. just show proper way to solve
     this". How serious it is decides what it says: the user can solve it, what to press; a step to take

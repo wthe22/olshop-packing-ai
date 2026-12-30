@@ -50,7 +50,7 @@ export class UnfinishedChanges {
 
   // The change that Check data asks about: Packing did not leave it so.
   get tampered(): start.UnfinishedChange | null {
-    return this.list.find((change) => change.state === "tampered") ?? null;
+    return this.list.find(start.isTampered) ?? null;
   }
 
   // The changes found as the data folder opened; those saved already are finished at once.
@@ -109,7 +109,7 @@ export class UnfinishedChanges {
   // **View** on the line of a change left by **Open in Read-only**.
   private viewLeft = async () => {
     const [change] = this.list;
-    if (change?.state === "tampered") return this.host.showCheckData(change.date);
+    if (change && start.isTampered(change)) return this.host.showCheckData(change.date);
     access.unfinished = null;
     // Nothing to view of one that changed nothing: its card says so.
     if (change?.state !== "nothing_changed") await this.view();

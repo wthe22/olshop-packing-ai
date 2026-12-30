@@ -176,7 +176,7 @@ test("Open in Read-only leaves it, and View on the line ends Read-only", async (
 });
 
 test("tampering opens Check data as the date is, and Discard there checks it again", async () => {
-  const left = change("save", { state: "tampered" });
+  const left = change("save", { state: "operation_damaged" });
   const { shell, calls } = await started([left], {
     read_only: () => undefined,
     leave_read_only: () => ({ data_folder: "C:/Data", problem: null, read_only: false, unfinished: [left], migration: null }),

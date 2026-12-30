@@ -3,6 +3,7 @@
   // finish*): its name and the button of its card, **View Batch**. In the bar of the window and in the head
   // of every screen that opens over it, so nothing moves.
   import { startTexts } from "../startTexts";
+  import { isTampered } from "./api/start";
   import Icon from "./Icon.svelte";
   import { access } from "./readOnly.svelte";
 
@@ -11,7 +12,7 @@
 
 {#if access.unfinished}
   {@const left = access.unfinished}
-  <span class="note" title={left.state === "tampered" ? words.toCheck(left) : words.interrupted(left)}>
+  <span class="note" title={isTampered(left) ? words.toCheck(left) : words.interrupted(left)}>
     <Icon name="warning" size={16} />
     <span class="name">{words.waitingShort(left)}</span>
     <button onclick={access.onView}>{words.view(left)}</button>
