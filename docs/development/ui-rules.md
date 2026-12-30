@@ -283,7 +283,15 @@ message, or a run of them, that asks for changes to a screen already shown.
    where a new user would get it wrong (the owner's words: "reviewer often suggest adding text, verbose and
    ugly explanations. i dont like it"). A mark, a count, a column, a control or a state it would add is never
    drawn: it goes to the owner as it stands. Take the pictures again and look at the small parts
-   zoomed in. A changed word or one moved button needs no reviewer.
+   zoomed in. One moved button needs no reviewer.
+   **New or changed words** need no `ui-reviewer`, but a reader who is not the writer says them back first: the
+   `text-reader` agent (where it is missing, a subagent on the cheapest model) gets only what a user has, for a
+   message the line of what the user just did, then the title, text and buttons as shown, for labels the
+   picture; never the code, the rules or what was meant. What it says back is compared with what the app really
+   does. Where it is wrong or cannot tell, the text is written again and read by a fresh one; where it is right
+   the text stands, and nothing is added for a doubt. The need: in 0.13 the agent found its own texts to read
+   well six times and the owner sent them back ([UI log](ui-log.md#the-words-of-dialogs-and-messages)). The
+   cost: it finds unclear words only, not too many words.
 4. On the owner's words, fix what was named, then the same fault everywhere else on the screen, and compare
    with the pictures of before: nothing the owner could read or do is lost.
 5. **The same part sent back twice:** stop adjusting it. First ask whether what lies under it is wrong (the
@@ -315,7 +323,8 @@ file (it rewraps whole files to 80 columns). The guards are `npm run check` and 
 - [ ] Drawn from what the owner does there, on the model that fits; used the shared parts; no value written
       outside `app.css`'s tokens.
 - [ ] Every part ranked for its room: the often used has it set aside, the rare takes none until it is there.
-- [ ] Every text in a texts module, its words weighed ([Words](#words)); no trailing dots; no wall of text.
+- [ ] Every text in a texts module, its words weighed ([Words](#words)); no trailing dots; no wall of text;
+      new or changed words said back right by the `text-reader`.
 - [ ] Looked at with hard data at 1536 × 800 and 1093 × 580, light and dark (`tools/look.mjs`), small parts
       zoomed in.
 - [ ] What holds now read first in the screen's UI log entry; a layout the owner typed drawn exactly.
