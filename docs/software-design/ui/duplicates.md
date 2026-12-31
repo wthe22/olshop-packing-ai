@@ -116,7 +116,7 @@ its counts beside it, then on New batch and Sort the files that hold them, by th
 a finding's line names its own. It opens a table under the line, with no head of its own:
 
 ```
-3 orders saved on the 7 dates before ▾  ⚠ 1 the same on every date · 2 differ on some date  [1 labels_1.pdf] [2 labels_2.pdf]
+3 orders also saved on the 7 dates before ▾  ⚠ 1 with the same label on every date · 2 differ on some date  [1 labels_1.pdf] [2 labels_2.pdf]
 
 Order                  File           Pages    Saved on                     Label
 ⚠ 580000000000000042   labels_2.pdf   p. 4     Fri 11 to Thu 17 Dec         Same
@@ -132,7 +132,7 @@ name is cut in the middle, its last word kept, and whole on hover. *Saved on* li
 that follow on, and no batch. When every order has the same dates (a busy week: all 30 on *Fri 11 to Thu 17
 Dec*), the fold line says them once, *each on Fri 11 to Thu 17 Dec*, and the column goes. *Label* is *Same*
 when every date saved the same label, or what differs, *Tracking ID differs*, *Courier differs*, *Item
-lines differ*, *Page count differs*, *Pages differ*, and on which dates when more than one saved it (*on
+lines differ*, *Page count differs*, *Page content differs*, and on which dates when more than one saved it (*on
 every date* when on all). The true repeats, *Same*, which risk shipping twice, come first with an amber ⚠ on
 the mark alone; then the rows go file by file and page by page. Nothing found says *none*. It only warns:
 nothing is left out for it. It stands last, under everything

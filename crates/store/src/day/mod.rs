@@ -152,7 +152,7 @@ impl Day {
         };
         if due != Some(saved.batch) {
             let due = if amends {
-                "the newest live batch"
+                "the newest batch"
             } else {
                 "the next number"
             };
@@ -163,13 +163,13 @@ impl Day {
             match self.inputs.get(&input.pdf) {
                 Some(held) if held.sha256 != input.sha256 => {
                     return Err(rejected(format!(
-                        "input {} names another SHA-256",
+                        "input PDF {} differs from the one saved",
                         input.pdf
                     )));
                 }
                 Some(_) => {
                     return Err(rejected(format!(
-                        "input {} is of another live batch",
+                        "input PDF {} is in another batch",
                         input.pdf
                     )));
                 }
@@ -235,7 +235,10 @@ impl Day {
     /// outputs, times and marks stay.
     pub fn correct(&mut self, saved: BatchSaved) -> Result<(), StoreError> {
         let Some(earlier) = self.live.remove(&saved.batch) else {
-            return Err(rejected(format!("batch {} is not live", saved.batch)));
+            return Err(rejected(format!(
+                "batch {} is no longer on this date",
+                saved.batch
+            )));
         };
         let same = earlier.saved.inputs == saved.inputs
             && earlier.saved.sort_rule == saved.sort_rule
@@ -264,9 +267,7 @@ impl Day {
     /// batch uses with it, so the next input takes the first number free.
     pub fn revert(&mut self, batch: BatchId) -> Result<LiveBatch, StoreError> {
         if self.newest_live() != Some(batch) {
-            return Err(rejected(format!(
-                "batch {batch} reverted is not the newest live batch"
-            )));
+            return Err(rejected(format!("batch {batch} is not the newest batch")));
         }
         let live = self.take_batch(batch).expect("the newest live batch");
         self.refresh_input_shops();
@@ -332,7 +333,7 @@ impl Day {
         let live = self
             .live
             .get_mut(&batch)
-            .ok_or_else(|| rejected(format!("batch {batch} is not live")))?;
+            .ok_or_else(|| rejected(format!("batch {batch} is no longer on this date")))?;
         if !live
             .saved
             .outputs

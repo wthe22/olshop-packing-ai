@@ -5,6 +5,7 @@
   // Right under the row, a line for each reminder of its orders: the Order ID, its page, which opens the
   // PDF there, and the notes.
   import { texts } from "../texts";
+  import { startTexts } from "../startTexts";
   import type { BatchView, GroupPdfView } from "./api/day";
   import type { SentMark } from "./dayOutputs.svelte";
   import Icon from "./Icon.svelte";
@@ -37,7 +38,7 @@
 
   let open = $state(false);
   // The PDF opens, or is made again first, as the row's *Open*.
-  const opens = $derived(pdf.problem === null || (pdf.problem === "gone" && !locked));
+  const opens = $derived(pdf.problem === null || (pdf.problem === "gone" && !locked && !access.dateLocked));
 </script>
 
 <div class="pdf">
@@ -69,7 +70,15 @@
           checked={pdf.printed}
           disabled={access.dateLocked || locked}
           aria-label={texts.day.printedLabel(pdf.file)}
-          title={locked ? texts.day.lockedTitle : pdf.printed ? texts.day.unmark : texts.day.mark}
+          title={access.readOnly
+            ? startTexts.dayLine
+            : access.date
+              ? texts.day.dateReadOnly
+              : locked
+                ? texts.day.lockedTitle
+                : pdf.printed
+                  ? texts.day.unmark
+                  : texts.day.mark}
           onchange={async ({ currentTarget }) => {
             await onSetPrinted(batch, pdf, currentTarget.checked);
             // As it is saved: a tick that could not be written does not stay.

@@ -7,8 +7,8 @@ use packing_store::Damage;
 pub(super) fn date_problem(damage: Option<&Damage>) -> Option<String> {
     damage.map(|damage| {
         format!(
-            "A file of this date cannot be read as written: {damage}. The date can be viewed; \
-             nothing is written to it."
+            "A file of this date cannot be read ({damage}). The date can be viewed, but no \
+             changes to it can be saved."
         )
     })
 }
@@ -26,7 +26,7 @@ mod tests {
         };
         let day = date_problem(Some(&damage("day.toml", None))).unwrap();
         assert!(
-            day.contains("cannot be read as written: day.toml: it was changed outside the app."),
+            day.contains("cannot be read (day.toml: it was changed outside the app)."),
             "{day}"
         );
         let csv = date_problem(Some(&damage("pages.csv", Some(3)))).unwrap();

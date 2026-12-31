@@ -346,9 +346,11 @@ impl AppState {
     /// holds neither the draft nor the data folder meanwhile, so the window's other commands go on.
     pub(crate) fn with_worker<R>(&self, f: impl FnOnce(&PdfWorker) -> R) -> Result<R, String> {
         let guard = self.worker.lock().unwrap();
-        let worker = guard
-            .as_ref()
-            .ok_or_else(|| "The PDF library is not available.".to_string())?;
+        let worker = guard.as_ref().ok_or_else(|| {
+            "PDFs cannot be read: pdfium.dll could not be loaded. Unpack the app again, with \
+             pdfium.dll in the same folder."
+                .to_string()
+        })?;
         Ok(f(worker))
     }
 

@@ -41,7 +41,7 @@ another rule or untick a group; every other change is made to the rule itself, o
   orders, and leaves it out at 0. Last, under the groups: the **Problems ignored** and **Warnings** cards of
   the read ([New batch › After the read](new-batch.md#after-the-read)), without **Fix**, the repeated
   copies left out a row of Warnings opening their table; then the dates before, *Saved on the 7 dates before: not checked* (no **Check**
-  here), *none*, or *2 orders saved on the 7 dates before ▸* with the files that hold them, opening their table
+  here), *none*, or *2 orders also saved on the 7 dates before ▸* with the files that hold them, opening their table
   ([Check](duplicates.md#check-the-dates-before)). A fold's **▸** turns to **▾** while it is open. The foot
   with **Save batch** stays in view at the window's bottom while a long plan scrolls.
 - **Reminders**, on top of the groups, only when the batch holds the order of one

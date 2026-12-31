@@ -16,6 +16,7 @@ import { batchView, dayOverview, groupPdf } from "./fixtures.ts";
 const { default: DayScreen } = await import("../src/lib/DayScreen.svelte");
 const { texts } = await import("../src/texts.ts");
 const { access } = await import("../src/lib/readOnly.svelte.ts");
+const { startTexts } = await import("../src/startTexts.ts");
 
 const words = texts.day;
 
@@ -311,6 +312,28 @@ test("read-only: no New batch, no Amend or Revert, the Printed tick is off, and 
   cleanup();
   draw({ day: "2026-10-06", overview: dayOverview([batchView(1)]) });
   assert.equal(screen.queryByRole("switch"), null, "a past date: nothing to switch off");
+});
+
+test("read-only mode, or a date read only until the app starts again, greys the Printed tick and the Open of a PDF not in the folder, and says why", () => {
+  const reminders = [{ order_id: "580000000000000001", first_page: 5, last_page: 5, notes: "Black, not pink." }];
+  const pdfs = [groupPdf("SN"), groupPdf("JX", { problem: "gone", reminders })];
+  // Read-only mode on today, and Read only of the date's files on a past date, whose switch is not shown.
+  const cases = [
+    ["2026-10-07", true, startTexts.dayLine, words.goneReadOnlyMode],
+    ["2026-10-06", false, words.dateReadOnly, words.goneReadOnly],
+  ];
+  for (const [day, readOnly, tickTitle, openTitle] of cases) {
+    access.readOnly = readOnly;
+    access.date = !readOnly;
+    draw({ day, overview: dayOverview([batchView(1, { pdfs })]) });
+    const ticks = ["1-SN.pdf", "1-JX.pdf"].map((file) => screen.getByRole("checkbox", { name: words.printedLabel(file) }));
+    assert.deepEqual(ticks.map((tick) => [tick.disabled, tick.title]), ticks.map(() => [true, tickTitle]), day);
+    const open = screen.getByTitle(openTitle);
+    assert.deepEqual([open.textContent, open.disabled, open.classList.contains("muted")], [words.open, true, false], day);
+    assert.equal(screen.queryByRole("button", { name: words.print }), null, day);
+    assert.equal(screen.getByText("page 5").tagName, "SPAN", "no link that would make the PDF again");
+    cleanup();
+  }
 });
 
 test("an archived date offers no New batch and says it is archived", () => {

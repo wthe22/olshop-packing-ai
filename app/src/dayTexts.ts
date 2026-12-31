@@ -10,7 +10,7 @@ import type { PageReason } from "./lib/api/read";
 // Why pages are in no copy, beside them on a Day card, each said plainly.
 const pageReasons: Record<PageReason, string> = {
   packing_list: "Packing list, not a label",
-  not_a_label: "Not a label or part of one",
+  not_a_label: "Not part of a label",
   no_order_id: "No Order ID read",
   other_order: "Another order's page",
 };
@@ -31,10 +31,14 @@ export const dayTexts = {
   nothing: "Nothing saved on this date yet.",
   newBatch: "+ New batch",
   // A past date opens read only (`texts.day.readOnly` beside its switch): with the switch off its line
-  // says so, and what is greyed says why.
+  // says so, and what is greyed says why. A date read only until the app starts again (**Read only** on
+  // its files' card), or in read-only mode, has no switch: what is greyed says that instead.
   editMode: "Edit mode: read only is off",
-  lockedTitle: "Read only is on: its switch is at the bottom of the page",
-  goneLocked: "This PDF is not in the folder. Turn off Read only to create it again",
+  lockedTitle: "Read only is on. To turn it off, use the switch at the bottom of the page",
+  goneLocked: "This PDF is not in the data folder. To create it again, turn off Read only with the switch at the bottom of the page",
+  dateReadOnly: "This date is read only until the app starts again",
+  goneReadOnly: "This PDF is not in the data folder. It cannot be created again while this date is read only",
+  goneReadOnlyMode: "This PDF is not in the data folder and cannot be created again in Read-only",
   // *New batch* on a date ahead of today is muted, and asks before the batch starts.
   newBatchNotToday: "A new batch will be saved into this date, not today",
   askNotToday: (day: string, today: string): Question => ({
@@ -44,10 +48,10 @@ export const dayTexts = {
     warning: true,
     ok: "Add",
   }),
-  // A batch card's title, "Batch 2", and what follows it, "saved 09:12 · 2 files · 129 orders".
+  // A batch card's title, "Batch 2", and what follows it, "saved 09:12 · 2 input PDFs · 129 orders".
   batch: (n: number) => `Batch ${n}`,
   batchFacts: (time: string, files: number, orders: number) =>
-    `saved ${time} · ${count(files, "file", "files")} · ${count(orders, "order", "orders")}`,
+    `saved ${time} · ${count(files, "input PDF", "input PDFs")} · ${count(orders, "order", "orders")}`,
   // How many accounts the batch's orders are of: "3 accounts".
   batchAccounts: (n: number) => count(n, "account", "accounts"),
   open: "Open",
@@ -84,7 +88,7 @@ export const dayTexts = {
   // An output PDF not in the folder: the tooltip of its greyed **Print** and **Open**, which make it
   // again; the mark, and its tooltip, when an input PDF it is made from is gone too; and the mark on
   // a date whose PDFs were deleted.
-  notInFolder: "This PDF is not in the folder, so it will be created again",
+  notInFolder: "This PDF is not in the data folder, so it will be created again",
   missing: "⚠ missing",
   missingTitle: "This PDF cannot be created again because one of its input PDFs is missing.",
   deleted: "PDF deleted",

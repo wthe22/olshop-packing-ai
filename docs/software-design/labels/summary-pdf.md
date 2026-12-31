@@ -26,7 +26,7 @@ Summary · All accounts · 2026-10-07 · batch 2                                
 ▓ Inputs                                                                                      ▓
   labels_1.pdf · Toko Alfa                                   130 pages            3f1c0a9be2d4
       128 orders · 2 pages left out · 1 warning
-      Warning: Courier unknown for JY0000001234. It is sorted normally; only a filter on …
+      Warning: Courier unknown for JY0000001234. It is sorted as usual, but a filter on …
   ─────────────────────────────────────────────────────────────────────────────────────────────
   130 pages read = 128 written + 2 left out (2 repeats)
 ```

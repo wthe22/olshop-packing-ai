@@ -62,13 +62,32 @@ impl DataLock {
     }
 }
 
-/// What `.lock-holder` says, or a plain name while it is being written.
+/// What `.lock-holder` says, as the message shows it, or a plain name while it is being written.
 fn holder(data_dir: &Path) -> String {
     fs::read_to_string(data_dir.join(LOCK_HOLDER))
         .map(|text| text.trim().to_string())
         .ok()
         .filter(|text| !text.is_empty())
-        .unwrap_or_else(|| "another copy of the app".to_string())
+        .map_or_else(
+            || "another copy of the app".to_string(),
+            |text| shown(&text),
+        )
+}
+
+/// `PC-2, process 4242, since 2026-10-07T10:42:13+07:00` as `PC-2, since 10:42`; a holder of
+/// another shape as it is.
+fn shown(holder: &str) -> String {
+    let short = holder
+        .split_once(", process ")
+        .and_then(|(computer, rest)| {
+            let (_, since) = rest.split_once(", since ")?;
+            let since = Datetime::parse(since).ok()?;
+            Some(format!(
+                "{computer}, since {}",
+                since.zoned().strftime("%H:%M")
+            ))
+        });
+    short.unwrap_or_else(|| holder.to_string())
 }
 
 /// `<computer>, process <pid>, since <time>`.
@@ -79,4 +98,35 @@ fn holder_text() -> String {
         std::process::id(),
         Datetime::now()
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_holder_shows_its_computer_and_time_of_day() {
+        let cases = [
+            (
+                "PC-2, process 4242, since 2026-10-07T10:42:13+07:00",
+                "PC-2, since 10:42",
+            ),
+            (
+                "PC-2, process 4242, since yesterday",
+                "PC-2, process 4242, since yesterday",
+            ),
+            ("PC-2", "PC-2"),
+        ];
+        for (written, wanted) in cases {
+            assert_eq!(shown(written), wanted, "{written}");
+        }
+        let held = StoreError::LockHeld {
+            holder: shown(cases[0].0),
+        };
+        assert_eq!(
+            held.to_string(),
+            "Another copy of the app (PC-2, since 10:42) is still saving to the data folder, so \
+             nothing was changed. Try again in a moment."
+        );
+    }
 }

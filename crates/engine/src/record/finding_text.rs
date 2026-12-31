@@ -26,14 +26,14 @@ pub fn finding_text(kind: &str, named: &Named<'_>) -> String {
         }
         "unknown_logo" => format!("Unknown logo on the label of {label}."),
         "unknown_courier" => format!(
-            "Courier unknown for {label}. It is sorted normally; only a filter on courier cannot \
-             see it."
+            "Courier unknown for {label}. It is sorted as usual, but a filter on courier will not \
+             find it."
         ),
         "courier_conflict" => format!("The courier clues of {label} name different couriers."),
         "no_order_id" => format!("No Order ID read for {label}."),
         "no_tracking_id" => format!(
-            "No tracking ID read for order {}. Its label is saved as usual; only a filter on \
-             tracking_id cannot see it.",
+            "No tracking ID read for order {}. Its label is saved as usual, but a filter on \
+             tracking ID will not find it.",
             named.order_id
         ),
         "no_packing_slip" => format!("No packing list for {label}: its items are not known."),
@@ -43,19 +43,19 @@ pub fn finding_text(kind: &str, named: &Named<'_>) -> String {
             format!("No ship-by date read for {label}: see Parse rules, Ship by.")
         }
         "unknown_page" => format!(
-            "Page {} is no label and is kept with {label}. If it is the shop's packing list, add its \
-             heading in Parse rules, Packing list, to leave it out.",
+            "Page {} is not a label and is kept with {label}. If it is the shop's packing list, add \
+             its heading in Parse rules, Packing list, to leave it out.",
             named.page.unwrap_or_default()
         ),
         "packing_list" => format!("{label}: the page reads as a packing list now."),
-        "not_a_label" => format!("{label}: the page reads as no label now."),
+        "not_a_label" => format!("{label}: the page no longer reads as a label."),
         "other_order" => format!("{label}: the page reads as another order now."),
-        "missing" => format!("{label}: a page the record writes is not there."),
+        "missing" => format!("{label}: a page that was saved is missing."),
         "doubled" => format!("{label}: a page is there more than once."),
         "order_id_twice" => format!("{label}: an Order ID is saved twice."),
-        "no_input" => format!("{label}: the input is missing or not as saved."),
+        "no_input" => format!("{label}: missing, or changed since it was saved."),
         "split_over_files" => {
-            format!("{label}: a page is in another group PDF than the record puts it.")
+            format!("{label}: it holds a page that was saved in another group PDF.")
         }
         "other_order_of_pages" => {
             format!("{label}: every page is there, but not in the printing order.")

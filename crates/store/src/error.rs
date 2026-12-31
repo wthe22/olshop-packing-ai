@@ -65,15 +65,18 @@ impl StoreError {
 impl fmt::Display for StoreError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            StoreError::Io { path, error } => write!(f, "Cannot use {}: {error}.", path.display()),
+            StoreError::Io { path, error } => {
+                write!(f, "Cannot use {}: {}.", path.display(), sentence(error))
+            }
             StoreError::Damaged(damage) => write!(f, "The date's files are damaged: {damage}"),
             StoreError::Rejected(reason) => write!(f, "Nothing was saved: {reason}."),
             StoreError::FilesChanged => f.write_str(
-                "A file of this date is missing: nothing can be saved to it until the file is back.",
+                "Nothing was saved: a file of this date is missing. Put it back, then try again.",
             ),
             StoreError::LockHeld { holder } => write!(
                 f,
-                "Another copy of the app is still saving to the data folder ({holder}). Try again in a moment."
+                "Another copy of the app ({holder}) is still saving to the data folder, so nothing \
+                 was changed. Try again in a moment."
             ),
             StoreError::DateChanged { path } => write!(
                 f,
@@ -81,26 +84,65 @@ impl fmt::Display for StoreError {
                 path.display()
             ),
             StoreError::InputChanged { path } => {
-                write!(f, "{} changed while it was copied. Try again.", path.display())
+                write!(
+                    f,
+                    "{} changed while it was copied. Try again.",
+                    path.display()
+                )
             }
 
             StoreError::FileInUse { path } => {
-                write!(f, "{} is open in another program. Close it and try again.", path.display())
+                write!(
+                    f,
+                    "{} is open in another program. Close it and try again.",
+                    path.display()
+                )
             }
             StoreError::NotArchivable(reason) => write!(f, "Nothing was deleted: {reason}."),
             StoreError::Unfinished { date, .. } => write!(
                 f,
-                "The last operation on {date} did not finish. View that operation first."
+                "The last operation on {} did not finish. Complete it first.",
+                date.strftime("%a, %-d %b %Y")
             ),
             StoreError::AppToml(error) => error.fmt(f),
             StoreError::Reminders(error) => {
-                write!(
-                    f,
-                    "The date is saved, but its reminders were not marked found: {error}"
-                )
+                write!(f, "Saved, but Reminders could not be updated. {error}")
             }
         }
     }
 }
 
 impl std::error::Error for StoreError {}
+
+/// Windows' sentence of an I/O error without its " (os error 5)" and its last full stop, so it ends
+/// a sentence of ours: "Access is denied".
+fn sentence(error: &std::io::Error) -> String {
+    let text = error.to_string();
+    let code = error
+        .raw_os_error()
+        .map(|code| format!(" (os error {code})"));
+    let text = code
+        .and_then(|code| text.strip_suffix(code.as_str()))
+        .unwrap_or(&text);
+    text.strip_suffix('.').unwrap_or(text).to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_io_error_ends_in_windows_sentence_without_its_number() {
+        let day_toml = Path::new(r"D:\packing-data\2026\2026-10\2026-10-07\day.toml");
+        let denied = StoreError::io(day_toml, std::io::Error::from_raw_os_error(5));
+        assert_eq!(
+            denied.to_string(),
+            r"Cannot use D:\packing-data\2026\2026-10\2026-10-07\day.toml: Access is denied."
+        );
+        let ours = StoreError::io(day_toml, std::io::Error::other("the file ends early"));
+        assert!(
+            ours.to_string().ends_with("day.toml: the file ends early."),
+            "{ours}"
+        );
+    }
+}

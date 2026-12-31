@@ -8,13 +8,13 @@ The start screen: what has been saved on the open date, for every account, and t
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Wed, 7 Oct (today) (2 batches) (729 orders)      [Day summary] [Reprint] [+ New batch] │
 │                                                                                        │
-│  ┌ Batch 2  saved 09:12 · 2 files · 129 orders · 2 accounts ─────── [Amend] [Revert] ┐ │
+│  ┌ Batch 2  saved 09:12 · 2 input PDFs · 129 orders · 2 accounts ── [Amend] [Revert] ┐ │
 │  │  2-A  Sepatu              88 orders    3 contents              [✓] [Print] [Open] │ │
 │  │    🔔 580000000000000001  page 12   Buyer wants black, not pink.                  │ │
 │  │  2-Z  Lainnya             41 orders   12 contents Sent 09:14 ✕ [ ] [Print] [Open] │ │
 │  │  [Summary]  2 errors, saved anyway ▸  1 warning ▸                  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
-│  ┌ Batch 1  saved 07:40 · 3 files · 600 orders · 1 account ──────────────────────────┐ │
+│  ┌ Batch 1  saved 07:40 · 3 input PDFs · 600 orders · 1 account ─────────────────────┐ │
 │  │  1-A  Sepatu             172 orders    4 contents              [ ] [Print] [Open] │ │
 │  │  1-B  Spion & Knalpot     35 orders    4 contents              [ ]      ⚠ missing │ │
 │  │  1-Z  Lainnya            393 orders   38 contents              [ ] [Print] [Open] │ │
@@ -28,7 +28,7 @@ The start screen: what has been saved on the open date, for every account, and t
   *yesterday* or *2 days ago* in grey (*tomorrow*, *in 2 days* for a date after); the title bar does not repeat it
   (R-UI-37). Its batches and orders stand beside it as pills.
   The title and the bar's buttons stay in view while the batches scroll, as on New batch, Sort and Summary.
-- Newest batch on top, each a card whose shaded head is *Batch 2* in bold and its save time, files and orders,
+- Newest batch on top, each a card whose shaded head is *Batch 2* in bold and its save time, input PDFs and orders,
   then how many accounts its orders are of (*2 accounts*). Each group PDF: `<batch>-<code>`, the group's name,
   its orders in bold and its order contents (*88 orders*, *3 contents*); its pages stand on
   [Reprint](reprint.md), where they are needed; the code is a chip in the logo's blue. Each count is a column
@@ -44,7 +44,8 @@ The start screen: what has been saved on the open date, for every account, and t
 - **The printed tick** beside each group PDF, as large as **Open**, is the second check: the labels came out
   and the group is done. It can be ticked with or without *Sent* (a small amend whose labels were all
   printed already is ticked at once); while ticked, *Sent* is not shown. It carries no word; its tooltip says
-  what a press does, *Mark as done*, or *Mark as not done* on a ticked one. It is the group's `is_printed`.
+  what a press does, *Mark as done*, or *Mark as not done* on a ticked one; while it is off, why. It is the
+  group's `is_printed`.
 - Both marks are saved at once in `day.toml`
   ([05 After the save](../workflow/05-after-save.md#16-print-sent-and-printed)), so they survive a restart.
   They are notes only: nothing is enforced or blocked. A batch written again by an **Amend** starts with
@@ -66,7 +67,7 @@ The start screen: what has been saved on the open date, for every account, and t
   Order ID, the page or pages of its label in the PDF (*page 5*, *pages 5–6*), and the notes, when the
   reminder is for this date ([Reminders](reminders.md)). The page
   opens the PDF there in the viewer, made again first when it is not in the folder; it is plain text when
-  the row has no **Open**.
+  the row has no **Open**, or its **Open** is off.
 - **Amend** and **Revert** appear only on the newest batch ([05 After the save](../workflow/05-after-save.md)):
   - Revert asks: "Revert batch 2?" — "Input PDFs will be deleted from the data folder. Save a copy?" [Save] [Discard] [Cancel]. **Save** opens the Windows folder picker, titled *Choose where to keep the input PDFs of batch
     2*; closing it reverts nothing. Saved, the green line reads *Batch 2 reverted. Its input PDFs are in
@@ -80,7 +81,7 @@ The start screen: what has been saved on the open date, for every account, and t
   | The output PDF | The row shows |
   |---|---|
   | is in the folder | **Print** and **Open** as usual |
-  | is gone, every input PDF it is made from is there | **Print** and **Open** greyed; pressing makes it again (tooltip *This PDF is not in the folder, so it will be created again*). On a past date that is read only they are off (*… turn Read only off to make it again.*) |
+  | is gone, every input PDF it is made from is there | **Print** and **Open** greyed; pressing makes it again (tooltip *This PDF is not in the data folder, so it will be created again*). On a past date that is read only they are off (*This PDF is not in the data folder. To create it again, turn off Read only with the switch at the bottom of the page*); on a date read only until the app starts again **Open** is off (*This PDF is not in the data folder. It cannot be created again while this date is read only*), and in read-only mode too (*This PDF is not in the data folder and cannot be created again in Read-only*) |
   | is gone, an input PDF it is made from is gone or changed (the date still has other inputs) | *⚠ missing*, no button |
   | is gone, the date holds no input PDF (cleaned up) | *PDF deleted*, no button |
 
@@ -96,8 +97,8 @@ The start screen: what has been saved on the open date, for every account, and t
   appears when copies or pages were left out. It opens the table New batch and the Sort screen show,
   *Order* · *Left out* · *Copy kept* (*labels_1.pdf p. 4*, *batch 1's copy*, or *none*), a long file name cut
   in the middle and whole on hover, the pages in a narrow column of their own, the rows by Order ID; then the
-  pages in no copy, *Pages* · *Why* (*No Order ID read*, *Packing list, not a label*, *Not a label or part of
-  one*, *Another order's page*), to print by hand from the input PDF
+  pages in no copy, *Pages* · *Why* (*No Order ID read*, *Packing list, not a label*, *Not part of a label*,
+  *Another order's page*), to print by hand from the input PDF
   ([D-APP-59](../decisions/app.md)). Open lists stand one group's gap apart.
 - **`<n>` errors, saved anyway ▸**, in red, appears on a batch saved anyway and lists the verifier's
   errors; its warnings are under **`<n>` warnings ▸**. They stay until the batch is reverted or amended.
@@ -109,7 +110,8 @@ The start screen: what has been saved on the open date, for every account, and t
   [day summary](../labels/day-summary.md) where the owner chooses. It is off while the date has no batch.
 - **Check**, on the line under the cards, *Saved on the 7 dates before: not checked*, looks for every
   order the date saved on the 7 dates before and folds what it finds into that line, as the New batch list
-  does: *31 orders saved on the 7 dates before ▸ ⚠ 12 the same on every date · 19 differ on some date*, an
+  does: *31 orders also saved on the 7 dates before ▸ ⚠ 12 with the same label on every date · 19 differ on
+  some date*, an
   order counted once, closed at first. It opens a table
   of them, each with the date's input PDF and pages that hold it
   ([Check](duplicates.md#check-the-dates-before)); or the line says *none*. It only warns, stands
@@ -125,14 +127,15 @@ The start screen: what has been saved on the open date, for every account, and t
     ([D-APP-68](../decisions/date-files.md)): it is read as it is, every write goes ahead, and the next
     change writes it again, so the card goes. **Read only** shows what is there, hides every write of the
     date and refuses it until the app starts again; its tooltip says so. Once Read only, the card's foot
-    is the line *Read only until the app starts again: nothing of this date is saved.* Read-only mode
+    is the line *Read only until the app starts again: no changes to this date can be saved.* Read-only mode
     does not offer it.
   - `pages.csv`, `order-contents.csv` or `problems.toml` missing: the card's foot is *Nothing of this date
     can be saved until the missing file is back.*, with no button, and every change of the date is refused
     ([D-APP-71](../decisions/date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed)).
     The batches show without their pages.
   - A file that is not UTF-8 text or does not agree with the others is damage, named.
-- A file of the date that cannot be read as written is a line of its own above the batches. The inputs
+- A file of the date that cannot be read is a line of its own above the batches: *A file of this date
+  cannot be read (day.toml: …). The date can be viewed, but no changes to it can be saved.* The inputs
   that are missing or changed are a fold of their batch's foot (above).
 - A data folder that also holds data of an older version shows one line: *This folder also holds data of
   an older version, v0.4 (`Toko Contoh\`, …). It is not read.* [Open folder]
@@ -146,11 +149,14 @@ The start screen: what has been saved on the open date, for every account, and t
 - **A past date opens read only.** A switch, **Read only**, is the last thing of the page: at the window's foot
   when the date is short, after the last card when it is long, so it is not switched off in passing. While it
   is on, **+ New batch**, **Amend**, **Revert**, the **Printed** ticks and *Sent*'s ✕ are off (tooltip *Read
-  only is on: its switch is at the bottom of the page*), and a PDF that is not in the folder is not made again; its **Print** and **Open** are off, and
+  only is on. To turn it off, use the switch at the bottom of the page*), and a PDF that is not in the folder is not made again; its **Print** and **Open** are off, and
   [Reprint](reprint.md) does not list it. **Open**, **Print** (which then notes no *Sent*), **Reprint**, the
   summaries and **Check** work. Off, the line reads *⚠ Edit mode: read only is off* in amber. Opening a date
   again switches it on; nothing is stored. A date left open past midnight is a past date from then on. A date
-  that is read only for another reason (read-only mode, the files card) has no switch.
+  that is read only for another reason (read-only mode, the files card) has no switch: its **Printed** ticks
+  are off with the tooltip *This date is read only until the app starts again* (in read-only mode the
+  mode's line, *Read-only: the data can be viewed but not changed.*), and a PDF that is not in the
+  folder is not made again (the table above).
 - **+ New batch** saves into the open date. On a past date it waits for the switch, and then asks nothing. On
   a date ahead of today it is muted (its tooltip says why) and asks first, as a
   [warning](README.md#questions-waits-and-how-things-are-written): "⚠ Are you sure? Wed, 7 Oct 2026 is not

@@ -107,7 +107,8 @@ between its rows. The title bar and the panel are the darkest layer (in the ligh
   ([D-UI-26](../decisions/ui-screens.md)).
 - **A tooltip** is a label, worded as a button is. On an icon, a mark or a tick box with no word it says what a
   press does (*Mark as done*, *Remove from the list*); on a greyed control, why it is off and what to do (*Read
-  only is on: its switch is at the bottom of the page*); a button whose own word says it has none. It never
+  only is on. To turn it off, use the switch at the bottom of the page*); a button whose own word says it has
+  none, nor a switch, whose state stands in words beside it. It never
   says the file, the date, the page or the count under the pointer (not *Print 1-A Sepatu.pdf*, not *Delete page
   33*, not *Open Wed, 7 Oct 2026*): where the action alone is not clear, *this page*, *this date*, *this PDF*.
   The one name in a tooltip is the whole of a name cut short with *…*.

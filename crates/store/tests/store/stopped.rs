@@ -61,7 +61,7 @@ fn after_the_switch_a_save_with_findings_keeps_them() {
             order_id: None,
             group: Some("A".to_string()),
             answer: None,
-            text: "Group PDF A: a page the record writes is not there.".to_string(),
+            text: "Group PDF A: a page that was saved is missing.".to_string(),
         };
         let next = amend_noting(&folder, stop, vec![finding]);
         finish_unfinished(folder.data_dir(), &left(&folder).name).unwrap();

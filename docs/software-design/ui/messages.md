@@ -38,7 +38,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Warning | Orders already saved on this date, the same label | *`<n>` orders saved in batch `<b>`, left out* |
 | Warning | Two files with the same orders | *All `<n>` orders repeated: the copies in file `<f>` left out* |
 | Refused | **Save batch** of a batch with no order left | **No order is left to save.** |
-| Warning | **Check** found the batch's orders on the 7 dates before | **`<n>` orders saved on the 7 dates before ▸**, an order counted once, closed at first, then *⚠ `<s>` the same on every date · `<d>` differ on some date* (after *each on Fri 11 to Thu 17 Dec* when every order has the same dates), then on New batch and Sort the files that hold them; it opens a table, one row an order: *Order* (⚠ on a true repeat), *File*, *Pages*, *Saved on* (*Sat 12, Tue 15, Wed 16 Dec*, *Fri 11 to Thu 17 Dec*; gone when the line says the dates), *Label* (*Same* / *Tracking ID differs on Thu 17 Dec* / *Courier differs* / …) |
+| Warning | **Check** found the batch's orders on the 7 dates before | **`<n>` orders also saved on the 7 dates before ▸**, an order counted once, closed at first, then *⚠ `<s>` with the same label on every date · `<d>` differ on some date* (*1 differs*) (after *each on Fri 11 to Thu 17 Dec* when every order has the same dates), then on New batch and Sort the files that hold them; it opens a table, one row an order: *Order* (⚠ on a true repeat), *File*, *Pages*, *Saved on* (*Sat 12, Tue 15, Wed 16 Dec*, *Fri 11 to Thu 17 Dec*; gone when the line says the dates), *Label* (*Same* / *Tracking ID differs on Thu 17 Dec* / *Courier differs* / …) |
 | Refused | The open batch changed while **Check** ran | **The batch changed while it was checked. Check again.** |
 | Refused | A shop name another account lists, or an account name taken | Under the field: **`<name>` is already a shop of `<account>`.** / **There is already an account `<name>`.** |
 | Refused | A value typed that is empty or holds other than letters, digits and `-` | Under the box, and nothing is used |
@@ -49,14 +49,14 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Kind | When | Message |
 |---|---|---|
 | Stop | A file to replace or delete is open in another program | **`<file>` is open in another program.** Close it and try again. Nothing was changed. |
-| Stop | Disk full or folder not writable | **Cannot use `<file>`:** `<reason>`. Nothing was saved. |
+| Stop | Disk full or folder not writable | **Cannot use `<file>`:** `<reason>`, Windows' sentence without its error number (*Cannot use D:\…\day.toml: Access is denied.*) |
 | Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel**. An output written again has no *anyway*: **`<file>` is not in the data folder and could not be created again: the new file did not pass the check.** `<findings>` |
 | Stop | The pages copied for a [reprint](reprint.md) are not the group PDF's | **The pages to print did not match `<file>`.** Nothing was printed. |
-| Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it, then resume the operation. The [card](start.md#a-change-that-did-not-finish) opens at once. |
-| Note | Saved, but the [reminders](reminders.md) could not be marked found | **The date is saved, but its reminders were not marked found:** `<reason>`. |
+| Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it, then complete the operation. The [card](start.md#a-change-that-did-not-finish) opens at once. |
+| Note | Saved, but the [reminders](reminders.md) could not be marked found | **Saved, but Reminders could not be updated.** `<reason>` |
 | Stop | An input an amend or a missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |
-| Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of the app is still saving to the data folder** (`<computer>`, process `<pid>`, since `<time>`). Try again in a moment. |
-| Stop | A change of the date did not finish and waits for an answer | **The last operation on `<date>` did not finish.** View that operation first. |
+| Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of the app** (`<computer>`, since `<10:42>`) **is still saving to the data folder, so nothing was changed.** Try again in a moment. |
+| Stop | A change of the date did not finish and waits for an answer | **The last operation on `<Wed, 30 Dec 2026>` did not finish.** Complete it first. Its [card](start.md#a-change-that-did-not-finish) opens at once. |
 | Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Nothing was saved: another copy of the app changed this date.** Read the labels again. |
 | Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Another copy of the app changed this date:** batch `<b>` is no longer the newest. |
 
@@ -67,7 +67,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 |---|---|---|
 | Stop | `parser.toml`, `config.toml` or `app.toml` does not parse, or the data folder cannot be written | The [Start](start.md#a-data-folder-that-does-not-open) card: **The data folder cannot be opened**, the reason (`<file, line, col: message>`), and **Open in Read-only**. |
 | Stop | A sort rule's filter has an error | **Sort rule `<name>` has an error:** `<line, col: message>`. The Sort rules screen opens on it. |
-| Damage | A file of a date is damaged, or names another date or an older schema, or the date's files do not agree | **`<date>` cannot be changed:** line `<n>` of `<file>` `<is damaged / names another date / is of schema x.y / names an input the other files lack>`. It can be viewed; nothing is written to it. |
+| Damage | A file of a date is damaged, or names another date or an older schema, or the date's files do not agree | **A file of this date cannot be read** (`<file>`, line `<n>`: `<is damaged / names another date / is of schema x.y / names an input the other files lack>`). The date can be viewed, but no changes to it can be saved. |
 | Changed | A file of the date changed outside the program or missing | The files card of the [Day screen](day.md): a warning, or, for `pages.csv`, `order-contents.csv` or `problems.toml` missing, *Nothing of this date can be saved until the missing file is back.* |
 | Newer | A file of a date is of a newer major schema | **This date was saved by a newer Packing (v`<app>`, schema `<x.y>`); this copy reads `<4.x>`. Update this copy to work on it.** Nothing of it is shown or written. |
 | Note | A date's files hold a key or column a newer copy wrote, or a file of a newer Y | Muted on the Day screen: *This date holds data of a newer version (v`<app>`) that this copy does not know. Update this copy to work on it.* The date opens for viewing only. |
@@ -77,7 +77,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Refused | The [Reminders](reminders.md) page, *Delete output PDFs* in Settings and the cleanup at start, when `app.toml` is of a newer major | **`app.toml`: schema `<x.y>` is of a newer format: this copy reads `<1.x>`. Update this copy.** Everything else works; the Sort and Day screens show no reminder. |
 | Refused | An edit of `config.toml` of 1.x, before the start's **Migrate** | **config.toml is of format 1.0: the app migrates it when it starts.** |
 | Warning | An input of a live batch is missing, or changed since it was saved | In the batch card's foot on the Day screen, folded: **`<n>` input PDFs missing or changed ▸** (or *missing*, *changed*); it opens *Missing: an amend cannot use them* and the file names, *Changed since saved: used as they are* and the file names ([D-APP-68](../decisions/date-files.md)) |
-| Warning | An output is gone and an input PDF it is made from is gone | On its row: **⚠ missing**, no button. When every input PDF it is made from is there, **Print** and **Open** are greyed and make it again (tooltip *This PDF is not in the folder, so it will be created again*). |
+| Warning | An output is gone and an input PDF it is made from is gone | On its row: **⚠ missing**, no button. When every input PDF it is made from is there, **Print** and **Open** are greyed and make it again (tooltip *This PDF is not in the data folder, so it will be created again*). |
 | Note | The date holds no input PDF (Cleanup) | On each output PDF row of the Day screen: *PDF deleted*, no button. On the Cleanup page: *All PDFs deleted* or *Output PDFs deleted*. |
 | Note | Data of v0.1 or v0.4 in the data folder | **This folder also holds data of an older version, `<v0.1 / v0.4>` (`<labels\ / Toko Contoh\, …>`). It is not read.** [Open folder] |
 

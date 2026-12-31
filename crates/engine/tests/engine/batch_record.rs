@@ -139,7 +139,7 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
     assert!(
         findings[5]
             .text
-            .starts_with("Page 6 is no label and is kept with")
+            .starts_with("Page 6 is not a label and is kept with")
     );
 }
 

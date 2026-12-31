@@ -10,7 +10,7 @@
     beside,
     children,
   }: {
-    // The count, then what it counts: "3 orders saved on the 7 dates before".
+    // The count, then what it counts: "3 orders also saved on the 7 dates before".
     label: string;
     beside?: Snippet;
     children: Snippet;

@@ -10,7 +10,7 @@ const DIFFERS: Record<Difference, string> = {
   courier: "the courier",
   line_count: "the item lines",
   page_count: "the page count",
-  pages: "the pages",
+  pages: "the page content",
 };
 
 // The same, as a table's cell under *Label*.
@@ -19,7 +19,7 @@ const CELLS: Record<Difference, string> = {
   courier: "Courier differs",
   line_count: "Item lines differ",
   page_count: "Page count differs",
-  pages: "Pages differ",
+  pages: "Page content differs",
 };
 
 export const repeatsTexts = {
@@ -51,12 +51,12 @@ export const repeatsTexts = {
   check: "Check",
   // The found orders folded into one line, on New batch, the Day screen and the Plan screen, an order
   // counted once however many dates saved it.
-  earlierFound: (orders: number) => `${count(orders, "order", "orders")} saved on the 7 dates before`,
+  earlierFound: (orders: number) => `${count(orders, "order", "orders")} also saved on the 7 dates before`,
   // Its count of the orders whose every saved label is the same as this batch's (true repeats, which
   // risk shipping twice) and of the rest; the dates, once, when every order has the same; the table it
   // opens, its columns, and an order's label: the same, or what differs and on which dates.
-  earlierAllSame: (orders: number) => `${orders} the same on every date`,
-  earlierSomeDiffer: (orders: number) => `${orders} differ on some date`,
+  earlierAllSame: (orders: number) => `${orders} with the same label on every date`,
+  earlierSomeDiffer: (orders: number) => `${orders} ${orders === 1 ? "differs" : "differ"} on some date`,
   earlierEach: (dates: string) => `each on ${dates}`,
   earlierColumns: { order: "Order", file: "File", pages: "Pages", savedOn: "Saved on", label: "Label" },
   earlierSame: "Same",

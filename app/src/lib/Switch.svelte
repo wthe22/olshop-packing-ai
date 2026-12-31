@@ -13,7 +13,7 @@
     on: boolean;
     // What it switches, for a screen reader.
     label: string;
-    // The tooltip; the label when none.
+    // The tooltip, only when given: every switch has its state in words beside it.
     title?: string;
     disabled?: boolean;
     neutral?: boolean;
@@ -28,7 +28,7 @@
   role="switch"
   aria-checked={on}
   aria-label={label}
-  title={title || label}
+  {title}
   {disabled}
   onclick={onToggle}><span class="knob"></span></button
 >

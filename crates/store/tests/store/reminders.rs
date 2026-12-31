@@ -221,9 +221,7 @@ fn a_file_that_does_not_read_is_told_after_the_save_and_never_written_over() {
         let told: Vec<String> = after.iter().map(ToString::to_string).collect();
         assert_eq!(told.len(), 1, "{told:?}");
         assert!(
-            told[0].starts_with(
-                "The date is saved, but its reminders were not marked found: app.toml, line "
-            ),
+            told[0].starts_with("Saved, but Reminders could not be updated. app.toml, line "),
             "{told:?}"
         );
         assert_eq!(read(&folder).day(), &next, "the batch is saved");

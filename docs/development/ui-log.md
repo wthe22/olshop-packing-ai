@@ -28,6 +28,7 @@ a review. **Why a look was needed:**
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 19 | job, hard data, looks | **Failure (19 looks).** Looks 12 to 19, 2026-12-31: the list gone through page by page, **Mark as done**, the tooltips, the texts no picture showed, the keys ← and →; for alpha.12, not built. Before: Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
+| [Every screen's texts](#every-screens-texts) | 0.13 | 0 | words | Day, 2026-12-31: every text read by the text-reviewer, the changes read by a fresh one; for alpha.12, not built; the other screens follow |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
@@ -661,6 +662,35 @@ think all of them are fine. just start a new session to fix them"*; and a wish: 
   the reason on the grey **Reprint**, *not in the folder* on its rows, *in no output* in the check's findings.
 - The keys tried in the tests: a page each way, none past either end, none in each box or with Shift, none under a
   question or another screen. Not tried in the running program.
+
+## Every screen's texts
+
+The owner, 2026-12-31, on Reprint's nine faults: *"for the fix i think all of them are fine. just start a new session
+to fix them"*. The task: the same review for every screen, each text read by the text-reviewer, the changes by a
+fresh one.
+
+**Day.**
+
+Changed, the agent's:
+
+- What is greyed says why and what to do: on a past date, in read-only mode, and on a date read only until the app
+  starts again, where a PDF not in the folder is now greyed too.
+- Words put right: *data folder*, *input PDFs* in the batch's head, *also saved* and *with the same label* on the
+  fold of the 7 dates before, *Page content differs*; no switch has a tooltip.
+- The messages every screen shares: a file in use or missing, another copy saving, an unfinished change, Windows'
+  errors without their number, Reminders, pdfium.dll, a damaged file, the refusals, the warnings of a saved batch.
+
+Passed on to the owner, not changed: the owner's, raised by the reviewer as possibly unclear.
+
+- *Sent 09:14*
+- *3 contents*
+- The Revert question's **Discard**
+
+Kept:
+
+- No tooltip on what is greyed during a read or a check: the line that says why stands on the screen, for a moment.
+- *Changed since saved: used as it is*: the check and a PDF created again use that file as it is too.
+- The grey **Reprint**'s *No group PDF of this date can be printed*: it says why, and there is nothing to do.
 
 ## A past day, told from today
 

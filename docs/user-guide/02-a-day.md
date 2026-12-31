@@ -44,7 +44,7 @@ The **Day** screen shows what has been saved on the open date and is the way to 
   for the other way. **Save to PDF** asks
   where to save and saves the summary there, sorted as shown; nothing goes into the data folder. **Back**
   returns to the day. A PDF still open in a PDF viewer may have to be closed before it is saved over.
-- Each batch is a card: "Batch 2", "saved 09:12 · 2 files · 129 orders · 2 accounts" (how many accounts
+- Each batch is a card: "Batch 2", "saved 09:12 · 2 input PDFs · 129 orders · 2 accounts" (how many accounts
   the batch's orders are of), one line per group PDF (`2-A`, its name,
   "88 orders", "3 contents") with **Print** and **Open**; its **▸** lists the group's order contents in
   printing order ("Sepatu Standar ×1 · 80 orders"). **Summary** which shows the batch's summary in
@@ -180,9 +180,10 @@ order printed again after its shipping changed.
   (*12 orders saved in batch 1, left out*). Printed otherwise, its copies differ: in the **Fix**, **Keep
   batch 1's** leaves it out, or pick the new copy to save it again in this batch.
 - **Check**, last under the list, looks for the batch's orders on the 7 dates before: one line counts them,
-  "30 orders saved on the 7 dates before ▸ ⚠ 18 the same on every date · 12 differ on some date", and a
+  "30 orders also saved on the 7 dates before ▸ ⚠ 18 with the same label on every date · 12 differ on some
+  date", and a
   press on it opens a table, an order a row with the dates that saved it and its label: *Same*, or what
-  differs and on which date. The ones the same on every date, marked ⚠, come first: those are the ones that
+  differs and on which date. The ones with the same label on every date, marked ⚠, come first: those are the ones that
   could ship twice. When every order was saved on the same dates, the line says them once. It only warns; the Sort screen shows the same line last, under its groups. Tick **Check the 7 dates
   before** beside **Read labels** to have the read check them itself. The Day screen's **Check**, under its
   cards, looks for all of the date's orders the same way.
