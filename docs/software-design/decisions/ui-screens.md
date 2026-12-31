@@ -86,7 +86,8 @@ screen's order, and saving in read-only mode like Search's export.
 **Decision.** *(Its reprint parts are gone: [D-APP-69](app-features.md#d-app-69--no-reprints).)* The back end reads the dates of a search one at a time and hands over 100 orders, keeping the
 next 100 ready; more come as the list is scrolled near its end. While it reads, a line and a bar say how
 far it is (*Searching: 12 of 31 dates*), and **Cancel** stands in **Search**'s place: the cards shown stay
-and no more come. Until every date is read the count line says *200+ orders found*. **Select all** ticks
+and no more come. Until every date is read the count line says *200 orders found so far* (*200+ orders found* until 2026-12-31, changed at the
+owner's *"sure"*). **Select all** ticks
 every order the search finds, those not handed over yet too; **Reprint** under it counts them over every
 date and asks with the number. **Export** writes every order found, date by date. A change of a box or the
 dates stops a search; a new search stops the one before.

@@ -80,7 +80,7 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   under Inputs, a line for each, errors first (*1 error under Inputs*, *3 warnings under Inputs*); *none*
   when there is neither.
 - **Order contents** (a group's, or the day's) are a table under the heads *No.*, *Item*, *Variant*, *SKU*,
-  *Orders*: each item a line as on [Search](search.md), its quantity (*×2*), its name, its variation and its
+  *Orders*: each item a line as on [Search](search.md), its quantity (*×2*), its name, its variant and its
   Seller SKU apart, no SKU left empty. A content with no item reads *No packing list*. A batch's
   group has, between its head and the table, one muted line of how its labels are ordered, as its PDF says
   it: *Labels: Read order*, or the group's own order or the rule's in words
@@ -88,22 +88,22 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   the day's order contents have none.
 - **The picks** are a table under *Item*, *Variant*, *SKU*, *Units*, the units at the right end as the order
   contents' orders are: the item's short name ([item names](../rules-file/config.md#item-names)), its
-  variation in a column of its own, muted as on Search, empty for none, and its Seller SKU as Search's chip;
-  beside the item's other variations no variation reads *No variant* ([D-UI-28](../decisions/ui-screens.md)). The name has nearly half
+  variant in a column of its own, muted as on Search, empty for none, and its Seller SKU as Search's chip;
+  beside the item's other variants no variant reads *No variant* ([D-UI-28](../decisions/ui-screens.md)). The name has nearly half
   the card, so most long names stay on one line. **Variants|Items**
-  at the card's head shows them one row a variation, the first view, or one row an item. One row a
-  variation: every row shows its item's name, so a row reads on its own in any sort
+  at the card's head shows them one row a variant, the first view, or one row an item. One row a
+  variant: every row shows its item's name, so a row reads on its own in any sort
   ([D-UI-31](../decisions/ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row)).
-  One row an item: its units over every variation and *3 variants* beside it; a click on its name (a
-  chevron before it) opens its variations under it, each with its units and its SKU, its variation in the *Item*
+  One row an item: its units over every variant and *3 variants* beside it; a click on its name (a
+  chevron before it) opens its variants under it, each with its units and its SKU, its variant in the *Item*
   column indented under the name as a sub item, with no lines; a second click closes them.
-  An item of one variation shows that variation and its SKU in its row and opens nothing. The view chosen stays while
+  An item of one variant shows that variant and its SKU in its row and opens nothing. The view chosen stays while
   the app runs, on every summary.
 - A click on a head sorts its table by that column; a second click
   on it turns the order around; the arrow shows on the head in use. The first click on a count starts with
   the most, on a name or a number from A or 1. A content keeps its number in any order, and rows that are
-  the same in that column stay in printing order. Picks by item sort by name, then variation; one row an
-  item, the items follow the sort, by name or by their units, and their variations the picks' order. A sort
+  the same in that column stay in printing order. Picks by item sort by name, then variant; one row an
+  item, the items follow the sort, by name or by their units, and their variants the picks' order. A sort
   applies to every group of the summary at once and stays while the screen is open; it starts as the PDF's
   own order (picks by item, contents by number).
 - **Save to PDF** asks where to save, offering `{date} Day Summary.pdf`, `{date} Day Summary - {account}.pdf`,

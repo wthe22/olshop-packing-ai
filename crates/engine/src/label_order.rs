@@ -91,7 +91,7 @@ impl SortField {
             SortField::LineQuantity => "Item quantity",
             SortField::Name => "Product name",
             SortField::DisplayName => "Display name",
-            SortField::Variation => "Variation",
+            SortField::Variation => "Variant",
             SortField::SellerSku => "Seller SKU",
             SortField::Courier => "Courier",
             SortField::ShipBy => "Ship by",

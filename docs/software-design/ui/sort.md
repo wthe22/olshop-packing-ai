@@ -69,13 +69,13 @@ another rule or untick a group; every other change is made to the rule itself, o
 - **The contents count** (*12 ▸*) opens a group's order contents under its row, in printing order: the
   [Summary](summary.md)'s own table of them in its own frame, set in a little from the group's code so it
   reads as a part of the group. Each content has its number (*A-1*), each item on a line with its quantity,
-  name, variation and Seller SKU, and its orders. A content with no item reads *No packing list*. A group's
+  name, variant and Seller SKU, and its orders. A content with no item reads *No packing list*. A group's
   filter is not shown: it is the rule's, read on Sort rules.
 - When the sort rule is one group with no filter, a line above the rows reads **All orders go into one PDF**
   ([D-UI-4](../decisions/ui.md)).
 - A tick, another rule or a saved sort rule recounts all rows at once.
 - **Back** returns to the file list ([New batch](new-batch.md)) without asking and writes nothing; only
-  **Cancel** there discards the draft.
+  **Cancel** there discards the draft, after a question.
 - An amend uses the same screen, titled *Amend batch 2*, with the same **Save batch** and a bottom **Cancel
   amend**; **Back** opens the amend's file list. Neither asks: an amend writes nothing before it is saved.
 

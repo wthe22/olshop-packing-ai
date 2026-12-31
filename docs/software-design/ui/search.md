@@ -83,8 +83,8 @@ Where the results are 72 rem wide or more, the label column also holds the group
 - **Enter** in a box searches, so a scanned Order ID finds its order at once; the first box has the
   focus when Search opens.
 - **Results**: the count line, with **Export** at the right ([Export](#export)): *3 orders in 2 batches*
-  once every date of the range is read; while more are to be read, the orders found so far, *200+ orders
-  found* (*1 order found so far*); after **Cancel**, *Search cancelled: 37 orders found*. Then the **heads** (*Order*, *Tracking*, *Saved*, *Label*)
+  once every date of the range is read; while more are to be read, the orders found so far, *200 orders
+  found so far*; after **Cancel**, *Search cancelled: 37 orders found*. Then the **heads** (*Order*, *Tracking*, *Saved*, *Label*)
   and one **card** per order under them, oldest first
   ([D-UI-16](../decisions/ui.md), R-UI-58). The card's **head** is one row on the heads' columns, each as
   wide as its longest entry: its **shop** in grey (*No account* in grey italics when the
@@ -97,7 +97,7 @@ Where the results are 72 rem wide or more, the label column also holds the group
   label is found in its stack; a long group name ends with dots before the page does. At the right
   **Open** and the details' chevron. Under a line, the **items** as a table without heads,
   one line each, all in one size on one baseline: the quantity (*×2*, grey), the name (it wraps and takes the
-  room left), the variation in grey and the **Seller SKU** as a quiet monospace chip, these two at fixed
+  room left), the variant in grey and the **Seller SKU** as a quiet monospace chip, these two at fixed
   widths so they line up from card to card. When the order has several lines, or a Qty Total its one line
   does not add up to, the slip's **Qty Total** stands at their foot under the quantities. No line or gap
   follows the items. **Open** shows the order's group PDF in the app's PDF viewer at the order's
@@ -129,8 +129,9 @@ Where the results are 72 rem wide or more, the label column also holds the group
 **Export** saves every order the search finds, those without a card too, in the order shown, into a CSV
 file the owner names in Windows' Save dialog (*Search 2026-12-01.csv*, today's date, to begin with); the
 dialog's **Cancel** writes nothing ([D-UI-22](../decisions/ui-screens.md)). The back end reads the dates
-again and writes each one's orders as it goes, with *Exporting: 12 of 31 dates* and **Cancel**, which
-leaves no file. A file open in another program, most often Excel, is refused as everywhere
+again and writes each one's orders as it goes, with *Exporting: 12 of 31 dates* and **Cancel**. The
+file is there only once it is whole: a cancelled or failed export leaves no file, and one that was there under that name as
+it was. A file open in another program, most often Excel, is refused as everywhere
 ([messages](messages.md)). The file is UTF-8 with a byte-order mark, so Excel opens it as it
 is. There is one line per item line of an order; the order's own columns are on its first line and blank on
 the rest:
@@ -142,7 +143,7 @@ the rest:
 | Input Hash | the short hash of the input PDF it was read from, `e731bbe96035` | first line |
 | Input Page | its page there: `3`, or `4..5` for an order of two pages (Excel reads `4-5` as a date and `4:5` as a time) | first line |
 | Shop, Order ID, Courier (its name), Tracking ID | as on the card | first line |
-| Qty, Product Name, Variant, SKU | the item line: its quantity, name, variation and Seller SKU | every line |
+| Qty, Product Name, Variant, SKU | the item line: its quantity, name, variant and Seller SKU | every line |
 | Weight (g), Ship By, Province, City, District | as the label prints them | first line |
 
 A value the label does not print is an empty cell. Afterwards *Exported to Search 2026-12-01.csv* stands

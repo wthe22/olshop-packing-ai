@@ -4,7 +4,7 @@
   // tracking ID; the date and time its batch was saved; the batch, the group's code, its name and the
   // order's page in the group PDF (the name and page move to the details when the row has no room);
   // the *Saved again* mark, **Open** and the details' chevron. Under the head the items, one line
-  // each in one size (quantity, name, variation, the Seller SKU as a chip), with the Qty Total at
+  // each in one size (quantity, name, variant, the Seller SKU as a chip), with the Qty Total at
   // their foot when it says more than the one line. A click on the card, or on the chevron, opens and
   // closes the rest (`SearchDetails`). An order of an archived date says *PDF deleted*, as the Day
   // screen does, in **Open**'s place.

@@ -20,12 +20,12 @@ The owner of the app prepares the labels of one or more shop owners, each an **a
 | **Label group** | One entry of a sort rule: code, name and **filter**. Its filter takes orders from what is left; its orders are written as one **group PDF** |
 | **Group PDF** | The output of one label group: `{batch}-{code} {name} x{count}.pdf`, its orders' label pages re-ordered by **order content** ([groups](labels/groups.md)) |
 | **Summary PDF** | A batch's summary saved on request: the units to take from stock and a page of facts ([summary PDF](labels/summary-pdf.md)) |
-| **Order content** | An order's lines as (product name, variation, quantity), sorted. Orders with the same order content are packed the same way and are consecutive in their group PDF |
+| **Order content** | An order's lines as (product name, variant, quantity), sorted. Orders with the same order content are packed the same way and are consecutive in their group PDF |
 | **Copy** | One appearance of an order's label in the inputs: its label page and the continuation pages right after it. An order with two or more copies is a **repeat** ([repeated orders](app/duplicates.md)) |
 | **Filter** | A condition in the filter language (free AND / OR / NOT), e.g. `name contains "sepatu" and total_quantity = 1` |
 | **Order** | Key: the number its label prints (`Order ID`) — 18 digits on the TikTok and Tokopedia labels, 14 characters on the Shopee-style one. One tracking ID and one or more item lines |
-| **Item line** | Product, variation, Seller SKU and quantity, from the label's packing slip. An item is its name and variation |
-| **Display name** | Product name up to the first `\|`, trimmed; then ` — ` and the variation, left out when empty. Examples: `Spion Beat — Standard, honda`; `Sepatu Standar Samping Motor` |
+| **Item line** | Product, variant, Seller SKU and quantity, from the label's packing slip. An item is its name and variant |
+| **Display name** | Product name up to the first `\|`, trimmed; then ` — ` and the variant, left out when empty. Examples: `Spion Beat — Standard, honda`; `Sepatu Standar Samping Motor` |
 
 ## Features
 

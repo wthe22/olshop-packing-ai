@@ -28,7 +28,7 @@ a review. **Why a look was needed:**
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 20 | job, hard data, looks | **Failure (20 looks).** Looks 12 to 20, 2026-12-31: the list gone through page by page, **Mark as done**, the tooltips, the texts no picture showed, the keys ← and →, the arrows to the first and the last page; for alpha.12, not built. Before: Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
-| [Every screen's texts](#every-screens-texts) | 0.13 | 0 | words | Every screen, 2026-12-31: every text read by the text-reviewer, the changes read by a fresh one; built in alpha.12; waits for the owner's look |
+| [Every screen's texts](#every-screens-texts) | 0.13 | 1 | words | Every screen, 2026-12-31: every text read by the text-reviewer, the changes read by a fresh one; built in alpha.12; look 1, the same day: three answers and three faults, for alpha.13, not built; the other questions of the list wait |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
@@ -689,6 +689,20 @@ The owner, 2026-12-31, on Reprint's nine faults: *"for the fix i think all of th
 to fix them"*. The task: the same review for every screen, each text read by the text-reviewer, the changes by a
 fresh one.
 
+**The owner's answers** (2026-12-31, in chat, on alpha.12's list; of its 22 questions the three put first):
+
+- One word for *Variant* and *Variation*: *"variant is the word i prefer to use. variation is from the platform or something
+  else i think"*. *Variant* everywhere the app says it, also in the conditions of Search and Sort rules and in a label order;
+  the filter's key `variation` stays, as saved sort rules hold it.
+- *Data was changed outside the app or damaged*, in place of the owner's *Data tampering or disk corruption*: *"sure"*.
+- *100 orders found so far*, in place of the owner's *100+ orders found*: *"sure"*.
+- Three faults of behaviour, told with how they would be put right: *"sure fix the faults"*. Built, no new question or outcome:
+  Search's export writes beside the file and takes its place once whole, so a cancelled one leaves the old file; **Cancel** of
+  a sort rule asks as the screen's **×**, and **Cancel** on New batch's file list as another date does, only when something would
+  be lost; **Delete All PDFs** keeps the input PDFs of a date while another PDF of it is open, so the date keeps its tick. The
+  message's second ending, *in the date's folder*, went with it.
+- **Cancel amend** on the Sort screen still asks nothing: told to the owner, not changed.
+
 **Day.**
 
 Changed, the agent's:
@@ -734,7 +748,6 @@ Kept:
 
 - The tick *Check the 7 dates before*, beside the owner's **Check**.
 - **Add** of the courier form without a tooltip: several things grey it, and each fault stands in red under its box.
-- The top **Cancel** drops a batch read without a question: a behaviour, not a text.
 
 **Sort.**
 
@@ -776,8 +789,6 @@ Changed, the agent's:
 
 Passed on to the owner, not changed:
 
-- *100+ orders found*, the owner's choice ([D-UI-24](../software-design/decisions/ui-screens.md)); the agent's *100 orders found
-  so far* would match the line for one order.
 - *Viewed day*, from the owner's words in chat ([D-UI-3](../software-design/decisions/ui.md)): the list now ends with *All
   dates*, so *Viewed date* would match.
 - *Display name* beside *Product name*; the CSV's *Variant*, *SKU*, *Read Time* and *Input Hash*; *SHA256*; the arrow that opens
@@ -825,7 +836,6 @@ Changed, the agent's (on Summary too, where it has the same part):
 Passed on to the owner, not changed:
 
 - *212 contents*: someone new may not know that a content is one kind of order; *212 different orders* is one option.
-- *Variant* here, in Sort, Summary, Check data and the CSV, *Variation* in Search's conditions: one word?
 
 Kept:
 
@@ -849,8 +859,6 @@ Changed, the agent's:
 Kept:
 
 - An empty data folder shows the heads alone.
-- After **Delete All PDFs** a PDF left open is deleted *in the date's folder*: its date has no tick any more. A behaviour,
-  not a text.
 
 **Check data.**
 
@@ -871,7 +879,6 @@ Passed on to the owner, not changed:
 
 - The question before **Fix**, the owner's text: *PDF info* may read as file properties; the reviewer's *Saved order data will be
   updated from the input PDFs. Output PDFs will stay the same. Note: This may also break correct data.*
-- *Variant* here, *Variation* elsewhere.
 
 Kept:
 
@@ -897,7 +904,7 @@ Changed, the agent's:
 
 Passed on to the owner, not changed:
 
-- *Data tampering or disk corruption*: *Data was changed outside the app or damaged* is offered.
+- *Data tampering or disk corruption*: answered, above.
 
 Kept:
 
@@ -1029,7 +1036,7 @@ Changed, the agent's:
 
 Passed on to the owner, not changed: raised by the reviewer as hard words.
 
-- *Data tampering or disk corruption*, the owner's
+- *Data tampering or disk corruption*, the owner's: answered, above.
 - *Migrating*
 
 Kept:

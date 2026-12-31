@@ -53,7 +53,7 @@ export interface ContentRow {
   orders: number;
 }
 
-// One item of an order content: its name up to the first `|`, its variation (empty for none), its
+// One item of an order content: its name up to the first `|`, its variant (empty for none), its
 // quantity and its Seller SKU, none when the label prints none.
 export interface ItemLine {
   name: string;
@@ -69,7 +69,7 @@ export interface ContentRun {
   orders: number;
 }
 
-// The units of one item to take from stock: its name up to the first `|`, its variation, empty for
+// The units of one item to take from stock: its name up to the first `|`, its variant, empty for
 // none, and its Seller SKU.
 export interface Pick {
   units: number;

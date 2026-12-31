@@ -87,8 +87,8 @@ it"). What the owner need not read to decide is left out, never moved to a secon
 |---|---|
 | **Order** | One platform order, identified by its `Order ID` — the number its label prints. Has one tracking ID and one or more item lines |
 | **Tracking ID** | The courier's parcel number, e.g. `JY0000001234`. Printed on the label as text, 1D barcode and QR code |
-| **Item line** | One product with a variation, a Seller SKU and a quantity inside an order, read from the packing slip. An item is its name and variation |
-| **Order content** | The item lines of one order as (name, variation, quantity). Orders with the same order content are packed the same way and are printed next to each other in their group PDF |
+| **Item line** | One product with a variant, a Seller SKU and a quantity inside an order, read from the packing slip. An item is its name and variant (*Variation* in the platform's export) |
+| **Order content** | The item lines of one order as (name, variant, quantity). Orders with the same order content are packed the same way and are printed next to each other in their group PDF |
 | **Account** | One shop owner's shops: a name and the shop names its labels are sent by. Every order names its account, found from the shop on its label (an **account** on screen too) |
 | **Sort rule** | A named list of label groups in `config.toml`; a batch is sorted by the rule chosen for it ([rules file](software-design/rules-file/README.md)) |
 | **Label group** | One entry of a sort rule: a code, a name and a filter (`name contains "sepatu"`); the orders it takes are written as one **group PDF**, `2-A Sepatu x88.pdf` |

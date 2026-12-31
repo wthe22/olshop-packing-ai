@@ -41,7 +41,7 @@ The worker thread opens the files in reading order and reads every page, with a 
 | **Ship by** | The `[[ship_by]]` rules in order: the date after the caption, read in its `format`: `In transit by` `%d/%m/%Y`, `Batas Kirim` `%d-%m-%Y` |
 | **Pickup code** | `Kode Pengambilan` on an instant label |
 | **Sender** | The text around the `Pengirim` caption, and the name read there ([reading](../labels/reading.md#the-sender)) |
-| **Slip** | The table by text position: name, variation, Seller SKU, quantity per row; `Qty Total` |
+| **Slip** | The table by text position: name, variant, Seller SKU, quantity per row; `Qty Total` |
 | **Fingerprint** | Text runs with positions and header-image hashes ([reading](../labels/reading.md#page-fingerprint)) |
 
 **Check:** the three searches find the Order ID of every style the shop receives (TikTok, Tokopedia,

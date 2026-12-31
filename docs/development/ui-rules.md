@@ -102,7 +102,7 @@ for every screen, never copied into one.
 | Column heads of a table, or over rows of boxes | `.column-heads` in `app.css`, on the `thead` or the head |
 | A fold: its count, then what it counts, then ▸, ▾ while open | `FoldButton`, as a batch card's foot, Inputs, Check data's dates |
 | A list of found items folded into one line that opens it, or a table, under it | `FoldedList`, as the dates before and the copies left out |
-| The items of an order content: quantity, name, variation, SKU | `ItemLines` on the `item-line` columns in `app.css`; a table of order contents, `SummaryContents`; a group's contents opened under its row, `ContentRuns`, which is that table |
+| The items of an order content: quantity, name, variant, SKU | `ItemLines` on the `item-line` columns in `app.css`; a table of order contents, `SummaryContents`; a group's contents opened under its row, `ContentRuns`, which is that table |
 | A Seller SKU | the `sku` chip in `app.css` |
 | A file name on one line, cut in the middle when it has no room | `CutName`; with its number in the file list, on a line about it, `FileTag` |
 | A choice of a few fixed values (Light / Dark / System), or the tabs of a page | `Segmented`, as in `SettingsScreen`; `tabs` for a page's tabs, `small` in a card's head |

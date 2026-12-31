@@ -69,7 +69,7 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
   ordered), its items as Search's, with their SKUs, and its orders. The units and the orders both end their
   rows, one under the other, and the two tables' SKUs stand in line. Their heads sort them as on the Summary screen.
 - **Each share** stands right by its number, on the side of the name and muted, as the Accounts'
-  percentages: a row's units as a share of all units in Items (a variation, an item, and the variations
+  percentages: a row's units as a share of all units in Items (a variant, an item, and the variants
   opened under an item, each of all units), a content's orders as a share of all orders in Order contents.
   Most rows of a month are a small part, so the share has one decimal: *12.4%*, *0.3%*, and *<0.1%* for a
   share that rounds to nothing. The Summary screen of one date or batch shows no shares.

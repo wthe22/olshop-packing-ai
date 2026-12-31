@@ -6,12 +6,12 @@ import { count } from "./count";
 export const searchTexts = {
   title: "Search",
   // The line above the rows once every date is read, "N orders in M batches"; while more dates are
-  // to be read, "100+ orders found", or "1 order found so far"; after **Cancel**, what was found
+  // to be read, "100 orders found so far"; after **Cancel**, what was found
   // until then.
   summary: (orders: number, batches: number) =>
     `${count(orders, "order", "orders")} in ${count(batches, "batch", "batches")}`,
   foundSoFar: (orders: number) =>
-    orders === 1 ? "1 order found so far" : `${orders.toLocaleString("en-US")}+ orders found`,
+    `${orders.toLocaleString("en-US")} ${orders === 1 ? "order" : "orders"} found so far`,
   cancelledAfter: (orders: number) => `Search cancelled: ${count(orders, "order", "orders")} found`,
   // The dates searched: the date the Day screen shows (the default), ranges that end today, a range
   // of the owner's own, or every date. The range's two dates show beside each choice but *All dates*.

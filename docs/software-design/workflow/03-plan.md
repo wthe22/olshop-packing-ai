@@ -65,7 +65,7 @@ rest takes: no order is in two groups and none is in none.
 
 ## 10. Order contents and file names
 
-- **Order content** of an order: its lines as (product name, variation, quantity, Seller SKU), sorted. Orders with the
+- **Order content** of an order: its lines as (product name, variant, quantity, Seller SKU), sorted. Orders with the
   same order content are packed the same way ([D-APP-20](../decisions/app-features.md)). The
   printed `Qty Total` is stored with the order, not with its content ([D-LABEL-15](../decisions/label.md)).
 - **Inside a group**, the orders are sorted by the group's label order, or the plan's when the group has
@@ -84,7 +84,7 @@ rest takes: no order is in two groups and none is in none.
 
 **Check:**
 
-- Two orders with the same name and variation but a different Seller SKU do not share one order content.
+- Two orders with the same name and variant but a different Seller SKU do not share one order content.
 - In the legacy order, order contents of equal size are sorted as text, so a name in capitals sorts before
   one in lower case; a quantity compares as a number.
 - Orders a label order leaves tied keep their reading position, whatever their content.

@@ -74,12 +74,12 @@ uses a v0.1 word takes the new one when it is rewritten.
 | One entry of a sort rule | `LabelGroupRule`; its result in a batch `LabelGroup` | category, pick |
 | The output PDF of one label group | `GroupPdf` | saved PDF, output |
 | The one A4 file of a batch | `SummaryPdf` | packing list, picking list |
-| An order's lines as (name, variation, quantity) | `OrderContent` | run, block, packing key |
+| An order's lines as (name, variant, quantity) | `OrderContent` | run, block, packing key |
 | One round of download and save | `Batch`, `BatchId` | job, round |
 | A label download, stored by content | `InputPdf`, `PdfId` | file, download |
 | A batch read but not yet saved | `Draft` | pending |
 | One platform order | `Order`, `OrderId` | |
-| An item, as the labels name it | product name and variation | the platform's `SKU ID`, not on the labels |
+| An item, as the labels name it | product name and variant | the platform's `SKU ID`, not on the labels |
 | The courier's parcel number | `TrackingId` | AWB, waybill, resi |
 | One product line of an order | `Line` | item, row |
 | The owner's data folder | `DataFolder` | root |

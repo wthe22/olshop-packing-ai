@@ -12,10 +12,10 @@
 | `account`, `shop` | The listed shop name found in the sender, and the account that lists it ([accounts](../app/accounts.md#the-account-of-an-order)) |
 | `area` | The receiver's province, city and district as printed ([below](#the-receivers-area)) |
 | `weight` | The parcel's weight as printed, in grams ([below](#the-weight)) |
-| item lines | The slip table: product name, variation, Seller SKU, quantity |
+| item lines | The slip table: product name, variant, Seller SKU, quantity |
 | `total_quantity` | The slip's printed `Qty Total`; none on the Shopee-style slip (a filter counts the lines instead: [conditions](../rules-file/conditions.md)) |
 
-An item is identified by its product name and variation ([D-APP-20](../decisions/app-features.md)); the platform's
+An item is identified by its product name and variant ([D-APP-20](../decisions/app-features.md)); the platform's
 `SKU ID` is not on the input PDFs.
 
 ## The label part
@@ -82,8 +82,8 @@ The slip is read by text position, not by reading order: each text run of the pa
 
 - **Headers.** A slip prints one of two headers, each naming the **role** of its four columns left to
   right: `Product Name` · `SKU` · `Seller SKU` · `Qty` on the TikTok and Tokopedia slips, whose `SKU`
-  column holds the **variation**; `Nama Produk` · `SKU` · `Variasi` · `Qty` on the Shopee-style slip, whose
-  `SKU` column holds the **Seller SKU** and `Variasi` the variation. A header word is looked for in the
+  column holds the **variant**; `Nama Produk` · `SKU` · `Variasi` · `Qty` on the Shopee-style slip, whose
+  `SKU` column holds the **Seller SKU** and `Variasi` the variant. A header word is looked for in the
   line's joined text (its runs joined with no separator), because a font change inside a word can end a run.
 - **Columns**: each header word's first character gives its column's left edge (less a tolerance); a
   column ends at the next header word's x (the last at the page's right edge).
@@ -98,7 +98,7 @@ The slip is read by text position, not by reading order: each text run of the pa
 - **The table's end** is the caption under it — `Qty Total:` on the TikTok and Tokopedia slips, `Pesan:`
   on the Shopee-style slip — so the caption's value and the footer's tracking IDs are not read into the
   last row.
-- **Variation** `Default` reads as empty.
+- **Variant** `Default` reads as empty.
 - **Cross-check**: when the slip prints `Qty Total:` and it differs from the sum of the copy's `Qty`, a
   warning names the Order ID, the printed total and the sum. The Shopee-style slip prints no total and
   raises none.

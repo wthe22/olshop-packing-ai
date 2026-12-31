@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The items of one order content, a line each: the quantity, the name, the variation and the Seller
+  // The items of one order content, a line each: the quantity, the name, the variant and the Seller
   // SKU, each in a column of its own, on every screen that lists order contents.
   import type { ItemLine } from "./api/summary";
 

@@ -64,8 +64,8 @@ date       = '"' digit digit digit digit "-" digit digit "-" digit digit '"'
 | Field | Type | Level | Source | Value |
 |---|---|---|---|---|
 | `name` | text | item | slip | Full product name |
-| `display_name` | text | item | — | Product name up to the first of [`item_name_separators`](config.md#item-names), trimmed; then ` — ` and the variation, which is left out when empty |
-| `variation` | text | item | slip | The variation (empty for `Default`) |
+| `display_name` | text | item | — | Product name up to the first of [`item_name_separators`](config.md#item-names), trimmed; then ` — ` and the variant, which is left out when empty |
+| `variation` | text | item | slip | The variant (empty for `Default`) |
 | `seller_sku` | text | item | slip | The Seller SKU; often empty |
 | `line_quantity` | number | item | slip | Quantity of one line |
 | `total_quantity` | number | order | slip | The units of the order: the sum of its lines' quantities, on every slip (the Shopee-style slip prints no `Qty Total`; the printed total is only checked against this sum) |

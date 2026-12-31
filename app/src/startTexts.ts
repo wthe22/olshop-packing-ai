@@ -122,13 +122,13 @@ export const startTexts = {
       change.operation === "save"
         ? `Batch ${change.batch} of ${dayOf(change)} was not saved. No changes were made. Please save the batch again.`
         : `${doing(change)} was interrupted. No changes were made. Please try again.`,
-    // What Packing cannot cause itself.
-    tampered: "Data tampering or disk corruption was detected",
+    // What Packing cannot cause itself, on the card and in the bar.
+    tampered: "Data was changed outside the app or damaged",
     toCheck: (change: UnfinishedChange) => `Check data of ${dayOf(change)} to find the problem.`,
     // In the bar of every screen while the change waits; the card's sentence is on hover.
     waitingShort: (change: UnfinishedChange) =>
       isTampered(change)
-        ? "Data tampering or disk corruption"
+        ? startTexts.unfinished.tampered
         : `${doing(change).replace(` of ${dayOf(change)}`, "")} was interrupted`,
     // Asked on the operation's own screen.
     askAgain: (change: UnfinishedChange): Question => ({

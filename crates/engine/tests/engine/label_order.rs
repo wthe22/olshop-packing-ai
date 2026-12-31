@@ -100,7 +100,7 @@ fn an_order_says_itself_in_the_windows_words_and_the_read_order_by_its_name() {
             "Item quantity",
             "Product name",
             "Display name",
-            "Variation",
+            "Variant",
             "Seller SKU",
             "Courier",
             "Ship by",

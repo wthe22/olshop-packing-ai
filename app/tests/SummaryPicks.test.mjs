@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// A summary's items: one row a variation, each with its item's name, or one row an item whose
-// variations open under its name; and the order contents' items in the same columns, the quantity, the
-// name, the variation and the Seller SKU, under a batch group's label order; on the Stats page, each
+// A summary's items: one row a variant, each with its item's name, or one row an item whose
+// variants open under its name; and the order contents' items in the same columns, the quantity, the
+// name, the variant and the Seller SKU, under a batch group's label order; on the Stats page, each
 // row's share of all.
 //
 // Run in `app/`: `npm test`.
@@ -28,7 +28,7 @@ const byItem = { key: "item", direction: "ascending" };
 const cells = () =>
   screen.getAllByRole("row").map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent.trim()));
 
-test("the items as groups: units over the variations, sorted by name as they come or by units", () => {
+test("the items as groups: units over the variants, sorted by name as they come or by units", () => {
   const plain = (groups) => groups.map((group) => [group.name, group.units, group.variants.length]);
   assert.deepEqual(plain(pickGroups(picks, byItem)), [
     ["Jok Kulit", 8, 2],
@@ -46,7 +46,7 @@ test("the items as groups: units over the variations, sorted by name as they com
   );
 });
 
-test("one row a variation: each row names its item, the variation in a column of its own", async () => {
+test("one row a variant: each row names its item, the variant in a column of its own", async () => {
   const sorted = [];
   render(SummaryPicks, { heading: "Items", rows: picks, sort: byItem, onSort: (key) => sorted.push(key) });
   const heads = screen.getAllByRole("columnheader").map((head) => head.textContent.trim());
@@ -61,7 +61,7 @@ test("one row a variation: each row names its item, the variation in a column of
   await fireEvent.click(screen.getByRole("button", { name: words.columns.units }));
   assert.deepEqual(sorted, ["units"]);
 
-  // One row an item: an item of several variations opens to show them under its name, indented in
+  // One row an item: an item of several variants opens to show them under its name, indented in
   // its column; the choice stays.
   await fireEvent.click(screen.getByRole("radio", { name: words.pickViews.items }));
   assert.deepEqual(cells().slice(1), [
@@ -90,7 +90,7 @@ test("one row a variation: each row names its item, the variation in a column of
   ]);
 });
 
-test("an order content's items: the quantity, the name, the variation and the SKU apart", () => {
+test("an order content's items: the quantity, the name, the variant and the SKU apart", () => {
   render(SummaryContents, {
     heading: "Order contents",
     right: "1 content · 2 orders",
@@ -135,7 +135,7 @@ test("a batch's group says the order of its labels under its head; a date's cont
   render(SummaryContents, contents(null));
 });
 
-test("on the Stats page each row says its share of all: a variation's, an item's and its variations' units, a content's orders", async () => {
+test("on the Stats page each row says its share of all: a variant's, an item's and its variants' units, a content's orders", async () => {
   const { unmount } = render(SummaryPicks, { heading: "Items", rows: picks, sort: byItem, onSort: () => {}, shares: true });
   await fireEvent.click(screen.getByRole("radio", { name: words.pickViews.variants }));
   const shares = () => cells().slice(1).map((row) => row.slice(-2));

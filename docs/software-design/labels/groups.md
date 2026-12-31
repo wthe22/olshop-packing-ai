@@ -14,7 +14,7 @@
 ## A group PDF
 
 - **Order contents**: inside a group PDF, orders with the same **order content** — their lines as
-  (product name, variation, quantity, Seller SKU), sorted — are consecutive ([D-APP-20](../decisions/app-features.md),
+  (product name, variant, quantity, Seller SKU), sorted — are consecutive ([D-APP-20](../decisions/app-features.md),
   [D-LABEL-15](../decisions/label.md)) when the label order keeps them so, as the legacy order does. The printed
   `Qty Total` is kept with the order ([files](../data/files.md)); the Seller SKU is part of the content, so
   it splits one.

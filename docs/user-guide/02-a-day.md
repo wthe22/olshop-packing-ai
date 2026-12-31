@@ -37,9 +37,9 @@ The **Day** screen shows what has been saved on the open date and is the way to 
   shows it; the orders per courier (the count to hand over at each pickup); each batch's label files with
   the shops of their orders and their pages; the pick list of the whole day; last, every order content of the day with its orders, the
   most orders first. When the date holds more than one account, the list beside the title shows **All
-  accounts** or one account's orders alone. The picks show each item's name and its variation apart, one
-  row a variation; **Items** at their head shows one row an item with its units over every variation, and
-  a click on an item's name opens its variations under it (**Variants** goes back). Click a column head of
+  accounts** or one account's orders alone. The picks show each item's name and its variant apart, one
+  row a variant; **Items** at their head shows one row an item with its units over every variant, and
+  a click on an item's name opens its variants under it (**Variants** goes back). Click a column head of
   the picks or the order contents to sort by it (units or item; number, items or orders); click it again
   for the other way. **Save to PDF** asks
   where to save and saves the summary there, sorted as shown; nothing goes into the data folder. **Back**
@@ -215,6 +215,6 @@ check the counts and press **Save batch**.
   each row opening its table, then the dates before.
 - When the sort rule has only the group with no filter: **All orders go into one PDF**.
 - **Back** returns to the file list with the files still there; only **Cancel** there throws the batch
-  away.
+  away, after a question.
 
 Next: [Saving, printing and several batches](02b-saving.md).

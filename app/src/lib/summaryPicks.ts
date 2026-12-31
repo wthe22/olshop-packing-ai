@@ -1,12 +1,12 @@
-// The items of a summary one row an item: each item's units over its variations, with the
-// variations under it. Pure, so it is tested as a table.
+// The items of a summary one row an item: each item's units over its variants, with the
+// variants under it. Pure, so it is tested as a table.
 
 import type { Pick, PickKey, Sort } from "./api/summary";
 
 export interface PickGroup {
   name: string;
   units: number;
-  // The item's variations in the order of the picks; one with no variation is an item without.
+  // The item's variants in the order of the picks; one with no variant is an item without.
   variants: Pick[];
 }
 

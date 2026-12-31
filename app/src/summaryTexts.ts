@@ -41,7 +41,7 @@ export const summaryTexts = {
   // A sort rule's group without a filter, and one without a label order of its own.
   everyOrderLeft: "Every order left",
   asRule: "As the rule",
-  // The items one row a variation, or one row an item with its variations under it.
+  // The items one row a variant, or one row an item with its variants under it.
   pickViews: { variants: "Variants", items: "Items" },
   pickView: "One row for each",
   variants: (n: number) => count(n, "variant", "variants"),

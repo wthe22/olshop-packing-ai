@@ -11,7 +11,7 @@ export type FieldType = "text" | "number" | "time";
 export const conditionFields: { value: string; label: string; type: FieldType }[] = [
   { value: "name", label: "Product name", type: "text" },
   { value: "display_name", label: "Display name", type: "text" },
-  { value: "variation", label: "Variation", type: "text" },
+  { value: "variation", label: "Variant", type: "text" },
   { value: "seller_sku", label: "Seller SKU", type: "text" },
   { value: "line_quantity", label: "Item quantity", type: "number" },
   { value: "total_quantity", label: "Total quantity", type: "number" },

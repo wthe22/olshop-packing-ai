@@ -7,7 +7,7 @@ import type { Progress } from "./progress";
 
 export type { Progress };
 
-// One item of a saved order: the product name, its variation (empty for none), its quantity and the
+// One item of a saved order: the product name, its variant (empty for none), its quantity and the
 // Seller SKU the slip prints for it.
 export interface SearchItem {
   name: string;

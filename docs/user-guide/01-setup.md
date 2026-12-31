@@ -77,7 +77,7 @@ date as it was before.
 - **Open in Read-only** lets you look at the data first. The bar on top keeps saying what was interrupted, with the same
   **View Batch**.
 
-*Data tampering or disk corruption was detected* means that a file was changed or damaged outside Packing. **Check
+*Data was changed outside the app or damaged* means that a file of the date is not as Packing left it. **Check
 Data** checks the date as it is now and names what is wrong. The interrupted operation cannot be tried again; that
 page says why, and asks whether to discard it. When it says in red that a technical fix is needed, Packing cannot repair the date:
 fix the files by hand if you know the technical side, or restore the data folder from a backup copy.

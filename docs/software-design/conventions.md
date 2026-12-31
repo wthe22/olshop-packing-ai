@@ -5,7 +5,7 @@ Apply to every design, document and code line of the PC app.
 - Timestamps are named `*_time` (`create_time`, `modify_time`) and stored as ISO 8601 with the UTC offset
   (`2026-10-06T14:26:00+07:00`). Date and time types are `Date` (`2026-10-07`), `Time` (`14:26`) and
   `Datetime`; a `*_date` field is a `Date` (`ship_by_date`).
-- Orders are identified by `Order ID`. Items are identified by product name and variation; the platform
+- Orders are identified by `Order ID`. Items are identified by product name and variant; the platform
   `SKU ID` is not on the input PDFs, and the Seller SKU is a field of the line ([D-APP-20](decisions/app-features.md)).
 - Dates and batches are identified by their names and numbers in the data folder ([data](data/README.md)),
   an account and a shop by their names ([accounts](app/accounts.md)); an input by its SHA-256; a courier by its code.

@@ -98,7 +98,7 @@ The rule shown is one card: its head is the rule, its rows the groups.
   An empty box is an error: *A group has no conditions. Add one or remove the group.*, or *Add a
   condition.* for the outer one.
 - **A condition** is one comparison, field · operator · value:
-  - **Field**: Product name (`name`), Display name, Variation, Seller SKU, Item quantity, Total quantity,
+  - **Field**: Product name (`name`), Display name, Variant, Seller SKU, Item quantity, Total quantity,
     Different items (`distinct_items`), Courier, Order ID, Tracking ID, Ship by
     ([fields](../rules-file/conditions.md#fields)).
   - **Operator**: text — contains, equals, starts with, and *is unknown* (Courier, Tracking ID) or *is
@@ -140,4 +140,4 @@ The foot stays at the bottom of the screen, in view while the groups scroll.
   when every group is valid; greyed, its tooltip is *Nothing changed yet* or *Fix the mistake in red first*. It writes `config.toml`, comments kept, and the open draft's plan
   is rebuilt; per-batch changes on the Sort screen are kept where they still apply (a label order changed
   for the batch stays; one left as the rule's follows the rule). **Cancel** (and the
-  **×**, a click beside the screen, `Esc`) closes without saving.
+  **×**, a click beside the screen, `Esc`) closes the screen; unsaved changes are asked about first.

@@ -39,7 +39,7 @@
     overflow: clip;
   }
 
-  /* The name takes the room left; the variation and the Seller SKU stand at widths of their own, so two
+  /* The name takes the room left; the variant and the Seller SKU stand at widths of their own, so two
      tables open one above the other line up. */
   .table :global(.item-line) {
     grid-template-columns: 2.2rem minmax(0, 1fr) 10rem 10rem;

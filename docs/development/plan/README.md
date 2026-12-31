@@ -18,6 +18,14 @@ The status block holds the handoffs since the last release, newest first. A rele
   that no picture had shown, and the keys ← and → for the pages of the whole PDF ([UI log](../ui-log.md#reprint), look
   19; what to answer is in chat). Done since for every
   screen ([UI log](../ui-log.md#every-screens-texts)).
+- **Handoff of 2026-12-31 — for v0.13.0-alpha.13: the owner's answers on alpha.12's texts, and three faults.** *Variant* for
+  *Variation*, *Data was changed outside the app or damaged*, *100 orders found so far*; Search's export, the two **Cancel**
+  buttons and **Delete All PDFs** ([UI log](../ui-log.md#every-screens-texts), the owner's answers). Not built: the owner says
+  when. The build writes its changelog entry, under *New batch*'s area *Reading labels*: `[Improved] Cancel asks before it
+  drops the files listed`; under *Search*: `[Fixed] A cancelled export keeps the file that was there` and `[Improved] One word,
+  Variant, for what the platform calls Variation`; under *Sort rules*: `[Improved] Cancel asks before it drops changes`; under
+  *Whole app*: `[Fixed] Delete All PDFs while a PDF is open leaves the date ready to be cleaned up again`. The other questions
+  of alpha.12's list wait for the owner.
 - **Handoff of 2026-12-31 — v0.13.0-alpha.12: Reprint gone through page by page, and clearer texts.** Built at the owner's
   *"then build exe and send it here"*. What to try: in **Reprint**, **‹**, **›** and **×** over the chips, the arrows with a
   bar to the first and the last page, the keys ← and → after a click outside the boxes, **Add** at its new place beside the

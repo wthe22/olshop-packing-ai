@@ -88,12 +88,12 @@ What to take from stock for the whole batch, under the bar *Pick summary (units 
 table across the page, as the [Summary](../ui/summary.md) screen shows the picks
 ([D-LABEL-32](../decisions/summaries.md#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)).
 Under the bar the heads *Item*, *Variant*, *SKU* and *Units* (9 pt bold) over their columns; then one row per item
-(product name and variation): the short name from the row's left, wrapped at spaces, the variation from
+(product name and variant): the short name from the row's left, wrapped at spaces, the variant from
 91 mm, empty for none ([D-UI-28](../decisions/ui-screens.md)), in the row's 10.5 pt and 5.5 mm a line, the
 Seller SKU from 138 mm in 9 pt Consolas, as an order content's, and its units in bold at the right edge, where
-an order content has its orders. The rows are sorted by name, then variation (on request, in the
+an order content has its orders. The rows are sorted by name, then variant (on request, in the
 Summary screen's order: [Saved on request](#saved-on-request)). Every row prints its item's name, as the
-screen does ([D-UI-31](../decisions/ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row)), with a rule under each row; an item's pick of no variation beside its
+screen does ([D-UI-31](../decisions/ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row)), with a rule under each row; an item's pick of no variant beside its
 others reads *No variant*. A row that does not fit at the foot of a page starts on the next one under the
 bar again, *(continued)*, and the heads; a row is never broken over two pages.
 

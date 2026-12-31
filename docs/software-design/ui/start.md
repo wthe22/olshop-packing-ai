@@ -70,7 +70,7 @@ never in read-only mode. What is asked is asked on the operation's own screen, w
 | **Interrupted** before it was saved | The card above. **View** opens the operation's screen, and asks there: *Saving batch 5 of Mon, 23 Nov 2026 was interrupted. Try again?* **Yes**, **No** |
 | **Nothing was changed yet**, or an input PDF of the save is gone or changed | *An unexpected error occurred. Batch 5 of Mon, 23 Nov 2026 was not saved. No changes were made. Please save the batch again.* **OK** |
 | **Saved already**, its files only to be moved in | It is finished without a question; the date opens with *Batch 5 was saved.* When a program holds a file of it open, the card shows with why, and **View** tries again |
-| **Not as Packing left it**: its `operation.toml` or the date's files were changed | *Data tampering or disk corruption was detected. Check data of Mon, 23 Nov 2026 to find the problem.* **Open in Read-only**, **Check Data** |
+| **Not as Packing left it**: its `operation.toml` or the date's files were changed | *Data was changed outside the app or damaged. Check data of Mon, 23 Nov 2026 to find the problem.* **Open in Read-only**, **Check Data** |
 
 - **View Batch** (named after what it opens; **View** below for all of them) opens, and **Yes** does:
 
@@ -91,7 +91,7 @@ never in read-only mode. What is asked is asked on the operation's own screen, w
 - **Open in Read-only** opens the data folder [read-only](#read-only) and leaves the change as it is; its date opens. Until it
   is answered the bar says beside the version *Saving batch 5 was interrupted* with **View Batch** of the card, and so does the
   head of every screen that opens over it, as Search, Stats and the summaries count that date too. The card's
-  sentence is on hover. A tampered one says *Data tampering or disk corruption* with **Check Data**. It adds no
+  sentence is on hover. A tampered one says *Data was changed outside the app or damaged* with **Check Data**. It adds no
   row, so nothing moves.
 - An operation carried out again whose PDFs do not pass the check is cancelled, and the error line says what was found. A PDF
   it could not prove whole is left out: *1 PDF could not be checked and was left out. It will be created again

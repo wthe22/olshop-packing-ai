@@ -1,15 +1,15 @@
 <script module lang="ts">
-  // One row a variation, or one row an item with its variations folded under it; the choice stays
+  // One row a variant, or one row an item with its variants folded under it; the choice stays
   // while the app runs.
   const views = ["variants", "items"] as const;
   const shown = $state<{ view: (typeof views)[number] }>({ view: "variants" });
 </script>
 
 <script lang="ts">
-  // The units per item, sorted by the head clicked: the item's name, its variation, its Seller SKU, then
-  // its units at the right end, as the order contents' orders under them. One row a variation, each row
+  // The units per item, sorted by the head clicked: the item's name, its variant, its Seller SKU, then
+  // its units at the right end, as the order contents' orders under them. One row a variant, each row
   // with its item's name, so a row reads on its own in any sort. One row an item: its units over every
-  // variation, which open under its name, each variation indented in the name's column. With `shares`,
+  // variant, which open under its name, each variant indented in the name's column. With `shares`,
   // each row's units have their share of all units just before them. A long list is drawn in steps.
   import { SvelteSet } from "svelte/reactivity";
   import { texts } from "../texts";
@@ -41,7 +41,7 @@
   const groups = $derived(pickGroups(rows, sort));
   const open = new SvelteSet<string>();
   const count = $derived(shown.view === "variants" ? rows.length : groups.length);
-  // The items of more than one variation: their pick of no variation says so.
+  // The items of more than one variant: their pick of no variant says so.
   const several = $derived(new Set(groups.filter((group) => group.variants.length > 1).map((group) => group.name)));
 
   const total = $derived(rows.reduce((sum, pick) => sum + pick.units, 0));
@@ -55,7 +55,7 @@
   <td class="num units">{grouped(n)}</td>
 {/snippet}
 
-<!-- A pick's variation; an item's pick of no variation beside its others says so. -->
+<!-- A pick's variant; an item's pick of no variant beside its others says so. -->
 {#snippet variant(text: string, others: boolean)}
   <td class="variant" class:none={!text}>{text || (others ? words.noVariant : "")}</td>
 {/snippet}
@@ -162,7 +162,7 @@
     padding-right: 0;
   }
 
-  /* The name's share of the card: most long names and variations each stay on one line. The variation
+  /* The name's share of the card: most long names and variants each stay on one line. The variant
      is muted, as on Search. */
   .name {
     width: 45%;
@@ -177,7 +177,7 @@
     width: 13rem;
   }
 
-  /* A narrow card shares its width out, so a variation keeps its words whole. */
+  /* A narrow card shares its width out, so a variant keeps its words whole. */
   @container parts (max-width: 60rem) {
     .name {
       width: 38%;
@@ -221,7 +221,7 @@
     transform: rotate(90deg);
   }
 
-  /* An opened item's variations under its name, indented as its sub items. */
+  /* An opened item's variants under its name, indented as its sub items. */
   td.branch {
     padding-left: calc(0.75rem + 14px + 0.3rem + 0.7rem);
   }
@@ -235,7 +235,7 @@
     color: var(--text-muted);
   }
 
-  /* An opened item's variations: their units plain, on a faint shade to the next item. */
+  /* An opened item's variants: their units plain, on a faint shade to the next item. */
   tbody.opened tr:not(:last-child) td {
     border-bottom-color: transparent;
   }

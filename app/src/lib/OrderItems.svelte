@@ -1,6 +1,6 @@
 <script lang="ts">
   // One order's items as Search's cards list them, one line each in one size: the quantity, the name,
-  // the variation and the Seller SKU as a chip, with the Qty Total at their foot when it says more than
+  // the variant and the Seller SKU as a chip, with the Qty Total at their foot when it says more than
   // the one line.
   import type { SearchItem } from "./api/search";
   import { texts } from "../texts";
@@ -28,7 +28,7 @@
 </ul>
 
 <style>
-  /* A table without heads: the name takes the room left, then the variation and the Seller SKU at
+  /* A table without heads: the name takes the room left, then the variant and the Seller SKU at
      widths of their own, so they line up from card to card. */
   .items {
     display: grid;

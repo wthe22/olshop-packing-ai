@@ -352,7 +352,7 @@ button.link:hover:not(:disabled) {
   white-space: nowrap;
 }
 
-/* An item of an order content, and the heads over its columns: the quantity, the name, the variation and
+/* An item of an order content, and the heads over its columns: the quantity, the name, the variant and
    the Seller SKU. On a wide card the longest name and SKU stand on one line; a narrow one (its container's
    width) gives the name what the others leave. */
 .item-line {

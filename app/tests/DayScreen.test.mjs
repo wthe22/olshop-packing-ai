@@ -196,7 +196,7 @@ test("a group PDF's ▸ lists its order contents in printing order", async () =>
   assert.deepEqual(
     [...document.querySelectorAll(".contents tbody :is(.number, .item-line > *, .num)")].map((cell) => cell.textContent),
     ["SN-1", "×1", "Blue cup", "Large", "CUP-BLUE-L", "2"],
-    "its number, then its quantity, name, variation, SKU and orders apart",
+    "its number, then its quantity, name, variant, SKU and orders apart",
   );
 });
 
