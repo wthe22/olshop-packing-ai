@@ -170,7 +170,7 @@
     if (!dirty) return true;
     return fileMode
       ? leaveUnsaved({ ready: () => !fileError && !busy, save: saveFile }, texts.sortRules.theFile)
-      : leaveUnsaved({ ready: () => canSave && !busy, save }, current);
+      : leaveUnsaved({ ready: () => canSave && !busy, save }, texts.sortRules.theRule(current));
   }
 
   async function select(rule: string) {

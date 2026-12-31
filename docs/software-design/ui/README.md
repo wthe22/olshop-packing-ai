@@ -64,8 +64,8 @@ A normal batch: **New batch** → **Add files** → **Read labels** → (the pla
   screens not used every day: **Shops**, **Sort rules**, **Parse rules** and **Settings**. The menu closes as
   [every menu](panel.md#the-panel) does. While one of the four is open, **More** has the open screen's colour.
 - Each opens over the current screen; the **×**, a click beside it or `Esc` returns to it (an open draft is kept and
-  recounted). In a window under 56 rem (a window well under full width) the bar's buttons show their icons only,
-  their names as tooltips.
+  recounted). The bar's buttons always show their words, as the window is never narrower than 1024 px, so they have no
+  tooltip.
 - The theme (**Light**, **Dark** or **System**) is chosen in [Settings](settings.md) ([D-UI-8](../decisions/ui.md)).
 
 ## The look

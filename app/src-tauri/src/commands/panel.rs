@@ -83,5 +83,8 @@ pub(crate) fn panel(state: &AppState, months: &[String]) -> Result<PanelView, St
 /// The panel's list, on its own thread: the first look at a month reads its dates.
 #[tauri::command]
 pub async fn panel_dates(app: AppHandle, months: Vec<String>) -> Result<PanelView, String> {
-    in_background(app, "the panel", move |_, state| panel(state, &months)).await
+    in_background(app, "Reading the dates", move |_, state| {
+        panel(state, &months)
+    })
+    .await
 }

@@ -192,7 +192,7 @@ test("another rule's tab with unsaved changes asks first; a no stays on the rule
   await fireEvent.input(screen.getAllByRole("textbox", { name: words.name })[0], { target: { value: "Changed" } });
   await waitFor(() => assert.ok(screen.getByText(words.unsaved)));
   await fireEvent.click(screen.getByRole("tab", { name: /Default/ }));
-  await waitFor(() => assert.deepEqual(asked, [texts.askUnsaved("Evening", true)]));
+  await waitFor(() => assert.deepEqual(asked, [texts.askUnsaved(words.theRule("Evening"), true)]));
   assert.equal(calls.filter((call) => call.command === "rules_load").length, 1);
 });
 
@@ -275,7 +275,7 @@ test("unsaved groups are asked about before the file is edited as text", async (
   const name = () => screen.getAllByRole("textbox", { name: words.name })[0];
   await fireEvent.input(name(), { target: { value: "Changed" } });
   await fireEvent.click(button(words.editFile));
-  await waitFor(() => assert.deepEqual(asked, [texts.askUnsaved("Evening", true)]));
+  await waitFor(() => assert.deepEqual(asked, [texts.askUnsaved(words.theRule("Evening"), true)]));
   assert.equal(name().value, "Changed");
   answer = true;
   await fireEvent.click(button(words.editFile));

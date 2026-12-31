@@ -23,7 +23,8 @@ export const sortRulesTexts = {
   // Why the switch or **Delete** cannot be used.
   keptOnlyOn: "The only rule that is on: a new batch needs one.",
   keptLast: "The last rule cannot be deleted.",
-  // What the question about changes not saved names while the file is edited as text.
+  // What the question about changes not saved names: the rule shown, or the file edited as text.
+  theRule: (rule: string) => `the sort rule ${rule}`,
   theFile: "the file",
   // The groups card's head: the groups, and the count column while a batch is open.
   groups: "Group",

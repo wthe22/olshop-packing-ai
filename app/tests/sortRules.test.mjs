@@ -35,7 +35,7 @@ test("the Amend question is worded as the guide quotes it", () => {
 });
 
 test("the Sort rules screen asks in the words its design quotes", () => {
-  const ask = texts.askUnsaved("harian", true);
+  const ask = texts.askUnsaved(texts.sortRules.theRule("harian"), true);
   const doc = readFileSync(
     new URL("../../docs/software-design/ui/sort-rules.md", import.meta.url),
     "utf8",

@@ -105,7 +105,7 @@ order goes to the first group whose filter matches; the last group has no filter
 - **Save** writes the file, keeping your comments and every filter you did not change; the batch being
   prepared follows the new rule, and its skips and file names stay where they still apply. *Unsaved
   changes* beside it says there is something to save. Leaving them, by another tab, by **×** or by closing
-  Packing, asks *Save the changes?* first: **Save**, **Discard** or **Cancel**.
+  Packing, asks first whether to save them: **Save**, **Discard** or **Cancel**.
 
 Four example filters (more in [the rules file](../software-design/rules-file/conditions.md)):
 

@@ -61,9 +61,8 @@
       <button
         class="ghost"
         class:active={overlay === item.id}
-        title={item.label}
         onclick={() => onNavigate(item.id)}
-        ><Icon name={item.icon} size={16} /><span class="label">{item.label}</span></button
+        ><Icon name={item.icon} size={16} />{item.label}</button
       >
     {/each}
     <span class="more" {@attach menuOpen && dismiss(closeMenu)}>
@@ -71,11 +70,10 @@
         class="ghost"
         class:active={others.some((item) => item.id === overlay)}
         class:pressed={menuOpen}
-        title={texts.nav.more}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         onclick={() => (menuOpen = !menuOpen)}
-        ><Icon name="more" size={16} /><span class="label">{texts.nav.more}</span></button
+        ><Icon name="more" size={16} />{texts.nav.more}</button
       >
       {#if menuOpen}
         <span class="items" role="menu">
@@ -147,13 +145,6 @@
 
   nav button {
     white-space: nowrap;
-  }
-
-  /* A window well under full width: the buttons keep their icons, their names in the tooltip. */
-  @media (max-width: 56rem) {
-    nav .label {
-      display: none;
-    }
   }
 
   .more {
