@@ -17,5 +17,8 @@ way round, one order on two labels, is in it twice, each time on another day wit
 
 **Wanted.** The label keeps every Order ID it prints; its items are the label's and are never split between its orders.
 
-**Waits for the owner's answer** to review 1 of the [schema rules](../development/schema-rules.md), sent in chat: what the data is
-for, and whether such a label counts as one order. The draft follows; nothing is built before the owner's yes to it.
+**The owner's answer** to whether it counts as one order or two (2027-01-01): *"according to platform and correctness, this counts
+as 2. but what should change?"*
+
+**Waits for the owner's yes** to the draft, [two-orders-draft.md](two-orders-draft.md), and the answer to its Q1; nothing is built
+before it.
