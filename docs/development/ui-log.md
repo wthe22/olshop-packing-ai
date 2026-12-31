@@ -28,7 +28,7 @@ a review. **Why a look was needed:**
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 20 | job, hard data, looks | **Failure (20 looks).** Looks 12 to 20, 2026-12-31: the list gone through page by page, **Mark as done**, the tooltips, the texts no picture showed, the keys ← and →, the arrows to the first and the last page; for alpha.12, not built. Before: Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
-| [Every screen's texts](#every-screens-texts) | 0.13 | 0 | words | Day and New batch, 2026-12-31: every text read by the text-reviewer, the changes read by a fresh one; for alpha.12, not built; the other screens follow |
+| [Every screen's texts](#every-screens-texts) | 0.13 | 0 | words | Every screen, 2026-12-31: every text read by the text-reviewer, the changes read by a fresh one; built in alpha.12; waits for the owner's look |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
@@ -733,6 +733,307 @@ Kept:
 - The tick *Check the 7 dates before*, beside the owner's **Check**.
 - **Add** of the courier form without a tooltip: several things grey it, and each fault stands in red under its box.
 - The top **Cancel** drops a batch read without a question: a behaviour, not a text.
+
+**Sort.**
+
+Changed, the agent's:
+
+- The header: *12 already saved on this date, left out*, as the date may be a past one and the 12 are not among its orders; the
+  files are out, as the line under it counts the input PDFs. *Uncategorised* without *(the rest)*, which can stand on the
+  rule's own last group at the same time.
+- Tooltips: the grey **Save batch** says why; **Edit** has none.
+- Messages: a sort rule disabled or deleted meanwhile, a batch with every order left out, an amend whose batch another copy
+  changed, and, on every screen, a date that is read only; *page 0 of 0* is gone.
+- The lines of the check before saving, which look 1 of [the words](#the-words-of-dialogs-and-messages) had left in the
+  checker's own words: *output PDF*, *input PDF* and *belongs in*, no longer *copy*, *record* or *live*.
+
+Passed on to the owner, not changed:
+
+- The column *Use* (the reviewer offers *Include*).
+- *3 shops: … · No shop name* counts the labels without a shop as a shop.
+- *Try again?*: nothing says what **No** does with the half-saved batch.
+
+Kept:
+
+- *skipped* on an unticked group: its orders go to the other groups, and *left out* is the word for an order not saved.
+- *Nothing is saved yet.*: no step was found that always helps after **Cancel**.
+
+**Search.**
+
+Changed, the agent's:
+
+- A message says what to do, without a line and column no box has: *Add a condition.*, *A group has no conditions. Add one or
+  remove the group.*, *Ship by needs a date typed as yyyy-mm-dd, for example 2026-12-31.* (the boxes of Sort rules say the
+  same), *Fill in both dates.*, *The first date is after the last date.* (Stats too). An export Excel holds open is said in
+  the words of every screen.
+- The grey **Reset** and **Export** say why; **Reset** has no other tooltip; the *Saved* head says what a press does, *Sort
+  newest first*.
+- Words: *All dates* (Stats too), *Item quantity* (was *Line quantity*, also in Sort rules' label order), *Searching: 12 of 31
+  dates*, *1 order found so far* (was *1+ orders found*), *Remove* on a condition's **×**, *All PDFs of this date were deleted*
+  (the panel too), *Open the input PDF. The output PDF was deleted* (Reminders too).
+
+Passed on to the owner, not changed:
+
+- *100+ orders found*, the owner's choice ([D-UI-24](../software-design/decisions/ui-screens.md)); the agent's *100 orders found
+  so far* would match the line for one order.
+- *Viewed day*, from the owner's words in chat ([D-UI-3](../software-design/decisions/ui.md)): the list now ends with *All
+  dates*, so *Viewed date* would match.
+- *Display name* beside *Product name*; the CSV's *Variant*, *SKU*, *Read Time* and *Input Hash*; *SHA256*; the arrow that opens
+  a card's details; **+ group**, the word of a label group.
+
+Kept:
+
+- *Cannot write …: Access is denied.*, with no way out: the cause may as well be a full disk.
+- A shop's and a group's name on hover also when it is not cut: nothing in the front end knows whether a name is cut.
+- *not*, the usual word of filters.
+
+**Reminders.**
+
+Changed, the agent's:
+
+- The tooltips of the heads say what a press sorts by: *Sort by Order ID*, *Sort by print status, then date*, *Sort by date
+  added* (was *Sort by created*, a word on no screen). The tick over the list is *Select all*.
+- Notes typed for a reminder another copy deleted: *The notes were not saved: … is no longer in the list.*
+- On every screen: a file of a newer version is *app.toml was saved by a newer version of the app. Update the app to open it.*,
+  without its schema and line, and New batch's card then asks for no line to be fixed; the place of a mistake is *line 12,
+  column 3* (was *col 3*).
+
+Passed on to the owner, not changed:
+
+- The date above the notes has no word; it may be taken for the last edit. Its tooltip could say *Added Tue, 29 Dec 2026*.
+
+Kept:
+
+- The tooltip with a shop's or a group's whole name also where the name is not cut: the shared part for cut names cuts in
+  the middle and always has a tooltip.
+- The line about the 7 days in read-only mode too.
+
+**Stats.**
+
+Changed, the agent's (on Summary too, where it has the same part):
+
+- The figures: *1.6 units per order*, *Highest: 301 on Wed, 30 Dec*, and *Average orders per packing day* (was *Orders a
+  day*): it leaves out the dates without orders, and a fresh reader of *Average orders per day* counted them in.
+- *All dates*, as the screen counts dates; *Reading cancelled*: the reading stopped, not the screen; *Saving the PDF*.
+- On a long span the chart's head says *each column is a week's total*, or a month's (was *a column a week*).
+- The items' head is *Items*, in the Stats PDF too: *Units* over the numbers says what they count.
+- Tooltips: the grey **Save to PDF** says why, and has none when it can be pressed. A head that sorts says *Sort*. The line
+  under a figure has none, as it is never cut short.
+
+Passed on to the owner, not changed:
+
+- *212 contents*: someone new may not know that a content is one kind of order; *212 different orders* is one option.
+- *Variant* here, in Sort, Summary, Check data and the CSV, *Variation* in Search's conditions: one word?
+
+Kept:
+
+- *Order contents (orders per content)* and *212 contents · 1,284 orders*: the PDFs print the same head, and there no head
+  over the rows' numbers says what they count.
+- The head *Orders per day* over columns of a week: the words beside it say what a column is, and **Table** lists each date.
+
+**Cleanup.**
+
+Changed, the agent's:
+
+- One word for the dates chosen, *selected* (was *ticked*); a month's box says *Select all* and *Unselect all*; the foot
+  says the count once: *2 Sep – 26 Nov 2026: 40 of 58 dates selected*.
+- The grey **Delete Output PDFs** and **Delete All PDFs** say why, and so does the setting in read-only mode.
+- *Delete output PDFs of 40 dates?* without *Permanently*, as they are created again.
+- A PDF left because it is open is told in whole sentences with its date and where to delete it, as the line also shows
+  at the start and in Settings; the progress counts dates: *date 2 of 3 (Thu, 24 Dec 2026)*.
+- The setting: **Disabled** and **Enabled**; the line under it holds in both, *When enabled, …*; one that could not be
+  written says *The setting was not saved.* first.
+
+Kept:
+
+- An empty data folder shows the heads alone.
+- After **Delete All PDFs** a PDF left open is deleted *in the date's folder*: its date has no tick any more. A behaviour,
+  not a text.
+
+**Check data.**
+
+Changed, the agent's:
+
+- A date's result in known words: *No differences* (was *Matches its labels*), *1 unknown courier logo*, *2 warnings* (was
+  *values to look at*), *Data in an older format*. A changed file sends to the Day screen *to see what is wrong*: that screen
+  names the file and offers no choice, as *to decide what to do* had said.
+- The lines under a date: *3 orders keep their saved courier*, *Its page no longer reads as a label*, *has extra spaces*, *not in
+  the parse rules*, *in no output PDF*, *Saved in format 3.2. Fix updates it.*
+- Messages: a PDF with another number of pages, a missing one with its date in the app's form, a damaged one without *Download
+  it again*, as it is the stored file; *Not fixed, and nothing was changed.* then why, without *the check*, which is a button
+  here. A file's name keeps its own letters at the start of a result.
+- The grey buttons say why: *Not available while checking*, and **Check all** with no date *There are no saved dates yet*.
+- **Name** (New batch's questions too): the box *Pattern*; *The logo was not saved: …*.
+
+Passed on to the owner, not changed:
+
+- The question before **Fix**, the owner's text: *PDF info* may read as file properties; the reviewer's *Saved order data will be
+  updated from the input PDFs. Output PDFs will stay the same. Note: This may also break correct data.*
+- *Variant* here, *Variation* elsewhere.
+
+Kept:
+
+- **I don't know** beside **Skip all**: two different answers.
+- The place in *parser.toml, line 12, column 3*: the file is edited by hand.
+- The path of a damaged PDF: it is where the file lies.
+
+**Shops.**
+
+Changed, the agent's:
+
+- One fact, one line: *A shop is the sender's name on the label, or the sender's phone number when there is no name.* stands
+  over the accounts and in an account's form alike.
+- The refusals after **Save** start with *Not saved:* and use the form's words, one rule at a time (*an account name must be 1
+  to 40 letters, digits, single spaces, - or _*); the name *No account* says what it is used for; an account or a shop another
+  copy of the app changed meanwhile says to open Shops again. New batch's question about the accounts has the same words.
+- *Saved orders will move to the new name.*; *Spaces are part of the separator: …*; the grey **×** of the only empty box is
+  *Nothing to remove*.
+- On every form: *The changes cannot be saved yet: a box is empty or wrong.*, and the grey **Save** is *Fill in or fix the boxes
+  first*. In read-only mode **Edit**, **×**, **+ Add** and **Save** say that the data can only be viewed.
+- On every screen: a panel's title has a tooltip only while it is cut short; a rules file that cannot be written says so once,
+  in Windows' words, without the name of the temporary file.
+
+Passed on to the owner, not changed:
+
+- *Data tampering or disk corruption*: *Data was changed outside the app or damaged* is offered.
+
+Kept:
+
+- *Cannot use …config.toml: Access is denied.* without *Not saved*: one text for every file.
+- *An account needs a name.* in red as soon as **+ New account** is pressed: a behaviour, not a text.
+
+**Sort rules.**
+
+Changed, the agent's:
+
+- A rule is *Enabled*, *Can be picked for a new batch.*, or *Disabled*, *Cannot be picked for a new batch.* (was *On* and *Off*,
+  and *New batch offers this rule*: it is picked on the Sort screen); its tab says *disabled*.
+- One line for one thing: *An order goes into the first group it matches.*, *No filter: takes all other orders*, *Same as the
+  rule: …*, *Copy this rule*, *Examples*, *All orders go into one PDF* (the Sort screen too). The line beside *Label order* is
+  gone, as each group has its tick *Own label order*; the text of the file stands under *config.toml*.
+- What is greyed says why: the switch and **Delete** of the only rule, or of the only enabled one, the switch in read-only mode,
+  the arrow that would pass the group with no filter, **Boxes** and **Save** while a mistake stands in red.
+- A mistake over the groups names the group, without a line of a file the boxes do not show: *Group B has no condition.*, *Two
+  groups have the code X.*, *Group A: No courier has the ID "abc".* The file's text keeps the line and column. A typed filter's
+  mistakes say what to type: *Type the text in quotes after name contains.*, *There is no field "colour".*
+
+Passed on to the owner, not changed:
+
+- **+ group**, **× group**: the box of conditions has the word of a label group (the reviewer: *+ condition group*).
+- **Boxes** beside **Text** (the reviewer: *Form*).
+
+Kept:
+
+- *Move up* and *Move down* on the arrows greyed at the ends of the list: the place says why.
+
+**Parse rules.**
+
+Changed, the agent's:
+
+- *Text before*, the words printed before an ID or a date, here and in **Add pattern** on New batch (was *Read after*, which
+  three reviewers took for *read later*). The lines over the rows are whole sentences that name the boxes.
+- Two lines that told how the program works are gone or shorter: over the couriers none, over the profiles *One for each label
+  layout of a courier.*
+- A refused **Save** names the box and the row: *Fill in Pattern for "Resi".* A logo or keyword two couriers have is told by the
+  two profiles' names, without a line of a file never written: *The logo "…" is listed under both J&T Express · Default and SPX ·
+  Hemat. Remove it from one of them.*
+- A pattern the back end refuses says why again, also on New batch, as its box had shown it as right: look-ahead and
+  look-behind in plain words, any other with the regex library's reason.
+- Tooltips: the grey **Move to** says *Fill in a valid hash first*, the live one that the move is saved at once; the greyed rows
+  say why in read-only mode; *Move up* and *Move down*, as on Sort rules.
+- Deleting a profile with no logo no longer says that its logos will be asked about.
+
+Passed on to the owner, not changed: the owner's.
+
+- *Default*, a courier's first profile: the reviewer would keep it.
+
+Kept:
+
+- *no image at the top* in the keywords' line: a shop's strip counts too.
+- The line beside *Example ID*, the only one that says what the box is for.
+
+**Settings and the changelog page.**
+
+Changed, the agent's:
+
+- Lines that said a control again are out: under *Theme* and under *Changelog*.
+- *Unknown settings* says once that they are kept and not used; each line is the file, the line and the setting.
+- **Change**: Windows' window is titled *Choose the data folder*, and the question says *The data folder will change to …*
+  (was *New folder: …*, which reads as Explorer's button).
+- *Version support*'s last head is *Migrates from*, what it lists; *Built* has the date in the app's own form.
+- Messages say what was not done first: *The theme was not saved.*, *The data folder was not changed.* A settings or
+  rules file that cannot be written is named once, without the *.tmp* file; a folder or PDF that is gone *was not found*.
+- The changelog's tag for a change that asks for a step is *Action needed* (was *To do*, which reads as work not done
+  yet); its file keeps the word `To do`.
+
+Passed on to the owner, not changed:
+
+- The rows *Version* (the number beside the program's name again) and *PDFium*: out?
+
+Kept:
+
+- *Migration* on a version of the changelog: the mark the owner asked for, and the line under it says what it means.
+
+**PDF viewer.**
+
+Changed, the agent's:
+
+- A PDF that is gone and cannot be created again is said first, *2-A Shoes x34.pdf is not in the data folder and could not be
+  created again.*, then the reason; before, the reason stood alone and spoke of saving. On Day, Search, Reminders and Reprint alike.
+- *Cannot open … with the default app.*, without Windows' reason, which is about Explorer and read as if the PDF were missing. A
+  PDF Windows does not let the app read is *Cannot open …: Access is denied.*, for input and output PDFs.
+- Shared by every screen: *this date was changed at the same time, by another copy of the app or outside it*, no longer day.toml's path; *All PDFs of this
+  date were deleted, so the date can no longer be printed or changed.*
+
+Kept:
+
+- *the new file did not pass the check*, with the findings and no next step: none is known.
+- The date is not in the message of a PDF that is gone: the row or card just pressed shows it.
+
+**Start cards.**
+
+Changed, the agent's:
+
+- An interrupted migration has **Continue** (was **View**, which opened nothing): *Migrating the data of Mon, 23 Nov 2026
+  was interrupted. Continue to complete the operation.*
+- What was interrupted reads as a sentence: *Fixing the data of …*, *Marking a PDF of … as done or sent*, *Creating 2-A Shoes
+  x34.pdf of …* without *again*; a fix says *Open Check data to complete the operation.*
+- *1 PDF could not be checked and was left out. It will be created again when you open or print it.* (was *Make it again from
+  the date*, which no control does).
+- The older-format card: *1 date is in an older format*; **Details** says what will change, not what was *Added*, and names the
+  old file kept.
+- Why a file of a date cannot be read, in whole plain words that say which cell, row or batch and what to write: *the order_id
+  cell is empty*, *batch 2 uses input PDF 3, which is not in this file*, *it belongs to another date, Tue, 29 Dec 2026*. *This
+  version of the app* and *format*, not *this copy* and *schema*.
+- Windows' reasons without *(os error 5)*.
+
+Passed on to the owner, not changed:
+
+- *Try again?* (the owner's) does not say what **No** does: the change is cancelled, the date is as before.
+- *The data folder cannot be opened* offers read-only, but does not say how to fix it.
+
+Kept:
+
+- *as done or sent*: the change that was left does not hold which mark it was.
+- *Some dates are in an older format* for two and more: the line under it has the number.
+
+**Title bar and panel.**
+
+Changed, the agent's:
+
+- The question about changes not saved says what the name is: *Save the changes to the sort rule main?*
+- *Search*, *Stats*, *Reminders* and *More* have no tooltip: it repeated the word on the button. The bar's look with icons alone went with
+  it, as the window is never that narrow (1024 px at least).
+
+Passed on to the owner, not changed: raised by the reviewer as hard words.
+
+- *Data tampering or disk corruption*, the owner's
+- *Migrating*
+
+Kept:
+
+- **⚠ damaged** without a tooltip: no step in the app puts such a date right, and a click opens the date, which names the file
+  and why.
 
 ## A past day, told from today
 
