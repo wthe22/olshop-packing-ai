@@ -2,9 +2,8 @@
 //! layouts (`Weight`, `5 KG` on the boxed one), `Berat: 500 gr` on the Shopee-style one, the value
 //! on the caption's line. The instant labels and some others print none.
 
-use super::part::LabelPart;
+use super::part::Labelled;
 use crate::record::Weight;
-use crate::text::PageText;
 
 /// Each caption with the unit its value is printed in and the grams of that unit.
 const CAPTIONS: [(&str, &str, u32); 2] = [("Weight", "KG", 1000), ("Berat:", "gr", 1)];
@@ -14,8 +13,8 @@ const SAME_LINE: f64 = 2.0;
 
 /// The weight a label's first page prints in its label part, where every run that holds a caption
 /// is tried.
-pub fn find_weight(page: &PageText) -> Weight {
-    let label = LabelPart::of(page);
+pub fn find_weight(page: &impl Labelled) -> Weight {
+    let label = page.label();
     let page = &label.page;
     CAPTIONS
         .iter()

@@ -98,39 +98,29 @@ fn written(
     Ok(ParseRulesView::of(&write(state, edit)?))
 }
 
-/// A profile added after the others.
-#[tauri::command(async)]
-pub fn profile_add(
-    state: State<'_, AppState>,
-    edit: ProfileView,
-) -> Result<ParseRulesView, String> {
+pub(crate) fn add(state: &AppState, edit: ProfileView) -> Result<ParseRulesView, String> {
     let edit = ProfileEdit::from(edit);
-    written(&state, |parser, config| {
+    written(state, |parser, config| {
         add_profile(parser, config, &edit).map_err(|error| error.to_string())
     })
 }
 
-/// The profile `name` of the courier with the code `courier`, as its form leaves it.
-#[tauri::command(async)]
-pub fn profile_change(
-    state: State<'_, AppState>,
-    courier: String,
-    name: String,
+pub(crate) fn change(
+    state: &AppState,
+    courier: &str,
+    name: &str,
     edit: ProfileView,
 ) -> Result<ParseRulesView, String> {
     let edit = ProfileEdit::from(edit);
-    written(&state, |parser, config| {
-        change_profile(parser, config, &CourierCode::new(&courier), &name, &edit)
+    written(state, |parser, config| {
+        change_profile(parser, config, &CourierCode::new(courier), name, &edit)
             .map_err(|error| error.to_string())
     })
 }
 
-/// The logo `hash` moved, with its note, to the profile or the images that are not couriers `to`
-/// names (the logo question's answers).
-#[tauri::command(async)]
-pub fn logo_move(
-    state: State<'_, AppState>,
-    hash: String,
+pub(crate) fn move_to(
+    state: &AppState,
+    hash: &str,
     to: LogoAnswer,
 ) -> Result<ParseRulesView, String> {
     let to = match to {
@@ -141,9 +131,51 @@ pub fn logo_move(
         LogoAnswer::NotCourier => LogoIs::NotCourier,
         LogoAnswer::Skip => return Err("A logo moves to a profile or to Not couriers.".into()),
     };
-    written(&state, |parser, config| {
-        move_logo(parser, config, &hash, &to).map_err(|error| error.to_string())
+    written(state, |parser, config| {
+        move_logo(parser, config, hash, &to).map_err(|error| error.to_string())
     })
+}
+
+pub(crate) fn delete(
+    state: &AppState,
+    courier: &str,
+    name: &str,
+) -> Result<ParseRulesView, String> {
+    written(state, |parser, config| {
+        delete_profile(parser, config, &CourierCode::new(courier), name)
+            .map_err(|error| error.to_string())
+    })
+}
+
+/// A profile added after the others.
+#[tauri::command(async)]
+pub fn profile_add(
+    state: State<'_, AppState>,
+    edit: ProfileView,
+) -> Result<ParseRulesView, String> {
+    add(&state, edit)
+}
+
+/// The profile `name` of the courier with the code `courier`, as its form leaves it.
+#[tauri::command(async)]
+pub fn profile_change(
+    state: State<'_, AppState>,
+    courier: String,
+    name: String,
+    edit: ProfileView,
+) -> Result<ParseRulesView, String> {
+    change(&state, &courier, &name, edit)
+}
+
+/// The logo `hash` moved, with its note, to the profile or the images that are not couriers `to`
+/// names (the logo question's answers).
+#[tauri::command(async)]
+pub fn logo_move(
+    state: State<'_, AppState>,
+    hash: String,
+    to: LogoAnswer,
+) -> Result<ParseRulesView, String> {
+    move_to(&state, &hash, to)
 }
 
 /// The profile `name` of the courier with the code `courier` taken out of the file; its courier
@@ -154,8 +186,8 @@ pub fn profile_delete(
     courier: String,
     name: String,
 ) -> Result<ParseRulesView, String> {
-    written(&state, |parser, config| {
-        delete_profile(parser, config, &CourierCode::new(&courier), &name)
-            .map_err(|error| error.to_string())
-    })
+    delete(&state, &courier, &name)
 }
+
+#[cfg(test)]
+mod tests;

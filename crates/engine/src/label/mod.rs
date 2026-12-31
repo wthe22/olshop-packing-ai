@@ -14,6 +14,6 @@ pub use self::caption::{Caption, DateFormat, ShipBy, find_ship_by, read_after_ca
 pub use self::fields::{
     Form, OrderIdRule, find_order_id, find_tracking_id, guess_order_id, guess_tracking_id,
 };
-pub(crate) use self::part::LabelPart;
+pub use self::part::{LabelPart, Labelled};
 pub use self::sender::{Sender, SenderText, find_sender};
 pub use self::weight::find_weight;

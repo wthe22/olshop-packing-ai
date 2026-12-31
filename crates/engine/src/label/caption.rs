@@ -8,7 +8,7 @@ use jiff::fmt::strtime::{self, BrokenDownTime};
 use regex::Regex;
 
 use super::fields::{Form, TOKEN_TRIM, has_digit_right};
-use super::part::LabelPart;
+use super::part::{LabelPart, Labelled};
 use crate::text::{PageText, spaceless, squash};
 
 /// How far from the caption's line an ID printed beside it in large type may sit, in points.
@@ -115,11 +115,11 @@ fn ends_a_token(rest: &str, len: usize) -> bool {
 /// of its own on the caption's line, where an instant label prints its pickup code beside the
 /// caption in large type.
 pub fn read_after_caption(
-    page: &PageText,
+    page: &impl Labelled,
     caption: &Caption,
     forms: &[Form<'_>],
 ) -> Option<String> {
-    let label = LabelPart::of(page);
+    let label = page.label();
     if let Some(id) = after_caption(&label, caption, forms) {
         return Some(id);
     }
@@ -176,8 +176,8 @@ const DATE_REACH: usize = 80;
 
 /// The date printed right after one of the ship-by captions, in its format, where the label part
 /// prints it; the captions are tried in order. `None` when absent.
-pub fn find_ship_by(page: &PageText, ship_by: &[ShipBy]) -> Option<Date> {
-    let label = LabelPart::of(page);
+pub fn find_ship_by(page: &impl Labelled, ship_by: &[ShipBy]) -> Option<Date> {
+    let label = page.label();
     ship_by.iter().find_map(|by| date_after(&label, by))
 }
 

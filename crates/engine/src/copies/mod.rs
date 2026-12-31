@@ -13,7 +13,7 @@ use jiff::civil::Date;
 use crate::accounts::{NO_ACCOUNT, OrderAccount};
 use crate::ids::{CourierCode, OrderId, TrackingId};
 use crate::label::{
-    Caption, Sender, find_area, find_order_id, find_sender, find_ship_by, find_weight,
+    Caption, LabelPart, Sender, find_area, find_order_id, find_sender, find_ship_by, find_weight,
 };
 use crate::orders::{PageItem, UnseenLogo};
 use crate::record::{Area, CourierClue, Weight};
@@ -137,6 +137,7 @@ struct Named {
 struct Found<'a> {
     at: PageAt,
     page: &'a PageText,
+    label: &'a LabelPart,
     order_id: Option<OrderId>,
     tracking_id: Option<TrackingId>,
     /// The caption its tracking ID was read after.
@@ -169,20 +170,22 @@ where
             input,
             page: index as u16 + 1,
         };
-        let order_id = find_order_id(&page, &order_rules);
-        let (tracking_id, caption) = match tracking_forms.read(&page, order_id.as_ref()) {
+        let label = LabelPart::of(&page);
+        let order_id = find_order_id(&label, &order_rules);
+        let (tracking_id, caption) = match tracking_forms.read(&label, order_id.as_ref()) {
             Some((id, caption)) => (Some(id), caption),
             None => (None, None),
         };
         let found = Found {
             at,
             page: &page,
+            label: &label,
             tracking_id,
             caption,
             order_id,
             slip: read_slip(&page, caption.is_some()),
-            area: find_area(&page),
-            sender: find_sender(&page),
+            area: find_area(&label),
+            sender: find_sender(&label),
         };
         // The shop's page: no header image, no receiver, no sender, and a heading of its own.
         let shop_page = page.logos.is_empty() && found.area.is_empty() && found.sender.is_none();
@@ -260,7 +263,7 @@ where
         }
         copy.fingerprints.push(page_fingerprint(&page));
         if copy.ship_by_date.is_none() {
-            copy.ship_by_date = find_ship_by(&page, &workflows.ship_by);
+            copy.ship_by_date = find_ship_by(&label, &workflows.ship_by);
         }
         if let Some(slip) = found.slip {
             let label_page = (copy.input, usize::from(copy.page_start) - 1);
@@ -285,7 +288,7 @@ fn start_copy(
     found: Found<'_>,
     read: &mut Copies,
 ) -> Copy {
-    let (at, page) = (found.at, found.page);
+    let (at, page, label) = (found.at, found.page, found.label);
     // A captioned label's header images are the buying channel's strips: its caption names the
     // courier, and a strip named as a courier would unname every such label.
     let unknown = match found.caption {
@@ -296,12 +299,12 @@ fn start_copy(
     let read_id = found.tracking_id;
     let given_id = given.tracking_ids.get(&at).filter(|_| read_id.is_none());
     let read_named = read_id.as_ref().map(|id| (id, found.caption));
-    let (courier, courier_clue) = courier::name_label(workflows, page, read_named, given_id);
+    let (courier, courier_clue) = courier::name_label(workflows, label, read_named, given_id);
     let given_courier = given.couriers.get(&at).filter(|_| courier.is_none());
     let tracking_id = read_id.or_else(|| given_id.cloned());
     let doubt = match &courier {
         Some(_) => CourierDoubt::default(),
-        None => doubt_of(workflows, page, tracking_id.as_ref()),
+        None => doubt_of(workflows, label, tracking_id.as_ref()),
     };
     Copy {
         order_id: named.order_id,
@@ -313,9 +316,9 @@ fn start_copy(
         courier_clue,
         unknown_logos: unknown.iter().map(|image| image.hash.clone()).collect(),
         doubt,
-        ship_by_date: find_ship_by(page, &workflows.ship_by),
+        ship_by_date: find_ship_by(label, &workflows.ship_by),
         area: found.area,
-        weight: find_weight(page),
+        weight: find_weight(label),
         lines: found
             .slip
             .as_ref()
@@ -362,11 +365,11 @@ fn is_split_slip(copy: &Copy, found: &Found<'_>, no_slip: &[(usize, usize)]) -> 
 /// as an empty ID fits none, and the logos still name theirs.
 fn doubt_of(
     workflows: &Workflows,
-    page: &PageText,
+    label: &LabelPart,
     tracking_id: Option<&TrackingId>,
 ) -> CourierDoubt {
     let none = TrackingId::new("");
-    courier_doubt(workflows, page, tracking_id.unwrap_or(&none))
+    courier_doubt(workflows, label, tracking_id.unwrap_or(&none))
 }
 
 /// The header images of a page no list knows, by the hash of their bytes or of their appearance.

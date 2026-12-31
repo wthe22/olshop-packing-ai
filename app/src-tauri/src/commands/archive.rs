@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::commands::day::date_of;
-use crate::commands::in_background;
+use crate::commands::{in_background, side_by_side};
 use crate::summaries::Progress;
 use crate::{AppState, settings, today};
 
@@ -221,56 +221,55 @@ pub struct ArchivePage {
     dates: Vec<ArchiveRow>,
 }
 
-/// The page, reading each date's files; `read` is told after each date.
+/// The page, reading each date's files, a few dates at a time; `read` is told after each date.
 pub(crate) fn page(
     state: &AppState,
     mut read: impl FnMut(Progress),
 ) -> Result<ArchivePage, String> {
     let dir = state.with_data(|data| Ok(data.dir.clone()))?;
     let today = today();
-    let all = dates(&dir).map_err(|error| error.to_string())?;
-    let mut rows = Vec::new();
-    for (done, date) in all.iter().copied().rev().enumerate() {
-        let folder = DateFolder::new(&dir, date);
-        let look = look_at_date(&folder, today).map_err(|error| error.to_string())?;
-        let view = |plan: &Result<ArchivePlan, NotArchivable>| {
-            plan.as_ref().ok().map(|plan| PdfsView {
-                pdfs: plan.pdfs.len(),
-                bytes: plan.bytes(),
-            })
-        };
-        let (archive, outputs) = (view(&look.all), view(&look.outputs));
-        let archived = matches!(look.all, Err(NotArchivable::Archived));
-        // Its PDFs not all deleted, and no known output PDF left: they were deleted.
-        let removed = matches!(look.outputs, Err(NotArchivable::NoOutputs));
-        let counts = look.sizes;
-        let size_bytes = folder_size(folder.dir()).map_err(|error| error.to_string())?;
-        let other_bytes =
-            size_bytes.saturating_sub(counts.input_bytes + counts.output_bytes + counts.data_bytes);
-        rows.push(ArchiveRow {
-            date: date.to_string(),
-            today: date == today,
-            orders: look.orders,
-            size_bytes,
-            archived,
-            outputs_removed: removed,
-            input_pdfs: counts.inputs,
-            output_pdfs: counts.outputs,
-            input_bytes: counts.input_bytes,
-            output_bytes: counts.output_bytes,
-            data_bytes: counts.data_bytes,
-            other_bytes,
-            archive,
-            outputs,
-        });
-        read(Progress {
-            done: done + 1,
-            all: all.len(),
-        });
-    }
+    let mut newest_first = dates(&dir).map_err(|error| error.to_string())?;
+    newest_first.reverse();
+    let all = newest_first.len();
+    let rows = side_by_side(
+        &newest_first,
+        |date| row(&DateFolder::new(&dir, *date), today),
+        |done| read(Progress { done, all }),
+    );
     Ok(ArchivePage {
         total_bytes: folder_size(&dir).map_err(|error| error.to_string())?,
-        dates: rows,
+        dates: rows.into_iter().collect::<Result<_, _>>()?,
+    })
+}
+
+/// The date of `folder` as the page shows it on `today`.
+fn row(folder: &DateFolder, today: Date) -> Result<ArchiveRow, String> {
+    let look = look_at_date(folder, today).map_err(|error| error.to_string())?;
+    let view = |plan: &Result<ArchivePlan, NotArchivable>| {
+        plan.as_ref().ok().map(|plan| PdfsView {
+            pdfs: plan.pdfs.len(),
+            bytes: plan.bytes(),
+        })
+    };
+    let counts = look.sizes;
+    let size_bytes = folder_size(folder.dir()).map_err(|error| error.to_string())?;
+    let known = counts.input_bytes + counts.output_bytes + counts.data_bytes;
+    Ok(ArchiveRow {
+        date: folder.date().to_string(),
+        today: folder.date() == today,
+        orders: look.orders,
+        size_bytes,
+        archived: matches!(look.all, Err(NotArchivable::Archived)),
+        // Its PDFs not all deleted, and no known output PDF left: they were deleted.
+        outputs_removed: matches!(look.outputs, Err(NotArchivable::NoOutputs)),
+        input_pdfs: counts.inputs,
+        output_pdfs: counts.outputs,
+        input_bytes: counts.input_bytes,
+        output_bytes: counts.output_bytes,
+        data_bytes: counts.data_bytes,
+        other_bytes: size_bytes.saturating_sub(known),
+        archive: view(&look.all),
+        outputs: view(&look.outputs),
     })
 }
 

@@ -69,11 +69,16 @@ fn a_courier_is_added_with_its_profile_and_deleted_in_the_data_folders_parser_fi
         assert_eq!(written, before, "{name}");
     }
 
-    let workflows = write(&state, |parser, config| {
-        delete_courier(parser, config, &code).map_err(|e| e.to_string())
-    })
-    .unwrap();
-    let view = ParseRulesView::of(&workflows);
+    // Another name, the same code: saved orders and sort rules keep the courier.
+    let view = rename(&state, "kurir-contoh", "Kurir Baru").unwrap();
+    let renamed = view.couriers.last().unwrap();
+    assert_eq!(
+        (renamed.code.as_str(), renamed.name.as_str()),
+        ("kurir-contoh", "Kurir Baru")
+    );
+    assert!(rename(&state, "tidak-ada", "Kurir Lain").is_err());
+
+    let view = delete(&state, "kurir-contoh").unwrap();
     assert!(view.couriers.iter().all(|c| c.code != "kurir-contoh"));
     assert!(
         view.profiles

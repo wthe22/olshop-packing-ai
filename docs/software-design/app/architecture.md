@@ -56,7 +56,7 @@ is read as written, not as meant.
 PDFium is not thread-safe: all PDFium work runs on one worker thread that owns the library, and the
 batch steps send it jobs; a job opens the files it needs and closes them before it returns. The open
 draft (its copies, orders and plan) is the app's until it is saved or cancelled. The verifier, the
-dates' summaries and a search run on their own threads; a date's files are written only by the command that holds the draft,
+dates' summaries and a search run on their own threads; the Cleanup page looks at up to four dates at once; a date's files are written only by the command that holds the draft,
 one commit at a time.
 
 ## Text runs from PDFium

@@ -64,6 +64,21 @@ pub(crate) fn add(state: &AppState, edit: &NewCourier) -> Result<ParseRulesView,
     Ok(ParseRulesView::of(&workflows))
 }
 
+pub(crate) fn rename(state: &AppState, code: &str, name: &str) -> Result<ParseRulesView, String> {
+    let workflows = write(state, |parser, config| {
+        rename_courier(parser, config, &CourierCode::new(code), name)
+            .map_err(|error| error.to_string())
+    })?;
+    Ok(ParseRulesView::of(&workflows))
+}
+
+pub(crate) fn delete(state: &AppState, code: &str) -> Result<ParseRulesView, String> {
+    let workflows = write(state, |parser, config| {
+        delete_courier(parser, config, &CourierCode::new(code)).map_err(|error| error.to_string())
+    })?;
+    Ok(ParseRulesView::of(&workflows))
+}
+
 /// A read's tracking-ID question: the courier's first label profile that is on reads its tracking
 /// ID by `tracking_id` after `caption`, anywhere when it is empty. With a caption, it must read a
 /// tracking ID on the label of the order `order_id`, the one asked about.
@@ -106,11 +121,7 @@ pub fn courier_rename(
     code: String,
     name: String,
 ) -> Result<ParseRulesView, String> {
-    let code = CourierCode::new(&code);
-    let workflows = write(&state, |parser, config| {
-        rename_courier(parser, config, &code, &name).map_err(|error| error.to_string())
-    })?;
-    Ok(ParseRulesView::of(&workflows))
+    rename(&state, &code, &name)
 }
 
 /// A read's tracking-ID question: the courier `code` given a pattern, read after `caption` (anywhere
@@ -130,11 +141,7 @@ pub fn courier_form(
 /// The courier `code` taken out of the file with its label profiles.
 #[tauri::command(async)]
 pub fn courier_delete(state: State<'_, AppState>, code: String) -> Result<ParseRulesView, String> {
-    let code = CourierCode::new(&code);
-    let workflows = write(&state, |parser, config| {
-        delete_courier(parser, config, &code).map_err(|error| error.to_string())
-    })?;
-    Ok(ParseRulesView::of(&workflows))
+    delete(&state, &code)
 }
 
 #[cfg(test)]

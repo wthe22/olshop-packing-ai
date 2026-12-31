@@ -3,8 +3,8 @@
 //! account lists: the shop's name, or its phone where the label prints no name. The record keeps the
 //! shop found, not this text.
 
-use super::part::LabelPart;
-use crate::text::{PageText, Run, squash};
+use super::part::Labelled;
+use crate::text::{Run, squash};
 
 const CAPTION: &str = "Pengirim";
 /// A run this close to the caption's baseline is on its line, in points.
@@ -59,8 +59,8 @@ impl SenderText {
 
 /// The sender of a page, read in its label part; none when that part prints no caption, or nothing
 /// after it: no name and no phone.
-pub fn find_sender(page: &PageText) -> Option<Sender> {
-    let label = LabelPart::of(page);
+pub fn find_sender(page: &impl Labelled) -> Option<Sender> {
+    let label = page.label();
     if !label.prints(CAPTION) {
         return None;
     }

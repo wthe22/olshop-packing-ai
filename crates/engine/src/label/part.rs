@@ -1,13 +1,35 @@
 //! The label part of a page (labels/reading.md, *The label part*): all it prints but the seller's
 //! and the buyer's own words — the slip's product rows and the buyer's message — which may hold any
 //! word: a courier's keyword, a caption, a number an ID's form fits (a product named "Packing
-//! List", a SKU `GKS-01`). Every label field is read from this part only. Each reader works the
-//! part out from the page it is given, so no caller can read past it.
+//! List", a SKU `GKS-01`). Every label field is read from this part only. A reader takes a page and
+//! works the part out, or the part already worked out ([`Labelled`]), so no caller can read past it.
+
+use std::borrow::Cow;
 
 use crate::slip::free_words;
 use crate::text::{PageText, spaceless};
 
-pub(crate) struct LabelPart {
+/// What a reader reads the label part of: a page, or its label part, which a page read for many
+/// fields works out once.
+pub trait Labelled {
+    fn label(&self) -> Cow<'_, LabelPart>;
+}
+
+impl Labelled for PageText {
+    fn label(&self) -> Cow<'_, LabelPart> {
+        Cow::Owned(LabelPart::of(self))
+    }
+}
+
+impl Labelled for LabelPart {
+    fn label(&self) -> Cow<'_, LabelPart> {
+        Cow::Borrowed(self)
+    }
+}
+
+/// The label part of one page.
+#[derive(Clone)]
+pub struct LabelPart {
     /// The page with only the label part's runs. Its `text` is still the whole page's: the reading
     /// order PDFium gives does not follow the rows, so a value read from it counts only where
     /// [`LabelPart::prints`] finds it.
@@ -32,8 +54,11 @@ impl LabelPart {
         let squashed = runs.iter().map(|run| spaceless(&run.text)).collect();
         Self {
             page: PageText {
+                text: page.text.clone(),
                 runs,
-                ..page.clone()
+                width: page.width,
+                height: page.height,
+                logos: page.logos.clone(),
             },
             squashed: Some(squashed),
         }

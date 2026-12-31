@@ -335,3 +335,6 @@ pub async fn set_sent(
     })
     .await
 }
+
+#[cfg(test)]
+mod tests;

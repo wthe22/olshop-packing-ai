@@ -87,6 +87,36 @@ fn the_page_shows_every_part_and_a_list_is_written_into_the_data_folder() {
 }
 
 #[test]
+fn each_list_as_the_window_sends_it_is_written_whole() {
+    let (program, state) = started("app-parse-lists");
+    let send = |edit: serde_json::Value| {
+        let edit: ListEditView = serde_json::from_value(edit).unwrap();
+        write_one_list(&state, &edit.into()).unwrap()
+    };
+    let view = send(serde_json::json!({ "kind": "ship_by", "entries": [
+        { "origin": null, "caption": "Kirim Sebelum", "format": "%d-%m-%Y", "description": "" },
+    ] }));
+    let captions: Vec<_> = view.ship_by.iter().map(|by| by.caption.as_str()).collect();
+    assert_eq!(captions, ["Kirim Sebelum"]);
+
+    let text = serde_json::json!({ "kind": "packing_list", "entries": ["Daftar Barang"] });
+    assert_eq!(send(text).packing_list, ["Daftar Barang"]);
+
+    let hash = view.not_couriers[0].hash.clone();
+    let view = send(serde_json::json!({ "kind": "not_courier", "entries": [
+        { "hash": hash, "description": "a strip" },
+    ] }));
+    assert_eq!(view.not_couriers.len(), 1);
+    assert_eq!(view.not_couriers[0].description, "a strip");
+
+    let file = program.path().join(DEFAULT_DATA_DIR).join(PARSER_FILE);
+    let written = fs::read_to_string(file).unwrap();
+    for text in ["Kirim Sebelum", "Daftar Barang", "a strip"] {
+        assert!(written.contains(text), "{text}");
+    }
+}
+
+#[test]
 fn a_parser_of_1_x_is_read_converted_and_never_edited_in_place() {
     let (program, state) = started("app-parser-older");
     let file = program.path().join(DEFAULT_DATA_DIR).join(PARSER_FILE);

@@ -2,7 +2,7 @@
 //! district as printed, found by the captions around them. A part the layout does not print is
 //! none; nothing is guessed.
 
-use super::part::LabelPart;
+use super::part::Labelled;
 use crate::record::Area;
 use crate::text::{PageText, Run, spaceless};
 
@@ -82,8 +82,8 @@ const PROVINCES: [&str; 41] = [
 ];
 
 /// The receiver's area of a label's first page, read in its label part.
-pub fn find_area(page: &PageText) -> Area {
-    let label = LabelPart::of(page);
+pub fn find_area(page: &impl Labelled) -> Area {
+    let label = page.label();
     let page = &label.page;
     let receiver = caption(page, RECEIVER);
     if let Some(address) = caption(page, ADDRESS) {

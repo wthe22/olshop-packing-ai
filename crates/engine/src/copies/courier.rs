@@ -5,9 +5,9 @@
 //! that are off are tried one at a time, as the owner asks.
 
 use crate::ids::{CourierCode, OrderId, TrackingId};
-use crate::label::{Caption, Form, LabelPart, find_tracking_id, read_after_caption};
+use crate::label::{Caption, Form, LabelPart, Labelled, find_tracking_id, read_after_caption};
 use crate::record::{CourierClue, CourierClueKind};
-use crate::text::{LogoImage, PageText};
+use crate::text::{LogoImage, PageText, Run};
 use crate::workflows::{IdRule, Profile, Workflows};
 
 /// The tracking-ID forms of a read, of the profiles that are on: those read anywhere on the page,
@@ -44,15 +44,15 @@ impl<'a> TrackingForms<'a> {
     /// that caption.
     pub(super) fn read(
         &self,
-        page: &PageText,
+        label: &LabelPart,
         order_id: Option<&OrderId>,
     ) -> Option<(TrackingId, Option<&'a Caption>)> {
         let no_id = OrderId::new("");
-        if let Some(id) = find_tracking_id(page, order_id.unwrap_or(&no_id), &self.anywhere) {
+        if let Some(id) = find_tracking_id(label, order_id.unwrap_or(&no_id), &self.anywhere) {
             return Some((id, None));
         }
         self.captioned.iter().find_map(|(caption, forms)| {
-            let id = read_after_caption(page, caption, forms)?;
+            let id = read_after_caption(label, caption, forms)?;
             Some((TrackingId::new(&id), Some(*caption)))
         })
     }
@@ -88,16 +88,16 @@ fn couriers_of<'a>(fits: impl IntoIterator<Item = &'a Profile>) -> Vec<&'a Couri
 /// that fits no form leaves the logo alone to name it.
 pub(super) fn name_label(
     workflows: &Workflows,
-    page: &PageText,
+    label: &LabelPart,
     read: Option<(&TrackingId, Option<&Caption>)>,
     given: Option<&TrackingId>,
 ) -> (Option<CourierCode>, CourierClue) {
     let Some(given) = given.filter(|_| read.is_none()) else {
         let (id, caption) = read.unzip();
-        return name_courier(workflows, page, id, caption.flatten());
+        return name_courier(workflows, label, id, caption.flatten());
     };
-    let named = name_courier(workflows, page, Some(given), None);
-    match (&named.0, logo_named(workflows, page)) {
+    let named = name_courier(workflows, label, Some(given), None);
+    match (&named.0, logo_named(workflows, label)) {
         (None, Some((courier, clue))) => (Some(courier), clue),
         _ => named,
     }
@@ -120,6 +120,7 @@ pub fn disabled_fits(
     order_id: &OrderId,
     given: Option<&TrackingId>,
 ) -> Vec<DisabledFit> {
+    let label = LabelPart::of(page);
     let mut on = workflows.clone();
     let mut found = Vec::new();
     for at in 0..on.profiles.len() {
@@ -127,9 +128,9 @@ pub fn disabled_fits(
             continue;
         }
         on.profiles[at].enabled = true;
-        let read = TrackingForms::of(&on).read(page, Some(order_id));
+        let read = TrackingForms::of(&on).read(&label, Some(order_id));
         let read_ref = read.as_ref().map(|(id, caption)| (id, *caption));
-        let (courier, _) = name_label(&on, page, read_ref, given);
+        let (courier, _) = name_label(&on, &label, read_ref, given);
         let profile = &on.profiles[at];
         if courier.as_ref() == Some(&profile.courier) {
             found.push(DisabledFit {
@@ -147,7 +148,7 @@ pub fn disabled_fits(
 /// clues do not agree. `caption`: the caption the tracking ID was read after.
 fn name_courier(
     workflows: &Workflows,
-    page: &PageText,
+    label: &LabelPart,
     tracking_id: Option<&TrackingId>,
     caption: Option<&Caption>,
 ) -> (Option<CourierCode>, CourierClue) {
@@ -156,15 +157,15 @@ fn name_courier(
         return none;
     };
     if let Some(caption) = caption {
-        return captioned_courier(workflows, page, tracking_id, caption).unwrap_or(none);
+        return captioned_courier(workflows, label, tracking_id, caption).unwrap_or(none);
     }
     let candidates = fits(workflows, tracking_id, None);
     let named = |(profile, rule): &Fit<'_>, kind, value| {
         let form = Some(rule.form.source.clone());
         (Some(profile.courier.clone()), clue(kind, value, form))
     };
-    if !page.logos.is_empty() {
-        return match logo_courier(workflows, &page.logos) {
+    if !label.page.logos.is_empty() {
+        return match logo_courier(workflows, &label.page.logos) {
             Some(Named::Courier(by_logo, kind, value)) => (candidates.iter())
                 .find(|(c, _)| c.courier == by_logo.courier)
                 .map_or(none.clone(), |fit| named(fit, kind, Some(value))),
@@ -172,7 +173,7 @@ fn name_courier(
         };
     }
     // No header image at all: a keyword stands in for the logo.
-    let keywords = Keywords::of(page);
+    let keywords = Keywords::of(label);
     for fit in &candidates {
         if let Some(text) = keywords.found(fit.0) {
             return named(fit, CourierClueKind::Text, Some(text.clone()));
@@ -197,7 +198,7 @@ fn name_courier(
 /// couriers' keywords.
 fn captioned_courier(
     workflows: &Workflows,
-    page: &PageText,
+    label: &LabelPart,
     tracking_id: &TrackingId,
     caption: &Caption,
 ) -> Option<(Option<CourierCode>, CourierClue)> {
@@ -206,7 +207,7 @@ fn captioned_courier(
         let form = Some(rule.form.source.clone());
         Some((Some(profile.courier.clone()), clue(kind, value, form)))
     };
-    match logo_courier(workflows, &page.logos) {
+    match logo_courier(workflows, &label.page.logos) {
         Some(Named::Courier(by_logo, kind, value)) => {
             let found = candidates
                 .iter()
@@ -216,7 +217,7 @@ fn captioned_courier(
         Some(Named::Conflict) => return None,
         None => {}
     }
-    let keywords = Keywords::of(page);
+    let keywords = Keywords::of(label);
     let by_text: Vec<(&Fit<'_>, &String)> = (candidates.iter())
         .filter_map(|fit| keywords.found(fit.0).map(|text| (fit, text)))
         .collect();
@@ -246,9 +247,9 @@ fn captioned_courier(
 /// the owner gave takes it, as the given ID may fit no form.
 pub(super) fn logo_named(
     workflows: &Workflows,
-    page: &PageText,
+    label: &LabelPart,
 ) -> Option<(CourierCode, CourierClue)> {
-    match logo_courier(workflows, &page.logos)? {
+    match logo_courier(workflows, &label.page.logos)? {
         Named::Courier(profile, kind, value) => {
             Some((profile.courier.clone(), clue(kind, Some(value), None)))
         }
@@ -279,21 +280,23 @@ pub enum CourierProblem {
 
 pub fn courier_doubt(
     workflows: &Workflows,
-    page: &PageText,
+    page: &impl Labelled,
     tracking_id: &TrackingId,
 ) -> CourierDoubt {
+    let label = page.label();
     // On a page with no header image, the keyword that stands in for a logo says it.
     let printed = || {
-        let keywords = Keywords::of(page);
+        let keywords = Keywords::of(&label);
         (workflows.profiles_on())
             .find(|profile| keywords.found(profile).is_some())
             .map(|profile| profile.courier.clone())
     };
-    let logos = if page.logos.is_empty() {
+    let logos = if label.page.logos.is_empty() {
         printed().into_iter().collect()
     } else {
         let mut named: Vec<CourierCode> = Vec::new();
-        for (profile, ..) in page
+        for (profile, ..) in label
+            .page
             .logos
             .iter()
             .filter_map(|image| image_profile(workflows, image))
@@ -314,21 +317,21 @@ pub fn courier_doubt(
 
 /// The runs of a page's label part, where a profile's keywords are looked for: never the product
 /// rows or the buyer's message, which may print any word.
-struct Keywords {
-    runs: Vec<String>,
+struct Keywords<'a> {
+    runs: &'a [Run],
 }
 
-impl Keywords {
-    fn of(page: &PageText) -> Self {
-        let label = LabelPart::of(page);
+impl<'a> Keywords<'a> {
+    fn of(label: &'a LabelPart) -> Self {
         Self {
-            runs: label.page.runs.into_iter().map(|run| run.text).collect(),
+            runs: &label.page.runs,
         }
     }
 
     /// The first of a profile's keywords the label part prints whole, as written.
-    fn found<'a>(&self, profile: &'a Profile) -> Option<&'a String> {
-        (profile.keywords.iter()).find(|word| self.runs.iter().any(|run| holds_word(run, word)))
+    fn found<'p>(&self, profile: &'p Profile) -> Option<&'p String> {
+        (profile.keywords.iter())
+            .find(|word| self.runs.iter().any(|run| holds_word(&run.text, word)))
     }
 }
 

@@ -3,7 +3,7 @@
 use regex::Regex;
 
 use super::caption::{Caption, after_caption};
-use super::part::LabelPart;
+use super::part::{LabelPart, Labelled};
 use crate::ids::{OrderId, TrackingId};
 use crate::text::{PageText, spaceless};
 
@@ -33,8 +33,8 @@ pub struct OrderIdRule<'a> {
 
 /// The Order ID on a page, or `None`: the first of `rules`, in order, that finds one in the page's
 /// label part.
-pub fn find_order_id(page: &PageText, rules: &[OrderIdRule<'_>]) -> Option<OrderId> {
-    let label = LabelPart::of(page);
+pub fn find_order_id(page: &impl Labelled, rules: &[OrderIdRule<'_>]) -> Option<OrderId> {
+    let label = page.label();
     (rules.iter())
         .find_map(|rule| {
             let form = std::slice::from_ref(&rule.form);
@@ -75,11 +75,11 @@ pub struct Form<'a> {
 /// when none does. The owner's file decides which forms name a courier, so a form added there is
 /// read without a program change.
 pub fn find_tracking_id(
-    page: &PageText,
+    page: &impl Labelled,
     order_id: &OrderId,
     forms: &[Form<'_>],
 ) -> Option<TrackingId> {
-    let label = LabelPart::of(page);
+    let label = page.label();
     find_form_token(&label, Some(order_id.as_str()), forms).map(|token| TrackingId::new(&token))
 }
 
