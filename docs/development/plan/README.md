@@ -22,17 +22,18 @@ The status block holds the handoffs since the last release, newest first. A rele
   only 1 feature id like to change tho before the stable release, which is the sort rule. it has limitations and i want to rework
   it, but on another session"*. Then, the same day, in that session: *"yea anyway this will be for next version, v0.14. ui would
   also probably need to be reworked"*. So: no new feature in v0.13, and nothing of the sort rule rework is built in it.
-- **For v0.14, the owner's word: the sort rule rework, at Review 2** of
-  [schema rules](../schema-rules.md): the owner's words on what limits it, the counts and the owner's looks at the
-  proposal are in the [UI log](../ui-log.md#sort-rules). What to review: the draft,
+- **For v0.14, the owner's word: the sort rule rework.** Its questions are answered
+  ([D-RULES-12](../../software-design/decisions/rules.md)); the owner's words on what limits it, the counts and the
+  owner's looks at the proposal are in the [UI log](../ui-log.md#sort-rules). The draft,
   [sort-rule-filter-draft.md](../../reviews/sort-rule-filter-draft.md): a filter written with `.contains()` and `and`, an
   item's fields inside `items.all( … )` or `items.any( … )`, the owner's `sort_rule_syntax = 2` in `config.toml` (3.0) and
-  in each `day.toml` (4.1), migrated by the start's card. Where to answer: in chat, Q1 (counting left out) and Q2 (the names `variant`, `sku`, `quantity` in a filter and a label
-  order). With the owner's yes: the draft is written into `software-design/` and `decisions/` and deleted; the Sort rules
-  screen is reworked on drawings for the owner's look, with Q3 (how the boxes say *every item* and *the same item*) and the
-  open words of alpha.12's list (**+ group**, **Boxes**, *Display name* beside *Product name*,
-  [UI log](../ui-log.md#every-screens-texts)); then all of it is built in one v0.14 alpha with its migration. With a correction: applied in the draft, walked again, shown again (Review 3). The builder's notes are in
-  `tmp/sort-rule-filter-notes.md`. Nothing is built, and nothing on the Sort rules screen changes, before the owner's yes.
+  in each `day.toml` (4.1), migrated by the start's card. Nothing of it is in v0.13, and the design pages keep describing v0.13 until it is released. When v0.14's
+  work begins: the owner's yes to the draft as a whole is asked first (of what chat showed the owner said *"okay i think this
+  is decent for now"*; the draft itself may not be read yet); then it is written into `software-design/` and deleted; the
+  Sort rules screen is reworked on drawings for the owner's look, with Q3 (how the boxes say *every item* and *the same item*)
+  and the open words of alpha.12's list (**+ group**, **Boxes**, *Display name* beside *Product name*,
+  [UI log](../ui-log.md#every-screens-texts)); then all of it is built in one v0.14 alpha with its migration. The builder's
+  notes are in `tmp/sort-rule-filter-notes.md`.
 - **Handoff of 2026-12-31 — for v0.13.0-alpha.13: the owner's answers on alpha.12's texts, and three faults.** *Variant* for
   *Variation*, *Data was changed outside the app or damaged*, *100 orders found so far*; Search's export, the two **Cancel**
   buttons and **Delete All PDFs** ([UI log](../ui-log.md#every-screens-texts), the owner's answers). Not built: the owner says

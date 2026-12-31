@@ -2,6 +2,50 @@
 
 Where a record names a former question (`Q-…`), the owner accepted its default.
 
+## D-RULES-12 — From v0.14 a filter is written with `==`, `.contains()` and `items.all( … )`, under `sort_rule_syntax`
+
+**Decision.** For v0.14, not built: until it is, the [filter language](../rules-file/conditions.md) of today and
+D-RULES-3 hold. The whole of it, with the files and the cases, is the draft
+[sort-rule-filter-draft.md](../../reviews/sort-rule-filter-draft.md).
+
+- A comparison is `field == "…"`, `field != "…"`, `field.contains("…")` or `field.starts_with("…")`, joined by
+  `and`, `or` and `not`. A text with no value is `""`; `equals` and `is_empty` go.
+- An item's fields stand inside `items.all( … )`, every item of the order passes, or `items.any( … )`, at least
+  one passes. The conditions inside one pair of brackets are about the same item.
+- An item's fields are `name`, `display_name`, `variant`, `sku` and `quantity`, in a filter and in a label order
+  alike: `variant`, `sku` and `quantity` replace `variation`, `seller_sku` and `line_quantity`.
+- `sort_rule_syntax`, one whole number in `config.toml` and in each date's `day.toml`, names how their filters
+  and label orders are written: 1 is today's words, which no file names, 2 is this. A later change of the syntax
+  raises it and leaves the files' `schema` alone.
+- A filter does not count the items that pass.
+- The Sort rules screen is reworked with it; how its boxes say *every item* and *the same item* is drawn then.
+
+**Why.** The owner's words (2026-12-31, 2027-01-01): "it isnt robust enough to filter some items. e.g. "orders
+that contains only XXX, as long as all items is XXX", then also per item case"; "i want to use .contains(), x and
+y", "i dont like <attr> <op> <value> its hard to check", "i mean hard to check in code, not ui", "it should be
+simpler, since this is only for rules, not a full blown language"; "its better to make it consistent. if its a
+string then just == """; "is it also possible to like a item to .contains(A) and .contains (B)? i will need that
+filter … depending on the shop's listing. not every shop has the same method of listing"; "the syntax itself needs
+to be versioned, maybe as sort_rule_syntax = N. no minor since usually any changes will cause previous parser to
+scream error"; "if there is == then why not != and the negation not? i mean it's pretty much a standard thing to
+have"; "yes rename them, original one is totally ugly"; "this will be for next version, v0.14. ui would also
+probably need to be reworked". In the owner's 53 dates, 322 of 31,639 orders have two or more items; 173 of them
+hold only sepatu and were all printed in the group with no filter, as 231 of the 348 saved filters use
+`distinct_items = 1` in place of *only*.
+
+The agent's, shown in chat and in the draft, of which the owner said "okay i think this is decent for now": the
+words `items.all` and `items.any`, an item's fields without a prefix, the rewrite of every saved filter by the
+start's **Migrate**, `config.toml` 3.0 and `day.toml` 4.1. Counting was asked about and left out: it would serve
+at most 47 of the 31,639 orders.
+
+**Changes.** D-RULES-3, when it is built: `courier == ""` says what `courier is_empty` says. [D-APP-34](versions.md)
+does not fit the syntax: its second number is for a change an older version passes over, and a word of a filter
+cannot be passed over.
+
+**Applies to.** The draft, until v0.14 writes it into [config](../rules-file/config.md), the
+[filter language](../rules-file/conditions.md), [files](../data/files.md), [start](../ui/start.md) and
+[Sort rules](../ui/sort-rules.md).
+
 ## D-RULES-11 — An item's name is shown up to the first of the separators in `config.toml`
 
 **Decision.** `item_name_separators` in `config.toml` lists the texts an item's name is cut at where it is

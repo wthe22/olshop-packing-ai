@@ -1,6 +1,7 @@
 # Sort rule filters: the draft
 
-**It asks two things: [Q1](#questions), counting, and [Q2](#questions), three names.** For v0.14, not built. The
+**Nothing is left to answer here. [Q3](#questions) waits for the rework of the Sort rules screen.** For v0.14, not
+built. The
 design in force is [the filter language](../software-design/rules-file/conditions.md).
 
 ## In short
@@ -27,18 +28,6 @@ design in force is [the filter language](../software-design/rules-file/condition
 
 ## Questions
 
-**Q1. Counting stays out.** A later rule is to take "an order with two or more sepatu, whatever else is in it".
-The draft says every item, or at least one; it does not count items. Two such orders it can still take: one of
-only sepatu, `items.all(name.contains("sepatu")) and total_quantity >= 2`, and one with two or more of the same
-sepatu beside something else, `items.any(name.contains("sepatu") and quantity >= 2)`. Out of reach is only an
-order whose sepatu are different items beside something else, at most 47 of the owner's 31,639. Added later,
-counting is one more word and `sort_rule_syntax = 3`; no saved filter is rewritten for it. Recommended: leave it
-out.
-
-**Q2. The names of an item's fields.** The owner types a filter on the variant. Recommended: `variant`, `sku` and
-`quantity` replace `variation`, `seller_sku` and `line_quantity`, in a filter and in a label order (`order_by`)
-alike. They are the names `order-contents.csv` has. Or today's words stay in both.
-
 **Waits for the screen's rework. Q3. How the boxes say it.** In the boxes of today, *Product name contains spion*
 is a row on its own and means at least one item. Whether such a row stays, or every row on an item's field stands
 in a box *Every item* or *Any item*, is drawn with the Sort rules screen for v0.14. No saved text depends on it.
@@ -50,7 +39,7 @@ in a box *Every item* or *Any item*, is drawn with the Sort rules screen for v0.
 ```
 An order's fields   courier   order_id   tracking_id   account   shop   address   ship_by
                     total_quantity   distinct_items
-An item's fields    name   display_name   variant   sku   quantity                                 (Q2)
+An item's fields    name   display_name   variant   sku   quantity
                     only inside items.all( … ) or items.any( … )
 
 Text                ==   !=   .contains("…")   .starts_with("…")          no value: == ""
@@ -60,8 +49,10 @@ Items               items.all( … )   every item of the order passes
 Joined by           and   or   not   ( )
 ```
 
-That is all of it: no counting ([Q1](#questions)) and no names of the owner's own. What a comparison means stays
-as today: upper and lower case are the same, the spaces of a product name and of a Seller SKU are ignored,
+That is all of it. `variant`, `sku` and `quantity` replace today's `variation`, `seller_sku` and `line_quantity`,
+in a filter and in a label order (`order_by`) alike. A filter does not count the items that pass: "two different
+sepatu beside something else" cannot be said, which is at most 47 of the owner's 31,639 orders; added later, it
+is one more word and `sort_rule_syntax = 3`. What a comparison means stays as today: upper and lower case are the same, the spaces of a product name and of a Seller SKU are ignored,
 `courier ==` compares the courier's ID and `courier.contains` its name.
 
 The rest of today's words:
@@ -98,7 +89,7 @@ M    today           name contains "spion" or name contains "knalpot"
 ```
 
 - **After Migrate** only `schema`, the new line `sort_rule_syntax`, the filters and the three names in a label
-  order ([Q2](#questions)) change; every other line, the comments and the order of the file stay.
+  order change; every other line, the comments and the order of the file stay.
 - **Written again** is what the owner types on Sort rules to take the orders of several items out of *Lainnya*; a
   single sepatu of a colour no group names then goes from *SP* to *SC*. In the owner's 53 dates, 322 of 31,639
   orders (1%) have two or more items; 173 of them hold only sepatu, and all 173 were printed in the group with no
@@ -231,10 +222,10 @@ Open a group
  │
  ├─ Text
  │    ├─ a filter made of the list under What a filter holds ──► Boxes shows it, Save ──► saved
- │    ├─ name, or another field of an item (Q2), outside items.all( ) and items.any( ) ──► a mistake in red
+ │    ├─ name, or another field of an item, outside items.all( ) and items.any( ) ──► a mistake in red
  │    ├─ courier, or another field of the order, inside them ──► a mistake in red
  │    ├─ the words of today (name contains "x", equals, is_empty) ──► a mistake in red
- │    └─ counting ──► cannot be written (Q1)
+ │    └─ counting the items that pass ──► cannot be written: a mistake in red
  │
  └─ Edit file as text ──► the same mistakes, with their line and column (as today)
 ```
