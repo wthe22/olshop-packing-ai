@@ -663,7 +663,8 @@ think all of them are fine. just start a new session to fix them"*; and a wish: 
   **×** while what is typed is another page, as the reason stands red right above it. Left for the Day screen's round:
   the reason on the grey **Reprint**, *not in the folder* on its rows, *in no output* in the check's findings.
 - The keys tried in the tests: a page each way, none past either end, none in each box or with Shift, none under a
-  question or another screen. Not tried in the running program.
+  question or another screen; then in the built program (alpha.12, made-up labels), with real presses. There: the caret goes
+  back to the Search box after **Add** too, so the keys wait for a click outside the boxes again.
 
 Look 20 (2026-12-31), in chat, before the owner saw look 19 on a screen: *"also i need an arrow on search section to jump
 to first/last"*.
@@ -679,7 +680,8 @@ to first/last"*.
 - The text-reviewer: SHOW. The ui-reviewer: the arrangement right; three states it had no picture of (an ID found, one not in
   the PDF, the red line under the pages box) drawn since, **Add** at the same spot in each. Passed on to the owner: **|‹**
   stands where **‹** stood, so a press from habit goes to page 1.
-- Drawn on the front end alone with made-up data (the real screen over a faked back end), not in the running program.
+- Drawn on the front end alone with made-up data (the real screen over a faked back end); then tried in the built program,
+  alpha.12, on made-up labels: both arrows, off at their own end.
 
 ## Every screen's texts
 

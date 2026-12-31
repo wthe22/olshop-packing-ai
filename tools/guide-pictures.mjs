@@ -111,7 +111,7 @@ async function picture(name) {
 
 try {
   await send("Runtime.enable");
-  await until(shows("Where should Packing keep its data?"));
+  await until(shows("Where should the data be kept?"));
   await picture("01-start.png");
   await click("Use this folder");
   await until(shows("Nothing saved on this date yet."));
@@ -135,12 +135,12 @@ try {
   await click("Save", '[role="dialog"] button');
   // The repeats stay on the file list: the copies that print the same, a warning with its table open,
   // and order 103, which waits for a pick.
-  await until(shows("fixed: read again"));
+  await until(shows("1 fixed"));
   await click("1 order repeated");
   await wait(400);
   await picture("03-repeats.png");
   await click("Fix");
-  await until(shows("Which copy of this order is saved?"));
+  await until(shows("Which copy of this order should be saved?"));
   await run(`document.querySelector('[role="dialog"] input[type="radio"]').click()`);
   // The pick is sent at once; **Close** is off until it is kept.
   await until(
@@ -159,6 +159,9 @@ try {
   await click("Save", '[role="dialog"] button');
   await until(`!document.querySelector('[role="dialog"]')`);
   await click("Read labels");
+  // The copies left out are a warning, so the read waits for a press.
+  await until(`[...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Continue" && !b.disabled)`);
+  await click("Continue");
   await until(shows("Save batch"));
   await wait(400);
   await picture("04-plan.png");
@@ -179,18 +182,18 @@ try {
 
   await click("More");
   await click("Shops");
-  await until(shows("Its orders go to its account."));
+  await until(shows("A shop is the sender's name on the label"));
   await wait(800);
   await picture("11-shops.png");
 
   await click("More");
   await click("Sort rules");
-  await until(shows("Order matters"));
+  await until(shows("An order goes into the first group it matches."));
   await picture("07-sort-rules.png");
 
   await click("More");
   await click("Settings");
-  await until(shows("Light, dark, or the same as Windows."));
+  await until(shows("Delete output PDFs of dates older than"));
   await picture("09-settings.png");
 } finally {
   socket.close();
