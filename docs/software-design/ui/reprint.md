@@ -14,12 +14,11 @@ opens the page over it, for the open date, with the Day screen's chip: *today*, 
 │ │ Batch 1                  │ │                          │ │ 580000000000000001 │ │
 │ │  1-A Sepatu   180    ✓   │ │                          │ │ JY0000001234       │ │
 │ │  1-B Spion     36    ✓   │ │  the page, drawn whole,  │ ├────────────────────┤ │
-│ │  1-Z Lainnya  402    ✓   │ │  over the whole height   │ │ Reprint pages      │ │
+│ │  1-Z Lainnya  402    ✓   │ │  over the whole height   │ │ Pages to reprint   │ │
 │ └──────────────────────────┘ │                          │ │ [-3, 7, 11-1][Add] │ │
-│                              │                          │ │ ‹ ›       [Delete] │ │
+│                              │                          │ │ ‹  ›  ×            │ │
 │                              │                          │ │ (1–3 ×) (7 ×)      │ │
 │                              │                          │ │ (11–12 ×)          │ │
-│                              │                          │ │ Delete what …      │ │
 │                              │                          │ ├────────────────────┤ │
 │                              │                          │ │ 6 pages    [Print] │ │
 │                              └──────────────────────────┘ └────────────────────┘ │
@@ -27,7 +26,7 @@ opens the page over it, for the open date, with the Day screen's chip: *today*, 
 ```
 
 What the owner does: picks the PDF; types the pages, or finds each by its label, its number or its neighbour,
-looks at it and adds it; presses **Print**, goes through the list page by page with the paper in hand, deletes what
+looks at it and adds it; presses **Print**, goes through the list page by page with the paper in hand, takes off what
 came out right, and presses **Print** again for the rest, until nothing is left.
 
 - **The sizes.** The owner works in the program's window (about 1026 × 700) as often as maximized, so the page
@@ -62,7 +61,7 @@ came out right, and presses **Print** again for the rest, until nothing is left.
 - **The page shown** is drawn whole and sharp. A press on it opens the PDF there in the [app's viewer](day.md).
   *Page 9 cannot be shown.* stands in its place when it cannot be drawn. Picking a PDF shows its page 1; adding
   typed pages shows the first of them, and a press on a chip's number shows its page.
-- **Reprint pages**: its box takes single pages and ranges, separated by commas or spaces: *7*; *11-12*; *30-*, from page 30 to the
+- **Pages to reprint**: its box takes single pages and ranges, separated by commas or spaces: *7*; *11-12*; *30-*, from page 30 to the
   end; *-3*, pages 1 to 3. **Add**, or Enter, makes each a **chip**: its number, or the first and last of its
   range (*30–35*), with a **×** beside it. A space at one side of a dash only, *30- 7*, parts what would run
   backwards: 30 to the end, and 7. The chips stand in page order, and the box is empty for the next ones.
@@ -86,18 +85,17 @@ came out right, and presses **Print** again for the rest, until nothing is left.
   preview opens ([verification](../app/verification.md#what-it-checks-at-a-reprint)); one that differs prints
   nothing, and why stands under the box.
 - **‹** and **›** over the chips, the same arrows as under **Search**, go through the pages of the list, each page of
-  a range too, and show them, to compare with the paper. From a page that is not in the list they go to the nearest one of it. They are off at the ends of the
-  list. They stand, with **Delete** apart at the right, over the chips, so they do not move as chips come and go, and are there while the list
-  has a page.
-- **Delete** takes the page shown off the list: it printed properly. The next page of the list is then shown. After
-  the last one the page shown stays, and **Delete** is off, so it never comes to stand on a page already looked at. A
-  range loses that page only: 32 deleted from *30–35* leaves *30–31* and *33–35*. It is off while the page shown is not
+  a range too, and show them, to compare with the paper. From a page that is not in the list they go to the nearest one
+  of it. They are off at the ends of the list. They stand, with the **×** beside them, over the chips, so they do not
+  move as chips come and go, and are there while the list has a page.
+- The **×** beside the arrows takes the page shown off the list: it printed properly. The next page of the list is
+  then shown. After the last one the page shown stays, and this **×** is off, so it never comes to stand on a page already
+  looked at. A range loses that page only: 32 taken out of *30–35* leaves *30–31* and *33–35*. It is off while the page shown is not
   in the list, and while what is typed in **Search** or as the page number is not the page shown.
-- **×** takes its whole chip off: those pages printed properly.
+- The **×** on a chip takes the whole chip off: those pages printed properly.
 - The preview does not say what came out of the printer, so only the owner takes pages off. The next page, or the next
-  chip, comes under the pointer, so the second press of a double click on **Delete** or **×** takes nothing off.
-- The foot counts what **Print** prints, the box's pages too, *6 pages to reprint*, and at the end *No pages to
-  reprint*.
+  chip, comes under the pointer, so the second press of a double click on either **×** takes nothing off.
+- The foot counts what **Print** prints, the box's pages too, *6 pages*, and at the end *No pages*.
 - **Leaving**, by the page's **×**, `Esc`, a click beside it or another PDF of the list, asks while a page is
   left, the box's pages too: "Discard the pages to reprint?" — "6 pages of 2-A have not been reprinted yet. The list
   will be lost." [Discard] [Cancel].

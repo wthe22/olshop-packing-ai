@@ -42,8 +42,8 @@ export const reprintTexts = {
   openPage: (n: number) => `Open page ${n} in the viewer`,
   showPage: (n: number) => `Show page ${n}`,
   addPage: (n: number) => `Add page ${n}`,
-  // The pages to reprint.
-  reprintPages: "Reprint pages",
+  // The list, and under it how many pages **Print** prints.
+  toReprint: "Pages to reprint",
   pages: "Pages",
   example: "-3, 7, 11-12, 30-",
   add: "Add",
@@ -52,11 +52,9 @@ export const reprintTexts = {
   // Going through the list to check its pages one by one, and taking the page shown off it.
   previous: "Previous page in the list",
   next: "Next page in the list",
-  delete: "Delete",
   deletePage: (n: number) => `Delete page ${n}`,
   notListed: (n: number) => `Page ${n} is not in the list.`,
-  howTo: "Delete what printed properly.",
-  left: (n: number) => (n === 0 ? "No pages to reprint" : `${pageCount(n)} to reprint`),
+  left: (n: number) => (n === 0 ? "No pages" : pageCount(n)),
   print: "Print",
   // The dialog while the pages are made ready.
   preparing: "Preparing the pages",

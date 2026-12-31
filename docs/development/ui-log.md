@@ -314,15 +314,17 @@ from the top. The missing PDF of a row and its muted buttons are as before this 
 - Its last column says whether a PDF is marked printed: a green ✓, a dash (easy to see, not bold), or the word *Sent*
   for one printed and not ticked. The heads are *Pages* and *Printed*, plain and in normal size: capitals take too
   much space.
-- The parts have titles, *Search* and *Reprint pages*, so the box for the pages holds examples alone.
+- The parts have titles, *Search* and *Pages to reprint*, so the box for the pages holds examples alone, nothing explains
+  the list, and the foot counts *7 pages*.
 - The page number is a box, to jump to a page. *7-* means 7 to the end, *-3* means 1 to 3.
 - A chip is small, its **×** apart from the number so it is not pressed by mistake; the first, wider gap was too far
   apart.
-- The list is gone through page by page: **‹** and **›**, the same arrows as those of the PDF's pages, and **Delete**
-  for the page shown, which goes on to the next one and splits a range. After the last one the page stays.
+- The list is gone through page by page: **‹** and **›**, the same arrows as those of the PDF's pages, and beside them an
+  **×**, as the chips', for the page shown, which goes on to the next one and splits a range. After the last one the page
+  stays.
 - Dropped: a printer for *Sent* (it looks like an action, not a status), then a clock and four other signs; a ring
   before the code (it read as a button); the pages in the card's head.
-- Accepted at look 11. The buttons of looks 12 and 13 wait for the owner's yes, with two questions.
+- Accepted at look 11. Looks 12 to 14 wait for the owner's yes, with two questions.
 
 The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
 reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
@@ -510,6 +512,19 @@ it"*.
   different on purpose, so the two are not mixed up; the title over each pair tells them apart.
 - Now: the arrows of the PDF's pages again, over the chips; **Delete** at the right end, in line with **Add** and
   **Print**.
+
+Look 14 (2026-12-31), on the picture of look 13: *"no need to write delete what printed properly. its the obvious thing to
+do. just say "Pages to reprint" as title then done. a good title describes what it is then as long as the ui is
+intuitive, there is nothing to explain. so no text below page list"*, and *"i would like an X button beside next instead
+of delete"*.
+
+- Cause: words nobody needs, and a button heavier than its neighbours.
+- The owner's: the title; the line under the chips gone, which had stood there since the first drawing; the **×** beside
+  **›** in place of **Delete**.
+- The agent's: the foot said the new title again, *7 pages to reprint*, so it is *7 pages*, and *No pages* at the end
+  (text-reviewer: SHOW). The page number stands in the tooltip of the **×**.
+- Four looks in one day at one row: the agent drew a second way to step and to take off beside the ones the screen
+  had. The same arrows and the same **×** from the start would have been one look.
 
 ## A past day, told from today
 

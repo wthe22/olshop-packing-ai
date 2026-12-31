@@ -150,7 +150,7 @@ export class ReprintState {
     this.why = null;
   };
 
-  // **Delete**: the page shown printed properly, and the next one of the list is shown. After the last one the
+  // The × beside the arrows: the page shown printed properly, and the next one of the list is shown. After the last one the
   // page stays, so a page already looked at is never the next to be deleted.
   removeShown = () => {
     const { after } = this;

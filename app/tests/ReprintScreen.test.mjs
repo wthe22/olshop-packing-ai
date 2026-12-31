@@ -102,7 +102,7 @@ test("the date's PDFs that can be printed are listed by batch, and one is picked
 
   await fireEvent.click(listed("2-A Sepatu"));
   const titles = screen.getAllByRole("heading", { level: 3 }).map((title) => title.textContent);
-  assert.deepEqual(titles, [words.search, words.reprintPages]);
+  assert.deepEqual(titles, [words.search, words.toReprint]);
   assert.equal(document.activeElement, finder());
   assert.ok(screen.getByText(words.left(0)));
   assert.ok(button(words.add).disabled && button(words.print).disabled);
@@ -152,7 +152,7 @@ test("each page or range is a chip; Print prints them all, and again after an ×
   await add("26-27, 7, 9, 11-12");
   assert.deepEqual(chips(), ["7", "9", "11–12", "26–27"]);
   assert.equal(box().value, "");
-  assert.ok(screen.getByText("6 pages to reprint"));
+  assert.ok(screen.getByText("6 pages"));
 
   await print();
   await waitFor(() => assert.deepEqual(previews, [BYTES]));
@@ -362,11 +362,11 @@ test("the page before or after is looked at and added; a chip shows its page", a
   await waitFor(() => assert.deepEqual(viewed, [35]));
 });
 
-test("the list is gone through page by page; Delete takes the page shown off and goes to the next one", async () => {
+test("the list is gone through page by page; its × takes the page shown off and goes to the next one", async () => {
   const { calls, previews } = opened();
   await fireEvent.click(listed("2-A Sepatu"));
   await shows(1);
-  assert.equal(screen.queryByText(words.delete), null, "nothing to go through yet");
+  assert.equal(screen.queryByLabelText(words.next), null, "nothing to go through yet");
   await add("7, 9, 30-33");
   await shows(7);
   assert.ok(button(words.previous).disabled);
@@ -398,10 +398,10 @@ test("the list is gone through page by page; Delete takes the page shown off and
   await fireEvent.click(button("7"));
   for (const page of [7, 9, 30, 32]) await fireEvent.click(button(words.deletePage(page)));
   assert.ok(screen.getByText(words.left(0)));
-  assert.equal(screen.queryByText(words.delete), null);
+  assert.equal(screen.queryByLabelText(words.next), null);
 });
 
-test("Delete is off while what is typed is not the page shown", async () => {
+test("the page shown is not taken off while what is typed is another one", async () => {
   opened();
   await fireEvent.click(listed("2-A Sepatu"));
   await add("7, 9");

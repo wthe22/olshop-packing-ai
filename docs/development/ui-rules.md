@@ -144,7 +144,11 @@ for every screen, never copied into one.
     come), in red, that one is needed. The supervisor and the dev team are a way of thinking: no message names
     them (the owner's words: "you never know if user have supervisor or dev team"). What it costs: the risk itself is not
     told, so the way out must be on the same screen.
-  - **Does the screen need explaining?** Then look first at whether the thing stands in the wrong place.
+  - **Does the screen need explaining?** Then look first at whether the thing stands in the wrong place, then at
+    its title: one that says what the thing is needs no line under it that says what to do with it (the owner's words,
+    of *Delete what printed properly.* under Reprint's list: "a good title describes what it is then as long as the ui
+    is intuitive, there is nothing to explain"). It costs a hint for someone new, so it holds where the next press is
+    obvious.
 - Every text the owner reads is in a texts module of `app/src/` (`texts.ts`, or its area's module such as
   `searchTexts.ts`); no screen text is written in a component. A new area's texts get their own module,
   joined in `texts.ts`.
