@@ -22,12 +22,15 @@ The status block holds the handoffs since the last release, newest first. A rele
   only 1 feature id like to change tho before the stable release, which is the sort rule. it has limitations and i want to rework
   it, but on another session"*. So: no other new feature in v0.13. **The sort rule rework is at Review 1** of
   [schema rules](../schema-rules.md): the owner's words on what limits it, the counts and the three ways proposed are in the
-  [UI log](../ui-log.md#sort-rules). What to look at: the proposal in chat. Where to answer: in chat, Q1 (the two limits read
-  right, and counting left out) and Q2 (the text of a filter in today's words or like Balm). With the answers: the Sort rules
-  screen is drawn with the new box for the owner's look, with the open words of alpha.12's list (**+ group**, **Boxes**,
-  *Display name* beside *Product name*, [UI log](../ui-log.md#every-screens-texts)); a way that changes the saved text of a
-  filter gets its draft in `docs/reviews/` first (Review 2). Nothing is built, and nothing on the Sort rules screen changes,
-  before the owner's yes.
+  [UI log](../ui-log.md#sort-rules), with the owner's look at them: the text of a filter is written with `.contains()` and
+  `and`, an item's fields inside `items.all( … )` or `items.any( … )`, in a language small enough for rules. What to look at:
+  that language in chat. Where to answer: in chat, Q3 (whether *hard to check* is about the typed text alone, the boxes kept,
+  or the text is to be the main way on Sort rules); Q1 (counting left out) stands on its default. With the answer: the draft
+  in `docs/reviews/` for Review 2, as every saved filter gets a new text (`config.toml`, the rule each batch keeps in its
+  `day.toml`, the migration asked at start), then the Sort rules screen drawn for the owner's look, with the open words of
+  alpha.12's list (**+ group**, **Boxes**, *Display name* beside *Product name*,
+  [UI log](../ui-log.md#every-screens-texts)). Nothing is built, and nothing on the Sort rules screen changes, before the
+  owner's yes.
 - **Handoff of 2026-12-31 — for v0.13.0-alpha.13: the owner's answers on alpha.12's texts, and three faults.** *Variant* for
   *Variation*, *Data was changed outside the app or damaged*, *100 orders found so far*; Search's export, the two **Cancel**
   buttons and **Delete All PDFs** ([UI log](../ui-log.md#every-screens-texts), the owner's answers). Not built: the owner says

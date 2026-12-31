@@ -48,7 +48,7 @@ a review. **Why a look was needed:**
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
 | [The dates before](#the-dates-before) | 0.11 | 3 | job, hard data | Look 3: each found order's file and pages, and the batch waits for **Continue** when any is found, built in alpha.9, 2026-12-21; waits for the owner's look |
-| [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31, nothing built; waits for the owner's answers to Q1 and Q2 |
+| [Sort rules](#sort-rules) | 0.10 | 2 | looks, words | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; look 1 on the proposal, the same day: the text written with `.contains()` and `and`, in a language small enough for rules; nothing built; waits for the owner's answer to Q3 |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 2 | looks | Look 2, 2026-12-25: equal margins and control heights, in alpha.8; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | Replaced in 0.11 by [the read's problems and warnings](#the-reads-problems-and-warnings) |
@@ -2579,6 +2579,30 @@ like syntax for this, if possible"*.
 - Asked: Q1, whether the reading is right, and counting left out (*the sepatu of the order add up to 2*); Q2, the
   text in today's words or like Balm. The screen's open words (**+ group**, **Boxes**, *Display name*) are settled
   with its drawing, after the answers.
+
+Look 1 on the proposal (2026-12-31): *"i mean i want to use .contains(), x and y, .variant == null or "" (which one
+is better?) i dont like <attr> <op> <value> its hard to check but i think it should be simpler, since this is only
+for rules, not a full blown language"*.
+
+- Cause: words. The agent drew *balm like* as Balm itself, with `i =>`, `&&` and `||`; the owner means its way of
+  writing a condition, in a language small enough for rules.
+- Q2 is answered by it: the text changes. The owner's: `.contains()`, `and` between conditions, a field written
+  after a dot (`.variant`), and no `field operator value` in bare words, which is hard to check by eye.
+- Proposed in chat, the agent's: an item's field is written `item.name`, `item.display_name`, `item.variant`,
+  `item.sku`, `item.quantity` (the names of `order-contents.csv`) and stands only inside `items.all( … )`, every
+  item passes, or `items.any( … )`, at least one does; an order's fields keep their names; text has `==`, `!=`,
+  `.contains("…")` and `.starts_with("…")`, a number and a date `==`, `!=`, `<`, `<=`, `>`, `>=`; `and`, `or`,
+  `not` and brackets join them. No `=>`, no variables, no functions. It is not valid Balm any more.
+- *null or ""*, answered `""`: a rule sees no null, as a variant, a courier, a tracking ID, a Seller SKU or a
+  ship-by date that is not there reads as an empty text; with both, each field would have to be known as one or
+  the other, and the wrong one would match nothing without a word. `is_empty` goes with it.
+- Follows from it, not asked: every saved filter gets its new text once, with the same meaning, by the question
+  the start already has for files of an older format
+  ([start](../software-design/ui/start.md#older-dates)); a comparison of an item's field outside `items.all` and
+  `items.any` is gone, and with it the rule that each one looks at the lines on its own.
+- Asked: Q3, whether *hard to check* is about the typed text alone, the boxes kept with one new box for the
+  items (the agent's pick), or the text is to be the main way on Sort rules. Q1 was not answered: the two limits
+  alone, without counting, until the owner says otherwise.
 
 ## Every screen on a big screen
 
