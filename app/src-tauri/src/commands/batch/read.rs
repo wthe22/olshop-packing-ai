@@ -253,7 +253,6 @@ pub(super) fn read_result(
         .map(|left| &draft.copies[left.copy].order_id)
         .collect();
     ReadResult {
-        files: draft.files.len(),
         inputs: inputs(draft),
         batch_shops: batch_shops(draft),
         pages: draft.files.iter().map(|f| usize::from(f.page_count)).sum(),

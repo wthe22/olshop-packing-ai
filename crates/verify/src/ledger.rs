@@ -14,7 +14,10 @@ pub(crate) fn input_name(batch: &Batch, pdf: u8) -> String {
         .inputs
         .iter()
         .find(|input| input.pdf == pdf)
-        .map_or_else(|| format!("input {pdf}"), |input| input.filename.clone())
+        .map_or_else(
+            || format!("input PDF {pdf}"),
+            |input| input.filename.clone(),
+        )
 }
 
 pub(crate) fn check_ledger(batch: &Batch, findings: &mut Findings) {
@@ -22,27 +25,31 @@ pub(crate) fn check_ledger(batch: &Batch, findings: &mut Findings) {
     let copies = batch
         .orders
         .iter()
-        .map(|o| (o.pdf, o.page_start, o.page_end, o.order_id.as_str()))
+        .map(|o| (o.pdf, o.page_start, o.page_end, Some(o.order_id.as_str())))
         .chain(
             batch
                 .left_out
                 .iter()
-                .map(|l| (l.pdf, l.page_start, l.page_end, l.order_id.as_str())),
+                .map(|l| (l.pdf, l.page_start, l.page_end, Some(l.order_id.as_str()))),
         )
         .chain(
             batch
                 .left_out_pages
                 .iter()
-                .map(|l| (l.pdf, l.page_start, l.page_end, "none")),
+                .map(|l| (l.pdf, l.page_start, l.page_end, None)),
         );
     for (pdf, start, end, order) in copies {
         if !batch.inputs.iter().any(|input| input.pdf == pdf) {
-            let text = format!("order {order} names input {pdf}, which the batch did not read");
+            let what = order.map_or("a page left out".to_string(), |id| format!("order {id}"));
+            let text = format!("{what} is from input PDF {pdf}, which is not in this batch");
             findings.error(NO_INPUT, About::Input(pdf), text);
             continue;
         }
         for page in start..=end {
-            covered.entry((pdf, page)).or_default().push(order);
+            covered
+                .entry((pdf, page))
+                .or_default()
+                .push(order.unwrap_or("none"));
         }
     }
     for input in &batch.inputs {
@@ -53,7 +60,7 @@ pub(crate) fn check_ledger(batch: &Batch, findings: &mut Findings) {
                     MISSING,
                     about,
                     format!(
-                        "page {page} of {} is in no copy: it is neither written nor left out",
+                        "page {page} of {} is in no output PDF, and was not left out",
                         input.filename
                     ),
                 ),
@@ -62,7 +69,7 @@ pub(crate) fn check_ledger(batch: &Batch, findings: &mut Findings) {
                     DOUBLED,
                     about,
                     format!(
-                        "page {page} of {} is in {} copies (orders {})",
+                        "page {page} of {} belongs to {} orders: {}",
                         input.filename,
                         orders.len(),
                         orders.join(", ")
@@ -72,12 +79,12 @@ pub(crate) fn check_ledger(batch: &Batch, findings: &mut Findings) {
         }
         let beyond = covered
             .keys()
-            .filter(|(pdf, page)| *pdf == input.pdf && *page > input.page_count)
-            .count();
-        if beyond > 0 {
+            .any(|(pdf, page)| *pdf == input.pdf && *page > input.page_count);
+        if beyond {
+            let last = input.page_count;
             let text = format!(
-                "{} pages past the end of {} are in a copy",
-                beyond, input.filename
+                "{} ends at page {last}, but this batch uses pages after page {last}",
+                input.filename
             );
             findings.error(NO_INPUT, about, text);
         }
@@ -94,10 +101,10 @@ pub(crate) fn check_number(batch: u8, newest: Option<u8>, findings: &mut Finding
         } else {
             MISSING
         };
-        let newest = newest.map_or("none".to_string(), |n| format!("batch {n}"));
-        let text = format!(
-            "batch {batch} does not follow the date's batches: the newest live one is {newest}"
-        );
+        let newest = newest.map_or("this date has no batch".to_string(), |n| {
+            format!("the newest batch of this date is batch {n}")
+        });
+        let text = format!("batch {batch} is not the next batch: {newest}");
         findings.error(kind, About::Batch, text);
     }
 }
@@ -115,7 +122,7 @@ pub(crate) fn check_accounts(accounts: &[Account], findings: &mut Findings) {
         if accounts.len() > 1 {
             let names: Vec<&str> = accounts.iter().copied().collect();
             let text = format!(
-                "the shop {shop} stands under {} accounts: {}",
+                "the shop {shop} is in {} accounts: {}",
                 names.len(),
                 names.join(", ")
             );
@@ -149,7 +156,7 @@ pub(crate) fn check_orders(batch: &Batch, live: &BTreeMap<u8, Batch>, findings: 
     let mut seen: BTreeSet<&str> = BTreeSet::new();
     for order in &batch.orders {
         if !seen.insert(&order.order_id) {
-            let text = format!("order {} is written twice", order.order_id);
+            let text = format!("order {} is in the output PDFs twice", order.order_id);
             findings.error(ORDER_ID_TWICE, About::Batch, text);
         }
         for (number, other) in live {
@@ -168,19 +175,21 @@ pub(crate) fn check_orders(batch: &Batch, live: &BTreeMap<u8, Batch>, findings: 
         let printed = batch.orders.iter().any(|order| &order.order_id == id);
         let text = match left.reason {
             Some(Reason::Repeat) if !printed => {
-                format!("order {id} is left out as a repeat, but no copy of it is written")
+                format!(
+                    "order {id} is left out as a repeat, but no other copy of it is in an output PDF"
+                )
             }
             Some(Reason::ChangedCopies) if printed => {
-                format!("order {id} is left out whole, but a copy of it is written")
+                format!("order {id} is left out, but it is in an output PDF")
             }
             Some(Reason::SavedEarlier) => {
                 let holds = |other: &Batch| other.orders.iter().any(|o| &o.order_id == id);
                 if live.values().any(holds) {
                     continue;
                 }
-                format!("order {id} is left out as saved in another batch, which none holds")
+                format!("order {id} is left out as already saved, but no other batch has it")
             }
-            None => format!("order {id} is left out with no reason noted"),
+            None => format!("order {id} is left out with no reason saved"),
             Some(_) => continue,
         };
         let kind = if printed { DOUBLED } else { MISSING };

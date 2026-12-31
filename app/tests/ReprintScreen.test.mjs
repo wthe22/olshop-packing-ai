@@ -221,7 +221,7 @@ test("a PDF not in the folder is made again first; what stops a print is said on
 });
 
 test("a PDF that could not be made again, or not copied, prints nothing", async () => {
-  const errors = ["page 3 of labels_1.pdf is in no output."];
+  const errors = ["page 3 of labels_1.pdf is in no output PDF."];
   let kind = "not_kept";
   const { shell, calls, previews } = opened({
     print_output: () => ({ kind, errors }),

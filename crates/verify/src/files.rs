@@ -72,7 +72,7 @@ pub(crate) struct Inputs {
 pub(crate) fn check_inputs(batch: &Batch, dirs: &[&Path], findings: &mut Findings) -> Inputs {
     for pdf in &batch.inputs_unknown {
         let text = format!(
-            "day.toml puts batch {} on input {pdf}, which it does not describe",
+            "batch {} uses input PDF {pdf}, which is not in day.toml",
             batch.id
         );
         findings.error(MISSING, About::Batch, text);
@@ -82,14 +82,14 @@ pub(crate) fn check_inputs(batch: &Batch, dirs: &[&Path], findings: &mut Finding
     for input in &batch.inputs {
         let about = About::Input(input.pdf);
         let changed = |findings: &mut Findings, why: &str| {
-            let text = format!("{}, an input of the batch, {why}", input.filename);
+            let text = format!("the input PDF {} {why}", input.filename);
             findings.error(NO_INPUT, about, text);
         };
         let pages = match input_pages(dirs, &input.sha256, &unpacked) {
             Ok(InputPages { digests, changed }) => {
                 if changed {
                     let text = format!(
-                        "{}, an input of the batch, has changed since it was saved; it is used as it is",
+                        "the input PDF {} has changed since it was saved, and is used as it is",
                         input.filename
                     );
                     findings.warning(NO_INPUT, about, text);
@@ -97,7 +97,7 @@ pub(crate) fn check_inputs(batch: &Batch, dirs: &[&Path], findings: &mut Finding
                 digests
             }
             Err(PdfProblem::Missing) => {
-                changed(findings, "is not in the date's inputs");
+                changed(findings, "is not in the data folder");
                 continue;
             }
             Err(PdfProblem::NotPdf) => {
@@ -109,8 +109,8 @@ pub(crate) fn check_inputs(batch: &Batch, dirs: &[&Path], findings: &mut Finding
             changed(
                 findings,
                 &format!(
-                    "has {} pages, the record says {}",
-                    pages.len(),
+                    "has {}, but had {} when it was saved",
+                    counted_pages(pages.len()),
                     input.page_count
                 ),
             );
@@ -121,6 +121,12 @@ pub(crate) fn check_inputs(batch: &Batch, dirs: &[&Path], findings: &mut Finding
         pages: digests,
         unpacked,
     }
+}
+
+/// `1 page`, `5 pages`.
+fn counted_pages(count: usize) -> String {
+    let word = if count == 1 { "page" } else { "pages" };
+    format!("{count} {word}")
 }
 
 /// A source page `pages.csv` puts in a group PDF.
@@ -223,11 +229,11 @@ pub(crate) fn check_group_pdfs(
                 wrong.insert(at.0);
                 let text = match source_of.get(&digest) {
                     Some((pdf, page)) => format!(
-                        "{} is page {page} of {}, which the record does not write",
+                        "{} is page {page} of {}, which does not belong there",
                         place(at),
                         name(*pdf)
                     ),
-                    None => format!("{} is a page of no input", place(at)),
+                    None => format!("{} is not a page of any input PDF", place(at)),
                 };
                 findings.error(DOUBLED, on(at.0), text);
             }
@@ -240,11 +246,15 @@ pub(crate) fn check_group_pdfs(
             first.order
         );
         if actual.is_empty() {
-            findings.error(MISSING, on(first.output), format!("{what} is in no output"));
+            findings.error(
+                MISSING,
+                on(first.output),
+                format!("{what} is in no output PDF"),
+            );
         } else if actual.len() != expected.len() {
             let places: Vec<String> = actual.iter().map(|&at| place(at)).collect();
             let text = format!(
-                "{what} is written {} times: {}",
+                "{what} is in the output PDFs {} times: {}",
                 actual.len(),
                 places.join(", ")
             );
@@ -262,7 +272,7 @@ pub(crate) fn check_group_pdfs(
             found_outputs.sort_unstable();
             if due_outputs != found_outputs {
                 let text = format!(
-                    "{what} is in {}, the record puts it in {}",
+                    "{what} is in {}, but belongs in {}",
                     place(actual[0]),
                     groups[first.output].file
                 );
@@ -293,7 +303,7 @@ fn check_place(order: &Order, place: usize, findings: &mut Findings) {
         (order.output_pages.iter().zip(place..)).find(|(said, at)| usize::from(**said) != *at);
     if let Some((said, at)) = wrong {
         let text = format!(
-            "pages.csv puts order {} on page {said}, its place is page {at}",
+            "order {} is on page {at} of its group PDF, but pages.csv says page {said}",
             order.order_id
         );
         findings.warning(OTHER_ORDER_OF_PAGES, About::Group(&order.group), text);
@@ -329,7 +339,10 @@ fn check_output(
         }
     };
     if pages.len() != due {
-        let text = format!("{file} has {} pages, its orders give {due}", pages.len());
+        let text = format!(
+            "{file} has {}, but its orders have {due}",
+            counted_pages(pages.len())
+        );
         let kind = if pages.len() > due { DOUBLED } else { MISSING };
         findings.error(kind, about, text);
     }

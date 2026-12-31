@@ -60,7 +60,9 @@ impl fmt::Display for BatchError {
             BatchError::Pdf(error) => error.fmt(f),
             BatchError::Store(error) => error.fmt(f),
             BatchError::Choice(error) => error.fmt(f),
-            BatchError::NoOrders => f.write_str("No order is left to save."),
+            BatchError::NoOrders => {
+                f.write_str("Every order is left out, so there is nothing to save.")
+            }
             BatchError::Unreadable { files } => write!(
                 f,
                 "{} cannot be read as a PDF. Remove it to read the labels.",
@@ -72,9 +74,10 @@ impl fmt::Display for BatchError {
             ),
             BatchError::FileName(error) => error.fmt(f),
             BatchError::NoBatch => f.write_str("This date has no saved batch."),
-            BatchError::NotNewest => {
-                f.write_str("The batch being amended is no longer the newest one.")
-            }
+            BatchError::NotNewest => f.write_str(
+                "Nothing was saved. Another copy of the app changed this date: the batch being \
+                 amended is no longer the newest.",
+            ),
             BatchError::DateChanged => f.write_str(
                 "Nothing was saved: another copy of the app changed this date. Read the labels again.",
             ),

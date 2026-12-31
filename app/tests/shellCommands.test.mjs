@@ -241,7 +241,7 @@ test("*Open* writes a missing output again", async () => {
       args.file === "1 summary.pdf"
         ? { kind: "written_again", after_save: [] }
         : args.file === "1-B Spion x2.pdf"
-          ? { kind: "not_kept", errors: ["page 3 of labels_1.pdf is in no output."] }
+          ? { kind: "not_kept", errors: ["page 3 of labels_1.pdf is in no output PDF."] }
           : { kind: "opened" },
   });
   const shell = new Shell();
@@ -253,7 +253,7 @@ test("*Open* writes a missing output again", async () => {
   await shell.outputs.open("2026-10-07", "1 summary.pdf");
   assert.deepEqual(calls.at(-1), { command: "day_overview", args: { day: "2026-10-07" } });
   await shell.outputs.open("2026-10-06", "1-B Spion x2.pdf");
-  assert.equal(shell.error, texts.day.restoreFailed("1-B Spion x2.pdf", ["page 3 of labels_1.pdf is in no output."]));
+  assert.equal(shell.error, texts.day.restoreFailed("1-B Spion x2.pdf", ["page 3 of labels_1.pdf is in no output PDF."]));
   assert.equal(calls.at(-1).command, "open_output", "another date's Day screen is not shown");
 });
 

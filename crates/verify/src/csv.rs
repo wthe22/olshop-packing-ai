@@ -33,7 +33,7 @@ pub(crate) fn read_pages(text: &str) -> Result<Vec<PageRow>, String> {
         header
             .iter()
             .position(|cell| cell == name)
-            .ok_or_else(|| format!("it has no column {name}"))
+            .ok_or_else(|| format!("the column {name} is missing"))
     };
     let at = [
         "pdf_id",
@@ -94,7 +94,7 @@ pub(crate) fn read_contents(text: &str) -> Result<BTreeMap<u16, Content>, String
         header
             .iter()
             .position(|cell| cell == name)
-            .ok_or_else(|| format!("it has no column {name}"))
+            .ok_or_else(|| format!("the column {name} is missing"))
     };
     let (id, quantity) = (column("content_id")?, column("quantity")?);
     let mut contents: BTreeMap<u16, Content> = BTreeMap::new();
@@ -121,7 +121,7 @@ type Rows = std::vec::IntoIter<(usize, Vec<String>)>;
 fn table(text: &str) -> Result<(Vec<String>, Rows), String> {
     let mut rows = rows(text)?.into_iter();
     let Some((_, header)) = rows.next() else {
-        return Err("it has no header line".to_string());
+        return Err("the header line is missing".to_string());
     };
     Ok((header, rows))
 }
@@ -218,7 +218,7 @@ mod tests {
         assert!(
             read_pages("pdf_id\n")
                 .unwrap_err()
-                .contains("no column page")
+                .contains("the column page is missing")
         );
         let contents = "content_id,name,variant,quantity,sku,schema:1.0\n1,A,,2,,\n1,B,,1,,\n";
         let read = read_contents(contents).unwrap();

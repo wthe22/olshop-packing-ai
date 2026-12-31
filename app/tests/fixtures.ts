@@ -165,7 +165,6 @@ export const planView = (rows: PlanRow[] = [], more: Partial<PlanView> = {}): Pl
 export const readOf = (files: (string | InputView)[], more: Partial<ReadResult> = {}): ReadResult => {
   const inputs = files.map((one) => (typeof one === "string" ? input(one) : one));
   return {
-    files: inputs.length,
     inputs,
     batch_shops: [...new Set(inputs.flatMap((one) => one.shops))],
     pages: inputs.reduce((sum, one) => sum + one.pages, 0),

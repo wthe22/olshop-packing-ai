@@ -65,9 +65,9 @@ test("Save to PDF saves where the owner chooses, once; Cancel and a finding keep
   calls.length = 0;
   const second = shell.saveSummary(null, PDF_ORDER);
   await new Promise((resolve) => setTimeout(resolve, 10));
-  finish(["page 3 of labels_1.pdf is in no output."]);
+  finish(["page 3 of labels_1.pdf is in no output PDF."]);
   assert.equal(await second, null);
-  assert.equal(shell.error, "page 3 of labels_1.pdf is in no output.");
+  assert.equal(shell.error, "page 3 of labels_1.pdf is in no output PDF.");
 
   // Cancel in the dialog saves nothing.
   calls.length = 0;

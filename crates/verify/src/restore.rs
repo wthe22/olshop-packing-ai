@@ -11,7 +11,7 @@ pub(crate) fn check_restore(check: &RestoreCheck<'_>, date: &DateFiles, findings
         .values()
         .find(|batch| batch.groups.iter().any(|group| group.file == file));
     let Some(batch) = owner else {
-        let text = format!("{file} is not an output of a live batch");
+        let text = format!("{file} is not an output PDF of a saved batch of this date");
         findings.error(MISSING, About::Batch, text);
         return;
     };

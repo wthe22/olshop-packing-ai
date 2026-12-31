@@ -38,7 +38,7 @@
   <td class="c-group">
     <span class="code">{row.code}</span>
     <span class="name">{row.name}</span>
-    {#if row.kind !== "entry"}<span class="tag">{texts.plan.rest}</span>{/if}
+    {#if row.kind === "rest"}<span class="tag">{texts.plan.rest}</span>{/if}
     {#if row.skipped}<span class="tag">{texts.plan.skipped}</span>{/if}
   </td>
   <td class="c-orders">{row.skipped ? "" : row.orders}</td>

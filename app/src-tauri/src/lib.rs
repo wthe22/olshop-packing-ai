@@ -40,8 +40,8 @@ pub(crate) const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub(crate) const READ_ONLY: &str = "Read-only: the data can be viewed but not changed.";
 
 /// What a write to a date the owner made read only says.
-pub(crate) const DATE_READ_ONLY: &str =
-    "This date is read only until the app starts again: a file of it was changed outside the app.";
+pub(crate) const DATE_READ_ONLY: &str = "A file of this date was changed outside the app, so the \
+    date is read only until the app starts again.";
 
 /// What a change that needs a date's PDFs says on an archived date.
 pub(crate) const ARCHIVED: &str =

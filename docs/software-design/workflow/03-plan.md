@@ -11,7 +11,8 @@
   ([D-UI-37](../decisions/ui-screens.md)).
 - The orders taken out are one warning: tracking ID, batch, group and time.
 
-**Stops:** every order of the batch was saved earlier: "All `<n>` orders were already saved today".
+**Stops:** every order of the batch was saved earlier: **Save batch** is refused, *Every order is left out, so there
+is nothing to save.*
 
 **Keeps:** I2 — no order is written by two live batches of a date with the same label.
 

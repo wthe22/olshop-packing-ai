@@ -115,7 +115,7 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
                 findings.error(
                     MISSING,
                     About::Batch,
-                    format!("{file} prints the {what} {printed:?}, the record says {want:?}"),
+                    format!("{file} prints the {what} {printed:?}, but {want:?} are saved"),
                 );
             }
         }
@@ -126,7 +126,11 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
         counts_re(),
         [all.len() as u64, units(shown, &all), groups.len() as u64],
     );
-    compare("ledger", ledger_re(), [read, written, left]);
+    compare(
+        "pages read, written and left out",
+        ledger_re(),
+        [read, written, left],
+    );
 
     let after_ledger = ledger_re()
         .find(&text)
@@ -141,7 +145,7 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
             MISSING,
             About::Batch,
             format!(
-                "{file} prints {} group bars, the record has {} group PDFs",
+                "{file} prints {} group bars, but the batch has {} group PDFs",
                 printed.len(),
                 groups.len()
             ),
@@ -156,10 +160,14 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
         let want = [orders.len() as u64, units(shown, &orders)];
         let printed = printed.get(at).copied().flatten();
         if printed != Some(want) {
-            findings.error(MISSING, About::Batch, format!(
-                "{file} prints the orders and units {printed:?} for {}, the record says {want:?}",
-                group.file
-            ));
+            findings.error(
+                MISSING,
+                About::Batch,
+                format!(
+                    "{file} prints the orders and units {printed:?} for {}, but {want:?} are saved",
+                    group.file
+                ),
+            );
         }
     }
 }

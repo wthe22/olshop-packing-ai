@@ -200,7 +200,9 @@ pub(super) fn choose_rule(
         .sort_rules
         .iter()
         .find(|rule| rule.enabled && rule.name == name)
-        .ok_or_else(|| format!("There is no sort rule \"{name}\" that is on."))?;
+        .ok_or_else(|| {
+            format!("The sort rule \"{name}\" is disabled or deleted. Pick another sort rule.")
+        })?;
     open.draft.rule_name = rule.name.clone();
     let plan = plan_of(rule);
     open.entries = entries_of(&plan.groups);

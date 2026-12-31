@@ -97,7 +97,7 @@ in every table), and what more is known; a kind a parse rule puts right says whe
 | One copy, not saved today | Saved |
 | Several copies, all printing the same | The first in reading order is saved, the rest left out; a warning counts the orders, a line for each set of files |
 | Several copies that differ | A problem, *2 orders whose copies differ*: its **Fix** picks the copy to save, or **Leave out, save it later**; ignored, the first copy is saved |
-| Saved earlier today, the same label (tracking ID, courier, page count) | Left out, named with its batch (alpha.9). A batch of nothing else is refused at **Save batch**: *No order is left to save* (alpha.12) |
+| Saved earlier today, the same label (tracking ID, courier, page count) | Left out, named with its batch (alpha.9). A batch of nothing else is refused at **Save batch**: *Every order is left out, so there is nothing to save* (alpha.12) |
 | Saved earlier today, another label | The same problem, *Saved in batch 1*: **Keep batch 1's copy** leaves it out, a copy picked is saved again in this batch (alpha.9) |
 | Picks that would leave the batch empty | Refused |
 | Saved on the 7 dates before | Saved. **Check** under the file list warns with its file, pages, dates and label; found by the read's own check, the batch waits for **Continue**; the Sort screen lists it too; never stored |

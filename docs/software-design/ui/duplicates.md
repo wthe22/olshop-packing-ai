@@ -97,7 +97,8 @@ An order that a live batch of the date saved (of any account; an amend leaves ou
 - **Its copies print the same** as the saved one (tracking ID, courier, page count): every copy is left out
   with the reason `saved_earlier` and that batch. A line of the Warnings card counts them, *12 orders
   saved in batch 1, left out ▸*, and opens a table of each with its file and pages.
-  **Save batch** of nothing else is refused: *No order is left to save.*
+  **Save batch** of nothing else is refused: *Every order is left out, so there is
+  nothing to save.*
 - **A copy prints otherwise** (as after a change of shipping): the order is among *orders whose copies
   differ*, its **Fix** marking it *Saved in batch 1* and what differs. **Keep batch 1's copy**, with that batch's courier and tracking ID, leaves
   every copy out; a copy picked is saved in this batch too, and the date then holds the order twice, once

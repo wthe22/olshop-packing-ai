@@ -138,7 +138,7 @@ fn prepare_revert_amend_round_trip() {
 
     let written = setup.day_text();
     let said = failed(&run_labels(&setup, "prepare", &REPEAT, &[]));
-    assert!(said.contains("No order is left to save"), "{said}");
+    assert!(said.contains("there is nothing to save"), "{said}");
     assert_eq!(setup.day_text(), written, "nothing new is written");
 
     let said = succeeded(&setup.run("revert", &[]));

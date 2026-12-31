@@ -193,7 +193,7 @@ pub fn verify_batch_summary(check: &BatchSummaryCheck<'_>) -> Findings {
         Ok(date) => match date.and_then(|date| date.batch(check.batch)) {
             Some(batch) => summary::check_batch_summary(&batch, check, &mut findings),
             None => {
-                let text = format!("batch {} is not live", check.batch);
+                let text = format!("batch {} is not a saved batch of this date", check.batch);
                 findings.error(MISSING, About::Batch, text);
             }
         },
@@ -208,7 +208,10 @@ pub fn verify_restore(check: &RestoreCheck<'_>) -> Findings {
     match DateFiles::read(check.date_dir) {
         Ok(Some(date)) => restore::check_restore(check, &date, &mut findings),
         Ok(None) => {
-            let text = format!("{} is not an output of a live batch", check.file);
+            let text = format!(
+                "{} is not an output PDF of a saved batch of this date",
+                check.file
+            );
             findings.error(MISSING, About::Batch, text);
         }
         Err(why) => findings.error(MISSING, About::Batch, why),

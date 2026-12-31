@@ -98,10 +98,13 @@ fn a_set_that_is_what_its_files_say_has_no_finding() {
 fn an_input_is_read_from_the_working_folder_and_one_changed_or_missing_is_found() {
     let cases = [
         (Input::InWork, None),
-        (Input::Changed, Some("an input of the batch, has changed")),
+        (
+            Input::Changed,
+            Some("labels-repeat-1.pdf has changed since it was saved"),
+        ),
         (
             Input::Missing,
-            Some("an input of the batch, is not in the date's inputs"),
+            Some("the input PDF labels-repeat-1.pdf is not in the data folder"),
         ),
     ];
     for (input, finding) in cases {
@@ -123,12 +126,16 @@ fn an_input_is_read_from_the_working_folder_and_one_changed_or_missing_is_found(
 #[test]
 fn a_wrong_page_of_a_group_pdf_is_found() {
     let cases: [(&str, &[u32], &str); 5] = [
-        ("doubled", &[1, 2, 2, 6], "is written 2 times"),
-        ("missing", &[1, 2, 3], "is in no output"),
-        ("short", &[1, 2, 3], "has 3 pages, its orders give 4"),
+        ("doubled", &[1, 2, 2, 6], "is in the output PDFs 2 times"),
+        ("missing", &[1, 2, 3], "is in no output PDF"),
+        ("short", &[1, 2, 3], "has 3 pages, but its orders have 4"),
         // Order 102's second copy prints what its first does: written instead of page 6, it is a
         // doubled page, and page 6 is missing.
-        ("left-out copy", &[1, 2, 3, 4], "is written 2 times"),
+        (
+            "left-out copy",
+            &[1, 2, 3, 4],
+            "is in the output PDFs 2 times",
+        ),
         ("swapped", &[2, 3, 1, 6], "not in the printing order"),
     ];
     for (what, pages, finding) in cases {
@@ -153,13 +160,16 @@ fn a_wrong_page_of_a_group_pdf_is_found() {
     }
     .verify("foreign");
     assert!(
-        has(&foreign, "1-Z Lainnya x3.pdf page 4 is a page of no input"),
+        has(
+            &foreign,
+            "1-Z Lainnya x3.pdf page 4 is not a page of any input PDF"
+        ),
         "{foreign:?}"
     );
     assert!(
         has(
             &foreign,
-            "page 6 of labels-repeat-1.pdf (order 580000000000000103) is in no output"
+            "page 6 of labels-repeat-1.pdf (order 580000000000000103) is in no output PDF"
         ),
         "{foreign:?}"
     );
@@ -172,7 +182,7 @@ fn files_that_do_not_add_up_are_found_each_by_its_type() {
         (
             "a page in no copy",
             |f| f.without_page(4),
-            "page 4 of labels-repeat-1.pdf is in no copy",
+            "page 4 of labels-repeat-1.pdf is in no output PDF, and was not left out",
             MISSING,
         ),
         (
@@ -181,13 +191,13 @@ fn files_that_do_not_add_up_are_found_each_by_its_type() {
                 f.pages
                     .push_str("1,6,1,,,580000000000000104,1,,,,,,,,,,,\n")
             },
-            "in 2 copies",
+            "belongs to 2 orders: ",
             DOUBLED,
         ),
         (
             "an order twice",
             |f| f.pages = f.pages.replace("580000000000000103", "580000000000000101"),
-            "written twice",
+            "is in the output PDFs twice",
             ORDER_ID_TWICE,
         ),
         (
@@ -197,25 +207,25 @@ fn files_that_do_not_add_up_are_found_each_by_its_type() {
                     .pages
                     .replace("1,4,1,,,580000000000000102", "1,4,1,,,580000000000000104")
             },
-            "left out as a repeat, but no copy of it is written",
+            "left out as a repeat, but no other copy of it is in an output PDF",
             MISSING,
         ),
         (
             "a repeat left out whole but written",
             |f| f.problems = f.problems.replace("\"repeat\"", "\"changed_copies\""),
-            "left out whole, but a copy of it is written",
+            "is left out, but it is in an output PDF",
             DOUBLED,
         ),
         (
             "saved earlier in no batch",
             |f| f.problems = f.problems.replace("\"repeat\"", "\"saved_earlier\""),
-            "left out as saved in another batch, which none holds",
+            "left out as already saved, but no other batch has it",
             DOUBLED,
         ),
         (
             "an input changed",
             |f| f.day = f.day.replace("page_count = 6", "page_count = 7"),
-            "has 6 pages, the record says 7",
+            "has 6 pages, but had 7 when it was saved",
             NO_INPUT,
         ),
         (
@@ -227,7 +237,7 @@ fn files_that_do_not_add_up_are_found_each_by_its_type() {
         (
             "a new day.toml that does not read",
             |f| f.day = f.day.replace("schema = \"4.0\"", "schema = "),
-            "day.toml does not read",
+            "day.toml cannot be read",
             MISSING,
         ),
     ];
@@ -251,7 +261,7 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
     assert!(
         has(
             &skips,
-            "batch 2 does not follow the date's batches: the newest live one is none"
+            "batch 2 is not the next batch: this date has no batch"
         ),
         "{skips:?}"
     );
@@ -305,7 +315,7 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
         ..Save::right()
     }
     .verify("current-broken");
-    assert!(has(&current, "pages.csv does not read"), "{current:?}");
+    assert!(has(&current, "pages.csv cannot be read"), "{current:?}");
 }
 
 #[test]
@@ -359,7 +369,7 @@ fn a_shop_two_accounts_list_is_found() {
     }
     .verify("two-accounts");
     assert!(
-        has(&findings, "stands under 2 accounts: Toko Alfa, Toko Beta"),
+        has(&findings, "is in 2 accounts: Toko Alfa, Toko Beta"),
         "{findings:?}"
     );
 }
@@ -486,7 +496,7 @@ fn an_output_page_that_is_not_the_pages_place_is_found() {
         ..Save::right()
     }
     .verify("output-page");
-    let text = "pages.csv puts order 580000000000000103 on page 5, its place is page 4";
+    let text = "order 580000000000000103 is on page 4 of its group PDF, but pages.csv says page 5";
     assert!(has(&findings, text), "{findings:?}");
 }
 
@@ -500,7 +510,7 @@ fn an_input_of_the_batch_day_toml_does_not_describe_is_found() {
     }
     .verify("input-not-described");
     assert!(
-        has(&findings, "input 2, which it does not describe"),
+        has(&findings, "input PDF 2, which is not in day.toml"),
         "{findings:?}"
     );
 }

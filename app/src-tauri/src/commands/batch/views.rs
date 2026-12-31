@@ -109,7 +109,6 @@ impl SaveProgressEvent {
 /// What the New batch screen needs when reading ends, and again after every logo or shop answer.
 #[derive(Serialize)]
 pub struct ReadResult {
-    pub(super) files: usize,
     /// The input PDFs read, in reading order, and the batch's shops: what the Plan screen shows to
     /// check the files chosen.
     pub(super) inputs: Vec<InputView>,

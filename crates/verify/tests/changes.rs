@@ -33,10 +33,7 @@ fn a_date_whose_files_do_not_read_names_the_file_and_why() {
     let gone = restore_on_damaged("restore-no-pages", |dir| {
         fs::remove_file(dir.join("pages.csv")).unwrap()
     });
-    assert!(
-        has(&gone, "pages.csv is missing beside day.toml"),
-        "{gone:?}"
-    );
+    assert!(has(&gone, "pages.csv is missing"), "{gone:?}");
     let contents = restore_on_damaged("restore-no-contents", |dir| {
         fs::remove_file(dir.join("order-contents.csv")).unwrap()
     });
@@ -48,14 +45,14 @@ fn a_date_whose_files_do_not_read_names_the_file_and_why() {
         fs::write(dir.join("order-contents.csv"), "content_id\n1\n").unwrap()
     });
     assert!(
-        has(&broken, "order-contents.csv does not read"),
+        has(&broken, "order-contents.csv cannot be read"),
         "{broken:?}"
     );
     let problems = restore_on_damaged("restore-broken-problems", |dir| {
         fs::write(dir.join("problems.toml"), "[[pages]").unwrap()
     });
     assert!(
-        has(&problems, "problems.toml does not read"),
+        has(&problems, "problems.toml cannot be read"),
         "{problems:?}"
     );
     let key = restore_on_damaged("restore-bad-key", |dir| {
@@ -66,7 +63,7 @@ fn a_date_whose_files_do_not_read_names_the_file_and_why() {
         )
         .unwrap()
     });
-    assert!(has(&key, "input_pdfs key \"x\" is no number"), "{key:?}");
+    assert!(has(&key, "input_pdfs key \"x\" is not a number"), "{key:?}");
 }
 
 /// The date holds batch 1; `file` is written again into the working folder.
@@ -93,21 +90,24 @@ fn a_restored_output_is_checked_as_at_the_save() {
         summary_pdf(path, &right_summary())
     });
     assert!(
-        has(&summary, "1 Summary.pdf is not an output of a live batch"),
+        has(
+            &summary,
+            "1 Summary.pdf is not an output PDF of a saved batch"
+        ),
         "a summary PDF an older save wrote is not made again: {summary:?}"
     );
 
     let missing = verify_a_restore("restore-missing", GROUP_FILE, |path| {
         group_pdf(path, &[1, 2, 6])
     });
-    assert!(has(&missing, "is in no output"), "{missing:?}");
+    assert!(has(&missing, "is in no output PDF"), "{missing:?}");
     let not_live = verify_a_restore("restore-not-live", "2-Z Lainnya x3.pdf", |path| {
         group_pdf(path, &[1, 2, 3, 6])
     });
     assert!(
         has(
             &not_live,
-            "2-Z Lainnya x3.pdf is not an output of a live batch"
+            "2-Z Lainnya x3.pdf is not an output PDF of a saved batch"
         ),
         "{not_live:?}"
     );
@@ -164,7 +164,7 @@ fn an_accounts_summary_counts_its_orders_and_the_whole_ledger() {
 
     let whole = alfa("account-whole", Some(&right_summary()), 1);
     assert!(
-        has(&whole, "[3, 3, 1], the record says [2, 2, 1]"),
+        has(&whole, "[3, 3, 1], but [2, 2, 1] are saved"),
         "the summary of all accounts is not Toko Alfa's: {whole:?}"
     );
     let mut ledger = alfa_right();
@@ -174,7 +174,10 @@ fn an_accounts_summary_counts_its_orders_and_the_whole_ledger() {
     let missing = alfa("account-missing", None, 1);
     assert!(has(&missing, "was not written"), "{missing:?}");
     let not_live = alfa("account-not-live", Some(&alfa_right()), 2);
-    assert!(has(&not_live, "batch 2 is not live"), "{not_live:?}");
+    assert!(
+        has(&not_live, "batch 2 is not a saved batch"),
+        "{not_live:?}"
+    );
 
     let renamed = [Account {
         name: "Toko Alfa Baru".into(),

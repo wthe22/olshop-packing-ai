@@ -52,11 +52,11 @@ test("the header names the batch and its counts, and the groups are listed in or
   useBackend({});
   draw();
   assert.ok(screen.getByRole("heading", { name: words.batch(3) }));
-  assert.ok(screen.getByText(words.counts(2, 8, 8, 0), { exact: false }));
+  assert.ok(screen.getByText(words.counts(8, 8, 0), { exact: false }));
   assert.deepEqual(
-    [words.counts(2, 8, 8, 0), words.counts(2, 8, 8, 3)],
-    ["2 files · 8 pages · 8 orders", "2 files · 8 pages · 8 orders · 3 already saved today"],
-    "none saved earlier today is left out",
+    [words.counts(8, 8, 0), words.counts(8, 8, 3)],
+    ["8 pages · 8 orders", "8 pages · 8 orders · 3 already saved on this date, left out"],
+    "none saved in an earlier batch is not said",
   );
   const codes = [...document.querySelectorAll("tbody .code")].map((cell) => cell.textContent);
   assert.deepEqual(codes, ["SN", "JX"]);
@@ -288,7 +288,7 @@ test("a new batch has no Cancel amend", () => {
   assert.equal(screen.queryByRole("button", { name: words.cancelAmend }), null);
 });
 
-test("two PDFs of the same name keep Save batch off", () => {
+test("two PDFs of the same name keep Save batch off, which says why", () => {
   useBackend({});
   draw({
     read: read({
@@ -297,6 +297,7 @@ test("two PDFs of the same name keep Save batch off", () => {
   });
   assert.ok(screen.getByText(words.duplicate("SN")));
   assert.equal(button(words.save).disabled, true);
+  assert.equal(button(words.save).title, words.saveDuplicate);
 });
 
 test("Save batch saves and hands the result to the shell", async () => {

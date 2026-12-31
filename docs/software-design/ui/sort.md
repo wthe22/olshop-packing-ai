@@ -8,7 +8,7 @@ another rule or untick a group; every other change is made to the rule itself, o
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Wed, 7 Oct 2026 (today)                                                               │
-│  Batch 3 · Sort rule: [default ▾] [Edit] · 2 files · 257 pages · 256 orders      [Back] │
+│  Batch 3 · Sort rule: [default ▾] [Edit] · 257 pages · 256 orders                [Back] │
 │  3 shops: Toko Alfa · Toko Beta · Toko Gamma   2 input PDFs ▸                          │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  ┌ Reminders ─────────────────────────────────────────────────────────────────────┐    │
@@ -37,8 +37,8 @@ another rule or untick a group; every other change is made to the rule itself, o
 ```
 
 - **Rows** are the groups of the chosen sort rule ([The sort rule](#the-sort-rule)), in order; each takes its orders from what the rows above left ([03 Plan](../workflow/03-plan.md#9-the-plan)).
-  The header counts *· 12 already saved today* when an earlier batch of the date saved some of the read's
-  orders, and leaves it out at 0. Last, under the groups: the **Problems ignored** and **Warnings** cards of
+  The header counts *· 12 already saved on this date, left out* when an earlier batch of the date saved some of
+  the read's orders (they are not among its *256 orders*), and leaves it out at 0. Last, under the groups: the **Problems ignored** and **Warnings** cards of
   the read ([New batch › After the read](new-batch.md#after-the-read)), without **Fix**, the repeated
   copies left out a row of Warnings opening their table; then the dates before, *Saved on the 7 dates before: not checked* (no **Check**
   here), *none*, or *2 orders also saved on the 7 dates before ▸* with the files that hold them, opening their table
@@ -57,14 +57,15 @@ another rule or untick a group; every other change is made to the rule itself, o
   rest row sends its orders to a new last row `? Uncategorised`, so every order is still saved
   ([D-UI-1](../decisions/ui.md)).
 - The rest row is always last: the rule's last group when it has no filter (here *Z Lainnya*), else
-  `? Uncategorised`.
+  `? Uncategorised`. *(the rest)* stands beside the rule's own; *Uncategorised* says it itself.
 - **Edit**, beside the rule, opens [Sort rules](sort-rules.md) on the chosen rule (on a *Custom* plan, the
   rule it started from), where the groups, their order, their filters and the label orders are changed;
   a saved change rebuilds the plan from that rule at once.
 - A group that takes 0 orders is grey, *0* under Orders and *No PDF* for its file.
 - **File name** is the group PDF's, `{batch}-{code} {name} x{count}` ([groups](../labels/groups.md#file-names)),
   as text. Two groups of the rule whose names are equal (upper and lower case count as the same) say so
-  beside the second, and **Save batch** waits.
+  beside the second, and **Save batch** is grey, its tooltip *Two groups have the same file name. Rename one
+  with Edit*.
 - **The contents count** (*12 ▸*) opens a group's order contents under its row, in printing order: the
   [Summary](summary.md)'s own table of them in its own frame, set in a little from the group's code so it
   reads as a part of the group. Each content has its number (*A-1*), each item on a line with its quantity,
@@ -112,7 +113,7 @@ finding of the verifier stops the save and asks, the errors and the warnings in 
 │  The output PDFs did not pass the check                                                │
 │  Nothing is saved yet.                                                                 │
 │  Errors: 1                                                                             │
-│  · page 13 of labels_1.pdf (order 580000000000000001) is in no output.                 │
+│  · page 13 of labels_1.pdf (order 580000000000000001) is in no output PDF.             │
 │  Warnings: 1                                                                           │
 │  · 3-A Sepatu x130.pdf: every page is there, but not in the printing order.            │
 │  [ Save anyway ]   [ Cancel ]                                                          │

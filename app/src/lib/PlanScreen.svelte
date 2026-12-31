@@ -153,8 +153,8 @@
           {/each}
         </select>
       </label>
-      <button title={texts.plan.editRuleTitle} onclick={onEditRule}>{texts.plan.editRule}</button>
-      <span class="sub">· {texts.plan.counts(read.files, read.pages, read.orders, read.already_saved)}</span>
+      <button onclick={onEditRule}>{texts.plan.editRule}</button>
+      <span class="sub">· {texts.plan.counts(read.pages, read.orders, read.already_saved)}</span>
       <span class="grow"></span>
       <button onclick={back}>{texts.plan.back}</button>
     </div>
@@ -209,6 +209,7 @@
       <button
         class="primary"
         disabled={view.has_duplicate_names || saving}
+        title={view.has_duplicate_names ? texts.plan.saveDuplicate : undefined}
         onclick={() => save()}>{texts.plan.save}</button
       >
     </div>

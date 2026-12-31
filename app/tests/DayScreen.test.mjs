@@ -381,6 +381,7 @@ test("a saved note, Amend's read progress and the damage are shown", () => {
   }
   assert.ok(screen.getByText("Batch 1 saved"));
   assert.ok(screen.getByText(words.amendReading(3, 10)));
+  assert.equal(words.amendReading(0, 0), "Reading the batch's labels", "no count before the first page");
   assert.ok(screen.getByText("orders.csv cannot be read"));
 });
 

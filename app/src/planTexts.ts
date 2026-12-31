@@ -4,12 +4,12 @@
 import { count } from "./count";
 
 export const planTexts = {
-  // The header around the **Sort rule** list: "Batch 3", then "2 files · 257 pages · 256 orders", and
-  // "· 12 already saved today" when an earlier batch of the date saved some.
+  // The header around the **Sort rule** list: "Batch 3", then "257 pages · 256 orders", and "· 12 already
+  // saved on this date, left out" when an earlier batch of the date saved some: they are not among the 256.
   batch: (batch: number) => `Batch ${batch}`,
   sortRule: "Sort rule",
-  counts: (files: number, pages: number, orders: number, alreadySaved: number) =>
-    `${count(files, "file", "files")} · ${count(pages, "page", "pages")} · ${count(orders, "order", "orders")}${alreadySaved > 0 ? ` · ${alreadySaved} already saved today` : ""}`,
+  counts: (pages: number, orders: number, alreadySaved: number) =>
+    `${count(pages, "page", "pages")} · ${count(orders, "order", "orders")}${alreadySaved > 0 ? ` · ${alreadySaved} already saved on this date, left out` : ""}`,
   // Under the header, the batch's shops by name: "3 shops: Toko Alfa · Toko Beta · Toko Gamma".
   shops: (n: number) => `${count(n, "shop", "shops")}:`,
   // The orders whose label names no shop.
@@ -22,6 +22,7 @@ export const planTexts = {
   orders: "Orders",
   runs: "Contents",
   fileName: "File name",
+  // Beside the rule's own last group with no filter; *Uncategorised* says it itself.
   rest: "(the rest)",
   // A group that takes 0 orders, in its file name's place.
   noPdf: "No PDF",
@@ -32,9 +33,10 @@ export const planTexts = {
   noContents: "No packing list",
   // Beside the **Sort rule** list: the Sort rules screen on that rule.
   editRule: "Edit",
-  editRuleTitle: "Change this sort rule's groups, filters and label order",
   // A new batch and an amend alike.
   save: "Save batch",
+  // Its tooltip while it is grey for `duplicate`.
+  saveDuplicate: "Two groups have the same file name. Rename one with Edit",
   // While *Save batch* runs — the stage and a progress bar. `saving` shows before the first `save-progress`.
   saving: "Saving",
   saveCopying: "Copying the input PDFs",

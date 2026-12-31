@@ -102,7 +102,7 @@ A missing output written again has no *anyway*: a finding stops it and nothing i
 ## Messages
 
 Each finding names the input page and the order: *page 12 of `labels_1.pdf` (order 580000000000000042)
-is written 2 times: 2-B page 4, 2-Z page 9.* — *page 13 of `labels_1.pdf` (order …) is in no output.*
+is in the output PDFs 2 times: 2-B page 4, 2-Z page 9.* — *page 13 of `labels_1.pdf` (order …) is in no output PDF.*
 
 ## Cost
 

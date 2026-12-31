@@ -37,7 +37,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Warning | Repeated copies | *`<n>` orders repeated: the copies in file `<f>` left out*, one line per set of files, opening the copies' table |
 | Warning | Orders already saved on this date, the same label | *`<n>` orders saved in batch `<b>`, left out* (*in batches 1 and 2*) |
 | Warning | Two files with the same orders | *All `<n>` orders repeated: the copies in file `<f>` left out* (no *All* with one order) |
-| Refused | **Save batch** of a batch with no order left | **No order is left to save.** |
+| Refused | **Save batch** of a batch with no order left | **Every order is left out, so there is nothing to save.** |
 | Warning | **Check** found the batch's orders on the 7 dates before | **`<n>` orders also saved on the 7 dates before ▸**, an order counted once, closed at first, then *⚠ `<s>` with the same label on every date · `<d>` differ on some date* (*1 differs*) (after *each on Fri 11 to Thu 17 Dec* when every order has the same dates), then on New batch and Sort the files that hold them; it opens a table, one row an order: *Order* (⚠ on a true repeat), *File*, *Pages*, *Saved on* (*Sat 12, Tue 15, Wed 16 Dec*, *Fri 11 to Thu 17 Dec*; gone when the line says the dates), *Label* (*Same* / *Tracking ID differs on Thu 17 Dec* / *Courier differs* / …) |
 | Refused | The open batch changed while **Check** ran | **The batch changed while it was checked. Check again.** |
 | Refused | A shop name another account lists, or an account name taken | Under the field: **`<name>` is already a shop of `<account>`.** / **There is already an account `<name>`.** |
@@ -59,6 +59,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Stop | A change of the date did not finish and waits for an answer | **The last operation on `<Wed, 30 Dec 2026>` did not finish.** Complete it first. Its [card](start.md#a-change-that-did-not-finish) opens at once. |
 | Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Nothing was saved: another copy of the app changed this date.** Read the labels again. |
 | Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Another copy of the app changed this date:** batch `<b>` is no longer the newest. |
+| Stop | **Save batch** of an amend whose batch another copy has since followed with a newer one | **Nothing was saved. Another copy of the app changed this date:** the batch being amended is no longer the newest. |
 
 
 ## Opening

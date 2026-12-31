@@ -87,7 +87,7 @@ impl DateFiles {
             toml::from_str(&needed(PROBLEMS)?).map_err(|e| unread(dir, PROBLEMS, e))?;
         let number = |key: &str, what: &str| -> Result<u8, String> {
             key.parse()
-                .map_err(|_| unread(dir, DAY, format!("{what} key {key:?} is no number")))
+                .map_err(|_| unread(dir, DAY, format!("{what} key {key:?} is not a number")))
         };
         let mut inputs = BTreeMap::new();
         for (key, input) in day.input_pdfs {
@@ -236,9 +236,9 @@ fn text(dir: &Path, name: &str) -> Result<Option<String>, String> {
 }
 
 fn unread(dir: &Path, name: &str, why: impl std::fmt::Display) -> String {
-    format!("{} does not read: {why}", dir.join(name).display())
+    format!("{} cannot be read: {why}", dir.join(name).display())
 }
 
 fn missing(dir: &Path, name: &str) -> String {
-    format!("{} is missing beside {DAY}", dir.join(name).display())
+    format!("{} is missing", dir.join(name).display())
 }

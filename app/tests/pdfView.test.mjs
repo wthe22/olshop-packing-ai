@@ -17,7 +17,7 @@ const { PdfView, pageWidth } = await import("../src/lib/pdfView.svelte.ts");
 const { viewInput } = await import("../src/lib/inputView.ts");
 
 const BYTES = new Uint8Array([37, 80, 68, 70]).buffer;
-const NOT_KEPT = ["page 3 of labels_1.pdf is in no output."];
+const NOT_KEPT = ["page 3 of labels_1.pdf is in no output PDF."];
 
 function viewing() {
   const calls = useBackend({

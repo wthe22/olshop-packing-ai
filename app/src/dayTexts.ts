@@ -133,9 +133,10 @@ export const dayTexts = {
     ok: "Amend",
   }),
   // While *Amend* reads the batch's own label files again (the
-  // `read-progress` event), shown with a progress bar before the Plan screen opens.
+  // `read-progress` event), shown with a progress bar before the Plan screen opens. No page is counted
+  // until the first one is read.
   amendReading: (page: number, pages: number) =>
-    `Reading the batch's labels: page ${page} of ${pages}`,
+    `Reading the batch's labels${pages > 0 ? `: page ${page} of ${pages}` : ""}`,
   // Changing the day while a draft is open asks first; the batch being
   // prepared is thrown away. (The Plan screen's top *Back* never asks.)
   askDiscardDraft: {

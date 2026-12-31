@@ -172,13 +172,18 @@ fn outputs_pdfium_wrote_are_checked_page_by_page() {
 
     type Change = fn(&mut Vec<(usize, usize)>);
     let cases: [(&str, Change, &str, bool); 4] = [
-        ("doubled", |p| p.insert(1, p[0]), "is written 2 times", true),
+        (
+            "doubled",
+            |p| p.insert(1, p[0]),
+            "is in the output PDFs 2 times",
+            true,
+        ),
         (
             "missing",
             |p| {
                 p.pop();
             },
-            "is in no output",
+            "is in no output PDF",
             true,
         ),
         (
@@ -187,7 +192,12 @@ fn outputs_pdfium_wrote_are_checked_page_by_page() {
             "not in the printing order",
             false,
         ),
-        ("foreign", |p| p[0] = (2, 0), "is a page of no input", true),
+        (
+            "foreign",
+            |p| p[0] = (2, 0),
+            "is not a page of any input PDF",
+            true,
+        ),
     ];
     for (what, change, finding, error) in cases {
         let findings = verify(&pdfium, &format!("verify-{what}"), change);

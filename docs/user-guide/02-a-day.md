@@ -196,8 +196,8 @@ order printed again after its shipping changed.
 Which orders go into which group PDF. It opens with the sort rule applied in order; on a normal day you
 check the counts and press **Save batch**.
 
-- The header: "Batch 3 · Sort rule: default · 2 files · 257 pages · 256 orders", and "· 12 already saved
-  today" when an earlier batch of the date saved some of them. The
+- The header: "Batch 3 · Sort rule: default · 257 pages · 256 orders", and "· 12 already saved on this date,
+  left out" when an earlier batch of the date saved some more of the orders read. The
   **Sort rule** is the rule you used last; another one from the list builds the plan again (a tick made
   here goes). Only the rules that are on are listed. **Edit** beside it opens that rule on **Sort rules**,
   where its groups, filters and label order are changed; saving there rebuilds this plan at once.

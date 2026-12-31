@@ -136,7 +136,6 @@ export interface ProfileOn {
 
 // What reading ends with.
 export interface ReadResult {
-  files: number;
   // The input PDFs read, in reading order, and the batch's shops by name, `null` last when a label
   // names none: what the Plan screen shows to check the files chosen.
   inputs: InputView[];
