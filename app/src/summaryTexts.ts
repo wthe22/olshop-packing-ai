@@ -10,6 +10,8 @@ export const summaryTexts = {
   allAccounts: "All accounts",
   account: "Account",
   save: "Save to PDF",
+  // The same, grey while the labels of a batch are read.
+  saveWaits: "Wait until the labels are read",
   saving: "Saving the PDF",
   saved: (file: string) => `Saved ${file}`,
   // The name the save dialog offers: `2026-10-07 Batch 2 Summary - Toko Alfa.pdf`.

@@ -48,7 +48,9 @@ Day summary · All accounts · 2026-10-07                                       
 
 - Header `Day summary · <All accounts | account> · <date>`, then `<orders> orders · <units> units · <batches> batches ·
   <groups> groups · printed hh:mm`, and `page x/y`. Only live batches count, and on an account's day summary only its orders: a batch or a group PDF
-  without one of them is left out. A count of one reads singular (*1 order*): nothing reads this file back.
+  without one of them is left out. An order two batches of the date saved, its label changed, counts once, from
+  the newer batch: here, and in the accounts, the couriers, the pick pages and the order contents. A batch's bar
+  and its rows keep what the batch printed. A count of one reads singular (*1 order*): nothing reads this file back.
 - **Each batch** is a bar, newest first, as on the Day screen: its number, the time of its newest save,
   its files; at the bar's right its orders and units. Under it each group PDF as a
   row: `<batch>-<code>` as the key, the group's name, its orders and its order contents (*3 contents*).

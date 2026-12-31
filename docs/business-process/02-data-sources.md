@@ -78,6 +78,12 @@ creator handle, …) are not needed for packing.
   the label on one page with no slip, and the slip on the next: `In transit by:` with its date and
   time, `Tracking number:` with the label's own tracking ID, the slip table, `Qty Total:` and `Order ID:`.
   The slip page has no header image. The label page prints `Estimated Date:` but no `In transit by`.
+- A **combined** label is one shipping of two orders of one buyer
+  (`samples/cases/label - jnt-express JY two-order-ids pl-two-pages.pdf`). It has one tracking ID and prints both
+  orders on one line, `Order Id( 2 ): <first>, <second>`. The slip lists the items of both in one table with one
+  `Qty Total`, and its `Order ID:` names the first alone: **nothing says which item is of which order**. Older ones print
+  the two IDs without the count. In the owner's data 4 of 31,425 labelled orders (53 dates, counted
+  2027-01-01), never more than two orders.
 - The **instant-service label** is the platform's *Instant / Same Day* style and the only label that
   names no courier. Two sample pages, one per buying channel: `2026-10-07 tt-instant 162.pdf` p162
   (download stamp 2026-10-07 07:16; its header carries the `TikTok Shop` strip 326×59) and

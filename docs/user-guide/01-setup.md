@@ -55,7 +55,7 @@ A data folder used by version 0.1 (with `labels\`, `state.json`, `categories.tom
 
 ### When the data folder cannot be opened
 
-If the data folder cannot be written (a shared folder that became read-only, say), or `parser.toml` or
+If the data folder is not where it was (moved, renamed, a drive not connected), cannot be written (a shared folder that became read-only, say), or `parser.toml` or
 `config.toml` has an error, Packing does not open it as usual: the card *The data folder cannot be opened*
 says why (for a file: its name, line and column) and offers **Open in Read-only**. Read-only shows the data as
 it is and changes nothing in the data folder. The title bar says *Read-only*, and what would change

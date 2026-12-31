@@ -8,11 +8,12 @@
 
 pub(crate) mod content;
 
-use std::collections::BTreeMap;
+use std::borrow::Cow;
+use std::collections::{BTreeMap, HashSet};
 
 use jiff::civil::Date;
 use packing_engine::accounts::Account;
-use packing_engine::ids::PdfId;
+use packing_engine::ids::{OrderId, PdfId};
 use packing_engine::names::Names;
 use packing_engine::record::{BatchSaved, of_account};
 
@@ -71,22 +72,49 @@ pub fn day_summary_view(facts: &DayFacts<'_>) -> SummaryView {
             &account_facts
         }
     };
-    let contents = content::contents_part(content::order_contents(shown));
+    let once: Vec<Cow<'_, BatchSaved>> = (counted_once(&facts.batches).into_iter())
+        .map(|record| match facts.account {
+            Some(account) => Cow::Owned(of_account(&record, account, facts.accounts)),
+            None => record,
+        })
+        .collect();
+    let contents = content::contents_part(content::order_contents(shown, &once));
     SummaryView {
         title: format!(
             "Day summary · {} · {}",
             facts.account.unwrap_or("All accounts"),
             facts.date
         ),
-        counts: content::header_counts(shown),
-        totals: content::totals(shown),
-        parts: content::parts(shown, facts)
+        counts: content::header_counts(shown, &once),
+        totals: content::totals(shown, &once),
+        parts: content::parts(shown, facts, &once)
             .into_iter()
-            .chain(Part::picks(PICKS_HEADING, content::picks(shown)))
+            .chain(Part::picks(PICKS_HEADING, content::picks(shown, &once)))
             .chain(contents)
             .collect(),
         shares: false,
     }
+}
+
+/// The batches' records for the day's own counts: an order a newer batch saved again counts there alone.
+fn counted_once<'a>(newest_first: &[DayBatch<'a>]) -> Vec<Cow<'a, BatchSaved>> {
+    let mut seen: HashSet<&OrderId> = HashSet::new();
+    (newest_first.iter())
+        .map(|batch| {
+            let record = batch.record;
+            let again = |id: &OrderId| seen.contains(id);
+            let shown = match record.orders.iter().any(|order| again(&order.order_id)) {
+                false => Cow::Borrowed(record),
+                true => {
+                    let mut left = record.clone();
+                    left.orders.retain(|order| !again(&order.order_id));
+                    Cow::Owned(left)
+                }
+            };
+            seen.extend(record.orders.iter().map(|order| &order.order_id));
+            shown
+        })
+        .collect()
 }
 
 #[cfg(test)]

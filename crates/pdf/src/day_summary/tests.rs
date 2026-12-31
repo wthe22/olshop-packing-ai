@@ -3,13 +3,13 @@ use std::sync::LazyLock;
 
 use jiff::civil::date;
 use packing_engine::accounts::Account;
-use packing_engine::ids::{CourierCode, PdfId};
+use packing_engine::ids::{CourierCode, OrderId, PdfId};
 use packing_engine::record::{BatchSaved, ItemPick, OrderContent, OutputFile};
 use packing_engine::workflows::Courier;
 use testkit::{TempDir, batch, vendor_dir};
 
 use super::content::{contents_counts, header_counts, order_contents, parts, picks};
-use super::{DayBatch, DayFacts, day_summary_view};
+use super::{DayBatch, DayFacts, counted_once, day_summary_view};
 use crate::section::{Row, Section};
 use crate::summary_pdf::content::{ContentRow, ItemLine};
 use crate::summary_pdf::tests::printed;
@@ -35,6 +35,9 @@ fn records() -> (BatchSaved, BatchSaved) {
     let first = batch(1, groups(1));
     let mut second = batch(2, groups(2));
     second.orders[2].courier = None;
+    for (n, order) in second.orders.iter_mut().enumerate() {
+        order.order_id = OrderId::new(format!("58000000000000010{n}"));
+    }
     (first, second)
 }
 
@@ -88,7 +91,7 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
     let couriers = couriers();
     let day = facts(&first, &second, &couriers);
     assert_eq!(
-        header_counts(&day),
+        header_counts(&day, &counted_once(&day.batches)),
         "6 orders · 8 units · 2 batches · 4 groups"
     );
 
@@ -98,7 +101,10 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
             .count(0, orders, "order", "orders")
             .count(1, 1, "content", "contents")
     };
-    let shown: Vec<Section> = parts(&day, &day).iter().map(printed).collect();
+    let shown: Vec<Section> = parts(&day, &day, &counted_once(&day.batches))
+        .iter()
+        .map(printed)
+        .collect();
     let bars: Vec<(&str, Option<&str>)> = shown
         .iter()
         .map(|s| (s.heading.as_str(), s.right.as_deref()))
@@ -149,7 +155,7 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
         "each batch's line, its inputs and its ledger, newest batch first"
     );
     assert_eq!(
-        picks(&day),
+        picks(&day, &counted_once(&day.batches)),
         vec![
             Pick {
                 units: 4,
@@ -200,7 +206,7 @@ fn the_order_contents_are_the_days_most_orders_first_one_line_ones_before_mixed(
         1,
     );
     let line = |name, quantity| ItemLine::new(name, "", None, quantity);
-    let contents = order_contents(&day);
+    let contents = order_contents(&day, &counted_once(&day.batches));
     assert_eq!(
         contents,
         [
@@ -241,6 +247,47 @@ fn the_batches_then_the_picks_then_the_order_contents_from_new_pages() {
     );
     assert!(texts[1].contains("Pick summary"), "{}", texts[1]);
     assert!(texts[2].contains("Order contents"), "{}", texts[2]);
+}
+
+#[test]
+fn an_order_a_newer_batch_saved_again_counts_once_from_that_batch() {
+    let (first, mut second) = records();
+    // Its label changed: another courier and other items, 2 units in place of 1.
+    second.orders[2].order_id = first.orders[0].order_id.clone();
+    second.orders[2].shop = Some("Toko Beta".into());
+    let couriers = couriers();
+    let day = facts(&first, &second, &couriers);
+    let once = counted_once(&day.batches);
+    assert_eq!(
+        header_counts(&day, &once),
+        "5 orders · 7 units · 2 batches · 4 groups"
+    );
+    let units: i64 = picks(&day, &once).iter().map(|pick| pick.units).sum();
+    assert_eq!(
+        units, 7,
+        "the older copy's item is not taken from stock too"
+    );
+    assert_eq!(
+        contents_counts(&order_contents(&day, &once)),
+        "2 contents · 5 orders"
+    );
+
+    let view = day_summary_view(&day);
+    let shown: Vec<Section> = parts(&day, &day, &once).iter().map(printed).collect();
+    assert_eq!(view.totals.orders, 5);
+    assert_eq!(
+        shown[1].right.as_deref(),
+        Some("3 orders · 4 units"),
+        "a batch still says what it printed"
+    );
+    assert_eq!(
+        shown[2].rows,
+        [("Toko Alfa", 4, 5), ("Toko Beta", 1, 2)].map(|(account, orders, units)| {
+            Row::new(account)
+                .count(0, orders, "order", "orders")
+                .count(1, units, "unit", "units")
+        })
+    );
 }
 
 #[test]

@@ -159,6 +159,7 @@
             overview={shell.overview}
             batch={shell.summaryBatch}
             writing={shell.writing}
+            readsLabels={shell.batch.readsLabels}
             onSave={shell.saveSummary}
             onBack={() => (shell.screen = "day")}
           />
@@ -171,6 +172,7 @@
             files={shell.batch.files}
             onFiles={(next) => (shell.batch.files = next)}
             bind:checkBefore={shell.batch.checkBefore}
+            bind:reading={shell.batch.reading}
             lastRead={shell.batch.read}
             draftOpen={shell.batch.open}
             onPlan={shell.batch.onPlan}

@@ -29,7 +29,8 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 
 ## A data folder that does not open
 
-When the data folder cannot be opened as usual: it cannot be written (its `.lock` file does not open), or
+When the data folder cannot be opened as usual: it is not there (moved, renamed, a drive not connected; it is
+never made again, empty, in its old place), it cannot be written (its `.lock` file does not open), or
 `parser.toml` or `config.toml` does not load or cannot be written from its bundled copy
 ([D-APP-47](../decisions/app.md)). Choosing another data folder (the start's **Choose a folder**, Settings ›
 **Change**) does the same for that folder.
@@ -43,6 +44,10 @@ When the data folder cannot be opened as usual: it cannot be written (its `.lock
 │                                                               [ Open in Read-only ]    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+A folder that is not there: *D:\Packing\packing-data was not found. If it was moved or renamed, put it back,
+then start the app again.* When it goes while the app runs, the next change is refused: *The data folder
+D:\Packing\packing-data was not found, so nothing was changed. Put it back or connect its drive, then try again.*
 
 **Open in Read-only** opens the Day screen in read-only mode; the two other questions of the start offer it too. A screen that needs the
 rules (the Day screen, Search) names the file that does not load in its error line.

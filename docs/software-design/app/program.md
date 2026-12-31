@@ -83,7 +83,8 @@ Packing\
 2. **Read-only.** When step 3 or 4 fails, the window names why and offers **Open in Read-only**
    ([Start](../ui/start.md#a-data-folder-that-does-not-open), [D-APP-47](../decisions/app.md)). Read-only, the
    steps below write nothing: no `.lock`, no rules file.
-3. **The data folder can be written**: its `.lock` file opens ([data](../data/README.md#one-writer)).
+3. **The data folder is there and can be written**: its `.lock` file opens ([data](../data/README.md#one-writer)).
+   Only a choice of the data folder makes one, never the start.
    Another copy of the app using the folder is no stop.
 4. **The rules.** Read `parser.toml` and `config.toml` of the data folder; a missing one is written from the
    bundled copy, and one of 1.x is read as its 2.0 form in memory. A file that does not parse stops the app

@@ -17,12 +17,15 @@
   let {
     today,
     writing,
+    readsLabels,
     waitFor,
     onOpenDate,
   }: {
     today: string;
     // A PDF the owner waits for is being written.
     writing: boolean;
+    // The labels of a batch are being read, which a PDF cannot be written before the end of.
+    readsLabels: boolean;
     waitFor: <T>(text: string, job: () => Promise<T>) => Promise<T | null>;
     // A date of the orders per day opens on the Day screen.
     onOpenDate: (day: string) => void;
@@ -52,7 +55,8 @@
   const saveWaits = $derived.by(() => {
     if (summary.reading) return words.saveWaits.reading;
     if (!summary.shown) return words.saveWaits.unread;
-    return empty ? words.saveWaits.none : undefined;
+    if (empty) return words.saveWaits.none;
+    return readsLabels ? texts.summary.saveWaits : undefined;
   });
 </script>
 

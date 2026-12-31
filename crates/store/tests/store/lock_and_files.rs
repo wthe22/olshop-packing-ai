@@ -33,6 +33,24 @@ fn one_copy_at_a_time_holds_the_lock_and_says_so() {
     );
 }
 
+#[test]
+fn a_data_folder_that_is_gone_is_said_and_never_made() {
+    let program = TempDir::new("lock-gone");
+    let gone = program.path().join("packing-data");
+    let Err(error) = DataLock::acquire(&gone) else {
+        panic!("a folder that is not there has no lock")
+    };
+    assert_eq!(
+        error.to_string(),
+        format!(
+            "The data folder {} was not found, so nothing was changed. Put it back or connect its \
+             drive, then try again.",
+            gone.display()
+        )
+    );
+    assert!(!gone.exists());
+}
+
 /// `source` stored as input `pdf` of batch 1 in the date folder, as a save moves it in.
 fn store(folder: &packing_store::DateFolder, pdf: u8, source: &std::path::Path) -> Sha256 {
     let sha256 = sha256_of(source).unwrap();

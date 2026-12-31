@@ -26,6 +26,7 @@
     overview,
     batch,
     writing,
+    readsLabels,
     onSave,
     onBack,
   }: {
@@ -36,6 +37,8 @@
     batch: number | null;
     // A PDF the owner waits for is being written.
     writing: boolean;
+    // The labels of a batch are being read, which a PDF cannot be written before the end of.
+    readsLabels: boolean;
     // `null` account: every account. The path saved comes back, `null` when nothing was saved.
     onSave: (account: string | null, order: SummaryOrder) => Promise<string | null>;
     onBack: () => void;
@@ -99,7 +102,11 @@
       {/if}
       <span class="grow"></span>
       {#if saved}<span class="saved">{saved}</span>{/if}
-      <button disabled={writing || !view} onclick={save}>{words.save}</button>
+      <button
+        title={readsLabels ? words.saveWaits : undefined}
+        disabled={writing || readsLabels || !view}
+        onclick={save}>{words.save}</button
+      >
       <button onclick={onBack}>{words.back}</button>
     </div>
   </div>

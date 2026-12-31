@@ -155,7 +155,7 @@ owner must be able to look at data without changing it.
 
 ## D-APP-47 — Read-only is offered when the data folder does not open
 
-**Decision.** When the data folder cannot be opened as usual — it cannot be written, or `parser.toml` or
+**Decision.** When the data folder cannot be opened as usual — it is not there, it cannot be written, or `parser.toml` or
 `config.toml` does not load — the start (and a data folder chosen later) names why and offers one button,
 **Open in Read-only**; there is no *Try again*. Read-only is as D-APP-33 says. A screen that needs the rules
 names the file that does not load. A single damaged date stays as it is: viewable, nothing written to it.

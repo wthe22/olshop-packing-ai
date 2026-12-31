@@ -14,6 +14,8 @@ pub enum StoreError {
         path: PathBuf,
         error: std::io::Error,
     },
+    /// The data folder is not where it was.
+    NoDataFolder(PathBuf),
     /// The date's files are damaged: it can be viewed, nothing is written to it.
     Damaged(Damage),
     /// A change the date does not allow; nothing was written.
@@ -77,6 +79,12 @@ impl fmt::Display for StoreError {
                     windows_sentence(error)
                 )
             }
+            StoreError::NoDataFolder(path) => write!(
+                f,
+                "The data folder {} was not found, so nothing was changed. Put it back or connect its \
+                 drive, then try again.",
+                path.display()
+            ),
             StoreError::Damaged(damage) => write!(f, "The date's files are damaged: {damage}"),
             StoreError::Rejected(reason) => write!(f, "Nothing was saved: {reason}."),
             StoreError::FilesChanged => f.write_str(

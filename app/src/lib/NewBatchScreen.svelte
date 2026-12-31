@@ -44,6 +44,7 @@
     files,
     onFiles,
     checkBefore = $bindable(),
+    reading = $bindable(false),
     lastRead,
     draftOpen,
     onPlan,
@@ -66,6 +67,8 @@
     onFiles: (files: batch.FileCheck[]) => void;
     // The tick *Check the 7 dates before*, which the shell keeps with the files.
     checkBefore: boolean;
+    // The labels are being read, which the shell greys what waits for it by.
+    reading?: boolean;
     // The last read that went through, shown while the list is the one it read. `draftOpen`: the
     // back end holds its draft.
     lastRead: batch.ReadResult | null;
@@ -82,7 +85,6 @@
 
   const words = texts.findings;
   let busy = $state(false);
-  let reading = $state(false);
   let progress = $state<{ page: number; pages: number } | null>(null);
   let stop = $state<batch.ReadStop | null>(null);
   let error = $state<string | null>(null);

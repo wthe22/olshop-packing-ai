@@ -113,4 +113,5 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   summary is checked before it is kept (V6, [summary PDF](../labels/summary-pdf.md#what-the-verifier-reads));
   a finding keeps nothing and is shown. Like Search's export it writes only the file chosen, so it works in
   read-only mode, on a date made read only and on a date with all PDFs deleted. Closing the dialog saves nothing.
+  Grey while the labels of a batch are read: *Wait until the labels are read*.
 - **Back** returns to the Day screen as it was.

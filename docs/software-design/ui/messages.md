@@ -59,6 +59,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Note | Saved, but the [reminders](reminders.md) could not be marked found | **Saved, but Reminders could not be updated.** `<reason>` |
 | Stop | An input an amend or a missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |
 | Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of the app** (`<computer>`, since `<10:42>`) **is still saving to the data folder, so nothing was changed.** Try again in a moment. |
+| Stop | The data folder is gone while the app runs (moved, renamed, its drive not connected) | **The data folder `<folder>` was not found, so nothing was changed.** Put it back or connect its drive, then try again. |
 | Stop | A change of the date did not finish and waits for an answer | **The last operation on `<Wed, 30 Dec 2026>` did not finish.** Complete it first. Its [card](start.md#a-change-that-did-not-finish) opens at once. |
 | Stop | Another copy saved or reverted a batch with this batch's orders, or amended the batch being amended, after the labels were read | **Nothing was saved: another copy of the app changed this date.** Read the labels again. |
 | Stop | Another copy saved to the date after this one read it, and this one saves to it | **Nothing was saved:** this date was changed at the same time, by another copy of the app or outside it. Try again. |
@@ -72,7 +73,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 
 | Kind | When | Message |
 |---|---|---|
-| Stop | `parser.toml`, `config.toml` or `app.toml` does not parse, or the data folder cannot be written | The [Start](start.md#a-data-folder-that-does-not-open) card: **The data folder cannot be opened**, the reason (`<file, line, column: message>`), and **Open in Read-only**. |
+| Stop | `parser.toml`, `config.toml` or `app.toml` does not parse, or the data folder is not there or cannot be written | The [Start](start.md#a-data-folder-that-does-not-open) card: **The data folder cannot be opened**, the reason (`<file, line, column: message>`, or *`<folder>` was not found. If it was moved or renamed, put it back, then start the app again.*), and **Open in Read-only**. |
 | Stop | A sort rule's filter has an error | **Sort rule `<name>` has an error:** `<line, column: message>`. The Sort rules screen opens on it. |
 | Damage | A file of a date is damaged, or names another date or an older schema, or the date's files do not agree | **A file of this date cannot be read** (`<file>`, line `<n>`: `<the reason>`: *the order_id cell is empty*, *it belongs to another date, Tue, 29 Dec 2026*, *it is in format 3.2, but this version of the app only reads 4.x*, *batch 2 uses input PDF 3, which is not in this file*). The date can be viewed, but no changes to it can be saved. |
 | Changed | A file of the date changed outside the program or missing | The files card of the [Day screen](day.md): a warning, or, for `pages.csv`, `order-contents.csv` or `problems.toml` missing, *Nothing of this date can be saved until the missing file is back.* |

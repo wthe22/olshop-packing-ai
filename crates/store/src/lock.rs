@@ -41,16 +41,19 @@ impl DataLock {
         }
     }
 
-    /// Take the lock if no other copy is writing; `None` while one is.
+    /// Take the lock if no other copy is writing; `None` while one is. A data folder that is not there is
+    /// never made here: one moved or renamed would come back empty.
     pub fn try_acquire(data_dir: &Path) -> Result<Option<Self>, StoreError> {
-        fs::create_dir_all(data_dir).map_err(|e| StoreError::io(data_dir, e))?;
         let path = data_dir.join(LOCK);
         let file = OpenOptions::new()
             .create(true)
             .truncate(false)
             .write(true)
             .open(&path)
-            .map_err(|e| StoreError::io(&path, e))?;
+            .map_err(|e| match data_dir.is_dir() {
+                true => StoreError::io(&path, e),
+                false => StoreError::NoDataFolder(data_dir.to_path_buf()),
+            })?;
         match file.try_lock() {
             Ok(()) => {}
             Err(TryLockError::WouldBlock) => return Ok(None),

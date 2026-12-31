@@ -40,6 +40,7 @@
     <RangeSummaryScreen
       today={shell.today}
       writing={shell.writing}
+      readsLabels={shell.batch.readsLabels}
       waitFor={shell.waitFor}
       onOpenDate={shell.openDate}
     />

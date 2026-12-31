@@ -25,8 +25,8 @@
 8. **Each date's summary.** Read the `day.toml` and `summary.toml` of each date of this month and of the open
    date's month, on its own thread; the other dates when needed ([search](../app/search.md#reading-the-dates)).
 
-**Stops:** `parser.toml`, `config.toml` or `app.toml` that does not parse (its name, line and column); a data folder that cannot be
-written. Each offers **Open in Read-only** (step 2).
+**Stops:** `parser.toml`, `config.toml` or `app.toml` that does not parse (its name, line and column); a data folder that is
+not there or cannot be written. Each offers **Open in Read-only** (step 2).
 
 **Check:** is today the right date to open on?
 

@@ -409,14 +409,18 @@ test("the open date pressed again keeps its amend reading; New batch's read is l
   const amending = shell.batch.amend({ batch: 2, sort_rule: "Default" });
   await vi.waitFor(() => assert.ok(finish));
   await shell.openDate("2026-10-07");
+  assert.equal(shell.batch.readsLabels, true);
   finish({ batch: 2, files: [], read: read() });
   await amending;
   assert.equal(shell.screen, "plan", "the amend goes on");
+  assert.equal(shell.batch.readsLabels, false);
 
   await shell.batch.cancel();
   await shell.batch.start();
   shell.batch.files = [{ path: "C:/labels/a.pdf" }];
+  shell.batch.reading = true;
   const before = calls.filter(({ command }) => command === "discard_draft").length;
   await shell.openDate("2026-10-06");
   assert.equal(calls.filter(({ command }) => command === "discard_draft").length, before + 1, "its read ends with it");
+  assert.equal(shell.batch.readsLabels, false);
 });

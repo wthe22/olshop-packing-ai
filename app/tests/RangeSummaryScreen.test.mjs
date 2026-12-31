@@ -65,6 +65,7 @@ test("the page shows the span, the figures, the counts and the orders per day", 
   render(RangeSummaryScreen, {
     today: "2026-12-07",
     writing: false,
+    readsLabels: false,
     waitFor: (_text, job) => job(),
     onOpenDate: (day) => opened.push(day),
   });
@@ -106,7 +107,8 @@ test("Save to PDF greyed says why: the dates being read, not read, or without an
     range_summary_view: () => new Promise((resolve) => answers.push(resolve)),
     range_summary_close: () => undefined,
   });
-  render(RangeSummaryScreen, { today: "2026-12-07", writing: false, waitFor: (_text, job) => job(), onOpenDate: () => {} });
+  const props = { today: "2026-12-07", writing: false, readsLabels: false, waitFor: (_text, job) => job(), onOpenDate: () => {} };
+  const { rerender } = render(RangeSummaryScreen, props);
   await tick();
   const save = screen.getByRole("button", { name: texts.summary.save });
   const said = () => [save.disabled, save.title];
@@ -125,6 +127,10 @@ test("Save to PDF greyed says why: the dates being read, not read, or without an
   await fireEvent.click(screen.getByRole("radio", { name: words.presets.all }));
   await answer(shown);
   assert.deepEqual(said(), [false, ""]);
+  await rerender({ readsLabels: true });
+  assert.deepEqual(said(), [true, texts.summary.saveWaits]);
+  await rerender({ readsLabels: false });
+  assert.deepEqual(said(), [false, ""], "the read ended");
 });
 
 test("the chart draws a column for each date with orders, the busiest one numbered", async () => {
@@ -166,7 +172,7 @@ test("a date typed is read on Enter or on leaving its box, one picked in the cal
     range_summary_view: ({ choice }) => ({ ...shown, from: choice.range.from, to: choice.range.to }),
     range_summary_close: () => undefined,
   });
-  render(RangeSummaryScreen, { today: "2026-12-07", writing: false, waitFor: (_text, job) => job(), onOpenDate: () => {} });
+  render(RangeSummaryScreen, { today: "2026-12-07", writing: false, readsLabels: false, waitFor: (_text, job) => job(), onOpenDate: () => {} });
   await tick();
   await fireEvent.click(screen.getByRole("radio", { name: words.presets.custom }));
   const box = screen.getByLabelText(words.rangeUntil);

@@ -22,10 +22,12 @@ struct AppFile {
     data_dir: Option<PathBuf>,
 }
 
-/// The data folder: `--data`, else the one `packing-app.toml` names, else `packing-data`, a
+/// The data folder: `--data`, made when it is not there, else the one `packing-app.toml` names, else `packing-data`, a
 /// relative path taken from the program folder.
 pub fn data_dir(program: &Path, chosen: Option<&Path>) -> Result<PathBuf, CliError> {
     if let Some(dir) = chosen {
+        fs::create_dir_all(dir)
+            .map_err(|error| CliError::Program(format!("{}: {error}", dir.display())))?;
         return Ok(dir.to_path_buf());
     }
     let app: AppFile = match read(&program.join(APP_FILE))? {

@@ -77,4 +77,5 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
   `{first} to {last} Stats - {account}.pdf`, and saves the figures shown there, sorted as shown; the line
   *Saved {file}* shows beside the button until the summary shown changes. Closing the dialog saves nothing.
   Greyed, its tooltip says why: *Wait until the dates are read*, *The dates have not been read. Choose them
-  again* (the reading was cancelled or failed) or *No saved orders on these dates*.
+  again* (the reading was cancelled or failed), *No saved orders on these dates*, or, while the labels of a batch
+  are read, *Wait until the labels are read*.

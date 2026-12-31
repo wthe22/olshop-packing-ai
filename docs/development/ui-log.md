@@ -1166,6 +1166,15 @@ same name and the same bytes are one file on both pages, listed once with nothin
 the same bytes under another name (*labels (1).pdf*) are still listed and marked, as that is a second download the owner may
 take for new labels.
 
+The bug review's three questions (2027-01-01, in chat, no picture), answered *"q1 q2 q3 yea"*:
+
+- **A data folder moved or renamed** was made again, empty, without a word. Now the start's card *The data folder cannot be
+  opened* names it. The agent's words: *was not found. If it was moved or renamed, put it back, then start the app again.* While the app runs: *…, so nothing was changed. Put it back or connect its drive, then try again.*
+- **An order saved in two batches of a date** counts once on the day summary, from the newer batch. None of the owner's
+  31,639 orders was ever saved so.
+- **Save to PDF** on Stats and the Summary screen is grey while labels are read, in place of a dialog with no way out. The
+  agent's words: *Wait until the labels are read*, as *Wait until the dates are read* beside it.
+
 ## Day, the pages of each PDF
 
 The owner's words (2026-12-23): *"at the day page, also show the number of pages for each pdf"*. Drawn (the

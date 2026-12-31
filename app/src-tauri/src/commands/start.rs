@@ -13,7 +13,7 @@ use packing_pdf::PDFIUM_VERSION;
 use packing_store::{
     CHECKSUM_TOML, CHECKSUM_TOML_SCHEMA, DAY_TOML, DAY_TOML_SCHEMA, ORDER_CONTENTS_CSV,
     ORDER_CONTENTS_CSV_SCHEMA, PAGES_CSV, PAGES_CSV_SCHEMA, PROBLEMS_TOML, PROBLEMS_TOML_SCHEMA,
-    SUMMARY_TOML, SUMMARY_TOML_SCHEMA, app_toml_text, migrated_schemas,
+    SUMMARY_TOML, SUMMARY_TOML_SCHEMA, StoreError, app_toml_text, migrated_schemas,
 };
 
 use serde::Serialize;
@@ -99,7 +99,13 @@ pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
 /// load (`parser.toml` and `config.toml` are written from the bundled copies when missing). An
 /// `app.toml` of a newer format does not: the Reminders page and Settings say so.
 pub(crate) fn open_data(state: &AppState, dir: PathBuf) -> Result<(), String> {
-    let data = Data::new(dir).map_err(|error| error.to_string())?;
+    let data = Data::new(dir).map_err(|error| match error {
+        StoreError::NoDataFolder(dir) => format!(
+            "{} was not found. If it was moved or renamed, put it back, then start the app again.",
+            dir.display()
+        ),
+        error => error.to_string(),
+    })?;
     settings::ensure_files(state.program())?;
     settings::workflows(state.program())?;
     let app = app_toml_text(&data.dir).map_err(|error| error.to_string())?;
@@ -125,7 +131,8 @@ pub struct FolderChoice {
     pub(crate) migration: Option<Migration>,
 }
 
-/// Write `packing-app.toml` naming `dir` and open it. The folder in use is kept as it is.
+/// Write `packing-app.toml` naming `dir`, made when it is not there, and open it. The folder in use is
+/// kept as it is.
 pub(crate) fn use_folder(state: &AppState, dir: &Path) -> Result<FolderChoice, String> {
     let dir = settings::set_data_dir(state.program(), dir)?;
     let in_use = state.with_data(|data| Ok(data.dir == dir)).unwrap_or(false);
@@ -133,7 +140,10 @@ pub(crate) fn use_folder(state: &AppState, dir: &Path) -> Result<FolderChoice, S
     if !in_use {
         // What was prepared in the folder before is not saved into this one.
         state.clear_draft();
-        problem = open_data(state, dir.clone()).err();
+        problem = std::fs::create_dir_all(&dir)
+            .map_err(|error| settings::refused("create", &dir, &error))
+            .and_then(|()| open_data(state, dir.clone()))
+            .err();
         if problem.is_some() {
             state.clear_data();
         }

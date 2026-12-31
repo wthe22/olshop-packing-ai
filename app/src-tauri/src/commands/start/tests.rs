@@ -1,4 +1,5 @@
 use std::fs;
+use std::path::PathBuf;
 
 use packing_engine::workflows::{CONFIG_FILE, PARSER_FILE};
 use testkit::TempDir;
@@ -89,6 +90,33 @@ fn a_first_start_opens_the_data_folder_and_writes_its_two_files() {
     let info = start_information(&second).expect("a second copy shares the folder");
 
     assert_eq!(info.data_folder.as_deref(), Some(dir.as_str()));
+}
+
+#[test]
+fn a_data_folder_that_was_renamed_is_named_and_never_made_again() {
+    let _guard = testkit::pdfium_lock();
+    let program = TempDir::new("app-start-renamed");
+    let state = AppState::new(program.path().to_path_buf());
+    let dir = PathBuf::from(
+        use_folder(&state, &program.path().join(DEFAULT_DATA_DIR))
+            .unwrap()
+            .data_folder,
+    );
+    fs::rename(&dir, program.path().join("moved")).unwrap();
+
+    let state = AppState::new(program.path().to_path_buf());
+    let problem = start_information(&state).unwrap().problem;
+    assert_eq!(
+        problem,
+        Some(format!(
+            "{} was not found. If it was moved or renamed, put it back, then start the app again.",
+            dir.display()
+        ))
+    );
+    assert!(!dir.exists(), "no empty folder takes its place");
+
+    fs::rename(program.path().join("moved"), &dir).unwrap();
+    assert_eq!(start_information(&state).unwrap().problem, None);
 }
 
 #[test]

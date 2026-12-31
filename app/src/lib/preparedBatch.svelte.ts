@@ -26,6 +26,8 @@ export class PreparedBatch {
   open = $state(false);
   // Counts the plans the back end rebuilt under an open Sort screen, which then opens again.
   planVersion = $state(0);
+  // **Read labels** runs on the New batch screen.
+  reading = $state(false);
   // *Amend* reads the batch's own files, on the Day screen; and its progress, once there is one.
   amending = $state(false);
   amendReading = $state<api.ReadProgress | null>(null);
@@ -48,6 +50,11 @@ export class PreparedBatch {
     return (this.shell.screen === "new-batch" || this.shell.screen === "plan") && this.files.length > 0;
   }
 
+  // Labels are being read: nothing else that needs the PDFs can start before the read ends.
+  get readsLabels(): boolean {
+    return this.reading || this.amending;
+  }
+
   // Ask to discard the batch before leaving it; an amend still reading is let go without a question.
   leave = async (): Promise<boolean> => {
     if ((this.preparing || this.open) && !(await confirmBox.ask(texts.day.askDiscardDraft))) return false;
@@ -68,6 +75,7 @@ export class PreparedBatch {
     this.redo = null;
     this.read = null;
     this.open = false;
+    this.reading = false;
     this.amending = false;
     this.amendReading = null;
   }

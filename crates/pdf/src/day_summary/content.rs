@@ -1,7 +1,9 @@
 //! What the day summary prints, as text, from the date's live batches: the header's counts, each
 //! batch with its groups as its Day card shows them, the couriers, the inputs, the day's picks and
-//! the day's order contents. Plain functions, so they are tested without PDFium.
+//! the day's order contents. `once` holds the batches' records with each order in its newest batch alone,
+//! which the day's own counts are made from. Plain functions, so they are tested without PDFium.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use packing_engine::names::NameSeparators;
@@ -18,8 +20,8 @@ use crate::summary_pdf::content::{
 use crate::summary_view::{Part, Pick, Totals};
 
 /// The header's counts line: `729 orders · 801 units · 2 batches · 5 groups`.
-pub(crate) fn header_counts(facts: &DayFacts<'_>) -> String {
-    let totals = totals(facts);
+pub(crate) fn header_counts(facts: &DayFacts<'_>, once: &[Cow<'_, BatchSaved>]) -> String {
+    let totals = totals(facts, once);
     [
         count(totals.orders, "order", "orders"),
         count(totals.units as usize, "unit", "units"),
@@ -30,16 +32,18 @@ pub(crate) fn header_counts(facts: &DayFacts<'_>) -> String {
 }
 
 /// The day's orders, units, batches and group PDFs.
-pub(crate) fn totals(facts: &DayFacts<'_>) -> Totals {
+pub(crate) fn totals(facts: &DayFacts<'_>, once: &[Cow<'_, BatchSaved>]) -> Totals {
     let mut totals = Totals {
         batches: facts.batches.len(),
         ..Totals::default()
     };
-    for batch in &facts.batches {
-        let counts = batch_counts(batch.record);
+    for record in once {
+        let counts = batch_counts(record);
         totals.orders += counts.orders;
         totals.units += counts.units;
-        totals.groups += counts.groups;
+    }
+    for batch in &facts.batches {
+        totals.groups += batch_counts(batch.record).groups;
     }
     totals
 }
@@ -47,8 +51,12 @@ pub(crate) fn totals(facts: &DayFacts<'_>) -> Totals {
 /// Each batch, newest first, then the couriers of the whole day, then each batch's inputs with
 /// its ledger, named by the batch's number.
 /// `facts` is `whole` or one account's part of it; the inputs and ledgers are `whole`'s.
-pub(crate) fn parts(facts: &DayFacts<'_>, whole: &DayFacts<'_>) -> Vec<Part> {
-    let records = || facts.batches.iter().map(|batch| batch.record);
+pub(crate) fn parts(
+    facts: &DayFacts<'_>,
+    whole: &DayFacts<'_>,
+    once: &[Cow<'_, BatchSaved>],
+) -> Vec<Part> {
+    let records = || once.iter().map(AsRef::as_ref);
     let shown = |batch| facts.batches.iter().any(|b| b.record.batch == batch);
     let wholes = || {
         whole
@@ -118,9 +126,8 @@ fn batch_section(batch: &DayBatch<'_>, separators: &NameSeparators) -> Section {
 }
 
 /// The units to take from stock per item over every batch of the day.
-pub(crate) fn picks(facts: &DayFacts<'_>) -> Vec<Pick> {
-    let records = facts.batches.iter().map(|batch| batch.record);
-    batch_picks(records, facts.names.separators)
+pub(crate) fn picks(facts: &DayFacts<'_>, once: &[Cow<'_, BatchSaved>]) -> Vec<Pick> {
+    batch_picks(once.iter().map(AsRef::as_ref), facts.names.separators)
 }
 
 /// An order content's lines as (display name, quantity).
@@ -130,9 +137,12 @@ type Lines = Vec<(String, u16)>;
 /// orders: how many orders are one item, two of it, or a mix. Most orders first; among contents
 /// with as many orders, the one-line ones by display name and then quantity, then the mixed ones by
 /// their lines.
-pub(crate) fn order_contents(facts: &DayFacts<'_>) -> Vec<ContentRow> {
+pub(crate) fn order_contents(
+    facts: &DayFacts<'_>,
+    once: &[Cow<'_, BatchSaved>],
+) -> Vec<ContentRow> {
     let mut tally = ContentTally::new();
-    tally_contents(&mut tally, facts.batches.iter().map(|batch| batch.record));
+    tally_contents(&mut tally, once.iter().map(AsRef::as_ref));
     content_rows(&tally, facts.names.separators)
 }
 

@@ -22,6 +22,10 @@ The status block holds the handoffs since the last release, newest first. A rele
   only 1 feature id like to change tho before the stable release, which is the sort rule. it has limitations and i want to rework
   it, but on another session"*. Then, the same day, in that session: *"yea anyway this will be for next version, v0.14. ui would
   also probably need to be reworked"*. So: no new feature in v0.13, and nothing of the sort rule rework is built in it.
+- **Handoff of 2027-01-01 — one label for two orders.** Review 1 of the change to the stored data is in chat; the owner
+  corrects it there. Then the draft (review 2) is written in `docs/reviews/`, and after the owner's yes it is built in an alpha of v0.13, with alpha.13's
+  fixes or after them, as the owner says ([R-LABEL-21](../../reviews/label.md)). Also in chat: whether the card of a data folder that is not there offers
+  **Choose another folder** in place of **Open in Read-only**, which has no data to show ([D-APP-47](../../software-design/decisions/app.md)).
 - **For v0.14, the owner's word: the sort rule rework.** Its questions are answered
   ([D-RULES-12](../../software-design/decisions/rules.md)); the owner's words on what limits it, the counts and the
   owner's looks at the proposal are in the [UI log](../ui-log.md#sort-rules). The draft,
@@ -49,7 +53,9 @@ The status block holds the handoffs since the last release, newest first. A rele
   screen opened while labels are read stays open when the read ends`, `[Fixed] A date saved by a newer version is never written
   over`, `[Fixed] Delete Output PDFs keeps PDFs that cannot be made again`; under *Search*: `[Fixed] An order in two batches of a
   date opens one card at a time`; under *Parse rules*: `[Fixed] A keyword typed twice no longer breaks the label profiles`;
-  under *Cleanup*: `[Improved] The page opens four times as fast`.
+  under *Cleanup*: `[Improved] The page opens four times as fast`. From the owner's answers of 2027-01-01, under *Whole app*: `[Fixed] A
+  data folder that was moved or renamed is no longer replaced by an empty one`; under *Day*: `[Fixed] The day summary counts an
+  order saved in two batches once`; under *Stats*: `[Improved] Save to PDF is grey while labels are read`.
 - **Handoff of 2026-12-31 — v0.13.0-alpha.12: Reprint gone through page by page, and clearer texts.** Built at the owner's
   *"then build exe and send it here"*. What to try: in **Reprint**, **‹**, **›** and **×** over the chips, the arrows with a
   bar to the first and the last page, the keys ← and → after a click outside the boxes, **Add** at its new place beside the
