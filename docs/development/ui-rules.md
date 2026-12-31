@@ -33,6 +33,12 @@ say which. Where that need is not, build what fits the job and say so in the
   | Many of one kind (couriers, shops, dates, items) | A table with column heads, as Cleanup, Check data and the Stats picks: what tells the rows apart is in the columns |
   | Orders and files of a batch | Day and Sort |
   | Counts by kind (warnings, totals) | The numbers under each other (`Count`), then the words |
+- **A control the screen already has is drawn the same way again.** A second pair of arrows is the same
+  arrows, a second way to take something off is the same **×**: the title over each says what it goes through
+  or removes, never another drawing (the owner's words, of *Previous* and *Next* as words under the page's **‹ ›**:
+  "thats so weird. the top ui is an arrow, the bottom one is a text"; [UI log](ui-log.md#reprint), looks 13 and
+  14: four looks in a day at one row). It costs two controls that look alike, so their places must tell them
+  apart.
 - **The owner's list in chat says what to show, not how it looks.** Lines typed with dashes are not a bulleted
   list on the screen (why the read's warnings came back: [UI log](ui-log.md#warnings-after-a-read)).
 - **A layout the owner typed is drawn exactly.** Where the owner names the columns, what stands on each line
@@ -152,9 +158,17 @@ for every screen, never copied into one.
 - Every text the owner reads is in a texts module of `app/src/` (`texts.ts`, or its area's module such as
   `searchTexts.ts`); no screen text is written in a component. A new area's texts get their own module,
   joined in `texts.ts`.
-- **A button and a question** are worded as [the screens' page](../software-design/ui/README.md#questions-waits-and-how-things-are-written)
-  says: a button says what it does and never names its target, which the title and the place already say; the
-  question says plainly what will happen.
+- **A button, a tooltip and a question** are worded as [the screens' page](../software-design/ui/README.md#questions-waits-and-how-things-are-written)
+  says: a button says what it does and never names its target, which the title and the place already say; a
+  tooltip is a label too, and never says the file, the date, the page or the count under the pointer; the
+  question says plainly what will happen. The owner's words: "do not mention name in tooltip. bad habits of ai. i
+  have this rule and this mistake has happened for like a thousand times already". The need: more than a dozen tooltips
+  named what they pointed at (*Printed 1-A Sepatu.pdf* on that row's tick), each written as the control's name
+  for a screen reader and found by the tests under that name, and met in no picture
+  ([UI log](ui-log.md#reprint), look 18). So the name for a screen reader (`aria-label`) may say which row and is
+  never the tooltip, and a test finds a control inside its row. While writing, the sign is a text of a texts
+  module that takes a value (a file, a date, a number) and is used on a control. It costs a control that does
+  not say which row it is on when read away from it.
 - **On and off is *Enabled* and *Disabled*,** the words every program uses; never *Use* (D-UI-42, the
   owner's words: "no one calls that option as use").
 - **Input PDF and output PDF.** The PDFs the owner downloads and the app reads are *input PDFs*; the group
@@ -293,17 +307,30 @@ message, or a run of them, that asks for changes to a screen already shown.
    ugly explanations. i dont like it"). A mark, a count, a column, a control or a state it would add is never
    drawn: it goes to the owner as it stands. Take the pictures again and look at the small parts
    zoomed in. One moved button needs no reviewer.
-   **New or changed words** go to the `text-reviewer` agent (where it is missing, a subagent on Sonnet), also in
-   a round that changes only words: the `ui-reviewer` is for the layout. It gets what a user has, for a message
-   the line of what the user just did, then the title, text and buttons as shown, for labels the picture; which
-   texts are under review and which beside them are the owner's or accepted; this page and the screen's entry
-   in the UI log; never the code or what was meant. It first says each text back: where that is wrong against
-   what the app really does, or it cannot tell, or a reason the app knows is "not said", the text is unclear.
-   Its fixes that take out, put a better-known word in or name the thing are made; a text the owner wrote or
-   accepted is never changed on its word, only passed on to the owner. The need: in 0.13 the agent found its
-   own texts to read well six times and the owner sent them back
-   ([UI log](ui-log.md#the-words-of-dialogs-and-messages)); the owner's words: "its better to have a dedicated
-   text reviewer for text slops".
+   **Every text of a new or changed screen** goes to the `text-reviewer` agent (where it is missing, a subagent
+   on Sonnet), also in a round that changes only words: the `ui-reviewer` is for the layout. Every text is the
+   old ones with the new, and what no picture shows with what it shows: tooltips, what a greyed control says,
+   the line of an empty list, each error (the owner's words: "i want ALL texts to be reviewed"; a tooltip, "no
+   one really reads it without randomly deciding to hover over it long enough"). The list is made from the
+   screen's texts module, entry by entry, never from memory or from the picture. The reviewer gets what a user
+   has: for a message the line of what the user just did, then the title, text and buttons as shown; for labels
+   the picture; for a text no picture shows, what the pointer rests on or what the user just did, then the text
+   with real values in it; this page and the screen's entry in the UI log; never the code or what was meant.
+   Its model is what the owner typed or chose, and what the log shows the owner saw and kept, with the look
+   named: everything else is under review, however old. A text no picture showed was never seen (the need: at
+   Reprint's look 12 the list's old tooltips were given as accepted, and the reviewer copied their fault into
+   the new ones). A word the owner only used while asking for something (*mark as printed / unmark*) is built as
+   typed and still weighed. It first says each text back: where that is wrong against what the app really does,
+   or it cannot tell, or a reason the app knows is "not said", the text is unclear. Its fixes that take out, put
+   a better-known word in or name the thing are made; a text the owner wrote or accepted is never changed on its
+   word, only passed on to the owner. **What either reviewer leaves for the owner** goes into the message with
+   the pictures, as it stands, never only into the UI log (the need: a reviewer said *Unmark* does not say what
+   is unmarked; it was logged, and the owner found it a look later). **Under the pictures** stands a list of the
+   new or changed texts that no picture shows, where and then the text: that is how the owner meets them, and
+   how they come to be seen. The need: in 0.13 the agent found its own texts to read well six times and the
+   owner sent them back ([UI log](ui-log.md#the-words-of-dialogs-and-messages)); the owner's words: "its better
+   to have a dedicated text reviewer for text slops". It costs a longer brief, and those lines for the owner to
+   read.
 4. On the owner's words, fix what was named, then the same fault everywhere else on the screen, and compare
    with the pictures of before: nothing the owner could read or do is lost.
 5. **The same part sent back twice:** stop adjusting it. First ask whether what lies under it is wrong (the
@@ -342,8 +369,11 @@ file (it rewraps whole files to 80 columns). The guards are `npm run check` and 
 - [ ] Drawn from what the owner does there, on the model that fits; used the shared parts; no value written
       outside `app.css`'s tokens.
 - [ ] Every part ranked for its room: the often used has it set aside, the rare takes none until it is there.
-- [ ] Every text in a texts module, its words weighed ([Words](#words)); no trailing dots; no wall of text;
-      new or changed words reviewed by the `text-reviewer`, its say-back right.
+- [ ] Every text in a texts module, its words weighed ([Words](#words)); no trailing dots; no wall of text; no
+      button, menu entry or tooltip that names what it sits on.
+- [ ] Every text of the screen read by the `text-reviewer`, those in no picture too, its say-back right; the
+      new or changed ones no picture shows listed under the pictures; what a reviewer left for the owner said in
+      chat.
 - [ ] Looked at with hard data at 1536 × 800 and 1093 × 580, light and dark (`tools/look.mjs`), small parts
       zoomed in.
 - [ ] What holds now read first in the screen's UI log entry; a layout the owner typed drawn exactly.

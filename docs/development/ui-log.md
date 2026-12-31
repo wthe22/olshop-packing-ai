@@ -584,10 +584,32 @@ simply get confused"*.
   Reminders, Stats, Cleanup, the findings of a read), and **Print** and Search's **Open** have none, as it only said the
   button again. Kept: the whole of a name cut short, and *Sort by* on a head, which on Reminders is not the head's word.
 - Why it came back so often: a tooltip is in no picture, so neither the owner nor a reviewer meets it before a build. Day's
-  design page and a test asked for the file name. The rule itself is not in the UI rules yet: the owner has another
-  session for that.
+  design page and a test asked for the file name.
 - text-reviewer, on the list of all changed tooltips: FIX, applied (*Mark as not sent*; a PDF not in the folder *will be
   created again*). Not applied: a way out on *⚠ missing*, which would be a guess.
+
+The rules after looks 12 to 18 (2026-12-31), the owner's words: *"just yesterday i made adjustment to rules, then today ui
+and text slops happens again ... i want ALL texts to be reviewed. that text slop of "Rename XXX", "Archive XXX" or whatever
+it is have always happen in every single project, multiple times PER NEW UI ... i think the agent clearly miss this because
+its a tooltip. no one really reads it without randomly deciding to hover over it long enough"*.
+
+- What the looks had in common: the rules were there, and the texts never reached anyone who would apply them.
+  At look 12 the reviewer got the tooltips of the new buttons only; the old ones beside them, which named their page, were
+  given as accepted though no picture had ever shown them, and it called the new one right because it matched them. A
+  tooltip was written as the control's name for a screen reader, with the row's name in it. *Unmark* was the owner's word
+  in a request, so nobody weighed it, and the one reviewer who did was logged and not passed on.
+- Now, in [UI rules](ui-rules.md#few-looks) and for every project in the owner's own rules: every text of a changed
+  screen is reviewed, listed from its texts module, those in no picture too; only what the owner typed or saw is the
+  reviewer's model; a control and its tooltip never name what they sit on ([Words](ui-rules.md#words)); a control the
+  screen already has is drawn the same way again ([Before building](ui-rules.md#before-building)); what a reviewer
+  leaves for the owner is said in chat; new or changed texts no picture shows are listed under the pictures.
+- Tried before it was written in, on the briefs and pictures of these looks: the changed text-reviewer, given look 12's
+  brief as it was, took the line under the chips out and the page out of all three tooltips; given look 16's, it passed
+  *Unmark* on to the owner; on the tooltips of look 18 as they stood before, it found the name in each. On the screen as
+  it is now it found no name and nothing in the owner's own words; it did find nine faults in texts no picture has
+  shown (the lines under the pages box, the question on closing, four tooltips), which are not changed yet. The changed
+  ui-reviewer, on look 12's pictures, named
+  the words under the arrows first; on look 15's it did not.
 
 ## A past day, told from today
 
