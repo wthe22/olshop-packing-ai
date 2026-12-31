@@ -48,7 +48,7 @@ a review. **Why a look was needed:**
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
 | [The dates before](#the-dates-before) | 0.11 | 3 | job, hard data | Look 3: each found order's file and pages, and the batch waits for **Continue** when any is found, built in alpha.9, 2026-12-21; waits for the owner's look |
-| [Sort rules](#sort-rules) | 0.10 | 8 | looks, words, wish, job | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; looks 1 to 3 on the proposal, the same day: the text written with `.contains()` and `and`, an item's fields inside `items.all` or `items.any`, `sort_rule_syntax`; look 4: for v0.14, the screen reworked with it; the draft written, its questions answered (D-RULES-12); looks 5 and 6: `!=` on a text, the three names; nothing built; waits for v0.14 |
+| [Sort rules](#sort-rules) | 0.10 | 9 | looks, words, wish, job | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; looks 1 to 3 on the proposal, the same day: the text written with `.contains()` and `and`, an item's fields inside `items.all` or `items.any`, `sort_rule_syntax`; look 4: for v0.14, the screen reworked with it; the draft written, its questions answered (D-RULES-12); looks 5 and 6: `!=` on a text, the three names; nothing built; waits for v0.14 |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 2 | looks | Look 2, 2026-12-25: equal margins and control heights, in alpha.8; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | Replaced in 0.11 by [the read's problems and warnings](#the-reads-problems-and-warnings) |
@@ -2688,6 +2688,23 @@ represented as expressions only"*.
 - Cause: words. *Counting* did not say what was meant: adding up the quantity of the items that pass.
 - Answered: yes, that. It stays out, at the owner's word; the draft and D-RULES-12 say it as *adding up the
   quantity of the items that pass* and no longer as *counting*.
+
+Look 8 on the proposal (2027-01-01): *"yea so the main focus is on building a robust expression syntax, a solid
+foundation for the future, extensibility"*, then *"anyway not that i need those weird programming-like features
+now, so I'll leave it for the future to decide. now just improve it the best that we can, while not gambling on
+future needs"* (*"speculating i mean"*).
+
+- Cause: wish. The draft listed the words of a filter and left how they join to *as today*.
+- Changed, the agent's: the language is said to be strict. A field comes first and its value after it; whatever
+  the list does not hold is a mistake, never guessed at, so a later version can give a new word a meaning without
+  changing a saved filter; `items.all` says that the order has items; nothing is in it for a later need.
+- A fresh review of the language (awkward texts tried against it) found no word to add and nothing there for a
+  later need. Its pin-downs, applied: `!=` is the exact opposite of `==` for every field, so `ship_by != …` also
+  takes an order with no date, the one change of meaning, told to the owner (no saved filter names `ship_by`); a
+  file of the new format must hold the line `sort_rule_syntax`; *a comparison is read whole, then not, then and,
+  then or*; a single `=` and a `courier ==` that names no courier are among the mistakes. The rest (an empty
+  text in `.contains`, spaces inside the quotes, a date that does not exist, which neighbours share one
+  `items.any` at **Migrate**) is in the builder's notes, written anew as one page.
 
 ## Every screen on a big screen
 

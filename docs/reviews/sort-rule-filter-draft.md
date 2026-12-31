@@ -19,7 +19,8 @@ design in force is [the filter language](../software-design/rules-file/condition
 - Every saved filter is rewritten once by the **Migrate** the start already asks. Every order still goes to the
   group it goes to today. To take the orders of several items, the owner then writes the groups again.
 - `sort_rule_syntax = 2` in `config.toml` and in each date says how its rules are written. It is one whole number.
-  Today's words are 1, which no file names: a file without the line is in today's words.
+  Today's words are 1, which no file names: the files of today have no such line. In the new format the line
+  must stand there; a file without it has a mistake.
 - The boxes of Sort rules get a way to say *every item* and *the same item*. They are drawn again with the screen,
   which is reworked for v0.14 too ([Q3](#questions)). Search stays as today.
 - Not picked: a kind of item given a name once in a rule, and groups that name it. It saves writing one condition
@@ -44,16 +45,25 @@ An item's fields    name   display_name   variant   sku   quantity
 
 Text                ==   !=   .contains("…")   .starts_with("…")          no value: == ""
 Number, date        ==   !=   <   <=   >   >=                             a date: "2026-12-31"
-Items               items.all( … )   every item of the order passes
+Items               items.all( … )   the order has items, and every one passes
                     items.any( … )   at least one item passes
-Joined by           and   or   not   ( )
+Joined by           and   or   not   ( )                a comparison is read whole, then not, then and, then or
 ```
 
-That is all of it. `variant`, `sku` and `quantity` replace today's `variation`, `seller_sku` and `line_quantity`,
-in a filter and in a label order (`order_by`) alike. A filter does not add up the quantity of the items that
-pass: "two or more sepatu in all, of several variants, in an order that holds something else too" cannot be
-said, which is at most 47 of the owner's 31,639 orders. The owner: "i think it's out of scope for now". What a comparison means stays as today: upper and lower case are the same, the spaces of a product name and of a Seller SKU are ignored,
-`courier ==` compares the courier's ID and `courier.contains` its name.
+That is all of it, and it is strict:
+
+- A field comes first and its value after it: a text in quotes, a whole number, or a date in quotes.
+- Whatever the list does not hold is a mistake in red; the app never guesses what was meant. So a filter reads
+  one way only, and a later version can give a new word a meaning without changing a saved filter.
+- Nothing is in it for a need that is not there yet. A filter does not add up the quantity of the items that
+  pass: "two or more sepatu in all, of several variants, in an order that holds something else too" cannot be
+  said, which is at most 47 of the owner's 31,639 orders. The owner: "i think it's out of scope for now".
+- `variant`, `sku` and `quantity` replace today's `variation`, `seller_sku` and `line_quantity`, in a filter and
+  in a label order (`order_by`) alike.
+- What a comparison means stays as today: upper and lower case are the same, the spaces of a product name and of
+  a Seller SKU are ignored, `courier ==` compares the courier's ID and `courier.contains` its name.
+- One change of meaning: `!=` is the exact opposite of `==` for every field, so `ship_by != "…"` also takes an
+  order with no ship-by date. Today it does not; no saved filter names `ship_by`.
 
 The rest of today's words:
 
@@ -224,8 +234,10 @@ Open a group
  │    ├─ a filter made of the list under What a filter holds ──► Boxes shows it, Save ──► saved
  │    ├─ name, or another field of an item, outside items.all( ) and items.any( ) ──► a mistake in red
  │    ├─ courier, or another field of the order, inside them ──► a mistake in red
- │    ├─ the words of today (name contains "x", equals, is_empty) ──► a mistake in red
- │    └─ adding up the quantity of the items that pass ──► cannot be written: a mistake in red
+ │    ├─ the words of today (name contains "x", equals, is_empty, a single =) ──► a mistake in red
+ │    ├─ courier == with a value that is no courier's ID ──► a mistake in red (as today)
+ │    └─ anything else the list does not hold: a value before its field, two fields compared with each other,
+ │       adding up the quantity of the items that pass ──► a mistake in red
  │
  └─ Edit file as text ──► the same mistakes, with their line and column (as today)
 ```

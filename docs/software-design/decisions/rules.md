@@ -14,9 +14,12 @@ D-RULES-3 hold. The whole of it, with the files and the cases, is the draft
   one passes. The conditions inside one pair of brackets are about the same item.
 - An item's fields are `name`, `display_name`, `variant`, `sku` and `quantity`, in a filter and in a label order
   alike: `variant`, `sku` and `quantity` replace `variation`, `seller_sku` and `line_quantity`.
+- It is strict: a field comes first and its value after it, `!=` is the exact opposite of `==` for every field,
+  and whatever the language does not hold is a mistake, never guessed at. Nothing is in it for a need that is not
+  there yet.
 - `sort_rule_syntax`, one whole number in `config.toml` and in each date's `day.toml`, names how their filters
-  and label orders are written: 1 is today's words, which no file names, 2 is this. A later change of the syntax
-  raises it and leaves the files' `schema` alone.
+  and label orders are written: 1 is today's words, which no file names, 2 is this, and a file of the new format
+  must name it. A later change of the syntax raises it and leaves the files' `schema` alone.
 - A filter does not add up the quantity of the items that pass: "two or more sepatu in all, of several variants,
   in an order that holds something else too" cannot be said.
 - The Sort rules screen is reworked with it; how its boxes say *every item* and *the same item* is drawn then.
@@ -29,7 +32,10 @@ string then just == """; "is it also possible to like a item to .contains(A) and
 filter … depending on the shop's listing. not every shop has the same method of listing"; "the syntax itself needs
 to be versioned, maybe as sort_rule_syntax = N. no minor since usually any changes will cause previous parser to
 scream error"; "if there is == then why not != and the negation not? i mean it's pretty much a standard thing to
-have"; "yes rename them, original one is totally ugly"; "this will be for next version, v0.14. ui would also
+have"; "yes rename them, original one is totally ugly"; "the main focus is on building a robust expression syntax, a
+solid foundation for the future, extensibility", "not that i need those weird programming-like features now, so
+I'll leave it for the future to decide. now just improve it the best that we can, while not gambling on future
+needs", "speculating i mean"; "this will be for next version, v0.14. ui would also
 probably need to be reworked". In the owner's 53 dates, 322 of 31,639 orders have two or more items; 173 of them
 hold only sepatu and were all printed in the group with no filter, as 231 of the 348 saved filters use
 `distinct_items = 1` in place of *only*.
