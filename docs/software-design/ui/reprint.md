@@ -88,10 +88,12 @@ came out right, and presses **Print** again for the rest, until nothing is left.
   a range too, and show them, to compare with the paper. From a page that is not in the list they go to the nearest one
   of it. They are off at the ends of the list. They stand, with the **×** beside them, over the chips, so they do not
   move as chips come and go, and are there while the list has a page.
+- The chip that holds the page shown is marked, in the colours of the PDF picked at the left. No chip is while the page
+  shown is not in the list.
 - The **×** beside the arrows takes the page shown off the list: it printed properly. The next page of the list is
   then shown. After the last one the page shown stays, and this **×** is off, so it never comes to stand on a page already
-  looked at. A range loses that page only: 32 taken out of *30–35* leaves *30–31* and *33–35*. It is off while the page shown is not
-  in the list, and while what is typed in **Search** or as the page number is not the page shown.
+  looked at. A range loses that page only: 32 taken out of *30–35* leaves *30–31* and *33–35*. It is off while the page
+  shown is not in the list, and while what is typed in **Search** or as the page number is not the page shown.
 - The **×** on a chip takes the whole chip off: those pages printed properly.
 - The preview does not say what came out of the printer, so only the owner takes pages off. The next page, or the next
   chip, comes under the pointer, so the second press of a double click on either **×** takes nothing off.

@@ -76,6 +76,8 @@ const picture = () => document.querySelector(".page img")?.getAttribute("src") ?
 const shows = (page, file = "2-A Sepatu x34.pdf") =>
   waitFor(() => assert.deepEqual([number().value, picture()], [`${page}`, `data:${file} ${page}`]));
 const chips = () => screen.queryAllByRole("listitem").map((chip) => chip.textContent.trim());
+// The chip of the page shown, marked.
+const marked = () => screen.queryAllByRole("button", { current: true }).filter((one) => one.closest("li")).map((one) => one.textContent);
 const type = (value) => fireEvent.input(box(), { target: { value } });
 const add = async (value) => {
   await type(value);
@@ -376,6 +378,7 @@ test("the list is gone through page by page; its × takes the page shown off and
   await shows(30);
   await fireEvent.click(button(words.next));
   await shows(31);
+  assert.deepEqual(marked(), ["30–33"]);
   await fireEvent.click(button(words.deletePage(31)));
   await shows(32);
   assert.deepEqual(chips(), ["7", "9", "30", "32–33"], "the range in two");
@@ -390,6 +393,7 @@ test("the list is gone through page by page; its × takes the page shown off and
   await shows(33);
   assert.deepEqual(chips(), ["7", "9", "30", "32"]);
   assert.ok(button(words.next).disabled, "the end of the list");
+  assert.deepEqual(marked(), [], "the page shown is in no chip");
   assert.deepEqual([button(words.deletePage(33)).disabled, button(words.deletePage(33)).title], [true, words.notListed(33)]);
   await print();
   await waitFor(() => assert.equal(previews.length, 1));

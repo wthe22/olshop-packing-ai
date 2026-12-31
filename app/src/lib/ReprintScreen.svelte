@@ -94,9 +94,13 @@
                 {#each list.ranges as range (range.first)}
                   {@const { first, last } = range}
                   {@const text = words.range(first, last)}
-                  <li>
-                    <button class="link" title={words.showPage(first)} onclick={() => list.finder.show(first)}
-                      >{text}</button
+                  {@const shown = first <= list.finder.page && list.finder.page <= last}
+                  <li class:shown>
+                    <button
+                      class="link"
+                      title={words.showPage(first)}
+                      aria-current={shown ? "true" : undefined}
+                      onclick={() => list.finder.show(first)}>{text}</button
                     >
                     <!-- The next chip moves under the pointer: a double click takes one off, not two. -->
                     <button
@@ -248,6 +252,13 @@
     font-size: 0.95rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* The chip of the page shown, marked as the PDF picked in the list; no larger, so no chip moves. */
+  .shown {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--text);
   }
 
   li button,

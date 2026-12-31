@@ -320,11 +320,12 @@ from the top. The missing PDF of a row and its muted buttons are as before this 
 - A chip is small, its **×** apart from the number so it is not pressed by mistake; the first, wider gap was too far
   apart.
 - The list is gone through page by page: **‹** and **›**, the same arrows as those of the PDF's pages, and beside them an
-  **×**, as the chips', for the page shown, which goes on to the next one and splits a range. After the last one the page
-  stays.
+  **×**, as the chips', for the page shown, which goes on to the next one and splits a range; it is grey while that page is
+  not in the list. After the last one the page stays. The chip of the page shown is marked.
 - Dropped: a printer for *Sent* (it looks like an action, not a status), then a clock and four other signs; a ring
   before the code (it read as a button); the pages in the card's head.
-- Accepted at look 11. Looks 12 to 14 wait for the owner's yes, with two questions.
+- Accepted at look 11. Looks 12 to 15 wait for the owner's yes, with one question: whether
+  **Print** shows the first page of the list.
 
 The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
 reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
@@ -525,6 +526,14 @@ of delete"*.
   (text-reviewer: SHOW). The page number stands in the tooltip of the **×**.
 - Four looks in one day at one row: the agent drew a second way to step and to take off beside the ones the screen
   had. The same arrows and the same **×** from the start would have been one look.
+
+Look 15 (2026-12-31), on the way: *"if the page isnt on the list, just grey out the X"* (it did already) and *"then also
+highlight the chip if its on that page"*.
+
+- Cause: information: inside a range only the page number up under *Search* said where the owner was. The reviewer had
+  asked for it at look 12.
+- The agent's: the colours of the PDF picked at the left, with a thin edge, as a chip is small among blue ones; the chip
+  keeps its size, so none moves.
 
 ## A past day, told from today
 
