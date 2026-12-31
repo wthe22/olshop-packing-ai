@@ -152,7 +152,7 @@ fn a_damaged_day_toml_is_named() {
     summaries.take(DateRead::of(data.path(), date(2026, 10, 7)).unwrap());
     assert_eq!(
         summaries.damaged[&date(2026, 10, 7)].reason,
-        "it is missing beside the date's other files"
+        "it is missing"
     );
     fs::remove_dir_all(folder.dir()).unwrap();
     summaries.take(DateRead::of(data.path(), date(2026, 10, 7)).unwrap());

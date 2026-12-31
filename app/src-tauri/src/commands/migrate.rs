@@ -24,7 +24,7 @@ use tauri::{AppHandle, Emitter};
 
 use crate::commands::day::after_save;
 use crate::commands::in_background;
-use crate::{AppState, settings};
+use crate::{AppState, READ_ONLY, settings};
 
 /// The progress event of a migration: the date being written and how many there are.
 const PROGRESS: &str = "migrate-progress";
@@ -131,7 +131,7 @@ fn older_file(dir: &Path, rules: Rules) -> Result<Option<(String, String)>, Stri
     match fs::read_to_string(&path) {
         Ok(text) => Ok((rules.older)(&text).map(|schema| (schema, text))),
         Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
-        Err(error) => Err(format!("Cannot read {}: {error}.", path.display())),
+        Err(error) => Err(settings::refused("read", &path, &error)),
     }
 }
 
@@ -173,10 +173,10 @@ fn keep_backup(dir: &Path, stem: &str, schema: &str, text: &str) -> Result<Strin
                 return file
                     .write_all(text.as_bytes())
                     .map(|()| name)
-                    .map_err(|error| format!("Cannot write {}: {error}.", path.display()));
+                    .map_err(|error| settings::refused("write", &path, &error));
             }
             Err(error) if error.kind() == ErrorKind::AlreadyExists => {}
-            Err(error) => return Err(format!("Cannot write {}: {error}.", path.display())),
+            Err(error) => return Err(settings::refused("write", &path, &error)),
         }
     }
     unreachable!("an endless range")
@@ -230,7 +230,7 @@ pub(crate) fn migrate(
 ) -> Result<Migration, String> {
     let (dir, read_only) = location(state)?;
     if read_only {
-        return Err("Read-only: nothing in the data folder is written.".to_string());
+        return Err(format!("Nothing was migrated. {READ_ONLY}"));
     }
     let parser = migrate_rules_file(&dir, PARSER, |text| {
         migrate_parser(text).map_err(|error| error.to_string())

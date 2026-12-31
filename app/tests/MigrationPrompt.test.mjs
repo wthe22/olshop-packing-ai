@@ -62,6 +62,7 @@ test("Details shows what changes in plain words and each date with its versions"
 
 test("a single date reads in the singular", () => {
   draw({ migration: { to: "3.1", files: files("2026-10-07") } });
+  assert.ok(screen.getByText("1 date is in an older format"));
   assert.ok(screen.getByText(words.why(1)));
 });
 
@@ -106,7 +107,7 @@ test("parse rules of an older format are asked about alone, their old file kept"
   assert.ok(screen.getByText(words.rules));
   assert.ok(screen.getByText("parser.toml"));
   assert.ok(screen.getByText(words.fromTo("1.0", "2.0")));
-  assert.ok(screen.getByText("The old file is kept as parser 1.0.toml"));
+  assert.ok(screen.getByText("The old parser.toml is kept as parser 1.0.toml"));
   assert.equal(screen.queryByText(words.dates), null, "no date, no dates");
 });
 
@@ -133,10 +134,14 @@ test("sort rules of an older format are named with the parse rules, each file in
   assert.ok(screen.getByText("parser.toml"));
   assert.ok(screen.getByText("config.toml"));
   assert.ok(screen.getByText("The sort rules are written in the new format: what they do stays the same"));
-  assert.ok(screen.getByText("The old file is kept as config 1.0.toml"));
+  assert.ok(screen.getByText("The old config.toml is kept as config 1.0.toml"));
   cleanup();
 
   draw({ attempted: true, migration: { to: "4.0", files: [], config: { ...CONFIG, reason: "config.toml line 9: bad" } } });
   assert.ok(screen.getByText("The sort rules could not be migrated and stay as they are."));
   assert.ok(screen.getByText("config.toml line 9: bad"));
+  cleanup();
+
+  draw({ migration: { to: "4.0", files: files("2026-10-07", "2026-10-08"), parser: PARSER, config: CONFIG } });
+  assert.ok(screen.getByText(/^The parse rules, the sort rules and 2 dates were saved by an older version\./));
 });

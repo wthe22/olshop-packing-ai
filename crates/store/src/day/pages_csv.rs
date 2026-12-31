@@ -123,29 +123,36 @@ pub(super) fn rows_of(text: &str) -> Result<Vec<(usize, PageRow)>, (usize, Strin
 
 fn read_row(cell: &[&str]) -> Result<PageRow, String> {
     let needed = |at: usize| -> Result<u32, String> {
-        number::<u32>(cell[at], HEADER[at])?.ok_or_else(|| format!("its {} is empty", HEADER[at]))
+        number::<u32>(cell[at], HEADER[at])?
+            .ok_or_else(|| format!("the {} cell is empty", HEADER[at]))
     };
     let small = |at: usize| -> Result<Option<u16>, String> { number::<u16>(cell[at], HEADER[at]) };
     let id = |at: usize| -> Result<u8, String> {
-        u8::try_from(needed(at)?).map_err(|_| format!("its {} is too large", HEADER[at]))
+        let value = needed(at)?;
+        u8::try_from(value).map_err(|_| format!("{} {value} is too large", HEADER[at]))
     };
-    let page = u16::try_from(needed(1)?).map_err(|_| "its page is too large".to_string())?;
+    let page = needed(1)?;
+    let page = u16::try_from(page).map_err(|_| format!("page {page} is too large"))?;
     let printed = match (text_cell(cell[3]), small(4)?) {
         (Some(code), Some(page)) => Some((code, page)),
         (None, None) => None,
-        _ => return Err("group_code and output_page go together".into()),
+        _ => return Err("group_code and output_page must both be filled, or both be empty".into()),
     };
     let copy = match (text_cell(cell[5]), number::<u8>(cell[6], HEADER[6])?) {
         (Some(order_id), Some(part)) if part > 0 => Some((OrderId::new(order_id), part)),
         (None, None) => None,
-        _ => return Err("order_id and part go together, part from 1".into()),
+        _ => {
+            return Err(
+                "order_id and part must both be filled, or both be empty, and part starts at 1"
+                    .into(),
+            );
+        }
     };
     let ship_by_date = match text_cell(cell[12]) {
         None => None,
-        Some(date) => Some(
-            date.parse::<Date>()
-                .map_err(|_| format!("ship_by_date {date:?} is not a date"))?,
-        ),
+        Some(date) => Some(date.parse::<Date>().map_err(|_| {
+            format!("ship_by_date {date:?} is not a date: write it like 2026-12-31")
+        })?),
     };
     Ok(PageRow {
         pdf: PdfId::new(id(0)?),
@@ -213,7 +220,10 @@ mod tests {
                     district,schema:1.0\n1,1,1,A,,,,,,,,,,,,,,\n";
         assert_eq!(
             rows_of(text).unwrap_err(),
-            (2, "group_code and output_page go together".to_string())
+            (
+                2,
+                "group_code and output_page must both be filled, or both be empty".to_string()
+            )
         );
     }
 }

@@ -40,6 +40,8 @@ function draw(props = {}) {
 
 const said = [
   [{}, "An unexpected error occurred", /^Saving batch 5 of Mon, 23 Nov 2026 was interrupted\. View batch to check and complete the operation\.$/, ["readOnly", "view"]],
+  [{ operation: "fix", batch: null }, "An unexpected error occurred", /^Fixing the data of Mon, 23 Nov 2026 was interrupted\. Open Check data to complete the operation\.$/, ["readOnly", "view"]],
+  [{ operation: "migrate", batch: null }, "An unexpected error occurred", /^Migrating the data of Mon, 23 Nov 2026 was interrupted\. Continue to complete the operation\.$/, ["readOnly", "view"]],
   [{ state: "nothing_changed" }, "An unexpected error occurred", /was not saved\. No changes were made\. Please save the batch again\.$/, ["ok"]],
   [{ state: "nothing_changed", operation: "undo" }, "An unexpected error occurred", /^Reverting batch 5 .* Please try again\.$/, ["ok"]],
   [{ state: "operation_damaged" }, "Data tampering or disk corruption was detected", /^Check data of Mon, 23 Nov 2026 to find the problem\.$/, ["readOnly", "check"]],
@@ -67,7 +69,7 @@ test("the button names what it opens", () => {
     [{}, "View Batch"],
     [{ operation: "mark", batch: null }, "View Date"],
     [{ operation: "fix", batch: null }, "Check Data"],
-    [{ operation: "migrate", batch: null }, "View"],
+    [{ operation: "migrate", batch: null }, "Continue"],
   ]) {
     draw({ change: change(more) });
     assert.ok(screen.getByRole("button", { name }));

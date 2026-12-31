@@ -100,7 +100,7 @@ pub fn read_older(folder: &DateFolder) -> Result<Day, StoreError> {
     let dir = folder.dir();
     let text = |name: &str| -> Result<String, StoreError> {
         read_text(&dir.join(name))?.ok_or_else(|| {
-            StoreError::Rejected(format!("{name} is missing: the date is not migrated"))
+            StoreError::Rejected(format!("{name} is missing. Put it back, then try again"))
         })
     };
     let (day, orders, contents) = (

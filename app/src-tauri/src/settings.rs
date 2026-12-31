@@ -54,13 +54,10 @@ struct Root {
     theme: Theme,
 }
 
-/// What Windows refused to do with `path`, and why: "Cannot read D:\…\packing-app.toml: Access is denied."
-fn refused(what: &str, path: &Path, error: &std::io::Error) -> String {
-    format!(
-        "Cannot {what} {}: {}.",
-        path.display(),
-        windows_sentence(error)
-    )
+/// Why `path` could not be read, written or created (`what`), in Windows' words.
+pub(crate) fn refused(what: &str, path: &Path, error: &std::io::Error) -> String {
+    let why = windows_sentence(error);
+    format!("Cannot {what} {}: {why}.", path.display())
 }
 
 /// `packing-app.toml`'s text; empty when the file is missing.
@@ -92,7 +89,7 @@ fn read_root(program: &Path) -> Result<Root, String> {
         Some(SchemaFit::Newer) => return Err(saved_by_a_newer_version(APP_FILE)),
         Some(SchemaFit::Older) | None => {
             return Err(error(format!(
-                "schema {found} is not one this copy reads ({}).",
+                "it is in format {found}, but this version of the app only reads {}.",
                 SCHEMA.family()
             )));
         }

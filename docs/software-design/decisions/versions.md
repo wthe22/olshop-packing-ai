@@ -144,8 +144,8 @@ every date as it is and writes nothing ([D-APP-33](app.md)); the older format re
 migrated is still looked at. Read-only mode never asks. The question is plain and short: a line why
 (*Migrate them to use them in this version*) and a general note (*Older versions may
 not be able to use them afterwards*), with no versions or file names. **Details**, closed at first,
-holds a plain line per change (*Added the shop names of each input PDF*) and each date with its schema now
-and the one it becomes; a migration that left dates opens it, each with its reason.
+holds a plain line per change (*The shop names of each input PDF are added*) and each date with its schema
+now and the one it becomes; a migration that left dates opens it, each with its reason.
 
 **Why.** The owner's words (2026-12-02): on open the app always shows a notice before migrating, says which
 files are affected, offers to migrate or to open read-only, and never migrates by itself. The owner's

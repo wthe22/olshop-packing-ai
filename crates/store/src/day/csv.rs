@@ -41,7 +41,7 @@ impl Table {
     pub(crate) fn read(text: &str, header: &[&str]) -> Result<Self, (usize, String)> {
         let mut records = records(text.strip_prefix('\u{feff}').unwrap_or(text)).into_iter();
         let Some((_, found)) = records.next() else {
-            return Err((1, "it has no header".into()));
+            return Err((1, "the header line is missing".into()));
         };
         let columns = header
             .iter()
@@ -49,7 +49,7 @@ impl Table {
                 found
                     .iter()
                     .position(|cell| cell.trim() == *name)
-                    .ok_or_else(|| (1, format!("it has no column {name}")))
+                    .ok_or_else(|| (1, format!("the column {name} is missing")))
             })
             .collect::<Result<Vec<_>, _>>()?;
         let records = records

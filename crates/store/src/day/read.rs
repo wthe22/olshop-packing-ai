@@ -59,7 +59,7 @@ pub fn read_day(date: Date, text: &DateText<'_>) -> Result<Day, Damage> {
     let problems = problems_toml::read(text.problems)
         .map_err(|error| toml_damage(PROBLEMS_TOML, text.problems, &error))?;
     if let Some(kind) = problems_toml::unknown_type(&problems) {
-        let reason = format!("problem type {kind} is not one this copy knows");
+        let reason = format!("this version of the app does not know the problem type {kind:?}");
         return Err(Damage::of(PROBLEMS_TOML, None, reason));
     }
     let head = Head::of(&root)?;
@@ -165,11 +165,11 @@ impl Head {
             for pdf in &print.input_pdfs {
                 if !inputs.contains_key(pdf) {
                     return Err(damage(format!(
-                        "batch {batch} names input {pdf}, which it lacks"
+                        "batch {batch} uses input PDF {pdf}, which is not in this file"
                     )));
                 }
                 if input_batch.insert(*pdf, batch).is_some() {
-                    return Err(damage(format!("input {pdf} is named by two batches")));
+                    return Err(damage(format!("input PDF {pdf} is in two batches")));
                 }
             }
             batches.insert(batch, print.clone());
@@ -186,7 +186,7 @@ impl Head {
     fn saved(&self, batch: BatchId, print: &PrintBatch) -> Result<BatchSaved, Damage> {
         let rule = self.rules.get(&print.sort_rule_id).ok_or_else(|| {
             let reason = format!(
-                "batch {batch} names sort rule {}, which it lacks",
+                "batch {batch} uses sort rule {}, which is not in this file",
                 print.sort_rule_id
             );
             Damage::of(DAY_TOML, None, reason)
@@ -240,7 +240,7 @@ fn check_pages(head: &Head, rows: &[(usize, PageRow)]) -> Result<(), Damage> {
         let damage = |reason: String| Damage::of(PAGES_CSV, Some(*line), reason);
         let Some(&batch) = head.input_batch.get(&row.pdf) else {
             return Err(damage(format!(
-                "input {} is in no batch of day.toml",
+                "input PDF {} is in no batch of day.toml",
                 row.pdf
             )));
         };
@@ -248,20 +248,27 @@ fn check_pages(head: &Head, rows: &[(usize, PageRow)]) -> Result<(), Damage> {
             Some(want) if want == (row.pdf, row.page) => {}
             Some((pdf, page)) => {
                 return Err(damage(format!(
-                    "the row of input {pdf}, page {page} is missing"
+                    "the row of input PDF {pdf}, page {page} is missing"
                 )));
             }
-            None => return Err(damage("a row past the inputs' last page".into())),
+            None => {
+                return Err(damage(
+                    "this row is for a page the input PDFs do not have".into(),
+                ));
+            }
         }
         if row.batch != batch {
-            return Err(damage(format!("input {} is of batch {batch}", row.pdf)));
+            return Err(damage(format!(
+                "input PDF {} belongs to batch {batch}, not to batch {}",
+                row.pdf, row.batch
+            )));
         }
     }
     match expected.next() {
         Some((pdf, page)) => Err(Damage::of(
             PAGES_CSV,
             None,
-            format!("the row of input {pdf}, page {page} is missing"),
+            format!("the row of input PDF {pdf}, page {page} is missing"),
         )),
         None => Ok(()),
     }
@@ -294,14 +301,17 @@ pub(super) fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
         }
         Some(SchemaFit::Older) | None => {
             return Err(damage(format!(
-                "schema {} is not one this copy reads ({})",
+                "it is in format {}, but this version of the app only reads {}",
                 root.schema,
                 DAY_TOML_SCHEMA.family()
             )));
         }
     }
     if root.date != date {
-        return Err(damage(format!("it names the date {}", root.date)));
+        return Err(damage(format!(
+            "it belongs to another date, {}",
+            root.date.strftime("%a, %-d %b %Y")
+        )));
     }
     Ok(root)
 }

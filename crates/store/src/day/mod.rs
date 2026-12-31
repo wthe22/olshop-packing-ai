@@ -175,7 +175,7 @@ impl Day {
                 }
                 None if self.pdf_of(&input.sha256).is_some() => {
                     return Err(rejected(format!(
-                        "the SHA-256 of input {} has another number",
+                        "input PDF {} is already saved under another number",
                         input.pdf
                     )));
                 }

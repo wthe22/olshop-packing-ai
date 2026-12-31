@@ -138,7 +138,7 @@ impl File<'_> {
     pub(super) fn days(&self, raw: Option<&Spanned<u16>>) -> Result<Option<u16>, WorkflowsError> {
         match raw {
             Some(days) if *days.get_ref() == 0 => {
-                Err(self.error(&days.span(), format!("{DAYS}: at least 1 day")))
+                Err(self.error(&days.span(), format!("{DAYS} must be at least 1")))
             }
             raw => Ok(raw.map(|days| *days.get_ref())),
         }
@@ -150,17 +150,17 @@ impl File<'_> {
             let order_id = OrderId::new(entry.order_id.get_ref().trim());
             let at = entry.order_id.span();
             if order_id.as_str().is_empty() {
-                return Err(self.error(&at, "a reminder without an order_id".to_string()));
+                return Err(self.error(&at, "this reminder has no order_id".to_string()));
             }
             if reminders.iter().any(|one| one.order_id.same_as(&order_id)) {
-                return Err(self.error(&at, format!("reminder {order_id}: listed twice")));
+                return Err(self.error(&at, format!("reminder {order_id} is listed twice")));
             }
             let create_time = (entry.create_time.as_ref())
                 .map(|time| {
                     Datetime::parse(time.get_ref()).map_err(|_| {
                         let text = time.get_ref();
                         let message = format!(
-                            "create_time {text:?} is not a time (2026-10-07T14:26:00+07:00)"
+                            "create_time {text:?} is not a time: write it like 2026-10-07T14:26:00+07:00"
                         );
                         self.error(&time.span(), message)
                     })
@@ -170,7 +170,8 @@ impl File<'_> {
                 .map(|date| {
                     let text = date.get_ref();
                     text.parse::<Date>().map_err(|_| {
-                        let message = format!("found_date {text:?} is not a date (YYYY-MM-DD)");
+                        let message =
+                            format!("found_date {text:?} is not a date: write it like 2026-10-07");
                         self.error(&date.span(), message)
                     })
                 })

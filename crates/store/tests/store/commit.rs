@@ -595,7 +595,7 @@ fn a_day_toml_of_another_date_is_damage_and_one_edited_by_hand_is_read_with_a_wa
     }
     let damage = read(&other).damage().cloned().unwrap();
     assert_eq!(damage.file, DAY_TOML);
-    assert!(damage.reason.contains("2026-10-07"), "{damage}");
+    assert!(damage.reason.contains("Wed, 7 Oct 2026"), "{damage}");
 
     rewrite(&folder, DAY_TOML, |text| {
         text.replace("\"default\"", "\"harian\"")
@@ -621,7 +621,10 @@ fn a_pages_csv_row_of_another_batch_or_a_page_missing_is_damage() {
     assert_eq!(read(&folder).changed().len(), 1);
     let damage = DateFiles::read(&folder).unwrap().damage().cloned().unwrap();
     assert_eq!((damage.file, damage.line), (PAGES_CSV, Some(3)));
-    assert!(damage.reason.contains("is of batch 1"), "{damage}");
+    assert!(
+        damage.reason.contains("belongs to batch 1, not to batch 9"),
+        "{damage}"
+    );
 
     rewrite(&folder, PAGES_CSV, |text| {
         let mut lines: Vec<&str> = text.lines().collect();

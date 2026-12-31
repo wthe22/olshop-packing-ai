@@ -19,25 +19,28 @@ export function doing(change: UnfinishedChange): string {
     case "undo":
       return `Reverting batch ${change.batch} of ${day}`;
     case "make_again":
-      return `Creating ${change.file ?? "a PDF"} of ${day} again`;
+      return `Creating ${change.file ?? "a PDF"} of ${day}`;
+    // Which of the two marks is not known.
     case "mark":
-      return `Marking a PDF of ${day}`;
+      return `Marking a PDF of ${day} as done or sent`;
     case "fix":
-      return `Fixing ${day}`;
+      return `Fixing the data of ${day}`;
     case "migrate":
-      return `Migrating ${day}`;
+      return `Migrating the data of ${day}`;
     default:
-      return `Changing ${day}`;
+      return `Changing the data of ${day}`;
   }
 }
 
-// What **View** opens: the batch, Check data, or the date. A migration has no screen of its own.
+// What **View** opens: the batch, Check data, or the date. A migration has no screen of its own: it is
+// asked about over the card. `guide` is what the card's line says to do.
 function viewed(change: UnfinishedChange): { button: string; guide: string } {
-  if (isTampered(change) || change.operation === "fix") return { button: "Check Data", guide: "Check data" };
-  if (change.operation === "migrate") return { button: "View", guide: "View the date" };
+  if (isTampered(change) || change.operation === "fix")
+    return { button: "Check Data", guide: "Open Check data to complete the operation." };
+  if (change.operation === "migrate") return { button: "Continue", guide: "Continue to complete the operation." };
   return change.batch === null
-    ? { button: "View Date", guide: "View the date" }
-    : { button: "View Batch", guide: "View batch" };
+    ? { button: "View Date", guide: "View the date to check and complete the operation." }
+    : { button: "View Batch", guide: "View batch to check and complete the operation." };
 }
 
 export const startTexts = {
@@ -54,12 +57,13 @@ export const startTexts = {
       return said[0].toUpperCase() + said.slice(1);
     },
     title: (count: number, rules: string | null) => {
-      if (rules === null) return "Some dates are in an older format";
+      if (rules === null) return count === 1 ? "1 date is in an older format" : "Some dates are in an older format";
       return count === 0 ? `${rules} are in an older format` : "Some files are in an older format";
     },
     why: (count: number, rules: string | null = null) => {
       const dates = count === 1 ? "1 date" : `${count} dates`;
-      const what = rules === null ? dates : count === 0 ? rules : `${rules} and ${dates}`;
+      // "The parse rules, the sort rules and 2 dates": one *and*, before the last.
+      const what = rules === null ? dates : count === 0 ? rules : `${rules.replace(" and ", ", ")} and ${dates}`;
       const one = rules === null && count === 1;
       const them = one ? "it" : "them";
       return `${what} ${one ? "was" : "were"} saved by an older version. Migrate ${them} to use ${them} in this version.`;
@@ -81,27 +85,27 @@ export const startTexts = {
     parserFile: "parser.toml",
     configFile: "config.toml",
     parserChanges: (backup: string) => [
-      "Each courier's logos, tracking ID and words become a label profile named Default",
-      `The old file is kept as ${backup}`,
+      "Each courier's logos, tracking ID and keywords become a label profile named Default",
+      `The old parser.toml is kept as ${backup}`,
     ],
     configChanges: (backup: string) => [
       "The sort rules are written in the new format: what they do stays the same",
-      "What Delete output PDFs is set to moves to app.toml",
-      `The old file is kept as ${backup}`,
+      "The Delete output PDFs setting moves to app.toml",
+      `The old config.toml is kept as ${backup}`,
     ],
     details: "Details",
     whatChanges: "What changes",
     dates: "Dates",
     // A date's `day.toml` from the schema it names to the one this version writes: "3.0 → 3.1".
     fromTo: (from: string, to: string) => `${from} → ${to}`,
-    // What each schema of `day.toml` added, in plain words, under the schema that brought it; a
+    // What each schema of `day.toml` brings, in plain words, under the schema that brought it; a
     // migration lists those above the oldest date's schema.
     changes: {
-      "3.1": ["Added the shop names of each input PDF"],
-      "3.2": ["Added the pages each batch left out"],
+      "3.1": ["The shop names of each input PDF are added"],
+      "3.2": ["The pages each batch left out are added"],
       "4.0": [
-        "Each date is written as six files; every value saved or typed stays",
-        "The stored input PDFs are read once, for what older versions did not keep",
+        "Each date is saved as six files; all values are kept",
+        "The input PDFs are read again to add details older versions did not save",
       ],
     } as Record<string, readonly string[]>,
     migrate: "Migrate",
@@ -113,7 +117,7 @@ export const startTexts = {
     title: "An unexpected error occurred",
     // "Saving batch 5 of Mon, 23 Nov 2026 was interrupted. View batch to check and complete the operation."
     interrupted: (change: UnfinishedChange) =>
-      `${doing(change)} was interrupted. ${viewed(change).guide} to check and complete the operation.`,
+      `${doing(change)} was interrupted. ${viewed(change).guide}`,
     nothingChanged: (change: UnfinishedChange) =>
       change.operation === "save"
         ? `Batch ${change.batch} of ${dayOf(change)} was not saved. No changes were made. Please save the batch again.`
@@ -160,8 +164,8 @@ export const startTexts = {
     // After a resume that made PDFs it could not prove whole: the date shows them missing.
     leftOut: (count: number) =>
       count === 1
-        ? "1 PDF could not be checked and was left out. Make it again from the date."
-        : `${count} PDFs could not be checked and were left out. Make them again from the date.`,
+        ? "1 PDF could not be checked and was left out. It will be created again when you open or print it."
+        : `${count} PDFs could not be checked and were left out. They will be created again when you open or print them.`,
     readOnly: "Open in Read-only",
     view: (change: UnfinishedChange) => viewed(change).button,
     ok: "OK",
@@ -169,7 +173,7 @@ export const startTexts = {
     discard: "Discard",
   },
   title: "The data folder cannot be opened",
-  explain: "Open it as read-only to view the data without changing it.",
+  explain: "Open in Read-only to view the data without changing it.",
   readOnly: "Open in Read-only",
   // The title bar's mark and the Day screen's line in read-only mode.
   pill: "Read-only",

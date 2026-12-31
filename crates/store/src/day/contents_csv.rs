@@ -39,7 +39,7 @@ pub(super) fn contents_of(text: &str) -> Result<BTreeMap<u16, OrderContent>, (us
         let needed = |at: usize| -> Result<u16, (usize, String)> {
             number::<u16>(cell[at], HEADER[at])
                 .map_err(|why| (line, why))?
-                .ok_or_else(|| (line, format!("its {} is empty", HEADER[at])))
+                .ok_or_else(|| (line, format!("the {} cell is empty", HEADER[at])))
         };
         let id = needed(0)?;
         let item = ItemPick {

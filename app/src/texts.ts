@@ -69,8 +69,7 @@ export const texts = {
 
   start: {
     ask: "Where should the data be kept?",
-    explain:
-      "The input PDFs and group PDFs are kept there, one folder per date.",
+    explain: "Input and output PDFs are kept there, one folder per date.",
     // The suggested folder: `packing-data` beside the program, so the program folder can be copied whole.
     nextToProgram: "Next to the program",
     folder: (exeDir: string) => `${exeDir}\\packing-data`,

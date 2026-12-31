@@ -60,7 +60,7 @@ pub fn convert_config(text: &str) -> Result<String, WorkflowsError> {
         text,
     };
     if older_config(text).is_none() {
-        return Err(file.error_at(0, "it is not of format 1.x".to_string()));
+        return Err(file.error_at(0, "the file is not in format 1.x".to_string()));
     }
     older_delete_days(text)?;
     let renamed = RENAMED

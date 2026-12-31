@@ -10,7 +10,7 @@ When `packing-app.toml` is missing beside the program, or names no data folder:
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  ◈ Packing v0.13                                                                       │
 │  Where should the data be kept?                                                   │
-│  The input PDFs and group PDFs are kept there, one folder per date.                    │
+│  Input and output PDFs are kept there, one folder per date.                            │
 │  ┌ 🗀 Next to the program ─────────────────────────────────────────────────────────┐   │
 │  │   D:\Packing\packing-data                                                      │   │
 │  └─────────────────────────────────────────────────────────────────────────────────┘   │
@@ -39,7 +39,7 @@ When the data folder cannot be opened as usual: it cannot be written (its `.lock
 │  ◈ Packing v0.9.0-alpha.4                                                               │
 │  The data folder cannot be opened                                                      │
 │  config.toml, line 3, column 1: expected a table name                                  │
-│  Open it as read-only to view the data without changing it.                            │
+│  Open in Read-only to view the data without changing it.                               │
 │                                                               [ Open in Read-only ]    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -79,7 +79,7 @@ never in read-only mode. What is asked is asked on the operation's own screen, w
 | Save, amend | the [Sort](sort.md) screen, the labels read again, with the plan, the copies and the values typed as they were left. A group unticked for the batch is not listed | the same as **Save batch** |
 | Revert, a PDF made again, a mark | the date (**View Date** where no batch is named) | carries it out again |
 | **Fix** | [Check data](check-data.md), by **Check Data** | carries it out again, then checks the date |
-| Migration | stays on the card | carries it out again |
+| Migration, by **Continue** | stays on the card | carries it out again |
 
 - **No** cancels the operation: its date is as it was before, and the screen stays.
 - **Check Data** opens the data folder read-only and [Check data](check-data.md) over the date, which is checked as it is. The
@@ -94,7 +94,8 @@ never in read-only mode. What is asked is asked on the operation's own screen, w
   sentence is on hover. A tampered one says *Data tampering or disk corruption* with **Check Data**. It adds no
   row, so nothing moves.
 - An operation carried out again whose PDFs do not pass the check is cancelled, and the error line says what was found. A PDF
-  it could not prove whole is left out: *1 PDF could not be checked and was left out. Make it again from the date.*
+  it could not prove whole is left out: *1 PDF could not be checked and was left out. It will be created again
+  when you open or print it.*
 - A refusal (a file open in another program) shows in red on the card, which stays.
 
 ## Older dates
@@ -105,10 +106,11 @@ this copy writes; or when its `parser.toml` is of schema 1.x, from before v0.10.
 ([D-APP-64](../decisions/app.md)), or its `config.toml` of schema 1.x, from before v0.11.0-alpha.4
 ([config](../rules-file/config.md#versions)). The same card appears when Settings › **Change** chooses such
 a folder. No date opens before the answer, and nothing is written. Its title and line name what is asked
-about: *Some dates are in an older format*, *The parse rules are in an older format* (*The parse rules were
-saved by an older version. Migrate them …*), *The sort rules are in an older format*, *The parse rules and
-the sort rules are in an older format*, or with dates too *Some files are in an older format* (*The parse
-rules and 2 dates were saved …*).
+about: *Some dates are in an older format* (*1 date is in an older format*), *The parse rules are in an older
+format* (*The parse rules were saved by an older version. Migrate them …*), *The sort rules are in an older
+format*, *The parse rules and the sort rules are in an older format*, or with dates too *Some files are in an
+older format* (*The parse rules and 2 dates were saved …*, *The parse rules, the sort rules and 2 dates were
+saved …*).
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -123,8 +125,8 @@ rules and 2 dates were saved …*).
 │  ┌────────────────────────────────────────────────────────────────────────────────┐    │
 │  │ WHAT CHANGES                                                                   │    │
 │  │ The sort rules are written in the new format: what they do stays the same      │    │
-│  │ What Delete output PDFs is set to moves to app.toml                            │    │
-│  │ The old file is kept as config 1.0.toml                                        │    │
+│  │ The Delete output PDFs setting moves to app.toml                               │    │
+│  │ The old config.toml is kept as config 1.0.toml                                 │    │
 │  │ RULES FILES                                                                    │    │
 │  │ config.toml                                                          1.0 → 2.0 │    │
 │  │ DATES                                                                          │    │
@@ -139,11 +141,11 @@ rules and 2 dates were saved …*).
   **Details**, as under a stopped read, closed each time the card opens. The owner reads the question
   without versions or file names ([D-APP-51](../decisions/versions.md)).
 - **Details**: *What changes*, a plain line per change that each `day.toml` schema above the oldest date's
-  brought, named by what it gives (`3.1`: *Added the shop names of each input PDF*); for the parse rules
-  *Each courier's logos, tracking ID and words become a label profile named Default* and *The old file is
-  kept as parser 1.0.toml*; for the sort rules *The sort rules are written in the new format: what they do
-  stays the same*, *What Delete output PDFs is set to moves to app.toml* and *The old file is kept as config
-  1.0.toml*. Then *Rules files*, a row each,
+  brought, named by what it gives (`3.1`: *The shop names of each input PDF are added*); for the parse rules
+  *Each courier's logos, tracking ID and keywords become a label profile named Default* and *The old
+  parser.toml is kept as parser 1.0.toml*; for the sort rules *The sort rules are written in the new format:
+  what they do stays the same*, *The Delete output PDFs setting moves to app.toml* and *The old config.toml is
+  kept as config 1.0.toml*. Then *Rules files*, a row each,
   `parser.toml` or `config.toml` with *1.0 → 2.0*; then *Dates*, each date as the Day screen names it with
   its schema now and the one it becomes (*3.2 → 4.0*). The box scrolls when long.
 - **Migrate** first keeps the old `parser.toml` beside it as `parser 1.0.toml` and writes the 2.0 file;
@@ -169,7 +171,7 @@ rules and 2 dates were saved …*).
   *The parse rules could not be migrated and stay as they are.* (or *The sort rules …*) and the reason on
   its row.
 - **Open in Read-only** opens the data folder read-only ([below](#read-only)): a date of a lower Y of 4 is
-  looked at in its format; a date of 3.x is not read and shows as damage naming its schema; the rules files
+  looked at in its format; a date of 3.x is not read and shows as damage naming its format; the rules files
   are read as their 2.0 form in memory; nothing is written.
 - The question is asked at every start until no date is of an older schema and `parser.toml` and
   `config.toml` are 2.x.

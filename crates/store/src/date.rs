@@ -295,7 +295,7 @@ pub(crate) fn missing_day_toml(dir: &Path) -> Option<Damage> {
         .then(|| Damage {
             file: DAY_TOML,
             line: None,
-            reason: "it is missing beside the date's other files".into(),
+            reason: "it is missing".into(),
         })
 }
 

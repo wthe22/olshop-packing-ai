@@ -41,14 +41,14 @@ pub(super) struct Row {
 pub(super) fn rows(text: &str) -> Result<Vec<Row>, (usize, String)> {
     let mut records = records(text.strip_prefix('\u{feff}').unwrap_or(text)).into_iter();
     let Some((_, header)) = records.next() else {
-        return Err((1, "it has no header".into()));
+        return Err((1, "the header line is missing".into()));
     };
     let mut columns = [0usize; HEADER.len()];
     for (at, name) in HEADER.iter().enumerate() {
         columns[at] = header
             .iter()
             .position(|cell| cell.trim() == *name)
-            .ok_or_else(|| (1, format!("it has no column {name}")))?;
+            .ok_or_else(|| (1, format!("the column {name} is missing")))?;
     }
     let mut rows = Vec::new();
     for (line, cells) in records {
@@ -75,21 +75,24 @@ fn read_row<'a>(cell: &dyn Fn(usize) -> &'a str) -> Result<Row, String> {
             .map_err(|_| format!("{} {value:?} is not a number", HEADER[at]))
     };
     let needed = |at: usize| -> Result<u32, String> {
-        number(at)?.ok_or_else(|| format!("its {} is empty", HEADER[at]))
+        number(at)?.ok_or_else(|| format!("the {} cell is empty", HEADER[at]))
     };
     let small = |at: usize, value: u32| -> Result<u16, String> {
         u16::try_from(value).map_err(|_| format!("{} {value} is too large", HEADER[at]))
     };
-    let order_id = text(3).ok_or("its order_id is empty")?;
+    let id = |at: usize| -> Result<u8, String> {
+        let value = needed(at)?;
+        u8::try_from(value).map_err(|_| format!("{} {value} is too large", HEADER[at]))
+    };
+    let order_id = text(3).ok_or("the order_id cell is empty")?;
     let ship_by_date = match text(13) {
         None => None,
-        Some(date) => Some(
-            date.parse::<Date>()
-                .map_err(|_| format!("ship_by_date {date:?} is not a date"))?,
-        ),
+        Some(date) => Some(date.parse::<Date>().map_err(|_| {
+            format!("ship_by_date {date:?} is not a date: write it like 2026-12-31")
+        })?),
     };
-    let batch = u8::try_from(needed(14)?).map_err(|_| "its batch_id is too large".to_string())?;
-    let pdf = u8::try_from(needed(0)?).map_err(|_| "its pdf_num is too large".to_string())?;
+    let batch = id(14)?;
+    let pdf = id(0)?;
     Ok(Row {
         line: 0,
         batch: BatchId::new(batch),
@@ -111,7 +114,7 @@ fn read_row<'a>(cell: &dyn Fn(usize) -> &'a str) -> Result<Row, String> {
             pdf: PdfId::new(pdf),
             page_start: small(1, needed(1)?)?,
             page_end: small(2, needed(2)?)?,
-            group: text(15).ok_or("its group_code is empty")?,
+            group: text(15).ok_or("the group_code cell is empty")?,
         },
     })
 }

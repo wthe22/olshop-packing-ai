@@ -101,7 +101,9 @@ fn copies_of<'a>(facts: &BatchRows<'a>) -> Result<(Vec<Copy<'a>>, Vec<LeftOutPag
         let damage = |reason: String| Damage::of(PAGES_CSV, Some(*line), reason);
         match &row.copy {
             None if row.printed.is_some() => {
-                return Err(damage("a printed page names no order".into()));
+                return Err(damage(
+                    "the page is in an output PDF but has no order_id".into(),
+                ));
             }
             None => {
                 let Some(reason) = reason_of(facts, row.pdf, row.page, &PAGE_REASONS) else {
@@ -145,7 +147,7 @@ fn copies_of<'a>(facts: &BatchRows<'a>) -> Result<(Vec<Copy<'a>>, Vec<LeftOutPag
                     Some(copy) => copy.page_end = row.page,
                     None => {
                         return Err(damage(format!(
-                            "part {part} of {order_id} follows no part {}",
+                            "part {part} of order {order_id} does not come right after its part {}",
                             part - 1
                         )));
                     }
@@ -190,7 +192,10 @@ fn check_groups(facts: &BatchRows<'_>) -> Result<(), Damage> {
             .enumerate()
             .all(|(at, page)| usize::from(*page) == at + 1);
         if held.is_empty() || !runs {
-            let reason = format!("the pages of group PDF {} do not run from 1", output.file);
+            let reason = format!(
+                "the output_page numbers of {} do not run from 1 without a gap",
+                output.file
+            );
             return Err(Damage::of(PAGES_CSV, None, reason));
         }
     }
@@ -201,7 +206,7 @@ fn content_of(facts: &BatchRows<'_>, copy: &Copy<'_>) -> Result<OrderContent, Da
     match copy.values.content_id {
         None => Ok(no_items()),
         Some(id) => facts.contents.get(&id).cloned().ok_or_else(|| {
-            let reason = format!("content {id} is not in order-contents.csv");
+            let reason = format!("content_id {id} is not in order-contents.csv");
             Damage::of(PAGES_CSV, Some(copy.line), reason)
         }),
     }
@@ -219,7 +224,9 @@ fn left_out(
             let kept = (printed.iter())
                 .find(|kept| kept.order_id == *id)
                 .ok_or_else(|| {
-                    damage(format!("{id} is left out as a repeat of no printed copy"))
+                    damage(format!(
+                        "order {id} is left out as a repeat, but no other copy of it is in an output PDF"
+                    ))
                 })?;
             LeftOutReason::Repeat {
                 pdf: kept.pdf,
@@ -229,13 +236,17 @@ fn left_out(
         Some("saved_earlier") => {
             let batch = (facts.printed.get(id).into_iter().flatten())
                 .find(|batch| **batch != facts.batch)
-                .ok_or_else(|| damage(format!("{id} is left out as saved by no other batch")))?;
+                .ok_or_else(|| {
+                    damage(format!(
+                        "order {id} is left out as already saved, but no other batch has it"
+                    ))
+                })?;
             LeftOutReason::SavedEarlier { batch: *batch }
         }
         Some(_) => LeftOutReason::RepeatNoneKept,
         None => {
             return Err(damage(format!(
-                "{id} is in no group PDF, and has no reason"
+                "order {id} is left out with no reason saved"
             )));
         }
     };
@@ -304,7 +315,7 @@ fn findings(facts: &BatchRows<'_>, copies: &[Copy<'_>], saved: &mut BatchSaved) 
                 continue;
             }
             let label = copy.map_or_else(
-                || format!("input {}, page {}", row.pdf, row.page),
+                || format!("input PDF {}, page {}", row.pdf, row.page),
                 |copy| label_of(copy),
             );
             let place = Place {
@@ -321,7 +332,10 @@ fn findings(facts: &BatchRows<'_>, copies: &[Copy<'_>], saved: &mut BatchSaved) 
             (Some(code), _) => format!("Group PDF {code}"),
             (None, Some(pdf)) => (saved.inputs.iter())
                 .find(|input| input.pdf == pdf)
-                .map_or_else(|| format!("Input {pdf}"), |input| input.filename.clone()),
+                .map_or_else(
+                    || format!("Input PDF {pdf}"),
+                    |input| input.filename.clone(),
+                ),
             (None, None) => format!("Batch {}", facts.batch),
         };
         let place = Place {

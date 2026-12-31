@@ -60,11 +60,11 @@ impl File<'_> {
                 });
             }
             Some(SchemaFit::Older) => format!(
-                "schema {found} is of an older format: this copy reads {}{}",
+                "format {found} is too old: this version of the app reads {}{}",
                 expected.family(),
                 older.map(|what| format!(". {what}")).unwrap_or_default()
             ),
-            None => format!("schema {found:?} is not a version (X.Y)"),
+            None => format!("schema {found:?} is not a version number (such as {expected})"),
         };
         Err(self.error(&schema.span(), message))
     }

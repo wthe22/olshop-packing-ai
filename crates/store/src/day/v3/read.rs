@@ -45,7 +45,7 @@ pub fn read_v3(date: Date, day: &str, orders: &str, contents: &str) -> Result<Da
         if !seen.insert((row.batch, &row.order.order_id)) {
             let id = &row.order.order_id;
             return Err(row_damage(format!(
-                "{id} is there twice in batch {}",
+                "order {id} is listed twice in batch {}",
                 row.batch
             )));
         }
@@ -101,12 +101,15 @@ fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
     match Schema::parse(&root.schema).map(|found| DAY_TOML_SCHEMA.fit(found)) {
         Some(SchemaFit::Reads) => {}
         _ => {
-            let reason = format!("schema {} is not one the migration reads", root.schema);
+            let reason = format!("it is in format {}, which cannot be migrated", root.schema);
             return Err(damage(reason));
         }
     }
     if root.date != date {
-        return Err(damage(format!("it names the date {}", root.date)));
+        return Err(damage(format!(
+            "it belongs to another date, {}",
+            root.date.strftime("%a, %-d %b %Y")
+        )));
     }
     Ok(root)
 }
@@ -124,15 +127,16 @@ fn batch_saved(
     let mut sort_rule =
         (root.label_sort_rules.get(batch.sort_rule_id).cloned()).ok_or_else(|| {
             format!(
-                "batch {id} names sort rule {}, which it lacks",
+                "batch {id} uses sort rule {}, which is not in this file",
                 batch.sort_rule_id
             )
         })?;
     sort_rule.label_order.get_or_insert_with(LabelOrder::legacy);
     let batch_inputs = (batch.input_pdfs.iter())
         .map(|pdf| {
-            (inputs.get(pdf).cloned())
-                .ok_or_else(|| format!("batch {id} names input {pdf}, which it lacks"))
+            (inputs.get(pdf).cloned()).ok_or_else(|| {
+                format!("batch {id} uses input PDF {pdf}, which is not in this file")
+            })
         })
         .collect::<Result<Vec<_>, _>>()?;
     let mut ids: Vec<u16> = Vec::new();
@@ -144,7 +148,7 @@ fn batch_saved(
     let mut batch_contents = Vec::with_capacity(ids.len());
     for content_id in &ids {
         let content = contents.order_content.get(*content_id).ok_or_else(|| {
-            format!("batch {id} names content {content_id}, which order-contents.toml lacks")
+            format!("batch {id} uses content {content_id}, which is not in order-contents.toml")
         })?;
         batch_contents.push(content.clone());
     }
@@ -157,7 +161,7 @@ fn batch_saved(
         {
             let group = &row.order.group;
             return Err(format!(
-                "batch {id} has no group {group}, which orders.csv line {} names",
+                "batch {id} has no group {group}, which orders.csv uses in line {}",
                 row.line
             ));
         }
@@ -173,7 +177,7 @@ fn batch_saved(
     if usize::from(batch.order_count) != orders.len() {
         let (want, has) = (batch.order_count, orders.len());
         return Err(format!(
-            "batch {id} has {want} orders, and orders.csv {has}"
+            "batch {id} has {want} orders in day.toml, but {has} in orders.csv"
         ));
     }
     let outputs = (batch.result_groups.iter())

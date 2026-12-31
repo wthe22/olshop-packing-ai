@@ -35,5 +35,5 @@ test("the words of a changed or missing file and of read-only mode", () => {
   ]) {
     assert.equal(said, want);
   }
-  assert.match(startTexts.explain, /read-only.*without changing it/);
+  assert.match(startTexts.explain, /Read-only.*without changing it/);
 });

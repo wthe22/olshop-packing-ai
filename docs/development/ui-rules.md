@@ -196,8 +196,8 @@ for every screen, never copied into one.
   name itself (the title, the logo, the summary PDF's foot). The need: the owner will rename the app, and "this
   message will trip if i ever rename it, which i will".
 - **Plain.** The main thing first, as simple as it can be without losing what matters or
-  becoming unclear; nothing that is not needed. A change is named by what it gives the owner (*Added the shop
-  names of each input PDF*), not by how it is stored. A warning stays general (*Older versions may not be
+  becoming unclear; nothing that is not needed. A change is named by what it gives the owner (*The shop
+  names of each input PDF are added*), not by how it is stored. A warning stays general (*Older versions may not be
   able to use them afterwards*); exact versions, file names and rules go behind **Details**, closed at
   first and short too.
 - **No walls of text.** A question or progress card says what will happen and how much, never a table or

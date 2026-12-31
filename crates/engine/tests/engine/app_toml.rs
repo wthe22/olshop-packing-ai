@@ -126,27 +126,27 @@ fn each_fault_names_its_place_and_nothing_is_written_over_it() {
         (
             "= 31",
             "= 0",
-            "app.toml, line 3, column 33: delete_output_pdfs_after_days: at least 1 day",
+            "app.toml, line 3, column 33: delete_output_pdfs_after_days must be at least 1",
         ),
         (
             "\"580000000000000014\"",
             "\" 580000000000000001\"",
-            "app.toml, line 13, column 12: reminder 580000000000000001: listed twice",
+            "app.toml, line 13, column 12: reminder 580000000000000001 is listed twice",
         ),
         (
             "\"580000000000000014\"",
             "\" \"",
-            "app.toml, line 13, column 12: a reminder without an order_id",
+            "app.toml, line 13, column 12: this reminder has no order_id",
         ),
         (
             "\"2026-10-07\"",
             "\"7 Oct\"",
-            "app.toml, line 9, column 14: found_date \"7 Oct\" is not a date (YYYY-MM-DD)",
+            "app.toml, line 9, column 14: found_date \"7 Oct\" is not a date: write it like 2026-10-07",
         ),
         (
             "\"2026-10-06T14:26:00+07:00\"",
             "\"2026-10-06\"",
-            "app.toml, line 7, column 15: create_time \"2026-10-06\" is not a time (2026-10-07T14:26:00+07:00)",
+            "app.toml, line 7, column 15: create_time \"2026-10-06\" is not a time: write it like 2026-10-07T14:26:00+07:00",
         ),
         (
             "order_id = \"580000000000000014\"\n",
